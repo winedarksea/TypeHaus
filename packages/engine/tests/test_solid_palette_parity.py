@@ -23,9 +23,9 @@ import pytest
 
 from typehaus.emit.gltf.palette import _PALETTE
 from typehaus.emit.vocabulary_manifest import build_vocabulary_manifest
+from typehaus.resolve.solid_categories import SOLID_CATEGORIES
 from _helpers import REPO_ROOT
 
-SOLID_MATERIALS_TS = REPO_ROOT / "ui" / "src" / "three" / "solidMaterials.ts"
 VOCABULARY_JSON = REPO_ROOT / "ui" / "src" / "generated" / "vocabulary.json"
 
 # Categories that ride the neutral-grey fallback in BOTH tables on purpose, so "missing an
@@ -39,19 +39,6 @@ DELIBERATELY_UNPAINTED = {"glazing", "glazing_trim"}
 @pytest.fixture(scope="module")
 def catlin_solid_categories(catlin_model_ro) -> set[str]:
     return {solid.category.lower() for solid in catlin_model_ro.solids}
-
-
-def _metallic_categories() -> set[str]:
-    """``METALLIC_SOLID_CATEGORIES`` has no Python mirror — it is a TypeScript-only render
-    flag, not one of the five vocabulary tables the manifest generates — so this still reads
-    the source file directly."""
-    source = SOLID_MATERIALS_TS.read_text()
-    import re
-
-    block = re.search(r"const METALLIC_SOLID_CATEGORIES = new Set\(\[(.*?)\]\);",
-                      source, re.S)
-    assert block is not None, "METALLIC_SOLID_CATEGORIES not found in solidMaterials.ts"
-    return set(re.findall(r'"([a-z_]+)"', block.group(1)))
 
 
 def test_every_emitted_solid_category_has_an_engine_color(catlin_solid_categories) -> None:
@@ -75,9 +62,9 @@ def test_the_checked_in_manifest_matches_a_fresh_build() -> None:
 
 
 def test_glass_guard_infill_is_never_metallic() -> None:
-    """Metalness is keyed on category alone, so ``railing_glass`` listed among the metals
+    """Metalness is keyed on category alone, so ``railing_glass`` flagged ``metallic``
     renders a glass lite as dark metal however its material is authored. Its opaque sibling
     IS metal — pickets and cable are the same mill aluminium as the frame."""
-    metallic = _metallic_categories()
+    metallic = {name for name, row in SOLID_CATEGORIES.items() if row.metallic}
     assert "railing_glass" not in metallic
     assert {"railing", "railing_infill"} <= metallic
