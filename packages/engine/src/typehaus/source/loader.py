@@ -501,7 +501,8 @@ _UI_EDITABLE_KINDS = frozenset({
     "Door", "Window", "RoughOpening", "Wall", "Room", "Node", "Stair", "Railing",
     # Not dragged directly, but written by the same path: a fixture drag emits follower
     # patches for the sleeve and drain run under its flange
-    # (`macros_followers._drain_follower_ops`), so authoring either in a non-editable module breaks the *fixture's* move too.
+    # (`macros_followers._drain_follower_ops`), so authoring either in a non-editable module
+    # breaks the *fixture's* move too.
     "SleevePenetration", "PipeRun",
 })
 
