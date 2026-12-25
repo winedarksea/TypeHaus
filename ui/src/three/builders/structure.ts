@@ -299,8 +299,9 @@ function addFinishPlane(parent: THREE.Group, room: Room, finish: string,
   const installedDepthIn = authoredAppearance(finish, materials)?.finish_thickness_in;
   const finishDepthM = installedDepthIn == null
     ? ROOM_FINISH_THICKNESS_M : installedDepthIn * 0.0254;
-  const geometry = createPlanPrismGeometry(
-    outline, topM - finishDepthM, topM, holes, center);
+  // With no stated thickness the engine serves the bare deck top: lay the display depth on it.
+  const baseM = installedDepthIn == null ? topM : topM - finishDepthM;
+  const geometry = createPlanPrismGeometry(outline, baseM, baseM + finishDepthM, holes, center);
   if (!geometry) return;
   const firstChildIndex = parent.children.length;
   // A plank floor is boards, not a sheet: oak, owner-milled plank and LVP take the board
