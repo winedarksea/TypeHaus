@@ -352,7 +352,7 @@ def test_e601_tables_stay_inside_the_frame(catlin_model_ro, paper):
     """The backup component table once sat over the title block."""
     import matplotlib.pyplot as plt
 
-    from typehaus.emit.draw.schedules import _write_panel_schedule
+    from typehaus.emit.draw.schedules.electrical import _write_panel_schedule
     from typehaus.emit.draw.sheet_geometry import content_box
     from typehaus.emit.draw.sheet_writer import set_paper
 

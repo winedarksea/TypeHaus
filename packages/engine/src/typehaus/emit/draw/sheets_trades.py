@@ -10,13 +10,15 @@ from typehaus.emit.draw.plan_enlarged import (
     enlarged_title,
 )
 from typehaus.emit.draw.plumbingplan import has_plumbing_content
-from typehaus.emit.draw.schedules import (
+from typehaus.emit.draw.schedules.electrical import (
     _has_data_content,
     _write_data_schedule,
     _write_luminaire_schedule,
     _write_panel_schedule,
+    data_tables,
+    lighting_tables,
+    panel_tables,
 )
-from typehaus.emit.draw.schedules.electrical import data_tables, lighting_tables, panel_tables
 from typehaus.emit.draw.schedules.electrical_labels import (
     has_label_schedule,
     label_tables,

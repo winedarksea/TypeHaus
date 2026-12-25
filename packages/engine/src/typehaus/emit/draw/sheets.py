@@ -39,19 +39,19 @@ from typehaus.emit.draw.pdf_reduce import reduce_pdf
 from typehaus.emit.draw.plan_series import PlanSet
 from typehaus.emit.draw.print_report import built_scene, collect_issues, on_sheet, worst_first
 from typehaus.emit.draw.save_sheet import save_sheet
-from typehaus.emit.draw.schedules import (  # noqa: F401 — _write_hardware_schedule re-exported
-    _write_energy_sheet,
-    _write_general_notes,
-    _write_hardware_schedule,
-    _write_symbols_legend,
-    _write_ventilation_sheet,
-    write_compare_sheet,
-)
 from typehaus.emit.draw.schedules.architectural import (
+    _write_general_notes,
+    _write_symbols_legend,
     general_notes_blocks,
     symbols_legend_tables,
 )
-from typehaus.emit.draw.schedules.energy import energy_blocks, ventilation_blocks
+from typehaus.emit.draw.schedules.compare import write_compare_sheet
+from typehaus.emit.draw.schedules.energy import (
+    _write_energy_sheet,
+    _write_ventilation_sheet,
+    energy_blocks,
+    ventilation_blocks,
+)
 from typehaus.emit.draw.schedules.paged_tables import page_count
 from typehaus.emit.draw.schedules.structural_notes import (
     _write_structural_notes,

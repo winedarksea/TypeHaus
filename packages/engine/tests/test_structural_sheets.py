@@ -64,7 +64,7 @@ def test_hardware_schedule_renders_every_derived_row(catlin_model, tmp_path: Pat
     matplotlib.use("Agg")
     from matplotlib.backends.backend_pdf import PdfPages
 
-    from typehaus.emit.draw.sheets import _write_hardware_schedule
+    from typehaus.emit.draw.schedules.structural import _write_hardware_schedule
     from typehaus.takeoff import hardware_takeoff
 
     hardware = hardware_takeoff(catlin_model)
