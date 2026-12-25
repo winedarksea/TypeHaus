@@ -78,7 +78,7 @@ for (const sample of cases) {
       const deck = model.floors?.find(f => f.tag === adjacent.deck_tag);
       if (deck) buildFloor(group, deck, center, mode, palette, [], new Map(), groups.framing, materials);
       const room = model.rooms.find(r => r.tag === adjacent.room_tag);
-      if (room) buildRoomFloor(group, room, adjacent.deck_top_m, center, mode, palette,
+      if (room) buildRoomFloor(group, room, center, mode, palette,
         materials, [], new Map());
     }
   }

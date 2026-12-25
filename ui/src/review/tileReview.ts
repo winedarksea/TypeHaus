@@ -125,7 +125,7 @@ for (const tag of gatsby ? ["RM-S-PLANT", "RM-A-STUDIO", "RM-A-STUBATH", "RM-B-B
   const sun = new THREE.DirectionalLight(0xffffff, 2.6);
   sun.position.set(-3, 6, 4); scene.add(sun);
   const floor = new THREE.Group(), picks: THREE.Mesh[] = [];
-  buildRoomFloor(floor, room, 0, [0, 0], "nordic", RESOLVED_NORDIC_PALETTE.light,
+  buildRoomFloor(floor, room, [0, 0], "nordic", RESOLVED_NORDIC_PALETTE.light,
     materials, picks, new Map());
   scene.add(floor);
   await tileMapsSettled();

@@ -105,4 +105,11 @@ def test_the_model_json_carries_the_field(catlin_model_ro):
     hall = rooms["RM-S-HALL"]
     assert hall["field_area_m2"] == pytest.approx(_room(catlin_model_ro, "RM-S-HALL")
                                                   .field_area_m2)
-    assert hall["field_finish"] and set(hall["field_finish"][0]) == {"outline", "holes"}
+    assert hall["field_finish"] and set(hall["field_finish"][0]) == {"outline", "holes", "top_m"}
+    assert hall["field_finish"][0]["top_m"] == pytest.approx(hall["finished_floor_m"])
+    # The garage floor is a slab poured well under its storey's wall base: the served
+    # number is the slab's, not the storey's, so a covering there cannot float.
+    garage = rooms["RM-GARAGE"]
+    storey = next(s for s in catlin_model_ro.plan.storeys if s.tag == garage["storey"])
+    assert garage["finished_floor_m"] == pytest.approx(-0.826, abs=0.002)
+    assert garage["finished_floor_m"] < storey.elevation.meters - 0.5

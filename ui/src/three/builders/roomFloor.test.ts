@@ -5,10 +5,8 @@
 // that can drift; and four flat fills of similar value are hard to tell apart under one
 // light, so the surface has to differ too.
 import * as THREE from "three";
-import type { FinishPart, FinishZone, Floor, Member, Room, Vec2 } from "../../model/types";
-import {
-  buildRoomFloor, storeyFloorTopM,
-} from "./structure";
+import type { FinishPart, FinishZone, Room, Vec2 } from "../../model/types";
+import { buildRoomFloor } from "./structure";
 import { plankTileSizeM, WOOD_PLANK_STYLES } from "../plankMaterial";
 import { CARPET_TILE_M } from "../carpetMaterial";
 import {
@@ -46,6 +44,7 @@ function room(finish: string | null, storey = "second", zones: FinishZone[] = []
   return {
     uid: `RM-${finish ?? "none"}`, tag: `RM-${finish ?? "none"}`, storey,
     occupancy: "living", provenance: null, conditioned: true, area_m2: 16,
+    finished_floor_m: 3,
     clear_face: [[0, 0], [4, 0], [4, 4], [0, 4]] as Vec2[], floor_finish: finish,
     finish_zones: zones,
   };
@@ -66,7 +65,7 @@ function registry() {
 function build(r: Room, top = 3) {
   const group = new THREE.Group();
   const reg = registry();
-  buildRoomFloor(group, r, top, [0, 0], "nordic", PALETTE, MATERIALS, reg.picks, reg.byUid);
+  buildRoomFloor(group, { ...r, finished_floor_m: top }, [0, 0], "nordic", PALETTE, MATERIALS, reg.picks, reg.byUid);
   return { group, reg };
 }
 
@@ -98,8 +97,8 @@ export function runRoomFloorTests() {
   const oak = build(room("oak"));
   assert(oak.group.children.length === 1, "A finished room builds exactly one slab");
   const oakTop = new THREE.Box3().setFromObject(oak.group).max.y;
-  assert(Math.abs(oakTop - (3 + 0.75 * 0.0254)) < 1e-6,
-    "The viewer draws the actual installed oak surface above the deck");
+  assert(Math.abs(oakTop - 3) < 1e-6,
+    "The served elevation is the walking surface: the covering's top, not its base");
   assert(oak.reg.picks.length === 1 && oak.reg.picks[0].userData.uid === "RM-oak",
     "The finish slab is pickable and resolves to its room, not to the floor under it");
   assert(oak.reg.picks[0].userData.selectionKind === "room",
@@ -192,14 +191,14 @@ export function runRoomFloorTests() {
     "The bedroom carpet recipe gets world-scaled pile UVs through the room builder");
   assert(carpetMaterial.color.getHexString() === "e5dccb" && carpetMaterial.roughness === 1,
     "Bedroom carpet keeps the selected warm cream and matte pile surface");
-  assert(Math.abs(new THREE.Box3().setFromObject(bedroomCarpet).max.y - (3 + 0.75 * 0.0254)) < 1e-6,
+  assert(Math.abs(new THREE.Box3().setFromObject(bedroomCarpet).max.y - 3) < 1e-6,
     "The carpet presentation retains the provisional assembly elevation");
 
   // --- 4. geometry: over the deck, and not capping the stair well ------------------------
 
   // Box3.setFromObject measures Float32 vertex data, so ~1e-7 is the available precision.
   const box = new THREE.Box3().setFromObject(build(room("oak"), 3).group);
-  assert(Math.abs(box.min.y - 3) < 1e-6, "The finish sits on the deck it was given, not on 0");
+  assert(Math.abs(box.max.y - 3) < 1e-6, "The finish tops out at the served elevation, not at 0");
   assert(Math.abs((box.max.y - box.min.y) - 0.75 * 0.0254) < 1e-6,
     "It draws the installed oak assembly thickness");
 
@@ -227,25 +226,12 @@ export function runRoomFloorTests() {
   assert(Math.abs(topArea(neighbour.group) - 16) < 1e-4 && extent.min.x > -1e-6
     && extent.max.x < 4 + 1e-6, "A room's finish never reaches past its own clear face");
 
-  // --- 5. the deck elevation the finish lands on ----------------------------------------
+  // --- 5. each part draws from its own served top ----------------------------------------
 
-  const member = (z1: number): Member => ({
-    key: "J-1", category: "joist", profile: "2x10", shape: "rect", width_m: 0.038,
-    depth_m: 0.235, p0: [0, 0], p1: [4, 0], z0_m: z1 - 0.235, z1_m: z1, length_m: 4,
-    z0_end_m: null, z1_end_m: null, orient: null, connection: null, material: null,
-    trade: null, plies: 1, flange_width_m: null, flange_thickness_m: null,
-    web_thickness_m: null,
-  } as unknown as Member);
-  const floor = (storey: string, z1: number): Floor => ({
-    uid: `FL-${storey}`, tag: `FL-${storey}`, storey, direction: "x", provenance: null,
-    openings: [], subfloor: { material: "osb", thickness_m: 0.019 }, members: [member(z1)],
-  });
-  assert(Math.abs(storeyFloorTopM([floor("second", 3.1)], "second", 3) - 3.119) < 1e-9,
-    "A framed storey's finish lands on the subfloor's top face, not on the storey datum");
-  // A slab-on-grade storey has no Floor at all — the storey elevation is the answer, and
-  // falling back to 0 instead would drop every upper-storey finish onto the ground plane.
-  assert(storeyFloorTopM([floor("second", 3.1)], "garage", 1.5) === 1.5,
-    "A storey with no framed floor falls back to its own elevation");
+  const split = build(withField(room("lvp"), [
+    { outline: room("lvp").clear_face, holes: [], top_m: 2.5 }]));
+  assert(Math.abs(new THREE.Box3().setFromObject(split.group).max.y - 2.5) < 1e-6,
+    "A part on a lowered slab draws at its own height, not the room's or the storey's");
 
   // --- 6. in-room finish zones: the field is CUT, not covered ---------------------------
   //

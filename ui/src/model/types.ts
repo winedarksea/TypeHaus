@@ -611,6 +611,8 @@ export interface Room {
   clear_face: Vec2[];
   /** The raw wall-axis cell — which room owns a point. */
   axis_face?: Vec2[];
+  /** The plane a foot lands on, metres (engine resolve/room_floor.py). */
+  finished_floor_m: number;
   floor_finish: string | null;
   /**
    * In-room floor-finish overrides. Each cuts its own area out of the field finish rather
@@ -636,6 +638,8 @@ export interface Room {
 export interface FinishPart {
   outline: Vec2[];
   holes: Vec2[][];
+  /** The walking plane of this part, metres; absent on an exclusion, which draws nothing. */
+  top_m?: number;
 }
 
 export interface FinishZone {
