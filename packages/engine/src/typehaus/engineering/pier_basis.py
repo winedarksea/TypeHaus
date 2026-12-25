@@ -25,6 +25,7 @@ from typehaus.engineering.deck_tributary import delivered_to_posts as _delivered
 from typehaus.engineering.memo import once
 from typehaus.engineering.registry import EngineeringContext
 from typehaus.engineering.soil import CONCRETE_UNIT_WEIGHT_PCF
+from typehaus.hardware.plan_geometry import distance_point_to_segment
 from typehaus.resolve.framing.tables import section_of
 
 if TYPE_CHECKING:
@@ -1068,7 +1069,7 @@ def _piers_below(ctx: EngineeringContext, post) -> tuple[str, ...]:
         span = _beam_segment(ctx, beam)
         if span is None:
             continue
-        distance = _point_to_segment(here, *span)
+        distance = distance_point_to_segment(here, *span)
         posts = tuple(sorted(t for t in (beam.bearing_refs or ())
                              if isinstance(ctx.plan.by_tag(t), Post)))
         if not posts:
@@ -1086,15 +1087,6 @@ def _beam_segment(ctx: EngineeringContext, beam):
     if start is None or end is None:
         return None
     return (start.position.xy_m, end.position.xy_m)
-
-
-def _point_to_segment(point, a, b) -> float:
-    """Plan distance from a point to a line segment, in metres."""
-    (px, py), (ax, ay), (bx, by) = point, a, b
-    dx, dy = bx - ax, by - ay
-    span = dx * dx + dy * dy
-    t = 0.0 if span <= 1e-12 else max(0.0, min(1.0, ((px - ax) * dx + (py - ay) * dy) / span))
-    return math.hypot(px - (ax + dx * t), py - (ay + dy * t))
 
 
 def cast_piers(ctx: EngineeringContext) -> list[_Pier]:
