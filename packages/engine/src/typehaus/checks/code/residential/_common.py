@@ -120,12 +120,6 @@ def _foundation_enclosures(ctx: CheckContext) -> list:
     return foundation_enclosures(ctx.model)
 
 
-def _foundation_footprint(ctx: CheckContext):
-    """Largest foundation-wall enclosure (the primary building), or None if unavailable."""
-    enclosures = _foundation_enclosures(ctx)
-    return enclosures[0] if enclosures else None
-
-
 # The below-grade margin lives in `resolve/finished_area.BELOW_GRADE_MARGIN_M`.
 
 def _storey_is_below_grade(ctx: CheckContext, storey) -> bool | None:
