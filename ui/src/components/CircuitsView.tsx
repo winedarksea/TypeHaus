@@ -113,12 +113,14 @@ function BackupRuntimeCard({ runtime }: { runtime: BackupRuntime }) {
 // The service-load block reads as a verdict, not a table: the last two lines are the whole
 // question ("does this house fit its service?"), so they carry the badge.
 function ServiceLoadCard({ load }: { load: ServiceLoad }) {
+  const unstated = load.unstated_circuits ?? [];
   return (
     <div className="reader-card">
       <div className="reader-card-head">
         <span className="reader-card-title">Demand {load.demand_amps} A</span>
-        <span className={`badge ${load.within_service ? "" : "confirm"}`}>
-          {load.within_service ? "within service" : "over service"}
+        <span className={`badge ${load.within_service && !unstated.length ? "" : "confirm"}`}>
+          {!load.within_service ? "over service"
+            : unstated.length ? "loads not stated" : "within service"}
         </span>
         <span className="muted">{load.method}</span>
       </div>
@@ -137,6 +139,12 @@ function ServiceLoadCard({ load }: { load: ServiceLoad }) {
         <span>{formatVa(load.demand_va)} · {load.demand_amps} A</span>
         <span className="k">Service / panel</span>
         <span>{load.service_amps} A service · {load.panel_rating_amps} A panel</span>
+        {unstated.length > 0 && (
+          <>
+            <span className="k">Load not stated, not counted</span>
+            <span className="reader-mono">{unstated.join(", ")}</span>
+          </>
+        )}
       </div>
     </div>
   );
@@ -197,7 +205,8 @@ function PanelSchedule({ rows, expanded, onExpand, index, onZoom }: {
                   {/* A circuit with neither an authored load nor typed consumers reports 0 —
                       the engine's honest state, shown as such rather than as an estimate. */}
                   <td className="num-col">
-                    {row.connected_va > 0 ? formatVa(row.connected_va) : <span className="muted">—</span>}
+                    {row.connected_va > 0 ? formatVa(row.connected_va)
+                      : <span className="muted">{row.load_stated === false ? "not stated" : "—"}</span>}
                   </td>
                   <td className="num-col">{row.devices.length || "—"}</td>
                 </tr>

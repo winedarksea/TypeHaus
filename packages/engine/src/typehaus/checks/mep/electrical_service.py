@@ -105,6 +105,7 @@ def service_load(ctx: CheckContext) -> list[Finding]:
     """
     from typehaus.takeoff.electrical import service_load_summary
     from typehaus.takeoff.service_load import OPTIONAL_METHOD_MIN_AMPS
+    from typehaus.takeoff.unstated_loads import UNSTATED_FIX, unstated_words
 
     cid = "electrical.service_load"
     if not ctx.plan.library.circuits:
@@ -157,7 +158,13 @@ def service_load(ctx: CheckContext) -> list[Finding]:
                   "(no nameplate authored)")
     credit_text = ("no load-management credit" if credit_va <= 0
                    else f"after a {credit_va:.0f} VA load-management credit")
-    if managed_amps <= service_amps:
+    unstated = summary["unstated_circuits"]
+    if unstated and managed_amps <= service_amps:
+        out.append(_unknown(
+            cid, f"demand {managed_amps:.0f}A leaves out {unstated_words(ctx.model, unstated)}: "
+                 f"no load is stated, so the {service_amps:.0f}A service is not shown to carry "
+                 f"the house{where}", tuple(unstated), fix=UNSTATED_FIX))
+    elif managed_amps <= service_amps:
         out.append(_pass(
             cid, f"demand {managed_amps:.0f}A ({credit_text}) fits the "
                  f"{service_amps:.0f}A service{where}"))
@@ -188,6 +195,7 @@ def panel_feeder_load(ctx: CheckContext) -> list[Finding]:
     (``circuit=``) rolls its circuits up into the panel that feeder is homed in.
     """
     from typehaus.takeoff.panel_feeders import panel_feeders
+    from typehaus.takeoff.unstated_loads import UNSTATED_FIX, unstated_words
 
     cid = "electrical.panel_feeder_load"
     rows = panel_feeders(ctx.model)
@@ -207,6 +215,12 @@ def panel_feeder_load(ctx: CheckContext) -> list[Finding]:
                      f"demand over {row.circuits} circuits exceeds its {main:.0f}A {rating} — move "
                      "load to another feeder or raise the main (estimate: a subpanel feeder "
                      f"is properly {cite(NEC.FEEDER_SERVICE_STANDARD)})", (panel_ref,)))
+        elif row.unstated:
+            out.append(_unknown(
+                cid, f"panel {panel_ref}: {amps:.0f}A of feeder demand leaves out "
+                     f"{unstated_words(ctx.model, row.unstated)}: no load is stated, so its "
+                     f"{main:.0f}A {rating} is not shown to carry them",
+                (panel_ref, *row.unstated), fix=UNSTATED_FIX))
         else:
             out.append(_pass(
                 cid, f"panel {panel_ref}: {amps:.0f}A of {NEC.OPTIONAL_DWELLING} feeder "

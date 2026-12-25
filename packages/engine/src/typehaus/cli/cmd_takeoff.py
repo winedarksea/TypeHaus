@@ -308,14 +308,17 @@ def _takeoff(house: Path | None, as_json: bool, summary: bool, csv: Path | None,
         console.print(f"[bold]Panel schedule[/bold]  ({len(payload['panel_schedule'])} circuits; "
                       f"demand {load['demand_amps']}A of {load['service_amps']}A service, "
                       f"{load['panel_rating_amps']}A panel"
-                      + ("" if load["within_service"] else " — [red]OVER[/red]") + ")")
+                      + ("" if load["within_service"] else " — [red]OVER[/red]")
+                      + (f"; {len(load['unstated_circuits'])} loads not stated, so not in it"
+                         if load["unstated_circuits"] else "") + ")")
         for row in payload["panel_schedule"]:
             flags = "".join((" GFCI" if row["gfci"] else "",
                              f" {row['backup_tier'].upper()}" if row["backup_tier"]
                              else "",
                              " SOURCE" if row["source"] else ""))
+            va = f"{row['connected_va']:>7,.0f} VA" if row["load_stated"] else "not stated"
             console.print(f"  {row['circuit']:<16} {row['breaker_amps']:>3}A/{row['poles']}p "
-                          f"{row['connected_va']:>7,.0f} VA{flags} — {row['description']}")
+                          f"{va}{flags} — {row['description']}")
     if payload["conduit"]:
         console.print("[bold]Conduit (EMT trunks)[/bold]")
         for item in payload["conduit"]:

@@ -33,9 +33,7 @@ BACKUP, WIRE = "electrical.backup_inverter", "electrical.wire_sizes"
 LOADS, MACHINES = "electrical.loads", "electrical.heat_pump_circuit"
 MAIN = "electrical.main_breaker"
 _RECEPTACLES = frozenset({"receptacle", "gfci", "receptacle_240"})
-_OUTLETS = _RECEPTACLES - {"receptacle_240"}
 GENERAL, NOT_STATED = "General", "Not stated"
-_GENERAL_BUCKETS = frozenset({"general", "small_appliance", "laundry"})
 _HEATING = frozenset({"heat_pump", "resistance_heat"})
 _TIER = {"always_on": "ON BACKUP", "surplus": "ON BACKUP, SHEDS FIRST"}
 
@@ -153,7 +151,8 @@ def _panel(model: ResolvedModel, tag: str, letter: str, names) -> ScheduleTable:
 
 def load_words(model: ResolvedModel, circuit, connected_va) -> str:
     """The VA cell: the load; else why there is none, or that the house does not state it."""
-    from typehaus.takeoff.service_load import circuit_bucket, circuit_consumers
+    from typehaus.takeoff.service_load import circuit_consumers
+    from typehaus.takeoff.unstated_loads import load_unstated
 
     if connected_va:
         return f"{connected_va:,.0f}"
@@ -164,13 +163,9 @@ def load_words(model: ResolvedModel, circuit, connected_va) -> str:
         return f"Panel {fed[0]}"
     if circuit.source or circuit.spd or circuit.load_va is not None:
         return DASH
-    if circuit_bucket(model, circuit, served) in _GENERAL_BUCKETS:
-        return GENERAL
-    kinds = [getattr(getattr(e, "kind", None), "value", "") for e in served]
-    outlets = kinds and all(kind in _OUTLETS for kind in kinds) and (
-        len(kinds) > 1 or "receptacle" in circuit.description.lower())
-    alarms = served and all(e.element_kind == "Alarm" for e in served)
-    return GENERAL if outlets or alarms else NOT_STATED
+    if load_unstated(model, circuit, served):
+        return NOT_STATED
+    return GENERAL if served else DASH
 
 
 def _panel_words(model: ResolvedModel, tag: str) -> str:
