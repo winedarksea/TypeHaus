@@ -8,7 +8,7 @@ roof-step drift triangle where one reaches the roof, and resolved downslope by s
 ``houses/catlin/notes/s5_snow_retention_review.md`` "Final clamp check".
 
 Graded: the clamps' aggregate allowable, at ideal equal sharing. Named and NOT graded:
-the rail's bending and end reactions, and the panel's attachment to the deck.
+the rail's bending and end reactions, the panel's attachment to the deck, unbalanced snow.
 """
 
 from __future__ import annotations
@@ -35,6 +35,8 @@ _SAME_PLANE_FT = 0.01
 _UNGRADED = ("ColorGard rail bending and end reactions (unequal clamp sharing) and the "
              "panel attachment to the deck are not graded: missing inputs (S-5! rail "
              "allowables, the panel maker's clip/fastener drag values)")
+#: Named and not added, as the truss criteria sheet and ``notes/canopy_truss_criteria.md`` do.
+_UNBALANCED = ". The unbalanced case on a pitched roof (ASCE 7-16 Section 7.6.1) is not added"
 
 
 @dataclass(frozen=True)
@@ -184,7 +186,8 @@ def _grade(ctx: CheckContext, connector: Connector) -> Finding | None:
         f"{connector.tag}: {loaded}45-degree wedge{reach} carries {vertical:,.0f} lb "
         f"({drift.balanced_psf:g} psf balanced{snow}); downslope drag {demand:,.0f} lbf "
         f"against {count} {datum.clamp_model} x {datum.allowable_lbf:g} lbf = {capacity:,.0f} lbf "
-        f"({datum.panel}), d/c {ratio:.3f} at ideal sharing. {_UNGRADED}",
+        f"({datum.panel}), d/c {ratio:.3f} at ideal sharing. {_UNGRADED}"
+        f"{'' if roof.form == 'shed' else _UNBALANCED}",
         tags, Result.PASS if ratio <= 1.0 else Result.FAIL,
         fix_hint=None if ratio <= 1.0 else
         "lengthen the rail onto more seams or add a second row upslope",
