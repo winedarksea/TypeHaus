@@ -18,7 +18,8 @@ class CalculationReportCache:
         self._key: tuple[str, ...] | None = None
         self._payload: dict | None = None
 
-    def get(self, ctx: CheckContext, revision: str, house: str) -> dict:
+    def get(self, ctx: CheckContext, revision: str, house: str,
+            house_notes: frozenset[str] | None = None) -> dict:
         generated = generation_date()
         key = (revision, house, repr(ctx.preferences), repr(ctx.engineering_register), generated)
         # This lock only guards report computation; editors can adopt a newer model
@@ -26,18 +27,21 @@ class CalculationReportCache:
         with self._lock:
             if self._key == key and self._payload is not None:
                 return self._payload
-            payload = calculation_report(ctx, revision, house, generated=generated)
+            payload = calculation_report(ctx, revision, house, generated=generated,
+                                        house_notes=house_notes)
             self._key, self._payload = key, payload
             return payload
 
 
 def calculation_report(
     ctx: CheckContext, revision: str, house: str, *, generated: str | None = None,
+    house_notes: frozenset[str] | None = None,
 ) -> dict:
     report = run_checks(ctx)
     item_ids = engineering_item_ids(ctx.engineering, report.findings)
     inputs = PackageInputs(
-        house=house, model=ctx.model, item_ids=item_ids, results=ctx.engineering,
+        house=house, house_notes=house_notes, model=ctx.model, item_ids=item_ids,
+        results=ctx.engineering,
         register=ctx.engineering_register, generated=generated or generation_date(),
         engine_version=engine_version(), profile_name=ctx.profile.name,
         checklist=evaluate_permit_checklist(report, ctx.profile), model_revision=revision,

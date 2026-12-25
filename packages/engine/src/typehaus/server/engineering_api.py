@@ -24,4 +24,5 @@ def register_engineering_routes(app: Any, state: Any) -> None:
                     state.model, state._resolve_findings, state.house_dir)
             except (OSError, ValueError) as exc:
                 return JSONResponse({"error": str(exc)}, status_code=422)
-        return JSONResponse(reports.get(ctx, revision, state.house_dir.name))
+        notes = frozenset(p.name for p in (state.house_dir / "notes").glob("*.md"))
+        return JSONResponse(reports.get(ctx, revision, state.house_dir.name, notes))

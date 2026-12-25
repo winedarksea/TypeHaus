@@ -113,6 +113,17 @@ class Oracle:
     def __str__(self) -> str:
         return f"{self.note} {self.section}".rstrip()
 
+    def shipped(self, house_notes: frozenset[str] | None) -> bool:
+        """Whether the note is in this house's ``notes/``; ``None`` (not looked) says yes."""
+        return house_notes is None or self.note in house_notes
+
+    def label(self, house_notes: frozenset[str] | None) -> str:
+        """The note, or what verified the arithmetic where the house does not hold it."""
+        if self.shipped(house_notes):
+            return str(self)
+        return (f"engine verification ({self.test or self.note}; reference building, note "
+                "not in this package)")
+
 
 @dataclass(frozen=True)
 class Quantity:

@@ -211,12 +211,14 @@ def _open_inputs(records: Sequence[EngineeringRecord]) -> str:
         marker=f"**{len(rows)} open input(s)**")
 
 
-def _oracle(records: Sequence[EngineeringRecord]) -> str:
+def _oracle(records: Sequence[EngineeringRecord],
+            house_notes: frozenset[str] | None) -> str:
     """The notes only: the tests that re-derive them are not in the bundle (review E-17)."""
     rows = []
     for record in records:
         for oracle in record.oracle:
-            row = [oracle.note, oracle.section or "whole note"]
+            row = ([oracle.note, oracle.section or "whole note"]
+                   if oracle.shipped(house_notes) else [oracle.label(house_notes), "—"])
             if row not in rows:
                 rows.append(row)
     if not rows:
@@ -324,7 +326,8 @@ def _header(kind: str, records: Sequence[EngineeringRecord], register: Engineeri
 
 def render_family(kind: str, records: Sequence[EngineeringRecord],
                   register: EngineeringRegister, *, generated: str, house: str,
-                  design_method: str = "") -> str:
+                  design_method: str = "",
+                  house_notes: frozenset[str] | None = None) -> str:
     """One design family as one calculation. ``records`` must all share ``kind``."""
     assert records and all(record.kind == kind for record in records)
     worst = governing_member(records)
@@ -358,7 +361,7 @@ def render_family(kind: str, records: Sequence[EngineeringRecord],
         heading("8. Open inputs", 2),
         _open_inputs(records),
         heading("9. Independent check", 2),
-        _oracle(records),
+        _oracle(records, house_notes),
         heading("10. What this calculation does not cover", 2),
         _exclusions(records, assumptions),
         _fingerprints(records),
@@ -373,7 +376,7 @@ def _fingerprints(records: Sequence[EngineeringRecord]) -> str:
     return "_Fingerprints for the seal form:_ " + ", ".join(parts) + "."
 
 
-def render_conventions(*, house: str) -> str:
+def render_conventions(*, house: str, engine_verified: bool = False) -> str:
     """How every family calculation reads, and what none of them covers — said once."""
     return document(
         heading(f"Reading the calculations — {house}"),
@@ -429,4 +432,7 @@ def render_conventions(*, house: str) -> str:
         "drawings and the published sources. A note cites the program's code only to name "
         "what it oracles; its arithmetic does not come from the code. A test re-derives the "
         "note's numbers, so a calculation drifting from its note is caught.",
+        *(["A line reading 'engine verification' names a test run on a reference building; "
+           "its note is not part of this package and its numbers are not this house's."]
+          if engine_verified else []),
     )

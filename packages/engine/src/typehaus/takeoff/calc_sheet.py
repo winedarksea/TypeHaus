@@ -181,7 +181,8 @@ def _result(record: EngineeringRecord) -> str:
     return line
 
 
-def _independent_check(record: EngineeringRecord) -> str:
+def _independent_check(record: EngineeringRecord,
+                       house_notes: frozenset[str] | None) -> str:
     """Who checked this arithmetic other than the code that produced it.
 
     The rule from the root ``CLAUDE.md`` — "a calc that only agrees with itself is not
@@ -195,7 +196,8 @@ def _independent_check(record: EngineeringRecord) -> str:
             "below has been reproduced outside the code that produced it — treat every "
             "number on this sheet as unverified.",
             marker="**Unverified**")
-    rows = [[oracle.note, oracle.section or "whole note", oracle.test or "—"]
+    rows = [[oracle.note if oracle.shipped(house_notes) else oracle.label(house_notes),
+             oracle.section or "whole note", oracle.test or "—"]
             for oracle in record.oracle]
     return table(["Note (houses/<house>/notes/)", "Section", "Test that reproduces it"],
                  rows) + (
@@ -204,7 +206,8 @@ def _independent_check(record: EngineeringRecord) -> str:
 
 
 def render_sheet(record: EngineeringRecord, register: EngineeringRegister, *,
-                 generated: str, house: str) -> str:
+                 generated: str, house: str,
+                 house_notes: frozenset[str] | None = None) -> str:
     """The whole sheet for one item."""
     seal, _signoff = _seal_line(record, register)
     print_fingerprint = (fingerprint(record) if record.status is not Status.NO_CALC
@@ -252,7 +255,7 @@ def render_sheet(record: EngineeringRecord, register: EngineeringRegister, *,
     else:
         blocks += [heading("7. Open inputs", 2), "_None — every input the calculation "
                    "needs was available in the model._"]
-    blocks += [heading("8. Independent check", 2), _independent_check(record)]
+    blocks += [heading("8. Independent check", 2), _independent_check(record, house_notes)]
     blocks += [heading("9. What this sheet does not cover", 2), _exclusions(record)]
     return document(*blocks)
 
