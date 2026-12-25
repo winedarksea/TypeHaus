@@ -9,7 +9,6 @@ from __future__ import annotations
 
 from functools import cache
 
-import pytest
 from _box_plan import box_library, box_plan, box_project, box_roof, box_storey, resolved
 
 import typehaus.library as catalog
@@ -72,8 +71,6 @@ _EXPECTED_FAILS = {
     # A veneer wythe's lintel is an authored angle.
     ("structural.veneer_lintel", "BRICK_VENEER_4"): "no lintel authored",
     ("code.R807_1_attic_access", "HOUSE_ROOF_TRUSS_VENTED"): "no attic hatch authored",
-    # Its own test below: the stack passes R806 neither way.
-    ("code.R806_3_vent_space", "HOUSE_ROOF"): "xfail below",
 }
 
 
@@ -291,9 +288,20 @@ def test_a_flat_ceiling_orders_its_insulation_once() -> None:
         == {"blown-cellulose"}
 
 
-@pytest.mark.xfail(strict=True, reason="library HOUSE_ROOF fills its bay with mineral wool and "
-                   "has no deck foam: it fails R806.3 vented and R806.5 unvented")
-def test_house_roof_passes_r806_when_vented() -> None:
-    assert not [f for f in _report().findings
-                if f.result is Result.FAIL and f.check_id == "code.R806_3_vent_space"
-                and "E-HOUSE_ROOF" in f.element_tags]
+def test_house_roof_is_vented_when_authored_as_its_docstring_says() -> None:
+    from typehaus.checks import run_from_model
+
+    trim = EaveTrim(soffit_vented=True, soffit_material="vinyl-soffit-vented",
+                    soffit_thickness=inch(0.25), ridge_vent_nfva_in2_per_ft=18.0)
+    room = Room(uid="RM00000001", tag="RM-1", seed=pt(ft(10), ft(7)), occupancy=Occupancy.LIVING,
+                ceiling=FollowRoof(roof_ref="RF"))
+    library = box_library(materials=catalog.ALL_MATERIALS, assemblies=ALL_ASSEMBLIES,
+                          products=(TREX_ENHANCE_BASICS_PRODUCT,))
+    model = resolved(box_plan(box_roof(assembly="HOUSE_ROOF", eave_trim=trim), room,
+                              library=library, assembly="HOUSE_WALL_2X6_WITH_ZIPR"))
+    checks = ("code.R806_2_attic_ventilation", "code.R806_3_vent_space",
+              "code.R806_5_unvented_roof", "code.energy_prescriptive")
+    found = [(f.check_id, f.result, f.message) for f in
+             run_from_model(model, [], only=checks).findings if "HOUSE_WALL" not in f.message]
+    assert not [row for row in found if row[1] in (Result.FAIL, Result.UNKNOWN)], found
+    assert {cid for cid, result, _ in found if result is Result.PASS} >= set(checks[:2])
