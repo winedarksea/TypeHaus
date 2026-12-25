@@ -202,7 +202,7 @@ only above -40" as if buried. Now (`Wall.skin_overrun`, engine):
   allowance.
 - **Tread bed face (owner, 2026-12-25).** D-B-SUNKEN's 60 psi XPS tread bed stands proud of the
   coated curb; its open front face (3/4" x 61 13/16") takes the curb's Tuff II coat over mesh,
-  1/8", drawn and billed from `bed_face_coating_material_ref`
+  1/8", held behind the tread's drip nose (the bed course is cut back 1/8"), drawn and billed from `bed_face_coating_material_ref`
   (`plan/french_door_installations.py`), 5.15 LF.
 - **Still open (owner).** TB-SG-W1/E1 (the footing-level
   boards, y -6 to -4) top out flush with the rim slab, which runs over 1 1/4" of them at x 114

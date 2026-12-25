@@ -141,6 +141,9 @@ def test_foam_bed_nose_drips_onto_the_rim_slab(catlin_model_ro):
                if "foam-bed-face-coating" in r["description"])
     assert billed["item"] == coat.material_ref and billed["length_ft"] * 12 == pytest.approx(
         coat.span_m / _IN)
+    tread, = (s for s in doorway.exterior_placement.sections if s.name == "approach-tread")
+    nose = max(abs(x) for x, _ in tread.polygon_m)
+    assert max(abs(x) for x, _ in coat.polygon_m) == pytest.approx(nose)
     assert not any("names no outlet" in u for u in doorway.unknown)
 
 

@@ -56,12 +56,15 @@ def _add_foam_bed_tread(builder, spec, layout):
     # The host foam's top course, cut down and replaced in the rated foam under the sheet;
     # a plate takes its thickness off the course, so the course's underside holds.
     bottom = layout.pan_front + plate - spec.foam_course_depth.meters
+    # A face coat stops at the tread's nose, so drips clear it: the course is cut back for it.
+    coat = spec.bed_face_coating_thickness.meters if spec.bed_face_coating_material_ref else 0.0
+    front = layout.outlet - coat
     builder.section(
         "foam-bed-course",
         (
             (layout.end, bottom),
-            (layout.outlet, bottom),
-            (layout.outlet, layout.pan_front),
+            (front, bottom),
+            (front, layout.pan_front),
             (layout.end, layout.apron_back),
         ),
         spec.support_material_ref,
@@ -70,8 +73,7 @@ def _add_foam_bed_tread(builder, spec, layout):
     )
     if spec.bed_face_coating_material_ref is not None:
         builder.rectangle(
-            "foam-bed-face-coating", layout.outlet,
-            layout.outlet + spec.bed_face_coating_thickness.meters, bottom, layout.pan_front,
+            "foam-bed-face-coating", front, layout.outlet, bottom, layout.pan_front,
             spec.bed_face_coating_material_ref, "finish", span=layout.width)
 
 
