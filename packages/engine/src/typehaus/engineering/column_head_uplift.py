@@ -61,7 +61,6 @@ def sealed_deck_uplift(ctx: EngineeringContext, pier: Any, notes: list[str]
     from typehaus.model.floors import FloorSystem
     from typehaus.wind_tables import asd_solid_band_psf
 
-    post = ctx.plan.by_tag(pier.tag)
     deck = next((d for d in ctx.plan.all_elements() if isinstance(d, FloorSystem)
                  and d.service == "deck"
                  and any(pier.tag in (getattr(ctx.plan.by_tag(r), "bearing_refs", ()) or ())
@@ -72,7 +71,7 @@ def sealed_deck_uplift(ctx: EngineeringContext, pier: Any, notes: list[str]
             "NO UPLIFT ROW: this column carries no roof (roof tributary 0 ft2, computed) and "
             "its deck is an open-jointed walking surface, which ASCE 7-16 assigns no uplift.")
         return None
-    wind = deck_wind(ctx, deck, [post])
+    wind = deck_wind(ctx, deck)
     if wind is None:
         return None
     up = asd_solid_band_psf(wind.q_h_psf)
@@ -108,7 +107,7 @@ def sealed_deck_uplift(ctx: EngineeringContext, pier: Any, notes: list[str]
 
 def roof_q_h(ctx: EngineeringContext, tag: str) -> float | None:
     """q_h at the ridge of the roof(s) this column carries, the ``roof_moment`` datum."""
-    from typehaus.engineering.balcony_wind import ground_below_ft
+    from typehaus.engineering.ground import wind_ground_ft
     from typehaus.model.spatial import Roof
     from typehaus.model.structure import Beam, Post
     from typehaus.wind import velocity_pressure_psf, wind_basis
@@ -118,7 +117,6 @@ def roof_q_h(ctx: EngineeringContext, tag: str) -> float | None:
         return None
     standing = {e.tag for e in ctx.plan.all_elements()
                 if isinstance(e, Post) and e.supported_by == tag}
-    ground = ground_below_ft(ctx.plan)
     best = None
     for roof in ctx.model.roofs:
         element = ctx.plan.by_tag(roof.tag)
@@ -127,6 +125,7 @@ def roof_q_h(ctx: EngineeringContext, tag: str) -> float | None:
         beams = [b for b in (ctx.plan.by_tag(r) for r in element.bearing_refs)
                  if isinstance(b, Beam)]
         if any({tag, *standing} & set(b.bearing_refs or ()) for b in beams):
+            ground, _ = wind_ground_ft(ctx.model, roof.footprint)
             q_h = velocity_pressure_psf(basis, roof.ridge_z_m / 0.3048 - ground)
             best = q_h if best is None else max(best, q_h)
     return best

@@ -75,6 +75,7 @@ MATERIALS: tuple[Material, ...] = (
         # driven into a KDAT girt goes as G squared, so this is a structural input
         # and not a description.
         specific_gravity=0.55,
+        stress_grade="Southern Pine No. 2",
         source="SYP is the densest of the framing softwoods (SG ~0.55 green vs SPF "
         "~0.42), and R/inch falls as density rises, so it sits below the "
         "df-select-s4s 0.99-1.06 band; "
@@ -93,6 +94,7 @@ MATERIALS: tuple[Material, ...] = (
         color="#b3ad82",
         preservative_treated=True,
         specific_gravity=0.55,
+        stress_grade="Southern Pine No. 2",
         source="species values shared with kdat (SYP); drying after treatment "
         "changes neither R nor permeability in service",
     ),

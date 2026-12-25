@@ -193,8 +193,7 @@ def lowest_ground_ft(site, footprint: tuple[float, float, float, float] | None =
     of ``footprint`` (all of them when it is ``None``). z in ASCE 7's K_z is height above the
     ground *there*, and a sunken court shortens z if the grade is used instead — the wrong
     direction to be wrong in. A ``kind="structure"`` station (a court floor) counts: it is the
-    ground the court-facing wall stands on. The same rule as ``engineering/balcony_wind``'s
-    ``ground_below_ft``, less its reach past the site. No grade and no spots: the datum (0.0).
+    ground the court-facing wall stands on. No grade and no spots: the datum (0.0).
     """
     limit_m = ADJACENT_GROUND_FT * 0.3048
     candidates = []

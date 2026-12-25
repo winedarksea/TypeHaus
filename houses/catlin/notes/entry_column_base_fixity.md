@@ -934,6 +934,30 @@ landing pair 4.45' against 4.50' (0.99) — every column passes on the datum alo
 - **It does not reach a wall-borne column.** `column_base`'s scope is unchanged: a column on
   a foundation wall is `column_support/<wall>`, one question one item.
 
+## 10. 2026-12-25: the embedment starts at the ground beside the pad
+
+`d` is measured from the ground the pole stands in. §3 and §9 read `Site.grade` (-2'-10") at every
+column; soil a court, a walkout or a falling yard has taken away cannot push back. The datum is now
+the lowest finished ground over the pad or within 42" of it (`resolve/site_earth.
+local_grade_elevation_m`, the rule frost cover and burial already use), and the exposed length above
+it catches wind. For a pad bottom at z_b, `d = z_ground - z_b`.
+
+Worked on a yard at 0.0' with a court dug to -4.0' whose edge is 2' (24") off a pad bottoming at
+-6.0': the old reading is 6.0' of embedment, the new one 6.0 - 4.0 = **2.0'**. A pad 10' away from
+the same court keeps 6.0'. Reproduced by `tests/test_column_base_calcs.py`.
+
+The canopy pier pads read -3.000' (`PT-BW-PE`) and -3.333' (`PT-BW-PNE`): `north_entry_piers.md` §6c.
+
+**The cast canopy columns**, `canopy_garage_diaphragm.md` §13's V 379.1 lb and M 5,496 lb-ft, so the
+load stands 5,496 / 379.1 = 14.496' above the shaft base. Shaft alone, b 1.0', S1 150 psf/ft x d/3:
+
+```
+PT-BW-RE   shaft 10.1667 - 3.0000 = 7.167', h 14.496 - 7.167 = 7.329';  at d 6.33: S1 316.5, A 2.803
+           0.5 x 2.803 x (1 + sqrt(1 + 4.36 x 7.329 / 2.803)) = 6.33' vs 8.167'   0.78   (0.77 with the pad, §9)
+PT-BW-RNE  shaft 10.1667 - 3.3333 = 6.833', h 7.663';  at d 6.40: S1 320.0, A 2.773
+           0.5 x 2.773 x (1 + sqrt(1 + 4.36 x 7.663 / 2.773)) = 6.39' vs 7.833'   0.82   (0.81 with the pad)
+```
+
 ## Sources
 
 - IBC 2018 §1807.3.2.1, §1807.3.2.2 (Eq. 18-3, S3 at the FULL depth), §1806.2 Table,

@@ -32,7 +32,8 @@ from typehaus.engineering.wood_roof_post import EMIN_WET_PSI, FC_WET_PSI
 _M_PER_FT = 0.3048
 _IN_PER_M = 1.0 / 0.0254
 _TABLE_4B = "Table 4B SP No. 2"
-#: AWC NDS 2018 Supplement, Southern Pine No. 2: ``profile -> (Fc, E_min, wet C_M on Fc,
+#: AWC NDS 2018 Supplement, Southern Pine No. 2 (a band whose ``Material.stress_grade``
+#: is any other is reported by ``lateral_band.fc_perp_of``): ``profile -> (Fc, E_min, wet C_M on Fc,
 #: wet C_M on E_min, row)``. The slats stand in the weather. Table 4B's 2"-4" thick rows
 #: (2"-4" or 5"-6" wide) take its wet factors; Table 4D publishes the timbers' wet row
 #: outright, so a 6x6 takes none on top.
@@ -145,6 +146,7 @@ def band_for_wall(ctx: Any, wall: Any, roof_tag: str, shear_lb: float) -> SlatBa
 def slat_rows(ctx: Any, wall: Any, collector: Any, sb: SlatBand, states: list[LimitState],
               notes: list[str], missing: list[str], inputs: list[Quantity]) -> None:
     """The band's own rows (note §3b, §3f, §3g); the frame around it is ``lateral_band``'s."""
+    from typehaus.engineering.lateral_band import fc_perp_of
     from typehaus.hardware.catalog import (
         ROLE_KNEE_BRACE,
         ROLE_KNEE_BRACE_EQUAL_WIDTH,
@@ -165,6 +167,11 @@ def slat_rows(ctx: Any, wall: Any, collector: Any, sb: SlatBand, states: list[Li
         f"equally (mirror images, the same joints); the {sb.crossing} crossing mid-band, "
         f"where the verticals carry no shear, take a bay's half: {p:,.1f} lb a slat, tension "
         f"or compression.")
+    chords = [ctx.plan.by_tag(t) for t in wall.shear_panel.chord_refs]
+    members = [(el.tag, el.assembly), *((c.tag, c.assembly) for c in chords if c is not None)]
+    perps = [fc_perp_of(ctx, tag, assembly, missing) for tag, assembly in members]
+    if any(row is None for row in perps):
+        return  # every row below reads the band's own species, or the chords'
     role = ROLE_KNEE_BRACE_EQUAL_WIDTH if el.connectors_per_end == 2 else ROLE_KNEE_BRACE
     allow = allowable_for_model(el.connector, role=role)
     wet = _KBS1Z_WET_DFSP.get(role) if el.connector == "KBS1Z" else None
@@ -187,7 +194,7 @@ def slat_rows(ctx: Any, wall: Any, collector: Any, sb: SlatBand, states: list[Li
                                 if wet is not None else allow.citation.split(';')[0])))
     _slat_buckling(el, lay, p, states, missing, sb)
     if el.corner_to_corner:
-        _corner_bearing(el, lay, sb, states, missing)
+        _corner_bearing(el, lay, sb, states, min(perps, key=lambda v: v[0] * v[1]))
     _centre_post(el, lay, sb, states, missing)
     _plate_screws(el, collector, wall, sb, states, missing)
     notes.append(
@@ -250,16 +257,16 @@ def _slat_buckling(el, lay, p, states, missing, sb) -> None:
                                  emin_cm, row)))
 
 
-def _corner_bearing(el, lay, sb, states, missing) -> None:
+def _corner_bearing(el, lay, sb, states, perp: tuple[float, float]) -> None:
     """A compression diagonal bears on both members its clipped end is cut against. Each
     face is graded on the whole component square to it (note §3, 2026-10-26)."""
-    from typehaus.engineering.lateral_band import POST_FC_PERP_CM, POST_FC_PERP_PSI
     from typehaus.resolve.framing.profiles import cross_section
 
     if el.slat not in SLAT_DESIGN_VALUES:
         return  # _slat_buckling names the gap
     fc_star = SLAT_DESIGN_VALUES[el.slat][0] * SLAT_DESIGN_VALUES[el.slat][2] * CD_WIND
-    fc_perp = POST_FC_PERP_PSI * POST_FC_PERP_CM
+    fc_perp_psi, wet_cm = perp
+    fc_perp = fc_perp_psi * wet_cm
     slope = lay.braces(0)[0].slope
     theta = math.atan(slope)
     face_in = cross_section(el.slat).width_m * _IN_PER_M
@@ -277,8 +284,8 @@ def _corner_bearing(el, lay, sb, states, missing) -> None:
             f"{force:,.2f} lb over {contact_in:.3f}\" x {depth_in:g}\" = {area:.2f} in2; "
             f"NDS §3.10.3 Hankinson on the brace at {math.degrees(grain):.3f}° to its grain, "
             f"Fc* {fc_star:g} and Fc-perp {fc_perp:g}: {f_theta:.1f} psi; the {label} across "
-            f"its grain, Table 4D SP No. 2 timbers Fc-perp {POST_FC_PERP_PSI:g} x wet "
-            f"{POST_FC_PERP_CM}", **BW.cw(BW.WIND_ASD),
+            f"its grain, Table 4D SP No. 2 timbers Fc-perp {fc_perp_psi:g} x wet "
+            f"{wet_cm}", **BW.cw(BW.WIND_ASD),
             working=BW.clipped_bearing(sb, label, force, contact_in, depth_in,
                                        math.degrees(grain), fc_star, fc_perp, f_theta,
                                        min(f_theta, fc_perp))))

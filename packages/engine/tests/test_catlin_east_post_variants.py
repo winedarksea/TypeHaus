@@ -18,8 +18,8 @@ from _helpers import east_variant_house
 
 pytestmark = [pytest.mark.slow, pytest.mark.catlin]
 
-# The four landing piers and the pinned piers under the east posts are footing piers, graded
-# prescriptively (decision 16): no register item in any variant.
+# The four landing piers and the pinned 14" piers under the east posts are footing piers, graded
+# prescriptively (decision 16). Steel's 12" piers stand past 3 diameters: deck_post items.
 _COMMON = {
     "deck_tie/FS-BW-FLOOR", "lateral_system/RF-BW-CANOPY", "rafter/RF-BW-CANOPY",
     "roof_beam/BM-BW-RE", "roof_beam/BM-BW-RW",
@@ -30,7 +30,8 @@ _COMMON = {
 
 #: ``variant -> the north entry's engineering items``, per the note's §5-§7.
 EXPECTED = {
-    "steel": _COMMON | {"steel_post/PT-BW-RE", "steel_post/PT-BW-RNE"},
+    "steel": _COMMON | {"steel_post/PT-BW-RE", "steel_post/PT-BW-RNE",
+                        "deck_post/PT-BW-PE", "deck_post/PT-BW-PNE"},
     "kdat": _COMMON | {"wood_roof_post/PT-BW-RE", "wood_roof_post/PT-BW-RNE"},
     "cast": _COMMON | {
         "base_rotation/PT-BW-RE", "base_rotation/PT-BW-RNE",
@@ -79,6 +80,11 @@ def test_every_north_entry_item_is_graded(variant) -> None:
         if item == "lateral_system/RF-BW-CANOPY":
             assert record.status is Status.OK, f"{name}: {record.summary}"
             assert not record.missing
+            continue
+        if name == "steel" and item.startswith("deck_post/"):
+            # A 12" pier under a pinned steel post: nothing holds its head, so k is not known.
+            assert record.status is Status.INCOMPLETE
+            assert "what holds the head" in record.missing[0]
             continue
         assert record.status is Status.OK, f"{name}: {item} is {record.status}: {record.summary}"
 

@@ -177,7 +177,7 @@ def _lateral_column_loads(ctx: Any, scope: Any, graph: Any, loads: LoadSet) -> N
         item = next((i for i in scope.items_for(pier.tag) if i.startswith("deck_post/")),
                     f"deck_post/{pier.tag}")
         height_ft = pier.height_in / 12.0
-        axis = "GX" if pier.moment_basis.startswith("E-W") else "GY"
+        axis = "GX" if pier.wind_axis == "x" else "GY"
         if pier.wind_base_moment_lb_ft:
             loads.case(LoadCaseKind.WIND, _CASE_TEXT[LoadCaseKind.WIND])
             _wind_on_column(pier, item, node, axis, height_ft, graph, loads)

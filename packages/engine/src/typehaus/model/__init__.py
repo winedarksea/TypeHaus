@@ -225,6 +225,7 @@ from typehaus.model.placeables import (
     WallAttachment,
 )
 from typehaus.model.plan import Library, PlanModel
+from typehaus.model.post_joints import BoltedSaddle, CastInAnchor
 from typehaus.model.product import Product
 from typehaus.model.project import Building, Project, Site, Storey
 from typehaus.model.published_cladding import PublishedCladdingLoad
@@ -456,7 +457,8 @@ for _name, _obj in (
     ("SpecifiedReaction", SpecifiedReaction), ("TrussAppliedLoad", TrussAppliedLoad),
     ("TrussOrder", TrussOrder), ("PanelEdgeBlocking", PanelEdgeBlocking),
     ("HeadConnector", HeadConnector), ("InServiceMoisture", InServiceMoisture),
-    ("ColumnTop", ColumnTop), ("ColumnReveal", ColumnReveal), ("Library", Library),
+    ("ColumnTop", ColumnTop), ("ColumnReveal", ColumnReveal), ("CastInAnchor", CastInAnchor),
+    ("BoltedSaddle", BoltedSaddle), ("Library", Library),
     ("PlanModel", PlanModel), ("BookcaseDoorSpec", BookcaseDoorSpec), ("Footprint2D", Footprint2D),
     ("CountertopHole", CountertopHole), ("ClearanceZone", ClearanceZone),
     ("ServicePort", ServicePort), ("ShowerAssemblySpec", ShowerAssemblySpec),
@@ -546,6 +548,7 @@ __all__ = [
     "DiaphragmSpec", "DiaphragmDelivery", "ReceivingLine", "HeadConnector", "CollectorBlocking",
     "JointNailing", "PanelEdgeBlocking", "SpecifiedReaction", "TrussAppliedLoad", "TrussOrder",
     "InServiceMoisture", "ColumnTop", "ColumnReveal", "DrainTrapSetout", "AirHandlerLimits",
+    "CastInAnchor", "BoltedSaddle",
     "Embed", "outside_of", "inside_of", "layers", "from_node", "centered",
     "in_slab", "under_subfloor",
     "PipeRun", "PipeAccessory", "DrainCleanout", "SleevePenetration", "DuctRun", "DuctDrain",

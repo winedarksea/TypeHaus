@@ -239,10 +239,28 @@ def local_grade_elevation_m(
             continue
         if here.distance(polygon) <= reach_m + 1e-9:
             lowest, governing = top_m, tag
-    station = nearest_grade_station(model, here) if stations else None
-    if station is not None and station[1] < lowest:
-        governing, lowest = station
+    # The nearest station however far, and every one in reach: a nearer, higher one inside the
+    # outline does not hide a lower one just off its edge.
+    for station in ((nearest_grade_station(model, here), *(
+            (label, z) for label, z, away in _lowered_stations(model, here)
+            if away <= reach_m + 1e-9)) if stations else ()):
+        if station is not None and station[1] < lowest:
+            governing, lowest = station
     return lowest, governing
+
+
+def _lowered_stations(model: ResolvedModel, here: Any) -> list[tuple[str, float, float]]:
+    """``(label, elevation, distance from here)`` of each grade station below ``Site.grade``."""
+    from shapely.geometry import Point
+
+    grade = site_grade_elevation_m(model)
+    out = []
+    for index, spot in enumerate(model.plan.project.site.spot_elevations):
+        if spot.kind == "grade" and spot.elevation.meters < grade:
+            x_ft, y_ft = (value / 0.3048 for value in spot.position.xy_m)
+            out.append((f"grade station {index} at ({x_ft:.1f}', {y_ft:.1f}')",
+                        spot.elevation.meters, here.distance(Point(spot.position.xy_m))))
+    return out
 
 
 def nearest_grade_station(model: ResolvedModel, here: Any) -> tuple[str, float] | None:
@@ -271,23 +289,8 @@ def nearest_grade_station(model: ResolvedModel, here: Any) -> tuple[str, float] 
     input and an interpolator built on design elevations is thrown away. These remain
     design elevations off the main-floor datum, not shots off a benchmark.
     """
-    from shapely.geometry import Point
-
-    grade = site_grade_elevation_m(model)
-    best: tuple[str, float] | None = None
-    best_distance = None
-    for index, spot in enumerate(model.plan.project.site.spot_elevations):
-        if spot.kind != "grade":
-            continue
-        elevation = spot.elevation.meters
-        if elevation >= grade:
-            continue  # never raise a local grade above the global plane
-        distance = here.distance(Point(spot.position.xy_m))
-        if best_distance is None or distance < best_distance:
-            x_ft, y_ft = (value / 0.3048 for value in spot.position.xy_m)
-            best_distance = distance
-            best = (f"grade station {index} at ({x_ft:.1f}', {y_ft:.1f}')", elevation)
-    return best
+    nearest = min(_lowered_stations(model, here), key=lambda s: s[2], default=None)
+    return None if nearest is None else nearest[:2]
 
 
 # --- the directional grade strip ---------------------------------------------------------

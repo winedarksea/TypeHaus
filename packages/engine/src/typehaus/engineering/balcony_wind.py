@@ -29,6 +29,7 @@ import math
 from dataclasses import dataclass
 from typing import TYPE_CHECKING, Any
 
+from typehaus.engineering.deck_edge import WallGuard
 from typehaus.model.structure import Post
 from typehaus.wind import ASD_WIND_FACTOR
 from typehaus.wind_tables import GUST_EFFECT_RIGID
@@ -192,88 +193,11 @@ def member_depth_ft(plan: PlanModel, tag: str) -> float | None:
         return None
 
 
-def ground_below_ft(plan: PlanModel) -> float:
-    """The elevation of the ground under this structure, in the project frame.
-
-    The sunken garden floor, not the site grade: this deck stands over an excavation, and
-    z in ASCE 7's K_z is height above the ground *there*. Taking the site grade would shorten
-    z by six feet and understate q_h, which is the wrong direction to be wrong in.
-    """
-    site = plan.project.site
-    candidates = [ft(spot.elevation) for spot in site.spot_elevations]
-    if site.grade is not None:
-        candidates.append(ft(site.grade))
-    return min(candidates) if candidates else 0.0
-
-
 #: Points a candidate's ``path`` needs before :func:`nearest` will consider it, by element
 #: kind. The default of 3 rejects a two-point run as a drip/flashing edge; a ``Railing`` is
 #: exempt because a guard is routinely one straight leg (see :func:`nearest`).
 _MIN_PATH_POINTS = {"Railing": 2}
 
-
-def nearest(plan: PlanModel, anchors: Any, kind: type, storey: str | None = None) -> Any:
-    """The element of ``kind`` whose plan path actually belongs to this structure.
-
-    A whole-plan ``next(... isinstance(e, kind) ...)`` is wrong and quietly so: catlin has
-    thirteen ``Railing`` elements, and the first one found is a stair-head guard on the main
-    floor. Reading its base elevation as the balcony's top put the appurtenance height at
-    12.8' instead of 23.0' and understated q_h by 12 %. Nothing about the finding text would
-    have looked wrong. So the element is chosen by proximity to the ``anchors`` it is
-    supposed to describe, which is the only relationship that holds when the plan grows.
-
-    **``storey`` is what stops proximity from being the only relationship**, and it is not a
-    refinement — it is a correctness fix. Plan-centroid distance cannot tell a guard one
-    storey up from a guard directly under it, and on 2026-09-03 it stopped trying: opening a
-    3'-0" doorway in ``RL-SG-PORCH``'s east leg for the porch stair moved that guard's path
-    centroid 9" south, close enough to the balcony's cast columns to beat ``RL-SG-BALCONY``
-    by 8". The porch guard's base is +0'-1" and the balcony's is +10'-0", so q_h fell 11 %
-    and every corner column's base moment with it — a change of *demand* caused by shortening
-    an unrelated railing. Filed on the structure's own storey, the two cannot be confused.
-
-    The filter is not applied when it would return nothing: a house that files its guards on
-    a storey other than its deck's still gets the historical proximity answer rather than a
-    silent ``None`` that reads as "no guard here".
-
-    ** A GUARD MAY BE ONE STRAIGHT LEG, AND THE THREE-POINT GATE USED TO DENY IT. ** The
-    ``len(path) < 3`` rule below is written for a ``Fascia`` — a two-point run there really is
-    a drip or a flashing edge rather than the outline of a structure. A ``Railing`` is not
-    that: eleven of catlin's thirteen guards are single straight runs, and only
-    ``RL-SG-PORCH`` and ``RL-SG-BALCONY`` turn a corner.
-    #
-    Applying the gate to a Railing had a consequence that stayed hidden while every structure
-    shared the house's storey keys: the north entry's landing piers took their base moment
-    from ``RL-SG-PORCH``, the court porch guard forty feet away, because it was the
-    ONLY railing filed on ``main`` that cleared three points. Its base is +0'-1" where the
-    entry's is -2'-10", so the demand those four piers were graded on described a different
-    structure at a different elevation. Giving the entry its own building made the borrowing
-    visible — the entry's own guards are two-point runs, so the gate left it with no guard at
-    all and the piers silently published axial-only, dropping the state that governed them.
-    Neither answer was right; the gate is what was wrong.
-    """
-    xs = [a.position.xy_m[0] for a in anchors]
-    ys = [a.position.xy_m[1] for a in anchors]
-    cx, cy = (sum(xs) / len(xs), sum(ys) / len(ys))
-    on_storey = ({id(e) for e in plan.storey_elements(storey) if isinstance(e, kind)}
-                 if storey is not None else set())
-    best, best_d = None, None
-    for element in plan.all_elements():
-        if not isinstance(element, kind):
-            continue
-        if on_storey and id(element) not in on_storey:
-            continue
-        # A two-point run is a drip or a flashing edge rather than a plan outline — for a
-        # Fascia. For a Railing it is the ordinary case, and a guard is still a guard when it
-        # does not turn a corner. See the block in the docstring.
-        path = getattr(element, "path", ())
-        if len(path) < _MIN_PATH_POINTS.get(kind.__name__, 3):
-            continue
-        px = sum(p.xy_m[0] for p in path) / len(path)
-        py = sum(p.xy_m[1] for p in path) / len(path)
-        distance = math.dist((px, py), (cx, cy))
-        if best_d is None or distance < best_d:
-            best, best_d = element, distance
-    return best
 
 # --- what stands on the deck and was left out of the bands above (review B-06) ------------
 
@@ -283,6 +207,11 @@ def guard_band(plan: PlanModel, axis: str, guard: Any) -> Band | None:
     at the same C_f ceiling as every other band; the guard's centroid is the lever."""
     if guard is None or len(guard.path) < 2:
         return None
+    if isinstance(guard, WallGuard):
+        length = abs(guard.path[-1].xy_m[0 if axis == "y" else 1]
+                     - guard.path[0].xy_m[0 if axis == "y" else 1]) / _FT
+        return Band(f"{guard.tag} guard wall", ft(guard.height), length, guard.tag) \
+            if length > 1e-6 else None
     index = 0 if axis == "y" else 1     # wind along y meets a leg's E-W extent
     legs = [(a, b) for a, b in zip(guard.path, guard.path[1:], strict=False)
             if abs(b.xy_m[index] - a.xy_m[index]) > 1e-6]

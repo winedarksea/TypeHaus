@@ -481,7 +481,15 @@ def test_corner_band_grades_as_an_interpolated_open_knee() -> None:
     assert band.slat_lb == pytest.approx(745.6061, abs=1e-3)
     assert band.vertical_per_end_lb == pytest.approx(535.1499, abs=1e-3)
     states, notes, missing, inputs = [], [], [], []
-    slat_rows(None, SimpleNamespace(tag="W"), SimpleNamespace(tag="HEADER"),
+    # The rows are Southern Pine's, so the band's assembly has to name it.
+    kdat = SimpleNamespace(layers=(SimpleNamespace(material_ref="kdat"),),
+                           structure_index=lambda: 0)
+    ctx = SimpleNamespace(plan=SimpleNamespace(
+        library=SimpleNamespace(
+            resolve_assembly=lambda tag: kdat,
+            material=lambda ref: SimpleNamespace(stress_grade="Southern Pine No. 2"))))
+    wall = SimpleNamespace(tag="W", shear_panel=SimpleNamespace(chord_refs=()))
+    slat_rows(ctx, wall, SimpleNamespace(tag="HEADER"),
               band, states, notes, missing, inputs)
     assert not missing
     rows = {s.name.removeprefix(f"{element.tag} "): s for s in states}

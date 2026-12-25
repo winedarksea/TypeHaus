@@ -55,6 +55,11 @@ class BaseCase:
     #: The plan axis the governing moment acts ALONG, so ``column_base`` grades a rectangular
     #: pad on the dimension that resists it; ``None`` takes its least one.
     axis: str | None = None
+    #: The plan axis the wind moment above was built on, a deck's or a roof's.
+    wind_axis: str | None = None
+    #: How many cast columns that wind was divided among in full; ``None`` where other lines
+    #: share it or the case states no count.
+    shear_takers: int | None = None
     #: A deck's wind by band, as ``pier_basis._Pier`` fields.
     parts: dict[str, float] = field(default_factory=dict)
 
@@ -155,6 +160,7 @@ def _roof_frames(ctx: EngineeringContext) -> RoofFrames:
 
     ** NO GUARD CASE. ** A roof header is not a guard, so the guard moment is 0.0.
     """
+    from typehaus.engineering.ground import column_ground_ft
     from typehaus.engineering.pier_basis import knee_braced
     from typehaus.engineering.roof_lateral import (
         bearing_beams,
@@ -193,7 +199,10 @@ def _roof_frames(ctx: EngineeringContext) -> RoofFrames:
             continue
 
         q_h = wind.q_h_psf
-        drag_bands = column_drag_bands(posts, columns, roof, wind.grade_ft)
+        # One ground for the frame, the lowest at any of its columns: the drag is averaged.
+        drag_bands = column_drag_bands(posts, columns, roof, min(
+            at[0] if (at := column_ground_ft(ctx, tag)) else wind.ground_ft
+            for tag in columns))
         exposed_ft = max((b.depth_ft for b in drag_bands), default=0.0)
 
         # ** TWO SHEARS AT TWO LEVER ARMS, NOT ONE AT THE WORSE OF THEM. ** The roof and
@@ -243,7 +252,8 @@ def _roof_frames(ctx: EngineeringContext) -> RoofFrames:
             case = max(here, key=lambda c: c.moment_lb_ft)
             arm = case.moment_lb_ft / case.shear_lb if case.shear_lb > 0.0 else 0.0
             out[tag] = BaseCase(case.moment_lb_ft, 0.0, case.basis, (case.shear_lb, arm),
-                                case.axis)
+                                case.axis, wind_axis=case.axis,
+                                shear_takers=None if case.axis in frames else len(shafts))
     return RoofFrames(out, distributions)
 
 
@@ -271,6 +281,7 @@ def _pinned_piers(ctx: EngineeringContext, posts: dict[str, Any],
     (``roof_lateral.PinnedPost``) and the pier adds its own drag over the length it stands
     out of grade, both as a cantilever off its pad top. No guard case.
     """
+    from typehaus.engineering.ground import column_ground_ft
     from typehaus.engineering.pier_basis import _round_size
     from typehaus.model.structure import Pad
     from typehaus.resolve.assembly_material import structure_is_concrete
@@ -288,7 +299,8 @@ def _pinned_piers(ctx: EngineeringContext, posts: dict[str, Any],
             continue
         height_ft = pier.height.inches / 12.0
         top_ft = (pad.bottom_elevation.inches + pad.thickness.inches) / 12.0 + height_ft
-        exposed_ft = min(max(top_ft - wind.grade_ft, 0.0), height_ft)
+        at = column_ground_ft(ctx, pier.tag)
+        exposed_ft = min(max(top_ft - (at[0] if at else wind.ground_ft), 0.0), height_ft)
         pier_drag = wind.pressure_psf * size[0] / 12.0 * exposed_ft
         shear = post.base_lb + pier_drag
         moment = post.base_lb * height_ft + pier_drag * (height_ft - exposed_ft / 2.0)

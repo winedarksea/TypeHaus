@@ -80,6 +80,7 @@ def _retired_centre_column(tag: str, carried_dead_lb: float):
               BarSpec(role="ties", bar=3, spacing=inch(10.0))),
         cover=inch(2.0), lap_class="B")
     return _Pier(
+        head_held_by="the braced bays of note §4e",
         tag=tag, diameter_in=12.0, round_section=True, height_in=128.1875,
         tributary_ft2=70.84 + 48.33, carried_dead_lb=carried_dead_lb,
         footing_tag=None, shared_wall_footing=False, lateral_system=False,

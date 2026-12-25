@@ -16,6 +16,7 @@ rather than a spec of its own.
 
 from __future__ import annotations
 
+import math
 from typing import Any
 
 from typehaus.model.assembly import ConcreteSpec
@@ -60,6 +61,15 @@ def cover_in(spec: ConcreteSpec | None) -> float | None:
 def fc_psi(spec: ConcreteSpec | None) -> float | None:
     """``spec``'s specified f'c, or ``None`` where there is no spec at all."""
     return None if spec is None else float(spec.fc_psi)
+
+
+#: ACI 318-19 §19.2.2.1, normalweight concrete: Ec = 57,000 sqrt(f'c), psi.
+EC_PER_ROOT_FC = 57_000.0
+
+
+def concrete_ec_psi(fc: float) -> float:
+    """The modulus of elasticity of normalweight concrete at ``fc`` psi, in psi."""
+    return EC_PER_ROOT_FC * math.sqrt(fc)
 
 
 def cover_for(plan: Any, element: Any) -> tuple[float | None, str | None]:

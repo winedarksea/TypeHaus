@@ -26,8 +26,9 @@ from typehaus.model.registry import constructor_names
 _WORKED = {
     # Every north-entry column cast one 3/4" pack low, 2026-10-31 (addendum 2026-10-31b): the
     # head 3/4" nearer grade, the shafts 3/4" shorter. GW's soft end closes at 1/δ 0.0076.
-    "PT-BW-RE": (1.2988, 1.9309, Status.OK),
-    "PT-BW-RNE": (1.2892, 1.8486, Status.OK),
+    # 2026-12-25: embedded from the ground beside each pad.
+    "PT-BW-RE": (1.3117, 2.0504, Status.OK),
+    "PT-BW-RNE": (1.3291, 2.2336, Status.OK),
     # The four landing rows (W, E, GW, GE) went 2026-11-22: decision 16 pins and props
     # those piers as footing piers, so a fixed-base sway reading of them describes nothing.
     # The balcony, re-worked 2026-11-23 (note balcony_moment_columns.md §26): each column on its
@@ -139,8 +140,8 @@ def test_the_record_reproduces_the_notes_verdict(tag, catlin_cast_ctx) -> None:
 
 
 #: §10: Terzaghi's loose dry sand, 7 tons/ft³ = 8.10 pci, the pole at unit width.
-_PRESUMED = {"PT-BW-RE": (2.7792e7, 4.5893, 41_523.0, 1.3185),
-             "PT-BW-RNE": (2.7792e7, 4.5893, 41_523.0, 1.3185)}
+_PRESUMED = {"PT-BW-RE": (2.5457e7, 4.2037, 40_070.0, 1.3339),
+             "PT-BW-RNE": (2.1260e7, 3.5107, 37_026.0, 1.3715)}
 
 
 @pytest.mark.parametrize("tag", sorted(_PRESUMED))

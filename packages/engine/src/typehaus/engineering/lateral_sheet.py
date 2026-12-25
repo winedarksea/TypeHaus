@@ -71,12 +71,16 @@ def figure(record: EngineeringRecord) -> Figure | None:
         return None
     couple = record.value("joint_couple_lb_ft") or 0.0
     chord = record.value("chord_force_open_front_lb") or 0.0
-    chord_y = record.value("chord_force_y")
+    # The joint runs along the axis whose crossing wind the trusses' chords take.
+    along_y = record.value("chord_force_x") is not None
+    chord_across = record.value("chord_force_x" if along_y else "chord_force_y")
+    along, across = ((vy, "N-S"), (vx, "E-W")) if along_y else ((vx, "E-W"), (vy, "N-S"))
     return diaphragm_on_joint(
         title=f"{record.key}, held on one edge by its joint",
-        depth_ft=depth, width_ft=depth / ratio, along=f"{num(vx)} lb (E-W)",
-        across=f"{num(vy)} lb (N-S)", couple=f"{num(couple)} lb-ft",
-        chord=f"{num(chord)} lb", chord_across=f"{num(chord_y)} lb" if chord_y else "",
+        depth_ft=depth, width_ft=depth / ratio, along=f"{num(along[0])} lb ({along[1]})",
+        across=f"{num(across[0])} lb ({across[1]})", across_way=across[1],
+        couple=f"{num(couple)} lb-ft", chord=f"{num(chord)} lb",
+        chord_across=f"{num(chord_across)} lb" if chord_across else "",
         caption="Every part of the path is graded at 100% of the deck shear: the joint "
                 "straps and nailing, the receiving roof, and each receiving wall. The "
                 "decks' unit-shear allowables are the SDPWS table reads under Stated bases.")

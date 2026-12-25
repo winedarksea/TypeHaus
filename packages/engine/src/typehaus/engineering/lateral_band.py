@@ -35,10 +35,10 @@ _M_PER_FT = 0.3048
 _ON_LINE_FT = 0.5
 #: A band shorter than this is a plate joint, not a band, ft.
 _GAP_FT = 1.0 / 12.0
-#: NDS 2018 Supplement Table 4D, Southern Pine No. 2 timbers, Fc-perp, and NDS Table 4.3.8's
-#: wet C_M on it — the chord post the plates bear on is graded wet like the rest of it.
-POST_FC_PERP_PSI = 375.0
-POST_FC_PERP_CM = 0.67
+#: ``Material.stress_grade`` -> (Fc-perp psi, wet C_M): NDS 2018 Supplement Table 4D timbers and
+#: NDS Table 4.3.8 — the chord post the plates bear on is graded wet like the rest of it. A
+#: grade with no row here is reported, never read as Southern Pine.
+POST_FC_PERP = {"Southern Pine No. 2": (375.0, 0.67)}
 
 
 @dataclass
@@ -52,6 +52,24 @@ def _line(ctx: Any, wall: Any) -> tuple[tuple[float, float], tuple[float, float]
     from typehaus.engineering.lateral_lines import _ends_ft
 
     return _ends_ft(ctx, wall)
+
+
+def fc_perp_of(ctx: Any, tag: str, assembly: str | None,
+               missing: list[str]) -> tuple[float, float] | None:
+    """``POST_FC_PERP`` for the timber ``tag``'s assembly names, or ``None`` and the gap."""
+    from typehaus.resolve.assembly_material import assembly_structure_material
+
+    ref = assembly_structure_material(ctx.plan, assembly)
+    material = ctx.plan.library.material(ref) if ref else None
+    grade = getattr(material, "stress_grade", None)
+    row = POST_FC_PERP.get(grade or "")
+    if row is None:
+        stated = grade or f"{ref or 'no material'}, which states no stress_grade"
+        text = (f"wet NDS design values for {tag}'s species and grade (it is {stated}; known "
+                f"here: {', '.join(POST_FC_PERP)})")
+        if text not in missing:
+            missing.append(text)
+    return row
 
 
 def _offset_and_station(line, x: float, y: float) -> tuple[float, float]:
@@ -115,7 +133,7 @@ def band_rows(ctx: Any, roof_tag: str, wall: Any, spec: Any, shear_lb: float,
         if band is not None:
             slat_rows(ctx, wall, collector, band, states, notes, missing, inputs)
             strapped = _strapped_out(ctx, wall, notes)
-            _end_bearing(ctx, wall, collector, shear_lb, panel_top_ft, states, strapped)
+            _end_bearing(ctx, wall, collector, shear_lb, panel_top_ft, states, missing, strapped)
             _collector_clips(ctx, roof_tag, collector, shear_lb, states, missing, inputs)
             if strapped:
                 return BandResult(handled=True)
@@ -131,7 +149,7 @@ def band_rows(ctx: Any, roof_tag: str, wall: Any, spec: Any, shear_lb: float,
         return BandResult(handled=True)
     _strap_rows(wall, straps, shear_lb, states, notes, inputs)
     strapped = _strapped_out(ctx, wall, notes)
-    _end_bearing(ctx, wall, collector, shear_lb, panel_top_ft, states, strapped)
+    _end_bearing(ctx, wall, collector, shear_lb, panel_top_ft, states, missing, strapped)
     _collector_clips(ctx, roof_tag, collector, shear_lb, states, missing, inputs)
     if strapped:
         return BandResult(handled=True)
@@ -228,7 +246,7 @@ def _members_bearing_on(wall, prefix: str, face: float, line) -> float:
     return area
 
 
-def _end_bearing(ctx, wall, collector, shear_lb, panel_top_ft, states,
+def _end_bearing(ctx, wall, collector, shear_lb, panel_top_ft, states, missing,
                  strapped: bool = False) -> None:
     """The top and base plates bear END-ON on a chord's inner face: compression only, and
     the two chords are the same section, so one face answers for either direction."""
@@ -250,7 +268,11 @@ def _end_bearing(ctx, wall, collector, shear_lb, panel_top_ft, states,
              and b.top_elevation is not None and b.top_elevation.inches / 12.0 < panel_top_ft]
     sill_in2 = sum(((cross_section(b.size).width_m or 0.0) / 0.0254)
                    * ((cross_section(b.size).depth_m or 0.0) / 0.0254) for b in sills)
-    fc_perp = POST_FC_PERP_PSI * POST_FC_PERP_CM
+    values = [fc_perp_of(ctx, p.tag, p.assembly, missing) for p in posts]
+    if any(v is None for v in values):
+        return
+    fc_perp_psi, wet_cm = min(values, key=lambda v: v[0] * v[1])
+    fc_perp = fc_perp_psi * wet_cm
     # Strapped out at the top plate, the base plate and sill carry no N-S to a chord.
     rows = (("top plate", "plate-top", 0.0),) + (
         () if strapped else (("base plate and sill", "plate-bottom", sill_in2),))
@@ -262,9 +284,9 @@ def _end_bearing(ctx, wall, collector, shear_lb, panel_top_ft, states,
             f"{wall.tag} {label} end bearing on a chord", shear_lb / area, fc_perp, "psi",
             f"the whole {shear_lb:,.1f} lb into ONE chord face over {area:.2f} in2 of end "
             f"grain — AWC NDS 2018 Supplement Table 4D Southern Pine No. 2 timbers Fc-perp "
-            f"{POST_FC_PERP_PSI:.0f} psi x wet C_M {POST_FC_PERP_CM}; compression only, so "
+            f"{fc_perp_psi:.0f} psi x wet C_M {wet_cm}; compression only, so "
             f"it needs no moment connection and serves either direction", **BW.cw(BW.WIND_ASD),
-            working=BW.end_bearing(shear_lb, area, fc_perp, POST_FC_PERP_PSI, POST_FC_PERP_CM)))
+            working=BW.end_bearing(shear_lb, area, fc_perp, fc_perp_psi, wet_cm)))
 
 
 def _collector_clips(ctx, roof_tag, collector, shear_lb, states, missing, inputs) -> None:
@@ -372,19 +394,20 @@ def _pullout_rows(ctx, bases, piers, tension, states, missing) -> None:
     """Each chord's pier against the full chord tension, at ASCE 7-16 §2.4.1's 0.6D.
 
     Decision 15 (review C-1). Held down by the shaft, the doweled pad, the soil prism standing
-    on the pad's projection (grade to pad top, the low end of the unit-weight band), and the
-    post and wall dead the pier carries; never the roof or deck dead (the net roof uplift in
-    the tension already spends the roof's 0.6D). ``north_entry_piers.md`` §6d.
+    on the pad's projection (the lowest ground beside it to the pad top, the low end of the
+    unit-weight band), and the post and wall dead the pier carries; never the roof or deck dead
+    (the net roof uplift in the tension already spends the roof's 0.6D).
+    ``north_entry_piers.md`` §6d.
     """
-    from typehaus.engineering.footing_pier import grade_ft
+    from typehaus.engineering.ground import column_ground_ft
     from typehaus.engineering.soil import CONCRETE_UNIT_WEIGHT_PCF
     from typehaus.model.structure import Pad
 
-    grade = grade_ft(ctx)
     for tag in sorted({t for b in bases for t in b.connects if t in piers}):
         pier = piers[tag]
         pad = ctx.plan.by_tag(getattr(ctx.plan.by_tag(tag), "supported_by", "") or "")
-        if grade is None or not isinstance(pad, Pad) or pad.bottom_elevation is None:
+        ground = column_ground_ft(ctx, tag)
+        if ground is None or not isinstance(pad, Pad) or pad.bottom_elevation is None:
             missing.append(f"the pad under {tag} and Site.grade, for its pull-out row")
             continue
         area = _pad_area_ft2(pad)
@@ -392,14 +415,14 @@ def _pullout_rows(ctx, bases, piers, tension, states, missing) -> None:
         top = pad.bottom_elevation.inches / 12.0 + thick
         shaft_ft2 = pier.gross_area_in2 / 144.0
         pad_lb = area * thick * CONCRETE_UNIT_WEIGHT_PCF
-        prism_lb = max(area - shaft_ft2, 0.0) * max(grade - top, 0.0) * _PRISM_PCF
+        prism_lb = max(area - shaft_ft2, 0.0) * max(ground[0] - top, 0.0) * _PRISM_PCF
         held = pier.self_weight_lb + pad_lb + prism_lb + pier.carried_dead_lb \
             + pier.wall_dead_lb
         states.append(LimitState(
             f"{tag} pier pull-out under the tension chord", tension, 0.6 * held, "lb",
             f"0.6 x (shaft {pier.self_weight_lb:,.0f} + doweled pad {pad.tag} "
             f"{area:.2f} ft2 x {thick * 12:.0f}\" {pad_lb:,.0f} + soil over the pad "
-            f"{grade - top:.2f}' at {_PRISM_PCF:.0f} pcf {prism_lb:,.0f} + post "
+            f"{ground[0] - top:.2f}' at {_PRISM_PCF:.0f} pcf {prism_lb:,.0f} + post "
             f"{pier.carried_dead_lb:,.0f} + wall {pier.wall_dead_lb:,.0f}) lb, ASCE 7-16 "
             f"§2.4.1 0.6D + 0.6W; no deck or roof dead credited", **BW.cw(BW.NET_UPLIFT),
             working=BW.pullout(tension, pier.self_weight_lb, pad_lb, prism_lb,

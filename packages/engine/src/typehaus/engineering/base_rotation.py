@@ -143,12 +143,8 @@ class _Column:
         cage = dp.cage_for(pier)
         if cage is None or pier.height_in <= 0.0 or pier.factored_lb <= 0.0:
             return None
-        # Verbatim `deck_post._sway_magnifier`'s EI and P_c, so R -> inf returns its delta.
-        modulus = 57_000.0 * math.sqrt(dp._fc_psi(pier))
-        inertia = math.pi * pier.diameter_in ** 4 / 64.0
-        beta = 1.2 * pier.dead_lb / pier.factored_lb
-        ei = 0.4 * modulus * inertia / (1.0 + beta)
-        effective = dp.CANTILEVER_EFFECTIVE_LENGTH_FACTOR * pier.height_in
+        # `deck_post`'s own EI and P_c, so R -> inf returns its delta.
+        rigid = dp.column_sway(pier, pier.factored_lb)
         wind_mu = pier.wind_base_moment_lb_ft * dp.STRENGTH_FROM_ASD_WIND
         guard_mu = pier.guard_base_moment_lb_ft * dp.GUARD_LOAD_FACTOR
         cover = dp._cover_in(pier)
@@ -159,9 +155,9 @@ class _Column:
         mu = first.mu_lb_ft if first else max(wind_mu, guard_mu)
         phi_mn = first.phi_mn_lb_ft if first else dp._pm_point(
             pier, cage, cover, pier.factored_lb)[0]
-        return cls(pier.height_in, ei, pier.factored_lb, mu, phi_mn,
-                   math.pi ** 2 * ei / effective ** 2, cases, dp._fc_psi(pier),
-                   pier.diameter_in, beta, dp.CANTILEVER_EFFECTIVE_LENGTH_FACTOR)
+        return cls(pier.height_in, rigid.stiffness, pier.factored_lb, mu, phi_mn,
+                   rigid.critical, cases, rigid.fc, pier.diameter_in, rigid.sustained,
+                   rigid.k)
 
 
 @dataclass(frozen=True)

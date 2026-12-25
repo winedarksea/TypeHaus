@@ -89,6 +89,8 @@ MATERIALS_METAL = [
     Material(tag="standing-seam-linen-white",
              name="Metal Sales Image II Striated 16 in, 24 ga, 70% PVDF Kynar 500 Linen White (81), direct-fastened through nail flange",
              r_per_inch=0.0, density=7800.0, vapor_permeance_perms=0.0, hatch="metal",
+             # 1.19 psf: Image II Install Guide 2026, section properties, 24 ga x 16".
+             areal_density_kg_m2=5.81,
              color="#6b7076", paint_color="#e8e8e2",
              skin_family="standing-seam",
              finish="standing-seam", roof_ridge_trim_profile="IMAGE_II_RIDGE_COVER",
@@ -99,6 +101,8 @@ MATERIALS_METAL = [
     Material(tag="standing-seam-image-ii-garage",
              name="Metal Sales Image II Striated 16 in, 24 ga, PVDF Linen White (81)",
              r_per_inch=0.0, density=7800.0, vapor_permeance_perms=0.0, hatch="metal",
+             # 1.19 psf: Image II Install Guide 2026, section properties, 24 ga x 16".
+             areal_density_kg_m2=5.81,
              color="#6b7076", paint_color="#e8e8e2", skin_family="standing-seam", finish="standing-seam",
              roof_ridge_trim_profile="IMAGE_II_RIDGE_COVER", roof_edge_trim_kit="IMAGE_II",
              solar_absorptance=0.27,
@@ -111,6 +115,8 @@ MATERIALS_METAL = [
     Material(tag="standing-seam-image-ii-garage-vented",
              name="Metal Sales Image II Striated 16 in, 24 ga PVDF Linen White (81), vented ridge",
              r_per_inch=0.0, density=7800.0, vapor_permeance_perms=0.0, hatch="metal",
+             # 1.19 psf: Image II Install Guide 2026, section properties, 24 ga x 16".
+             areal_density_kg_m2=5.81,
              color="#6b7076", paint_color="#e8e8e2", skin_family="standing-seam", finish="standing-seam",
              roof_ridge_trim_profile="IMAGE_II_VENTED_PEAK", roof_edge_trim_kit="IMAGE_II",
              solar_absorptance=0.27,

@@ -327,12 +327,13 @@ def test_active_kdat_roof_posts_stand_on_separate_pinned_piers(catlin_ctx) -> No
 
     ctx = catlin_ctx.engineering.context
     poles = pinned_pier_poles(ctx)
-    for tag in ("PT-BW-PE", "PT-BW-PNE"):
+    # north_entry_piers.md §6c: 29.31 + 15.183 psf x 14" x 3.167' / 3.500'.
+    for tag, want in (("PT-BW-PE", 85.40), ("PT-BW-PNE", 91.30)):
         pier = active[tag]
         # Decision 16: a short pole under a pinned post, not a moment column.
         assert not pier.lateral_system and is_footing_pier(ctx, pier)
         assert pier.diameter_in == pytest.approx(14.0)
-        assert poles[tag][0] == pytest.approx(90.48, abs=0.1), "the post still sends base drag"
+        assert poles[tag][0] == pytest.approx(want, abs=0.1), "the post still sends base drag"
         assert "RF-BW-CANOPY" in poles[tag][2]
 
 
@@ -1198,24 +1199,20 @@ _CANOPY_COLUMNS = ("PT-BW-RE", "PT-BW-RNE")
 #: exercises the base-moment and propped-shaft arithmetic, but its garage receiving line
 #: now shares the N-S shear (canopy_garage_diaphragm.md §7).
 _CANOPY_ORACLE = {
-    # The cast variant's N-S line (canopy_garage_diaphragm.md §7, 2026-10-31 E13 line):
-    # 332.81 lb after the garage receiving-line split, over 16.4479' of shaft (cast one 3/4"
-    # pack under the soffit), plus 493.9 lb-ft of its own propped drag.
-    "PT-BW-RE": {"height_ft": 16.4479, "drag_arm_ft": 11.431,
-                 "drag_moment_lb_ft": 493.9, "wind_asd_lb_ft": 5_967.9},
-    "PT-BW-RNE": {"height_ft": 16.4479, "drag_arm_ft": 11.431,
-                  "drag_moment_lb_ft": 493.9, "wind_asd_lb_ft": 5_967.9},
+    # The cast variant's N-S line (canopy_garage_diaphragm.md §13): 304.90 lb after the garage
+    # receiving-line split, over 16.4479' of shaft (cast one 3/4" pack under the soffit), plus
+    # 480.9 lb-ft of its own propped drag.
+    "PT-BW-RE": {"height_ft": 16.4479, "drag_arm_ft": 11.181,
+                 "drag_moment_lb_ft": 480.9, "wind_asd_lb_ft": 5_496.0},
+    "PT-BW-RNE": {"height_ft": 16.4479, "drag_arm_ft": 11.181,
+                  "drag_moment_lb_ft": 480.9, "wind_asd_lb_ft": 5_496.0},
 }
 #: The N-S column force of the hand pass at the engine's shaft.
-_CANOPY_NS_HEAD_LB = 332.81
-#: canopy_garage_diaphragm.md §2 (2026-10-31): 0.6 x 18.149 psf x 0.85 x 1.80.
-_CANOPY_ASD_PRESSURE_PSF = 16.661
-#: Cast-variant wind bands (§7): the glulam E-W bands, the gable triangle, and two 12" shafts
-#: over 10.033' of grade-to-eave exposure.
-_CANOPY_TOP_SHEAR_LB = 623.6
-_CANOPY_TOP_SHEAR_NS_LB = 987.3
-_CANOPY_DRAG_SHEAR_LB = 334.3
-_CANOPY_DIAPHRAGM_SHEAR_LB = 1_174.0
+_CANOPY_NS_HEAD_LB = 304.90
+#: Cast-variant wind bands (§13): the glulam E-W bands, the gable triangle, and two 12" shafts
+#: over 10.533' of ground-to-eave exposure.
+_CANOPY_TOP_SHEAR_LB = 568.3
+_CANOPY_DRAG_SHEAR_LB = 319.8
 
 
 @pytest.mark.parametrize("tag", _CANOPY_COLUMNS)
@@ -1264,7 +1261,7 @@ def test_the_shear_is_shared_with_the_garage_and_the_split_is_stated(
         piers, catlin_cast_ctx) -> None:
     """The cast variant's N-S case shares shear with the garage receiving line.
 
-    Both columns take 332.81 lb at their heads after the rigid-deck and torsional
+    Both columns take 304.90 lb at their heads after the rigid-deck and torsional
     distribution; their own propped drag contributes the rest of the base moment.
     """
     from typehaus.engineering.roof_moment import frame_cases_of
@@ -1320,7 +1317,7 @@ def test_the_canopy_demand_bounds_the_free_roof_provision(piers) -> None:
     from typehaus.wind_tables import MAX_VERIFIED_CASE_AB
 
     frame_shear = _CANOPY_TOP_SHEAR_LB + _CANOPY_DRAG_SHEAR_LB
-    assert frame_shear / 470.0 > 2.0
+    assert frame_shear / 470.0 > 1.8  # both at q_h about 16.4 psf (§8c's G q_h 13.94)
     for tag in _CANOPY_COLUMNS:
         basis = piers[tag].moment_basis
         assert f"C_f {MAX_VERIFIED_CASE_AB:.2f}" in basis
@@ -1477,7 +1474,7 @@ def test_a_pier_whose_demand_is_short_publishes_no_ratio() -> None:
         footing_width_in=24.0, footing_depth_in=12.0,
         base_thickness_in=12.0, base_kind="pad",
         vertical_reinforcement='(4) #5 vertical, #3 ties @ 10" o.c.',
-        unmodelled_load=("BM-X", "BM-Y"),
+        unmodelled_load=("BM-X", "BM-Y"), head_held_by="a knee brace",
     )
     record = _one(pier)
     assert record.status is Status.INCOMPLETE

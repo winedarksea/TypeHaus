@@ -32,7 +32,8 @@ from __future__ import annotations
 import math
 from dataclasses import dataclass
 
-from typehaus.engineering.item import LimitState
+from typehaus.engineering.item import LimitState, Quantity
+from typehaus.model.post_joints import CastInAnchor
 
 #: ACI 318-19 Table 17.5.3(b), cast-in headed anchor, condition B (no supplementary
 #: reinforcement): concrete-governed tension and shear. Steel is Table 17.5.3(a), ductile.
@@ -57,6 +58,7 @@ class Anchor:
     joint: str
     #: Nominal bolt diameter, inches.
     diameter_in: float
+    threads_per_inch: float
     #: Tensile stress area, in² (5/8"-11 UNC: 0.226).
     area_in2: float
     #: Specified tensile strength, psi, already capped at ``1.9 f_ya`` by the caller.
@@ -68,30 +70,38 @@ class Anchor:
     #: Edge distance, inches — the pier's radius, the same in every direction.
     c_a_in: float
     fc_psi: float
+    grade: str
 
 
 def round_pier_anchor(joint: str, pier_diameter_in: float, fc_psi: float,
-                      bolt_length_in: float = 10.0, diameter_in: float = 0.625,
-                      projection_in: float = 1.5) -> Anchor:
-    """The anchor a 5/8" x ``bolt_length_in`` cast-in bolt makes at a round pier's centre.
+                      bolt: CastInAnchor) -> Anchor:
+    """The anchor the authored ``bolt`` makes at a round pier's centre.
 
     ``h_ef`` is DERIVED rather than assumed: the bolt's length less what stands above the
-    pour (base plate, washer, nut and a couple of threads — ``projection_in``) and less the
-    embedded nut's own thickness, which is where the head bears.
+    pour (its ``projection``) and less the embedded nut's own thickness, which is where the
+    head bears.
     """
+    diameter_in = bolt.diameter.inches
     across_flats_in = 1.70 * diameter_in      # a heavy hex nut, ANSI B18.2.2
     nut_thickness_in = 0.975 * diameter_in
     bearing = (math.sqrt(3.0) / 2.0 * across_flats_in ** 2
                - math.pi / 4.0 * diameter_in ** 2)
     return Anchor(
-        joint=joint, diameter_in=diameter_in,
-        # 5/8"-11 UNC: A_se = pi/4 (d - 0.9743/n)^2.
-        area_in2=math.pi / 4.0 * (diameter_in - 0.9743 / 11.0) ** 2,
-        # ASTM A193 Gr. B8 Cl. 1 (the conservative read of "304 stainless"): f_u 75 ksi,
-        # f_y 30 ksi, and §17.6.1.2 caps f_uta at 1.9 f_ya.
-        f_uta_psi=min(75_000.0, 1.9 * 30_000.0),
-        h_ef_in=bolt_length_in - projection_in - nut_thickness_in,
-        bearing_in2=bearing, c_a_in=pier_diameter_in / 2.0, fc_psi=fc_psi)
+        joint=joint, diameter_in=diameter_in, threads_per_inch=bolt.threads_per_inch,
+        # A_se = pi/4 (d - 0.9743/n)^2.
+        area_in2=math.pi / 4.0 * (diameter_in - 0.9743 / bolt.threads_per_inch) ** 2,
+        # §17.6.1.2 caps f_uta at 1.9 f_ya.
+        f_uta_psi=min(bolt.tensile_psi, 1.9 * bolt.yield_psi),
+        h_ef_in=bolt.length.inches - bolt.projection.inches - nut_thickness_in,
+        bearing_in2=bearing, c_a_in=pier_diameter_in / 2.0, fc_psi=fc_psi, grade=bolt.grade)
+
+
+def anchor_inputs(joint: str, anchor: Anchor) -> tuple[Quantity, ...]:
+    """The authored bolt, for the record that grades it."""
+    return (Quantity(f"anchor_diameter_{joint}", anchor.diameter_in, "in", 0.001),
+            Quantity(f"anchor_threads_per_inch_{joint}", anchor.threads_per_inch, "", 0.1),
+            Quantity(f"anchor_embedment_{joint}", anchor.h_ef_in, "in", 0.01),
+            Quantity(f"anchor_f_uta_{joint}", anchor.f_uta_psi, "psi", 1.0))
 
 
 def breakout_tension(anchor: Anchor) -> tuple[float, float, str]:
@@ -187,7 +197,7 @@ def states(anchor: Anchor, tension_asd_lb: float, shear_asd_lb: float,
             tension_u, capacity_t, "lb",
             f"{breakout_how}; pullout φN_pn {pullout_tension(anchor):,.0f} lb (A_brg "
             f"{anchor.bearing_in2:.3f} in2), steel φN_sa {steel_tension(anchor):,.0f} lb "
-            f"(f_uta {anchor.f_uta_psi:,.0f} psi, the conservative 304 read); {blowout}. "
+            f"(f_uta {anchor.f_uta_psi:,.0f} psi, {anchor.grade}); {blowout}. "
             f"Demand {tension_asd_lb:,.0f} lb ASD / 0.6 — {tension_how}",
             combination="ASCE 7-16 §2.4.1(7) 0.6D + 0.6W, taken to 1.0W for strength design",
             combination_factors=(("W", 1.0),)),

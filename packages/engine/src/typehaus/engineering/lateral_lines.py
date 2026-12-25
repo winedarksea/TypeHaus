@@ -62,7 +62,7 @@ def column_lines(ctx, posts: dict, columns: list[str], axis: str,
     panel's own capacity being graded, and the wrong one when it is the column's.
     """
     from typehaus.engineering.pier_basis import _round_size
-    from typehaus.resolve.concrete import concrete_spec_for, fc_psi
+    from typehaus.resolve.concrete import concrete_ec_psi, concrete_spec_for, fc_psi
 
     out: list[Line] = []
     for tag in columns:
@@ -73,7 +73,7 @@ def column_lines(ctx, posts: dict, columns: list[str], axis: str,
         if size is None:
             continue
         strength = fc_psi(concrete_spec_for(ctx.plan, post)) or PRESUMPTIVE_FC_PSI
-        modulus = 57_000.0 * strength ** 0.5
+        modulus = concrete_ec_psi(strength)
         inertia = round_inertia_in4(size[0])
         if cracked:
             inertia *= CRACKED_COLUMN_FACTOR

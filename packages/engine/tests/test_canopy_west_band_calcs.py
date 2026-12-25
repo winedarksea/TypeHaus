@@ -20,29 +20,30 @@ _ITEM = "lateral_system/RF-BW-CANOPY"
 #: §3, §4 and §6: ``row name -> (demand, capacity)``. §3 re-worked 2026-10-26 for one
 #: corner-to-corner 6x6 per bay; §6 re-worked 2026-10-28 for the flush headers; every wind row
 #: re-worked 2026-10-31 (16.661 psf, headers 23.4375' apart: the note's 10-31 amendment); and
-#: 2026-11-18 (§10: 16.6622 psf, headers 23.46875' apart, V 1,034.57 lb; the panel's 7/16" row).
+#: 2026-11-18 (§10: 16.6622 psf, headers 23.46875' apart, V 1,034.57 lb; the panel's 7/16" row); and
+#: 2026-12-25 (§11: 15.183 psf, V 958.34 lb).
 _ROWS = {
-    "W-BW-SCREEN unit shear": (193.420, 490.0),
+    "W-BW-SCREEN unit shear": (176.247, 490.0),
     "W-BW-SCREEN aspect ratio": (0.751, 3.5),
-    "SB-BW-BAND slat end, KBS1Z": (755.206, 1042.269),
-    "SB-BW-BAND slat buckling": (755.206, 24904.1),
-    "SB-BW-BAND clipped end bearing on a post": (24.209, 251.25),
-    "SB-BW-BAND clipped end bearing on a plate": (25.722, 251.25),
-    "SB-BW-BAND centre post bending": (34.505, 1360.0),
-    "SB-BW-BAND centre post end ties": (484.530, 1390.0),
-    "SB-BW-BAND top plate screws into BM-BW-RW": (188.801, 464.869),
-    "SB-BW-BAND sill screws into W-BW-SCREEN's top plate": (131.465, 453.600),
-    "W-BW-SCREEN top plate end bearing on a chord": (100.164, 251.25),
-    "BM-BW-RW eave collector clips": (175.287, 450.0),
+    "SB-BW-BAND slat end, KBS1Z": (688.153, 1042.269),
+    "SB-BW-BAND slat buckling": (688.153, 24904.1),
+    "SB-BW-BAND clipped end bearing on a post": (22.060, 251.25),
+    "SB-BW-BAND clipped end bearing on a plate": (23.438, 251.25),
+    "SB-BW-BAND centre post bending": (31.441, 1360.0),
+    "SB-BW-BAND centre post end ties": (441.510, 1390.0),
+    "SB-BW-BAND top plate screws into BM-BW-RW": (172.038, 464.869),
+    "SB-BW-BAND sill screws into W-BW-SCREEN's top plate": (119.793, 453.600),
+    "W-BW-SCREEN top plate end bearing on a chord": (91.271, 251.25),
+    "BM-BW-RW eave collector clips": (159.723, 450.0),
     # G5 (2026-11-23): the screen's shear leaves at its top plate through CN-BW-SCREEN-STRAP;
     # the chord hold-down and base shear rows carry no N-S (north_entry_piers.md §10p).
     # The deck row reads the SDPWS table allowable, 347.3 plf (canopy_garage_diaphragm.md §12a).
-    "diaphragm unit shear at W-BW-SCREEN": (175.287, 347.3),
-    "LSTA24 end straps, chord force + across share": (265.608, 823.3333333333334),
-    "BM-BW-RW chord into CN-BW-JOINT-1's block": (220.447, 450.0),
-    "BM-BW-RE chord into CN-BW-JOINT-7's block": (90.322, 450.0),
-    "W-G-W joint couple, E-W case": (4.730, 182.5),
-    "W-G-E joint couple, E-W case": (4.204, 182.5),
+    "diaphragm unit shear at W-BW-SCREEN": (159.723, 347.3),
+    "LSTA24 end straps, chord force + across share": (242.026, 823.3333333333334),
+    "BM-BW-RW chord into CN-BW-JOINT-1's block": (200.875, 450.0),
+    "BM-BW-RE chord into CN-BW-JOINT-7's block": (82.302, 450.0),
+    "W-G-W joint couple, E-W case": (4.310, 182.5),
+    "W-G-E joint couple, E-W case": (3.831, 182.5),
 }
 
 
@@ -66,17 +67,17 @@ def test_the_band_inputs_reproduce_section_1_and_4b(record) -> None:
     values = {q.name: q.value for q in record.inputs}
     assert values["band_height_W-BW-SCREEN"] == pytest.approx(2.34375, abs=1e-4)
     assert "overturning_height_W-BW-SCREEN" not in values
-    assert values["joint_couple_lb_ft"] == pytest.approx(2119.74, abs=1.0)
-    assert values["chord_force_open_front_lb"] == pytest.approx(90.322, abs=0.1)
+    assert values["joint_couple_lb_ft"] == pytest.approx(1931.5, abs=1.0)
+    assert values["chord_force_open_front_lb"] == pytest.approx(82.302, abs=0.1)
 
 
 def test_the_slat_band_reproduces_section_3a_and_3b(record) -> None:
-    """§3a-b: 24.375" x 25.125" bays, one brace across mid-band, 742.888 lb a brace (11-18, §10)."""
+    """§3a-b: 24.375" x 25.125" bays, one brace across mid-band, 688.15 lb a brace (§11)."""
     values = {q.name: q.value for q in record.inputs}
     assert values["slat_bay_width_SB-BW-BAND"] == pytest.approx(24.375, abs=1e-3)
     assert values["slat_bay_height_SB-BW-BAND"] == pytest.approx(25.125, abs=1e-3)
     assert values["slats_crossing_mid_SB-BW-BAND"] == 1
-    assert values["slat_force_SB-BW-BAND"] == pytest.approx(755.206, abs=0.01)
+    assert values["slat_force_SB-BW-BAND"] == pytest.approx(688.153, abs=0.01)
     assert not any("band strap tension" in s.name for s in record.limit_states)
 
 
@@ -125,31 +126,84 @@ def test_an_unbridged_band_is_incomplete_by_name(catlin_ctx) -> None:
     assert any("band between W-BW-SCREEN's top" in text for text in found.missing)
 
 
+class _Respecied(_WithoutStraps):
+    """The plan with ``swaps`` (tag -> assembly tag) on the named posts and braces."""
+
+    def __init__(self, plan, swaps):
+        super().__init__(plan)
+        self._new = {tag: plan.by_tag(tag).model_copy(update={"assembly": assembly})
+                     for tag, assembly in swaps.items()}
+
+    def all_elements(self):
+        return [self._new.get(e.tag, e) for e in self._plan.all_elements()]
+
+    def by_tag(self, tag):
+        return self._new.get(tag) or self._plan.by_tag(tag)
+
+
+@pytest.mark.parametrize("tag", ["SB-BW-BAND", "PT-BW-CW"])
+def test_a_band_or_chord_of_another_species_is_not_graded_as_southern_pine(
+        catlin_ctx, tag) -> None:
+    """§3: 375 x 0.67 psi and the KBS1Z's wet DF/SP column are Southern Pine's."""
+    from typehaus.engineering.lateral_system import compute
+
+    ctx = replace(catlin_ctx.engineering.context,
+                  plan=_Respecied(catlin_ctx.plan, {tag: "PIER_CONCRETE_12"}))
+    found = next(r for r in compute(ctx) if r.item_id == _ITEM)
+    assert found.status is Status.INCOMPLETE
+    gaps = [text for text in found.missing if "species and grade" in text]
+    assert len(gaps) == 1 and tag in gaps[0]
+    assert not any(s.name.startswith("SB-BW-BAND") for s in found.limit_states)
+
+
+def test_the_chords_wood_is_what_its_material_states_whatever_its_tag() -> None:
+    from types import SimpleNamespace
+
+    from typehaus.engineering.lateral_band import fc_perp_of
+    from typehaus.library import ALL_MATERIALS
+
+    def read(tag, grade):
+        assembly = SimpleNamespace(layers=(SimpleNamespace(material_ref=tag),),
+                                   structure_index=lambda: 0)
+        library = SimpleNamespace(resolve_assembly=lambda _: assembly,
+                                  material=lambda _: SimpleNamespace(stress_grade=grade))
+        missing: list[str] = []
+        ctx = SimpleNamespace(plan=SimpleNamespace(library=library))
+        return fc_perp_of(ctx, "PT-1", "POST", missing), missing
+
+    kdat = next(m for m in ALL_MATERIALS if m.tag == "kdat")
+    assert read("my-treated-pine", kdat.stress_grade) == ((375.0, 0.67), [])
+    row, (gap,) = read("kdat", "Hem-Fir No. 2")
+    assert row is None and "PT-1" in gap and "it is Hem-Fir No. 2" in gap
+    row, (gap,) = read("my-post", None)
+    assert row is None and "my-post, which states no stress_grade" in gap
+
+
 def test_the_corner_band_is_graded_on_the_interpolated_open_knee(record) -> None:
-    """§3b/§5d: the WET DF/SP column (C-C-2026 p. 324), 1,042.3 lb at 45.868°, 0.725 (11-23);
+    """§3b/§5d: the WET DF/SP column (C-C-2026 p. 324), 1,042.3 lb at 45.868°, 0.660 (§11);
     nothing about the corner left INCOMPLETE."""
     state = next(s for s in record.limit_states if s.name == "SB-BW-BAND slat end, KBS1Z")
-    assert state.demand / state.capacity == pytest.approx(0.725, abs=5e-4)
+    assert state.demand / state.capacity == pytest.approx(0.660, abs=5e-4)
     assert "45.868° interpolated" in state.citation and "MC > 19%" in state.citation
 
 
-#: §5c, ``post -> {row: ratio}``; a chord's along rows and its column carry the band push.
+#: §5c and §11, ``post -> {row: ratio}``; a chord's along rows and its column carry the band push.
 #: ACE6Z end caps at all four heads since 2026-10-28.
 _POSTS = {
-    "PT-BW-CW": {"ACE6Z head, uplift + lateral along the beam": 0.793,
-                 "A35Z head, across the beam": 0.233,
-                 "A35Z panel top plate into the post": 0.249,
-                 "CBSTQ66Z-SDS2 base, uplift + lateral across the beam": 0.394,
-                 "CBSTQ66Z-SDS2 base, uplift + lateral along the beam": 0.403,
-                 "NDS combined axial and bending": 0.543},
-    "PT-BW-CNW": {"ACE6Z head, uplift + lateral along the beam": 0.793,
-                  "A35Z head, across the beam": 0.233,
-                  "NDS combined axial and bending": 0.543},
-    "PT-BW-RE": {"ACE6Z head, uplift + lateral along the beam": 0.339,
-                 "CBSTQ66Z-SDS2 base, uplift + lateral across the beam": 0.294,
-                 "NDS combined axial and bending": 0.229},
-    "PT-BW-RNE": {"ACE6Z head, uplift + lateral along the beam": 0.339,
-                  "CBSTQ66Z-SDS2 base, uplift + lateral along the beam": 0.235},
+    "PT-BW-CW": {"ACE6Z head, uplift + lateral along the beam": 0.707,
+                 "A35Z head, across the beam": 0.2125,
+                 "A35Z panel top plate into the post": 0.2265,
+                 "CBSTQ66Z-SDS2 base, uplift + lateral across the beam": 0.349,
+                 "CBSTQ66Z-SDS2 base, uplift + lateral along the beam": 0.357,
+                 "NDS combined axial and bending": 0.515},
+    "PT-BW-CNW": {"ACE6Z head, uplift + lateral along the beam": 0.707,
+                  "A35Z head, across the beam": 0.2125,
+                  "NDS combined axial and bending": 0.515},
+    "PT-BW-RE": {"ACE6Z head, uplift + lateral along the beam": 0.293,
+                 "CBSTQ66Z-SDS2 base, uplift + lateral across the beam": 0.258,
+                 "NDS combined axial and bending": 0.228},
+    "PT-BW-RNE": {"ACE6Z head, uplift + lateral along the beam": 0.293,
+                  "CBSTQ66Z-SDS2 base, uplift + lateral along the beam": 0.204},
 }
 
 
@@ -166,12 +220,12 @@ def test_the_chord_heads_carry_the_band_couple(catlin_ctx) -> None:
     """§5b: 428.9 + max(206.4 header depth, 49.3 brace couple) = 635.3 lb at a chord's head,
     and the compression bay's 519.175 lb push across the band at the sill top; x 0.99628 for
     the 2026-10-31 pressure: 426.44 + 205.60 = 632.04, and 517.245; x 1.0166 for the east posts'
-    7 1/2" jackets (11-23): 635.51 and 525.86."""
+    7 1/2" jackets (11-23): 635.51 and 525.86. §11: 367.31 + 190.47 = 557.78, and 479.17."""
     found = catlin_ctx.engineering["wood_roof_post/PT-BW-CW"]
     values = {q.name: q.value for q in found.inputs}
-    assert values["head_uplift_lb"] == pytest.approx(635.51, abs=0.2)
-    assert values["plate_load_lb"] == pytest.approx(120.93, abs=0.05)
-    assert values["band_push_lb"] == pytest.approx(525.860, abs=0.05)  # x 1.0166, jacketed posts
+    assert values["head_uplift_lb"] == pytest.approx(557.78, abs=0.2)
+    assert values["plate_load_lb"] == pytest.approx(110.20, abs=0.05)
+    assert values["band_push_lb"] == pytest.approx(479.170, abs=0.05)
     assert values["band_push_height_ft"] == pytest.approx(4 + 1.5 / 12, abs=1e-5)
 
 

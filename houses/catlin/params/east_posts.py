@@ -28,7 +28,19 @@ base, built bare but graded for its 7 1/2" PVC wrap (`design_assembly`, 2026-12-
 fixed at the base, shim pack + cast-in `HETA20Z` pair at the head.
 """
 
-from typehaus import ColumnReveal, ColumnTop, Connector, ConnectorKind, Pad, Post, ft, inch, pt
+from typehaus import (
+    BoltedSaddle,
+    CastInAnchor,
+    ColumnReveal,
+    ColumnTop,
+    Connector,
+    ConnectorKind,
+    Pad,
+    Post,
+    ft,
+    inch,
+    pt,
+)
 
 from params.column_heads import CBSTQ66Z_HEAD, HETA20Z_PAIR_HEAD
 
@@ -54,6 +66,12 @@ _EAST_VARIANTS = {
               {"RE": ("ESY785KNZ4", "CN-BW-SADDLE-RE"), "RNE": ("QN548ZBCM5", "CN-BW-SADDLE-RNE")}),
         base=("POST_BASE", "HSS4-BASEPL-HDG",
               {"RE": ("FPZXKCRQH6", "CN-BW-SBASE-RE"), "RNE": ("3E7T1DXNSZ", "CN-BW-SBASE-RNE")}),
+        # canopy_garage_diaphragm.md §5: A36 side plates, SAE Gr 2 bolts; F1554 Gr 36 anchors.
+        saddle=BoltedSaddle(bolts=2, bolt_diameter=inch(0.625), side_plate=inch(0.25),
+                            bolt_yield_psi=45_000.0, plate_bearing_psi=87_000.0),
+        anchor=CastInAnchor(diameter=inch(0.625), length=inch(10), projection=inch(1.5),
+                            threads_per_inch=11, grade="ASTM F1554 Gr 36",
+                            tensile_psi=58_000.0, yield_psi=36_000.0),
         pier_head=None,
         prices=('"HSS4x4x0.25"', "HSS4-SADDLE-HDG", "HSS4-BASEPL-HDG"),
         roof_note=("EAST header lands on PT-BW-RE and PT-BW-RNE, HSS 4x4x1/4 A500 Gr C STEEL "
@@ -210,6 +228,8 @@ def east_head_parts(system, *, x_ft, stations, header_soffit_ft, cast_parts):
                 uid=uid, tag=tag, kind=_KINDS[kind],
                 position=pt(ft(x_ft), ft(stations[key])), elevation=ft(elevation), size=size,
                 axis="y" if size == "CBSTQ66Z-SDS2" else None,
+                saddle=spec.get("saddle") if kind == "POST_CAP" else None,
+                anchor=spec.get("anchor") if kind == "POST_BASE" else None,
                 connects=(("BM-BW-RE", post) if kind == "POST_CAP" else (post, below))))
     return out
 

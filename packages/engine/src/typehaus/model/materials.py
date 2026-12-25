@@ -212,6 +212,9 @@ class Material(HausModel):
     # goes as the SQUARE of it: reading SPF (0.42) as southern pine (0.55) is a 1.7x error
     # in a capacity, which is why nothing here defaults it.
     specific_gravity: float | None = None
+    # Sawn framing's species and grade as the NDS Supplement names its row ("Southern Pine No.
+    # 2"): what picks its design values. Not ``species``, which admits a finish wood to a takeoff.
+    stress_grade: str | None = None
     # Gypsum board grade, where the material *is* gypsum board. Not a general fire-rating
     # field: residential construction has exactly two rated assemblies (the garage/dwelling
     # separation and a dwelling-unit separation), and putting a fire-resistance rating on

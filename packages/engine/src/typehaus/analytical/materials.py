@@ -23,7 +23,7 @@ model will disagree about what a member is made of.
 
 from __future__ import annotations
 
-import math
+from typehaus.resolve.concrete import concrete_ec_psi
 
 #: psi -> Pa. The graph is SI throughout; every psi in this module converts here and nowhere
 #: else.
@@ -102,7 +102,7 @@ def modulus_for(material: str, *, record_e_psi: float | None = None,
     if concrete_fc_psi:
         # ACI 318-19 19.2.2.1 for normalweight concrete. A modulus, not a strength: it is
         # the only term in this table that is derived rather than looked up.
-        e_psi = 57000.0 * math.sqrt(concrete_fc_psi)
+        e_psi = concrete_ec_psi(concrete_fc_psi)
         basis = (f"assumed: ACI 318-19 19.2.2.1, 57000*sqrt(f'c) at f'c "
                  f"{concrete_fc_psi:,.0f} psi = {e_psi:,.0f} psi")
         return e_psi * PSI_TO_PA, basis, f"E: {basis[len('assumed: '):]}"

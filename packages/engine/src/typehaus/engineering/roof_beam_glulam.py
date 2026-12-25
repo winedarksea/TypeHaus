@@ -224,14 +224,15 @@ def glulam(ctx: Any, roof: Any, beam: Any, tributary_ft2: float,
             seats, *chord, DF.fc_perp, WET_FC_PERP, half_span_ft(ctx, roof))
         states = (*states, truss_state)
         # The beam and its posts are graded at the UNIFORM design snow; the drift gradient puts
-        # more on the south post. Model it: the post reactions with each truss at its own load.
+        # more on one post. Model it: the post reactions with each truss at its own load.
         placed = _placed_post_reactions(ctx, beam, seats, post_station_ft, s_ft)
+        near, far = _post_sides(ctx, beam) if placed is not None else ("", "")
         uniform_max = max(env.reactions_lb)
         if placed is not None and max(placed) > uniform_max:
             f_placed = max(placed) / (width_in * post_in)
             placed_steps = (
                 Step("R_placed", "largest post reaction with each truss at its own load",
-                     max(placed), "lb", "max R_south, R_north",
+                     max(placed), "lb", f"max R_{near}, R_{far}",
                      f"{num(placed[0])}, {num(placed[1])}", "statics, drift placed per truss"),
                 Step("f_c,perp", "bearing stress on the post end", f_placed, "psi",
                      "R_placed / (b l_b)",
@@ -240,7 +241,7 @@ def glulam(ctx: Any, roof: Any, beam: Any, tributary_ft2: float,
             states = tuple(
                 replace(st, demand=f_placed,
                         citation=st.citation + f"; the drift placed per truss puts "
-                        f"{placed[0]:,.0f} / {placed[1]:,.0f} lb on the south / north post, "
+                        f"{placed[0]:,.0f} / {placed[1]:,.0f} lb on the {near} / {far} post, "
                         f"over the uniform model's {uniform_max:,.0f}, and governs",
                         working=(*st.working[:-1], *placed_steps, st.working[-1]))
                 if st.name == "bearing on the post" else st for st in states)
@@ -248,7 +249,7 @@ def glulam(ctx: Any, roof: Any, beam: Any, tributary_ft2: float,
             "Bending, shear and deflection take the UNIFORM design snow over the roof-bearing "
             "run, which bounds the drift's gradient; the posts take the larger of that and the "
             "reactions of each truss at its own load" + (
-                f" (south {placed[0]:,.0f} lb, north {placed[1]:,.0f} lb)." if placed else "."),)
+                f" ({near} {placed[0]:,.0f} lb, {far} {placed[1]:,.0f} lb)." if placed else "."),)
     governing = max(states, key=lambda state: state.ratio)
     return EngineeringRecord(
         item_id=item_id(KIND, beam.tag), kind=KIND, key=beam.tag,
@@ -268,6 +269,15 @@ def glulam(ctx: Any, roof: Any, beam: Any, tributary_ft2: float,
                 Quantity("uniform_load", uniform_plf, "plf", 0.1), *truss_inputs),
         limit_states=states, element_tags=(roof.tag, beam.tag),
         notes=notes)
+
+
+def _post_sides(ctx: Any, beam: Any) -> tuple[str, str]:
+    """The sides of the plan the beam's first and second posts stand on, first at its start."""
+    from typehaus.resolve.compass import plan_side_name
+
+    (x0, y0), (x1, y1) = (ctx.plan.by_tag(ref).position.xy_m
+                          for ref in (beam.start_node, beam.end_node))
+    return plan_side_name(x0 - x1, y0 - y1), plan_side_name(x1 - x0, y1 - y0)
 
 
 def _placed_post_reactions(ctx: Any, beam: Any, seats: list, a_ft: float, s_ft: float

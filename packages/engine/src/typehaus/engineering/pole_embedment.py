@@ -130,15 +130,16 @@ class Pole:
                 f"{self.thickness_ft:.2f}') at pivot ratio {pivot:.5f}, the worse end of "
                 f"Eq. 18-1's {lo:.5f}-{hi:.5f}")
 
-    def note(self, grade_ft: float, top_ft: float, shaft_ft: float, total_ft: float,
-             depth_ft: float, pivot: float | None) -> str:
+    def note(self, grade_ft: float, grade_source: str, top_ft: float, shaft_ft: float,
+             total_ft: float, depth_ft: float, pivot: float | None) -> str:
+        ground = f"the lowest ground beside it ({grade_ft:+.2f}', {grade_source})"
         if not self.credited:
-            return (f"EMBEDMENT is measured from Site.grade ({grade_ft:+.2f}') to the TOP of "
+            return (f"EMBEDMENT is measured from {ground} to the TOP of "
                     f"{self.pad_tag} ({top_ft:+.2f}'), {shaft_ft:.2f}'. The pad is NOT "
                     f"counted as part of the pole: {self.refusal}.")
         b_eff = self.b_eff(depth_ft, pivot if pivot is not None else PIVOT_RATIO_BAND[0])
         return (
-            f"EMBEDMENT runs from Site.grade ({grade_ft:+.2f}') to the BOTTOM of "
+            f"EMBEDMENT runs from {ground} to the BOTTOM of "
             f"{self.pad_tag} ({top_ft - self.thickness_ft:+.2f}'), {total_ft:.2f}': the pad "
             f"is part of the pole — one placement with the shaft, its dowels developed into "
             f"it (`deck_post` dowel anchorage, d/c {self.anchorage_ratio:.2f}) — and enters "

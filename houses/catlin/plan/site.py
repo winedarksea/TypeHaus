@@ -435,7 +435,7 @@ SITE = Site(
         # directions: it keeps all four out of every ground line (the court floor sat 9'
         # behind the east and west facade planes and dragged those profiles down 3-4'), and
         # it does **not** take them out of anything that wants a real elevation —
-        # `engineering/balcony_wind.ground_below_ft` still takes the site's lowest spot,
+        # `engineering/ground.ground_below_ft` still takes the lowest ground beside a deck,
         # court floor included, because the court *is* the surface under the balcony, and
         # `code.R401_3_grading` still reads every station (these four are 20'+ from the
         # footprint, outside its 10' band, so they never join the perimeter ring anyway).
@@ -450,8 +450,8 @@ SITE = Site(
         #
         # ** AND THE CLAIM THAT USED TO SIT HERE — "nothing structural reads spot
         # elevations, they are drafting annotation" — WAS FALSE. **
-        # `engineering/balcony_wind.ground_below_ft` takes the LOWEST spot elevation on the
-        # site and it is these two that win it, so this pair sets `z` for the balcony
+        # `engineering/ground.ground_below_ft` takes the LOWEST ground under or beside the
+        # balcony and it is these two that win it, so this pair sets `z` for the balcony
         # columns' wind demand (notes/balcony_moment_columns.md). Raising them shortens `z`
         # by 7 1/4", which lowers K_z and lowers the demand — the safe direction, and the
         # reason the columns need no re-sizing. Do not restore that comment: a station here

@@ -63,7 +63,8 @@ class RoofWind:
     height_ft: float
     #: ASD psf on any projected band: 0.6 q_h G C_f.
     pressure_psf: float
-    grade_ft: float
+    #: The lowest ground under or beside the roof, which ``height_ft`` is measured from.
+    ground_ft: float
     basis_text: str
     #: ``axis -> ASD lb`` on the roof's own projection and its headers, at the roof plane.
     top_shear: dict[str, float]
@@ -129,7 +130,8 @@ def bearing_beams(ctx: EngineeringContext, element: Any) -> list[Any]:
 
 def roof_wind(ctx: EngineeringContext, element: Any, roof: Any) -> RoofWind | None:
     """The wind on one roof on beams, or ``None`` where no demand can be formed."""
-    from typehaus.engineering.balcony_wind import Demand, ground_below_ft, solid_bands
+    from typehaus.engineering.balcony_wind import Demand, solid_bands
+    from typehaus.engineering.ground import wind_ground_ft
     from typehaus.wind import velocity_pressure_psf, wind_basis
     from typehaus.wind_tables import MAX_VERIFIED_CASE_AB, asd_solid_band_psf
 
@@ -139,11 +141,9 @@ def roof_wind(ctx: EngineeringContext, element: Any, roof: Any) -> RoofWind | No
         return None
     rise_ft = (roof.ridge_z_m - roof.eave_z_m) / _M_PER_FT
     top_ft = roof.ridge_z_m / _M_PER_FT
-    ground_ft = ground_below_ft(ctx.plan)
+    ground_ft, _ = wind_ground_ft(ctx.model, roof.footprint)
     if rise_ft <= 0.0 or top_ft <= ground_ft:
         return None
-    grade = getattr(ctx.plan.project.site, "grade", None)
-    grade_ft = float(grade.inches) / 12.0 if grade is not None else ground_ft
     q_h = velocity_pressure_psf(basis, top_ft - ground_ft)
     pressure = asd_solid_band_psf(q_h)
     member_tags = {b.tag for b in beams}
@@ -165,7 +165,7 @@ def roof_wind(ctx: EngineeringContext, element: Any, roof: Any) -> RoofWind | No
     centre = ((min(xs) + max(xs)) / 2.0, (min(ys) + max(ys)) / 2.0) if xs else (0.0, 0.0)
     return RoofWind(
         roof_tag=roof.tag, q_h_psf=q_h, height_ft=top_ft - ground_ft,
-        pressure_psf=pressure, grade_ft=grade_ft, basis_text=basis.describe(),
+        pressure_psf=pressure, ground_ft=ground_ft, basis_text=basis.describe(),
         top_shear=top, centre_ft=centre,
         pinned=tuple(pinned_posts(ctx, beams, pressure)), member_bands=members,
         top_area_sf=areas)
@@ -249,13 +249,12 @@ def roof_projection_bands(roof: Any, axis: str, rise_ft: float) -> tuple[Any, ..
 
 
 def column_drag_bands(posts: dict[str, Any], columns: list[str], roof: Any,
-                      grade_ft: float) -> tuple[Any, ...]:
+                      ground_ft: float) -> tuple[Any, ...]:
     """Each cast column's own face, diameter by exposed height.
 
-    ** THE EXPOSED HEIGHT IS SITE GRADE TO THE EAVE, AND IT IS A BOUND. ** What catches
-    wind is the shaft between the ground and the roof; ``Site.grade`` is the only ground
-    elevation this module holds that is not the sunken court nine feet down. Eave rather
-    than header soffit makes it an over-count. Bounded by the shaft's own length, so a
+    ** THE EXPOSED HEIGHT IS THE GROUND TO THE EAVE, AND IT IS A BOUND. ** What catches
+    wind is the shaft between the lowest ground beside it and the roof. Eave rather than
+    header soffit makes it an over-count. Bounded by the shaft's own length, so a
     column shorter than its own exposure — a modelling error — cannot inflate the demand.
     """
     from typehaus.engineering.balcony_wind import Band
@@ -268,7 +267,7 @@ def column_drag_bands(posts: dict[str, Any], columns: list[str], roof: Any,
         if size is None or post.height is None:
             continue
         exposed_ft = min(post.height.inches / 12.0,
-                         (roof.eave_z_m / _M_PER_FT) - grade_ft)
+                         (roof.eave_z_m / _M_PER_FT) - ground_ft)
         if exposed_ft <= 0.0:
             continue
         out.append(Band(f"{tag} drag", exposed_ft, size[0] / 12.0, tag))

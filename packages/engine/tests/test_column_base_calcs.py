@@ -39,12 +39,11 @@ _WORKED = {
     "PT-BW-GW": (3.50, 4.50, 2.0, 4.33, 3.21, Status.OK),
     "PT-BW-GE": (3.50, 4.50, 1.5, 4.39, 3.30, Status.OK),
 }
-#: The cast variant's N-S base shear, 406.9 lb at 7.40' above grade at the engine's shaft
-#: since the heel is read at the outside face (canopy_garage_diaphragm.md §7, 2026-10-31);
-#: 413.3 lb at 7.31' on 2026-10-08, 424.1 lb at 7.14' before that.
+#: §10: the cast variant's N-S base shear, 379.1 lb at 14.496' above the shaft base, embedded
+#: from the ground beside each pad (-3.000' and -3.333').
 _ORACLE = {
-    "PT-BW-RE": (7.33, 8.33, 2.5, 6.46, 4.86, Status.OK),
-    "PT-BW-RNE": (7.33, 8.33, 2.0, 6.48, 4.90, Status.OK),
+    "PT-BW-RE": (7.167, 8.167, 2.5, 6.26, 4.73, Status.OK),
+    "PT-BW-RNE": (6.833, 7.833, 2.0, 6.35, 4.80, Status.OK),
 }
 
 #: The columns that claim IBC §1806.3.4's doubling: NONE since basis 4. The mechanism and its
@@ -161,13 +160,13 @@ def test_the_pad_is_reported_as_not_being_the_mechanism(catlin_cast_ctx) -> None
 
     An embedded shaft and a spread base are alternative paths for one moment. `PD-BW-RE`
     does not claim `resists_base_moment`, so the spread arithmetic is worked and PRINTED —
-    the resultant 1.25' off the footprint centroid against a 0.42' kern, i.e. the base would
+    the resultant 0.94' off the footprint centroid against a 0.42' kern, i.e. the base would
     lift at one edge before it did anything about the moment — and the embedment is what is
     graded. Grading both would count one moment twice.
     """
     record = catlin_cast_ctx.engineering[f"{KIND}/PT-BW-RE"]
     inputs = {q.name: q.value for q in record.inputs}
-    assert inputs["eccentricity"] == pytest.approx(1.02, abs=0.02)
+    assert inputs["eccentricity"] == pytest.approx(0.94, abs=0.02)
     assert any("NOT WHAT MAKES THIS COLUMN FIXED" in note for note in record.notes)
     assert not [s for s in record.limit_states
                 if s.name in ("eccentricity", "bearing", "overturning")]
@@ -251,8 +250,8 @@ def test_pinned_piers_left_the_register_for_ibc_1807_3(catlin_ctx) -> None:
     found = {f.element_tags[0]: f for f in pinned_pier_embedment(catlin_ctx)
              if f.result is Result.PASS}
     assert set(found) == {"PT-BW-PE", "PT-BW-PNE"}
-    assert "needs d 2.59'" in found["PT-BW-PNE"].message  # jacketed post drag
-    assert "against 3.50'" in found["PT-BW-PNE"].message
+    assert "needs d 2.67'" in found["PT-BW-PNE"].message  # jacketed post drag
+    assert "against 3.00'" in found["PT-BW-PNE"].message
 
 
 # --- the §1806.3.4 claim is GRADED, which means it can be refused --------------------------
@@ -433,3 +432,33 @@ def test_the_pad_credit_is_refused_without_the_dowel_anchorage(catlin_cast_ctx, 
 
     monkeypatch.setattr(deck_post, "_dowel_anchorage", lambda *_a: None)
     assert "no dowel anchorage" in (_pole(catlin_cast_ctx, pier, pad, 1.0).refusal or "")
+
+
+def test_the_ground_beside_a_dug_court_is_the_courts_floor() -> None:
+    """§10: a pad bottoming at -6' stands in 2' of soil 24" from a 4' court, in 6' ten feet off."""
+    from types import SimpleNamespace as NS
+
+    from _box_plan import box_plan, box_project, resolved
+
+    from typehaus.engineering.footing_pier import exposed_ft
+    from typehaus.engineering.ground import column_ground_ft
+    from typehaus.model import Pad, Post, Slab, ft, inch, pt
+
+    def square(x, half):
+        return tuple(pt(ft(x + dx * half), ft(30 + dy * half))
+                     for dx, dy in ((-1, -1), (1, -1), (1, 1), (-1, 1)))
+
+    def pier(name, x):
+        return (Pad(uid=f"PD{name:0>8}", tag=f"PD-{name}", outline=square(x, 1),
+                    thickness=ft(1), bottom_elevation=ft(-6)),
+                Post(uid=f"PT{name:0>8}", tag=f"PT-{name}", position=pt(ft(x), ft(30)),
+                     size="12 round", height=ft(6), supported_by=f"PD-{name}"))
+
+    court = Slab(uid="SL00000001", tag="SL-COURT", outline=square(0, 5), thickness=inch(4),
+                 top_elevation=ft(-4))
+    plan = box_plan(court, *pier("NEAR", 8), *pier("FAR", 16), project=box_project(grade=ft(0)))
+    ctx = NS(plan=plan, model=resolved(plan))
+    assert column_ground_ft(ctx, "PT-NEAR")[0] - -6.0 == pytest.approx(2.0)
+    assert column_ground_ft(ctx, "PT-FAR")[0] - -6.0 == pytest.approx(6.0)
+    assert exposed_ft(ctx, "PT-NEAR") == pytest.approx(5.0)
+    assert exposed_ft(ctx, "PT-FAR") == pytest.approx(1.0)

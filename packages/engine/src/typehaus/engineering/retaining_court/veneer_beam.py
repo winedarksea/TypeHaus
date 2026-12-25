@@ -19,6 +19,8 @@ from __future__ import annotations
 import math
 from dataclasses import dataclass
 
+from typehaus.resolve.concrete import concrete_ec_psi
+
 #: ACI 318-19 Table 5.3.1, Eq. (5.3.1a): ``U = 1.4D``. For a member whose load is dead
 #: weight and nothing else — a brick wythe and the beam's own concrete — (5.3.1a) governs
 #: and (5.3.1b) ``1.2D + 1.6L`` does not, because L is zero.
@@ -150,7 +152,7 @@ def check_veneer_beam(*, clear_span_ft: float = 19.0, bearing_in: float = 6.0,
 
     span_in = effective_span_ft * 12.0
     inertia_in4 = width_in * depth_in ** 3 / 12.0
-    modulus_psi = 57000.0 * math.sqrt(fc_psi)
+    modulus_psi = concrete_ec_psi(fc_psi)
     immediate = 5.0 * (service_load / 12.0) * span_in ** 4 / (
         384.0 * modulus_psi * inertia_in4
     )
@@ -285,7 +287,7 @@ def deflection_after_attachment(*, span_ft: float, service_plf: float, self_plf:
     ``0.70 Ie,mid + 0.30 Ie,end`` average is written for a member continuous at both ends and
     a simple span is neither. Serviceability only: nothing about strength reads this.
     """
-    ec = 57000.0 * math.sqrt(fc_psi)
+    ec = concrete_ec_psi(fc_psi)
     n = STEEL_MODULUS_PSI / ec
     ig = width_in * depth_in ** 3 / 12.0
     mcr = 7.5 * math.sqrt(fc_psi) * ig / (depth_in / 2.0)          # in-lb, §19.2.3.1

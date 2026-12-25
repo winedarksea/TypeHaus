@@ -3602,6 +3602,10 @@ along the soil's own resultant. After L2 took the curtains out of the wind area 
 sqrt((78,173 + 1,348)² + (82 + 1,348)²) = 79,533 lb;  0.43 x 350,788 / 79,533 = 1.897
 ```
 
+"E-W" is this court's own: the shear in quadrature is the one along the side walls' push, V = |dx| V_x + |dy| V_y
+for a push direction (dx, dy), here (1, 0), so V_x. Turned a quarter turn the same court takes V_y, and with §15n's
+77,496 lb and no side-wall remainder both give sqrt((77,496 + 1,348)² + 1,348²) = 78,855 lb, 1.991 (2026-12-25).
+
 The record and the per-wall records now fingerprint the soil basis the rows use: at-rest EFP
 60, bed friction 0.43, restraint friction 1.00, native friction tan 25°, and whether the
 report is confirmed. `retaining_system_cases.court_soil_basis` is the one source for a

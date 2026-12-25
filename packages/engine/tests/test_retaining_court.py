@@ -670,3 +670,39 @@ def test_a_changed_ground_snow_stales_the_courts_seal(catlin_plan) -> None:
     moved = _results(_with_site(catlin_plan, ground_snow_load_psf=70.0))[f"{KIND}/W-SG-ARCH"]
     assert round(moved.governing.ratio, 2) == round(sealed.governing.ratio, 2)
     assert fingerprint(moved) != fingerprint(sealed)
+
+
+@pytest.mark.parametrize("turned", [False, True])
+def test_the_columns_wind_acts_along_the_opposed_walls_whichever_way_they_face(
+        monkeypatch, turned) -> None:
+    """§15l's 78,855 lb and 1.991, on the court as drawn and turned a quarter turn."""
+    from types import SimpleNamespace
+
+    from shapely.geometry import box
+
+    from typehaus.engineering import pier_basis
+    from typehaus.engineering.retaining_system_body import Body, Prism, Push, Water
+    from typehaus.engineering.retaining_system_cases import CASES, _how, court_wind
+    from typehaus.quantities import ft, pt
+
+    def turn(x, y):
+        return (-y, x) if turned else (x, y)
+
+    faces = (("W", (1.0, 0.0), 20.0), ("E", (-1.0, 0.0), 20.0), ("S", (0.0, 1.0), 25.0))
+    body = Body("footing plane", 0.0, 0.43, (
+        Prism("footing:FT", 625.0, 0.0, 1.0, 365_203.0 / 625.0, box(-12.5, -12.5, 12.5, 12.5)),),
+        tuple(Push(tag, turn(*d), width, 10.0, 0.0, 77_496.0 / 25.0) for tag, d, width in faces),
+        110.0)
+    # 1,348 lb pushes the side walls; the column's other axis is a different number.
+    shears = ((0.0, 1_348.0), (0.0, 900.0))
+    pier = SimpleNamespace(tag="PT", wind_head_shear_lb=1_000.0, wind_shaft_shear_lb=348.0,
+                           wind_x_base=shears[turned], wind_y_base=shears[not turned])
+    monkeypatch.setattr(pier_basis, "cast_piers", lambda ctx: [pier])
+    plan = SimpleNamespace(by_tag=lambda tag: SimpleNamespace(position=pt(ft(1), ft(2))))
+    (across, along), direction = court_wind(SimpleNamespace(plan=plan), body)
+    assert across == pytest.approx(1_348.0) and along == pytest.approx(1_348.0)
+    water = Water("wind", wind_lb=across, wind_dir=direction, wind_along_lb=along)
+    assert body.resultant(water) == pytest.approx(78_855.0, rel=2e-4)
+    assert body.fs(water) == pytest.approx(1.991, abs=0.001)
+    text = _how(CASES[0], body, water, 110.0)
+    assert f"base shears, {'N-S' if turned else 'E-W'} 1,348 lb" in text

@@ -52,3 +52,11 @@ def test_catlin_board_and_batten_weighs_its_published_two_pounds(catlin_model_ro
     context = SimpleNamespace(plan=catlin_model_ro.plan, model=catlin_model_ro)
     plf, _basis = wall_line_plf(context, catlin_model_ro.wall("W-A-N1"))
     assert plf == pytest.approx(111.2, abs=0.5)
+
+
+def test_a_ribbed_steel_panel_weighs_what_its_maker_publishes() -> None:
+    """Metal Sales PBR-Panel: 1.09 psf at 24 ga, not 1 1/4" of solid steel (about 51)."""
+    from typehaus.library.materials.cladding import MATERIALS
+
+    psf = {m.tag: (m.areal_density_kg_m2 or 0.0) / 4.88243 for m in MATERIALS}
+    assert abs(psf["pbr-panel-24"] - 1.09) < 1e-6 and abs(psf["pbr-panel-26"] - 0.84) < 1e-6

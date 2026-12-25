@@ -52,7 +52,7 @@ def axial(trib: float, dead: float, snow: float, weight_plf: float, length_ft: f
                  f"{num(fc_prime)} x {num(area)}"))
 
 
-def combined(fc_actual: float, fc_prime: float, fb_actual: float, fb_allow: float,
+def combined(way: str, fc_actual: float, fc_prime: float, fb_actual: float, fb_allow: float,
              fce: float, interaction: float, moment: float, moment_basis: str,
              modulus: float, drag_plf: float, length_ft: float, m_drag: float,
              m_plate: float, m_push: float, load: float, area: float, fb_table: float,
@@ -68,14 +68,14 @@ def combined(fc_actual: float, fc_prime: float, fb_actual: float, fb_allow: floa
                           f"{num(plate[0])} x {num(plate[1])} x {num(plate[2])} / "
                           f"{num(length_ft)}", "point load on the post"))
     if m_push:
-        steps.append(Step("M_N-S", "N-S case: own drag plus the slat band's push", m_push,
+        steps.append(Step(f"M_{way}", f"{way} case: own drag plus the slat band's push", m_push,
                           "lb-ft", "w L^2 / 8 + P_b a_p (L - a_p) / L",
                           f"{num(m_drag)} + {num(push[0])} x {num(push[1])} x "
                           f"{num(length_ft - push[1])} / {num(length_ft)}",
                           "the push acts at the centroid of its brace landings"))
     return (*steps,
             Step("M", f"design moment, the larger case ({moment_basis})", moment, "lb-ft",
-                 "max(M_w + M_pl, M_N-S)" if m_push else "M_w + M_pl" if m_plate else "M_w"),
+                 f"max(M_w + M_pl, M_{way})" if m_push else "M_w + M_pl" if m_plate else "M_w"),
             Step("f_c", "axial stress", fc_actual, "psi", "P / A", f"{num(load)} / {num(area)}"),
             Step("f_b", "bending stress", fb_actual, "psi", "12 M / S",
                  f"12 x {num(moment)} / {num(modulus)}"),
