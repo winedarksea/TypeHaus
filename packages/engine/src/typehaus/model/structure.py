@@ -230,7 +230,7 @@ class Footing(Element):
 
     # What the strip is made of. Unset stays "plain concrete" — the resolved solid carries
     # no assembly, ``structural_solids_takeoff`` groups it bare and prices it out of
-    # ``emit/trades``' hardcoded category row, and nothing moves. That is right for most
+    # ``vocabulary/trades``' hardcoded category row, and nothing moves. That is right for most
     # footings and wrong for the one that matters: an insulated footing form (EPS faces
     # around a concrete core) is the FPSF answer to a shallow-cover condition.
     assembly: str | None = None
@@ -1029,7 +1029,7 @@ class Railing(Element):
     fascia_bracket_drop: Length | None = None
     # Tag of another railing whose post stands at this end: this one draws no post there and
     # its rails terminate on that one (one post, one base). Its end must be on that station.
-    # Or a structural ``Post``: the path ends on its face and a bracket per rail fixes there.
+    # Or a structural ``Post``: a path drawn into it is cut at its face; a bracket per rail there.
     start_post_ref: str | None = None
     end_post_ref: str | None = None
     # Neither preserves generic surface posts. One bearing for every station, or one per

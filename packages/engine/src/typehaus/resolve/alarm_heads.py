@@ -16,17 +16,12 @@ from shapely.geometry import Point
 from typehaus.findings import Finding
 from typehaus.model.enums import AlarmKind
 from typehaus.resolve.alarms import alarm_xy
-from typehaus.resolve.ceiling_over import (
-    ceiling_decks_over,
-    ceiling_soffits,
-    ceiling_underside_m,
-)
-from typehaus.resolve.ceilings import ceiling_faces, finished_ceiling_at
+from typehaus.resolve.ceiling_over import ceiling_decks_over, ceiling_underside_m
+from typehaus.resolve.ceilings import CeilingIndex, finished_ceiling_at
 from typehaus.resolve.geometry_ir import GPart, GPrism, PartCatalogRef
 from typehaus.resolve.model import ResolvedModel
 from typehaus.resolve.placeable_refs import unknown_type_finding
 from typehaus.resolve.room_floor import room_finished_floor_elevation
-from typehaus.resolve.sloped_ceiling import follow_roof_face_at
 
 GENERIC_DIAMETER_M = 0.127  # ~5"
 GENERIC_HEIGHT_M = 0.038  # ~1.5"
@@ -53,6 +48,7 @@ def resolve_alarm_heads(model: ResolvedModel) -> list[Finding]:
     types = {t.tag: t for t in model.plan.library.electrical_device_types}
     findings: list[Finding] = []
     heads: list[ResolvedAlarmHead] = []
+    ceilings = CeilingIndex(model)
     for storey in model.plan.storeys:
         for alarm in model.plan.storey_elements(storey.tag):
             if alarm.element_kind != "Alarm":
@@ -61,13 +57,14 @@ def resolve_alarm_heads(model: ResolvedModel) -> list[Finding]:
             if alarm.type_ref and product_type is None:
                 findings.append(unknown_type_finding(model.plan, alarm, storey.tag,
                                                      ("electrical_device_types",)))
-            heads.append(_head(model, alarm, storey.tag, product_type))
+            heads.append(_head(ceilings, alarm, storey.tag, product_type))
     model.alarm_heads = heads
     return findings
 
 
-def _head(model: ResolvedModel, alarm: Any, storey_tag: str,
+def _head(ceilings: CeilingIndex, alarm: Any, storey_tag: str,
           product_type: Any | None) -> ResolvedAlarmHead:
+    model = ceilings.model
     on_floor = alarm.kind is AlarmKind.LEAK
     mount = "floor" if on_floor else "ceiling"
     room_el = model.plan.by_tag(alarm.room) if alarm.room else None
@@ -75,7 +72,7 @@ def _head(model: ResolvedModel, alarm: Any, storey_tag: str,
     z = None
     if xy is not None:
         z = (_floor_z(model, alarm.room, storey_tag) if on_floor
-             else _ceiling_z(model, alarm.room, storey_tag, xy))
+             else _ceiling_z(ceilings, alarm.room, storey_tag, xy))
     body = None if xy is None or z is None else _body(alarm, product_type, xy, z, on_floor)
     return ResolvedAlarmHead(
         uid=alarm.uid, tag=alarm.tag, storey=storey_tag, kind=alarm.kind.value,
@@ -116,23 +113,16 @@ def _floor_z(model: ResolvedModel, room_tag: str | None, storey_tag: str) -> flo
     return None if room is None else room_finished_floor_elevation(model, room)
 
 
-def _ceiling_z(model: ResolvedModel, room_tag: str | None, storey_tag: str,
+def _ceiling_z(ceilings: CeilingIndex, room_tag: str | None, storey_tag: str,
                xy: tuple[float, float]) -> float | None:
-    """The lowest finished face over ``xy``: the room's ceiling (else the bare deck's
-    underside), or a soffit box that covers the point."""
-    room = _resolved_room(model, room_tag, storey_tag)
-    if room is None:
+    """The finished face over ``xy``, else the bare deck's underside."""
+    model = ceilings.model
+    if _resolved_room(model, room_tag, storey_tag) is None:
         return None
-    sloped = follow_roof_face_at(model, room_tag, xy)
-    ceiling = sloped[0] if sloped is not None else finished_ceiling_at(
-        ceiling_faces(model), storey_tag, room_tag, xy)
-    point = Point(xy)
-    if ceiling is None:
-        ceiling = min((z for storey, deck in ceiling_decks_over(
-                           model.plan, storey_tag, point.buffer(_POINT_M))
-                       if (z := ceiling_underside_m(storey, deck, model.plan.library, room_tag))
-                       is not None), default=None)
-    floor = room_finished_floor_elevation(model, room)
-    boxes = [soffit.z0_m for soffit, cover in ceiling_soffits(model, storey_tag, floor)
-             if cover.buffer(1e-6).covers(point)]
-    return min((z for z in (ceiling, *boxes) if z is not None), default=None)
+    z = finished_ceiling_at(ceilings, storey_tag, room_tag, xy).z_m
+    if z is not None:
+        return z
+    return min((z for storey, deck in ceiling_decks_over(
+                    model.plan, storey_tag, Point(xy).buffer(_POINT_M))
+                if (z := ceiling_underside_m(storey, deck, model.plan.library, room_tag))
+                is not None), default=None)

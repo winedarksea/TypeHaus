@@ -396,7 +396,7 @@ _ACCESSORY_BOX = (inch(4).meters, inch(4).meters, inch(6).meters)
 #: family name is a useless label: clicking the hose bib on the balcony would say "pipe
 #: accessory", which is true of a shutoff, a backflow preventer and a can of foam alike. So
 #: each kind carries its own category, straight off the enum, and the family stays available
-#: as a set (``emit/trades.py::PIPE_ACCESSORY_CATEGORIES``) for the consumers that do want
+#: as a set (``vocabulary/trades.py::PIPE_ACCESSORY_CATEGORIES``) for the consumers that do want
 #: to treat them alike.
 def _accessory_category(kind: PipeAccessoryKind) -> str:
     return kind.value

@@ -59,12 +59,12 @@ from shapely.geometry.base import BaseGeometry
 
 from typehaus.emit.draw.elevation_project import ElevationView, VisiblePiece
 from typehaus.emit.draw.lineweights import FAINT
-from typehaus.emit.draw.palette import family_of
 from typehaus.emit.draw.scene import Polyline, Pt, SceneBuilder
 from typehaus.model.materials import Material
 from typehaus.quantities import M_PER_IN
 from typehaus.resolve import overlay
 from typehaus.resolve.model import ResolvedModel
+from typehaus.vocabulary.material_family import family_of
 
 # Every spacing below is the fallback for a material that states no ``Material.module_width``.
 
@@ -200,7 +200,7 @@ def _recipe_for(material: Material | None, material_ref: str | None,
                 board_run: str | None) -> tuple[str, float] | None:
     """(direction, pitch) for a material's module lines, or ``None`` for an untextured one.
 
-    The catalog record is asked before ``palette.family_of``, because two authored fields say
+    The catalog record is asked before ``family_of``, because two authored fields say
     what a substring can only guess. ``exposed_fastener`` is what separates a face-fastened
     profiled panel from a clipped or folded one — it is the flag ``takeoff.fasteners`` bills
     from — and ``skin_family`` is a declaration that this material is one of the ribbed metal

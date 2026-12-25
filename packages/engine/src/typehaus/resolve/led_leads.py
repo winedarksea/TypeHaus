@@ -82,14 +82,14 @@ def _length(path) -> float:
 
 def derive_led_leads(model: Any) -> None:
     from typehaus.model.led import LedStandard
-    from typehaus.resolve.ceilings import ceiling_faces, finished_ceiling_at
+    from typehaus.resolve.ceilings import CeilingIndex, finished_ceiling_at
 
     standard = model.plan.standard(LedStandard)
     if standard is None:
         return
     types = {t.tag: t for t in model.plan.library.electrical_device_types}
     objects = {o.tag: o for o in model.canvas_objects}
-    faces = ceiling_faces(model)
+    ceilings = CeilingIndex(model)
 
     def anchor(tag: str | None):
         o = objects.get(tag or "")
@@ -99,7 +99,7 @@ def derive_led_leads(model: Any) -> None:
         return (o.position[0], o.position[1], top), o
 
     def cavity(a, b, obj) -> float:
-        plane = finished_ceiling_at(faces, obj.storey, None, obj.position)
+        plane = finished_ceiling_at(ceilings, obj.storey, None, obj.position).own_z_m
         return max(plane if plane is not None else max(a[2], b[2]), a[2], b[2]) + _CAVITY_M
 
     # Pass 1: each fed run's source, feed end and route; its controller's load.

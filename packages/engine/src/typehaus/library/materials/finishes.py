@@ -111,7 +111,7 @@ MATERIALS: tuple[Material, ...] = (
     # retarder, and `_PAINT_FINISH`'s Class III film is the reason that needs saying out loud.
     #
     # ** THE TAG AVOIDS THREE SUBSTRING MATCHERS ON PURPOSE. ** `mineral` maps to the BATT
-    # family in `emit/draw/palette.py::_FAMILY_NEEDLES` and `ui/src/nordic/palette.ts`, so
+    # family in `vocabulary/material_family.py` and `ui/src/nordic/palette.ts`, so
     # "mineral-silicate-wash" would hatch and colour as mineral wool; `limewash`/`whitewash`
     # are matched by `_is_white_brick` / `isWhiteBrickRef` and would hand it brick COURSING.
     # The declared `finish` is what carries appearance here, which is why the tag does not

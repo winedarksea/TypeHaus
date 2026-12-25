@@ -1,6 +1,6 @@
 // Visibility FACETS: viewer-only splits of one trade, keyed `<trade>:<name>`.
 //
-// A trade is a BID (emit/trades.py); a facet is something a person wants to LOOK at
+// A trade is a BID (vocabulary/trades.py); a facet is something a person wants to LOOK at
 // separately inside one. Nothing below the UI knows them: the engine stamps the bare trade,
 // and `tradeVisibility.ts` swaps the facet in from the layer function, member category or
 // solid category already on the record. `baseTrade` maps a facet back, so a facet never

@@ -77,13 +77,6 @@ from typehaus.emit.gltf.walls import (
     _add_wall_body,
     _wall_top_at,  # noqa: F401
 )
-from typehaus.emit.trade_rules import (
-    MEMBER_CATEGORY_TRADE,
-    RECORD_FAMILY_TRADES,
-    assembly_trades,
-    resolved_solid_trades,
-    stated_trades,
-)
 from typehaus.resolve.geometry_build import wall_trades
 from typehaus.resolve.geometry_ir import GBox
 from typehaus.resolve.geometry_millwork import window_stool_prism
@@ -92,6 +85,13 @@ from typehaus.resolve.model_wall_skin import skin_of
 from typehaus.resolve.room_floor import finish_part_top, room_finished_floor_elevation
 from typehaus.resolve.slab_fall import solid_mesh
 from typehaus.resolve.sweep import sweep_legs
+from typehaus.vocabulary.trade_rules import (
+    MEMBER_CATEGORY_TRADE,
+    RECORD_FAMILY_TRADES,
+    assembly_trades,
+    resolved_solid_trades,
+    stated_trades,
+)
 
 
 def emit_gltf_dict(model: ResolvedModel, lod: str = "core") -> tuple[dict, bytes]:
@@ -264,7 +264,7 @@ def emit_gltf_dict(model: ResolvedModel, lod: str = "core") -> tuple[dict, bytes
             mb.add_prism_with_rectangular_voids(solid.outline, solid.voids, solid.z0_m,
                                                 solid.z1_m, _solid_color(model, solid))
             # Not every solid is a pour: a standalone beam or post is framing, a routed pipe
-            # run is plumbing, a cast column is concrete (→ emit/trade_rules.py).
+            # run is plumbing, a cast column is concrete (→ vocabulary/trade_rules.py).
             scene.add_object(mb, resolved_solid_trades(model.plan, solid), kind="solid",
                              uid=solid.uid,
                              category=solid.category, host_ref=solid.host_ref,
@@ -376,7 +376,7 @@ def emit_gltf_dict(model: ResolvedModel, lod: str = "core") -> tuple[dict, bytes
     # rendered as one solid prism with its lumber nowhere in the 3D view.
     #
     # Framing, not drywall, for the same reason floor joists are framing above: a stick
-    # belongs with every other stick in the building. ``emit/trades.py``'s "soffit" ->
+    # belongs with every other stick in the building. ``vocabulary/trades.py``'s "soffit" ->
     # "drywall" entry is a SOLID-category map — it routes the finished box, a different node.
     #
     # ``kind="solid"`` reusing the soffit's own uid, not a new "soffit" kind: the finished

@@ -75,7 +75,7 @@ def is_concrete(plan, material_ref: str | None) -> bool:
 
 
 def trade_material(plan, material_ref: str | None) -> str | None:
-    """The ref ``emit/trade_rules.solid_trades`` reads: ``concrete`` for a pour of any tag."""
+    """The ref ``vocabulary/trade_rules.solid_trades`` reads: ``concrete`` for a pour of any tag."""
     return "concrete" if is_concrete(plan, material_ref) else material_ref
 
 

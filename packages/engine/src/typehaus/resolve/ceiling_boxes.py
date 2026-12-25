@@ -25,7 +25,7 @@ import math
 from dataclasses import replace
 from typing import Any, NamedTuple
 
-from shapely.geometry import MultiPoint, Point, Polygon
+from shapely.geometry import MultiPoint
 from shapely.geometry.polygon import orient
 
 from typehaus.findings import Finding, Result, Severity
@@ -34,6 +34,7 @@ from typehaus.model.electrical import BoxRow, BoxStandard
 from typehaus.model.placeable_frame import PlaceableFrame
 from typehaus.resolve.box_supports import Furring, ceiling_fit, support_fields, support_solid
 from typehaus.resolve.ceiling_over import ceiling_channel_depth_m
+from typehaus.resolve.ceilings import CeilingIndex, finished_ceiling_at, lined_roof_z, roof_lining
 from typehaus.resolve.coatings import layer_depth_m
 from typehaus.resolve.device_box_mesh import box_mesh
 from typehaus.resolve.device_boxes import (
@@ -48,12 +49,7 @@ from typehaus.resolve.framing.profiles import cross_section
 from typehaus.resolve.model import ResolvedModel, ResolvedSolid
 from typehaus.resolve.overhead import OverheadIndex
 from typehaus.resolve.remote_feed_box import member_under, remote_box_point
-from typehaus.resolve.roof_geometry import (
-    roof_height_at,
-    roof_slope_factor,
-    roof_underside_depth_m,
-)
-from typehaus.resolve.sloped_ceiling import follow_roof_face_at
+from typehaus.resolve.roof_geometry import roof_height_at
 from typehaus.vec import cross3, unit3
 
 Vec3 = tuple[float, float, float]
@@ -131,11 +127,8 @@ class _Stage:
         self.findings: list[Finding] = []
         self.structure = OverheadIndex(model)
         self.floors = {floor.tag: floor for floor in model.floors}
-        self.ceilings = [(c, Polygon(c.outline).buffer(1e-6)) for c in model.ceilings
-                         if len(c.outline) >= 3]
+        self.ceilings = CeilingIndex(model)
         self.roofs = {roof.tag: roof for roof in model.roofs}
-        self.soffits = [(s, Polygon(s.outline).buffer(1e-6)) for s in model.soffits
-                        if len(s.outline) >= 3]
 
     def place(self, item: Any, product_type: Any, storey: str, room: str | None,
               xy: tuple[float, float], base_z: float, device_footprint: tuple,
@@ -210,59 +203,28 @@ class _Stage:
 
     def _face(self, xy: tuple[float, float], base_z: float, storey: str,
               room: str | None) -> _Face | None:
-        """The lowest finished face over ``xy`` above ``base_z``: a ceiling, a soffit lined
-        like the room's ceiling, else a lined roof's underside."""
+        """The finished face over ``xy`` above ``base_z`` with a lining to box into. A soffit
+        is lined like the room's ceiling; a stair's underside takes no box, nor does a face
+        with framing under it."""
+        above = base_z - _FACE_TOL_M
+        over = finished_ceiling_at(self.ceilings, storey, room, xy, above_m=above)
+        if over.kind == "stair":
+            return None
+        if over.board is None:  # an open well shows the board of the storey over it
+            boards = [face for s in self.model.plan.storeys if (face := finished_ceiling_at(
+                self.ceilings, s.tag, None, xy, above_m=above)).board is not None]
+            over = min(boards, key=lambda face: face.z_m, default=over)
         limit = self.structure.lowest_above(xy[0], xy[1], base_z)
-        point = Point(xy)
-        best = self._ceiling_face(point, xy, base_z, limit)
-        soffit = next((s for s, cover in self.soffits if limit is not None
-                       and s.tag == limit.tag and cover.covers(point)), None)
-        if soffit is not None and (best is None or soffit.z0_m < best.z):
-            lining = next((c for c, cover in self.ceilings if c.storey == storey
-                           and cover.covers(point)), None)
-            if lining is None:
-                return None
-            return _Face(soffit.z0_m, _DOWN, lining.layers, lining.room_ref,
-                         (soffit.tag, soffit.z1_m))
-        if best is None and limit is not None and limit.tag in self.roofs:
-            return self._roof_face(self.roofs[limit.tag], xy, room)
-        return best
-
-    def _ceiling_face(self, point: Any, xy: tuple[float, float], base_z: float,
-                      limit: Any) -> _Face | None:
-        best = None
-        for ceiling, cover in self.ceilings:
-            if not cover.covers(point):
-                continue
-            if ceiling.z0_m is not None:
-                z, axis = ceiling.z0_m, _DOWN
-            else:
-                sloped = self._sloped(ceiling, xy)
-                if sloped is None:
-                    continue
-                z, axis = sloped
-            if z < base_z - _FACE_TOL_M or (limit is not None and z > limit.z_m + _FACE_TOL_M):
-                continue
-            if best is None or z < best.z:
-                best = _Face(z, axis, ceiling.layers, ceiling.room_ref)
-        return best
-
-    def _sloped(self, ceiling: Any, xy: tuple[float, float]) -> tuple[float, Vec3] | None:
-        face = follow_roof_face_at(self.model, ceiling.room_ref, xy)
-        if face is None:
+        if over.z_m is None or (limit is not None and over.z_m > limit.z_m + _FACE_TOL_M):
             return None
-        z, roof = face
-        return z, _DOWN if roof is None else _slope_axis(roof, xy)
-
-    def _roof_face(self, roof: Any, xy: tuple[float, float], room: str | None) -> _Face | None:
-        assembly = self.model.plan.library.resolve_assembly(roof.assembly)
-        lining = tuple(getattr(assembly, "default_lining", ()) or ())
-        depth = roof_underside_depth_m(self.model, roof)
-        if not lining or depth is None:
-            return None
-        board = sum(layer_depth_m(self.model.plan.library, layer) for layer in lining)
-        z = roof_height_at(roof, xy) - depth - board * roof_slope_factor(roof)
-        return _Face(z, _slope_axis(roof, xy), lining, room)
+        if over.board is None:
+            z = None if over.host is None else lined_roof_z(self.model, over.host, xy)
+            return None if z is None else _Face(z, _slope_axis(over.host, xy),
+                                                roof_lining(self.model, over.host), room)
+        axis = (_slope_axis(over.host, xy) if over.kind == "sloped" and over.host is not None
+                else _DOWN)
+        soffit = (over.host.tag, over.host.z1_m) if over.kind == "soffit" else None
+        return _Face(over.z_m, axis, over.board.layers, over.board.room_ref, soffit)
 
     def _decoupling(self, item: Any, deck_tag: str, room: str) -> None:
         deck = self.model.plan.by_tag(deck_tag)
@@ -277,7 +239,7 @@ class _Stage:
 
     def _members(self, tag: str) -> list[Any]:
         host = (self.floors.get(tag) or self.roofs.get(tag)
-                or next((s for s, _ in self.soffits if s.tag == tag), None))
+                or next((s for s in self.model.soffits if s.tag == tag), None))
         return list(getattr(host, "members", ()) or ())
 
     def _record(self, item: Any, storey: str, room: str, xy: tuple[float, float], face: _Face,

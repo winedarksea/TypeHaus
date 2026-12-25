@@ -27,7 +27,7 @@ export type Workspace = "design" | "analyze" | "document"; // tool/drawer emphas
 // actual perms per layer rather than only "this layer is tagged vapour".
 export type Lens = "none" | "air" | "water" | "thermal" | "vapor";
 
-// The trade vocabulary (→ emit/trades.py, generated into generated/vocabulary.json). A trade
+// The trade vocabulary (→ vocabulary/trades.py, generated into generated/vocabulary.json). A trade
 // is a plausible separate bid; the viewer shows them in GROUPS (model/tradeVisibility.ts) and
 // an element carries a SET of trades — a wall body is every trade its layers belong to — and
 // draws iff any of them is visible. The literal union is what makes a typo a compile error;

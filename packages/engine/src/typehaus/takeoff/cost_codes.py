@@ -9,7 +9,7 @@ Per **decision #28** the house owns its numbers: a ``[codes]`` table in ``prices
 overrides the NAHB account, keyed ``"section"`` or ``"section:key"``. The built-in table is
 a starting point, never an authority.
 
-The ``trade`` column is :data:`typehaus.emit.trades.TRADES`, the same vocabulary the 3D
+The ``trade`` column is :data:`typehaus.vocabulary.trades.TRADES`, the same vocabulary the 3D
 viewer's toggles and ``haus tasks`` use. **Facts beat spelling**: :func:`_fact_code` reads
 what the BOM row *says* (a placeable's domain, a layer's function, a member's categories, an
 edge trim's kind) before any key pattern or section default is consulted.
@@ -22,10 +22,10 @@ from collections.abc import Mapping
 from dataclasses import dataclass
 from typing import Any
 
-from typehaus.emit.trade_rules import solid_trades
-from typehaus.emit.trades import TRADES
 from typehaus.takeoff.cost_facts import fact_trade
 from typehaus.takeoff.solid_sections import SOLID_SECTIONS, STATED_TRADE
+from typehaus.vocabulary.trade_rules import solid_trades
+from typehaus.vocabulary.trades import TRADES
 
 
 @dataclass(frozen=True)

@@ -19,7 +19,7 @@ from typehaus.emit.gltf.palette import _PALETTE
 from typehaus.resolve.solid_categories import SOLID_CATEGORIES
 
 # Categories that ride the neutral-grey fallback in BOTH tables on purpose, so "missing an
-# entry" stays a meaningful signal. ``emit/finishes.py`` records the same three and the same
+# entry" stays a meaningful signal. ``vocabulary/finishes.py`` records the same three and the same
 # reason: they are named in the geometry IR so it is honest about what they are, and picking
 # their tones was deliberately left to a later, reviewable change rather than guessed at
 # here. REMOVE an entry the moment its colour is authored, in ``_PALETTE``.

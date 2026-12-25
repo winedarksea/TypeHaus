@@ -23,18 +23,6 @@ parity tests instead.
 
 from __future__ import annotations
 
-from typehaus.emit.finishes import (
-    layer_material_key,
-    layer_visibility_group,
-    member_material_key,
-    normalize,
-)
-from typehaus.emit.trade_rules import (
-    assembly_trades,
-    layer_trades,
-    resolved_solid_trades,
-    stated_trades,
-)
 from typehaus.resolve.assembly_material import solid_material_ref
 from typehaus.resolve.cladding_trim.corner_closures import clear_of_closures, corner_closures
 from typehaus.resolve.geometry_ir import (
@@ -69,6 +57,18 @@ from typehaus.resolve.site_earth import earth_plane_void_rings, site_grade_eleva
 from typehaus.resolve.site_surface import earth_sheet_mesh
 from typehaus.resolve.solid_categories import is_pour_category, solid_category
 from typehaus.resolve.sweep import sweep_legs
+from typehaus.vocabulary.finishes import (
+    layer_material_key,
+    layer_visibility_group,
+    member_material_key,
+    normalize,
+)
+from typehaus.vocabulary.trade_rules import (
+    assembly_trades,
+    layer_trades,
+    resolved_solid_trades,
+    stated_trades,
+)
 
 # The site sheet is a presentation surface, not an excavation model: thick enough to read as
 # ground from any angle, thin enough that no consumer mistakes it for fill.

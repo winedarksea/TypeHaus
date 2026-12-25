@@ -1,7 +1,7 @@
 """Classification rules over the trade vocabulary: which trade a material, an assembly
 layer, a solid, a framing member or a placeable belongs to.
 
-Split from :mod:`typehaus.emit.trades` (the vocabulary itself) so the tables that *name*
+Split from :mod:`typehaus.vocabulary.trades` (the vocabulary itself) so the tables that *name*
 trades stay short and the rules that *pick* one are in one place for the viewer
 (``resolve/geometry_build.py``, ``emit/gltf``, ``server/model_json``) and the BOM
 (``takeoff/cost_codes.py``) to share. Facts beat spelling: a rule reads a material ref, a
@@ -14,13 +14,13 @@ import fnmatch
 from collections.abc import Iterable, Mapping
 from typing import Any, cast
 
-from typehaus.emit.trades import FALLBACK_TRADE, TRADES, sequence_rank, solid_trade
 from typehaus.model.assembly import Layer
 from typehaus.model.layer_functions import by_value
 from typehaus.model.plan import PlanModel
 from typehaus.resolve.assembly_material import solid_trade_material
 from typehaus.resolve.model import ResolvedLayer
 from typehaus.resolve.solid_categories import SOLID_CATEGORIES, categories_where
+from typehaus.vocabulary.trades import FALLBACK_TRADE, TRADES, sequence_rank, solid_trade
 
 # --- materials --------------------------------------------------------------------------
 

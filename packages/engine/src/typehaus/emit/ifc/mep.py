@@ -25,7 +25,6 @@ from typehaus._meta import PSET_SOURCE
 from typehaus.emit.ifc import lowlevel as ll
 from typehaus.emit.ifc.architectural import _emit_service_ports, _type_identity
 from typehaus.emit.ifc.placeable_parts import ifc_parts, parts_representation
-from typehaus.emit.trades import PIPE_ACCESSORY_CATEGORIES
 from typehaus.model.ids import derive_child_guid, derive_guid
 from typehaus.model.ifc_classes import device_ifc_class, equipment_ifc_class
 from typehaus.quantities import FT_PER_M, M_PER_IN
@@ -33,6 +32,7 @@ from typehaus.resolve.box_members import member_footprint
 from typehaus.resolve.device_boxes import boxes_by_device
 from typehaus.resolve.model import ResolvedModel
 from typehaus.resolve.placeables import resolved_mount_elevation
+from typehaus.vocabulary.trades import PIPE_ACCESSORY_CATEGORIES
 
 STORMWATER_SYSTEM_NAME = "Stormwater"
 #: The one ``PipeSystem`` that is stormwater: it files under ``_emit_stormwater_system``.
@@ -173,7 +173,7 @@ def _emit_pipe_accessories(f: Any, body: Any, model: ResolvedModel,
             from typehaus.emit.ifc.structural import _solid_body
 
             ll.assign_representation(f, element, _solid_body(f, body, solid))
-        # The category is per-device (``emit/trades.py``), so it carries into the file as the
+        # The category is per-device (``vocabulary/trades.py``), so it carries into the file as the
         # device rather than as the family — a downstream reader filtering PSET_SOURCE gets
         # "vacuum_breaker", the same string every other consumer of this solid sees.
         ll.ensure_pset(f, element, PSET_SOURCE, {

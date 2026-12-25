@@ -82,14 +82,15 @@ from typehaus.emit.ifc.structural import (
     _emit_solid,
     _emit_stair,
 )
-from typehaus.emit.trades import (
+from typehaus.model.enums import Service
+from typehaus.resolve.model import ResolvedModel
+from typehaus.resolve.model_wall_skin import skin_of
+from typehaus.resolve.solid_categories import solid_category
+from typehaus.vocabulary.trades import (
     DRAINAGE_CATEGORIES,
     PIPE_ACCESSORY_CATEGORIES,
     ROUTED_RUN_CATEGORIES,
 )
-from typehaus.model.enums import Service
-from typehaus.resolve.model import ResolvedModel
-from typehaus.resolve.model_wall_skin import skin_of
 
 #: ``emit_ifc`` is the whole public surface; the private names are re-exported because the
 #: IFC tests read the system/accessory tables through this module's historical import path.
@@ -210,7 +211,8 @@ def emit_ifc(model: ResolvedModel, out_path: Path, lod: str = "framed",
         # A drawn sill exports as its construction return's IfcCovering, below.
         if solid.category in ("sill_plate", "sill_gasket"):
             continue
-        enclosure_part = solid.category in {"tub_batt", "tub_insulation_return", "tub_mortar_bed"}
+        enclosure_part = (solid.category == "tub_mortar_bed"
+                          or solid_category(solid.category).layer_group == "insulation")
         if enclosure_part and lod != "framed":
             continue
         # A derived device box or plate is a dimensioned purchased part, not a marker: it exports.

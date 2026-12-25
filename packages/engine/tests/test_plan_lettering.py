@@ -23,12 +23,12 @@ from typehaus.emit.draw.typography import (
     feet_inches_8th,
     level_feet_inches,
 )
-from typehaus.emit.trade_rules import stated_trades
 from typehaus.model.materials import Material
 from typehaus.quantities import M_PER_IN
 from typehaus.resolve.model import ResolvedLayer, ResolvedOpening, ResolvedWall
 from typehaus.takeoff.cost_facts import fact_trade
 from typehaus.takeoff.solid_sections import STATED_TRADE
+from typehaus.vocabulary.trade_rules import stated_trades
 
 #: A house's own block, named for its face, not its body.
 _SPLIT_FACE = Material(tag="split-face-veneer-unit", name="Split face", mineral_body="masonry")

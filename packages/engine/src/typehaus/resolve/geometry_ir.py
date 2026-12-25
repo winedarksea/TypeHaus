@@ -173,7 +173,7 @@ def remap_plan(solid: GPrism | GBox | GMesh, to_plan) -> GPrism | GBox | GMesh:
 class PartCatalogRef:
     """What the catalog called this part — the provenance ``material_key`` throws away.
 
-    ``material_key`` is deliberately lossy: ``emit/finishes.layer_material_key`` folds
+    ``material_key`` is deliberately lossy: ``vocabulary/finishes.layer_material_key`` folds
     through ``family_of``, so polyiso, XPS and EPS all become ``"rigid"``. That is right for
     a viewer material and wrong for a detail, whose whole job is telling XPS from polyiso —
     ``palette.DETAIL_HATCH`` and ``Hatch.material`` both key on the *raw* ref.
@@ -201,7 +201,7 @@ class GPart:
 
     key: str
     solids: tuple[GSolid, ...]
-    # A semantic finish key from the shared vocabulary (`emit/finishes.py`, mirrored in
+    # A semantic finish key from the shared vocabulary (`vocabulary/finishes.py`, mirrored in
     # `ui/src/three/finishKeys.ts`) — never an RGBA. Python maps it to a flat colour for
     # export; the viewer maps it to a procedural material.
     material_key: str

@@ -12,9 +12,9 @@ def test_every_layer_function_has_a_row() -> None:
 
 def test_consumers_cover_every_member() -> None:
     from typehaus.emit.draw.palette import aia_layer
-    from typehaus.emit.finishes import layer_visibility_group
-    from typehaus.emit.trade_rules import LAYER_FUNCTION_TRADE
     from typehaus.takeoff.envelope import _BILLABLE
+    from typehaus.vocabulary.finishes import layer_visibility_group
+    from typehaus.vocabulary.trade_rules import LAYER_FUNCTION_TRADE
 
     for function, row in LAYER_FUNCTIONS.items():
         assert LAYER_FUNCTION_TRADE[function.value] == row.trade

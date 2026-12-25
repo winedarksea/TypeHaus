@@ -9,7 +9,7 @@
 // packages/engine/src/typehaus/emit/vocabulary_manifest.py. `emit/gltf/palette.py`'s
 // `_PALETTE` is the one Python source for both this table and three/members.ts
 // CATEGORY_COLOR (the same dict; a slab and a stud just happen to live in the same
-// authored table). `emit/trades.py`'s `SOLID_CATEGORY_TRADE` is the source for the trade
+// authored table). `vocabulary/trades.py`'s `SOLID_CATEGORY_TRADE` is the source for the trade
 // grouping. The per-category rationale (why a guard's infill is split from its frame, why
 // a sleeve rides plumbing, why the whole stormwater run is one toggle, and so on) lives as
 // comments on those two Python tables now — this file has no literal left to hang a comment
@@ -39,12 +39,12 @@ export const BACKFILL_CATEGORIES: ReadonlySet<string> = new Set(["backfill_nativ
 // solid category → visibility trade. Every solid used to be handed to the `concrete` group
 // regardless of what it was, which filed the standalone beams and posts away from the studs
 // and rafters they carry, and put all 791 routed pipe solids behind the Concrete toggle
-// instead of Plumbing (→ emit/trades.py). Categories absent here take the `concrete`
+// instead of Plumbing (→ vocabulary/trades.py). Categories absent here take the `concrete`
 // fallback, which now means only what it says: the pours, and the dowels and thermal-break
 // blocks cast into them.
 export const SOLID_CATEGORY_TRADE: Record<string, Trade> = vocabulary.solidTrades as Record<string, Trade>;
 
-/** The primary trade a resolved solid files under (engine: emit/trade_rules.py::solid_trades).
+/** The primary trade a resolved solid files under (engine: vocabulary/trade_rules.py::solid_trades).
  *  The record's own `trades` (category re-filed by material — a cast column is concrete) win
  *  over the category map. */
 export function solidTrade(solid: Pick<Solid, "category" | "trades">): Trade {

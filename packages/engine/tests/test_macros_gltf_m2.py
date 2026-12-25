@@ -231,7 +231,7 @@ def test_glb_endpoint_serves_binary(client):
 
 # The trades the UI honours (ui/src/state/vocabulary.ts ALL_TRADES, generated from the same
 # table). A whole-house glb is only promoted to the primary scene when every node classifies.
-from typehaus.emit.trades import TRADES as _ALL_TRADES  # noqa: E402
+from typehaus.vocabulary.trades import TRADES as _ALL_TRADES  # noqa: E402
 
 # The selection kinds the UI honours (ui/src/state/store.ts SelectionKind). Spelled out here
 # rather than imported from the emitter so a change to the vocabulary has to be made twice —
@@ -304,7 +304,7 @@ def test_emit_gltf_dict_tags_every_node_with_a_kind_and_uid(plan):
     # call in the viewer, so a stud selects the wall that owns it and a rafter selects its roof.
     # Roofs and floors contribute framing too — their sticks belong under the framing toggle
     # with every other stick, not hidden behind the roof/floors toggle. A standalone Beam/Post
-    # arrives as its own selectable solid (kind "solid"), routed by emit/trades.py.
+    # arrives as its own selectable solid (kind "solid"), routed by vocabulary/trades.py.
     framing = [n for n in gltf["nodes"] if n["extras"]["trade"] == "framing"]
     assert framing, "expected at least one framing node"
     owners = {"wall": {w.uid for w in model.walls}, "roof": {r.uid for r in model.roofs},

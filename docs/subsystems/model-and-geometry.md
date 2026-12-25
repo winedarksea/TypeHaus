@@ -47,6 +47,18 @@ Use these before writing another: `vec.py` (3D vectors), `planmath.py` (`nearest
 `resolve/overlay.py` (`union_all`, `polygons`). `vec` and `planmath` are root leaves: any package
 may import them, engineering and routing included.
 
+## What ceiling is over a point
+
+Ask `resolve/ceilings.finished_ceiling_at(CeilingIndex(model), storey, room, xy)`: the height and its kind,
+`board`, `sloped`, `soffit`, `roof`, `stair` or `none`. Build the index once. A caller writes only what it does
+with `none`. Its `own_z_m` leaves out a bare roof or stair overhead, for work that ends at the room's ceiling.
+
+## Where the shared words live
+
+Trades, trade rules, finish keys, material families and the Markdown writer are `typehaus/vocabulary/`.
+It sits above resolve's records and below the bill, the schedule and the drawings; `resolve/geometry_build.py`
+stamps its keys on every part. `resolve` never imports `emit`.
+
 ## Slab.kind
 
 **`Slab.kind`** is `pour | deck | platform | band` (decision #81). Code that means concrete

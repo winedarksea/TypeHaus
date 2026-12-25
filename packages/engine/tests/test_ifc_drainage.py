@@ -13,7 +13,7 @@ from __future__ import annotations
 import pytest
 from _helpers import ifc_members
 
-from typehaus.emit.trades import DRAINAGE_CATEGORIES
+from typehaus.vocabulary.trades import DRAINAGE_CATEGORIES
 
 
 @pytest.fixture(scope="module")

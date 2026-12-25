@@ -24,8 +24,8 @@ FIELD = "field"
 
 def check_packet_name(name: str, directory: Path) -> None:
     """Exit 2 on a name that is no crew here and no trade left to itself, before any work."""
-    from typehaus.emit.trades import TRADES
     from typehaus.takeoff.task_state import load_tasks
+    from typehaus.vocabulary.trades import TRADES
 
     with house_files():
         authored = load_tasks(directory).crews

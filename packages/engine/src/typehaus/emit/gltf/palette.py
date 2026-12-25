@@ -7,11 +7,12 @@ that changes here has to change there too, or the .glb and the live viewer disag
 
 from __future__ import annotations
 
-from typehaus.emit.draw.palette import family_of, material_color, material_family_color
+from typehaus.emit.draw.palette import material_color, material_family_color
 from typehaus.library.wood_appearance import NATURAL_WOOD_COLORS
 from typehaus.model.layer_functions import by_value
 from typehaus.resolve.assembly_material import assembly_structure_material
 from typehaus.resolve.model import ResolvedModel
+from typehaus.vocabulary.material_family import family_of
 
 # function/category → RGBA color (linear, 0..1). Keys are lowercased layer functions and
 # member categories; anything unmatched falls back to a neutral gray.
@@ -195,7 +196,7 @@ _PALETTE: dict[str, tuple[float, float, float, float]] = {
     "pipe_refrigerant": (0.12, 0.12, 0.13, 1.0),  # black elastomeric lagging over the pair
     "pipe_flue": (0.92, 0.92, 0.90, 1.0),            # white Sch 40 PVC
     "pipe_combustion_air": (0.86, 0.88, 0.90, 1.0),  # the same PVC, a cooler white
-    # In-line supply devices, one category per PipeAccessoryKind (→ emit/trades.py). Brass
+    # In-line supply devices, one category per PipeAccessoryKind (→ vocabulary/trades.py). Brass
     # for anything with a body you turn or that holds pressure, so hardware reads as hardware
     # against the PEX it interrupts; the two that are not valves get their own tone.
     "main_shutoff": (0.72, 0.58, 0.28, 1.0),          # brass
@@ -273,7 +274,7 @@ _PALETTE: dict[str, tuple[float, float, float, float]] = {
     "attic_access": (0.90, 0.89, 0.86, 1.0),  # a ceiling hatch kit's frame and lid
     "attic_access_block": (0.80, 0.66, 0.45, 1.0),  # its end blocks, framing lumber
     "gutter": (0.85, 0.86, 0.87, 1.0),     # metal gutter
-    # stormwater below the gutter (→ emit/trades.py, trade "drainage")
+    # stormwater below the gutter (→ vocabulary/trades.py, trade "drainage")
     "downspout": (0.85, 0.86, 0.87, 1.0),  # the gutter's own aluminium, drawn down the wall
     # Perforated tile is a warmer near-black than the ABS waste `pipe_drain` above, so a
     # buried drainage view can tell the storm ring from the sanitary run it parallels.

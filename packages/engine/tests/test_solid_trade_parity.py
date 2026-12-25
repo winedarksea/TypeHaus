@@ -13,18 +13,18 @@ Plumbing.
 
 from __future__ import annotations
 
-from typehaus.emit.trade_rules import solid_trades
-from typehaus.emit.trades import (
+from typehaus.resolve.assembly_material import solid_material_ref
+from typehaus.vocabulary.trade_rules import solid_trades
+from typehaus.vocabulary.trades import (
     DRAINAGE_CATEGORIES,
     FALLBACK_TRADE,
     SOLID_CATEGORY_TRADE,
     TRADES,
     solid_trade,
 )
-from typehaus.resolve.assembly_material import solid_material_ref
 
 # Categories that ride the fallback on purpose, so "unclassified" stays a meaningful signal.
-# Keep the reasons in emit/trades.py, next to the table. Currently empty — what is left on
+# Keep the reasons in vocabulary/trades.py, next to the table. Currently empty — what is left on
 # the concrete fallback is pours and what is cast into them.
 DELIBERATELY_UNCLASSIFIED: set[str] = set()
 
@@ -42,7 +42,7 @@ def test_every_emitted_solid_category_is_classified(catlin_solid_categories) -> 
                           - DELIBERATELY_UNCLASSIFIED)
     assert not unclassified, (
         "these categories fall through to the concrete fallback; route them in "
-        f"emit/trades.py or add them to DELIBERATELY_UNCLASSIFIED: {unclassified}")
+        f"vocabulary/trades.py or add them to DELIBERATELY_UNCLASSIFIED: {unclassified}")
 
 
 def test_roof_bay_fill_routes_foam_and_batts_to_their_own_trades(catlin_model_ro) -> None:

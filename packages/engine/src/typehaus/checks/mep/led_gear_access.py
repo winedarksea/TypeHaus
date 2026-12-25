@@ -58,24 +58,23 @@ def driver_fed_lights(plan) -> list:
             or getattr(types.get(el.type_ref), "voltage", 120) != 120]
 
 
-def concealment(model, obj, faces) -> tuple[str | None, float | None]:
-    """(what hides the body, that plane's z), or (None, None) for an exposed body."""
+def concealment(ceilings, obj) -> str | None:
+    """What hides the body, or None for an exposed one."""
     from typehaus.resolve.ceilings import finished_ceiling_at
 
     mount = getattr(obj, "mount", None)
     if obj.attachment_wall and getattr(mount, "recessed_into_host_surface", False):
-        return f"recessed in {obj.attachment_wall}", None
+        return f"recessed in {obj.attachment_wall}"
     if obj.body_z0_m is None:
-        return None, None
-    plane = finished_ceiling_at(faces, obj.storey, None, obj.position)
-    if plane is not None and obj.body_z0_m >= plane - _TOL_M:
-        return "the finished ceiling", plane
+        return None
     point = Point(obj.position)
-    for soffit in model.soffits:
+    for soffit in ceilings.model.soffits:
         if soffit.storey == obj.storey and Polygon(soffit.outline).covers(point) \
                 and soffit.z0_m - _TOL_M <= obj.body_z0_m <= soffit.z1_m:
-            return f"soffit {soffit.tag}", soffit.z0_m
-    return None, None
+            return f"soffit {soffit.tag}"
+    plane = finished_ceiling_at(ceilings, obj.storey, None, obj.position).own_z_m
+    return ("the finished ceiling" if plane is not None and obj.body_z0_m >= plane - _TOL_M
+            else None)
 
 
 def _openings(model, storey: str) -> list[tuple[str, Polygon]]:
@@ -90,7 +89,7 @@ def _openings(model, storey: str) -> list[tuple[str, Polygon]]:
 
 @check(Tier.ADVISORY, _ACCESS, requires=NEC_BOOK)
 def led_gear_access(ctx: CheckContext) -> list[Finding]:
-    from typehaus.resolve.ceilings import ceiling_faces
+    from typehaus.resolve.ceilings import CeilingIndex
 
     gear = gear_devices(ctx.plan)
     if not gear:
@@ -100,7 +99,7 @@ def led_gear_access(ctx: CheckContext) -> list[Finding]:
                             fed)]
         return [not_applicable(_ACCESS, "no light needs an LED driver or controller")]
     objects = {o.tag: o for o in ctx.model.canvas_objects if o.tag in gear}
-    faces = ceiling_faces(ctx.model)
+    ceilings = CeilingIndex(ctx.model)
     standard = led_standard(ctx.plan)
     out: list[Finding] = []
     for tag in sorted(gear):
@@ -108,7 +107,7 @@ def led_gear_access(ctx: CheckContext) -> list[Finding]:
         if obj is None or obj.body_z0_m is None:
             out.append(unknown(_ACCESS, f"{tag} has no resolved body to grade", (tag,)))
             continue
-        hidden, _plane = concealment(ctx.model, obj, faces)
+        hidden = concealment(ceilings, obj)
         if hidden is None:
             out.append(passed(_ACCESS, f"{tag} is exposed, reachable without opening a finish",
                               (tag,)))

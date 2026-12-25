@@ -1,6 +1,6 @@
 """The trade vocabulary is one table, and every consumer keys on it.
 
-``emit/trades.py`` names the trades and their groups; ``emit/trade_rules.py`` classifies
+``vocabulary/trades.py`` names the trades and their groups; ``vocabulary/trade_rules.py`` classifies
 materials, layers, solids and members onto them; ``takeoff/cost_codes.py``, the schedule
 package and the MN inspection specs key on the names. Each of these used to carry a private
 copy of the 13-name list. This file pins that they cannot drift again, and that on the
@@ -17,16 +17,16 @@ import pytest
 from _box_plan import box_library, box_plan, resolved
 from _helpers import CATLIN
 
-from typehaus.emit import trade_rules
-from typehaus.emit.trades import (
+from typehaus.model import Assembly, Layer, Material, inch
+from typehaus.model.enums import LayerFunction
+from typehaus.vocabulary import trade_rules
+from typehaus.vocabulary.trades import (
     CONSTRUCTION_SEQUENCE,
     TRADE_GROUP,
     TRADE_GROUPS,
     TRADE_LABELS,
     TRADES,
 )
-from typehaus.model import Assembly, Layer, Material, inch
-from typehaus.model.enums import LayerFunction
 
 
 def test_every_trade_is_in_exactly_one_group_and_every_group_is_used() -> None:

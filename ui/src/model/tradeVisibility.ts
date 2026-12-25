@@ -6,7 +6,7 @@
 // Isolation is the dominant gesture ("only concrete"), and a wall body is several trades at
 // once (its studs are framing, its foam insulation, its cladding siding, its board drywall),
 // so a per-element boolean was never going to be honest. The tables here are generated from
-// the engine (emit/trades.py → generated/vocabulary.json); the functions are the UI's.
+// the engine (vocabulary/trades.py → generated/vocabulary.json); the functions are the UI's.
 import vocabulary from "../generated/vocabulary.json";
 import { ALL_TRADES, type Trade } from "../state/vocabulary";
 import type { CanvasObject, Layer, Roof, Solid, Wall } from "./types";
@@ -311,7 +311,7 @@ export function primaryTrade(trades: readonly string[]): Trade {
  *  The isolation gesture ("only concrete") needs this: a foundation wall's set is
  *  `("concrete","insulation")`, and `anyTradeVisible` leaves it on screen under Insulation
  *  with Concrete off, so the wall can never be isolated away. The engine stamps the set
- *  primary-first (`emit/trade_rules.py:166` — sequence order, framing last), which is what
+ *  primary-first (`vocabulary/trade_rules.py:166` — sequence order, framing last), which is what
  *  makes "first" mean something.
  *
  *  A facet key is read literally, the way `anyTradeVisible` reads it: a band stamped

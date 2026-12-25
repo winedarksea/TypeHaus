@@ -10,7 +10,7 @@ printed a table's pipes literally, truncated every line at ``COLUMNS + 24`` char
 the overflow was dropped silently), and had no notion of a paragraph. The restriction was
 not matplotlib's text engine so much as the absence of any layout model at all.
 
-The dialect is deliberately narrow — exactly what ``emit/md_writer.py`` emits: ATX
+The dialect is deliberately narrow — exactly what ``vocabulary/md_writer.py`` emits: ATX
 headings, paragraphs, ``-`` bullets, pipe tables with a separator row, fenced code, ``---``
 rules, and ``**bold**`` / ``` `code` ``` inline. Anything else passes through as text
 rather than being guessed at.
@@ -31,7 +31,7 @@ _BULLET = re.compile(r"^(\s*)[-*•]\s+(.*)$")
 _TABLE_SEP = re.compile(r"^\s*\|?\s*:?-{2,}:?\s*(\|\s*:?-{2,}:?\s*)*\|?\s*$")
 _BOLD = re.compile(r"\*\*(.+?)\*\*")
 _CODE = re.compile(r"`([^`]+)`")
-#: ``_like this_`` — ``emit/md_writer.py``'s italic, used for the "nothing is missing"
+#: ``_like this_`` — ``vocabulary/md_writer.py``'s italic, used for the "nothing is missing"
 #: line on every complete sheet. Underscore-delimited only, and bounded by non-word
 #: characters, because a bare ``*`` is a bullet and ``snake_case_names`` are everywhere in
 #: a calc sheet: matching those would italicise half of every element tag.

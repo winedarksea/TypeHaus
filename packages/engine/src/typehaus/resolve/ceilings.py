@@ -31,10 +31,11 @@ question of how many records a room contributes, not of a changed shape.
 
 from __future__ import annotations
 
-from collections.abc import Iterator, Sequence
-from typing import Any
+from collections.abc import Iterator
+from functools import cached_property
+from typing import Any, Literal, NamedTuple
 
-from shapely.geometry import Polygon
+from shapely.geometry import Point, Polygon
 
 from typehaus.model.assembly import Layer
 from typehaus.model.plan import PlanModel
@@ -43,6 +44,7 @@ from typehaus.resolve.attic_insulation import attic_fill_sweep
 from typehaus.resolve.ceiling_over import (
     ceiling_channel_depth_m,
     ceiling_regions,
+    ceiling_soffits,
     finish_layer,
     polygon_parts,
     room_roof_over,
@@ -50,9 +52,16 @@ from typehaus.resolve.ceiling_over import (
 )
 from typehaus.resolve.coatings import coating_tags, layer_depth_m
 from typehaus.resolve.model import ResolvedCeiling, ResolvedModel, ResolvedSolid, Ring
+from typehaus.resolve.overhead import OverheadIndex
 from typehaus.resolve.overlay import union_all
-from typehaus.resolve.roof_geometry import roof_is_trussed
+from typehaus.resolve.roof_geometry import (
+    roof_height_at,
+    roof_is_trussed,
+    roof_slope_factor,
+    roof_underside_depth_m,
+)
 from typehaus.resolve.room_paint import paint_room, paint_stack_end, paint_standard
+from typehaus.resolve.sloped_ceiling import follow_roof_face_at
 
 #: A ceiling's layer stack, room side first — the shape ``ResolvedCeiling.layers`` carries.
 Stack = tuple[Layer, ...]
@@ -127,31 +136,125 @@ def _drop_clear_heads(model: ResolvedModel) -> None:
             model.rooms[index] = replace(room, clear_height_m=head)
 
 
-#: ``(storey, room_ref, cover, face z)`` per flat resolved ceiling — :func:`finished_ceiling_at`.
-CeilingFace = tuple[str, str, Any, float]
+CeilingKind = Literal["board", "sloped", "soffit", "roof", "stair", "none"]
 
 
-def ceiling_faces(model: ResolvedModel) -> list[CeilingFace]:
-    """Every flat ceiling's plan cover and room face, built once for many point queries."""
-    return [(c.storey, c.room_ref, Polygon(c.outline).buffer(1e-6), c.z0_m)
-            for c in model.ceilings if c.z0_m is not None and len(c.outline) >= 3]
+class CeilingOver(NamedTuple):
+    """The finished face over a point. ``z_m`` is None only for ``none``."""
+
+    z_m: float | None
+    kind: CeilingKind
+    #: The room's ceiling record at the point; under a soffit, the one whose lining it takes.
+    board: ResolvedCeiling | None = None
+    #: What carries the face when it is no board: the soffit, the roof it slopes with, the stair.
+    host: Any = None
+
+    @property
+    def own_z_m(self) -> float | None:
+        """The room's own ceiling: None under a bare roof or stair, or at an open well."""
+        return self.z_m if self.kind in ("board", "sloped", "soffit") else None
 
 
-def finished_ceiling_at(faces: Sequence[CeilingFace], storey_tag: str, room_tag: str | None,
-                        xy: tuple[float, float]) -> float | None:
-    """The finished ceiling face over ``xy`` in ``room_tag`` (any room when None), or None.
+class CeilingIndex:
+    """The covers :func:`finished_ceiling_at` reads, built once for many point queries."""
 
-    The plane a ceiling mount with no stated elevation hangs from: the board as resolved
-    here, channel and all, not ``Storey.default_ceiling_height``. None over an open well or
-    under a sloped ceiling, where the caller keeps its own fallback.
+    def __init__(self, model: ResolvedModel) -> None:
+        self.model = model
+        self.boards = [(c, Polygon(c.outline).buffer(1e-6)) for c in model.ceilings
+                       if len(c.outline) >= 3]
+        self.rooms = {room.tag: room for room in model.rooms}
+        self._floors: dict[tuple[str, str | None], float] = {}
+        self._soffits: dict[tuple[str, float], list[tuple[Any, Polygon]]] = {}
+
+    @cached_property
+    def overhead(self) -> OverheadIndex:
+        return OverheadIndex(self.model)
+
+    def floor_m(self, storey_tag: str, room_tag: str | None) -> float:
+        """The structural floor a probe starts from: the room's, else the storey datum."""
+        from typehaus.resolve.room_floor import room_floor_elevation
+
+        key = (storey_tag, room_tag)
+        if key not in self._floors:
+            room = self.rooms.get(room_tag or "")
+            self._floors[key] = (room_floor_elevation(self.model, room) if room is not None
+                                 else self.model.plan.storey(storey_tag).elevation.meters)
+        return self._floors[key]
+
+    def soffits(self, storey_tag: str, floor_m: float) -> list[tuple[Any, Polygon]]:
+        key = (storey_tag, floor_m)
+        if key not in self._soffits:
+            self._soffits[key] = [(soffit, cover.buffer(1e-6)) for soffit, cover
+                                  in ceiling_soffits(self.model, storey_tag, floor_m)]
+        return self._soffits[key]
+
+
+def finished_ceiling_at(index: CeilingIndex, storey_tag: str, room_tag: str | None,
+                        xy: tuple[float, float], *, above_m: float | None = None) -> CeilingOver:
+    """What ceiling is over ``xy`` in ``room_tag`` (any room when None): the lowest finished face.
+
+    In order: the lower of the room's board (flat, or the slope of a room that follows its roof,
+    lined or not) and a soffit hung under it. A flat board is the answer; under a slope, a soffit
+    or nothing, a stair's gypsum underside is, where it is lower. With none of these, a lined
+    roof's underside. ``none`` over an open well or under bare framing, where the caller keeps
+    its own rule. Only faces above ``above_m`` count, when it is given.
     """
-    from shapely.geometry import Point
+    model, point = index.model, Point(xy)
+    floor = index.floor_m(storey_tag, room_tag)
+    best = CeilingOver(None, "none")
 
-    point = Point(xy)
-    hits = [z for storey, room, cover, z in faces
-            if storey == storey_tag and (room_tag is None or room == room_tag)
-            and cover.covers(point)]
-    return min(hits) if hits else None
+    def lower(found: CeilingOver) -> None:
+        nonlocal best
+        z = found.z_m
+        if (z is not None and (above_m is None or z > above_m)
+                and (best.z_m is None or z < best.z_m)):
+            best = found
+
+    board = None
+    for ceiling, cover in index.boards:
+        if (ceiling.storey != storey_tag or room_tag not in (None, ceiling.room_ref)
+                or not cover.covers(point)):
+            continue
+        board = board or ceiling
+        if ceiling.z0_m is not None:
+            lower(CeilingOver(ceiling.z0_m, "board", ceiling))
+        elif (face := follow_roof_face_at(model, ceiling.room_ref, xy)) is not None:
+            lower(CeilingOver(face[0], "sloped", ceiling, face[1]))
+    if board is None and (face := follow_roof_face_at(model, room_tag, xy)) is not None:
+        lower(CeilingOver(face[0], "sloped", None, face[1]))  # open to the rafters
+    for soffit, cover in index.soffits(storey_tag, floor):
+        if cover.covers(point):
+            lower(CeilingOver(soffit.z0_m, "soffit", best.board or board, soffit))
+    if best.kind == "board":
+        return best
+    hit = index.overhead.lowest_above(*xy, floor if above_m is None else above_m)
+    if hit is None:
+        return best
+    stair = next((s for s in model.stairs if s.tag == hit.tag and s.undersides), None)
+    if stair is not None:
+        lower(CeilingOver(hit.z_m, "stair", None, stair))
+    if best.kind != "none":
+        return best
+    room = model.plan.by_tag(room_tag) if room_tag else None
+    if isinstance(getattr(room, "ceiling", None), FollowRoof):
+        return best  # its named roof gave no face, and another roof is not its ceiling
+    roof = next((r for r in model.roofs if r.tag == hit.tag), None)
+    z = None if roof is None else lined_roof_z(model, roof, xy)
+    return best if z is None else CeilingOver(z, "roof", None, roof)
+
+
+def roof_lining(model: ResolvedModel, roof: Any) -> Stack:
+    assembly = model.plan.library.resolve_assembly(roof.assembly)
+    return tuple(getattr(assembly, "default_lining", ()) or ())
+
+
+def lined_roof_z(model: ResolvedModel, roof: Any, xy: tuple[float, float]) -> float | None:
+    """The room face of the board a roof's assembly hangs under its slope, else None."""
+    lining, depth = roof_lining(model, roof), roof_underside_depth_m(model, roof)
+    if not lining or depth is None:
+        return None
+    board = sum(layer_depth_m(model.plan.library, layer) for layer in lining)
+    return roof_height_at(roof, xy) - depth - board * roof_slope_factor(roof)
 
 
 def _roof_cavity_insulation(plan: PlanModel, model: ResolvedModel, storey_tag: str, room: Any,

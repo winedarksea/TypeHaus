@@ -16,7 +16,7 @@ import re
 from collections.abc import Iterable, Sequence
 from dataclasses import dataclass
 
-from typehaus.emit.md_writer import table
+from typehaus.vocabulary.md_writer import table
 
 #: A varying token: a number (``5,000``, ``2.77e+07``, ``22.4.2.1``) not glued to a word, or
 #: an element tag (``PT-SG-BF1``). Clause numbers match too, and stay literal because they

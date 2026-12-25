@@ -26,7 +26,6 @@ from __future__ import annotations
 import re
 from collections.abc import Mapping, Sequence
 
-from typehaus.emit.md_writer import bullets, callout, document, heading, table
 from typehaus.engineering.deferred import DEFERRALS
 from typehaus.engineering.fingerprint import fingerprint, pinnable
 from typehaus.engineering.item import (
@@ -47,6 +46,7 @@ from typehaus.handover.calc_collapse import (
 from typehaus.handover.calc_numfmt import num, ratio_text
 from typehaus.handover.calc_sheet import SCOPE_LABEL, SEAL_LABEL, STATE_NAME
 from typehaus.handover.calc_worked import render_worked
+from typehaus.vocabulary.md_writer import bullets, callout, document, heading, table
 
 #: Worst first, so a family's verdict is the first row of its own schedule.
 _STATUS_RANK: Mapping[Status, int] = {

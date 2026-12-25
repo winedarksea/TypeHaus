@@ -18,7 +18,7 @@ RGBA = tuple[float, float, float, float]
 
 @dataclass(frozen=True)
 class LayerFunctionInfo:
-    #: ``emit/trade_rules`` fallback trade (material and scope may still override it).
+    #: ``vocabulary/trade_rules`` fallback trade (material and scope may still override it).
     trade: str
     #: ``takeoff/envelope`` bills it by area. False is a waiver or a bill elsewhere.
     billable: bool
@@ -36,9 +36,9 @@ class LayerFunctionInfo:
     interference_skin: bool
     #: May carry the structural screw through exterior foam (``hardware/config``).
     fastened: bool
-    #: ``emit/finishes`` layer-palette key (else the function falls to FALLBACK_KEY).
+    #: ``vocabulary/finishes`` layer-palette key (else the function falls to FALLBACK_KEY).
     finish_key: bool
-    #: ``emit/finishes`` visibility bucket.
+    #: ``vocabulary/finishes`` visibility bucket.
     visibility_group: str
     #: Takeoff wording for a member of this category (``takeoff/labels.ROLE_GLOSSARY``).
     role_label: str | None = None

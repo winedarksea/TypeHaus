@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from typehaus.emit.finishes import layer_material_key
+from typehaus.vocabulary.finishes import layer_material_key
 
 
 def _parts(model, kind: str):

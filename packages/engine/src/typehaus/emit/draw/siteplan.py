@@ -168,9 +168,9 @@ def _emit_drainage_overlay(builder: SceneBuilder, model: ResolvedModel) -> None:
     system built to use them: the gutters, the leaders down the walls, the buried tile and
     the drywells were absent, so the sheet answered "which way does water fall" without
     answering "and what carries it there". One overlay, drawn from the same resolved solids
-    the stormwater IFC system groups (``emit/trades.py::DRAINAGE_CATEGORIES``).
+    the stormwater IFC system groups (``vocabulary/trades.py::DRAINAGE_CATEGORIES``).
     """
-    from typehaus.emit.trades import DRAINAGE_CATEGORIES
+    from typehaus.vocabulary.trades import DRAINAGE_CATEGORIES
 
     labelled: set[str] = set()
     for solid in sorted(model.solids, key=lambda s: s.uid):

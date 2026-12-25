@@ -25,7 +25,7 @@ from __future__ import annotations
 from typing import Any
 
 from typehaus.emit.ifc import lowlevel as ll
-from typehaus.emit.trades import CONSTRUCTION_SEQUENCE
+from typehaus.vocabulary.trades import CONSTRUCTION_SEQUENCE
 
 #: One relationship type per predecessor edge. Finish-to-start is the only honest one here:
 #: the sequence table says which trade must be substantially complete before another starts,

@@ -15,7 +15,6 @@ from pathlib import Path
 from typing import TYPE_CHECKING, Any
 from urllib.parse import quote
 
-from typehaus.emit.trade_rules import CANVAS_DOMAIN_TRADE
 from typehaus.findings import Finding
 from typehaus.model.canvas import canvas_object_types, resolved_canvas_objects
 from typehaus.preferences import Preferences
@@ -33,6 +32,7 @@ from typehaus.server.model_json_shared import _findings_json, _provenance
 from typehaus.server.model_json_spaces import spaces_json
 from typehaus.server.model_json_systems import systems_json
 from typehaus.source.provenance import Provenance
+from typehaus.vocabulary.trade_rules import CANVAS_DOMAIN_TRADE
 
 if TYPE_CHECKING:
     from typehaus.diff.variants import VariantSpec

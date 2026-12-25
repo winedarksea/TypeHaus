@@ -2,7 +2,7 @@
 
 from typehaus.emit.gltf.mesh import _MeshBuilder
 from typehaus.emit.gltf.palette import _layer_color, _material_finish_color
-from typehaus.emit.trade_rules import layer_trade
+from typehaus.vocabulary.trade_rules import layer_trade
 
 PAINTED_METAL_SURFACE = (0.45, 0.05)  # roughness, metallic factor; PVDF is a dielectric paint
 

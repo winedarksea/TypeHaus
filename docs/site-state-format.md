@@ -162,7 +162,7 @@ self_performed = true                     # a materials list, not an RFQ
 note = "The electrician sets every box and raceway."
 ```
 
-A trade (`emit/trades.py`) is the smallest scope some house bids alone; a crew is this
+A trade (`vocabulary/trades.py`) is the smallest scope some house bids alone; a crew is this
 house's grouping. A trade no crew names is its own crew. A trade in two crews, an unknown
 trade, or a crew keyed by a trade it does not hold is a load error. `haus bids` writes one
 package per crew (`takeoff/crews.py`); work packages stay (trade x storey).

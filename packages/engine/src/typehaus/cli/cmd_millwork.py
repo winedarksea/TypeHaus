@@ -59,10 +59,10 @@ def _markdown(rows: list[dict[str, object]]) -> str:
     spreadsheet and turns every one of these numbers into a bare float; this keeps the
     inch marks, the species column and the stock notes that say what to do.
 
-    Rendered through :mod:`emit.md_writer`, which is the one table renderer in the repo —
+    Rendered through :mod:`vocabulary.md_writer`, which is the one table renderer in the repo —
     so this file and a calc sheet cannot disagree about how a cell is escaped.
     """
-    from typehaus.emit.md_writer import document, heading, table
+    from typehaus.vocabulary.md_writer import document, heading, table
 
     flat = _flat_rows(rows)
 

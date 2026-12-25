@@ -145,7 +145,7 @@ beside the model.
 
 **Byte-determinism.** Two runs over an unchanged model produce identical files, so a diff
 between them is a real change in the model or in a calculation. Regenerate the package; do
-not edit it. `emit/md_writer.py` is the single table renderer behind this (and behind
+not edit it. `vocabulary/md_writer.py` is the single table renderer behind this (and behind
 `haus millwork --md`), for the same reason `emit/csv_writer.py` is hand-written: one
 newline convention, one float format, one escaping rule.
 

@@ -3,7 +3,7 @@
 There is no phase, stage, sequence or predecessor concept anywhere in the model. This
 module is the bridge: it groups the bill of materials at **(trade × storey)** granularity,
 attaches each group's cost roll-up straight from ``estimate_costs``, and orders the groups
-with the authored :data:`~typehaus.emit.trades.CONSTRUCTION_SEQUENCE`.
+with the authored :data:`~typehaus.vocabulary.trades.CONSTRUCTION_SEQUENCE`.
 
 Three properties are load-bearing.
 
@@ -31,12 +31,12 @@ from collections.abc import Iterator, Mapping
 from dataclasses import dataclass, field
 from typing import Any
 
-from typehaus.emit.trades import CONSTRUCTION_SEQUENCE, TRADE_PREDECESSORS
 from typehaus.pricing.prices import ZERO, PriceRange
 from typehaus.takeoff.bom_walk import walk_bom
 from typehaus.takeoff.cost_codes import CostCode, cost_code
 from typehaus.takeoff.costs import entries_for_key
 from typehaus.takeoff.labels import LabelIndex, describe
+from typehaus.vocabulary.trades import CONSTRUCTION_SEQUENCE, TRADE_PREDECESSORS
 
 #: The storey slot for work a takeoff bills building-wide. Named rather than blank so a
 #: spreadsheet row reads as a deliberate scope, not as a missing field.

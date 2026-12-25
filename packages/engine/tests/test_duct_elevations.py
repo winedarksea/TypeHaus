@@ -150,7 +150,7 @@ def test_every_catlin_duct_solid_is_a_declared_routed_run_category(catlin_model)
     """The "68 of catlin's 239 footings were pipe" guard, one trade over: a run already
     exports as a real ``IfcDuctSegment``, so the IFC emitter must skip its solid in the
     generic loop — and it skips exactly ``ROUTED_RUN_CATEGORIES``."""
-    from typehaus.emit.trades import ROUTED_RUN_CATEGORIES, solid_trade
+    from typehaus.vocabulary.trades import ROUTED_RUN_CATEGORIES, solid_trade
 
     # Derived parts and hangers (``body_mesh``) are not runs: IFC exports them in the
     # generic loop, so they must stay out of ROUTED_RUN_CATEGORIES.

@@ -56,7 +56,7 @@ export interface Layer {
   function: string;
   material: string;
   thickness_m: number;
-  // The construction trade this band belongs to (→ emit/trade_rules.py layer_trade). The
+  // The construction trade this band belongs to (→ vocabulary/trade_rules.py layer_trade). The
   // viewer uses it by default; `view_trade` may set a separate assembly lens.
   trades?: string[];
   // Viewer-only lens authored for a layer reviewed as part of another assembly. Construction

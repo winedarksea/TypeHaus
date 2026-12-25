@@ -17,8 +17,8 @@ actually paid), `tasks.toml` (work-package status). The engine ships no price da
   `self_performed`, and `haus bids` writes one package per crew. Trades file by fact in
   `takeoff/cost_facts.py`; never add a trade to fit one house — add a crew.
 - `takeoff/tasks.py` derives work packages at (trade x storey), ordered by
-  `emit/trades.CONSTRUCTION_SEQUENCE`. Task ids are stable GlobalIds, so re-exporting
+  `vocabulary/trades.CONSTRUCTION_SEQUENCE`. Task ids are stable GlobalIds, so re-exporting
   updates rather than duplicates. No durations, crew sizes or dates — the model cannot know
   them.
 
-A `Material` with `mineral_body` whose tag names no trade takes that trade (`emit/trade_rules.stated_trades`).
+A `Material` with `mineral_body` whose tag names no trade takes that trade (`vocabulary/trade_rules.stated_trades`).

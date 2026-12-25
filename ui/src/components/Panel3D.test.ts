@@ -406,7 +406,7 @@ export function runSolidMaterialTests() {
 
   // A solid is not automatically concrete. BM-M-HALL and BM-S-HALL rendered under the Concrete
   // toggle while RB-HOUSE — the same authored element kind, re-typed by the resolver as a roof
-  // member — rendered under Framing. The engine keeps the same table (emit/trades.py) and
+  // member — rendered under Framing. The engine keeps the same table (vocabulary/trades.py) and
   // tests/test_vocabulary_manifest.py holds the generated copy to it; these assertions
   // cover the lookup itself.
   assert(solidTrade(solid("beam")) === "framing",

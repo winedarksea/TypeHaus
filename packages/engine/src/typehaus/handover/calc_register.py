@@ -8,10 +8,10 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING
 
-from typehaus.emit.md_writer import bullets, callout, document, heading, table
 from typehaus.engineering.deferred import DEFERRALS
 from typehaus.engineering.item import Status
 from typehaus.handover.calc_summary import STATE_NAME, ratio_cell, trigger_note
+from typehaus.vocabulary.md_writer import bullets, callout, document, heading, table
 
 if TYPE_CHECKING:  # pragma: no cover — typing only
     from typehaus.handover.calc_package import PackageInputs
