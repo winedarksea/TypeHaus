@@ -55,3 +55,8 @@ PAINT_FINISH_A = Layer(name="paint-a", material_ref="latex-paint", thickness=inc
 PAINT_FINISH_B = Layer(name="paint-b", material_ref="latex-paint", thickness=inch(0.01),
                        function=LayerFunction.FINISH,
                        control={ControlLayer.VAPOR})
+
+# A specified Class II membrane, for a wall whose foam is short of what lets paint do the job.
+SMART_RETARDER = Layer(name="smart-vr", material_ref="intello-plus", thickness=inch(0.01),
+                       function=LayerFunction.MEMBRANE,
+                       control={ControlLayer.VAPOR, ControlLayer.AIR})

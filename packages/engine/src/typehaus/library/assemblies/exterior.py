@@ -5,6 +5,7 @@ from __future__ import annotations
 from typehaus.library.assemblies._layers import (
     CONCRETE_BEARING,
     GWB_LINING,
+    SMART_RETARDER,
 )
 from typehaus.model import (
     Assembly,
@@ -47,10 +48,13 @@ HOUSE_WALL_2X4_WITH_CI = Assembly(
            "practice, no maker's assembly",
 )
 
-# 2x6 wall with ZIP-R exterior sheathing (the PGH envelope).
+# 2x6 wall with ZIP-R exterior sheathing (the PGH envelope). Its inch of foam is under what
+# IRC Table R702.7.1 asks over a 2x6 in climate zone 6, so paint alone is not its retarder: the
+# membrane is Class II as tested and specified by being drawn.
 HOUSE_WALL_2X6_WITH_ZIPR = Assembly(
     tag="HOUSE_WALL_2X6_WITH_ZIPR",
     layers=(
+        SMART_RETARDER,
         Layer(name="stud", material_ref="spf", thickness=inch(5.5),
               function=LayerFunction.STRUCTURE, framing=FramingSpec(member="2x6"),
               control={ControlLayer.THERMAL},
@@ -66,8 +70,8 @@ HOUSE_WALL_2X6_WITH_ZIPR = Assembly(
               function=LayerFunction.CLADDING),
     ),
     default_lining=GWB_LINING,
-    source="2x6 stud wall, ZIP-R sheathing, drained and back-vented cladding: general "
-           "practice, no maker's assembly",
+    source="2x6 stud wall, smart vapour retarder, ZIP-R sheathing, drained and back-vented "
+           "cladding: general practice, no maker's assembly",
 )
 
 # A brick front is two walls. The backing is the ZIP-R wall without its furring and siding; the
@@ -77,8 +81,8 @@ HOUSE_WALL_2X6_WITH_ZIPR = Assembly(
 # off that pair (IRC R703.8); a ``VeneerTieStandard`` names the tie.
 HOUSE_WALL_2X6_ZIPR_VENEER_BACKING = Assembly(
     tag="HOUSE_WALL_2X6_ZIPR_VENEER_BACKING",
-    label="2x6 @16\", mineral wool, 1-1/2\" ZIP-R, backing for a masonry veneer",
-    layers=HOUSE_WALL_2X6_WITH_ZIPR.layers[:2],
+    label="2x6 @16\", smart retarder, mineral wool, 1-1/2\" ZIP-R, backing for a masonry veneer",
+    layers=HOUSE_WALL_2X6_WITH_ZIPR.layers[:3],
     default_lining=GWB_LINING,
     source="HOUSE_WALL_2X6_WITH_ZIPR without its rainscreen",
 )

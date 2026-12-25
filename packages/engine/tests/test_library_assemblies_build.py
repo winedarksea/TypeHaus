@@ -70,8 +70,6 @@ _EXPECTED_FAILS = {
     ("code.energy_prescriptive", "HOUSE_WALL_2X4_WITH_CI"): "not a zone 6 wall",
     ("code.MN_1309_0702_vapor_retarder", "DORMER_WALL_2X4_ZIP_VINYL"): _COLD,
     ("code.MN_1309_0702_vapor_retarder", "HOUSE_WALL_2X4_WITH_CI"): _LINING,
-    ("code.MN_1309_0702_vapor_retarder", "HOUSE_WALL_2X6_WITH_ZIPR"): _LINING,
-    ("code.MN_1309_0702_vapor_retarder", "HOUSE_WALL_2X6_ZIPR_VENEER_BACKING"): _LINING,
     # A veneer wythe's lintel is an authored angle.
     ("structural.veneer_lintel", "BRICK_VENEER_4"): "no lintel authored",
     ("code.R807_1_attic_access", "HOUSE_ROOF_TRUSS_VENTED"): "no attic hatch authored",
@@ -340,7 +338,7 @@ def test_a_cold_attics_roof_is_graded_only_where_no_insulated_flat_closes_the_ro
     # The heat load is charged across the same surfaces.
     assert {part.assembly for part in roof_parts(model, model.roofs, None)} \
         == {component for component, _ in rows}
-    if rows == {("CAPE_ATTIC_FLOOR", "pass")}:  # 231.56" x 159.56" inside, less 2.1" a side at the seats
+    if rows == {("CAPE_ATTIC_FLOOR", "pass")}:  # 231.56" x 159.56", less 2.1" a side at the seats
         (part,) = roof_parts(model, model.roofs, None)
         assert part.area_ft2 == pytest.approx(249.8, abs=0.1)
         assert sum(_ceiling_fill(model).values()) == pytest.approx(2 * part.area_ft2, abs=0.2)
