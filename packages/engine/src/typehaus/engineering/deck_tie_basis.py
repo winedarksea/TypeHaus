@@ -32,15 +32,12 @@ import math
 from dataclasses import dataclass
 from typing import Any
 
+from typehaus.engineering.deck_edge import ON_DECK_PLAN_TOLERANCE_FT
 from typehaus.engineering.registry import EngineeringContext
 
 _FT = 0.3048
 #: IRC R301.5 / Table R301.5 note f — the same 200 lb ``pier_basis`` puts on a column base.
 GUARD_LOAD_LB = 200.0
-#: A wall stands on a deck when its plan line lies inside the deck's sheet grown by this. A
-#: skirt hung on the deck edge sits outboard of the sheet by its own build-up (catlin's
-#: ``W-BW-SCREEN-SKIRT``, 2.8"); six inches admits that and nothing a foot away.
-ON_DECK_PLAN_TOLERANCE_FT = 0.5
 
 
 @dataclass(frozen=True)
@@ -206,12 +203,6 @@ def _plan_axis(ctx: EngineeringContext, tag: str) -> str | None:
     return "x" if abs(x1 - x0) >= abs(y1 - y0) else "y"
 
 
-def deck_storey(ctx: EngineeringContext, deck: Any) -> str | None:
-    """The storey a deck is FILED on — see ``balcony_wind.nearest`` for why it matters."""
-    return next((st.tag for st in ctx.plan.storeys
-                 if any(e is deck for e in ctx.plan.storey_elements(st.tag))), None)
-
-
 @dataclass(frozen=True)
 class DeckWind:
     """``balcony_wind``'s storey shear on one deck, per plan axis."""
@@ -222,35 +213,35 @@ class DeckWind:
     ground_ft: float
     shear_lb: dict[str, float]
     basis_text: str
-    guard: Any
+    #: The guards and the fascia standing on this deck's own sheet (``deck_edge``).
+    guards: tuple[Any, ...]
+    fascia: Any | None
 
 
-def deck_wind(ctx: EngineeringContext, deck: Any, anchors: list[Any]) -> DeckWind | None:
+def deck_wind(ctx: EngineeringContext, deck: Any) -> DeckWind | None:
     """The deck's own storey shear on each axis, at ``MAX_VERIFIED_CASE_AB``.
 
-    ``anchors`` are the posts the fascia and guard are found near. ``None`` where the deck
-    has no guard or the site no wind basis — the same two gaps ``_base_moments`` stops on.
+    The height is to the top of the tallest guard on the sheet, or to the walking surface
+    where none stands on it. ``None`` where the site has no wind basis or the deck no sheet.
     """
-    from typehaus.engineering.balcony_wind import Demand, nearest
+    from typehaus.engineering.balcony_wind import Demand
     from typehaus.engineering.balcony_wind import ft as _bw_ft
+    from typehaus.engineering.deck_edge import deck_surface_ft, fascia_on, guards_on
     from typehaus.engineering.ground import ground_below_ft
-    from typehaus.model.structure import Beam, Railing
-    from typehaus.model.trim import Fascia
+    from typehaus.model.structure import Beam
     from typehaus.wind import velocity_pressure_psf, wind_basis
     from typehaus.wind_tables import MAX_VERIFIED_CASE_AB
 
-    storey = deck_storey(ctx, deck)
-    fascia = nearest(ctx.plan, anchors, Fascia, storey)
-    if fascia is not None and not _on_sheet(deck, fascia.path):
-        fascia = None  # the nearest fascia is another deck's: this one shows its own edge
-    guard = nearest(ctx.plan, anchors, Railing, storey)
+    fascia = fascia_on(ctx.plan, ctx.model, deck)
+    guards = guards_on(ctx.plan, ctx.model, deck)
+    surface = deck_surface_ft(ctx.model, deck)
     basis = wind_basis(ctx.plan.project.site)
-    if guard is None or basis is None:
+    if surface is None or basis is None:
         return None
     # z in ASCE 7's K_z is height above the ground under THIS deck: a court it stands over,
     # not a hole elsewhere on the lot.
     ground, _ = ground_below_ft(ctx.model, [p.xy_m for p in deck.subfloor_outline or deck.outline])
-    top = _bw_ft(guard.base_elevation) + _bw_ft(guard.height)
+    top = max((_bw_ft(g.base_elevation) + _bw_ft(g.height) for g in guards), default=surface)
     q_h = velocity_pressure_psf(basis, top - ground)
     members = {t for t in deck.joists.bearing_refs or ()
                if isinstance(ctx.plan.by_tag(t), Beam)}
@@ -259,15 +250,8 @@ def deck_wind(ctx: EngineeringContext, deck: Any, anchors: list[Any]) -> DeckWin
                           ).storey_shear_lb(MAX_VERIFIED_CASE_AB)
              for axis in ("x", "y")}
     return DeckWind(q_h_psf=q_h, height_ft=top - ground, top_ft=top, ground_ft=ground,
-                    shear_lb=shear, basis_text=basis.describe(), guard=guard)
-
-
-def _on_sheet(deck: Any, path: Any) -> bool:
-    from shapely.geometry import Point, Polygon
-
-    grown = Polygon([_xy_ft(p) for p in (deck.subfloor_outline or deck.outline)]).buffer(
-        ON_DECK_PLAN_TOLERANCE_FT)
-    return all(grown.covers(Point(_xy_ft(p))) for p in path)
+                    shear_lb=shear, basis_text=basis.describe(),
+                    guards=tuple(guards), fascia=fascia)
 
 
 def _bands(ctx: EngineeringContext, deck: Any, axis: str, members: set[str],
@@ -372,7 +356,7 @@ def loads_on(ctx: EngineeringContext, deck: Any, wind: DeckWind
                 (x0 + x1) / 2, (y0 + y1) / 2))
         if getattr(wall, "guard", False):
             guards += _guard_loads(wall.tag, ((x0, y0), (x1, y1)))
-    for railing in _railings_on(ctx, deck):
+    for railing in wind.guards:
         guards += _guard_loads(railing.tag, [_xy_ft(p) for p in railing.path])
     return wind_loads, guards
 
@@ -383,18 +367,3 @@ def _guard_loads(tag: str, points: Any) -> list[Load]:
             for x, y in points
             for fx, fy in ((GUARD_LOAD_LB, 0.0), (0.0, GUARD_LOAD_LB))]
 
-
-def _railings_on(ctx: EngineeringContext, deck: Any) -> list[Any]:
-    """Guards authored as ``Railing`` whose path lies on the deck's sheet."""
-    from shapely.geometry import LineString, Polygon
-
-    from typehaus.engineering.balcony_wind import ft as _bw_ft
-    from typehaus.model.structure import Railing
-
-    sheet = Polygon([_xy_ft(p) for p in (deck.subfloor_outline or deck.outline)])
-    grown = sheet.buffer(ON_DECK_PLAN_TOLERANCE_FT)
-    base = _bw_ft(deck.top_elevation) - ON_DECK_PLAN_TOLERANCE_FT
-    return [r for r in ctx.plan.all_elements()
-            if isinstance(r, Railing) and len(r.path) >= 2
-            and _bw_ft(r.base_elevation) >= base
-            and grown.covers(LineString([_xy_ft(p) for p in r.path]))]

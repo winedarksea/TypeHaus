@@ -61,7 +61,6 @@ def sealed_deck_uplift(ctx: EngineeringContext, pier: Any, notes: list[str]
     from typehaus.model.floors import FloorSystem
     from typehaus.wind_tables import asd_solid_band_psf
 
-    post = ctx.plan.by_tag(pier.tag)
     deck = next((d for d in ctx.plan.all_elements() if isinstance(d, FloorSystem)
                  and d.service == "deck"
                  and any(pier.tag in (getattr(ctx.plan.by_tag(r), "bearing_refs", ()) or ())
@@ -72,7 +71,7 @@ def sealed_deck_uplift(ctx: EngineeringContext, pier: Any, notes: list[str]
             "NO UPLIFT ROW: this column carries no roof (roof tributary 0 ft2, computed) and "
             "its deck is an open-jointed walking surface, which ASCE 7-16 assigns no uplift.")
         return None
-    wind = deck_wind(ctx, deck, [post])
+    wind = deck_wind(ctx, deck)
     if wind is None:
         return None
     up = asd_solid_band_psf(wind.q_h_psf)

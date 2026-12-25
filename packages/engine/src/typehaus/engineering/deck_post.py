@@ -249,12 +249,8 @@ def cage_for(pier: _Pier) -> _Cage | None:
 def _slenderness(pier: _Pier) -> tuple[float, float, float, float]:
     """``(k*lu/r, delta_ns, magnified e_min, the e the axial cap already embeds)`` in inches.
 
-    ``k`` = 1.0, because these are **leaning columns**: ``structural.lateral_racking`` reports
-    both catlin piers as carrying no knee brace, with every pound of storey shear handed to
-    the braced bays. A leaning column is designed non-sway for its own load and sheds its
-    P-delta to the bays that brace it — and that hand-off is a diaphragm claim the racking
-    check already reports as UNKNOWN, which is where it belongs. **If that claim fails these
-    are cantilevers, k is 2.0, and the governing threshold is 22 rather than 34.**
+    ``k`` = 1.0, a LEANING column: designed non-sway for its own load, its P-delta shed to
+    what holds its head. A column nothing holds never reaches here (``deck_post_unbraced``).
     """
     braced = column_sway(pier, pier.factored_lb, LEANING_EFFECTIVE_LENGTH_FACTOR)
     # §6.6.4.5.4's minimum moment, as the eccentricity it is: M2,min = Pu (0.6 + 0.03h).
@@ -303,6 +299,8 @@ def compute(ctx: EngineeringContext) -> list[EngineeringRecord]:
 
 
 def _one(pier: _Pier) -> EngineeringRecord:
+    from typehaus.engineering.deck_post_unbraced import unbraced
+
     area = pier.gross_area_in2
     ratio = pier.height_in / pier.diameter_in if pier.diameter_in else float("inf")
     is_pedestal = ratio <= PEDESTAL_HEIGHT_RATIO
@@ -358,6 +356,8 @@ def _one(pier: _Pier) -> EngineeringRecord:
         return _unreinforced_column(pier, area, ratio, shape, demand, minimum_steel, common)
     if pier.lateral_system and cage is not None and not pier.unmodelled_load:
         return _moment_column(pier, area, ratio, shape, demand, minimum_steel, cage, common)
+    if pier.lateral_gap:
+        return unbraced(pier, area, ratio, shape, minimum_steel, cage, common)
     if pier.unmodelled_load:
         # The demand is an under-count and this module knows by how little it can say.
         # Grading the six LOAD-INDEPENDENT detailing limits is real work and is published;

@@ -199,6 +199,8 @@ class _Pier:
     #: and how many cast columns shared that wind between them.
     wind_axis: str | None = None
     shear_takers: int | None = None
+    #: What is missing before this column's lateral case, or its brace, can be stated.
+    lateral_gap: str | None = None
 
     @property
     def deck_dead_effective_lb(self) -> float:
@@ -803,17 +805,10 @@ def _unmodelled_beams(ctx: EngineeringContext,
 def knee_braced(plan: Any, tags: set[str]) -> bool:
     """Is a ``KneeBrace`` attached to THIS structure? **Not: does the plan hold one.**
 
-    ** THE GLOBAL TEST THIS REPLACES WAS A LATENT DEFECT, FOUND 2026-09-11. ** It read
-    ``any(isinstance(e, KneeBrace) for e in ctx.plan.all_elements())`` and returned ``{}``,
-    so one brace authored anywhere in the house switched moment grading off for **every**
-    cast column in it — the balcony's four included — at zero FAIL and with no finding to
-    read. catlin holds no brace today and the owner has accepted them as a fallback at the
-    canopy, so the bug was one edit away from firing.
+    A brace elsewhere in the house does not switch this column's moment grading off.
 
-    A brace names the post and beam it joins in ``connects``, and its ``position`` is the
-    braced post's own plan centre (``KneeBrace``'s docstring is explicit). Either is enough
-    to place it: the tags first, because they are what the author wrote down, then the plan
-    centre for a brace whose ``connects`` was left empty.
+    A brace is placed by the post and beam its ``connects`` names, else by its ``position``,
+    the braced post's own plan centre.
     """
     from typehaus.model.structure import KneeBrace, Post
 
@@ -854,8 +849,9 @@ def _levers(ctx: EngineeringContext, posts: dict, tag: str, top_ft: float, guard
             "guard": guard_arm - guard_h / 2.0}, guard_arm
 
 
-def _base_moments(ctx: EngineeringContext) -> dict[str, BaseCase]:
-    """Post tag -> its wind and guard ASD base moments, their shear, and how.
+def _base_moments(ctx: EngineeringContext) -> tuple[dict[str, BaseCase], dict[str, str]]:
+    """Post tag -> its wind and guard ASD base moments, their shear, and how; and post tag ->
+    what is missing where a column is the lateral system and its case cannot be worked.
 
     **Only for a column that IS the lateral system.** A deck with knee braces sheds its
     storey shear to the braced bays and its columns lean; a deck with a beam hung in a
@@ -865,10 +861,7 @@ def _base_moments(ctx: EngineeringContext) -> dict[str, BaseCase]:
     2026-09-03 — where the columns are the only thing standing between the deck and the
     wind.
 
-    **A ROOF-carrying column is the same member and was excluded until 2026-09-11** — see
-    ``engineering/roof_moment.roof_base_moments``, which this delegates to for the second
-    half of the answer. It lives in its own module because putting it here took this file
-    past 1,000 lines.
+    A ROOF-carrying column is the same member: ``roof_moment.roof_base_moments`` answers for it.
 
     **WIND** reuses ``engineering/balcony_wind.py``, which is
     ``checks/structural/lateral_racking``'s own arithmetic hoisted so the two cannot drift:
@@ -895,6 +888,7 @@ def _base_moments(ctx: EngineeringContext) -> dict[str, BaseCase]:
     larger.
     """
     from typehaus.engineering.balcony_wind import ft as _bw_ft
+    from typehaus.engineering.deck_edge import GUARD_REQUIRED_ABOVE_FT
     from typehaus.engineering.deck_moment import DeckShare, base_case
     from typehaus.engineering.deck_tie_basis import deck_wind, wall_ties
     from typehaus.engineering.roof_moment import roof_base_moments
@@ -906,6 +900,7 @@ def _base_moments(ctx: EngineeringContext) -> dict[str, BaseCase]:
 
     posts = {e.tag: e for e in ctx.plan.all_elements() if isinstance(e, Post)}
     shares: dict[str, list[DeckShare]] = {}
+    gaps: dict[str, str] = {}
     for deck in ctx.plan.all_elements():
         if not isinstance(deck, FloorSystem) or deck.service != "deck":
             continue
@@ -929,12 +924,19 @@ def _base_moments(ctx: EngineeringContext) -> dict[str, BaseCase]:
         if knee_braced(ctx.plan, {*columns, *(b.tag for b in beams), deck.tag}):
             continue
 
-        # Fascia, guard and q_h come from the storey the deck is FILED on — see
-        # `deck_tie_basis.deck_wind`, which this and the tie record both read.
-        wind = deck_wind(ctx, deck, [posts[t] for t in columns])
-        if wind is None:
+        # Fascia, guards and q_h are this deck's own (`deck_edge`): `deck_tie_basis.deck_wind`,
+        # which this and the tie record both read.
+        wind = deck_wind(ctx, deck)
+        if wind is None or (not wind.guards
+                            and wind.top_ft - wind.ground_ft > GUARD_REQUIRED_ABOVE_FT):
+            gaps.update(dict.fromkeys(columns, (
+                f"the lateral case of {deck.tag}, which stands on its cast columns alone: "
+                + ("a site wind basis and a resolved deck sheet" if wind is None else
+                   f"no Railing stands on its sheet, {wind.top_ft - wind.ground_ft:.1f}' above "
+                   f"the ground, so its guard load (IRC R301.5) and wind height are not known"))))
             continue
-        guard = wind.guard
+        guard = max(wind.guards, key=lambda g: _bw_ft(g.base_elevation) + _bw_ft(g.height),
+                    default=None)
         q_h, top_ft, ground_ft = wind.q_h_psf, wind.top_ft, wind.ground_ft
         # The deck's own bands (fascia, beams) and what stands on it that they omit — the
         # guard with its posts, the column shafts, the plank edge and the porch's closed
@@ -944,19 +946,14 @@ def _base_moments(ctx: EngineeringContext) -> dict[str, BaseCase]:
             Demand,
             column_bands,
             guard_band,
-            nearest,
             plank_edge_band,
         )
-        from typehaus.engineering.deck_tie_basis import deck_storey
-        from typehaus.model.trim import Fascia
 
         shafts = [(t, size[0] / 12.0, _shaft_ft(ctx, posts, t)) for t in columns
                   if (size := _round_size(posts[t].size)) is not None and posts[t].height]
-        guard_h = _bw_ft(guard.height)
-        fascia = nearest(ctx.plan, [posts[t] for t in columns], Fascia,
-                         deck_storey(ctx, deck))
-        fascia_ft = _bw_ft(fascia.depth) if fascia is not None else 0.0
-        walking_ft = _bw_ft(guard.base_elevation)
+        guard_h = _bw_ft(guard.height) if guard else 0.0
+        fascia_ft = _bw_ft(wind.fascia.depth) if wind.fascia is not None else 0.0
+        walking_ft = _bw_ft(guard.base_elevation) if guard else top_ft
         parts: dict[str, dict[str, float]] = {}
         for axis, deck_shear in wind.shear_lb.items():
             def shear(bands, axis=axis, q_h=q_h, height=top_ft - ground_ft):
@@ -965,7 +962,8 @@ def _base_moments(ctx: EngineeringContext) -> dict[str, BaseCase]:
             parts[axis] = {
                 "deck": deck_shear,
                 "plank edge": shear(filter(None, [plank_edge_band(deck, axis)])),
-                "guard": shear(filter(None, [guard_band(ctx.plan, axis, guard)])),
+                "guard": shear(filter(None, [guard_band(ctx.plan, axis, g)
+                                             for g in wind.guards])),
                 "columns": shear(column_bands(shafts)),
             }
         totals = {axis: sum(comps.values()) for axis, comps in parts.items()}
@@ -989,24 +987,25 @@ def _base_moments(ctx: EngineeringContext) -> dict[str, BaseCase]:
                 f"{sum(lb * arm for lb, arm in bands[axis].values()):,.0f} "
                 f"lb-ft at each band's own lever (the deck band "
                 f"at its centroid {lever['deck']:.2f}' above this column's base, each shaft at "
-                f"half its own {_shaft_ft(ctx, posts, tag):.2f}'). GUARD: IRC R301.5's 200 lb at "
-                f"the top of {guard.tag}, {guard_arm_ft:.2f}' above this column's base, taken "
-                f"wholly on one column rather than shared") for axis, comps in parts.items()}
+                f"half its own {_shaft_ft(ctx, posts, tag):.2f}'). " + (
+                    f"GUARD: IRC R301.5's 200 lb at "
+                    f"the top of {guard.tag}, {guard_arm_ft:.2f}' above this column's base, taken "
+                    f"wholly on one column rather than shared" if guard else
+                    "NO GUARD stands on this deck, whose surface is 30\" or less above the "
+                    "ground (IRC R312.1.1)")) for axis, comps in parts.items()}
+            guard_arm_ft = guard_arm_ft if guard else 0.0
             shares.setdefault(tag, []).append(DeckShare(bands, guard_arm_ft, basis))
     out = {tag: base_case(decks, _shaft_ft(ctx, posts, tag)) for tag, decks in shares.items()}
 
     # ** THE WORSE OF THE TWO, NOT THE LAST ONE WRITTEN. ** A column can carry a deck AND
-    # a roof — catlin has none, but a porch post under a shed over a deck is an ordinary
-    # thing — and a plain ``update`` would silently let the roof overwrite whatever the
-    # deck path found, which could be the larger demand. Neither is SUMMED either: they are
-    # one wind event on one structure seen through two elements, and adding them would
-    # double the same storey shear.
+    # a roof, and a plain ``update`` would let the roof overwrite a larger deck demand.
+    # Neither is SUMMED: they are one wind event on one structure seen through two elements.
     for tag, roof_case in roof_base_moments(ctx).items():
         deck_case = out.get(tag)
         if deck_case is None or roof_case.wind_lb_ft > max(deck_case.wind_lb_ft,
                                                            deck_case.guard_lb_ft):
             out[tag] = roof_case
-    return out
+    return out, gaps
 
 
 def _shares_below(ctx: EngineeringContext, tag: str,
@@ -1165,7 +1164,7 @@ def _cast_piers(ctx: EngineeringContext) -> list[_Pier]:
     unmodelled = _unmodelled_beams(ctx, roof_accounted | wall_accounted)
     tributaries = _deck_tributaries(ctx)
     snow_psf, snow_basis = design_roof_snow_psf(ctx)
-    moments = _base_moments(ctx)
+    moments, moment_gaps = _base_moments(ctx)
     from typehaus.engineering.balcony_loads import column_statics
 
     statics = column_statics(ctx)
@@ -1283,6 +1282,7 @@ def _cast_piers(ctx: EngineeringContext) -> list[_Pier]:
             base_axis=case.axis if case else None,
             wind_axis=case.wind_axis if case else None,
             shear_takers=case.shear_takers if case else None,
+            lateral_gap=moment_gaps.get(post.tag),
             **(case.parts if case else {}),
             footing_width_in=footing.width.inches if footing is not None else 0.0,
             footing_depth_in=footing.depth.inches if footing is not None else 0.0,

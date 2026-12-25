@@ -54,17 +54,14 @@ import math
 from typehaus.checks._authoring import engineered, passed, structural_advisory
 from typehaus.checks.registry import CheckContext, Tier, check
 from typehaus.checks.structural.braced_structures import BracedStructure, braced_structures
-from typehaus.engineering.balcony_wind import (
-    Demand,
-    nearest,
-    solid_bands,
-)
+from typehaus.engineering.balcony_wind import Demand, solid_bands
+from typehaus.engineering.deck_edge import deck_surface_ft, fascia_on, guards_on
 from typehaus.engineering.ground import ground_below_ft, ring_about_m
 from typehaus.engineering.item import item_id
 from typehaus.findings import Finding, Result, not_applicable
 from typehaus.hardware.catalog import ROLE_KNEE_BRACE, allowable_for_model
-from typehaus.model.structure import KneeBrace, Post, Railing
-from typehaus.model.trim import Fascia
+from typehaus.model.floors import FloorSystem
+from typehaus.model.structure import KneeBrace, Post
 from typehaus.wind import ASD_WIND_FACTOR, velocity_pressure_psf, wind_basis
 from typehaus.wind_tables import (
     GUST_EFFECT_RIGID,
@@ -82,9 +79,9 @@ def _ft(length) -> float:
 
 # --- geometry ---------------------------------------------------------------------------
 #
-# ``Band``, ``Demand``, the solid-area walk, the ground datum and the nearest-element search
-# were hoisted into ``engineering/balcony_wind.py`` on 2026-09-03, when the balcony's
-# lateral system became four fixed concrete columns and ``engineering/deck_post.py`` needed
+# ``Band``, ``Demand`` and the solid-area walk were hoisted into
+# ``engineering/balcony_wind.py`` on 2026-09-03, when the balcony's lateral
+# system became four fixed concrete columns and ``engineering/deck_post.py`` needed
 # the same wind demand this check computes. They are imported back rather than reimplemented
 # **so this check's numbers cannot move**: ``tests/test_lateral_racking.py`` pins the band
 # areas and the critical coefficients on the landed house.
@@ -164,14 +161,17 @@ def _grade_structure(ctx: CheckContext, structure: BracedStructure, posts,
     braces = structure.braces
     ground_ft, _ = ground_below_ft(ctx.model, ring_about_m(
         [b.position.xy_m for b in braces]))
-    fascia = nearest(ctx.plan, braces, Fascia)
-    guard = nearest(ctx.plan, braces, Railing)
+    decks = [d for t in sorted(structure.tags)
+             if isinstance(d := ctx.plan.by_tag(t), FloorSystem)]
+    fascia = next((f for d in decks if (f := fascia_on(ctx.plan, ctx.model, d))), None)
+    guards = [g for d in decks for g in guards_on(ctx.plan, ctx.model, d)]
     # h is the height to the top of the whole appurtenance (§29.3 evaluates q at h). The
     # guard is the top of it even though the guard itself contributes no solid area — a
     # porous rail still sets where the structure ends, and taking the deck instead would
     # shorten z and understate q_h.
-    top_ft = (_ft(guard.base_elevation) + _ft(guard.height)) if guard is not None else \
-        max(_ft(b.soffit_elevation) for b in braces)
+    surfaces = [z for d in decks if (z := deck_surface_ft(ctx.model, d)) is not None]
+    top_ft = max([_ft(g.base_elevation) + _ft(g.height) for g in guards]
+                 or [*surfaces, *(_ft(b.soffit_elevation) for b in braces)])
     height_ft = top_ft - ground_ft
     q_h = velocity_pressure_psf(basis, height_ft)
 

@@ -473,6 +473,20 @@ authorities on one number: those footings are graded as `retaining_wall/*`.
 
 ---
 
+## 4h. What holds the head decides k (2026-12-25)
+
+§4e's k = 1.0 is a LEANING column's: something else holds its head. It is read only where the model shows what
+does. Where nothing does, the record is INCOMPLETE and says so; no k is assumed. By hand, a lone 12" round 10'-0"
+tall on its own pad, r = 12/4 = 3.0":
+
+```
+head held     k 1.0   k lu / r = 120 / 3.0         = 40     over the 34 floor of §6.2.5
+head free     k 2.1   k lu / r = 2.1 x 120 / 3.0   = 84     (k 2.0, the ideal value: 80), and a base moment
+```
+
+A deck standing on its cast columns alone is the other gap: with no guard on its own sheet more than 30" above
+the ground (IRC R312.1.1) its guard load and wind height are not known, and its columns are INCOMPLETE too.
+
 ## 5. The bell as a SECTION — flexure and the two shears
 
 §3 asked whether the ground can carry the pressure. It never asked whether the **concrete**

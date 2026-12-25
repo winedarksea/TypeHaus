@@ -23,6 +23,7 @@ from typehaus.checks.structural.lateral_racking import (
 )
 from typehaus.findings import Result
 from typehaus.model.enums import TrimKind
+from typehaus.model.floors import FloorSystem, JoistSpec
 from typehaus.model.structure import KneeBrace, Post
 from typehaus.model.trim import Fascia
 from typehaus.quantities import ft, inch, pt
@@ -53,11 +54,22 @@ def _fascia() -> Fascia:
                   material="PVC", host_ref="FS-T-DECK")
 
 
+def _deck(tag="FS-T-DECK", x0=7.5, post="PT-T-1") -> FloorSystem:
+    ring = tuple(pt(ft(x), ft(y)) for x, y in (
+        (x0, -10.5), (x0 + 21, -10.5), (x0 + 21, -0.83), (x0, -0.83)))
+    return FloorSystem(uid=f"TSTFS{int(x0):02d}AAA", tag=tag, service="deck", outline=ring,
+                       top_elevation=ft(10), joists=JoistSpec(
+                           member="2x8", direction="y", bearing_refs=(post,)))
+
+
 def _ctx(elements, site=_CATLIN_SITE) -> SimpleNamespace:
     by_tag = {e.tag: e for e in elements}
     plan = SimpleNamespace(project=SimpleNamespace(site=site),
                            all_elements=lambda: iter(elements), by_tag=by_tag.get)
-    return SimpleNamespace(plan=plan, model=SimpleNamespace(plan=plan, solids=(), rooms=()))
+    return SimpleNamespace(plan=plan, model=SimpleNamespace(
+        plan=plan, solids=(), rooms=(), floors=[SimpleNamespace(
+            tag=e.tag, deck_outline=[p.xy_m for p in e.outline], deck_z1_m=ft(10).meters)
+            for e in elements if isinstance(e, FloorSystem)]))
 
 
 def _of(findings, tag):
@@ -96,11 +108,11 @@ def test_a_brace_as_long_as_its_post_is_not_gradeable():
 
 def test_a_plan_with_no_knee_braces_says_nothing():
     """This check is about a specific lateral system. Silence, not a finding, where none is."""
-    assert lateral_racking(_ctx([_post(), _fascia()])) == []
+    assert lateral_racking(_ctx([_post(), _fascia(), _deck()])) == []
 
 
 def test_a_silent_site_yields_one_unknown_naming_the_missing_field():
-    findings = lateral_racking(_ctx([_brace(), _post(), _fascia()], site=_SILENT_SITE))
+    findings = lateral_racking(_ctx([_brace(), _post(), _fascia(), _deck()], site=_SILENT_SITE))
     assert len(findings) == 1
     assert findings[0].result is Result.UNKNOWN
     assert "no complete design wind basis" in findings[0].message
@@ -109,7 +121,7 @@ def test_a_silent_site_yields_one_unknown_naming_the_missing_field():
 
 def test_an_unrated_connector_is_unknown_and_quotes_the_report():
     """The APVKB case: a demand is computable, a ratio is not, and the message must say why."""
-    findings = _of(lateral_racking(_ctx([_brace(connector="APVKB45-6"), _post(), _fascia()])),
+    findings = _of(lateral_racking(_ctx([_brace(connector="APVKB45-6"), _post(), _fascia(), _deck()])),
                    "KB-T-1")
     assert len(findings) == 1
     assert findings[0].result is Result.UNKNOWN
@@ -119,7 +131,7 @@ def test_an_unrated_connector_is_unknown_and_quotes_the_report():
 
 
 def test_a_rated_connector_reports_a_critical_force_coefficient():
-    findings = _of(lateral_racking(_ctx([_brace(), _post(), _fascia()])), "KB-T-1")
+    findings = _of(lateral_racking(_ctx([_brace(), _post(), _fascia(), _deck()])), "KB-T-1")
     assert len(findings) == 1
     assert findings[0].result is Result.UNKNOWN
     assert "540 lbf" in findings[0].message
@@ -134,12 +146,13 @@ def test_two_braced_decks_are_two_structures():
             "position": east, "connects": ("PT-T-2", "BM-T-2")}),
         _post().model_copy(update={"tag": "PT-T-2", "position": east}),
         _fascia().model_copy(update={"tag": "TR-T-FASCIA-2", "depth": inch(18), "path": tuple(
-            pt(p.x + ft(60), p.y) for p in _fascia().path)})]
-    alone = _of(lateral_racking(_ctx([_brace(), _post(), _fascia()])), "KB-T-1")
-    findings = lateral_racking(_ctx([_brace(), _post(), _fascia(), *other]))
+            pt(p.x + ft(60), p.y) for p in _fascia().path)}),
+        _deck("FS-T-DECK-2", 67.5, "PT-T-2")]
+    alone = _of(lateral_racking(_ctx([_brace(), _post(), _fascia(), _deck()])), "KB-T-1")
+    findings = lateral_racking(_ctx([_brace(), _post(), _fascia(), _deck(), *other]))
     assert [f.message for f in _of(findings, "KB-T-1")] == [f.message for f in alone]
     (second,) = _of(findings, "KB-T-2")
-    assert "wind on the frame at PT-T-2" in second.message
+    assert "wind on FS-T-DECK-2" in second.message
     assert "TR-T-FASCIA-2" in second.message and "by 1 brace(s)" in second.message
 
 
@@ -147,7 +160,7 @@ def test_an_authored_engineering_spec_is_the_one_thing_that_passes():
     """Verbatim ``FoundationWall.engineering_spec``'s contract, and the only route to PASS."""
     spec = "Lateral design by J. Doe PE, MN #12345, sheet S2.1, 2026-09-15"
     findings = _of(lateral_racking(
-        _ctx([_brace(spec=spec), _post(), _fascia()])), "KB-T-1")
+        _ctx([_brace(spec=spec), _post(), _fascia(), _deck()])), "KB-T-1")
     assert len(findings) == 1
     assert findings[0].result is Result.PASS
     assert spec in findings[0].message
@@ -159,12 +172,13 @@ def test_the_check_never_returns_a_fail():
     Every branch, including the worst one this fixture can produce, must stay off FAIL.
     """
     for connector in ("KBS1Z", "APVKB45-6", "NOT-A-PART"):
-        findings = lateral_racking(_ctx([_brace(connector=connector), _post(), _fascia()]))
+        findings = lateral_racking(_ctx([_brace(connector=connector), _post(), _fascia(), _deck()]))
         assert all(f.result is not Result.FAIL for f in findings), connector
 
 
 def test_a_brace_naming_no_resolvable_post_is_unknown_not_silent():
-    findings = _of(lateral_racking(_ctx([_brace(), _fascia()])), "KB-T-1")
+    brace = _brace().model_copy(update={"connects": ("PT-T-1", "FS-T-DECK")})
+    findings = _of(lateral_racking(_ctx([brace, _fascia(), _deck()])), "KB-T-1")
     assert len(findings) == 1
     assert findings[0].result is Result.UNKNOWN
     assert "names no Post" in findings[0].message

@@ -336,10 +336,9 @@ def _one(ctx: EngineeringContext, deck: Any) -> EngineeringRecord:
         inputs += stated_flag(ctx, "vertical_heel_tie_accepted",
                               "the house accepts F1 read on an angle installed heel vertical")
 
-    anchors = [ctx.plan.by_tag(t) for t in sorted(_bearing_posts(ctx, deck))]
-    wind: DeckWind | None = deck_wind(ctx, deck, anchors) if anchors else None
+    wind: DeckWind | None = deck_wind(ctx, deck) if _bearing_posts(ctx, deck) else None
     if wind is None:
-        missing.append(f"a guard on {deck.tag} and a site wind basis: the deck's own "
+        missing.append(f"posts under {deck.tag} and a site wind basis: the deck's own "
                        "storey shear starts there")
     if missing or wind is None:
         return _record(ident, deck.tag, tags, Status.INCOMPLETE, states, inputs, missing,
