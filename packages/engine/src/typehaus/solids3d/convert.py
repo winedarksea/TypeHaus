@@ -16,6 +16,7 @@ from collections.abc import Iterable, Sequence
 
 import numpy as np
 
+from typehaus.resolve.geometry import polygon_area
 from typehaus.resolve.geometry_ir import (
     ElementGeometry,
     GBox,
@@ -109,9 +110,7 @@ def _positive(ring: Sequence) -> list:
     """The ring wound counter-clockwise: a CrossSection fills by the Positive rule
     (manifold3d 4 dropped FillRule), so a clockwise ring would come out empty."""
     pts = [tuple(p[:2]) for p in ring]
-    nxt = pts[1:] + pts[:1]
-    area2 = sum(x0 * y1 - x1 * y0 for (x0, y0), (x1, y1) in zip(pts, nxt, strict=True))
-    return pts[::-1] if area2 < 0 else pts
+    return pts[::-1] if polygon_area(pts) < 0 else pts
 
 
 def _holes(m3d, voids: Sequence):

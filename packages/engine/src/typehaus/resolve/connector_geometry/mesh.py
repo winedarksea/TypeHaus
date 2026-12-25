@@ -7,6 +7,7 @@ from dataclasses import replace
 from typing import cast
 
 from typehaus.quantities import M_PER_IN
+from typehaus.resolve.geometry import polygon_area
 from typehaus.resolve.geometry_ir import GMesh, Vec3
 from typehaus.vec import cross3, dot3, sub3
 
@@ -22,9 +23,7 @@ def _triangulate(profile: tuple[Vec3, ...], normal: Vec3) -> list[tuple[int, int
         return ((b[0] - a[0]) * (c[1] - a[1])
                 - (b[1] - a[1]) * (c[0] - a[0]))
 
-    area = sum(a[0] * b[1] - b[0] * a[1]
-               for a, b in zip(projected, projected[1:] + projected[:1], strict=True))
-    sign = 1.0 if area > 0.0 else -1.0
+    sign = 1.0 if polygon_area(projected) > 0.0 else -1.0
     remaining = list(range(len(profile)))
     triangles = []
     while len(remaining) > 3:

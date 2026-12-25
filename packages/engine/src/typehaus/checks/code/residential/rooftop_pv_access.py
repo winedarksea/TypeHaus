@@ -26,6 +26,7 @@ from typehaus.checks.code.residential._common import _fail, _na, _pass, _unknown
 from typehaus.checks.registry import CheckContext, Tier, check
 from typehaus.findings import Finding
 from typehaus.quantities import M_PER_IN
+from typehaus.resolve.geometry import polygon_area
 from typehaus.resolve.roof_planes import plan_shape
 
 CID = "code.R324_rooftop_pv_access"
@@ -46,12 +47,6 @@ class _Module:
     area_m2: float
 
 
-def _shoelace(ring) -> float:
-    n = len(ring)
-    return abs(sum(ring[i][0] * ring[(i + 1) % n][1] - ring[(i + 1) % n][0] * ring[i][1]
-                   for i in range(n))) / 2.0
-
-
 def _modules(roof, panels, a: int, c: int, ridge_c: float) -> list[_Module]:
     out = []
     for p in panels:
@@ -61,7 +56,7 @@ def _modules(roof, panels, a: int, c: int, ridge_c: float) -> list[_Module]:
         side = 1 if sum(cross) > 0 else -1
         out.append(_Module(p.tag, side, (min(along), max(along)),
                            min(abs(x) for x in cross),
-                           _shoelace([(q[0], q[1]) for q in p.corners_top[:4]])))
+                           abs(polygon_area([(q[0], q[1]) for q in p.corners_top[:4]]))))
     return out
 
 

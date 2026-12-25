@@ -25,6 +25,8 @@ from __future__ import annotations
 import math
 from dataclasses import dataclass
 
+from typehaus.resolve.geometry import polygon_area
+
 _EPS = 1e-9
 
 
@@ -253,13 +255,8 @@ def _rect(u0: float, u1: float, z0: float, z1: float) -> tuple[tuple[float, floa
     return ((u0, z0), (u1, z0), (u1, z1), (u0, z1))
 
 
-def _area(ring) -> float:
-    return 0.5 * sum(ring[i][0] * ring[(i + 1) % len(ring)][1]
-                     - ring[(i + 1) % len(ring)][0] * ring[i][1] for i in range(len(ring)))
-
-
 def _ccw(ring):
-    return ring if _area(ring) >= 0 else tuple(reversed(ring))
+    return ring if polygon_area(ring) >= 0 else tuple(reversed(ring))
 
 
 def _inset_triangle(points, inset: float):
@@ -284,7 +281,7 @@ def _inset_triangle(points, inset: float):
         if abs(det) < _EPS:
             return None
         out.append(((c1 * b2 - c2 * b1) / det, (a1 * c2 - a2 * c1) / det))
-    return tuple(out) if _area(out) > 1e-8 else None
+    return tuple(out) if polygon_area(out) > 1e-8 else None
 
 
 def _contains_point(ring, u: float, z: float, tol: float = 1e-9) -> bool:

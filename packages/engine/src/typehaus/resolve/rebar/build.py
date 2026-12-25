@@ -19,6 +19,7 @@ from typehaus.model.enums import LayerFunction
 from typehaus.model.rebar import BARS
 from typehaus.resolve.assembly_material import is_cast_beam
 from typehaus.resolve.concrete import concrete_spec_for
+from typehaus.resolve.geometry import polygon_area
 from typehaus.resolve.rebar import detailing as det
 from typehaus.resolve.rebar.beams import BEAM_ROLES, frame_of_ring, lay_beam
 from typehaus.resolve.rebar.cages import is_round, lay_column, lay_dowels
@@ -90,7 +91,7 @@ def resolve_rebar(model) -> list[ResolvedRebarSet]:
 
     laid_mats: list = []
     # The larger pour keeps an overlap's mat; ties by tag. Columns and beams are unaffected.
-    for solid in sorted(model.solids, key=lambda s: (-_plan_area(s.outline), s.tag)):
+    for solid in sorted(model.solids, key=lambda s: (-abs(polygon_area(s.outline)), s.tag)):
         if solid.derived or not (solid.category in _SOLID_SCOPES
                                   or is_pour_slab(solid.category)):
             continue
@@ -140,12 +141,6 @@ def _cap_thickness(plan, element) -> float | None:
     return layer.thickness.meters if layer is not None else None
 
 
-def _plan_area(ring) -> float:
-    pts = list(ring)
-    return abs(sum(pts[i][0] * pts[(i + 1) % len(pts)][1] - pts[(i + 1) % len(pts)][0] * pts[i][1]
-                   for i in range(len(pts)))) / 2.0
-
-
 def _footing_under(model, wall):
     return next((s for s in model.solids if s.category == "footing" and not s.derived
                  and getattr(model.plan.by_tag(s.tag), "under", None) == wall.tag), None)
@@ -163,7 +158,7 @@ def _wall_base(model, wall, footing) -> WallBase:
     axis = LineString(wall.axis)
     owners = sorted((s for s in model.solids if s.category == "footing" and not s.derived
                      and abs(s.z1_m - footing.z1_m) < 1e-3),
-                    key=lambda s: (-_plan_area(s.outline), s.tag))
+                    key=lambda s: (-abs(polygon_area(s.outline)), s.tag))
     bands, claimed = [], []
     for other in owners:
         hit = axis.intersection(Polygon(other.outline))

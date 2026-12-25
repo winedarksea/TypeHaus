@@ -49,6 +49,7 @@ from typehaus.findings import Finding, Result
 from typehaus.model.floors import FloorSystem, Slab
 from typehaus.model.structure import Beam, GlazingPanel, Pad, Post, is_ledger
 from typehaus.quantities import M_PER_IN
+from typehaus.resolve.geometry import polygon_area
 from typehaus.resolve.guard_lines import guard_lines
 from typehaus.resolve.model import ResolvedFloor
 
@@ -147,15 +148,7 @@ class _Deck:
         ring = [p.xy_m for p in self.authored.outline]
         if len(ring) < 3:
             return None
-        return abs(_shoelace(ring)) / (_M_PER_FT ** 2)
-
-
-def _shoelace(ring: list[tuple[float, float]]) -> float:
-    total = 0.0
-    for i, (x0, y0) in enumerate(ring):
-        x1, y1 = ring[(i + 1) % len(ring)]
-        total += x0 * y1 - x1 * y0
-    return total / 2.0
+        return abs(polygon_area(ring)) / (_M_PER_FT ** 2)
 
 
 def _no_deck(ctx: CheckContext, cid: str, code: str | None = None) -> list[Finding]:
@@ -994,7 +987,7 @@ def deck_footing_size(ctx: CheckContext) -> list[Finding]:
             out.append(_not_a_pad(ctx, named, post, bearing, chain))
             continue
         pad = bearing
-        area_ft2 = abs(_shoelace([p.xy_m for p in pad.outline])) / (_M_PER_FT ** 2)
+        area_ft2 = abs(polygon_area([p.xy_m for p in pad.outline])) / (_M_PER_FT ** 2)
         thickness_in = pad.thickness.inches
         self_ft2 = _self_weight_ft2(ctx, post, pad, area_ft2)
         required = max(required_footing_area_ft2(tributary + self_ft2, soil_psf), minimum)

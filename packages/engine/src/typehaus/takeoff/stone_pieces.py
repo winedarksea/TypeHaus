@@ -24,7 +24,8 @@ from typehaus.resolve.countertop_edges import (
     stool_edge_kinds,
     stool_ring_radii,
 )
-from typehaus.resolve.fillet import corner_fillets, filleted_ring, signed_area
+from typehaus.resolve.fillet import corner_fillets, filleted_ring
+from typehaus.resolve.geometry import polygon_area
 from typehaus.resolve.geometry_millwork import window_stool_ring
 from typehaus.resolve.model import ResolvedCountertop, ResolvedModel, ResolvedWindowStool
 from typehaus.resolve.model_window_returns import ResolvedWindowReturn
@@ -280,7 +281,7 @@ def _local_frame(ring_m, kinds, radii_m):
     """(to_local, ring_in, kinds, radii_in): counter-clockwise, longest finished edge at +x."""
     ring = list(ring_m)
     kinds, radii = list(kinds), list(radii_m)
-    if signed_area(ring) < 0.0:
+    if polygon_area(ring) < 0.0:
         count = len(ring)
         ring = ring[::-1]
         radii = radii[::-1]

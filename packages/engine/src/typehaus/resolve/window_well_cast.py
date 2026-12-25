@@ -15,6 +15,7 @@ from typing import Any
 
 from shapely.geometry import Polygon, box
 
+from typehaus.resolve.geometry import polygon_area
 from typehaus.resolve.geometry_ir import GMesh
 from typehaus.resolve.model import ResolvedModel, ResolvedSolid
 from typehaus.resolve.model_window_well import ResolvedCastWell, ResolvedWindowWell
@@ -88,7 +89,7 @@ def _slab_mesh(court: _Box, plan: Polygon, low_top: float, thickness: float,
     rings = [list(r.coords)[:-1] for r in (plan.exterior, *plan.interiors)]
     xs = sorted({round(s, 6) for r in rings for s, _d in r})
     ds = sorted({round(d, 6) for r in rings for _s, d in r})
-    flip = _signed(court.ring(box(0, 0, 1, 1))) < 0
+    flip = polygon_area(court.ring(box(0, 0, 1, 1))) < 0
     points: list[tuple[float, float, float]] = []
     index: dict[tuple[float, float, bool], int] = {}
 
@@ -116,11 +117,6 @@ def _slab_mesh(court: _Box, plan: Polygon, low_top: float, thickness: float,
             if (i + step[0], j + step[1]) not in filled:
                 quad(at(*p, False), at(*q, False), at(*q, True), at(*p, True))
     return GMesh(positions=tuple(points), triangles=tuple(triangles))
-
-
-def _signed(ring: list[tuple[float, float]]) -> float:
-    return sum(a[0] * b[1] - b[0] * a[1]
-               for a, b in zip(ring, ring[1:] + ring[:1], strict=True))
 
 
 def _cut_host(model: ResolvedModel, wall: Any, court: _Box, base_z: float, slab_z: float,

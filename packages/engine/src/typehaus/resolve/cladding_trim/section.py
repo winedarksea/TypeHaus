@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import math
 
+from typehaus.resolve.geometry import polygon_area
 from typehaus.resolve.geometry_ir import GMesh, GSweep, Vec2, Vec3
 from typehaus.resolve.geometry_slice import sweep_mesh
 from typehaus.resolve.metal_skin_profiles import _inset_section
@@ -59,7 +60,6 @@ def folded_section_mesh(
         first_axis[2] * second_axis[0] - first_axis[0] * second_axis[2],
         first_axis[0] * second_axis[1] - first_axis[1] * second_axis[0],
     )
-    area = sum(a[0] * b[1] - b[0] * a[1] for a, b in zip(ring, (*ring[1:], ring[0]), strict=True))
-    if area * dot(cross, run) < 0:
+    if polygon_area(ring) * dot(cross, run) < 0:
         points = tuple(reversed(points))
     return sweep_mesh(GSweep(profile=points, extrude=run))

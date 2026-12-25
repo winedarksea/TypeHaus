@@ -16,6 +16,7 @@ from typehaus.library.trim.metal_sales import FORMED_GUTTERS
 from typehaus.quantities import M_PER_IN
 from typehaus.resolve.cladding_trim.section import folded_section_mesh
 from typehaus.resolve.flashing_solids import flashing_solid
+from typehaus.resolve.geometry import polygon_area
 from typehaus.resolve.geometry_ir import GSweep
 from typehaus.resolve.geometry_slice import sweep_mesh
 from typehaus.resolve.metal_skin_profiles import SHEET_24_GA_M
@@ -99,10 +100,8 @@ def _plate_mesh(polygon, origin, first_axis, run):
     """A flat plate: ``polygon`` in (first_axis, up) at ``origin``, extruded along ``run``."""
     points = [tuple(origin[k] + first_axis[k] * u + _UP[k] * v for k in range(3))
               for u, v in polygon]
-    area = sum(p[0] * q[1] - q[0] * p[1]
-               for p, q in zip(polygon, (*polygon[1:], polygon[0]), strict=True))
     # (first_axis x up) . run decides which winding faces along the extrusion.
-    facing = (first_axis[1] * run[0] - first_axis[0] * run[1]) * area
+    facing = (first_axis[1] * run[0] - first_axis[0] * run[1]) * polygon_area(polygon)
     if facing < 0:
         points.reverse()
     return sweep_mesh(GSweep(profile=tuple(points), extrude=run))

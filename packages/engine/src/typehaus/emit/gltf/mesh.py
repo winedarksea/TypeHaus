@@ -13,12 +13,12 @@ from typehaus.emit.gltf.geometry import (
     _arch_soffit_segment_count,
     _dedupe_ring,
     _lerp,
-    _ring_signed_area,
     _to_gltf,
     arch_soffit_circle,
 )
 from typehaus.emit.gltf.triangulate import HAS_CDT, fan_is_exact, polygon_parts, triangles
 from typehaus.model.placeable_symbols._frame import DEPTH_CYLINDER_SEGMENTS
+from typehaus.resolve.geometry import polygon_area
 from typehaus.triangulation import planar_ring_triangles
 
 if TYPE_CHECKING:  # the IR types are annotations only — importing them at runtime would
@@ -91,7 +91,7 @@ class _MeshBuilder:
         # The fixed side/cap winding below faces outward only for a counter-clockwise ring
         # (same convention as add_raked_prism); normalize so every prism's faces — and the
         # per-face normals derived from them — point outward, which single-sided import needs.
-        if _ring_signed_area(ring) < 0:
+        if polygon_area(ring) < 0:
             ring = list(reversed(ring))
         if HAS_CDT and not fan_is_exact(ring):  # concave: a fan would spill outside it
             parts = polygon_parts(ring)
@@ -170,7 +170,7 @@ class _MeshBuilder:
         ring = _dedupe_ring(ring)
         if len(ring) < 3:
             return
-        if _ring_signed_area(ring) < 0:  # only CCW rings give outward side + upward cap normals
+        if polygon_area(ring) < 0:  # only CCW rings give outward side + upward cap normals
             ring = list(reversed(ring))
         n = len(ring)
 

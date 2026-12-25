@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import math
+from collections.abc import Sequence
 
 Vec = tuple[float, float]
 
@@ -186,8 +187,8 @@ def circle_outline(center: Vec, radius: float, facets: int) -> list[Vec]:
             for index in range(facets)]
 
 
-def polygon_area(ring: list[Vec]) -> float:
-    """Signed area via the shoelace formula (positive = CCW)."""
+def polygon_area(ring: Sequence[Vec]) -> float:
+    """Signed shoelace area (positive = CCW); nothing encloses less than three points."""
     s = 0.0
     n = len(ring)
     for i in range(n):
