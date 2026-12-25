@@ -22,6 +22,7 @@ from functools import lru_cache
 
 _TAU = 2.0 * math.pi
 _CARDINALS_4 = ("N", "E", "S", "W")
+_SIDE_WORDS = {"N": "north", "E": "east", "S": "south", "W": "west"}
 _CARDINALS_8 = ("N", "NE", "E", "SE", "S", "SW", "W", "NW")
 
 
@@ -54,6 +55,16 @@ def cardinal(bearing: float, points: int = 4) -> str:
     sector = 360.0 / points
     deg = math.degrees(bearing) % 360.0
     return names[int(math.floor((deg + sector / 2.0 + 1e-9) / sector)) % points]
+
+
+def plan_side_name(dx: float, dy: float) -> str:
+    """The PROJECT-frame side a plan vector points to, as a word: ``north``, ``east``, ..."""
+    return _SIDE_WORDS[cardinal(plan_bearing(dx, dy))]
+
+
+def plan_axis_name(dx: float, dy: float) -> str:
+    """``N-S`` or ``E-W``: the project-frame axis nearest a plan vector."""
+    return "N-S" if cardinal(plan_bearing(dx, dy)) in "NS" else "E-W"
 
 
 def quadrant_bearing_text(bearing: float, *, minutes: bool = True) -> str:
@@ -191,7 +202,8 @@ def project_east_grid_axis(site) -> tuple[float, float]:  # noqa: ANN001
 
 __all__ = [
     "cardinal", "facade_bearing_text", "facade_name", "grid_origin", "grid_rotation_rad",
-    "grid_to_plan", "lonlat_to_plan", "plan_bearing", "plan_to_grid",
+    "grid_to_plan", "lonlat_to_plan", "plan_axis_name", "plan_bearing", "plan_side_name",
+    "plan_to_grid",
     "plan_vector_for_true_bearing", "project_east_grid_axis", "quadrant_bearing_text",
     "true_bearing", "true_north_rad", "wall_outward_normal",
 ]

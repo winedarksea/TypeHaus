@@ -115,3 +115,11 @@ def test_lint_compass_is_the_only_true_north_reader() -> None:
         if rel != "resolve/compass.py" and binning.search(text):
             offenders.append(f"{rel}: bins a bearing by hand (use compass.cardinal)")
     assert not offenders, "\n".join(offenders)
+
+
+def test_a_plan_vector_names_its_side_and_axis_in_the_project_frame() -> None:
+    from typehaus.resolve.compass import plan_axis_name, plan_side_name
+
+    assert [plan_side_name(*v) for v in ((0, 1), (1, 0), (0, -1), (-1, 0))] == [
+        "north", "east", "south", "west"]
+    assert plan_axis_name(0, -3) == "N-S" and plan_axis_name(-2, 0.1) == "E-W"

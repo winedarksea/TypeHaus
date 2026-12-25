@@ -92,7 +92,8 @@ def pinned_post(*, title: str, length_ft: float, axial: str, lateral: str,
 
 def diaphragm_on_joint(*, title: str, depth_ft: float, width_ft: float, along: str,
                        across: str, couple: str, chord: str, chord_across: str = "",
-                       neighbour: str = "the neighbouring roof", caption: str = "") -> Figure:
+                       neighbour: str = "the neighbouring roof", across_way: str = "N-S",
+                       caption: str = "") -> Figure:
     """A deck in plan, held along one edge by a joint to its neighbour and free on the
     opposite (open) edge: shear along and across the joint, the couple between the two,
     and the chord force at the deck's two ends (SDPWS 4.2.5.2)."""
@@ -109,7 +110,7 @@ def diaphragm_on_joint(*, title: str, depth_ft: float, width_ft: float, along: s
         "  couple M = V_a x its lever to the resultant = " + couple,
     ]
     if chord_across:
-        lines += ["  N-S: the first and last truss are the deck's chords,",
+        lines += [f"  {across_way}: the first and last truss are the deck's chords,",
                   "       T = V L / (8 d) = " + chord_across]
     return Figure(title, _fit(lines), caption)
 
@@ -198,11 +199,10 @@ def column_on_spring(*, title: str, length_in: float, axial: str, moment: str, s
 def court_loop_plan(*, title: str, left: tuple[str, str], right: tuple[str, str],
                     base: tuple[str, str], strut: str, summary: tuple[str, ...],
                     caption: str = "") -> Figure:
-    """A court closed into a U in plan, north up: two side walls facing across it, the cross
-    strut between them at the house end and the lone wall at the far end. Each wall is
+    """A court closed into a U in plan: two side walls facing across it, the cross strut
+    between them at one end and the lone wall at the other, whichever way it lies. Each wall is
     ``(tag, "thrust x width")``; the retained soil is outside the U."""
     lines = [
-        "                   N  (the house side)",
         f"   {left[0]}        strut {strut}        {right[0]}",
         "  soil->  #=================================#  <-soil",
         "          #                                 #",

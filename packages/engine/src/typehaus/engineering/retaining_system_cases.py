@@ -40,6 +40,7 @@ from typehaus.engineering.retaining_system_body import (
     footing_plane_body,
 )
 from typehaus.engineering.retaining_system_restraint import house_side_weight
+from typehaus.resolve.compass import plan_axis_name
 
 _M = 0.3048
 
@@ -104,28 +105,30 @@ def _lip_ft(ctx, body: Body) -> float | None:  # type: ignore[no-untyped-def]
 
 
 def court_wind(ctx, body: Body) -> tuple[tuple[float, float], tuple[float, float]]:  # type: ignore[no-untyped-def]
-    """``((E-W lb, N-S lb), E-W direction)``: the ASD (0.6W) base shears of every cast column
-    standing on the court (``pier_basis.cast_piers``, read, never copied). E-W runs along the
-    side walls' push axis; the other axis is the column's governing-axis shear (head + shaft,
-    an upper bound for N-S), added along the soil's resultant. IBC §1807.2.3's FS 1.5 is a
-    service check, so the wind enters at ASCE 7 §2.4.1's 0.6W with the dead load whole; wet
-    and snow cases are not taken concurrent with it."""
+    """``((across lb, along lb), across direction)``: the ASD (0.6W) base shears of every cast
+    column standing on the court (``pier_basis.cast_piers``, read, never copied). Across is the
+    side walls' push axis, whichever way they face; the other is the column's governing-axis
+    shear (head + shaft, an upper bound), added along the soil's resultant. IBC §1807.2.3's
+    FS 1.5 is a service check, so the wind enters at ASCE 7 §2.4.1's 0.6W with the dead load
+    whole; wet and snow cases are not taken concurrent with it."""
     from shapely.geometry import Point, Polygon
 
     from typehaus.engineering.pier_basis import cast_piers
 
     hull = Polygon([pt for p in body.prisms if p.label.startswith("footing:") and p.shape
                     is not None for pt in p.shape.exterior.coords]).convex_hull
+    opposed = [p.direction for p in body.pushes for o in body.pushes if o is not p
+               and abs(p.direction[0] * o.direction[0] + p.direction[1] * o.direction[1]) > 0.99]
+    across = opposed[0] if opposed else (1.0, 0.0)
     total = along = 0.0
     for pier in cast_piers(ctx):
         post = ctx.plan.by_tag(pier.tag)
         where = getattr(post, "position", None)
         if where is not None and hull.contains(Point(where.x.meters / _M, where.y.meters / _M)):
-            total += pier.wind_x_base[1]
+            total += (abs(across[0]) * pier.wind_x_base[1]
+                      + abs(across[1]) * pier.wind_y_base[1])
             along += pier.wind_head_shear_lb + pier.wind_shaft_shear_lb
-    opposed = [p.direction for p in body.pushes for o in body.pushes if o is not p
-               and abs(p.direction[0] * o.direction[0] + p.direction[1] * o.direction[1]) > 0.99]
-    return (total, along), (opposed[0] if opposed else (1.0, 0.0))
+    return (total, along), across
 
 
 def _threshold_ft(ctx, body: Body) -> float | None:  # type: ignore[no-untyped-def]
@@ -282,7 +285,8 @@ def _how(case: Case, body: Body, water: Water, pcf: float) -> str:
             f"{body.resultant(water):,.0f} lb at {pcf:.0f} pcf"
             + (f" ({SATURATED_PCF_FOR_THRUST:.0f} pcf saturated below water, for the thrust)"
                if water.level_ft is not None else "") + f"; water {level}"
-            + (f"; the columns' ASD base shears, E-W {water.wind_lb:,.0f} lb and "
+            + (f"; the columns' ASD base shears, {plan_axis_name(*water.wind_dir)} "
+               f"{water.wind_lb:,.0f} lb and "
                f"{water.wind_along_lb:,.0f} lb along the resultant, added the adverse way "
                f"(IBC §1807.2.3 at service, ASCE 7 §2.4.1 0.6W)" if water.wind_lb else ""))
 

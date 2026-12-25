@@ -211,10 +211,12 @@ def _one(ctx: EngineeringContext, case: _Case) -> EngineeringRecord:
     head_uplift = uplift
     couple_note = ""
     push = push_head = push_base = push_height_ft = 0.0
+    in_line = case.wall is not None and panel_runs_along(ctx, case.wall, "y")
+    way, out_way = ("N-S", "E-W") if in_line else ("E-W", "N-S")
     moment_basis = "own drag" + (f" + {plate_basis}" if plate else "")
     chords = panel_chords_ft(ctx, case.wall) if case.wall is not None else None
     if chords is not None:
-        axis = "y" if panel_runs_along(ctx, case.wall, "y") else "x"
+        axis = "y" if in_line else "x"
         shear = case.wind.delivered_lb(axis)
         depth_ft = (cross_section(header.size).depth_m or 0.0) / 0.3048
         couple = shear * depth_ft
@@ -230,7 +232,7 @@ def _one(ctx: EngineeringContext, case: _Case) -> EngineeringRecord:
                 couple_note = (f" plus {band.band.tag}'s couple on the header "
                                f"{couple:,.1f} lb-ft / {chords[0]:.3f}'")
             # A compression bay pushes this chord OUTWARD, off the plates, so it spans base
-            # to head under the push (note §5b). The N-S case: it does not meet the plate.
+            # to head under the push (note §5b). The in-plane case: it does not meet the plate.
             push = band.chord_push_lb()
             push_height_ft = band.chord_landing_ft
             a_p = push_height_ft - base_ft
@@ -240,7 +242,7 @@ def _one(ctx: EngineeringContext, case: _Case) -> EngineeringRecord:
                          + push * a_p * (case.length_ft - a_p) / case.length_ft)
             if ns_moment > moment_lb_ft:
                 moment_lb_ft = m_ns = ns_moment
-                moment_basis = (f"N-S: own drag + {band.band.tag}'s push {push:,.1f} lb at "
+                moment_basis = (f"{way}: own drag + {band.band.tag}'s push {push:,.1f} lb at "
                                 f"{a_p:.4f}' above the base")
         head_uplift += couple / chords[0]
     fb_actual = moment_lb_ft * 12.0 / section_modulus
@@ -276,7 +278,7 @@ def _one(ctx: EngineeringContext, case: _Case) -> EngineeringRecord:
                    f"moment {moment_lb_ft:.1f} lb-ft ({moment_basis}), bending stress "
                    f"{fb_actual:.1f} psi, wet Fb {FB_WET_PSI:g} x C_D {CD_WIND:g}",
                    **WRP.cw(WRP.WIND_COMBINED),
-                   working=WRP.combined(fc_actual, fc_prime, fb_actual, FB_WET_PSI * CD_WIND,
+                   working=WRP.combined(way, fc_actual, fc_prime, fb_actual, FB_WET_PSI * CD_WIND,
                                         fce, interaction, moment_lb_ft, moment_basis,
                                         section_modulus, drag_plf, case.length_ft, m_drag,
                                         m_plate, m_ns, axial, area, FB_WET_PSI, CD_WIND,
@@ -325,10 +327,10 @@ def _one(ctx: EngineeringContext, case: _Case) -> EngineeringRecord:
         notes=(("The wrap is a nonstructural finish. It needs an open, drained base and "
                 "an inspectable/removable panel; it contributes no column capacity."
                 if _wrapped(ctx, element.assembly) else
-                f"{case.tag} is a chord of {case.wall.tag}, whose N-S shear leaves at its top "
+                f"{case.tag} is a chord of {case.wall.tag}, whose {way} shear leaves at its top "
                 f"plate through a collector strap: no in-plane "
                 f"hold-down or base shear reaches this post. This record grades its "
-                f"out-of-plane (E-W) ends and the band push across it (N-S)."
+                f"out-of-plane ({out_way}) ends and the band push across it ({way})."
                 if case.wall is not None else ""),
                f"Head uplift is the net roof uplift {uplift:.1f} lb{couple_note}.",
                "WET SERVICE at every connector, all of them open to the weather: the caps, "

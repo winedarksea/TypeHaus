@@ -37,6 +37,7 @@ def chord_rows(ctx: Any, rows: Any, element: Any, resolved_roof: Any, joints: li
     across = "y" if along == "x" else "x"
     v = next((q.value for q in rows.inputs if q.name == f"delivered_shear_{across}"), 0.0)
     along_i, across_i = (0, 1) if along == "x" else (1, 0)
+    way, along_way = ("N-S", "E-W") if along == "x" else ("E-W", "N-S")
     stations = sorted(j.position.xy_m[along_i] / _M_PER_FT for j in joints)
     strap_line = stations[-1] - stations[0]
     truss_at = sorted({m.p0[across_i] / _M_PER_FT for m in resolved_roof.members
@@ -51,7 +52,7 @@ def chord_rows(ctx: Any, rows: Any, element: Any, resolved_roof: Any, joints: li
     chord = v * strap_line / (8.0 * spacing)
     rows.inputs.append(Quantity(f"chord_force_{across}", chord, "lb", 1.0))
     rows.notes.append(
-        f"N-S CHORD FORCE FOR THE TRUSS ORDER: the first and last truss (y "
+        f"{way} CHORD FORCE FOR THE TRUSS ORDER: the first and last truss ({across} "
         f"{truss_at[0]:.3f}' and {truss_at[-1]:.3f}', {spacing:.3f}' apart) are the deck's "
         f"chords, T = V L / (8 d) = {v:,.1f} x {strap_line:.3f} / (8 x {spacing:.3f}) = "
         f"{chord:,.1f} lb, tension in one chord and compression in the other, on top of the "
@@ -75,11 +76,11 @@ def chord_rows(ctx: Any, rows: Any, element: Any, resolved_roof: Any, joints: li
     if capacity:
         ends_j = sorted(joints, key=lambda j: j.position.xy_m[along_i])
         rows.states.append(LimitState(
-            f"{joints[0].size} end straps, N-S couple + chord", pair + chord_ew, capacity, "lb",
-            f"{screens[0].tag} at 100% of the N-S {v:,.1f} lb stands {lever:.3f}' off the "
-            f"deck's resultant, M = {couple:,.1f} lb-ft closed by a pair of N-S forces over "
+            f"{joints[0].size} end straps, {way} couple + chord", pair + chord_ew, capacity, "lb",
+            f"{screens[0].tag} at 100% of the {way} {v:,.1f} lb stands {lever:.3f}' off the "
+            f"deck's resultant, M = {couple:,.1f} lb-ft closed by a pair of {way} forces over "
             f"the {strap_line:.3f}' strap line, F = {pair:,.1f} lb at {ends_j[0].tag} and "
-            f"{ends_j[-1].tag}, plus the E-W chord force {chord_ew:,.1f} lb added LINEARLY "
+            f"{ends_j[-1].tag}, plus the {along_way} chord force {chord_ew:,.1f} lb added LINEARLY "
             f"(a conservative combination of the separate wind cases); reduced installed "
             f"nail schedule. A CONSERVATIVE BOUND: an elastic distribution of the couple over "
             f"all {len(stations)} straps puts {linear:,.1f} lb on an end strap "
@@ -106,11 +107,11 @@ def chord_rows(ctx: Any, rows: Any, element: Any, resolved_roof: Any, joints: li
             continue
         surplus = reading[1] - reading[2]
         rows.states.append(LimitState(
-            f"{line.wall} joint couple, N-S case", force / surplus, line.unit_shear_asd_plf,
+            f"{line.wall} joint couple, {way} case", force / surplus, line.unit_shear_asd_plf,
             "plf", f"{line.source}; M / d = {couple:,.1f} / {spacing_far:.3f}' = "
                    f"{force:,.1f} lb on the {surplus:.3f}' surplus — the screen-at-100% "
                    f"case's couple, which the joint hands on rather than closes",
             **DW.cw(DW.WIND_ASD),
             working=DW.couple_line(couple, spacing_far, force, reading[1], reading[2], surplus,
                                    force / surplus, line.unit_shear_asd_plf, line.wall,
-                                   "N-S")))
+                                   way)))
