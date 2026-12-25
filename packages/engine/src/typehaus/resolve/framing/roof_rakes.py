@@ -1,7 +1,7 @@
 """Rake ladders for a rafter roof: the stick-framed twin of ``roof_gable``'s truss rakes.
 
 Past a flush rake, the end rafter (on the gable wall) has its top set down by the outlooker
-depth; 2x4 outlookers bear on the first interior rafter, pass over it and cantilever to a
+depth; outlookers bear on the first interior rafter, pass over it and cantilever to a
 barge rafter at the rake edge, so the backspan is one rafter bay. Sawn rafters only: an
 I-joist rake is detailed by its maker, not laddered.
 """
@@ -12,12 +12,11 @@ import math
 import re
 from dataclasses import replace
 
+from typehaus.model.framing_standards import RoofFramingStandard
 from typehaus.resolve.framing.profiles import cross_section
 from typehaus.resolve.framing.roof_gable import (
     _FLUSH_RAKE_TOLERANCE_M,
-    BARGE_RAFTER_PROFILE,
-    OUTLOOKER_PROFILE,
-    OUTLOOKER_SPACING,
+    roof_framing_stock,
 )
 from typehaus.resolve.model import FramedMember, ResolvedRoof
 from typehaus.resolve.roof_geometry import roof_height_at
@@ -34,7 +33,8 @@ def laddered_rake(overhang_m: float) -> bool:
     return _FLUSH_RAKE_TOLERANCE_M < overhang_m < 3 * _FLUSH_RAKE_TOLERANCE_M
 
 
-def rafter_rakes(roof: ResolvedRoof, rafters: tuple[FramedMember, ...]
+def rafter_rakes(roof: ResolvedRoof, rafters: tuple[FramedMember, ...],
+                 stock: RoofFramingStandard,
                  ) -> tuple[tuple[FramedMember, ...], tuple[FramedMember, ...]]:
     """(rafters with dropped end tops, outlookers + barge rafters) for a gable rafter roof."""
     if roof.form != "gable" or not rafters or not _SAWN.match(rafters[0].profile):
@@ -47,8 +47,9 @@ def rafter_rakes(roof: ResolvedRoof, rafters: tuple[FramedMember, ...]
     edges = [p[along] for p in roof.footprint]
     feet = [p[span] for p in roof.footprint]
     foot_lo, foot_hi = min(feet), max(feet)
-    drop = cross_section(OUTLOOKER_PROFILE).depth_m
-    lookout_w = cross_section(OUTLOOKER_PROFILE).width_m
+    lookout = cross_section(stock.outlooker_member)
+    drop, lookout_w = lookout.depth_m, lookout.width_m
+    spacing = stock.outlooker_spacing.meters
     width = cross_section(rafters[0].profile).width_m
     dropped: set[float] = set()
     extra: list[FramedMember] = []
@@ -63,8 +64,8 @@ def rafter_rakes(roof: ResolvedRoof, rafters: tuple[FramedMember, ...]
         def pt(a, s):
             return (a, s) if along == 0 else (s, a)
 
-        count = int((foot_hi - foot_lo) / OUTLOOKER_SPACING.meters)
-        steps = [foot_lo + i * OUTLOOKER_SPACING.meters for i in range(count + 1)]
+        count = int((foot_hi - foot_lo) / spacing)
+        steps = [foot_lo + i * spacing for i in range(count + 1)]
         if steps[-1] < foot_hi - 1e-9:
             steps.append(foot_hi)
         # The end outlookers sit inside the eave line, their outer faces on it.
@@ -73,17 +74,18 @@ def rafter_rakes(roof: ResolvedRoof, rafters: tuple[FramedMember, ...]
         for i, s in enumerate(steps):
             top = roof_height_at(roof, pt(rake, s))
             extra.append(FramedMember(
-                roof.uid, f"rake-{side}-outlooker-{i:03d}", "outlooker", OUTLOOKER_PROFILE,
+                roof.uid, f"rake-{side}-outlooker-{i:03d}", "outlooker",
+                stock.outlooker_member,
                 pt(back, s), pt(rake, s), top - drop, top, abs(rake - back),
                 connection="rake:outlooker-over-dropped-end-rafter"))
-        barge = cross_section(BARGE_RAFTER_PROFILE)
+        barge = cross_section(stock.barge_member)
         depth = barge.depth_m
         edge = rake - outward * barge.width_m / 2.0  # outer face on the deck edge, under the deck
         mid = (foot_lo + foot_hi) / 2.0
         eave, ridge = roof_height_at(roof, pt(rake, foot_lo)), roof_height_at(roof, pt(rake, mid))
         for name, foot in (("lo", foot_lo), ("hi", foot_hi)):
             extra.append(FramedMember(
-                roof.uid, f"rake-{side}-barge-{name}", "barge_rafter", BARGE_RAFTER_PROFILE,
+                roof.uid, f"rake-{side}-barge-{name}", "barge_rafter", stock.barge_member,
                 pt(edge, foot), pt(edge, mid), eave - depth, eave,
                 math.hypot(mid - foot, ridge - eave),
                 z0_end_m=ridge - depth, z1_end_m=ridge))
@@ -113,4 +115,4 @@ def rake_plate_drop_m(model, roof: ResolvedRoof, wall) -> float:
     overhang = min(abs(a[along] - min(edges)), abs(max(edges) - a[along]))
     if not laddered_rake(overhang):
         return 0.0
-    return cross_section(OUTLOOKER_PROFILE).depth_m
+    return cross_section(roof_framing_stock(model.plan).outlooker_member).depth_m

@@ -43,7 +43,7 @@ RESOLVE_IDS = frozenset("""
     integrity.placeable_mount integrity.placeable_recommended_clearance_conflict
     integrity.placeable_required_clearance_conflict integrity.placeable_room_mismatch
     integrity.post_within_wall_short integrity.rain_garden_geometry integrity.roof_assembly
-    integrity.roofing_standard
+    integrity.roof_framing_standard integrity.roofing_standard integrity.veneer_tie_standard
     integrity.roof_bearing integrity.roof_crossing integrity.roof_direction
     integrity.roof_extra_line
     integrity.roof_footprint integrity.roof_seam_clamp integrity.roof_truss_form

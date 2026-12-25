@@ -47,7 +47,7 @@ _KERF_FT = _KERF_IN / 12.0
 #: Nominal thicknesses a wood structural panel is sold in. A member whose profile thickness
 #: is an integer multiple of one of these is that many **plies** of it: the roof's beveled
 #: web stiffener is authored 1 3/4" thick precisely because one member stands for the PAIR
-#: of 7/8" plies that straddle the I-joist web (``framing/roof_stiffeners._STIFFENER_PROFILE``;
+#: of 7/8" plies that straddle the I-joist web (``RoofFramingStandard.stiffener_ply``;
 #: 7/8" PS1/PS2 sheathing is TJ-4000 p.29's TJI 230 minimum), and ordering it as one 1 3/4"
 #: sheet would be ordering a product that does not exist.
 _SHEET_THICKNESS_IN: tuple[float, ...] = (

@@ -33,7 +33,7 @@ from typehaus.model.enums import ConditionKind, LayerFunction
 from typehaus.model.floors import FloorSystem
 from typehaus.model.spatial import Roof
 from typehaus.model.structure import Beam
-from typehaus.quantities import inch
+from typehaus.quantities import M_PER_IN, inch
 from typehaus.resolve.framing.profiles import cross_section
 from typehaus.resolve.framing.rafter_runs import rafter_runs, runs_per_station
 from typehaus.resolve.framing.ridge_board import ridge_boards
@@ -43,12 +43,14 @@ from typehaus.resolve.framing.roof_gable import (
     build_truss_layout,
     gable_end_members,
     is_gable_end_position,
+    roof_framing_stock,
     truss_member,
 )
 from typehaus.resolve.framing.roof_lines import EXTRA_RAFTER_KEY, extra_rafter_lines
 from typehaus.resolve.framing.roof_opening import frame_roof_openings
 from typehaus.resolve.framing.roof_rakes import rafter_rakes
 from typehaus.resolve.framing.roof_ridge_closure import (
+    RIDGE_CLOSURE_CONNECTION,
     RIDGE_PLATE_CONNECTION,
     plate_ring,
     ridge_closures,
@@ -115,12 +117,14 @@ def frame_roofs(model: ResolvedModel) -> list[Finding]:
         rafters = _seat_rafters(model, roof, rafters)
         connection = _SHED_CONNECTION if roof.form == "shed" else _RAFTER_CONNECTION[seat]
         rafters = tuple(replace(r, connection=connection) for r in rafters)
-        rafters, rakes = rafter_rakes(roof, rafters)
+        stock = roof_framing_stock(model.plan)
+        rafters, rakes = rafter_rakes(roof, rafters, stock)
         blocks = eave_blocking(roof, element.eave_blocking if element else None, rafters,
                                _eave_plumb_cuts(model, roof), _bearing_plate_top(model, roof))
         if seat == "bearing":
-            blocks += _segment_closures(model, roof, rafters, beams)
-        members = (rafters + bearing_stiffeners(rafters, beam_member is not None) + blocks
+            blocks += _segment_closures(model, roof, rafters, beams, stock.ridge_closure_member)
+            findings += _shallow_closure(roof, blocks, stock.ridge_closure_member)
+        members = (rafters + bearing_stiffeners(rafters, beam_member is not None, stock) + blocks
                    + beams + rakes + ceiling_joists(model, roof, rafters))
         # ``replace`` (not reconstruction) so bearing_z_m / layer_edge_setbacks survive.
         framed.append(replace(roof, members=members))
@@ -128,7 +132,7 @@ def frame_roofs(model: ResolvedModel) -> list[Finding]:
     return findings + ridge_boards(model)  # after the openings: a dormer's ties are framed there
 
 
-def _segment_closures(model, roof, rafters, beams) -> tuple[FramedMember, ...]:
+def _segment_closures(model, roof, rafters, beams, stock: str) -> tuple[FramedMember, ...]:
     """Ridge closures per beam segment, over the rafters that land on that segment."""
     axis = 0 if roof.ridge_direction == "x" else 1
     out: list[FramedMember] = []
@@ -136,10 +140,23 @@ def _segment_closures(model, roof, rafters, beams) -> tuple[FramedMember, ...]:
         lo, hi = sorted((beam.p0[axis], beam.p1[axis]))
         own = tuple(r for r in rafters if lo - 1e-6 <= r.p1[axis] <= hi + 1e-6)
         for block in ridge_closures(roof, own, beam, roof_structure_plumb_depth_m(model, roof),
-                                    _pitch(roof)):
+                                    _pitch(roof), stock):
             out.append(block if index == 0 else replace(
                 block, child_key=f"{block.child_key}-s{index}"))
     return tuple(out)
+
+
+def _shallow_closure(roof, blocks, stock: str) -> list[Finding]:
+    """The closure is ripped from its stock, so a deeper block cannot be cut."""
+    need = max((v for block in blocks if block.connection == RIDGE_CLOSURE_CONNECTION
+                for _u, v in block.section_ring or ()), default=0.0)
+    if need <= cross_section(stock).depth_m + 1e-6:
+        return []
+    return [Finding(
+        severity=Severity.WARN, check_id="structural.ridge_support", result=Result.UNKNOWN,
+        message=f"roof {roof.tag}: its ridge closure blocks are {need / M_PER_IN:.1f}\" deep and "
+                f"cannot be cut from {stock}. State a deeper "
+                "RoofFramingStandard.ridge_closure_member", element_tags=(roof.tag,))]
 
 
 def _pitch(roof: ResolvedRoof) -> float:
