@@ -210,8 +210,8 @@ kind = "owner_accepted"
 subject = "dowel tension ratio, accepted as is"
 statement = """Dowel tension is graded on the conservative C_f 1.80 for every wind band, the guard \
   taken concurrently with full design wind and the one-bar couple on the block that force itself \
-  produces. It was owner-accepted at 0.92 (2026-11-23) when the porch curtains were a wind band; \
-  with them stowed the row is well under that."""
+  produces. It was owner-accepted at a ratio of 0.92 (2026-11-23), read with the porch curtains \
+  as a wind band. The calculation's section 4 carries the current ratio."""
 reopens_if = "the ratio rising above 0.92"
 reference = "owner acceptance, 2026-11-23 (balcony_moment_columns.md)"
 
