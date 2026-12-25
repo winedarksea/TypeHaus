@@ -49,12 +49,14 @@ def frost_notes(model: ResolvedModel, frost_depth_in: float,
              + "." for source, rows in sorted(by_floor.items())]
     sections = _declared_sections(model, frost_depth_in, cover)
     # Two measures, two citations: R403.3 for wing insulation, ASCE 32 for replaced soil.
+    index = model.plan.project.site.air_freezing_index_f_days
+    read_at = (f"air-freezing index {index:.0f}" if index is not None
+               else "air-freezing index to be confirmed")
     insulated = sorted({names[tag] for tag in cover if tag not in sections})
     replaced = sorted({names[tag] for tag in cover if tag in sections})
     if insulated:
         notes.append(f"Protect {', '.join(insulated)} from frost with wing insulation against the "
-                     "footing: IRC R403.3, Figure R403.3(3) and Table R403.3(1), air-freezing "
-                     "index 3000.")
+                     f"footing: IRC R403.3, Figure R403.3(3) and Table R403.3(1), {read_at}.")
     if replaced:
         notes.append(f"Protect {', '.join(replaced)} from frost by soil replacement: excavate and "
                      "refill with the drained, non-frost-susceptible stone bed to at least "

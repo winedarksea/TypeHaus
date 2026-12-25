@@ -55,6 +55,8 @@ class Site(HausModel):
     # Frost depth stated for this lot. The deeper of this and the place's governs, so it can
     # raise the adopted depth and never lower it (``checks/soil.governing_frost_depth_in``).
     frost_depth: Length | None = None
+    # Design air-freezing index for IRC R403.3, in degree-days F. None: not stated.
+    air_freezing_index_f_days: float | None = None
     # Design wind, the same kind of fact as the snow load above: a jurisdictional figure and
     # two site observations, not anything the model can derive.
     #

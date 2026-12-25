@@ -207,6 +207,8 @@ SITE = Site(
     # Flat-roof Pf = 0.7 x 50 = 35 psf at the fully-exposed heated defaults; the roof
     # framing sheet prints that load case from this number.
     ground_snow_load_psf=50.0,
+    # Air-freezing index, IRC Figure R403.3(2): the frost-protection tables are read at it.
+    air_freezing_index_f_days=3000.0,
     # Design wind. **MN Rules 1309.0301**, the state's amendment to IRC Table R301.2(1),
     # read 2026-08-30 at revisor.mn.gov: "ULTIMATE DESIGN WIND SPEED (mph) — 115",
     # "TOPOGRAPHIC EFFECTS — YES (in accordance with Section R301.2.1.5)", and "Wind exposure
