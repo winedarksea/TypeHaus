@@ -22,7 +22,7 @@ class SlatScreen(Element):
     # --- is this screen the guard, or is it decoration in front of one? ------------------
     # A screen of on-edge slats at a clear gap under 4", framed into cross rails that carry
     # to columns, satisfies IRC R312.1 on its own terms and needs no railing beside it. Say
-    # so here and ``checks/guard_lines.py`` presents it to every guard rule; leave it and the
+    # so here and ``resolve/guard_lines.py`` presents it to every guard rule; leave it and the
     # screen is a screen, which is the safe default — a decorative slat panel standing in
     # front of a real guard must not be read as one.
     #
