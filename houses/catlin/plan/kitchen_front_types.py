@@ -7,6 +7,7 @@ support heights are house configurations; the shared cabinet frames stay unchang
 from plan.sektion_hardware import AXSTAD_HARDWARE
 from typehaus import inch
 from typehaus.library.placeables.sektion import SEKTION_CASEWORK_TYPES
+from typehaus.library.placeables.sektion_ikea import SEKTION_IKEA_FRAMES
 from typehaus.library.placeables.sektion_parts import FrontLayout, kitchen_layout, sektion_parts
 from typehaus.model import ProductPart
 
@@ -27,24 +28,7 @@ def _kitchen_symbol(cabinet):
     return PREFIX + ("lift" if cabinet.tag.startswith("SEKT-TS24-15") else "wall")
 
 
-# The frame each placed size orders, and how it stands: legs and toe kick, or hung on the rail.
-# B24/B36 are the free-standing peninsula (floor anchor, no rail). Unplaced sizes order nothing.
-_FRAMES = {
-    "SEKT-B12": "PROD-IKEA-SEKTION-BASE-12-24-30", "SEKT-B18": "PROD-IKEA-SEKTION-BASE-18-24-30",
-    "SEKT-B24": "PROD-IKEA-SEKTION-BASE24-30", "SEKT-B36": "PROD-IKEA-SEKTION-BASE-36-24-30",
-    "SEKT-SINK-B36": "PROD-IKEA-SEKTION-BASE-36-24-30",
-    "SEKT-CORNER-B38": "PROD-IKEA-SEKTION-CORNER-BASE-38",
-    "SEKT-CORNER-W26-30": "PROD-IKEA-SEKTION-CORNER-W26-30",
-    "SEKT-W12-30": "PROD-IKEA-SEKTION-WALL12-30",
-    "SEKT-W30-30": "PROD-IKEA-SEKTION-WALL-30-15-30",
-    "SEKT-W36-30": "PROD-IKEA-SEKTION-WALL-36-15-30",
-    "SEKT-W30-20": "PROD-IKEA-SEKTION-WALL-30-15-20",
-    "SEKT-W36-20": "PROD-IKEA-SEKTION-WALL-36-15-20",
-    "SEKT-TS24-15": "PROD-IKEA-SEKTION-TOP-24-24-15",
-    "SEKT-TS30-20": "PROD-IKEA-SEKTION-TOP-30-24-20",
-    "SEKT-HIGH24-80": "PROD-IKEA-SEKTION-HIGH-24-24-80",
-    "SEKT-HIGH18-90": "PROD-IKEA-SEKTION-HIGH-18-24-90",
-}
+# B24/B36 are the free-standing peninsula (floor anchor, no rail).
 _PENINSULA = {"SEKT-B24", "SEKT-B36"}
 _CORNER_TOE_KICK_IN = 28  # both 14" notch faces of the 38x38 L
 _KNOB = ProductPart(role="knob", product_ref="PROD-IKEA-BAGGANAS-KNOB-BLACK")
@@ -92,9 +76,10 @@ def _parts(cabinet, frame_symbol):
 
 
 def _ordered(cabinet, frame):
-    if cabinet.tag not in _FRAMES:
+    if cabinet.tag not in SEKTION_IKEA_FRAMES:
         return {}
-    return {"product_ref": _FRAMES[cabinet.tag], "parts": _parts(cabinet, frame.plan_symbol)}
+    return {"product_ref": SEKTION_IKEA_FRAMES[cabinet.tag],
+            "parts": _parts(cabinet, frame.plan_symbol)}
 
 
 KITCHEN_SEKTION_TYPES = tuple(

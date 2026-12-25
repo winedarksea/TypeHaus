@@ -1,19 +1,44 @@
 """Catlin's IKEA records: the SEKTION kitchen and every bought part round it (→ plan/products.py).
 
 Identity only, never a price (#28): article number, name, retail pack and stick length.
+The SEKTION ladder's own rows are the library's (``placeables/sektion_ikea``).
 ``haus order houses/catlin --brand IKEA`` lists these against the cabinets that use them;
 the counts come from ``library/placeables/sektion_parts.py`` (oracle:
 notes/ikea_sektion_order.md). A ``sku=""`` is an article nobody has read yet, and the order
 list reports it as unresolved rather than guessing.
 
 Frame-and-front records that belong to one room stay beside that room's types
-(bath1_storage_types, ikea_shared_products, bed_desk_types, living_east_run_types, bath2_vanity_types).
+(bath1_storage_types, ikea_shared_products, bed_desk_types, living_east_run_types,
+bath2_vanity_types).
 """
 
 from __future__ import annotations
 
 from library.placeables import BAGGANAS_PULL_BLACK
 
+from typehaus.library.placeables import sektion_ikea as stock
+from typehaus.library.placeables.sektion_ikea import (
+    AXSTAD_DOORS,
+    AXSTAD_DRAWER_FRONTS,
+    BASE_FRAME_12,
+    BASE_FRAME_18,
+    BASE_FRAME_36,
+    FORBATTRA_TOE_KICK,
+    HIGH_FRAME_24_80,
+    MAXIMERA_MEDIUM,
+    SEKTION_LEG,
+    TOP_FRAME_30_20,
+    UTRUSTA_CAROUSEL,
+    UTRUSTA_CORNER_HINGES,
+    UTRUSTA_HINGE,
+    UTRUSTA_HORIZONTAL_HINGE,
+    UTRUSTA_SHELVES,
+    VOXTORP_FRONTS,
+    WALL_FRAME_30_20,
+    WALL_FRAME_30_30,
+    WALL_FRAME_36_20,
+    WALL_FRAME_36_30,
+)
 from typehaus.model import Product, inch
 
 # IKEA US listings read 2026-10-30 (prices in prices.toml). "selector" = the size table on a
@@ -88,121 +113,21 @@ IKEA_AXSTAD_WHITE = Product(
            "run. 3/4-inch fronts, 1/8-inch nominal reveals. Solid 15x20 doors above cold "
            "storage; AXSTAD glass is only listed in 30/40-inch heights, so glass is deferred.",
 )
-IKEA_BAGGANAS_KNOB_BLACK = Product(
-    tag="PROD-IKEA-BAGGANAS-KNOB-BLACK", brand="IKEA", model="BAGGANÄS black knob",
-    sku="903.384.17", name="BAGGANÄS black knob, 13/16-inch diameter", pack_quantity=2,
-    url="https://www.ikea.com/us/en/p/bagganaes-knob-black-90338417/",
-    source="IKEA US read 2026-10-22: diameter 13/16, projection 15/16 inch; $7/2-pack. "
-           "Selected for kitchen/living cabinet doors, at opening-edge rails.",
-)
+IKEA_BAGGANAS_KNOB_BLACK = stock.BAGGANAS_KNOB_BLACK.model_copy(update={
+    "source": ("IKEA US read 2026-10-22: diameter 13/16, projection 15/16 inch; $7/2-pack. "
+           "Selected for kitchen/living cabinet doors, at opening-edge rails.")})
 IKEA_BAGGANAS_PULL_BLACK = BAGGANAS_PULL_BLACK  # the shared library's row
 
 
 # --- Frames (frame only; fronts, hinges, legs, rail and shelves are their own rows) --------
-BASE_FRAME_12 = _ikea("PROD-IKEA-SEKTION-BASE-12-24-30", "102.653.92", "SEKTION 12x24x30 base",
-                      'SEKTION white base cabinet frame, 12 x 24 x 30"')
-BASE_FRAME_18 = _ikea("PROD-IKEA-SEKTION-BASE-18-24-30", "202.653.96", "SEKTION 18x24x30 base",
-                      'SEKTION white base cabinet frame, 18 x 24 x 30"')
-BASE_FRAME_36 = _ikea("PROD-IKEA-SEKTION-BASE-36-24-30", "802.653.98", "SEKTION 36x24x30 base",
-                      'SEKTION white base cabinet frame, 36 x 24 x 30"',
-                      _READ + " Not sold online: stock check in store. Sink base uses it too.")
-CORNER_BASE_FRAME = _ikea(
-    "PROD-IKEA-SEKTION-CORNER-BASE-38", "705.967.56", "SEKTION corner base 38x24x30",
-    'SEKTION white corner base cabinet frame, 38 x 24 x 30"',
-    "IKEA US s79582533 sub-articles, read 2026-10-30: frame 705.967.56, UTRUSTA carousel "
+CORNER_BASE_FRAME = stock.CORNER_BASE_FRAME.model_copy(update={
+    "source": ("IKEA US s79582533 sub-articles, read 2026-10-30: frame 705.967.56, UTRUSTA carousel "
     "606.018.00, corner hinges 104.272.62 and VALLSTENA fronts; legs and knob separate. "
-    "Hang each bifold leaf on the end AWAY from the range: the slide-in stands 3\" proud.")
-WALL_FRAME_30_30 = _ikea("PROD-IKEA-SEKTION-WALL-30-15-30", "702.654.69", "SEKTION 30x15x30 wall",
-                         'SEKTION white wall cabinet frame, 30 x 14 3/4 x 30"', _READ)
-WALL_FRAME_36_30 = _ikea("PROD-IKEA-SEKTION-WALL-36-15-30", "902.654.49", "SEKTION 36x15x30 wall",
-                         'SEKTION white wall cabinet frame, 36 x 14 3/4 x 30"')
-WALL_FRAME_30_20 = _ikea("PROD-IKEA-SEKTION-WALL-30-15-20", "102.654.53", "SEKTION 30x15x20 wall",
-                         'SEKTION white wall cabinet frame, 30 x 14 3/4 x 20"')
-WALL_FRAME_36_20 = _ikea("PROD-IKEA-SEKTION-WALL-36-15-20", "302.654.71", "SEKTION 36x15x20 wall",
-                         'SEKTION white wall cabinet frame, 36 x 14 3/4 x 20"')
-HIGH_FRAME_24_80 = _ikea("PROD-IKEA-SEKTION-HIGH-24-24-80", "202.654.38", "SEKTION 24x24x80 high",
-                         'SEKTION white high cabinet frame, 24 x 24 x 80"', _READ)
-TOP_FRAME_30_20 = _ikea(
-    "PROD-IKEA-SEKTION-TOP-30-24-20", "402.655.12", "SEKTION 30x24x20 top, ventilated",
-    'SEKTION white top cabinet with ventilation, 30 x 24 x 20"',
-    "IKEA US listing, verified 2026-10-05: 23 5/8 bare depth, 24 with suspension rail.")
+    "Hang each bifold leaf on the end AWAY from the range: the slide-in stands 3\" proud.")})
 
 # --- AXSTAD matte white fronts --------------------------------------------------------------
-AXSTAD_DOORS = (
-    _ikea("PROD-IKEA-AXSTAD-DOOR-12-30", "104.260.45", "AXSTAD door 12x30",
-          'AXSTAD door, matte white, 12 x 30"'),
-    _ikea("PROD-IKEA-AXSTAD-DOOR-15-20", "504.260.48", "AXSTAD door 15x20",
-          'AXSTAD door, matte white, 15 x 20"'),
-    _ikea("PROD-IKEA-AXSTAD-DOOR-15-30", "304.260.49", "AXSTAD door 15x30",
-          'AXSTAD door, matte white, 15 x 30"'),
-    _ikea("PROD-IKEA-AXSTAD-DOOR-18-20", "304.260.54", "AXSTAD door 18x20",
-          'AXSTAD door, matte white, 18 x 20"'),
-    _ikea("PROD-IKEA-AXSTAD-DOOR-18-30", "004.260.55", "AXSTAD door 18x30",
-          'AXSTAD door, matte white, 18 x 30"', _READ),
-    _ikea("PROD-IKEA-AXSTAD-DOOR-18-40", "804.260.56", "AXSTAD door 18x40",
-          'AXSTAD door, matte white, 18 x 40"'),
-    _ikea("PROD-IKEA-AXSTAD-DOOR-24-30", "004.260.79", "AXSTAD door 24x30",
-          'AXSTAD door, matte white, 24 x 30"', _READ),
-    _ikea("PROD-IKEA-AXSTAD-DOOR-24-50", "604.260.81", "AXSTAD door 24x50",
-          'AXSTAD door, matte white, 24 x 50"',
-          "IKEA US listing, read 2026-10-31: 23 7/8 x 49 7/8, 3/4 thick."),
-    _ikea("PROD-IKEA-AXSTAD-CORNER-PAIR-13-30", "204.260.83", "AXSTAD bifold pair for corner base",
-          'AXSTAD 2-piece door for corner base cabinet, matte white, 13 x 30"',
-          "Replaces the VALLSTENA pair in s79582533. " + _SELECTOR),
-)
-AXSTAD_DRAWER_FRONTS = (
-    _ikea("PROD-IKEA-AXSTAD-DRAWER-18-10", "204.260.64", "AXSTAD drawer front 18x10",
-          'AXSTAD drawer front, matte white, 18 x 10"'),
-    _ikea("PROD-IKEA-AXSTAD-DRAWER-24-10", "504.260.67", "AXSTAD drawer front 24x10",
-          'AXSTAD drawer front, matte white, 24 x 10"'),
-    _ikea("PROD-IKEA-AXSTAD-DRAWER-36-10", "304.260.73", "AXSTAD drawer front 36x10",
-          'AXSTAD drawer front, matte white, 36 x 10"'),
-    # The 24x24x15 top's lift-up front: IKEA sells no 24x15 door, so its drawer front.
-    _ikea("PROD-IKEA-AXSTAD-DRAWER-24-15", "304.260.68", "AXSTAD drawer front 24x15",
-          'AXSTAD front, matte white, 24 x 15", as a lift-up door'),
-)
-MAXIMERA_MEDIUM = (
-    _ikea("PROD-IKEA-MAXIMERA-MEDIUM-18-24", "002.656.65", "MAXIMERA medium 18x24",
-          'MAXIMERA drawer, medium, white, 18 x 24"', "IKEA US listing, read 2026-10-21."),
-    _ikea("PROD-IKEA-MAXIMERA-MEDIUM-24-24", "802.656.66", "MAXIMERA medium 24x24",
-          'MAXIMERA drawer, medium, white, 24 x 24"', "IKEA US listing, read 2026-10-02."),
-    _ikea("PROD-IKEA-MAXIMERA-MEDIUM-36-24", "602.656.67", "MAXIMERA medium 36x24",
-          'MAXIMERA drawer, medium, white, 36 x 24"'),
-    _ikea("PROD-IKEA-MAXIMERA-HIGH-18-24", "502.656.82", "MAXIMERA high 18x24",
-          'MAXIMERA drawer, high, white, 18 x 24"', "IKEA US listing, read 2026-10-21."),
-)
-VOXTORP_FRONTS = tuple(
-    _ikea(f"PROD-IKEA-VOXTORP-{kind.upper()}-{w}-{h}", sku, f"VOXTORP {kind} {w}x{h}",
-          f'VOXTORP {kind}, matte white, {w} x {h}"', "IKEA US listing, read 2026-10-02/21.")
-    for kind, w, h, sku in (("door", 24, 30, "102.733.30"), ("door", 24, 20, "302.733.29"),
-                            ("drawer", 24, 10, "802.733.41"), ("door", 18, 30, "802.733.22"),
-                            ("door", 18, 20, "002.733.21"), ("drawer", 18, 15, "202.733.20"),
-                            ("drawer", 18, 10, "402.733.38"), ("door", 24, 15, "602.733.42")))
 
 # --- Hardware: hinges carry the soft close (a built-in damper); MAXIMERA closes itself ------
-UTRUSTA_HINGE = _ikea("PROD-IKEA-UTRUSTA-HINGE-110", "805.248.82", "UTRUSTA hinge 110",
-                      "UTRUSTA hinge with built-in damper for kitchen, 110°, 2-pack", _READ, pack=2)
-UTRUSTA_HORIZONTAL_HINGE = _ikea(
-    "PROD-IKEA-UTRUSTA-HINGE-HORIZONTAL", "804.654.15", "UTRUSTA horizontal hinge",
-    "UTRUSTA hinge with damper for horizontal door, white, 2-pack", _READ, pack=2)
-UTRUSTA_CORNER_HINGES = _ikea(
-    "PROD-IKEA-UTRUSTA-HINGE-CORNER", "104.272.62", "UTRUSTA hinges for corner base",
-    "UTRUSTA hinges with damper for the corner base bifold", "s79582533 sub-article, 2026-10-30.")
-UTRUSTA_CAROUSEL = _ikea("PROD-IKEA-UTRUSTA-CAROUSEL", "606.018.00", "UTRUSTA carousel",
-                         "UTRUSTA carousel for corner base cabinet",
-                         "s79582533 sub-article, 2026-10-30.")
-SEKTION_LEG = _ikea("PROD-IKEA-SEKTION-LEG", "905.560.71", "SEKTION leg",
-                    'SEKTION leg for cabinet, 4 1/2" (3 1/2-5 1/8" adjustable), 2-pack', _READ,
-                    pack=2)
-FORBATTRA_TOE_KICK = _ikea("PROD-IKEA-FORBATTRA-TOEKICK-84", "602.668.17", "FÖRBÄTTRA toe kick",
-                           'FÖRBÄTTRA toe kick, white, 84 x 4 1/2 x 3/8"', _READ, stock_in=84)
-UTRUSTA_SHELVES = tuple(
-    _ikea(f"PROD-IKEA-UTRUSTA-SHELF-{w}-{d}", sku, f"UTRUSTA shelf {w}x{d}",
-          f'UTRUSTA shelf, white, {w} x {"14 3/4" if d == 15 else d}", 2-pack',
-          _READ if sku == "002.655.33" else _SELECTOR, pack=2)
-    for w, d, sku in ((12, 24, "902.655.24"), (18, 24, "202.655.32"), (24, 24, "002.655.33"),
-                      (36, 24, "802.655.34"), (12, 15, "402.655.31"), (30, 15, "502.655.35"),
-                      (36, 15, "402.655.26")))
 # PANTRY-S1 (K4). Both pages say "Fits METOD": confirm fit in SEKTION at order.
 UTRUSTA_WIRE_BASKET = _ikea(
     "PROD-IKEA-UTRUSTA-WIRE-BASKET-24-24", "", "UTRUSTA wire basket 24x24",

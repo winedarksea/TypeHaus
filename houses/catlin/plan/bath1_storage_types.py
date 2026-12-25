@@ -7,6 +7,7 @@ envelope. Product records carry identity; configured material prices live in pri
 from __future__ import annotations
 
 from plan.sektion_hardware import VOXTORP_HARDWARE
+from typehaus.library.placeables import sektion_ikea as stock
 from typehaus.library.placeables._zones import front_zone
 from typehaus.library.placeables.sektion_parts import FrontLayout, FrontRow, sektion_parts
 from typehaus.model import FurnitureType, Product, inch
@@ -27,13 +28,7 @@ FORBATTRA_MATTE_WHITE_90 = Product(
     source='IKEA US listing, read 2026-10-02: actual depth 24 5/8", thickness 1/2", height 90".',
     stock_width=inch(24.625), stock_length=inch(90),
 )
-SEKTION_HIGH_FRAME_18 = Product(
-    tag="PROD-IKEA-SEKTION-HIGH-18-24-90", brand="IKEA", model="SEKTION 18x24x90",
-    sku="002.654.39", name='SEKTION white high cabinet frame, 18 x 24 x 90"',
-    url="https://www.ikea.com/us/en/p/sektion-high-cabinet-white-00265439/",
-    source='IKEA US listing, read 2026-10-21: 18" wide, 23 5/8" without rail, '
-           '24" with rail, 90" frame. Legs, rail, shelves, fronts and drawers are additional.',
-)
+SEKTION_HIGH_FRAME_18 = stock.HIGH_FRAME_18_90
 BATH1_STORAGE_PRODUCTS = (SEKTION_HIGH_FRAME_24, SEKTION_HIGH_FRAME_18,
                          FORBATTRA_MATTE_WHITE_90)
 

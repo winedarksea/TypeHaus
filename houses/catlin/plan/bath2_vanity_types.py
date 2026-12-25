@@ -12,6 +12,7 @@ from library.placeables import front_zone
 from plan.bath_finish import THEME_FAUCET_PART, THEME_MATERIAL_REFS
 from plan.lav_ports import lav_ports
 
+from typehaus.library.placeables import sektion_ikea as stock
 from typehaus.model import FixtureType, Footprint2D, ModelRepresentation, Product, ProductPart, Service, inch, pt
 
 # IKEA parts. The 36" listing (2 AXSTAD matte white doors) was read 2026-10-22; article numbers
@@ -34,12 +35,8 @@ SEKTION_WALL_12_CAB = Product(
     source="IKEA US s19455180, read 2026-10-30 from search-result data: $132; AXSTAD door "
            "104.260.45 on frame 102.654.72, hinges included. Suspension rail separate.",
 )
-SEKTION_SUSPENSION_RAIL = Product(
-    tag="PROD-IKEA-SEKTION-RAIL-84", brand="IKEA", model="SEKTION suspension rail 84",
-    sku="602.615.27", name='SEKTION suspension rail, galvanized, 84"', stock_length=inch(84),
-    url="https://www.ikea.com/us/en/p/sektion-suspension-rail-galvanized-60261527/",
-    source="IKEA US listing, read 2026-10-22: $20; cut to the 48\" run.",
-)
+SEKTION_SUSPENSION_RAIL = stock.SUSPENSION_RAIL.model_copy(update={
+    "source": ("IKEA US listing, read 2026-10-22: $20; cut to the 48\" run.")})
 SOLID_SURFACE_LAV_BOWL = Product(
     tag="PROD-SS-LAV-16X13", brand="Generic", model="solid-surface undermount lavatory, 16 3/8 x 13 x 5",
     name="Solid-surface undermount lavatory bowl, 16 3/8 x 13 x 5 in., integral front overflow, seam-bonded to the top",

@@ -10,6 +10,7 @@ live in prices.toml.
 
 from __future__ import annotations
 
+from typehaus.library.placeables import sektion_ikea as stock
 from typehaus.model import FurnitureCut, FurnitureType, Product, ProductPart, inch
 
 SEKTION_FLOOR_ANCHOR = Product(
@@ -23,22 +24,9 @@ SEKTION_CONNECTOR_RAIL = Product(
     name='SEKTION connector rail, 34 1/4", 2-pack', sku="005.570.32",
     source="Hangs the FÖRBÄTTRA panels on the peninsula's seating face.",
 )
-SEKTION_BASE24_FRAME = Product(
-    tag="PROD-IKEA-SEKTION-BASE24-30", brand="IKEA", model="SEKTION base frame 24x24x30",
-    name='SEKTION 24x24x30" base frame', sku="902.653.88",
-    url="https://www.ikea.com/us/en/p/sektion-base-cabinet-white-90265388/",
-)
-SEKTION_WALL12_FRAME = Product(
-    tag="PROD-IKEA-SEKTION-WALL12-30", brand="IKEA", model="SEKTION wall frame 12x15x30",
-    name='SEKTION 12x14 3/4x30" wall frame', sku="102.654.72",
-    url="https://www.ikea.com/us/en/p/sektion-wall-cabinet-white-10265472/",
-)
-SEKTION_CORNER_WALL_FRAME = Product(
-    tag="PROD-IKEA-SEKTION-CORNER-W26-30", brand="IKEA", model="SEKTION corner wall frame",
-    name='SEKTION 26x26x30" corner wall frame', sku="102.655.04",
-    url="https://www.ikea.com/us/en/p/sektion-corner-wall-cabinet-white-10265504/",
-    source='Stock diagonal front with a 15-inch AXSTAD matte-white door; hinges included, rail separate.',
-)
+SEKTION_BASE24_FRAME = stock.BASE_FRAME_24
+SEKTION_WALL12_FRAME = stock.WALL_FRAME_12_30
+SEKTION_CORNER_WALL_FRAME = stock.CORNER_WALL_FRAME
 LIVING_EAST_RUN_PRODUCTS = (SEKTION_FLOOR_ANCHOR, SEKTION_CONNECTOR_RAIL,
                           SEKTION_BASE24_FRAME, SEKTION_WALL12_FRAME, SEKTION_CORNER_WALL_FRAME)
 
