@@ -16,8 +16,10 @@ from __future__ import annotations
 import math
 
 import pytest
+from _box_plan import box_plan, resolved
 from shapely.geometry import Polygon
 
+from typehaus.model import Occupancy, Room, ft, pt
 from typehaus.model.paneling import WallPaneling
 
 _M2_TO_FT2 = 10.7639104
@@ -195,14 +197,18 @@ def test_band_thickness_comes_from_the_material_stock(bands):
                 "the acrylic panel has an explicit thickness"
 
 
-def test_height_is_a_band_height_above_its_offset(bands, catlin_model):
-    """``WallPaneling.height`` is added to ``offset``; it is not a top elevation."""
-    authored = {e.tag: e for e in catlin_model.plan.all_elements()
-                if isinstance(e, WallPaneling) and e.height is not None}
-    checked = [b for b in bands if b.tag in authored]
-    assert checked
-    for band in checked:
-        assert band.z1_m - band.z0_m <= authored[band.tag].height.meters + 1e-6, band.tag
+def test_height_is_a_band_height_above_its_offset() -> None:
+    """``WallPaneling.height`` is added to ``offset``; it is not a top elevation. A 3' band
+    at 1' on 9' walls is clamped by nothing."""
+    room = Room(uid="RM00000001", tag="RM-1", seed=pt(ft(10), ft(7)),
+                occupancy=Occupancy.LIVING)
+    band = WallPaneling(uid="PN00000001", tag="WP-1", room="RM-1", material_ref="wood",
+                        offset=ft(1), height=ft(3))
+    model = resolved(box_plan(room, band))
+    assert len(model.panelings) == 4
+    for piece in model.panelings:
+        assert piece.z0_m == pytest.approx(ft(1).meters, abs=1e-6), piece.wall_tag
+        assert piece.z1_m - piece.z0_m == pytest.approx(ft(3).meters, abs=1e-6), piece.wall_tag
 
 
 @pytest.mark.catlin
