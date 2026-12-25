@@ -93,7 +93,7 @@ def _classify_pair(m: Match) -> Change:
                       _move_delta(b, e), conf)
     if size > _SIZE_TOL_M:
         return Change(ChangeKind.RESIZED, b.tag or e.tag, b.ifc_class,
-                      _size_delta(b, e), conf)
+                      size_delta(b, e), conf)
     if b.attrs.get("host_wall") != e.attrs.get("host_wall"):
         return Change(ChangeKind.REHOSTED, b.tag or e.tag, b.ifc_class, _attr_delta(b, e), conf)
     if b.attrs.get("rotation_degrees") != e.attrs.get("rotation_degrees"):
@@ -144,7 +144,7 @@ def _move_delta(b: DiffElem, e: DiffElem) -> str:
     return f"moved {Length(dist, *_ft_args(dist)).fmt()} {_bearing(dx, dy)}"
 
 
-def _size_delta(b: DiffElem, e: DiffElem) -> str:
+def size_delta(b: DiffElem, e: DiffElem) -> str:
     changed = max(range(3), key=lambda i: abs(e.bbox[i] - b.bbox[i]))
     to = e.bbox[changed]
     axis = "width" if changed == 0 else ("depth" if changed == 1 else "height")

@@ -3,8 +3,8 @@
 The old builder's whole-house export lives in
 ``fixtures/catlin_reference/catlin_house_reference.ifc.gz`` (verbatim, IFC4, millimetres).
 This module emits the current engine's catlin IFC, lifts **both files** into the neutral
-semantic vocabulary (:mod:`typehaus.diff.semantic`) and diffs them
-(:mod:`typehaus.diff.equivalence`): spatial hierarchy, per-storey category census, and one
+semantic vocabulary (``_semantic``) and diffs them
+(``_equivalence``): spatial hierarchy, per-storey category census, and one
 row per occurrence pairing the reference element with the element that now means it.
 
 Two conventions have to be normalized before anything is comparable, and they are the whole
@@ -29,14 +29,13 @@ import os
 from pathlib import Path
 
 import pytest
-
-
-from typehaus.diff.equivalence import (
+from _equivalence import (
     STATUS_ONLY_REFERENCE,
     EquivalenceTolerance,
     compare_semantic_models,
 )
-from typehaus.diff.semantic import semantic_model_from_ifc
+from _semantic import semantic_model_from_ifc
+
 from typehaus.quantities import ft
 from typehaus.resolve.solid_categories import in_slab_family
 

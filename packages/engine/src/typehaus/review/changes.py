@@ -11,7 +11,7 @@ from __future__ import annotations
 from collections import Counter
 from typing import Any
 
-from typehaus.diff.report import ChangeKind, _size_delta, build_report
+from typehaus.diff.report import ChangeKind, build_report, size_delta
 from typehaus.findings import Finding
 from typehaus.review.baseline import identity, open_findings
 from typehaus.review.identity import engine_fingerprint, output_hash
@@ -61,7 +61,7 @@ def element_changes(before: list[dict[str, Any]], after: list[dict[str, Any]],
             # build_report names only the move; a stretched wall also moves its centroid.
             before_elem, after_elem = diff_elem(old), diff_elem(new)
             if before_elem.bbox_distance(after_elem) > _SIZE_TOL_M:
-                delta = f"{delta}; {_size_delta(before_elem, after_elem)}"
+                delta = f"{delta}; {size_delta(before_elem, after_elem)}"
         rows.append({
             "kind": change.kind.value, "tag": change.tag, "was_tag": change.was_tag,
             "ifc_class": change.ifc_class, "uid": anchor.get("uid"),

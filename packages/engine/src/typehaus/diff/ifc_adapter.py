@@ -13,11 +13,11 @@ from pathlib import Path
 
 from typehaus._meta import PSET_SOURCE
 from typehaus.diff.ifc_bounds import (
-    _bounds,
     _cased_door_bounds,
     _cased_filling,
     _emitted_parts_bounds,
     _parts_bounds,
+    point_bounds,
 )
 from typehaus.diff.model import DiffElem
 from typehaus.model.ids import derive_child_guid
@@ -72,7 +72,7 @@ def _wall_geometry(
     points = [point for layer in w.layers
               if at_body_band(layer, w) and not layer.coating
               for point in layer.polygon]
-    centroid, bbox = _bounds(points, band_z0, band_z1)
+    centroid, bbox = point_bounds(points, band_z0, band_z1)
     return centroid, bbox, dir_
 
 
@@ -104,7 +104,7 @@ def baseline_elems(model: ResolvedModel) -> list[DiffElem]:
             boards = [solid for part in opening_parts(
                 host, o, door_type.operation, bookcase_door=door_type.bookcase_door)
                 for solid in part.solids]
-            centroid, bbox = _bounds([point for board in boards for point in board.ring],
+            centroid, bbox = point_bounds([point for board in boards for point in board.ring],
                                      min(board.z0_m for board in boards),
                                      max(board.z1_m for board in boards))
         else:
@@ -112,7 +112,7 @@ def baseline_elems(model: ResolvedModel) -> list[DiffElem]:
             filling = (replace(o, width_m=dimensions[0], height_m=dimensions[1],
                                sill_m=dimensions[2]) if dimensions is not None else o)
             frame_points = _opening_frame_bounds(host, filling)
-            centroid, bbox = _bounds(frame_points, host.base_ref_z_m + filling.sill_m,
+            centroid, bbox = point_bounds(frame_points, host.base_ref_z_m + filling.sill_m,
                                      host.base_ref_z_m + filling.sill_m + filling.height_m)
         elems.append(DiffElem(
             global_id=(derive_child_guid(puid, o.uid, "void") if o.kind == "rough_opening"
@@ -137,7 +137,7 @@ def baseline_elems(model: ResolvedModel) -> list[DiffElem]:
     # A derived device box exports as its own IfcJunctionBox; the device is the device alone.
     boxes = boxes_by_device(model)
     for box in model.device_boxes:
-        centroid, bbox = _bounds(list(box.footprint), box.z0_m, box.z1_m)
+        centroid, bbox = point_bounds(list(box.footprint), box.z0_m, box.z1_m)
         elems.append(DiffElem(
             global_id=_guid(puid, box.uid), tag=f"{box.device_tag}-BOX",
             ifc_class="IfcJunctionBox", storey=box.storey, centroid=centroid, bbox=bbox,
@@ -163,14 +163,14 @@ def baseline_elems(model: ResolvedModel) -> list[DiffElem]:
         body_z0 = item.body_z0_m if recessed_device else item.z_m
         body_z1 = item.body_z1_m if recessed_device else body_z0 + height
         own = member_footprint(box, item.tag) if box is not None else ()
-        centroid, bbox = _bounds(list(own) if own else item.footprint, body_z0, body_z1)
+        centroid, bbox = point_bounds(list(own) if own else item.footprint, body_z0, body_z1)
         product_type = device_types.get(item.type_ref or "")
         track = getattr(product_type, "track_lighting", None)
         emitted = _emitted_parts_bounds(model, item, hosted_countertops, body_z0)
         if item.kind == "Register" and item.body_mesh is not None:
             # emit/ifc/mep._emit_register tessellates the resolved body, not the type's box.
             xs, ys, zs = zip(*item.body_mesh.positions, strict=True)
-            centroid, bbox = _bounds(list(zip(xs, ys, strict=True)), min(zs), max(zs))
+            centroid, bbox = point_bounds(list(zip(xs, ys, strict=True)), min(zs), max(zs))
         elif emitted is not None:
             centroid, bbox = emitted
         elif track is not None:
@@ -179,7 +179,7 @@ def baseline_elems(model: ResolvedModel) -> list[DiffElem]:
 
             strokes, _ = track_geometry(track)
             points = [point for stroke in strokes for point in stroke["points"]]
-            centroid, bbox = _bounds(place_local(points, item.position, item.rotation_degrees),
+            centroid, bbox = point_bounds(place_local(points, item.position, item.rotation_degrees),
                                      body_z0, body_z1)
         elif parts := ifc_parts(product_type):
             centroid, bbox = _parts_bounds(parts, item.position, item.rotation_degrees, body_z0,
@@ -206,11 +206,11 @@ def baseline_elems(model: ResolvedModel) -> list[DiffElem]:
         points = [point for _key, faces in light_run_shells(run)
             for face in faces for point in face]
         if points:
-            centroid, bbox = _bounds([(x, y) for x, y, _z in points],
+            centroid, bbox = point_bounds([(x, y) for x, y, _z in points],
                                      min(z for *_xy, z in points), max(z for *_xy, z in points))
         else:
             heights = run.vertex_z()
-            centroid, bbox = _bounds([tuple(point) for point in run.path],
+            centroid, bbox = point_bounds([tuple(point) for point in run.path],
                                      min(heights) - LIGHT_STRIP_HEIGHT_M, max(heights))
         elems.append(DiffElem(
             global_id=_guid(puid, run.uid), tag=run.tag, ifc_class="IfcLightFixture",
@@ -364,35 +364,6 @@ def _external_ports(product: object) -> str:
         return ";".join(sorted(ports))
     except Exception:  # noqa: BLE001 - third-party IFCs may omit nested port semantics
         return ""
-
-
-def product_world_bounds(product: object):
-    """(low, high) world-coordinate corners in metres, or None without usable geometry.
-
-    ifcopenshell converts to metres whatever the file's length unit is, which is what makes a
-    millimetre-authored foreign IFC comparable with our metre-authored export. A product with
-    no representation at all (a pure aggregation container) returns None rather than a
-    degenerate box at the origin — the caller decides what an extent-less element means.
-    """
-    try:
-        import ifcopenshell.geom
-    except ImportError as exc:  # pragma: no cover - exercised only in slim installs
-        raise RuntimeError("reading IFC geometry requires ifcopenshell") from exc
-
-    if getattr(product, "Representation", None) is None:
-        return None
-    try:
-        settings = ifcopenshell.geom.settings()
-        settings.set("use-world-coords", True)
-        shape = ifcopenshell.geom.create_shape(settings, product)
-        vertices = shape.geometry.verts
-        if not vertices:
-            return None
-        points = [vertices[index:index + 3] for index in range(0, len(vertices), 3)]
-        return (tuple(min(point[axis] for point in points) for axis in range(3)),
-                tuple(max(point[axis] for point in points) for axis in range(3)))
-    except Exception:  # noqa: BLE001 - a foreign malformed representation is simply unusable
-        return None
 
 
 def _ifc_geometry_bounds(prod: object, geom: object) -> tuple[tuple[float, float, float],

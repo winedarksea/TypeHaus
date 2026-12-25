@@ -39,7 +39,7 @@ def match_elements(baseline: list[DiffElem], external: list[DiffElem],
 
     ``threshold`` is the cost above which a pair is not credible. The default suits a diff
     against our own export, where a matched element is nearly identical; a cross-tool
-    equivalence comparison (→ :mod:`typehaus.diff.equivalence`) raises it, because there the
+    migration-equivalence comparison (``tests/_equivalence.py``) raises it, because there the
     useful answer is "this is the wall that corresponds, and here is how far it has moved"
     rather than two unrelated add/delete rows.
     """

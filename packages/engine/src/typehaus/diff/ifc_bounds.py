@@ -6,7 +6,7 @@ from typehaus.resolve.geometry_ir import GSweep
 from typehaus.resolve.model import ResolvedModel
 
 
-def _bounds(
+def point_bounds(
     points: list[tuple[float, float]], z0: float, z1: float,
 ) -> tuple[tuple[float, float, float], tuple[float, float, float]]:
     if not points:
@@ -55,17 +55,17 @@ def _parts_bounds(parts, position, rotation_degrees: float, base_z_m: float, *, 
                             (-1, -1, 1), (1, -1, 1), (1, 1, 1), (-1, 1, 1))
         )
     if not local_vertices:
-        return _bounds([], base_z_m, base_z_m)
+        return point_bounds([], base_z_m, base_z_m)
     world_xy = place_local([(x, y) for x, y, _z in local_vertices],
                            (0.0, 0.0) if frame else position,
                            rotation_degrees)
     if frame:
         world = [frame.point(x, y, point[2])
                  for (x, y), point in zip(world_xy, local_vertices, strict=True)]
-        return _bounds([(x, y) for x, y, _ in world],
+        return point_bounds([(x, y) for x, y, _ in world],
                        min(point[2] for point in world), max(point[2] for point in world))
     z_values = [base_z_m + z for _x, _y, z in local_vertices]
-    return _bounds(world_xy, min(z_values), max(z_values))
+    return point_bounds(world_xy, min(z_values), max(z_values))
 
 
 def _cased_filling(opening, door_type) -> bool:
@@ -93,4 +93,4 @@ def _cased_door_bounds(model: ResolvedModel, opening):
             else:
                 points += [tuple(point) for point in solid.ring]
                 zs += [solid.z0_m, solid.z1_m]
-    return _bounds(points, min(zs), max(zs))
+    return point_bounds(points, min(zs), max(zs))

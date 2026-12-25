@@ -9,8 +9,7 @@ walls staying apart — are pure geometry and are pinned here on synthetic entit
 from __future__ import annotations
 
 import pytest
-
-from typehaus.diff.equivalence import (
+from _equivalence import (
     STATUS_DIVERGENT,
     STATUS_EQUIVALENT,
     STATUS_ONLY_CURRENT,
@@ -18,7 +17,7 @@ from typehaus.diff.equivalence import (
     EquivalenceTolerance,
     compare_semantic_models,
 )
-from typehaus.diff.semantic import (
+from _semantic import (
     AmbiguousStoreyDatum,
     SemanticEntity,
     SemanticModel,

@@ -90,9 +90,9 @@ def _extra_elems(model: ResolvedModel, seen: set[str]) -> list[DiffElem]:
 
 def _planar(uid: str, tag: str, ifc_class: str, storey: str, points, z0: float, z1: float,
             attrs: dict[str, str]) -> DiffElem:
-    from typehaus.diff.ifc_bounds import _bounds
+    from typehaus.diff.ifc_bounds import point_bounds
 
-    centroid, bbox = _bounds([(float(x), float(y)) for x, y in points], z0, z1)
+    centroid, bbox = point_bounds([(float(x), float(y)) for x, y in points], z0, z1)
     return DiffElem(global_id=uid, tag=tag, ifc_class=ifc_class, storey=storey,
                     centroid=centroid, bbox=bbox, axis_dir=(0.0, 0.0), attrs=attrs)
 

@@ -25,18 +25,9 @@ from typehaus.diff.compare import (
                                             resolve_variant,
                                             variant_plan,
 )
-from typehaus.diff.equivalence import EntityEquivalence, EquivalenceReport, compare_semantic_models
 from typehaus.diff.matcher import Match, match_elements
 from typehaus.diff.model import DiffElem
 from typehaus.diff.report import ChangeKind, DiffReport, build_report
-from typehaus.diff.semantic import (
-                                            AmbiguousStoreyDatum,
-                                            SemanticEntity,
-                                            SemanticModel,
-                                            SemanticStorey,
-                                            pick_datum_storey,
-                                            semantic_model_from_ifc,
-)
 from typehaus.diff.variants import (
                                             LayerThicknessOverride,
                                             VariantSpec,
@@ -54,7 +45,4 @@ __all__ = [
     "AssemblyComparison", "MetricDelta", "compare_assemblies",
     "LayerThicknessOverride", "VariantSpec", "apply_layer_thickness", "find_variant",
     "load_variants",
-    "AmbiguousStoreyDatum", "SemanticEntity", "SemanticModel", "SemanticStorey",
-    "pick_datum_storey", "semantic_model_from_ifc",
-    "EquivalenceReport", "EntityEquivalence", "compare_semantic_models",
 ]

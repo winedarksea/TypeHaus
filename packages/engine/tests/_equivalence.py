@@ -5,7 +5,7 @@ architect change in my file" but "does this rebuilt model still mean what the ol
 Identity cannot carry the answer — the two files were written by different tools, with
 different GlobalIds, names and modelling conventions — so equivalence is established the only
 way it honestly can be: lift both into the neutral semantic vocabulary
-(:mod:`typehaus.diff.semantic`), pair occurrences geometrically with the same Hungarian
+(``_semantic``), pair occurrences geometrically with the same Hungarian
 matcher ``haus diff`` uses, and report *per entity* how far apart the pair is.
 
 Nothing here decides what an acceptable divergence is. A migrated design legitimately moves
@@ -18,16 +18,17 @@ from __future__ import annotations
 import json
 from dataclasses import dataclass, field
 
-from typehaus.diff._json_report import JsonReport
-from typehaus.diff.matcher import match_elements
-from typehaus.diff.model import DiffElem
-from typehaus.diff.semantic import (
+from _semantic import (
     COMPARED_CATEGORIES,
     SemanticEntity,
     SemanticModel,
     SemanticStorey,
     pick_datum_storey,
 )
+
+from typehaus.diff._json_report import JsonReport
+from typehaus.diff.matcher import match_elements
+from typehaus.diff.model import DiffElem
 
 # Status vocabulary shared by storeys and entities.
 STATUS_EQUIVALENT = "equivalent"
