@@ -62,6 +62,7 @@ from typehaus.engineering.retaining_basis import (
     PRESUMPTIVE_FC_PSI,
     REINFORCEMENT_FY_PSI,
 )
+from typehaus.resolve.concrete import concrete_ec_psi
 from typehaus.resolve.rebar.detailing import development_length_raw_in
 from typehaus.wind import ASD_WIND_FACTOR
 
@@ -255,18 +256,10 @@ def _slenderness(pier: _Pier) -> tuple[float, float, float, float]:
     check already reports as UNKNOWN, which is where it belongs. **If that claim fails these
     are cantilevers, k is 2.0, and the governing threshold is 22 rather than 34.**
     """
-    radius_of_gyration = pier.diameter_in / 4.0          # d/4 for a circular section
-    slenderness = pier.height_in / radius_of_gyration    # k = 1.0
-    # ACI 318-19 §6.6.4.4.4(a) EI = 0.4 Ec Ig / (1 + beta_dns), §6.6.4.5.2 delta_ns.
-    modulus = 57_000.0 * math.sqrt(_fc_psi(pier))
-    inertia = math.pi * pier.diameter_in ** 4 / 64.0
-    sustained = (1.2 * pier.dead_lb / pier.factored_lb) if pier.factored_lb else 0.0
-    stiffness = 0.4 * modulus * inertia / (1.0 + sustained)
-    critical = math.pi ** 2 * stiffness / pier.height_in ** 2
-    magnifier = max(1.0 / (1.0 - pier.factored_lb / (0.75 * critical)), 1.0)
+    braced = column_sway(pier, pier.factored_lb, LEANING_EFFECTIVE_LENGTH_FACTOR)
     # §6.6.4.5.4's minimum moment, as the eccentricity it is: M2,min = Pu (0.6 + 0.03h).
     minimum_eccentricity = 0.6 + 0.03 * pier.diameter_in
-    return (slenderness, magnifier, minimum_eccentricity * magnifier,
+    return (braced.slenderness, braced.magnifier, minimum_eccentricity * braced.magnifier,
             TIED_EMBEDDED_ECCENTRICITY_RATIO * pier.diameter_in)
 
 
@@ -471,6 +464,8 @@ PHI_TENSION_CONTROLLED = 0.90
 #: base and free at its top. Theoretically 2.0; §R6.2.5's Table R6.2.5 recommends 2.1 for
 #: the real, non-ideal fixity a doweled lap into a wall provides, and 2.1 is what is used.
 CANTILEVER_EFFECTIVE_LENGTH_FACTOR = 2.1
+#: A leaning column whose head a braced structure holds: the non-sway value.
+LEANING_EFFECTIVE_LENGTH_FACTOR = 1.0
 
 
 def _segment(radius_in: float, depth_in: float) -> tuple[float, float]:
@@ -585,32 +580,33 @@ def _pm_point(pier: _Pier, cage: _Cage, cover_in: float,
     return _pm_point_detail(pier, cage, cover_in, axial_lb)[:3]
 
 
-def _sway_detail(pier: _Pier, axial_lb: float) -> SwayDetail:
-    """The cantilever column's slenderness and magnifier with every intermediate, ACI 318-19
-    §6.6.4.
+def column_sway(pier: _Pier, axial_lb: float,
+                k: float = CANTILEVER_EFFECTIVE_LENGTH_FACTOR) -> SwayDetail:
+    """The column's slenderness and moment magnifier with every intermediate, ACI 318-19
+    §6.6.4: ``EI = 0.4 Ec Ig / (1 + beta_dns)`` (§6.6.4.4.4(a)), ``delta`` by §6.6.4.5.2.
 
-    ``k`` is ``CANTILEVER_EFFECTIVE_LENGTH_FACTOR``, not ``_slenderness``'s 1.0, and the
-    difference is the whole point of this record: ``_slenderness`` designs a LEANING column
-    that sheds its P-delta to a braced bay, and this column has no braced bay to shed it to.
-    The threshold it is measured against is §6.2.5's SWAY limit of 22, not the non-sway 34.
+    The default ``k`` is the CANTILEVER's, and the difference from ``_slenderness``'s 1.0 is
+    the whole point: that one designs a LEANING column that sheds its P-delta to a braced
+    bay, and a moment column has no braced bay to shed it to. Its threshold is §6.2.5's SWAY
+    limit of 22, not the non-sway 34.
     """
-    radius_of_gyration = pier.diameter_in / 4.0
-    slenderness = CANTILEVER_EFFECTIVE_LENGTH_FACTOR * pier.height_in / radius_of_gyration
-    modulus = 57_000.0 * math.sqrt(_fc_psi(pier))
+    radius_of_gyration = pier.diameter_in / 4.0          # d/4 for a circular section
+    slenderness = k * pier.height_in / radius_of_gyration
+    modulus = concrete_ec_psi(_fc_psi(pier))
     inertia = math.pi * pier.diameter_in ** 4 / 64.0
     sustained = (1.2 * pier.dead_lb / pier.factored_lb) if pier.factored_lb else 0.0
     stiffness = 0.4 * modulus * inertia / (1.0 + sustained)
-    effective = CANTILEVER_EFFECTIVE_LENGTH_FACTOR * pier.height_in
+    effective = k * pier.height_in
     critical = math.pi ** 2 * stiffness / effective ** 2
     magnifier = max(1.0 / (1.0 - axial_lb / (0.75 * critical)), 1.0) if critical > 0 else 1.0
     return SwayDetail(slenderness, modulus, inertia, sustained, stiffness, effective, critical,
-                      axial_lb, magnifier, CANTILEVER_EFFECTIVE_LENGTH_FACTOR, pier.height_in,
+                      axial_lb, magnifier, k, pier.height_in,
                       radius_of_gyration, pier.dead_lb, pier.factored_lb, _fc_psi(pier))
 
 
 def _sway_magnifier(pier: _Pier, axial_lb: float) -> tuple[float, float]:
-    """``(k*lu/r, delta)`` for a cantilever column, ACI 318-19 §6.6.4 (see ``_sway_detail``)."""
-    detail = _sway_detail(pier, axial_lb)
+    """``(k*lu/r, delta)`` for a cantilever column, ACI 318-19 §6.6.4 (see ``column_sway``)."""
+    detail = column_sway(pier, axial_lb)
     return (detail.slenderness, detail.magnifier)
 
 
@@ -857,7 +853,7 @@ def _moment_column(pier: _Pier, area: float, ratio: float, shape: str, demand: f
     capacity = _capacity(area, steel, fc_psi)
     cover_in = _cover_in(pier)
     phi_mn, phi, neutral_axis, section = _pm_point_detail(pier, cage, cover_in, demand)
-    sway = _sway_detail(pier, demand)
+    sway = column_sway(pier, demand)
     slenderness, magnifier = sway.slenderness, sway.magnifier
     # Both arrive at working stress and are graded at strength — see STRENGTH_FROM_ASD_WIND.
     wind_mu = pier.wind_base_moment_lb_ft * STRENGTH_FROM_ASD_WIND
@@ -875,7 +871,7 @@ def _moment_column(pier: _Pier, area: float, ratio: float, shape: str, demand: f
     for case in _combinations(pier, wind_mu, guard_mu):
         case_phi_mn, case_phi, _c, case_section = _pm_point_detail(pier, cage, cover_in,
                                                                    case.axial_lb)
-        case_sway = _sway_detail(pier, case.axial_lb)
+        case_sway = column_sway(pier, case.axial_lb)
         envelope.append((case, case.moment_lb_ft * case_sway.magnifier, case_phi_mn, case_phi,
                          case_sway.magnifier, case_section, case_sway))
     worst = max(envelope, key=lambda row: row[1] / row[2] if row[2] else 0.0)

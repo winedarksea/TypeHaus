@@ -9,7 +9,6 @@ Each answers ``k_theta(ctx, delta_ref, column)`` in lb-in/rad at the column's ba
 
 from __future__ import annotations
 
-import math
 from dataclasses import dataclass
 from typing import TYPE_CHECKING
 
@@ -210,7 +209,7 @@ class WallBase:
     def build(cls, ctx: EngineeringContext, pier: _Pier) -> WallBase:
         from typehaus.engineering.retaining_basis import PRESUMPTIVE_FC_PSI
         from typehaus.model.enums import LayerFunction
-        from typehaus.resolve.concrete import concrete_spec_of, fc_psi
+        from typehaus.resolve.concrete import concrete_ec_psi, concrete_spec_of, fc_psi
 
         post = ctx.plan.by_tag(pier.tag)
         wall = ctx.plan.by_tag(getattr(post, "supported_by", "") or "")
@@ -237,7 +236,7 @@ class WallBase:
             return cls(tags, 0.0, 0.0, 0.0, 0.0, 0.0, missing, ())
         fc = fc_psi(concrete_spec_of(ctx.plan, wall.assembly)) or PRESUMPTIVE_FC_PSI
         strip_in = pier.diameter_in
-        ei = WALL_CRACKED_INERTIA * 57_000.0 * math.sqrt(fc) * strip_in * float(thick) ** 3 / 12
+        ei = WALL_CRACKED_INERTIA * concrete_ec_psi(fc) * strip_in * float(thick) ** 3 / 12
         height = float(top.inches) - float(bot.inches)
         notes = (
             f"THE WALL: {wall.tag}, {float(thick):g}\" at f'c {fc:,.0f} psi, {height:.2f}\" "

@@ -16,14 +16,13 @@ import math
 
 from typehaus.engineering import thermal_break_working as W
 from typehaus.engineering.item import LimitState, Quantity
+from typehaus.resolve.concrete import EC_PER_ROOT_FC, concrete_ec_psi
 
 _IN = 1.0 / 0.0254
 #: Element length, in (load edges and supports are nodes too).
 MESH_IN = 0.5
 #: How close two concrete faces must be to bear, in.
 CONTACT_IN = 0.5
-#: ACI 318-19 §19.2.2.1, normal-weight concrete.
-EC_PER_ROOT_FC = 57_000.0
 PHI_PLAIN = 0.60
 #: ACI 318-19 §14.5.1.7: a plain footing's thickness is taken 2" less for strength.
 SOIL_DEDUCTION_IN = 2.0
@@ -104,7 +103,7 @@ def near_line(ctx, facing: list[str], ax: int, toward: float):
         if (reach - far) * toward < -CONTACT_IN or fc is None:
             continue            # stops short of the far line (a gap, a door): not a strut
         area = (a1 - a0) * (s.z1_m - s.z0_m) * _IN
-        k = EC_PER_ROOT_FC * math.sqrt(fc) * area / abs(far - inner)
+        k = concrete_ec_psi(fc) * area / abs(far - inner)
         supports.append(((max(a0, lo) + min(a1, hi)) / 2.0, k, tuple(used)))
     return list(line), lo, hi, inner, sorted(set(supports))
 
@@ -168,7 +167,7 @@ def share(ctx, found, loads, bed, edge: tuple[float, float]) -> dict:
     width = min(_span(s, 1 - along)[1] - _span(s, 1 - along)[0] for s in line)
     depth = min((s.z1_m - s.z0_m) * _IN for s in line)
     fc = min(fc_psi(concrete_spec_for(ctx.plan, ctx.plan.by_tag(t))) or 0.0 for t in tags)
-    ei = EC_PER_ROOT_FC * math.sqrt(fc) * depth * width ** 3 / 12.0
+    ei = concrete_ec_psi(fc) * depth * width ** 3 / 12.0
     steps = int(round((hi - lo) / MESH_IN))
     marks = {lo + i * (hi - lo) / steps for i in range(steps + 1)}
     marks |= {x for a, b, _ in loads for x in (a, b) if lo <= x <= hi}

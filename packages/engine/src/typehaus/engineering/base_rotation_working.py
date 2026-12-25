@@ -11,6 +11,7 @@ from __future__ import annotations
 import math
 
 from typehaus.engineering.item import EngineeringRecord, Figure, NotCovered, Step, num
+from typehaus.resolve.concrete import concrete_ec_psi
 
 #: The axial the first two rows use: the factored column load of ``deck_post``.
 AXIAL = ("1.2D + 1.6L: the factored axial the column carries (ASCE 7-16 §2.3.1)",
@@ -18,7 +19,7 @@ AXIAL = ("1.2D + 1.6L: the factored axial the column carries (ASCE 7-16 §2.3.1)
 
 
 def _stiffness(col) -> tuple[Step, ...]:  # type: ignore[no-untyped-def]
-    ec = 57_000.0 * math.sqrt(col.fc_psi)
+    ec = concrete_ec_psi(col.fc_psi)
     ig = math.pi * col.diameter_in ** 4 / 64.0
     return (
         Step("E_c", "concrete modulus of elasticity", ec, "psi", "57,000 sqrt(f'c)",
