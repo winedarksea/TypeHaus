@@ -82,7 +82,8 @@ def _joint_drain(model, wall, opening, spec, layout, builder, conflicts, report)
         return
     # Layout depth is outward-positive: local = sign * layout.
     face = min(sign * x for b in structure for x in (b[0], b[2]))
-    slot = face - layout.outlet
+    coat = spec.bed_face_coating_thickness.meters if spec.bed_face_coating_material_ref else 0.0
+    slot = face - layout.outlet - coat
     report["drain_slot_in"] = slot / _IN
     if slot < spec.minimum_drainage_clearance.meters - _TOL:
         conflicts.append(f"tread drain slot {slot / _IN:.3f}\" is under the minimum clearance")

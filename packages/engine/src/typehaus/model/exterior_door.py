@@ -127,6 +127,9 @@ class ExteriorDoorCatalogInstallation(HausModel):
     approach_contact_area_in2: float | None = Field(default=None, gt=0)
     foam_creep_divisor: float = Field(default=3.0, gt=1)
     foam_course_depth: Length = inch(1)
+    # foam_bed: a coating over the bed course's open front face; none stated, none drawn or billed.
+    bed_face_coating_material_ref: str | None = None
+    bed_face_coating_thickness: Length = inch(0.125)
     # The water layer under the approach; the pan's own membrane when not stated.
     apron_material_ref: str | None = None
     # foam_bed: the sheet runs this far back under the pan, which laps over it (shingled, no
@@ -220,6 +223,9 @@ class ExteriorDoorCatalogInstallation(HausModel):
             raise ValueError("a tread drains down a joint or onto a slab, not both")
         if self.drain_slab_clearance.meters <= 0:
             raise ValueError("the slab drip clearance must be positive")
+        if self.bed_face_coating_material_ref and (
+                self.support_kind != "foam_bed" or self.bed_face_coating_thickness.meters <= 0):
+            raise ValueError("a bed face coating needs a foam bed and a positive thickness")
         if self.sheet_lap_under_pan.meters <= 0 or self.box_side_joint_width.meters <= 0:
             raise ValueError("sheet lap and box-side joint must be positive")
         if (self.support_kind == "concrete_cantilever" and self.support_depth.meters

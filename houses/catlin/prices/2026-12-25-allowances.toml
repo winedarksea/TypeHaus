@@ -1,0 +1,6 @@
+[sheet]
+kind = "guess"
+place = "US"
+
+[interior_trim]
+"foundation-coating-acrylic-tinted" = { material = { low = 0.15, high = 0.5 }, labour = { low = 2, high = 5 }, note = "Estimate. Tuff II over mesh on the 3/4 in open face of D-B-SUNKEN's tread bed, per LF, done with the curb's coat from the same pail." }

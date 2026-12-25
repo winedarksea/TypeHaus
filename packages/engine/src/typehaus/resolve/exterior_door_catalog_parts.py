@@ -68,6 +68,11 @@ def _add_foam_bed_tread(builder, spec, layout):
         "rigid",
         span=layout.width,
     )
+    if spec.bed_face_coating_material_ref is not None:
+        builder.rectangle(
+            "foam-bed-face-coating", layout.outlet,
+            layout.outlet + spec.bed_face_coating_thickness.meters, bottom, layout.pan_front,
+            spec.bed_face_coating_material_ref, "finish", span=layout.width)
 
 
 def _add_factory_sill(builder, spec, layout):
