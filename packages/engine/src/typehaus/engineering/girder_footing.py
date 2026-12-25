@@ -168,7 +168,7 @@ def _one(ctx: EngineeringContext, footing: Any, wall: Any, girders: list[Any]) -
     site = ctx.plan.project.site
     soil = getattr(site, "soil_bearing_psf", None)
     if soil is None:
-        row = presumptive(ctx.soil_class)
+        row = presumptive(ctx.soil_class, retained=False)
         soil = row.allowable_bearing_psf if row is not None else None
     tags = (footing.tag, wall.tag, *(g.tag for g in girders))
     missing = [t for ok, t in ((resolved is not None and solid is not None,

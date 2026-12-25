@@ -8,6 +8,7 @@ of these blocks reads an assembly a calculation never looked at.
 
 from __future__ import annotations
 
+import math
 from typing import TYPE_CHECKING, Any
 
 from typehaus.engineering.item import Status
@@ -262,7 +263,7 @@ def _snow_block(site: Any, inputs: PackageInputs) -> str:
 def _soil_block(inputs: PackageInputs, soil_module: Any, site: Any) -> str:
     soil_class = getattr(site, "soil_class", None) if site is not None else None
     basis = getattr(site, "soil_basis", None) if site is not None else None
-    presumptive = soil_module.presumptive(soil_class, basis=basis)
+    presumptive = soil_module.presumptive(soil_class, basis=basis, retained=False)
     if presumptive is None:
         return (f"This model declares no usable soil group (`soil_class` = "
                 f"{soil_class!r}). No lateral pressure, bearing value or base friction is "
@@ -273,10 +274,13 @@ def _soil_block(inputs: PackageInputs, soil_module: Any, site: Any) -> str:
     rows = [
         ["Declared soil group", presumptive.soil_class, "", "IRC Table R405.1 / Unified"],
         ["IBC presumptive class", presumptive.ibc_class, "", presumptive.citation],
-        ["Active equivalent fluid pressure", presumptive.active_efp_psf_per_ft, "psf/ft",
-         "IBC Table 1610.1"],
-        ["At-rest equivalent fluid pressure", presumptive.at_rest_efp_psf_per_ft, "psf/ft",
-         "IBC Table 1610.1 — used where the wall is restrained against rotation"],
+        *([["Equivalent fluid pressure", "none", "",
+            "IBC Table 1610.1 note b: unsuitable as backfill material"]]
+          if math.isnan(presumptive.active_efp_psf_per_ft) else [
+              ["Active equivalent fluid pressure", presumptive.active_efp_psf_per_ft, "psf/ft",
+               "IBC Table 1610.1"],
+              ["At-rest equivalent fluid pressure", presumptive.at_rest_efp_psf_per_ft, "psf/ft",
+               "IBC Table 1610.1 — used where the wall is restrained against rotation"]]),
         ["Allowable bearing", presumptive.allowable_bearing_psf, "psf",
          "IBC Table 1806.2"],
         ["Lateral bearing", presumptive.lateral_bearing_psf_per_ft, "psf/ft",
@@ -291,7 +295,8 @@ def _soil_block(inputs: PackageInputs, soil_module: Any, site: Any) -> str:
          f"stone, not on the retained soil behind the wall"],
         ["Soil unit weight band", f"{soil_module.SOIL_UNIT_WEIGHT_BAND_PCF[0]:g}–"
          f"{soil_module.SOIL_UNIT_WEIGHT_BAND_PCF[1]:g}", "pcf",
-         "not a code value — loose-to-medium silty gravel through well compacted"],
+         f"not a code value — loose-to-medium "
+         f"{soil_module.SOIL_GROUP_WORDS[presumptive.soil_class]} through well compacted"],
         ["Concrete unit weight", soil_module.CONCRETE_UNIT_WEIGHT_PCF, "pcf",
          "conventional, and not in dispute"],
         ["Provenance of the declared group", presumptive.provenance, "",

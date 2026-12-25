@@ -395,7 +395,8 @@ def _pad_bearing_rows(ctx, bases, piers, overturning, states, missing, inputs) -
     from typehaus.engineering.soil import CONCRETE_UNIT_WEIGHT_PCF, presumptive
     from typehaus.model.structure import Pad
 
-    soil = presumptive(getattr(ctx, "soil_class", None), basis=getattr(ctx, "soil_basis", None))
+    soil = presumptive(getattr(ctx, "soil_class", None), basis=getattr(ctx, "soil_basis", None),
+                       retained=False)
     for tag in sorted({t for b in bases for t in b.connects if t in piers}):
         pier = piers[tag]
         pad = ctx.plan.by_tag(getattr(ctx.plan.by_tag(tag), "supported_by", "") or "")

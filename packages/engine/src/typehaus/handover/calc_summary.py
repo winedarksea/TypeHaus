@@ -8,6 +8,7 @@ derived from the records; the previous issue arrives as two markdown files read 
 
 from __future__ import annotations
 
+import math
 import re
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
@@ -194,10 +195,13 @@ def _criteria_rows(inputs: PackageInputs) -> list[list[str]]:
     rows.append(["Seismic", f"Category {category}; no seismic demand computed here"
                  if category else "no category stated; no seismic demand computed here"])
     soil_class = getattr(site, "soil_class", None)
-    presumptive = soil_module.presumptive(soil_class, basis=getattr(site, "soil_basis", None))
+    presumptive = soil_module.presumptive(soil_class, basis=getattr(site, "soil_basis", None),
+                                          retained=False)
     if presumptive is not None:
+        active = presumptive.active_efp_psf_per_ft
         rows.append(["Ground", f"soil group {presumptive.soil_class} (presumed, not measured): "
-                               f"active EFP {presumptive.active_efp_psf_per_ft:g} psf/ft, "
+                               + ("not a backfill, " if math.isnan(active) else
+                                  f"active EFP {active:g} psf/ft, ") +
                                f"bearing {presumptive.allowable_bearing_psf:g} psf"])
     mats = material_rows(inputs)
     for key, label in (("f'c", "Concrete f'c"), ("f_y", "Reinforcement f_y")):

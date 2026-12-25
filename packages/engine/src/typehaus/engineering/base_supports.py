@@ -67,7 +67,7 @@ class PoleBase:
         post = ctx.plan.by_tag(pier.tag)
         pad = ctx.plan.by_tag(getattr(post, "supported_by", "") or "")
         soil = presumptive(getattr(ctx, "soil_class", None),
-                           basis=getattr(ctx, "soil_basis", None))
+                           basis=getattr(ctx, "soil_basis", None), retained=False)
         ground = column_ground_ft(ctx, pier.tag)
         bottom = getattr(pad, "bottom_elevation", None)
         thick = getattr(pad, "thickness", None) or getattr(pad, "depth", None)

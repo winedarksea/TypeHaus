@@ -59,7 +59,7 @@ def site_soil_bearing_psf(
     value = site.soil_bearing_psf if site is not None else None
     if value is not None:
         return value
-    row = presumptive(site_soil_class(plan, profile))
+    row = presumptive(site_soil_class(plan, profile), retained=False)
     if row is not None:
         return row.allowable_bearing_psf
     return profile.soil_bearing_psf if profile is not None else None
@@ -81,6 +81,6 @@ def soil_bearing_basis(plan: PlanModel, profile: JurisdictionProfile | None) -> 
     if site is not None and site.soil_bearing_psf is not None:
         return "this site"
     soil_class = site_soil_class(plan, profile)
-    if presumptive(soil_class) is not None:
+    if presumptive(soil_class, retained=False) is not None:
         return f"presumptive for {soil_class}, IRC Table R401.4.1"
     return "presumptive, IRC Table R401.4.1"
