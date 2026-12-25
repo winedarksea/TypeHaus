@@ -17,8 +17,10 @@ A manufacturer's ledger table authored as ``Beam.published_span`` (``span`` = th
 anchor o.c., ``member`` = the anchor model, ``carried_span`` = the joist span its column is
 for) closes it through ``published.graded_against_published`` and its drift guards.
 
-**A roof's ledger is not a deck's.** One that only roofs bear on takes the wall and face tests;
-its stock, depth and fasteners are R507's to rule for a deck alone, so they report UNKNOWN.
+**A roof's ledger is not a deck's.** One that only roofs bear on takes the wall and face tests,
+needs anchors, and needs treated stock against concrete or masonry. R507's depth and spacing rows
+are a deck's, so the spacing is UNKNOWN until a maker's row is authored as ``published_span``,
+read at the roof's design snow and dead load.
 """
 
 from __future__ import annotations
@@ -172,12 +174,11 @@ def _one(ctx: CheckContext, beam: Beam) -> Finding:
         problems.append(f"stands {gap_in:.2f}\" off {wall.tag}'s face, past DCA6's "
                         f"{MAX_GAP_IN:g}\"")
     roofs = _roofs_only(ctx, beam)
-    if roofs:
-        return _roof_ledger(beam, wall.tag, roofs, problems, tags)
-    if not _treated(ctx, beam):
-        problems.append("is not preservative-treated (DCA6 Table 5 fn 5)")
+    if not _treated(ctx, beam) and (not roofs or _cast(ctx, wall)):
+        problems.append("is not preservative-treated " + (
+            "against concrete or masonry (IRC R317.1)" if roofs else "(DCA6 Table 5 fn 5)"))
     depth_in = cross_section(beam.size).depth_m / M_PER_IN
-    if depth_in < MIN_DEPTH_IN - 1e-6:
+    if not roofs and depth_in < MIN_DEPTH_IN - 1e-6:
         problems.append(f"is {depth_in:.2f}\" deep, under the 2x8 minimum (R507.9.1.1)")
     fasteners = [c for c in ctx.plan.all_elements()
                  if isinstance(c, Connector) and c.kind in _FASTENER_KINDS
@@ -186,15 +187,20 @@ def _one(ctx: CheckContext, beam: Beam) -> Finding:
         problems.append("has no anchors authored (a Connector connecting it)")
     if problems:
         return _advisory(_CID, f"ledger {beam.tag} on {wall.tag} " + "; ".join(problems),
-                         tags, Result.FAIL, code="IRC R507.9",
+                         tags, Result.FAIL, code=None if roofs else "IRC R507.9",
                          fix_hint="set it against the wall face, in treated stock, and "
                                   "author its anchors")
     stations = _stations_in(ctx, beam, fasteners)
     widest_in = max(b - a for a, b in zip(stations, stations[1:], strict=False)) / M_PER_IN
     what = (f"ledger {beam.tag} ({beam.size}) sits {gap_in:.2f}\" off {wall.tag} with "
             f"{len(fasteners)} anchors, widest gap {widest_in:.1f}\"")
-    if _cast(ctx, wall) and beam.published_span is not None:
-        return _published(ctx, beam, fasteners, widest_in, tags)
+    if (roofs or _cast(ctx, wall)) and beam.published_span is not None:
+        return _published(ctx, beam, fasteners, widest_in, tags, roofs)
+    if roofs:
+        return unknown(_CID, f"{what}. It carries roof {', '.join(roofs)}, not a deck, so no "
+                       "deck ledger row (IRC R507.9) covers the snow and uplift on its anchors",
+                       tags, fix="author the anchor maker's ledger row as Beam.published_span, or "
+                                 "have the roof supplier or an engineer size the anchors")
     if _cast(ctx, wall):
         return unknown(_CID, f"{what}. On concrete DCA6 requires 1/2\" expansion or adhesive "
                        f"anchors with washers and sets spacing and embedment by the anchor "
@@ -230,28 +236,35 @@ def _roofs_only(ctx: CheckContext, beam: Beam) -> tuple[str, ...]:
     return tuple(e.tag for e in carried) if all(isinstance(e, Roof) for e in carried) else ()
 
 
-def _roof_ledger(beam: Beam, wall: str, roofs: tuple[str, ...], problems: list[str],
-                 tags: tuple[str, str]) -> Finding:
-    what = f"ledger {beam.tag} on {wall} carries roof {', '.join(roofs)}"
-    if problems:
-        return _advisory(_CID, f"{what} and {'; '.join(problems)}", tags, Result.FAIL,
-                         fix_hint="set it against the wall face")
-    return unknown(_CID, f"{what}, not a deck, so the deck ledger rules (IRC R507.9) do not "
-                   "grade it, and nothing here reads its fasteners into the wall framing for "
-                   "the roof's snow and uplift", tags,
-                   fix="have the roof supplier or an engineer size those fasteners")
+def _roof_demand_psf(ctx: CheckContext) -> float | None:
+    """Design snow plus dead, the figures a roof beam is designed at; None with no snow stated."""
+    from typehaus.checks.structural._engineering import engineering_context
+    from typehaus.engineering.pier_basis import design_roof_dead_psf, design_roof_snow_psf
+
+    ectx = engineering_context(ctx)
+    snow_psf, _basis = design_roof_snow_psf(ectx)
+    return snow_psf + design_roof_dead_psf(ectx) if snow_psf else None
+
+
+def _roof_span_ft(ctx: CheckContext, roofs: tuple[str, ...]) -> float | None:
+    """Longest rafter landing on this ledger, tip to tip in plan, in feet."""
+    spans = [math.dist(m.p0, m.p1) / 0.3048 for roof in ctx.model.roofs if roof.tag in roofs
+             for m in roof.members if m.category in ("rafter", "roof_truss")]
+    return max(spans) if spans else None
 
 
 def _published(ctx: CheckContext, beam: Beam, fasteners: list[Connector], widest_in: float,
-               tags: tuple[str, ...]) -> Finding:
+               tags: tuple[str, ...], roofs: tuple[str, ...] = ()) -> Finding:
     """The widest anchor gap against the manufacturer's row authored on the ledger."""
     models = sorted({c.size for c in fasteners})
     prefs = getattr(ctx, "preferences", None)
     snow = getattr(getattr(prefs, "structural", None), "deck_snow_psf", None) or 0.0
-    demand_psf = max(DECK_LIVE_LOAD_PSF, snow) + DECK_DEAD_LOAD_PSF
+    demand_psf = (_roof_demand_psf(ctx) if roofs
+                  else max(DECK_LIVE_LOAD_PSF, snow) + DECK_DEAD_LOAD_PSF)
     return graded_against_published(
         _CID, f"ledger {beam.tag}'s widest anchor gap ({len(fasteners)} anchors)", tags,
         widest_in / 12.0, beam.published_span, " + ".join(models),
-        carried_span_ft=_carried_span_ft(ctx, beam), demand_psf=demand_psf,
+        carried_span_ft=_roof_span_ft(ctx, roofs) if roofs else _carried_span_ft(ctx, beam),
+        demand_psf=demand_psf,
         treatment="treated" if _treated(ctx, beam) else "untreated",
         fix="close the widest gap to the row's spacing, or read the anchor's own row")

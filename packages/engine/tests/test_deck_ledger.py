@@ -183,20 +183,40 @@ def test_ledger_anchors_are_not_sill_anchorage(ctx):
     assert _anchor_bolt_rows(ctx.model) == []
 
 
-def test_a_ledger_only_a_roof_bears_on_takes_the_face_tests_and_no_deck_rule():
+def _porch(keep_deck=False, snow_psf=None, **kwargs):
+    """BM-LW's finding where a shed roof, not the fixture's deck, hangs on the two ledgers."""
     roof = Roof(uid="RF000000d1", tag="RF-P", form=RoofForm.SHED, pitch=Pitch(4, 12),
                 bearing_refs=("BM-LW", "BM-LE"), assembly="WOOD12")
+    built = check_context(plan(**kwargs), profile=None)
+    kept = [e for e in built.plan.storey_elements("main") if keep_deck or e.tag != "FS-D"]
+    project = built.plan.project
+    site = project.site.model_copy(update={"ground_snow_load_psf": snow_psf})
+    made = built.plan.model_copy(update={"project": project.model_copy(update={"site": site})}
+                                 ).with_elements("main", [*kept, roof])
+    return _by_tag(deck_ledger(replace(built, plan=made)), "BM-LW")
 
-    def graded(gap_in, keep_deck=False):
-        built = check_context(plan(assembly="BEAM_SPF", ledger="2x12", spacing_in=None,
-                                   gap_in=gap_in), profile=None)
-        kept = [e for e in built.plan.storey_elements("main")
-                if keep_deck or e.tag != "FS-D"]
-        made = built.plan.with_elements("main", [*kept, roof])
-        return _by_tag(deck_ledger(replace(built, plan=made)), "BM-LW")
 
-    porch = graded(0.0)
+def test_a_ledger_only_a_roof_bears_on_takes_no_deck_row():
+    porch = _porch(wood=True, assembly="BEAM_SPF", ledger="2x12",
+                   fastener="1/2 lag")
     assert porch.result is Result.UNKNOWN and "carries roof RF-P, not a deck" in porch.message
-    assert graded(1.0).result is Result.FAIL                    # it still has to bear on the wall
-    both = graded(0.0, keep_deck=True)                          # a deck hangs there too
+    both = _porch(keep_deck=True, wood=True, assembly="BEAM_SPF", ledger="2x12")
     assert both.result is Result.FAIL and "not preservative-treated" in both.message
+
+
+@pytest.mark.parametrize("fault, says", [
+    ({"spacing_in": None, "wood": True}, "no anchors authored"),
+    ({"gap_in": 1.0, "wood": True}, "off W-W's face"),
+    ({"assembly": "BEAM_SPF", "ledger": "2x12"}, "against concrete")])
+def test_a_roof_ledger_still_needs_a_face_anchors_and_treated_stock_on_concrete(fault, says):
+    finding = _porch(**fault)
+    assert finding.result is Result.FAIL and says in finding.message
+
+
+def test_a_published_row_closes_a_roof_ledger_at_the_roof_s_own_load():
+    row = _row().model_copy(update={"carried_span": None})
+    closed = {"wood": True, "fastener": "THD50600H6SS", "published": row}
+    assert _porch(snow_psf=30.0, **closed).result is Result.PASS
+    heavy = _porch(snow_psf=60.0, **closed)
+    assert heavy.result is Result.UNKNOWN and "50 psf" in heavy.message
+    assert _porch(**closed).result is Result.UNKNOWN          # no snow stated
