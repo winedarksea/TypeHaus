@@ -13,10 +13,13 @@ the same model always renders the same drawing (golden-testable).
 
 from __future__ import annotations
 
+import math
 import textwrap
 from dataclasses import dataclass, replace
 
 from typehaus.emit.draw import typography
+from typehaus.emit.draw.scene import ArchDimension
+from typehaus.emit.draw.sheet_style import DIMENSION, print_size_pt, text_width
 from typehaus.emit.draw.typography import (
     CHAR_ASPECT as _CHAR_ASPECT,
 )
@@ -209,3 +212,38 @@ def dodge(placed: list[PlacedLabel], fixed: tuple = (),
             out[i] = label
         taken.append((u0, z0, u1, z1))
     return out
+
+
+# --- dimension lettering: one label and one box for every pass that places it ----------
+
+_FIGURE_LINE = 1.2   #: a figure's box height over its printed size
+_FIGURE_PAD_PT = 4.0  #: the white backing a writer sets behind it
+
+
+def is_upright(node: ArchDimension) -> bool:
+    return abs(node.p1[0] - node.p0[0]) < abs(node.p1[1] - node.p0[1])
+
+
+def dim_label(node: ArchDimension) -> str:
+    """The string a writer prints for this dimension."""
+    return node.text or typography.feet_inches_8th(math.dist(node.p0, node.p1))
+
+
+def dim_text_size(node: ArchDimension, scale: float | None) -> tuple[float, float]:
+    """``(along, across)`` of the figure, model inches."""
+    per_pt = model_in_per_pt(scale)
+    pt = print_size_pt(node.height_pt)
+    width = text_width(dim_label(node), DIMENSION, pt) * 72.0 + _FIGURE_PAD_PT
+    return width * per_pt, pt * _FIGURE_LINE * per_pt
+
+
+def dim_text_box(node: ArchDimension, offset: float, along: float,
+                 scale: float | None) -> tuple[float, float, float, float]:
+    """What the figure covers, as the writer sets it: above, or left of an upright line."""
+    wide, tall = dim_text_size(node, scale)
+    half, gap = wide / 2.0, DODGE_GAP_PT * model_in_per_pt(scale)
+    if is_upright(node):
+        x, z = node.p0[0] + offset, (node.p0[1] + node.p1[1]) / 2.0 + along
+        return (x - gap - tall, z - half, x - gap, z + half)
+    u, y = (node.p0[0] + node.p1[0]) / 2.0 + along, node.p0[1] + offset
+    return (u - half, y + gap, u + half, y + gap + tall)

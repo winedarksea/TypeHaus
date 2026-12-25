@@ -282,21 +282,6 @@ def _cut_box(scene, uids: set[str]) -> tuple[float, float, float, float] | None:
 
 # --- keyed-bubble placement ------------------------------------------------------
 
-def dimension_box(node, scale) -> tuple[float, float, float, float]:
-    """Estimated bbox of a dimension string's label, model inches (text above / left)."""
-    from typehaus.emit.draw.annotate import text_extent
-    from typehaus.emit.draw.typography import model_in_per_pt
-
-    per_pt = model_in_per_pt(scale)
-    width, height = (v * per_pt for v in text_extent(node.text or "", node.height_pt))
-    (u0, z0), (u1, z1) = node.p0, node.p1
-    if abs(z1 - z0) > abs(u1 - u0):  # vertical: rotated label left of the line
-        u, z = u0 + node.offset, (z0 + z1) / 2.0 + node.text_along
-        return (u - height, z - width / 2.0, u, z + width / 2.0)
-    u, z = (u0 + u1) / 2.0 + node.text_along, z0 + node.offset
-    return (u - width / 2.0, z, u + width / 2.0, z + height)
-
-
 def into_crop(point, crop, clamp: bool = True):
     """A layer anchor resolves at its wall's mid-height, often far outside a junction crop;
     the layer runs the wall's height, so slide it into the crop. Off the crop across: None."""

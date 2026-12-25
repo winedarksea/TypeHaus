@@ -4,15 +4,14 @@ plain wall taken out so it prints larger, levels and room names.
 
 from __future__ import annotations
 
-import math
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass, replace
 
 from shapely.geometry import LineString, Polygon, box
 from shapely.geometry.base import BaseGeometry
 
+from typehaus.emit.draw.annotate import dim_text_box
 from typehaus.emit.draw.detail_columns import Callout
-from typehaus.emit.draw.detail_dims import text_box
 from typehaus.emit.draw.paper import ARCH_SCALES
 from typehaus.emit.draw.scene import (
     ArchDimension,
@@ -32,7 +31,6 @@ from typehaus.emit.draw.section_poche import Cut
 from typehaus.emit.draw.sheet_frame import current_paper, view_scale
 from typehaus.emit.draw.sheet_geometry import viewport_box
 from typehaus.emit.draw.sheet_style import LABEL, text_width
-from typehaus.emit.draw.typography import feet_inches_8th
 from typehaus.emit.draw.view_caption import CAPTION_IN
 from typehaus.quantities import M_PER_IN
 from typehaus.resolve.geometry_slice import CutPlane
@@ -218,9 +216,7 @@ def _stands(node: Polyline) -> list[tuple[float, float]]:
 def lettering(nodes, per: float) -> BaseGeometry:
     """The paper the labels and dimension strings take."""
     scale = 12.0 / per
-    boxes = [box(*text_box(node if node.text else node.model_copy(
-                 update={"text": feet_inches_8th(math.dist(node.p0, node.p1))}),
-                 node.offset, node.text_along, scale))
+    boxes = [box(*dim_text_box(node, node.offset, node.text_along, scale))
              for node in nodes if isinstance(node, ArchDimension)]
     for node in nodes:
         if isinstance(node, Leader) and node.text:

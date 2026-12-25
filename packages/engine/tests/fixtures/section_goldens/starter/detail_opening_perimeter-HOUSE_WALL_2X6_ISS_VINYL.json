@@ -2713,7 +2713,7 @@
       "height_pt": 9.5,
       "layer": "A-ANNO-DIMS",
       "text": "4'-0\" R.O. (W4 example)",
-      "text_along": -27.093999999999998,
+      "text_along": -20.264374999999998,
       "uid": null
     },
     {
@@ -2750,7 +2750,7 @@
       "height_pt": 9.5,
       "layer": "A-ANNO-DIMS",
       "text": "3'-11 1/2\" frame (W4 example)",
-      "text_along": -34.162,
+      "text_along": -26.180937500000002,
       "uid": null
     },
     {
@@ -2758,7 +2758,7 @@
       "node": "text",
       "anchor": [
         -11.530019685039372,
-        -3.7165354330708666
+        4.283464566929133
       ],
       "content": "Covers W2, W3, W4, W6 (W4 drawn).",
       "height": 3.0,
@@ -2774,7 +2774,7 @@
       "node": "text",
       "anchor": [
         -11.530019685039372,
-        -7.716535433070867
+        0.28346456692913335
       ],
       "content": "R.O. HEIGHTS IN THIS ASSEMBLY 3'-0\" – 4'-0\": SEE A-601",
       "height": 3.0,
@@ -2815,7 +2815,7 @@
       "node": "text",
       "anchor": [
         -11.530019685039372,
-        2.2834645669291334
+        10.283464566929133
       ],
       "content": "TR-GEN-FRAMED-OPENING  ·  window-head-jamb-sill",
       "height": 3.0,

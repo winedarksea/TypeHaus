@@ -12,8 +12,8 @@ from dataclasses import dataclass, replace
 from shapely.geometry import LineString, box
 from shapely.geometry.base import BaseGeometry
 
+from typehaus.emit.draw.annotate import dim_text_box
 from typehaus.emit.draw.detail_components.below_grade import footing_under
-from typehaus.emit.draw.detail_dims import text_box
 from typehaus.emit.draw.elevation_annotate import Level, feet_inches_signed, merged_levels
 from typehaus.emit.draw.foundation_marks import foundation_marks, mark_list
 from typehaus.emit.draw.lineweights import FAINT, REFERENCE
@@ -221,7 +221,7 @@ def emit_ladder(b: SceneBuilder, paper: ClearPaper, ladder: list[Rung], edge_u: 
     drop = [(len(r.lines) - 1) * pitch / 2.0 for r in ladder]
     dims = [_clear_of(d, ladder, paper.scale)
             for d in _strings(ladder, chain_u, overall_u)] if chain else []
-    figures = union_all([box(*text_box(d, 0.0, d.text_along, paper.scale)) for d in dims])
+    figures = union_all([box(*dim_text_box(d, 0.0, d.text_along, paper.scale)) for d in dims])
     centres = spread([r.z_in - d for r, d in zip(ladder, drop, strict=True)], heights)
     for rung, centre, down in zip(ladder, centres, drop, strict=True):
         first = centre + down
@@ -265,7 +265,7 @@ def _strings(ladder: list[Rung], chain_u: float, overall_u: float) -> list[ArchD
 
 def _clear_of(dim: ArchDimension, ladder: list[Rung], scale: float) -> ArchDimension:
     """``dim`` with its figure slid along the line to where no datum line crosses it."""
-    _x0, z0, _x1, z1 = text_box(dim, 0.0, 0.0, scale)
+    _x0, z0, _x1, z1 = dim_text_box(dim, 0.0, 0.0, scale)
     room = (dim.p1[1] - dim.p0[1] - (z1 - z0)) / 2.0
     for share in (0.0, 0.2, -0.2, 0.4, -0.4, 0.6, -0.6, 0.8, -0.8):
         if not any(z0 + share * room < rung.z_in < z1 + share * room for rung in ladder):
