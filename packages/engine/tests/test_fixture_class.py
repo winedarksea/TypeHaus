@@ -73,6 +73,27 @@ def test_a_house_vanity_states_its_own_deck() -> None:
     assert slab_hosts(model) == {"V1": "CT"}
 
 
+@pytest.mark.parametrize("symbol", ["vanity", "sektion-vanity", "drawer-vanity", "havback-vanity",
+                                    "door-drawer-vanity", "drawer-vanity-indy", "sunnersta-sink"])
+def test_a_declared_cutout_hands_a_drawn_bowls_counter_to_the_slab(symbol):
+    """Without one the top holding the bowl stays; either way the slab is at the deck."""
+    from typehaus.resolve.geometry_countertops import countertop_top_z, slab_hosts
+
+    basin = FixtureType(tag="FX-V", name="Vanity", footprint=(ft(3), ft(2)), height=ft(3.5),
+                        plan_symbol=symbol)
+    ring = ((0.0, 0.0), (0.9, 0.0), (0.9, 0.6), (0.0, 0.6))
+    placed = SimpleNamespace(tag="V1", type_ref="FX-V", footprint=ring, body_z1_m=ft(3.5).meters)
+    top = SimpleNamespace(tag="CT", hosts=("V1",), cutouts=())
+    library = SimpleNamespace(furniture_types=(), fixture_types=(basin,), appliance_types=(),
+                              equipment_types=())
+    model = SimpleNamespace(plan=SimpleNamespace(library=library), canvas_objects=[placed],
+                            countertops=[top])
+    assert countertop_top_z(model, top) < ft(3.5).meters
+    assert slab_hosts(model) == {}
+    top.cutouts = (((0.3, 0.2), (0.6, 0.2), (0.6, 0.4), (0.3, 0.4)),)
+    assert slab_hosts(model) == {"V1": "CT"}
+
+
 def test_a_new_tub_grades_on_its_stated_class_alone() -> None:
     """A house's own tub, drawn with a symbol no table knows, needs no engine edit."""
     from typehaus.checks.mep.electrical_code import _fixture_reach_kind

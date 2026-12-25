@@ -4,6 +4,8 @@ The house keeps the bowl separate for plumbing. Frame geometry must therefore le
 right-hand sink station open instead of drawing a second sink or a closed cabinet.
 """
 
+from functools import partial
+
 from typehaus.library.symbols.lav_faucets import lav_faucet
 from typehaus.library.symbols.lav_waste import lav_waste
 from typehaus.library.symbols.solid_surface_vanity import deck_height, solid_surface_vanity
@@ -47,7 +49,7 @@ def sunnersta_frame(width, depth, height):
 
 
 @register_symbol("sunnersta-sink", fixture_class=FixtureClass.BAR_SINK, cuts_own_counter=True,
-                 ifc_parts=True)
+                 ifc_parts=True, counter_deck=partial(deck_height, faucet="indy"))
 def sunnersta_sink(width, depth, height):
     strokes, borrowed = solid_surface_vanity(
         width, depth, height, faucet="indy", basin_size_in=(15, 10, 6),

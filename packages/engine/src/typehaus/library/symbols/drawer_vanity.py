@@ -4,6 +4,8 @@ Cabinet/top envelopes follow the catalog. Bowl mouths and decorative profiles ar
 approximations from product photos, independent of the authored plumbing connection points.
 """
 
+from functools import partial
+
 from typehaus.library.symbols.lav_waste import lav_waste
 from typehaus.library.symbols.sektion_fronts import axstad_front, bagganas_pull
 from typehaus.library.symbols.solid_surface_vanity import deck_height, solid_surface_vanity
@@ -196,10 +198,13 @@ def drawer_vanity(
     return strokes, tuple(body)
 
 
+_VANITY = {"fixture_class": FixtureClass.LAVATORY, "cuts_own_counter": True, "ifc_parts": True}
 register_symbols({
     "drawer-vanity": drawer_vanity,
-    "drawer-vanity-indy": lambda w, d, h: drawer_vanity(w, d, h, faucet="indy"),
     "havback-vanity": lambda w, d, h: drawer_vanity(w, d, h, havback=True),
-    "havback-vanity-indy": lambda w, d, h: drawer_vanity(w, d, h, havback=True, faucet="indy"),
     "door-drawer-vanity": lambda w, d, h: drawer_vanity(w, d, h, door_fronts=True),
-}, fixture_class=FixtureClass.LAVATORY, cuts_own_counter=True, ifc_parts=True)
+}, **_VANITY, counter_deck=deck_height)
+register_symbols({
+    "drawer-vanity-indy": lambda w, d, h: drawer_vanity(w, d, h, faucet="indy"),
+    "havback-vanity-indy": lambda w, d, h: drawer_vanity(w, d, h, havback=True, faucet="indy"),
+}, **_VANITY, counter_deck=partial(deck_height, faucet="indy"))

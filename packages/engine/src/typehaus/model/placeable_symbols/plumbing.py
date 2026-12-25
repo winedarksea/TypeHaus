@@ -419,7 +419,8 @@ register_symbols({"lavatory": lavatory(pedestal=True),
                   "lavatory-wall-hung": lavatory(faucet_height_m=FAUCET_HEIGHT_M)},
                  fixture_class=FixtureClass.LAVATORY)
 register_symbols({"vanity": vanity()},
-                 fixture_class=FixtureClass.LAVATORY, cuts_own_counter=True)
+                 fixture_class=FixtureClass.LAVATORY, cuts_own_counter=True,
+                 counter_deck=lambda height: _deck_height(height)[0])
 register_symbols({"tub": tub()}, fixture_class=FixtureClass.BATHTUB)
 register_symbols({"tub-shower": tub_shower()}, fixture_class=FixtureClass.TUB_SHOWER)
 # A neo-angle pan's cut corner is a plan outline, not a drainage fact.

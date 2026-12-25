@@ -15,6 +15,8 @@ from typehaus.emit.draw.scene import Symbol, Text
 from typehaus.jurisdictions import get_profile
 from typehaus.model.fixture_class import FixtureClass
 from typehaus.quantities import ft
+from typehaus.resolve.cleanout_rules import building_drains
+from typehaus.resolve.mep_tie_ins import drain_tie_ins
 from typehaus.resolve.model import ResolvedDrainCleanout, ResolvedPipeRun
 from typehaus.takeoff.plumbing import plumbing_takeoff
 
@@ -59,12 +61,13 @@ def test_short_line_vertical_and_above_floor_exceptions():
     assert [r.reason for r in required_cleanout_locations(sink)] == ["upper terminal"]
     vertical = _model(((0, 0), (ft(1).meters, 0)), (0, -ft(1).meters))
     assert required_cleanout_locations(vertical) == []
-    # Above the lowest floor only a kitchen sink's line needs one: the building drain is the
-    # lowest unconnected run and a kitchen sink is its type's class, whatever either is tagged.
+    # Above the lowest floor only a kitchen sink's line needs one: the building drain is found
+    # from what drains to it and a kitchen sink is its type's class, whatever either is tagged.
     for serves, reasons in ((("FX-UTILITY",), []), (("FX-K-BASIN",), ["upper terminal"])):
         above = _model(((0, 0), (ft(10).meters, 0)), (ft(1).meters, ft(1).meters - .01),
                        tag="PR-UPPER", serves=serves)
-        above.pipe_runs += _model(((9, 9), (9, 10)), (-1, -1.1)).pipe_runs
+        above.pipe_runs += _model(((9, 9), (9, 10)), (-1, -1.1),
+                                  serves=tuple(_FIXTURES)).pipe_runs
         assert [r.reason for r in required_cleanout_locations(above)
                 if r.pipe_ref == "PR-UPPER"] == reasons
     assert required_cleanout_locations(_model(((0, 0), (ft(120).meters, 0)),
@@ -100,6 +103,61 @@ def test_a_branch_entering_a_plumb_stack_starts_its_turns_over():
     model.pipe_runs.append(stack)
     assert [(r.pipe_ref, r.reason) for r in required_cleanout_locations(model)
             if r.pipe_ref == stack.tag] == [(stack.tag, "upper terminal")]
+
+
+def _run(tag, path, z, serves=()):
+    return _model(path, z, tag=tag, serves=serves).pipe_runs[0]
+
+
+_ROOM = SimpleNamespace(clear_face=((0, 0), (10, 0), (10, 10), (0, 10)))
+
+
+def _drains_out(rooms, *runs):
+    model = _model(((0, 0), (1, 0)), (0, 0))
+    model.pipe_runs, model.rooms = list(runs), rooms
+    drains = {r.tag: r for r in runs}
+    return building_drains(model, drains, drain_tie_ins(list(runs)))
+
+
+@pytest.mark.parametrize("end", [12, 9.5], ids=["main-drawn-outside", "main-stops-inside"])
+def test_an_ejector_line_below_the_main_is_not_the_building_drain(end):
+    main = _run("PR-MAIN", ((1, 5), (end, 5)), (1.0, 0.9))
+    branches = (_run("PR-K", ((3, 1), (3, 5)), (1.2, 1.1), ("FX-K-BASIN",)),
+                _run("PR-U", ((5, 1), (5, 5)), (1.2, 1.1), ("FX-UTILITY",)))
+    ejector = _run("PR-EJECTOR", ((1, 8), (4, 8)), (-0.3, -0.4), ("FX-B-WC",))
+    assert _drains_out([_ROOM], main, *branches, ejector) == {"PR-MAIN"}
+
+
+def test_every_main_that_leaves_is_a_building_drain():
+    mains = [_run(f"PR-{side}", ((1, y), (12, y)), (z, z - .1))
+             for side, y, z in (("NORTH", 8, 0.0), ("SOUTH", 2, -0.5))]
+    branches = [_run("PR-A", ((3, 6), (3, 8)), (1, 0.9), ("FX-A",)),
+                _run("PR-B", ((3, 4), (3, 2)), (1, 0.9), ("FX-B",))]
+    assert _drains_out([_ROOM], *mains, *branches) == {"PR-NORTH", "PR-SOUTH"}
+
+
+def test_a_branch_arriving_below_the_main_does_not_replace_it():
+    main = _run("PR-MAIN", ((1, 5), (9, 5)), (1.0, 0.9), ("FX-UTILITY",))
+    low = _run("PR-LOW", ((3, 1), (3, 5)), (0.2, 0.1), ("FX-K-BASIN", "FX-B-WC"))
+    assert _drains_out([], main, low) == {"PR-MAIN"}
+
+
+def test_what_cannot_be_read_is_unknown():
+    """No building drain, and a possible sink of no known class, are both said."""
+    flat = _model(((0, 0), (ft(10).meters, 0)), (0, -0.01))
+    flat.pipe_runs = [replace(flat.pipe_runs[0], z_m=None)]
+    (finding,) = drain_cleanouts(SimpleNamespace(model=flat))
+    assert finding.result.value == "unknown" and "building drain" in finding.message
+    path = ((0, 0), (ft(10).meters, 0))
+    house = _model(path, (1.0, 0.99), tag="PR-UPPER", serves=("FX-NEW",))
+    house.pipe_runs.append(_run("PR-SEWER", ((9, 9), (9, 10)), (-1, -1.1), tuple(_FIXTURES)))
+    placed = house.plan.all_elements()
+    house.plan.library.fixture_types.append(
+        SimpleNamespace(tag="acme", fixture_class=None, plan_symbol="acme-sink"))
+    placed.append(SimpleNamespace(tag="FX-NEW", element_kind="Fixture", type_ref="acme"))
+    assert ["PR-UPPER" in f.message and "FX-NEW" in f.message
+            for f in drain_cleanouts(SimpleNamespace(model=house))
+            if f.result.value == "unknown"] == [True]
 
 
 def test_missing_inaccessible_and_insufficient_clearance_fail():
