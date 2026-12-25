@@ -83,3 +83,31 @@ def test_an_unheated_roof_is_graded_only_at_50_psf(monkeypatch, ground, held) ->
     assert rafter.result is Result.UNKNOWN
     for said in (rafter.message, header, wide):
         assert "over unheated space" in said and f"the site's is {ground:g} psf" in said
+
+
+def _joist_house(monkeypatch, ground, load_psf):
+    """The box's 8 ft rafters read off a maker's row of a given span, at ``ground``."""
+    from typehaus.model import ft
+    from typehaus.model.refs import PublishedSpan
+
+    monkeypatch.setattr(snow, "_RAFTER_SPAN_FT", {})
+    plan, _model = _rafter_house(16, ground, 1.0)
+
+    def grade(span_ft):
+        monkeypatch.setattr(snow, "_authored_row", lambda ctx, tag: PublishedSpan(
+            source="maker", table="span table", member="2x10", span=ft(span_ft),
+            condition="test row", load_psf=load_psf))
+        (finding,) = snow.rafter_span(check_context(plan, profile=None))
+        return finding
+    return grade
+
+
+@pytest.mark.parametrize(("ground", "result"), [
+    (50.0, Result.PASS), (30.0, Result.UNKNOWN), (90.0, Result.UNKNOWN)])
+def test_a_roof_row_that_states_no_load_is_believed_only_at_50_psf(
+        monkeypatch, heated, ground, result) -> None:
+    finding = _joist_house(monkeypatch, ground, None)(20)
+    assert finding.result is result
+    if result is Result.UNKNOWN:
+        assert "does not say what load it is for" in finding.message
+        assert "load_psf" in finding.fix_hint

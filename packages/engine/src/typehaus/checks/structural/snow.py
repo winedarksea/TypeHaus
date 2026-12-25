@@ -40,6 +40,8 @@ _MAX_REACH_FT = 15.0
 # than borrowing a sawn-lumber row.
 #: The table's ground snow columns transcribed here. A site between two reads the next one up.
 _RAFTER_SNOW_COLUMNS_PSF = (50.0,)
+#: The one ground snow a published roof row with no ``load_psf`` is believed at.
+_UNSTATED_ROW_SNOW_PSF = 50.0
 _RAFTER_SPAN_FT: dict[tuple[str, float], float] = {
     ("2x6", 16.0): 9.1,
     ("2x8", 16.0): 11.5,
@@ -236,10 +238,17 @@ def rafter_span(ctx: CheckContext) -> list[Finding]:
             # The comparison is the HORIZONTAL projection, because that is what an I-joist
             # roof table is indexed by. ``member.length_m`` is the sloped length and using
             # it would fail a roof the table passes, by the secant of the pitch.
+            row = _authored_row(ctx, roof.tag)
+            if (gap := _unstated_load(row, ground)) is not None:
+                out.append(_unknown(
+                    cid, f"roof {roof.tag}, framed with {profile}: {gap}", (roof.tag,),
+                    fix="state the row's own load in PublishedSpan.load_psf, off the table it "
+                        "was read from"))
+                continue
             out.append(graded_against_published(
                 cid, f"roof {roof.tag}, framed with {profile}",
                 (roof.tag,), _horizontal_run_ft(roof, rafters),
-                _authored_row(ctx, roof.tag), profile,
+                row, profile,
                 spacing_in=spacing_in, demand_psf=load.total_psf,
                 high_end=_high_end(roof, rafters),
                 fix="author Roof.published_span with the manufacturer's span-table row for "
@@ -296,12 +305,22 @@ def rafter_table_read(plan, model, roof) -> tuple[float, str] | None:
              f"{column or 0.0:.0f} psf ground snow: {limit or 0.0:.1f} ft")
     if limit is None:
         row = getattr(plan.by_tag(roof.tag), "published_span", None)
-        if row is None or drift_reason(
+        if row is None or _unstated_load(row, ground) is not None or drift_reason(
                 row, profile, spacing_in=spacing, demand_psf=load.total_psf,
                 high_end=_high_end(roof, rafters)) is not None:
             return None
         limit, words = row.span.meters / _M_PER_FT, f"{row.table}. {row.source}"
     return (span, words) if span <= limit + 1e-6 else None
+
+
+def _unstated_load(row, ground_psf: float) -> str | None:
+    """Why a roof row that names no load cannot be read at this site, or ``None``."""
+    if row is None or row.load_psf is not None \
+            or abs(ground_psf - _UNSTATED_ROW_SNOW_PSF) <= 1e-6:
+        return None
+    return (f"its published row ({row.table}) does not say what load it is for, so it is read "
+            f"only at {_UNSTATED_ROW_SNOW_PSF:g} psf ground snow, and the site's is "
+            f"{ground_psf:g} psf")
 
 
 def _high_end(roof, rafters) -> str | None:
