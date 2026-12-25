@@ -145,7 +145,8 @@ def _mesh_wall(shells: ShellSet, item: str, record: Any, wall: Any, mesh_ft: flo
     height_ft = _quantity(record, "stem_height")
     thickness_ft = _quantity(record, "stem_thickness")
     # The pressure the record graded: at rest on a restrained court wall, else active.
-    efp_pcf = _quantity(record, "at_rest_efp") or _quantity(record, "active_efp")
+    efp_name = "at_rest_efp" if _quantity(record, "at_rest_efp") else "active_efp"
+    efp_pcf = _quantity(record, efp_name)
     retained_ft = _quantity(record, "retained_height")
     if not (height_ft and thickness_ft and efp_pcf and length_m > 0.0):
         shells.gaps.append(
@@ -186,7 +187,7 @@ def _mesh_wall(shells: ShellSet, item: str, record: Any, wall: Any, mesh_ft: flo
                 pressure_pa=_band_average_psf(
                     efp_pcf, retained_ft or height_ft,
                     up[level] / FT_TO_M, up[level + 1] / FT_TO_M) * PSF_TO_PA,
-                source=f"{item} active_efp {efp_pcf:,.0f} psf/ft"))
+                source=f"{item} {efp_name} {efp_pcf:,.0f} psf/ft"))
     shells.tags_by_item[item] = tag
 
     width_m = (_quantity(record, "footing_width") or thickness_ft) * FT_TO_M

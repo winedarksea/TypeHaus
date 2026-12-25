@@ -120,6 +120,21 @@ def test_the_earth_pressure_is_the_bands_average_and_zero_above_the_soil(load):
     assert min(pressures) >= 0.0
 
 
+@pytest.mark.parametrize("name", ["at_rest_efp", "active_efp"])
+def test_a_plate_pressure_names_the_earth_pressure_it_used(name):
+    from types import SimpleNamespace as NS
+
+    from typehaus.analytical.shells import ShellSet, _mesh_wall
+
+    values = {"stem_height": 8.0, "stem_thickness": 1.0, "retained_height": 7.0,
+              "active_efp": 45.0, name: 60.0}
+    record = NS(inputs=tuple(NS(name=n, value=v) for n, v in values.items()))
+    shells = ShellSet()
+    _mesh_wall(shells, "retaining_wall/W", record, NS(tag="W", axis=((0, 0), (3, 0)), z0_m=0.0),
+               4.0, 100.0, 50.0, "test")
+    assert {p.source for p in shells.pressures} == {f"retaining_wall/W {name} 60 psf/ft"}
+
+
 # --------------------------------------------------------------- typed load combinations
 def test_a_clause_numbered_combination_survives_into_the_export(load):
     """It did not, and nothing said so.
