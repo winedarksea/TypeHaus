@@ -44,9 +44,9 @@ def test_the_open_front_now_computes_its_chord_force(catlin_ctx) -> None:
     assert not any("computes no chord force" in note for note in record.notes)
 
 
-def _porch(wind: bool = True, **posts):
+def _porch(wind: bool = True, north: tuple = ("PT-NW", "PT-NE"), **posts):
     """A porch roof on two beams and four posts beside the box house; ``posts`` maps a corner to
-    the fields of a wood post there, the rest stay cast."""
+    the fields of a wood post there, the rest stay cast; ``north`` is what BM-N bears on."""
     from dataclasses import replace
 
     from _box_plan import box_roof
@@ -57,13 +57,15 @@ def _porch(wind: bool = True, **posts):
     frame = []
     for el in cast_deck(with_guard=False)[:-1]:
         if isinstance(el, Beam):
-            el = el.model_copy(update={"top_elevation": ft(9)})
+            el = el.model_copy(update={"top_elevation": ft(9), **(
+                {"bearing_refs": north} if el.tag == "BM-N" else {})})
         elif isinstance(el, Post) and (fields := posts.get(el.tag[-2:])) is not None:
             el = el.model_copy(update={"size": "6x6", "assembly": None,
                                        "vertical_reinforcement": None, **fields})
         frame.append(el)
     ctx = context(*frame, box_roof(bearing_refs=("BM-S", "BM-N")))
-    stock = {"PINE": "Southern Pine No. 2", "SPF": "Spruce-Pine-Fir No. 2", "BARE": None}
+    stock = {"PINE": "Southern Pine No. 2", "SPF": "Spruce-Pine-Fir No. 2", "BARE": None,
+             "FIR": "Douglas Fir-Larch No. 2"}
     library = ctx.plan.library
     library = library.model_copy(update={
         "materials": (*library.materials, *(
@@ -81,7 +83,8 @@ def _porch(wind: bool = True, **posts):
     return replace(ctx, plan=plan)
 
 
-def test_a_roof_post_of_any_wood_gets_a_record_and_an_unread_grade_says_so() -> None:
+def test_a_roof_post_of_any_wood_gets_a_record_and_an_unread_grade_says_so(monkeypatch) -> None:
+    from typehaus.engineering import ridge_post
     from typehaus.engineering.wood_roof_post import compute
 
     ctx = _porch(SW={"assembly": "PINE"}, SE={"assembly": "SPF"}, NW={})
@@ -92,6 +95,15 @@ def test_a_roof_post_of_any_wood_gets_a_record_and_an_unread_grade_says_so() -> 
     assert "it is no material, which states no stress_grade" in gaps["PT-NW"]
     bare = _porch(SW={"assembly": "BARE"}, SE={"assembly": "SPF", "within_wall": "W-2"})
     assert [r.key for r in compute(bare)] == ["PT-SW"]   # PT-SE is its wall's framing
+    # A dry post under a ridge beam and another roof beam is ridge_post's, and the other beam's
+    # load is a gap there, whichever of the two is read first.
+    shared = _porch(north=("PT-SW", "PT-NE"), SW={"assembly": "FIR"})
+    for ridge, other in (("BM-S", "BM-N"), ("BM-N", "BM-S")):
+        monkeypatch.setattr(ridge_post, "ridge_beams", lambda ctx, ridge=ridge: [
+            (ctx.model.roofs[0], ctx.plan.by_tag(ridge))])
+        assert not compute(shared)
+        record = next(r for r in ridge_post.compute(shared) if r.key == "PT-SW")
+        assert any(f"the load {other} brings" in gap for gap in record.missing), record.missing
 
 
 def test_a_roof_post_on_a_site_with_no_wind_basis_is_still_listed() -> None:

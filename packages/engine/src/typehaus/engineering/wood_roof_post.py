@@ -69,7 +69,7 @@ class _Case:
 
 def _posts(ctx: EngineeringContext) -> list[_Case]:
     """Every wood post a roof's bearing beam names: cast ones are ``deck_post``'s, HSS
-    ``steel_post``'s, and one under a ridge beam with no wet row ``ridge_post``'s. A post inside
+    ``steel_post``'s, and one under any ridge beam with no wet row ``ridge_post``'s. A post inside
     a wall is that wall's framing, unless it is a shear panel's chord (its demand leaves the
     chord out, but it carries the panel's out-of-plane load and its own ends' reactions) or
     names a grade graded here. Any other grade, or none, is INCOMPLETE, never left out."""
@@ -81,7 +81,7 @@ def _posts(ctx: EngineeringContext) -> list[_Case]:
     from typehaus.resolve.framing.profiles import cross_section
 
     winds = roof_winds(ctx)
-    ridges = {beam.tag for _roof, beam in ridge_beams(ctx)}
+    under_ridge = {ref for _roof, beam in ridge_beams(ctx) for ref in beam.bearing_refs or ()}
     out: dict[str, _Case] = {}
     for tag in sorted({roof.tag for roof in ctx.model.roofs}):
         roof = ctx.plan.by_tag(tag)
@@ -98,7 +98,7 @@ def _posts(ctx: EngineeringContext) -> list[_Case]:
                 wall = ctx.plan.by_tag(post.within_wall) if post.within_wall else None
                 framed_in = wall is not None and getattr(wall, "shear_panel", None) is None
                 grade = structural_stock(ctx, post.assembly)[1]
-                if (framed_in or beam.tag in ridges) and grade not in TIMBER_WET:
+                if (framed_in or ref in under_ridge) and grade not in TIMBER_WET:
                     continue
                 out[ref] = _Case(ref, (cross_section(post.size).width_m or 0.0) / 0.3048,
                                  post.height.inches / 12.0 if post.height else 0.0,

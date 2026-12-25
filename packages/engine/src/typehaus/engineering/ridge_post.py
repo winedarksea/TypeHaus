@@ -111,6 +111,14 @@ def ridge_post_axial_lb(ctx: EngineeringContext, tag: str) -> float | None:
         else record.value("axial_lb")
 
 
+def _other_beams(ctx: EngineeringContext, tag: str, ridges: set[str]) -> list[str]:
+    """Beams bearing on the post that are no ridge beam: their load is not in its demand."""
+    from typehaus.model.structure import Beam
+
+    return sorted(e.tag for e in ctx.plan.all_elements() if isinstance(e, Beam)
+                  and tag in (e.bearing_refs or ()) and e.tag not in ridges)
+
+
 def _span_ft(ctx: EngineeringContext, beam: Any) -> float | None:
     posts = [ctx.plan.by_tag(ref) for ref in beam.bearing_refs or ()]
     if len(posts) != 2 or any(getattr(p, "position", None) is None for p in posts):
@@ -134,6 +142,7 @@ def _one(ctx: EngineeringContext, tag: str, pairs: list[tuple[Any, Any]]) -> Eng
     spans = [_span_ft(ctx, beam) for _roof, beam in pairs]
     site = getattr(ctx.plan.project, "site", None)
     ground = getattr(site, "ground_snow_load_psf", None)
+    others = _other_beams(ctx, tag, {beam.tag for _roof, beam in pairs})
     missing = [text for ok, text in (
         (row is not None, f"a species and grade that NDS Table 4D is read for here: "
                           f"Material.stress_grade on what Post.assembly names (it is "
@@ -142,6 +151,7 @@ def _one(ctx: EngineeringContext, tag: str, pairs: list[tuple[Any, Any]]) -> Eng
                                     f"is dimension lumber, Table 4A"),
         (solid is not None, "a resolved column solid for the post's height"),
         (all(s is not None for s in spans), "two bearing posts on every ridge beam it carries"),
+        (not others, f"the load {', '.join(others)} brings: only a ridge beam's is worked here"),
         (ground is not None and abs(float(ground) - DERIVED_AT_GROUND_SNOW_PSF) < 1e-6,
          "a ground snow the roof load figures are derived at (50 psf)"),
     ) if not ok]
