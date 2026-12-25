@@ -21,8 +21,9 @@ Whole tables and the MN text read are in `docs/local-code-notes/mn-energy-mech-c
 ## 1322.0402 envelope (MN Table R402.1.1 and R402.2.8)
 
 - **Table R402.1.1, CZ 6.** Fenestration U 0.32, SHGC NR; ceiling R-49 (fn j: a 6" energy
-  heel); wood wall R-20 or 13+5; basement wall R-15; unheated slab NR (fn d: R-10 only for
-  heated slabs). Graded: `mn_energy.py`.
+  heel); wood wall R-20 or 13+5; basement wall R-15; slab R-10 to 3.5 ft (zone 7: 5 ft).
+  The slab column names no heated or unheated slab; fn d only ends a heated slab's depth at the
+  top of the footing (read again 2026-12-24). Graded: `mn_energy.py`.
 - **R402.1.1 (MN) waterproofing.** Poured and block foundation walls are waterproofed per IRC
   R406, from the top interior edge over the top of the wall to the footing. A full-width
   closed-cell sill gasket counts as the top-of-wall part. Exposed waterproofing gets a rigid
