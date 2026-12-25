@@ -15,9 +15,10 @@ from typehaus.resolve.cleanout_rules import (  # noqa: F401 - re-exported for th
     _TERMINAL_TOLERANCE_M,
     CleanoutRequirement,
     _distance_to_axis,
-    building_drain,
+    building_drains,
     required_cleanout_locations,
     sanitary_drains,
+    unclassed_drain_lines,
 )
 from typehaus.resolve.mep_queries import pipe_elevations_at
 from typehaus.resolve.mep_tie_ins import drain_tie_ins
@@ -39,16 +40,23 @@ def _at_sewer_connection(cleanout, building) -> bool:
 def drain_cleanouts(ctx: CheckContext):
     requirements = required_cleanout_locations(ctx.model)
     cleanouts = ctx.model.drain_cleanouts
-    if not requirements and not cleanouts:
-        return [not_applicable("mep.drain_cleanouts", "no sanitary horizontal drains",
+    drains = sanitary_drains(ctx.model)
+    if not drains and not cleanouts:
+        return [not_applicable("mep.drain_cleanouts", "no sanitary drains",
                                code=_CODE_LOCATION)]
     findings = []
-    drains = sanitary_drains(ctx.model)
-    building = building_drain(drains, drain_tie_ins(list(drains.values())))
-    if drains and building is None:
+    building = building_drains(ctx.model, drains, drain_tie_ins(list(drains.values())))
+    for tag, fixtures in unclassed_drain_lines(ctx.model).items() if drains else ():
+        findings.append(unknown("mep.drain_cleanouts", f"{tag} serves {', '.join(fixtures)}, "
+                                "whose type states no fixture_class; a sink there would need "
+                                "a cleanout", (tag, *fixtures), code=_CODE_LOCATION))
+    if drains and not building:
         findings.append(unknown("mep.drain_cleanouts", "no sanitary drain with elevations ends "
                                 "unconnected, so the building drain cannot be found",
                                 code=_CODE_LOCATION))
+    if not requirements and not cleanouts and not findings:
+        return [not_applicable("mep.drain_cleanouts", "no sanitary horizontal drains",
+                               code=_CODE_LOCATION)]
     for requirement in requirements:
         # The required fitting may move a few feet down a buried branch when the fixture
         # occupies the terminal's floor footprint; its cap still has to be exposed.
@@ -58,11 +66,10 @@ def drain_cleanouts(ctx: CheckContext):
                   and math.dist(c.position, requirement.point) <= tolerance + 1e-6
                   and (requirement.z_m is None
                        or abs(c.fitting_z_m - requirement.z_m) <= 6 * M_PER_IN)]
-        substitute = [c for c in cleanouts if building is not None
-                      and requirement.pipe_ref == building.tag
+        substitute = [c for c in cleanouts if requirement.pipe_ref in building
                       and requirement.reason == "upper terminal"
-                      and c.pipe_ref == building.tag and c.direction == "two_way"
-                      and _at_sewer_connection(c, building)]
+                      and c.pipe_ref == requirement.pipe_ref and c.direction == "two_way"
+                      and _at_sewer_connection(c, drains[c.pipe_ref])]
         matched = direct or substitute
         if matched:
             findings.append(passed("mep.drain_cleanouts",

@@ -11,10 +11,13 @@ from __future__ import annotations
 import math
 from dataclasses import dataclass
 
+from shapely.geometry import Point, Polygon
+
 from typehaus.model.fixture_class import SINKS, FixtureClass
 from typehaus.model.placeable_symbols.symbol_classes import classes_by_tag
 from typehaus.quantities import M_PER_IN
-from typehaus.resolve.mep_tie_ins import drain_tie_ins
+from typehaus.resolve.mep_tie_ins import drain_tie_in_records, drain_tie_ins
+from typehaus.resolve.overlay import union_all
 
 _FT_M = 0.3048
 _SHORT_LINE_M = 5 * _FT_M
@@ -25,6 +28,8 @@ _TERMINAL_TOLERANCE_M = 4 * _FT_M
 # The building drain's authored end stands outside the wall; an inside cleanout is "near"
 # the connection within this reach of it.
 _INSIDE_WALL_REACH_M = 4 * _FT_M
+# A room's finish face plus this is outside its wall.
+_WALL_M = 1 * _FT_M
 # A one-fifth bend is within 72 degrees of vertical, or at least tan(18) rise/run.
 _MIN_VERTICAL_SLOPE = math.tan(math.radians(18))
 
@@ -175,13 +180,38 @@ def _turn_requirements(parts):
     return requirements
 
 
-def building_drain(drains, ties):
-    """The run every other drains to: the lowest sanitary run that ties into no other.
+def building_drains(model, drains, ties) -> frozenset[str]:
+    """Tags of the runs that carry the house's waste out: usually one, empty when none is found.
 
-    ``drains`` maps tag to run, ``ties`` each branch to its receiver (``drain_tie_ins``). A
-    standpipe or an indirect waste ends unconnected too, but above the line to the sewer."""
+    ``drains`` maps tag to run, ``ties`` each branch to its receiver (``drain_tie_ins``). Every
+    unconnected run that carries fixtures and ends outside the rooms is one. Where none is drawn
+    that far, it is the unconnected run most fixtures drain to, then the most runs, then the
+    lowest; a branch arriving below its collector is a defect, so it is taken last. A line into
+    a sewage ejector is neither, however low it lies.
+    """
+    carried: dict[str, set[str]] = {tag: set() for tag in drains}
+    tributaries = dict.fromkeys(drains, 0)
+    for tag, run in drains.items():
+        seen, at = {tag}, tag
+        carried[at].update(run.serves)
+        while (at := ties.get(at)) in drains and at not in seen:
+            seen.add(at)
+            carried[at].update(run.serves)
+            tributaries[at] += 1
     roots = [r for tag, r in drains.items() if tag not in ties and r.z_m]
-    return min(roots, key=lambda r: (min(r.z_m), r.tag), default=None)
+    rooms = [p for r in getattr(model, "rooms", ()) if len(r.clear_face) >= 3
+             and (p := Polygon(r.clear_face)).is_valid]
+    if rooms:
+        inside = union_all(rooms).buffer(_WALL_M, join_style="mitre")
+        out = frozenset(r.tag for r in roots if (carried[r.tag] or tributaries[r.tag])
+                        and not inside.covers(Point(r.path[-1])))
+        if out:
+            return out
+    rejected = {t.child for t in drain_tie_in_records(list(drains.values()))
+                if t.parent is not None and not t.accepted}
+    best = min(roots, default=None, key=lambda r: (
+        r.tag in rejected, -len(carried[r.tag]), -tributaries[r.tag], min(r.z_m), r.tag))
+    return frozenset() if best is None else frozenset({best.tag})
 
 
 def sanitary_drains(model) -> dict:
@@ -195,36 +225,56 @@ def required_cleanout_locations(model) -> list[CleanoutRequirement]:
     horizontal branches, and kitchen sink lines. Unconnected indirect waste and relief
     discharges are excluded by the authored ``sanitary`` flag.
     """
-    drains = sanitary_drains(model)
-    if not drains:
+    if not sanitary_drains(model):
         return []
-    ties = drain_tie_ins(list(drains.values()))
-    building, classes = building_drain(drains, ties), classes_by_tag(model.plan)
-    lowest_floor = min(s.elevation.meters for s in model.plan.storeys)
-    requirements = []
+    network = _network(model)
+    return list(dict.fromkeys(requirement for run in network[0].values()
+                              for requirement in run_requirements(run, *network)))
+
+
+def unclassed_drain_lines(model) -> dict[str, tuple[str, ...]]:
+    """Run -> its fixtures of no known class, where a sink there would need a cleanout."""
+    drains, ties, building, lowest_floor, classes = _network(model)
+    out = {}
     for run in drains.values():
-        requirements.extend(run_requirements(run, drains, ties, building, lowest_floor,
-                                             classes))
-    return list(dict.fromkeys(requirements))
+        unclassed = tuple(t for t in run.serves if t in classes and classes[t] is None)
+        served = {classes.get(tag) for tag in run.serves}
+        if unclassed and not _in_scope(run, ties, building, lowest_floor, served) and _in_scope(
+                run, ties, building, lowest_floor, served | {FixtureClass.KITCHEN_SINK}):
+            out[run.tag] = unclassed
+    return out
 
 
-def run_requirements(run, drains, ties, building, lowest_floor: float,
+def _network(model) -> tuple:
+    """``run_requirements``' arguments after the run, read off the whole model."""
+    drains = sanitary_drains(model)
+    ties = drain_tie_ins(list(drains.values()))
+    return (drains, ties, building_drains(model, drains, ties),
+            min(s.elevation.meters for s in model.plan.storeys), classes_by_tag(model.plan))
+
+
+def _in_scope(run, ties, building: frozenset[str], lowest_floor: float, served: set) -> bool:
+    """Whether 707.4 asks this run for cleanouts at all, serving fixtures of these classes."""
+    segments = _horizontal_segments(run)
+    if not segments:
+        return False  # exception 2: vertical or one-fifth-bend piping
+    if not (run.tag in building or ties.get(run.tag) in building
+            or FixtureClass.KITCHEN_SINK in served
+            or min(run.z_m or ()) <= lowest_floor + M_PER_IN):
+        return False  # exception 3: piping above the lowest floor
+    # exception 1: short non-sink lines
+    return sum(segment[3] for segment in segments) >= _SHORT_LINE_M or bool(served & SINKS)
+
+
+def run_requirements(run, drains, ties, building: frozenset[str], lowest_floor: float,
                      classes: dict[str, FixtureClass | None]) -> list[CleanoutRequirement]:
     """One run's requirements, walked through its downstream tie-ins in ``drains``.
 
-    ``classes`` is every placed fixture's class by tag (``classes_by_tag``)."""
+    ``building`` is ``building_drains``; ``classes`` every placed fixture's class by tag
+    (``classes_by_tag``)."""
+    if not _in_scope(run, ties, building, lowest_floor, {classes.get(t) for t in run.serves}):
+        return []
     segments = _horizontal_segments(run)
-    if not segments:
-        return []  # exception 2: vertical or one-fifth-bend piping
-    horizontal_length = sum(segment[3] for segment in segments)
-    served = {classes.get(tag) for tag in run.serves}
-    sink, kitchen_sink = bool(served & SINKS), FixtureClass.KITCHEN_SINK in served
-    eligible = (run is building or (building is not None and ties.get(run.tag) == building.tag)
-                or kitchen_sink or min(run.z_m or ()) <= lowest_floor + M_PER_IN)
-    if not eligible:
-        return []  # exception 3: piping above the lowest floor
-    if horizontal_length < _SHORT_LINE_M and not sink:
-        return []  # exception 1: short non-sink lines
     out = [CleanoutRequirement(run.tag, segments[0][1], "upper terminal",
                                run.z_m[segments[0][0]])]
     parts = _continuous_parts(run, segments[0][0], drains, ties)

@@ -32,16 +32,16 @@ def place_cleanouts(model: Any, space: Any, proposal: Any
     if not bool(proposal.echo.get("sanitary", True)):
         return (), 0.0, []
     from typehaus.model.placeable_symbols.symbol_classes import classes_by_tag
-    from typehaus.resolve.cleanout_rules import building_drain, run_requirements, sanitary_drains
+    from typehaus.resolve.cleanout_rules import building_drains, run_requirements, sanitary_drains
     from typehaus.resolve.mep_tie_ins import drain_tie_ins
 
     pts = proposal.points
     run = _as_run(proposal)
     drains = sanitary_drains(model)
-    building = building_drain(drains, drain_tie_ins(list(drains.values())))
+    building = building_drains(model, drains, drain_tie_ins(list(drains.values())))
     # Only whether it ties onto the building drain matters (707.4 exception 3).
-    ties = ({run.tag: building.tag} if building is not None and _ends_on(pts[-1], building)
-            else {})
+    onto = [tag for tag in sorted(building) if _ends_on(pts[-1], drains[tag])]
+    ties = {run.tag: onto[0]} if onto else {}
     lowest = min(s.elevation.meters for s in model.plan.storeys)
     return place_required(model, space, proposal,
                           run_requirements(run, {run.tag: run}, ties, building, lowest,
@@ -97,13 +97,13 @@ def _as_run(p: Any) -> SimpleNamespace:
         diameter_m=p.diameter_m)
 
 
-def network_view(model: Any, proposals: list[Any]) -> tuple[dict, dict, Any, float]:
+def network_view(model: Any, proposals: list[Any]) -> tuple[dict, dict, frozenset, float]:
     """``(drains, ties, building, lowest floor)`` as the check reads them: the authored
     sanitary drains the proposals do not replace, plus the proposals as runs. A branch
     that ties onto another proposal is walked through it (UPC 707.4's 100 ft and 135 degrees
     run to the building drain)."""
     from typehaus.cli.route_eval import _replaced_tags
-    from typehaus.resolve.cleanout_rules import building_drain, sanitary_drains
+    from typehaus.resolve.cleanout_rules import building_drains, sanitary_drains
     from typehaus.resolve.mep_tie_ins import drain_tie_ins
 
     replaced: set[str] = set()
@@ -112,7 +112,7 @@ def network_view(model: Any, proposals: list[Any]) -> tuple[dict, dict, Any, flo
     drains = {tag: r for tag, r in sanitary_drains(model).items() if tag not in replaced}
     drains.update({p.tag: _as_run(p) for p in proposals})
     ties = drain_tie_ins(list(drains.values()))
-    return (drains, ties, building_drain(drains, ties),
+    return (drains, ties, building_drains(model, drains, ties),
             min(s.elevation.meters for s in model.plan.storeys))
 
 
