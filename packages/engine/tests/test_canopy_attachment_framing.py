@@ -261,3 +261,16 @@ def test_two_roofs_whose_trusses_overlap_have_no_joint_and_say_so(catlin_model_r
     findings, blocks = _framed_again(catlin_model_ro, turned=False, shift_m=-1.0)
     assert [f.check_id for f in findings] == ["integrity.diaphragm_joint"]
     assert not [b for found in blocks.values() for b in found if "joint-nailer" in b.child_key]
+
+
+def test_a_shed_deck_names_one_slope_and_no_ridge():
+    from typehaus.emit.draw.diaphragm_notes import _panel
+    from typehaus.model.enums import RoofForm
+
+    model = SimpleNamespace(plan=SimpleNamespace(library=SimpleNamespace(
+        material=lambda _ref: None)))
+    panel = SimpleNamespace(material="x", stock="2x4", fastening="f",
+                            module=SimpleNamespace(fmt=lambda: "4'-0\""))
+    shed = _panel(model, panel, RoofForm.SHED, "")[1]
+    assert "from the low side, on the one slope" in shed and "ridge" not in shed
+    assert "from the ridge, on both slopes" in _panel(model, panel, RoofForm.GABLE, "")[1]
