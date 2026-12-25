@@ -31,8 +31,8 @@ from collections.abc import Iterator, Mapping
 from dataclasses import dataclass, field
 from typing import Any
 
-from typehaus.cli.prices import ZERO, PriceRange
 from typehaus.emit.trades import CONSTRUCTION_SEQUENCE, TRADE_PREDECESSORS
+from typehaus.pricing.prices import ZERO, PriceRange
 from typehaus.takeoff.bom_walk import walk_bom
 from typehaus.takeoff.cost_codes import CostCode, cost_code
 from typehaus.takeoff.costs import entries_for_key
@@ -137,7 +137,7 @@ def build_work_items(model: Any, bom: dict[str, Any], estimate: dict[str, Any] |
                      costs_state: Any = None) -> list[WorkItem]:
     """Group a priced BOM into ordered work packages.
 
-    ``estimate`` is a :func:`typehaus.cli.prices.estimate_costs` payload; without it the
+    ``estimate`` is a :func:`typehaus.pricing.prices.estimate_costs` payload; without it the
     packages still carry their rows and element tags, just no money.
     """
     from typehaus.model.ids import derive_guid
@@ -247,7 +247,7 @@ def _priced_or_bare_rows(
 ) -> Iterator[tuple[str, str, PriceRange, CostCode]]:
     """``(section, key, cost, code)`` for every takeoff row — priced when an estimate exists.
 
-    The trade is the estimate row's own where one exists (``cli/prices`` files it from the
+    The trade is the estimate row's own where one exists (``pricing/prices`` files it from the
     raw BOM row's facts); on the bare path the same rule runs here against the BOM row.
 
     Without an estimate the work breakdown is still real: which trades touch which storeys,

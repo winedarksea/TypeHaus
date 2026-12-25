@@ -100,8 +100,8 @@ def test_parts_and_conductors_on_known_runs(catlin_model_ro):
 def test_a_raceway_fed_box_takes_the_bracketed_twin_and_bills_no_labour(catlin_model_ro):
     """RACO 232 on concrete; its TS-bracket twin RACO 235 in a cavity, labour 0 (#149)."""
 
-    from typehaus.cli.price_file import load_prices
-    from typehaus.cli.prices import rate_for
+    from typehaus.pricing.price_file import load_prices
+    from typehaus.pricing.prices import rate_for
     from typehaus.takeoff.device_boxes import device_box_takeoff
 
     prices = load_prices(CATLIN)

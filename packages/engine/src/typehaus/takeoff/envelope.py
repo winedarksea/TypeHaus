@@ -11,7 +11,7 @@ mineral wool, and folding them together would force one unit onto products that 
 bought that way. Sheathing therefore appears in both, once as sheets and once as area. THIS
 side carries the price: the rows here carry ``also_in_sheet_goods``, the hung ``exterior wall``
 / ``roof`` sheet rows carry ``also_in_envelope_layers``, and the estimate skips the latter
-(``cli/prices.py``, ``MIRRORED_ROWS``). The sheet counts stay in the BOM as the order quantity.
+(``pricing/prices.py``, ``MIRRORED_ROWS``). The sheet counts stay in the BOM as the order quantity.
 
 A roof contributes rows on **two** planes and they are not interchangeable. Scope ``roof``
 is the deck: sloped, and run out to the fascia, which is how roofing and underlayment are

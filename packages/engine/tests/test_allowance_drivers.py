@@ -23,7 +23,7 @@ from __future__ import annotations
 
 import pytest
 
-from typehaus.cli.prices import estimate_costs, load_prices
+from typehaus.pricing.prices import estimate_costs, load_prices
 
 _BOM = {
     "openings": [

@@ -338,7 +338,7 @@ def shape_for(section: str, trade: str = "") -> Shape:
 #: section-name typo fails there rather than silently dropping a section from a package.
 def _validate(sections: tuple[str, ...] = ()) -> None:
     if not sections:
-        from typehaus.cli.prices import ESTIMATE_PLANS
+        from typehaus.pricing.prices import ESTIMATE_PLANS
 
         sections = tuple(plan[0] for plan in ESTIMATE_PLANS)
     unknown = sorted({s for r in RECIPES.values() for s in r.section_order} - set(sections))

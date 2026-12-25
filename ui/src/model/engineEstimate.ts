@@ -1,6 +1,6 @@
 // The Estimate page's arrangement — pure, no DOM, no fetch (the sibling of engineBom.ts and
-// engineCosts.ts). Every number here is the engine's: `cli/prices.estimate_costs` prices the
-// BOM against the house's price files and `takeoff/cost_model` runs the bid ladder, both
+// engineCosts.ts). Every number here is the engine's: `pricing/prices.estimate_costs` prices the
+// BOM against the house's price files and `pricing/cost_model` runs the bid ladder, both
 // served whole on `GET /costs`. Nothing in this file prices anything — it flattens, ranks,
 // groups, and derives the two or three proportions a bar needs.
 //
@@ -94,7 +94,7 @@ export function barWidths(
 /**
  * The row's description, or null when it only repeats what the key already says.
  *
- * `_describe` in cli/prices.py falls back to the key itself for a row with no BOM record
+ * `_describe` in pricing/prices.py falls back to the key itself for a row with no BOM record
  * behind it (every allowance), and a QUALIFIED key already carries its qualifier
  * ("slab:CATLIN_DECK_9_INT" beside a description of "CATLIN_DECK_9_INT"). Printed under the
  * key, both read as a stutter rather than as a second fact.
@@ -109,7 +109,7 @@ export function rowDescription(row: EngineEstimateRow): string | null {
 
 /**
  * What the Item column prints: the specified product, else the description without the
- * `" (key)"` that `cli/prices._describe` appends, else the key itself.
+ * `" (key)"` that `pricing/prices._describe` appends, else the key itself.
  */
 export function displayName(row: EngineEstimateRow): string {
   if (row.product?.trim()) return row.product.trim();

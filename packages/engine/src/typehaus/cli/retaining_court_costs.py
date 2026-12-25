@@ -100,10 +100,10 @@ def _lines(estimate: dict) -> tuple[CostLine, ...]:
 def price_variants(house: Path) -> VariantCosts | None:
     """``None`` when the house has no ``prices.toml`` — the study then reports no dollars."""
 
-    from typehaus.cli.price_file import load_prices
-    from typehaus.cli.prices import estimate_costs
     from typehaus.diff.compare import resolve_variant
     from typehaus.diff.variants import load_variants
+    from typehaus.pricing.price_file import load_prices
+    from typehaus.pricing.prices import estimate_costs
     from typehaus.takeoff.bom import bill_of_materials
 
     prices = load_prices(house)

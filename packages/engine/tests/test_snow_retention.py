@@ -19,8 +19,8 @@ from typehaus import (
     inch,
     pt,
 )
-from typehaus.cli.prices import estimate_costs, load_prices
 from typehaus.hardware.snow_retention import INCH_M, STOCK_LENGTH_IN
+from typehaus.pricing.prices import estimate_costs, load_prices
 from typehaus.resolve.geometry_ir import signed_volume
 from typehaus.resolve.model import ResolvedRoof
 from typehaus.resolve.snow_retention import resolve_snow_retention

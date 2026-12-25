@@ -13,8 +13,8 @@ from pathlib import Path
 import pytest
 
 from _helpers import CATLIN
-from typehaus.cli.prices import (ALLOWANCE_KEY_FIELD, ALLOWANCES, ESTIMATE_PLANS,
-                                  PriceRange, _SECTIONS)
+from typehaus.pricing.prices import (ALLOWANCE_KEY_FIELD, ALLOWANCES, ESTIMATE_PLANS,
+                                      PriceRange, _SECTIONS)
 from typehaus.takeoff.bom import bill_of_materials
 from typehaus.takeoff.costs import (COSTS_FILENAME, CostEntry, CostsState, ExtraItem,
                                     apply_costs_op, costs_payload, entries_for_key, entry_key,
@@ -231,7 +231,7 @@ def test_payload_per_sf_needs_areas(bom, tmp_path):
     denominators produce it, absent ones omit it. The browser reads the same estimate the
     terminal prints, so a payload without ``areas`` was the reason ``/costs`` had no $/sf
     while ``haus takeoff`` did."""
-    from typehaus.cli.prices import load_prices
+    from typehaus.pricing.prices import load_prices
 
     prices = load_prices(CATLIN)
     assert prices is not None, "the reference house carries prices.toml"
@@ -243,7 +243,7 @@ def test_payload_per_sf_needs_areas(bom, tmp_path):
     # minimal price file rather than catlin's: the reference house drives two allowances
     # off ``space_summary.*``, so calling it without areas is an error (asserted below)
     # rather than a payload with one key fewer.
-    from typehaus.cli.prices import load_prices as _load
+    from typehaus.pricing.prices import load_prices as _load
 
     (tmp_path / "prices.toml").write_text('[framing]\n"2x6" = 1.0\n')
     plain = _load(tmp_path)
@@ -260,7 +260,7 @@ def test_the_reference_house_now_needs_its_areas(bom):
     be found must never quietly become zero. Every production caller passes areas
     (``takeoff/space_summary.estimate_areas``); this pins that a caller who forgets is told,
     rather than handed a house that air-seals for free."""
-    from typehaus.cli.prices import load_prices
+    from typehaus.pricing.prices import load_prices
 
     prices = load_prices(CATLIN)
     assert prices is not None

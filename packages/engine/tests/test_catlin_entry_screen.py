@@ -182,7 +182,7 @@ def test_r311_2_grades_the_purchased_leaf_not_the_rough_opening(catlin_ctx):
 def test_service_door_takeoff_uses_mmi_32in_price(catlin_model_ro):
     from _helpers import CATLIN
 
-    from typehaus.cli.prices import estimate_costs, load_prices
+    from typehaus.pricing.prices import estimate_costs, load_prices
     from typehaus.takeoff.openings import opening_takeoff
 
     rows = [r for r in opening_takeoff(catlin_model_ro) if "D-G-SERVICE" in r["tags"]]

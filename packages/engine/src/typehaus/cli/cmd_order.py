@@ -15,7 +15,7 @@ from typehaus.cli._shared import _resolve_house, app, console, house_files, load
 
 
 def _unit_price(prices: Any, keys: list[str]) -> str:
-    from typehaus.cli.prices import rate_for
+    from typehaus.pricing.prices import rate_for
 
     for key in keys:
         _, price = rate_for(prices, "placeables", key)
@@ -61,7 +61,7 @@ def order(
     """Report a retailer order list: article, packs, and the cabinets that use each item."""
     import json
 
-    from typehaus.cli.price_file import load_prices
+    from typehaus.pricing.price_file import load_prices
     from typehaus.takeoff.order_list import ORDER_COLUMNS, order_list
 
     directory = _resolve_house(house)

@@ -5,7 +5,7 @@ from __future__ import annotations
 from collections.abc import Mapping
 from typing import Any
 
-from typehaus.cli.prices import Prices, estimate_costs
+from typehaus.pricing.prices import Prices, estimate_costs
 from typehaus.takeoff.labels import LabelIndex
 from typehaus.takeoff.product_labels import product_labels
 from typehaus.takeoff.space_summary import estimate_areas

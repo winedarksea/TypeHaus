@@ -247,7 +247,7 @@ def one_finding(plan, check_id: str):
 def work_item(trade, storey="building", rows=(("concrete", "footing"),),
               tags=("FT-B-E2",), depends_on=()):
     """A takeoff ``WorkItem`` with no estimate, for schedule tests."""
-    from typehaus.takeoff.cost_model import ZERO
+    from typehaus.pricing.cost_model import ZERO
     from typehaus.takeoff.tasks import WorkItem
 
     return WorkItem(id=f"id/{trade}/{storey}", slug=f"task/{trade}/{storey}", trade=trade,

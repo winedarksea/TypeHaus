@@ -63,7 +63,7 @@ document  = "notes/sg_lateral_2026-09-14.pdf"
 
 def test_an_absent_file_is_an_empty_register_not_an_error(tmp_path) -> None:
     """A house that has not been to an engineer behaves exactly as it did before this
-    existed — the same contract ``cli/price_file.py`` keeps for an absent prices.toml."""
+    existed — the same contract ``pricing/price_file.py`` keeps for an absent prices.toml."""
     register = load_register(tmp_path)
     assert register.signoffs == ()
     assert register.covering("retaining_wall/W-SG-E2") is None

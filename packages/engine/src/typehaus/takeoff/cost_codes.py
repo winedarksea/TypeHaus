@@ -206,7 +206,7 @@ KEY_PATTERNS: tuple[tuple[str, str, CostCode], ...] = (
     ("allowances", "finish-*", CostCode("4100", "06 20 00", "carpentry")),
 )
 
-#: The default code for every section in ``cli.prices.ESTIMATE_PLANS``.
+#: The default code for every section in ``pricing.prices.ESTIMATE_PLANS``.
 SECTION_CODES: dict[str, CostCode] = {
     "framing": CostCode("2000", "06 11 00", "framing"),
     "sheet_goods": CostCode("2000", "06 16 00", "framing"),

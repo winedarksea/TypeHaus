@@ -48,7 +48,7 @@ function quantity(value: number, unit: string): string {
  * How this row's cost splits, and why it may not split at all.
  *
  * A `merged` figure is an installed price whose material/labour split nobody declared. The
- * engine never divides one (`takeoff/cost_model.py`), and neither does this: it is reported
+ * engine never divides one (`pricing/cost_model.py`), and neither does this: it is reported
  * whole, flagged, so a reader who sees "—" against material understands it as undeclared
  * rather than as zero material.
  */

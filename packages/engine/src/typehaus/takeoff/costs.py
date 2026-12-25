@@ -6,7 +6,7 @@ beside the repo, drifting from the BOM it described. This module is that record,
 the house directory and versioned with the plan:
 
 * **entries** — per-BOM-line state, keyed ``(section, price_key)`` with exactly the join
-  :func:`typehaus.cli.prices.estimate_costs` uses (``ESTIMATE_PLANS``), so a paid check-off
+  :func:`typehaus.pricing.prices.estimate_costs` uses (``ESTIMATE_PLANS``), so a paid check-off
   points at the same row the estimate prices. A key two trades bill files one entry per
   trade, ``"<key>@<trade>"`` (:func:`entry_key`); the BOM view lists such a key once per
   trade and writes that key (``model/engineCosts.ts``), a one-trade key stays bare. A
@@ -42,7 +42,7 @@ try:  # tomllib is stdlib on 3.11+; the engine still supports 3.9
 except ModuleNotFoundError:  # pragma: no cover - exercised on <3.11 only
     import tomli as tomllib  # type: ignore[no-redef]
 
-from typehaus.cli.prices import (
+from typehaus.pricing.prices import (
     ESTIMATE_PLANS,
     EXCLUDED_FROM_TOTAL,
     ZERO,
@@ -351,7 +351,7 @@ def costs_payload(bom: dict, prices: Prices | None, state: CostsState,
 
     ``areas`` is the $/sf denominator pair (``conditioned`` / ``gross``, from
     ``takeoff/space_summary.build_space_summary``), passed straight through to
-    :func:`typehaus.cli.prices.estimate_costs`. Optional because a caller that has no
+    :func:`typehaus.pricing.prices.estimate_costs`. Optional because a caller that has no
     resolved model has no honest denominator, and $/sf against a guessed area is worse
     than no $/sf at all — omitted, never zero.
 

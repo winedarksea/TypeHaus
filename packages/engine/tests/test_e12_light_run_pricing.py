@@ -10,8 +10,8 @@ Those rows are gone; this is what replaced them.
 import pytest
 from _helpers import CATLIN
 
-from typehaus.cli.price_file import _SECTIONS, ALTERNATE_UNITS, load_prices
-from typehaus.cli.prices import ESTIMATE_PLANS, QUALIFIED_KEY_FIELD, estimate_costs
+from typehaus.pricing.price_file import _SECTIONS, ALTERNATE_UNITS, load_prices
+from typehaus.pricing.prices import ESTIMATE_PLANS, QUALIFIED_KEY_FIELD, estimate_costs
 from typehaus.takeoff.bom import bill_of_materials
 from typehaus.takeoff.cost_codes import SECTION_CODES
 

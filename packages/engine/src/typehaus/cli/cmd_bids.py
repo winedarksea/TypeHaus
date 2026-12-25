@@ -27,11 +27,11 @@ def _load(directory: Path, priced: bool) -> tuple[Any, Any, dict[str, Any], dict
                                                    Any]:
     """``(loaded, model, packages, crews, bom)`` — exits 1 on a load/resolve error, 2 when
     ``--priced`` is asked of a house with no prices."""
-    from typehaus.cli.priced import priced_estimate
-    from typehaus.cli.prices import load_prices
     from typehaus.emit.draw.house_layout import index_of
     from typehaus.emit.draw.sheets import build_sheet_index
     from typehaus.preferences import load_preferences
+    from typehaus.pricing.priced import priced_estimate
+    from typehaus.pricing.prices import load_prices
     from typehaus.takeoff.bid_package import build_bid_packages
     from typehaus.takeoff.bom import bill_of_materials
     from typehaus.takeoff.crews import crews_for

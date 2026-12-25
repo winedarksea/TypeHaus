@@ -42,7 +42,7 @@ def _model(procurement: str):
 
 
 def test_purchased_shelves_make_one_order_with_waste_cuts_and_product_label() -> None:
-    from typehaus.cli.prices import PriceRange, Prices, estimate_costs
+    from typehaus.pricing.prices import PriceRange, Prices, estimate_costs
     from typehaus.takeoff.shelving import shelving_takeoff
 
     rows = shelving_takeoff(_model("purchased_separately"))

@@ -16,8 +16,8 @@ import csv
 
 import pytest
 
-from typehaus.cli.prices import estimate_costs, load_prices
 from typehaus.emit.csv_writer import NEWLINE, escape, format_field, render_rows, write_csv
+from typehaus.pricing.prices import estimate_costs, load_prices
 from typehaus.takeoff.costs import CostEntry, CostsState
 from typehaus.takeoff.estimate_csv import ESTIMATE_COLUMNS, estimate_rows
 

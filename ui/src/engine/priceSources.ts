@@ -1,4 +1,4 @@
-// Where prices came from, as `/costs` sends it (cli/price_file.py, takeoff/price_provenance.py).
+// Where prices came from, as `/costs` sends it (pricing/price_file.py, pricing/price_provenance.py).
 // All of it is absent for a house with no price sheets.
 
 import type { EnginePriceRange } from "./EngineClient";

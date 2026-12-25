@@ -31,7 +31,7 @@ from pathlib import Path
 from typing import TYPE_CHECKING, Any
 
 if TYPE_CHECKING:
-    from typehaus.cli.price_sheets import PriceBook
+    from typehaus.pricing.price_sheets import PriceBook
 
 try:  # tomllib is stdlib on 3.11+; the engine still supports 3.9
     import tomllib
@@ -170,7 +170,7 @@ BASES = (MATERIAL, LABOUR, INSTALLED)
 #:
 #: Splitting the solid taxonomy to fix that is not available: ``ResolvedSolid.category`` is read
 #: by a dozen checks and printed in the 3D Inspector, so it is a *label*, not a price axis (the
-#: same constraint that produced :data:`~typehaus.cli.prices.QUALIFIED_KEY_FIELD`). So the price
+#: same constraint that produced :data:`~typehaus.pricing.prices.QUALIFIED_KEY_FIELD`). So the price
 #: row names its own unit instead, and the engine reads a different field of the same row.
 #:
 #: Only fields the BOM row already carries are offered — this converts nothing and derives
@@ -207,7 +207,7 @@ ALTERNATE_UNITS: dict[str, dict[str, str]] = {
 
 @dataclass(frozen=True)
 class PriceSource:
-    """Where one price came from: a row of a dated sheet (``cli/price_sheets.py``)."""
+    """Where one price came from: a row of a dated sheet (``pricing/price_sheets.py``)."""
 
     sheet: str
     #: The file as the house names it, e.g. ``prices/2026-08-20-lumber.toml``.
@@ -259,7 +259,7 @@ class UnitPrice(PriceRange):
     #: [allowances]. That matters because the two facts an allowance carries are separable:
     #: "nobody has quoted this scope" (still true, so it stays an allowance with an allowance's
     #: range and an allowance's cost code) and "the model cannot measure it" (no longer true).
-    #: Grammar and resolution live in :func:`typehaus.cli.prices._resolve_driver`.
+    #: Grammar and resolution live in :func:`typehaus.pricing.prices._resolve_driver`.
     driver: str | None = None
     #: Where the number came from; empty for a house that keeps no price sheets.
     sources: tuple[PriceSource, ...] = ()
@@ -570,7 +570,7 @@ def _unit(section: str, key: str, raw: object, path: Path, driven: bool = False)
 
 
 #: The one section a ``driver =`` may appear in. Every other section already has a BOM join
-#: authored in :data:`~typehaus.cli.prices.ESTIMATE_PLANS` — a second, per-row quantity source
+#: authored in :data:`~typehaus.pricing.prices.ESTIMATE_PLANS` — a second, per-row quantity source
 #: there would silently override it, and two ways to reach the same quantity is one too many.
 DRIVER_SECTION = "allowances"
 
@@ -827,7 +827,7 @@ def load_prices(house_dir: Path) -> Prices | None:
     A *malformed* file raises ``ValueError`` with the offending key — a mistyped price must
     never be silently priced at zero.
     """
-    from typehaus.cli.price_sheets import apply_book, book_basis, read_book
+    from typehaus.pricing.price_sheets import apply_book, book_basis, read_book
 
     path = Path(house_dir) / PRICES_FILENAME
     data = tomllib.loads(path.read_text()) if path.exists() else {}

@@ -1,6 +1,6 @@
 """The planting list: plants by type, trellis posts by the piece, wire by the foot.
 
-Deliberately UNPRICED: no plan in ``cli/prices.ESTIMATE_PLANS`` reads it and it is not an
+Deliberately UNPRICED: no plan in ``pricing/prices.ESTIMATE_PLANS`` reads it and it is not an
 ``UNPRICED_VIEWS`` entry, so every row surfaces in the estimate's ``unpriced`` list — which
 is what an illustrative planting plan should say about itself.
 """

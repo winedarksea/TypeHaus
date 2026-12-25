@@ -154,7 +154,7 @@ def bill_of_materials(
         # invisible component of the ``[concrete]`` and ``[wall_structure]`` $/cy rates —
         # roughly five tons of it, ordered by nobody. See ``takeoff/reinforcement.py``, and
         # note that a rate still declaring itself rebar-INCLUSIVE against a non-empty
-        # section here is a hard error in ``cli/price_file.py``: that is the double-billing
+        # section here is a hard error in ``pricing/price_file.py``: that is the double-billing
         # guard, and it is enforced rather than remembered.
         "reinforcement": reinforcement_takeoff(model),
         "floor_heat": floor_heat_takeoff(model),
