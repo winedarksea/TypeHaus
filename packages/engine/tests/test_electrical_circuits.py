@@ -12,7 +12,7 @@ from typehaus.model import (BackupTier, Building, Circuit, DeviceKind, Electrica
                             Library, PlanModel, Project, Service, ServicePort, Site, Storey, m, pt)
 from typehaus.resolve import resolve
 from typehaus.source import load_plan
-from _helpers import CATLIN as CATLIN_DIR
+from _helpers import CATLIN as CATLIN_DIR, findings_of
 from _electrical_helpers import room_plan as _room_plan
 
 
@@ -29,8 +29,7 @@ def _plan(circuits=(), devices=(), types=()):
 def _findings(plan, check_id):
     model, findings = resolve(plan)
     assert not [f for f in findings if f.severity.value == "error"]
-    report = run_from_model(model, [], tier=Tier.ADVISORY, only=check_id)
-    return [f for f in report.findings if f.check_id == check_id]
+    return findings_of(model, check_id)
 
 
 _PANEL = ElectricalDevice(tag="ED-M-PANEL", kind=DeviceKind.PANEL, position=pt(m(0), m(0)))

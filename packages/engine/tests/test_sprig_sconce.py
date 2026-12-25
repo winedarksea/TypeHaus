@@ -1,7 +1,7 @@
 """The selected Sprig retains its published silhouette and usable export solids."""
 
 import pytest
-import trimesh
+from _helpers import assert_closed_parts
 
 from typehaus.model.placeable_symbols import model_parts
 
@@ -25,11 +25,4 @@ def test_sprig_has_round_canopy_five_inch_head_and_downward_lens():
 
 
 def test_sprig_meshes_are_closed_with_consistent_outward_normals():
-    for part in model_parts("sconce-wac-sprig", 4.375 * INCH, 9.875 * INCH, 8 * INCH):
-        if "mesh" not in part:
-            continue
-        mesh = trimesh.Trimesh(vertices=part["mesh"]["positions"],
-                               faces=part["mesh"]["triangles"])
-        assert mesh.is_watertight
-        assert mesh.is_winding_consistent
-        assert mesh.volume > 0
+    assert_closed_parts(model_parts("sconce-wac-sprig", 4.375 * INCH, 9.875 * INCH, 8 * INCH))

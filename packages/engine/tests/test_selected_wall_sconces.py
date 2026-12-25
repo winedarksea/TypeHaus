@@ -2,6 +2,7 @@
 
 import pytest
 import trimesh
+from _helpers import assert_closed_parts
 
 from typehaus.model.placeable_symbols import model_parts, plan_symbol_strokes
 
@@ -22,14 +23,7 @@ def _parts(symbol, size):
 
 @pytest.mark.parametrize("symbol,size", PRODUCTS)
 def test_sconce_meshes_have_closed_outward_surfaces(symbol, size):
-    for part in _parts(symbol, size):
-        if "mesh" not in part:
-            continue
-        mesh = trimesh.Trimesh(vertices=part["mesh"]["positions"],
-                               faces=part["mesh"]["triangles"])
-        assert mesh.is_watertight
-        assert mesh.is_winding_consistent
-        assert mesh.volume > 0
+    assert_closed_parts(_parts(symbol, size))
 
 
 def test_roland_has_two_broad_diffusers_and_a_center_belt():

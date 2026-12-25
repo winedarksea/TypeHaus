@@ -11,6 +11,7 @@ system rather than as a naming convention.
 from __future__ import annotations
 
 import pytest
+from _helpers import ifc_members
 
 from typehaus.emit.trades import DRAINAGE_CATEGORIES
 
@@ -33,15 +34,9 @@ def _system(f):
     return systems[0]
 
 
-def _members(f, system) -> list:
-    return [member for rel in f.by_type("IfcRelAssignsToGroup")
-            if rel.RelatingGroup == system
-            for member in rel.RelatedObjects]
-
-
 def test_one_stormwater_system_owns_every_drainage_element(catlin_model_ro, catlin_ifc):
     system = _system(catlin_ifc)
-    member_names = {member.Name for member in _members(catlin_ifc, system)}
+    member_names = {member.Name for member in ifc_members(catlin_ifc, system)}
     expected = {solid.tag for solid in _drainage_solids(catlin_model_ro)}
     assert expected, "fixture regression: the Catlin house lost its drainage"
     assert expected <= member_names, sorted(expected - member_names)

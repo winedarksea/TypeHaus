@@ -9,7 +9,7 @@ from __future__ import annotations
 
 from types import SimpleNamespace
 
-from test_floor_extra_line import _joist_count, _joists
+from _floor_opening_fixtures import joist_count, joists
 
 from typehaus.checks.structural.interference import member_interference
 from typehaus.hardware.config import UpliftTieRules
@@ -71,7 +71,7 @@ def _model(moves=(), strongbacks=(), member="2x8", **panels):
 
 
 def _line(model, key):
-    (member,) = [m for m in _joists(model) if m.child_key == f"joist-0-{key}-0"]
+    (member,) = [m for m in joists(model) if m.child_key == f"joist-0-{key}-0"]
     return member.p0[0] / inch(1).meters
 
 
@@ -87,7 +87,7 @@ def test_a_moved_line_keeps_its_key_tie_and_bill():
     assert abs(_line(model, "005") - 80.0) < 1e-6  # neighbours untouched
     rules = UpliftTieRules()
     assert len(bearing_connections(model, rules)) == len(bearing_connections(base, rules))
-    assert _joist_count(model) == _joist_count(base)
+    assert joist_count(model) == joist_count(base)
 
 
 def test_a_station_matching_no_line_is_refused():
@@ -95,7 +95,7 @@ def test_a_station_matching_no_line_is_refused():
     model, findings = _model([(inch(97), inch(99))])
     (refusal,) = _refusals(findings)
     assert "matches no laid joist line" in refusal.message
-    assert {m.p0 for m in _joists(model)} == {m.p0 for m in _joists(base)}
+    assert {m.p0 for m in joists(model)} == {m.p0 for m in joists(base)}
 
 
 def test_a_move_within_6_inches_of_a_neighbour_is_refused():
@@ -123,7 +123,7 @@ def test_a_strongback_threads_one_web_opening_and_skips_its_cut_bay():
     # Panel points every 24" either side of mid-span, a bottom node at mid-span: a pocket on
     # the bottom chord (apex up) is centred 12" off mid-span, the node itself is a web.
     base, _ = truss()
-    joist = next(m for m in _joists(base) if m.category == "joist")
+    joist = next(m for m in joists(base) if m.category == "joist")
     pocket = next(o for o in joist.web.openings
                   if o.kind == "D" and min(z for _u, z in o.ring) < inch(1.6).meters)
     mid = joist.length_m / 2

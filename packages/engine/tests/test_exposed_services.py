@@ -20,11 +20,9 @@ from __future__ import annotations
 import dataclasses
 
 import pytest
-from _helpers import failed_findings
+from _helpers import failed_findings, findings_of
 from pydantic import ValidationError
 
-from typehaus.checks import run_from_model
-from typehaus.checks.registry import Tier
 from typehaus.findings import Result
 from typehaus.model import Occupancy, ft, pt
 from typehaus.model.spatial import Room
@@ -32,11 +30,6 @@ from typehaus.model.spatial import Room
 CID = "mep.run_in_finished_volume"
 _ROOM = "RM-B-PLAY-N"
 _REASON = "owner accepts exposed services in the basement: this ceiling is left open"
-
-
-def _findings(model):
-    return [f for f in run_from_model(model, [], tier=Tier.ADVISORY, only=CID).findings
-            if f.check_id == CID]
 
 
 def _declare(model, room_tag: str, reason: str = _REASON):
@@ -97,7 +90,7 @@ def test_the_default_changes_nothing(catlin_model_ro) -> None:
     house that says nothing is graded against its finished ceiling as before."""
     undeclared = [r.tag for r in catlin_model_ro.rooms if r.exposed_services is None]
     assert len(undeclared) > 30
-    assert not failed_findings(_findings(catlin_model_ro))
+    assert not failed_findings(findings_of(catlin_model_ro, CID))
 
 
 # --- what it does to the finding ------------------------------------------------------------
@@ -111,11 +104,11 @@ def test_it_turns_a_fail_into_a_pass_that_quotes_the_reason(catlin_model) -> Non
     check folds to UNKNOWN and says nothing a reviewer can weigh.
     """
     exposed_run = _run_across(catlin_model, _ROOM, below_ceiling_in=10.0)
-    fails = [f for f in _findings(exposed_run)
+    fails = [f for f in findings_of(exposed_run, CID)
              if f.result is Result.FAIL and f.element_tags[1] == _ROOM]
     assert fails, "the regression did not reproduce — no run hangs in the room"
 
-    declared = _findings(_declare(exposed_run, _ROOM))
+    declared = findings_of(_declare(exposed_run, _ROOM), CID)
     assert not failed_findings(declared), [f.message for f in declared]
     passes = [f for f in declared if f.result is Result.PASS and _ROOM in f.element_tags]
     assert len(passes) == 1, [f.message for f in declared]
@@ -135,13 +128,13 @@ def test_exposed_is_not_ungraded(catlin_model) -> None:
     hazard along with the cosmetic one.
     """
     low = _declare(_run_across(catlin_model, _ROOM, above_floor_in=60.0), _ROOM)
-    fails = failed_findings(_findings(low))
-    assert len(fails) == 1, [f.message for f in _findings(low)]
+    fails = failed_findings(findings_of(low, CID))
+    assert len(fails) == 1, [f.message for f in findings_of(low, CID)]
     assert "headroom line" in fails[0].message
     assert "6'-8\"" in fails[0].message
     assert fails[0].element_tags == ("PR-B-MAIN-DRAIN", _ROOM)
     # And the room gets no PASS while it holds a headroom finding: one room, one verdict.
-    assert not [f for f in _findings(low)
+    assert not [f for f in findings_of(low, CID)
                 if f.result is Result.PASS and _ROOM in f.element_tags]
 
 
@@ -150,7 +143,7 @@ def test_a_declaration_that_grades_nothing_says_so(catlin_model) -> None:
     nothing and must not be reported as though it had. UNKNOWN, naming the room — the
     tri-state contract's own rule, and the way an author finds out the sentence they wrote
     is decorative."""
-    declared = _findings(_declare(catlin_model, "RM-B-ESS"))
+    declared = findings_of(_declare(catlin_model, "RM-B-ESS"), CID)
     unknowns = [f for f in declared
                 if f.result is Result.UNKNOWN and "RM-B-ESS" in f.element_tags]
     assert len(unknowns) == 1, [f.message for f in declared]
@@ -176,7 +169,7 @@ def test_catlin_declares_its_two_rooms(catlin_model_ro) -> None:
     The suite's declaration went on 2026-11-16: its branch ends in W-S-C2B behind the
     grille, so nothing hangs in the room and the room gets no PASS from this check.
     """
-    passes = {f.element_tags[0]: f.message for f in _findings(catlin_model_ro)
+    passes = {f.element_tags[0]: f.message for f in findings_of(catlin_model_ro, CID)
               if f.result is Result.PASS and f.element_tags}
     assert "exposed services in the basement" in passes["RM-B-GYM"]
     assert "PR-B-COND" in passes["RM-B-GYM"]

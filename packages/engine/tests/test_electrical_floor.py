@@ -3,10 +3,10 @@
 from dataclasses import replace
 
 import pytest
+from _helpers import findings_of
 from shapely.affinity import translate
 from shapely.geometry import Polygon
 
-from typehaus.checks import run_from_model
 from typehaus.emit.draw.electricalplan import build_electrical_plan
 from typehaus.emit.draw.scene import Text
 from typehaus.model import ElectricalDevice, Mount, MountKind, PlanModel, Storey, ft, inch, pt
@@ -17,10 +17,6 @@ from typehaus.takeoff.placeables import placeables_takeoff
 OUTLET = "ED-M-LIVING-FLOOR-RC1"
 LISTING_CHECK = "code.E3905_7_floor_boxes"
 FRAMING_CHECK = "electrical.floor_box_framing"
-
-
-def _findings(model, check_id):
-    return run_from_model(model, [], only=check_id).findings
 
 
 @pytest.mark.catlin
@@ -43,10 +39,10 @@ def test_coffee_table_floor_box_placement_and_circuit(catlin_model_ro):
     assert takeoff["count"] == 1
     assert takeoff["tags"] == [OUTLET]
     assert any(f.result.value == "pass" and OUTLET in f.element_tags
-               for f in _findings(model, LISTING_CHECK))
+               for f in findings_of(model, LISTING_CHECK))
     for cid in (FRAMING_CHECK, "electrical.circuit_refs",
                 "code.E3902_16_afci", "code.E3902_gfci_locations"):
-        assert not [f for f in _findings(model, cid) if f.result.value in {"fail", "unknown"}]
+        assert not [f for f in findings_of(model, cid) if f.result.value in {"fail", "unknown"}]
     labels = [node.content for node in build_electrical_plan(model, "main").nodes
               if isinstance(node, Text)]
     assert "FLOOR BOX / CKT-RC-MAIN" in labels
@@ -58,7 +54,7 @@ def test_floor_box_cannot_use_an_ordinary_wall_receptacle_type(catlin_model_ro):
     plan = model.plan.with_elements("main", tuple(
         item.model_copy(update={"type_ref": "ED-T-RECEPTACLE"}) if item.tag == OUTLET else item
         for item in elements))
-    findings = _findings(replace(model, plan=plan), LISTING_CHECK)
+    findings = findings_of(replace(model, plan=plan), LISTING_CHECK)
     assert any(f.result.value == "unknown" and OUTLET in f.element_tags for f in findings)
 
 
@@ -105,7 +101,7 @@ def test_floor_box_cannot_intersect_a_joist(catlin_model_ro):
                                     .exterior.coords)[:-1])
     copy = replace(model, canvas_objects=[moved if item.tag == OUTLET else item
                                          for item in model.canvas_objects])
-    findings = _findings(copy, FRAMING_CHECK)
+    findings = findings_of(copy, FRAMING_CHECK)
     assert any(f.result.value == "fail" and "joist-0-005" in f.message for f in findings)
 
 
@@ -115,7 +111,7 @@ def test_floor_box_loses_afci_when_its_breaker_loses_protection(catlin_model_ro)
                      for c in model.plan.library.circuits)
     library = model.plan.library.model_copy(update={"circuits": circuits})
     plan = model.plan.model_copy(update={"library": library})
-    findings = _findings(replace(model, plan=plan), "code.E3902_16_afci")
+    findings = findings_of(replace(model, plan=plan), "code.E3902_16_afci")
     assert any(f.result.value == "fail" and "CKT-RC-MAIN" in f.element_tags for f in findings)
 
 

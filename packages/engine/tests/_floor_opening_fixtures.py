@@ -78,3 +78,14 @@ def _deck(**fields):
     assert not [f for f in findings if f.severity.value == "error"], findings
     return model, {member.child_key: member for member in model.floors[0].members}
 
+
+def joists(model):
+    return [m for m in model.floors[0].members if m.category == "joist"]
+
+
+def joist_count(model):
+    """2x8 joists as billed."""
+    from typehaus.takeoff.framing import framing_takeoff
+
+    return sum(row["pieces"] for row in framing_takeoff(model)
+               if row["category"] == "joist" and row["profile"] == "2x8")

@@ -9,9 +9,8 @@ from __future__ import annotations
 from pathlib import Path
 
 import pytest
+from _helpers import findings_of
 
-from typehaus.checks import run_from_model
-from typehaus.checks.registry import Tier
 from typehaus.diff import build_report
 from typehaus.diff.ifc_adapter import baseline_elems, external_elems
 from typehaus.model import (
@@ -58,11 +57,6 @@ def _plan(duct_ref: str = "DU-1") -> PlanModel:
     )
 
 
-def _findings(model, check_id: str):
-    report = run_from_model(model, [], tier=Tier.INTEGRITY, only=check_id)
-    return [f for f in report.findings if f.check_id == check_id]
-
-
 def test_fan_emits_as_ifc_fan_and_reads_back_unchanged(tmp_path: Path):
     ifcopenshell = pytest.importorskip("ifcopenshell")
     from typehaus.emit.ifc.emitter import emit_ifc
@@ -84,15 +78,15 @@ def test_fan_is_inferred_from_its_product_words():
 
 def test_a_fan_driven_transfer_run_lands_at_both_ends():
     model, _ = resolve(_plan())
-    found = {f.message: f.result.value for f in _findings(model, "mep.duct_connectivity")}
+    found = {f.message: f.result.value for f in findings_of(model, "mep.duct_connectivity")}
     assert "fail" not in found.values(), found
     assert any("DU-1 start lands on EQ-FAN" in message for message in found)
 
 
 def test_a_transfer_grille_naming_a_run_is_validated():
     model, _ = resolve(_plan())
-    assert {f.result.value for f in _findings(model, "integrity.register_duct_ref")} == {"pass"}
+    assert {f.result.value for f in findings_of(model, "integrity.register_duct_ref")} == {"pass"}
     model, _ = resolve(_plan(duct_ref="DU-TYPO"))
-    failed = [f for f in _findings(model, "integrity.register_duct_ref")
+    failed = [f for f in findings_of(model, "integrity.register_duct_ref")
               if f.result.value == "fail"]
     assert [f.element_tags for f in failed] == [("REG-OUT",)]
