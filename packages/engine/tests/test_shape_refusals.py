@@ -1,11 +1,12 @@
-"""Shapes the engine would frame wrongly are refused: a notched floor, two roofs crossing."""
+"""Shapes the engine would frame wrongly are refused: a notched floor, two roofs crossing,
+and a garage's fire board drawn off the face it lines."""
 
 from __future__ import annotations
 
 import pytest
-from _box_plan import box_floor, box_plan, box_roof
+from _box_plan import STUD_WALL, box_floor, box_library, box_plan, box_roof, box_shell, box_storey
 
-from typehaus.model import Node, Wall, ft, pt
+from typehaus.model import Assembly, Layer, LayerFunction, Node, Wall, ft, inch, pt
 from typehaus.resolve import resolve
 
 #: 20' x 14' with its 10' x 6' north-east corner missing.
@@ -49,3 +50,24 @@ def test_two_roofs_that_run_through_each_other_are_refused(ridge, crosses):
                      bearing_refs=("W-2", "W-4") if ridge == "y" else ("W-1", "W-3"))
     found = _found(box_plan(box_roof(), other), "integrity.roof_crossing")
     assert [f.element_tags for f in found] == ([("RF", "RF-2")] if crosses else [])
+
+
+@pytest.mark.parametrize("x, move", [
+    (240, "+3.0000 in along x"),  # on the house wall's own line, the natural first try
+    (243, None),                  # 2 3/4" to the stud face, half the 1/2" board
+    (244, "-1.0000 in along x"),
+])
+def test_a_garage_board_off_the_wall_it_lines_is_told_where_to_go(x, move):
+    board = Assembly(tag="BOARD", role="lining", layers=(Layer(
+        name="gwb", material_ref="wood", thickness=inch(0.5), function=LayerFunction.FINISH),))
+    nodes, walls = box_shell(x=inch(x), key="1", prefix="G", each={"W-G4": {"assembly": "BOARD"}})
+    upper_nodes, upper = box_shell(key="2", prefix="U")
+    plan = box_plan(library=box_library(assemblies=(STUD_WALL, board)))
+    plan = plan.model_copy(update={"storeys": (
+        *plan.storeys, box_storey("garage"), box_storey("upper", ft(10)))})
+    plan = plan.with_elements("garage", (*nodes, *walls)).with_elements(
+        "upper", (*upper_nodes, *upper))
+    found = _found(plan, "integrity.lining_line")
+    assert [f.element_tags for f in found] == ([("W-G4", "W-2")] if move else [])
+    assert all(move in f.fix_hint for f in found)
+    assert not _found(plan, "integrity.stack_ambiguous")

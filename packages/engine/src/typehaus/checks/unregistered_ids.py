@@ -29,6 +29,7 @@ RESOLVE_IDS = frozenset("""
     integrity.invalid_wall_attachment integrity.junction_fallback integrity.junction_polygon
     integrity.label_standard integrity.led_standard integrity.lineset_standard
     integrity.light_run_host integrity.light_run_path integrity.light_run_type
+    integrity.lining_line
     integrity.member_shorter_than_minimum integrity.millwork_board_ref
     integrity.millwork_board_stock integrity.millwork_standard integrity.opening_hand
     integrity.opening_node integrity.orphan_opening integrity.orphan_wall_attachment

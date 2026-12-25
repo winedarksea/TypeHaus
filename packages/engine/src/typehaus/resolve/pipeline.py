@@ -318,8 +318,9 @@ def resolve(plan: PlanModel) -> tuple[ResolvedModel, list[Finding]]:
         from typehaus.resolve.tee_interrupt import resolve_tee_interruptions
 
         resolve_tee_interruptions(plan, model)
-        from typehaus.resolve.lining_openings import resolve_lining_openings
+        from typehaus.resolve.lining_openings import lining_line_findings, resolve_lining_openings
 
+        findings.extend(lining_line_findings(plan, model))
         resolve_lining_openings(plan, model)  # a garage's board, holed at the house door
     with _stage("tub_enclosures"):
         from typehaus.resolve.tub_enclosures import resolve_tub_enclosures

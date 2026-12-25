@@ -99,6 +99,12 @@ A `FloorSystem` is one rectangle: give each arm its own, with its own `outline`.
 through each other, since only a `Dormer` derives valleys: put one roof over both arms, or stop
 the lower roof at a taller wall. The build names a floor or a pair of roofs that breaks either rule.
 
+### A garage's fire board
+
+The gypsum on the house wall an attached garage stands against is a `Wall` of its own, on the garage
+storey. Its nodes, and the garage walls that end on it, lie past the house wall's sheathing by the
+board's thickness. Draw it anywhere near and the build says how far to move it.
+
 ## 5. Preferences
 
 Leave out a key to take the default. A misspelled key is an error.
