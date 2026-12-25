@@ -53,7 +53,7 @@ def _vent_ctx(monkeypatch, appliance_type, kind, at_in, opening_in, intake=None,
               library=NS(equipment_types=(appliance_type,),
                          register_types=(NS(tag="REG-T-OA", makeup_air=makeup),)),
               project=NS(site=NS(grade=ft(0))))
-    model = NS(canvas_objects=canvas, ducts=ducts)
+    model = NS(canvas_objects=canvas, ducts=ducts, rooms=())
     return NS(plan=plan, model=model,
               preferences=NS(mep=NS(vent_terminal_above_grade_in=24.0)))
 

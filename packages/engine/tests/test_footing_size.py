@@ -68,5 +68,6 @@ def test_the_soils_reports_word_on_expansion_closes_the_line_or_keeps_it(expansi
     _, *open_items = footing_size(check_context(plan, resolved(plan)))
     assert [f.result for f in open_items] == expected
     assert all("report finds this soil expansive" in f.message for f in open_items)
+    assert all("designed" in f.fix_hint for f in open_items)
     with pytest.raises(ValueError, match="geotechnical"):
         SoilBasis(expansive=expansive)
