@@ -14,13 +14,9 @@ from typehaus.checks._authoring import by_result
 from typehaus.checks.registry import CheckContext, Tier, check
 from typehaus.findings import Finding, Result
 from typehaus.model.enums import Occupancy, Service
+from typehaus.model.fixture_class import BATHING, LAUNDRY_MACHINES, SINKS, FixtureClass
 from typehaus.model.nec import NEC, cite
-from typehaus.model.placeable_symbols.appliance_roles import LAUNDRY_SYMBOLS
-from typehaus.model.placeable_symbols.fixture_roles import (
-    BATHING_ROLES,
-    FixtureRole,
-    fixture_role,
-)
+from typehaus.model.placeable_symbols.symbol_classes import fixture_class, types_classed
 from typehaus.resolve.placeables import placed_xy
 from typehaus.resolve.room_lookup import axis_polygon, axis_ring
 
@@ -365,10 +361,10 @@ def _fixture_reach_kind(fixture_type: Any) -> str | None:
     """
     if getattr(fixture_type, "basin", None):
         return "sink"
-    role = fixture_role(fixture_type)
-    if role in BATHING_ROLES:
+    kind = fixture_class(fixture_type)
+    if kind in BATHING:
         return "bathing"
-    return None if role is FixtureRole.OTHER else "sink"
+    return "sink" if kind in (None, FixtureClass.LAVATORY, *SINKS) else None
 
 
 def _sink_points(ctx: CheckContext) -> dict[str, list]:
@@ -451,10 +447,9 @@ def afci_branch_circuits(ctx: CheckContext) -> list[Finding]:
         if len(axis_ring(room)) >= 3:
             rooms.setdefault(room.storey, []).append((room, axis_polygon(room)))
     by_tag = {room.tag: room for room in ctx.model.rooms}
-    appliance_types = getattr(ctx.plan.library, "appliance_types", ())
-    symbols = {t.tag: getattr(t, "plan_symbol", None) for t in appliance_types}
+    machines = types_classed(ctx.plan.library, LAUNDRY_MACHINES)
     laundry = {obj.room for obj in ctx.model.canvas_objects if obj.kind == "Appliance"
-               and symbols.get(obj.type_ref or "") in LAUNDRY_SYMBOLS}
+               and obj.type_ref in machines}
 
     # Which rooms each circuit reaches, via every consumer that names it.
     served: dict[str, set[str]] = {}

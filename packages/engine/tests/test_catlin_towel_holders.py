@@ -8,7 +8,9 @@ from shapely.geometry import Point, Polygon
 
 from typehaus.checks.advisory.backing import floating_band_ends, wall_backing_present
 from typehaus.checks.advisory.backing_fixings import wall_fixing_support
+from typehaus.model.fixture_class import SHOWERS
 from typehaus.model.placeable_symbols import place_local
+from typehaus.model.placeable_symbols.symbol_classes import fixture_class
 from typehaus.quantities import M_PER_IN as IN
 from typehaus.resolve.framing.backing_panels import backing_bands
 from typehaus.resolve.framing.footprint import member_footprint
@@ -88,7 +90,7 @@ def test_each_sink_and_shower_has_reachable_selected_hardware(catlin_plan, catli
     bathroom_showers = {
         o.tag for o in model.canvas_objects
         if o.kind == "Fixture" and o.room in bathroom_rooms
-        and fixture_types[o.type_ref].plan_symbol in {"shower", "tub-shower", "shower-neo-angle"}
+        and fixture_class(fixture_types[o.type_ref]) in SHOWERS
     }
     assert bathroom_showers == set(SHOWER_HOLDERS)
     for sink_tag, holder_tag in SINK_HOLDERS.items():

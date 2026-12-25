@@ -1,14 +1,10 @@
 """Attach purchased hose devices after their host fixtures have physical placements."""
 
 from typehaus.findings import Finding, element_error
+from typehaus.library.symbols.yard_hydrant import vacuum_breaker_parts
 from typehaus.model.enums import PipeAccessoryKind
 from typehaus.model.mep import PipeAccessory
 from typehaus.model.placeable_symbols import place_local
-from typehaus.model.placeable_symbols._yard_hydrant import hose_outlet, vacuum_breaker_parts
-from typehaus.model.placeable_symbols._yard_hydrant_config import (
-    VACUUM_BREAKER_PRODUCT,
-    YARD_HYDRANT_SYMBOL,
-)
 from typehaus.resolve.geometry_ir import GMesh
 from typehaus.resolve.model import ResolvedModel, ResolvedPipeAccessory, ResolvedSolid
 
@@ -30,9 +26,8 @@ def resolve_fixture_accessory(model: ResolvedModel, accessory: PipeAccessory,
 
     if accessory.position is not None or accessory.elevation is not None:
         return error("fixture_ref replaces authored position/elevation")
-    if (accessory.kind != PipeAccessoryKind.VACUUM_BREAKER
-            or accessory.product_ref != VACUUM_BREAKER_PRODUCT):
-        return error(f"hose_outlet attachment requires vacuum_breaker / {VACUUM_BREAKER_PRODUCT}")
+    if accessory.kind != PipeAccessoryKind.VACUUM_BREAKER:
+        return error("only a vacuum_breaker attaches to a hose outlet")
     host_pipe = next((p for p in model.pipe_runs if p.tag == accessory.pipe_ref), None)
     if host_pipe is None:
         return error(f"pipe_ref={accessory.pipe_ref!r} is not a resolved supply run")
@@ -41,11 +36,11 @@ def resolve_fixture_accessory(model: ResolvedModel, accessory: PipeAccessory,
     if fixture is None:
         return error(f"fixture_ref={accessory.fixture_ref!r} is not a resolved fixture")
     product = next((p for p in model.plan.library.fixture_types if p.tag == fixture.type_ref), None)
-    if product is None or product.plan_symbol != YARD_HYDRANT_SYMBOL:
-        return error(f"fixture {fixture.tag} has no supported hose_outlet")
+    if product is None or product.hose_outlet is None:
+        return error(f"fixture {fixture.tag}'s type states no hose_outlet")
     if fixture.tag not in host_pipe.serves:
         return error(f"pipe_ref={host_pipe.tag!r} does not serve fixture {fixture.tag}")
-    origin, direction = hose_outlet(product.height.meters, product.footprint[1].meters)
+    origin = tuple(v.meters for v in product.hose_outlet)
     (cx, cy), = place_local([origin[:2]], fixture.position, fixture.rotation_degrees)
     z = fixture.body_z0_m + origin[2]
     positions, triangles, normals = [], [], []
@@ -70,7 +65,8 @@ def resolve_fixture_accessory(model: ResolvedModel, accessory: PipeAccessory,
         accessible=accessory.accessible, room=accessory.room or fixture.room,
         wall_ref=accessory.wall_ref, model=accessory.model,
         install_parts=tuple(accessory.install_parts),
-        fixture_ref=fixture.tag, product_ref=accessory.product_ref, direction=direction))
+        fixture_ref=fixture.tag, product_ref=accessory.product_ref,
+        direction=(0.0, 0.0, -1.0)))
     model.solids.append(ResolvedSolid(
         uid=accessory.uid, tag=accessory.tag, storey=storey_tag, category=accessory.kind.value,
         outline=((x0, y0), (x1, y0), (x1, y1), (x0, y1)), z0_m=z0, z1_m=z1,

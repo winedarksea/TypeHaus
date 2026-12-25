@@ -800,6 +800,8 @@ export interface CanvasObjectType {
   plan_svg?: string | null;
   model_glb?: string | null;
   model_primitive?: string | null;
+  /** The house image on a hanging's `tapestry` part; absent draws its flat colour. */
+  artwork?: string | null;
   // Generated plan glyph + boxy massing for types with no imported asset. Both are in the
   // type's local frame (origin at the footprint centre, +y toward the object's back, z=0 at
   // its base); the engine owns the geometry, the UI only places and draws it.

@@ -15,7 +15,8 @@ from typehaus.checks.mep.plumbing_common import _advisory_fail
 from typehaus.checks.registry import CheckContext, Tier, check
 from typehaus.findings import Finding
 from typehaus.model.enums import PipeAccessoryKind, PipeSystem, Service
-from typehaus.model.placeable_symbols._yard_hydrant_config import HYDRANT_SYMBOLS
+from typehaus.model.fixture_class import HYDRANTS
+from typehaus.model.placeable_symbols.symbol_classes import fixture_class
 from typehaus.quantities import M_PER_IN
 from typehaus.resolve.finished_area import storey_below_grade
 from typehaus.resolve.slab_clip import floor_outline
@@ -64,7 +65,7 @@ def hydrant_freeze_depth(ctx: CheckContext) -> list[Finding]:
         if element.element_kind == "Fixture"
         and (types.get(element.type_ref) is not None
              and Service.WATER_COLD in types[element.type_ref].needs
-             and (types[element.type_ref].plan_symbol in HYDRANT_SYMBOLS))
+             and fixture_class(types[element.type_ref]) in HYDRANTS)
     ]
     if not hydrants:
         return []

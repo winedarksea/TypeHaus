@@ -87,10 +87,17 @@ def canvas_object_types(plan: PlanModel, *,
                     item.model_representation.primitive
                     if getattr(item, "model_representation", None) is not None else None),
                 "body_color": _face_color(item, materials),
+                **_artwork(item),
                 **_symbol_geometry(item, footprint, wood_material(item, materials), materials,
                                    with_parts=parts_for is None or item.tag in parts_for),
             })
     return result
+
+
+def _artwork(item: Any) -> dict[str, str]:
+    """The served image of a hanging whose type names one."""
+    path = getattr(getattr(item, "model_representation", None), "artwork", None)
+    return {"artwork": f"/asset/{path}"} if path else {}
 
 
 def _face_color(item: Any, materials: dict[str, Any]) -> str | None:

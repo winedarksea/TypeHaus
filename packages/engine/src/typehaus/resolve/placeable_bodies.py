@@ -52,8 +52,8 @@ def installation_prisms(obj: ResolvedCanvasObject, product) -> list[tuple]:
     symbol = getattr(getattr(product, "model_representation", None), "symbol", None)
     if spec is None or symbol is None or obj.z_m is None:
         return []
+    from typehaus.library.symbols.flexx_installation import DRAIN_ROLES, PAN_ROLES
     from typehaus.model.placeable_symbols import model_parts
-    from typehaus.model.placeable_symbols._flexx_installation import DRAIN_ROLES, PAN_ROLES
     parts = model_parts(symbol, *(v.meters for v in (*product.footprint, product.height)),
                         air_handler_installation=spec)
 

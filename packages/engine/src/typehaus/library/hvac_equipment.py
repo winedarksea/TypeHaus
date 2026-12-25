@@ -15,7 +15,7 @@ from typehaus.library.hvac_refrigerant import (
     head_refrigerant_ports,
     outdoor_refrigerant_ports,
 )
-from typehaus.model.placeable_symbols._gree_flexx import (
+from typehaus.library.symbols.gree_flexx import (
     CABINET_IN,
     CONTROL_CENTER_IN,
     FRONT_CONNECTIONS_IN,
@@ -25,7 +25,7 @@ from typehaus.model.placeable_symbols._gree_flexx import (
     SUPPLY_CENTER_IN,
     SUPPLY_OPENING_IN,
 )
-from typehaus.model.placeable_symbols._gree_flexx_outdoor import (
+from typehaus.library.symbols.gree_flexx_outdoor import (
     OUTDOOR_BASELINE_CLEARANCE_IN,
     OUTDOOR_CABINET_IN,
     OUTDOOR_CONNECTIONS_IN,

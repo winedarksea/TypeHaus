@@ -37,7 +37,9 @@ from typehaus.checks.mep.electrical_wall_space import floor_line_ring
 from typehaus.checks.registry import CheckContext
 from typehaus.findings import Finding, Result
 from typehaus.model.enums import Occupancy
+from typehaus.model.fixture_class import FixtureClass
 from typehaus.model.nec import NEC, mark
+from typehaus.model.placeable_symbols.symbol_classes import fixture_class
 from typehaus.resolve import room_perimeter
 from typehaus.resolve.geometry import opening_center
 from typehaus.resolve.intervals import Interval, merge, subtract
@@ -187,7 +189,7 @@ def _type_kinds(ctx: CheckContext) -> dict:
     """Type tag -> ("sink" | "cooking",) for the placeables that break a wall space."""
     lib = ctx.plan.library
     out = {t.tag: ("sink",) for t in lib.fixture_types
-           if (getattr(t, "plan_symbol", None) or "").startswith(("kitchen-sink", "bar-sink"))}
+           if fixture_class(t) in (FixtureClass.KITCHEN_SINK, FixtureClass.BAR_SINK)}
     out.update({t.tag: ("cooking",) for t in lib.appliance_types if t.cooking})
     return out
 

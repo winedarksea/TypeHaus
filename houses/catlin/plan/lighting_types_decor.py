@@ -14,15 +14,15 @@ numbered suffix (J1, K1, N1, N3, P1) rather than the next free letter.
 from __future__ import annotations
 
 from library.lighting import luminaire_class
-
-from typehaus import LuminaireForm, Service, ServicePort, ft, inch
-from typehaus.model import LuminaireType, ModelRepresentation, ProductPart
-from typehaus.model.placeable_symbols._leviton_9726_c import (
+from library.symbols.leviton_9726_c import (
     ASSEMBLY_HEIGHT_IN,
     ASSEMBLY_PROJECTION_IN,
     LEVITON_9726_C_SYMBOL,
     MOUNTING_FLANGE_DIAMETER_IN,
 )
+
+from typehaus import LuminaireForm, Service, ServicePort, ft, inch
+from typehaus.model import LuminaireType, ModelRepresentation, ProductPart
 
 from .ikea_lighting_types import GRONSPROT_EXT, GRONSPROT_NIGHT
 from .porch_lighting_types import GARDEN_FLOOD_TYPE

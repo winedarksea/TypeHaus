@@ -25,8 +25,9 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 
+from typehaus.model.fixture_class import FixtureClass
 from typehaus.resolve.plumbing_tables import (
-    MINIMUM_DRAIN_IN_BY_SYMBOL,
+    MINIMUM_DRAIN_IN_BY_CLASS,
     WET_VENT_HORIZONTAL_MIN_IN,
 )
 
@@ -36,7 +37,7 @@ class Member:
     """One drained fixture of the group, as measured from the model."""
 
     tag: str
-    symbol: str
+    fixture_class: FixtureClass | None
     dfu: float
     #: Its trap weir sits at the floor (an under-floor trap): wet-ventable off a floor tee.
     floor_level: bool
@@ -45,7 +46,7 @@ class Member:
 
     @property
     def is_wc(self) -> bool:
-        return self.symbol.startswith("toilet")
+        return self.fixture_class is FixtureClass.WATER_CLOSET
 
 
 @dataclass(frozen=True)
@@ -90,7 +91,7 @@ def group_order(members: list[Member], own: frozenset[str] = frozenset()
     laid = [m for m in members if m.tag in (dry.tag, *wet, *wcs)]
     dfu = sum(m.dfu for m in laid)
     size = max(next(d for limit, d in WET_VENT_HORIZONTAL_MIN_IN if dfu <= limit + 1e-9),
-               *(MINIMUM_DRAIN_IN_BY_SYMBOL.get(m.symbol, 0.0) for m in laid))  # 710.1
+               *(MINIMUM_DRAIN_IN_BY_CLASS.get(m.fixture_class, 0.0) for m in laid))  # 710.1
     why = (f"{dry.tag} is dry-vented "
            + ("(the most upstream floor-level fixture)" if dry in floor
               else "(no floor-level fixture free; 908.2.1.1)")

@@ -5,7 +5,7 @@ from shapely.geometry import Polygon, box
 
 from typehaus.library import MYLEN_CONDOR_60_RISE, mylen_condor_60
 from typehaus.library.placeables.appliances import ELECTRIC_HOIST_PA200
-from typehaus.model.placeable_symbols._electric_hoist import JOIST_OFFSET_IN
+from typehaus.library.symbols.electric_hoist import JOIST_OFFSET_IN
 from typehaus.quantities import inch, pt
 
 IN = 0.0254

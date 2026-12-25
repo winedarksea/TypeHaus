@@ -47,12 +47,12 @@ def test_the_hydrant_type_needs_water_and_nothing_else(catlin_plan):
 def test_the_hydrant_draws_its_own_symbol(catlin_plan):
     """An unlisted plan_symbol raises at load; a *missing* one silently falls back to the
     anonymous rectangle every symbol-less type gets. Neither is what this wants."""
-    from typehaus.model.placeable_symbols import SYMBOL_NAMES, plan_symbol_strokes
+    from typehaus.model.placeable_symbols import plan_symbol_strokes, symbol_names
 
     product = next(t for t in catlin_plan.library.fixture_types if t.tag == "FX-HYDRANT-Y34SS")
     symbol = product.plan_symbol
     width, depth = (v.meters for v in product.footprint)
-    assert symbol in SYMBOL_NAMES
+    assert symbol in symbol_names()
     strokes = plan_symbol_strokes(symbol, width, depth)
     assert len(strokes) >= 3, "riser, handle and outlet at minimum"
     # Every stroke stays inside the type's own footprint, like every other symbol.

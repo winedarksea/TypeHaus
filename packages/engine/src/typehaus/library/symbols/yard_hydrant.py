@@ -1,0 +1,119 @@
+"""Product geometry and the shared hose-outlet frame; no project placement here."""
+
+import math
+
+from typehaus.library.symbols.yard_hydrant_config import BREAKER_34HD, Y34SS
+from typehaus.model.fixture_class import FixtureClass
+from typehaus.model.placeable_symbols._families import Geometry
+from typehaus.model.placeable_symbols._frame import Part, circle, line, rect
+from typehaus.model.placeable_symbols._hose_hardware import hose_thread
+from typehaus.model.placeable_symbols._hydrant_hardware import side_profile
+from typehaus.model.placeable_symbols._round_hardware import round_cylinder
+from typehaus.model.placeable_symbols.registry import register_symbol
+from typehaus.quantities import M_PER_IN
+
+
+def _cylinder(center, diameter, length, *, axis=2, color="hydrant-orange") -> Part:
+    return round_cylinder(tuple(v * M_PER_IN for v in center), diameter / 2 * M_PER_IN,
+                          length * M_PER_IN, axis=axis, color=color)
+
+
+def _handle_bar(start, end, diameter) -> Part:
+    """Rotate a cylinder in the depth/height plane, retaining smooth analytic normals."""
+    dy, dz = end[0] - start[0], end[1] - start[1]
+    length = math.hypot(dy, dz)
+    part = _cylinder((0, 0, 0), diameter, length)
+
+    def rotate(p):
+        return (p[0], p[1] * dz / length + p[2] * dy / length,
+                -p[1] * dy / length + p[2] * dz / length)
+
+    center = (0.0, (start[0] + end[0]) / 2 * M_PER_IN,
+              (start[1] + end[1]) / 2 * M_PER_IN)
+    mesh = part["mesh"]
+    points = tuple(tuple(v + c for v, c in zip(rotate(p), center, strict=True))
+                   for p in mesh["positions"])
+    part["mesh"] = {"positions": points, "triangles": mesh["triangles"],
+                    "normals": tuple(rotate(n) for n in mesh["normals"])}
+    part["center"] = center
+    part["size"] = tuple(max(p[i] for p in points) - min(p[i] for p in points)
+                         for i in range(3))
+    return part
+
+
+@register_symbol("woodford-y34ss", fixture_class=FixtureClass.YARD_HYDRANT)
+def yard_hydrant(width: float, depth: float, height: float) -> Geometry:
+    """Catalog geometry; scale only for the symbol API's alternate-size previews."""
+    d = Y34SS
+    scale = (width / (d.width * M_PER_IN), depth / (d.depth * M_PER_IN),
+             height / (d.height * M_PER_IN))
+    shift = 0.0
+    parts = [
+        _cylinder((0, 0, (d.casing_top + shift) / 2), d.casing_outside_diameter,
+                  d.casing_top + shift, color="metal"),
+        side_profile(d.casting_profile, d.casting_width, "hydrant-orange", shift),
+        side_profile(d.lever_profile, d.lever_width, "hydrant-orange", shift),
+        _cylinder((0, d.linkage_depth, d.linkage_bottom + shift), d.packing_nut_diameter,
+                  d.packing_nut_height, color="brass"),
+        _cylinder((0, d.linkage_depth, (d.linkage_top + d.linkage_bottom) / 2 + shift),
+                  d.linkage_diameter, d.linkage_top - d.linkage_bottom, color="brass"),
+        _cylinder((0, d.linkage_depth, d.linkage_top + shift), d.pivot_diameter,
+                  d.width, axis=0, color="metal"),
+    ]
+    for a, b in zip(d.handle_loop, d.handle_loop[1:], strict=False):
+        parts.append(_handle_bar((a[0], a[1] + shift), (b[0], b[1] + shift),
+                                 d.handle_bar_diameter))
+    outlet = (0.0, -d.nozzle_forward * M_PER_IN, d.nozzle_height * M_PER_IN)
+    parts.append(hose_thread((0, -d.nozzle_forward, d.nozzle_height + d.nozzle_thread_length / 2),
+                             d.hose_thread_diameter, d.hose_bore_diameter,
+                             d.nozzle_thread_length))
+    strokes = (circle(0, 0, d.casing_outside_diameter * M_PER_IN / 2, fill="metal"),
+               rect(0, -d.nozzle_forward * M_PER_IN / 2, d.casting_width * M_PER_IN,
+                    d.nozzle_forward * M_PER_IN, fill="hydrant-orange"),
+               line((0, 0), (0, d.handle_loop[4][0] * M_PER_IN)),
+               circle(0, outlet[1], d.hose_thread_diameter * M_PER_IN / 2))
+    scaled_parts = []
+    for part in parts:
+        mesh = part["mesh"]
+        positions = tuple(tuple(v * s for v, s in zip(p, scale, strict=True))
+                          for p in mesh["positions"])
+        normals = []
+        for normal in mesh["normals"]:
+            inverse_scaled = tuple(v / s for v, s in zip(normal, scale, strict=True))
+            magnitude = math.sqrt(sum(v * v for v in inverse_scaled))
+            normals.append(tuple(v / magnitude for v in inverse_scaled))
+        scaled_parts.append({**part,
+            "center": tuple(v * s for v, s in zip(part["center"], scale, strict=True)),
+            "size": tuple(v * s for v, s in zip(part["size"], scale, strict=True)),
+            "mesh": {**mesh, "positions": positions, "normals": tuple(normals)}})
+    scaled_strokes = tuple({**stroke, "points": tuple((x * scale[0], y * scale[1])
+                                                      for x, y in stroke["points"])}
+                           for stroke in strokes)
+    return scaled_strokes, tuple(scaled_parts)
+
+
+def vacuum_breaker_parts() -> tuple[Part, ...]:
+    """Origin is the engaged nozzle tip, not the breaker's centre; outlet points -Z."""
+    d = BREAKER_34HD
+    top, bottom = d.engagement, d.engagement - d.length
+    vent_top = top - d.collar_length
+    vent_bottom = vent_top - d.vent_band_length
+    body_bottom = bottom + d.thread_length
+    parts = [
+        hose_thread((0, 0, top - d.collar_length / 2), d.diameter, d.thread_diameter,
+                    d.collar_length),
+        _cylinder((0, 0, (vent_bottom + body_bottom) / 2), d.body_radius * 2,
+                  vent_bottom - body_bottom, color="brass"),
+        hose_thread((0, 0, bottom + d.thread_length / 2), d.thread_diameter,
+                    d.bore_diameter, d.thread_length),
+        _cylinder((0, 0, (vent_top + vent_bottom) / 2), d.vent_radius * 2,
+                  d.vent_band_length, color="metal-black"),
+        _cylinder((d.diameter / 2, 0, top - d.collar_length / 2), d.stop_screw_radius * 2,
+                  d.stop_screw_length, axis=0, color="metal"),
+    ]
+    for i in range(d.vent_count):
+        angle = math.tau * i / d.vent_count
+        parts.append(_cylinder((d.body_radius * math.cos(angle), d.body_radius * math.sin(angle),
+                                (vent_top + vent_bottom) / 2),
+                               d.vent_bridge_width, d.vent_band_length, color="brass"))
+    return tuple(parts)

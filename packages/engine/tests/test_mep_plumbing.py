@@ -11,6 +11,7 @@ from _helpers import CATLIN
 from typehaus.checks import run_from_model
 from typehaus.checks.registry import Tier
 from typehaus.emit.draw.schedules.plumbing import rough_in_rows
+from typehaus.model.fixture_class import FixtureClass
 from typehaus.quantities import M_PER_IN
 from typehaus.resolve.mep_tie_ins import drain_tie_ins
 from typehaus.resolve.mep_trap_arm import developed_arm, wet_vent_data
@@ -832,8 +833,9 @@ def _wet_layout(child_in: float):
     drains = {"ARM": [(0, 1.5, 0), (1, 1.5, 0)], "P": [(1, 2, 0), (1, 0, 0), (4, 0, 0)],
               "C": [(2, 1, 0), (2, 0, 0)], "WCARM": [(3, 1, 0), (3, 0, 0)]}
     radii = {"ARM": 0.019, "P": 0.0381, "C": child_in * 0.0254 / 2, "WCARM": 0.0381}
-    fx = {"FX-LAV": ("ARM", 1.0, "lavatory", "S1"), "FX-TUB": ("C", 2.0, "tub", "S1"),
-          "FX-WC": ("WCARM", 3.0, "toilet", "S1")}
+    fx = {"FX-LAV": ("ARM", 1.0, FixtureClass.LAVATORY, "S1"),
+          "FX-TUB": ("C", 2.0, FixtureClass.BATHTUB, "S1"),
+          "FX-WC": ("WCARM", 3.0, FixtureClass.WATER_CLOSET, "S1")}
     return lambda ends: developed_arm("ARM", drains, radii, ends, (fx, "FX-LAV"))
 
 

@@ -8,47 +8,31 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 
-from typehaus.resolve.plumbing_tables import DFU_BY_SYMBOL
+from typehaus.model.fixture_class import FixtureClass
+from typehaus.resolve.plumbing_tables import DFU_BY_CLASS
+
+_C = FixtureClass
 
 # MN Plumbing Code Table 610.3 (private): (total, hot, cold) WSFU per fixture.
-WSFU_BY_SYMBOL: dict[str, tuple[float, float, float]] = {
-    "toilet": (2.5, 0.0, 2.5),   # flush tank
-    "toilet-wall-hung": (2.5, 0.0, 2.5),  # concealed flush tank, same demand
-    "toto-ap-duofit": (2.5, 0.0, 2.5),
-    "lavatory": (1.0, 0.75, 0.75),
-    "lavatory-wall-hung": (1.0, 0.75, 0.75),
-    "drawer-vanity": (1.0, 0.75, 0.75),
-    "drawer-vanity-indy": (1.0, 0.75, 0.75),
-    "havback-vanity": (1.0, 0.75, 0.75),
-    "havback-vanity-indy": (1.0, 0.75, 0.75),
-    "sektion-vanity-indy": (1.0, 0.75, 0.75),
-    "sunnersta-sink": (1.0, 0.75, 0.75),
-    "door-drawer-vanity": (1.0, 0.75, 0.75),
-    "sektion-vanity": (1.0, 0.75, 0.75),
-    "vanity": (1.0, 0.75, 0.75),
-    "solid-surface-vanity": (1.0, 0.75, 0.75),
-    "tub": (4.0, 3.0, 3.0),
-    "kohler-underscore-6036": (4.0, 3.0, 3.0),
-    "kohler-underscore-6032": (4.0, 3.0, 3.0),
-    "tub-shower": (4.0, 3.0, 3.0),
-    "shower": (2.0, 1.5, 1.5),
-    "shower-neo-angle": (2.0, 1.5, 1.5),
-    "kitchen-sink": (1.5, 1.0, 1.0),
-    "kitchen-sink-undermount-single": (1.5, 1.0, 1.0),
-    "kitchen-sink-drop-in-single": (1.5, 1.0, 1.0),
-    "washer": (4.0, 3.0, 3.0),
-    "washer-dryer-stacked": (4.0, 3.0, 3.0),  # the dryer half takes no water
-    "dishwasher": (1.5, 1.5, 0.0),
-    "dishwasher-bar-handle": (1.5, 1.5, 0.0),
-    "laundry-sink": (1.5, 1.0, 1.0),
-    "hydrant": (2.5, 0.0, 2.5),
-    "woodford-y34ss": (2.5, 0.0, 2.5),  # hose bibb
+WSFU_BY_CLASS: dict[FixtureClass, tuple[float, float, float]] = {
+    _C.WATER_CLOSET: (2.5, 0.0, 2.5),  # flush tank, exposed or in the wall
+    _C.LAVATORY: (1.0, 0.75, 0.75),
+    _C.BATHTUB: (4.0, 3.0, 3.0),
+    _C.TUB_SHOWER: (4.0, 3.0, 3.0),
+    _C.SHOWER: (2.0, 1.5, 1.5),
+    _C.KITCHEN_SINK: (1.5, 1.0, 1.0),
+    _C.BAR_SINK: (1.0, 0.75, 0.75),
+    _C.LAUNDRY_SINK: (1.5, 1.0, 1.0),
+    _C.CLOTHES_WASHER: (4.0, 3.0, 3.0),
+    _C.LAUNDRY_TOWER: (4.0, 3.0, 3.0),  # the dryer half takes no water
+    _C.DISHWASHER: (1.5, 1.5, 0.0),
+    _C.HOSE_BIBB: (2.5, 0.0, 2.5),
+    _C.YARD_HYDRANT: (2.5, 0.0, 2.5),
+    # Trim mounted on a fixture that carries the row: the host's is the demand, so the trim's
+    # is zero rather than missing. A branch serving the trim names the host too.
+    _C.TUB_FILLER: (0.0, 0.0, 0.0),
 }
 
-# Trim mounted on a fixture that carries the row (a Roman tub filler on its bath): the
-# host's row is the demand, so the trim's is zero rather than missing. A branch serving the
-# trim names the host too, which is what sizes it.
-HOST_COUNTED_SYMBOLS: frozenset[str] = frozenset({"roman-tub-filler"})
 
 @dataclass(frozen=True)
 class FixtureUnits:
@@ -61,6 +45,7 @@ class FixtureUnits:
     wsfu_total: float | None
     wsfu_hot: float | None
     wsfu_cold: float | None
+    fixture_class: FixtureClass | None = None
 
     def as_dict(self) -> dict:
         return {
@@ -77,6 +62,7 @@ def _placeable_types(plan) -> dict:
 def fixture_units(plan) -> list[FixtureUnits]:
     """Per-fixture DFU/WSFU rows for every drain- or water-needing placeable."""
     from typehaus.model.enums import Service
+    from typehaus.model.placeable_symbols.symbol_classes import fixture_class
 
     types = _placeable_types(plan)
     rows: list[FixtureUnits] = []
@@ -89,15 +75,15 @@ def fixture_units(plan) -> list[FixtureUnits]:
         needs = placeable_type.needs
         if not needs & {Service.DRAIN, Service.WATER_HOT, Service.WATER_COLD}:
             continue
-        symbol = placeable_type.plan_symbol
-        dfu = DFU_BY_SYMBOL.get(symbol) if Service.DRAIN in needs else 0.0
-        wsfu = (0.0, 0.0, 0.0) if symbol in HOST_COUNTED_SYMBOLS else WSFU_BY_SYMBOL.get(symbol)
+        kind = fixture_class(placeable_type)
+        dfu = DFU_BY_CLASS.get(kind) if Service.DRAIN in needs else 0.0
+        wsfu = WSFU_BY_CLASS.get(kind)
         rows.append(FixtureUnits(
-            tag=element.tag, symbol=symbol, room=getattr(element, "room", None),
+            tag=element.tag, symbol=placeable_type.plan_symbol, room=getattr(element, "room", None),
             dfu=dfu,
             wsfu_total=wsfu[0] if wsfu is not None else None,
             wsfu_hot=(wsfu[1] if wsfu is not None and Service.WATER_HOT in needs else
                       0.0 if wsfu is not None else None),
-            wsfu_cold=wsfu[2] if wsfu is not None else None,
+            wsfu_cold=wsfu[2] if wsfu is not None else None, fixture_class=kind,
         ))
     return rows

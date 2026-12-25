@@ -21,8 +21,7 @@ def _bounds(
 
 def _emitted_parts_bounds(model: ResolvedModel, item, hosted_countertops, base_z_m: float):
     """Bounds of a furniture or fixture the emitter draws from generated parts, else None."""
-    from typehaus.emit.ifc.architectural import is_parts_furniture
-    from typehaus.emit.ifc.placeable_parts import fixture_parts
+    from typehaus.emit.ifc.placeable_parts import draws_ifc_parts, fixture_parts
     from typehaus.model.placeable_symbols import model_parts
     from typehaus.model.placeable_symbols._frame import is_counter_part
     from typehaus.model.symbol_lookup import model_symbol_for
@@ -35,7 +34,7 @@ def _emitted_parts_bounds(model: ResolvedModel, item, hosted_countertops, base_z
         return _parts_bounds(curtain_track_type_geometry(furniture)[1], item.position,
                              item.rotation_degrees, base_z_m)
     if (furniture is not None and getattr(furniture, "built_in_bench", None) is None
-            and is_parts_furniture(furniture)):
+            and draws_ifc_parts(furniture)):
         # Hosted countertops drop their counter-coloured parts (emit/ifc/architectural).
         parts = [part for part in model_parts(
             model_symbol_for(furniture), *(d.meters for d in furniture.footprint),

@@ -8,6 +8,7 @@ take-off, and a take-off past Table 1002.2's limit is not one it can reach.
 
 from __future__ import annotations
 
+from typehaus.model.fixture_class import FixtureClass
 from typehaus.quantities import M_PER_IN
 from typehaus.routing.cost import RouteCost
 from typehaus.routing.graph import Graph, Node
@@ -103,8 +104,9 @@ def _branch(wc_first: bool):
               "T": [(1.5 * FT, 3 * FT, 0.0), (1.5 * FT, 2 * FT, -0.25 * inch)]}
     radii = {"C": 1.5 * inch, "L": 0.75 * inch, "W": 1.5 * inch, "T": 0.75 * inch}
     vent = (0.5 * FT, 0.0, on_c(0)[2] * 0.5 / 3)  # on L, a sixth of the way down
-    fx = {"FX-LAV": ("L", 1.0, "lavatory", "s"), "FX-WC": ("W", 3.0, "toilet", "s"),
-          "FX-TUB": ("T", 2.0, "tub", "s")}
+    fx = {"FX-LAV": ("L", 1.0, FixtureClass.LAVATORY, "s"),
+          "FX-WC": ("W", 3.0, FixtureClass.WATER_CLOSET, "s"),
+          "FX-TUB": ("T", 2.0, FixtureClass.BATHTUB, "s")}
     data = WetVentData(drains, radii, fx, {"FX-LAV": [vent]}, [vent])
     model = SimpleNamespace(pipe_runs=[SimpleNamespace(
         tag="V-LAV", system="vent", serves=("FX-LAV",), path=[vent[:2], vent[:2]],

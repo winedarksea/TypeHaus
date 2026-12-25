@@ -1,13 +1,8 @@
-// Shared static artwork for the 80" x 60" hanging, on the engine's room-facing sheet.
+// A hanging's artwork, on the engine's room-facing sheet: the image its type names.
 import * as THREE from "three";
-import huntArtworkUrl from "../assets/medieval-hunt-tapestry.png";
-import tapestryArtworkUrl from "../assets/lady-and-dragon-tapestry.png";
 
 const TAPESTRY_TEXTURE_ANISOTROPY = 4;
 const textureReadyListeners = new Set<() => void>();
-const tapestryArtworkByType: Record<string, string> = {
-  "FT-TAPESTRY-HUNT-80X60": huntArtworkUrl,
-};
 const cachedTapestryTextures = new Map<string, THREE.Texture>();
 
 export function isTapestry(role: string | null | undefined): boolean {
@@ -20,10 +15,9 @@ export function onTapestryMapReady(listener: () => void): () => void {
   return () => { textureReadyListeners.delete(listener); };
 }
 
-/** Vite bundles the image locally so packaged and offline viewers share the same artwork. */
-export function buildTapestryMap(type: string | null = null): THREE.Texture | null {
-  if (typeof document === "undefined") return null;
-  const artworkUrl = tapestryArtworkByType[type ?? ""] ?? tapestryArtworkUrl;
+/** The house's own image (→ CanvasObjectType.artwork); null without one, or outside a page. */
+export function buildTapestryMap(artworkUrl: string | null | undefined): THREE.Texture | null {
+  if (!artworkUrl || typeof document === "undefined") return null;
   const cached = cachedTapestryTextures.get(artworkUrl);
   if (cached) return cached;
   const texture = new THREE.TextureLoader().load(artworkUrl, () => {
@@ -36,9 +30,9 @@ export function buildTapestryMap(type: string | null = null): THREE.Texture | nu
   return texture;
 }
 
-/** A matte cloth material around the shared map, or null in headless geometry builds. */
-export function createTapestryMaterial(type: string | null = null): THREE.MeshStandardMaterial | null {
-  const map = buildTapestryMap(type);
+/** A matte cloth material around the shared map, or null where the part keeps its flat colour. */
+export function createTapestryMaterial(artworkUrl: string | null | undefined): THREE.MeshStandardMaterial | null {
+  const map = buildTapestryMap(artworkUrl);
   return map ? new THREE.MeshStandardMaterial({ map, roughness: 1, metalness: 0 }) : null;
 }
 

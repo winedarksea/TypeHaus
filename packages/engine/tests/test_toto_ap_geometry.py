@@ -58,10 +58,10 @@ def test_china_has_full_product_envelope_and_finite_nondegenerate_meshes():
 def test_ifc_exports_the_complete_assembly_as_tessellated_parts():
     import ifcopenshell
 
-    from typehaus.emit.ifc.architectural import is_parts_fixture
     from typehaus.emit.ifc.placeable_parts import parts_representation
+    from typehaus.model.placeable_symbols.registry import symbol_row
 
-    assert is_parts_fixture("toto-ap-duofit")
+    assert symbol_row("toto-ap-duofit").ifc_parts
     document = ifcopenshell.file(schema="IFC4")
     context = document.create_entity("IfcGeometricRepresentationContext")
     parts = _parts()

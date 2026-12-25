@@ -43,12 +43,15 @@ TV_98_PANEL = FurnitureType(
 )
 
 #: The east wall's first-reflection hanging: woven cotton, landscape, clipped to
-#: FT-TAPESTRY-ROD-96. Its glyph is the outline and the viewer paints the face. The body is
+#: FT-TAPESTRY-ROD-96. Its glyph is the outline and the viewer paints ``artwork`` on the face. The body is
 #: the fabric alone; the placement's ``normal_gap`` is the air behind it.
 DRAGON_TAPESTRY = FurnitureType(
     tag="FT-TAPESTRY-DRAGON-80X60", name='Medieval dragon woven tapestry, 80" x 60"',
     footprint=(inch(80), inch(0.25)), height=inch(60),
-    plan_symbol="wall-tapestry", mount=Mount(kind=MountKind.WALL),
+    plan_symbol="wall-tapestry",
+    model_representation=ModelRepresentation(
+        artwork="assets/placeables/lady-and-dragon-tapestry.png"),
+    mount=Mount(kind=MountKind.WALL),
     source="owner, 2026-11-01: Etsy listing 4423258589 (Medieval Tapestry, Vintage Dragon "
            "Blanket), 60 x 80 in. size, hung 80 in. wide. Woven cotton throw on clip rings.",
 )
@@ -56,7 +59,10 @@ DRAGON_TAPESTRY = FurnitureType(
 HUNT_TAPESTRY = FurnitureType(
     tag="FT-TAPESTRY-HUNT-80X60", name='Medieval mounted hunt woven tapestry, 80" x 60"',
     footprint=(inch(80), inch(0.25)), height=inch(60),
-    plan_symbol="wall-tapestry", mount=Mount(kind=MountKind.WALL),
+    plan_symbol="wall-tapestry",
+    model_representation=ModelRepresentation(
+        artwork="assets/placeables/medieval-hunt-tapestry.png"),
+    mount=Mount(kind=MountKind.WALL),
     source="Owner, 2026-11-02: medieval men riding to hunt, woven cotton hanging, "
            "80 in. wide x 60 in. high, with 14 clip rings. Product not selected.",
 )

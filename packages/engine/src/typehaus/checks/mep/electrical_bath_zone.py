@@ -3,7 +3,7 @@ Also ``bath_hvac_zone`` (440.8) and ``bath_luminaire_zone`` (410.10(D), 422.18(B
 
 The zone is 3 ft in plan from the tub or shower stall's outside edge, up to 8 ft above its
 rim, and stops at a floor, wall, ceiling, room door, window or fixed barrier. Here a tub or
-shower is a ``Fixture`` whose type draws one (``fixture_roles``); a receptacle in the same room
+shower is a ``Fixture`` whose type is one (``fixture_class``); a receptacle in the same room
 within 3 ft of its footprint is in the zone unless a fixed barrier (a glass panel counts only
 if the model says so, which it cannot) or Exceptions 1-4 apply, so it reads UNKNOWN, never
 FAIL. One in another room (by ``room_owning``) is separated by a wall or door and is skipped.
@@ -17,12 +17,9 @@ from typehaus.checks._authoring import not_applicable, passed, unknown
 from typehaus.checks.registry import CheckContext, Tier, check
 from typehaus.findings import Finding
 from typehaus.model.enums import DeviceKind
+from typehaus.model.fixture_class import BATHING, FixtureClass
 from typehaus.model.nec import NEC, cite
-from typehaus.model.placeable_symbols.fixture_roles import (
-    BATHING_ROLES,
-    FixtureRole,
-    fixture_role,
-)
+from typehaus.model.placeable_symbols.symbol_classes import classes_by_tag
 
 _CID = "electrical.bath_receptacle_zone"
 _ZONE_M = 0.9
@@ -30,23 +27,20 @@ _KINDS = frozenset({DeviceKind.RECEPTACLE, DeviceKind.RECEPTACLE_GFCI,
                     DeviceKind.RECEPTACLE_240})
 
 
-def _role(ctx: CheckContext, fixture) -> FixtureRole | None:
-    return fixture_role(next((t for t in ctx.plan.library.fixture_types
-                              if t.tag == fixture.type_ref), None))
-
-
 def _bathing_fixtures(ctx: CheckContext, objects) -> list:
+    classes = classes_by_tag(ctx.plan)
     return [e for e in ctx.plan.all_elements() if e.element_kind == "Fixture"
-            and e.tag in objects and _role(ctx, e) in BATHING_ROLES]
+            and e.tag in objects and classes.get(e.tag) in BATHING]
 
 
 def _no_bathing(ctx: CheckContext, objects, cid: str, message: str, code: str) -> Finding:
     """N/A only where every placed fixture's type says it is no tub or shower."""
+    classes = classes_by_tag(ctx.plan)
     unclear = tuple(e.tag for e in ctx.plan.all_elements() if e.element_kind == "Fixture"
-                    and e.tag in objects and _role(ctx, e) is None)
+                    and e.tag in objects and classes.get(e.tag) is None)
     if unclear:
         return unknown(cid, f"{', '.join(unclear)}: nothing says whether it is a tub or shower",
-                       unclear, code=code, fix="give its FixtureType a plan_symbol")
+                       unclear, code=code, fix="state its FixtureType.fixture_class")
     return not_applicable(cid, message, code=code)
 
 
@@ -184,11 +178,13 @@ def bath_luminaire_zone(ctx: CheckContext) -> list[Finding]:
         none = "no tub or shower, or no luminaire, is authored"
         return [_no_bathing(ctx, objects, _LUM_CID, none, code) if lights
                 else not_applicable(_LUM_CID, none, code=code)]
+    classes = classes_by_tag(ctx.plan)
     out: list[Finding] = []
     for fixture in sorted(wet, key=lambda e: e.tag):
         fobj = objects[fixture.tag]
         body = Polygon(fobj.footprint)
-        rim = fobj.body_z1_m if _role(ctx, fixture) is FixtureRole.TUB else fobj.body_z0_m
+        is_tub = classes.get(fixture.tag) is FixtureClass.BATHTUB
+        rim = fobj.body_z1_m if is_tub else fobj.body_z0_m
         there = room_owning(ctx.model, fobj.storey,
                             tuple(body.representative_point().coords)[0])
         for light in sorted(lights, key=lambda e: e.tag):

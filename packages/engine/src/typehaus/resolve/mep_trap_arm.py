@@ -12,7 +12,7 @@ downstream into each parent where it ends, and stops at the first tee or legal w
 including one whose dry vent connects upstream of where the arm enters (908.2.1: the wet vent
 runs from that connection downstream), which ends the arm at its own entry.
 
-Wet-vent data in: ``fx`` maps fixture tag -> ``(leaf drain run, DFU, plan symbol, storey)``;
+Wet-vent data in: ``fx`` maps fixture tag -> ``(leaf drain run, DFU, fixture class, storey)``;
 ``parents`` maps a run to ``(parent run, segment index, t)`` where its end stands.
 ``houses/catlin/notes/wet_vent_basis.md`` works a case by hand.
 """
@@ -22,9 +22,11 @@ from __future__ import annotations
 import math
 from dataclasses import dataclass
 
+from typehaus.model.fixture_class import BATHING, FixtureClass
+from typehaus.model.placeable_symbols.symbol_classes import classes_by_tag
 from typehaus.quantities import M_PER_IN
 from typehaus.resolve.plumbing_tables import (
-    BATHROOM_GROUP_SYMBOLS,
+    BATHROOM_GROUP,
     DRAIN_BRANCH_CAPACITY_DFU,
     WET_VENT_HORIZONTAL_MIN_IN,
     WET_VENT_MIN_IN,
@@ -34,7 +36,7 @@ from typehaus.resolve.plumbing_tables import (
     required_drain_diameter_in,
 )
 
-Fx = tuple[str, float, str, str]
+Fx = tuple[str, float, FixtureClass | None, str]
 Order = tuple[int, float]  # (segment, t) where a run enters another; (-1, 0) = starts there
 
 
@@ -129,7 +131,7 @@ def grade_wet_vent(child: str, parent: str, join: Order, drains: dict[str, list]
 def _group_rules(members, at: dict[str, Order], upstream: list[str], fx) -> list[str]:
     """908.2.1's group-only, one-floor, one-upstream rules and 908.2.1.4's WC last."""
     bad = []
-    off = sorted(t for t in members if fx[t][2] not in BATHROOM_GROUP_SYMBOLS)
+    off = sorted(t for t in members if fx[t][2] not in BATHROOM_GROUP)
     if off:
         bad.append(f"{off[0]} is not a bathroom-group fixture")
     if len({fx[t][3] for t in members}) > 1:
@@ -137,7 +139,7 @@ def _group_rules(members, at: dict[str, Order], upstream: list[str], fx) -> list
     if len(upstream) > 1:
         bad.append(f"{len(upstream)} wet-vented drains ({', '.join(sorted(upstream))}) "
                    "discharge upstream of the dry-vent connection (max 1)")
-    first = [t for t in at if fx[t][2].startswith("toilet")
+    first = [t for t in at if fx[t][2] is FixtureClass.WATER_CLOSET
              and any(o > at[t] for o in at.values())]
     if first:
         bad.append(f"{first[0]} discharges before other connections; 908.2.4 puts a "
@@ -194,7 +196,7 @@ def _before(a: Order, b: Order) -> bool:
 #: joists): its arm lies in the bay, not through the plates (``mep_drain_routing_basis`` §14).
 FLOOR_OUTLET_M = 6 * M_PER_IN
 UNDER_FLOOR_WEIR_M = 3 * M_PER_IN
-_FLOOR_OUTLETS = ("tub", "shower", "kohler-underscore", "floor-drain")
+_FLOOR_OUTLETS = BATHING | {FixtureClass.FLOOR_DRAIN}
 
 
 def under_floor_weir_m(model, fixture: str, datum_m: float, port) -> float | None:
@@ -202,9 +204,8 @@ def under_floor_weir_m(model, fixture: str, datum_m: float, port) -> float | Non
 
     ``port`` is storey-relative. A water closet traps in its bowl and a sink in its cabinet,
     so neither is ever lowered, wherever its port is authored."""
-    types = {t.tag: t.plan_symbol for t in model.plan.library.fixture_types}
-    symbol = types.get(getattr(model.plan.by_tag(fixture), "type_ref", None)) or ""
-    if port is None or port[2] > FLOOR_OUTLET_M or not symbol.startswith(_FLOOR_OUTLETS):
+    if (port is None or port[2] > FLOOR_OUTLET_M
+            or classes_by_tag(model.plan).get(fixture) not in _FLOOR_OUTLETS):
         return None
     return datum_m - UNDER_FLOOR_WEIR_M
 
@@ -445,7 +446,7 @@ def wet_vent_data(model) -> WetVentData:
                     if r.system == "drain" and f.tag in r.serves and r.tag in drains]
             if f.element_kind == "Fixture" and row and row.dfu and pt and serv:
                 fx[f.tag] = (arm_leaves(serv, pt, drains, radii)[0][1].tag, row.dfu,
-                             row.symbol, storey.tag)
+                             row.fixture_class, storey.tag)
     return WetVentData(drains, radii, fx, vent_ends, all_ends)
 
 
@@ -460,9 +461,9 @@ def whole_trap_arms(model, data: WetVentData | None = None) -> set[str]:
     data = data or wet_vent_data(model)
     carried = accumulated_serves(model.pipe_runs)
     out = set()
-    for tag, (leaf, _dfu, symbol, _storey) in data.fx.items():
+    for tag, (leaf, _dfu, kind, _storey) in data.fx.items():
         pts = data.drains.get(leaf)
-        if (pts and not symbol.startswith("toilet")
+        if (pts and kind is not FixtureClass.WATER_CLOSET
                 and set(carried.get(leaf, ())) <= {tag}
                 and any(math.dist(pts[-1], e) <= TEE_TOL_M
                         for e in data.vent_ends.get(tag, ()))):

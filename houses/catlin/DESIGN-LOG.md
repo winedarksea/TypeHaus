@@ -6181,7 +6181,7 @@ surface that reaches the court, so the water goes there.
   It offers no MAXIMERA for this frame. Each seat therefore has a lift-up VOXTORP 602.733.42
   front. The cushion must not overhang the fronts, or they cannot lift.
 - Two new symbols, `sektion-seat-base` and `sektion-open-high`
-  (`model/placeable_symbols/_sektion_seat.py`). `sektion-drawer-base` draws three drawers
+  (`library/symbols/sektion_seat.py`). `sektion-drawer-base` draws three drawers
   on legs under quartz, and `bookcase` draws in stained wood; neither matched these units.
 - ED-S-STUDY2-RC3 rose from 16" to 26" AFF: at 16" it stood behind the centre seat. It is now
   the nook's lamp and charging outlet. The receptacle_spacing check still passes.

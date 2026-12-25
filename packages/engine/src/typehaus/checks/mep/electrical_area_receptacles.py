@@ -32,8 +32,9 @@ from typehaus.checks.mep.electrical_code import _room_of
 from typehaus.checks.registry import CheckContext, Tier, check
 from typehaus.findings import Finding
 from typehaus.model.enums import Occupancy
+from typehaus.model.fixture_class import LAUNDRY_MACHINES
 from typehaus.model.nec import NEC, cite
-from typehaus.model.placeable_symbols.appliance_roles import LAUNDRY_SYMBOLS
+from typehaus.model.placeable_symbols.symbol_classes import types_classed
 from typehaus.resolve.placeables import placed_xy
 from typehaus.resolve.room_lookup import axis_polygon, axis_ring
 
@@ -75,11 +76,11 @@ def _receptacles(ctx: CheckContext, *, height_limit: bool = True):
 def laundry_receptacle(ctx: CheckContext) -> list[Finding]:
     """210.52(F): each laundry area has a receptacle."""
     cid, code = "electrical.laundry_receptacle", cite(NEC.LAUNDRY_RECEPTACLE)
-    symbols = {t.tag: getattr(t, "plan_symbol", None) for t in ctx.plan.library.appliance_types}
+    machines = types_classed(ctx.plan.library, LAUNDRY_MACHINES)
     areas: dict[str, list[str]] = {r.tag: [] for r in ctx.model.rooms
                                    if r.occupancy == Occupancy.LAUNDRY.value}
     for obj in ctx.model.canvas_objects:
-        if obj.kind == "Appliance" and symbols.get(obj.type_ref or "") in LAUNDRY_SYMBOLS:
+        if obj.kind == "Appliance" and obj.type_ref in machines:
             if obj.room is None:
                 return [unknown(cid, f"laundry appliance {obj.tag} resolves to no room",
                                 (obj.tag,), code=code)]

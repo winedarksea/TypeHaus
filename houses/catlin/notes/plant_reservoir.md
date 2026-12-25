@@ -105,7 +105,7 @@ Equipment must remain individually removable.
 
 ## Water budget and irrigation settings
 
-Shared inputs: `typehaus.model.plant_reservoir.RESERVOIR_WATER_BUDGET`.
+Shared inputs: `params/plant_reservoir.WATER_BUDGET`.
 
 | Quantity | Allowance |
 |---|---:|

@@ -42,7 +42,7 @@ def test_kohler_is_an_open_oval_shell_with_a_center_drain():
 
 
 def test_kohler_rect_has_an_end_drain_and_a_sloped_lumbar_end():
-    from typehaus.model.placeable_symbols._kohler_underscore_rect import shell_section
+    from typehaus.library.symbols.kohler_underscore_rect import shell_section
     width, depth, height = (inch(v).meters for v in (60, 32, 21))
     shell, drain, overflow = model_parts("kohler-underscore-6032", width, depth, height)
     assert shell["size"] == pytest.approx((width, depth, height))
@@ -100,7 +100,10 @@ def test_returns_and_mortar_preserve_support_and_service_access(catlin_model_ro,
     panels = [next(c for c in model.canvas_objects if c.tag == ref)
               for ref in spec.access_panel_refs]
     assert {p.tag for p in panels} == {"FURN-M-BATH2-TUBDK-AP", "FURN-M-BATH2-TUBDK-AP-N"}
-    from typehaus.resolve.tub_enclosures import _rect_shell, _rect_support
+    from typehaus.model.placeable_symbols.registry import symbol_row
+    from typehaus.resolve.tub_enclosures import _placed
+
+    bath = symbol_row("kohler-underscore-6032").bath_shell
 
     returns = [s for s in enclosure_solids if s.category == "tub_insulation_return"]
     mortar, = [s for s in enclosure_solids if s.category == "tub_mortar_bed"]
@@ -111,7 +114,8 @@ def test_returns_and_mortar_preserve_support_and_service_access(catlin_model_ro,
     assert union.area == pytest.approx(sum(Polygon(s.outline, s.voids).area for s in returns))
     assert union.intersection(Polygon(mortar.outline)).area < 1e-10
     width, depth = inch(60).meters, inch(32).meters
-    support = _rect_support(spec, width, tub)
+    support = _placed(
+        bath.support(spec.support_width.meters, spec.support_depth.meters, width), tub)
     assert Polygon(mortar.outline).equals(support)
     # The 42" x 23 1/2" basin bottom sits toward the drain (south) end.
     assert support.centroid.y < tub.position[1]
@@ -119,7 +123,8 @@ def test_returns_and_mortar_preserve_support_and_service_access(catlin_model_ro,
         assert not solid.derived
         assert solid.z1_m-solid.z0_m == pytest.approx(inch(3.5).meters)
         assert solid.z0_m == pytest.approx(mortar.z0_m)
-        shell_section = _rect_shell((solid.z1_m-tub.z_m)/inch(21).meters, width, depth, tub)
+        shell_section = _placed(
+            bath.section((solid.z1_m-tub.z_m)/inch(21).meters, width, depth), tub)
         assert Polygon(solid.outline, solid.voids).intersection(shell_section).area < 1e-10
         for panel in panels:
             local, _world, _run = _frame(model.wall(panel.attachment_wall))
@@ -172,6 +177,16 @@ def test_unresolved_enclosure_reference_reports_failure_without_partial_solids()
     assert failure.check_id == "integrity.tub_enclosure" and failure.result == Result.FAIL
     assert failure.element_tags == ("tub",)
     assert model.solids == [existing_solid]
+
+
+def test_a_bath_with_no_drawn_shell_clears_its_whole_footprint():
+    from types import SimpleNamespace
+
+    from typehaus.resolve.tub_enclosures import _bath_shell
+
+    bath = _bath_shell(SimpleNamespace(plan_symbol="acme-slipper"))
+    assert Polygon(bath.section(0.2, 1.5, 0.8)).area == pytest.approx(1.2)
+    assert Polygon(bath.support(1.0, 0.5, 1.5)).area == pytest.approx(0.5)
 
 
 def test_occupied_space_includes_the_rim_and_the_whole_framed_deck(catlin_model_ro):

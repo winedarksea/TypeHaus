@@ -13,7 +13,7 @@ from __future__ import annotations
 import sys
 from pathlib import Path
 
-from typehaus.model.placeable_symbols import _REGISTRY, part_hex, plan_symbol_strokes
+from typehaus.model.placeable_symbols import part_hex, plan_symbol_strokes, symbol_names
 
 from typehaus.library.placeables import (STARTER_APPLIANCE_TYPES, STARTER_FIXTURE_TYPES,
                                 STARTER_FURNITURE_TYPES)
@@ -55,7 +55,7 @@ def _cell(symbol: str, width_m: float, depth_m: float, ox: float, oy: float) -> 
 
 def main(destination: Path) -> None:
     sizes = _catalog_sizes()
-    symbols = sorted(_REGISTRY)
+    symbols = sorted(symbol_names())
     rows = (len(symbols) + COLUMNS - 1) // COLUMNS
     body: list[str] = []
     for index, symbol in enumerate(symbols):

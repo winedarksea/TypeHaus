@@ -29,6 +29,7 @@ from library.placeables.fixtures import (
     water_closet_required_clearance,
 )
 from library.placeables.ports import floor_drain_port, floor_wc_ports
+from library.symbols.swanstone_flex_config import BATH2_SHOWER
 
 from plan.shower_assemblies import (ATTIC_SHOWER, BASEMENT_NEO_SHOWER, BASEMENT_SHOWER,
                                    BATH2_SHOWER_ASSEMBLY, TUB_SHOWER_ASSEMBLY)
@@ -47,7 +48,6 @@ from typehaus.model import (
     m,
     pt,
 )
-from typehaus.model.placeable_symbols._swanstone_flex_config import BATH2_SHOWER
 from typehaus.model.placeable_symbols.plumbing import NEO_ANGLE_CUT_FRACTION, neo_angle_points
 from typehaus.model.placeables import ModelRepresentation
 

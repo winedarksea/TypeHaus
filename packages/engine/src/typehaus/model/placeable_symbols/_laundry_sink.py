@@ -9,7 +9,7 @@ from math import cos, pi, sin
 from typehaus.model.placeable_symbols._basin import rectangular_basin
 from typehaus.model.placeable_symbols._families import Builder, Geometry
 from typehaus.model.placeable_symbols._frame import DETAIL_WEIGHT, box, circle, line, rect
-from typehaus.model.placeable_symbols._sektion_fronts import round_bar
+from typehaus.model.placeable_symbols._round_hardware import round_bar
 
 INCH_M = 0.0254
 LAUNDRY_TUB_DECK_FRACTION = 34.0 / 43.0

@@ -38,10 +38,10 @@ a property of the room, not of any one box.
 
 from __future__ import annotations
 
+from typehaus.library.symbols.sektion import sektion_corner_points
+from typehaus.library.symbols.sektion_corner_wall import sektion_corner_wall_points
+from typehaus.library.symbols.sektion_kitchen import TOE_RECESS_M
 from typehaus.model import Footprint2D, FurnitureType, ft, inch, m, pt
-from typehaus.model.placeable_symbols._sektion_corner_wall import sektion_corner_wall_points
-from typehaus.model.placeable_symbols._sektion_kitchen import TOE_RECESS_M
-from typehaus.model.placeable_symbols.furniture import sektion_corner_points
 
 REFERENCE = ("IKEA SEKTION frame ladder (ikea.com/us, 2026-09-11). Frame sizes only — "
              "carcass supplier and door line are the house's own decision.")

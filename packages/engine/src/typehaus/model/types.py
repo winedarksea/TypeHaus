@@ -35,6 +35,7 @@ from typehaus.model.enums import (
 )
 from typehaus.model.exterior_door import DoorCatalogDimensions
 from typehaus.model.fascia_mount import FasciaMountSpec
+from typehaus.model.fixture_class import FixtureClass
 from typehaus.model.furniture_cut import FurnitureCut
 from typehaus.model.hatch import HatchSpec
 from typehaus.model.ladder import LadderSpec
@@ -473,15 +474,12 @@ class FurnitureType(HausModel):
     # 2026, only False); True puts the top under 210.52(C) and marks an island.
     work_surface: bool | None = None
     clearance: tuple[Length, Length, Length, Length] | None = None  # front/back/L/R
-    # How deep the CARCASS is, where that is less than the footprint depth. An island or a
-    # peninsula is drawn as one rectangle because that is what it occupies in plan, but only
-    # part of that depth is box: the rest is knee space with a cantilevered top over it. The
-    # footprint alone cannot tell the two apart, and ``advisory.countertop_overhang`` needs
-    # exactly that split — without it a 39" top on a 24" box reads as fully supported and a
-    # cantilever nobody may build silently passes.
-    #
-    # ``None`` means "the carcass IS the footprint", which is true of every base cabinet in a
-    # run against a wall; a consumer reads ``footprint[1]`` in that case.
+    # Its own drawn counter is cut round a bowl (a sink base): a countertop slab leaves it
+    # be unless a cutout is placed over it. None takes what its symbol draws.
+    cuts_own_counter: bool | None = None
+    # How deep the CARCASS is, where that is less than the footprint depth: the rest of an
+    # island is knee space under its top (``advisory.countertop_overhang``).
+    # ``None``: the carcass IS the footprint.
     carcass_depth: Length | None = None
     # Fixed floor-standing casework on legs behind a recessed kick: how far the kick face
     # stands behind the footprint's front (each notch face of an L). The box stands on the
@@ -489,10 +487,9 @@ class FurnitureType(HausModel):
     # (``resolve/fixture_floor_finish.py``). ``None``: no toe kick, the covering runs under.
     toe_kick_depth: Length | None = None
     mesh: MeshRef | None = None
-    # The chosen product, by ``Product.tag`` (model/product.py). A type is a
-    # *specification* — the width the run is cut to, the circuit the electrician pulls —
-    # and stays one when nobody has picked a brand yet; naming a product records that the
-    # pick has been made, without moving a dimension. Identity only, never a price (#28).
+    # The chosen product, by ``Product.tag`` (model/product.py). A type is a *specification*
+    # and stays one until a brand is picked; naming a product moves no dimension. Identity
+    # only, never a price (#28).
     product_ref: str | None = None
     source: str | None = None
     # Project-local imports retain their source facts separately from the read-only library
@@ -508,7 +505,7 @@ class FurnitureType(HausModel):
     # Mounting-post centres: local (width offset, height above body base), on the back
     # plane (+depth/2). Final screw drilling follows the manufacturer's template.
     wall_fixing_points: tuple[tuple[Length, Length], ...] = ()
-    # Names a generated glyph + massing from ``model/placeable_symbols`` (see SYMBOL_NAMES).
+    # Names a generated glyph + massing (``placeable_symbols/registry.py``).
     # An imported ``plan_representation``/``model_representation`` still wins over it.
     plan_symbol: str | None = None
     # ``None`` is ordinary catalog furniture.  A value makes this a fitted, generated
@@ -610,6 +607,8 @@ class FixtureType(HausModel):
 
     tag: str
     name: str
+    # What it is to the code tables and the bill. None takes the class of the symbol it draws.
+    fixture_class: FixtureClass | None = None
     footprint: tuple[Length, Length]
     height: Length
     shower_assembly: ShowerAssemblySpec | None = None
@@ -625,6 +624,14 @@ class FixtureType(HausModel):
     # Prefabricated receptors bear on the slab/subfloor, without the room's covering.
     # Enclosed drop-in baths exclude their enclosure rather than just the rim footprint.
     excludes_floor_finish: bool = False
+    # As ``FurnitureType.cuts_own_counter``: a vanity whose top holds its bowl.
+    cuts_own_counter: bool | None = None
+    # A vanity's deck off its base, where ``height`` runs on up to the spout: a slab over it
+    # meets the deck and replaces it at a cutout. None takes what its symbol draws.
+    counter_deck_height: Length | None = None
+    # Where a hose screws on, opening down: (x, y, height off the base) in the type's frame.
+    # A ``PipeAccessory.fixture_ref`` vacuum breaker mounts there; None takes no attachment.
+    hose_outlet: tuple[Length, Length, Length] | None = None
     # A floor-standing vanity on a toe kick — see ``FurnitureType.toe_kick_depth``.
     toe_kick_depth: Length | None = None
     needs: frozenset[Service] = frozenset()
@@ -651,29 +658,20 @@ class FixtureType(HausModel):
     mount: Mount = Mount()
     plan_symbol: str | None = None
     # True when the product's own hardware already satisfies P2902.3.1's hose-thread
-    # backflow protection (a wall hydrant with a built-in anti-siphon vacuum breaker, e.g.
-    # a Woodford Model 19) — as opposed to a hydrant whose thread is bare and needs a
-    # separate screw-on `PipeAccessory(kind=VACUUM_BREAKER)` (a Y-pattern yard hydrant).
-    # Declared rather than inferred, same reason as `ApplianceType.quick_closing`: nothing
-    # in a hydrant's geometry says which kind it is. Checks that key on it must stop the
-    # plan from also authoring a redundant accessory for the same device, which would bill
-    # a part the fixture's own price already includes.
+    # backflow protection (a wall hydrant with a built-in anti-siphon vacuum breaker), not a
+    # bare thread that needs a separate screw-on `PipeAccessory(kind=VACUUM_BREAKER)`.
+    # Checks that key on it must stop the plan from also authoring a redundant accessory,
+    # which would bill a part the fixture's own price already includes.
     integral_vacuum_breaker: bool = False
     # Clear framing bay a concealed in-wall carrier needs, between the flanking studs, for a
-    # fixture whose ``mount.kind`` is WALL. ``None`` — the default, and true of every
-    # fixture that simply hangs off a finished wall — means "no frame in the wall", and the
-    # framing solver lays its module out as usual. A value makes the bay a first-class
-    # keepout: ``resolve/framing/carriers.py`` parts the module studs around it and frames
-    # it. Declared rather than inferred, same reason as ``integral_vacuum_breaker``:
-    # nothing in a bowl's footprint says whether there is a frame behind it.
+    # fixture whose ``mount.kind`` is WALL: ``resolve/framing/carriers.py`` parts the module
+    # studs around it. ``None``: no frame in the wall. Nothing in a bowl's footprint says.
     carrier_bay_width: Length | None = None
     # Does this fixture present a LAVATORY BASIN — the thing NEC 210.52(D)
     # measures its 36" from, and the thing 210.52(C) deliberately does not reach. True on a
     # lavatory or a vanity that holds one, False on a water closet, a tub or a shower.
-    # Declared rather than inferred, same reason as ``integral_vacuum_breaker``: the check
-    # used to read ``plan_symbol``, a DRAWING vocabulary, so a product drawn with a symbol
-    # nobody had listed silently left the rule's scope. None means not stated: the check
-    # falls back to the symbol and reports UNKNOWN where the symbol answers neither way.
+    # None means not stated: the check falls back to ``fixture_class`` and reports UNKNOWN
+    # where that is unknown too.
     basin: bool | None = None
 
 
@@ -681,6 +679,8 @@ class ApplianceType(FurnitureType, EvseElectricalFacts):
     """A product requiring services but not a plumbing fixture (for example a washer)."""
 
     needs: frozenset[Service] = frozenset()
+    # As ``FixtureType.fixture_class``: a washer, a dishwasher, a range.
+    fixture_class: FixtureClass | None = None
     # A listed condensing (ductless) appliance — the heat-pump dryer that throws its moisture
     # down a condensate line instead of out a wall. M1502.1 exempts exactly these from the
     # whole of M1502, and there is no other way to tell one from a vented dryer: both are

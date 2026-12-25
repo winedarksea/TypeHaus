@@ -79,7 +79,7 @@ def test_the_rim_laps_the_west_knee_wall_and_meets_the_east_wall_at_an_eighth():
     """The rim laps W-M-TUBDK-W's top by no more than its lap past the published cutout,
     the wall still clears the modelled shell, and the east rim stands 1/8"-1/4" off
     W-M-BA2E's face."""
-    from typehaus.model.placeable_symbols._kohler_underscore_rect import shell_section
+    from typehaus.library.symbols.kohler_underscore_rect import shell_section
 
     plan = _plan()
     model, _ = resolve(plan)
@@ -301,13 +301,13 @@ pytestmark = pytest.mark.slow
 def test_align_filler_is_centred_and_its_mounts_and_outlet_clear_the_rim(catlin_plan, catlin_model_ro):
     from shapely.geometry import Point
 
-    from typehaus.model.placeable_symbols import model_parts, place_local
-    from typehaus.model.placeable_symbols._roman_tub_filler import (
+    from typehaus.library.symbols.roman_tub_filler import (
         HANDLE_CENTRES_IN,
         LEVER_REACH_IN,
         NECK_RADIUS_IN,
         SPOUT_BASE_DIAMETER_IN,
     )
+    from typehaus.model.placeable_symbols import model_parts, place_local
 
     model = catlin_model_ro
     filler = _canvas(model, "FX-M-BATH2-FILLER")

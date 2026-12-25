@@ -30,6 +30,7 @@ import math
 from typehaus.checks._authoring import passed as _pass
 from typehaus.checks.registry import CheckContext, Tier, check
 from typehaus.findings import Finding, Result, advisory, not_applicable
+from typehaus.model.fixture_class import FixtureClass
 from typehaus.quantities import M_PER_IN
 
 _CID = "mep.vent_connection"
@@ -64,7 +65,6 @@ def vent_connection(ctx: CheckContext) -> list[Finding]:
     if not vents:
         return [not_applicable(_CID, "the house has no vent run")]
     data = wet_vent_data(model)
-    symbol = {fx: row[2] for fx, row in data.fx.items()}
     datum = {}
     for storey in ctx.plan.storeys:
         for element in ctx.plan.storey_elements(storey.tag):
@@ -95,7 +95,7 @@ def vent_connection(ctx: CheckContext) -> list[Finding]:
                                f"6\" over {rim_fx}'s rim")
             notes = []
             for fx in fixtures:
-                if symbol.get(fx, "").startswith("toilet"):
+                if data.fx[fx][2] is FixtureClass.WATER_CLOSET:
                     continue
                 leaf = data.fx[fx][0]
                 arm_d = 2.0 * data.radii[leaf]

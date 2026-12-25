@@ -172,7 +172,7 @@ def test_a_branch_is_sized_from_its_own_drainage_load(runner) -> None:
 
     Table 703.2 puts a 3 DFU closet comfortably inside the 2" row's 8 DFU, which is why
     sizing from capacity alone is the classic error. 710.1 sets the floor and
-    `plumbing_calc.MINIMUM_DRAIN_IN_BY_SYMBOL` carries it, so the proposal comes out at the
+    `plumbing_calc.MINIMUM_DRAIN_IN_BY_CLASS` carries it, so the proposal comes out at the
     size the house itself authors.
     """
     result = runner.invoke(app, ["route", str(CATLIN),

@@ -9,7 +9,7 @@ from shapely.geometry import Point, Polygon, box
 from typehaus.cli.prices import load_prices
 from typehaus.emit.gltf.canvas_objects import _add_canvas_parts
 from typehaus.emit.gltf.mesh import _MeshBuilder
-from typehaus.model.placeable_symbols._sektion_corner_wall import sektion_corner_wall
+from typehaus.library.symbols.sektion_corner_wall import sektion_corner_wall
 from typehaus.server.model_json import model_to_dict
 from typehaus.takeoff import placeables_takeoff
 

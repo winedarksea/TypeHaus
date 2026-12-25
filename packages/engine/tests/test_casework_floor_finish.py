@@ -7,8 +7,8 @@ from shapely.affinity import rotate, translate
 from shapely.geometry import Point, Polygon, box
 
 from typehaus.library.placeables.sektion import BASE_24, CORNER_BASE_38
+from typehaus.library.symbols.sektion import _inset_l
 from typehaus.model import ApplianceType, Material, Mount, inch
-from typehaus.model.placeable_symbols._sektion import _inset_l
 from typehaus.resolve.fixture_floor_finish import resolve_fixture_floor_finishes
 from typehaus.resolve.model import ResolvedFinishZone, ResolvedModel, ResolvedRoom
 from typehaus.resolve.overlay import union_all

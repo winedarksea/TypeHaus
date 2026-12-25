@@ -15,7 +15,8 @@ from typehaus.emit.draw.structural_common import feet_inches
 from typehaus.emit.draw.trade_sheet import glyphs, marks
 from typehaus.emit.draw.trade_sheet.place import Labels
 from typehaus.emit.draw.trade_sheet.sheet import swatch
-from typehaus.model.placeable_symbols._yard_hydrant_config import HYDRANT_SYMBOLS
+from typehaus.model.fixture_class import HYDRANTS
+from typehaus.model.placeable_symbols.symbol_classes import classes_by_tag
 from typehaus.model.project import Site
 from typehaus.quantities import M_PER_IN
 from typehaus.resolve.building_enclosures import foundation_enclosures
@@ -110,11 +111,9 @@ def slope_figures(labels: Labels, falls: list) -> None:
 
 def _under_hydrants(model: ResolvedModel, tag: str) -> bool:
     """Whether a soakaway takes only hydrants' own drainage: the stone a barrel drains into."""
-    types = {t.tag: t for t in model.plan.library.fixture_types}
-    fed = [model.plan.by_tag(ref) for ref in getattr(model.plan.by_tag(tag), "inlet_refs", ())]
-    return bool(fed) and all(
-        getattr(types.get(getattr(f, "type_ref", "")), "plan_symbol", None) in HYDRANT_SYMBOLS
-        for f in fed)
+    fed = getattr(model.plan.by_tag(tag), "inlet_refs", ())
+    classes = classes_by_tag(model.plan) if fed else {}
+    return bool(fed) and all(classes.get(ref) in HYDRANTS for ref in fed)
 
 
 def water(c: Canvas, model: ResolvedModel, covered) -> list:

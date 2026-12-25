@@ -23,6 +23,8 @@ from typehaus.checks.code.mn_residential._common import (
 from typehaus.checks.registry import CheckContext, Tier, check
 from typehaus.findings import Finding, Result
 from typehaus.model.enums import Occupancy
+from typehaus.model.fixture_class import SHOWERS
+from typehaus.model.placeable_symbols.symbol_classes import types_classed
 from typehaus.quantities import inch, m
 from typehaus.resolve.overlay import difference, union_all
 from typehaus.resolve.roof_geometry import room_countable_polygon
@@ -34,7 +36,6 @@ _MIN_HABITABLE_AREA_M2 = 70.0 / SF_PER_M2
 #: the showerhead.
 _MIN_BATH_HEAD_M = inch(80).meters
 _SHOWER_HALF_SQUARE_M = inch(15).meters
-_SHOWER_SYMBOLS = frozenset({"shower", "shower-neo-angle", "tub-shower"})
 
 
 def floor_voids(ctx: CheckContext, storey_tag: str) -> list[Polygon]:
@@ -114,7 +115,7 @@ def bath_exception_2(ctx: CheckContext, room_tag: str, roof: Any, depth_m: float
     where it has none (a lavatory's 21" is R307.1's figure, catalogued as a convention); a
     shower passes where a 30" square of its pan stands under 6'-8" of finished head.
     """
-    types = {t.tag: t for t in ctx.plan.library.fixture_types}
+    showers = types_classed(ctx.plan.library, SHOWERS)
     fixtures = [item for item in getattr(ctx.model, "canvas_objects", ())
                 if item.kind == "Fixture" and item.room == room_tag]
     if not fixtures:
@@ -122,7 +123,6 @@ def bath_exception_2(ctx: CheckContext, room_tag: str, roof: Any, depth_m: float
     notes: list[str] = []
     failing: list[str] = []
     for item in fixtures:
-        symbol = getattr(types.get(item.type_ref), "plan_symbol", None)
         graded = False
         centre = _front_clearance_centre(item)
         if centre is not None:
@@ -131,7 +131,7 @@ def bath_exception_2(ctx: CheckContext, room_tag: str, roof: Any, depth_m: float
             notes.append(f"{item.tag} clearance centre {m(head).fmt()}")
             if head + 1e-6 < _MIN_BATH_HEAD_M:
                 failing.append(item.tag)
-        if symbol in _SHOWER_SYMBOLS:
+        if item.type_ref in showers:
             graded = True
             pan = Polygon(item.footprint).intersection(
                 headroom_region(ctx.model, roof, floor_z_m, _MIN_BATH_HEAD_M, depth_m))

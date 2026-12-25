@@ -20,14 +20,15 @@ from typehaus.checks._authoring import failed, not_applicable, passed, unknown
 from typehaus.checks.registry import CheckContext, Tier, check
 from typehaus.findings import Finding
 from typehaus.model.enums import EquipmentKind, Occupancy
-from typehaus.resolve.plumbing_tables import FIXTURE_CLASS_BY_SYMBOL
+from typehaus.model.fixture_class import SINKS, WASHERS, FixtureClass
+from typehaus.model.placeable_symbols.symbol_classes import fixture_class
 from typehaus.resolve.room_lookup import room_owning
 from typehaus.resolve.supply_valves import connections, isolation_of, supply_tree
 
 CID = "mep.fixture_control_valve"
 _CODE = "MN Plumbing Code (ch. 4714) 606.5"
-_SLIP_JOINT = {"lavatory", "bar sink", "kitchen sink", "laundry sink"}
-_APPLIANCE = {"clothes washer", "dishwasher"}
+_SLIP_JOINT = {FixtureClass.LAVATORY, *SINKS}
+_APPLIANCE = {*WASHERS, FixtureClass.DISHWASHER}
 
 
 def _kind(element, fixture_types) -> str:
@@ -36,11 +37,10 @@ def _kind(element, fixture_types) -> str:
         return "other"
     if element.element_kind in {"Appliance", "Equipment"}:
         return "appliance"
-    fixture_type = fixture_types.get(getattr(element, "type_ref", None) or "")
-    label = FIXTURE_CLASS_BY_SYMBOL.get(getattr(fixture_type, "plan_symbol", None) or "")
-    if label in _APPLIANCE:
+    kind = fixture_class(fixture_types.get(getattr(element, "type_ref", None) or ""))
+    if kind in _APPLIANCE:
         return "appliance"
-    return "slip_joint" if label in _SLIP_JOINT else "other"
+    return "slip_joint" if kind in _SLIP_JOINT else "other"
 
 
 def _home_run_manifolds(tree, equipment) -> set[str]:

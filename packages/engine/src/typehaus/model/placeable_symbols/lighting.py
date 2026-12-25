@@ -40,27 +40,13 @@ from typehaus.model.placeable_symbols._frame import (
     prism,
     rect,
 )
-from typehaus.model.placeable_symbols._leviton_9726_c import (
-    LEVITON_9726_C_SYMBOL,
-    leviton_9726_c,
-)
-from typehaus.model.placeable_symbols._leviton_9880 import LEVITON_9880_SYMBOL, leviton_9880
 from typehaus.model.placeable_symbols._mirrors import halo_mirror_light, mirror_light
 from typehaus.model.placeable_symbols._product_sconces import swing_arm_sconce
 from typehaus.model.placeable_symbols._recessed_can import recessed_can_parts
-from typehaus.model.placeable_symbols._selected_wall_sconces import (
-    bantam_sconce,
-    candle_wall_sconce,
-    roland_sconce,
-    soren_sconce,
-    tube_wall_sconce,
-)
-from typehaus.model.placeable_symbols._sprig_sconce import sprig_sconce
 from typehaus.model.placeable_symbols._track_lighting import track_light
 from typehaus.model.placeable_symbols._vanity_lights import socketed_vanity_light
 from typehaus.model.placeable_symbols._wave_chandelier import wave_chandelier
-
-__all__ = ["LIGHTING_SYMBOLS"]
+from typehaus.model.placeable_symbols.registry import register_symbols
 
 # How thick a housing/trim ring is as a share of the fixture's smaller plan dimension. A
 # can's baffle trim really is about this proportion of its aperture at every size sold.
@@ -430,25 +416,14 @@ def suspended_linear_light(*, flat: bool = False) -> Builder:
     return build
 
 
-LIGHTING_SYMBOLS: dict[str, Builder] = {
+register_symbols({
     "track-light": track_light,
-    "flood-light": flood_light,
-    "recessed-can": recessed_can(),
     "panel-light": panel_light(),
-    LEVITON_9726_C_SYMBOL: leviton_9726_c,
-    LEVITON_9880_SYMBOL: leviton_9880,
     "sconce": sconce(throw="down"),
     "sconce-updown": sconce(throw="updown"),
     "sconce-spot": sconce(throw="spot"),
     "sconce-gothic": gothic_sconce(),
-    "sconce-tube": tube_wall_sconce,
-    "sconce-slim-updown": roland_sconce,
     "sconce-swing-arm": swing_arm_sconce(),
-    "sconce-wac-sprig": sprig_sconce,
-    "sconce-candle": candle_wall_sconce,
-    "sconce-bantam": bantam_sconce(),
-    "sconce-bantam-down": bantam_sconce(downward=True),
-    "sconce-soren": soren_sconce,
     "pendant": pendant(),
     "chandelier": chandelier(arms=6),
     "cluster-pendant": cluster_pendant(globes=20),
@@ -467,4 +442,8 @@ LIGHTING_SYMBOLS: dict[str, Builder] = {
     "suspended-linear-light": suspended_linear_light(),
     "suspended-flat-bar": suspended_linear_light(flat=True),
     "wave-chandelier": wave_chandelier(strips=5),
-}
+})
+register_symbols({
+    "flood-light": flood_light,
+    "recessed-can": recessed_can(),
+}, ifc_parts=True)

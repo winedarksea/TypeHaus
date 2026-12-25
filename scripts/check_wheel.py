@@ -25,6 +25,7 @@ REQUIRED = (
     "typehaus/library/placeables/__init__.py",
     "typehaus/library/assemblies/__init__.py",
     "typehaus/library/materials/__init__.py",
+    "typehaus/library/symbols/__init__.py",
     "typehaus/templates/starter/plan/manifest.py",
     "typehaus/templates/starter/preferences.toml",
     "typehaus/templates/starter/notes/starter_basis.md",

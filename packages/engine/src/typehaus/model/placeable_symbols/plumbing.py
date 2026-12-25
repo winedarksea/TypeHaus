@@ -13,8 +13,8 @@ from __future__ import annotations
 
 import math
 
+from typehaus.model.fixture_class import FixtureClass
 from typehaus.model.placeable_symbols._basin import rectangular_basin
-from typehaus.model.placeable_symbols._drawer_vanity import drawer_vanity
 from typehaus.model.placeable_symbols._drop_in_sink import single_bowl_drop_in
 from typehaus.model.placeable_symbols._families import Builder, Geometry
 from typehaus.model.placeable_symbols._frame import (
@@ -30,19 +30,13 @@ from typehaus.model.placeable_symbols._frame import (
     prism,
     rect,
 )
-from typehaus.model.placeable_symbols._kohler_underscore import kohler_underscore
-from typehaus.model.placeable_symbols._kohler_underscore_rect import kohler_underscore_rect
 from typehaus.model.placeable_symbols._laundry_sink import laundry_tub
-from typehaus.model.placeable_symbols._roman_tub_filler import roman_tub_filler
 from typehaus.model.placeable_symbols._shower_door import entry_edge, hinge_frame, leaf_sector
-from typehaus.model.placeable_symbols._solid_surface_vanity import solid_surface_vanity
-from typehaus.model.placeable_symbols._sunnersta import sunnersta_sink
-from typehaus.model.placeable_symbols._toto_ap import toto_ap
 from typehaus.model.placeable_symbols._undermount_sink import single_bowl_undermount
 from typehaus.model.placeable_symbols._wall_hydrant import wall_hydrant
-from typehaus.model.placeable_symbols._yard_hydrant import yard_hydrant
+from typehaus.model.placeable_symbols.registry import register_symbols
 
-__all__ = ["NEO_ANGLE_CUT_FRACTION", "PLUMBING_SYMBOLS", "neo_angle_points"]
+__all__ = ["NEO_ANGLE_CUT_FRACTION", "neo_angle_points"]
 
 SQRT_HALF = math.sqrt(0.5)
 
@@ -417,35 +411,24 @@ def kitchen_sink(*, bowls: int = 2) -> Builder:
 
 
 
-PLUMBING_SYMBOLS: dict[str, Builder] = {
-    "hydrant": wall_hydrant,
-    "woodford-y34ss": yard_hydrant,
-    "laundry-sink": laundry_tub(),
-    "toilet": toilet(),
-    "toilet-wall-hung": toilet_wall_hung(),
-    "toto-ap-duofit": toto_ap,
-    "lavatory": lavatory(pedestal=True),
-    "lavatory-wall-hung": lavatory(faucet_height_m=FAUCET_HEIGHT_M),
-    "vanity": vanity(),
-    "solid-surface-vanity": solid_surface_vanity,
-    "sektion-vanity": lambda w, d, h: solid_surface_vanity(w, d, h, fronts=(0.5, 0.5)),
-    "drawer-vanity": drawer_vanity,
-    "drawer-vanity-indy": lambda w, d, h: drawer_vanity(w, d, h, faucet="indy"),
-    "havback-vanity": lambda w, d, h: drawer_vanity(w, d, h, havback=True),
-    "havback-vanity-indy": lambda w, d, h: drawer_vanity(w, d, h, havback=True, faucet="indy"),
-    "sektion-vanity-indy": lambda w, d, h: solid_surface_vanity(
-        w, d, h, fronts=(.5, .5), faucet="indy"),
-    "sunnersta-sink": sunnersta_sink,
-    "door-drawer-vanity": lambda w, d, h: drawer_vanity(w, d, h, door_fronts=True),
-    "kohler-underscore-6036": kohler_underscore,
-    "kohler-underscore-6032": kohler_underscore_rect,
-    "tub": tub(),
-    "tub-shower": tub_shower(),
-    "shower": shower(),
-    "shower-neo-angle": shower(corner_cut_fraction=NEO_ANGLE_CUT_FRACTION),
-    "floor-drain": floor_drain(),
-    "kitchen-sink": kitchen_sink(bowls=2),
-    "kitchen-sink-undermount-single": single_bowl_undermount,
-    "kitchen-sink-drop-in-single": single_bowl_drop_in,
-    "roman-tub-filler": roman_tub_filler,
-}
+register_symbols({"hydrant": wall_hydrant}, fixture_class=FixtureClass.HOSE_BIBB)
+register_symbols({"laundry-sink": laundry_tub()}, fixture_class=FixtureClass.LAUNDRY_SINK)
+register_symbols({"toilet": toilet(), "toilet-wall-hung": toilet_wall_hung()},
+                 fixture_class=FixtureClass.WATER_CLOSET)
+register_symbols({"lavatory": lavatory(pedestal=True),
+                  "lavatory-wall-hung": lavatory(faucet_height_m=FAUCET_HEIGHT_M)},
+                 fixture_class=FixtureClass.LAVATORY)
+register_symbols({"vanity": vanity()},
+                 fixture_class=FixtureClass.LAVATORY, cuts_own_counter=True)
+register_symbols({"tub": tub()}, fixture_class=FixtureClass.BATHTUB)
+register_symbols({"tub-shower": tub_shower()}, fixture_class=FixtureClass.TUB_SHOWER)
+# A neo-angle pan's cut corner is a plan outline, not a drainage fact.
+register_symbols({"shower": shower(),
+                  "shower-neo-angle": shower(corner_cut_fraction=NEO_ANGLE_CUT_FRACTION)},
+                 fixture_class=FixtureClass.SHOWER)
+register_symbols({"floor-drain": floor_drain()}, fixture_class=FixtureClass.FLOOR_DRAIN)
+register_symbols({"kitchen-sink": kitchen_sink(bowls=2),
+                  "kitchen-sink-undermount-single": single_bowl_undermount},
+                 fixture_class=FixtureClass.KITCHEN_SINK)
+register_symbols({"kitchen-sink-drop-in-single": single_bowl_drop_in},
+                 fixture_class=FixtureClass.KITCHEN_SINK, ifc_parts=True)

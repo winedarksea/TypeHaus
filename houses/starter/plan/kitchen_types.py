@@ -59,7 +59,7 @@ def _parts(width: float, pulls: int, *, floor: bool = True) -> tuple[ProductPart
 
 
 _SEKT = {t.tag: t for t in SEKTION_CASEWORK_TYPES}
-_GLYPH = "sektion-vallstena-kitchen-"  # model/placeable_symbols/_sektion_vallstena.py
+_GLYPH = "sektion-vallstena-kitchen-"  # library/symbols/sektion_vallstena.py
 
 
 def _set(tag: str, base: str, glyph: str, name: str, product: Product, pulls: int, *,

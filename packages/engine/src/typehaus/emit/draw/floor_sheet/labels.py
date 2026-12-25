@@ -23,6 +23,8 @@ from typehaus.emit.draw.scene import Polyline, SceneBuilder
 from typehaus.emit.draw.typography import feet_inches_8th
 from typehaus.emit.draw.view_index import view_index
 from typehaus.model.enums import FloorOpeningPurpose
+from typehaus.model.fixture_class import FixtureClass
+from typehaus.model.placeable_symbols.symbol_classes import fixture_class
 from typehaus.quantities import M_PER_IN
 from typehaus.resolve.geometry import opening_center, wall_frame
 from typehaus.resolve.model import ResolvedModel
@@ -280,16 +282,15 @@ def _outside(model, storey, wall, at, normal, across) -> int:
     return -1 if probe[0] else 1
 
 
-#: Appliances whose symbol alone does not say what they are.
-_APPLIANCES = {"refrigerator": "REF", "top-freezer-refrigerator": "REF",
-               "washer": "W", "dryer": "D",
-               "washer-dryer-stacked": "W/D", "dishwasher": "DW",
-               "dishwasher-bar-handle": "DW"}
+#: Appliances whose glyph alone does not say what they are.
+_APPLIANCES = {FixtureClass.REFRIGERATOR: "REF", FixtureClass.CLOTHES_WASHER: "W",
+               FixtureClass.CLOTHES_DRYER: "D", FixtureClass.LAUNDRY_TOWER: "W/D",
+               FixtureClass.DISHWASHER: "DW"}
 
 
 def emit_appliance_names(c: Canvas, model: ResolvedModel, storey: str) -> None:
     words = {t.tag: "FRZ" if "freezer" in t.name.lower() and "refrig" not in t.name.lower()
-             else _APPLIANCES.get(t.plan_symbol or "") for t in model.plan.library.appliance_types}
+             else _APPLIANCES.get(fixture_class(t)) for t in model.plan.library.appliance_types}
     for item in model.canvas_objects:
         word = words.get(item.type_ref or "")
         if word is None or item.storey != storey or len(item.footprint) < 3:

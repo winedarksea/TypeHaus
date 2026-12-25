@@ -8,6 +8,7 @@ door-and-handle family can express.
 
 from __future__ import annotations
 
+from typehaus.model.fixture_class import FixtureClass
 from typehaus.model.placeable_symbols._countertop_microwave import countertop_microwave
 from typehaus.model.placeable_symbols._espresso_machine import espresso_machine
 from typehaus.model.placeable_symbols._families import Builder, Geometry, appliance_case
@@ -20,24 +21,10 @@ from typehaus.model.placeable_symbols._frame import (
     prism,
     rect,
 )
-from typehaus.model.placeable_symbols._harvia_cilindro import harvia_cilindro_pc110e
 from typehaus.model.placeable_symbols._laundry_tower import laundry_tower
-from typehaus.model.placeable_symbols._liftmaster_87504 import SYMBOL as _OPENER_SYMBOL
-from typehaus.model.placeable_symbols._liftmaster_87504 import liftmaster_87504
 from typehaus.model.placeable_symbols._mini_split_head import mini_split_head
-from typehaus.model.placeable_symbols._plant_reservoir import (
-    plant_irrigation_rack,
-    plant_leak_sensors,
-    plant_reservoir,
-)
-from typehaus.model.placeable_symbols._rheem_proterra import rheem_proterra_plugin_80
 from typehaus.model.placeable_symbols._tea_kettle import tea_kettle
-
-__all__ = ["APPLIANCE_SYMBOLS", "GARAGE_OPENER_SYMBOLS"]
-
-#: Symbols that draw a garage-door opener with its rail: the one family the placement check
-#: derives a rail line for (``advisory.luminaire_placement``).
-GARAGE_OPENER_SYMBOLS: frozenset[str] = frozenset({_OPENER_SYMBOL})
+from typehaus.model.placeable_symbols.registry import register_symbols
 
 
 def cooktop(*, burners: int = 4, oven: bool = True) -> Builder:
@@ -343,24 +330,9 @@ def grille(*, louvers: int = 5) -> Builder:
     return build
 
 
-APPLIANCE_SYMBOLS: dict[str, Builder] = {
-    "liftmaster-87504-267-7ft": liftmaster_87504,
-    "plant-reservoir": plant_reservoir,
-    "plant-irrigation-rack": plant_irrigation_rack,
-    "plant-leak-sensors": plant_leak_sensors,
+register_symbols({
     "tea-kettle": tea_kettle,
     "espresso-machine": espresso_machine,
-    # A French-door refrigerator: two fresh-food doors over a freezer drawer would need a
-    # nested split, so the pair of full-height doors is the honest simplification.
-    "refrigerator": appliance_case(doors=2, split="vertical", body="appliance-steel"),
-    "range": cooktop(burners=4, oven=True),
-    "dishwasher": appliance_case(doors=1, body="appliance-steel"),
-    "washer": appliance_case(doors=1, porthole=True, controls=True),
-    "dryer": appliance_case(doors=1, porthole=True, controls=True),
-    "washer-dryer-stacked": laundry_tower,
-    "microwave": appliance_case(doors=1, body="appliance-steel"),
-    "countertop-microwave": countertop_microwave,
-    "hood": canopy_hood(),
     "furnace": air_handler(),
     "heat-pump-outdoor": outdoor_condenser(),
     "heat-pump-indoor": mini_split_head,
@@ -369,13 +341,28 @@ APPLIANCE_SYMBOLS: dict[str, Builder] = {
     # inventing a glyph that differs only in the label beside it.
     "erv": air_handler(),
     "water-heater": tank(),
-    "rheem-proterra-plugin-80": rheem_proterra_plugin_80,
     "sauna-heater": sauna_heater(),
-    "harvia-cilindro-pc110e": harvia_cilindro_pc110e,
     "panel": panel_board(),
     "meter": meter_socket(),
     "disconnect": safety_switch(),
     "junction-box": junction_box(),
     "spd": spd(),
     "register": grille(louvers=5),
-}
+})
+register_symbols({"washer": appliance_case(doors=1, porthole=True, controls=True)},
+                 fixture_class=FixtureClass.CLOTHES_WASHER)
+register_symbols({"dryer": appliance_case(doors=1, porthole=True, controls=True)},
+                 fixture_class=FixtureClass.CLOTHES_DRYER)
+register_symbols({"washer-dryer-stacked": laundry_tower}, fixture_class=FixtureClass.LAUNDRY_TOWER)
+register_symbols({"dishwasher": appliance_case(doors=1, body="appliance-steel")},
+                 fixture_class=FixtureClass.DISHWASHER)
+register_symbols({"range": cooktop(burners=4, oven=True)}, fixture_class=FixtureClass.RANGE)
+# A French-door refrigerator: two fresh-food doors over a freezer drawer would need a
+# nested split, so the pair of full-height doors is the honest simplification.
+register_symbols({"refrigerator": appliance_case(doors=2, split="vertical",
+                                                 body="appliance-steel")},
+                 fixture_class=FixtureClass.REFRIGERATOR)
+register_symbols({"hood": canopy_hood()}, fixture_class=FixtureClass.RANGE_HOOD)
+register_symbols({"microwave": appliance_case(doors=1, body="appliance-steel"),
+                  "countertop-microwave": countertop_microwave},
+                 fixture_class=FixtureClass.MICROWAVE)

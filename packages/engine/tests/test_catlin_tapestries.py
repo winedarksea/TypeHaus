@@ -25,6 +25,20 @@ def test_opposed_tapestries_share_height_and_northing(catlin_model_ro):
         assert rod.z_m + 3 * M_PER_IN == pytest.approx(fabric.z_m + 62.5 * M_PER_IN)
 
 
+def test_each_tapestry_type_names_its_own_house_image(catlin_plan):
+    from pathlib import Path
+
+    from typehaus.model.canvas import canvas_object_types
+
+    types = {t["tag"]: t for t in canvas_object_types(catlin_plan, parts_for=set())}
+    served = [types[tag]["artwork"] for tag in ("FT-TAPESTRY-DRAGON-80X60",
+                                               "FT-TAPESTRY-HUNT-80X60")]
+    assert len(set(served)) == 2
+    house = Path(__file__).resolve().parents[3] / "houses/catlin"
+    assert all((house / url.removeprefix("/asset/")).is_file() for url in served)
+    assert sum("artwork" in t for t in types.values()) == 2
+
+
 def test_clip_rings_have_outward_normals_and_connect_to_the_fabric():
     parts = model_parts("tapestry-rod-clips", 96 * M_PER_IN, 4 * M_PER_IN, 4 * M_PER_IN)
     # Each of the fourteen ring meshes has a narrow axial thickness; shafts run along x.

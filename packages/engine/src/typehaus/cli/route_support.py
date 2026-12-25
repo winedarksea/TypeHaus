@@ -149,7 +149,7 @@ def branch_diameter_m(model: ResolvedModel, fixtures: tuple[str, ...],
     )
 
     rows = {row.tag: row for row in fixture_units(model.plan)}
-    load, symbols = 0.0, []
+    load, classes = 0.0, []
     for tag in fixtures:
         row = rows.get(tag)
         if row is None or row.dfu is None:
@@ -158,8 +158,8 @@ def branch_diameter_m(model: ResolvedModel, fixtures: tuple[str, ...],
                  "proposal will not make one up")
             return None
         load += row.dfu
-        symbols.append(row.symbol)
-    size_in = required_drain_diameter_in(load, symbols)
+        classes.append(row.fixture_class)
+    size_in = required_drain_diameter_in(load, classes)
     if size_in is None:
         miss(problems, target, f"{load:.0f} DFU is past the last row of the horizontal "
              "branch table, so this is a stack or a building drain and not a branch")

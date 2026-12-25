@@ -12,15 +12,10 @@ from typehaus.emit.ifc.mep import _emit_pipe_accessories
 from typehaus.emit.ifc.placeable_parts import parts_representation
 from typehaus.emit.ifc.structural import _solid_body
 from typehaus.library.placeables.fixtures import WALL_HYDRANT, WALL_HYDRANT_SELF_DRAINING
+from typehaus.library.symbols.yard_hydrant_config import BREAKER_34HD, Y34SS
 from typehaus.model import PipeAccessory, PipeAccessoryKind, inch, pt
 from typehaus.model.canvas import _symbol_geometry
 from typehaus.model.placeable_symbols import model_parts, place_local
-from typehaus.model.placeable_symbols._yard_hydrant import hose_outlet
-from typehaus.model.placeable_symbols._yard_hydrant_config import (
-    BREAKER_34HD,
-    VACUUM_BREAKER_PRODUCT,
-    Y34SS,
-)
 from typehaus.quantities import M_PER_IN
 from typehaus.resolve.fixture_accessories import resolve_fixture_accessory
 from typehaus.resolve.geometry_ir import signed_volume
@@ -36,7 +31,7 @@ def _assembly(*, center=(1.0, 2.0), rotation=0.0, floor=-0.6):
         fixture_types=(WALL_HYDRANT,))), pipe_runs=[pipe], canvas_objects=[fixture],
         pipe_accessories=[], solids=[])
     accessory = PipeAccessory(uid="TESTVB0001", tag="VB", kind=PipeAccessoryKind.VACUUM_BREAKER,
-                              fixture_ref="FX", pipe_ref="PR", product_ref=VACUUM_BREAKER_PRODUCT,
+                              fixture_ref="FX", pipe_ref="PR", product_ref="Woodford-34HD-BR",
                               serves=("FX",))
     return model, accessory
 
@@ -60,8 +55,7 @@ def test_y34ss_has_catalog_dimensions_and_closed_casting_and_linkage():
         assert len(mesh["normals"]) == len(mesh["positions"])
     # All fixture parts stop at the bare nozzle; the breaker is a separately selected device.
     nozzle = parts[-1]
-    outlet, direction = hose_outlet(WALL_HYDRANT.height.meters)
-    assert direction == (0, 0, -1)
+    outlet = [v.meters for v in WALL_HYDRANT.hose_outlet]
     assert nozzle["center"][:2] == pytest.approx(outlet[:2])
     assert nozzle["center"][2] - nozzle["size"][2] / 2 == pytest.approx(outlet[2])
     assert outlet[2] == pytest.approx(27.5 * M_PER_IN)
@@ -74,11 +68,11 @@ def test_breaker_tracks_nozzle_translation_rotation_and_floor(rotation, center, 
     assert not resolve_fixture_accessory(model, accessory, "main")
     placed, = model.pipe_accessories
     solid, = model.solids
-    local, direction = hose_outlet(WALL_HYDRANT.height.meters)
+    local = [v.meters for v in WALL_HYDRANT.hose_outlet]
     expected = place_local([local[:2]], center, rotation)[0]
     assert placed.position == pytest.approx(expected)
     assert placed.z_m == pytest.approx(floor + local[2])
-    assert placed.direction == direction
+    assert placed.direction == (0, 0, -1)
     assert solid.uid == accessory.uid
     assert solid.host_ref == "FX"
     assert solid.body_mesh is not None
@@ -90,8 +84,7 @@ def test_breaker_tracks_nozzle_translation_rotation_and_floor(rotation, center, 
 
 @pytest.mark.parametrize("changes", [
     {"fixture_ref": "MISSING"}, {"position": pt(inch(0), inch(0))},
-    {"elevation": inch(2)}, {"product_ref": "UNKNOWN"},
-    {"pipe_ref": "MISSING"}, {"kind": PipeAccessoryKind.SHUTOFF},
+    {"elevation": inch(2)}, {"pipe_ref": "MISSING"}, {"kind": PipeAccessoryKind.SHUTOFF},
 ])
 def test_invalid_attachment_does_not_emit_a_device(changes):
     model, accessory = _assembly()
@@ -111,6 +104,18 @@ def test_attachment_requires_a_supported_hose_outlet_on_the_serving_pipe(unsuppo
         model.pipe_runs[0].serves = ("OTHER",)
     assert resolve_fixture_accessory(model, accessory, "main")
     assert not model.solids
+
+
+def test_any_hydrant_that_states_its_outlet_takes_any_vacuum_breaker():
+    model, accessory = _assembly()
+    other = WALL_HYDRANT.model_copy(update={
+        "plan_symbol": "hydrant", "hose_outlet": (inch(1), inch(-3), inch(20))})
+    model.plan.library.fixture_types = (other,)
+    assert not resolve_fixture_accessory(
+        model, accessory.model_copy(update={"product_ref": "ACME-VB"}), "main")
+    placed, = model.pipe_accessories
+    assert placed.position == pytest.approx((1 + M_PER_IN, 2 - 3 * M_PER_IN))
+    assert placed.z_m == pytest.approx(-0.6 + 20 * M_PER_IN)
 
 
 def _bounds(points):
@@ -169,10 +174,10 @@ def test_catlin_has_one_attached_breaker_with_retained_identity(catlin_model_ro)
     accessory, = [a for a in model.pipe_accessories if a.tag == "PA-G-HYD-VB"]
     solid, = [s for s in model.solids if s.tag == accessory.tag]
     fixture = next(o for o in model.canvas_objects if o.tag == "FX-G-HYDRANT")
-    local, _ = hose_outlet(Y34SS.height * M_PER_IN)
+    local = [v.meters for v in WALL_HYDRANT.hose_outlet]
     assert accessory.uid == solid.uid == "J1DS4RQZ8X"
     assert accessory.fixture_ref == fixture.tag
-    assert accessory.product_ref == VACUUM_BREAKER_PRODUCT
+    assert accessory.product_ref == "Woodford-34HD-BR"
     assert accessory.pipe_ref == "PR-G-HYDRANT-CW"
     assert accessory.serves == (fixture.tag,)
     assert accessory.position == pytest.approx(place_local(

@@ -1,7 +1,10 @@
 """IFC tessellation of shared box/mesh parts, without re-measuring their geometry."""
 
 from typehaus.model.canvas import MATERIAL_COLOR_ROLES
-from typehaus.model.placeable_symbols import PART_COLORS, place_local
+from typehaus.model.placeable_symbols import PART_COLORS, model_parts, place_local
+from typehaus.model.placeable_symbols._frame import is_counter_part
+from typehaus.model.placeable_symbols.registry import symbol_row
+from typehaus.model.symbol_lookup import model_symbol_for
 from typehaus.triangulation import planar_ring_triangles
 
 BOX_TRIANGLES = ((0, 2, 1), (0, 3, 2), (4, 5, 6), (4, 6, 7),
@@ -9,25 +12,19 @@ BOX_TRIANGLES = ((0, 2, 1), (0, 3, 2), (4, 5, 6), (4, 6, 7),
                  (2, 3, 7), (2, 7, 6), (3, 0, 4), (3, 4, 7))
 
 
+def draws_ifc_parts(product_type) -> bool:
+    """Whether the IFC body is the type's drawn parts, not a prism: its symbol's row says."""
+    row = symbol_row(model_symbol_for(product_type))
+    return row is not None and row.ifc_parts
+
+
 def device_parts(product_type):
     """Generated parts for devices that opt into IFC tessellation."""
-    from typehaus.model.placeable_symbols import model_parts
-    from typehaus.model.placeable_symbols._leviton_9726_c import LEVITON_9726_C_SYMBOL
-    from typehaus.model.placeable_symbols._leviton_9880 import LEVITON_9880_SYMBOL
-    from typehaus.model.placeable_symbols._unifi_access_point import UNIFI_ACCESS_POINT_SYMBOLS
-    from typehaus.model.placeable_symbols.receptacles import RECEPTACLE_SYMBOLS
-    from typehaus.model.placeable_symbols.switches import SWITCH_SYMBOLS
-    from typehaus.model.symbol_lookup import model_symbol_for
-
-    symbol = model_symbol_for(product_type)
-    explicit_symbol = getattr(getattr(product_type, "model_representation", None), "symbol", None)
-    if (getattr(product_type, "plan_symbol", None) in {"flood-light", "recessed-can"}
-            or symbol in {LEVITON_9726_C_SYMBOL, LEVITON_9880_SYMBOL}
-            or explicit_symbol in RECEPTACLE_SYMBOLS or explicit_symbol in SWITCH_SYMBOLS
-            or explicit_symbol in UNIFI_ACCESS_POINT_SYMBOLS):
-        return model_parts(symbol, *(dimension.meters for dimension in product_type.footprint),
-                           product_type.height.meters)
-    return ()
+    if not draws_ifc_parts(product_type):
+        return ()
+    return model_parts(model_symbol_for(product_type),
+                       *(dimension.meters for dimension in product_type.footprint),
+                       product_type.height.meters)
 
 
 def fixture_parts(product_type, tag: str, hosted_countertops) -> list | None:
@@ -35,14 +32,9 @@ def fixture_parts(product_type, tag: str, hosted_countertops) -> list | None:
 
     One reader for the emitter and ``diff/ifc_bounds.py``, so the self-diff sees the same body.
     """
-    from typehaus.emit.ifc.architectural import is_parts_fixture
-    from typehaus.model.placeable_symbols import model_parts
-    from typehaus.model.placeable_symbols._frame import is_counter_part
-    from typehaus.model.symbol_lookup import model_symbol_for
-
     symbol = model_symbol_for(product_type)
     shower = getattr(product_type, "shower_assembly", None)
-    if not is_parts_fixture(symbol) and shower is None:
+    if not draws_ifc_parts(product_type) and shower is None:
         return None
     representation = product_type.model_representation
     return [part for part in model_parts(

@@ -22,6 +22,7 @@ from typehaus.model.placeable_symbols._receptacle_config import (
     SLOT_LAYOUTS,
 )
 from typehaus.model.placeable_symbols._receptacle_config import RECEPTACLE_GEOMETRY as CFG
+from typehaus.model.placeable_symbols.registry import register_symbols
 
 
 def _depth_extrusion(outline, front, back, color):
@@ -193,3 +194,4 @@ RECEPTACLE_SYMBOLS = {
     "receptacle-floor": _floor_box,
     "device-blank": _blank,
 }
+register_symbols(RECEPTACLE_SYMBOLS, ifc_parts=True)

@@ -11,6 +11,8 @@ from __future__ import annotations
 import math
 from dataclasses import dataclass
 
+from typehaus.model.fixture_class import SINKS, FixtureClass
+from typehaus.model.placeable_symbols.symbol_classes import classes_by_tag
 from typehaus.quantities import M_PER_IN
 from typehaus.resolve.mep_tie_ins import drain_tie_ins
 
@@ -69,6 +71,11 @@ def _tie_station(parent, child):
             if math.dist(point, projected) < 1e-5:
                 z = parent.z_m[index] + (parent.z_m[index + 1] - parent.z_m[index]) * fraction
                 candidates.append((abs(z - child.z_m[-1]), walked + segment * fraction))
+        elif segment > 1e-9 and math.dist(point, a) < 1e-5:  # arriving on a plumb stack
+            low, high = sorted((parent.z_m[index], parent.z_m[index + 1]))
+            z = max(low, min(high, child.z_m[-1]))
+            candidates.append((abs(z - child.z_m[-1]),
+                               walked + abs(z - parent.z_m[index])))
         walked += segment
     return min(candidates)[1] if candidates else None
 
@@ -168,6 +175,19 @@ def _turn_requirements(parts):
     return requirements
 
 
+def building_drain(drains, ties):
+    """The run every other drains to: the lowest sanitary run that ties into no other.
+
+    ``drains`` maps tag to run, ``ties`` each branch to its receiver (``drain_tie_ins``). A
+    standpipe or an indirect waste ends unconnected too, but above the line to the sewer."""
+    roots = [r for tag, r in drains.items() if tag not in ties and r.z_m]
+    return min(roots, key=lambda r: (min(r.z_m), r.tag), default=None)
+
+
+def sanitary_drains(model) -> dict:
+    return {r.tag: r for r in model.pipe_runs if r.system == "drain" and r.sanitary}
+
+
 def required_cleanout_locations(model) -> list[CleanoutRequirement]:
     """Requirements on connected fixture waste, after Minnesota's four exceptions.
 
@@ -175,27 +195,30 @@ def required_cleanout_locations(model) -> list[CleanoutRequirement]:
     horizontal branches, and kitchen sink lines. Unconnected indirect waste and relief
     discharges are excluded by the authored ``sanitary`` flag.
     """
-    drains = {r.tag: r for r in model.pipe_runs if r.system == "drain" and r.sanitary}
+    drains = sanitary_drains(model)
     if not drains:
         return []
     ties = drain_tie_ins(list(drains.values()))
-    building = next((r for r in drains.values() if r.tag.endswith("MAIN-DRAIN")), None)
+    building, classes = building_drain(drains, ties), classes_by_tag(model.plan)
     lowest_floor = min(s.elevation.meters for s in model.plan.storeys)
     requirements = []
     for run in drains.values():
-        requirements.extend(run_requirements(run, drains, ties, building, lowest_floor))
+        requirements.extend(run_requirements(run, drains, ties, building, lowest_floor,
+                                             classes))
     return list(dict.fromkeys(requirements))
 
 
-def run_requirements(run, drains, ties, building, lowest_floor: float
-                     ) -> list[CleanoutRequirement]:
-    """One run's requirements, walked through its downstream tie-ins in ``drains``."""
+def run_requirements(run, drains, ties, building, lowest_floor: float,
+                     classes: dict[str, FixtureClass | None]) -> list[CleanoutRequirement]:
+    """One run's requirements, walked through its downstream tie-ins in ``drains``.
+
+    ``classes`` is every placed fixture's class by tag (``classes_by_tag``)."""
     segments = _horizontal_segments(run)
     if not segments:
         return []  # exception 2: vertical or one-fifth-bend piping
     horizontal_length = sum(segment[3] for segment in segments)
-    sink = any("SINK" in tag for tag in run.serves)
-    kitchen_sink = any("KITCH" in tag and "SINK" in tag for tag in run.serves)
+    served = {classes.get(tag) for tag in run.serves}
+    sink, kitchen_sink = bool(served & SINKS), FixtureClass.KITCHEN_SINK in served
     eligible = (run is building or (building is not None and ties.get(run.tag) == building.tag)
                 or kitchen_sink or min(run.z_m or ()) <= lowest_floor + M_PER_IN)
     if not eligible:

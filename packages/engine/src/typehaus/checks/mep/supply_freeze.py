@@ -37,7 +37,8 @@ from typehaus.checks.mep.supply_freeze_walk import (
 from typehaus.checks.registry import CheckContext, Tier, check
 from typehaus.findings import Finding
 from typehaus.model.enums import PipeSystem
-from typehaus.model.placeable_symbols._yard_hydrant_config import HYDRANT_SYMBOLS
+from typehaus.model.fixture_class import HYDRANTS
+from typehaus.model.placeable_symbols.symbol_classes import types_classed
 from typehaus.quantities import M_PER_IN
 
 _CID = "mep.supply_freeze_exposure"
@@ -57,10 +58,9 @@ class _Reading:
 
 
 def _hydrant_tags(ctx: CheckContext) -> set[str]:
-    types = {t.tag: t for t in ctx.plan.library.fixture_types}
+    hydrants = types_classed(ctx.plan.library, HYDRANTS)
     return {e.tag for s in ctx.plan.storeys for e in ctx.plan.storey_elements(s.tag)
-            if e.element_kind == "Fixture" and types.get(e.type_ref) is not None
-            and types[e.type_ref].plan_symbol in HYDRANT_SYMBOLS}
+            if e.element_kind == "Fixture" and e.type_ref in hydrants}
 
 
 def _exterior_framed_walls(ctx: CheckContext) -> list:

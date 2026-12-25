@@ -16,7 +16,8 @@ the house's.
 
 from __future__ import annotations
 
-from typehaus.model.placeable_symbols._yard_hydrant_config import HYDRANT_SYMBOLS
+from typehaus.model.fixture_class import HYDRANTS
+from typehaus.model.placeable_symbols.symbol_classes import fixture_class
 from typehaus.quantities import M_PER_IN
 from typehaus.resolve.mep_fittings import (
     FAMILY_PIPE,
@@ -80,8 +81,8 @@ def fixture_unit_rows(model: ResolvedModel) -> dict[str, object]:
         load, unresolved = branch_load(serves, units_by_tag, run.system)
         required = None
         if load is not None and run.tag not in trap_arms:
-            symbols = [units_by_tag[t].symbol for t in serves if t in units_by_tag]
-            required = (required_drain_diameter_in(load, symbols) if run.system == "drain"
+            classes = [units_by_tag[t].fixture_class for t in serves if t in units_by_tag]
+            required = (required_drain_diameter_in(load, classes) if run.system == "drain"
                         else required_supply_size_in(load))
         diameter_in = round(run.diameter_m / M_PER_IN, 2)
         status = None
@@ -200,7 +201,7 @@ def hydrant_rows(model: ResolvedModel) -> list[dict[str, object]]:
             if element.element_kind != "Fixture":
                 continue
             fixture_type = types.get(element.type_ref)
-            if (fixture_type is None or fixture_type.plan_symbol not in HYDRANT_SYMBOLS
+            if (fixture_type is None or fixture_class(fixture_type) not in HYDRANTS
                     or Service.WATER_COLD not in fixture_type.needs):
                 continue
             feeds = [r.tag for r in model.pipe_runs

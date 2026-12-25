@@ -6,8 +6,8 @@ import numpy as np
 import pytest
 
 from typehaus.emit.ifc.placeable_parts import parts_representation
+from typehaus.library.symbols.plant_reservoir import RIM_HEIGHT_IN, TANK_IN
 from typehaus.model.placeable_symbols import PART_COLORS, model_parts
-from typehaus.model.plant_reservoir import RESERVOIR_GEOMETRY as G
 from typehaus.quantities import M_PER_IN
 
 
@@ -15,7 +15,7 @@ from typehaus.quantities import M_PER_IN
 def tank_parts():
     return model_parts(
         "plant-reservoir",
-        *(v * M_PER_IN for v in (G.handle_width_in, G.envelope_depth_in, G.installed_height_in)),
+        *(v * M_PER_IN for v in TANK_IN),
     )
 
 
@@ -23,7 +23,7 @@ def test_tank_shell_tapers_and_handles_reach_full_width(tank_parts):
     shell = next(p for p in tank_parts if p.get("role") == "reservoir:shell")
     points = np.asarray(shell["mesh"]["positions"])
     bottom = points[points[:, 2] < 0.001]
-    upper = points[points[:, 2] > G.rim_height_in * M_PER_IN - 0.001]
+    upper = points[points[:, 2] > RIM_HEIGHT_IN * M_PER_IN - 0.001]
     assert np.abs(bottom[:, 0]).max() < np.abs(upper[:, 0]).max()
     handles = [p for p in tank_parts if p.get("role") == "reservoir:handle"]
     assert len(handles) == 6
