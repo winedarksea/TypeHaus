@@ -12,7 +12,9 @@ from __future__ import annotations
 from collections.abc import Callable
 
 
-def surplus_reader(model) -> Callable[[str], tuple[str, float, float] | None]:  # type: ignore[no-untyped-def]
+def surplus_reader(  # type: ignore[no-untyped-def]
+        model, seismic_design_category: str | None,
+) -> Callable[[str], tuple[str, float, float] | None]:
     """``wall tag -> (line tag, provided ft, required ft)``, lazily, once per storey.
 
     ``None`` where the wall is on no braced line, or its line cannot be priced.
@@ -32,7 +34,8 @@ def surplus_reader(model) -> Callable[[str], tuple[str, float, float] | None]:  
             panels, _ = resolved_braced_wall_panels(model, storey, lines)
             here: dict[str, tuple[str, float, float]] = {}
             for line in lines:
-                evaluation = evaluate_line(model, line, lines, panels)
+                evaluation = evaluate_line(model, line, lines, panels).at_category(
+                    seismic_design_category)
                 if evaluation.required_ft is None:
                     continue
                 for tag in line.wall_tags:

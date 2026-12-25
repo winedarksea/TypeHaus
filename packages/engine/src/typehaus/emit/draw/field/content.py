@@ -14,7 +14,6 @@ from typing import Any
 
 from shapely import box
 
-from typehaus.checks.print_layout import PrintLayoutError
 from typehaus.emit.draw.detail_sheet import write_detail_sheet
 from typehaus.emit.draw.field.drawing import Drawing
 from typehaus.emit.draw.keyed_notes import one_numbering
@@ -31,6 +30,7 @@ from typehaus.emit.draw.sheet_writer import without_titles
 from typehaus.emit.draw.view_caption import Caption
 from typehaus.emit.draw.view_index import view_index
 from typehaus.emit.draw.view_sheet import PlacedView, _measured, _own_blocks, _placed
+from typehaus.preferences.print_layout import PrintLayoutError
 from typehaus.resolve.model import ResolvedModel
 
 _ISLAND_IN = 0.30     #: air that parts one key from another

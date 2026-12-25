@@ -21,9 +21,9 @@ from typehaus.checks.mep.plumbing import (exterior_hydrant_protection, hydrant_f
 from typehaus.checks.mep.supply_protection import (backflow_prevention, main_shutoff,
                                                    water_hammer_arrestor)
 from typehaus.checks.registry import CheckContext, Preferences
-from typehaus.checks.run import load_preferences
 from typehaus.findings import Result
 from typehaus.model.mep import PipeAccessory
+from typehaus.preferences import load_preferences
 from typehaus.resolve import resolve
 from _helpers import CATLIN as CATLIN_DIR, check_context, failed_findings
 

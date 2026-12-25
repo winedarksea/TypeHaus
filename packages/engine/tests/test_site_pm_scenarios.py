@@ -17,7 +17,7 @@ import pytest
 from _helpers import CATLIN, work_item
 
 
-from typehaus.checks.jurisdiction import InspectionSpec, JurisdictionProfile
+from typehaus.jurisdictions import InspectionSpec, JurisdictionProfile
 from typehaus.schedule.graph import find_cycles
 from typehaus.schedule.inspection_state import (
     Attempt,

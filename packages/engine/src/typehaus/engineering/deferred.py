@@ -201,11 +201,11 @@ def _tie_reach(ctx: EngineeringContext, tag: str) -> str:
     reach = VT.measure(ctx.model, wythe) if wythe is not None else None
     if reach is None:
         return f"Nothing stands behind {tag} to measure the ties to"
-    rows = VT.table_rows(ctx.irc_base)
-    adopted = (f"the {VT.irc_edition(ctx.irc_base)} table's longest row allows "
+    rows = VT.table_rows(ctx.irc_year)
+    adopted = (f"the {ctx.irc_year} table's longest row allows "
                f"{rows[-1].max_to_backing_in:g}in" if rows else "no edition's table is adopted")
     text = f"{tag} stands {reach.to_structure_in:g}in off its backing's structure; {adopted}"
-    if VT.covering_row(f"{VT.DETAIL_EDITION} IRC", reach.to_structure_in) is None:
+    if VT.covering_row(VT.DETAIL_EDITION, reach.to_structure_in) is None:
         return text + f", and no {VT.DETAIL_EDITION} row reaches it either"
     return (text + f". The {VT.DETAIL_EDITION} row covers it, so the item is a dependency on the "
             "code in force on the permit application date, not a design left undone")
@@ -238,7 +238,7 @@ def _veneer_anchor_keys(ctx: EngineeringContext) -> list[str]:
     ``structural.veneer_cavity_width`` grades, not the beam it stands on."""
     from typehaus.veneer_ties import beyond_table
 
-    return beyond_table(ctx.model, ctx.irc_base)
+    return beyond_table(ctx.model, ctx.irc_year)
 
 
 # NOTE — ``thermal_break_transfer`` is COMPUTED since 2026-09-20, in

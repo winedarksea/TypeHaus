@@ -205,8 +205,8 @@ def test_radiant_under_a_limited_finish_is_advised(catlin_model):
     mechanism pinned, including the polygon match for a zone that carries no ``room_ref``.
     """
     from typehaus.checks.advisory.checks import floor_finish_over_radiant
-    from typehaus.checks.code.mn_residential.profile import MN_2020
     from typehaus.checks.registry import CheckContext, Preferences
+    from typehaus.jurisdictions.minnesota import MN_2020
 
     findings = floor_finish_over_radiant(CheckContext(
         plan=catlin_model.plan, model=catlin_model, preferences=Preferences(),
@@ -227,8 +227,8 @@ def test_a_radiant_loop_that_crosses_a_finish_boundary_reports_the_limited_half(
     from dataclasses import replace
 
     from typehaus.checks.advisory.checks import floor_finish_over_radiant
-    from typehaus.checks.code.mn_residential.profile import MN_2020
     from typehaus.checks.registry import CheckContext, Preferences
+    from typehaus.jurisdictions.minnesota import MN_2020
     from typehaus.resolve.model import ResolvedFinishZone
 
     straddle = replace(catlin_model.floor_heat[0], zone=_STRADDLING_LOOP)

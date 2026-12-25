@@ -46,7 +46,7 @@ from typehaus.resolve.model import ResolvedModel, ResolvedSolid
 if TYPE_CHECKING:
     from typing import Any
 
-    from typehaus.checks.jurisdiction import JurisdictionProfile
+    from typehaus.jurisdictions import JurisdictionProfile
 
 
 #: The permit checklist's own line for it.
@@ -101,12 +101,10 @@ def _waterproofing_items(model: ResolvedModel, marks: FoundationMarks) -> list[O
 def foundation_open_items(model: ResolvedModel, profile: JurisdictionProfile | None = None,
                           ) -> list[OpenItem]:
     """Every gap on this sheet and who closes it."""
-    from typehaus.checks.code.mn_residential.profile import DEFAULT_PROFILE_NAME, get_profile
     from typehaus.emit.draw.foundation_frost_notes import frost_notes
 
     marks = foundation_marks(model)
-    used = profile or get_profile(DEFAULT_PROFILE_NAME)
-    depth = used.frost_depth_in
+    depth = profile.frost_depth_in if profile is not None else None
     replaced = frost_notes(model, depth, marks)[1] if depth is not None else []
     raised = {finding.check_id.rsplit(".", 1)[-1]: finding
               for finding in foundation_sheet_findings(model)}
@@ -144,7 +142,7 @@ def foundation_open_items(model: ResolvedModel, profile: JurisdictionProfile | N
         items.append(OpenItem(f"Footings {mark_list(replaced)}: frost protection by soil "
                               "replacement needs acceptance.",
                               "Building official and engineer"))
-    return items + dig_order_items(model) + stone_items(model, used.irc_base)
+    return items + dig_order_items(model) + stone_items(model, profile)
 
 
 def bare_slabs(model: ResolvedModel) -> list[str]:

@@ -17,10 +17,10 @@ from typehaus.emit.draw.open_items import Found, OpenItem, found_items
 from typehaus.emit.draw.schedule_plan_sheet import SchedulePlan
 
 if TYPE_CHECKING:
-    from typehaus.checks.jurisdiction import JurisdictionProfile
     from typehaus.checks.registry import CheckReport
     from typehaus.emit.draw.schedule_block import ScheduleBlock
     from typehaus.emit.draw.sheet_spec import SheetSpec, SheetView
+    from typehaus.jurisdictions import JurisdictionProfile
     from typehaus.resolve.model import ResolvedModel
 
 def open_item_register(model: ResolvedModel, sheets: Iterable[SheetSpec], report: CheckReport,

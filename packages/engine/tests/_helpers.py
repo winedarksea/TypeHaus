@@ -114,8 +114,8 @@ def check_context(plan=None, model=None, *, preferences=None, profile="mn-2020",
     takes ``model.plan``. ``profile`` accepts a jurisdiction name, ``None`` for the
     profile-independent checks, or an already-resolved profile object.
     """
-    from typehaus.checks.code.mn_residential.profile import get_profile
     from typehaus.checks.registry import CheckContext, Preferences
+    from typehaus.jurisdictions import get_profile
     from typehaus.resolve import resolve
 
     if plan is None:

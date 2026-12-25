@@ -126,7 +126,7 @@ def test_a_lone_rod_needs_a_reading_and_a_close_pair_fails():
     assert finding.result.value == "unknown" and "states no length" in finding.message
     plain = _results(rod_electrodes, _plan(_METER, _rod("GE-1", 0), _gec("BC-1", "GE-1")))
     assert [f.result.value for f in plain] == ["pass"]  # the supplement is the other check
-    from typehaus.checks.code.mn_residential.profile import get_profile
+    from typehaus.jurisdictions import get_profile
 
     items = {i.label: i for i in get_profile("mn-2020").permit_items}
     assert items["Electrode earth contact and rod resistance"].blocking is False

@@ -5,7 +5,7 @@ code requirements at a glance. R327 permits an ESS in a utility closet, a baseme
 storage/utility space without demanding a rated enclosure around it; NFPA 855 and the
 manufacturer's instructions are where separation and clearance rules of this shape live,
 and neither is the adopted residential code this profile encodes (see
-``checks/code/mn_residential/profile.py``'s coverage statement).
+``jurisdictions/minnesota/coverage.py``'s coverage statement).
 
 So they are owner decisions with arithmetic behind them: a 5/8" Type X membrane and three
 feet of working space around a 14 kWh lithium pack in a basement is what the owner asked

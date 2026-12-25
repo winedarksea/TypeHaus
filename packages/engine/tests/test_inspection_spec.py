@@ -11,10 +11,9 @@ from __future__ import annotations
 import pytest
 
 import typehaus.checks  # noqa: F401  - registers every check
-from typehaus.checks.code.mn_residential.inspections import MN_INSPECTIONS
-from typehaus.checks.code.mn_residential.profile import MN_2020
 from typehaus.checks.registry import registered
 from typehaus.emit.trades import TRADES
+from typehaus.jurisdictions.minnesota import MN_2020, MN_INSPECTIONS
 from typehaus.schedule.applicability import PROBES
 from typehaus.schedule.milestones import MILESTONE_IDS
 from typehaus.schedule.model import AUTHORITIES

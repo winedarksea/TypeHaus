@@ -10,10 +10,10 @@ import pytest
 from _helpers import CATLIN as CATLIN_DIR
 from _helpers import STARTER, copy_house
 
-from typehaus.checks import load_preferences
-from typehaus.checks.print_layout import PrintLayoutError, parse_sheet_layouts
 from typehaus.checks.registry import Preferences
 from typehaus.emit.draw.paper import ARCH_D
+from typehaus.preferences import load_preferences
+from typehaus.preferences.print_layout import PrintLayoutError, parse_sheet_layouts
 
 NORTH_SOUTH = {"number": "A-201", "title": "North and south elevations",
                "views": ["elevation.north", "elevation.south"]}

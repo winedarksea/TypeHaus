@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from collections.abc import Sequence
+from typing import TYPE_CHECKING
 
 from typehaus.emit.draw.diaphragm_notes import diaphragm_framing_notes
 from typehaus.emit.draw.issue_status import truss_design_item
@@ -38,14 +39,8 @@ from typehaus.resolve.roof_intersection import dormers
 from typehaus.resolve.roof_snow import SNOW_CT_HEATED, flat_roof_snow_psf, roof_snow_thermal_factor
 from typehaus.wind import wind_basis
 
-
-def submittal_rule() -> str:
-    """The rule a later truss submittal waits on, in brackets after a space; "" for none."""
-    from typehaus.checks.code.mn_residential.profile import DEFAULT_PROFILE_NAME, get_profile
-
-    rule = get_profile(DEFAULT_PROFILE_NAME).deferral_rule
-    return f" ({rule})" if rule else ""
-
+if TYPE_CHECKING:
+    from typehaus.jurisdictions import JurisdictionProfile
 
 
 def roof_framing_notes(model: ResolvedModel, frame: RoofFrame,
@@ -231,7 +226,8 @@ def _has_uplift_connector(model: ResolvedModel, roof: ResolvedRoof) -> bool:
             model, DEFAULT_HARDWARE_TAKEOFF_CONFIG.uplift)})
 
 
-def roof_open_items(model: ResolvedModel, frame: RoofFrame) -> list[OpenItem]:
+def roof_open_items(model: ResolvedModel, frame: RoofFrame,
+                    profile: JurisdictionProfile | None) -> list[OpenItem]:
     """The gaps above in plain words, and the truss drawings nobody has yet."""
     raised: dict[str, list[Finding]] = {}
     for roof in frame.roofs:
@@ -239,7 +235,7 @@ def roof_open_items(model: ResolvedModel, frame: RoofFrame) -> list[OpenItem]:
             raised.setdefault(finding.check_id.rsplit(".", 1)[-1], []).append(finding)
     items = []
     if marks := _unsupplied(model, frame):
-        items.append(truss_design_item())
+        items.append(truss_design_item(profile))
     if found := raised.get("design_loads"):
         stated = "no roof wind pressure" in found[0].message
         items.append(OpenItem(

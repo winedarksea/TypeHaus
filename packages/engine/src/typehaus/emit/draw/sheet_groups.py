@@ -17,7 +17,6 @@ from collections.abc import Iterable, Sequence
 from dataclasses import dataclass, replace
 from typing import TYPE_CHECKING
 
-from typehaus.checks.print_layout import PrintLayoutError, SheetLayout
 from typehaus.emit.draw.callouts import sheet_sort_key
 from typehaus.emit.draw.elevation_project import solid_vertices
 from typehaus.emit.draw.house_layout import index_of, lay_out
@@ -33,10 +32,11 @@ from typehaus.emit.draw.sheet_spec import SheetSpec, SheetView
 from typehaus.emit.draw.view_index import SERIES_SHEETS, set_view_index
 from typehaus.emit.draw.view_pack import pack
 from typehaus.emit.draw.view_tables import leaves_room
+from typehaus.preferences.print_layout import PrintLayoutError, SheetLayout
 from typehaus.quantities import M_PER_IN
 
 if TYPE_CHECKING:
-    from typehaus.checks.registry import Preferences
+    from typehaus.preferences import Preferences
     from typehaus.resolve.model import ResolvedModel
 
 Size = tuple[float, float]

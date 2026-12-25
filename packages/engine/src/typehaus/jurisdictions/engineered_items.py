@@ -1,7 +1,7 @@
 """The engineered-item table: one row per kind, its check and its permit line.
 
-A leaf (jurisdiction + engineering only) so ``mn_residential/profile.py`` can read it
-without importing ``checks.structural``, which imports back into ``checks.code``.
+Every place's checklist takes these lines (:func:`permit_items`), and
+``checks/structural/engineered_items.py`` registers the checks they name.
 A line blocks iff its kind has a registered, non-deferred calculation.
 """
 
@@ -9,9 +9,9 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 
-from typehaus.checks.jurisdiction import PermitItemSpec
 from typehaus.engineering import DEFERRALS
 from typehaus.engineering.registry import has_calc
+from typehaus.jurisdictions.profile import PermitItemSpec
 
 
 @dataclass(frozen=True)

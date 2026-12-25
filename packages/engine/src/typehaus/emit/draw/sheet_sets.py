@@ -15,7 +15,7 @@ from collections.abc import Iterable
 from typing import TYPE_CHECKING, Protocol
 
 if TYPE_CHECKING:  # pragma: no cover - typing only
-    from typehaus.checks.registry import Preferences
+    from typehaus.preferences import Preferences
 
 PERMIT_SET = "permit"
 FULL_SET = "full"

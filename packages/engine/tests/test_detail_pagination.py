@@ -84,7 +84,7 @@ def test_a_card_that_outgrows_its_band_gets_a_second_page(catlin_model):
     It used to read the catlin eave, which carried 108 bullets of design rationale and
     needed two pages to print them. That is no longer true and should not be: the eave's
     notes are now 46 rows of the band's 48, because the rationale moved below `# Notes`
-    and stopped being drawing content (``emit/draw/sheet_notes.py``). A house whose
+    and stopped being drawing content (``source/sheet_notes.py``). A house whose
     details each fit one page is the objective, not a reason to delete the pagination —
     so the *card* stays real and the overflow is manufactured.
     """

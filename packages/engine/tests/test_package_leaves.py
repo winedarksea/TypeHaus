@@ -1,6 +1,6 @@
 """Every leaf package in the engine, and the one file that says so.
 
-Five packages are leaves, each for its own stated reason, and each rule used to live in its
+Several packages are leaves, each for its own stated reason, and each rule used to live in its
 own module: ``routing``/``engineering``/``analytical``, ``schedule``, ``joints``,
 ``hardware``. Four modules, four copies of the same AST walk, and — because the two
 "nothing upstream reaches for me" sweeps each re-parse ``checks``/``resolve``/``takeoff``/
@@ -53,13 +53,18 @@ _SRC = pathlib.Path(__file__).resolve().parents[1] / "src" / "typehaus"
 #: What each leaf may reach. Everything under ``typehaus`` outside its set is forbidden;
 #: third-party and stdlib imports are not this test's business.
 #:
-#: ``schedule``'s set deliberately omits ``checks``: the package reads
-#: ``checks.jurisdiction`` (an inspection is *data* on a profile) and is excused for exactly
-#: that below, module by module, so nobody can reach the check registry by widening one line.
+#: ``schedule``'s set deliberately omits ``checks``: it reads ``jurisdictions`` (an inspection
+#: is *data* on a profile). Reaching the check registry would make a readiness state depend on
+#: running the checks, which is how "derived" quietly becomes "computed".
 #: ``hardware`` joined ``schedule``'s set when the hardware tables were promoted out of
 #: ``takeoff``: ``handoff.py`` was already reading them as ``takeoff.hardware_config``, so
 #: this is the same dependency spelled honestly — and a strictly weaker one.
 _ALLOWED: dict[str, set[str]] = {
+    # Places as data. ``engineering`` only to ask whether a kind has a calculation, which is
+    # what makes its permit line gate.
+    "jurisdictions": {"findings", "model", "engineering", "jurisdictions"},
+    # A house's settings, read by the checks and by every surface that shows a result.
+    "preferences": {"findings", "jurisdictions", "preferences"},
     # ``loads`` is a top-level leaf of published design loads, the same class of thing as
     # ``wind``/``wind_tables``: pure data both ``checks`` and ``engineering`` must read, and
     # neither may import the other to get it. Added 2026-09-18, when the deck design load
@@ -72,7 +77,7 @@ _ALLOWED: dict[str, set[str]] = {
     "engineering": {"model", "resolve", "quantities", "wind", "wind_tables", "veneer_ties",
                     "loads", "engineering", "findings"},
     "schedule": {"model", "resolve", "quantities", "findings", "takeoff", "emit",
-                 "schedule", "hardware"},
+                 "schedule", "hardware", "jurisdictions"},
     "joints": {"model", "resolve", "quantities", "hardware", "joints"},
     #: ``library`` for the catalog items, the same split as ``Material`` /
     #: ``library/materials/``; nothing else under ``typehaus``.
@@ -126,11 +131,8 @@ _EXCUSED: dict[str, set[str]] = {
     # this package would be a second definition of what the dialect accepts, drifting from
     # the one the loader actually enforces.
     "routing/proposal.py": {"source"},
-    # ``InspectionSpec`` lives beside ``PermitItemSpec`` because the two are the same kind
-    # of thing — a jurisdiction's own declared list — and a second copy of the shape here
-    # would be a second definition of what a jurisdiction requires.
     "schedule/model.py": set(),
-    "schedule/inspection_state.py": {"checks"},
+    "schedule/inspection_state.py": set(),
     "schedule/milestones.py": set(),
     "schedule/readiness.py": set(),
 }
@@ -220,23 +222,6 @@ def test_nothing_upstream_reaches_for_the_leaf(leaf: str) -> None:
             if leaf in _typehaus_imports(path):
                 offenders.append(str(path.relative_to(_SRC)))
     assert not offenders, f"{why}:\n  " + "\n  ".join(offenders)
-
-
-def test_a_checks_import_names_only_the_jurisdiction_module() -> None:
-    """The one excused ``checks`` edge in ``schedule`` must stay ``checks.jurisdiction``.
-
-    Reaching ``checks.registry`` or ``checks.run`` from here would make a readiness state
-    depend on running the checks, which is how "derived" quietly becomes "computed".
-    """
-    offenders: list[str] = []
-    for path in sorted((_SRC / "schedule").rglob("*.py")):
-        tree = ast.parse(path.read_text(), filename=str(path))
-        for node in ast.walk(tree):
-            module = getattr(node, "module", None) if isinstance(node, ast.ImportFrom) else None
-            if module and module.startswith("typehaus.checks") \
-                    and not module.startswith("typehaus.checks.jurisdiction"):
-                offenders.append(f"{path.relative_to(_SRC)} imports {module}")
-    assert not offenders, "\n  ".join(offenders)
 
 
 def test_the_locators_left_takeoff() -> None:

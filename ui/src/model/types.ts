@@ -1223,6 +1223,8 @@ export interface HvacZoneRow {
   supplemental_btuh: number;
   supplemental_tags: string[];
   heating_margin_btuh: number | null;
+  /** What `mep.heating_capacity` finds for this zone, the worst where it finds several. */
+  heating_verdict: { result: "pass" | "fail" | "unknown"; label: string; message: string };
   /** SENSIBLE — that is what a unit's cooling_capacity_btuh is rated against. */
   cooling_load_btu_per_hour: number;
   latent_btu_per_hour: number;

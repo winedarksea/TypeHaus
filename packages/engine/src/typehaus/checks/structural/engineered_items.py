@@ -11,7 +11,7 @@ re-walked predicate) and reports each item through ``engineered()``.
 a shared id would send one kind's UNKNOWN red on another kind's line (the 2026-09-20
 ``structural.column_base`` incident, ``profile.py``).
 
-The rows live in ``checks/engineered_rows.py``, which also derives each kind's permit line:
+The rows live in ``jurisdictions/engineered_items.py``, which also derives each kind's permit line:
 registering a calculation flips that line to blocking with no profile edit.
 """
 
@@ -19,11 +19,11 @@ from __future__ import annotations
 
 from typehaus.checks._authoring import engineered as _engineered
 from typehaus.checks._authoring import structural_advisory as _advisory
-from typehaus.checks.engineered_rows import ROWS, ItemRow
 from typehaus.checks.registry import CheckContext, Tier, check
 from typehaus.checks.structural._engineering import engineering_context
 from typehaus.engineering import item_id, keys_of
 from typehaus.findings import Finding, Result
+from typehaus.jurisdictions.engineered_items import ROWS, ItemRow
 
 
 def _items(ctx: CheckContext, row: ItemRow) -> list[Finding]:

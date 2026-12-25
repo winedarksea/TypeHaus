@@ -28,7 +28,8 @@ def failure_finding(house_dir: Path, exc: BaseException, stage: str) -> Finding:
     location = house_location(house_dir, exc)
     if location is None and _raised_in(exc, "load_preferences"):
         line = _TOML_LINE.search(str(exc))
-        location = SourceLoc(file="preferences.toml", line=int(line.group(1)) if line else 1)
+        name = "jurisdiction.toml" if _raised_in(exc, "house_profile") else "preferences.toml"
+        location = SourceLoc(file=name, line=int(line.group(1)) if line else 1)
     return Finding(
         severity=Severity.ERROR,
         check_id="engine.build_failed",

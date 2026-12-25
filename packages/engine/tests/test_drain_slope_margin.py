@@ -12,8 +12,9 @@ import pytest
 from _helpers import CATLIN, check_context
 
 from typehaus.checks.mep.drain_geometry import drain_slope_margin
-from typehaus.checks.registry import MepPreferences, Preferences
+from typehaus.checks.registry import Preferences
 from typehaus.findings import Result, Severity
+from typehaus.preferences import MepPreferences
 
 _CID = "mep.drain_slope_margin"
 
@@ -21,7 +22,7 @@ _CID = "mep.drain_slope_margin"
 def _run(plan, model, margin: float | None = None):
     """``margin=None`` means catlin's OWN preferences.toml — the house authors 0.0 there,
     and reading the file is the only way this test can assert that it does."""
-    from typehaus.checks.run import load_preferences
+    from typehaus.preferences import load_preferences
 
     preferences = (load_preferences(CATLIN) if margin is None
                    else Preferences(mep=MepPreferences(
@@ -64,7 +65,7 @@ def test_the_engine_default_is_a_sixteenth(catlin_plan, catlin_model_ro) -> None
 def test_catlin_authors_zero_and_is_clean(catlin_plan, catlin_model_ro) -> None:
     """The house's own number, with the argument in ``preferences.toml`` beside it: the
     basement head budget is spent and there is nothing to buy the margin with."""
-    from typehaus.checks.run import load_preferences
+    from typehaus.preferences import load_preferences
 
     assert load_preferences(CATLIN).mep.min_drain_slope_margin_in_per_ft == 0.0
     findings = _run(catlin_plan, catlin_model_ro)

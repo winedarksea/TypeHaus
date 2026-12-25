@@ -11,10 +11,10 @@ from __future__ import annotations
 import pytest
 from _helpers import HOUSES
 
-from typehaus.checks.code.mn_residential.profile import MN_2020
 from typehaus.checks.integrity.sheet_notes import _artefacts_in, sheet_note_legibility
 from typehaus.checks.registry import CheckContext, Preferences
 from typehaus.findings import Result
+from typehaus.jurisdictions.minnesota import MN_2020
 
 
 def _run(model) -> list:

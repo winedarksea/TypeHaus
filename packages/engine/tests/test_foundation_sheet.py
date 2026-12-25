@@ -18,6 +18,7 @@ from typehaus.emit.draw.foundation_reinforcement import reinforcement_schedule
 from typehaus.emit.draw.foundation_schedule import build_foundation_schedules
 from typehaus.emit.draw.foundationplan import build_foundation_plan
 from typehaus.emit.draw.scene import Leader, Polyline, Text
+from typehaus.jurisdictions.minnesota import MN_2020
 
 pytestmark = pytest.mark.slow
 
@@ -32,7 +33,7 @@ def _joined(scene) -> str:
 
 
 def test_s100_carries_footings_pads_and_slabs_from_every_storey(catlin_model):
-    scene = build_foundation_plan(catlin_model)
+    scene = build_foundation_plan(catlin_model, profile=MN_2020)
     tags = {node.tag for node in scene.by_layer()["S-FNDN-FTNG"] if isinstance(node, Polyline)}
     assert "FT-B-S1" in tags          # house strip footing, authored on `basement`
     assert "PD-BW-1" not in tags          # breezeway pad, authored on `main` — still foundation
@@ -65,7 +66,7 @@ def test_s100_has_a_keyed_foundation_schedule(catlin_model):
 def test_s100_marks_on_the_plan_and_schedule_rows_are_the_same_set(house, request):
     """The callout register both ways, off the plan alone, its tables taken away."""
     model = request.getfixturevalue(house)
-    scene = build_foundation_plan(model, collect=[])
+    scene = build_foundation_plan(model, profile=MN_2020, collect=[])
     called = {(kind, mark) for item in scene.annotation_requests
               for kind in ["sleeve" if ":sleeve-" in item.key else "mark"]
               for mark in re.findall(r"\b\d+\b" if kind == "sleeve" else
@@ -102,21 +103,21 @@ def test_s100_schedules_size_bearing_elevation_and_thickness(catlin_model):
 
 
 def test_s100_notes_state_frost_drainage_and_steps(catlin_model):
-    notes = " | ".join(foundation_general_notes(catlin_model))
+    notes = " | ".join(foundation_general_notes(catlin_model, MN_2020))
     assert '42" below the lowest adjacent finished grade' in notes
     assert "draining to the sump" in notes and "daylight" not in notes
     assert "not part of the frost-protected section" in notes
     # Steps are real junctions, not every pair of elevations.
     steps = footing_steps(catlin_model)
     assert steps and all(lower.z0_m < upper.z0_m for lower, upper, _at in steps)
-    assert 'STEP 5"' in _joined(build_foundation_plan(catlin_model))
+    assert 'STEP 5"' in _joined(build_foundation_plan(catlin_model, profile=MN_2020))
 
 
 @pytest.mark.parametrize("house", ["catlin_model", "starter_model"])
 def test_s100_speaks_to_the_crew_not_the_model(house, request):
     """No element tag, check id or modelling word prints; what is missing is an open item."""
     model = request.getfixturevalue(house)
-    text = _joined(build_foundation_plan(model))
+    text = _joined(build_foundation_plan(model, profile=MN_2020))
     assert "OPEN ITEMS" in text
     for word in ("NOT MODELLED", "MODEL INPUTS", "PLAN SOURCE", "AUTHORED", "sheet.", "O.C. E.W."):
         assert word not in text, word
@@ -185,7 +186,7 @@ def test_s100_says_which_walls_have_no_steel_and_prints_steel_stated_in_words(
     # A plain footing is allowed and says so; a plain wall is somebody's question.
     plain = next(row for row in rows if row[1] == "Not stated")
     assert basement not in plain[0].replace(",", " ").split() and garage in plain[0]
-    items = foundation_open_items(starter_model)
+    items = foundation_open_items(starter_model, MN_2020)
     assert any("steel is specified. Confirm plain concrete" in item.text for item in items)
     # A wall with the string alone prints the string.
     wall = starter_model.plan.by_tag("W-B-N")
@@ -200,19 +201,21 @@ def test_s100_waterproofing_follows_the_checks_verdict(catlin_model, monkeypatch
     import typehaus.emit.draw.foundation_open_items as items
 
     marks = foundation_marks(catlin_model)
-    notes = " | ".join(foundation_general_notes(catlin_model))
+    notes = " | ".join(foundation_general_notes(catlin_model, MN_2020))
     assert "No waterproofing is needed on walls FW5 to FW9" in notes
-    assert not any("aterproof" in item.text for item in foundation_open_items(catlin_model))
+    assert not any("aterproof" in item.text
+                   for item in foundation_open_items(catlin_model, MN_2020))
     monkeypatch.setattr(items, "waterproofing_verdict",
                         lambda model: ({"W-SG-S"}, {"W-SG-S"}))
-    failed, = [item for item in foundation_open_items(catlin_model) if "aterproof" in item.text]
+    failed, = [item for item in foundation_open_items(catlin_model, MN_2020)
+               if "aterproof" in item.text]
     assert failed.text.startswith(f"Wall {marks.wall['W-SG-S']}:")
 
 
 def test_s100_fiber_answers_for_the_steel(catlin_model, starter_model):
     """Macro fiber at a stated dose closes the slab and curb items; a mix without it does not."""
     marks = foundation_marks(catlin_model)
-    items = " | ".join(item.text for item in foundation_open_items(catlin_model))
+    items = " | ".join(item.text for item in foundation_open_items(catlin_model, MN_2020))
     assert "no reinforcing steel is specified" not in items and "joint" not in items
     slabs = next(t for t in build_foundation_schedules(catlin_model) if "SLAB" in t.title)
     assert {row[6] for row in slabs.rows} == {"None; fiber only"}
@@ -220,7 +223,7 @@ def test_s100_fiber_answers_for_the_steel(catlin_model, starter_model):
     curbs = f"{marks.wall['W-B-S2']}, {marks.wall['W-B-S3']}"
     assert steel[curbs] == "None; fiber only"
     assert any(item.text.startswith("Slabs") and "no reinforcing steel" in item.text
-               for item in foundation_open_items(starter_model))
+               for item in foundation_open_items(starter_model, MN_2020))
 
 
 def test_s100_a_stone_footing_has_no_mix_and_no_steel_to_state(catlin_model):
@@ -235,10 +238,10 @@ def test_s100_a_stone_footing_has_no_mix_and_no_steel_to_state(catlin_model):
 def test_s100_leaves_joints_to_the_crew_but_guards_the_slab_that_is_a_strut(
         catlin_model, starter_model):
     marks = foundation_marks(catlin_model)
-    notes = " | ".join(foundation_general_notes(catlin_model))
+    notes = " | ".join(foundation_general_notes(catlin_model, MN_2020))
     assert "contractor's layout" in notes and "8'-9\"" in notes
     assert f"Slab {marks.slab['SL-B-FLOOR']} carries the retaining walls' thrust" in notes
-    assert "thrust" not in " | ".join(foundation_general_notes(starter_model))
+    assert "thrust" not in " | ".join(foundation_general_notes(starter_model, MN_2020))
 
 
 @pytest.mark.parametrize("value, text", [(0.3125, '5/16"'), (3.5, '3-1/2"'), (6.6, '6-5/8"'),
@@ -298,7 +301,7 @@ def test_a_long_foundation_breaks_at_a_match_line_and_a_compact_one_does_not(
 
 
 def test_s100_is_not_a_floor_plan(catlin_floorplan, catlin_model):
-    foundation = build_foundation_plan(catlin_model)
+    foundation = build_foundation_plan(catlin_model, profile=MN_2020)
     assert foundation.to_json() != catlin_floorplan("basement").to_json()
     assert "A-DOOR" not in foundation.by_layer()
 
@@ -325,8 +328,9 @@ def test_portal_frame_bolts_are_asked_for_before_the_pour(starter_model):
         el.model_copy(update={"method": "CS-PF"}) if getattr(el, "method", None) == "CS-G" else el
         for el in starter_model.plan.elements["garage"]))
     portals = replace(starter_model, plan=plan)
-    assert not [i for i in foundation_open_items(starter_model) if "Portal frame" in i.text]
-    item, = [i for i in foundation_open_items(portals) if "Portal frame" in i.text]
+    assert not [i for i in foundation_open_items(starter_model, MN_2020)
+                if "Portal frame" in i.text]
+    item, = [i for i in foundation_open_items(portals, MN_2020) if "Portal frame" in i.text]
     assert item.due == "Before the pour" and "two 1/2\" anchor bolts" in item.text
     marks = foundation_marks(portals)
     assert {marks.wall["W-GF-S1"], marks.wall["W-GF-S3"]} == set(re.findall(r"FW\d+", item.text))

@@ -212,8 +212,8 @@ def test_no_floors_is_unknown_and_no_crossings_is_not_applicable(
 def test_it_is_registered_and_on_the_rough_plumbing_inspection() -> None:
     """The trap ``test_drain_offset_geometry.py`` exists to catch: a check module that is
     never imported registers nothing and grades nothing."""
-    from typehaus.checks.code.mn_residential.inspections import MN_INSPECTIONS
     from typehaus.checks.registry import Tier, registered
+    from typehaus.jurisdictions.minnesota import MN_INSPECTIONS
 
     assert _CID in {cid for cid, _ in registered(Tier.STRUCTURAL)}
     rough = next(i for i in MN_INSPECTIONS if i.id == "rough_plumbing")
@@ -224,7 +224,7 @@ def test_it_carries_no_permit_item() -> None:
     """``Tier.STRUCTURAL`` and no ``PermitItemSpec``, ever — the ``mep.run_over_void``
     precedent. No IRC section says "put the duct in the middle of the web", so a CODE tier
     would trip the coverage test and the ``code_ref`` requirement dishonestly."""
-    from typehaus.checks.code.mn_residential.profile import get_profile
+    from typehaus.jurisdictions import get_profile
 
     for item in get_profile("mn-2020").permit_items:
         assert _CID not in item.check_ids, item.label

@@ -23,7 +23,7 @@ one city this repo's reference house is in.
 
 from __future__ import annotations
 
-from typehaus.checks.jurisdiction import InspectionSpec
+from typehaus.jurisdictions.profile import InspectionSpec
 from typehaus.model.nec import NEC
 
 #: Minn. R. 1300.0210 subp. 3-9, in the order the rule states them, plus the two Minnesota

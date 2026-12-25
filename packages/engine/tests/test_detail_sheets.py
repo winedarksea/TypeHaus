@@ -12,10 +12,10 @@ from pathlib import Path
 import pytest
 from _helpers import CATLIN as CATLIN_DIR
 
-from typehaus.checks import load_preferences
 from typehaus.emit.draw import build_sheet_index
 from typehaus.emit.draw.callouts import DERIVED_SERIES
 from typehaus.emit.draw.scene import Hatch, Polyline
+from typehaus.preferences import load_preferences
 from typehaus.resolve import resolve
 from typehaus.source import load_plan
 

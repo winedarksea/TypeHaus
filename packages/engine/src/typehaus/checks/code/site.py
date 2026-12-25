@@ -44,7 +44,7 @@ def _placeholder(cid: str) -> Finding:
 
     The *severity* is WARN, and that is the correction. ERROR is reserved for a hard
     blocker, and the permit checklist already declares this line ``blocking=False``
-    (``code/mn_residential/profile.py``, "Certified parcel survey"): the survey is a
+    (``jurisdictions/minnesota``, "Certified parcel survey"): the survey is a
     separate submittal by a licensed land surveyor on its own schedule, not a defect in
     the building this engine models. Carrying ERROR anyway made ``--exit-on error`` gate
     on an item the profile had deliberately opened, and misfiled a project state as a

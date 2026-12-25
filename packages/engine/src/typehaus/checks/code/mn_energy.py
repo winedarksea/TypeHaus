@@ -15,33 +15,15 @@ from dataclasses import dataclass
 
 from typehaus.analysis import assembly_r_value
 from typehaus.checks.code.mn_energy_walls import insulation_r, r_text, wood_wall_verdict
-from typehaus.checks.registry import CheckContext, Preferences, Tier, check
+from typehaus.checks.registry import CheckContext, Tier, check
 from typehaus.findings import Finding, Result, Severity
+from typehaus.jurisdictions import PrescriptiveEnvelope
+from typehaus.jurisdictions.minnesota import MN_ZONE_6
 from typehaus.model.plan import PlanModel
+from typehaus.preferences import Preferences
 from typehaus.resolve.envelope_geometry import envelope_geometry
 from typehaus.resolve.model import ResolvedModel
 from typehaus.resolve.solid_categories import is_pour_slab
-
-
-@dataclass(frozen=True)
-class PrescriptiveEnvelope:
-    """Minn. R. 1322 (2012 IECC) Table R402.1.1, climate zone 6 (Minnesota)."""
-
-    ceiling_r: float = 49.0
-    floor_r: float = 30.0
-    basement_wall_r: float = 15.0
-    slab_r: float = 10.0
-    window_u_max: float = 0.32
-    # Same column, not a second number. IRC Table N1102.1.2 carries ONE fenestration
-    # U-factor for climate zone 6 and R202 makes a glazed door fenestration, so a French or
-    # sliding leaf is graded on the window limit. The separate "door U-factor" column of the
-    # 2009-era table is gone; what remains is R402.3.4's exemption for ONE side-hinged
-    # opaque door of 24 sf or less, which is why an opaque exterior leaf that states nothing
-    # is not reported as a gap below.
-    door_u_max: float = 0.32
-
-
-MN_ZONE_6 = PrescriptiveEnvelope()
 
 
 @dataclass(frozen=True)

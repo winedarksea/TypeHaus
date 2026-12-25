@@ -23,7 +23,7 @@ unstated sheet length is UNKNOWN naming the wall: it is the premise, not a detai
 
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 
 from typehaus.checks.registry import shared
 from typehaus.checks.structural._r602_sheathing_nailing import panel_nailing
@@ -64,6 +64,20 @@ from typehaus.resolve.braced_walls import (
 )
 from typehaus.wind import wind_basis
 
+#: Seismic categories whose bracing is sized on wind alone; C for a detached house. Tables
+#: R602.10.3(3) and (4), which size it above them, are not transcribed (decision #79).
+WIND_ONLY_CATEGORIES = ("A", "B", "C")
+
+
+def seismic_gap(category: str | None) -> str | None:
+    """Why wind alone does not size bracing in this category, or ``None`` where it does."""
+    if category in WIND_ONLY_CATEGORIES:
+        return None
+    where = (f"the seismic design category is {category}" if category
+             else "no seismic design category is stated")
+    return (f"{where}, and wall bracing is graded here on wind alone, for categories "
+            f"{', '.join(WIND_ONLY_CATEGORIES)}")
+
 
 @dataclass(frozen=True)
 class PanelGrade:
@@ -90,6 +104,11 @@ class LineEvaluation:
     stories: tuple[str, ...] = ()
     #: How item 8 was read: "" not reached, "method", "no sheathing", "blocked", "unblocked".
     blocking: str = ""
+
+    def at_category(self, category: str | None) -> LineEvaluation:
+        """This reading where the seismic category is ``category``: a gap wind cannot fill."""
+        gap = seismic_gap(category)
+        return self if gap is None else replace(self, gaps=(*self.gaps, gap))
 
     @property
     def required_ft(self) -> float | None:

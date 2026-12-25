@@ -202,7 +202,7 @@ def test_a_clipped_corner_is_below_the_reporting_floor():
 def test_the_ratio_advisory_is_registered_and_passes_catlin(catlin_model):
     """Report-only in spirit, FAIL in fact — and it passes because the threshold is set where
     catlin's own worst honest route sits, not above the worst thing in the house."""
-    from typehaus.checks.registry import MepPreferences
+    from typehaus.preferences import MepPreferences
 
     assert "mep.run_route_efficiency" in {cid for cid, _ in registered(Tier.ADVISORY)}
     report = run_from_model(catlin_model, [], tier=Tier.ADVISORY, only="mep.run_route_efficiency")

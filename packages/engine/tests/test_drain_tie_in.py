@@ -170,7 +170,7 @@ def test_it_cites_chapter_4714_not_the_irc(catlin_plan, catlin_model_ro) -> None
 def test_it_joins_the_existing_permit_item_rather_than_adding_one() -> None:
     """One edit, not three: a new label would need a staging entry and a
     ``MAX_NON_BLOCKING_ITEMS`` bump — a ratchet moving the wrong way for no gain."""
-    from typehaus.checks.code.mn_residential.profile import get_profile
+    from typehaus.jurisdictions import get_profile
 
     profile = get_profile("mn-2020")
     items = [i for i in profile.permit_items if _CID in i.check_ids]

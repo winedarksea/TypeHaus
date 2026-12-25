@@ -6,16 +6,7 @@ from collections.abc import Iterable
 from dataclasses import replace
 from pathlib import Path
 
-from typehaus.checks.code.mn_residential.profile import DEFAULT_PROFILE_NAME, get_profile
-from typehaus.checks.jurisdiction import JurisdictionProfile
-from typehaus.checks.preferences_file import load_preferences
-from typehaus.checks.registry import (
-    CheckContext,
-    CheckReport,
-    Preferences,
-    Tier,
-    run_checks,
-)
+from typehaus.checks.registry import CheckContext, CheckReport, Tier, registered, run_checks
 from typehaus.checks.soil import site_soil_basis, site_soil_class
 from typehaus.engineering import (
     EngineeringContext,
@@ -23,30 +14,19 @@ from typehaus.engineering import (
     EngineeringResults,
     load_register,
 )
-from typehaus.findings import Finding
+from typehaus.findings import Finding, HouseInputError
+from typehaus.jurisdictions import JurisdictionProfile, profiles
 from typehaus.model.plan import PlanModel
+from typehaus.preferences import Preferences, load_preferences, resolve_profile
 from typehaus.resolve import ResolvedModel, resolve
-
-
-def resolve_profile(preferences: Preferences,
-                    explicit: str | None = None) -> JurisdictionProfile:
-    """Pick the jurisdiction, in precedence order: explicit flag > preferences.toml > default.
-
-    This lets a house state its own jurisdiction via ``preferences.toml``'s ``jurisdiction``
-    key, which ``haus new`` already writes, without needing an explicit flag at every call
-    site.
-    """
-    name = explicit or preferences.jurisdiction or DEFAULT_PROFILE_NAME
-    return get_profile(name)
 
 
 def build_engineering(model: ResolvedModel, prefs: Preferences, house_dir: Path | None,
                       soil_class: str | None = None,
                       soil_basis: object = None,
                       seismic_design_category: str | None = None,
-                      irc_base: str | None = None,
-                      ) -> tuple[EngineeringResults,
-                                                          EngineeringRegister]:
+                      irc_year: int | None = None,
+                      ) -> tuple[EngineeringResults, EngineeringRegister]:
     """The suite's result map and the house's seal register, for one CheckContext.
 
     One construction point, called from both context builders below, so ``haus check``,
@@ -60,9 +40,9 @@ def build_engineering(model: ResolvedModel, prefs: Preferences, house_dir: Path 
     results = EngineeringResults(
         EngineeringContext(plan=model.plan, model=model, preferences=prefs,
                            soil_class=soil_class, soil_basis=soil_basis,
-                           bracing=surplus_reader(model),
+                           bracing=surplus_reader(model, seismic_design_category),
                            seismic_design_category=seismic_design_category,
-                           irc_base=irc_base))
+                           irc_year=irc_year))
     return results, load_register(house_dir)
 
 
@@ -80,16 +60,27 @@ def build_context_from_model(
     """Compose checks and engineering over the caller's resolved snapshot, without resolving."""
     prefs = preferences or (load_preferences(house_dir) if house_dir else Preferences())
     jurisdiction = resolve_profile(prefs, profile)
+    if jurisdiction is prefs.place:
+        _refuse_unknown_checks(jurisdiction)
     # The site's soil report wins over the jurisdiction's regional presumption.
     engineering, register = build_engineering(
         model, prefs, house_dir, site_soil_class(model.plan, jurisdiction),
         site_soil_basis(model.plan, jurisdiction), jurisdiction.seismic_design_category,
-        jurisdiction.irc_base)
+        jurisdiction.irc_year)
     return CheckContext(
         plan=model.plan, model=model, preferences=prefs, profile=jurisdiction,
         resolve_findings=list(resolve_findings), engineering=engineering,
         engineering_register=register,
     )
+
+
+def _refuse_unknown_checks(place: JurisdictionProfile) -> None:
+    """A checklist line of the house's own naming no check would read UNKNOWN for ever."""
+    known = {check_id for check_id, _fn in registered()}
+    shipped = {check_id for profile in profiles() for check_id in profile.permit_check_ids()}
+    if unknown := sorted(place.permit_check_ids() - known - shipped):
+        raise HouseInputError(f"jurisdiction.toml [[permit_items]]: no check is named "
+                              f"{', '.join(unknown)}")
 
 
 def run(plan: PlanModel, house_dir: Path | None = None, profile: str | None = None,

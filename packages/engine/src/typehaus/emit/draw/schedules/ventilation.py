@@ -25,14 +25,14 @@ from typehaus.emit.draw.view_titles import sentence, storey_name
 from typehaus.resolve.model import ResolvedModel
 
 if TYPE_CHECKING:  # pragma: no cover — annotations only
-    from typehaus.checks.registry import Preferences
+    from typehaus.preferences import Preferences
 
 
 def ventilation_blocks(model: ResolvedModel,
                        preferences: Preferences | None = None) -> list[ScheduleBlock]:
     from typehaus.checks.code.mn_energy import air_leakage_summary
     from typehaus.checks.code.mn_residential.whole_house_ventilation import whole_house_summary
-    from typehaus.checks.registry import Preferences
+    from typehaus.preferences import Preferences
 
     prefs = preferences if preferences is not None else Preferences()
     vent = memo(model, "whole-house ventilation",
@@ -209,8 +209,8 @@ def _light_table(model: ResolvedModel, prefs: Preferences, vent) -> list[Schedul
     """The rooms R303.1 passes by an exception, with the figures the check graded."""
     from typehaus.checks.code.mn_residential.ventilation import excepted_rooms
     from typehaus.checks.registry import CheckContext, run_scope
-    from typehaus.checks.run import resolve_profile
     from typehaus.emit.draw.plan_labels import room_name
+    from typehaus.preferences import resolve_profile
 
     def excepted() -> tuple:
         with run_scope():
@@ -250,8 +250,8 @@ def _local_exhaust_rows(model: ResolvedModel, prefs: Preferences) -> list[tuple[
         room_exhaust_cfm,
     )
     from typehaus.checks.registry import CheckContext
-    from typehaus.checks.run import resolve_profile
     from typehaus.emit.draw.plan_labels import room_name
+    from typehaus.preferences import resolve_profile
 
     ctx = CheckContext(plan=model.plan, model=model, preferences=prefs,
                        profile=resolve_profile(prefs))

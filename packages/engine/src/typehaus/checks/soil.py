@@ -13,8 +13,8 @@ that builds its own profile green.
 
 from __future__ import annotations
 
-from typehaus.checks.jurisdiction import JurisdictionProfile
 from typehaus.engineering.soil import presumptive
+from typehaus.jurisdictions import JurisdictionProfile
 from typehaus.model.plan import PlanModel
 from typehaus.model.project import Site
 from typehaus.model.site import SoilBasis

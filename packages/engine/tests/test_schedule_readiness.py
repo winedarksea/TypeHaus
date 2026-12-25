@@ -12,8 +12,8 @@ from types import SimpleNamespace
 import pytest
 from _helpers import work_item
 
-from typehaus.checks.jurisdiction import InspectionSpec, JurisdictionProfile
 from typehaus.findings import Finding, Result, Severity
+from typehaus.jurisdictions import InspectionSpec, JurisdictionProfile
 from typehaus.resolve.model import ResolvedLayer
 from typehaus.schedule.inspection_state import (
     Attempt,

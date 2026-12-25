@@ -14,9 +14,10 @@ log = logging.getLogger("typehaus.server")
 _ANY_SOURCE = frozenset({".py", ".toml", ".json"})
 
 
-# Files outside plan/ that a build reads: preferences and suppressions, the declared
+# Files outside plan/ that a build reads: preferences and suppressions, the place, the declared
 # variants, and the imported furniture catalog.
-_SETTINGS = frozenset({"preferences.toml", "variants.toml", "furniture/imports.json"})
+_SETTINGS = frozenset({"preferences.toml", "jurisdiction.toml", "variants.toml",
+                       "furniture/imports.json"})
 
 
 async def watch_house(state: ProjectState, bus: EventBus) -> None:

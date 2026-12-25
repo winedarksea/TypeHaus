@@ -215,7 +215,7 @@ class ExtraInspection:
     applies_when: str | None = None
 
     def as_spec(self) -> Any:
-        from typehaus.checks.jurisdiction import InspectionSpec
+        from typehaus.jurisdictions import InspectionSpec
 
         return InspectionSpec(id=self.id, label=self.label, authority=self.authority,
                               after=self.after, gates=self.gates,

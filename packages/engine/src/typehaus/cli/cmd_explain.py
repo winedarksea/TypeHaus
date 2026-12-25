@@ -112,9 +112,9 @@ def explain(
     asm = plan.library.resolve_assembly(target)
     if asm is not None:
         from typehaus.analysis import assembly_r_value
-        from typehaus.checks import load_preferences
         from typehaus.checks.building_science.condensation_verdict import assess_layers
         from typehaus.emit.draw import render_card_svg
+        from typehaus.preferences import load_preferences
 
         rv = assembly_r_value(asm, plan.library)
         console.print(f"[bold]{asm.tag}[/bold]  R-value: {rv.fmt()}"
@@ -182,13 +182,13 @@ def _explain_module(plan) -> None:
     The orphan arithmetic is ``_stud_grid.orphan_studs``, shared with
     ``test_upper_storey_studs_stand_over_studs`` so the pin and this report cannot disagree.
     """
-    from typehaus.checks.registry import FramingPreferences
     from typehaus.checks.structural._stud_grid import (
         orphan_studs,
         segment_residue_in,
         structure_framing,
         wall_module,
     )
+    from typehaus.preferences import FramingPreferences
     from typehaus.resolve import resolve
     from typehaus.resolve.layout_lines import lines_by_wall
 

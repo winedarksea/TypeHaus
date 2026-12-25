@@ -17,7 +17,6 @@ from types import SimpleNamespace
 
 import pytest
 
-from typehaus.checks.code.mn_residential.profile import MN_2020
 from typehaus.checks.registry import CheckContext, Preferences
 from typehaus.checks.structural.braced_wall import (
     braced_wall_line_spacing,
@@ -36,6 +35,7 @@ from typehaus.emit.draw.braced_wall_marks import line_marks
 from typehaus.emit.draw.bracedwallplan import build_braced_wall_plan, has_braced_wall_content
 from typehaus.emit.draw.scene import Polyline, Text
 from typehaus.findings import Result
+from typehaus.jurisdictions.minnesota import MN_2020
 from typehaus.model.braced_wall import BracedWallPanel
 from typehaus.quantities import inch
 from typehaus.resolve.braced_walls import (
@@ -521,3 +521,20 @@ def test_a_house_local_structural_panel_rates_its_wall() -> None:
     assert method("osb-7-16") == METHOD_WSP
     assert method("osb-7-16", "fibreboard") == METHOD_UNRATED
     assert method("not-in-library") == METHOD_UNRATED
+
+
+@pytest.mark.parametrize("category", ["D1", None])
+def test_wind_alone_passes_no_bracing_above_seismic_category_c(catlin_model_ro, category):
+    ctx = _ctx(catlin_model_ro)
+    stated = {rule: rule(ctx) for rule in (
+        braced_wall_line_spacing, braced_wall_panels, braced_wall_panel_rules)}
+    assert all(any(f.result is Result.PASS for f in found) for found in stated.values())
+    ctx.profile = replace(MN_2020, seismic_design_category=category)
+    for rule, before in stated.items():
+        after = rule(ctx)
+        assert Result.PASS not in {f.result for f in after}
+        assert any(f.result is Result.UNKNOWN and "on wind alone" in f.message for f in after)
+        assert len(after) == len(before)
+    ctx.profile = replace(MN_2020, seismic_design_category="C")
+    assert [f.message for f in braced_wall_panels(ctx)] == [
+        f.message for f in stated[braced_wall_panels]]

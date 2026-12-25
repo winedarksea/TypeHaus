@@ -10,7 +10,6 @@ import pytest
 from _helpers import CATLIN
 from typer.testing import CliRunner
 
-from typehaus.checks.code.mn_residential.profile import get_profile
 from typehaus.cli.app import app
 from typehaus.emit.draw.packet import (
     cited_elsewhere,
@@ -21,6 +20,7 @@ from typehaus.emit.draw.packet import (
 )
 from typehaus.emit.draw.view_index import DEFAULT_SHEETS, SERIES_SHEETS
 from typehaus.emit.trades import TRADES
+from typehaus.jurisdictions import get_profile
 from typehaus.takeoff.framing_views import NOT_MARKED, SAME_FRAMING, framing_left_out
 from typehaus.takeoff.trade_sheets import (
     AUTHORED_DETAILS,

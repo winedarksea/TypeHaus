@@ -55,8 +55,9 @@ In `plan/site.py`:
 
 In `preferences.toml`:
 
-- `[project] jurisdiction` names the code. `mn-2020` (Minnesota) is the only one so far. A house
-  elsewhere can still use the engine, but its code results are Minnesota's.
+- `[project] jurisdiction` names the code. `mn-2020` (Minnesota) is the only one so far. A city or
+  county with its own values adds [jurisdiction.toml](jurisdiction-toml-format.md). A house in another
+  state can still use the engine, but its code results are Minnesota's.
 - `[checks] suppress` hides one result: that the lot is not surveyed. Delete the line once
   `parcel_basis` is `"survey"`.
 
@@ -98,7 +99,7 @@ Leave out a key to take the default. A misspelled key is an error.
 | `[print]` | sheet grouping and stamps ([permit-prints.md](permit-prints.md)) |
 | `[[underlay]]` | a scanned drawing shown behind a floor plan |
 
-Every key and its default is in `packages/engine/src/typehaus/checks/registry.py`
+Every key and its default is in `packages/engine/src/typehaus/preferences/model.py`
 (`Preferences` and the classes above it).
 
 ## 6. Files to add when you need them
@@ -107,6 +108,7 @@ Every key and its default is in `packages/engine/src/typehaus/checks/registry.py
 |---|---|---|
 | `prices.toml`, `costs.toml` | your own prices, then what you paid | [prices-toml-format.md](prices-toml-format.md) |
 | `tasks.toml`, `inspections.toml` | crews, visits, the calendar, inspections | [site-state-format.md](site-state-format.md) |
+| `jurisdiction.toml` | your city's or county's own values and checklist lines | [jurisdiction-toml-format.md](jurisdiction-toml-format.md) |
 | `engineering.toml` | an engineer's seals | [engineering-toml-format.md](engineering-toml-format.md) |
 | `variants.toml` | alternatives to compare with `haus variants` | copy `houses/starter/variants.toml` |
 

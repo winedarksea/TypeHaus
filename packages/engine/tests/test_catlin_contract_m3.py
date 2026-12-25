@@ -231,7 +231,7 @@ def test_catlin_carries_no_reference_underlays():
     drawing to anybody who did not author it. Every catlin snapshot is now the model alone,
     and nothing has to remember `--no-underlay`.
     """
-    from typehaus.checks import load_preferences
+    from typehaus.preferences import load_preferences
 
     assert load_preferences(CATLIN_DIR).underlays == ()
 

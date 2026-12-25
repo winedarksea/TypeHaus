@@ -147,10 +147,11 @@ def test_a_repeated_detail_is_drawn_once_and_still_cited(starter_dir):
     assert all(numbers[key] == numbers[other] and other in drawn for key, other in twins.items())
 
     # A house may list either id of a pair, and which one is drawn is geometry's.
-    from typehaus.checks.print_layout import SheetLayout
-    from typehaus.checks.registry import Preferences, PrintPreferences
+    from typehaus.checks.registry import Preferences
     from typehaus.emit.draw.house_layout import drawn_ids, lay_out
     from typehaus.emit.draw.sheets import _listed_details
+    from typehaus.preferences import PrintPreferences
+    from typehaus.preferences.print_layout import SheetLayout
 
     key, other = next(iter(twins.items()))
     pair = tuple(SheetLayout(number, "Joints", ((f"detail.{name}", None),))

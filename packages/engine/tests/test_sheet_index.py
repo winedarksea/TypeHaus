@@ -5,9 +5,9 @@ from __future__ import annotations
 import pytest
 from _helpers import CATLIN as CATLIN_DIR
 
-from typehaus.checks import load_preferences
 from typehaus.emit.draw.paper import ARCH_D
 from typehaus.emit.draw.sheets import build_sheet_index
+from typehaus.preferences import load_preferences
 
 # ``slow`` (→ pyproject.toml, AGENTS.md §3): the permit-set PDF: 37 s to render and diff
 # the whole sheet index. `scripts/verify.sh --fast` deselects it; the full gate still
@@ -169,7 +169,8 @@ def test_a_house_can_put_a_dropped_series_back_in_one_line(catlin_model_ro,
     ``permit_drop`` are print options, and no print option can change a check's verdict, so
     the one sheet that reads the report (S-603) has the same answer either way.
     """
-    from typehaus.checks.registry import Preferences, PrintPreferences
+    from typehaus.checks.registry import Preferences
+    from typehaus.preferences import PrintPreferences
 
     prefs = Preferences(print_options=PrintPreferences(permit_add=("E-1", "P-1")))
     numbers = {s.number for s in build_sheet_index(catlin_model_ro, prefs, sets="permit",
@@ -190,8 +191,9 @@ def test_a_decimal_series_prefix_names_one_member():
     under it (A-560.1.2), never A-560.10."""
     from types import SimpleNamespace
 
-    from typehaus.checks.registry import Preferences, PrintPreferences
+    from typehaus.checks.registry import Preferences
     from typehaus.emit.draw.sheet_sets import BOTH_SETS, in_set
+    from typehaus.preferences import PrintPreferences
 
     prefs = Preferences(print_options=PrintPreferences(permit_drop=("A-560.1", "E-1")))
     kept = {n for n in ("A-560.1", "A-560.1.2", "A-560.10", "A-560.2", "E-101", "A-501")

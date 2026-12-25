@@ -21,9 +21,9 @@ from typehaus.emit.draw.open_item_subjects import OTHER
 from typehaus.emit.draw.open_items import OpenItem
 
 if TYPE_CHECKING:
-    from typehaus.checks.jurisdiction import JurisdictionProfile
     from typehaus.checks.registry import CheckReport
     from typehaus.findings import Finding
+    from typehaus.jurisdictions import JurisdictionProfile
     from typehaus.resolve.model import ResolvedModel
 
 COVER, ENGINEERING = "general.cover", "schedule.engineering"
@@ -69,7 +69,7 @@ def checklist_items(model: ResolvedModel, report: CheckReport,
         yield COVER, item
         yield ENGINEERING, item
     for name in lists.maker:
-        yield COVER, truss_design_item() if name == TRUSS_DESIGN else OpenItem(
+        yield COVER, truss_design_item(profile) if name == TRUSS_DESIGN else OpenItem(
             f"{name}. Needs the maker's design and seal.", "Truss supplier", key=name)
     for name in (*lists.unresolved, *lists.other):
         yield COVER, (_said_in_full(model, report, name)

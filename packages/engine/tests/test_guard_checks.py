@@ -22,10 +22,11 @@ from types import SimpleNamespace
 
 import pytest
 
-from typehaus.checks.registry import Preferences, StructuralPreferences
+from typehaus.checks.registry import Preferences
 from typehaus.checks.structural.guards import masonry_guard_bearing
 from typehaus.checks.structural.masonry_load import dead_load_plf as _dead_load_plf
 from typehaus.findings import Result
+from typehaus.preferences import StructuralPreferences
 from typehaus.quantities import inch
 
 #: A 3'-6" guard — the height R312.1.2's 36" minimum is cleared by, and the height the

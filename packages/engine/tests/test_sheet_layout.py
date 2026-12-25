@@ -6,10 +6,10 @@ from types import SimpleNamespace
 
 import pytest
 
-from typehaus.checks.code.mn_residential.profile import MN_2020
 from typehaus.checks.registry import CheckContext, Preferences
 from typehaus.checks.structural.sheathing_edge_support import _grade, sheathing_edge_support
 from typehaus.findings import Result
+from typehaus.jurisdictions.minnesota import MN_2020
 from typehaus.resolve.sheet_layout import lay_run, layout_params
 from typehaus.resolve.sheet_layout_runs import Face, build_runs
 

@@ -130,7 +130,7 @@ def _page(inputs: RecordInputs, note: NoteSource) -> str:
     """One note: a header block from its frontmatter, then the body verbatim.
 
     **Verbatim** is the whole point. This emitter reformats nothing — no wrapping, no
-    sanitizing, no heading demotion. The sheet-note path in ``emit/draw/note_text.py`` does
+    sanitizing, no heading demotion. The sheet-note path in ``source/note_text.py`` does
     all of that because a construction sheet is a hostile medium; a design record is read
     the same way the file is, so anything done to it here can only lose something.
     """

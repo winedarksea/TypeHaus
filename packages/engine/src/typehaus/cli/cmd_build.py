@@ -158,7 +158,7 @@ def build(
     console.print(f"wrote {vocab_path}")
 
     if only in (None, "json"):
-        from typehaus.checks import load_preferences
+        from typehaus.preferences import load_preferences
         from typehaus.server.model_json import load_variant_catalog, write_model_json
 
         t0 = time.perf_counter()
@@ -292,8 +292,8 @@ def permit_check(
     """Gate the declared M3 permit subset; unknowns and failures stop printing."""
     import json
 
-    from typehaus.checks import evaluate_permit_checklist, load_preferences, run
-    from typehaus.checks.run import resolve_profile
+    from typehaus.checks import evaluate_permit_checklist, run
+    from typehaus.preferences import load_preferences, resolve_profile
     from typehaus.source import load_plan
 
     d = _resolve_house(house)
@@ -365,8 +365,8 @@ def permit_check(
         if review:
             _render(review, "Under review — encoded, not gating")
         console.print(
-            "Declared MN subset only; local amendments, engineering, MEP, and energy "
-            "review remain external."
+            f"Checked against a declared subset of {jurisdiction.edition} only; local amendments, "
+            "engineering, MEP, and energy review remain external."
         )
     if sealed and not checklist.sealed:
         console.print(

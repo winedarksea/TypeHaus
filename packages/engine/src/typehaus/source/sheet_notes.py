@@ -49,7 +49,7 @@ import textwrap
 from dataclasses import dataclass, replace
 from fnmatch import fnmatchcase
 
-from typehaus.emit.draw.note_text import banned_terms, clean, logical_bullets
+from typehaus.source.note_text import banned_terms, clean, logical_bullets
 
 #: The notes band a detail card actually prints into, **measured**: ask
 #: ``pdf_writer.note_pages`` how many rows it puts on one page of the band

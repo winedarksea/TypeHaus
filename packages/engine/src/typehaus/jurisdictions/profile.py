@@ -9,10 +9,6 @@ statement a claim rather than a hope.
 from __future__ import annotations
 
 from dataclasses import dataclass, field
-from typing import TYPE_CHECKING
-
-if TYPE_CHECKING:  # pragma: no cover - a type-only edge, and the runtime import would cycle
-    from typehaus.checks.code.mn_energy import PrescriptiveEnvelope
 
 
 @dataclass(frozen=True)
@@ -83,14 +79,39 @@ class InspectionSpec:
 
 
 @dataclass(frozen=True)
+class PrescriptiveEnvelope:
+    """The prescriptive envelope of one climate zone, off the adopted energy code's own table."""
+
+    ceiling_r: float
+    floor_r: float
+    basement_wall_r: float
+    slab_r: float
+    window_u_max: float
+    # Often the window's number and not a second one: IRC Table N1102.1.2 carries ONE
+    # fenestration U-factor for climate zone 6 and R202 makes a glazed door fenestration, so a
+    # French or sliding leaf is graded on the window limit. What remains is R402.3.4's
+    # exemption for ONE side-hinged opaque door of 24 sf or less, which is why an opaque
+    # exterior leaf that states nothing is not reported as a gap.
+    door_u_max: float
+
+
+@dataclass(frozen=True)
 class JurisdictionProfile:
-    """A versioned code profile."""
+    """A versioned code profile: what one place adopts, states and asks for.
+
+    A fact about one LOT is ``Site``'s, never this one's. A city is its state's profile with a
+    few fields replaced (``dataclasses.replace``)."""
 
     name: str
     edition: str
     effective_date: str
     irc_base: str
     coverage_statement: str
+    # The editions adopted, as the rules read them (``registry.APPLIED_EDITIONS``). ``irc_base``,
+    # ``nec_base`` and ``asce_edition`` are the words the cover prints for the same facts.
+    irc_year: int | None = None
+    nec_edition: str = ""
+    asce7_edition: str = ""
     # The NEC edition the electrical rules rest on, where it differs from the cycle
     # ``edition``/``irc_base`` name. Empty when the profile makes no electrical claim.
     nec_base: str = ""

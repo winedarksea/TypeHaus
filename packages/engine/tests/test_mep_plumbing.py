@@ -308,7 +308,8 @@ def _vent_termination_context(authored_termination, exit_y=1.0):
     sits 40% of the way up the rake, so the roof plane there is 3.8 m and the derived
     termination 12" above it.
     """
-    from typehaus.checks.registry import CheckContext, JurisdictionProfile, Preferences
+    from typehaus.checks.registry import CheckContext, Preferences
+    from typehaus.jurisdictions import JurisdictionProfile
     from typehaus.model.enums import PipeSystem
     from typehaus.model.mep import VentRun
     from typehaus.quantities import inch, m, pt
@@ -691,7 +692,8 @@ def test_vent_reachability_fails_a_water_closet_with_no_vent_path(catlin_model):
 
 def test_missing_sleeve_over_slab_fails():
     from typehaus.checks.mep.plumbing import _missing_sleeve_findings
-    from typehaus.checks.registry import CheckContext, JurisdictionProfile, Preferences
+    from typehaus.checks.registry import CheckContext, Preferences
+    from typehaus.jurisdictions import JurisdictionProfile
     from typehaus.model.enums import Service
     from typehaus.model.types import FixtureType
     from typehaus.quantities import ft, pt

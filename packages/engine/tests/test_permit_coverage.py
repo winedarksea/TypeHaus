@@ -21,18 +21,13 @@ import pytest
 from _helpers import CATLIN
 
 import typehaus.checks  # noqa: F401  - importing the package registers every check
-from typehaus.checks.code.mn_residential.profile import (
-    DEFAULT_PROFILE_NAME,
-    PROFILES,
-    UnknownProfile,
-    get_profile,
-)
 from typehaus.checks.registry import Tier, registered
+from typehaus.jurisdictions import DEFAULT_PROFILE_NAME, UnknownProfile, get_profile, profiles
 
 REPO = Path(__file__).resolve().parents[3]
 STARTER = REPO / "houses" / "starter"
 
-ALL_PROFILES = sorted(PROFILES.values(), key=lambda p: p.name)
+ALL_PROFILES = profiles()
 
 
 @functools.cache

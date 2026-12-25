@@ -17,11 +17,6 @@ from typehaus.emit.draw.roof_framing_level import roof_groups, roof_view_id
 from typehaus.emit.draw.roofframingplan import build_roof_framing_plan
 from typehaus.emit.draw.schedule_block import ScheduleTable
 from typehaus.emit.draw.schedule_plan_sheet import schedule_plan_sheet
-from typehaus.emit.draw.schedules import (
-    _write_engineering_register,
-    _write_framing_bom,
-    _write_hardware_schedule,
-)
 from typehaus.emit.draw.schedules.hardware_schedule import (
     fastener_takeoff,
     hardware_tables,
@@ -29,6 +24,9 @@ from typehaus.emit.draw.schedules.hardware_schedule import (
 )
 from typehaus.emit.draw.schedules.paged_tables import continuation_number
 from typehaus.emit.draw.schedules.structural import (
+    _write_engineering_register,
+    _write_framing_bom,
+    _write_hardware_schedule,
     engineering_register_blocks,
     framing_bom_tables,
 )
@@ -44,8 +42,9 @@ from typehaus.resolve.model import ResolvedModel
 from typehaus.takeoff import hardware_takeoff
 
 if TYPE_CHECKING:
-    from typehaus.checks.jurisdiction import JurisdictionProfile
-    from typehaus.checks.registry import CheckReport, Preferences
+    from typehaus.checks.registry import CheckReport
+    from typehaus.jurisdictions import JurisdictionProfile
+    from typehaus.preferences import Preferences
 
 
 def structural_sheets(model: ResolvedModel, level_tags: list[str],
@@ -86,6 +85,7 @@ def structural_sheets(model: ResolvedModel, level_tags: list[str],
                                     f"{title} framing plan", roof_view_id(tags),
                                     schedule_plan_sheet(build_roof_framing_plan, roof_tag=tags,
                                                         preferences=preferences,
+                                                        profile=profile,
                                                         view=roof_view_id(tags)),
                                     north_arrow=True))
 
@@ -101,7 +101,7 @@ def structural_sheets(model: ResolvedModel, level_tags: list[str],
                                     storey_view(storey_tag, "braced wall plan"),
                                     f"bracing.{storey_tag}",
                                     schedule_plan_sheet(build_braced_wall_plan,
-                                                        storey=storey_tag,
+                                                        storey=storey_tag, profile=profile,
                                                         view=f"bracing.{storey_tag}"),
                                     north_arrow=True, keywords={"storey": storey_tag}))
 
@@ -135,9 +135,9 @@ def structural_sheets(model: ResolvedModel, level_tags: list[str],
     if engineered:
         sheets.append(table_sheet("schedule.engineering", "Engineering register",
                                   partial(_write_engineering_register, house_dir=house_dir,
-                                          report=report),
+                                          report=report, profile=profile),
                                   partial(engineering_register_blocks, house_dir=house_dir,
-                                          report=report),
+                                          report=report, profile=profile),
                                   sized=partial(_register_sized, preferences=preferences)))
 
     if fastener_takeoff(model):

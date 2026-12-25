@@ -39,7 +39,7 @@ MASTERFORMAT_DIVISIONS = {
 def specification_sections(model: ResolvedModel) -> list[tuple[str, str, list[str]]]:
     """``(section number, division title, requirements)`` from every bound notes file.
 
-    The ``### Spec <section>`` blocks of ``emit/draw/sheet_notes.py``. CSI's split is that
+    The ``### Spec <section>`` blocks of ``source/sheet_notes.py``. CSI's split is that
     **drawings carry quantity, location and dimension; specifications carry quality,
     performance and procedure** — "bucks before foam" is not a dimension and printing it on
     six detail sheets is the duplication *say it once* exists to stop. A residential set
@@ -50,7 +50,7 @@ def specification_sections(model: ResolvedModel) -> list[tuple[str, str, list[st
     legitimately name the same procedure and a reader should meet it once.
     """
     from typehaus.emit.draw.details import derive_detail_slices
-    from typehaus.emit.draw.sheet_notes import parse_sheet_notes
+    from typehaus.source.sheet_notes import parse_sheet_notes
 
     root = model.plan.source_root
     by_section: dict[str, list[str]] = {}

@@ -34,7 +34,7 @@ from typehaus.emit.draw.view_index import view_index
 from typehaus.resolve.model import ResolvedModel
 
 if TYPE_CHECKING:  # pragma: no cover — annotations only
-    from typehaus.checks.jurisdiction import JurisdictionProfile
+    from typehaus.jurisdictions import JurisdictionProfile
 
 
 def _write_general_notes(pdf, model: ResolvedModel, number: str, name: str,

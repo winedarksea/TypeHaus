@@ -66,7 +66,7 @@ from typehaus.checks.building_science.solar import (
 )
 from typehaus.checks.building_science.solar_geometry import horizontal_surface_irradiance
 from typehaus.checks.building_science.wwr import _wall_length
-from typehaus.checks.registry import Preferences
+from typehaus.preferences import Preferences
 from typehaus.resolve.envelope_geometry import envelope_geometry
 from typehaus.resolve.geometry import polygon_area
 from typehaus.resolve.model import ResolvedModel, ResolvedWall

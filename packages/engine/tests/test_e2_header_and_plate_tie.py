@@ -11,8 +11,8 @@ from types import SimpleNamespace
 
 import pytest
 
-from typehaus.checks.code.mn_residential.profile import MN_2020
 from typehaus.checks.registry import CheckContext, Preferences
+from typehaus.jurisdictions.minnesota import MN_2020
 from typehaus.model.enums import StructuralRole
 from typehaus.model.refs import PublishedHole
 from typehaus.model.registry import constructor_names, element_kinds

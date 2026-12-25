@@ -5,9 +5,9 @@ from __future__ import annotations
 from types import SimpleNamespace
 
 from typehaus.checks.mep.lighting_placement import luminaire_placement
-from typehaus.checks.registry import MepPreferences
 from typehaus.model import LuminaireForm, LuminaireType, Mount, MountKind, inch
 from typehaus.model.enums import DoorOperation
+from typehaus.preferences import MepPreferences
 from typehaus.resolve.model import ResolvedCanvasObject
 
 ROOM_RING = [(0, 0), (6, 0), (6, 6), (0, 6)]

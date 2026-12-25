@@ -102,9 +102,9 @@ def render(
     print`` remains the large-format deliverable — it is vector and has no resolution at
     all; a raster only ever approximates it.
     """
-    from typehaus.checks import load_preferences
     from typehaus.emit.draw import render_views, resolve_underlays
     from typehaus.emit.draw.sheet_writer import LEDGER, resolve_paper
+    from typehaus.preferences import load_preferences
     from typehaus.resolve import resolve
     from typehaus.source import load_plan
 
@@ -211,12 +211,12 @@ def print_sheets(
     from datetime import date
 
     from typehaus._meta import engine_version
-    from typehaus.checks import evaluate_permit_checklist, load_preferences, run
-    from typehaus.checks.run import resolve_profile
+    from typehaus.checks import evaluate_permit_checklist, run
     from typehaus.emit.draw import write_plan_dxfs
     from typehaus.emit.draw.sheet_manifest import sheet_manifest, write_sheet_manifest
     from typehaus.emit.draw.sheet_writer import PAPER_SUFFIX, resolve_paper
     from typehaus.emit.draw.sheets import resolve_set_name
+    from typehaus.preferences import load_preferences, resolve_profile
     from typehaus.resolve import resolve
     from typehaus.source import load_plan
 
@@ -342,7 +342,7 @@ def print_sheets(
 @contextmanager
 def _layout_errors() -> Iterator[None]:
     """A ``[print]`` table that cannot be drawn is the house's to fix, not a crash."""
-    from typehaus.checks.print_layout import PrintLayoutError
+    from typehaus.preferences.print_layout import PrintLayoutError
 
     try:
         yield

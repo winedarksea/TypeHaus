@@ -2,11 +2,16 @@
 
 from __future__ import annotations
 
+from typing import TYPE_CHECKING
+
 from typehaus.emit.draw.foundation_marks import bearing_solids, foundation_marks, mark_list
 from typehaus.emit.draw.foundation_reinforcement import is_stone_footing
 from typehaus.emit.draw.open_items import OpenItem, open_cell
 from typehaus.emit.draw.structural_common import inches_text
 from typehaus.resolve.model import ResolvedModel
+
+if TYPE_CHECKING:
+    from typehaus.jurisdictions import JurisdictionProfile
 
 _NO_STONE = "footing.stone"
 _ACCEPT = "footing.stone.accept"
@@ -40,7 +45,7 @@ def stone_notes(model: ResolvedModel) -> tuple[str, ...]:
     return tuple(notes)
 
 
-def stone_items(model: ResolvedModel, irc_base: str) -> list[OpenItem]:
+def stone_items(model: ResolvedModel, profile: JurisdictionProfile | None) -> list[OpenItem]:
     found = _stone_marks(model)
     if not found:
         return []
@@ -49,10 +54,10 @@ def stone_items(model: ResolvedModel, irc_base: str) -> list[OpenItem]:
         items.append(OpenItem(f"Footing {mark_list(found[None])}: the crushed stone and its "
                               "compaction are not stated.", "Designer, before the pour",
                               key=_NO_STONE))
-    if "2024" in irc_base:
+    if profile is None or (profile.irc_year or 0) >= 2024:
         return items
     every = mark_list(mark for marks in found.values() for mark in marks)
     items.append(OpenItem(f"Footing {every}: crushed stone under a cast concrete wall is 2024 "
-                          f"IRC R403.5, a section the adopted code ({irc_base}) does not have. "
-                          "Needs acceptance.", "Building official", key=_ACCEPT))
+                          f"IRC R403.5, a section the adopted code ({profile.irc_base}) does not "
+                          "have. Needs acceptance.", "Building official", key=_ACCEPT))
     return items

@@ -11,9 +11,8 @@ from typing import Any
 
 from typehaus.emit.draw.braced_wall_marks import shear_wall_words
 from typehaus.emit.draw.element_places import element_places, where_words
-from typehaus.emit.draw.issue_status import LATERAL
+from typehaus.emit.draw.issue_status import LATERAL, deferral_words
 from typehaus.emit.draw.roof_framing_level import roof_sheet
-from typehaus.emit.draw.roof_framing_notes import submittal_rule
 from typehaus.emit.draw.schedule_block import NoteBlock, ScheduleBlock, ScheduleTable
 from typehaus.emit.draw.schedules.truss_criteria import ordered_floor_trusses
 from typehaus.emit.draw.view_index import view_index
@@ -51,7 +50,7 @@ _ASIDE = re.compile(r"\s*\([^()]*\)")
 
 
 def engineering_register_blocks(model: ResolvedModel, house_dir=None,
-                                report=None) -> list[ScheduleBlock]:
+                                report=None, profile=None) -> list[ScheduleBlock]:
     """One row for each part or group of like parts. ``report`` is a check run for this model,
     where one is in hand."""
     from typehaus.checks import run_from_model
@@ -85,7 +84,7 @@ def engineering_register_blocks(model: ResolvedModel, house_dir=None,
             NoteBlock("HOW TO READ THIS TABLE", tuple(_notes(
                 model, any(r.kind == SUPPLIER_KIND for r in records.values()),
                 any(r.governing is not None and r.governing.is_safety_factor
-                    for r in records.values()))), numbered=True)]
+                    for r in records.values()), profile)), numbered=True)]
 
 
 def _limits(model: ResolvedModel, record) -> tuple[str, str, str, str]:
@@ -169,7 +168,7 @@ def _sealed(register) -> tuple[str, ...]:
     return tuple(out)
 
 
-def _notes(model: ResolvedModel, trussed: bool, factors: bool) -> list[str]:
+def _notes(model: ResolvedModel, trussed: bool, factors: bool, profile) -> list[str]:
     notes = ['"Calculated by the designer" means the numbers were worked out for this set and '
              "the part passes them. It is not an engineer's review and not a seal.",
              "Ratio is demand over capacity. At 1.00 a part is fully used; over 1.00 it fails. "
@@ -184,7 +183,7 @@ def _notes(model: ResolvedModel, trussed: bool, factors: bool) -> list[str]:
         notes.append(f"{kinds} are designed and sealed by the truss supplier's engineer"
                      + (f", to the loads on {where}" if where else "") + ". Sending those "
                      "drawings after the permit needs the building official's approval first"
-                     f"{submittal_rule()}.")
+                     f"{deferral_words(profile)}.")
     notes.append("The calculation package, a separate document, holds each part's full "
                  "calculation and every limit checked.")
     notes.append("Soil strengths are assumed from the code tables unless the foundation plan "

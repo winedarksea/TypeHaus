@@ -8,11 +8,11 @@ from _helpers import check_context
 from _nec_box import room, two_room_plan, wall_device
 from shapely.geometry import Polygon
 
-from typehaus.checks.code.mn_residential.profile import MN_2020
 from typehaus.checks.mep.electrical_area_receptacles import _centreline_m
 from typehaus.checks.mep.electrical_spacing import receptacle_spacing
 from typehaus.checks.mep.electrical_stair_lighting import stair_lighting_control
 from typehaus.checks.registry import CheckContext, Preferences
+from typehaus.jurisdictions.minnesota import MN_2020
 
 _FT = 0.3048
 

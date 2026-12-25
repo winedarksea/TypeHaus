@@ -433,10 +433,10 @@ def test_the_house_issue_wording_reaches_the_stamp_only_through_cmd_sheets():
     """
     import inspect
 
-    from typehaus.checks import load_preferences
     from typehaus.checks.registry import Preferences
     from typehaus.cli.cmd_sheets import issue_status
     from typehaus.emit.draw import sheet_writer as sw
+    from typehaus.preferences import load_preferences
 
     assert sw._ISSUE.get() == sw.NOT_FOR_CONSTRUCTION
     assert "print_options" not in inspect.getsource(sw)
