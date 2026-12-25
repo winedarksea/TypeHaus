@@ -236,7 +236,7 @@ puts a light hone and a full polish in the *same row* — walk-behind floor grin
 collection, **no respirator required at any duration indoors** — and the grind to CSP 2-3 is
 near-identical work in the same row. The written exposure control plan, the competent person
 and the medical-surveillance trigger are unchanged whichever finish is taken. See
-`plans/buildability.md` BLD-03, where the opposite claim was made and is corrected.
+the buildability study BLD-03, where the opposite claim was made and is corrected.
 
 ### Fibre — this note said NO, and now says MICRO-MONOFILAMENT
 

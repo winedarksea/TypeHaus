@@ -40,7 +40,7 @@ Going back is a data edit; the engine's hung branch and the price rows stay live
 >
 > **SUPERSEDED IN PART, 2026-08-29 — the pitch and section below are one revision behind.**
 > The roof went from 4:12 to 6:12 and the ridge from `2-1.75x14 LVL` to **`2-1.75x16 LVL`**
-> (CLAUDE.md's "Structural ridge, not a rafter-tie roof" bullet is the current source of
+> (`guide/attic-roof.md`, "Shape and structure" is the current source of
 > truth on both). The plumb-cut arithmetic in §1 is worked at 4:12 and gives 14" as the
 > answer; at 6:12 the same method gives **14.15"**, which 14" misses by 0.15" and 16" clears
 > by 1.85" — the *shape* of the argument (depth is a hanger dimension, not a bending one) is

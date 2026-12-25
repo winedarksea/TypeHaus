@@ -106,9 +106,3 @@ export function createMarbleMaterial(
   if (!map) return new THREE.MeshStandardMaterial({ color, roughness, metalness: 0 });
   return new THREE.MeshStandardMaterial({ color, map, roughness, metalness: 0 });
 }
-
-/** Drop the shared marble tile — only for teardown in tests/hot reload. */
-export function disposeMarbleTextures(): void {
-  marbleMap?.dispose();
-  marbleMap = null;
-}

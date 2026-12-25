@@ -181,7 +181,7 @@ BROAN_B210E75RT = Product(
 
 # ============================ THE ERV'S STANDARD PARTS ================================
 #
-# NEW 2026-09-12 (plans/buildability.md BLD-08). The distribution used to be a proprietary
+# NEW 2026-09-12 (the buildability study BLD-08). The distribution used to be a proprietary
 # 160 mm/75 mm radial system with three US sellers and no Minnesota dealer, and the owner's
 # decision is not to buy one. What replaced it is a class of part rather than a SKU, which is
 # exactly what a `Product` row is for: these name no brand, because the point of the decision

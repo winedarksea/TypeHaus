@@ -1,5 +1,6 @@
 import { useMemo } from "react";
 import { useStore } from "../state/store";
+import { DASH, num } from "../model/format";
 import { uidByTag } from "../model/tagIndex";
 import type { DataDeviceRow, DataRacewayRow, PoeBudget } from "../model/types";
 import { ReaderSection, ReaderShell } from "./ReaderShell";
@@ -13,14 +14,6 @@ import { ReaderSection, ReaderShell } from "./ReaderShell";
 // on site — comms conductors may not share a raceway with power (NEC 800.133, 725) — and
 // because the questions differ: Circuits asks whether the house fits its service, this asks
 // what reaches each room and whether the switch can still feed one more thing.
-
-const DASH = "—";
-
-function num(value: number | null | undefined, suffix = "", digits = 0): string {
-  return value === null || value === undefined ? DASH : `${value.toLocaleString(undefined, {
-    minimumFractionDigits: digits, maximumFractionDigits: digits,
-  })}${suffix}`;
-}
 
 function DeviceTable({ rows, onZoom }: {
   rows: DataDeviceRow[];

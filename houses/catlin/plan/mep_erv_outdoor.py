@@ -57,7 +57,7 @@ from typehaus.model import Location, WallAttachment
 # envelope at y=35'-6" takes 4.00" of a 5 1/2" stud cavity, eats the 0.625" gwb layer, and
 # stands 3.37" proud into the room — it could not be closed in.
 #
-# houses/catlin/CLAUDE.md carries the rest of the argument against the gable: RM-M-MECH is
+# DESIGN-LOG.md carries the rest of the argument against the gable: RM-M-MECH is
 # 5'-3" x 1'-11", not 5'-11" x 2'-7" (room polygons run 6" past an exterior wall's interior
 # face), and the "20"-34" above grade" figure is the 13 7/16" RIM BAND, not the 10'-0" wall.
 # The ten-foot separation is the real constraint and is tested horizontally.

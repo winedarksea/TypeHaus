@@ -107,8 +107,8 @@ def _lip_ft(ctx, body: Body) -> float | None:  # type: ignore[no-untyped-def]
 def court_wind(ctx, body: Body) -> tuple[tuple[float, float], tuple[float, float]]:  # type: ignore[no-untyped-def]
     """``((across lb, along lb), across direction)``: the ASD (0.6W) base shears of every cast
     column standing on the court (``pier_basis.cast_piers``, read, never copied). Across is the
-    side walls' push axis, whichever way they face; the other is the column's governing-axis
-    shear (head + shaft, an upper bound), added along the soil's resultant. IBC §1807.2.3's
+    side walls' push axis, whichever way they face; the other is the column's worse-axis
+    shear (an upper bound), added along the soil's resultant. IBC §1807.2.3's
     FS 1.5 is a service check, so the wind enters at ASCE 7 §2.4.1's 0.6W with the dead load
     whole; wet and snow cases are not taken concurrent with it."""
     from shapely.geometry import Point, Polygon
@@ -127,7 +127,8 @@ def court_wind(ctx, body: Body) -> tuple[tuple[float, float], tuple[float, float
         if where is not None and hull.contains(Point(where.x.meters / _M, where.y.meters / _M)):
             total += (abs(across[0]) * pier.wind_x_base[1]
                       + abs(across[1]) * pier.wind_y_base[1])
-            along += pier.wind_head_shear_lb + pier.wind_shaft_shear_lb
+            along += max(pier.wind_head_shear_lb + pier.wind_shaft_shear_lb,
+                         pier.wind_x_base[1], pier.wind_y_base[1])   # a roof states no bands
     return (total, along), across
 
 

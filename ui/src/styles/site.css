@@ -222,21 +222,6 @@
   color: var(--md-on-surface-variant);
 }
 
-.site-card-visit {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  width: 100%;
-  min-height: var(--hit);
-  padding: 8px;
-  border: 0;
-  border-radius: var(--md-shape-md);
-  background: var(--md-primary-container);
-  color: var(--md-on-primary-container);
-  text-align: left;
-  cursor: pointer;
-}
-
 .site-section { margin-bottom: 16px; }
 
 .site-section-toggle {

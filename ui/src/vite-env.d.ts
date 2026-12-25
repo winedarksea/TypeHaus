@@ -20,7 +20,7 @@ interface ImportMetaEnv {
   // URL of an ifcopenshell wheel built for pyodide/wasm. When set (or when the build vendors a
   // wheel into public/, served same-origin), the client-side IFC export path activates via
   // ensureIfc → micropip.install → enable_ifc. Unset by default: IFC export cleanly degrades
-  // with the RequiresLocalInstall message. See docs/ifc-wasm.md.
+  // with the RequiresLocalInstall message.
   readonly VITE_IFC_WASM_URL?: string;
   // "1" in the published type-haus.com/app build: hide the Estimate reader and the BOM's
   // cost columns (→ state/public.ts). Unset locally, where the prices are your own.

@@ -10,6 +10,7 @@ structure change (W1/E1 stem steel, the 3'-0" backfill rule, FT-SG-S's heel), wo
 
 A pin also moves, on both variants alike, when a record starts to fingerprint an input it
 already graded on (2026-12): the design is the same one, and its seal now sees more of it.
+The canopy's six moved again when its wind height came to be read off the ground within 30 feet.
 
 Slow: one full check run. ``scripts/verify.sh`` runs it; ``--fast`` skips it.
 """
@@ -49,10 +50,10 @@ FINGERPRINTS = {
     "deck_post/PT-SG-BF3": '2161e4f2cd17b69c',
     "deck_post/PT-SG-BR1": '134a933965fa58d9',
     "deck_post/PT-SG-BR3": '6b85e990eea31787',
-    "deck_tie/FS-BW-FLOOR": '33bb9d718e83bbc1',
+    "deck_tie/FS-BW-FLOOR": 'b0129f753e47d5e9',
     "glulam_beam/BM-SG-BLE": '2897767354dbc107',
     "glulam_beam/BM-SG-BLW": '86abdbf6e028b69d',
-    "lateral_system/RF-BW-CANOPY": '1ddd91e69ab938c9',
+    "lateral_system/RF-BW-CANOPY": 'b4435d6a604e12ca',
     "rafter/RF-BW-CANOPY": None,
     "rafter/RF-GARAGE": None,
     # re-derived by the structure lane (§15n)
@@ -68,10 +69,10 @@ FINGERPRINTS = {
     # re-derived by the structure lane (§15n)
     "thermal_break_transfer/W-SG-ARCH": 'e8f35eba0fc812d5',
     "veneer_anchor/W-B-BRICK": None,
-    "wood_roof_post/PT-BW-CNW": 'ae46fb9a6cd1311d',
-    "wood_roof_post/PT-BW-CW": 'c4d9585b4f1fc6a1',
-    "wood_roof_post/PT-BW-RE": 'e2c509c73642ba93',
-    "wood_roof_post/PT-BW-RNE": '5df8d5ff5802138a',
+    "wood_roof_post/PT-BW-CNW": '1763e3cf12fd676d',
+    "wood_roof_post/PT-BW-CW": 'ad05fcff746f2678',
+    "wood_roof_post/PT-BW-RE": '00477a08d04fc2f9',
+    "wood_roof_post/PT-BW-RNE": '5c065c05f3946f9a',
 }
 
 

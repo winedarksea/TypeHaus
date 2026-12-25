@@ -202,8 +202,3 @@ export function createCarpetLoopMaterial(
 export function applyCarpetLoopUv(geometry: THREE.BufferGeometry, center: PlanCenter): void {
   applyWorldBoxUv(geometry, center, CARPET_LOOP_TILE_M);
 }
-
-export function disposeCarpetLoopTextures(): void {
-  if (loopMaps) Object.values(loopMaps).forEach(map => map.dispose());
-  loopMaps = null;
-}

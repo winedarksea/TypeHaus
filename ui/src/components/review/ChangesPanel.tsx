@@ -1,4 +1,4 @@
-// The Changes panel: what differs from the last reviewed model (plans/frontend-design-review.md
+// The Changes panel: what differs from the last reviewed model (the front-end design review
 // §5). Rows are measured differences grouped by storey, room and class; findings are listed
 // separately because the checks report the house as it is now, not why it changed.
 import { useEffect, useMemo } from "react";

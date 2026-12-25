@@ -8,6 +8,11 @@ commands as `.venv/bin/haus <cmd> houses/catlin`. House-specific material is in
 [plan-source.md](plan-source.md) has the rules for ids and editable plan files, and
 [library-presets.md](library-presets.md) the ready-made standards a house can take.
 
+## How the engine works, by subject
+
+[subsystems/](subsystems/): one file per subject (the root `CLAUDE.md` says which to read when), and
+[authoring-traps.md](authoring-traps.md): mistakes a new house is likely to make.
+
 ## Quantities, bids, ordering, building
 
 | Doc | What it covers |

@@ -1,4 +1,4 @@
-"""The local proxy for "will Revit/SketchUp accept this glTF" (→ plans/revit-sketchup-readiness.md):
+"""The local proxy for "will Revit/SketchUp accept this glTF":
 run :mod:`typehaus.emit.gltf.validate` over the starter house's actual emitted output, both as
 the in-memory dict :func:`emit_gltf_dict` returns and as the packed ``.glb`` bytes
 :func:`emit_glb` writes to disk — the two are built differently (the dict keeps a data-URI

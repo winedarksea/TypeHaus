@@ -6,12 +6,14 @@ Pure arithmetic first (the hand numbers are the note's), then the records they r
 from __future__ import annotations
 
 import math
+from types import SimpleNamespace
 
 import pytest
 
 from typehaus.engineering.balcony_loads import (
     PlanterAllowance,
     beam_reactions,
+    planter_allowance,
 )
 from typehaus.engineering.column_stem import (
     StemDemand,
@@ -22,6 +24,7 @@ from typehaus.engineering.column_stem import (
 )
 from typehaus.engineering.dowel_development import confinement_term, general_development_in
 from typehaus.engineering.glulam_beam import bearing_adjustment
+from typehaus.findings import HouseInputError
 
 #: §20: the house's allowance. 11" x 16" of soil at 120 pcf saturated plus 25 plf of box.
 _PLANTER = PlanterAllowance(soil_width_in=11.0, soil_depth_in=16.0, soil_saturated_pcf=120.0,
@@ -31,6 +34,18 @@ _PLANTER = PlanterAllowance(soil_width_in=11.0, soil_depth_in=16.0, soil_saturat
 def test_the_planter_line_load_is_soil_plus_box() -> None:
     assert _PLANTER.soil_plf == pytest.approx(146.667, abs=0.001)
     assert _PLANTER.plf == pytest.approx(171.667, abs=0.001)
+
+
+@pytest.mark.parametrize(("change", "says"), [
+    ({"soil_widht_in": 11.0}, "missing soil_width_in; unknown key soil_widht_in"),
+    ({"soil_width_in": 11.0, "shelf_plf": 5.0}, "unknown key shelf_plf"),
+])
+def test_a_misspelled_planter_key_is_refused_not_read_as_no_planter(change, says) -> None:
+    table = {"soil_depth_in": 16.0, "soil_saturated_pcf": 120.0, "box_and_support_plf": 25.0}
+    ctx = SimpleNamespace(preferences=SimpleNamespace(
+        structural=SimpleNamespace(balcony_planter=table | change)))
+    with pytest.raises(HouseInputError, match=says):
+        planter_allowance(ctx)
 
 
 def test_a_beams_statics_do_not_split_its_load_equally() -> None:

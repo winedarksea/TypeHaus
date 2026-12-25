@@ -31,12 +31,8 @@ from typehaus.analytical.graph import (
     PlatePressure,
     SupportSpring,
 )
+from typehaus.analytical.mesh import FT_TO_M, PCI_TO_N_M3, PSF_TO_PA, stations
 
-FT_TO_M = 0.3048
-IN_TO_M = 0.0254
-PSF_TO_PA = 47.88025898033584
-#: pci (lb/in³, a pressure per inch of settlement) -> N/m per square metre of contact.
-PCI_TO_N_M3 = 27144790.0
 #: Normalweight concrete, the value the courtyard shell model already uses.
 CONCRETE_E_PA = 30.0e9
 CONCRETE_POISSON = 0.2
@@ -145,7 +141,8 @@ def _mesh_wall(shells: ShellSet, item: str, record: Any, wall: Any, mesh_ft: flo
     height_ft = _quantity(record, "stem_height")
     thickness_ft = _quantity(record, "stem_thickness")
     # The pressure the record graded: at rest on a restrained court wall, else active.
-    efp_pcf = _quantity(record, "at_rest_efp") or _quantity(record, "active_efp")
+    efp_name = "at_rest_efp" if _quantity(record, "at_rest_efp") else "active_efp"
+    efp_pcf = _quantity(record, efp_name)
     retained_ft = _quantity(record, "retained_height")
     if not (height_ft and thickness_ft and efp_pcf and length_m > 0.0):
         shells.gaps.append(
@@ -154,8 +151,8 @@ def _mesh_wall(shells: ShellSet, item: str, record: Any, wall: Any, mesh_ft: flo
         return
 
     tag = wall.tag
-    along = _stations(0.0, length_m, mesh_ft * FT_TO_M)
-    up = _stations(0.0, height_ft * FT_TO_M, mesh_ft * FT_TO_M)
+    along = stations(0.0, length_m, mesh_ft * FT_TO_M)
+    up = stations(0.0, height_ft * FT_TO_M, mesh_ft * FT_TO_M)
     base_z = wall.z0_m
     ids: dict[tuple[int, int], str] = {}
 
@@ -186,7 +183,7 @@ def _mesh_wall(shells: ShellSet, item: str, record: Any, wall: Any, mesh_ft: flo
                 pressure_pa=_band_average_psf(
                     efp_pcf, retained_ft or height_ft,
                     up[level] / FT_TO_M, up[level + 1] / FT_TO_M) * PSF_TO_PA,
-                source=f"{item} active_efp {efp_pcf:,.0f} psf/ft"))
+                source=f"{item} {efp_name} {efp_pcf:,.0f} psf/ft"))
     shells.tags_by_item[item] = tag
 
     width_m = (_quantity(record, "footing_width") or thickness_ft) * FT_TO_M
@@ -205,10 +202,10 @@ def _mesh_wall(shells: ShellSet, item: str, record: Any, wall: Any, mesh_ft: flo
                   f"m2 of buried face — {basis}"))
 
 
-def _tributary_m(stations: tuple[float, ...], index: int) -> float:
-    left = 0.0 if index == 0 else (stations[index] - stations[index - 1]) / 2.0
-    right = (0.0 if index == len(stations) - 1
-             else (stations[index + 1] - stations[index]) / 2.0)
+def _tributary_m(along: tuple[float, ...], index: int) -> float:
+    left = 0.0 if index == 0 else (along[index] - along[index - 1]) / 2.0
+    right = (0.0 if index == len(along) - 1
+             else (along[index + 1] - along[index]) / 2.0)
     return left + right
 
 
@@ -220,8 +217,3 @@ def _band_average_psf(efp_pcf: float, retained_ft: float, z0_ft: float,
         height = z0_ft + (z1_ft - z0_ft) * (step + 0.5) / _PRESSURE_SUBDIVISIONS
         total += efp_pcf * max(0.0, retained_ft - height)
     return total / _PRESSURE_SUBDIVISIONS
-
-
-def _stations(start: float, end: float, maximum_step: float) -> tuple[float, ...]:
-    count = max(1, math.ceil(abs(end - start) / maximum_step))
-    return tuple(start + (end - start) * index / count for index in range(count + 1))

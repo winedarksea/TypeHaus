@@ -254,20 +254,6 @@ def _veneer_anchor_keys(ctx: EngineeringContext) -> list[str]:
 # ``structural.srw_gravity_chart`` (``engineering/srw_chart``). Nothing is deferred for them.
 
 
-def _footingless_walls(ctx: EngineeringContext) -> list:
-    """Every ``FoundationWall`` with no ``Footing`` naming it — it spans or it is a gravity
-    unit, and either way the strip-footing calculations do not apply to it."""
-    from typehaus.model.structure import Footing, FoundationWall
-
-    hosted = {f.under for f in ctx.plan.all_elements() if isinstance(f, Footing)}
-    return [w for w in ctx.plan.all_elements()
-            if isinstance(w, FoundationWall) and w.tag not in hosted]
-
-
-
-
-
-
 # --- What `column_base` leaves open (2026-09-18) ------------------------------------------
 #
 # `engineering/column_base.py` grades the EMBEDMENT a fixed base needs, which was the

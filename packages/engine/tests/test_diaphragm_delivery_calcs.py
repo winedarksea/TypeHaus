@@ -216,3 +216,37 @@ def test_the_n_s_chord_force_is_over_the_chords_own_spacing(catlin_ctx) -> None:
     inputs = {q.name: q.value for q in catlin_ctx.engineering[_ITEM].inputs}
     assert inputs["chord_force_y"] == pytest.approx(696.61, abs=0.05)
     assert inputs["joint_couple_ns_lb_ft"] == pytest.approx(12013.2, abs=2.0)
+
+
+@pytest.mark.parametrize(("axis", "way", "along_way"), [("x", "N-S", "E-W"), ("y", "E-W", "N-S")])
+def test_the_summed_wall_rows_follow_the_joints_own_axis(axis, way, along_way, monkeypatch):
+    """Two far walls 20' apart and a landing tie entering the boundary wall 5' from the first:
+    the near wall takes 15/20 of it, whichever plan axis the joint runs along."""
+    from types import SimpleNamespace as NS
+
+    from typehaus.engineering import deck_tie, deck_tie_basis, diaphragm_walls
+    from typehaus.engineering.item import Quantity
+
+    def at(station_ft, other_ft=0.0):
+        ft = (station_ft, other_ft) if axis == "x" else (other_ft, station_ft)
+        return ft, NS(position=NS(xy_m=tuple(v * 0.3048 for v in ft)))
+
+    (entry_x, entry_y), _ = at(5.0, 40.0)
+    elements = {"N1": at(0.0)[1], "N2": at(20.0)[1], "A": NS(tag="A", start_node="N1",
+                                                             end_node="N1"),
+                "B": NS(tag="B", start_node="N2", end_node="N2"), "S": NS(tag="S")}
+    monkeypatch.setattr(deck_tie, "_tied_decks", lambda ctx: ["deck"])
+    monkeypatch.setattr(deck_tie_basis, "wall_ties",
+                        lambda ctx, deck: [NS(wall="S", x_ft=entry_x, y_ft=entry_y)])
+    monkeypatch.setattr(deck_tie, "compute", lambda ctx: [
+        NS(inputs=(Quantity("delivered_across_S", 400.0, "lb", 1.0),))])
+    ctx = NS(plan=NS(by_tag=elements.get), bracing=lambda tag: (tag, 12.0, 2.0),
+             model=NS(wall=lambda tag: None))
+    rows = NS(inputs=[], states=[], missing=[])
+    lines = tuple(NS(wall=w, unit_shear_asd_plf=300.0, source="row") for w in ("A", "B"))
+    diaphragm_walls.wall_sum_rows(ctx, rows, lines, [elements["A"], elements["B"]], axis)
+
+    summed = {q.name: q.value for q in rows.inputs}
+    assert summed["summed_A_lb"] == pytest.approx(300.0)
+    assert summed["summed_B_lb"] == pytest.approx(100.0)
+    assert f"{way} wind: landing ties across the {along_way} wall" in rows.states[0].citation

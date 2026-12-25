@@ -237,7 +237,7 @@ Painted to match the north-face cladding's grey model colour. **10" option**: bu
   whole of both legs (2026-11-11, budget §10.4a; was two layers, R-8.4). 10" OD on an 8" duct.
   Code asks R-3.3 and a vapour retarder (`notes/duct_insulation.md`); the surface holds 58.2 F
   against a 50.5 F dew point at 70 F / 50% RH. Duct joints mastic-sealed first. **Kept over
-  FSK fibreglass wrap** (owner, 2026-10-31; the option is in `plans/cost-options.md` §1).
+  FSK fibreglass wrap** (owner, 2026-10-31; the option is in the cost-options study §1).
 - **Through-wall detail, no bare metal** (owner, 2026-10-30), sequence:
   1. the duct is set and sealed before the ccSPF pass, through a 9" hole in the sheathing;
   2. the sprayer sprays the 4" ccSPF tight to the duct outboard of the sheathing;

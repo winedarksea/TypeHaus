@@ -1,4 +1,4 @@
-/* Plan chrome and Views drawer, per plans/frontend-design-review.md "Visual direction": one
+/* Plan chrome and Views drawer, per the front-end design review "Visual direction": one
    level selector, zoom + Fit grouped clear of the bars, flat hairline toolbars, 12–13px
    navigation, 14px+ body, 18–22px tabular readouts, 48px field targets on touch. Its own file
    because shell.css is past the 500-line budget; last in the cascade. */

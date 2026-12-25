@@ -241,7 +241,7 @@ distance, and ER-192's allowable is itself derived at SPF G = 0.42, so the publi
 describes this member exactly rather than conservatively. Nothing in the fastener is at issue.
 What *is* at issue is the truss: a chord is a designed member and a partition hung off it is a
 load the fabricator must have been given. `FS-S-WEST` is already blocked on a fabricator
-submittal (`plans/TODO.md`, and catlin's own `CLAUDE.md`), and **this joint goes on that
+submittal (`plans/TODO.md`), and **this joint goes on that
 submittal**: the screw must land in a **chord**, never a web or a plate connector, and the
 partition's out-of-plane reaction must be named on the truss design drawing.
 

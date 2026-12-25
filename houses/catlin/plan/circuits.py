@@ -357,7 +357,7 @@ CIRCUITS = (
 # The answer was the service, not a $2-3k listed PCS: a Class 320 HDLB meter-main with two
 # 200 A mains. ** 250.4 A of unmanaged 120.82 demand against 320 A ** (2026-11-07; feeders
 # ED-B-PANEL 135.7 A, ED-B-PANEL-2 120.7 A), no software in the calculation at all. The route
-# back to 200 A is measured in plans/cost-options.md. See DESIGN-LOG.md "Electrical service"
+# back to 200 A is measured in the cost-options study. See DESIGN-LOG.md "Electrical service"
 # for the derivation, the three options priced, and why there is no 225 A service.
 #
 # Re-adding a group is a real decision, not a tidy-up: the engine now refuses a credit

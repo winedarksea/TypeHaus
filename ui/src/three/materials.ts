@@ -16,7 +16,7 @@ import { applyWorldBoxUv } from "./worldBoxUv";
  * offline and a mechanically seamed roof/wall covers most of the envelope, so the seam
  * rhythm and the sheet-metal "oil canning" waviness are both carried by one procedural
  * normal map shared across every surface. Per-surface `repeat` puts the 16" pan module
- * at true scale (see plans/standing_seam_design_hints.md).
+ * at true scale (see the standing-seam design notes).
  */
 
 /** Nominal flat-pan width of a mechanically seamed panel. */
@@ -273,12 +273,6 @@ export function applyStandingSeamWallUv(
     uv[index * 2 + 1] = elevation / tileM;
   }
   geometry.setAttribute("uv", new THREE.BufferAttribute(uv, 2));
-}
-
-/** Drop the process-wide normal maps — only for teardown in tests/hot reload. */
-export function disposeStandingSeamTextures(): void {
-  for (const texture of sharedNormalMaps.values()) texture.dispose();
-  sharedNormalMaps.clear();
 }
 
 // ── Masonry (brick / CMU / stone veneer) ──────────────────────────────────────────────
@@ -842,22 +836,6 @@ export function isMineralWashFinish(finish: string | null | undefined): boolean 
   return finish === "silicate-wash";
 }
 
-/** Drop the shared wash tile — only for teardown in tests/hot reload. */
-export function disposeMineralWashTextures(): void {
-  washMaps?.colorMap.dispose();
-  washMaps?.roughnessMap.dispose();
-  washMaps = null;
-}
-
-/** Drop the process-wide masonry maps — only for teardown in tests/hot reload. */
-export function disposeMasonryTextures(): void {
-  for (const { colorMap, normalMap } of masonryMapCache.values()) {
-    colorMap.dispose();
-    normalMap.dispose();
-  }
-  masonryMapCache.clear();
-}
-
 // ── Perforated metal (insect screens) ─────────────────────────────────────────────────
 // One cached grayscale dot tile (dark holes on white) multiplied over the material colour, so
 // every screen shares a single texture. World-scaled UVs keep the pitch constant on every
@@ -912,10 +890,4 @@ export function applyPerforatedMap(material: THREE.MeshStandardMaterial): boolea
   material.map = map;
   material.needsUpdate = true;
   return true;
-}
-
-/** Drop the shared hole tile — only for teardown in tests/hot reload. */
-export function disposePerforatedTexture(): void {
-  sharedPerforatedMap?.dispose();
-  sharedPerforatedMap = null;
 }

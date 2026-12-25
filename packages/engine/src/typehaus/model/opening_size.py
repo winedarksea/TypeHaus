@@ -1,4 +1,4 @@
-"""A width x height pair for a rough opening (plans/door-sizing.md)."""
+"""A width x height pair for a rough opening (the door-sizing study)."""
 
 from typing import Literal
 

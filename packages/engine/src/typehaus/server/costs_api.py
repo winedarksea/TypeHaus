@@ -15,20 +15,30 @@ from __future__ import annotations
 from pathlib import Path
 from typing import Any, cast
 
-from typehaus.takeoff.costs import apply_costs_op, costs_payload, load_costs, write_costs
+from typehaus.takeoff.costs import (
+    CostsState,
+    apply_costs_op,
+    costs_payload,
+    load_costs,
+    write_costs,
+)
 
 
 class CostsRequestError(ValueError):
     """The costs request was malformed (bad op, unknown section, malformed file)."""
 
 
-def build_costs_payload(model: Any, house_dir: Path) -> dict:
+def build_costs_payload(model: Any, house_dir: Path, *,
+                        tolerate_bad_files: bool = False) -> dict:
     """The full costs payload for the resolved ``model``: BOM join, estimate, state.
 
     The $/sf denominators are computed here exactly as ``cli/cmd_takeoff`` computes them —
     conditioned area is what the energy code grades, gross is what a builder means by
     "$/sf", and both come from the model rather than from a constant. Without them the
     browser had no $/sf at all while the terminal printed it.
+
+    The served route and the offline worker (``bootstrap.py``) both call this. A malformed
+    hand-edited file raises, or with ``tolerate_bad_files`` reads as the empty state.
     """
     from typehaus.cli.prices import load_prices
     from typehaus.takeoff.bom import bill_of_materials
@@ -40,7 +50,9 @@ def build_costs_payload(model: Any, house_dir: Path) -> dict:
         prices = load_prices(house_dir)
         state = load_costs(house_dir)
     except ValueError as exc:
-        raise CostsRequestError(str(exc)) from exc
+        if not tolerate_bad_files:
+            raise CostsRequestError(str(exc)) from exc
+        prices, state = None, CostsState()
     # Cast rather than index straight into the payload: `build_space_summary` is typed as a
     # plain JSON dict, so its "overall" block reads as `object` under mypy --strict.
     summary = cast("dict[str, float]", build_space_summary(model)["overall"])

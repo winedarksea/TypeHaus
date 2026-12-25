@@ -4,7 +4,7 @@ Hand oracle for `engineering/exterior_door_support.py` (`sill_beam_report`,
 `screw_spacing_failures`, `girt_course_connection_report`, `foam_bed_support_report`),
 `engineering/sill_seat_rotation.py`, `resolve/girt_sill_connection.py` and
 `resolve/exterior_door_cover.py`. Review basis:
-`plans/exterior-door-sill-and-approach.md`. It replaces the girt sill course of
+the door sill and approach study. It replaces the girt sill course of
 `exterior_door_structural_mount.md` (3-screw end blocks, 41 TLOK10s).
 
 Depths are inches outward from the sheathing's outer face; elevations are off the storey datum

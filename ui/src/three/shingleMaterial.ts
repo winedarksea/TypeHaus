@@ -109,8 +109,3 @@ export function createShingleMaterial(
     side: THREE.DoubleSide,
   });
 }
-
-export function disposeShingleTextures(): void {
-  if (shared) Object.values(shared).forEach((map) => map.dispose());
-  shared = null;
-}

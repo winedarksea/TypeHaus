@@ -1,6 +1,7 @@
 # haus: editable
 from typehaus import ClearZone, Slice, SliceDimension, SliceKind, inch, pt
 
+# The owner's minimum is 10 m long x 6' high.
 # A thin paper target sits 1/16" proud of the south concrete face. The north limit
 # is the inverter's actual front: 403 9/16" = 10.2504875 m of usable dry-fire length.
 # Keep the inverter's working space free of fixed furniture. The lane crosses one open

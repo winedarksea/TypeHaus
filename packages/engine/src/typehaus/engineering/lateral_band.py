@@ -29,6 +29,7 @@ from typing import Any
 from typehaus.engineering import lateral_band_working as BW
 from typehaus.engineering.canopy_service import DRY_UNDER_ROOFING
 from typehaus.engineering.item import LimitState, Quantity
+from typehaus.engineering.nds import structural_stock
 
 _M_PER_FT = 0.3048
 #: How far off the wall's line a strap or a collector may stand and still be ON it, ft.
@@ -57,14 +58,9 @@ def _line(ctx: Any, wall: Any) -> tuple[tuple[float, float], tuple[float, float]
 def fc_perp_of(ctx: Any, tag: str, assembly: str | None,
                missing: list[str]) -> tuple[float, float] | None:
     """``POST_FC_PERP`` for the timber ``tag``'s assembly names, or ``None`` and the gap."""
-    from typehaus.resolve.assembly_material import assembly_structure_material
-
-    ref = assembly_structure_material(ctx.plan, assembly)
-    material = ctx.plan.library.material(ref) if ref else None
-    grade = getattr(material, "stress_grade", None)
+    _material, grade, stated = structural_stock(ctx, assembly)
     row = POST_FC_PERP.get(grade or "")
     if row is None:
-        stated = grade or f"{ref or 'no material'}, which states no stress_grade"
         text = (f"wet NDS design values for {tag}'s species and grade (it is {stated}; known "
                 f"here: {', '.join(POST_FC_PERP)})")
         if text not in missing:
@@ -221,11 +217,12 @@ def _strapped_out(ctx, wall, notes) -> bool:
             continue
         others = [t for t in connects if t != wall.tag and isinstance(ctx.plan.by_tag(t), Wall)]
         if others and getattr(el, "axis", None) == _axis_of(ctx, wall):
+            way = "E-W" if el.axis == "x" else "N-S"
             notes.append(
                 f"{wall.tag}'s shear leaves at its top plate through {el.tag} ({el.size}) "
                 f"into {others[0]}, graded with the panel's share in deck_tie; the chords' "
-                f"overturning, base shear, pier pull-out and pad rows carry no N-S and are "
-                f"not graded here.")
+                f"overturning, base shear, pier pull-out and pad rows carry no "
+                f"{way} and are not graded here.")
             return True
     return False
 
@@ -273,7 +270,7 @@ def _end_bearing(ctx, wall, collector, shear_lb, panel_top_ft, states, missing,
         return
     fc_perp_psi, wet_cm = min(values, key=lambda v: v[0] * v[1])
     fc_perp = fc_perp_psi * wet_cm
-    # Strapped out at the top plate, the base plate and sill carry no N-S to a chord.
+    # Strapped out at the top plate, the base plate and sill carry none of it to a chord.
     rows = (("top plate", "plate-top", 0.0),) + (
         () if strapped else (("base plate and sill", "plate-bottom", sill_in2),))
     for label, prefix, extra in rows:

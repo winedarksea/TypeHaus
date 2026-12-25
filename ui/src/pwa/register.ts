@@ -32,10 +32,6 @@ export function subscribePwa(listener: Listener): () => void {
   return () => listeners.delete(listener);
 }
 
-export function getPwaState(): PwaState {
-  return { ...state };
-}
-
 // Trigger the browser install flow; resolves to true if the user accepted.
 export async function promptInstall(): Promise<boolean> {
   if (!deferredPrompt) return false;

@@ -52,7 +52,8 @@ from ..framing_standards import WALL_SHEATHING_NAILING
 # walls on one line (W-M-S1/S2, W-S-S1/S2, W-A-S1..S4), split at tees purely as an
 # authoring convenience. ``PLANT_EXT_2X6_HUMID`` sets `layout_origin="line"` too: W-S-S1
 # and W-S-W4 are members of the south and west lines, and one wall left on wall-start
-# origin puts a jog in a line that is otherwise continuous. See CLAUDE.md, Facade rules.
+# origin puts a jog in a line that is otherwise continuous. See guide/windows-facade.md, Facade
+# grid.
 EXT_2X6 = Assembly(
     tag="EXT_2X6",
     rainscreen_base_flashing=RainscreenBaseFlashing(material="metal-flat-sheet"),
@@ -60,7 +61,7 @@ EXT_2X6 = Assembly(
         # Four-stud outside corners: the thermal objection APA/BASC raise against a solid
         # corner post does not apply here — the primary insulation is the continuous
         # exterior closed-cell foam OUTBOARD of this layer, so the post itself does not
-        # need an insulable void. See houses/catlin/CLAUDE.md's corner section.
+        # need an insulable void. See guide/shell.md, Corners and sheets.
         # `double_top_plate=True` is the FramingSpec DEFAULT, stated anyway because it is
         # load-bearing: the roof is 24" o.c. and the second storey's studs stay at 16", so
         # half the rafters land 8" off a stud — an off-stud rafter at 24" delivers ~900 lb
@@ -179,7 +180,7 @@ EXT_2X6 = Assembly(
         # a course BOTTOM lands on the sills' datum (the storey datum, top of joists), so put
         # the HEAD on a 24" multiple above it, or the SILL 3-1/2" above one. The plate stands
         # 3/4" higher on the subfloor (decision #110), so the crew's story pole reads
-        # 23-1/4" + 24k off the plate. See houses/catlin/CLAUDE.md, Facade rules.
+        # 23-1/4" + 24k off the plate. See guide/shell.md, Catlin truss wall.
         Layer(name="outer-girt", material_ref="kdat", thickness=inch(1.5),
               function=LayerFunction.FURRING,
               framing=FramingSpec(member="2x4", direction="horizontal", laid="flat",
@@ -424,7 +425,7 @@ GARAGE_WALL_2X6 = Assembly(
         # 26 ga., same coil white, same `skin_family` so the wall and the garage roof still
         # read as one continuous skin at the flush edge — but exposed fasteners instead of
         # concealed ones, at $6.00-11.00/SF less the seam hardware.
-        # `plans/pbr-cladding-savings-report.md` excluded the garage from the house's move
+        # The PBR cladding study excluded the garage from the house's move
         # to PBR solely because PBR over Zip-R needed a girt layer whose cost cancelled the
         # saving. Removing the Zip-R removed that objection. It is corrugated rather than
         # the house's PBR because this is a secondary building and the profile is allowed

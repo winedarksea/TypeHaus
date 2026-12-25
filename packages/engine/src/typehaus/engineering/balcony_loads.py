@@ -21,6 +21,7 @@ from dataclasses import dataclass
 from itertools import product
 from typing import Any
 
+from typehaus.findings import HouseInputError
 from typehaus.loads import DECK_DEAD_LOAD_PSF, DECK_LIVE_LOAD_PSF
 
 _PLANTER_KEYS = ("soil_width_in", "soil_depth_in", "soil_saturated_pcf", "box_and_support_plf")
@@ -51,11 +52,18 @@ class PlanterAllowance:
 
 
 def planter_allowance(ctx: Any) -> PlanterAllowance | None:
-    """The house's planter allowance, or ``None`` where none is authored."""
+    """The house's planter allowance, or ``None`` where none is authored. A table with a key
+    missing or misspelled is refused: read as "none", it would drop the whole weight."""
     structural = getattr(getattr(ctx, "preferences", None), "structural", None)
     table = getattr(structural, "balcony_planter", None) or {}
-    if not table or any(key not in table for key in _PLANTER_KEYS):
+    if not table:
         return None
+    if table.keys() != set(_PLANTER_KEYS):
+        problems = [f"{word} {', '.join(keys)}" for word, keys in (
+            ("missing", [key for key in _PLANTER_KEYS if key not in table]),
+            ("unknown key", sorted(table.keys() - set(_PLANTER_KEYS)))) if keys]
+        raise HouseInputError(f"preferences.toml [structural] balcony_planter: "
+                              f"{'; '.join(problems)}")
     return PlanterAllowance(**{key: float(table[key]) for key in _PLANTER_KEYS})
 
 

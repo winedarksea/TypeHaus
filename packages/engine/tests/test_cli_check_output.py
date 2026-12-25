@@ -66,16 +66,11 @@ def catlin_json_summary():
 def red_house(tmp_path_factory):
     """A one-storey fixture red only at WARN: no FAIL carries ERROR severity.
 
-    ``houses/empty`` with a placeholder parcel (a WARN FAIL, ``code.site_parcel_is_surveyed``)
-    and its two ERROR FAILs suppressed — the case the default gate catches and ERROR-only
+    ``houses/empty``: its placeholder parcel (a WARN FAIL, ``code.site_parcel_is_surveyed``)
+    with its two ERROR FAILs suppressed — the case the default gate catches and ERROR-only
     lets through. Both shipped templates are now held clean, so neither can show it.
     """
     house = copy_house(HOUSES / "empty", tmp_path_factory.mktemp("red") / "house")
-    site = house / "plan" / "site.py"
-    anchor = "    true_north=deg(0),\n"
-    assert anchor in site.read_text()
-    site.write_text(site.read_text().replace(
-        anchor, anchor + '    parcel_basis="placeholder",\n'))
     with (house / "preferences.toml").open("a") as fh:
         fh.write('\n[checks]\nsuppress = ["code.R311_1_egress_door", '
                  '"code.MN_1303_2402_radon"]\n')

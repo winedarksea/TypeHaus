@@ -35,7 +35,7 @@ EQUIPMENT_TYPES_ERV = (
     #
     # ** `ventilation_cfm` IS DELIBERATELY LEFT AT 210. ** code.N1103_6_whole_house_ventilation
     # grades the fan-curve flow (~200 cfm at this house's static) against MN 1322 R403.5's
-    # ~188 required (5 bedrooms since 2026-11-11), and the rating only as a floor; and
+    # 186.5 required (5 bedrooms since 2026-11-11), and the rating only as a floor; and
     # tests/test_catlin_erv.py asserts 210. Changing it is a ventilation decision with a test
     # behind it, not a prose fix. The name and the source string below carry the real
     # number so nobody re-derives 0.2" from this row.
@@ -47,7 +47,7 @@ EQUIPMENT_TYPES_ERV = (
                   ventilation_cfm=210,
                   # ** THE WHOLE PUBLISHED CURVE, NOT THE ONE POINT THE BOX QUOTES. **
                   # (static in. w.g., net cfm) off the B210E75RT spec sheet. This is what
-                  # closes plans/buildability.md open question 3: the distributor's
+                  # closes the buildability study open question 3: the distributor's
                   # "210 at 0.2" and the design's "206 at 0.4" are the SAME curve read at
                   # two stations, and neither contradicts the other. `mep.erv_static_budget`
                   # interpolates it against the static this house's own duct system makes,

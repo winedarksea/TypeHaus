@@ -196,6 +196,7 @@ MATERIALS: tuple[Material, ...] = (
         # A bearing wall's plate where SPF crushes: NDS 2018 Supplement Table 4A, Douglas
         # Fir-Larch No. 2, Fc-perp 625 psi (SPF 425); Table 12.3.3A specific gravity 0.50.
         specific_gravity=0.50,
+        stress_grade="Douglas Fir-Larch No. 2",
         permeability_perm_in=2.9,
         hatch="lumber",
         color="#d4b98f",

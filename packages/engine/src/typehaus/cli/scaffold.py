@@ -79,7 +79,7 @@ def _copy_template(source: Path, directory: Path, name: str) -> list[Path]:
     """
     directory.mkdir(parents=True, exist_ok=True)
     written: list[Path] = []
-    for rel in ("plan", "params", "notes"):
+    for rel in ("plan", "params", "notes", "guide"):
         written += _copy_tree(source / rel, directory / rel)
     for rel in ("brief.md", "preferences.toml", "jurisdiction.toml", "variants.toml",
                 "CLAUDE.md"):

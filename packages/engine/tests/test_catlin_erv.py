@@ -416,7 +416,7 @@ def test_the_fresh_feed_ends_in_the_mixing_box_on_the_attic_deck(catlin_model) -
     assert min(feed.z_m) / M_PER_IN == pytest.approx(230.25, abs=0.01)
 
 
-# --- the 2026-09-12 standard-parts redesign (plans/buildability.md BLD-08) -----------------
+# --- the 2026-09-12 standard-parts redesign (the buildability study BLD-08) -----------------
 
 @pytest.mark.catlin
 def test_every_radial_is_four_inch_galvanized_and_there_are_twenty(catlin_model) -> None:

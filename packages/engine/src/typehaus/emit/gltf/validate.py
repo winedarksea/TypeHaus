@@ -1,5 +1,5 @@
 """A minimal structural validator for glTF 2.0 output — the local proxy for "will a real
-importer accept this file" that this package didn't have (→ plans/revit-sketchup-readiness.md).
+importer accept this file" that this package didn't have.
 
 No dependency on a schema library: :mod:`.emitter` already writes glTF with zero external
 packages (its own docstring says so), so verifying its output the same way keeps the whole

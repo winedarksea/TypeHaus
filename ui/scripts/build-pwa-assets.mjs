@@ -85,7 +85,7 @@ if (existsSync(resolve(engineSrc, IFC_PKG, "__init__.py"))) {
 
 // Optional: vendor an ifcopenshell pyodide/wasm wheel so the client-side IFC export path
 // activates. The wheel is NOT produced by this build and is NOT bundled in the repo — it must be
-// sourced/built externally (see ../docs/ifc-wasm.md). If a maintainer drops one at ui/vendor/, we
+// sourced/built externally. If a maintainer drops one at ui/vendor/, we
 // copy it into public/ so it ships in dist/ and is served same-origin by `haus serve`'s SPA
 // static mount; VITE_IFC_WASM_URL can then point at it (or any URL). If no wheel is present this
 // is a silent no-op — the build must still succeed exactly as before.

@@ -4,7 +4,7 @@ Owner decision, 2026-10-02: assume Gree accepts this open-ended canopy configura
 The north-facing cabinet moved west to x 24'-10 5/8"..28'-1 5/8", retaining its 6" rear
 gap and leaving 12" to the 14" pier's west face. The garage's northward shift provides
 57 15/16" from the discharge to its south cladding. This is an accepted design assumption,
-not a manufacturer approval obtained by the model; plans/hp1-canopy-siting-study.md
+not a manufacturer approval obtained by the model; the HP1 canopy siting study
 records the obstruction-table distinction.
 
 The pad and SL-WK-C meet at their west, north and east edges as one continuous pour; the

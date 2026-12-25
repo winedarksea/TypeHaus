@@ -921,7 +921,7 @@ def _check_rebar_not_double_billed(data: Mapping[str, Any], path: Path,
     """Refuse a file that prices reinforcement while a $/cy rate still contains it.
 
     ``prices.toml`` states in two places that the yard rates must be cut the same day
-    reinforcement becomes its own line, and `plans/cost-options.md` observed that *"nothing
+    reinforcement becomes its own line, and the cost-options study observed that *"nothing
     enforces that"* — against an exposure of roughly five tons and $10,000-18,000. This is
     the enforcement, and it is the same shape the file already uses twice: an explicit opt-in
     boolean deciding whether a part bills separately or rides inside a rate

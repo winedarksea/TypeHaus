@@ -58,6 +58,19 @@ def test_every_chart_leg_passes_its_sheet(ctx, tag, exposed_in) -> None:
     assert finding.result is Result.PASS and "12 deg AB Stones" in finding.message
 
 
+@pytest.mark.parametrize(("provenance", "word"), [(None, "PRESUMED"), ("presumed", "PRESUMED"),
+                                                  ("geotechnical", "stated")])
+def test_soil_with_no_basis_on_file_reads_presumed(ctx, provenance, word) -> None:
+    import dataclasses
+
+    from typehaus.model.site import SoilBasis
+
+    basis = provenance and SoilBasis(provenance=provenance, source="report", basis="class GM")
+    stated = dataclasses.replace(ctx, soil_basis=basis)
+    row = _sheet(stated, ctx.plan.by_tag("W-RG-BLOCK"))["soil friction"]
+    assert row.drawn.endswith(word)
+
+
 def test_the_east_return_carries_the_runnel_on_its_cap_and_still_fits(ctx) -> None:
     sheet = _sheet(ctx, ctx.plan.by_tag("W-RG-EAST-BALCONY"))
     assert "TR-SG-RUNNEL seated on the cap" in sheet["cap on the top course"].drawn

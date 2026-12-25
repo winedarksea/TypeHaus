@@ -37,7 +37,6 @@ _EXACT_LABELS = {
     "delivered_shear_x": "wind shear on the deck, E-W, handed across the joint (ASD)",
     "delivered_shear_y": "wind shear on the deck, N-S, handed across the joint (ASD)",
     "joint_couple_lb_ft": "rotation couple of the along-joint shear about the strap line",
-    "joint_couple_ns_lb_ft": "N-S couple: the screen at 100% against the deck's resultant",
     "chord_force_open_front_lb": "chord force M / W' in each chord of the open front",
     "collector_strap_line_lb": "line reaction collected by the strap line",
 }

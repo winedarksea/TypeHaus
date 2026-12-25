@@ -236,3 +236,16 @@ __pycache__/
 
 # Ungraded code-rule summaries and whole code tables (NFPA copyright caution): local only.
 docs/local-code-notes/
+
+# Studies are not tracked: they go stale as the code moves on.
+houses/*/studies/
+/plans/buildability.md
+/plans/cost-options.md
+/plans/door-sizing.md
+/plans/north-entry-options.md
+/plans/north-gable-extension.md
+/plans/pattern_language_review.md
+/plans/pbr-cladding-savings-report.md
+/plans/permit-print-review-2026-12-24.md
+/plans/permit-print-studies-2026-12-24.pdf
+/plans/starter-A601-layout-study-2026-12-24.pdf

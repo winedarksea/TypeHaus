@@ -57,7 +57,7 @@ def test_uplift_is_specified_and_the_nail_is_on_the_schedule(by_roof) -> None:
     # The truss's own chord bearing is the supplier's, said aloud with the number it accepts.
     assert canopy["Chord bearing"].startswith("Supplier checks")
     assert '2,353 lb on 1.5" x 5.5" of beam = 285 psi' in canopy["Chord bearing"]
-    assert canopy["Wind force in the top chord"].startswith("764 lb")
+    assert canopy["Wind force in the top chord"].startswith("697 lb")
 
 
 def test_floor_orders_carry_their_applied_loads(tables, catlin_ctx) -> None:

@@ -104,9 +104,6 @@
   font-size: var(--text-sm);
   color: var(--line);
 }
-.breadcrumb .crumb-sep {
-  opacity: 0.5;
-}
 .breadcrumb .crumb-current {
   color: var(--ink);
   font-weight: 600;

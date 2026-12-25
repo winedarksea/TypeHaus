@@ -87,6 +87,19 @@ def test_a_crashed_check_is_one_blocking_finding_not_a_lost_report(
         Result.FAIL, f"probe.crash: {crashed.message}")
 
 
+def test_a_refused_house_file_is_not_a_crash_per_check(catlin_ctx, monkeypatch) -> None:
+    import typehaus.checks.registry as registry
+    from typehaus.findings import HouseInputError
+
+    def refuse(ctx):
+        raise HouseInputError("preferences.toml: no such key")
+
+    monkeypatch.setitem(registry._REGISTRY, Tier.CODE, [("probe.a", refuse), ("probe.b", refuse)])
+    monkeypatch.delenv("TYPEHAUS_RAISE_CHECK_CRASHES")
+    with pytest.raises(HouseInputError, match="no such key"):
+        run_checks(catlin_ctx, Tier.CODE)
+
+
 def test_every_id_the_resolver_raises_is_declared() -> None:
     import typehaus.resolve
     from typehaus.checks.unregistered_ids import UNREGISTERED_IDS

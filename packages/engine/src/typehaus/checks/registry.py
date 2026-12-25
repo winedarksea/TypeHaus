@@ -19,7 +19,7 @@ from typehaus.engineering import memo
 from typehaus.engineering.item import EngineeringRecord
 from typehaus.engineering.register import EngineeringRegister
 from typehaus.engineering.registry import NO_ENGINEERING
-from typehaus.findings import Authority, Finding, Result, Severity
+from typehaus.findings import Authority, Finding, HouseInputError, Result, Severity
 from typehaus.jurisdictions import JurisdictionProfile
 from typehaus.jurisdictions.books import ANY, IRC, TITLES
 from typehaus.model.plan import PlanModel
@@ -254,6 +254,8 @@ def run_checks(ctx: CheckContext, tier: Tier | None = None, *,
             ran.append(check_id)
             try:
                 found = list(fn(ctx))
+            except HouseInputError:
+                raise   # a refused house file, not a crash: said once, for its author
             except Exception as exc:  # noqa: BLE001 - one crash must not lose the report
                 found = [crash_finding(check_id, exc)]
             sort(found)

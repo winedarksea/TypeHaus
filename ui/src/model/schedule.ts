@@ -4,7 +4,6 @@
 import { localIsoDate } from "./localDate";
 import type {
   Constraint,
-  HandoffItem,
   InspectionsPayload,
   Milestone,
   SchedulePayload,
@@ -59,28 +58,6 @@ export function attention(visit: Visit): Constraint[] {
   return visit.constraints.filter((constraint) => constraint.severity === "attention");
 }
 
-/**
- * The one visit to put at the top of the board.
- *
- * Priority is what the owner has to do *next*, which is not the same as what comes next in
- * the build: a visit the sub has called done but nobody has walked is the most urgent thing
- * on the site, because the crew is still reachable and the work is still visible.
- */
-export function nextVisit(payload: SchedulePayload | null): Visit | null {
-  if (!payload) return null;
-  const order: Visit["readiness"][] = ["done", "in_progress", "ready"];
-  for (const state of order) {
-    const found = payload.visits.find((visit) => visit.readiness === state);
-    if (found) return found;
-  }
-  // Nothing is ready — which is the state of every house before the first shovel, and the
-  // one where "Next" showing nothing at all is least useful. Fall back to the first blocked
-  // visit in the first unfinished milestone: what to work TOWARD, with its blocker under it.
-  const current = currentMilestone(payload);
-  const blocked = payload.visits.filter((visit) => visit.readiness === "blocked");
-  return blocked.find((visit) => visit.milestone === current) ?? blocked[0] ?? null;
-}
-
 /** Sheets to bring to a visit: the handoff items' manifest numbers, deduplicated. Numeric
  * collation puts a detail series member A-540.10 after A-540.9 (engine `sheet_sort_key`). */
 export function visitSheets(visit: Visit): string[] {
@@ -88,11 +65,6 @@ export function visitSheets(visit: Visit): string[] {
     .map((item) => item.sheet_ref)
     .filter((sheet): sheet is string => Boolean(sheet));
   return Array.from(new Set(sheets)).sort((a, b) => a.localeCompare(b, "en", { numeric: true }));
-}
-
-/** Handoff items still unticked — what the walk is actually for. */
-export function openHandoff(visit: Visit): HandoffItem[] {
-  return visit.handoff.filter((item) => !item.checked);
 }
 
 export interface StatusTransition {
@@ -126,12 +98,6 @@ export function statusTransitions(visit: Visit): StatusTransition[] {
     },
   ];
 }
-
-/** Visits whose money is done but whose walk is not — the holdback list. */
-export function holdbacks(payload: SchedulePayload | null): Visit[] {
-  return (payload?.visits ?? []).filter((visit) => visit.holdback_open);
-}
-
 
 // --- the action list ------------------------------------------------------------------
 //

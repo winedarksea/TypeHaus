@@ -108,10 +108,3 @@ export function applyAggregateUv(
 ): void {
   applyWorldBoxUv(geometry, center, RECIPES[kind].tileM);
 }
-
-export function disposeAggregateTextures(): void {
-  for (const kind of Object.keys(textures) as AggregateKind[]) {
-    textures[kind]?.dispose();
-    delete textures[kind];
-  }
-}

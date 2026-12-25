@@ -22,8 +22,8 @@ from typehaus.engineering.srw_chart import published_refusal
 from typehaus.engineering.srw_gravity import FreeBody, Section, analyse
 from typehaus.engineering.srw_tiers import TIER_FACTOR, Tier, lower_tiers
 
-__all__ = ["TIER_FACTOR", "FreeBody", "Reading", "Section", "Tier", "analyse", "lower_tiers",
-           "published_refusal", "reading", "segmental_walls"]
+__all__ = ["TIER_FACTOR", "FreeBody", "Reading", "Section", "Tier", "analyse",
+           "footingless_walls", "lower_tiers", "published_refusal", "reading", "segmental_walls"]
 
 _M_PER_FT = 0.3048
 _KG_M3_PER_PCF = 16.018463
@@ -31,7 +31,9 @@ _KG_M3_PER_PCF = 16.018463
 
 # --- scope ----------------------------------------------------------------------------------
 
-def _footingless_walls(ctx: EngineeringContext) -> list:
+def footingless_walls(ctx: EngineeringContext) -> list:
+    """Every ``FoundationWall`` with no ``Footing`` naming it — it spans or it is a gravity
+    unit, and either way the strip-footing calculations do not apply to it."""
     from typehaus.model.structure import Footing, FoundationWall
 
     hosted = {f.under for f in ctx.plan.all_elements() if isinstance(f, Footing)}
@@ -44,7 +46,7 @@ def segmental_walls(ctx: EngineeringContext) -> list:
     ``retaining_wall``'s ``lateral_support`` scope by construction. The court
     reads each one's weight (``tier_surcharge``); none is a register item."""
     out = []
-    for wall in _footingless_walls(ctx):
+    for wall in footingless_walls(ctx):
         if getattr(wall, "lateral_support", None) is not None:
             continue
         fill = getattr(wall, "unbalanced_fill", None)
