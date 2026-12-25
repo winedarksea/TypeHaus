@@ -1229,7 +1229,7 @@ S, heel 3.5' (§15n): W = 3.5 x 9.1198 x 130 + 525               = 4,674.5 plf
    Mu = 1.6 x 4,674.5 x 1.75 = 13,089 / 15,707                     d/c 0.83
 ```
 
-Stem flexure (0.866) still governs all three. S's eccentricity also reads worse at 130 pcf
+Stem flexure (0.865) still governs all three. S's eccentricity also reads worse at 130 pcf
 (0.126 against 0.063); its apron adds nothing there, being no heavier than the soil it displaces.
 
 ### 7e. The steel, and why it is the stem's bar
