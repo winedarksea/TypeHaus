@@ -976,7 +976,7 @@ def test_the_overhang_envelope_against_the_hand_pass() -> None:
 def test_a_glulam_not_on_two_bearings_names_why(posts, fragment) -> None:
     from types import SimpleNamespace
 
-    from typehaus.engineering.glulam_beam import _bearing_stations
+    from typehaus.engineering.deck_beam_bearings import _bearing_stations
 
     m = 0.3048
     at = {"N0": 0.0, "N1": 10.0, **dict(posts)}
@@ -1278,7 +1278,7 @@ def test_one_knee_brace_does_not_silence_every_other_column(tmp_path, catlin_pla
     break — so one brace authored there would have switched moment grading off for the four
     BALCONY columns half a house away, at zero FAIL and with nothing in any report to read.
     """
-    from typehaus.engineering.pier_basis import knee_braced
+    from typehaus.engineering.post_readings import knee_braced
 
     plan = catlin_plan
     # No brace anywhere today, so nothing is braced and every structure keeps its moment.
@@ -1500,7 +1500,7 @@ def test_a_column_under_a_deck_and_a_roof_keeps_the_worse_of_each_axis():
     """The roof governs x, the deck y: naming the governing case alone left the other axis at 0,
     and a wall under the column bent about it saw no wind."""
     from typehaus.engineering.deck_moment import worse_of
-    from typehaus.engineering.roof_moment import BaseCase
+    from typehaus.engineering.frame_cases import BaseCase
 
     deck = BaseCase(3_000.0, 2_000.0, "deck", wind_axis="y", parts={
         "wind_head_shear_lb": 300.0, "wind_x_base": (1_000.0, 100.0),

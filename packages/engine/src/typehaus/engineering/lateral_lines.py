@@ -61,7 +61,7 @@ def column_lines(ctx, posts: dict, columns: list[str], axis: str,
     makes the COLUMNS soft and so hands more shear to a panel — the right end when it is the
     panel's own capacity being graded, and the wrong one when it is the column's.
     """
-    from typehaus.engineering.pier_basis import _round_size
+    from typehaus.engineering.post_readings import _round_size
     from typehaus.resolve.concrete import concrete_ec_psi, concrete_spec_for, fc_psi
 
     out: list[Line] = []

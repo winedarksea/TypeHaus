@@ -13,7 +13,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass, replace
 
-from typehaus.engineering.roof_moment import BaseCase
+from typehaus.engineering.frame_cases import BaseCase
 
 #: IRC R301.5 / Table R301.5 note f, lb in any direction at the top of the guard.
 GUARD_LOAD_LB = 200.0

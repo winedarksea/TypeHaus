@@ -38,6 +38,9 @@ DF_24F_V4 = GlulamValues("24F-V4 DF", 2_400.0, 265.0, 650.0, 1_800_000.0, 10.0, 
 
 BY_MATERIAL = {"glulam-treated": SP_24F_V5M1, "glulam-treated-df": DF_24F_V4}
 
+#: IRC Table R301.7 — the deflection limit for a floor member under live load.
+LIVE_DEFLECTION_DENOMINATOR = 360.0
+
 #: AWC NDS 2018 Table 5.3.1 wet-service factors for structural glued laminated timber: these
 #: are the whole reason a glulam quoted off a supplier's dry table is 25% optimistic outdoors.
 WET_FB = 0.80

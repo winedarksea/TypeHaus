@@ -34,7 +34,7 @@ from typehaus.engineering import retaining_system_rows as rows
 from typehaus.engineering import retaining_system_staged as staged
 from typehaus.engineering import retaining_system_working as W
 from typehaus.engineering.context import EngineeringContext
-from typehaus.engineering.house_bases import structural_input
+from typehaus.engineering.house_bases import lean_wall, structural_input
 from typehaus.engineering.item import (
     EngineeringRecord,
     LimitState,
@@ -56,7 +56,6 @@ from typehaus.engineering.retaining_basis import (
 from typehaus.engineering.retaining_system_fallback import (
     fallback_inputs,
     fallback_states,
-    lean_wall,
     stated_inputs,
 )
 from typehaus.engineering.retaining_system_loop import (

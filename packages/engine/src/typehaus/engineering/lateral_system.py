@@ -42,6 +42,7 @@ from typehaus.engineering.diaphragm_basis import (
     chord_force_lb,
 )
 from typehaus.engineering.diaphragm_delivery import delivery_rows
+from typehaus.engineering.frame_cases import FrameCase
 from typehaus.engineering.item import (
     EngineeringRecord,
     LimitState,
@@ -57,7 +58,7 @@ from typehaus.engineering.lateral_lines import panel_geometry_ft
 from typehaus.engineering.lateral_sheet import LABELS, NOT_COVERED, figure
 from typehaus.engineering.registry import calc, keys, oracled_by
 from typehaus.engineering.roof_lateral import panel_forces, roof_winds
-from typehaus.engineering.roof_moment import FrameCase, frame_cases_of
+from typehaus.engineering.roof_moment import frame_cases_of
 from typehaus.engineering.torsion import Torsion, torsion_for
 
 KIND = "lateral_system"
@@ -384,7 +385,7 @@ def column_head_reactions(ctx: EngineeringContext) -> dict[str, dict[str, float]
     """``column tag -> {axis: ASD lb}`` — the diaphragm's share delivered to each column head.
 
     The prop reaction ``column_head_joint`` grades the head connector against, exported
-    rather than back-solved (the ``roof_moment.BaseCase.shear`` doctrine). It is the column's
+    rather than back-solved (the ``frame_cases.BaseCase.shear`` doctrine). It is the column's
     torsion-corrected share of the deck's shear (``FrameCase.column_forces_lb``), the same
     number ``roof_moment`` puts at the roof plane; netting off the column's own drag reaction
     would reduce it, and is not done. 

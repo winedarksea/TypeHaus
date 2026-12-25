@@ -24,11 +24,11 @@ from typehaus.engineering.context import EngineeringContext
 from typehaus.engineering.deck_tributary import deck_post_tributaries
 from typehaus.engineering.deck_tributary import delivered_to_posts as _delivered_to_posts
 from typehaus.engineering.memo import once
+from typehaus.engineering.post_readings import _round_size, knee_braced
 from typehaus.engineering.soil import CONCRETE_UNIT_WEIGHT_PCF
-from typehaus.resolve.framing.tables import section_of
 
 if TYPE_CHECKING:
-    from typehaus.engineering.roof_moment import BaseCase
+    from typehaus.engineering.frame_cases import BaseCase
 
 #: IRC R507.1 / Table R301.5 — the loads a deck is designed for, re-exported from
 #: ``typehaus/loads.py``. They were restated here, and in ``engineering/glulam_beam``, and in
@@ -194,7 +194,7 @@ class _Pier:
     #: The resolved shaft's height, ft: the shaft's own wind acts over it, from the base.
     wind_shaft_height_ft: float = 0.0
     #: The ``(ASD shear lb, arm above the column base ft)`` the larger base moment was built
-    #: from, and the plan axis it acts along (``roof_moment.BaseCase``).
+    #: from, and the plan axis it acts along (``frame_cases.BaseCase``).
     base_shear: tuple[float, float] | None = None
     base_axis: str | None = None
     #: ``BaseCase.wind_axis`` / ``shear_takers``: the axis ``wind_base_moment_lb_ft`` is on,
@@ -278,26 +278,6 @@ class _Pier:
 def _shoelace(ring: list[tuple[float, float]]) -> float:
     return 0.5 * sum(x0 * y1 - x1 * y0
                      for (x0, y0), (x1, y1) in zip(ring, ring[1:] + ring[:1], strict=True))
-
-
-def _round_size(size: str | None) -> tuple[float, bool] | None:
-    """``"12 round"`` -> ``(12.0, True)``; ``"6x6"`` -> ``(5.5, False)``.
-
-    A nominal square post is read at its DRESSED size, because that is the section that
-    carries load; a size already dressed (``"5.5x5.5"``) passes through (``section_of``).
-    """
-    section = section_of(size)
-    return None if section is None else (min(section[:2]), section[2])
-
-
-def post_section(size: str | None) -> tuple[float, bool] | None:
-    """``Post.size`` -> ``(least lateral dimension in, is round)``, the public name.
-
-    ``checks/structural/deck.py`` needs the same reading to weigh a shaft, and a second
-    parser for "6x6 means 5.5" is the ``post-size-nominal-silently-wrong`` trap waiting to
-    happen twice.
-    """
-    return _round_size(size)
 
 
 def _deck_tributaries(ctx: EngineeringContext) -> dict[str, float]:
@@ -794,28 +774,6 @@ def _unmodelled_beams(ctx: EngineeringContext,
         for below in _shares_below(ctx, post.tag):
             collected.setdefault(below, set()).update(direct[post.tag])
     return {tag: tuple(sorted(beams)) for tag, beams in collected.items()}
-
-
-def knee_braced(plan: Any, tags: set[str]) -> bool:
-    """Is a ``KneeBrace`` attached to THIS structure? **Not: does the plan hold one.**
-
-    A brace elsewhere in the house does not switch this column's moment grading off.
-
-    A brace is placed by the post and beam its ``connects`` names, else by its ``position``,
-    the braced post's own plan centre.
-    """
-    from typehaus.model.structure import KneeBrace, Post
-
-    here = {plan.by_tag(t).position.xy_m for t in tags
-            if isinstance(plan.by_tag(t), Post)}
-    for brace in plan.all_elements():
-        if not isinstance(brace, KneeBrace):
-            continue
-        if set(brace.connects or ()) & tags:
-            return True
-        if not brace.connects and brace.position.xy_m in here:
-            return True
-    return False
 
 
 def _shaft_ft(ctx: EngineeringContext, posts: dict, tag: str) -> float:

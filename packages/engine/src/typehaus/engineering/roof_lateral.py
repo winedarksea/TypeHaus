@@ -258,7 +258,7 @@ def column_drag_bands(posts: dict[str, Any], columns: list[str], roof: Any,
     column shorter than its own exposure — a modelling error — cannot inflate the demand.
     """
     from typehaus.engineering.balcony_wind import Band
-    from typehaus.engineering.pier_basis import _round_size
+    from typehaus.engineering.post_readings import _round_size
 
     out = []
     for tag in columns:

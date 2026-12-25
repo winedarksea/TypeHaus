@@ -13,8 +13,8 @@ import pytest
 
 from typehaus.checks.structural._engineering import engineering_context
 from typehaus.engineering import base_spring as spring
-from typehaus.engineering.base_rotation import KIND, _Column, _k_theta, _Point, compute
-from typehaus.engineering.base_supports import PoleBase, WallBase
+from typehaus.engineering.base_rotation import KIND, _k_theta, _Point, compute
+from typehaus.engineering.base_supports import PoleBase, WallBase, _Column
 from typehaus.engineering.item import Status
 from typehaus.engineering.pier_basis import cast_piers
 from typehaus.model import Site, SubgradeModulus

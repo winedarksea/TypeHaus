@@ -21,7 +21,7 @@ def nds_working(*, b: float, d: float, a: float, s: float, c: float, trib: float
                 seat: float, env: Any, sm: float, ei: float, where: str, defl: float,
                 span_in: float, limit_in: float, fb: float, fv: float, fcp: float,
                 values: GlulamValues) -> tuple[tuple[Step, ...], ...]:
-    from typehaus.engineering.glulam_beam import LIVE_DEFLECTION_DENOMINATOR
+    from typehaus.engineering.glulam_values import LIVE_DEFLECTION_DENOMINATOR
 
     w_d, w_l = dead * trib, live * trib
     loads = (Step("w_D", "deck dead line load", w_d, "plf", "q_D t", f"{num(dead)} x {num(trib)}"),

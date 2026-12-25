@@ -901,7 +901,7 @@ def _self_weight_ft2(ctx: CheckContext, post: Post, pad: Pad, area_ft2: float) -
     pressure and charging the ground for both the excavated soil and the concrete that
     replaced it counts the same cubic feet twice.
     """
-    from typehaus.engineering.pier_basis import post_section
+    from typehaus.engineering.post_readings import post_section
     from typehaus.engineering.soil import displaced_soil_credit_lb
     from typehaus.resolve.assembly_material import structure_is_concrete
 

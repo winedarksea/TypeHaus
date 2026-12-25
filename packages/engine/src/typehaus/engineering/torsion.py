@@ -35,7 +35,7 @@ from typing import TYPE_CHECKING, Any
 from typehaus.engineering.diaphragm_basis import Line
 
 if TYPE_CHECKING:
-    from typehaus.engineering.roof_moment import FrameCase
+    from typehaus.engineering.frame_cases import FrameCase
 
 _M_PER_FT = 0.3048
 

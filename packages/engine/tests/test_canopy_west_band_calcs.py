@@ -159,7 +159,7 @@ def test_a_band_or_chord_of_another_species_is_not_graded_as_southern_pine(
 def test_the_chords_wood_is_what_its_material_states_whatever_its_tag() -> None:
     from types import SimpleNamespace
 
-    from typehaus.engineering.lateral_band import fc_perp_of
+    from typehaus.engineering.nds import fc_perp_of
     from typehaus.library import ALL_MATERIALS
 
     def read(tag, grade):

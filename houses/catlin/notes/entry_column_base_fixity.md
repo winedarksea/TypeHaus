@@ -367,7 +367,7 @@ here as a fallback.
 **Two things it still owes, and one of them is new since §7 landed.** The old one: a pinned
 base still delivers horizontal force at grade, and nothing in this engine grades that path —
 pad friction plus passive on the pad faces is on the order of 1,750 lb against roughly 500
-here, comfortable and not a calculation. The new one is worse. `pier_basis.knee_braced()`
+here, comfortable and not a calculation. The new one is worse. `post_readings.knee_braced()`
 short-circuits `roof_base_moments` **wholesale for the structure**, so one brace on this
 canopy deletes both columns' records — `PT-BW-RE`'s included, the one that is now within an
 inch and a half. After 6c the register would show no base-fixity question on a canopy that
@@ -500,7 +500,7 @@ not reach far enough there either.
 * **Claiming "constrained" without modelling the restraint.** There is no constrained branch
   in `column_base.py` and no field naming a restraining element. Hand-swapping the formula
   more than halves a required depth on the strength of prose — see the numbers in 6b.
-* **Authoring a `KneeBrace` to silence the check.** `pier_basis.knee_braced()` short-circuits
+* **Authoring a `KneeBrace` to silence the check.** `post_readings.knee_braced()` short-circuits
   `roof_base_moments` wholesale, so one element deletes every `column_base`, `base_rotation`
   and `column_head_joint` item and `deck_post`'s moment records in a single edit, at 0 FAIL —
   and a brace with an empty `connects` matches by plan centre, so a sloppy one can silence a

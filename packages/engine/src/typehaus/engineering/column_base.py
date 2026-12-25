@@ -85,12 +85,7 @@ from typehaus.engineering.item import (
     item_id,
 )
 from typehaus.engineering.pier_basis import _Pier, cast_piers
-from typehaus.engineering.pole_embedment import (
-    PIVOT_RATIO_BAND,
-    Pole,
-    band_straddle,
-    verdict,
-)
+from typehaus.engineering.pole_embedment import PIVOT_RATIO_BAND, Pole, band_straddle, verdict
 from typehaus.engineering.registry import calc, keys, oracled_by
 from typehaus.engineering.soil import presumptive, soil_is_presumed, soil_provenance_note
 from typehaus.engineering.spread_base import (

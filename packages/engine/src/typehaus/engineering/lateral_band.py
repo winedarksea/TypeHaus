@@ -29,17 +29,13 @@ from typing import Any
 from typehaus.engineering import lateral_band_working as BW
 from typehaus.engineering.canopy_service import DRY_UNDER_ROOFING
 from typehaus.engineering.item import LimitState, Quantity
-from typehaus.engineering.nds import structural_stock
+from typehaus.engineering.nds import fc_perp_of
 
 _M_PER_FT = 0.3048
 #: How far off the wall's line a strap or a collector may stand and still be ON it, ft.
 _ON_LINE_FT = 0.5
 #: A band shorter than this is a plate joint, not a band, ft.
 _GAP_FT = 1.0 / 12.0
-#: ``Material.stress_grade`` -> (Fc-perp psi, wet C_M): NDS 2018 Supplement Table 4D timbers and
-#: NDS Table 4.3.8 — the chord post the plates bear on is graded wet like the rest of it. A
-#: grade with no row here is reported, never read as Southern Pine.
-POST_FC_PERP = {"Southern Pine No. 2": (375.0, 0.67)}
 
 
 @dataclass
@@ -53,19 +49,6 @@ def _line(ctx: Any, wall: Any) -> tuple[tuple[float, float], tuple[float, float]
     from typehaus.engineering.lateral_lines import _ends_ft
 
     return _ends_ft(ctx, wall)
-
-
-def fc_perp_of(ctx: Any, tag: str, assembly: str | None,
-               missing: list[str]) -> tuple[float, float] | None:
-    """``POST_FC_PERP`` for the timber ``tag``'s assembly names, or ``None`` and the gap."""
-    _material, grade, stated = structural_stock(ctx, assembly)
-    row = POST_FC_PERP.get(grade or "")
-    if row is None:
-        text = (f"wet NDS design values for {tag}'s species and grade (it is {stated}; known "
-                f"here: {', '.join(POST_FC_PERP)})")
-        if text not in missing:
-            missing.append(text)
-    return row
 
 
 def _offset_and_station(line, x: float, y: float) -> tuple[float, float]:

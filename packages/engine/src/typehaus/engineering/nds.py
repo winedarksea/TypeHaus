@@ -27,3 +27,29 @@ def structural_stock(ctx: Any, assembly: str | None) -> tuple[Any, str | None, s
     material = ctx.plan.library.material(ref) if ref else None
     grade = getattr(material, "stress_grade", None)
     return material, grade, grade or f"{ref or 'no material'}, which states no stress_grade"
+
+
+# Table 4D explicitly publishes these Southern Pine timber values for WET service.
+FC_WET_PSI = 525.0
+FB_WET_PSI = 850.0
+EMIN_WET_PSI = 440_000.0
+#: ``Material.stress_grade`` -> (Fc, Fb, E_min psi), the wet row above.
+TIMBER_WET = {"Southern Pine No. 2": (FC_WET_PSI, FB_WET_PSI, EMIN_WET_PSI)}
+
+#: ``Material.stress_grade`` -> (Fc-perp psi, wet C_M): NDS 2018 Supplement Table 4D timbers and
+#: NDS Table 4.3.8 — the chord post the plates bear on is graded wet like the rest of it. A
+#: grade with no row here is reported, never read as Southern Pine.
+POST_FC_PERP = {"Southern Pine No. 2": (375.0, 0.67)}
+
+
+def fc_perp_of(ctx: Any, tag: str, assembly: str | None,
+               missing: list[str]) -> tuple[float, float] | None:
+    """``POST_FC_PERP`` for the timber ``tag``'s assembly names, or ``None`` and the gap."""
+    _material, grade, stated = structural_stock(ctx, assembly)
+    row = POST_FC_PERP.get(grade or "")
+    if row is None:
+        text = (f"wet NDS design values for {tag}'s species and grade (it is {stated}; known "
+                f"here: {', '.join(POST_FC_PERP)})")
+        if text not in missing:
+            missing.append(text)
+    return row

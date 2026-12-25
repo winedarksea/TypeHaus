@@ -178,7 +178,7 @@ def test_lsl_is_its_own_family_and_does_not_fall_through_to_the_stud_fallback():
 def test_a_post_size_is_one_section_for_every_reader(size, width, depth) -> None:
     """What is drawn, weighed and engineered: ``5.5x5.5`` drew 5 1/2" and graded at 5", and an
     ``8x8`` drew as a 2x6 stud."""
-    from typehaus.engineering.pier_basis import post_section
+    from typehaus.engineering.post_readings import post_section
     from typehaus.resolve.framing.profiles import parses
     from typehaus.resolve.geometry import nominal_actual_m
 

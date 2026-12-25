@@ -31,6 +31,7 @@ from typehaus.engineering.item import (
     item_id,
 )
 from typehaus.engineering.nds import column_stability, structural_stock
+from typehaus.engineering.post_readings import ridge_beams
 from typehaus.engineering.registry import calc, keys, oracled_by
 from typehaus.loads import DERIVED_AT_GROUND_SNOW_PSF, ROOF_DEAD_PSF, ROOF_SNOW_PSF
 
@@ -62,18 +63,6 @@ def ridge_tributary_ft(roof: Any) -> float:
     axis = 1 if roof.ridge_direction == "x" else 0
     values = [p[axis] for p in roof.footprint]
     return (max(values) - min(values)) / 2.0 / _FT
-
-
-def ridge_beams(ctx: EngineeringContext) -> list[tuple[Any, Any]]:
-    """(roof, beam) for every ridge beam the model resolves under a roof."""
-    from typehaus.model.structure import Beam
-
-    beams = {e.uid: e for e in ctx.plan.all_elements() if isinstance(e, Beam)}
-    out = []
-    for roof in ctx.model.roofs:
-        uids = dict.fromkeys(m.parent_uid for m in roof.members if m.category == "ridge_beam")
-        out += [(roof, beams[uid]) for uid in uids if uid in beams]
-    return out
 
 
 def _wood_posts(ctx: EngineeringContext) -> dict[str, list[tuple[Any, Any]]]:

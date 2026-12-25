@@ -383,6 +383,6 @@ def soil_stated_basis(ctx, soil) -> StatedBasis | None:  # type: ignore[no-untyp
     params = getattr(site, "specified_soil", None)
     if design_friction(ctx, soil)[2] != "specified" or params is None:
         return None
-    from typehaus.engineering.retaining_system_fallback import lean_wall
+    from typehaus.engineering.house_bases import lean_wall
 
     return owner_bases.specified_court_soil(params, lean_wall=lean_wall(ctx)[0] is not None)

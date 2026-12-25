@@ -400,7 +400,7 @@ def _moment_column_carriers(ctx: CheckContext):
 
     Stable order: decks by tag, then roofs by tag, posts by tag within each.
     """
-    from typehaus.engineering.pier_basis import knee_braced
+    from typehaus.engineering.post_readings import knee_braced
     from typehaus.model.floors import FloorSystem
     from typehaus.model.spatial import Roof
     from typehaus.resolve.assembly_material import structure_is_concrete

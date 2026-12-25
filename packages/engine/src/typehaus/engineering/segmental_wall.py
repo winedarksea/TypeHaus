@@ -18,12 +18,11 @@ from dataclasses import dataclass
 from typehaus.engineering.context import EngineeringContext
 from typehaus.engineering.retaining_basis import _base_interface
 from typehaus.engineering.soil import presumptive
-from typehaus.engineering.srw_chart import published_refusal
 from typehaus.engineering.srw_gravity import FreeBody, Section, analyse
 from typehaus.engineering.srw_tiers import TIER_FACTOR, Tier, lower_tiers
 
 __all__ = ["TIER_FACTOR", "FreeBody", "Reading", "Section", "Tier", "analyse",
-           "footingless_walls", "lower_tiers", "published_refusal", "reading", "segmental_walls"]
+           "footingless_walls", "lower_tiers", "reading", "segmental_walls"]
 
 _M_PER_FT = 0.3048
 _KG_M3_PER_PCF = 16.018463

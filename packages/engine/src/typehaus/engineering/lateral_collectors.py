@@ -21,8 +21,8 @@ from __future__ import annotations
 from typing import Any
 
 from typehaus.engineering import delivery_working as DW
+from typehaus.engineering.frame_cases import FrameCase
 from typehaus.engineering.item import LimitState, Quantity
-from typehaus.engineering.roof_moment import FrameCase
 from typehaus.engineering.torsion import Torsion, line_force_lb
 
 _M_PER_FT = 0.3048

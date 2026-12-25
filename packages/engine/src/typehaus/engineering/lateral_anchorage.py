@@ -24,7 +24,8 @@ def anchorage(ctx: EngineeringContext, wall: object, tension_lb: float, shear_lb
     from typehaus.engineering.column_head_joint import _net_uplift
     from typehaus.engineering.holdown_anchor import anchor_inputs, round_pier_anchor
     from typehaus.engineering.holdown_anchor import states as anchor_states
-    from typehaus.engineering.pier_basis import _round_size, cast_piers
+    from typehaus.engineering.pier_basis import cast_piers
+    from typehaus.engineering.post_readings import _round_size
 
     posts = [e for e in ctx.plan.all_elements()
              if getattr(e, "within_wall", None) == getattr(wall, "tag", None)]

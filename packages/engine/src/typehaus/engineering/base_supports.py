@@ -1,4 +1,4 @@
-"""The two bases ``base_rotation`` grades a column on, each read off the model as a spring.
+"""The column ``base_rotation`` grades and its two bases, each read off the model as a spring.
 
 * :class:`PoleBase` — a shaft and its pad as one rigid pole in the ground (Winkler).
 * :class:`WallBase` — a wall held at its head, on a strip footing rocking on the subgrade.
@@ -10,7 +10,6 @@ Each answers ``k_theta(ctx, delta_ref, column)`` in lb-in/rad at the column's ba
 from __future__ import annotations
 
 from dataclasses import dataclass
-from typing import TYPE_CHECKING
 
 from typehaus.engineering import base_spring as spring
 from typehaus.engineering.context import EngineeringContext
@@ -23,9 +22,6 @@ from typehaus.engineering.soil import (
     soil_is_presumed,
 )
 from typehaus.engineering.spread_base import pad_extents_ft
-
-if TYPE_CHECKING:
-    from typehaus.engineering.base_rotation import _Column
 
 #: IBC §1806.3.4: TWICE the tabular lateral bearing is what the code pairs with the motion.
 POLE_MOBILISED_FACTOR = 2.0
@@ -298,3 +294,57 @@ class WallBase:
                 f"{self.footing_spring(ctx, delta_in):,.3g} lb-in/rad against the wall's "
                 f"4EI/H {4 * self.ei_lb_in2 / self.height_in:,.3g}; a footing that did not "
                 f"resist rotation at all (3EI/H) still gives R {r0:.2f}.")
+
+
+@dataclass(frozen=True)
+class _Case:
+    """One ASCE 7-16 §2.3.1 pair ``deck_post`` grades: its axial, first-order moment, phi*Mn."""
+
+    label: str
+    pu_lb: float
+    mu_lb_ft: float
+    phi_mn_lb_ft: float
+    #: The combination's own letters and factors (``deck_post._Combination.factors``).
+    factors: tuple[tuple[str, float], ...] = ()
+
+
+@dataclass(frozen=True)
+class _Column:
+    """``deck_post``'s own column, read through its own functions: the rigid-base bound."""
+
+    length_in: float
+    ei_lb_in2: float
+    pu_lb: float
+    mu_lb_ft: float
+    phi_mn_lb_ft: float
+    pc_rigid_lb: float
+    cases: tuple[_Case, ...] = ()
+    #: The pieces of ``ei_lb_in2`` (``f'c`` psi, round diameter in, ``beta_dns``) and the
+    #: ``k`` of ``pc_rigid_lb``, for the sheet's working.
+    fc_psi: float = 0.0
+    diameter_in: float = 0.0
+    beta_dns: float = 0.0
+    k_rigid: float = 0.0
+
+    @classmethod
+    def of(cls, pier: _Pier) -> _Column | None:
+        from typehaus.engineering import deck_post as dp
+
+        cage = dp.cage_for(pier)
+        if cage is None or pier.height_in <= 0.0 or pier.factored_lb <= 0.0:
+            return None
+        # `deck_post`'s own EI and P_c, so R -> inf returns its delta.
+        rigid = dp.column_sway(pier, pier.factored_lb)
+        wind_mu = pier.wind_base_moment_lb_ft * dp.STRENGTH_FROM_ASD_WIND
+        guard_mu = pier.guard_base_moment_lb_ft * dp.GUARD_LOAD_FACTOR
+        cover = dp._cover_in(pier)
+        cases = tuple(_Case(c.label, c.axial_lb, c.moment_lb_ft,
+                            dp._pm_point(pier, cage, cover, c.axial_lb)[0], c.factors)
+                      for c in dp._combinations(pier, wind_mu, guard_mu) if c.moment_lb_ft > 0.0)
+        first = max(cases, key=lambda c: c.mu_lb_ft / c.phi_mn_lb_ft, default=None)
+        mu = first.mu_lb_ft if first else max(wind_mu, guard_mu)
+        phi_mn = first.phi_mn_lb_ft if first else dp._pm_point(
+            pier, cage, cover, pier.factored_lb)[0]
+        return cls(pier.height_in, rigid.stiffness, pier.factored_lb, mu, phi_mn,
+                   rigid.critical, cases, rigid.fc, pier.diameter_in, rigid.sustained,
+                   rigid.k)

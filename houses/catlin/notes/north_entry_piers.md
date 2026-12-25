@@ -794,7 +794,7 @@ gets close.
   (`notes/north_entry_structure.md` §1a). §8 is the hand pass for the east pair. What
   remains ungraded is not the system but four of its assumptions, and all four are in
   §8d. A `KBS1Z` knee brace at each column stays the cheap fallback and is a live,
-  rated, priced row in this house — `pier_basis.knee_braced` is scoped per structure since
+  rated, priced row in this house — `post_readings.knee_braced` is scoped per structure since
   2026-09-11, so authoring one here no longer silences the balcony's moment grading.
 - **The soil bearing value itself.** 2,000 psf is presumptive, not measured; no boring log
   exists for this site. `PT-BW-W` at d/c 0.90 is what feels a lower number first.
