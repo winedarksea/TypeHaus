@@ -225,6 +225,23 @@ def test_hosted_rotation_reaches_resolved_symbols(
     assert wallward_edge - finish_offset == pytest.approx(attachment.normal_gap.meters)
 
 
+def test_a_rotation_stated_in_the_location_is_turned_there(starter_plan, tmp_path):
+    """A ``rotation=`` beside it is a second authored turn, which the model refuses to load."""
+    from typehaus.source.coordinator import ProjectCoordinator
+    from typehaus.source.ops import DELETE_FIELD, PatchOp, RawExpr
+
+    house = tmp_path / "starter"
+    ProjectCoordinator(house).apply_patch([PatchOp("update", "Furniture", "FU-Entry-BENCH", {
+        "position": DELETE_FIELD, "rotation": DELETE_FIELD,
+        "location": RawExpr("Location(position=pt(inch(233.5), inch(64)), rotation=deg(90))"),
+    })], expected_revision=None)
+    turned = rotate_placeable(load_plan(house).plan, "main", tag="FU-Entry-BENCH", degrees=180)
+    ProjectCoordinator(house).apply_patch(_stamped(turned, "main"), expected_revision=None)
+    bench = load_plan(house).plan.by_tag("FU-Entry-BENCH")
+    assert bench.rotation is None and bench.location.rotation.degrees == pytest.approx(180)
+    assert bench.location.position.xy_m == pytest.approx((inch(233.5).meters, inch(64).meters))
+
+
 def test_equipment_kind_inference_matches_catlin(catlin_plan):
     """Placing equipment from the catalog must not file every machine as a furnace.
 

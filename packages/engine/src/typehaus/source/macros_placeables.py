@@ -94,8 +94,13 @@ def rotate_placeable(plan: PlanModel, storey: str, *, tag: str, degrees: float,
         rotated_location = location.model_copy(update={"attachment": rotated_attachment})
         return MutationResult(ops=[PatchOp("update", item.element_kind, tag,
                                            {"location": RawExpr(value_source(rotated_location))})])
-    return MutationResult(ops=[PatchOp("update", item.element_kind, tag,
-                                       {"rotation": RawExpr(deg(resolved_degrees).to_source())})])
+    turned = deg(resolved_degrees)
+    if getattr(location, "rotation", None) is not None:  # a turn is authored in one place
+        fields = {"location": RawExpr(value_source(
+            location.model_copy(update={"rotation": turned})))}
+    else:
+        fields = {"rotation": RawExpr(turned.to_source())}
+    return MutationResult(ops=[PatchOp("update", item.element_kind, tag, fields)])
 
 
 def attach_placeable(plan: PlanModel, storey: str, *, tag: str, wall: str, face: str,
