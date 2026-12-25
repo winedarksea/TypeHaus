@@ -16,6 +16,8 @@ from typehaus.hardware.catalog import pocket_frame_kit
 from typehaus.resolve.framing.tables import pocket_wall_is_deep
 from typehaus.resolve.model import ResolvedModel
 from typehaus.takeoff.hardware_row import hardware_row
+from typehaus.takeoff.solid_sections import STATED_TRADE
+from typehaus.vocabulary.trade_rules import stated_trades
 
 _M_TO_IN = 39.3700787401575
 
@@ -115,7 +117,9 @@ def door_installation_rows(model):
             profile = Polygon(section.polygon_m)
             cut_length = (profile.bounds[2] - profile.bounds[0]
                           if section.name.startswith("approach-board") else section.span_m)
-            rows.append(dict(kind="exterior door approach", room=None,
+            kind = ("exterior door coating" if section.name == "foam-bed-face-coating"
+                    else "exterior door approach")
+            rows.append(dict(kind=kind, room=None,
                 material=section.material_ref, item=section.material_ref, pieces=1,
                 description=f"{opening.tag}: {section.name}; " + (
                     "catalog coordination; see installation report"
@@ -128,6 +132,8 @@ def door_installation_rows(model):
                     thickness_in=placement.specification.catalog_installation.approach_thickness.meters/.0254)]
                     if section.name.startswith("approach-board") else []),
                 volume_m3=profile.area * section.span_m))
+            if kind == "exterior door coating":  # files under the material's trade
+                rows[-1][STATED_TRADE] = stated_trades(model.plan.library)
     return rows
 
 
