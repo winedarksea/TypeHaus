@@ -75,7 +75,8 @@ def _set_out_parts(setout, width: float, depth: float, height: float):
                            trap_outlet_in=setout.outlet_above_base_in)[1]
 
 
-@register_symbol("badger-5-with-dearborn-p9703wbg", trapped_parts=_set_out_parts)
+@register_symbol("badger-5-with-dearborn-p9703wbg", trapped_parts=_set_out_parts,
+                 lowest_trap_outlet_in=SHORTEST_OUTLET_IN)
 def badger_disposal_with_dearborn_trap(width: float, depth: float, height: float):
     return badger_disposal(width, depth, height, trap_outlet_in=SHORTEST_OUTLET_IN)
 

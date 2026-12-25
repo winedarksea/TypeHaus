@@ -48,10 +48,10 @@ def air_handler_coordination(ctx: CheckContext):
         unresolved = [port.tag for port in product.ports if not port.is_exact()]
         if unresolved:
             spec = product.air_handler_installation
-            caveat = f"{spec.connection_caveat} " if spec is not None else ""
+            caveat = spec.connection_caveat if spec is not None else None
             findings.append(unknown(
                 CHECK_ID, f"{equipment.tag}: connection stations remain schematic for "
-                f"{', '.join(unresolved)}. {caveat}Case-level duct "
+                f"{', '.join(unresolved)}. {f'{caveat} ' if caveat else ''}Case-level duct "
                 "connectivity does not verify transition fit or drains (linesets: "
                 "mep.lineset_reach). "
                 "Confirm the delivered cabinet revision before fabrication.", tags))

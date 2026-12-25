@@ -54,6 +54,8 @@ class SymbolRow:
     ported_parts: Callable[..., tuple[Part, ...]] | None = None
     #: (drain trap set-out, width, depth, height) -> the parts with the trap at that set-out.
     trapped_parts: Callable[..., tuple[Part, ...]] | None = None
+    #: The lowest that trap's outlet makes up, inches over the body's base.
+    lowest_trap_outlet_in: float | None = None
     #: A cabinet laid flat over a pan: it owes an ``AirHandlerInstallation``.
     horizontal_air_handler: bool = False
 

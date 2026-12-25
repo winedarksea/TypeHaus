@@ -74,13 +74,14 @@ class AirHandlerLimits(HausModel):
 
 class AirHandlerInstallation(HausModel):
     #: (along the front, up) station of each condensate connection on the level cabinet.
-    condensate_primary: tuple[Length, Length]
+    #: None is not stated: a type with no primary station draws no trap.
+    condensate_primary: tuple[Length, Length] | None = None
     condensate_secondary: tuple[Length, Length] | None = None
-    limits: AirHandlerLimits
+    limits: AirHandlerLimits | None = None
     #: What the maker's drawings leave undimensioned, and what the delivered unit must show
     #: before the installation is made up. Printed with every verdict.
-    connection_caveat: str
-    release_caveat: str
+    connection_caveat: str | None = None
+    release_caveat: str | None = None
     pan_width: Length
     pan_depth: Length
     pan_height: Length
@@ -142,17 +143,19 @@ class AirHandlerInstallation(HausModel):
         return (x, front + (y - front) * cosine - z * sine,
                 (y - front) * sine + z * cosine)
 
-    def primary_port_in(self, cabinet_depth_in: float) -> Point:
-        x, z = self.condensate_primary
+    def _front_port_in(self, station, cabinet_depth_in: float) -> Point | None:
+        if station is None:
+            return None
+        x, z = station
         return self.pitched_point_in((x.inches, -cabinet_depth_in / 2, z.inches),
                                      cabinet_depth_in)
 
     def secondary_port_in(self, cabinet_depth_in: float) -> Point | None:
-        if self.condensate_secondary is None:
-            return None
-        x, z = self.condensate_secondary
-        return self.pitched_point_in((x.inches, -cabinet_depth_in / 2, z.inches),
-                                     cabinet_depth_in)
+        return self._front_port_in(self.condensate_secondary, cabinet_depth_in)
+
+    def primary_setout(self, cabinet_depth_in: float) -> DrainSetout | None:
+        port = self._front_port_in(self.condensate_primary, cabinet_depth_in)
+        return None if port is None else self.drain_setout(port)
 
     def drain_setout(self, port: Point) -> DrainSetout:
         """Adapter, 90, union, inlet tee, two-90 trap and outlet tee from ``port``."""

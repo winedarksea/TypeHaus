@@ -25,7 +25,7 @@ GEOMETRY_TOLERANCE_M = 0.001 * M_PER_IN
 
 
 def _setout(spec, product):
-    return spec.drain_setout(spec.primary_port_in(product.footprint[1].inches))
+    return spec.primary_setout(product.footprint[1].inches)
 
 
 def _fit_problems(spec, product):
@@ -49,25 +49,32 @@ def _fit_problems(spec, product):
             for label, length, needed in legs if length < needed - 1e-9]
 
 
+def _below(rows):
+    return [f"{label} {value:.3g} is below {minimum:g}"
+            for value, minimum, label in rows if value < minimum - 1e-9]
+
+
 def _limit_problems(spec, product):
+    """The setout against the maker's own minimums; none where the type states none."""
     s, limits = _setout(spec, product), spec.limits
-    port_z = s.port[2]
-    problems = []
-    for value, minimum, label in (
+    if limits is None:
+        return []
+    port_z, extra = s.port[2], limits.pan_extra.inches
+    problems = _below((
         (port_z - s.outlet_tee[2], limits.trap_drop.inches, "trap inlet/outlet drop"),
         (spec.trap_seal_depth.inches, limits.seal_depth.inches, "trap seal"),
         (s.vent_top[2] - port_z, limits.vent_rise.inches, "downstream vent rise"),
-        (spec.cabinet_slope_in_per_ft, limits.cabinet_slope_in_per_ft, "cabinet pitch"),
-        (spec.feeder_slope_in_per_ft, CONDENSATE_FLOOR_IN_PER_FT,
-         "feeder slope (IMC 307.2.1)"),
-    ):
-        if value < minimum - 1e-9:
-            problems.append(f"{label} {value:.3g} is below {minimum:g}")
-    extra = limits.pan_extra.inches
+        (spec.cabinet_slope_in_per_ft, limits.cabinet_slope_in_per_ft, "cabinet pitch")))
     if (spec.pan_width.inches < product.footprint[0].inches + extra
             or spec.pan_depth.inches < product.footprint[1].inches + extra):
         problems.append(f"pan does not extend at least {extra:g} inches beyond cabinet overall "
                         "sizes")
+    return problems
+
+
+def _setout_problems(spec, product):
+    problems = _below(((spec.feeder_slope_in_per_ft, CONDENSATE_FLOOR_IN_PER_FT,
+                        "feeder slope (IMC 307.2.1)"),))
     if spec.float_trip_depth.meters + spec.pan_sheet.meters >= spec.pan_height.meters:
         problems.append("float trip level reaches or exceeds the pan rim")
     if (len(spec.rail_centers) < 2 or any(
@@ -101,7 +108,19 @@ def air_handler_installation(ctx):
                                     "primary trap or float-switch installation is modeled. "
                                     "A platform elevation alone proves no trap clearance.", tags))
             continue
-        problems = _limit_problems(spec, product) + _fit_problems(spec, product)
+        if spec.condensate_primary is None:
+            findings.append(unknown(
+                CHECK_ID, f"{obj.tag}: {product.tag} states no condensate_primary station, so no "
+                "trap is drawn and the installation is not graded.", tags,
+                fix="state the maker's primary drain station on the type"))
+            continue
+        if spec.limits is None:
+            findings.append(unknown(
+                CHECK_ID, f"{obj.tag}: {product.tag} states no limits, so its trap, vent, pitch "
+                "and pan are not graded against the maker's minimums.", tags,
+                fix="state the manual's minimums in the type's limits"))
+        problems = (_limit_problems(spec, product) + _setout_problems(spec, product)
+                    + _fit_problems(spec, product))
         if not unit.secondary_drain_pan or not unit.float_switch_ref or unit.overflow_drain_ref:
             problems.append("drawn undrained pan requires the declared pan and float shutdown")
         if unit.install_parts.count(spec.float_switch_product_ref) != 1:
@@ -155,5 +174,7 @@ def air_handler_installation(ctx):
                                    f"feeder falls {spec.feeder_slope_in_per_ft:g} in/ft; trap "
                                    f"exterior is {gap:.2f} inches above the deck, outside the "
                                    "service zone.", tags))
-        findings.append(unknown(CHECK_ID, f"{obj.tag}: {spec.release_caveat}", tags))
+        findings.append(unknown(CHECK_ID, f"{obj.tag}: " + (
+            spec.release_caveat or f"{product.tag} states no release_caveat: what the delivered "
+            "unit must show before make-up is not known."), tags))
     return findings or [not_applicable(CHECK_ID, "No horizontal air handler is placed.")]

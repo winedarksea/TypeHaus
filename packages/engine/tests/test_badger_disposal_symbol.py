@@ -4,7 +4,7 @@ import numpy as np
 import pytest
 import trimesh
 
-from typehaus.model import DrainTrapSetout, inch
+from typehaus.model import ApplianceType, DrainTrapSetout, Library, ModelRepresentation, inch
 from typehaus.model.placeable_symbols import model_parts
 
 
@@ -46,3 +46,16 @@ def test_the_trap_outlet_follows_the_houses_set_out():
     assert outlet_top(setout(inch(1))) == pytest.approx(inch(3).meters)
     assert outlet_top(setout(inch(0.5))) == pytest.approx(inch(3.5).meters)
     assert 0 < outlet_top(None) < inch(3).meters
+
+
+def test_a_trap_outlet_lower_than_the_trap_makes_up_is_refused_on_load():
+    def library(base):
+        return Library(appliance_types=(ApplianceType(
+            tag="DISPOSER", name="Disposer", footprint=(inch(6), inch(6)), height=inch(11.5),
+            model_representation=ModelRepresentation(symbol="badger-5-with-dearborn-p9703wbg"),
+            drain_trap=DrainTrapSetout(arm_start_above_storey=inch(17), floor_buildup=inch(1),
+                                       body_base_above_floor=base)),))
+
+    assert library(inch(13)).appliance_types
+    with pytest.raises(ValueError, match="DISPOSER.drain_trap puts the trap outlet"):
+        library(inch(15.9))

@@ -103,7 +103,14 @@ def _toward(center, direction, length):
 def drain_parts(spec, depth_in):
     """The primary feeder, trap, cleanout, vent and secondary plug as fittings."""
     fit = spec.fittings
-    s = spec.drain_setout(spec.primary_port_in(depth_in))
+    plug = spec.secondary_port_in(depth_in)
+    # No second line: a secondary connection keeps its plug (envelope: plug_projection).
+    plugs = [] if plug is None else [
+        _cylinder(plug, _toward(plug, (0, -1, 0), fit.plug_projection.inches),
+                  fit.hub_outer_diameter.inches / 2, "installation:secondary-plug")]
+    s = spec.primary_setout(depth_in)
+    if s is None:
+        return plugs
     pipe_r, hub_r = fit.pipe_outer_diameter.inches / 2, fit.hub_outer_diameter.inches / 2
     elbow_h, tee_h = fit.elbow_center_to_hub.inches, fit.tee_center_to_hub.inches
     parts = []
@@ -136,18 +143,13 @@ def drain_parts(spec, depth_in):
                            hub_r, "installation:cleanout-cap"))
     parts.append(_open_tube(s.outlet_tee, s.vent_top, pipe_r, fit.pipe_wall.inches,
                             "installation:downstream-vent"))
-    # No second line: a secondary connection keeps its plug (envelope: plug_projection).
-    plug = spec.secondary_port_in(depth_in)
-    if plug is not None:
-        parts.append(_cylinder(plug, _toward(plug, south, fit.plug_projection.inches), hub_r,
-                               "installation:secondary-plug"))
-    return parts
+    return parts + plugs
 
 
 def installation_strokes(spec, width, depth):
     """The pan and the primary's route, added to the cabinet's own plan glyph."""
-    s = spec.drain_setout(spec.primary_port_in(depth / M_PER_IN))
-    route = (s.port, s.elbow, s.inlet_tee, s.outlet_tee)
+    s = spec.primary_setout(depth / M_PER_IN)
+    route = () if s is None else (s.port, s.elbow, s.inlet_tee, s.outlet_tee)
     return (rect(0, 0, spec.pan_width.inches * M_PER_IN, spec.pan_depth.inches * M_PER_IN),
             *(line((a[0] * M_PER_IN, a[1] * M_PER_IN), (b[0] * M_PER_IN, b[1] * M_PER_IN))
               for a, b in zip(route, route[1:], strict=False)))
