@@ -101,6 +101,12 @@ A `FloorSystem` is one rectangle: give each arm its own, with its own `outline`.
 through each other, since only a `Dormer` derives valleys: put one roof over both arms, or stop
 the lower roof at a taller wall. The build names a floor or a pair of roofs that breaks either rule.
 
+### A dormer
+
+Give the dormer a gable `Roof` of its own bearing on its two cheek walls, and a `Dormer` that joins it
+to the host. A shed dormer is not framed: the build refuses it. `framing="cut_in"` cuts host rafters,
+`"overframed"` stands on a truss roof's deck.
+
 ### A garage's fire board
 
 The gypsum on the house wall an attached garage stands against is a `Wall` of its own, on the garage

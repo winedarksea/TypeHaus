@@ -22,8 +22,9 @@ from itertools import combinations
 
 from shapely.geometry import LineString, Polygon
 
-from typehaus.findings import Finding, Result, Severity
+from typehaus.findings import Finding, Result, Severity, element_error
 from typehaus.model.dormer import Dormer
+from typehaus.model.enums import RoofForm
 from typehaus.resolve.model import ResolvedModel, ResolvedRoof
 from typehaus.resolve.overlay import difference, intersection, union_all
 from typehaus.resolve.roof_planes import RoofJunction, RoofPlane, base_planes, clip_halfplane
@@ -34,6 +35,15 @@ _CROSS_M2 = 0.05  # less than this above and below each other is a touch, not a 
 
 def dormers(plan) -> list[Dormer]:
     return list(plan.instances_of(Dormer))
+
+
+def dormer_form_errors(plan, roof) -> list[Finding]:
+    """A dormer's roof that is not a gable, refused before anything reads its bearings."""
+    return [element_error(
+        "integrity.dormer", f"{roof.tag} is a {roof.form.value} roof over {d.tag}: a dormer is "
+        "framed as a gable only. Give it form=RoofForm.GABLE, bearing_refs on its two cheek "
+        f"walls ({', '.join(d.cheek_walls)}) and a ridge that runs into {d.host_roof}'s slope",
+        d.tag) for d in dormers(plan) if d.roof == roof.tag and roof.form is not RoofForm.GABLE]
 
 
 def deck_walls(plan) -> frozenset[str]:

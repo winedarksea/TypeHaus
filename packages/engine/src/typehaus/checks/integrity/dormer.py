@@ -15,6 +15,7 @@ from __future__ import annotations
 from typehaus.checks.registry import CheckContext, Tier, check
 from typehaus.findings import failed, not_applicable, passed
 from typehaus.model.elements import Wall
+from typehaus.model.enums import RoofForm
 from typehaus.model.spatial import Roof
 from typehaus.resolve.roof_intersection import dormers
 
@@ -29,6 +30,9 @@ def dormer(ctx: CheckContext) -> list:
     roofs = {r.tag: r for r in ctx.model.roofs}
     out = []
     for item in authored:
+        own = ctx.plan.by_tag(item.roof)
+        if isinstance(own, Roof) and own.form is not RoofForm.GABLE:
+            continue  # resolution refused it: ``roof_intersection.dormer_form_errors``
         miss = []
         for ref in (item.host_roof, item.roof):
             if not isinstance(ctx.plan.by_tag(ref), Roof):
@@ -36,7 +40,6 @@ def dormer(ctx: CheckContext) -> list:
         for ref in (*item.front_wall, *item.cheek_walls):
             if not isinstance(ctx.plan.by_tag(ref), Wall):
                 miss.append(f"{ref} is not a Wall")
-        own = ctx.plan.by_tag(item.roof)
         if isinstance(own, Roof) and set(own.bearing_refs) != set(item.cheek_walls):
             miss.append(f"{item.roof} bears on {', '.join(own.bearing_refs)}, not its cheeks")
         host, resolved = roofs.get(item.host_roof), roofs.get(item.roof)
