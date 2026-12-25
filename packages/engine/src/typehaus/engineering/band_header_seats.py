@@ -96,8 +96,7 @@ def seat_screw_state(seats: list[SeatLoad]) -> list:
     if not rot:
         return []
     return [LimitState("seat screws, combined lateral and withdrawal", max(rot), 1.0, "d/c",
-                       "the door's placement record (notes/exterior_door_sill_beam.md §3, "
-                       "NDS 12.4.1, ESR-1078 §4.1.6)")]
+                       "the door's placement record (NDS 12.4.1, ESR-1078 §4.1.6)")]
 
 
 def stud_states(ctx, header, wall, span_ft: float) -> tuple[list, list[str]]:

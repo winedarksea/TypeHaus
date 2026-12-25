@@ -78,13 +78,26 @@ _NOTE_STAGED_FS = {"rule": 1.787, "empty": 1.32}
 _NOTE_STAGE = {"H_stage": 83_034.0, "W_soil": 166_214.2, "N'_stage": 345_071.2}
 
 
-def _results(plan):
+def _stated(**structural):
+    """Catlin's preferences, its backfill rule, lean wall and exclusions among them; a field
+    given here replaces its [structural] one."""
+    from dataclasses import replace
+
+    from _helpers import CATLIN
+
+    from typehaus.preferences import load_preferences
+
+    stated = load_preferences(CATLIN)
+    return replace(stated, structural=replace(stated.structural, **structural))
+
+
+def _results(plan, **structural):
     from typehaus.engineering import EngineeringContext, EngineeringResults
     from typehaus.resolve import resolve
 
     model, _ = resolve(plan)
     return EngineeringResults(EngineeringContext(
-        plan=plan, model=model, soil_class="GM"))
+        plan=plan, model=model, soil_class="GM", preferences=_stated(**structural)))
 
 
 def test_the_court_reproduces_the_hand_worked_free_body(catlin_plan) -> None:
@@ -454,6 +467,34 @@ def _court(plan):
     return _results(plan)[f"{KIND}/W-SG-ARCH"]
 
 
+def test_a_court_whose_house_states_nothing_grades_the_worse_case(catlin_plan) -> None:
+    """No backfill rule: INCOMPLETE, no staged row. No reason to part snow from perched water:
+    the two are graded together, at the FS Catlin's own basis prints. No lean wall: no rows."""
+    record = _results(catlin_plan, retaining_backfill_step_ft=None,
+                      retaining_lean_wall_width_in=None, retaining_lean_wall_fc_psi=None,
+                      retaining_perched_snow_excluded=None)[f"{KIND}/W-SG-ARCH"]
+    states = {state.name: state for state in record.limit_states}
+    assert record.status is Status.INCOMPLETE
+    assert ["retaining_backfill_step_ft" in m for m in record.missing] == [True]
+    assert not [n for n in states if n.startswith(("staged", "fallback"))]
+    assert states["sliding, perched at H/2 under snowmelt"].capacity == pytest.approx(
+        1.53, abs=0.005)
+    assert not [b for b in record.bases if "snow and perched water" in b.subject]
+
+
+def test_a_stated_value_is_part_of_what_a_seal_pins(catlin_plan) -> None:
+    """2.9' is graded on the same 2" grid step as 3.0', so no ratio moves; the statement did.
+    The stated wall and the perched-snow exclusion are pinned the same way."""
+    from typehaus.engineering import fingerprint
+
+    item = f"{KIND}/W-SG-ARCH"
+    base, step, lean = (_results(catlin_plan, **over)[item] for over in (
+        {}, {"retaining_backfill_step_ft": 2.9}, {"retaining_lean_wall_fc_psi": 2600.0}))
+    assert base.ratio == step.ratio == lean.ratio
+    assert len({fingerprint(r) for r in (base, step, lean)}) == 3
+    assert "retaining_perched_snow_excluded" in {q.name for q in base.inputs}
+
+
 def test_opening_the_loop_is_incomplete_not_ok(tmp_path) -> None:
     """Delete the cross-member and the U is open again. **The headline free-pass case.**
 
@@ -600,7 +641,8 @@ def test_the_specified_soil_is_pending_until_the_report_and_fails_below_it(
     assert run(over) is Result.FAIL   # above bed_friction_max 1.00: the winter rows
     from typehaus.engineering import EngineeringContext, EngineeringResults
 
-    record = EngineeringResults(EngineeringContext(plan=plan, model=model, soil_class="GM"))[
+    record = EngineeringResults(EngineeringContext(plan=plan, model=model, soil_class="GM",
+                                                   preferences=_stated()))[
         f"{KIND}/W-SG-ARCH"]
     assert record.status is Status.OVER, record.summary
 

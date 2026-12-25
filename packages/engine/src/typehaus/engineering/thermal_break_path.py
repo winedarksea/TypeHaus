@@ -161,7 +161,7 @@ def _slab_edge(slab, total_lb, floor_line_lb, edge_len, t, states, missing) -> N
             "house slab-edge sustained load", line, frac * brk.psi * area, "lb",
             f"the same {line:,.0f} lb against the sheet's sustained-load rule, "
             f"{frac:.3g} x {brk.psi:.0f} = {frac * brk.psi:.1f} psi over {depth:.2f}\" x "
-            f"{edge_len:.0f}\" (free body §11k: graded as a dead load; no creep-relaxation "
+            f"{edge_len:.0f}\" (graded as a dead load; no creep-relaxation "
             f"credit for an imposed deformation)",
             combination=W.THERMAL[0], combination_factors=W.THERMAL[1],
             working=W.slab_edge(line, total_lb, floor_line_lb, depth, edge_len, area,

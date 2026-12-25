@@ -137,8 +137,8 @@ def winter_rows(ctx, board, free_bodies: dict, soil, states, missing, inputs,
             PHI_TENSION * area * REINFORCEMENT_FY_PSI, "lb",
             f"{head}. The weakest run, {wall} on {foot}: {n} bars continuous along it, As "
             f"{area:.3f} in², phi 0.90 x fy {REINFORCEMENT_FY_PSI:,.0f} (cracked, concrete "
-            f"not credited). Rigid-plastic upper bound; valid while the friction NORTH of the "
-            f"run is no more than {total:,.0f} lb (free body §11m.2)",
+            f"not credited). Rigid-plastic upper bound; valid while the friction on the "
+            f"house side of the run is no more than {total:,.0f} lb",
             combination=W.WINTER[0], combination_factors=W.WINTER[1],
             working=W.winter(total, len(lines), demand, area, REINFORCEMENT_FY_PSI,
                              PHI_TENSION * area * REINFORCEMENT_FY_PSI, friction, house, far,
@@ -152,7 +152,7 @@ def winter_rows(ctx, board, free_bodies: dict, soil, states, missing, inputs,
             PHI_TENSION * area * REINFORCEMENT_FY_PSI, "lb",
             f"{head}; at the {f0}|{f1} joint ({at:.1f}\") {n} bars cross it (lapped splices "
             f"through the joint), As {area:.3f} in², phi 0.90 x fy — cracked, concrete "
-            f"not credited (free body §11m.2)",
+            f"not credited",
             combination=W.WINTER[0], combination_factors=W.WINTER[1],
             working=W.winter(total, len(lines), demand, area, REINFORCEMENT_FY_PSI,
                              PHI_TENSION * area * REINFORCEMENT_FY_PSI, friction, house, far,
@@ -171,7 +171,7 @@ def winter_rows(ctx, board, free_bodies: dict, soil, states, missing, inputs,
         return
     _r, at, w0, w1, f0, f1, fc, width, depth, cap = max(graded)
     inputs.append(Quantity("winter_joint_section", width * depth, "in2", 0.01))
-    notes.append(f"WINTER JOINT (free body §11m.2): no bar crosses the {w0}|{w1} joint at "
+    notes.append(f"WINTER JOINT: no bar crosses the {w0}|{w1} joint at "
                  f"{at:.1f}\" — each element's bars stop at its own end cover — so the line "
                  f"is plain there. It holds as one pour; a construction joint at it would "
                  f"need bars lapped through.")

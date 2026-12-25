@@ -129,7 +129,7 @@ NOT_COVERED = (
                "the owner (soil report)",
                "a geotechnical report on this parcel stating the lateral modulus"),
     NotCovered("seismic and a drift limit",
-               "the lot is Seismic Design Category A, where wind governs; IRC R301 sets no "
+               "the category and what it asks for are in the assumptions; IRC R301 sets no "
                "drift limit for a deck column, so head drift is reported and not graded",
                "the sealing engineer", "accepting wind as the governing lateral case"),
 )
@@ -156,7 +156,7 @@ _POLE = (
                "the pole carries it wholly in lateral bearing on its faces; the pad's own "
                "bearing is a parallel spring left out (conservative for sway)",
                "the sealing engineer", "a soil-structure analysis or a report"),
-    NotCovered("the share of the canopy's shear a flexible base releases",
+    NotCovered("the share of the roof's shear a flexible base releases",
                "a flexible base takes less shear than the rigid split lateral_system "
                "grades; the split is not re-run here",
                "the sealing engineer", "re-running the lateral split on the spring base"),

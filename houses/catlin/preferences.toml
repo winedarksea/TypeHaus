@@ -66,8 +66,9 @@ max_window_ro_bearing_in = 27.5
 # b/c to "Live load = 40 psf"), NO snow, NO drift. The owner's reasoning: the decks are
 # elevated and wind-swept, and occupancy live load, not snow, is what they are used under.
 # That is a judgement about the site, not a calculation, so it is printed as the stated
-# basis and listed under "not covered -- owner" (`engineering/balcony_loads.deck_basis_text`),
-# and no snow path is built into the deck members.
+# basis (`deck_snow_excluded`, `engineering/deck_snow.py`), and no snow path is built into the
+# deck members. Without it every deck record would be INCOMPLETE: snow adds to the live load
+# (notes/balcony_moment_columns.md §20), and 42 psf is over the 40 live taken alone.
 #
 # What it is compared against, once: ASCE 7-16 §7.3 balanced flat-roof snow at the site's
 # 50 psf ground snow, Ct 1.2 (unheated open), Ce = Is = 1.0 is 0.7 x 1.2 x 50 = 42 psf
@@ -80,6 +81,28 @@ max_window_ro_bearing_in = 27.5
 # computes (50.3 psf at the wall) is not applied to these decks, by the same decision.
 deck_snow_psf = 35.0
 deck_balanced_snow_psf = 42.0
+deck_snow_excluded = """Minnesota deck basis as adopted: 40 psf live + 10 psf dead, no snow, no \
+  drift (IRC Table R301.5, with MN Rule 1309.0507's "Live load = 40 psf" footnote). The owner's \
+  reasoning is that the decks are elevated and wind-swept, so occupancy live load and not snow is \
+  what they carry (owner decision 5)."""
+
+# The landing's HL43 angles stand heel vertical, a direction the catalog does not show on this
+# grain. Without the owner's acceptance `deck_tie` reads no capacity from them.
+vertical_heel_tie_accepted = """Owner (2026-11-23): the HL43 catalog values may be read for the \
+  as-installed direction. Installed heel vertical, the force along the wall lies in the wall leg's \
+  plane, the catalog's F1 case (Simpson C-C-2024 p. 303, HL43 row: uplift 1,275 lb and F1 1,445 \
+  lb, DF/SP, C_D 1.6; one part per sense, footnote 6: lateral not doubled), graded wet (C_M 0.70). \
+  The figure's F1 bears along the grain; here the garage leg's lags bear across a vertical stud's \
+  grain, and that bearing may be materially lower than the row. Nothing is credited across the \
+  wall: that direction is a tension tie's (north_entry_piers.md §10p)."""
+
+# The sunken court while it is backfilled: no retained side more than 3'-0" above another (free
+# body §15e). AN-SG-BACKFILL prints four 8" lifts, 2'-8", inside it: change the two together.
+retaining_backfill_step_ft = 3.0
+# The buried lean wall built if the site report falls short of the specified soil (§15h).
+retaining_lean_wall_width_in = 12.0
+retaining_lean_wall_fc_psi = 2500.0
+retaining_perched_snow_excluded = "Owner basis (2026-11-23; court free body note §15k)."
 
 # ** THE BALCONY'S PLANTERS (owner, 2026-11-22 decision 6). ** Over the two beam lines ONLY,
 # each on a dimensioned support bearing directly on the beam (a continuous 3 1/2" treated
@@ -155,6 +178,138 @@ roof_beam_drift_width_ft = 9.8
 # The triangle 73.7 averages (notes/north_entry_piers.md §3): p_f and p_d at the wall.
 roof_beam_balanced_snow_psf = 42.0
 roof_beam_drift_surcharge_psf = 50.3
+
+# ** WHAT THE OWNER DECIDED OR ACCEPTED, ON THE CALCULATIONS THAT REST ON IT. ** Printed in
+# section 6 of each kind's sheet and on the summary, as this house's own statement. Prose only:
+# no number here is read back, and changing one stales no seal.
+[[stated_basis]]
+applies_to = ["glulam_beam", "deck_post", "column_support", "column_head_joint"]
+subject = "porch curtains in design wind"
+statement = """The porch curtains are retractable soft goods and are NOT wind-rated. Owner basis: \
+  they are retracted and stowed above the curtain maker's rated wind speed (the specification: \
+  retract and stow before that wind), so the porch is OPEN for wind design and the curtains are \
+  not a wind-resisting element. No curtain load is carried by the balcony's joists, beams, \
+  columns, stems or head ties, and no internal pressure is taken under the sealed deck. The maker \
+  publishes no closed-in-wind load held here, so none is graded."""
+reopens_if = """a curtain left closed in design wind is outside this design; a reviewer may \
+  question reliance on an operable closure being retracted"""
+reference = "owner basis; curtain maker's stow specification"
+
+[[stated_basis]]
+applies_to = ["glulam_beam"]
+kind = "owner_accepted"
+subject = "glulam and joist overhangs"
+statement = """The glulam overhangs and the joists' run past the beams are accepted as drawn and \
+  graded here by statics (dead everywhere, live patterned)."""
+reopens_if = "an overhang growing past the quarter span of IRC R507.5.1"
+reference = "owner decision 9"
+
+[[stated_basis]]
+applies_to = ["column_support"]
+kind = "owner_accepted"
+subject = "dowel tension ratio, accepted as is"
+statement = """Dowel tension is graded on the conservative C_f 1.80 for every wind band, the guard \
+  taken concurrently with full design wind and the one-bar couple on the block that force itself \
+  produces. It was owner-accepted at a ratio of 0.92 (2026-11-23), read with the porch curtains \
+  as a wind band. The calculation's section 4 carries the current ratio."""
+reopens_if = "the ratio rising above 0.92"
+reference = "owner acceptance, 2026-11-23 (balcony_moment_columns.md)"
+
+[[stated_basis]]
+applies_to = ["wood_roof_post"]
+subject = "design snow on the canopy posts, drift included"
+statement = """The posts take the house's authored design snow of 73.7 psf over their tributary: \
+  the ASCE 7 §7.7 roof-step drift from the north gable, balanced 42 psf plus the drift's average \
+  surcharge across the canopy's own 6'-0" (31.7 psf). The calculation derives no part of drift, so \
+  it is authored. It is spread evenly over each post's tributary; the drift's south-to-north \
+  gradient is not placed on the posts."""
+reopens_if = """the gradient placed on the south header posts (engineering review C-5, about +6% \
+  on those posts), or a different authored design snow"""
+reference = "preferences.toml [structural] roof_beam_snow_psf; north_entry_piers.md §3"
+
+[[stated_basis]]
+applies_to = ["roof_beam"]
+subject = "the drift in the canopy beams' design snow"
+statement = """The authored 73.7 psf carries the ASCE 7 §7.7 roof-step drift from the north gable; \
+  the derivation is worked by hand in north_entry_piers.md §3."""
+reopens_if = "a different authored design snow"
+reference = "north_entry_piers.md §3"
+
+[[stated_basis]]
+applies_to = ["lateral_system"]
+kind = "owner_reading"
+subject = "canopy and garage deck allowables read from SDPWS-2015"
+statement = """Canopy (blocked): Table 4.2A, column B (wind), Structural I, 8d common, 2" nominal \
+  framing, 3/8" minimum nominal panel thickness (the 19/32" deck exceeds it), 6" at boundaries and \
+  continuous edges, 6" at other edges, Case 1: v_w = 755 plf nominal; footnote 2 (SPF, G 0.42) \
+  [1 - (0.5 - 0.42)] = 0.92; §4.2.3 divides by 2.0: 755 x 0.92 / 2.0 = 347.3 plf. Garage \
+  (unblocked): Table 4.2C, the same grade, nail and thickness, 6" nails, Case 1: v_w = 670 plf; \
+  670 x 0.92 / 2.0 = 308.2 plf. The decks are thicker than the credited minimum, and no increased \
+  capacity is claimed."""
+reopens_if = """AWC's printed table reading differently; a secondary IBC transcription gave 372 x \
+  0.92 = 342 (744 plf nominal), which differs from the 755 read"""
+reference = """AWC SDPWS-2015 with Commentary, Chapter 4 (AWC's own PDF); \
+  canopy_garage_diaphragm.md §12a"""
+
+[[stated_basis]]
+applies_to = ["lateral_system"]
+subject = "LSTA24 joint straps and their nailers graded dry"
+statement = """The LSTA24 straps and their nailers sit on the nailer under the roof sheathing and \
+  roofing, not in the weather: the canopy's one exposure rule reads them DRY (C_M 1.0). It is \
+  stated on the joint-strap, rotation-couple and end-strap rows."""
+reopens_if = "wet service (C_M 0.70) would put the end-strap row, 0.798, at 1.14"
+reference = "canopy_garage_diaphragm.md §12e"
+
+[[stated_basis]]
+applies_to = ["deck_tie"]
+subject = "tie parts graded wet, and a wet reading outside a report"
+statement = """The landing's ties are exposed to weather and graded WET by one exposure rule: NDS \
+  2018 Table 11.3.3 C_M 0.70 on the dry catalog row. Where a part's evaluation report is scoped to \
+  in-service MC <= 19% (ESR-2330 DTT2 among them), the wet value is a reading outside the report, \
+  and is said so: the catalog sells the DTT2Z for deck-to-house lateral ties (C-C-2026 p. 326) but \
+  publishes no wet row."""
+reopens_if = """the maker publishing a wet row, or a part's service condition authored dry with a \
+  basis"""
+reference = "owner decision 17 (landing tie wet throughout); canopy exposure rule"
+
+[[stated_basis]]
+applies_to = ["column_support"]
+subject = "how the porch walls and their ledgers are built"
+statement = """W-SG-W1 and W-SG-E1 are backfilled together and only with the porch framed \
+  (`AN-SG-BACKFILL` (b)). The column forms are set from the stems' own face lines \
+  (`AN-SG-PLACEMENTS`). The ledgers' Titen HD anchors are kept off the dowels \
+  (`AN-SG-LEDGER-DOWELS`) and carry the gravity shear of Simpson letter L-A-THDSSLDGR23; the \
+  joists hang in LUS210SS."""
+reopens_if = "any of the three drawing notes changing"
+reference = "drawing notes AN-SG-BACKFILL, AN-SG-PLACEMENTS, AN-SG-LEDGER-DOWELS"
+
+[[stated_basis]]
+applies_to = ["column_head_joint"]
+subject = "head strap nailing"
+statement = "The balcony heads' HETA20Z straps are trimmed and nailed to `AN-SG-HETA-TRIM`."
+reference = "drawing note AN-SG-HETA-TRIM"
+
+[[stated_basis]]
+applies_to = ["retaining_system"]
+subject = "backfill sequence the court and the soil's strut rely on"
+statement = """(a) W-SG-W2, W-SG-S and W-SG-E2 are backfilled together, one 8 in lift at a time \
+  in turn: no one of the three stands more than four lifts (2 ft 8 in) above any other at any \
+  time; the staged row grades 3 ft 0 in. (b) W-SG-W1 and W-SG-E1 are not backfilled until the \
+  porch beams brace their tops (IRC R404.1.7); the porch joists are the soil's strut between \
+  them, so every joist end bears tight on its ledger face (any gap shimmed in the hanger seat), \
+  and W1 and E1 are then backfilled together, neither more than 2 ft 0 in above the other. (c) \
+  No backfill before the first placement has cured and the strut is in."""
+reopens_if = """a one-sided or out-of-sequence backfill would load the far stem through the strut \
+  and is outside this design"""
+reference = "drawing note AN-SG-BACKFILL; court free body note §13, §15e"
+
+[[stated_basis]]
+applies_to = ["retaining_system"]
+subject = "frost thrust and thermal ratcheting on the court's walls"
+statement = """Lateral frost thrust in the top 42 in of retained fill, and seasonal thermal \
+  ratcheting under the sustained thrust, are not graded, by the owner's decision."""
+reopens_if = "the owner re-opening the basis"
+reference = "court free body note §15k"
 
 [plumbing]
 drain_stack_required_structure_in = 5.5

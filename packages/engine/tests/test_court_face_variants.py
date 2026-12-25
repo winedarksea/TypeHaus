@@ -33,30 +33,30 @@ _REDERIVED = {
 }
 
 FINGERPRINTS = {
-    "base_rotation/PT-SG-BF1": '504fb789417cb1b4',
-    "base_rotation/PT-SG-BF3": '9d79ac4ce308d1f6',
-    "base_rotation/PT-SG-BR1": 'ecbb9867ffdb1999',
-    "base_rotation/PT-SG-BR3": '1cc218f5c2c08560',
-    "column_head_joint/PT-SG-BF1": 'f59322876c782a76',
-    "column_head_joint/PT-SG-BF3": '79c79965f2f064ef',
-    "column_head_joint/PT-SG-BR1": 'e31f842cb1cf887d',
-    "column_head_joint/PT-SG-BR3": '547b1698556663fe',
+    "base_rotation/PT-SG-BF1": '5a1882933c721d22',
+    "base_rotation/PT-SG-BF3": '5adaf4fc5f97a514',
+    "base_rotation/PT-SG-BR1": '64f625715d080bbc',
+    "base_rotation/PT-SG-BR3": '4ea869953101f3bd',
+    "column_head_joint/PT-SG-BF1": 'c3d682c1c01774dc',
+    "column_head_joint/PT-SG-BF3": '47e85e1a268ada05',
+    "column_head_joint/PT-SG-BR1": '29ee7cfd1cb88e47',
+    "column_head_joint/PT-SG-BR3": '2c6890e03abd0214',
     # re-derived by the structure lane (§15n)
-    "column_support/W-SG-E1": '40887320a622c5c4',
+    "column_support/W-SG-E1": 'abef83570df2046b',
     # re-derived by the structure lane (§15n)
-    "column_support/W-SG-W1": 'f49fb5980106c6bc',
-    "deck_post/PT-SG-BF1": '567f844e1ed9426d',
-    "deck_post/PT-SG-BF3": '5dcf0d6d47af6532',
-    "deck_post/PT-SG-BR1": '9767965b372c08f1',
-    "deck_post/PT-SG-BR3": '6db0eece883ffa04',
-    "deck_tie/FS-BW-FLOOR": '3c2ae81f75ac363c',
-    "glulam_beam/BM-SG-BLE": '2efbf1aac75fd818',
-    "glulam_beam/BM-SG-BLW": '4f944054628be019',
+    "column_support/W-SG-W1": '88288c671f4f3b85',
+    "deck_post/PT-SG-BF1": 'f1ab6a8f367abc98',
+    "deck_post/PT-SG-BF3": '2161e4f2cd17b69c',
+    "deck_post/PT-SG-BR1": '134a933965fa58d9',
+    "deck_post/PT-SG-BR3": '6b85e990eea31787',
+    "deck_tie/FS-BW-FLOOR": '33bb9d718e83bbc1',
+    "glulam_beam/BM-SG-BLE": '2897767354dbc107',
+    "glulam_beam/BM-SG-BLW": '86abdbf6e028b69d',
     "lateral_system/RF-BW-CANOPY": '1ddd91e69ab938c9',
     "rafter/RF-BW-CANOPY": None,
     "rafter/RF-GARAGE": None,
     # re-derived by the structure lane (§15n)
-    "retaining_system/W-SG-ARCH": '2cf027cf6f2c6704',
+    "retaining_system/W-SG-ARCH": 'd1092f9c12dc2c8e',
     # re-derived by the structure lane (§15n)
     "retaining_wall/W-SG-E2": 'e60c4a1104818100',
     # re-derived by the structure lane (§15n)
@@ -66,7 +66,7 @@ FINGERPRINTS = {
     "roof_beam/BM-BW-RE": '57821a5ce10b91aa',
     "roof_beam/BM-BW-RW": '982414c673cd7a24',
     # re-derived by the structure lane (§15n)
-    "thermal_break_transfer/W-SG-ARCH": 'feaa56d379ec95c6',
+    "thermal_break_transfer/W-SG-ARCH": 'e8f35eba0fc812d5',
     "veneer_anchor/W-B-BRICK": None,
     "wood_roof_post/PT-BW-CNW": 'ae46fb9a6cd1311d',
     "wood_roof_post/PT-BW-CW": 'c4d9585b4f1fc6a1',

@@ -87,6 +87,13 @@ def test_every_preference_comes_back_from_the_file(tmp_path) -> None:
      "[[underlay]] entry 1: missing width_m, height_m"),
     ("[print.review_stamp]\nwidth_in = 5", "[print.review_stamp]: missing height_in"),
     ("framing = 3", "framing: expected a table"),
+    ('[[stated_basis]]\napplies_to = ["glulam_beam"]\nsubject = "x"',
+     "[[stated_basis]] entry 1: missing statement"),
+    *((f"[structural]\n{key} = {value}", f"[structural] {key}: must be a finite number above 0")
+      for key, value in (("retaining_backfill_step_ft", 0), ("retaining_backfill_step_ft", -1.0),
+                         ("retaining_lean_wall_width_in", 0.0),
+                         ("retaining_lean_wall_fc_psi", "nan"),
+                         ("deck_balanced_snow_psf", 0))),
     ("not toml", "Expected '='"),
 ])
 def test_a_preference_the_engine_cannot_use_is_refused(tmp_path, text, said) -> None:

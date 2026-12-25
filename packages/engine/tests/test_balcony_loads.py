@@ -12,7 +12,6 @@ import pytest
 from typehaus.engineering.balcony_loads import (
     PlanterAllowance,
     beam_reactions,
-    deck_basis_text,
 )
 from typehaus.engineering.column_stem import (
     StemDemand,
@@ -43,6 +42,16 @@ def test_a_beams_statics_do_not_split_its_load_equally() -> None:
     assert live == pytest.approx((1701.82, 2153.86), abs=0.05)
     # The planter sits on the back span alone, so it splits evenly.
     assert planter == pytest.approx((629.44, 629.44), abs=0.01)
+
+
+def test_live_load_on_the_far_overhang_unloads_a_bearing() -> None:
+    """By hand, live 40 x 9.75 = 390 plf: 390 x 1.6667^2 / (2 x 7.3333) = 73.9 lb off the south
+    bearing's 407.0, 390 x 0.6667^2 / 14.667 = 11.8 off the north's 535.5. A 5' overhang past a
+    6' span lifts the far bearing: 97.5 x (6 / 2 - 25 / 12) - 390 x 25 / 12 = -723.1."""
+    from typehaus.engineering.balcony_loads import least_reactions
+
+    assert least_reactions(8 / 12, 88 / 12, 20 / 12, 9.75) == pytest.approx((333.1, 523.7), abs=0.1)
+    assert least_reactions(0.0, 6.0, 5.0, 9.75)[0] == pytest.approx(-723.1, abs=0.1)
 
 
 def test_the_bearing_adjustment_is_nds_3_10_4() -> None:
@@ -89,12 +98,97 @@ def test_the_stem_rows_are_the_note_22_hand_numbers() -> None:
         == pytest.approx(5_340.0, rel=0.001)
 
 
-def test_the_deck_basis_is_stated_once_with_the_balanced_snow_comparison() -> None:
+def _deck_ctx(ground=None, **structural):
     from types import SimpleNamespace
 
-    ctx = SimpleNamespace(preferences=SimpleNamespace(structural=SimpleNamespace(
-        deck_snow_psf=35.0, deck_balanced_snow_psf=42.0)))
+    plan = SimpleNamespace(project=SimpleNamespace(
+        site=SimpleNamespace(ground_snow_load_psf=ground)))
+    return SimpleNamespace(plan=plan, preferences=SimpleNamespace(
+        structural=SimpleNamespace(**structural), stated_bases=()))
+
+
+def test_a_deck_in_snow_is_incomplete_until_the_house_says_why() -> None:
+    """The engine excludes no snow on anyone's behalf. ASCE 7-16 §2.4.1 adds it to the live load
+    (note §20: 10 + 30 + 30 = 70 psf against the 50 graded), so any ground snow is a missing
+    input until the house says the two are never together, or that its decks carry none."""
+    from typehaus.engineering import fingerprint
+    from typehaus.engineering.deck_snow import deck_basis_text, with_deck_snow
+    from typehaus.engineering.item import EngineeringRecord, LimitState, Quantity, Status
+
+    beam = EngineeringRecord(
+        item_id="glulam_beam/B-1", kind="glulam_beam", key="B-1", status=Status.OK,
+        inputs=(Quantity("depth", 12.0, "in"),),
+        limit_states=(LimitState("bending", 9, 10, "psi", "x"),))
+    snows = {"deck_snow_psf": 35.0, "deck_balanced_snow_psf": 42.0}
+
+    silent = with_deck_snow(beam, _deck_ctx(**snows))
+    assert silent.status is Status.INCOMPLETE and silent.bases == ()
+    assert "42 psf" in silent.missing[0] and "deck_snow_excluded" in silent.missing[0]
+    assert with_deck_snow(beam, _deck_ctx()).status is Status.INCOMPLETE      # no snow stated
+    # the joist table's screen is not a design snow: it never stands in for the ground snow
+    screened = with_deck_snow(beam, _deck_ctx(ground=100.0, deck_snow_psf=35.0))
+    assert screened.status is Status.INCOMPLETE and "100 psf" in screened.missing[0]
+    assert with_deck_snow(beam, _deck_ctx(deck_snow_psf=35.0)).status is Status.INCOMPLETE
+
+    light = with_deck_snow(beam, _deck_ctx(ground=5.0))
+    assert light.status is Status.INCOMPLETE and "D + 0.75L + 0.75S" in light.missing[0]
+    assert all(f"deck_snow_{way}" in light.missing[0] for way in ("not_concurrent", "excluded"))
+    assert "enough for snow up to 40 psf" in light.missing[0]
+    assert with_deck_snow(beam, _deck_ctx(ground=0.0)).status is Status.OK
+    apart = with_deck_snow(beam, _deck_ctx(ground=40.0, deck_snow_not_concurrent="Shovelled."))
+    assert apart.status is Status.OK and apart.bases[0].statement == "Shovelled."
+    heavy = with_deck_snow(beam, _deck_ctx(ground=41.0, deck_snow_not_concurrent="Shovelled."))
+    assert heavy.status is Status.INCOMPLETE and "over the 40 psf" in heavy.missing[0]
+    assert "not_concurrent" not in heavy.missing[0]
+
+    reason = "Elevated and wind-swept."
+    ctx = _deck_ctx(**snows, deck_snow_excluded=reason)
+    stated = with_deck_snow(beam, ctx)
+    assert stated.status is Status.OK and [b.statement for b in stated.bases] == [reason]
+    # the ratio is the same and the statement is not: each is what a seal was put on
+    assert silent.ratio == apart.ratio == stated.ratio
+    assert len({fingerprint(r) for r in (beam, apart, heavy, stated)}) == 4
     text = deck_basis_text(ctx)
-    for fragment in ("40 psf live + 10 psf dead", "no snow, no drift", "42 psf",
-                     "35 psf", "wind-swept", "owner"):
+    for fragment in ("40 psf live + 10 psf dead", "42 psf", "35 psf", reason):
         assert fragment in text
+    assert "owner" not in deck_basis_text(_deck_ctx(**snows))
+
+
+def test_a_glulam_that_lifts_off_a_bearing_says_what_closes_it(catlin_ctx, monkeypatch) -> None:
+    from typehaus.engineering import balcony_loads
+    from typehaus.engineering.glulam_beam import compute
+    from typehaus.engineering.item import Status
+
+    monkeypatch.setattr(balcony_loads, "least_reactions", lambda *_: (-723.0, 500.0))
+    record = compute(catlin_ctx.engineering.context)[0]
+    assert record.status is Status.INCOMPLETE
+    for words in ("723 lb", "is not read here", "shorten that overhang", "have the engineer"):
+        assert words in record.missing[0]
+
+
+def test_every_record_under_a_decks_gravity_load_answers_for_its_snow(monkeypatch) -> None:
+    """Each kind that reads the 40 + 10 psf, or a column's share of it, and only where it does."""
+    from types import SimpleNamespace as NS
+
+    from typehaus.engineering import pier_basis
+    from typehaus.engineering.deck_snow import carries_deck
+    from typehaus.engineering.item import EngineeringRecord, Quantity, Status
+
+    elements = {"FS-DECK": NS(service="deck"), "FS-1": NS(service="floor"),
+                "PT-1": NS(supported_by="W-1"), "PT-2": NS(supported_by="W-2")}
+    monkeypatch.setattr(pier_basis, "cast_piers", lambda ctx: [
+        NS(tag="PT-1", deck_live_effective_lb=900.0), NS(tag="PT-2", deck_live_effective_lb=0.0)])
+    ctx = NS(plan=NS(by_tag=elements.get))
+
+    def carries(kind, key, *tags, inputs=()):
+        return carries_deck(EngineeringRecord(
+            item_id=f"{kind}/{key}", kind=kind, key=key, status=Status.OK,
+            element_tags=tags, inputs=inputs), ctx)
+
+    assert carries("glulam_beam", "B-1") and carries("post_bearing", "PT-9")
+    assert carries("deck_post", "PT-1") and not carries("deck_post", "PT-2")
+    assert carries("retaining_wall", "W-1") and not carries("retaining_wall", "W-2")
+    assert carries("girder_footing", "FT-1", "FS-DECK")
+    assert not carries("girder_footing", "FT-1", "FS-1")
+    assert carries("lateral_system", "RF-1", inputs=(Quantity("PT-1.deck_live", 900.0, "lb"),))
+    assert not carries("lateral_system", "RF-1") and not carries("deck_tie", "FS-DECK")

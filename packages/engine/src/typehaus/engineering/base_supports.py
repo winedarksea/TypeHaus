@@ -22,6 +22,7 @@ from typehaus.engineering.soil import (
     presumptive,
     soil_is_presumed,
 )
+from typehaus.engineering.spread_base import pad_extents_ft
 
 if TYPE_CHECKING:
     from typehaus.engineering.base_rotation import _Column
@@ -67,7 +68,7 @@ class PoleBase:
         grade = getattr(getattr(ctx.plan.project, "site", None), "grade", None)
         bottom = getattr(pad, "bottom_elevation", None)
         thick = getattr(pad, "thickness", None) or getattr(pad, "depth", None)
-        extents = _plan_extents(pad)
+        extents = pad_extents_ft(pad)
         missing = tuple(t for ok, t in (
             (soil is not None, "a declared soil class (Site/profile soil_class)"),
             (grade is not None, "Site.grade — the pole is measured from it"),
@@ -157,12 +158,13 @@ class PoleBase:
         "relationship is a LINEAR SECANT; a real p-y curve is stiffer at small load and "
         "softer near capacity, and a measured profile is what replaces it. (3) THE COUPLING: "
         "a flexible base makes these columns less rigid, so under the IBC §1604.4 "
-        "relative-rigidity split they would take LESS of the canopy's shear — conservative "
-        "for the column, UNCONSERVATIVE for W-BW-SCREEN and the deck, which `lateral_system` "
-        "grades at the share a rigid base assigned them. The split is deliberately not "
-        "re-run here. (4) §6.6.4.6.2's storey sum (a column magnified alone, as deck_post "
-        "does, is conservative for the weakest one), the sustained modulus under creep, "
-        "beta_ds (taken as deck_post's beta_dns, conservative for wind) and group effect.")
+        "relative-rigidity split they would take LESS of the shear they share — conservative "
+        "for the column, UNCONSERVATIVE for the other lines and the deck, which "
+        "`lateral_system` grades at the share a rigid base assigned them. The split is "
+        "deliberately not re-run here. (4) §6.6.4.6.2's storey sum (a column "
+        "magnified alone, as deck_post does, is conservative for the weakest one), the "
+        "sustained modulus under creep, beta_ds (taken as deck_post's beta_dns, conservative "
+        "for wind) and group effect.")
 
     def evidence(self, ctx: EngineeringContext, delta_in: float | None, column: _Column,
                  label: str) -> str:
@@ -295,16 +297,3 @@ class WallBase:
                 f"{self.footing_spring(ctx, delta_in):,.3g} lb-in/rad against the wall's "
                 f"4EI/H {4 * self.ei_lb_in2 / self.height_in:,.3g}; a footing that did not "
                 f"resist rotation at all (3EI/H) still gives R {r0:.2f}.")
-
-
-def _plan_extents(pad) -> tuple[float, float] | None:  # type: ignore[no-untyped-def]
-    """``(x extent ft, y extent ft)`` of a pad."""
-    outline = getattr(pad, "outline", None)
-    if outline:
-        xs = [p.xy_m[0] for p in outline]
-        ys = [p.xy_m[1] for p in outline]
-        dx, dy = (max(xs) - min(xs)) / 0.3048, (max(ys) - min(ys)) / 0.3048
-        if dx > 0.0 and dy > 0.0:
-            return dx, dy
-    width_in = getattr(getattr(pad, "width", None), "inches", None)
-    return (float(width_in) / 12.0,) * 2 if width_in else None

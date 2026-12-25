@@ -71,6 +71,8 @@ _SYSTEM_LABELS = PrefixLabels({
     "wind_along": "columns' wind on the court along the resultant, service (0.6W)",
     "flood_level": "flooded court's water level (the lowest threshold)",
     "soakaway_lip": "overflow lip of the soakaway",
+    "fallback_width": "width of the fallback lean wall the house states",
+    "fallback_fc": "concrete strength f'c of the fallback lean wall",
     "fallback_top_depth": "top of the fallback lean wall below the court floor",
     "fallback_bottom_depth": "bottom of the fallback lean wall below the court floor",
     "fallback_length": "length of the fallback lean wall",
@@ -106,15 +108,13 @@ WALL_NOT_COVERED = (
 )
 
 SYSTEM_NOT_COVERED = (
-    NotCovered("ground snow together with perched water",
-               "taken as not concurrent by the owner's stated basis; each is graded alone",
-               _OWNER, "the owner re-opening the basis"),
     NotCovered("lateral frost thrust in the retained fill above the frost depth",
-               "not covered (owner's stated basis)", _OWNER,
-               "the owner re-opening the basis"),
+               "no row grades it", _SEAL,
+               "accepting the drained, granular backfill as drawn, or the house's stated basis "
+               "(section 6)"),
     NotCovered("seasonal thermal ratcheting under the sustained thrust",
-               "not covered (owner's stated basis)", _OWNER,
-               "the owner re-opening the basis"),
+               "no row grades it", _SEAL,
+               "accepting the walls without it, or the house's stated basis (section 6)"),
     NotCovered("retained water to the terrace with the court empty",
                "reported in the assumptions and not graded: the court's drain and overflow "
                "are taken to work",
@@ -124,8 +124,14 @@ SYSTEM_NOT_COVERED = (
                "plate, with no standing water or seepage 48 h after rain, checked by "
                "visual-manual classification",
                "the owner (checks at excavation)",
-               "that check; a clay or silt bottom builds the lean-wall fallback"),
+               "that check; a clay or silt bottom re-opens the sliding rows"),
 )
+
+#: On a record whose house states the two are not concurrent.
+SNOW_AND_WATER_EXCLUDED = NotCovered(
+    "ground snow together with perched water",
+    "taken as not concurrent by the owner's stated basis; each is graded alone",
+    _OWNER, "the owner re-opening the basis")
 
 
 def spliced_not_covered(tags: Iterable[str]) -> tuple[NotCovered, ...]:
@@ -185,7 +191,27 @@ def system_figure(record: EngineeringRecord) -> Figure | None:
         title=f"{record.key}: the court as one body, in plan", left=leg(sides[0]),
         right=leg(sides[1]), base=leg(base), strut=record.key, summary=summary,
         caption="Thrusts per foot of wall and wall length; the two side walls push against "
-                "each other through the strut and cancel, the south wall's does not.")
+                f"each other through the strut and cancel, {base}'s does not.")
+
+
+def corners_note(ctx, members: list) -> str:  # type: ignore[no-untyped-def]
+    """Which footing bars carry on through a joint, as authored (``BarSpec.continues_into``)."""
+    from typehaus.engineering.retaining_system_body import _footing_of
+
+    runs = []
+    for wall in members:
+        footing = _footing_of(ctx, wall.tag)
+        spec = getattr(footing, "reinforcement", None)
+        into = sorted({tag for bar in getattr(spec, "bars", ()) or ()
+                       for tag in bar.continues_into or ()})
+        if into:
+            runs.append(f"{footing.tag} into {', '.join(into)}")
+    if not runs:
+        return ("CORNERS: the model names no footing bar that carries on through a joint "
+                "(BarSpec.continues_into). The plan bending and corner delivery rows rest on "
+                "corners that can pass their force.")
+    return ("CORNERS: footing bars lap-spliced on through the joint: " + "; ".join(runs)
+            + ". The plan bending and corner delivery rows grade that path.")
 
 
 WALL_SHEET = dict(not_covered=WALL_NOT_COVERED, labels=_WALL_LABELS, figure=wall_figure)

@@ -54,7 +54,6 @@ from typehaus.engineering.lateral_anchorage import anchorage
 from typehaus.engineering.lateral_collectors import collector_rows, torsion_rows
 from typehaus.engineering.lateral_lines import panel_geometry_ft
 from typehaus.engineering.lateral_sheet import LABELS, NOT_COVERED, figure
-from typehaus.engineering.owner_bases import LSTA24_DRY, SDPWS_4_2A_READ
 from typehaus.engineering.registry import EngineeringContext, calc, keys, oracled_by
 from typehaus.engineering.roof_lateral import panel_forces, roof_winds
 from typehaus.engineering.roof_moment import FrameCase, frame_cases_of
@@ -105,8 +104,7 @@ oracled_by(
 )
 
 
-declare_sheet(KIND, not_covered=NOT_COVERED, bases=(SDPWS_4_2A_READ, LSTA24_DRY),
-              labels=LABELS, figure=figure)
+declare_sheet(KIND, not_covered=NOT_COVERED, labels=LABELS, figure=figure)
 
 
 def _declared(ctx: EngineeringContext) -> list[str]:
@@ -267,7 +265,7 @@ def _one(ctx: EngineeringContext, tag: str) -> EngineeringRecord:
         "PINNED DELIVERY: the open front's chord force (its couple over the chords' "
         "spacing) is graded above in the chords and the end straps; the drift limit is "
         "SDPWS 4.2.5.2's seismic one. What stays with the truss designer is the N-S chord — "
-        "the first and last canopy truss's top chords, `chord_force_y` above, combined with "
+        "the first and last truss's top chords, `chord_force_y` above, combined with "
         "roof gravity. The rigid/flexible split is not used: both N-S paths are graded at "
         "100%, so the splice slip enters no ratio and is not a truss-order input."
     )

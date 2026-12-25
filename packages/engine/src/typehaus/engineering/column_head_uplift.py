@@ -9,7 +9,6 @@ from __future__ import annotations
 from dataclasses import dataclass
 from typing import Any
 
-from typehaus.engineering.balcony_loads import CURTAIN_OWNER_BASIS
 from typehaus.engineering.item import Step, num
 from typehaus.engineering.registry import EngineeringContext
 
@@ -57,6 +56,7 @@ def sealed_deck_uplift(ctx: EngineeringContext, pier: Any, notes: list[str]
     the column's tributary (review B-06). The reviewer's hand estimate with C_N -1.5 was 380 lb.
     """
     from typehaus.engineering.deck_tie_basis import deck_wind
+    from typehaus.engineering.deck_tributary import beam_tributary_ft
     from typehaus.engineering.pier_basis import DECK_DEAD_LOAD_PSF
     from typehaus.model.floors import FloorSystem
     from typehaus.wind_tables import asd_solid_band_psf
@@ -81,7 +81,7 @@ def sealed_deck_uplift(ctx: EngineeringContext, pier: Any, notes: list[str]
     build = UpliftBuild("sealed deck", "the top of the guard on the deck", wind.q_h_psf, up,
                         DECK_DEAD_LOAD_PSF, area, uplift)
     notes.append(
-        f"UPLIFT: this deck's plank ({plank}) is SEALED — the porch's roof — so ASCE 7-16's "
+        f"UPLIFT: this deck's plank ({plank}) is SEALED, a roof over what is below, so ASCE 7-16's "
         f"no-uplift rule for an open-jointed surface does not hold. GRADED as an OPEN structure "
         f"(the bound the roof columns use): 0.6 x {wind.q_h_psf:.2f} psf x G x C_f 1.8 = "
         f"{up:.2f} psf up, less 0.6 x {DECK_DEAD_LOAD_PSF:g} psf of deck dead (planters "
@@ -89,19 +89,20 @@ def sealed_deck_uplift(ctx: EngineeringContext, pier: Any, notes: list[str]
         f"load, as gravity takes it). The joist ties and the plank's own fastening see the "
         f"same uplift.")
     spacing_ft = float(deck.joists.spacing.inches) / 12.0
+    strip_ft = max((s for r in deck.joists.bearing_refs or ()
+                    if pier.tag in (getattr(ctx.plan.by_tag(r), "bearing_refs", ()) or ())
+                    and (s := beam_tributary_ft(ctx, deck, ctx.plan.by_tag(r))) is not None),
+                   default=0.0)
     net_psf = up - 0.6 * DECK_DEAD_LOAD_PSF
     notes.append(
         f"JOIST-TO-BEAM UPLIFT TIES (named, not a state of this record): the sealed deck's net "
         f"{net_psf:.1f} psf up reaches each beam through the ties at every joist crossing, "
-        f"{net_psf:.1f} psf x {spacing_ft:g}' joist spacing x the beam's 9.75' strip = "
-        f"{net_psf * spacing_ft * 9.75:,.0f} lb per tie, against the catalog's H10ASS uplift "
-        f"1,040 lb (Simpson C-C-2026 p.300, the connector catalog's H10ASS row; taken from the "
-        f"catalog, not recomputed here): about 0.10. No check grades it yet, and the "
-        f"H2.5ASS on each beam's two end joists (a half strip) is not compared; the plank's own "
-        f"fastening to the joists is outside this record too.")
+        f"{net_psf:.1f} psf x {spacing_ft:g}' joist spacing x the beam's {strip_ft:.2f}' "
+        f"strip = {net_psf * spacing_ft * strip_ft:,.0f} lb per tie. No check grades it yet; the "
+        f"plank's own fastening to the joists is outside this record too.")
     notes.append(
-        "OWNER BASIS, no internal pressure: the porch curtains are stowed in high wind, so the "
-        "porch is OPEN and no GC_pi is taken under the sealed deck. " + CURTAIN_OWNER_BASIS)
+        "NO INTERNAL PRESSURE: the space under the sealed deck is taken as OPEN in design wind, "
+        "so no GC_pi is taken. Closing it in (screens, curtains, walls) is outside this row.")
     return uplift, build
 
 

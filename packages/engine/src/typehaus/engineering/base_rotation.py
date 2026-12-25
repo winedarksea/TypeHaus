@@ -323,8 +323,8 @@ def _record(ctx: EngineeringContext, pier: _Pier, base) -> EngineeringRecord:  #
                         "The verdict does not turn anywhere from 0.05\" to 20\"."))
     if isinstance(base, WallBase):
         notes.append(
-            "THE STEM IS FREE AT ITS TOP for the E-W wind that governs (`column_support`: all four "
-            "columns push both stems the same way, so the porch cannot prop either): the spring "
+            "THE STEM IS FREE AT ITS TOP for the wind across it (`column_support`: every column "
+            "pushes the facing stems the same way, so the floor cannot prop either): the spring "
             "is EI/H in series with the footing's rocking, 1 / (H/EI + 1/k_f), softer than the "
             "propped stem's 4EI/H and 3EI/H that the wall-top note below describes. The soil's "
             "own prop does not restrain a wind-loaded stem.")

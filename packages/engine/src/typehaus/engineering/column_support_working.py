@@ -210,8 +210,8 @@ _SUFFIX = {
     "soil_moment_per_ft": "retained-soil moment at the stem base, per foot, factored",
     "soil_prop_per_ft": "retained-soil top reaction, per foot, factored",
     "allowable_bearing": "allowable bearing of the site's soil class",
-    "prop_per_joist": "soil prop each porch joist carries, service",
-    "joist_span": "porch joist span",
+    "prop_per_joist": "soil prop each joist carries, service",
+    "joist_span": "span of the joists that prop the soil",
 }
 
 
@@ -228,21 +228,21 @@ NOT_COVERED = (
     NotCovered("rotational restraint of the foundation",
                "the column's base fixity is graded as `base_rotation` for each column",
                "the sealing engineer", "the base_rotation sheet"),
-    NotCovered("the stem's in-plane (N-S) wind",
+    NotCovered("the stem's in-plane wind",
                "it runs along the wall's strong axis and is not graded here",
                "the sealing engineer", "accepting the strong-axis bound"),
     NotCovered("the joint's torsion",
-               "about 3% of the cracking threshold on the column_head_joint sheet; it rides "
+               "graded on the column_head_joint sheet; it rides "
                "the same shear-friction dowels",
                "the sealing engineer", "the column_head_joint sheet"),
-    NotCovered("the ledger's Titen HD anchors against the dowels",
-               "kept apart by a drawing note, not graded",
-               "the contractor at excavation", "following drawing note AN-SG-LEDGER-DOWELS"),
+    NotCovered("a ledger's anchors against the dowels",
+               "whether an anchor drilled into the wall top meets a dowel is not graded",
+               "the contractor", "keeping them apart as drawn"),
     NotCovered("one-sided backfill",
-               "the soil's prop assumes the porch is framed before backfill and both sides "
+               "the soil's prop assumes the floor is framed before backfill and both sides "
                "are backfilled together; a one-sided stage would load the far stem through "
-               "the porch struts",
-               "the contractor at excavation", "following drawing note AN-SG-BACKFILL"),
+               "the joists",
+               "the contractor at excavation", "backfilling in that order"),
 )
 
 

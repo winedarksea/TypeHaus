@@ -234,7 +234,7 @@ def test_the_pole_residue_names_the_shaft_pad_split(catlin_cast_ctx) -> None:
     """Plan rule 12: the deferral's residue must not vanish with it."""
     notes = " ".join(catlin_cast_ctx.engineering[f"{KIND}/PT-BW-RE"].notes)
     assert "HOW THE BASE MOMENT SPLITS" in notes
-    assert "W-BW-SCREEN" in notes and "§1604.4" in notes
+    assert "UNCONSERVATIVE for the other lines" in notes and "§1604.4" in notes
 
 
 def test_a_measured_modulus_governs_and_moves_the_fingerprint(ectx) -> None:

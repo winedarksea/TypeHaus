@@ -141,8 +141,8 @@ LABELS = {
 
 NOT_COVERED = (
     NotCovered("the head connector's fastener schedule",
-               "the nails are the connector's own published row (`AN-SG-HETA-TRIM`)",
-               "the sealing engineer", "checking the drawing note against the catalog row"),
+               "the nails are the connector's own published row",
+               "the sealing engineer", "checking the drawn nailing against the catalog row"),
     NotCovered("moment transfer at the head",
                "the column is analysed with a free head (k = 2.1, fixed base); the strap "
                "pair's rotational stiffness is bounded as negligible",

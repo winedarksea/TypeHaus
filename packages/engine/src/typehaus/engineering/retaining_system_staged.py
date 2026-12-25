@@ -2,39 +2,33 @@
 
 The completed body's sliding row assumes every retained side full. While they are filled, a
 side may stand higher than another. Each retained side is taken at a fill fraction f of its
-H on a grid (2" steps under RULE_FT, else twelfths): earth thrust ½ K0 γ (H f)² over that
+H on a grid of 2" steps down from full: earth thrust ½ K0 γ (H f)² over that
 side's projected width (the apron comes later), the soil on its heel to its fill line, the
 corner squares at the lower of their two sides. The spliced braced walls stand EMPTY until
 their tops are braced and add their concrete only, as in the completed body.
 
 **The permitted sequence is part of the design**: the row grades the worst stage the rule
-allows — no retained side more than :data:`RULE_FT` above another (else :data:`RULE` of its
-height) — and the drawing's backfill note (AN-SG-BACKFILL) states that rule.
+allows. The rule is the house's (``preferences.toml [structural] retaining_backfill_step_ft``:
+no retained side more than that above another), and its drawings must say the same.
 """
 
 from __future__ import annotations
 
 import itertools
+import math
 from dataclasses import dataclass
 
 from typehaus.engineering.retaining_system_body import STONE_PCF, Body, _exterior
 
-#: The rule as a fraction of H on a grid of twelfths, graded only when RULE_FT is None.
-RULE = 0.5
-_GRID = tuple(i / 12.0 for i in range(13))
-#: The field rule graded (AN-SG-BACKFILL, free body §15e): no retained side more than 3'-0"
-#: above another. The grid steps 2" down from full height, so a whole-foot difference lies on
-#: it. The note prints four 8" lifts (2'-8"), 4" inside it.
-RULE_FT: float | None = 3.0
+#: The grid steps 2" down from full height; a rule between two steps is graded at the next one up.
 _STEP_FT = 2.0 / 12.0
 
 
-def _rule_and_grid(height_ft: float) -> tuple[float, tuple[float, ...]]:
-    if RULE_FT is None:
-        return RULE, _GRID
+def _rule_and_grid(height_ft: float, rule_ft: float) -> tuple[float, tuple[float, ...]]:
     step = _STEP_FT / height_ft
     grid = {max(0.0, 1.0 - k * step) for k in range(int(1.0 / step) + 2)} | {0.0}
-    return RULE_FT / height_ft + 1e-9, tuple(sorted(grid))
+    rule_ft = math.ceil(rule_ft / _STEP_FT - 1e-6) * _STEP_FT
+    return rule_ft / height_ft + 1e-9, tuple(sorted(grid))
 
 
 def _split(body: Body, members, stem_ft: float  # type: ignore[no-untyped-def]
@@ -86,6 +80,7 @@ class Stage:
 
 
 def staged(body: Body, members, footing_top_ft: float, stem_ft: float,  # type: ignore[no-untyped-def]
+           rule_ft: float,
            key: tuple[float, tuple[float, float]] | None = None
            ) -> tuple[float, float, float, Stage]:
     """``(worst FS under the rule, worst with one side empty, worst under the rule with the
@@ -102,7 +97,7 @@ def staged(body: Body, members, footing_top_ft: float, stem_ft: float,  # type: 
     # The grid is every combination of fills, so each term a fill decides is taken once.
     spliced = sum(p.weight() for p in body.prisms
                   if p.label.partition(":")[2] in body.spliced)
-    rule, steps = _rule_and_grid(max(heights))
+    rule, steps = _rule_and_grid(max(heights), rule_ft)
     loads = []  # per push: fill -> (fill height, thrust, its x and y)
     for p, h in zip(pushes, heights, strict=True):
         terms = {}
@@ -169,7 +164,6 @@ def staged(body: Body, members, footing_top_ft: float, stem_ft: float,  # type: 
         rx, ry, demand, rest, 0.0, tuple(parts), soil, weight, body.friction * weight,
         worst)
     return worst, empty, loop_only, governing
-
 
 
 def directional_fs(thrust, friction: float, k: float, direction) -> float:  # type: ignore[no-untyped-def]

@@ -260,10 +260,10 @@ def test_the_criteria_page_is_complete_and_reconciles_the_deck_snow(catlin_engin
                      "## 6. Codes and standards, by kind", "Soil parameters (retaining court)",
                      "NOT YET CONFIRMED"):
         assert expected in page, expected
-    # One source for the deck basis wording: the balcony records' own function.
+    # One source for the deck basis wording: the module that holds the records open on it.
     from types import SimpleNamespace
 
-    from typehaus.engineering.balcony_loads import deck_basis_text
+    from typehaus.engineering.deck_snow import deck_basis_text
 
     assert deck_basis_text(SimpleNamespace(preferences=ctx.preferences)) in page
     assert page.count("Minnesota deck basis as adopted") == 1, "the basis prints once"
@@ -326,3 +326,45 @@ def test_a_pdf_table_keeps_an_item_id_whole() -> None:
            "sunken_garden_court_free_body.md §11")
     table = _table(Table_(header, (row,)), _styles(), 511.0)
     assert table._colWidths[0] >= stringWidth(item, "Courier", CODE_PT)
+
+
+def test_the_criteria_page_states_local_facts_only_from_the_place_and_the_site(
+        catlin_engineering) -> None:
+    """Elsewhere it printed Minnesota's rules and one lot's flat ground as facts of any house."""
+    from dataclasses import replace
+    from types import SimpleNamespace
+
+    from typehaus import wind
+    from typehaus.jurisdictions import JurisdictionProfile
+    from typehaus.takeoff.calc_criteria import _wind_block
+    from typehaus.takeoff.calc_criteria_loads import gravity_block, seismic_text
+    from typehaus.takeoff.calc_criteria_materials import materials_block
+
+    inputs = _inputs(*catlin_engineering)
+    plan = inputs.model.plan
+
+    def page(site, at) -> str:
+        return "\n".join((_wind_block(wind, site, at), gravity_block(at), seismic_text(at)))
+
+    site = plan.project.site
+    home = page(site, inputs)
+    assert "via MN Rules 1309.0301 (115 mph statewide)" in home
+    assert "none of the three conditions of §26.8.1 is met" in home
+    assert "adopts 115 mph statewide, so this figure is to be confirmed" in page(
+        site.model_copy(update={"design_wind_speed_mph": 105.0}), inputs)
+
+    away = page(site.model_copy(update={"topography": None}), replace(
+        inputs, profile=JurisdictionProfile(
+            name="elsewhere", edition="", effective_date="", irc_base="",
+            coverage_statement="", seismic_design_category="B")))
+    assert "MN Rules" not in away and "Minnesota" not in away
+    assert "the adopted figure is to be confirmed" in away
+    assert "to be confirmed against the three conditions of §26.8.1" in away
+
+    beam = plan.by_tag(next(r.key for r in inputs.records if r.kind == "glulam_beam"))
+    fir = next(a for a in plan.library.assemblies
+               if any(layer.material_ref == "glulam-treated-df" for layer in a.layers))
+    fir_plan = SimpleNamespace(library=plan.library, by_tag=lambda tag: beam.model_copy(
+        update={"assembly": fir.tag}))
+    materials = materials_block(replace(inputs, model=SimpleNamespace(plan=fir_plan)))
+    assert "Douglas fir" in materials and "southern pine" not in materials

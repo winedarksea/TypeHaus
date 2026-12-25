@@ -51,6 +51,10 @@ MN_2020 = JurisdictionProfile(
     # R602.10 with NO amendment, and R602.10.3 items 1-2 send an SDC A or B building to
     # Table R602.10.3(1) and its wind adjustments alone (decision #79).
     seismic_design_category="A",
+    seismic_basis="Minnesota is category A statewide",
+    statewide_wind_mph=115.0,
+    wind_speed_rule="MN Rules 1309.0301",
+    deck_load_rule="MN Rules 1309.0507",
     weathering="Severe (Minn. R. 1309.0301, subp. 2)",
     ice_barrier="Required (Minn. R. 1309.0301; IRC R905.1.2)",
     # IRC Table R401.4.1's clay/silt row, read ONLY where no soil class is known at all:

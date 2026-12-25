@@ -1427,13 +1427,28 @@ and the frame's governing ratio does not change. **2" stays.**
 
 **The basis (owner decision 5).** Minnesota deck basis as adopted: 40 psf live + 10 psf dead,
 no snow, no drift. The owner's reasoning — the decks are elevated and wind-swept — is printed
-as the stated basis (`engineering/balcony_loads.DECK_BASIS_STATED`) and listed under "not
+as the stated basis (`preferences.toml [structural] deck_snow_excluded`) and listed under "not
 covered — owner". For comparison once: ASCE 7-16 §7.3 balanced flat-roof snow at the 50 psf
 ground snow, C_t 1.2, C_e = I_s = 1.0 is 0.7 x 1.2 x 50 = **42 psf**, above the 40 live; the
 house's `deck_snow_psf = 35` is the figure IRC Table R507.6's 40 psf live already covers
 (`structural.deck_joist_span`). The review's 2.45 ft leeward drift off the south gable (50.3
 psf at the wall) is not applied to these decks. **No snow path is built.** The joists stay
 2x12 at 12" o.c.
+
+**Why the basis has to be stated.** ASCE 7-16 combines snow with the live load: §2.4.1
+D + 0.75L + 0.75S and §2.3.1 1.2D + 1.6L + 0.5S. Even snow no heavier than the live load adds
+to it. At D = 10, L = 40, S = 40 psf:
+
+```
+ASD    D + L              = 10 + 40                    = 50 psf   (what is graded)
+       D + 0.75L + 0.75S  = 10 + 30 + 30               = 70 psf
+LRFD   1.2D + 1.6L        = 12 + 64                    = 76 psf   (what is graded)
+       1.2D + 1.6L + 0.5S = 12 + 64 + 20               = 96 psf
+```
+
+So "the live load governs up to 40 psf" holds only where the two never act together, which is a
+house's judgement (`deck_snow_not_concurrent`) and not the code's. This house states the other
+basis, no snow (`deck_snow_excluded`).
 
 **The planter (decision 6).** Over each beam line only, on a dimensioned support bearing
 directly on the beam, so no planter weight enters the plank or the joists. The house's
@@ -1780,7 +1795,7 @@ bearing centre the statics are taken at), NDS §3.4.3.1(a): 2,689 - 812.5 - 487.
 and stowed above the curtain maker's rated wind speed (the specification), so the porch is OPEN for
 wind design and the curtains are not a wind-resisting element. §24's curtain band (1,191 lb N-S, the
 16' face) and every number that used it are withdrawn; §27's other corrections stand. Listed under
-"not covered — owner" on `glulam_beam` and `deck_post` (`balcony_loads.CURTAIN_OWNER_BASIS`): the
+"not covered — owner" on `glulam_beam` and `deck_post` (`preferences.toml [[stated_basis]]`): the
 design neither relies on nor grades closed curtains in design wind, **and a reviewer may question
 reliance on an operable closure being retracted.** The track and its header screw to the balcony
 joists' soffit; no closed-in-moderate-wind load is published in the sources held, so none is carried

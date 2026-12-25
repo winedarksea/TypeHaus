@@ -124,14 +124,10 @@ def _one(ctx: EngineeringContext, pier: _Pier) -> EngineeringRecord:
             element_tags=tags)
 
     # **The bell bears on the SITE's own soil, not on a replacement section, and that is the
-    # one judgement in this module.** The retaining footings sit on 42" of washed stone and
-    # `retaining_basis._base_interface` reads IBC class 3 off it for exactly that reason.
-    # These two do not: `params/sunken_garden.py` augered both bells to frost depth
-    # precisely so they would bear on undisturbed soil, and what they carry is a
-    # 7" LEVELLING course (`SPEC.pier_levelling_bedding_in`), not a soil replacement. A
-    # 7" course spreads load into the native soil within inches of the bell, so crediting
-    # the stone's 3,000 psf here would be reading a 42" section's allowable off a bedding
-    # that is a sixth of it. The site's class governs, which is the conservative direction.
+    # one judgement in this module.** A retaining footing on a deep washed-stone section reads
+    # IBC class 3 off it (`retaining_basis._base_interface`); the few inches of levelling
+    # course under an augered bell spread the load into the native soil at once and earn
+    # nothing. The site's class governs, which is the conservative direction.
     # NET of the soil the bell displaced: a presumptive allowable is a net pressure, and
     # charging the ground for the excavated soil AND the concrete poured into the hole
     # counts the same cubic feet twice. See `engineering/soil.displaced_soil_credit_lb`.
@@ -168,12 +164,12 @@ def _one(ctx: EngineeringContext, pier: _Pier) -> EngineeringRecord:
         f"over {pier.bearing_area_ft2:.2f} ft2. Tributary {pier.tributary_ft2:.1f} ft2 at "
         f"{DECK_DEAD_LOAD_PSF:.0f} psf dead + {DECK_LIVE_LOAD_PSF:.0f} psf live (IRC "
         f"Table R301.5), plus the column's own {pier.self_weight_lb:,.0f} lb.",
-        "THE BELL IS READ AS A CIRCLE. `resolve/envelope.py` draws a post-hosted footing as "
-        "a SQUARE of side `width`, and `params/sunken_garden.py` calls that number a bell "
-        "DIAMETER — taking the square would credit 27% more bearing area than exists.",
-        "Bearing is taken on the SITE's own class, not on the washed-stone value the "
-        "retaining footings earn: these bells were augered to frost depth to bear on "
-        "undisturbed soil, and their 7\" levelling course is not a soil replacement.",
+        "THE BELL IS READ AS A CIRCLE. The model draws a post-hosted footing as a SQUARE of "
+        "side `width`; this reads that number as the bell's DIAMETER, because the square "
+        "would credit 27% more bearing area.",
+        "Bearing is taken on the SITE's own class. No stone under the bell is credited: a "
+        "levelling course spreads the load into the native soil within inches and is not a "
+        "soil replacement.",
         "Not checked: settlement, group effect, uplift, lateral load on the shaft.",
         "AND THERE IS NO DEPTH OR WIDTH BONUS TO CLAIM. IBC 1806.3.3's 'increase for depth' "
         "raises LATERAL bearing only, and 1806.3 is scoped to resistance to lateral loads; "

@@ -272,17 +272,16 @@ def cantilever_row(ctx: EngineeringContext, wall_tag: str, piers: list[_Pier], f
     states = [LimitState(
         f"{wall_tag}: stem as a cantilever under {way} wind and the retained soil",
         wind_per_ft + soil_per_ft, capacity, "lb-ft/ft",
-        f"{way} wind pushes all four columns, and so both stems, the same way: the porch "
-        f"diaphragm cannot prop one against the other, so each stem is a cantilever from its "
-        f"footing under 1.2D + 1.0W + L_g + 1.6H, while the SOIL, which pushes inward on both "
-        f"stems, is propped by the porch between them. Columns ({'; '.join(parts)}) lb-ft over "
+        f"{way} wind pushes every column, and so the facing stems, the same way: the floor "
+        f"between cannot prop one against the other, so each stem is a cantilever from its "
+        f"footing under 1.2D + 1.0W + L_g + 1.6H, while the SOIL, which pushes the stems "
+        f"together, is propped by the floor between them. Columns ({'; '.join(parts)}) lb-ft over "
         f"{union_ft:.1f}' of 45 deg spread stopped at the pour's ends = {wind_per_ft:,.0f} "
         f"lb-ft/ft, plus the PROPPED retained soil {SOIL_LOAD_FACTOR} x {efp_value:g} psf/ft "
         f"(the court's own at-rest basis, {basis['state']}, as the court sheet states it) x "
         f"{h_fill:.2f}'^3 / 15 = {soil_per_ft:,.0f} lb-ft/ft over the unbalanced fill, "
         f"taken as the foundation-wall check takes it (from the site grade); the soil's "
-        f"top reaction {prop_lb_per_ft:,.0f} lb/ft factored goes into the porch floor, "
-        f""
+        f"top reaction {prop_lb_per_ft:,.0f} lb/ft factored goes into that floor, "
         f"against phi M_n {capacity:,.0f} lb-ft/ft of #{vertical.bar} "
         f"@ {float(vertical.spacing.inches):g}\" on the earth face at d = "
         f"{thickness_in - cover - _BAR[vertical.bar][1] / 2.0:.2f}\" (a single curtain, "
@@ -303,7 +302,7 @@ def cantilever_row(ctx: EngineeringContext, wall_tag: str, piers: list[_Pier], f
             Step("M_soil", "propped retained-soil moment at the stem base, per foot, "
                  "factored", soil_per_ft, "lb-ft/ft", "1.6 efp H^3 / 15",
                  f"{num(SOIL_LOAD_FACTOR)} x {num(efp_value)} x {num(h_fill)}^3 / 15",
-                 "fixed base, pinned top, triangular load: the porch props the top"),
+                 "fixed base, pinned top, triangular load: the floor props the top"),
             Step("M_u", "wind and soil taken adding", wind_per_ft + soil_per_ft, "lb-ft/ft",
                  "M_wind + M_soil", f"{num(wind_per_ft)} + {num(soil_per_ft)}"),
             Step("A_s", f"#{vertical.bar} at {float(vertical.spacing.inches):g} in. on the "
@@ -354,7 +353,7 @@ def _porch_strut_rows(ctx: EngineeringContext, wall_tag: str, prop_lb_per_ft: fl
                          if isinstance(ctx.plan.by_tag(r), Beam))), None)
     span_ft = joist_span_ft(ctx, deck) if deck is not None else None
     if deck is None or span_ft is None:
-        missing.append(f"the porch deck whose ledger is on {wall_tag}, to carry the soil's prop")
+        missing.append(f"a deck whose ledger is on {wall_tag}, to carry the soil's prop")
         return []
     section = cross_section(deck.joists.member)
     width_in, depth_in = section.width_m / 0.0254, section.depth_m / 0.0254
@@ -373,7 +372,7 @@ def _porch_strut_rows(ctx: EngineeringContext, wall_tag: str, prop_lb_per_ft: fl
         f"= {per_joist:,.0f} lb on each {width_in:g}\" x {depth_in:g}\" joist end bearing "
         f"directly on the ledger's face, Fc-perp {grade.fc_perp_psi:,.0f} psi "
         f"({grade.source.split(':')[0]}, wet service). The thrust is COMPRESSION through ledger "
-        f"and joists: the ledger anchors and the LUS210SS fasteners carry none of it. The joist "
+        f"and joists: the ledger anchors and the joist hangers carry none of it. The joist "
         f"as a column ({span_ft:.2f}' strong-axis, the plank bracing the weak axis) buckles only "
         f"if E_min' falls below {e_needed:,.0f} psi at a factor of 3 (this record holds no "
         f"E_min; the apparent E is {grade.e_psi:,.0f}); the plank is not a strut",

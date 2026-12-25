@@ -348,20 +348,12 @@ def _court_unconfirmed(inputs: PackageInputs) -> bool:
 
 
 def _owner_lines(inputs: PackageInputs) -> list[str]:
-    """The owner's stated bases that no calculation here grades, and the records' own."""
-    from typehaus.engineering.balcony_loads import NOT_COVERED_OWNER
+    """The stated bases the records rest on, each with the kinds that carry it."""
     from typehaus.takeoff.calc_family import families, stated_bases
 
-    lines: list[str] = []
     by_basis: dict[object, list[str]] = {}
     for kind, group in families(list(inputs.records)).items():
         for basis in stated_bases(group):
             by_basis.setdefault(basis, []).append(f"`{kind}`")
-    structural = getattr(getattr(inputs, "preferences", None), "structural", None)
-    deck_basis = any("deck" in getattr(b, "subject", "") for b in by_basis)
-    if getattr(structural, "deck_snow_psf", None) is not None and not deck_basis:
-        lines.append(f"**Balcony snow.** {NOT_COVERED_OWNER} The comparison is on "
-                     "`01-design-criteria.md`, section 2.")
-    lines += [f"**{b.subject}** ({b.kind.value}; {', '.join(kinds)}). {b.statement}"  # type: ignore[attr-defined]
-              for b, kinds in by_basis.items()]
-    return lines
+    return [f"**{b.subject}** ({b.kind.value}; {', '.join(kinds)}). {b.statement}"  # type: ignore[attr-defined]
+            for b, kinds in by_basis.items()]

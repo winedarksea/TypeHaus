@@ -1,13 +1,9 @@
 """The balcony's loads that no tributary area carries, and the beam statics under the columns.
 
-Three things live here because the four kinds that grade the balcony (``glulam_beam``,
-``deck_post``, ``column_support``, ``column_head_joint``) must read ONE answer to each:
+Two things live here because the four kinds that grade the balcony (``glulam_beam``,
+``deck_post``, ``column_support``, ``column_head_joint``) must read ONE answer
+to each (what a deck carries for snow is ``deck_snow``):
 
-* **The deck basis, stated** (owner decision 5, 2026-11-22). The decks are designed on the
-  Minnesota basis as adopted: 40 psf live + 10 psf dead, no snow, no drift. The owner's
-  reasoning is wind-swept and elevated. That is a judgement about the site, so it is printed as
-  the stated basis and listed under "not covered — owner"; **no snow path is built**.
-  :func:`deck_basis_text` is the wording a criteria page prints.
 * **The planters** (decision 6): over the beam lines only, on a dimensioned support bearing
   directly on the beam, so no planter weight enters decking or joists. The house authors the
   allowance (``preferences.toml [structural] balcony_planter``); its saturated weight is a
@@ -26,32 +22,6 @@ from itertools import product
 from typing import Any
 
 from typehaus.loads import DECK_DEAD_LOAD_PSF, DECK_LIVE_LOAD_PSF
-
-#: The owner's stated basis for the two garden decks, verbatim in intent (decision 5).
-DECK_BASIS_STATED = (
-    f"Minnesota deck basis as adopted: {DECK_LIVE_LOAD_PSF:g} psf live + "
-    f"{DECK_DEAD_LOAD_PSF:g} psf dead, no snow, no drift (IRC Table R301.5, with MN Rule "
-    f"1309.0507's \"Live load = 40 psf\" footnote). The owner's reasoning is that the decks "
-    f"are elevated and wind-swept, so occupancy live load and not snow is what they carry."
-)
-#: The porch curtains (owner, 2026-11-23): retractable soft goods, not wind-rated.
-CURTAIN_OWNER_BASIS = (
-    "The porch curtains are retractable soft goods and are NOT wind-rated. Owner basis: they "
-    "are retracted and stowed above the curtain maker's rated wind speed (the specification: "
-    "retract and stow before that wind), so the porch is OPEN for wind design and the curtains "
-    "are not a wind-resisting element. No curtain load is carried by the balcony's joists, "
-    "beams, columns, stems or head ties, and no internal pressure is taken under the sealed "
-    "deck. The maker publishes no closed-in-wind load held here, so none is graded."
-)
-#: What that basis does not cover, for a "not covered — owner" list.
-NOT_COVERED_OWNER = (
-    "Snow on the balcony and porch decks, balanced or drifted against the house's south gable: "
-    "the owner's judgement (wind-swept, elevated) is the stated basis; no snow load path is "
-    "built into the joists, beams, columns or stems. ALSO NOT COVERED: the design neither "
-    "relies on nor grades closed porch curtains in design wind (they are stowed, "
-    "see the curtain basis); a reviewer may question reliance on an "
-    "operable closure being retracted."
-)
 
 _PLANTER_KEYS = ("soil_width_in", "soil_depth_in", "soil_saturated_pcf", "box_and_support_plf")
 
@@ -89,25 +59,6 @@ def planter_allowance(ctx: Any) -> PlanterAllowance | None:
     return PlanterAllowance(**{key: float(table[key]) for key in _PLANTER_KEYS})
 
 
-def deck_basis_text(ctx: Any) -> str:
-    """The stated basis with the balanced-snow comparison, once, reconciled with the house's
-    ``deck_snow_psf`` (the figure ``structural.deck_joist_span`` grades the table against)."""
-    structural = getattr(getattr(ctx, "preferences", None), "structural", None)
-    balanced = getattr(structural, "deck_balanced_snow_psf", None)
-    authored = getattr(structural, "deck_snow_psf", None)
-    text = DECK_BASIS_STATED
-    if balanced is not None:
-        text += (f" Comparison only, applied to no member: ASCE 7-16 §7.3 balanced flat-roof "
-                 f"snow at the site's ground snow would be {balanced:g} psf, above the "
-                 f"{DECK_LIVE_LOAD_PSF:g} psf live load.")
-    if authored is not None:
-        text += (f" (The joist-span table screen, IRC Table R507.6, reads a {authored:g} psf "
-                 f"figure from the house's preferences: it is under the table's "
-                 f"{DECK_LIVE_LOAD_PSF:g} psf live, so the live load governs there. It is a "
-                 f"screen, not a design snow.)")
-    return text + " " + NOT_COVERED_OWNER + " " + CURTAIN_OWNER_BASIS
-
-
 @dataclass(frozen=True)
 class ColumnStatics:
     """What one beam's statics put on one column, lb. ``dead_lb`` has no planter in it."""
@@ -138,6 +89,15 @@ def beam_reactions(a_ft: float, span_ft: float, b_ft: float, tributary_ft: float
         r = _state(tuple(live_plf * on for on in pattern), a_ft, span_ft, b_ft)[:2]  # type: ignore[arg-type]
         live = [max(live[0], r[0]), max(live[1], r[1])]
     return (dead[0], dead[1]), (live[0], live[1]), (planter[0], planter[1])
+
+
+def least_reactions(a_ft: float, span_ft: float, b_ft: float, tributary_ft: float
+                    ) -> tuple[float, float]:
+    """The least gravity leaves on ``(lo support, hi support)``, lb: dead load, no planter, and
+    live load on the far overhang alone. Negative is a net uplift."""
+    dead, _live, _planter = beam_reactions(a_ft, span_ft, b_ft, tributary_ft, 0.0)
+    lift = DECK_LIVE_LOAD_PSF * tributary_ft / (2.0 * span_ft)
+    return dead[0] - lift * b_ft ** 2, dead[1] - lift * a_ft ** 2
 
 
 def column_statics(ctx: Any) -> dict[str, ColumnStatics]:

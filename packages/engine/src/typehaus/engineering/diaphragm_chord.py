@@ -51,11 +51,11 @@ def chord_rows(ctx: Any, rows: Any, element: Any, resolved_roof: Any, joints: li
     chord = v * strap_line / (8.0 * spacing)
     rows.inputs.append(Quantity(f"chord_force_{across}", chord, "lb", 1.0))
     rows.notes.append(
-        f"N-S CHORD FORCE FOR THE TRUSS ORDER: the first and last canopy truss (y "
+        f"N-S CHORD FORCE FOR THE TRUSS ORDER: the first and last truss (y "
         f"{truss_at[0]:.3f}' and {truss_at[-1]:.3f}', {spacing:.3f}' apart) are the deck's "
         f"chords, T = V L / (8 d) = {v:,.1f} x {strap_line:.3f} / (8 x {spacing:.3f}) = "
         f"{chord:,.1f} lb, tension in one chord and compression in the other, on top of the "
-        f"gravity case, with the peak splice carrying it in tension. It is on EVERY canopy "
+        f"gravity case, with the peak splice carrying it in tension. It is on EVERY "
         f"truss so no mark can be the wrong one; nothing here grades a truss chord.")
 
     screens = [w for w in panels_under(ctx, resolved_roof) if panel_runs_along(ctx, w, across)]

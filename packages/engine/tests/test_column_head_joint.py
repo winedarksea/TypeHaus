@@ -138,8 +138,8 @@ def test_guard_columns_grade_the_guard_at_cd_one(catlin_cast_ctx):
         assert combined.ratio == pytest.approx(
             0.460 if tag.startswith("PT-SG-BF") else 0.533, abs=2e-3)
         notes = " ".join(record.notes)
-        assert "OWNER BASIS, no internal pressure" in notes and "stowed" in notes
-        assert "SEALED" in " ".join(record.notes)
+        assert "NO INTERNAL PRESSURE" in notes and "SEALED" in notes
+        assert any("stowed" in basis.statement for basis in record.bases)
     sg = _record(catlin_cast_ctx, "PT-SG-BR1")
     # 203.6 lb ASD / 0.6 = 339.4 lb at strength (the guard's 320 lb is smaller), x the 1.75"
     # beam-face lever / 12.
@@ -174,6 +174,18 @@ def test_the_prop_reaction_is_exported_not_back_solved(catlin_cast_ctx):
 
 def _frame(start=(-43.0, 0.0), length=43.0, width=3.0):
     return BeamFrame(tag="BM", origin=start, u=(1.0, 0.0), length_in=length, width_in=width)
+
+
+def test_a_square_columns_depth_reads_its_own_bars():
+    """By hand, 12" less 2" cover, a #4 tie and half a #6: 12 - 2 - 0.5 - 0.375 = 9.125"."""
+    from types import SimpleNamespace
+
+    from typehaus.engineering.column_head_joint import _shear_section
+    from typehaus.engineering.deck_post import parse_cage
+
+    pier = SimpleNamespace(round_section=False, diameter_in=12.0, specified_cover_in=2.0)
+    cage = parse_cage('(4) #6 vertical, #4 ties @ 10" o.c.')
+    assert _shear_section(pier, cage) == pytest.approx((12.0, 9.125))
 
 
 def test_a_centred_square_plate_confines_at_2_42():

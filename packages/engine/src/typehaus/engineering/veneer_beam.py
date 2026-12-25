@@ -474,7 +474,7 @@ def _one(ctx: EngineeringContext, beam: Any, carried: tuple[Any, ...]) -> Engine
                "§22.7.4.1 lets it be neglected: no closed hoops, side bars or fy corner-bar "
                "anchorage are owed, and the rows are an ordinary simple-span beam's."),
             f"SPAN: {clear_ft:.2f}' clear between {w_bear.tag} and {e_bear.tag} — the innermost "
-            f"concrete the beam's pour bears on, wall or footing toe (note §6j).",
+            f"concrete the beam's pour bears on, wall or footing toe.",
             *notes_ldh,
             *joint_notes,
             "NOT GRADED (moved from the deferral): the stirrup form; "

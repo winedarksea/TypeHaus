@@ -22,9 +22,11 @@ from __future__ import annotations
 import dataclasses
 
 import pytest
+from _helpers import CATLIN
 
 from typehaus.engineering.item import Status
 from typehaus.engineering.thermal_break import KIND
+from typehaus.preferences import load_preferences
 
 _FOOT, _STEM, _BEAM = ("TB-SG-W1", "TB-SG-E1"), ("TB-SG-W1-STEM", "TB-SG-E1-STEM"), "W-SG-BRKBM"
 _ALL = (*_FOOT, *_STEM, _BEAM)     # the brick variant's five boards
@@ -235,7 +237,8 @@ def _group(tag):
 def ctx(catlin_plan, catlin_model_ro):
     from typehaus.engineering import EngineeringContext
 
-    return EngineeringContext(plan=catlin_plan, model=catlin_model_ro, soil_class="GM")
+    return EngineeringContext(plan=catlin_plan, model=catlin_model_ro, soil_class="GM",
+                              preferences=load_preferences(CATLIN))
 
 
 @pytest.fixture(scope="module")
@@ -244,7 +247,7 @@ def brick_ctx(catlin_brick_plan, catlin_brick_model_ro):
     from typehaus.engineering import EngineeringContext
 
     return EngineeringContext(plan=catlin_brick_plan, model=catlin_brick_model_ro,
-                              soil_class="GM")
+                              soil_class="GM", preferences=load_preferences(CATLIN))
 
 
 def _boards_of(recs) -> dict:
@@ -369,7 +372,7 @@ def test_basis_9_is_ok_with_nothing_open(records, tag) -> None:
     assert record.missing == ()
     assert record.basis_version == "12"
     notes = " ".join(record.notes)
-    for flag in ("RETIRED WITH THE BARS", "RETIRED WITH THE STRIP", "ESTIMATED MODULUS",
+    for flag in ("AN ISOLATION JOINT", "ESTIMATED MODULUS",
                  "FORMED AND STRIPPED", "SENSITIVITY ON E", "STRESS-CAPPED"):
         assert flag in notes, (tag, flag)
     # Nothing graded reads the neutral point, the shrinkage credit or a form face.

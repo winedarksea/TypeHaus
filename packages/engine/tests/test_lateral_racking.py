@@ -194,9 +194,11 @@ def catlin_base_findings(catlin_model):
 
 
 def _catlin_preferences():
-    from typehaus.checks.registry import Preferences
+    from _helpers import CATLIN
 
-    return Preferences()
+    from typehaus.preferences import load_preferences
+
+    return load_preferences(CATLIN)
 
 
 def _catlin_profile():
@@ -338,7 +340,8 @@ def _findings_for(catlin_model):
 
     engineering = EngineeringResults(EngineeringContext(
         plan=catlin_model.plan, model=catlin_model, soil_class="GM",
-        seismic_design_category=_catlin_profile().seismic_design_category))
+        seismic_design_category=_catlin_profile().seismic_design_category,
+        preferences=_catlin_preferences()))
     return lateral_racking(CheckContext(
         plan=catlin_model.plan, model=catlin_model,
         preferences=_catlin_preferences(), profile=_catlin_profile(),
@@ -353,7 +356,8 @@ def _base_findings_for(catlin_model):
 
     engineering = EngineeringResults(EngineeringContext(
         plan=catlin_model.plan, model=catlin_model, soil_class="GM",
-        seismic_design_category=_catlin_profile().seismic_design_category))
+        seismic_design_category=_catlin_profile().seismic_design_category,
+        preferences=_catlin_preferences()))
     return column_base_fixity(CheckContext(
         plan=catlin_model.plan, model=catlin_model,
         preferences=_catlin_preferences(), profile=_catlin_profile(),

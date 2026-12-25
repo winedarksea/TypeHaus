@@ -50,7 +50,7 @@ In `plan/site.py`:
 | `elevation`, `grade`, `spot_elevations` | the ground, from the survey |
 | `utilities` | where sewer, water, gas and power come in |
 | `design_temp_heating`, `design_temp_cooling`, `monthly_normals` | the local climate |
-| `ground_snow_load_psf`, `design_wind_speed_mph`, `wind_exposure` | the building department's figures |
+| `ground_snow_load_psf`, `design_wind_speed_mph`, `wind_exposure`, `topography` | the building department's figures |
 | `soil_class`, `soil_bearing_psf` | the soils report, or the code's lowest class if there is none |
 | `address`, `pin`, `zoning_district` | what the title block prints |
 

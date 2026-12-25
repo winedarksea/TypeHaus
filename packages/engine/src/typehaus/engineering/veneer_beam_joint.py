@@ -97,7 +97,7 @@ def joint_states(ctx: Any, restraint: Any, supports: tuple[Any, ...], *,
             f"couple T = C = M_end/d over the beam's own {beam_d_in:.4f}\" lever arm"))
 
     notes = [
-        f"END FIXITY, CREDITED FOR SERVICEABILITY ONLY (note §6f): α {alpha:g} is CLAIMED"
+        f"END FIXITY, CREDITED FOR SERVICEABILITY ONLY: α {alpha:g} is CLAIMED"
         + (f", a {elastic / alpha:.2g}:1 derate on the elastic estimate {elastic:g} "
            f"(k_θ = 3EI_w/h on the wall ABOVE the joint alone, far end pinned, gross section)"
            if elastic and alpha else "")

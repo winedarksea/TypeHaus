@@ -19,7 +19,6 @@ from typehaus.engineering.item import (
     declare_sheet,
     item_id,
 )
-from typehaus.engineering.owner_bases import DESIGN_SNOW_DRIFT
 from typehaus.engineering.registry import EngineeringContext, calc, keys, oracled_by
 from typehaus.engineering.retaining_basis import PRESUMPTIVE_FC_PSI
 
@@ -320,20 +319,19 @@ def _one(ctx: EngineeringContext, case: _Case) -> EngineeringRecord:
                 "an inspectable/removable panel; it contributes no column capacity."
                 if _wrapped(ctx, element.assembly) else
                 f"{case.tag} is a chord of {case.wall.tag}, whose N-S shear leaves at its top "
-                f"plate through a collector strap (north_entry_piers.md §10p): no in-plane "
+                f"plate through a collector strap: no in-plane "
                 f"hold-down or base shear reaches this post. This record grades its "
                 f"out-of-plane (E-W) ends and the band push across it (N-S)."
                 if case.wall is not None else ""),
                f"Head uplift is the net roof uplift {uplift:.1f} lb{couple_note}.",
-               "WET SERVICE at every connector, the canopy's one exposure rule: the caps, "
+               "WET SERVICE at every connector, all of them open to the weather: the caps, "
                "angles and base take C_M 0.70 (NDS 2018 Table 11.3.3) on "
                "their dry rows. Their reports (ESR-2604 §3.2.2, ESR-3096, ESR-3050 §4.1) cover "
                "MC <= 19% only, so the wet values are a reading outside them. The column "
                "itself is graded on the WET row."))
 
 
-declare_sheet(KIND, not_covered=WRP.NOT_COVERED, bases=(DESIGN_SNOW_DRIFT,),
-              labels=WRP.LABELS, figure=WRP.figure)
+declare_sheet(KIND, not_covered=WRP.NOT_COVERED, labels=WRP.LABELS, figure=WRP.figure)
 
 
 def _beam_axis(ctx: EngineeringContext, beam: Any) -> str:

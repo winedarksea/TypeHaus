@@ -7,6 +7,7 @@ purpose is not being tested: an embedment past the stem, and a joint with no rou
 
 from __future__ import annotations
 
+from dataclasses import replace
 
 import pytest
 from _helpers import CATLIN
@@ -15,7 +16,7 @@ from typehaus.engineering.item import Status, sheet_spec
 
 
 #: §11a-§11d as re-worked through §13c-§19, and again in §25 (2026-11-23): beam statics and the
-#: planter (off here: this context carries no preferences), the wind of §24, the floor-empty
+#: planter (off here), the wind of §24, the floor-empty
 #: guard pair, the flexible base's delta, and the general-equation development of §21.
 #: (demand, capacity) of the worst §2.3.1 case of each state.
 _ORACLE = {
@@ -31,11 +32,15 @@ _LABELS = {"bearing": "bearing on the wall top", "tension": "dowel tension acros
 
 def _results(plan):
     from typehaus.engineering import EngineeringContext, EngineeringResults
+    from typehaus.preferences import load_preferences
     from typehaus.resolve import resolve
 
     model, _ = resolve(plan)
+    stated = load_preferences(CATLIN)
+    preferences = replace(stated, structural=replace(stated.structural, balcony_planter={}))
     return EngineeringResults(EngineeringContext(
-        plan=plan, model=model, soil_class="GM", seismic_design_category="A"))
+        plan=plan, model=model, soil_class="GM", seismic_design_category="A",
+        preferences=preferences))
 
 
 @pytest.fixture(scope="module")
@@ -135,7 +140,7 @@ def test_each_stem_is_a_cantilever_under_e_w_wind_plus_the_retained_soil(results
         assert "cannot prop one against the other" in state.citation
         assert "PROPPED retained soil 1.6 x 60" in state.citation
         notes = " ".join(record.notes)
-        assert "WHAT CARRIES THE E-W LATERAL" in notes
+        assert "WHAT CARRIES THE LATERAL LOAD" in notes
         assert any("0.92" in basis.statement for basis in record.bases)  # owner acceptance
 
 

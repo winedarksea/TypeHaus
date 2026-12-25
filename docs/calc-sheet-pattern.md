@@ -103,13 +103,23 @@ at excavation; an outside designer named by a `Deferral`. The summary's owner ta
 
 An input that rests on a decision rather than a code row or a measurement. Kinds:
 `OWNER_BASIS`, `OWNER_ACCEPTED`, `OWNER_READING` (a reading of a published row),
-`SPECIFIED` (specified, not yet confirmed). Shared ones live in
-`engineering/owner_bases.py` (deck snow, curtains, overhangs, connector readings); add the
-rest there (HL43 heel-vertical reading on `deck_tie`, the dowel 0.92 acceptance on
-`column_support`, the court snow + perched basis on `retaining_system`, the court soil
-"design closed on specified parameters; not yet confirmed"). Attach with
-`declare_sheet(bases=...)` or `EngineeringRecord.bases`, and drop the free-text copy from
-`record.notes` once the basis prints in section 6.
+`SPECIFIED` (specified, not yet confirmed). The engine words no owner decision: a house states
+its own in `preferences.toml`, one `[[stated_basis]]` per decision, and `engineering/house_bases.py`
+puts it on every record of the kinds it names.
+
+```toml
+[[stated_basis]]
+applies_to = ["glulam_beam"]     # calculation kinds; an unknown one is refused
+kind = "owner_accepted"          # owner_basis (default), owner_accepted, owner_reading, specified
+subject = "glulam overhangs"
+statement = "Accepted as drawn and graded here by statics."
+reopens_if = "an overhang past the quarter span of IRC R507.5.1"
+reference = "owner decision 9"
+```
+
+A decision that lets a calculation leave something out is a `[structural]` key instead
+(`deck_snow_excluded`, `deck_snow_not_concurrent`, `vertical_heel_tie_accepted`), and its absence is a `missing` input.
+A reading built from authored parts or parameters is worded in `engineering/owner_bases.py`.
 
 ### 6. Free-body sketch: `declare_sheet(figure=...)`
 
@@ -128,7 +138,7 @@ For each kind in your split:
    `LimitState` (inline, or a `<kind>_working.py` sibling if the module would pass 500
    lines).
 2. `declare_sheet(KIND, not_covered=..., bases=..., labels=..., figure=...)`.
-3. Move owner bases out of `notes` into `StatedBasis` (via `owner_bases.py`).
+3. Move owner bases out of `notes` into the house's `[[stated_basis]]`.
 4. Add the kind to `WORKED_KINDS` in `tests/test_calc_package.py`.
 5. Regenerate (`haus calcs houses/catlin` twice, `diff -r`) and read the sheet as a PE
    would: can every number in section 4 be checked with a calculator from what is printed?

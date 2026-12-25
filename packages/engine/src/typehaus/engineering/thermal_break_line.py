@@ -239,7 +239,7 @@ def line_rows(result: dict, brk, edge_e: float, estimated: bool, psi_cap: tuple[
         "house slab-edge peak " + ("sustained load" if brk.sustained_load_fraction and
                                    brk.psi is not None else "bearing"),
         peak, cap, "psi",
-        f"the break's largest stress on the near line (free body §11m.1): E {edge_e:,.0f} x "
+        f"the break's largest stress on the near line: E {edge_e:,.0f} x "
         f"{result['peak_in']:.5f}\" / {brk.thickness.inches:g}\" at {result['peak_at']:.1f}\"; "
         f"vs {how}", combination=W.THERMAL[0], combination_factors=W.THERMAL[1],
         working=W.near_line_peak(edge_e, result["peak_in"], brk.thickness.inches, peak, cap,

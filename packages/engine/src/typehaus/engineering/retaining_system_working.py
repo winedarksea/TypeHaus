@@ -24,6 +24,8 @@ COMBINATIONS = {
                 (("D", 1.0), ("H", 1.0))),
     "snow": (f"D + H + S, ground snow on the terrace as an earth surcharge, {_SERVICE}",
              (("D", 1.0), ("H", 1.0), ("S", 1.0))),
+    "perched snow": (f"D + H + S, perched water at H/2 on the retained side under ground snow, "
+                     f"{_SERVICE}", (("D", 1.0), ("H", 1.0), ("S", 1.0))),
     "wind": ("D + H + 0.6W, ASD wind on the court (ASCE 7-16 §2.4.1; IBC §1807.2.3 at service)",
              (("D", 1.0), ("H", 1.0), ("W", 0.6))),
     "flooded court": (f"D + H, court flooded to its lowest threshold, water both sides, "
@@ -155,36 +157,24 @@ def plan_steps(*, side: bool, w: float, width: float, own: float, load: float, s
                  "ACI 318-19 Ch. 23, phi from Table 21.2.1"))
 
 
-def _twelfths(f: float) -> str:
-    n = round(f * 12)
-    return f"{n}/12" + (" (full)" if n == 12 else " (empty)" if n == 0 else "")
-
-
-def staged_steps(body, worst: float, empty: float, loop_only: float, rule: float,
-                 stage, rule_ft: float | None = None) -> tuple[Step, ...]:  # type: ignore[no-untyped-def]
+def staged_steps(body, worst: float, empty: float, loop_only: float, rule_ft: float,
+                 stage) -> tuple[Step, ...]:  # type: ignore[no-untyped-def]
     """The rule's grid, then the governing stage worked term by term from ``stage`` (the
-    :class:`retaining_system_staged.Stage` the search returned). ``rule_ft``: the rule in
-    feet on a 2" grid (``retaining_system_staged.RULE_FT``), else ``rule`` of H in twelfths."""
+    :class:`retaining_system_staged.Stage` the search returned)."""
     heights = [(p.tag, p.top_ft - body.plane_ft) for p in body.pushes]
     pcf = body.soil_pcf
     steps = [
         Step("H_i", "full height of each retained side", heights[0][1], "ft",
              numbers="; ".join(f"{t} {num(h)}" for t, h in heights),
              source="top of the retained soil to the footing plane"),
-        Step("search", ("fill stages searched: each side stepped 2 in down from its full "
-                        f"H_i, no side more than {num(rule_ft)} ft above another")
-             if rule_ft is not None else ("fill stages searched: each side at a fill "
-                                          "fraction f_i in twelfths of its H_i, no side more "
-                                          f"than {rule:.0%} of H above another"), worst, "",
+        Step("search", "fill stages searched: each side stepped 2 in down from its full "
+             f"H_i, no side more than {num(rule_ft)} ft above another", worst, "",
              "min over the grid of FS_stage = mu N'_stage / H_stage",
              "earth only, spliced walls empty, apron not yet placed; the governing stage "
              "follows", "IRC R404.4; the backfill rule on the drawing")]
-    for (tag, (dx, dy), fill_ft, thrust), f, p in zip(stage.thrusts, stage.fills,
-                                                       body.pushes, strict=True):
+    for (tag, (dx, dy), fill_ft, thrust), p in zip(stage.thrusts, body.pushes, strict=True):
         steps.append(Step(
-            f"T_{tag}", f"{tag} backfilled to "
-            + (f"{num(fill_ft)} ft" if rule_ft is not None else f"{_twelfths(f)} of its height")
-            + ": its earth thrust, "
+            f"T_{tag}", f"{tag} backfilled to {num(fill_ft)} ft: its earth thrust, "
             f"pushing along ({num(dx, 3)}, {num(dy, 3)})", thrust, "lb",
             "K (f H)^2 w / 2", f"{num(p.efp)} x {num(fill_ft)}^2 x {num(p.width_ft)} / 2",
             "at-rest; w is the body's projected width the push acts over"))
@@ -233,7 +223,7 @@ def fallback_steps(*, passive: float, submerged: float, cap: float, phi_mn: floa
         Step("P_p", "class-3 lateral bearing on the wall's face, per foot", passive, "plf",
              "q (z_2^2 - z_1^2) / 2", f"{num(lateral)} x ({num(z2)}^2 - {num(z1)}^2) / 2",
              "IBC Table 1806.2 presumption, IBC §1806.3.1; depths below the court floor"),
-        Step("S", "section modulus of the 12 in plain lean wall", section, "in^3",
+        Step("S", f"section modulus of the {num(width_in)} in plain lean wall", section, "in^3",
              "b h^2 / 6", f"12 x {num(width_in)}^2 / 6"),
         Step("phi Mn", "plain wall's cantilever strength", phi_mn, "ft-lb/ft",
              "0.60 x 5 sqrt(f'c) S / 12", f"0.60 x 5 x sqrt({num(fc)}) x {num(section)} / 12",

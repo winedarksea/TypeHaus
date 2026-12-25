@@ -143,6 +143,14 @@ class JurisdictionProfile:
     # ``None`` means the profile states none, and a rule scoped on it must report UNKNOWN
     # rather than assume the friendliest category. Minnesota is A across the state.
     seismic_design_category: str | None = None
+    # Why that category holds over the whole place, as the calculation package prints it.
+    seismic_basis: str = ""
+    # The one ultimate wind speed adopted for the whole place, and the rule that adopts it. The
+    # calculations read ``Site.design_wind_speed_mph``; these say where that figure comes from.
+    statewide_wind_mph: float | None = None
+    wind_speed_rule: str = ""
+    # The rule amending IRC Table R507.6, whose footnotes state the deck's design loads.
+    deck_load_rule: str = ""
     # Table R301.2(1) columns the jurisdiction fills in itself, as S-001 prints them.
     weathering: str = ""
     ice_barrier: str = ""

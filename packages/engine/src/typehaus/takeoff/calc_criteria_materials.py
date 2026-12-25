@@ -17,8 +17,8 @@ if TYPE_CHECKING:  # pragma: no cover — typing only
 
 _MIX = "the mix authored on each element's concrete spec (ACI 318-19)"
 _G60 = "Grade 60 reinforcing bar (IRC Table R404.1.2(8) footnote b)"
-_GLULAM = ("24F-V5M1/SP glulam, southern pine (ANSI A190.1 / APA EWS), dry reference value "
-           "before adjustment")
+#: Printed as the beam's own layup (:func:`_glulam_source`).
+_GLULAM = "glulam"
 _MAKER = "engineered lumber, the maker's published table (named in the family's section 2)"
 
 #: input name -> (property, unit, grade / source).
@@ -45,6 +45,19 @@ _PROPERTIES: dict[str, tuple[str, str, str]] = {
 }
 
 
+def _glulam_source(inputs: PackageInputs, tag: str) -> str:
+    """The layup of beam ``tag``, read off its assembly's material."""
+    from typehaus.engineering.glulam_values import BY_MATERIAL
+    from typehaus.resolve.assembly_material import assembly_structure_material
+
+    plan = getattr(inputs.model, "plan", None)
+    beam = plan.by_tag(tag) if plan is not None else None
+    material = assembly_structure_material(plan, beam.assembly) if beam is not None else None
+    layup = BY_MATERIAL.get(material or "")
+    return (layup.source if layup else "glulam layup to be confirmed") + (
+        ", dry reference value before adjustment")
+
+
 def material_rows(inputs: PackageInputs) -> list[tuple[str, float, str, str, list[str]]]:
     """``(property, value, unit, source, [item ids])`` sorted by property then value."""
     seen: dict[tuple[str, float, str, str], list[str]] = {}
@@ -54,6 +67,8 @@ def material_rows(inputs: PackageInputs) -> list[tuple[str, float, str, str, lis
             if name not in _PROPERTIES:
                 continue
             label, unit, source = _PROPERTIES[name]
+            if source is _GLULAM:
+                source = _glulam_source(inputs, record.key)
             seen.setdefault((label, round(float(quantity.value), 6), unit, source),
                             []).append(record.item_id)
     return [(label, value, unit, source, sorted(set(items)))

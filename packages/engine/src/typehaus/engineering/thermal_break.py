@@ -73,23 +73,18 @@ oracled_by(KIND, Oracle(note="sunken_garden_court_free_body.md", section="§11l,
 
 _NOTES = (
     "AN ISOLATION JOINT: no structural member crosses it and no row grades a shear across "
-    "it. The court closes its own free body (`retaining_system`); every row below is a "
+    "it. A retaining court closes its own free body (`retaining_system`); every row below is a "
     "board's own survival or the thrust the boards pass. What does cross is named and "
-    "bounded: the veneer's ties (tie travel) and the boards' compliance (the joint "
+    "bounded: a wythe's ties (tie travel) and the boards' compliance (the joint "
     "movement row).",
-    "RETIRED WITH THE BARS (free body §11e): shear reserve, racking drift and development — "
-    "there is no bar to grade. Differential movement and joint closure are the joint "
-    "movement row's.",
-    "RETIRED WITH THE STRIP (free body §11i): sliding and bearing of one isolated house strip "
-    "— replaced by the house's lateral path through its slab on grade.",
     "NO FLOTATION ROW: nothing restrains a board with no bars. A form-face board is held by "
     "the work (adhered or pinned to the cured house face, and braced); a stripped one is set "
-    "into its slot after the pour and never meets fresh concrete (sequencing trap 2).")
+    "into its slot after the pour and never meets fresh concrete.")
 
 
 def _compliant_note(board, product) -> str:
     cap = product.cap_psi
-    return (f"STRESS-CAPPED (free body §11l): {board.tag}'s {product.compliant.material} "
+    return (f"STRESS-CAPPED: {board.tag}'s {product.compliant.material} "
             f"layer publishes a MAXIMUM {cap:g} psi at {product.compliant.at_strain:.0%}; the "
             f"court's largest closure strains it less, so the board is graded AT the cap, "
             f"{cap:g} x {board.area_in2:,.1f} in² = {cap * board.area_in2:,.0f} lb — independent "

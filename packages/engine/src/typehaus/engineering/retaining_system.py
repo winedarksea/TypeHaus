@@ -28,11 +28,12 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 
-from typehaus.engineering import owner_bases, retaining_sheet
+from typehaus.engineering import retaining_sheet
 from typehaus.engineering import retaining_system_cases as cases
 from typehaus.engineering import retaining_system_rows as rows
 from typehaus.engineering import retaining_system_staged as staged
 from typehaus.engineering import retaining_system_working as W
+from typehaus.engineering.house_bases import structural_input
 from typehaus.engineering.item import (
     EngineeringRecord,
     LimitState,
@@ -56,7 +57,12 @@ from typehaus.engineering.retaining_basis import (
     _geometry,
     analyse,
 )
-from typehaus.engineering.retaining_system_fallback import fallback_inputs, fallback_states
+from typehaus.engineering.retaining_system_fallback import (
+    fallback_inputs,
+    fallback_states,
+    lean_wall,
+    stated_inputs,
+)
 from typehaus.engineering.retaining_system_loop import (
     _foundation_walls,
     _verify,
@@ -329,10 +335,10 @@ def _surcharge_notes(ctx: EngineeringContext, built: list[_Member], pcf: float
     if not parts:
         return ()
     return (f"APRON SURCHARGE, in every thrust above at {pcf:.0f} pcf: " + "; ".join(parts)
-            + ". The raised-garden SRW apron stands on its pad inside the retained soil; its "
+            + ". Each apron stands on its pad inside the retained soil; its "
             "net bearing is a rigid-wall Boussinesq strip load (IBC 2018 §1610.1), worked on "
-            "each wall's retaining_wall record. Equal aprons on the two side walls still "
-            "cancel; the south wall's does not, so it reaches the resultant whole. The deep "
+            "each wall's retaining_wall record. Equal aprons on opposed walls still "
+            "cancel; one on a wall nothing opposes reaches the resultant whole. The deep "
             "plane carries it too, on the court's deep-plane rows.",)
 
 
@@ -341,6 +347,22 @@ def _incomplete(ref: str, tags: tuple, summary: str, missing, **extra) -> Engine
         item_id=item_id(KIND, ref), kind=KIND, key=ref, basis_version=BASIS_VERSION,
         basis=BASIS, status=Status.INCOMPLETE, summary=summary,
         missing=tuple(dict.fromkeys(missing)), element_tags=tags, **extra)
+
+
+def _staged_row(body, members, floor_ft: float, stem_ft: float, rule_ft: float,  # type: ignore[no-untyped-def]
+                pcf: float) -> LimitState:
+    worst, empty, loop_only, stage = staged.staged(body, members, floor_ft, stem_ft, rule_ft)
+    return LimitState(
+        f"staged backfill, no side more than {rule_ft:.1f}' above another",
+        REQUIRED_FS, worst, "", (
+            f"IRC R404.4 — the completed body at every stage the rule allows (grid of 2-inch "
+            f"steps per side, earth only, {pcf:.0f} pcf, spliced walls empty): worst "
+            f"FS {worst:.2f} with " + ", ".join(
+                f"{tag} at {fill_ft:.2f}'" for tag, _way, fill_ft, _lb in stage.thrusts)
+            + f"; one side empty and two full {empty:.2f}; the loop alone without "
+            f"the spliced walls' concrete {loop_only:.2f}"), is_safety_factor=True,
+        combination=W.SERVICE_BACKFILL[0], combination_factors=W.SERVICE_BACKFILL[1],
+        working=W.staged_steps(body, worst, empty, loop_only, rule_ft, stage))
 
 
 def _one(ctx: EngineeringContext, ref: str, members: list) -> EngineeringRecord:
@@ -375,6 +397,8 @@ def _one(ctx: EngineeringContext, ref: str, members: list) -> EngineeringRecord:
     braced = [w for w in ctx.plan.all_elements() if w.tag in body.spliced]
     spliced = sorted(w.tag for w in spliced_walls(ctx, members))
     not_covered = retaining_sheet.spliced_not_covered(spliced)
+    if structural_input(ctx, "retaining_perched_snow_excluded"):
+        not_covered = (retaining_sheet.SNOW_AND_WATER_EXCLUDED, *not_covered)
     states = list(graded.states)
     strut = rows.strut(ctx, cross, body, braced, built)
     if strut is not None:
@@ -384,29 +408,23 @@ def _one(ctx: EngineeringContext, ref: str, members: list) -> EngineeringRecord:
     states.extend(rows.plan_bending(ctx, body, members_low, built))
     floor = max(p.z1_ft for p in body.prisms if p.label.startswith("footing:"))
     geometry, _ = _geometry(ctx, members[0])
-    worst, empty, loop_only, stage = staged.staged(
-        body, members_low, floor, geometry.stem_thickness_ft if geometry else 1.0)
-    by_ft = staged.RULE_FT is not None
-    states.append(LimitState(
-        (f"staged backfill, no side more than {staged.RULE_FT:.1f}' above another" if by_ft
-         else f"staged backfill, no side more than {staged.RULE:.0%} of H above another"),
-        REQUIRED_FS, worst, "", (
-            f"IRC R404.4 — the completed body at every stage the rule allows (grid of "
-            f"{'2-inch steps' if by_ft else 'twelfths of H'} per side, earth only, "
-            f"{low:.0f} pcf, spliced walls empty): worst "
-            f"FS {worst:.2f} with " + ", ".join(
-                (f"{t[0]} at {t[2]:.2f}'" if by_ft else f"{t[0]} at {round(f * 12)}/12")
-                for t, f in zip(stage.thrusts, stage.fills, strict=True))
-            + f"; one side empty and two full {empty:.2f}; the loop alone without "
-            f"the spliced walls' concrete {loop_only:.2f}"), is_safety_factor=True,
-        combination=W.SERVICE_BACKFILL[0], combination_factors=W.SERVICE_BACKFILL[1],
-        working=W.staged_steps(body, worst, empty, loop_only, staged.RULE, stage,
-                               staged.RULE_FT)))
+    stem_ft = geometry.stem_thickness_ft if geometry else 1.0
+    rule_ft = structural_input(ctx, "retaining_backfill_step_ft")
+    if rule_ft is None:
+        missing.append("preferences.toml [structural] retaining_backfill_step_ft — how far one "
+                       "retained side may stand above another while the court is backfilled, "
+                       "which the staged-backfill row grades and the drawings must state")
+    else:
+        rule_ft = float(rule_ft)
+        states.append(_staged_row(body, members_low, floor, stem_ft, rule_ft, low))
 
     soil_state, soil_how = cases.design_friction(ctx, soil)[2:]
-    if soil_state == "specified":
-        states.extend(fallback_states(ctx, ref, members, members_low, floor,
-                                      geometry.stem_thickness_ft if geometry else 1.0))
+    lean, half_stated = lean_wall(ctx) if soil_state == "specified" else (None, None)
+    if half_stated:
+        missing.append(half_stated)
+    if lean is not None:
+        states.extend(fallback_states(ctx, ref, members, members_low, floor, stem_ft, lean,
+                                      rule_ft))
     pending = list(graded.pending)
     inputs = tuple(
         item for member in built for item in (
@@ -415,7 +433,8 @@ def _one(ctx: EngineeringContext, ref: str, members: list) -> EngineeringRecord:
             Quantity(f"length_{member.tag}", member.length_ft, "ft", 0.01),
         )
     ) + cases.soil_inputs(ctx, soil) + graded.inputs + (
-        fallback_inputs(ctx, body) if soil_state == "specified" else ()) + (
+        fallback_inputs(ctx, body, lean) if lean is not None else ()
+    ) + stated_inputs(ctx, rule_ft) + (
         Quantity("cross_thickness", rows.cross_section_in(ctx, cross)[0], "in", 0.5),
         Quantity("cross_height", rows.cross_section_in(ctx, cross)[1], "in", 0.01),
         Quantity("cross_fc", rows.cross_fc(ctx, cross)[0], "psi", 1.0),
@@ -432,31 +451,28 @@ def _one(ctx: EngineeringContext, ref: str, members: list) -> EngineeringRecord:
         "EACH PUSH ACTS ON THE BODY'S PROJECTED WIDTH (" + ", ".join(
             f"{p.tag} {p.width_ft:.2f}'" for p in body.pushes) + "): the retained soil "
         "pushes on every soil face of the body, corner squares included, not on a wall's "
-        "axis length. Favourable soil pressure on its north-facing soil faces is not "
-        "credited.",
-        "GRADED AT AT-REST (60 psf/ft): a permanent base restraint and an active wedge are "
-        "not both available.",
+        "axis length. Favourable soil pressure on the faces that look the other way is "
+        "not credited.",
+        f"GRADED AT AT-REST ({soil.at_rest_efp_psf_per_ft:g} psf/ft): a permanent base "
+        "restraint and an active wedge are not both available.",
         f"DRY: {capacity:,.0f} lb of base friction against {demand:,.0f} lb of resultant at "
         f"{low:.0f} pcf. The 130 pcf end is adverse to the thermal break's restraint rows "
         f"(more heel soil, more friction) and that record reads it; this one reads 110.",
         soil_provenance_note(soil),
         f"SOIL BASIS — {soil_how}. " + {
-            "specified": "Stated basis, section 6; the fallback rows pre-check the printed "
-                         "lean wall on the presumptions.",
+            "specified": "Stated basis, section 6" + (
+                "." if lean is None else
+                "; the fallback rows pre-check the printed lean wall on the presumptions."),
             "confirmed": "Soil parameters CONFIRMED by the site report.",
             "presumptive": "No site report and no specified parameters."}[soil_state],
-        "CORNERS: the footings' longitudinal bars are lap-spliced through both joints of "
-        "each side footing, and the south footing runs out to out under both corners; the "
-        "side footings' plan bending and the south footing's corner delivery are the rows "
-        "that grade that path.",
-        "Sequence: the cross-member is cast with the footings (placement 1), so the loop is "
-        "closed before any backfill; the staged row grades the backfill rule the drawing "
-        "prints.",
+        retaining_sheet.corners_note(ctx, members),
+        f"SEQUENCE: the loop is closed only once {ref} is cast with its footings and has cured, "
+        f"so no backfill goes in before that; the staged row grades the rule the backfill is "
+        f"then held to.",
     ) + graded.notes + _surcharge_notes(ctx, built, low)
 
     soil_basis = cases.soil_stated_basis(ctx, soil)
-    bases = (*((soil_basis,) if soil_basis else ()), *graded.bases,
-             owner_bases.BACKFILL_CONDITIONS)
+    bases = (*((soil_basis,) if soil_basis else ()), *graded.bases)
     governing = max(states, key=lambda state: state.ratio)
     over = [s for s in states if not s.ok]
     open_rows = [s for s in over if s.name in {name for name, _ in pending}]

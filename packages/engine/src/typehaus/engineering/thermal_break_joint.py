@@ -26,6 +26,7 @@ printed (off the C578 rating, linear to 10%) and not credited.
 from __future__ import annotations
 
 from typehaus.engineering import thermal_break_working as W
+from typehaus.engineering.house_bases import SNOW_APART, stated_flag
 from typehaus.engineering.item import LimitState, Quantity
 from typehaus.engineering.soil import MOTION_AT_ALLOWABLE_BAND_IN
 
@@ -70,6 +71,8 @@ def joint_row(ctx, boards, products, temps, runs: dict, mobilised: dict | None):
         # Cut to the slot after backfill: closure counts from the fitting temperature, which
         # the note holds at the placement floor, so the specified range still governs.
         inputs.append(Quantity("joint_fit_min_f", temps.set_f, "F", 1.0))
+    # the service cases `mobilised` is the worst of leave out a combination the house excludes
+    inputs += stated_flag(ctx, "retaining_perched_snow_excluded", SNOW_APART)
     inputs += [Quantity("joint_thermal", thermal, "in", 0.0001),
               Quantity("joint_board_squeeze", squeeze, "in", 0.0001),
               Quantity("joint_slide", slide, "in", 0.0001)]
