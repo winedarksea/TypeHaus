@@ -159,8 +159,8 @@ def _printed_detail(model: ResolvedModel, derived: DerivedDetail, scene: Scene, 
     from typehaus.emit.draw.detail_print import drawn_key_set, print_frame, printed
 
     most = cell_scale(model, derived, frame.viewport[2])
-    overlay = _overlay_components(model, derived, frame)
-    dims = _dimension_nodes(model, derived)
+    overlay = _overlay_components(model, derived, frame, printed=True)
+    dims = _dimension_nodes(model, derived, printed=True)
     under = [n for n in dims if isinstance(n, Text)] + [
         n for n in overlay if isinstance(n, Text) and not _on_part(n, derived.view)]
     keyed = keyed_callouts(model, derived)
@@ -258,7 +258,8 @@ def build_authored_detail_scene(model: ResolvedModel, view: Slice,
     if frame is not None:  # the card is the drawing's identity; the cut's oversized tag is not
         scene = scene.model_copy(update={"nodes": tuple(
             n for n in scene.nodes if not (isinstance(n, Text) and n.content == view.tag))})
-    eave = partial(eave_overlay_for_slice, scale=frame.scale if frame is not None else None)
+    eave = partial(eave_overlay_for_slice, scale=frame.scale if frame is not None else None,
+                   printed=on_sheet)
     over: list = []
     for recipe in (sauna_overlay_for_slice, glazed_roof_overlay_for_slice,
                    shower_overlay_for_slice, ridge_overlay_for_slice, eave):
@@ -355,22 +356,25 @@ def _detail_components(model: ResolvedModel, derived: DerivedDetail) -> list:
     return out
 
 
-def _overlay_components(model: ResolvedModel, derived: DerivedDetail, frame=None) -> list:
+def _overlay_components(model: ResolvedModel, derived: DerivedDetail, frame=None,
+                        printed: bool = False) -> list:
     """Per-detail vocabulary dispatched off ``Transition.overlay`` (recipe id)."""
     from typehaus.emit.draw.detail_components import build_overlay_components
 
     return build_overlay_components(
-        model, derived, frame.scale if frame is not None else None)
+        model, derived, frame.scale if frame is not None else None, printed)
 
 
-def _dimension_nodes(model: ResolvedModel, derived: DerivedDetail) -> list:
+def _dimension_nodes(model: ResolvedModel, derived: DerivedDetail,
+                     printed: bool = False) -> list:
     from typehaus.emit.draw.detail_components import dimension_strings
 
     crop = derived.view.crop
     if crop is None or derived.key == STRAP_KEY:   # its strings are the strap's
         return []
     return as_captions(dimension_strings(model, derived, (crop[0].xy_m, crop[1].xy_m),
-                                         derived.direction, derived.station, derived.part))
+                                         derived.direction, derived.station, derived.part,
+                                         printed))
 
 
 def _chrome(model: ResolvedModel, derived: DerivedDetail, scene: Scene) -> list:

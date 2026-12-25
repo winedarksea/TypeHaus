@@ -57,7 +57,8 @@ def strip_words(model) -> str:
     return f"strip-in over both flanges, {said} PROVISIONAL (width: open)"
 
 
-def eave_piece_labels(model, pieces: EaveCut, compact: bool = False) -> list:
+def eave_piece_labels(model, pieces: EaveCut, compact: bool = False,
+                      printed: bool = False) -> list:
     """``(anchor, text)`` for every eave piece and water path the cut passes through.
 
     ``compact`` (a small-scale sheet, where the lip and the face line are each one point)
@@ -70,7 +71,7 @@ def eave_piece_labels(model, pieces: EaveCut, compact: bool = False) -> list:
     gutter_name = catalog_name(gutter) if gutter is not None else "box gutter"
     strip = (pieces.strip_in(), strip_words(model))
     flange = (pieces.gutter_flange(), f"{gutter_name}: flange UNDER the eave leg")
-    water_1, water_2, water_3 = _water_paths(pieces)
+    water_1, water_2, water_3 = _water_paths(pieces, printed)
     if compact:
         return [
             (pieces.pan_hem(), f"Image II pan hemmed around the {part} hook (1-1/2\" "
@@ -93,10 +94,12 @@ def eave_piece_labels(model, pieces: EaveCut, compact: bool = False) -> list:
     ]
 
 
-def _water_paths(pieces: EaveCut) -> list:
+def _water_paths(pieces: EaveCut, printed: bool) -> list:
+    path = ("pan, then lip hem, then trough, then north outlet" if printed else
+            "pan -> lip hem -> trough -> N outlet")
     return [
         (_nearest_out(pieces, pieces.pan_end, _PAN_FIELD_IN),
-         "WATER 1: pan -> lip hem -> trough -> N outlet"),
+         f"WATER 1: {path}"),
         (_nearest_out(pieces, pieces.eave, _LEG_FIELD_IN),
          "WATER 2, secondary: held on membrane and strip-in; eave sealed per guide, "
          "no outlet"),

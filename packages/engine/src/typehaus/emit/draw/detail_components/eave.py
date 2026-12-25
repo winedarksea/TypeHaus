@@ -60,7 +60,7 @@ def eave_frame(model, wall, direction, station):
 
 
 def zero_overhang_eave(model, wall, crop, direction, station,
-                       scale=None) -> list[IRNode]:
+                       scale=None, printed: bool = False) -> list[IRNode]:
     """Screened eave vent, gutter support and the water-chain leaders at a flush eave."""
     frame = eave_frame(model, wall, direction, station) if crop is not None else None
     if frame is None:
@@ -79,7 +79,7 @@ def zero_overhang_eave(model, wall, crop, direction, station,
     entries = roof_labels(model, roof, clad_out, junction_z, out_sign, slope,
                           roofing=pieces is None)  # the pan-hem leader names the pan
     if pieces is not None:
-        entries += eave_piece_labels(model, pieces, compact=compact) + rib_plug_label(pieces)
+        entries += eave_piece_labels(model, pieces, compact, printed) + rib_plug_label(pieces)
         plug = pieces.rib_plug_outline(slope)
         if plug:
             nodes += closed_region(plug, "eave-rib-plug", None, None, lineweight=PROFILE)
@@ -165,7 +165,7 @@ _ENLARGED_SCALE = 1.5
 _WALL_UNDER_EAVE_IN = 24.0
 
 
-def eave_overlay_for_slice(model, view, scale=None) -> list[IRNode]:
+def eave_overlay_for_slice(model, view, scale=None, printed: bool = False) -> list[IRNode]:
     """The flush-eave overlay for an authored DETAIL ``Slice`` whose crop holds an eave.
 
     Self-gated: the first exterior wall the cut crosses whose top stands under the roof and
@@ -186,6 +186,6 @@ def eave_overlay_for_slice(model, view, scale=None) -> list[IRNode]:
         if (junction_z - _WALL_UNDER_EAVE_IN <= top_in <= junction_z
                 and min(cu0, cu1) <= clad_out * M_PER_IN <= max(cu0, cu1)
                 and min(cz0, cz1) <= junction_z * M_PER_IN <= max(cz0, cz1)):
-            return [*zero_overhang_eave(model, wall, crop, direction, station, scale),
+            return [*zero_overhang_eave(model, wall, crop, direction, station, scale, printed),
                     *attic_labels(model, frame, crop, direction, station)]
     return []

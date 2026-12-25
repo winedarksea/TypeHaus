@@ -48,7 +48,7 @@ def _recipe_zero_overhang_eave(model, context) -> list[IRNode]:
     if wall is None:
         return []
     return zero_overhang_eave(model, wall, context.crop, context.direction, context.station,
-                              context.scale)
+                              context.scale, context.printed)
 
 
 def _recipe_overhang_eave(model, context) -> list[IRNode]:
@@ -192,10 +192,10 @@ class _RecipeContext:
     """The resolved inputs every recipe reads: the crop, the cut, and what is in it."""
 
     __slots__ = ("crop", "direction", "station", "walls", "condition", "opening", "roof",
-                 "scale")
+                 "scale", "printed")
 
     def __init__(self, crop, direction, station, walls, condition, opening=None,
-                 roof=None, scale=None):
+                 roof=None, scale=None, printed=False):
         self.crop = crop
         self.direction = direction
         self.station = station
@@ -206,9 +206,10 @@ class _RecipeContext:
         # The chosen sheet's scale, for recipes that place *lettering* — annotation is
         # sized in points, so turning that into model inches needs it. None = frameless.
         self.scale = scale
+        self.printed = printed   # a sheet says it in plain words, a letter card in shorthand
 
 
-def build_overlay_components(model, derived, scale=None) -> list[IRNode]:
+def build_overlay_components(model, derived, scale=None, printed=False) -> list[IRNode]:
     """Dispatch this detail's overlay recipe, then the assembly/fixture-driven vocabulary.
 
     Sauna components are not keyed on an overlay id: the liner rides on whichever junction
@@ -227,7 +228,8 @@ def build_overlay_components(model, derived, scale=None) -> list[IRNode]:
     opening = condition_opening(model, derived.condition)
     roof = next((r for r in model.roofs if r.tag in derived.condition.element_tags), None)
     context = _RecipeContext(crop, derived.direction, derived.station, walls,
-                             derived.condition, opening=opening, roof=roof, scale=scale)
+                             derived.condition, opening=opening, roof=roof, scale=scale,
+                             printed=printed)
 
     nodes: list[IRNode] = []
     if opening is not None and derived.condition.kind.value == "opening_perimeter":

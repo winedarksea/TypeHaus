@@ -1,4 +1,5 @@
-"""A printed detail's words: the drafting shorthand its recipes emit, as plain sentences."""
+"""A printed detail's words. The recipes write their own notes as sentences for a sheet; what is
+cleaned here is a house's authored text, catalog codes and labels broken across lines."""
 
 from __future__ import annotations
 
@@ -9,54 +10,15 @@ from typehaus.emit.draw.detail_holds import with_numbers
 
 _COLOR = "[color]: the maker's two-digit code for the selected finish."
 _COLOR_CODE = re.compile(r"\b(\d{5})XX\b")
-_MARKS = re.compile(r"(\S+) \((HEAD|SILL)\)")
 
-_NOTES = (
-    (re.compile(r"^FTG SIZES AND BEARING LEVELS: SEE (.+)$"),
-     lambda m: f"Footing sizes and bearing levels: see {m[1]}."),
-    (re.compile(r"^FTG (.+?)(?: · TOES (.+?))?(?: · BRG EL\. (.+))?$"),
-     lambda m: f"Footing {m[1]}" + (f", toes {m[2].replace(' / ', ' and ')}" if m[2] else "")
-     + (f", bearing level: {m[3].replace('SEE ', 'see ')}" if m[3] else "") + "."),
-    (re.compile(r"^FLOOR BAND (.+?): (.+?) JOIST(?: \+ (.+?) SUBFLOOR)?$"),
-     lambda m: f"Floor band {m[1]}: {m[2]} joist" + (f" and {m[3]} subfloor" if m[3] else "")
-     + "."),
-    (re.compile(r"^R\.O\. HEIGHTS IN THIS ASSEMBLY (.+?) – (.+?)(?:: SEE (.+))?$"),
-     lambda m: f"Rough openings in this wall are {m[1]} to {m[2]} high"
-     + (f", see {m[3]}." if m[3] else ".")),
-    (re.compile(r"^CASING (.+?) x (\S.*?) (\S+), (.+) REVEAL TO JAMB$"),
-     lambda m: f"Casing {m[1]} x {m[2]} {_material(m[3])}, {m[4]} reveal to the jamb."),
-    (re.compile(r"^EXTERIOR HEAD AND SILL AS (.+)$"),
-     lambda m: "Exterior " + ", ".join(
-         f"{where.lower()} as {ref}" for ref, where in _MARKS.findall(m[1])) + "."),
-    (re.compile(r"^THRESHOLD CREST (.+)$"),
-     lambda m: "Threshold crest: " + m[1].replace("ABOVE LANDING", "above the landing")
-     .replace("ABOVE FIN. FLOOR", "above the finished floor") + "."),
-)
-
-_ANY = (
-    (_COLOR_CODE, r"\1-[color]"),
-    (re.compile(r"\s*->\s*"), ", then "),
-    (re.compile(r"\bN outlet\b"), "north outlet"),
-    (re.compile(r"(\w)- (?=in\b)"), r"\1-"),
-)
-
-_DIMS = ((" thr. above fin. floor", " threshold above floor"),
-         (" thr. above landing", " threshold above landing"), ("gutter proj.", "gutter"))
-
-
-def _material(ref: str) -> str:
-    return " ".join(w.upper() if w in ("pvc", "mdf", "pt") else w for w in ref.split("-"))
+#: "strip- in": a hyphenated word that ``wrap_label`` broke after its hyphen.
+_SPLIT_WORD = re.compile(r"(\w)- (?=in\b)")
 
 
 def plain_text(text: str) -> str:
     """One label or note line."""
-    for pattern, words in _NOTES:
-        match = pattern.match(text.strip())
-        if match:
-            return words(match)
-    for pattern, new in _ANY:
-        text = pattern.sub(new, text)
-    return with_numbers(text)
+    text = _COLOR_CODE.sub(r"\1-[color]", text)
+    return with_numbers(_SPLIT_WORD.sub(r"\1-", text))
 
 
 def plain(lines: Iterable[str], labels: Iterable[str] = ()) -> list[str]:
@@ -68,10 +30,8 @@ def plain(lines: Iterable[str], labels: Iterable[str] = ()) -> list[str]:
 
 
 def plain_dimension(text: str) -> str:
-    text = re.sub(r"\((\d+) EQ\.\)", r"(\1 equal)", text)
-    for old, new in _DIMS:
-        text = text.replace(old, new)
-    return text
+    """A string a house authored: "(4 EQ.)" and "gutter proj." in full."""
+    return re.sub(r"\((\d+) EQ\.\)", r"(\1 equal)", text).replace("gutter proj.", "gutter")
 
 
 def sentence(text: str) -> str:
