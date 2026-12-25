@@ -341,8 +341,8 @@ def backup_runtime_summary(
                 and not conversion["unknown"])
     verdict = _verdict(complete, peak, autonomy, cycle, winter, bridge)
     if array_kw and None in stated:
-        verdict += (f"; the solar yield, {summer_yield:g} kWh per kW on a strong summer day and "
-                    f"{winter_yield:g} in December, is not stated for this site")
+        verdict += (f"; on a default solar yield, {summer_yield:g} kWh per kW on a strong summer "
+                    f"day and {winter_yield:g} in December, not this site's own")
     return {
         "modeled": True,
         "estimate": True,

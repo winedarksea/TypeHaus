@@ -242,5 +242,5 @@ def test_solar_input_scales_the_verdict(catlin_model, summary):
     assert dull["cycle_48h"]["sustains_always_on"] is False
     assert "add array, not battery" in dull["verdict"]
     assert backup_runtime_summary(catlin_model)["verdict"] == (
-        f"{summary['verdict']}; the solar yield, 3 kWh per kW on a strong summer day and 1.5 in "
-        "December, is not stated for this site")
+        f"{summary['verdict']}; on a default solar yield, 3 kWh per kW on a strong summer day "
+        "and 1.5 in December, not this site's own")
