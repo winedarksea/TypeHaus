@@ -62,7 +62,7 @@ def test_a_room_over_the_garage_wants_type_x_on_the_ceiling_not_the_walls():
         ceilings = [NS(tag="CL-G", room_ref="RM-G", outline=box(0.0, 6.0),
                        layers=[NS(material_ref=ref, thickness=thick)]) for ref, thick in ceiling]
         model = NS(rooms=rooms, walls=[wall], openings=[], ceilings=ceilings,
-                   attic_accesses=[])
+                   attic_accesses=[], plan=plan)
         return [f.result for f in garage_separation(NS(plan=plan, model=model))
                 if f.code_ref == "R302.6"]
 

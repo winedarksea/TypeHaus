@@ -27,15 +27,16 @@ from typehaus.checks.registry import CheckContext, Tier, check
 from typehaus.findings import Finding
 from typehaus.model.enums import EquipmentKind
 from typehaus.quantities import inch
+from typehaus.resolve.garage_separation import gypsum_grade
 
 # The owner's enclosure standard: 5/8" Type X on the closet's walls and lid (UL U305 wood
 # studs, Type X both faces), the same membrane R302.6 asks for over a garage. Reuses
-# ``fire_separation``'s reader so "is this layer Type X" has one answer in the engine.
+# ``resolve/garage_separation``'s reader so "is this layer Type X" has one answer in the engine.
 _MIN_TYPE_X_MEMBRANE = inch(0.625)
 
 
 # Structural materials that are the enclosure by themselves. Read off the material's own
-# tag rather than the wall's, for the same reason ``_gypsum_grade`` reads gypsum_type: a
+# tag rather than the wall's, for the same reason ``gypsum_grade`` reads gypsum_type: a
 # house that spells its concrete differently should still be gradeable, and this list is
 # the honest minimum of what this engine can currently tell apart.
 _MASS_NONCOMBUSTIBLE_MATERIALS = frozenset({"concrete", "concrete-icf", "cmu"})
@@ -49,11 +50,9 @@ def _is_mass_noncombustible(layer) -> bool:
 
 def _type_x_m(ctx: CheckContext, layers) -> float:
     """Type X depth in a stack of resolved (``thickness_m``) or authored layers."""
-    from typehaus.checks.code.mn_residential.fire_separation import _gypsum_grade
-
     total = 0.0
     for layer in layers:
-        if _gypsum_grade(ctx, layer) != "type-x":
+        if gypsum_grade(ctx.model, layer) != "type-x":
             continue
         thickness = getattr(layer, "thickness_m", None)
         if thickness is None and getattr(layer, "thickness", None) is not None:
@@ -131,7 +130,7 @@ def ess_enclosure(ctx: CheckContext) -> list[Finding]:
 
     Measured off each wall's RESOLVED layers, so a ``layer_materials`` swap to Type X counts,
     and off the room's resolved ceiling stack. The grade comes from
-    ``fire_separation._gypsum_grade`` — the material states it, so a library that spells the
+    ``garage_separation.gypsum_grade`` — the material states it, so a library that spells the
     product differently still grades correctly. Walls bounding the ESS room are found from
     the room's resolved face, not by tag prefix: a wall counts when most of its own length
     runs along the room's boundary, which keeps out the wall that merely touches a corner

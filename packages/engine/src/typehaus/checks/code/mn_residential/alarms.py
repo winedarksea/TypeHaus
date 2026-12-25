@@ -18,6 +18,7 @@ from typehaus.checks.registry import CheckContext, Tier, check
 from typehaus.findings import Finding
 from typehaus.model.enums import SLEEPING_OCCUPANCIES, AlarmKind, Occupancy
 from typehaus.quantities import ft
+from typehaus.resolve.garage_separation import storeys_beside
 
 _SMOKE_KINDS = (AlarmKind.SMOKE, AlarmKind.COMBO)
 _CO_KINDS = (AlarmKind.CO, AlarmKind.COMBO)
@@ -207,14 +208,13 @@ def garage_heat_and_co_alarms(ctx: CheckContext) -> list[Finding]:
     # faces, so a breezeway-connected garage counts the same as a shared-wall one.
     garage_tags = {room.tag for room in garages}
     # By storey band too: a garage beside the main floor is not adjacent to the basement.
-    from typehaus.checks.code.mn_residential.fire_separation import storeys_beside
 
     near = [(Polygon(g.clear_face).buffer(_GARAGE_ADJACENCY.meters), g.storey)
             for g in garages if len(g.clear_face) >= 3]
     neighbours = [room for room in ctx.model.rooms
                   if room.tag not in garage_tags and len(room.clear_face) >= 3
                   and any(zone.intersects(Polygon(room.clear_face))
-                          and storeys_beside(ctx, storey, room.storey)
+                          and storeys_beside(ctx.model, storey, room.storey)
                           for zone, storey in near)]
     if not neighbours:
         out.append(_unknown(cid, "no habitable room within "
