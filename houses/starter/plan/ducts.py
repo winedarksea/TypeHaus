@@ -18,7 +18,6 @@ from typehaus import (
     DuctElbowRow,
     DuctInsulationRow,
     DuctPartRow,
-    DuctProductType,
     DuctRun,
     DuctStandard,
     DuctSupportRow,
@@ -29,7 +28,6 @@ from typehaus import (
     LayerFunction,
     Mount,
     MountKind,
-    Product,
     RectElbowRow,
     Register,
     RoundGaugeRow,
@@ -39,6 +37,15 @@ from typehaus import (
     inch,
     pt,
 )
+from typehaus.library import (
+    DUCT_ELBOW_3,
+    DUCT_ELBOW_4,
+    DUCT_ELBOW_6,
+    DUCT_ELBOW_7,
+    DUCT_MASTIC,
+    DUCT_STRAP,
+    DUCT_T_GALV_3,
+)
 from typehaus.model import FramingSpec, Location, WallAttachment
 
 _STOCK = "Stock galvanized duct fitting, any maker; no submittal read (house standard)"
@@ -47,29 +54,11 @@ _RECT = "SMACNA HVAC DCS 1995 Table 4-1, half-perimeter to 30 in."
 # One wrap for every duct the envelope rule reaches (the ERV's outdoor legs).
 WRAP = "2 1/4 in. R-8 wrap, vapour-sealed"
 
-DUCT_PRODUCTS = (
-    Product(tag="PROD-DUCT-ELBOW-3", brand="Any", model="3 in. adjustable elbow",
-            name="3 in. adjustable 90 degree galvanized elbow", source=_STOCK),
-    Product(tag="PROD-DUCT-ELBOW-4", brand="Any", model="4 in. adjustable elbow",
-            name="4 in. adjustable 90 degree galvanized elbow", source=_STOCK),
-    Product(tag="PROD-DUCT-ELBOW-6", brand="Any", model="6 in. adjustable elbow",
-            name="6 in. adjustable 90 degree galvanized elbow", source=_STOCK),
-    Product(tag="PROD-DUCT-ELBOW-7", brand="Any", model="7 in. adjustable elbow",
-            name="7 in. adjustable 90 degree galvanized elbow", source=_STOCK),
-    Product(tag="PROD-DUCT-MASTIC", brand="Any", model="UL 181B-M duct mastic, 1 gal",
-            name="UL 181A-M/B-M water-based duct sealant, 1 gal", source=_STOCK),
-    Product(tag="PROD-DUCT-STRAP", brand="Any", model="1 in. x 22 ga hanger strap",
-            name="1 in. galvanized duct strapping, 22 ga", source=_STOCK),
-)
+DUCT_PRODUCTS = (DUCT_ELBOW_3, DUCT_ELBOW_4, DUCT_ELBOW_6, DUCT_ELBOW_7,
+                 DUCT_MASTIC, DUCT_STRAP)
 
-# 3 in. round, for the ERV's stacks in 2x4 partitions (no library row below 4 in.); eps and
-# the bend length follow the library's galvanized rows (4 in.: 30 in., about 8 D).
-DUCT_PRODUCT_TYPES = (
-    DuctProductType(tag="DUCT-T-GALV-3", name="3in galvanized snap-lock round duct",
-                    material="galvanized", nominal_diameter=inch(3), bore_diameter=inch(3),
-                    roughness_m=0.0000914, max_cfm=30.0, bend_equivalent_length=inch(24),
-                    source="Stock 3 in. galvanized round pipe and adjustable elbows, any maker"),
-)
+# 3 in. round, for the ERV's stacks in 2x4 partitions.
+DUCT_PRODUCT_TYPES = (DUCT_T_GALV_3,)
 
 DUCT_STANDARD = [
     DuctStandard(

@@ -106,6 +106,17 @@ from typehaus.library.doors import (
     POCKET_DOOR_TYPES,
     STANDARD_DOOR_TYPES,
 )
+from typehaus.library.duct_parts import (
+    DUCT_ELBOW_3,
+    DUCT_ELBOW_4,
+    DUCT_ELBOW_5,
+    DUCT_ELBOW_6,
+    DUCT_ELBOW_7,
+    DUCT_MASTIC,
+    DUCT_STRAP,
+    DUCT_T_GALV_3,
+    LINESET_KIT,
+)
 from typehaus.library.electrical import ALL_ELECTRICAL_DEVICE_TYPES
 from typehaus.library.grounding import GROUNDING_DEVICE_TYPES, GROUNDING_PRODUCTS
 from typehaus.library.hardware import STRUCTURAL_HARDWARE
@@ -291,5 +302,14 @@ __all__ = [
     "GROUNDING_DEVICE_TYPES", "GROUNDING_PRODUCTS",
     "ALL_REGISTER_TYPES",
     "ALL_DUCT_PRODUCT_TYPES",
+    "DUCT_ELBOW_3",
+    "DUCT_ELBOW_4",
+    "DUCT_ELBOW_5",
+    "DUCT_ELBOW_6",
+    "DUCT_ELBOW_7",
+    "DUCT_MASTIC",
+    "DUCT_STRAP",
+    "DUCT_T_GALV_3",
+    "LINESET_KIT",
     "ALL_VENTILATION_EQUIPMENT_TYPES",
 ]
