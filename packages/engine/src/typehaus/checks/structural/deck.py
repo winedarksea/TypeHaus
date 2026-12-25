@@ -25,7 +25,7 @@ from typehaus.checks._authoring import none_found, not_applicable
 from typehaus.checks._authoring import structural_advisory as _advisory
 from typehaus.checks._authoring import unknown as _unknown
 from typehaus.checks.registry import CheckContext, Tier, check
-from typehaus.checks.soil import site_soil_bearing_psf
+from typehaus.checks.soil import plastic_soil_words, site_soil_bearing_psf
 from typehaus.checks.structural.deck_piers import footing_pier_finding
 from typehaus.checks.structural.deck_tables import (
     DECK_DEAD_LOAD_PSF,
@@ -938,10 +938,10 @@ def deck_footing_size(ctx: CheckContext) -> list[Finding]:
         return [_unknown("structural.deck_footing_size",
                          f"neither the site nor profile {ctx.profile.name} states a soil "
                          "class or bearing value, so a footing cannot be sized")]
+    plastic = plastic_soil_words(ctx.plan, ctx.profile)
     out: list[Finding] = []
     # Per post, not per deck: the beam-weighted split gives the centre pair half again the
-    # share of the corners, and one pad size for all of them would either under-size those
-    # two or over-size the other four.
+    # corners' share, so one pad size for all would be wrong for some.
     deck_share: dict[str, float] = {}
     carried: dict[str, set[str]] = {}
     for deck in decks:
@@ -996,7 +996,7 @@ def deck_footing_size(ctx: CheckContext) -> list[Finding]:
                 f"{what} {named} pad {pad.tag} bears {area_ft2:.2f} ft2, under the "
                 f"{required:.2f} ft2 IRC R507.3.1 needs for {tributary:.1f} ft2 tributary "
                 f"+ {self_ft2:.1f} ft2 of its own weight at "
-                f"{DECK_TOTAL_LOAD_PSF:.0f} psf on {soil_psf:.0f} psf soil",
+                f"{DECK_TOTAL_LOAD_PSF:.0f} psf on {soil_psf:.0f} psf soil{plastic}",
                 (pad.tag, post.tag), Result.FAIL,
                 fix_hint="widen the pad, or add a post to cut the tributary area",
             ))
@@ -1015,7 +1015,7 @@ def deck_footing_size(ctx: CheckContext) -> list[Finding]:
                 f"{what} {named} pad {pad.tag} bears {area_ft2:.2f} ft2 on "
                 f"{soil_psf:.0f} psf soil, over the {required:.2f} ft2 IRC R507.3.1 "
                 f"needs for {tributary:.1f} ft2 tributary + {self_ft2:.1f} ft2 of its "
-                f"own weight",
+                f"own weight{plastic}",
                 (pad.tag, post.tag), Result.PASS,
             ))
     return out

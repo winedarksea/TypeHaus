@@ -13,7 +13,8 @@ that builds its own profile green.
 
 from __future__ import annotations
 
-from typehaus.engineering.soil import presumptive
+from typehaus.engineering.soil import expansive_words, presumptive
+from typehaus.findings import Finding, unknown
 from typehaus.jurisdictions import JurisdictionProfile
 from typehaus.model.plan import PlanModel
 from typehaus.model.project import Site
@@ -29,6 +30,21 @@ def site_soil_class(plan: PlanModel, profile: JurisdictionProfile | None) -> str
     site = _site(plan)
     return ((site.soil_class if site is not None else None)
             or (profile.soil_class if profile is not None else None))
+
+
+def plastic_soil_words(plan: PlanModel, profile: JurisdictionProfile | None) -> str:
+    """What a bearing check adds to its reading on a highly plastic soil; else ``""``."""
+    return expansive_words(site_soil_class(plan, profile))
+
+
+def expansive_soil(plan: PlanModel, profile: JurisdictionProfile | None,
+                   check_id: str) -> list[Finding]:
+    """One UNKNOWN on a site whose soil is MH or CH: it bears, and may still move."""
+    words = plastic_soil_words(plan, profile)
+    if not words:
+        return []
+    return [unknown(check_id, f"the site's soil is {site_soil_class(plan, profile)}{words}",
+                    fix="ask the soils report; no field of the plan answers this")]
 
 
 def site_soil_basis(plan: PlanModel, profile: JurisdictionProfile | None) -> SoilBasis | None:

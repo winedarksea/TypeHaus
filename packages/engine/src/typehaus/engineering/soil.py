@@ -28,6 +28,17 @@ _IBC_1806_2_CLASS: dict[str, int] = {
     "ML": 5, "ML-CL": 5, "CL": 5, "MH": 5, "CH": 5,
 }
 
+#: The groups whose shrinking and swelling this engine reads nothing for, and says so.
+_HIGHLY_PLASTIC = frozenset({"MH", "CH"})
+EXPANSIVE_NOT_GRADED = "highly plastic soil: whether it is expansive is not graded here"
+
+
+def expansive_words(soil_class: str | None) -> str:
+    """:data:`EXPANSIVE_NOT_GRADED` to follow a bearing reading on MH or CH, else ``""``."""
+    plastic = (soil_class or "").strip().upper() in _HIGHLY_PLASTIC
+    return f"; {EXPANSIVE_NOT_GRADED}" if plastic else ""
+
+
 #: Each group in Table 1806.2's own words (MH from Table 1610.1's), for a sheet to print.
 SOIL_GROUP_WORDS: dict[str, str] = {
     "GW": "gravel", "GP": "gravel", "SW": "sand", "SP": "sand", "SM": "silty sand",
@@ -132,7 +143,7 @@ class PresumptiveSoil:
         tables = "Table 1806.2" if math.isnan(self.active_efp_psf_per_ft) else (
             "Table 1610.1 and Table 1806.2")
         return (f"IBC {tables} class {self.ibc_class} "
-                f"(presumptive, {self.soil_class})")
+                f"(presumptive, {self.soil_class}){expansive_words(self.soil_class)}")
 
     def sliding_resistance(self, dead_load: float, contact_area: float) -> float:
         """Friction, or cohesion on the area in contact up to half the dead load."""

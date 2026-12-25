@@ -14,6 +14,7 @@ from _helpers import check_context
 
 from typehaus.checks.structural.footing_size import footing_size
 from typehaus.checks.structural.footing_tables import required_footing_in
+from typehaus.engineering.soil import presumptive
 from typehaus.findings import Result
 from typehaus.model import Footing, inch
 
@@ -40,3 +41,20 @@ def test_a_strip_is_graded_against_its_row(width_in, expected):
     [found] = footing_size(check_context(plan, resolved(plan)))
     assert found.result is expected, found.message
     assert f'FT-1 is {width_in:.2f}" x 10.00"' in found.message
+
+
+@pytest.mark.parametrize("group", ["ML", "MH", "CH"])
+def test_a_highly_plastic_soil_bears_and_leaves_its_swelling_open(group):
+    footing = Footing(uid="FT00000001", tag="FT-1", under="W-1", width=inch(24), depth=inch(10))
+    said = "highly plastic soil: whether it is expansive is not graded here"
+    for elements in ((footing,), ()):   # and where no strip stands on it
+        plan = box_plan(*elements, project=box_project(ground_snow_load_psf=50,
+                                                       soil_class=group))
+        read, *open_items = footing_size(check_context(plan, resolved(plan)))
+        assert read.result is (Result.PASS if elements else Result.NOT_APPLICABLE)
+        if group == "ML":
+            assert not open_items and said not in read.message
+            continue
+        assert (said in read.message) is bool(elements)
+        assert [(f.result, said in f.message) for f in open_items] == [(Result.UNKNOWN, True)]
+    assert (said in presumptive(group, retained=False).citation) is (group != "ML")

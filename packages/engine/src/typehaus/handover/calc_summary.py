@@ -202,7 +202,8 @@ def _criteria_rows(inputs: PackageInputs) -> list[list[str]]:
         rows.append(["Ground", f"soil group {presumptive.soil_class} (presumed, not measured): "
                                + ("not a backfill, " if math.isnan(active) else
                                   f"active EFP {active:g} psf/ft, ") +
-                               f"bearing {presumptive.allowable_bearing_psf:g} psf"])
+                               f"bearing {presumptive.allowable_bearing_psf:g} psf"
+                               + soil_module.expansive_words(presumptive.soil_class)])
     mats = material_rows(inputs)
     for key, label in (("f'c", "Concrete f'c"), ("f_y", "Reinforcement f_y")):
         vals = sorted({v for p, v, *_ in mats if p.startswith(key)})
