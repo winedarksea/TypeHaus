@@ -40,6 +40,7 @@ def build_costs_payload(model: Any, house_dir: Path, *,
     The served route and the offline worker (``bootstrap.py``) both call this. A malformed
     hand-edited file raises, or with ``tolerate_bad_files`` reads as the empty state.
     """
+    from typehaus.preferences import load_preferences
     from typehaus.pricing.prices import load_prices
     from typehaus.takeoff.bom import bill_of_materials
     from typehaus.takeoff.product_labels import product_labels
@@ -53,11 +54,17 @@ def build_costs_payload(model: Any, house_dir: Path, *,
         if not tolerate_bad_files:
             raise CostsRequestError(str(exc)) from exc
         prices, state = None, CostsState()
+    try:
+        preferences = load_preferences(house_dir)
+    except ValueError as exc:
+        if not tolerate_bad_files:
+            raise CostsRequestError(str(exc)) from exc
+        preferences = None
     # Cast rather than index straight into the payload: `build_space_summary` is typed as a
     # plain JSON dict, so its "overall" block reads as `object` under mypy --strict.
     summary = cast("dict[str, float]", build_space_summary(model)["overall"])
     areas = {"conditioned": summary["conditioned_sf"], "gross": summary["gross_sf"]}
-    return costs_payload(bill_of_materials(model), prices, state, areas,
+    return costs_payload(bill_of_materials(model, preferences=preferences), prices, state, areas,
                          product_labels(model.plan), level_index(model))
 
 

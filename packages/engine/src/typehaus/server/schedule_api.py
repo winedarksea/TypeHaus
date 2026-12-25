@@ -64,7 +64,7 @@ def _board(model: Any, house_dir: Path, findings: list[Any],
         profile = resolve_profile(preferences)  # an unknown jurisdiction is the house's input
     except ValueError as exc:
         raise ScheduleRequestError(str(exc)) from exc
-    bom = bill_of_materials(model)
+    bom = bill_of_materials(model, preferences=preferences)
     estimate = priced_estimate(bom, model, prices)
     items = build_work_items(model, bom, estimate, costs)
     board = make_ready(model, items, tasks, inspections, profile, list(findings), costs,
