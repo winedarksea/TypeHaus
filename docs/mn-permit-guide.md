@@ -6,7 +6,7 @@ exit code when a line that gates the print has a failure or an unknown result. `
 the same gate before it writes the PDF or DXF sheets.
 
 What the profile covers, section by section, and what it leaves out within plumbing, electrical
-and energy, is its `coverage_statement`, in
+and energy, is its `coverage_statement`: `haus permit-check <house> --coverage` prints it, from
 `packages/engine/src/typehaus/jurisdictions/minnesota/coverage.py`. The checklist lines are the
 `permit_items_*.py` files beside it. Read those rather than a list here: they are what runs.
 

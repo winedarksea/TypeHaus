@@ -294,6 +294,9 @@ def permit_check(
         False, "--sealed",
         help="Gate on the FINAL state instead of the draft one: every engineered item must "
              "also carry a professional seal that still matches the model."),
+    coverage: bool = typer.Option(
+        False, "--coverage",
+        help="Print what the place's rules cover and leave out, and stop."),
 ) -> None:
     """Gate the declared M3 permit subset; unknowns and failures stop printing."""
     import json
@@ -303,6 +306,10 @@ def permit_check(
     from typehaus.source import load_plan
 
     d = _resolve_house(house)
+    if coverage:
+        place = resolve_profile(load_preferences(d), profile)
+        console.print(f"{place.name}: {place.coverage_statement}", markup=False)
+        raise typer.Exit(0)
     loaded = load_plan(d)
     if loaded.plan is None:
         _print_findings(loaded.findings)
@@ -381,6 +388,7 @@ def permit_check(
             f"Checked against a declared subset of {jurisdiction.edition} only; local amendments, "
             "engineering, MEP, and energy review remain external."
         )
+        console.print("What that subset covers and leaves out: `haus permit-check --coverage`.")
     if sealed and not checklist.sealed:
         console.print(
             f"[red]--sealed: {len(checklist.unsealed)} engineered item(s) carry no fresh "
