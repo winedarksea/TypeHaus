@@ -48,7 +48,7 @@ def _context(objects, ducts=(), openings=(), extra_appliance_types=()):
                                  _luminaire("PANEL", LuminaireForm.PANEL)),
         furniture_types=(SimpleNamespace(tag="CASE", storage=True, work_surface=None),
                          SimpleNamespace(tag="BED", storage=False, work_surface=None)),
-        appliance_types=tuple(extra_appliance_types),
+        fixture_types=(), appliance_types=tuple(extra_appliance_types),
         door_types=(SimpleNamespace(tag="DT-OH", operation=DoorOperation.OVERHEAD),))
     room = SimpleNamespace(tag="RM", storey="main", clear_face=(), axis_face=ROOM_RING)
     plan = SimpleNamespace(library=types, storeys=())
