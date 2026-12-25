@@ -3225,7 +3225,7 @@ corner delivery FT-SG-S: (78,174 − its own friction 61,184) / 25 = 680 plf ove
 
 ### 15e. Staged backfill on the body
 
-**The rule is 3'-0" since 2026-11-24** (`retaining_system_staged.RULE_FT`, AN-SG-BACKFILL;
+**The rule is 3'-0" since 2026-11-24** (`preferences.toml [structural] retaining_backfill_step_ft`, AN-SG-BACKFILL;
 §15n). Each side is stepped 2" down from its full H = 10.1198'. The search runs earth only,
 with W1/E1 empty (concrete only), at 110 pcf and mu 0.43, on the current body (FT-SG-S +6").
 
@@ -3643,7 +3643,7 @@ joint      As = 3.06 + 16 x 0.20 = 6.26 in²;  338,040                -> 0.191  
 `bed_friction_max` stays **1.00**. The row would now allow a report friction of about 3.6
 before it reached 1.0 (μ x 129,306 / 2 = 237,600 at μ 3.67). The owner kept 1.00 (2026-11-25): no report will return more for concrete on #57 stone, and nothing is graded on it.
 
-**2. The backfill rule is 3'-0".** `retaining_system_staged.RULE_FT = 3.0`. The search steps
+**2. The backfill rule is 3'-0".** `preferences.toml [structural] retaining_backfill_step_ft = 3.0`. The search steps
 each side 2" down from full height, so a whole-foot difference lies on the grid.
 AN-SG-BACKFILL prints four 8" lifts (2'-8") in turn, W2 then S then E2, which leaves a 4"
 allowance inside the graded 3'-0". §15e's table carries the rule set.

@@ -241,6 +241,16 @@ class StructuralPreferences:
     #: Why this house's decks carry no snow load (``engineering/deck_snow.py``). No snow load
     #: path is built into a deck member, so snow over the 40 psf live load needs this.
     deck_snow_excluded: str | None = None
+    #: A closed loop of retaining walls: the most one retained side may stand above another
+    #: while it is backfilled, ft (``engineering/retaining_system_staged.py``).
+    retaining_backfill_step_ft: float | None = None
+    #: The buried lean-concrete wall built if the soil report falls short: width and f'c.
+    #: Both or neither; without them no fallback is graded.
+    retaining_lean_wall_width_in: float | None = None
+    retaining_lean_wall_fc_psi: float | None = None
+    #: Why ground snow and perched water on the retained soil are not concurrent. Unstated,
+    #: the two are graded together.
+    retaining_perched_snow_excluded: str | None = None
     #: Why an angle installed heel-vertical may be read at its catalog F1 along the wall, a
     #: direction the catalog does not show on that grain (``engineering/deck_tie.py``).
     vertical_heel_tie_accepted: str | None = None

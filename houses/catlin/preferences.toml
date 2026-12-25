@@ -95,6 +95,14 @@ vertical_heel_tie_accepted = """Owner (2026-11-23): the HL43 catalog values may 
   grain, and that bearing may be materially lower than the row. Nothing is credited across the \
   wall: that direction is a tension tie's (north_entry_piers.md §10p)."""
 
+# The sunken court while it is backfilled: no retained side more than 3'-0" above another (free
+# body §15e). AN-SG-BACKFILL prints four 8" lifts, 2'-8", inside it: change the two together.
+retaining_backfill_step_ft = 3.0
+# The buried lean wall built if the site report falls short of the specified soil (§15h).
+retaining_lean_wall_width_in = 12.0
+retaining_lean_wall_fc_psi = 2500.0
+retaining_perched_snow_excluded = "Owner basis (2026-11-23; court free body note §15k)."
+
 # ** THE BALCONY'S PLANTERS (owner, 2026-11-22 decision 6). ** Over the two beam lines ONLY,
 # each on a dimensioned support bearing directly on the beam (a continuous 3 1/2" treated
 # sleeper through the plank's blocking pocket between joists), so no planter weight enters
@@ -254,6 +262,28 @@ statement = """The landing's ties are exposed to weather and graded WET by one e
 reopens_if = """the maker publishing a wet row, or a part's service condition authored dry with a \
   basis"""
 reference = "owner decision 17 (landing tie wet throughout); canopy exposure rule"
+
+[[stated_basis]]
+applies_to = ["retaining_system"]
+subject = "backfill sequence the court and the soil's strut rely on"
+statement = """(a) W-SG-W2, W-SG-S and W-SG-E2 are backfilled together, one 8 in lift at a time \
+  in turn: no one of the three stands more than four lifts (2 ft 8 in) above any other at any \
+  time; the staged row grades 3 ft 0 in. (b) W-SG-W1 and W-SG-E1 are not backfilled until the \
+  porch beams brace their tops (IRC R404.1.7); the porch joists are the soil's strut between \
+  them, so every joist end bears tight on its ledger face (any gap shimmed in the hanger seat), \
+  and W1 and E1 are then backfilled together, neither more than 2 ft 0 in above the other. (c) \
+  No backfill before the first placement has cured and the strut is in."""
+reopens_if = """a one-sided or out-of-sequence backfill would load the far stem through the strut \
+  and is outside this design"""
+reference = "drawing note AN-SG-BACKFILL; court free body note §13, §15e"
+
+[[stated_basis]]
+applies_to = ["retaining_system"]
+subject = "frost thrust and thermal ratcheting on the court's walls"
+statement = """Lateral frost thrust in the top 42 in of retained fill, and seasonal thermal \
+  ratcheting under the sustained thrust, are not graded, by the owner's decision."""
+reopens_if = "the owner re-opening the basis"
+reference = "court free body note §15k"
 
 [plumbing]
 drain_stack_required_structure_in = 5.5

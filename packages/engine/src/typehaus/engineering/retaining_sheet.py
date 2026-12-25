@@ -106,15 +106,13 @@ WALL_NOT_COVERED = (
 )
 
 SYSTEM_NOT_COVERED = (
-    NotCovered("ground snow together with perched water",
-               "taken as not concurrent by the owner's stated basis; each is graded alone",
-               _OWNER, "the owner re-opening the basis"),
     NotCovered("lateral frost thrust in the retained fill above the frost depth",
-               "not covered (owner's stated basis)", _OWNER,
-               "the owner re-opening the basis"),
+               "no row grades it", _SEAL,
+               "accepting the drained, granular backfill as drawn, or the house's stated basis "
+               "(section 6)"),
     NotCovered("seasonal thermal ratcheting under the sustained thrust",
-               "not covered (owner's stated basis)", _OWNER,
-               "the owner re-opening the basis"),
+               "no row grades it", _SEAL,
+               "accepting the walls without it, or the house's stated basis (section 6)"),
     NotCovered("retained water to the terrace with the court empty",
                "reported in the assumptions and not graded: the court's drain and overflow "
                "are taken to work",
@@ -124,8 +122,14 @@ SYSTEM_NOT_COVERED = (
                "plate, with no standing water or seepage 48 h after rain, checked by "
                "visual-manual classification",
                "the owner (checks at excavation)",
-               "that check; a clay or silt bottom builds the lean-wall fallback"),
+               "that check; a clay or silt bottom re-opens the sliding rows"),
 )
+
+#: On a record whose house states the two are not concurrent.
+SNOW_AND_WATER_EXCLUDED = NotCovered(
+    "ground snow together with perched water",
+    "taken as not concurrent by the owner's stated basis; each is graded alone",
+    _OWNER, "the owner re-opening the basis")
 
 
 def spliced_not_covered(tags: Iterable[str]) -> tuple[NotCovered, ...]:

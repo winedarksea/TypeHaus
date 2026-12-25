@@ -45,7 +45,7 @@ If the owner wants zero material, the 3'-0" rule alone meets the 1.65 target, wi
 ## Lever 1: a tighter backfill rule (no material)
 
 The engine grades the drawn rule as a fraction of H on a grid of twelfths. This branch adds
-`retaining_system_staged.RULE_FT`, which states the rule in feet on a 2" grid. It is off by
+`retaining_backfill_step_ft` (`preferences.toml`), which states the rule in feet on a 2" grid. It is off by
 default, so the record still reads 1.529. To reproduce, run
 `.venv/bin/python houses/catlin/notes/court_sliding_levers_study/scratch/staged_ft.py 4 3 2`.
 
@@ -347,7 +347,7 @@ only the staged row, which the free rule already fixes.
 **What the owner would draw for it.**
 - AN-SG-BACKFILL reads: "no side more than four 8" lifts (2'-8") above another, filled W2, S, E2
   in turn".
-- `RULE_FT = 3.0` in the engine, so the record grades the drawn rule.
+- `retaining_backfill_step_ft = 3.0` in `preferences.toml`, so the record grades the drawn rule.
 - `south_heel_extension_in = 6` and `heel_top_spacing_in = 9` on FT-SG-S.
 - The free body note §15e/§15h and `test_retaining_court`'s staged pins re-worked.
 
@@ -356,7 +356,7 @@ Winter tension needs nothing.
 ## Reproducing
 
 The study's scratch scripts stay on branch `study-sliding`
-(`houses/catlin/notes/court_sliding_levers_study/scratch/`). `RULE_FT` and the heel parameters
+(`houses/catlin/notes/court_sliding_levers_study/scratch/`). The rule and the heel parameters
 they drive are on main; the `sliding-*` variants in `variants.toml` reproduce levers 2 and 3
 on top of the drawn heel.
 

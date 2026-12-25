@@ -26,6 +26,7 @@ from dataclasses import dataclass
 
 from typehaus.engineering import owner_bases
 from typehaus.engineering import retaining_system_working as W
+from typehaus.engineering.house_bases import structural_input
 from typehaus.engineering.item import LimitState, Quantity, StatedBasis
 from typehaus.engineering.retaining_basis import REQUIRED_FS
 from typehaus.engineering.retaining_system_body import (
@@ -55,10 +56,6 @@ class Case:
     graded: bool
 
 
-#: Cases the owner has excluded by a stated basis: printed once (section 6 of the sheet,
-#: ``owner_bases.snow_not_with_perched_water``), never graded.
-OWNER_BASIS = ("perched snow",)
-
 CASES = (
     Case("dry", "sliding, dry", "footing", True),
     Case("perched", "sliding, perched at H/2", "footing", True),
@@ -67,9 +64,9 @@ CASES = (
     Case("snow", "sliding, ground snow on the terrace", "footing", True),
     Case("wind", "sliding, dry with the structure's wind on the court (D + H + 0.6W)",
          "footing", True),
-    # Owner's stated basis (2026-11-23): full ground snow and perched water at H/2 are not
-    # concurrent. The combination is printed once, never graded (free body §15k).
-    Case("perched snow", "sliding, perched at H/2 under snowmelt", "footing", False),
+    # Graded unless the house states why the two are not concurrent; then its FS is printed
+    # once, in that basis (``owner_bases.snow_not_with_perched_water``).
+    Case("perched snow", "sliding, perched at H/2 under snowmelt", "footing", True),
     Case("flooded court", "sliding, court flooded to its lowest threshold", "footing", True),
     Case("deep dry", "deep plane, dry", "deep", False),
     Case("deep, soakaway full", "deep plane, soakaway full to its lip", "deep", True),
@@ -206,6 +203,8 @@ def grade(ctx, ref: str, walls: list, built_by_pcf: dict, soil) -> tuple[Graded 
     mobilised: dict[float, tuple[float, float]] = {}
     restraint: dict[float, tuple] = {}
     upper = restraint_friction(ctx, soil)
+    snow_excluded = structural_input(ctx, "retaining_perched_snow_excluded")
+    excluded = ("perched snow",) if snow_excluded else ()
     tables = []
     for pcf, built in built_by_pcf.items():
         members = members_for(ctx, walls, built, soil, pcf)
@@ -226,7 +225,8 @@ def grade(ctx, ref: str, walls: list, built_by_pcf: dict, soil) -> tuple[Graded 
                           {**house_parts, "mu": upper, "weight": house})
         bare = dataclasses.replace(body, pushes=tuple(
             dataclasses.replace(p, lateral_plf=0.0) for p in body.pushes))
-        service = [levels[k] for k in ("dry", "perched", "flooded court") if k in levels]
+        service = [levels[k] for k in ("dry", "perched", "perched snow", "flooded court")
+                   if k in levels and k not in excluded]
         mobilised[pcf] = (1.0 / bare.fs(DRY) if bare.fs(DRY) else 0.0,
                           max(1.0 / body.fs(w) for w in service))
         for case in CASES:
@@ -244,7 +244,9 @@ def grade(ctx, ref: str, walls: list, built_by_pcf: dict, soil) -> tuple[Graded 
             continue
         value, pcf, on, water = min(fs[case.key], key=lambda r: (r[0], r[1]))
         how = _how(case, on, water, pcf)
-        if case.graded:
+        if case.key in excluded:
+            bases.append(owner_bases.snow_not_with_perched_water(value, pcf, str(snow_excluded)))
+        elif case.graded:
             combo, letters = W.COMBINATIONS[case.key]
             states.append(LimitState(case.label, REQUIRED_FS, value, "", how,
                                      is_safety_factor=True, combination=combo,
@@ -256,9 +258,6 @@ def grade(ctx, ref: str, walls: list, built_by_pcf: dict, soil) -> tuple[Graded 
                     f"against {REQUIRED_FS:.2f} at {pcf:.0f} pcf (more resistance, a key, or "
                     f"an owner-accepted basis)")))
         else:
-            if case.key in OWNER_BASIS:
-                bases.append(owner_bases.snow_not_with_perched_water(value, pcf))
-                continue
             notes.append(f"REPORTED, not graded — {case.label}: FS {value:.2f} at "
                          f"{pcf:.0f} pcf. {how}")
     body110 = fs["dry"][0][2]
@@ -367,5 +366,6 @@ def soil_stated_basis(ctx, soil) -> StatedBasis | None:  # type: ignore[no-untyp
     params = getattr(site, "specified_soil", None)
     if design_friction(ctx, soil)[2] != "specified" or params is None:
         return None
-    return owner_bases.specified_court_soil(
-        params.bed_friction, params.bed_friction_max, params.native_phi_deg)
+    from typehaus.engineering.retaining_system_fallback import lean_wall
+
+    return owner_bases.specified_court_soil(params, lean_wall=lean_wall(ctx)[0] is not None)

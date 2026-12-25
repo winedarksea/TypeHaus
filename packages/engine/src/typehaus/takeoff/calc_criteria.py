@@ -40,7 +40,7 @@ def _criteria(inputs: PackageInputs) -> str:
         gravity_block(inputs),
         seismic_text(inputs),
         heading("4. Ground", 2),
-        _soil_block(soil_module, site),
+        _soil_block(inputs, soil_module, site),
         heading("5. Materials", 2),
         materials_block(inputs),
         heading("6. Codes and standards, by kind", 2),
@@ -250,7 +250,7 @@ def _snow_block(site: Any, inputs: PackageInputs) -> str:
     return body + ("\n\n" + deck if deck else "")
 
 
-def _soil_block(soil_module: Any, site: Any) -> str:
+def _soil_block(inputs: PackageInputs, soil_module: Any, site: Any) -> str:
     soil_class = getattr(site, "soil_class", None) if site is not None else None
     basis = getattr(site, "soil_basis", None) if site is not None else None
     presumptive = soil_module.presumptive(soil_class, basis=basis)
@@ -288,11 +288,13 @@ def _soil_block(soil_module: Any, site: Any) -> str:
           "`Site.soil_basis` states none, so the class is taken as presumed")],
     ]
     return (table(["Quantity", "Value", "Unit", "Source"], rows) + "\n\n"
-            + soil_module.soil_provenance_note(presumptive) + _court_soil(site))
+            + soil_module.soil_provenance_note(presumptive) + _court_soil(inputs, site))
 
 
-def _court_soil(site: Any) -> str:
+def _court_soil(inputs: PackageInputs, site: Any) -> str:
     """The soil parameters a retaining court is closed on, and whether a report confirms them."""
+    from typehaus.engineering.retaining_system_fallback import lean_wall
+
     specified = getattr(site, "specified_soil", None)
     confirmed = getattr(site, "confirmed_soil", None)
     if specified is None and confirmed is None:
@@ -322,10 +324,11 @@ def _court_soil(site: Any) -> str:
                  f"degrees.")
     else:
         text += " **Status: NOT YET CONFIRMED** — no site report is entered."
-    text += (f" Where the report is short of either value, or the bed bottom is clay or silt at "
-             f"the excavation check (ASTM D2488), the printed fallback detail ({source}) is "
-             f"built. Elsewhere the IBC Table 1806.2 presumptions still apply.")
-    return text
+    if lean_wall(inputs)[0] is not None:
+        text += (f" Where the report is short of either value, or the bed bottom is clay or silt "
+                 f"at the excavation check (ASTM D2488), the printed fallback detail ({source}) "
+                 f"is built.")
+    return text + " Elsewhere the IBC Table 1806.2 presumptions still apply."
 
 
 def _service_block(inputs: PackageInputs) -> str:
