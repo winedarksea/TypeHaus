@@ -11,7 +11,8 @@ RESOLVE_IDS = frozenset("""
     integrity.beam_nodes integrity.blind_opening_depth integrity.box_standard
     integrity.ceiling_mount integrity.conduit_run_path integrity.connector_roof_mount
     integrity.construction_rule integrity.countertop_cutout integrity.countertop_ref
-    integrity.countertop_run integrity.device_plate integrity.door_swing_conflict
+    integrity.countertop_run integrity.device_plate integrity.diaphragm_joint
+    integrity.door_swing_conflict
     integrity.drain_cleanout integrity.drain_column integrity.drywall_standard
     integrity.drywell_dimensions integrity.duct_adjustable_elbows integrity.duct_run_elevations
     integrity.duct_run_path integrity.duct_run_section integrity.duct_run_slope

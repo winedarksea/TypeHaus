@@ -167,7 +167,7 @@ def resolve(plan: PlanModel) -> tuple[ResolvedModel, list[Finding]]:
         findings.extend(resolve_columns_and_beams(model))
         from typehaus.resolve.framing.roof_diaphragm import frame_diaphragm_attachments
 
-        frame_diaphragm_attachments(model)
+        findings.extend(frame_diaphragm_attachments(model))
     with _stage("floors"):
         findings.extend(resolve_floors(model))
     with _stage("mep"):

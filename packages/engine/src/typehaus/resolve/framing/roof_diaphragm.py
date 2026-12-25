@@ -2,6 +2,7 @@
 
 from dataclasses import replace
 
+from typehaus.findings import Finding, Result, Severity
 from typehaus.model import Roof
 from typehaus.resolve.framing.profiles import cross_section
 from typehaus.resolve.geometry_members import member_box
@@ -101,8 +102,22 @@ def _within(station, extents):
                for centre, half in extents)
 
 
-def frame_diaphragm_attachments(model: ResolvedModel) -> None:
+def _joint(faces, receiving, axis):
+    """Where two roofs' trusses face each other: ``(joint bay, the receiver's first bay or
+    None, side names)`` with the delivering roof's side first; None where they overlap."""
+    names = ("west", "east") if axis == 0 else ("south", "north")
+    if receiving[0][0] > faces[-1][1]:
+        first = (receiving[0][1], receiving[1][0]) if len(receiving) >= 2 else None
+        return (faces[-1][1], receiving[0][0]), first, names
+    if receiving[-1][1] < faces[0][0]:
+        first = (receiving[-2][1], receiving[-1][0]) if len(receiving) >= 2 else None
+        return (receiving[-1][1], faces[0][0]), first, names[::-1]
+    return None
+
+
+def frame_diaphragm_attachments(model: ResolvedModel) -> list[Finding]:
     """A second pass: the receiving roof's trusses must already be framed."""
+    findings: list[Finding] = []
     additions = {roof.uid: [] for roof in model.roofs}
     for roof in model.roofs:
         element = model.plan.by_tag(roof.tag)
@@ -118,14 +133,22 @@ def frame_diaphragm_attachments(model: ResolvedModel) -> None:
         receiver = next((r for r in model.roofs if delivery and r.tag == delivery.roof), None)
         receiving_faces = truss_faces(receiver) if receiver else []
         bays = [(roof, a[1], b[0]) for a, b in zip(faces, faces[1:], strict=False)]
-        if delivery and receiving_faces and receiving_faces[0][0] > faces[-1][1]:
-            bays.append((roof, faces[-1][1], receiving_faces[0][0]))
-        recipe = delivery.joint_nailing if delivery else None
+        joint = _joint(faces, receiving_faces, axis) if receiving_faces else None
+        if receiving_faces and joint is None:
+            findings.append(Finding(
+                severity=Severity.ERROR, check_id="integrity.diaphragm_joint",
+                message=f"{roof.tag} delivers its diaphragm to {receiver.tag}, but their "
+                        "trusses overlap along the ridge, so there is no joint between the two "
+                        "decks to block and nail",
+                element_tags=(roof.tag, receiver.tag), result=Result.FAIL))
+        joint_bay, first_bay, sides = joint or (None, None, None)
+        if joint_bay:
+            bays.append((roof, *joint_bay))
+        recipe = delivery.joint_nailing if joint_bay else None
         # A continuous deck runs its first sheet course into the receiver's first bay, so
         # those sheet edges need the same backing there.
-        receiver_bay = ((receiver, receiving_faces[0][1], receiving_faces[1][0])
-                        if recipe and recipe.continuous_deck and len(receiving_faces) >= 2
-                        else None)
+        receiver_bay = ((receiver, *first_bay)
+                        if recipe and recipe.continuous_deck and first_bay else None)
         extents = _collector_blocks(model, roof, spec, axis,
                                     [(lo, hi) for _host, lo, hi in bays], additions)
         joints = ([(tag, connector.position.xy_m[span_axis])
@@ -162,15 +185,14 @@ def frame_diaphragm_attachments(model: ResolvedModel) -> None:
                         connection=PANEL_EDGE_BLOCK_CONNECTION)
                     if member:
                         additions[host.uid].append(member)
-        if not (recipe and receiver and len(receiving_faces) >= 2):
+        if not (recipe and first_bay):
             continue
         for tag, station in joints:
             for host, lo, hi, side in (
-                (roof, faces[-1][1], receiving_faces[0][0], "south"),
-                (receiver, receiving_faces[0][1], receiving_faces[1][0], "north"),
+                (roof, *joint_bay, sides[0]), (receiver, *first_bay, sides[1]),
             ):
                 # The end straps nail into the collector blocks they land on.
-                if side == "south" and _within(station, extents):
+                if host is roof and _within(station, extents):
                     continue
                 member = deck_block(host, f"joint-nailer-{tag}-{side}", recipe.stock,
                                     recipe.material, *_run(axis, station, lo, hi),
@@ -178,3 +200,4 @@ def frame_diaphragm_attachments(model: ResolvedModel) -> None:
                 if member:
                     additions[host.uid].append(member)
     model.roofs = [replace(r, members=(*r.members, *additions[r.uid])) for r in model.roofs]
+    return findings

@@ -1,6 +1,7 @@
 """The declared connections require real wood at both nail groups and at every plate."""
 
 from dataclasses import replace
+from types import SimpleNamespace
 
 import pytest
 
@@ -11,6 +12,7 @@ from typehaus.emit.draw.roof_framing_notes import roof_framing_notes
 from typehaus.emit.draw.roof_framing_schedule import build_roof_framing_schedule
 from typehaus.engineering.nail_yield import nail_single_shear_lb
 from typehaus.quantities import M_PER_IN
+from typehaus.resolve.framing.roof_diaphragm import frame_diaphragm_attachments
 from typehaus.resolve.geometry_ir import GSweep
 from typehaus.resolve.geometry_members import member_solid
 from typehaus.resolve.roof_geometry import roof_height_at, roof_slope_factor
@@ -217,3 +219,45 @@ def test_roof_sheets_separate_stock_sizes_and_print_both_attachments(catlin_mode
     both = roof_framing_notes(catlin_model_ro,
                               roof_frame(catlin_model_ro, ["RF-BW-CANOPY", "RF-GARAGE"]))
     assert sum(note.startswith("Joint between") for note in both) == 1
+
+
+def _framed_again(model, *, turned: bool, shift_m: float = 0.0):
+    """The canopy and the garage stripped of blocking and framed anew: as built, or mirrored so
+    the garage lies on the canopy's low side. ``shift_m`` slides the garage's trusses."""
+    def y(value):
+        return -value if turned else value
+
+    def by_tag(tag):
+        found = model.plan.by_tag(tag)
+        if getattr(found, "position", None) is None:
+            return found
+        x_m, y_m = found.position.xy_m
+        return SimpleNamespace(position=SimpleNamespace(xy_m=(x_m, y(y_m))))
+
+    roofs = [replace(r, members=tuple(
+        replace(m, **{end: (getattr(m, end)[0], y(getattr(m, end)[1] + (
+            shift_m if r.tag == "RF-GARAGE" else 0.0))) for end in ("p0", "p1")})
+        for m in r.members if m.category == "roof_truss"))
+        for r in model.roofs if r.tag in ("RF-BW-CANOPY", "RF-GARAGE")]
+    again = SimpleNamespace(roofs=roofs, solids=model.solids, plan=SimpleNamespace(by_tag=by_tag))
+    findings = frame_diaphragm_attachments(again)
+    return findings, {r.tag: [m for m in r.members if m.category == "blocking"]
+                      for r in again.roofs}
+
+
+def test_a_receiver_on_the_low_side_is_framed_as_the_mirror_of_one_on_the_high_side(
+        catlin_model_ro):
+    built, turned = (_framed_again(catlin_model_ro, turned=t) for t in (False, True))
+    assert not built[0] and not turned[0]
+    for tag, blocks in turned[1].items():
+        assert max(b.length_m for b in blocks) < 24 * M_PER_IN
+        assert sorted((b.connection, round(b.p0[0], 6), round(b.length_m, 6)) for b in blocks) == \
+            sorted((b.connection, round(b.p0[0], 6), round(b.length_m, 6)) for b in built[1][tag])
+    assert any(b.child_key.endswith("JOINT-6-north") for b in turned[1]["RF-BW-CANOPY"])
+    assert any(b.child_key.endswith("JOINT-6-south") for b in turned[1]["RF-GARAGE"])
+
+
+def test_two_roofs_whose_trusses_overlap_have_no_joint_and_say_so(catlin_model_ro):
+    findings, blocks = _framed_again(catlin_model_ro, turned=False, shift_m=-1.0)
+    assert [f.check_id for f in findings] == ["integrity.diaphragm_joint"]
+    assert not [b for found in blocks.values() for b in found if "joint-nailer" in b.child_key]
