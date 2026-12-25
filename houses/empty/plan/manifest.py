@@ -31,6 +31,7 @@ from typehaus.library import (
 )
 from typehaus.library.lighting import LUMINAIRE_CLASSES
 from typehaus.library.track_lighting import MAGNETIC_TRACK_PRODUCTS, STANDARD_TRACK_PRODUCTS
+from typehaus.library.transitions import GENERIC_TRANSITIONS
 
 from plan import assemblies, placeables, site
 from plan.storeys import main
@@ -43,8 +44,8 @@ PROJECT_UUID = uuid.UUID("6f6e0000-0000-4000-8000-000000000002")
 
 # The library's stock types, for the editor's Place, Door and Window tools. A panelboard is the
 # house's own choice: add the one it installs from ``typehaus.library.electrical.PANEL_TYPES``.
-# ``typehaus.library.transitions.GENERIC_TRANSITIONS`` (joint details) FAIL until the house has
-# the joints they name: add ``transitions=GENERIC_TRANSITIONS`` once the shell is drawn.
+# ``GENERIC_TRANSITIONS`` are the joint details between library assemblies; an assembly of the
+# house's own needs its own rows ahead of them.
 _library = Library(
     materials=(*assemblies.MATERIALS, *PLANT_MATERIALS),
     assemblies=tuple(assemblies.ASSEMBLIES),
@@ -62,6 +63,7 @@ _library = Library(
     register_types=ALL_REGISTER_TYPES,
     duct_product_types=ALL_DUCT_PRODUCT_TYPES,
     plant_types=PLANT_TYPES,
+    transitions=GENERIC_TRANSITIONS,
 )
 
 _project = Project(

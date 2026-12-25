@@ -78,7 +78,8 @@ def transition_shadowed(ctx: CheckContext) -> list[Finding]:
     """A Transition that is first match for no derived key. Starred, it is a submittal
     sheet that silently never prints (ERROR). Unstarred and shadowed, its overlay and
     continuity never apply (warning). Unstarred and matching nothing, it is a binding held
-    for a condition this house does not have: harmless, so silent."""
+    for a condition this house does not have: harmless, so silent. A shared catalog's row is
+    silent too, starred or not, unless another catalog row is what shadows it."""
     transitions = tuple(ctx.plan.library.transitions)
     keys = sorted(_detail_keys(ctx))
     winner = {key: first_match(transitions, key) for key in keys}
@@ -86,6 +87,8 @@ def transition_shadowed(ctx: CheckContext) -> list[Finding]:
     for tr in transitions:
         reached = [key for key in keys if matches(tr.condition_pattern, key)]
         if any(winner[key] is tr for key in reached):
+            continue
+        if tr.catalog and not any(winner[key].catalog for key in reached):
             continue
         if reached:
             by = sorted({winner[key].tag for key in reached})

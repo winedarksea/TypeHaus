@@ -43,9 +43,7 @@ _library = Library(
     furniture_types=lib.STARTER_FURNITURE_TYPES,
     products=(*lib.STARTER_FURNITURE_PRODUCTS, lib.TREX_ENHANCE_BASICS_PRODUCT),
     circuits=_CIRCUITS,
-    # Only the patterns this house can match (no rim band, no opening in a foundation wall).
-    transitions=tuple(t for t in GENERIC_TRANSITIONS if t.tag not in
-                      ("TR-GEN-FOUNDATION", "TR-GEN-FOUNDATION-OPENING", "TR-GEN-RIM-BAND")),
+    transitions=GENERIC_TRANSITIONS,
 )
 
 _project = Project(

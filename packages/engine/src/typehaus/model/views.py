@@ -104,6 +104,9 @@ class Transition(Element):
     # primary export may leave them out. Orthogonal to ``suppress`` — suppress is "no
     # sheet at all, on the record", star is "this sheet is one a builder actually needs".
     star: bool = False
+    # A row of a shared catalog: it is held for a joint the house may not have, or bind itself,
+    # so one that binds nothing is no mistake (``integrity.transition_shadowed``).
+    catalog: bool = False
     # One pattern usually spans many condition keys, and curation is rarely uniform across
     # them: the rim band at an exterior wall is a sheet a framer opens, the same band over
     # an interior bearing partition is not. These two lists override ``star`` for the exact

@@ -1,0 +1,56 @@
+"""``GENERIC_TRANSITIONS`` binds every joint between library assemblies, and faults no other."""
+
+from __future__ import annotations
+
+from types import SimpleNamespace
+
+import pytest
+from _box_plan import box_library, box_plan, box_roof, box_shell, box_storey, resolved
+
+from typehaus import library as lib
+from typehaus.checks.integrity.transition_binding import condition_coverage, transition_shadowed
+from typehaus.emit.draw.details import build_detail, derive_detail_slices
+from typehaus.findings import Result
+from typehaus.library.transitions import GENERIC_TRANSITIONS
+from typehaus.model import FoundationWall, Transition, Window, WindowType, from_node, ft
+
+
+def _context(wall, stem, *transitions):
+    """A roofed box of ``wall`` with a window, on a crawl storey of ``stem``."""
+    library = box_library(
+        materials=lib.ALL_MATERIALS, assemblies=(wall, stem, lib.HOUSE_ROOF),
+        construction_rules=lib.GENERIC_CONSTRUCTION_RULES,
+        window_types=(WindowType(tag="WT", width=ft(3), height=ft(4)),),
+        transitions=(*transitions, *GENERIC_TRANSITIONS))
+    nodes, walls = box_shell(prefix="F", key="f", wall_type=FoundationWall, assembly=stem.tag,
+                             top_elevation=ft(0), bottom_elevation=ft(-4))
+    window = Window(uid="WN00000001", tag="WN-1", host="W-1", type_ref="WT",
+                    position=from_node("N-1", ft(8)), sill_height=ft(3))
+    plan = box_plan(window, box_roof(assembly="HOUSE_ROOF"), library=library, assembly=wall.tag)
+    plan = plan.model_copy(update={"storeys": (box_storey("crawl", ft(-4)), *plan.storeys)})
+    plan = plan.with_elements("crawl", (*nodes, *walls))
+    return SimpleNamespace(model=resolved(plan), plan=plan)
+
+
+def _findings(ctx):
+    assert ctx.model.conditions
+    return condition_coverage(ctx) + transition_shadowed(ctx)
+
+
+@pytest.mark.parametrize("wall, stem", (
+    (lib.HOUSE_WALL_2X6_WITH_ZIPR, lib.FOUNDATION_WALL_CMU_8),
+    (lib.DORMER_WALL_2X4_ZIP_VINYL, lib.GARAGE_ICF),
+    (lib.GARAGE_ICF, lib.FOUNDATION_WALL_8_INT),
+), ids=("house on block", "garage on ICF", "ICF garage"))
+def test_library_walls_need_no_transition_of_the_house(wall, stem):
+    ctx = _context(wall, stem)
+    assert [(f.result, f.message) for f in _findings(ctx) if f.result is not Result.PASS] == []
+    details = derive_detail_slices(ctx.model)
+    assert details and all(build_detail(ctx.model, detail)[0].nodes for detail in details)
+
+
+def test_a_house_row_ahead_of_the_catalog_is_no_mistake():
+    own = Transition(uid="TESTTR00001", tag="TR-OWN", star=True, overlay="window-head-jamb-sill",
+                     condition_pattern="opening_perimeter:HOUSE_WALL_2X6_WITH_ZIPR")
+    found = _findings(_context(lib.HOUSE_WALL_2X6_WITH_ZIPR, lib.FOUNDATION_WALL_CMU_8, own))
+    assert [f.result for f in found] == [Result.PASS]

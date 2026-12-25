@@ -4,7 +4,8 @@ Opt-in. A house built from the library's ``HOUSE_WALL_*`` / ``FOUNDATION_WALL_*`
 / roof assemblies adds ``GENERIC_TRANSITIONS`` to its ``Library.transitions`` and every
 boundary condition between them is bound. Patterns name assembly *families*, so a variant
 that swaps one house wall for another stays covered; an assembly outside them stays
-unbound and ``integrity.condition_coverage`` says so.
+unbound and ``integrity.condition_coverage`` says so. A row a house has no joint for is
+silent (``Transition.catalog``); a house's own row for a joint goes ahead of these.
 
 Binding is first match, so order matters: the mixed exterior/partition row sits ahead of
 the rim and shelf rows that would also match it. Condition keys sort their assemblies, so
@@ -42,7 +43,7 @@ ON_FOUNDATION = (
 
 _GARAGE_SILL = (Continuity(control="water", from_face="concrete-ext", to_face="wrb-ext"),)
 
-GENERIC_TRANSITIONS = (
+_ROWS = (
     # Openings. Starred: the egress window's buck and the sill pan, taped jambs and head
     # flashing of a framed opening are what a plan checker and the framer open.
     Transition(tag="TR-GEN-FOUNDATION-OPENING", title="Foundation opening",
@@ -115,5 +116,16 @@ GENERIC_TRANSITIONS = (
     Transition(tag="TR-GEN-GARAGE-STEM-LEDGE", title="Garage stem ledge under the slab",
                condition_pattern="stack_width_change:*GARAGE_FROST_*",
                overlay="basement-framed-wall", continuity=_GARAGE_SILL),
+    # An insulated-form wall is its own frame: the pour takes the opening's buck and the roof's
+    # plate. Everything else (a stem under framing, a stack, a ledge) is the garage's sill again.
+    Transition(tag="TR-GEN-ICF-OPENING", title="Insulated-form wall opening",
+               condition_pattern="opening_perimeter:*_ICF*", overlay="foundation-window"),
+    Transition(tag="TR-GEN-ICF-EAVE", title="Insulated-form wall eave",
+               condition_pattern="wall_roof:*_ICF*", overlay="overhang-eave"),
+    Transition(tag="TR-GEN-ICF-SILL", title="Wall on insulated-form wall",
+               condition_pattern="*_ICF*", overlay="basement-framed-wall",
+               continuity=_GARAGE_SILL),
     Transition(tag="TR-GEN-RIDGE", title="Ridge", condition_pattern="roof_ridge:*"),
 )
+
+GENERIC_TRANSITIONS = tuple(row.model_copy(update={"catalog": True}) for row in _ROWS)

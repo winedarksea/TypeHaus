@@ -26,6 +26,7 @@ from typehaus.library.assemblies import (
     FOUNDATION_WALL_12_INT,
     FOUNDATION_WALL_12_XPS4,
     FOUNDATION_WALL_12_XPS4_CORE,
+    FOUNDATION_WALL_CMU_8,
     FOUNDATION_WALL_XPS4_OUTBOARD,
     FROST_WING_XPS_1IN,
     FROST_WING_XPS_2IN,
@@ -158,6 +159,7 @@ from typehaus.library.window_wells import (
 from typehaus.library.windows import WINDOW_TYPES_16_INCH_MODULE
 
 __all__ = [
+    "FOUNDATION_WALL_CMU_8",
     "GENERIC_CONSTRUCTION_RULES",
     "SILL_ON_FOUNDATION",
     "JOIST_FLANGE_ALLOWANCES",
