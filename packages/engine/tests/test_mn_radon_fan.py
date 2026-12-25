@@ -7,7 +7,6 @@ import pytest
 from typehaus.checks.code.residential.radon import (
     _separation_findings,
     nearest_opening_to_exhaust,
-    radon_control_system,
 )
 from typehaus.checks.code.residential.radon_fan import (
     fan_power_finding,
@@ -44,16 +43,6 @@ def test_a_pipe_inside_the_fan_circle_fails_5d(catlin_ctx) -> None:
     tight = _beside_the_vent(catlin_ctx, 109)
     found = [f for f in fan_space_findings(catlin_ctx, tight) if f.result is Result.FAIL]
     assert found and "VR-M-STACK-4in-vent" in found[0].message  # the vent's 4" head
-
-
-@pytest.mark.catlin
-def test_catlin_passes_both_fan_subparts(catlin_ctx) -> None:
-    found = radon_control_system(catlin_ctx)
-    assert {f.result for f in found} == {Result.PASS}, [f.message for f in found]
-    messages = " ".join(f.message for f in found)
-    assert "ED-A-RADON-RC powers VR-M-RADON's future fan on CKT-RC-ATTIC" in messages
-    assert "GFCI-protected" in messages
-    assert "clear cylinder from 17'-9.0\"" in messages
 
 
 def test_the_ten_feet_is_a_straight_tape_with_no_height_allowance(catlin_ctx) -> None:

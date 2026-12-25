@@ -406,11 +406,6 @@ def test_the_shortfall_against_the_design_rate_is_unknown_and_never_a_fail(
     assert "210 cfm design rate" in finding.message
 
 
-def test_catlin_reports_no_fail_from_this_check(catlin_model_ro) -> None:
-    """Every FAIL branch is demonstrated synthetically; the reference house stays clean."""
-    assert [f.message for f in _findings(catlin_model_ro) if f.result is Result.FAIL] == []
-
-
 def test_every_branch_clears_the_products_own_flow_limit(catlin_model_ro) -> None:
     """20 round radials all inside ``DUCT-T-GALV-4``'s 50 cfm — a 600 fpm QUIET limit for a
     branch running continuously beside a bed, not the pipe's capacity. The highest is

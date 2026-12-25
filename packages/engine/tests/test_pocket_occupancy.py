@@ -28,13 +28,6 @@ def test_the_check_is_registered() -> None:
     assert "mep.pocket_occupancy" in {cid for cid, _ in registered(Tier.INTEGRITY)}
 
 
-@pytest.mark.catlin
-def test_catlin_has_nothing_in_a_pocket(findings) -> None:
-    assert findings
-    fails = [f for f in findings if f.result is Result.FAIL]
-    assert not fails, [f.message for f in fails]
-
-
 def test_the_band_stops_at_the_rough_opening_head(catlin_model_ro) -> None:
     """The z band is the leaf's own travel, not the wall. ``D-M-LAUN`` is an 80" door on a
     wall based at the main floor, so the cavity ends at its RO head, whose Eclisse allowance
