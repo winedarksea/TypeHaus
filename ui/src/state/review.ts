@@ -1,4 +1,4 @@
-// The review loop's client state (plans/frontend-design-review.md §5): the baseline comparison
+// The review loop's client state (the front-end design review §5): the baseline comparison
 // from GET /review/changes, the reviewer's per-row decisions, the focused row, and the one-shot
 // "Model updated · Review changes" notice for an edit made outside this browser.
 import type { StateCreator } from "zustand";

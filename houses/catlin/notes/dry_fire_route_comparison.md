@@ -1,7 +1,7 @@
 # Dry-fire ERV route comparison — 2026-10-13
 
 The full-length lane has not passed the routing gates. The implemented design takes
-`plans/dry-fire-lane.md` §5's fallback: retain the ERV header and outdoor legs, move the
+the dry-fire lane study §5's fallback: retain the ERV header and outdoor legs, move the
 condensate, and lift the three marginal crossings. The clear lane starts behind the target
 face at y=13 in, so its available length to y=352 in is **8.6106 m**; the study's 8.74 m
 included the five inches behind that target face.

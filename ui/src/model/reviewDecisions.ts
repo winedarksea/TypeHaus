@@ -1,6 +1,6 @@
 // A reviewer's per-row decisions, keyed by the row's EVIDENCE rather than its tag: if the
 // model changes mid-review, a decision survives only while what it was made about is
-// unchanged (plans/frontend-design-review.md §5). Review status is the reviewer's, never the
+// unchanged (the front-end design review §5). Review status is the reviewer's, never the
 // model's verification. Pure apart from the guarded localStorage pair at the bottom.
 import type { ReviewChange, ReviewFootprint } from "../engine/reviewTypes";
 

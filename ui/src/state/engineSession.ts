@@ -8,6 +8,7 @@ import { pickHouseDirectory, type OpenedHouse } from "../engine/openHouse";
 import { createBundledClient } from "../engine/bundledClient";
 import { buildFailureOf } from "../model/buildFailure";
 import { normalizeFindings, withNormalizedFindings } from "../model/findings";
+import { defaultStorey } from "../model/levels";
 import type { StoreState } from "./store";
 import { markSavedIfDrained } from "./mutations";
 import { resetReview } from "./review";
@@ -64,8 +65,7 @@ export const createEngineSessionSlice: StateCreator<StoreState, [], [], EngineSe
       const previewClient = createBundledClient(house.id, (model, client) => {
         if (!get().engineReady && get().client === client) {
           set((state) => ({ model: withNormalizedFindings(model), loading: false, activeStorey: state.activeStorey ??
-            model.storeys.find((storey) => storey.tag === "main")?.tag ??
-            model.storeys[0]?.tag ?? null }));
+            defaultStorey(model) }));
         }
       });
       set({
@@ -172,11 +172,7 @@ export const createEngineSessionSlice: StateCreator<StoreState, [], [], EngineSe
         loading: false,
         engineReady: true,
         conflict: null,
-        activeStorey:
-          prev.activeStorey ??
-          model.storeys.find((s) => s.tag === "main")?.tag ??
-          model.storeys[0]?.tag ??
-          null,
+        activeStorey: prev.activeStorey ?? defaultStorey(model),
       });
     } catch (err) {
       if (get().client === client) set({ loading: false, error: (err as Error).message });

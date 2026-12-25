@@ -1,6 +1,7 @@
 # `houses/catlin/notes/` — the note set
 
-Two kinds of file live here, and the difference decides what may be edited.
+Two kinds of file live here, and the difference decides what may be edited. The tables below are
+not a complete list of the folder: grep a note's name to find what reads it.
 
 **Calculation notes** are the independent hand passes that verify this engine's engineering
 suite. The rule they exist for is in the root `CLAUDE.md`: *every calculation is oracled
@@ -148,6 +149,15 @@ Four files this section used to name — `backup_power.md`, `balcony_irrigation.
 `garage_hydrant.md`, `sauna_shower_basement_detail.md` — are referenced
 from `plan/*.py` **comments only** and render nowhere. They are design notes, and they are
 free to be edited as documentation.
+
+## Cited by nothing
+
+No plan file, test, check or other note names these. They are kept as records; cite one from the
+element it decided, or leave it here.
+
+`bath2_swap_review.md` · `laundry_track_lighting.md` · `living_floor_outlet.md` ·
+`dry_fire_route_comparison.md` · `review_ease_of_construction_2026-11.md` · `review_ease_of_repair_2026-11.md` · `sauna_controls.md` ·
+`wall_sconce_geometry.md` · `wall_sheathing_advantech.md`
 
 ## Superseded
 

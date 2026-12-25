@@ -2783,7 +2783,7 @@ def test_upper_storey_studs_stand_over_studs(catlin_model):
     # **131/249 since 2026-10-21**: W-M-STOS went back from INT_2X4_BASIN_SUPPORT to a plain
     # 16" INT_2X4_PARTITION when bath 1's basin moved to the south wall, so `W-S-BD-N`
     # (a staggered 8"-rhythm wet wall on it) is 1 -> 4, as for W-S-SN3 above.
-    # **133/249 since 2026-10-29**: derived door ROs (plans/door-sizing.md) moved the jamb
+    # **133/249 since 2026-10-29**: derived door ROs (the door-sizing study) moved the jamb
     # packs under two upper studs.
     assert orphan_count <= 133, (
         f"{orphan_count}/{total} upper-storey studs stand over no stud below "

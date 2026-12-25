@@ -383,7 +383,25 @@ def test_basis_9_is_ok_with_nothing_open(records, tag) -> None:
 def test_the_stem_shrinkage_is_aci_209r() -> None:
     from typehaus.engineering.thermal_break_demand import stem_shrinkage
 
-    assert stem_shrinkage() * 1e6 == pytest.approx(137.42, abs=0.01)
+    assert stem_shrinkage(12.0) * 1e6 == pytest.approx(137.42, abs=0.01)
+    # A 16" stem dries slower: §11i's 580 x e^(-1.92), not the 12" wall's credit.
+    assert stem_shrinkage(16.0) * 1e6 == pytest.approx(85.03, abs=0.01)
+
+
+def test_the_shrinkage_credit_reads_the_stem_it_is_for(ctx) -> None:
+    from types import SimpleNamespace as NS
+
+    from typehaus.engineering.thermal_break_demand import drying_in
+    from typehaus.engineering.thermal_break_geometry import authored_board, isolation_boards
+    from typehaus.resolve.rebar.walls import structure_layer
+
+    foot, stem = (dataclasses.replace(authored_board(ctx, b, {}), court_tag=b.connects[0])
+                  for b in isolation_boards(ctx)[:2])
+    assert (drying_in(ctx, foot), drying_in(ctx, stem)) == (None, 12.0)
+    layer = structure_layer(ctx.model.wall(stem.court_tag))
+    thick = NS(layers=[dataclasses.replace(layer, thickness_m=16 * 0.0254)])
+    deeper = NS(plan=ctx.plan, model=NS(wall=lambda _tag: thick))
+    assert drying_in(deeper, stem) == 16.0
 
 
 @pytest.mark.parametrize("tag", _LP_TAGS)

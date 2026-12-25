@@ -243,8 +243,8 @@ def _one(ctx, board, sh):
         notes.append(dem.NEUTRAL_POINT_FLAG)
         if not board.formed_and_stripped:
             notes.append(dem.LOCK_IN_FLAG)
-        if dem.dries(ctx, board):
-            notes.append(dem.shrinkage_flag(dem.stem_shrinkage()))
+        if (dry := dem.drying_in(ctx, board)) is not None:
+            notes.append(dem.shrinkage_flag(dry))
         brd.movement(board, product, temps, geo.court_run_in(ctx, board),
                      sh["closure"][board.tag], pour, states, inputs, sh["e_scale"])
     if board.tag in sh["sigma"]:

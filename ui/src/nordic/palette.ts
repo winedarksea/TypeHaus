@@ -4,7 +4,6 @@
 
 // CSS variables keep SVG surfaces live when the theme changes without requiring every
 // drawing component to duplicate a subscription. Three.js receives resolved values below.
-export const NORDIC_BG = "var(--bg)";
 export const NORDIC_INK = "var(--ink)";
 export const NORDIC_LINE = "var(--line)";
 export const NORDIC_ACCENT = "var(--accent)";

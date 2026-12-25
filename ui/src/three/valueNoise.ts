@@ -80,18 +80,3 @@ export function valueNoise2(x: number, y: number, seed = 0): number {
   const c = hashNoise2(x0, y0 + 1, seed), d = hashNoise2(x0 + 1, y0 + 1, seed);
   return a + (b - a) * sx + (c - a + (a - b - c + d) * sx) * sy;
 }
-
-/**
- * Untiled fbm centred on 0.5. `baseFreq` is the first octave's cycles per metre and `nyquist`
- * the cycles per metre the target raster resolves: octaves beyond it fade out gaussian-wise.
- */
-export function fbm2(x: number, y: number, octaves: number, seed = 0,
-  baseFreq = 1, nyquist = Infinity): number {
-  let sum = 0, gain = 0.5, total = 0, freq = 1;
-  for (let i = 0; i < octaves; i++, freq *= 2, gain *= 0.5) {
-    const f = baseFreq * freq / nyquist;
-    total += gain;
-    if (f < 3) sum += gain * Math.exp(-0.5 * f * f) * (valueNoise2(x * freq, y * freq, seed + i * 31) - 0.5);
-  }
-  return 0.5 + sum / total;
-}

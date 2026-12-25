@@ -71,3 +71,8 @@ def test_crashed_checks_land_instead_of_hanging(house: Path) -> None:
     state._flush_checks()
     assert state.broken and not state.checks_pending
     assert state.findings[-1].source_loc.file == "preferences.toml"
+    (house / "preferences.toml").write_text("[structural]\nbalcony_planter = { soil = 1 }\n")
+    state._queue_checks(state.revision(), state.plan, state.model, [])
+    state._flush_checks()
+    refused = [f for f in state.findings if "unknown key soil" in f.message]
+    assert len(refused) == 1 and refused[0].fix_hint is None   # said once, and no engine line

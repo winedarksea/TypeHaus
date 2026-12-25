@@ -8,7 +8,8 @@ import type {
   FootingBedding, Floor, LightRun, Model, Paneling, Roof, Solid, SolarPanel, Vec2,
 } from "../model/types";
 import { Fragment } from "react";
-import { formatFtIn } from "../model/geometry";
+import { formatFtIn, M_PER_IN } from "../model/geometry";
+import { formatSf } from "../model/format";
 import { locateMember, type LocatedMember, type MemberOwnerKind } from "../model/memberIdentity";
 import { RebarInspector, rebarHostSelectionKind } from "./RebarInspector";
 import type { SelectionKind } from "../state/vocabulary";
@@ -131,7 +132,7 @@ export function LightRunInspector({ run }: { run: LightRun }) {
       <span className="k">Controller</span><span>{run.controller_ref ?? "—"}</span>
       <span className="k">Channel</span><span>{run.channel ?? "—"}</span>
       {run.modules_m?.length ? <><span className="k">Modules</span>
-        <span>{run.modules_m.map((m) => `${Math.round(m / 0.0254)}"`).join(" + ")}</span></> : null}
+        <span>{run.modules_m.map((m) => `${Math.round(m / M_PER_IN)}"`).join(" + ")}</span></> : null}
       {run.lead ? <>
         <span className="k">24 V lead</span>
         <span>{formatFtIn(run.lead.length_m)} from {run.lead.from}, {run.lead.awg != null
@@ -148,8 +149,6 @@ export function LightRunInspector({ run }: { run: LightRun }) {
     <DerivedNote source="its authored LightRun element" />
   </div>;
 }
-
-const SF_PER_M2 = 10.7639;
 
 // One paneling uid resolves to a record per wall it covers, so the panel shows the band whole
 // and then wall by wall. Area is net of openings; run is the gross stretch of each wall.
@@ -173,11 +172,11 @@ export function PanelingInspector({ bands }: { bands: readonly Paneling[] }) {
       </>}
       <span className="k">Thickness</span><span>{formatFtIn(band.thickness_m)}</span>
       <span className="k">Run</span><span>{formatFtIn(run)} on {bands.length} wall{bands.length === 1 ? "" : "s"}</span>
-      <span className="k">Area (net)</span><span>{(area * SF_PER_M2).toFixed(1)} sf</span>
+      <span className="k">Area (net)</span><span>{formatSf(area, 1)}</span>
       {bands.map((one) => (
         <Fragment key={one.wall_tag}>
           <span className="k">↳ {one.wall_tag}</span>
-          <span>{formatFtIn(one.run_m)} · {(one.area_m2 * SF_PER_M2).toFixed(1)} sf</span>
+          <span>{formatFtIn(one.run_m)} · {formatSf(one.area_m2, 1)}</span>
         </Fragment>
       ))}
       <span className="k">Storey</span><span>{band.storey}</span>
@@ -223,7 +222,7 @@ export function RoofInspector({ model, roof }: { model: Model; roof: Roof }) {
       <span className="k">Ridge runs</span><span>{roof.ridge_direction}</span>
       <span className="k">Eave → ridge</span>
       <span>{formatFtIn(roof.eave_z_m)} → {formatFtIn(roof.ridge_z_m)} (rise {formatFtIn(pitchRise)})</span>
-      <span className="k">Surface area</span><span>{(roof.surface_area_m2 * 10.7639).toFixed(0)} sf</span>
+      <span className="k">Surface area</span><span>{formatSf(roof.surface_area_m2)}</span>
       <span className="k">Plan extent</span><PlanExtent points={roof.footprint} />
       <span className="k">Members</span><span>{roof.members.length}</span>
       <span className="k">Storey</span><span>{roof.storey}</span>

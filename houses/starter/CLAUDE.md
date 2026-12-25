@@ -23,6 +23,8 @@ This directory **is the state**: the house is defined by the editable plan sourc
 - All dimensions go through quantity constructors (`ft(12, 6)`, `inch(5.5)`) — never bare
   floats.
 
+Engine traps any house hits: `docs/authoring-traps.md` in the Type:Haus repository.
+
 ## The loop: edit → build → check → *look* → fix
 ```
 haus build .            # -> out/model.json (+ IFC when ifcopenshell present)

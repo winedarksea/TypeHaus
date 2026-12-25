@@ -275,7 +275,7 @@ def test_a_drop_that_ends_at_a_thing_in_the_room_is_the_connection_to_it(
 
 
 def test_the_grace_is_capped_and_casework_is_cover(catlin_model) -> None:
-    """Decision #130. The terminal grace excuses only the first 24" of an end leg, so a long
+    """Decision #94a. The terminal grace excuses only the first 24" of an end leg, so a long
     open-air leg to a fixture is graded past that. A cabinet a countertop sits on is cover:
     ``PR-M-DW-HW`` runs behind SINKBASE/DW, and flags once the countertops are gone."""
     from typehaus.model import inch

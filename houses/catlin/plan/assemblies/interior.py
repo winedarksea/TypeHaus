@@ -96,7 +96,7 @@ ACCENT_GWB_LINING = (
 # **Still 2x6, still BEARING, still `layout_origin="line"`, and all three are load-bearing
 # facts rather than tidiness.** The centreline is what carries `RB-HOUSE` continuously to
 # the footings and it is the one grid in the house that must run basement-to-attic on one
-# module (see houses/catlin/CLAUDE.md, ONE GRID PER FACADE / the interior round). A channel
+# module (see guide/windows-facade.md, Facade grid). A channel
 # is a FINISH furring screwed to the studs; it carries no vertical load and changes no span,
 # so the wall bears exactly as it did. Two second-storey BEARING walls stack on this one.
 #

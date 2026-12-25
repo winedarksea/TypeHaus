@@ -5,8 +5,8 @@ lever-rule share, the open front's couples, the screen-at-100% couple. The landi
 deliver into the same walls (the collector strap along W-G-W, the HL angles into W-G-S) and
 sat in no wall row. This module adds, per wall, the in-plane force of
 
-* the canopy deck: the receiving share (lever rule, or the E-W share on the boundary wall),
-  the E-W couple and the N-S couple over the far lines' spacing;
+* the delivering deck: the receiving share (lever rule, or the along-joint share on the
+  boundary wall), and both winds' couples over the far lines' spacing;
 * the landing's ties: ``deck_tie``'s exported worst force along each wall (and across it,
   which the roof carries on to the perpendicular walls);
 
@@ -25,10 +25,11 @@ from typehaus.engineering.item import LimitState, Quantity
 _M_PER_FT = 0.3048
 
 
-def landing_deliveries(ctx: Any) -> tuple[dict[str, float], dict[str, float], dict[str, float]]:
-    """``(along, across, x_ft)`` per tied wall: ``deck_tie``'s exported worst force the ties put
-    along and across it (``delivered_along_<wall>`` / ``delivered_across_<wall>``), and the
-    mean plan x of the joints on it (where an across force enters the roof)."""
+def landing_deliveries(ctx: Any, axis: str
+                       ) -> tuple[dict[str, float], dict[str, float], dict[str, float]]:
+    """``(along, across, station ft)`` per tied wall: ``deck_tie``'s exported worst force the
+    ties put along and across it (``delivered_along_<wall>`` / ``delivered_across_<wall>``), and
+    the mean station of its joints on the plan ``axis`` (where an across force enters)."""
     from typehaus.engineering import deck_tie
     from typehaus.engineering.deck_tie_basis import wall_ties
 
@@ -37,7 +38,7 @@ def landing_deliveries(ctx: Any) -> tuple[dict[str, float], dict[str, float], di
     at: dict[str, float] = {}
     for deck in deck_tie._tied_decks(ctx):
         for joint in wall_ties(ctx, deck):
-            at.setdefault(joint.wall, joint.x_ft)
+            at.setdefault(joint.wall, joint.x_ft if axis == "x" else joint.y_ft)
     for record in deck_tie.compute(ctx):
         for q in record.inputs:
             for prefix, into in (("delivered_along_", along), ("delivered_across_", across)):
@@ -50,7 +51,9 @@ def wall_sum_rows(ctx: Any, rows: Any, lines: tuple, far_walls: list[Any], along
     """The summed delivered shear and end tension for every receiving wall."""
     from typehaus.engineering.diaphragm_delivery import _overturning, _surplus
 
-    land_along, land_across, land_x = landing_deliveries(ctx)
+    land_along, land_across, land_at = landing_deliveries(ctx, along)
+    # The far walls run across the joint and take the wind that crosses it.
+    way, along_way = ("N-S", "E-W") if along == "x" else ("E-W", "N-S")
     index = 0 if along == "x" else 1
     spacing = None
     if len(far_walls) >= 2:
@@ -60,7 +63,7 @@ def wall_sum_rows(ctx: Any, rows: Any, lines: tuple, far_walls: list[Any], along
         spacing = at[-1] - at[0]
     inputs = {q.name: q.value for q in rows.inputs}
     far_tags = {w.tag for w in far_walls}
-    far_x = {w.tag: sum(ctx.plan.by_tag(getattr(w, n)).position.xy_m[index]
+    far_at = {w.tag: sum(ctx.plan.by_tag(getattr(w, n)).position.xy_m[index]
                         for n in ("start_node", "end_node")) / 2.0 / _M_PER_FT
              for w in far_walls}
     for line in lines:
@@ -72,33 +75,33 @@ def wall_sum_rows(ctx: Any, rows: Any, lines: tuple, far_walls: list[Any], along
         surplus = provided - required
         receiving = inputs.get(f"receiving_{line.wall}_lb", 0.0)
         on_far = line.wall in far_tags
-        # One wind direction at a time: N-S wind loads the N-S walls with the deck's lever-rule
-        # share, the screen-at-100% couple and the landing's N-S case; E-W wind loads the
-        # boundary wall with the deck's E-W share and the far walls with the E-W couple. Each
-        # case adds every delivery in it; the worst case is graded.
-        # An across force at a tied wall enters the garage roof and leaves by the walls
-        # perpendicular to it: a N-S force on an E-W wall splits to the far N-S walls by the
-        # lever rule on where it entered; an E-W force on a N-S wall goes to the boundary wall.
+        # One wind direction at a time: wind across the joint loads the far walls with the
+        # deck's lever-rule share, the screen-at-100% couple and the landing's case; wind along
+        # it loads the boundary wall with the deck's share and the far walls with the along
+        # couple. Each case adds every delivery in it; the worst case is graded.
+        # An across force at a tied wall enters the receiving roof and leaves by the walls
+        # perpendicular to it: one on the boundary wall splits to the far walls by the lever
+        # rule on where it entered; one on a far wall goes to the boundary wall.
         to_far = 0.0
         if on_far and len(far_walls) >= 2:
-            xs = sorted(far_x.values())
+            xs = sorted(far_at.values())
             for tag, force in land_across.items():
-                if tag not in far_tags and tag in land_x and xs[-1] > xs[0]:
-                    toward = xs[-1] - land_x[tag] if far_x[line.wall] == xs[0] else (
-                        land_x[tag] - xs[0])
+                if tag not in far_tags and tag in land_at and xs[-1] > xs[0]:
+                    toward = xs[-1] - land_at[tag] if far_at[line.wall] == xs[0] else (
+                        land_at[tag] - xs[0])
                     to_far += force * max(0.0, min(1.0, toward / (xs[-1] - xs[0])))
         to_boundary = (0.0 if on_far else sum(f for t, f in land_across.items() if t in far_tags))
         cases = {
-            "N-S wind": {"roof deck share": receiving if on_far else 0.0,
-                         "N-S couple": (inputs.get("joint_couple_ns_lb_ft", 0.0) / spacing
+            f"{way} wind": {"roof deck share": receiving if on_far else 0.0,
+                         f"{way} couple": (inputs.get("joint_couple_ns_lb_ft", 0.0) / spacing
                                         if on_far and spacing else 0.0),
                          "landing ties along": land_along.get(line.wall, 0.0),
-                         "landing ties across the E-W wall, by the roof": to_far},
-            "E-W wind": {"roof deck share": 0.0 if on_far else receiving,
-                         "E-W couple": (inputs.get("joint_couple_lb_ft", 0.0) / spacing
+                         f"landing ties across the {along_way} wall, by the roof": to_far},
+            f"{along_way} wind": {"roof deck share": 0.0 if on_far else receiving,
+                         f"{along_way} couple": (inputs.get("joint_couple_lb_ft", 0.0) / spacing
                                         if on_far and spacing else 0.0),
                          "landing ties along": land_along.get(line.wall, 0.0),
-                         "landing ties across the N-S walls, by the roof": to_boundary},
+                         f"landing ties across the {way} walls, by the roof": to_boundary},
         }
         name, parts = max(cases.items(), key=lambda kv: sum(kv[1].values()))
         total = sum(parts.values())

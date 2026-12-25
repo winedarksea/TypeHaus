@@ -152,7 +152,7 @@ def test_duct_rows_price_through_the_material_qualified_key(catlin_model, catlin
     :func:`rate_for` exists to prevent, so the schedule must resolve the qualified key.
 
     The qualifier was ``semi_rigid`` until 2026-09-12; every ERV run is ``galvanized`` now
-    (plans/buildability.md BLD-08), and the point of the test is unchanged — a *qualified*
+    (the buildability study BLD-08), and the point of the test is unchanged — a *qualified*
     key must resolve, and the bare ``supply``/``return``/``exhaust`` rows are the fabricated
     rectangular trunks, which cost two to three times as much per foot."""
     priced = run_schedule(catlin_model, catlin_prices)

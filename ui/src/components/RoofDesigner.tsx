@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import type { Model, Roof } from "../model/types";
+import { formatFeet } from "../model/format";
 import { useStore } from "../state/store";
 import { useCanEdit } from "../hooks/useCanEdit";
 
@@ -37,10 +38,10 @@ export function RoofDesigner({ model }: { model: Model }) {
     </select>
     <div className="kv" style={{ marginTop: 6 }}>
       <span className="k">Form</span><span>{roof.form}</span>
-      <span className="k">Structural eave / ridge</span><span>{metersToFeet(roof.eave_z_m)} / {metersToFeet(roof.ridge_z_m)}</span>
+      <span className="k">Structural eave / ridge</span><span>{formatFeet(roof.eave_z_m)} / {formatFeet(roof.ridge_z_m)}</span>
       {height && <>
-        <span className="k">Finished midpoint above average grade</span><span>{metersToFeet(height.midpoint_above_grade_m)}</span>
-        <span className="k">Finished peak above average grade</span><span>{metersToFeet(height.peak_above_grade_m)}</span>
+        <span className="k">Finished midpoint above average grade</span><span>{formatFeet(height.midpoint_above_grade_m)}</span>
+        <span className="k">Finished peak above average grade</span><span>{formatFeet(height.peak_above_grade_m)}</span>
       </>}
     </div>
     {/* One fieldset disables every input: the roof's inputs are writes, Edit mode only. */}
@@ -66,8 +67,4 @@ function halfSpan(roof: Roof): number {
   const ys = roof.footprint.map((point) => point[1]);
   const span = roof.ridge_direction === "x" ? Math.max(...ys) - Math.min(...ys) : Math.max(...xs) - Math.min(...xs);
   return span / 2;
-}
-
-function metersToFeet(meters: number): string {
-  return `${(meters / 0.3048).toFixed(1)}'`;
 }

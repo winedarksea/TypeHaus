@@ -9,7 +9,7 @@ import type { IconName } from "../icons/names";
  * a time" has to hold structurally instead of as two pairwise special cases — and the rail's
  * aria-selected needs a single source of truth rather than three booleans to re-derive from.
  */
-// "changes" is the review loop (plans/frontend-design-review.md §5), under Issues in the rail.
+// "changes" is the review loop (the front-end design review §5), under Issues in the rail.
 export type PanelId = "project" | "views" | "issues" | "changes";
 
 export interface PanelSpec {

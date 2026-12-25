@@ -7,9 +7,8 @@
 // occupancy as the name, the tag as the id you paste back into the plan source. When a space is
 // too small to hold three lines, the id wins — a name you cannot act on is the line to drop.
 
+import { SF_PER_M2 } from "./format";
 import type { Room, Vec2 } from "./types";
-
-export const SQ_FT_PER_SQ_M = 10.763910416709722;
 
 // Line budget. Each label line is one text row; a space narrower/shorter than this cannot hold
 // one legibly at the current zoom, so the label degrades rather than overflowing its room.
@@ -35,7 +34,7 @@ export function spaceLabel(room: Pick<Room, "tag" | "occupancy" | "area_m2">): S
   return {
     name: room.occupancy ? humanizeOccupancy(room.occupancy) : room.tag,
     id: room.tag,
-    area: `${Math.round(room.area_m2 * SQ_FT_PER_SQ_M)} SF`,
+    area: `${Math.round(room.area_m2 * SF_PER_M2)} SF`,
   };
 }
 

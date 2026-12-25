@@ -1,4 +1,4 @@
-"""A door's four widths: leaf, unit, rough opening and clear passage (plans/door-sizing.md).
+"""A door's four widths: leaf, unit, rough opening and clear passage (the door-sizing study).
 
 ``DoorType.width``/``height`` is the NOMINAL leaf (decision 1). The RO is the product's
 published one, else derived from the leaf and the house's ``TrimStandard`` (decision 2),

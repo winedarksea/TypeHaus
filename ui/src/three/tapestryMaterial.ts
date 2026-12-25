@@ -35,9 +35,3 @@ export function createTapestryMaterial(artworkUrl: string | null | undefined): T
   const map = buildTapestryMap(artworkUrl);
   return map ? new THREE.MeshStandardMaterial({ map, roughness: 1, metalness: 0 }) : null;
 }
-
-/** Drop the shared texture — teardown in tests/hot reload only. */
-export function disposeTapestryTextures(): void {
-  for (const texture of cachedTapestryTextures.values()) texture.dispose();
-  cachedTapestryTextures.clear();
-}

@@ -1,6 +1,6 @@
 """``advisory.held_rough_opening`` — a door still framed to its pre-sizing RO.
 
-Decision 6 of plans/door-sizing.md: where the derived RO would cause a conflict, that one
+Decision 6 of the door-sizing study: where the derived RO would cause a conflict, that one
 opening keeps its current framing (``Door.held_rough_opening``) until the change is
 confirmed. ADVISORY, so it is listed and never blocks the permit gate (decision 12).
 """

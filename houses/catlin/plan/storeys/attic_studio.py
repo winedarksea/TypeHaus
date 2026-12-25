@@ -9,7 +9,7 @@
 # roof underside instead — 9'-0" at the void's west edge, ~20'-4" at the ridge.
 #
 # ** THE STUDIO. ** The rest of the west loft was 598 sf that nothing used, and
-# plans/cost-options.md records why finishing it is worth doing: the attic is the cheapest square
+# the cost-options study records why finishing it is worth doing: the attic is the cheapest square
 # footage in the building. Re-measured 2026-08-29 against a modelled trussed cold attic, the
 # premium is $69,100-133,900 over 1,170.9 conditioned sf = $59-114/sf, against $159-331 per
 # conditioned sf and $132-273 per gross sf for the house as a whole (2026-08-31 baseline).
@@ -409,7 +409,7 @@ OPENINGS = [
 ROOMS = [
     # Seed moved (9'-0", 20'-0") -> (7'-0", 8'-0"): the old point is now 4" west of the wet bar's
     # back wall. R305 PASSES on the sloped path via Exception 1's *required floor area* (70 sf)
-    # scoping, not a whole-room fraction (see CLAUDE.md) — the STORAGE loft was already in scope
+    # scoping, not a whole-room fraction — the STORAGE loft was already in scope
     # for this rule (only UNCONDITIONED and GARAGE are out) and already passed; the studio is a
     # subset of the same x range and grades the same. The roof underside is `1 1/2" + x/2`
     # (6:12, current since 2026-09-01), not the pre-6:12 `5'-0" + x/3` this passage used to quote:

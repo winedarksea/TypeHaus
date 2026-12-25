@@ -11,7 +11,7 @@ import re
 import traceback
 from pathlib import Path
 
-from typehaus.findings import Finding, Severity, SourceLoc, engine_location
+from typehaus.findings import Finding, HouseInputError, Severity, SourceLoc, engine_location
 from typehaus.source.load_errors import house_location
 
 log = logging.getLogger("typehaus.server")
@@ -35,7 +35,8 @@ def failure_finding(house_dir: Path, exc: BaseException, stage: str) -> Finding:
         check_id="engine.build_failed",
         message=f"{stage} failed: {type(exc).__name__}: {exc}",
         source_loc=location,
-        fix_hint=_engine_hint(exc) if location is None else None,
+        fix_hint=_engine_hint(exc) if location is None and not isinstance(exc, HouseInputError)
+        else None,
     )
 
 

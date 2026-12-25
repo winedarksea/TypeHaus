@@ -22,8 +22,9 @@ from typehaus.engineering.thermal_break_board import ALPHA_C_PER_F, CONCRETE_PCF
 from typehaus.engineering.thermal_break_geometry import Board, court_run_in
 
 #: ACI 209R-92 Eq. 2-8 inputs for a moist-cured wall end: ultimate 780 με, the drying days to
-#: the first summer, ambient RH and the one-face-drying v/s of a 12" wall (free body §11i).
-SHU_MICROSTRAIN, DRYING_DAYS, AMBIENT_RH, VOLUME_SURFACE_IN = 780.0, 270.0, 70.0, 12.0
+#: the first summer and ambient RH (free body §11i). A wall drying from one face has a
+#: volume-to-surface ratio of its own thickness (``drying_in``).
+SHU_MICROSTRAIN, DRYING_DAYS, AMBIENT_RH = 780.0, 270.0, 70.0
 PSI_PER_IN_OF_HEAD = CONCRETE_PCF / 1728.0
 
 NEUTRAL_POINT_FLAG = (
@@ -38,30 +39,38 @@ LOCK_IN_FLAG = (
     "restraint, and a soft board gives none). Pressure decay at set is not credited.")
 
 
-def stem_shrinkage() -> float:
+def stem_shrinkage(volume_surface_in: float) -> float:
     """ACI 209R-92 drying shrinkage at the first summer, strain."""
     return (SHU_MICROSTRAIN * 1e-6 * DRYING_DAYS / (35.0 + DRYING_DAYS)
-            * (1.40 - 0.010 * AMBIENT_RH) * 1.2 * math.exp(-0.12 * VOLUME_SURFACE_IN))
+            * (1.40 - 0.010 * AMBIENT_RH) * 1.2 * math.exp(-0.12 * volume_surface_in))
 
 
-def shrinkage_flag(eps: float) -> str:
+def shrinkage_flag(volume_surface_in: float) -> str:
     return (f"ASSUMPTION — STEM SHRINKAGE: ACI 209R-92, moist-cured, {DRYING_DAYS:.0f} d to "
-            f"the first summer, RH {AMBIENT_RH:.0f}%, v/s {VOLUME_SURFACE_IN:.0f}\" = "
-            f"{eps * 1e6:.2f} microstrain against the stem's closure. A first-summer estimate; "
+            f"the first summer, RH {AMBIENT_RH:.0f}%, v/s {volume_surface_in:g}\" = "
+            f"{stem_shrinkage(volume_surface_in) * 1e6:.2f} microstrain against the stem's "
+            f"closure. A first-summer estimate; "
             f"the wall's base restraint by its footing shortens less than a free end.")
 
 
-def dries(ctx, board: Board) -> bool:
-    """A wall end cast against the board, drying from its court face — the stems."""
+def drying_in(ctx, board: Board) -> float | None:
+    """The cast thickness of a wall end against the board, which dries from its court face
+    alone — the stems; ``None`` for anything else, whose closure takes no shrinkage credit."""
     from typehaus.model.structure import FoundationWall
+    from typehaus.resolve.rebar.walls import structure_layer
 
-    return board.element is not None and isinstance(
-        ctx.plan.by_tag(board.court_tag or ""), FoundationWall)
+    if board.element is None or not isinstance(ctx.plan.by_tag(board.court_tag or ""),
+                                               FoundationWall):
+        return None
+    wall = ctx.model.wall(board.court_tag)
+    layer = structure_layer(wall) if wall is not None else None
+    return round(layer.thickness_m / 0.0254, 3) if layer is not None else None
 
 
 def closing_strain(ctx, board: Board, temps) -> float:
     eps = ALPHA_C_PER_F * temps.closing
-    return max(0.0, eps - stem_shrinkage()) if dries(ctx, board) else eps
+    dry = drying_in(ctx, board)
+    return eps if dry is None else max(0.0, eps - stem_shrinkage(dry))
 
 
 def neutral_point(ctx, boards: list[Board], products: dict, temps, free_bodies: dict,

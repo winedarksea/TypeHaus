@@ -91,12 +91,19 @@ C_M_WET = 0.7
 
 
 def _pinned_posts(ctx: EngineeringContext) -> list:  # type: ignore[type-arg]
-    from typehaus.engineering.roof_lateral import roof_winds
+    """``(post, its roof's wind)`` for every free-standing steel post under a roof's bearing
+    beam. A roof no wind can be formed on still lists its posts, with ``None`` for the wind."""
+    from typehaus.engineering.roof_lateral import bearing_beams, pinned_posts, roof_winds
+    from typehaus.model.spatial import Roof
     from typehaus.resolve.framing.profiles import cross_section
 
+    winds = roof_winds(ctx)
     out = []
-    for wind in roof_winds(ctx).values():
-        for post in wind.pinned:
+    for tag in sorted({roof.tag for roof in ctx.model.roofs}):
+        roof, wind = ctx.plan.by_tag(tag), winds.get(tag)
+        if not isinstance(roof, Roof):
+            continue
+        for post in wind.pinned if wind else pinned_posts(ctx, bearing_beams(ctx, roof), 0.0):
             element = ctx.plan.by_tag(post.tag)
             if cross_section(getattr(element, "size", "") or "").shape in FY_KSI:
                 out.append((post, wind))
@@ -179,6 +186,8 @@ def _one(ctx: EngineeringContext, post, wind) -> EngineeringRecord:  # type: ign
     roof_trib, _ = roof_tributaries(ctx)
     trib = roof_trib.get(post.tag, 0.0)
     missing = [text for ok, text in (
+        (wind is not None, "the wind on the roof it carries: a site wind basis and a roof "
+                           "standing above its ground"),
         (section is not None, f"AISC Manual properties for `{size}` in steel_post.PUBLISHED"),
         (trib > 0.0, "a roof tributary on this post (`pier_basis.roof_tributaries`)"),
         (header_g is not None, "Material.specific_gravity on the header's structure layer"),

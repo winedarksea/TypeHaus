@@ -1,7 +1,7 @@
 # North entry — the bearing map
 
 **House:** catlin. **Basis:** the entry as built on 2026-11-14 (`EAST_POST_SYSTEM = "kdat"`, the 2026-10-31
-wind). Implements [the selected concept](../../../plans/north-gable-extension.md).
+wind). Implements the selected concept in the north-gable study.
 **This note is the bearing map: what carries what, and what the drawings must say that the model cannot.** It has
 no oracle role. The arithmetic lives in `notes/north_entry_piers.md` (`engineering/roof_beam.py`, the pier and
 deck-tie calcs), `notes/canopy_west_band.md` (the west line, heads, bases, headers) and

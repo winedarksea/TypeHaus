@@ -792,7 +792,7 @@ MAIN_EQUIPMENT = [
     # this paragraph is really about, stands.) In the
     # SE corner the 7" mount existed precisely to duck under WIN-M-LIV-E1's rough opening,
     # which sits directly over it — so the flame sat a foot below the seated eye and there was
-    # no lifting it in place. `plans/pattern_language_review.md` C9/C10 asked for it at seated
+    # no lifting it in place. the pattern-language review C9/C10 asked for it at seated
     # eye level, reading as fire at 11 feet, with a dark surround and the seats turned onto it.
     #
     # It now sits in the pier between WIN-M-LIV-E1 and WIN-M-LIV-E2, centred on y=8'-8", in a

@@ -883,7 +883,7 @@ def _base_moments(ctx: EngineeringContext) -> tuple[dict[str, BaseCase], dict[st
     """
     from typehaus.engineering.balcony_wind import ft as _bw_ft
     from typehaus.engineering.deck_edge import guard_gap
-    from typehaus.engineering.deck_moment import DeckShare, base_case
+    from typehaus.engineering.deck_moment import DeckShare, base_case, worse_of
     from typehaus.engineering.deck_tie_basis import deck_wind, wall_ties
     from typehaus.engineering.roof_moment import roof_base_moments
     from typehaus.model.elements import Wall
@@ -992,9 +992,7 @@ def _base_moments(ctx: EngineeringContext) -> tuple[dict[str, BaseCase], dict[st
     # The worse of the two, not summed: one wind event on one structure through two elements.
     for tag, roof_case in roof_base_moments(ctx).items():
         deck_case = out.get(tag)
-        if deck_case is None or roof_case.wind_lb_ft > max(deck_case.wind_lb_ft,
-                                                           deck_case.guard_lb_ft):
-            out[tag] = roof_case
+        out[tag] = roof_case if deck_case is None else worse_of(deck_case, roof_case)
     return out, gaps
 
 

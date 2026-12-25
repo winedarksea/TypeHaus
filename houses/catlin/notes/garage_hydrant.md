@@ -134,7 +134,7 @@ centreline is the worst case in it.
 ## Where the hydrant sits
 
 On `SL-G-FLOOR` at 0'-0", which is **1'-10" below the `garage` storey datum** — that datum
-is the ICF stem top the wood walls bear on, not the floor (→ `CLAUDE.md`). No source file
+is the ICF stem top the wood walls bear on, not the floor (→ `guide/site-north-entry.md`, "Garage"). No source file
 states the offset. `resolve/placeables.py` measures every mount off the floor of the room the
 placeable is in, via `resolve/room_floor.py`, and for `RM-GARAGE` that resolves to the slab.
 

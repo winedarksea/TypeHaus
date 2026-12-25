@@ -109,7 +109,7 @@ What a swap touches:
   section goldens under `packages/engine/tests/fixtures/section_goldens/catlin/`
   (EXT_2X6_BOARD_BATTEN details, `slice_SL-D-EAVE-RIB.json`; selective bless only).
 - Docs/comments to update on a swap: `envelope_walls.py` layer comments (lines 84-87),
-  `houses/catlin/CLAUDE.md` lines ~542-545, `wall_bracing_layout.md` §4 grade bullet.
+  `guide/shell.md` "Wall bracing", `wall_bracing_layout.md` §4 grade bullet.
 
 **Measured `haus check` delta: not run yet** (deferred by the owner). Everything in this
 section is a code-reading prediction.

@@ -242,7 +242,8 @@ ATTIC_LIGHTING = [
     # ** THE LUMEN COUNT IS R303.1 EXCEPTION 1, AND IT IS WHY THIS ROOM IS LIT THE WAY IT
     # IS. ** The studio's glazing is 21.33 sf against 0.08 x 356.6 = 28.52 sf, and openable
     # is 10.67 against 14.26 — both short, and NO GLAZING IS ADDED because the south gable's
-    # six-opening mirror about x=18' is not negotiable (houses/catlin/CLAUDE.md). So the room
+    # six-opening mirror about x=18' is not negotiable (guide/windows-facade.md, Gables). So the
+    # room
     # takes Exception 1, and four of `_exception_1`'s gates matter here:
     #   * a luminaire must be ASSIGNED to the room — `room=` is the whole match, position is
     #     never read;

@@ -1,11 +1,10 @@
-"""Pinned 6x6 KDAT roof posts: wet-service column, cap, base and pier anchor.
+"""Pinned 6x6 treated wood roof posts: wet-service column, cap, base and pier anchor.
 
 Oracle: houses/catlin/notes/canopy_garage_diaphragm.md §5a.
 """
 
 from __future__ import annotations
 
-import math
 from dataclasses import dataclass
 from typing import Any
 
@@ -19,6 +18,7 @@ from typehaus.engineering.item import (
     declare_sheet,
     item_id,
 )
+from typehaus.engineering.nds import SAWN_C, column_stability, structural_stock
 from typehaus.engineering.registry import EngineeringContext, calc, keys, oracled_by
 from typehaus.engineering.retaining_basis import PRESUMPTIVE_FC_PSI
 
@@ -42,20 +42,12 @@ SIDE_IN = 5.5
 FC_WET_PSI = 525.0
 FB_WET_PSI = 850.0
 EMIN_WET_PSI = 440_000.0
+#: ``Material.stress_grade`` -> (Fc, Fb, E_min psi), the wet row above.
+TIMBER_WET = {"Southern Pine No. 2": (FC_WET_PSI, FB_WET_PSI, EMIN_WET_PSI)}
 CD_SNOW = 1.15
 CD_WIND = 1.60
-SAWN_C = 0.8
 SLENDERNESS_LIMIT = 50.0
 R507_4_HEIGHT_FT = 14.0
-
-
-def column_stability(length_in: float, fc_star_psi: float) -> tuple[float, float]:
-    """NDS §3.7.1.5: (FcE, Cp), K = 1 at pinned head and foot."""
-    fce = 0.822 * EMIN_WET_PSI / (length_in / SIDE_IN) ** 2
-    ratio = fce / fc_star_psi
-    term = (1.0 + ratio) / (2.0 * SAWN_C)
-    cp = term - math.sqrt(term ** 2 - ratio / SAWN_C)
-    return fce, cp
 
 
 @dataclass(frozen=True)
@@ -66,7 +58,9 @@ class _Case:
     width_ft: float
     length_ft: float
     below: str | None
+    roof_tag: str
     pressure_psf: float
+    #: ``roof_lateral.RoofWind``, or ``None`` where the site states no wind basis.
     wind: Any
     wall: Any = None
     #: The face the wind sees (``roof_lateral.drag_width_ft``); ``width_ft`` is the core.
@@ -74,33 +68,43 @@ class _Case:
 
 
 def _posts(ctx: EngineeringContext) -> list[_Case]:
-    """Every KDAT post a roof's bearing beam names (by its assembly's STRUCTURE material,
-    never by assembly tag) — pinned posts, and the chords a shear
-    panel is framed around (``within_wall``), which the roof's demand leaves out but which
-    carry the panel's out-of-plane load and their own ends' reactions all the same."""
+    """Every wood post a roof's bearing beam names: cast ones are ``deck_post``'s, HSS
+    ``steel_post``'s, and one under any ridge beam with no wet row ``ridge_post``'s. A post inside
+    a wall is that wall's framing, unless it is a shear panel's chord (its demand leaves the
+    chord out, but it carries the panel's out-of-plane load and its own ends' reactions) or
+    names a grade graded here. Any other grade, or none, is INCOMPLETE, never left out."""
+    from typehaus.engineering.ridge_post import ridge_beams
     from typehaus.engineering.roof_lateral import bearing_beams, drag_width_ft, roof_winds
+    from typehaus.model.spatial import Roof
     from typehaus.model.structure import Post
-    from typehaus.resolve.assembly_material import assembly_structure_material
+    from typehaus.resolve.assembly_material import structure_is_concrete
     from typehaus.resolve.framing.profiles import cross_section
 
+    winds = roof_winds(ctx)
+    under_ridge = {ref for _roof, beam in ridge_beams(ctx) for ref in beam.bearing_refs or ()}
     out: dict[str, _Case] = {}
-    for wind in roof_winds(ctx).values():
-        roof = ctx.plan.by_tag(wind.roof_tag)
+    for tag in sorted({roof.tag for roof in ctx.model.roofs}):
+        roof = ctx.plan.by_tag(tag)
+        if not isinstance(roof, Roof):
+            continue
+        wind = winds.get(tag)
         for beam in bearing_beams(ctx, roof):
             for ref in beam.bearing_refs or ():
                 post = ctx.plan.by_tag(ref)
-                if not isinstance(post, Post) or post.height is None or ref in out \
-                        or assembly_structure_material(ctx.plan, post.assembly) != _KDAT:
+                if not isinstance(post, Post) or ref in out \
+                        or structure_is_concrete(ctx.plan, post.assembly) \
+                        or cross_section(post.size).shape.startswith("hss"):
                     continue
                 wall = ctx.plan.by_tag(post.within_wall) if post.within_wall else None
+                framed_in = wall is not None and getattr(wall, "shear_panel", None) is None
+                grade = structural_stock(ctx, post.assembly)[1]
+                if (framed_in or ref in under_ridge) and grade not in TIMBER_WET:
+                    continue
                 out[ref] = _Case(ref, (cross_section(post.size).width_m or 0.0) / 0.3048,
-                                 post.height.inches / 12.0, post.supported_by,
-                                 wind.pressure_psf, wind, wall, drag_width_ft(ctx, post))
+                                 post.height.inches / 12.0 if post.height else 0.0,
+                                 post.supported_by, tag, wind.pressure_psf if wind else 0.0,
+                                 wind, wall, drag_width_ft(ctx, post))
     return sorted(out.values(), key=lambda c: c.tag)
-
-
-#: The library material the Table 4D wet-service values above are read for.
-_KDAT = "kdat"
 
 
 def _wrapped(ctx: EngineeringContext, assembly_tag: str | None) -> bool:
@@ -166,7 +170,7 @@ def _one(ctx: EngineeringContext, case: _Case) -> EngineeringRecord:
     from typehaus.resolve.framing.profiles import cross_section
 
     element = ctx.plan.by_tag(case.tag)
-    header = next((b for b in bearing_beams(ctx, ctx.plan.by_tag(case.wind.roof_tag))
+    header = next((b for b in bearing_beams(ctx, ctx.plan.by_tag(case.roof_tag))
                    if case.tag in (b.bearing_refs or ())), None)
     base = next((e for e in ctx.plan.all_elements()
                  if getattr(e, "kind", None) is ConnectorKind.POST_BASE
@@ -174,7 +178,18 @@ def _one(ctx: EngineeringContext, case: _Case) -> EngineeringRecord:
     pier = ctx.plan.by_tag(case.below or "")
     pier_size = _round_size(getattr(pier, "size", "") or "") if pier else None
     trib = roof_tributaries(ctx)[0].get(case.tag, 0.0)
+    material, grade, stated = structural_stock(ctx, element.assembly)
+    row = TIMBER_WET.get(grade or "")
+    density = getattr(material, "density", None)
+    named = getattr(material, "tag", None) or "no material"
     missing = [text for ok, text in (
+        (row is not None, f"a species and grade with wet NDS Table 4D values here: "
+                          f"Material.stress_grade on what Post.assembly names (it is "
+                          f"{stated}; known: {', '.join(TIMBER_WET)})"),
+        (row is None or density is not None, f"a density on {named}, for the post's own weight"),
+        (element.height is not None, "Post.height"),
+        (case.wind is not None, f"the wind on {case.roof_tag}: a site wind basis and a roof "
+                                f"standing above its ground"),
         (element.size == "6x6", f"NDS wet-service values for {element.size!r}"),
         (trib > 0, "a roof tributary on the post"),
         (header is not None, "a roof header bearing on the post"),
@@ -187,15 +202,16 @@ def _one(ctx: EngineeringContext, case: _Case) -> EngineeringRecord:
         return _incomplete(case.tag, tags, missing)
 
     snow, snow_basis = design_roof_snow_psf(ctx)
+    assert row is not None and density is not None
+    fc_wet, fb_wet, emin_wet = row
     length_in = case.length_ft * 12.0
     area = SIDE_IN ** 2
     section_modulus = SIDE_IN ** 3 / 6.0
-    # The KDAT material is 600 kg/m³ in the catalog; the actual 5.5-inch square is 7.87 plf.
-    weight_plf = 600.0 * (SIDE_IN * 0.0254) ** 2 * 0.3048 * 2.20462262185
+    weight_plf = density * (SIDE_IN * 0.0254) ** 2 * 0.3048 * 2.20462262185
     roof_dead = design_roof_dead_psf(ctx)
     axial = trib * (roof_dead + snow) + weight_plf * case.length_ft
-    fc_star = FC_WET_PSI * CD_SNOW
-    fce, cp = column_stability(length_in, fc_star)
+    fc_star = fc_wet * CD_SNOW
+    fce, cp = column_stability(length_in, SIDE_IN, fc_star, emin_wet)
     fc_prime = fc_star * cp
     fc_actual = axial / area
     drag_plf = case.pressure_psf * case.drag_ft
@@ -223,7 +239,7 @@ def _one(ctx: EngineeringContext, case: _Case) -> EngineeringRecord:
         lever = chords[0]
         couple_note = (f" plus the band's couple {shear:,.1f} lb x {depth_ft:.3f}' header "
                        f"depth / {chords[0]:.3f}'")
-        band = band_for_wall(ctx, case.wall, case.wind.roof_tag, shear)
+        band = band_for_wall(ctx, case.wall, case.roof_tag, shear)
         if band is not None:
             # The slats' own couple on the header (note §3h); the larger of the two, and
             # nothing favourable credited.
@@ -248,7 +264,7 @@ def _one(ctx: EngineeringContext, case: _Case) -> EngineeringRecord:
     fb_actual = moment_lb_ft * 12.0 / section_modulus
     # This exceeds the NDS §3.9 compression-squared term for fc/Fc' < 1 and retains
     # the §3.9 second-order amplification, so it is a conservative uniaxial screen.
-    interaction = fc_actual / fc_prime + fb_actual / (FB_WET_PSI * CD_WIND)
+    interaction = fc_actual / fc_prime + fb_actual / (fb_wet * CD_WIND)
     interaction /= 1.0 - fc_actual / fce
     beam_axis = _beam_axis(ctx, header)
     demands = EndDemands(
@@ -267,21 +283,21 @@ def _one(ctx: EngineeringContext, case: _Case) -> EngineeringRecord:
                    **WRP.cw(WRP.GEOMETRY),
                    working=WRP.slenderness(length_in, SIDE_IN, SLENDERNESS_LIMIT)),
         LimitState("NDS wet-service axial", axial, fc_prime * area, "lb",
-                   f"Table 4D Fc {FC_WET_PSI:g} psi (wet row) x C_D {CD_SNOW:g} x "
+                   f"Table 4D Fc {fc_wet:g} psi (wet row) x C_D {CD_SNOW:g} x "
                    f"C_P {cp:.3f}; FcE {fce:.0f} psi, D + S ({snow_basis})",
                    **WRP.cw(WRP.SNOW_GRAVITY),
                    working=WRP.axial(trib, roof_dead, snow, weight_plf, case.length_ft, axial,
-                                     FC_WET_PSI, CD_SNOW, length_in, SIDE_IN, EMIN_WET_PSI,
+                                     fc_wet, CD_SNOW, length_in, SIDE_IN, emin_wet,
                                      SAWN_C, fce, cp, fc_prime, area)),
         LimitState("NDS combined axial and bending", interaction, 1.0, "",
                    f"§3.9 conservative uniaxial screen; axial stress {fc_actual:.1f} psi, "
                    f"moment {moment_lb_ft:.1f} lb-ft ({moment_basis}), bending stress "
-                   f"{fb_actual:.1f} psi, wet Fb {FB_WET_PSI:g} x C_D {CD_WIND:g}",
+                   f"{fb_actual:.1f} psi, wet Fb {fb_wet:g} x C_D {CD_WIND:g}",
                    **WRP.cw(WRP.WIND_COMBINED),
-                   working=WRP.combined(way, fc_actual, fc_prime, fb_actual, FB_WET_PSI * CD_WIND,
+                   working=WRP.combined(way, fc_actual, fc_prime, fb_actual, fb_wet * CD_WIND,
                                         fce, interaction, moment_lb_ft, moment_basis,
                                         section_modulus, drag_plf, case.length_ft, m_drag,
-                                        m_plate, m_ns, axial, area, FB_WET_PSI, CD_WIND,
+                                        m_plate, m_ns, axial, area, fb_wet, CD_WIND,
                                         (plate, a_ft, b_ft), (push, a_p))),
         LimitState("IRC R507.4 height cross-check", case.length_ft, R507_4_HEIGHT_FT, "ft",
                    "2018 IRC Table R507.4, 6x6; the NDS snow check governs this roof",
@@ -311,7 +327,7 @@ def _one(ctx: EngineeringContext, case: _Case) -> EngineeringRecord:
         item_id=item_id(KIND, case.tag), kind=KIND, key=case.tag,
         basis_version=BASIS_VERSION, basis=BASIS,
         status=Status.OVER if any(not s.ok for s in states) else Status.OK,
-        summary=f"{case.tag}: wet-service 6x6 KDAT, {governing.name} governs at "
+        summary=f"{case.tag}: wet-service 6x6 {named.upper()}, {governing.name} governs at "
                 f"{governing.demand / governing.capacity:.2f}",
         inputs=(Quantity("roof_tributary_ft2", trib, "ft2", 0.01),
                 Quantity("post_length_in", length_in, "in", 0.01),

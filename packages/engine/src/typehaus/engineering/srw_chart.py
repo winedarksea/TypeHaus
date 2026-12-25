@@ -17,7 +17,7 @@ import math
 from dataclasses import dataclass
 
 from typehaus.engineering.registry import EngineeringContext
-from typehaus.engineering.soil import SOIL_UNIT_WEIGHT_BAND_PCF
+from typehaus.engineering.soil import SOIL_UNIT_WEIGHT_BAND_PCF, soil_is_presumed
 from typehaus.engineering.srw_gravity import phi_from_efp
 from typehaus.engineering.srw_scope import R404_4_FILL_LIMIT_FT
 from typehaus.engineering.srw_tiers import TIER_FACTOR, Tier, _direction, _footprint
@@ -301,10 +301,8 @@ def applicability(ctx: EngineeringContext, wall, tiers: list[Tier]) -> list[Cond
             for pcf in SOIL_UNIT_WEIGHT_BAND_PCF]
     out.append(Condition(
         "soil friction", f">= {chart.soil_phi_deg:g} deg (the row's floor)",
-        f"{min(phis):.1f}-{max(phis):.1f} deg, " + ("PRESUMED" if read.soil is not None
-                                                  and ctx.soil_basis is not None
-                                                  and ctx.soil_basis.provenance == "presumed"
-                                                  else "stated"),
+        f"{min(phis):.1f}-{max(phis):.1f} deg, "
+        + ("PRESUMED" if soil_is_presumed(read.soil) else "stated"),
         min(phis) + 1e-6 >= chart.soil_phi_deg))
     out.append(_drain(ctx, chart, FootingBedding))
     out.append(Condition(

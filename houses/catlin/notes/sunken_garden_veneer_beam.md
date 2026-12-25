@@ -285,7 +285,7 @@ corner continuity into the side walls (§5.2) is still the engineer's.
    That confirmation is a procurement item, not an assumption this note is entitled to make.
 
    **`IRC R703.15` does not govern this wall, and the distinction matters** because
-   `plans/cost-options.md` §6 kills a different foam swap in this house on R703.15's 4"
+   the cost-options study §6 kills a different foam swap in this house on R703.15's 4"
    limit — and this wall now carries 6". R703.15 covers cladding *attached through* foam,
    where the fastener carries the cladding's dead weight in bending; it explicitly excepts
    anchored masonry veneer to R703.8. This wythe carries its own weight to **this beam**, so
@@ -1187,7 +1187,7 @@ T    = 2.5 × 15.68 × 2.67                            = 104.7 lb of 200, d/c 0.
   (compatibility torsion).
 - TMS 402/602-16 §6.2 — anchored veneer, and the engineered path a ~10" anchor reach requires.
 - IRC 2021 R703.15 — cladding attachment over foam sheathing; **excepts anchored masonry
-  veneer to R703.8**, which is why the 4" foam limit in `plans/cost-options.md` §6 is not
+  veneer to R703.8**, which is why the 4" foam limit in the cost-options study §6 is not
   this wall's limit. Table R703.8.4(1) by edition is §6k's (checked 2026-11-03).
 - IRC 2018 / 2021 / 2024 Table R703.8.4(1) and R703.8.4.1 — tie types, the maximum distance
   to the backing (W1.7 4 1/2" in 2018; 4 5/8" and W2.8 6 5/8" in 2021/2024, = TMS 402-16),

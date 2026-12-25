@@ -101,3 +101,16 @@ def test_cached_package_refreshes_with_preferences_and_signoffs(client, monkeypa
         'engineer="Reviewer"\nlicense="MN 123"\nsealed_on="2026-10-05"\n')
     assert http.get("/reports/engineering").status_code == 200
     assert len(calls) == 3 and calls[-1].engineering_register.signoffs[0].id == "S-1"
+
+
+@pytest.mark.parametrize("text, says", [
+    ("[structural]\nbalcony_planter = { soil_widht_in = 11 }\n", "unknown key soil_widht_in"),
+    ('[[stated_basis]]\napplies_to = ["glulam_beams"]\nsubject = "s"\nstatement = "x"\n', "glulam_beams"),
+])
+def test_a_preference_the_calculations_refuse_is_a_422(client, tmp_path, text, says):
+    http, state = client
+    state.house_dir = tmp_path
+    (tmp_path / "preferences.toml").write_text(text)
+    response = http.get("/reports/engineering")
+    assert response.status_code == 422
+    assert says in response.json()["error"]

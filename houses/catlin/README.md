@@ -3,7 +3,7 @@
 Run everything from the repo root with `.venv/bin/haus <cmd> houses/catlin` (spelled `haus`
 below). Build and checks take 10-60 s; output goes to `houses/catlin/out/` (gitignored) unless
 a flag says otherwise. Design brief: [brief.md](brief.md). Constraint index and rules for
-editing the plan: [CLAUDE.md](CLAUDE.md). Dated reasoning: [DESIGN-LOG.md](DESIGN-LOG.md).
+editing the plan: [CLAUDE.md](CLAUDE.md) and the [guide/](guide/) files it lists. Dated reasoning: [DESIGN-LOG.md](DESIGN-LOG.md).
 
 ## "I need counts, quantities, a bill of materials"
 
@@ -55,7 +55,7 @@ Format: [site-state-format.md](../../docs/site-state-format.md).
 | Wall, roof, floor, foundation **assemblies** (layer stacks) | [plan/assemblies/](plan/assemblies/): `envelope_walls.py`, `envelope_roofs.py`, `foundation.py`, `footings.py`, `interior*.py`; materials in `materials*.py`; shared ones in `packages/engine/src/typehaus/library/assemblies/` |
 | An assembly drawn as a section card | `haus explain EXT_2X6 houses/catlin --card --out out/ext.svg` (tag = `Assembly(tag=...)`) |
 | Where assemblies meet (derived details) | `haus explain transitions houses/catlin` |
-| **Nailing and fastening schedules** | Authored on the layer (`nailing=`); the house standards are `WALL_SHEATHING_NAILING` / `SUBFLOOR_FASTENING` in [plan/framing_standards.py](plan/framing_standards.py); printed on sheet **S-001** by `haus print`; counted in `haus takeoff` `[hardware]` and `[framing]`; rules in [CLAUDE.md](CLAUDE.md) (grep "fasten") |
+| **Nailing and fastening schedules** | Authored on the layer (`nailing=`); the house standards are `WALL_SHEATHING_NAILING` / `SUBFLOOR_FASTENING` in [plan/framing_standards.py](plan/framing_standards.py); printed on sheet **S-001** by `haus print`; counted in `haus takeoff` `[hardware]` and `[framing]`; rules in [guide/](guide/) (grep "fasten") |
 | Door / window / hardware schedules | Print sheets A-601 (doors), A-602 (windows), A-603 (room finishes), A-604 (paint) |
 | Framing standards, headers, bracing | `plan/framing_standards.py`, `plan/braced_walls.py`, `plan/backing*.py`; notes `header_spans_r602_7.md`, `wall_bracing_layout.md`, `wall_backing.md` |
 | Rooms, storeys, walls | `plan/storeys/` (one file per storey); sites and gardens in `plan/landscape.py`, `params/` |
@@ -102,5 +102,5 @@ grep by tag or product name. Superseded designs: [notes/superseded/](notes/super
 - "How many sheets of 3/4 ply, and who bids them?" `haus takeoff` + `haus bids --all`
 - "What does the sheathing nailing schedule say?" S-001 (print) or `plan/framing_standards.py`
 - "What is blocking the framing visit?" `haus schedule houses/catlin`
-- "Why is this wall 2x6 staggered?" grep the tag in [CLAUDE.md](CLAUDE.md), then [DESIGN-LOG.md](DESIGN-LOG.md)
+- "Why is this wall 2x6 staggered?" grep the tag in [guide/](guide/), then [DESIGN-LOG.md](DESIGN-LOG.md)
 - "What is still a FAIL or UNKNOWN?" `haus check houses/catlin --plain` and `haus permit-check houses/catlin`
