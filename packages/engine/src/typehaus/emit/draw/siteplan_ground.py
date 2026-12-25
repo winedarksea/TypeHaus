@@ -8,7 +8,7 @@ from shapely.geometry import LineString, Polygon
 
 from typehaus.emit.draw.floor_sheet.canvas import NOTE, Canvas, polygons
 from typehaus.emit.draw.lineweights import CUT, LIGHT, PROFILE, REFERENCE
-from typehaus.emit.draw.siteplan_beds import bed_outlines, pocket_points
+from typehaus.emit.draw.siteplan_beds import pocket_points
 from typehaus.emit.draw.siteplan_frame import ring_in, shape_in, to_in
 from typehaus.emit.draw.trade_sheet import glyphs, marks
 from typehaus.emit.draw.trade_sheet.place import Labels
@@ -18,6 +18,7 @@ from typehaus.model.fixture_class import HYDRANTS
 from typehaus.model.placeable_symbols.symbol_classes import classes_by_tag
 from typehaus.model.project import Site
 from typehaus.quantities import M_PER_IN
+from typehaus.resolve.bed_drops import bed_outlines
 from typehaus.resolve.building_enclosures import foundation_enclosures
 from typehaus.resolve.landscape import espalier_ring
 from typehaus.resolve.lot_falls import paving_falls, spot_falls

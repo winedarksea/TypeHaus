@@ -320,13 +320,14 @@ def test_a_deep_lot_turns_whole_to_print_larger(catlin_model):
 def test_a_bed_over_a_drop_is_an_open_item_until_a_guard_stands_there(catlin_model_ro) -> None:
     from types import SimpleNamespace
 
-    from typehaus.emit.draw.siteplan_beds import bed_drops, drop_items, drop_note
+    from typehaus.emit.draw.siteplan_beds import drop_items, drop_note
     from typehaus.model.structure import Railing
     from typehaus.quantities import ft
+    from typehaus.resolve.bed_drops import bed_drops
 
     drops = bed_drops(catlin_model_ro)
     assert "sunken court with no guard" in drop_note(catlin_model_ro, "basement")
-    assert drops and {d.where for d in drops} == {"the sunken court"}
+    assert drops and all(d.sunken for d in drops)
     assert len(drop_items(catlin_model_ro)) == 1
 
     plan = catlin_model_ro.plan
@@ -359,3 +360,13 @@ def test_the_stone_under_the_yard_hydrant_is_not_called_a_drywell(catlin_model_r
 
     assert _under_hydrants(catlin_model_ro, "DRW-G-HYDRANT")
     assert not _under_hydrants(catlin_model_ro, "no such drywell")
+
+
+def test_a_bed_over_a_drop_is_advice_not_a_failure(catlin_model_ro) -> None:
+    from types import SimpleNamespace
+
+    from typehaus.checks.advisory.bed_edge_drop import bed_edge_drop
+    from typehaus.findings import Result
+
+    ctx = SimpleNamespace(model=catlin_model_ro, plan=catlin_model_ro.plan)
+    assert {f.result for f in bed_edge_drop(ctx)} == {Result.ADVISORY}

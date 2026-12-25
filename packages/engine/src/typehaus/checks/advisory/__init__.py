@@ -6,6 +6,7 @@ from typehaus.checks.advisory import (  # noqa: F401 - registers checks
     assembly_variety,
     backing,
     backing_fixings,
+    bed_edge_drop,
     body_in_wall,
     carriers,
     checks,

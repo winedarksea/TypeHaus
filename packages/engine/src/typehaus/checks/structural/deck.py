@@ -24,7 +24,6 @@ from typehaus.checks._authoring import engineered as _engineered
 from typehaus.checks._authoring import none_found, not_applicable
 from typehaus.checks._authoring import structural_advisory as _advisory
 from typehaus.checks._authoring import unknown as _unknown
-from typehaus.checks.guard_lines import guard_lines
 from typehaus.checks.registry import CheckContext, Tier, check
 from typehaus.checks.soil import site_soil_bearing_psf
 from typehaus.checks.structural.deck_piers import footing_pier_finding
@@ -50,6 +49,7 @@ from typehaus.findings import Finding, Result
 from typehaus.model.floors import FloorSystem, Slab
 from typehaus.model.structure import Beam, GlazingPanel, Pad, Post, is_ledger
 from typehaus.quantities import M_PER_IN
+from typehaus.resolve.guard_lines import guard_lines
 from typehaus.resolve.model import ResolvedFloor
 
 _M_PER_FT = 0.3048

@@ -158,7 +158,7 @@ def _largest_opening(model: ResolvedModel, railing, guards) -> float | None:
 
 
 def guard_rows(model: ResolvedModel) -> tuple[tuple[str, ...], ...]:
-    from typehaus.checks.guard_lines import guard_lines
+    from typehaus.resolve.guard_lines import guard_lines
     from typehaus.resolve.railings import guard_post_stations
 
     guards = {g.tag: g for g in guard_lines(model.plan)}

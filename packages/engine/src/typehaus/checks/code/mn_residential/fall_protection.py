@@ -33,10 +33,10 @@ from typehaus.checks.code.mn_residential.inner_decks import (
 )
 from typehaus.checks.code.mn_residential.roof_closures import well_closures
 from typehaus.checks.code.mn_residential.stairless import no_stairs
-from typehaus.checks.guard_lines import guard_lines
 from typehaus.checks.registry import CheckContext, Tier, check
 from typehaus.findings import Finding
 from typehaus.quantities import M_PER_IN, inch
+from typehaus.resolve.guard_lines import guard_lines
 from typehaus.resolve.ownership import children_of
 from typehaus.resolve.slab_clip import floor_outline
 from typehaus.resolve.solid_categories import in_slab_family
