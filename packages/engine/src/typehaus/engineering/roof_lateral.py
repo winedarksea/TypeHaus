@@ -131,7 +131,7 @@ def bearing_beams(ctx: EngineeringContext, element: Any) -> list[Any]:
 def roof_wind(ctx: EngineeringContext, element: Any, roof: Any) -> RoofWind | None:
     """The wind on one roof on beams, or ``None`` where no demand can be formed."""
     from typehaus.engineering.balcony_wind import Demand, solid_bands
-    from typehaus.engineering.ground import ground_below_ft
+    from typehaus.engineering.ground import wind_ground_ft
     from typehaus.wind import velocity_pressure_psf, wind_basis
     from typehaus.wind_tables import MAX_VERIFIED_CASE_AB, asd_solid_band_psf
 
@@ -141,7 +141,7 @@ def roof_wind(ctx: EngineeringContext, element: Any, roof: Any) -> RoofWind | No
         return None
     rise_ft = (roof.ridge_z_m - roof.eave_z_m) / _M_PER_FT
     top_ft = roof.ridge_z_m / _M_PER_FT
-    ground_ft, _ = ground_below_ft(ctx.model, roof.footprint)
+    ground_ft, _ = wind_ground_ft(ctx.model, roof.footprint)
     if rise_ft <= 0.0 or top_ft <= ground_ft:
         return None
     q_h = velocity_pressure_psf(basis, top_ft - ground_ft)

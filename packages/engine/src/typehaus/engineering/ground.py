@@ -1,5 +1,6 @@
 """The ground a member stands in and the wind is measured from: the LOWEST finished ground
-nearby, one rule for both.
+nearby, one rule at two reaches. An embedment is lost to a hole within the frost reach of it;
+the wind's height is over the ground within ``wind.ADJACENT_GROUND_FT``, as the building's is.
 
 ``Site.grade`` alone credits soil a court, a walkout or a sloping yard has taken away; the
 lowest spot anywhere on the site measures a porch's wind from a hole on the other side of the
@@ -17,12 +18,19 @@ from typing import Any
 _FT = 0.3048
 
 
-def ground_below_ft(model: Any, ring_m: Any) -> tuple[float, str]:
+def _lowest_ft(model: Any, ring_m: Any, **reach: float) -> tuple[float, str]:
     """``(elevation ft, what set it)`` of the lowest ground over or beside a plan ring."""
     from typehaus.resolve.site_earth import local_grade_elevation_m
 
-    level, source = local_grade_elevation_m(model, [(x, y) for x, y in ring_m])
+    level, source = local_grade_elevation_m(model, [(x, y) for x, y in ring_m], **reach)
     return level / _FT, source or "Site.grade"
+
+
+def wind_ground_ft(model: Any, ring_m: Any) -> tuple[float, str]:
+    """The ground a wind height is measured from, for what covers this plan ring."""
+    from typehaus.wind import ADJACENT_GROUND_FT
+
+    return _lowest_ft(model, ring_m, reach_m=ADJACENT_GROUND_FT * _FT)
 
 
 def ring_about_m(points_m: Any) -> list[tuple[float, float]]:
@@ -48,4 +56,4 @@ def column_ground_ft(ctx: Any, tag: str) -> tuple[float, str] | None:
                      if isinstance(e, Footing) and e.under == tag), None)
     solid = ctx.model.by_tag(base.tag) if base is not None else None
     ring = getattr(solid, "outline", None) or ring_about_m([post.position.xy_m])
-    return ground_below_ft(ctx.model, ring)
+    return _lowest_ft(ctx.model, ring)

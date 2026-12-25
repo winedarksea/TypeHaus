@@ -55,7 +55,7 @@ from typehaus.checks.registry import CheckContext, Tier, check
 from typehaus.checks.structural.braced_structures import BracedStructure, braced_structures
 from typehaus.engineering.balcony_wind import Demand, solid_bands
 from typehaus.engineering.deck_edge import deck_surface_ft, fascia_on, fascia_on_frame, guards_on
-from typehaus.engineering.ground import ground_below_ft, ring_about_m
+from typehaus.engineering.ground import ring_about_m, wind_ground_ft
 from typehaus.engineering.item import item_id
 from typehaus.findings import Finding, Result, not_applicable
 from typehaus.hardware.catalog import ROLE_KNEE_BRACE, allowable_for_model
@@ -145,7 +145,7 @@ def _grade_structure(ctx: CheckContext, structure: BracedStructure, posts,
                      basis) -> list[Finding]:
     """One braced structure on its own fascia, guard, height and braces."""
     braces = structure.braces
-    ground_ft, _ = ground_below_ft(ctx.model, ring_about_m(
+    ground_ft, _ = wind_ground_ft(ctx.model, ring_about_m(
         [b.position.xy_m for b in braces]))
     decks = [d for t in sorted(structure.tags)
              if isinstance(d := ctx.plan.by_tag(t), FloorSystem)]

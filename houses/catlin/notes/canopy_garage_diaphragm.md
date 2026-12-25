@@ -641,7 +641,7 @@ The 264.0 of 1,051.72 / 6 + 88.75 keeps §11's couple; the couple term is 91.13,
 ## 13. 2026-12-25 amendment: the wind height is from the ground at the canopy
 
 The height in K_z ran from the lowest spot on the whole site, the sunken court's floor at -9.12', which is on the
-other side of the house. It now runs from the lowest ground beside the canopy's own footprint
+other side of the house. It now runs from the lowest ground within 30' of the canopy's own footprint
 (`engineering/ground.py`), the -3'-4" station: §2, §11 and §12 with one new pressure. The areas do not move.
 
 ```

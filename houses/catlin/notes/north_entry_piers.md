@@ -857,7 +857,9 @@ Geometry, off the resolved roof (`RF-BW-CANOPY`, gable, ridge north-south, 4:12)
 > **2026-12-25: both lengths run from the lowest ground beside the member**
 > (`engineering/ground.py`). The table above took the whole site's lowest spot, the court floor
 > on the other side of the house, for `z`, and `Site.grade` for the exposed shaft. Now `z` is from
-> the lowest ground beside the roof's footprint and the shaft from the lowest beside its own pad.
+> the lowest ground within 30' of the roof's footprint (`wind.ADJACENT_GROUND_FT`, the reach the
+> building's own height uses; the court is further off than that) and the shaft from the lowest
+> within the frost reach of its own pad.
 > At the canopy that is -3'-4": z 14.98', the 15' floor, p 15.183 psf
 > (`canopy_garage_diaphragm.md` §13). The tables below keep the cast variant as first worked.
 

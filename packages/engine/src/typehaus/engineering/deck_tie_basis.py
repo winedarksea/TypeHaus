@@ -227,7 +227,7 @@ def deck_wind(ctx: EngineeringContext, deck: Any) -> DeckWind | None:
     from typehaus.engineering.balcony_wind import Demand
     from typehaus.engineering.balcony_wind import ft as _bw_ft
     from typehaus.engineering.deck_edge import deck_surface_ft, fascia_on, guards_on
-    from typehaus.engineering.ground import ground_below_ft
+    from typehaus.engineering.ground import wind_ground_ft
     from typehaus.model.structure import Beam
     from typehaus.wind import velocity_pressure_psf, wind_basis
     from typehaus.wind_tables import MAX_VERIFIED_CASE_AB
@@ -240,7 +240,7 @@ def deck_wind(ctx: EngineeringContext, deck: Any) -> DeckWind | None:
         return None
     # z in ASCE 7's K_z is height above the ground under THIS deck: a court it stands over,
     # not a hole elsewhere on the lot.
-    ground, _ = ground_below_ft(ctx.model, [p.xy_m for p in deck.subfloor_outline or deck.outline])
+    ground, _ = wind_ground_ft(ctx.model, [p.xy_m for p in deck.subfloor_outline or deck.outline])
     top = max((_bw_ft(g.base_elevation) + _bw_ft(g.height) for g in guards), default=surface)
     q_h = velocity_pressure_psf(basis, top - ground)
     members = {t for t in deck.joists.bearing_refs or ()
