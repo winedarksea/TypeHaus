@@ -5,6 +5,7 @@ The CLI sits above routing and checks so the search never grades its own answer.
 
 from __future__ import annotations
 
+from dataclasses import replace
 from pathlib import Path
 from typing import TYPE_CHECKING
 
@@ -134,6 +135,9 @@ def route(
         False, "--counterfactual", help="On a refusal, re-search with one MOVABLE blocker "
                                         "lifted at a time and report what a route would "
                                         "then cost. A diagnosis, never a proposal."),
+    max_seconds: float | None = typer.Option(
+        None, "--max-seconds", help="Also stop a duct search after this many seconds; the "
+                                    "answer then depends on the machine."),
     timing: bool = typer.Option(
         False, "--timing", help="Print build-space / build-graph / search ms and the "
                                 "lattice and expansion counts."),
@@ -192,7 +196,7 @@ def route(
                       "outline a route can be kept off[/red]")
         raise typer.Exit(2)
 
-    cost = _route_cost(directory)
+    cost = replace(_route_cost(directory), max_search_seconds=max_seconds)
 
     if scorecard:
         from typehaus.cli.route_scorecard import write_scorecard

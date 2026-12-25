@@ -13,11 +13,11 @@ import math
 import pytest
 
 from typehaus.routing.corridors import Corridor
-from typehaus.routing.cost import RouteCost
+from typehaus.routing.cost import MAX_LATTICE_NODES, RouteCost, cost_from_preferences
 from typehaus.routing.graph import build_graph, candidate_levels
 from typehaus.routing.obstacles import HardPrism
 from typehaus.routing.search import shortest_route
-from typehaus.routing.space import MAX_LATTICE_NODES, RoutingSpace, RoutingSpaceTooLarge
+from typehaus.routing.space import RoutingSpace, RoutingSpaceTooLarge
 
 pytestmark = pytest.mark.slow
 
@@ -94,7 +94,7 @@ def test_the_lattice_guard_raises_rather_than_coarsening() -> None:
                          bbox=(-1.0, -1.0, 40.0, 40.0), storeys=("main",))
     with pytest.raises(RoutingSpaceTooLarge) as caught:
         build_graph(space, [(0.0, 0.0, 0.0), (30.0, 30.0, 0.0)], [0.0])
-    assert "MAX_LATTICE_NODES" in str(caught.value) or "MAX_CANDIDATE_LINES" in str(
+    assert "max_lattice_nodes" in str(caught.value) or "max_candidate_lines" in str(
         caught.value)
     assert MAX_LATTICE_NODES > 0
 
@@ -187,3 +187,8 @@ def test_a_recessed_can_housing_is_a_hard_prism_over_its_body(catlin_model_ro):
     cy = sum(y for _, y in ring) / len(ring)
     assert prism.kind == "can" and prism.blocks((cx, cy), (z0 + z1) / 2.0)
     assert prism.z0_m < z0 and prism.z1_m > z1
+
+
+def test_a_house_raises_the_lattice_caps_in_mep_routing() -> None:
+    cost = cost_from_preferences({"max_lattice_nodes": 800_000})
+    assert (cost.max_lattice_nodes, cost.max_candidate_lines) == (800_000, 450)

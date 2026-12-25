@@ -30,6 +30,12 @@ _ROOM_PENALTY_PER_FT: dict[str, float] = {
 }
 
 
+#: Lattice caps, raised as the house grew (history: docs/routing.md). Past either the search
+#: refuses rather than coarsening; ``[mep.routing]`` overrides them.
+MAX_CANDIDATE_LINES = 450
+MAX_LATTICE_NODES = 650_000
+
+
 @dataclass(frozen=True)
 class RouteCost:
     """The weights a search adds up. Immutable, so one is safe to share across a tree.
@@ -97,6 +103,10 @@ class RouteCost:
     pex_expansion_tool_in: float = 1.5
     #: A Z-jog whose middle leg is shorter than this is redrawn as a 45 pair.
     offset_jog_max_in: float = 18.0
+    #: Search size caps (above), and an opt-in wall clock for the duct search (``--max-seconds``).
+    max_candidate_lines: int = MAX_CANDIDATE_LINES
+    max_lattice_nodes: int = MAX_LATTICE_NODES
+    max_search_seconds: float | None = None
     #: The house's ``interior_setpoint_f``: not a price, but what decides which side of an
     #: exterior bay is the cold one.
     indoor_f: float = 70.0
@@ -270,4 +280,7 @@ def cost_from_preferences(table: dict[str, Any], indoor_f: float = 70.0) -> Rout
     defaults = RouteCost()
     values = {key: float(table.get(key, getattr(defaults, key))) for key in _FLOAT_KEYS}
     superseded = tuple((key, why) for key, why in _SUPERSEDED.items() if key in table)
-    return RouteCost(room_per_ft=rooms, superseded=superseded, indoor_f=indoor_f, **values)
+    caps = {key: int(table.get(key, getattr(defaults, key)))
+            for key in ("max_candidate_lines", "max_lattice_nodes")}
+    return RouteCost(room_per_ft=rooms, superseded=superseded, indoor_f=indoor_f,
+                     **values, **caps)

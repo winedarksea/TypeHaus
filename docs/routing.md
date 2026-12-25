@@ -127,7 +127,7 @@ exterior wall. Every rule has a hand-worked note (`routing/oracle.py`).
 | Open-web chords are flange prisms along each truss: a run crosses a truss through its web window, never rides inside a chord | `routing/obstacles` | drain basis §13 |
 | A turn back along its own axis (a lav arm out to its wall tee and back) stays a vertex through simplification; its take-off is that vertex (UPC 908.2) | `routing/search._reverses`, `RouteProposal.snapped` | group basis §3 to §5 |
 | 908.2 is graded strictly: a child rising more than it runs is a 908.1 vertical wet vent, a dry-vented lavatory's drop included; a closet may drop to the drain | `resolve/mep_trap_arm.grade_wet_vent`, `cli/route_fixture_wet` | group basis §4, §5 |
-| A duct search is bounded at 1,000,000 labels or 45 s, then refuses with `stopped` set ("a budget, not a proof"); a step that would cross the route's own lane is refused | `routing/duct_search` | duct basis §7.2 |
+| A duct search is bounded at 1,000,000 labels (and by wall seconds only with `--max-seconds`), then refuses with `stopped` set ("a budget, not a proof"); a step that would cross the route's own lane is refused | `routing/duct_search` | duct basis §7.2 |
 | A duct proposal carries its `DuctStandard`; an elbow snaps within 10 degrees of the stamped angles, the one snap the catalog and the bill share | `RouteProposal.duct_standard`, `resolve/duct_standard.ELBOW_SNAP_DEG` | duct basis §7.5 |
 | Condensate (`sanitary=False`) is laid at 1/4"/ft and goes to 3/16 or the IMC 307.2.1 floor of 1/8 only when that beats the 768 in-per-in/ft penalty (or 1/4 refuses); `mep.drain_slope` FAILs below 1/8 and ADVISES below 1/4; cleanouts only on sanitary runs | `routing/gravity.graded_route`, `resolve/mep_slope`, `cli/route_cleanouts` | `mep_condensate_routing_basis.md` §4, §5, §8 |
 | A tree tie is ON its collector (1/8"); the step into it may cross the collector, never ride or leave it; a branch ties into a plumb drop's side at its own height; a refusal is reported per fixture | `cmd_route_tree.TIE_TOLERANCE_M`, `gravity_band.band_obstacles`, `route_tree_branches.Branches` | drain basis §13 |
@@ -160,7 +160,7 @@ only inside `--house` and `--manifold` campaigns. `--tree` prints each branch gr
 a branch meets the authored drain another branch replaces; the scorecard grades the tree as
 one network. Neither catlin bathroom group lays whole: BATH2 lays its SH arm, 3" wet vent and
 dry vent and refuses TUB and WC; SUITEBATH stays the authored three-vent design. On `tree:main`, P8 re-lays BATH2-TUB one size up onto BATH2-SH. Its 2" group is a 339 x 416
-plan lattice (`MAX_CANDIDATE_LINES` 450; its 1.5" form was 315 x 393 before UPC 2018's 2" drains):
+plan lattice (`max_candidate_lines` 450; its 1.5" form was 315 x 393 before UPC 2018's 2" drains):
 all three size groups build and 8 of 8 fixtures lay (395 s wall measured with other runs on the
 machine: search 69 s for the 2" group, 1.18 GB peak). The stamped Linx elbow has no published
 centre-to-face (its catalog gives only rC ≈ 1.5 d1; the 1.5 D radius stands in), and the flex bend radius and the GV0772 transition length are unread
@@ -299,7 +299,7 @@ and a supply end on a shower-assembly inlet leaves on a straight stub along the 
   a tip at -36.9" or lower), and RET's tip stands 0.37" inside DU-ERV-OA's riser prism (0.13" gap
   authored, 0.5" clearance routed). Squaring a run prism's ends (the body stops at its vertex) is
   right but adds a second offset per bend and takes `tree:main`'s 2" lattice past
-  `MAX_CANDIDATE_LINES` (492 y-lines), so it is not applied.
+  `max_candidate_lines` (492 y-lines), so it is not applied.
 - A riser at a bearing line: `crossing_runs` skips risers (they pass the plate), so a riser near a
   blocked bay's block stood on a 5 1/2" box rail nothing was framed round, and the check read the
   flat 2x6 as a 1.5" ribbon. `blocking_parts.riser_cuts` now opens the box's rails (and
@@ -368,6 +368,24 @@ and a supply end on a shower-assembly inlet leaves on a straight stub along the 
   whose evaluation refused is always a regression, never 0 FAIL.
 - A full scorecard run takes about 7 minutes: rows run in forked workers (`HAUS_SCORECARD_JOBS`,
   default min(4, cores/2)) and the longest row (`tree:main`, minutes now its 2" group lays) sets the floor.
+
+## Lattice caps
+
+`[mep.routing] max_candidate_lines` (450) bounds the lines on a plan axis and `max_lattice_nodes`
+(650,000) the whole lattice, which is the guard that holds: 400 x 400 x 60 passes the line cap and
+is nine million nodes. Past either the search refuses rather than coarsening the world. Raise a key
+having measured why (`--timing`). The defaults were raised for catlin:
+
+| Date | Cap | Why (measured) |
+|---|---|---|
+| — | nodes 120k -> 150k | per-level lattice took the worst duct from 780,066 to 123,248 nodes |
+| 2026-09-19 | nodes 250k | corridor tiers and free lanes (E6): 123,248 -> 203,518 |
+| 2026-09-24 | nodes 350k | denser house: 308,441 |
+| 2026-10-29 | nodes 450k | 392,334; 19.6 s build, 886 MB |
+| 2026-11-01 | nodes 500k | 475,794 |
+| 2026-11-06 | nodes 600k | 557,118; 1.19 GB peak |
+| 2026-11-07 | nodes 650k | 621,032 (PR-B-BATH-VENT); 1.16 GB peak |
+| 2026-11-11 | lines 450 | `tree:main`'s 2" drain group builds 339 x 416 lines |
 
 ## Read only the relevant implementation
 

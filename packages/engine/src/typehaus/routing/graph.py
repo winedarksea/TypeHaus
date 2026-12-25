@@ -21,8 +21,6 @@ from typehaus.routing.graph_batch import (
     soft_along,
 )
 from typehaus.routing.space import (
-    MAX_CANDIDATE_LINES,
-    MAX_LATTICE_NODES,
     RoutingSpace,
     RoutingSpaceTooLarge,
 )
@@ -223,7 +221,7 @@ def candidate_lines_at(space: RoutingSpace,
     exactly the lines it got before, because for one level "the band" and "this level" are
     the same set. Nothing that worked moves.
 
-    Raises :class:`RoutingSpaceTooLarge` past :data:`MAX_CANDIDATE_LINES` on either plan
+    Raises :class:`RoutingSpaceTooLarge` past ``max_candidate_lines`` on either plan
     axis, for the reason ``space.py`` gives: coarsening to fit is answering a different
     question.
     """
@@ -262,11 +260,12 @@ def candidate_lines_at(space: RoutingSpace,
 
     xs = _unique(v for v in xs if minx - _LINE_TOL_M <= v <= maxx + _LINE_TOL_M)
     ys = _unique(v for v in ys if miny - _LINE_TOL_M <= v <= maxy + _LINE_TOL_M)
-    if max(len(xs), len(ys)) > MAX_CANDIDATE_LINES:
+    cap = space.cost.max_candidate_lines
+    if max(len(xs), len(ys)) > cap:
         raise RoutingSpaceTooLarge(
             f"{len(xs)} x-lines and {len(ys)} y-lines at z={z:.3f} exceed "
-            f"MAX_CANDIDATE_LINES={MAX_CANDIDATE_LINES}; narrow --margin or raise the cap "
-            "deliberately")
+            f"[mep.routing] max_candidate_lines={cap}; narrow --margin or raise the key "
+            "having looked at why")
     return xs, ys
 
 
@@ -318,14 +317,15 @@ def build_graph(space: RoutingSpace,
     per_level = [candidate_lines_at(space, terminals, z, plan_search=levels is not None)
                  for z in zs]
     total = sum(len(level_xs) * len(level_ys) for level_xs, level_ys in per_level)
-    if total > MAX_LATTICE_NODES:
+    cap = space.cost.max_lattice_nodes
+    if total > cap:
         # The line caps do not bound the lattice (400 x 400 x 60 is nine million nodes); this
         # guard holds, and RAISES for space.py's reason: coarsening answers another question.
         shape = " + ".join(f"{len(lx)}x{len(ly)}" for lx, ly in per_level)
         raise RoutingSpaceTooLarge(
             f"{shape} = {total:,} lattice nodes exceeds "
-            f"MAX_LATTICE_NODES={MAX_LATTICE_NODES:,}. Narrow --margin, split the problem, "
-            "or raise the cap having looked at why")
+            f"[mep.routing] max_lattice_nodes={cap:,}. Narrow --margin, split the problem, "
+            "or raise the key having looked at why")
     # **A terminal's own plan point is never dropped**: a route has to start and end where it is
     # told, and the model usually has something there (a branch ties into the very run that
     # blocks its tie point). ``blocked_terminals`` records which; the caller says so.

@@ -33,77 +33,6 @@ from typehaus.routing.obstacles import (
     soft_prisms,
 )
 
-#: How many candidate lines the graph may build before the space refuses. Four hundred is
-#: roughly a 20x20 lattice on both plan axes, which is far past anything a house needs and
-#: comfortably inside what A* explores in a second. **Raise it deliberately** if a real
-#: model needs more; do not make the world coarser to fit under it.
-#:
-#: **450 on 2026-11-11 (was 400), for one plan search.** `tree:main`'s 1.5" group measured
-#: 315 x 393 on 2026-11-07, 7 under the cap; UPC 2018's 2" drains made it the 2" group (a
-#: larger radius moves every prism edge) and the same lattice is 339 x 416 (banded: 1,148
-#: prisms, 166 x + 172 y lines from existing runs alone). Merging near lines is not safe: a
-#: kept low edge sits inside a neighbour's prism. It is a plan search, so the cap does not
-#: bound it: 339 x 416 = 141k nodes of MAX_LATTICE_NODES' 650k. Measured with the cap at 450
-#: (loaded machine): graph 4.0 s, search 69 s, 1.18 GB peak, all 8 fixtures lay (4 before).
-MAX_CANDIDATE_LINES = 450
-
-#: How many lattice nodes the graph may build. The line caps above do not bound this —
-#: 400 x 400 x 60 is inside both of them and is nine million nodes — so this is the guard
-#: that actually holds. It RAISES rather than coarsening, as above.
-#:
-#: **Raised from 120,000 to 150,000, having looked at why** (→ Phase 7,
-#: ``tests/test_routing_perf_guard.py``). When the lattice was derived over the whole z band
-#: and laid down on every plane in it, catlin's worst duct wanted 780,066 nodes and half the
-#: ducts in the house refused; per-level derivation took the worst case to 123,248, and the
-#: old cap sat 2.7% under it. One number away from letting every target in the house build a
-#: lattice is exactly the case this constant's own instruction was written for. It is NOT a
-#: statement that 150,000 nodes is quick: a lattice that size is tens of seconds of graph
-#: build, which ``--timing`` reports and nothing here hides.
-#:
-#: **Raised again to 250,000 on 2026-09-19, and the cause is stated rather than absorbed.**
-#: Two capabilities landed together (E6): ``graph._corridor_levels`` offers an OCCUPIED
-#: channel its two tiers instead of one midpoint, and ``corridor_lanes`` offers an occupied
-#: bay its free lane beside the centreline. Each is a plane or a line the router did not
-#: have, and each is the thing that lets it reproduce a layout a person authored — two 4"
-#: ducts stacked in an 8 7/8" web window, or side by side in a 12 1/2" bay.
-#:
-#: Catlin's worst duct, ``DU-B-ERV-R-SAUNA-SUP``, measured at each step:
-#:
-#:     123,248   9 levels   before E6
-#:     151,826  11 levels   tiers + lanes, tiers inset by the clearance
-#:     203,518  13 levels   tiers at the window's own EXTREMES, which is the buildable pair
-#:
-#: The middle row is a bug this constant nearly absorbed. Insetting the tiers by a further
-#: clearance put them 3 7/8" apart in an 8 7/8" window, so neither of the two 4" ducts the
-#: window actually takes would fit — the geometry refused the thing the tiers were added to
-#: allow, and it refused it cheaply, which is how a cap comes to look satisfied. The
-#: extremes are 4 7/8" apart and buildable, they qualify far more corridors, and they cost
-#: 34% more nodes.
-#:
-#: Dropping the tiers to fit would have been the wrong trade and is worth saying out loud:
-#: the cap exists to stop a lattice nobody can search, and what it would have bought here
-#: is a router that refuses a bay a fitter would use. The cost is measured, not guessed —
-#: worst case builds its graph in 7.1 s and searches it in 0.7 s (`--timing`, measured),
-#: and the perf guard's own assertion is the number.
-#:
-#: **350,000 on 2026-09-24, and this time no capability moved: the house got denser.** The
-#: same duct measured 279,016 before the ERV/vent clearance campaign and 308,441 after it —
-#: new runs and humps are new prisms, and each prism's edges are lines on every level it
-#: cuts. It builds in 15.1 s, searches in 1.8 s and peaks at 680 MB (`--timing`, measured).
-#:
-#: **450,000 on 2026-10-29, same reason.** 335,036 nodes on 2026-10-25, 392,334 after the
-#: owner-answer MEP waves (984 -> 1,072 hard prisms: condensate runs, the service lateral).
-#: Builds in 19.6 s, searches in 2.6 s, peaks at 886 MB (`--timing`, measured).
-#:
-#: **500,000 on 2026-11-01** (DU-B-ERV-R-SAUNA-SUP, 475,794); **600,000 on 2026-11-06**
-#: (PR-A-HW-STUBATH, 557,118 after the decision #117 re-lanes; 1.19 GB peak). Same reason.
-#:
-#: **650,000 on 2026-11-07** (PR-B-BATH-VENT, 621,032 at the default margin, 601,078 at 6').
-#: The cap hid the real answer: at 4', 6' and 8' it builds (352,913 graph nodes at 8', graph
-#: 39.5 s, 1.16 GB peak, measured under load) and reports its root lanes blocked by
-#: PR-B-BATH-DRAIN. A narrower margin changes nothing.
-MAX_LATTICE_NODES = 650_000
-
 #: Default margin round the terminals' bounding box, in feet. Eight is about the width of
 #: a room: enough for a route to step out of the direct line and back, and small enough
 #: that a two-fixture branch does not build a lattice for the whole house.
@@ -116,7 +45,7 @@ _GRID_M = 0.0015875
 
 
 class RoutingSpaceTooLarge(RuntimeError):
-    """The lattice would exceed :data:`MAX_CANDIDATE_LINES`.
+    """The lattice would exceed the ``max_candidate_lines`` cap.
 
     Raised rather than handled, on purpose. The caller's options are to narrow the margin,
     split the problem, or raise the cap having looked at why — and all three are decisions
@@ -465,12 +394,13 @@ def build_space(model: ResolvedModel, *, radius_m: float,
                  and _corridor_in(corridor, minx, miny, maxx, maxy)]
 
     lines = len({(c.axis, round(c.station, 6)) for c in corridors}) + 2 * len(points)
-    if lines > MAX_CANDIDATE_LINES:
+    cap = (cost or RouteCost()).max_candidate_lines
+    if lines > cap:
         raise RoutingSpaceTooLarge(
             f"{lines} candidate lines from {len(corridors)} corridors and "
-            f"{len(points)} terminals exceeds MAX_CANDIDATE_LINES="
-            f"{MAX_CANDIDATE_LINES}. Narrow --margin, split the problem, or raise the cap "
-            "deliberately — do not coarsen the world to fit under it")
+            f"{len(points)} terminals exceeds "
+            f"[mep.routing] max_candidate_lines={cap}. Narrow --margin, split the problem, "
+            "or raise the key having looked at why")
 
     crossings = {}
     for floor in model.floors:

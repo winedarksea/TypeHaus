@@ -32,7 +32,9 @@ def duct_search(model: Any, graph: Any, ends: Any, slope: float | None):
     def search(a_graph, a_space, start, goals):
         jog = a_space.cost.offset_jog_max_in * M_PER_IN if problem.offsets else 0.0
         return fitted_route(a_graph, a_space, start, goals,
-                            replace(problem, offset_jog_max_m=jog), refusal=report)
+                            replace(problem, offset_jog_max_m=jog,
+                                    max_seconds=a_space.cost.max_search_seconds),
+                            refusal=report)
 
     return search, report
 
