@@ -539,11 +539,11 @@ def _recaged(columns, **fields):
     return _one(dataclasses.replace(columns["PT-SG-COL"], **fields))
 
 
-def _short_cage():
+def _short_cage(bar: int = 3):
     from typehaus.model import inch
     from typehaus.model.rebar import BarSpec, ReinforcementSpec
 
-    return ReinforcementSpec(bars=(BarSpec(role="vertical", bar=3, count=3),
+    return ReinforcementSpec(bars=(BarSpec(role="vertical", bar=bar, count=3),
                                    BarSpec(role="ties", bar=3, spacing=inch(10.0))),
                              cover=inch(2.0), lap_class="B")
 
@@ -569,6 +569,20 @@ def test_an_under_minimum_cage_is_over_not_ok(retired_columns) -> None:
     steel = next(s for s in record.limit_states if s.name == "longitudinal steel")
     assert not steel.ok and steel.capacity == pytest.approx(0.33, abs=0.005)
     assert not next(s for s in record.limit_states if s.name == "bar count").ok
+
+
+def test_a_moment_column_cage_under_the_full_one_percent_is_over(piers) -> None:
+    """(3) #4 = 0.60 in2 clears §10.3.1.2's half-area floor (0.565) and not the 1% floor
+    (1.131): a column whose strength rows run past a quarter may not claim the half."""
+    from typehaus.engineering.deck_post import _one
+
+    column = piers["PT-SG-BF1"]
+    assert column.lateral_system
+    record = _one(dataclasses.replace(column, reinforcement=_short_cage(4)))
+    assert record.status is Status.OVER, record.summary
+    steel = next(s for s in record.limit_states if s.name == "longitudinal steel")
+    assert not steel.ok and steel.capacity == pytest.approx(0.60, abs=0.005)
+    assert steel.demand == pytest.approx(1.131, abs=0.001)
 
 
 @pytest.mark.parametrize("spec,expected", [
