@@ -8,6 +8,8 @@ is what caught a stretched first riser that authored rise and riser count agreed
 from __future__ import annotations
 
 from typehaus.checks.code.residential._common import (
+    MAX_STAIR_RISER,
+    MIN_STAIR_LANDING_DEPTH,
     _fail,
     _na,
     _pass,
@@ -33,10 +35,8 @@ from typehaus.resolve.stairs.walkline import (
     level_landing_is_complete,
 )
 
-_MAX_STAIR_RISER = inch(7.75)
 _MIN_STAIR_GOING = inch(10)
 _MIN_STAIR_HEADROOM = STAIR_HEADROOM
-_MIN_STAIR_LANDING_DEPTH = inch(36)  # R311.7.6, in the direction of travel
 _MIN_HANDRAIL_RISERS = 4  # R311.7.8: required on flights with four or more risers
 # R311.7.8.1: handrail top measured above the sloped nosing line, not above any floor.
 # Plumb-clearance sampling along the sloped nosing line: plan step between samples, and
@@ -81,7 +81,7 @@ def stair_geometry(ctx: CheckContext) -> list[Finding]:
         # storey's nominal ceiling height here — as this check once did — is not headroom.
         valid = (
             level_landing_is_complete(stair)
-            and stair.riser_height_m <= _MAX_STAIR_RISER.meters + 1e-9
+            and stair.riser_height_m <= MAX_STAIR_RISER.meters + 1e-9
             and stair.going_depth_m >= _MIN_STAIR_GOING.meters - 1e-9
             and len(walking) == len(expected)
             and all(abs(actual - wanted) <= 1e-6
@@ -211,7 +211,7 @@ def stair_landing_depth(ctx: CheckContext) -> list[Finding]:
                 continue
             depth = member.length_m
             width = cross_section(member.profile).width_m
-            if depth < _MIN_STAIR_LANDING_DEPTH.meters - 1e-9:
+            if depth < MIN_STAIR_LANDING_DEPTH.meters - 1e-9:
                 out.append(_fail(cid, f"{stair.tag} {member.child_key} runs "
                                  f"{depth / .0254:.2f}\" in the direction of travel "
                                  "< 36\"", (stair.tag,), code))

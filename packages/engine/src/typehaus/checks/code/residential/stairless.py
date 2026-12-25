@@ -6,14 +6,18 @@ An empty stair list alone is UNKNOWN: a second storey with no stair is a stair n
 
 from __future__ import annotations
 
-from typehaus.checks.code.residential._common import _na, _rooms_by_storey, _unknown
+from typehaus.checks.code.residential._common import (
+    MAX_STAIR_RISER,
+    _na,
+    _rooms_by_storey,
+    _unknown,
+)
 from typehaus.checks.registry import CheckContext
 from typehaus.findings import Finding
 from typehaus.model.enums import FloorOpeningPurpose
-from typehaus.quantities import inch
 
 #: One riser (MN R311.7.5.1). Any larger change in level is a stair somebody has to build.
-_ONE_RISER_M = inch(7.75).meters + 1e-6
+_ONE_RISER_M = MAX_STAIR_RISER.meters + 1e-6
 
 
 def one_level_reason(ctx: CheckContext) -> str | None:

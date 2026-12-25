@@ -23,6 +23,7 @@ from shapely.geometry import MultiPoint, Polygon
 
 from typehaus.checks.code.residential._common import (
     HABITABLE_OCCUPANCIES,
+    MIN_HABITABLE_AREA_M2,
     SF_PER_M2,
     _fail,
     _pass,
@@ -38,7 +39,6 @@ from typehaus.quantities import ft
 from typehaus.resolve.overlay import difference, intersection, union_all
 
 _CID = "code.R304_2_min_dimension"
-_MIN_HABITABLE_AREA_M2 = 70.0 / SF_PER_M2
 #: Half of 7'-0", less 0.5 mm so a room drawn at exactly 7'-0" is not lost to noise.
 _HALF_SIDE_M = ft(3.5).meters - 0.0005
 _AREA_TOL_M2 = 0.5 / SF_PER_M2
@@ -62,7 +62,7 @@ def habitable_min_dimension(ctx: CheckContext) -> list[Finding]:
                                 (room.tag,), "R304.2"))
             continue
         floor = countable_floor(ctx, resolved_room, storey)
-        required = min(floor.area, _MIN_HABITABLE_AREA_M2)
+        required = min(floor.area, MIN_HABITABLE_AREA_M2)
         wide = seven_foot_floor(floor)
         detail = (f"{room.tag} has {wide.area * SF_PER_M2:.0f} sf of floor in a 7'-0\" square "
                   f"or disk, of {floor.area * SF_PER_M2:.0f} sf at 5'-0\"; R304.2 read "

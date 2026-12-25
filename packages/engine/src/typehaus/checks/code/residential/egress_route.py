@@ -18,6 +18,7 @@ from __future__ import annotations
 from shapely import affinity
 from shapely.geometry import LineString, Polygon
 
+from typehaus.checks.code.residential._common import MAX_STAIR_RISER
 from typehaus.model.landscape import PlantingBed
 from typehaus.model.structure import Railing
 from typehaus.quantities import inch
@@ -26,7 +27,6 @@ _MAX_DEPTH_WITHOUT_ROUTE = inch(44).meters
 _MIN_RUNG_WIDTH = inch(12).meters
 _MIN_RUNG_PROJECTION = inch(3).meters
 _MAX_RUNG_SPACING = inch(18).meters
-_MAX_RISER = inch(7.75).meters  # R311.7.5.1: the most a step at grade may rise
 #: A ladder base stands on the floor it climbs from: within this of that floor, in z and plan.
 _ON_FLOOR_TOL_M = 0.15
 #: How far from the ladder an exit surface or a guard may lie and still be its side step.
@@ -50,7 +50,7 @@ def well_route_verdict(ctx, opening, landing_top_m: float, landing_poly: Polygon
         return "pass", f"{where}, within R310.3.2.1's 44\""
     stairs = [s for s in ctx.model.stairs if _stair_on_floor(s, landing_top_m, landing_poly)]
     for stair in stairs:
-        if stair.arrival_elevation_m >= grade - _MAX_RISER - 1e-6:
+        if stair.arrival_elevation_m >= grade - MAX_STAIR_RISER.meters - 1e-6:
             return "pass", f"{where}; {stair.tag} climbs from that floor to grade"
     ladders = [o for o in ctx.model.canvas_objects if _ladder_spec(ctx, o) is not None
                and _on_floor(o, landing_top_m, landing_poly)]
@@ -84,7 +84,7 @@ def door_well_verdict(ctx, opening, wall, rooms_by_storey) -> tuple[str, str]:
         return "unknown", f"{opening.tag}: no landing patch or threshold ({basis})"
     covered = [(name, poly, top) for name, poly, top in surfaces
                if poly.intersection(patch).area >= patch.area * 0.85
-               and threshold - _MAX_RISER - 1e-6 <= top <= threshold + 0.05]
+               and threshold - MAX_STAIR_RISER.meters - 1e-6 <= top <= threshold + 0.05]
     if not covered:
         return "unknown", f"{opening.tag}: no modelled surface at its threshold to land on"
     name, poly, top = max(covered, key=lambda item: item[2])
@@ -177,7 +177,7 @@ def _ladder_chain(ctx, opening, obj, grade: float, surfaces) -> tuple[str, str]:
     exits = [(name, poly, top) for name, poly, top in surfaces
              if poly.distance(foot) <= _EXIT_REACH_M
              and top_rung - 0.05 <= top <= top_rung + _MAX_RUNG_SPACING
-             and top >= grade - _MAX_RISER]
+             and top >= grade - MAX_STAIR_RISER.meters]
     if not exits:
         return "fail", (f"its top rung ({(top_rung - grade) / .0254:+.0f}\" to grade) meets no "
                         "walkable surface beside it within 18\"")
@@ -237,7 +237,7 @@ def _ground_beside(ctx, foot: Polygon, top_rung: float, grade: float):
         poly = Polygon([p.xy_m for p in bed.outline])
         if (poly.is_valid and poly.distance(foot) <= _EXIT_REACH_M
                 and top_rung - 0.05 <= top <= top_rung + _MAX_RUNG_SPACING
-                and top >= grade - _MAX_RISER):
+                and top >= grade - MAX_STAIR_RISER.meters):
             return bed.tag, top
     return None
 
@@ -257,6 +257,6 @@ def _onward(ctx, poly: Polygon, top: float, grade: float) -> str | None:
         ring = Polygon(stair.outline)
         if not ring.is_valid or ring.distance(poly) > _JOIN_REACH_M:
             continue
-        if stair.base_elevation_m - grade <= _MAX_RISER + 1e-6:
+        if stair.base_elevation_m - grade <= MAX_STAIR_RISER.meters + 1e-6:
             return stair.tag
     return None

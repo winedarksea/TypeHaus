@@ -16,7 +16,14 @@ import math
 
 from shapely.geometry import Point, Polygon
 
-from typehaus.checks.code.residential._common import _fail, _pass, _unknown, spiral_na
+from typehaus.checks.code.residential._common import (
+    MIN_STAIR_LANDING_DEPTH,
+    _fail,
+    _pass,
+    _unknown,
+    arrival_nosing,
+    spiral_na,
+)
 from typehaus.checks.code.residential.spiral_doors import door_over_spiral
 from typehaus.checks.code.residential.stairless import no_stairs
 from typehaus.checks.registry import CheckContext, Tier, check
@@ -80,18 +87,14 @@ def stair_arrival_floor(ctx: CheckContext) -> list[Finding]:
                                       "its head has no opening edge to fall short of",
                                       (stair.tag,), code))
             continue
-        (ax, ay), (bx, by), arrival_z = route[-1]
-        (px, py), (qx, qy), _ = route[-2]
+        (ax, ay), (bx, by), travel, arrival_z = arrival_nosing(route)
         nose = ((ax + bx) / 2.0, (ay + by) / 2.0)
-        back = ((px + qx) / 2.0, (py + qy) / 2.0)
-        dx, dy = nose[0] - back[0], nose[1] - back[1]
-        span = math.hypot(dx, dy)
-        if span < 1e-9:
+        if travel is None:
             out.append(_unknown(cid, f"{stair.tag}'s arrival station has no travel "
                                 "direction to step off along", (stair.tag,), code))
             continue
         step = _ARRIVAL_PROBE_GOINGS * stair.going_depth_m
-        probe = (nose[0] + dx / span * step, nose[1] + dy / span * step)
+        probe = (nose[0] + travel[0] * step, nose[1] + travel[1] * step)
         band = stair.riser_height_m / 2.0
         surfaces = _surfaces_at(ctx.model, probe)
         standing = [s for s in surfaces
@@ -132,9 +135,8 @@ def _nearest_edge_offset(ring: list[tuple[float, float]],
     return best[1]
 
 
-#: R311.7.6: a landing at the top of each stairway, at least as wide as the stairway and 36"
-#: in the direction of travel.
-_HEAD_LANDING_M = 36 * 0.0254
+#: R311.7.6: a landing at the top of each stairway, at least as wide as the stairway.
+_HEAD_LANDING_M = MIN_STAIR_LANDING_DEPTH.meters
 _SAMPLE_STEP_M = 3 * 0.0254
 _EDGE_INSET_M = 1 * 0.0254
 
@@ -166,17 +168,13 @@ def stair_head_landing(ctx: CheckContext) -> list[Finding]:
             out.append(not_applicable(cid, f"{stair.tag} perforates no floor opening, so "
                                       "its head is not a floor landing", tags, code))
             continue
-        (ax, ay), (bx, by), arrival_z = route[-1]
-        (px, py), (qx, qy), _ = route[-2]
-        dx = (ax + bx - px - qx) / 2.0
-        dy = (ay + by - py - qy) / 2.0
-        span = math.hypot(dx, dy)
+        (ax, ay), (bx, by), travel, arrival_z = arrival_nosing(route)
         width = math.hypot(bx - ax, by - ay)
-        if span < 1e-9 or width < 1e-9:
+        if travel is None or width < 1e-9:
             out.append(_unknown(cid, f"{stair.tag}'s arrival station has no direction",
                                 tags, code))
             continue
-        ux, uy = dx / span, dy / span
+        ux, uy = travel
         cx, cy = (bx - ax) / width, (by - ay) / width
         rect = Polygon([(ax, ay), (bx, by), (bx + ux * _HEAD_LANDING_M,
                                              by + uy * _HEAD_LANDING_M),
@@ -302,15 +300,12 @@ def door_at_stair_head(ctx: CheckContext) -> list[Finding]:
 
 def _door_at_head(model, stair, route):
     """The door whose threshold the flight's top nosing reaches, or ``None``."""
-    (ax, ay), (bx, by), arrival_z = route[-1]
-    (px, py), (qx, qy), _ = route[-2]
+    (ax, ay), (bx, by), travel, arrival_z = arrival_nosing(route)
     nose = ((ax + bx) / 2.0, (ay + by) / 2.0)
-    dx, dy = nose[0] - (px + qx) / 2.0, nose[1] - (py + qy) / 2.0
-    span = math.hypot(dx, dy)
     width = math.hypot(bx - ax, by - ay)
-    if span < 1e-9 or width < 1e-9:
+    if travel is None or width < 1e-9:
         return None
-    ux, uy = dx / span, dy / span
+    ux, uy = travel
     best = None
     for opening in model.openings:
         wall = model.wall(opening.host_wall) if opening.is_door else None

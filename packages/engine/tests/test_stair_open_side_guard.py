@@ -58,7 +58,8 @@ def test_every_catlin_flight_is_walled_guarded_or_inside_its_own_well(ctx):
 def test_a_house_with_no_stairs_is_unknown_never_a_silent_pass(ctx):
     findings = stair_open_side_guard(
         SimpleNamespace(plan=ctx.plan,
-                        model=SimpleNamespace(stairs=(), floors=(), walls=()),
+                        model=SimpleNamespace(stairs=(), floors=(), walls=(), rooms=(),
+                                              canvas_objects=(), solids=()),
                         preferences=None))
     assert [f.result for f in findings] == [Result.UNKNOWN]
 

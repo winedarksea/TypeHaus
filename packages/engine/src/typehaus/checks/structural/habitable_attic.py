@@ -25,7 +25,11 @@ from types import SimpleNamespace
 
 from shapely.geometry import Polygon
 
-from typehaus.checks.code.residential._common import HABITABLE_OCCUPANCIES, SF_PER_M2
+from typehaus.checks.code.residential._common import (
+    HABITABLE_OCCUPANCIES,
+    MIN_HABITABLE_AREA_M2,
+    SF_PER_M2,
+)
 from typehaus.checks.code.residential.room_area import walkable_face
 from typehaus.model.refs import FollowRoof
 from typehaus.quantities import ft, inch
@@ -33,7 +37,6 @@ from typehaus.resolve.overlay import difference, union_all
 from typehaus.resolve.roof_geometry import MIN_COUNTABLE_HEAD_M, room_countable_polygon
 from typehaus.resolve.room_floor import room_finished_floor_elevation
 
-_MIN_AREA_M2 = 70.0 / SF_PER_M2
 _HEIGHT_M = ft(7).meters
 _SLOPED_FRACTION = 0.5
 _TOL_M2 = inch(1).meters ** 2  # an overhang under 1 sq in is rounding
@@ -104,8 +107,8 @@ def _area_and_height(model, ctx, storey, rooms) -> tuple[AtticCondition, AtticCo
                                          MIN_COUNTABLE_HEAD_M).area
         at_seven = room_countable_polygon(model, floor, room_finished_floor_elevation(model, room),
                                           _HEIGHT_M).area
-        required = min(floor.area, _MIN_AREA_M2)
-        area_ok = area_ok or at_five + 1e-9 >= _MIN_AREA_M2
+        required = min(floor.area, MIN_HABITABLE_AREA_M2)
+        area_ok = area_ok or at_five + 1e-9 >= MIN_HABITABLE_AREA_M2
         fine = at_five + 1e-9 >= required and at_seven + 1e-9 >= _SLOPED_FRACTION * required
         height_ok = height_ok and fine
         lines.append((f"{room.tag} {at_five * SF_PER_M2:.0f} sf at 5'-0\"",

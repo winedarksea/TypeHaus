@@ -5,7 +5,7 @@ Split out of ``stairs.py`` unchanged but for a spiral's own 9 1/2" cap (R311.7.1
 
 from __future__ import annotations
 
-from typehaus.checks.code.residential._common import _fail, _pass, _unknown
+from typehaus.checks.code.residential._common import MAX_STAIR_RISER, _fail, _pass, _unknown
 from typehaus.checks.code.residential.stairless import no_stairs
 from typehaus.checks.registry import CheckContext, Tier, check
 from typehaus.findings import Finding, not_applicable
@@ -17,7 +17,6 @@ from typehaus.resolve.stairs.walkline import (
     finished_step_elevation,
 )
 
-_MAX_STAIR_RISER = inch(7.75)
 _MAX_SPIRAL_RISER = inch(9.5)  # R311.7.10.1
 # R311.7.5.1: the greatest riser in a flight may exceed the smallest by 3/8", and no riser
 # may exceed 7 3/4". Both limits are measured between WALKING SURFACES, which is the whole
@@ -174,7 +173,7 @@ def stair_end_risers(ctx: CheckContext) -> list[Finding]:
         detail = (f"{first / .0254:.2f}\" off {met['foot'][1]}, "
                   f"{stair.riser_height_m / .0254:.2f}\" typical, "
                   f"{last / .0254:.2f}\" onto {met['head'][1]}")
-        limit, rule = ((_MAX_STAIR_RISER, "R311.7.5.1") if stair.spiral is None
+        limit, rule = ((MAX_STAIR_RISER, "R311.7.5.1") if stair.spiral is None
                        else (_MAX_SPIRAL_RISER, "R311.7.10.1"))
         if tallest > limit.meters + 1e-6:
             out.append(_fail(cid, f"{stair.tag} has a {tallest / .0254:.2f}\" riser "
