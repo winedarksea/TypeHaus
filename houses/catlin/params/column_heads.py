@@ -48,7 +48,7 @@ HETA20Z_PAIR_HEAD = _PAIR.model_copy(update=_PACK)
 #: R6 (SIM202301, sealed 2023-10-17) p. 10 of 14; the catalog edition (C-C-2026) is not read.
 #: **OWNER-ACCEPTED READING of a self-conflicting document (2026-11-23): grade on the PRINTED
 #: 1-ply F1/F2 cells.** Notes 6 and 7 are both quoted on the source below.
-HETA20Z_PAIR_HEAD_1_PLY = _PAIR_1_PLY.model_copy(update={**_PACK, "source": (
+HETA20Z_PAIR_HEAD_1_PLY = _PAIR_1_PLY.model_copy(update={**_PACK, "lateral_lb": 900.0, "source": (
     "Simpson Strong-Tie FL11473 R6 (sealed 2023-10-17) p. 10 of 14, Table 3, double "
            "HETA, concrete, 1-PLY columns, SP: uplift 1,920, F1 1,115, F2 900 lb for the pair, "
            "10 nails 0.148x1-1/2 (5 per strap), straps wrapped over the beam top; note 1 "

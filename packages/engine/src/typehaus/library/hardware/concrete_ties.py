@@ -186,10 +186,10 @@ HETA20Z_PAIR_HEAD = HeadConnector(
                      "(Lateral Parallel / Allowable) + (Lateral Perpendicular / Allowable) "
                      "< 1.0, for more than one direction on a single connection")
 
-#: The lateral is Table 3's printed 1-ply cell, which its own note 6 disputes: the house
-#: that takes the row accepts that reading.
+#: No ``lateral_lb``: Table 3 prints 1-ply F1/F2 cells that its own note 6 disputes, so a
+#: house that accepts them states the value itself.
 HETA20Z_PAIR_HEAD_1_PLY = HeadConnector(
-    tie="HETA20Z-1PLY", tie_count=2, set_rated=True, uplift_lb=1920.0, lateral_lb=900.0,
+    tie="HETA20Z-1PLY", tie_count=2, set_rated=True, uplift_lb=1920.0,
     load_duration_factor=1.6,
     source="Simpson Strong-Tie FL11473 R6 (sealed 2023-10-17) p. 10 of 14, Table 3, double "
            "HETA, concrete, 1-PLY columns, SP: uplift 1,920, F1 1,115, F2 900 lb for the pair, "
