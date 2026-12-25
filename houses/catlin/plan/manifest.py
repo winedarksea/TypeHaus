@@ -54,7 +54,7 @@ from plan import (air_terminal_types, appliance_types, assemblies, attic_access,
                   workshop_fume, workshop_fume_types,
                   sauna, sauna_control_types, sauna_types, site, study_bridge, titanium_types, transitions, views,
                   wind_clamps, window_stools, window_types)
-from plan import framing_charts, french_door_installations
+from plan import framing_charts, french_door_installations, linings
 from plan.storeys import attic, attic_studio, basement, garage, main, second
 
 format_version = 1
@@ -75,6 +75,9 @@ _library = Library(
                *penetrations.PENETRATION_MATERIALS, *veneer_materials.VENEER_MATERIALS,
                *spray_foam_materials.SPRAY_FOAM_MATERIALS),
     assemblies=tuple(assemblies.ASSEMBLIES),
+    linings=linings.LININGS,
+    # Sill packages and header hole charts, by opening tag.
+    opening_data=(*french_door_installations.OPENING_DATA, *framing_charts.OPENING_DATA),
     # Brand and model for the products this house has actually chosen — identity only,
     # never a price (#28). The types above point at these by ``product_ref``.
     products=(*products.PRODUCTS, *STAIR_KIT_PRODUCTS, *mirror_types.MIRROR_PRODUCTS, *bed_frame_types.BED_FRAME_PRODUCTS,
@@ -398,7 +401,7 @@ PLAN = (
         # footings and hydrant drywell in one list; the four garage names are spread onto
         # `g-foundation` below instead. Spread by name rather than by editing params/, which
         # already named all four at module level.
-        [*french_door_installations.with_catalog_installations(basement.ELEMENTS), *dry_fire_lane.DRY_FIRE_LANE, *panel_working_space.PANEL_WORKING_SPACE, *fixtures.BASEMENT_FIXTURES,
+        [*basement.ELEMENTS, *dry_fire_lane.DRY_FIRE_LANE, *panel_working_space.PANEL_WORKING_SPACE, *fixtures.BASEMENT_FIXTURES,
          *foundations.HOUSE_FOOTINGS, *foundations.HOUSE_FOOTING_BEDDING, *earthwork.EXCAVATION,
          *foundations.VENEER_PLINTH, *foundations.VENEER_PLINTH_BEDDING,
          *court_face.BASEMENT_ELEMENTS,
@@ -425,7 +428,7 @@ PLAN = (
         # through `W-M-S1`, the house's own south wall, and names `RM-M-BED` behind it. A
         # hydrant you reach from the porch still belongs to the wall it penetrates. Same for
         # `BALCONY_HYDRANT` on `second` (`W-S-S1`, `RM-S-PLANT`).
-        [*french_door_installations.with_catalog_installations(main.ELEMENTS), *fixtures.MAIN_FIXTURES, *fixtures.PORCH_HYDRANT,
+        [*main.ELEMENTS, *fixtures.MAIN_FIXTURES, *fixtures.PORCH_HYDRANT,
          *main_deck.MAIN_ELEMENTS, *mep.MAIN_ELEMENTS, *mep_lavatories.MAIN_LAV_CONNECTIONS, *mep_supply_branches.MAIN_SUPPLY_BRANCHES,
          # The four wall corners where the north/south board & batten meets the east/west
          # PBR. Filed on `main` (the run starts below the main datum) though the module
@@ -450,8 +453,7 @@ PLAN = (
          *plate_ties.MAIN_PLATE_TIES,
          *smart_home.MAIN_ELEMENTS, *study_gallery.MAIN_ELEMENTS],
     )
-    .with_elements("second", [*framing_charts.with_header_holes(
-                                    french_door_installations.with_catalog_installations(second.ELEMENTS)), *attic_studio.SECOND_ELEMENTS,
+    .with_elements("second", [*second.ELEMENTS, *attic_studio.SECOND_ELEMENTS,
                                 *fixtures.SECOND_FIXTURES,
                                 *fixtures.BALCONY_HYDRANT,
                                 *mep.SECOND_ELEMENTS,

@@ -13,6 +13,7 @@ from typehaus.model.electrical import Circuit, LoadManagement
 from typehaus.model.joist_flange import JoistFlangeAllowance
 from typehaus.model.joist_holes import JoistHoleChart
 from typehaus.model.landscape import PlantType
+from typehaus.model.library_rows import NamedLining, OpeningData
 from typehaus.model.materials import Material
 from typehaus.model.product import Product
 from typehaus.model.project import Building, Project, Storey
@@ -39,6 +40,10 @@ class Library(HausModel):
 
     materials: tuple[Material, ...] = ()
     assemblies: tuple[Assembly, ...] = ()
+    #: Linings rooms and walls take by tag, and catalog facts given to one opening by its tag
+    #: (``model/library_rows.py``).
+    linings: tuple[NamedLining, ...] = ()
+    opening_data: tuple[OpeningData, ...] = ()
     # The chosen-product catalog. Identity only — never a price (#28); a material or a
     # ``*Type`` names one by tag through its ``product_ref``.
     products: tuple[Product, ...] = ()

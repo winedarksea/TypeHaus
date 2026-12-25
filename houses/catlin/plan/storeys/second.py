@@ -29,7 +29,6 @@ from typehaus import (
     BoardAndBatten,
     Connector,
     ConnectorKind,
-    ControlLayer,
     Door,
     FloorHeat,
     FloorOpening,
@@ -892,41 +891,22 @@ ROOMS = [
     # plywood subfloor between barriers with no drying path.
     # Ceiling: PVC panel on furring over the same membrane as the walls, continuous with
     # them at the perimeter (notes/plant_room.md "Ceiling — specified, not yet modelled").
-    # Restated rather than imported — assemblies.py's `_HUMID_LINER` is the same three
-    # layers in the same order, but the editable dialect cannot import a sibling plan
-    # module (see ACCENT_GWB_LINING above). Keep the two in step by hand.
+    # LIN-HUMID is the walls' own liner (plan/linings.py).
     Room(uid="CSR401AAAA", tag="RM-S-PLANT", name="Plant room", seed=pt(ft(9), ft(4)),
          occupancy=Occupancy.LIVING, humidity_class=HumidityClass.HUMID,
          design_relative_humidity=0.70, design_temperature_f=75.0,
          floor_finish="catlin-plant-vinyl-raised",
-         ceiling_lining=(
-             Layer(name="pvc-panel", material_ref="pvc-panel", thickness=inch(0.5),
-                   function=LayerFunction.FINISH),
-             Layer(name="liner-furring", material_ref="spf", thickness=inch(0.75),
-                   function=LayerFunction.FURRING,
-                   framing=FramingSpec(member="1x4", direction="horizontal")),
-             Layer(name="humid-membrane", material_ref="humid-room-membrane",
-                   thickness=inch(0.04), function=LayerFunction.MEMBRANE,
-                   control={ControlLayer.VAPOR, ControlLayer.AIR}),
-         )),
+         ceiling_lining_ref="LIN-HUMID"),
     Room(uid="CSR402AAAA", tag="RM-S-STUDY2", name="Study", seed=pt(ft(27), ft(4)),
          occupancy=Occupancy.OFFICE, floor_finish="oak-floor-custom"),
     # BED1's east wall is the house's one painted accent (spruce green-blue): swaps the
-    # lining stack for assemblies.py's ACCENT_GWB_LINING (same film/gypsum/thickness, only
-    # paint differs). Re-stated inline, not imported, because the editable dialect can't
-    # import a sibling plan module — keep in step with ACCENT_GWB_LINING by hand.
+    # lining for LIN-GWB-ACCENT (same film/gypsum/thickness, only paint differs).
     Room(uid="CSR403AAAA", tag="RM-S-BED1", seed=pt(ft(29), ft(13, 6)),
          occupancy=Occupancy.BEDROOM, floor_finish="catlin-carpet-raised",
          wall_lining_exceptions=(
              WallLiningException(
                  uid="CSL501AAAA", tag="LX-S-BED1-E", wall_ref="W-S-E2",
-                 lining=(
-                     Layer(name="paint", material_ref="latex-paint-accent",
-                           thickness=inch(0.01), function=LayerFunction.FINISH,
-                           control={ControlLayer.VAPOR}),
-                     Layer(name="gwb-int", material_ref="gwb", thickness=inch(0.5),
-                           function=LayerFunction.FINISH),
-                 )),
+                 lining_ref="LIN-GWB-ACCENT"),
          )),
     Room(uid="CSR404AAAA", tag="RM-S-BED2", seed=pt(ft(29), ft(22, 6)),
          occupancy=Occupancy.BEDROOM, floor_finish="catlin-carpet-raised"),
@@ -962,27 +942,15 @@ ROOMS = [
     # 1/8-inch membrane. Both assemblies target the adjacent 3/4-inch oak plane.
     Room(uid="CSR412AAAA", tag="RM-S-SUITEBATH", name="Suite bath", seed=pt(ft(14), ft(19)),
          occupancy=Occupancy.BATHROOM, floor_finish="catlin-tile-kaleo-brick",
-         ceiling_lining=(
-             Layer(name="gwb-ceil", material_ref="gwb-mr", thickness=inch(0.625),
-                   function=LayerFunction.FINISH),
-         )),
+         ceiling_lining_ref="LIN-CEIL-MR"),
     Room(uid="CSR413AAAA", tag="RM-S-VANITY", name="Vanity alcove", seed=pt(ft(3), ft(24, 4)),
          occupancy=Occupancy.BATHROOM, floor_finish="catlin-tile-jume-onyx-blue",
          wall_lining_exceptions=(
              WallLiningException(
                  uid="S8D686HMRF", tag="LX-S-VANITY-W2", wall_ref="W-S-W2",
-                 lining=(
-                     Layer(name="paint", material_ref="latex-paint",
-                           thickness=inch(0.01), function=LayerFunction.FINISH,
-                           control={ControlLayer.VAPOR}),
-                     Layer(name="gwb-int", material_ref="gwb-mr", thickness=inch(0.5),
-                           function=LayerFunction.FINISH),
-                 )),
+                 lining_ref="LIN-GWB-MR"),
          ),
-         ceiling_lining=(
-             Layer(name="gwb-ceil", material_ref="gwb-mr", thickness=inch(0.625),
-                   function=LayerFunction.FINISH),
-         )),
+         ceiling_lining_ref="LIN-CEIL-MR"),
     # The heated bath uses DITRA-HEAT with the cable in its studs, matched
     # to the hall oak at D-S-BATH1. This is not ordinary DITRA-XL.
     #
@@ -1003,27 +971,12 @@ ROOMS = [
          wall_lining_exceptions=(
              WallLiningException(
                  uid="SMVSX6ZSCT", tag="LX-S-BATH1-N3", wall_ref="W-S-N3",
-                 lining=(
-                     Layer(name="paint", material_ref="latex-paint",
-                           thickness=inch(0.01), function=LayerFunction.FINISH,
-                           control={ControlLayer.VAPOR}),
-                     Layer(name="gwb-int", material_ref="gwb-mr", thickness=inch(0.5),
-                           function=LayerFunction.FINISH),
-                 )),
+                 lining_ref="LIN-GWB-MR"),
              WallLiningException(
                  uid="RGCQ5R7WJH", tag="LX-S-BATH1-W1", wall_ref="W-S-W1",
-                 lining=(
-                     Layer(name="paint", material_ref="latex-paint",
-                           thickness=inch(0.01), function=LayerFunction.FINISH,
-                           control={ControlLayer.VAPOR}),
-                     Layer(name="gwb-int", material_ref="gwb-mr", thickness=inch(0.5),
-                           function=LayerFunction.FINISH),
-                 )),
+                 lining_ref="LIN-GWB-MR"),
          ),
-         ceiling_lining=(
-             Layer(name="gwb-ceil", material_ref="gwb-mr", thickness=inch(0.625),
-                   function=LayerFunction.FINISH),
-         )),
+         ceiling_lining_ref="LIN-CEIL-MR"),
     # RM-S-HALL is the source's single 181.02 sf "Hallway" again: taking the centre line
     # out between y 22'-4" and 30'-10" left one polygonized face spanning the old hall,
     # landing and open stair well, so RM-S-LANDING/RM-S-STAIR were retired into this claim
@@ -1033,13 +986,7 @@ ROOMS = [
          wall_lining_exceptions=(
              WallLiningException(
                  uid="N4J17KNJFP", tag="LX-S-HALL-N2", wall_ref="W-S-N2",
-                 lining=(
-                     Layer(name="paint", material_ref="latex-paint",
-                           thickness=inch(0.01), function=LayerFunction.FINISH,
-                           control={ControlLayer.VAPOR}),
-                     Layer(name="gwb-int", material_ref="gwb-ar", thickness=inch(0.5),
-                           function=LayerFunction.FINISH),
-                 )),
+                 lining_ref="LIN-GWB-AR"),
          )),
     # The linen closet continues the hall oak through D-S-NCLOSET.
     Room(uid="CSR415AAAA", tag="RM-S-NCLOSET", name="Linen closet", seed=pt(ft(20), ft(33)),

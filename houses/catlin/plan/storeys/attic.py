@@ -817,7 +817,7 @@ FLOOR = [
                 # and the hall below resolved open to the I-joists — a whole storey of
                 # ceiling absent from the model and from the order. Restated inline rather
                 # than imported from params/: this file is `# haus: editable` and the
-                # dialect forbids the import (same reason RM-S-PLANT restates its liner).
+                # dialect forbids the import.
                 ceiling_below=(
                     Layer(name="gwb-ceil", material_ref="gwb", thickness=inch(0.625),
                           function=LayerFunction.FINISH),
