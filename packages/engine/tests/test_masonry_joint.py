@@ -47,7 +47,7 @@ def _joint(tag: str, x0: float, x1: float, abuts: str, pct: float | None = 50.0)
                          backer="rod", compression_pct=pct)
 
 
-def _plan(*joints):
+def _plan(*joints, wythe=_WYTHE):
     """Wythe x 24"..144"; each return's near face 1/2" past an end."""
     nodes = [Node(uid=f"NV0000000{i}", tag=f"N-V{i}", position=pt(inch(x), y), open_end=True)
              for i, (x, y) in enumerate((
@@ -59,7 +59,7 @@ def _plan(*joints):
                    assembly="EXT", top=ft(8))
               for i, (tag, a, b) in enumerate((("W-RW", 2, 3), ("W-RE", 4, 5)), 1)]
     library = box_library(materials=(WOOD, _BRICK, Material(tag="air", name="Air")),
-                          assemblies=(STUD_WALL, _WYTHE))
+                          assemblies=(STUD_WALL, wythe))
     return box_plan(*nodes, *walls, *joints, library=library)
 
 
@@ -112,6 +112,14 @@ def test_an_unstated_capability_is_unknown() -> None:
     by_tag, _ = _grade(*_ends(pct=None))
     assert by_tag["MJ-E"].result is Result.UNKNOWN
     assert "compression_pct" in by_tag["MJ-E"].message
+
+
+def test_a_wythe_with_no_cavity_is_out_of_subject() -> None:
+    """A brick fireplace face has no weather behind it: no end of it needs a joint."""
+    solid = _WYTHE.model_copy(update={"layers": _WYTHE.layers[1:]})
+    [finding] = masonry_movement_joint(check_context(_plan(wythe=solid)))
+    assert finding.result is Result.NOT_APPLICABLE
+    assert "over a drained cavity" in finding.message
 
 
 def test_the_joints_bill_by_the_foot() -> None:
