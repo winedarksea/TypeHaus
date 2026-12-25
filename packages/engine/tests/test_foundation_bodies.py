@@ -8,6 +8,8 @@ import pytest
 from _box_plan import STUD_WALL, WOOD, box_library, box_plan, box_shell, box_storey, resolved
 
 from typehaus.checks.code.mn_residential.foundation_protection import foundation_anchorage
+from typehaus.emit.draw.schedules.material_key import _piece, material_samples
+from typehaus.emit.draw.section_poche import _material
 from typehaus.emit.draw.view_index import view_index
 from typehaus.hardware.config import DEFAULT_HARDWARE_TAKEOFF_CONFIG as CONFIG
 from typehaus.joints.posts import bears_on_concrete
@@ -132,3 +134,19 @@ def test_a_house_with_no_sill_rule_is_told_which_one_to_add():
     model = _on_stem(MIX, rules=())
     (finding,) = foundation_anchorage(SimpleNamespace(model=model, plan=model.plan))
     assert "GENERIC_CONSTRUCTION_RULES" in finding.message
+
+
+def test_a_section_and_its_key_tell_a_pour_from_laid_units_by_the_body():
+    mix = MIX.model_copy(update={"tag": "mix-4000", "hatch": "concrete"})
+    drawn = {}
+    for material in (mix, _stock("cmu"), _stock("concrete"),
+                     Material(tag="split-face", name="Split-face", hatch="concrete",
+                              mineral_body="masonry"),
+                     Material(tag="stucco-x", name="Hatch only", hatch="concrete")):
+        node, = _material(_piece(material.tag, 36.0, 7.0), box_library(materials=(material,)))
+        drawn[material.tag] = (node.pattern, node.fill)
+    assert drawn["mix-4000"] == drawn["concrete"] and drawn["concrete"][0] == "concrete"
+    assert drawn["cmu"][0] == drawn["split-face"][0] == "masonry"
+    assert drawn["stucco-x"][0] == "concrete" and drawn["stucco-x"] != drawn["concrete"]
+    words = {word for word, _draw in material_samples(_on_stem(mix))}
+    assert "Concrete" in words and "Brick, block or stone" not in words

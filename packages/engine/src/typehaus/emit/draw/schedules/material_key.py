@@ -11,7 +11,7 @@ from collections.abc import Callable, Iterator
 from typehaus.emit.draw.detail_textures import TEXTURES, kind_of, textured
 from typehaus.emit.draw.lineweights import CUT_HEAVY, LIGHT
 from typehaus.emit.draw.scene import Hatch, IRNode, Polyline
-from typehaus.emit.draw.section_poche import _EARTH, _material, family_drawn
+from typehaus.emit.draw.section_poche import _EARTH, _material, family_drawn, laid_in_units
 from typehaus.model.enums import LayerFunction
 from typehaus.resolve.model import ResolvedModel
 
@@ -36,7 +36,7 @@ def material_samples(model: ResolvedModel) -> list[tuple[str, Sample]]:
     for ref in sorted(set(_cut_materials(model))):
         piece = _piece(ref, _SAMPLE_IN[0], _DEEP["membrane"])
         family = family_drawn(piece, library)
-        if family == "concrete" and "concrete" not in ref:
+        if family == "concrete" and laid_in_units(ref, library):
             family = "masonry"
         drawn = _material(piece, library)[0]
         kind = kind_of(drawn, library) if isinstance(drawn, Hatch) else None
