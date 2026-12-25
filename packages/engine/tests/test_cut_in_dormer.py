@@ -10,6 +10,7 @@ from __future__ import annotations
 import copy
 import math
 from dataclasses import replace
+from types import SimpleNamespace
 
 import pytest
 from _box_house import BOX_MAIN
@@ -224,6 +225,26 @@ def test_header_past_six_feet_hangs_at_each_end(ctx) -> None:
     (found,) = roof_opening_framing(long)
     assert found.result is Result.PASS and "a hanger at each end" in found.message
     assert billed(ctx.model) == [] and sum(billed(long.model)) == 2
+
+
+def test_cheeks_on_the_rafters_are_not_graded_against_a_floor(ctx) -> None:
+    """R502.4 reads a floor's joists; a cheek brought down onto the deck is still graded."""
+    from typehaus.checks.structural.roof_opening import parallel_wall_support
+
+    cheeks = {"W-DM-S", "W-DM-N"}
+    storey = next(w.storey for w in ctx.model.walls if w.tag in cheeks)
+    joist = replace(_roof(ctx, "RF-MAIN").members[0], category="joist", p0=(0.0, 0.0),
+                    p1=(6.0, 0.0))
+    outline = ((-1.0, -1.0), (8.0, -1.0), (8.0, 8.0), (-1.0, 8.0))
+
+    def graded(joist_z1: float):
+        floor = SimpleNamespace(tag="FS-T", storey=storey, direction="x", deck_outline=outline,
+                                members=(replace(joist, z1_m=joist_z1),))
+        return {t: f.result for f in parallel_wall_support(_with(ctx, floors=[floor]))
+                for t in f.element_tags if t in cheeks}
+    base = next(w.z0_m for w in ctx.model.walls if w.tag in cheeks)
+    assert graded(base - 3.0) == dict.fromkeys(cheeks, Result.NOT_APPLICABLE)
+    assert graded(base - 0.03) == dict.fromkeys(cheeks, Result.FAIL)
 
 
 def test_dormer_adds_no_catchment_its_host_already_holds(ctx) -> None:

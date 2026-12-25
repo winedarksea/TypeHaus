@@ -8,7 +8,8 @@
   An ``overframed`` dormer cuts no host member: N/A.
 * ``structural.parallel_wall_support``: a BEARING wall running along a framed floor's joists
   stands on a wall below not authored NONBEARING, a beam or a footing, or on at least two
-  joist plies inside its stud band. An overframed dormer's walls stand on a roof deck: N/A.
+  joist plies inside its stud band. An overframed dormer's walls stand on a roof deck, and
+  a cut-in dormer's may stand on its host's rafters, far above any floor: N/A.
 """
 
 from __future__ import annotations
@@ -135,11 +136,13 @@ def parallel_wall_support(ctx: CheckContext) -> list[Finding]:
     graded: set[str] = set()
     bearing = [w for w in ctx.model.walls if getattr(ctx.plan.by_tag(w.tag), "structural_role",
                                                      None) is StructuralRole.BEARING]
-    # An overframed dormer's walls stand on its host's roof deck, not on a floor.
-    on_roof = {t: d for d in dormers(ctx.plan) if d.framing == "overframed"
-               for t in (*d.front_wall, *d.cheek_walls)}
-    out += [_advisory(_PARALLEL, f"{w.tag} stands on {on_roof[w.tag].host_roof}'s roof deck "
-                      f"(overframed {on_roof[w.tag].tag}), not on a floor's joists",
+    on_roof = {t: d for d in dormers(ctx.plan) for t in (*d.front_wall, *d.cheek_walls)}
+    on_roof = {w.tag: on_roof[w.tag] for w in bearing if w.tag in on_roof
+               and (on_roof[w.tag].framing == "overframed" or _above_floors(ctx, w))}
+    out += [_advisory(_PARALLEL, f"{w.tag} stands on {on_roof[w.tag].host_roof}'s "
+                      + ("roof deck" if on_roof[w.tag].framing == "overframed" else "rafters")
+                      + f" ({on_roof[w.tag].framing} {on_roof[w.tag].tag}), not on a floor's "
+                      "joists",
                       (w.tag,), Result.NOT_APPLICABLE, code=_R502_4)
             for w in bearing if w.tag in on_roof]
     bearing = [w for w in bearing if w.tag not in on_roof]
@@ -186,6 +189,13 @@ def parallel_wall_support(ctx: CheckContext) -> list[Finding]:
         out.append(_advisory(_PARALLEL, "no BEARING wall runs along a framed floor's joists",
                              (), Result.NOT_APPLICABLE, code=_R502_4))
     return out
+
+
+def _above_floors(ctx: CheckContext, wall) -> bool:
+    """The wall's base stands clear over every floor framed in its storey."""
+    tops = [m.z1_m for floor in ctx.model.floors if floor.storey == wall.storey
+            for m in floor.members if m.category in _PLIES]
+    return bool(tops) and wall.z0_m > max(tops) + _REACH_M
 
 
 def _bearing_below(ctx: CheckContext, wall) -> str | None:
