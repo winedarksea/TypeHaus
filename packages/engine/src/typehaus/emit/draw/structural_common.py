@@ -145,7 +145,7 @@ def drifted_design_snow_psf(preferences: object) -> float | None:
 
 @dataclass(frozen=True)
 class TrussSnow:
-    """One truss's own snow: the flat-roof load plus the drift at its station, psf."""
+    """One truss's own snow: the flat-roof load plus the deepest drift on it, psf."""
 
     key: str
     flat_psf: float
@@ -189,5 +189,7 @@ def truss_snow(model: ResolvedModel, roof: ResolvedRoof,
             elif reach.whole or m.child_key.strip().lower() in reach.trusses:
                 added[m.child_key] = average
     elif steps := drifts_on(model, roof.tag):
-        added = {m.child_key: surcharge_psf(steps, m.p0) for m in trusses}
+        # Each drift falls in a straight line off its wall, so a truss's deepest is at an end.
+        added = {m.child_key: max(surcharge_psf(steps, m.p0), surcharge_psf(steps, m.p1))
+                 for m in trusses}
     return [TrussSnow(m.child_key, flat, added[m.child_key]) for m in trusses]

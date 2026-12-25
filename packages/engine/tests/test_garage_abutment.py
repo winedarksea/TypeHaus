@@ -10,6 +10,7 @@ import pytest
 from typehaus.checks.code.mn_residential.slab_fill import slab_fill
 from typehaus.checks.run import build_context
 from typehaus.checks.structural.footing_bearing import footing_bearing
+from typehaus.emit.draw.structural_common import truss_snow
 from typehaus.findings import Result
 from typehaus.resolve.excavation import zone_plans
 from typehaus.resolve.roof_flashing import roof_flashings
@@ -57,7 +58,7 @@ def test_a_roof_in_a_corner_takes_a_drift_off_each_wall(monkeypatch):
     """
     from types import SimpleNamespace as NS
 
-    from typehaus.resolve import step_drift
+    from typehaus.resolve import roof_snow, step_drift
     from typehaus.resolve.roof_planes import RoofJunction, RoofPlane
 
     monkeypatch.setattr(step_drift, "roof_snow_thermal_factor", lambda *_a: 1.0)
@@ -88,6 +89,12 @@ def test_a_roof_in_a_corner_takes_a_drift_off_each_wall(monkeypatch):
     assert surcharge_psf(drifts, far_east) == pytest.approx(north.peak_psf)
     assert mean_psf(drifts, far_east, (20 * 0.3048, 14 * 0.3048)) == pytest.approx(north.peak_psf)
     assert surcharge_psf(drifts, (0.0, 4.2672)) == pytest.approx(west.peak_psf)  # not the sum
+    # A truss clear of the west drift whose far end dies into the north wall carries its peak.
+    monkeypatch.setattr(roof_snow, "roof_snow_thermal_factor", lambda *_a: 1.0)
+    low.members = [NS(category="roof_truss", child_key="t", p0=(far_east[0], 0.0), p1=far_east)]
+    low.ridge_direction = "x"
+    (load,) = truss_snow(model, low, None)
+    assert load.drift_psf == pytest.approx(north.peak_psf)
 
 
 def test_a_footing_over_the_cut_face_fails(ctx):
