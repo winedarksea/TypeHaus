@@ -193,9 +193,8 @@ def _members(ctx: EngineeringContext, walls: list, *, soil, soil_pcf: float
         nx, ny = -dy / length_m, dx / length_m
         out.append(_Member(
             tag=wall.tag, length_ft=length_m / _M_PER_FT, thrust_plf=case.thrust_plf,
-            weight_plf=case.weight_plf,
+            weight_plf=case.weight_plf, push=(-sign * nx, -sign * ny),
             base_resistance_plf=case.resistance_plf - case.terms["passive"],
-            push=(-sign * nx, -sign * ny),
             stem_thickness_ft=geometry.stem_thickness_ft,
             stem_height_ft=geometry.stem_height_ft))
     return out, missing
