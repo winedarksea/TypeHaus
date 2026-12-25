@@ -20,8 +20,7 @@ The north entry is in `site-north-entry.md`.
   thermal. Bucks go in before foam. GP ForceField 7/16" is the alternate (own tape).
 - **No furring**: the corrugation is the rainscreen, drained by closures (`[allowances]`), vented at base,
   solid at head. **Do not author a 7/8" airgap layer.**
-- `GARAGE_GAP_FT` = 4.71875: do not recess sheathing to hold the face; `alignment` puts it on the node
-  line.
+- Do not recess the sheathing to hold the cladding face: `alignment` puts it on the node line.
 - No 16" stud zone at the overhead door (2-ply 14" LVL on jamb packs).
 - The garage is white (`corrugated-panel-24` Linen White, 34⅔" wall coverage); the green nail-strip tag
   stays unreferenced. Roof keeps S-5-N clamps; walls have none (face screws carry corner uplift).

@@ -62,9 +62,10 @@ roofs are **one plane**; change either and they step apart.
 
 - **All six pier bases are `Pad`s** (crushed-stone footings carry no `cast_with`). `PD-BW-W`/`-E`/`-RE`
   are 2'-6" x 1'-6" **rectangles** (a 24" square laps `FT-B-N1..N4`), one size for all three
-  (S-100 schedule height), bottoms at -9'-11 7/16": cast in the open basement excavation. `-GW`/`-GE`/
-  `-RNE` bottom at -7'-4", cast with the garage. `_MOMENT_PIERS` sets pad thickness and bottom (all six
-  are moment piers, 12" to develop the #5); pad tops are held (`notes/north_entry_piers.md` §6).
+  (S-100 schedule height), cast in the open basement excavation. `-GW`/`-GE`/
+  `-RNE` sit on the garage strip's plane, cast with the garage. `_DOWELED_PIERS` (W, E, GW, GE) take the
+  dowel cage and a 12" pad that bottoms deeper to develop the #5; pad tops are held
+  (`notes/north_entry_piers.md` §6). The deep east pads belong to the `"cast"` post variant only.
 - **One tier of beams:** two east-west seat beams on the piers, 2x8 joists north-south,
   `BM-BW-FE` (3-ply) on the RO jamb line; nothing crosses the stem into the garage
   (`params/entry_landing_edge.py`, `notes/north_entry_structure.md`, `north_entry_piers.md`). Deck tie
