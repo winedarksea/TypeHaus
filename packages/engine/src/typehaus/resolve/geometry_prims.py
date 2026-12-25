@@ -55,6 +55,33 @@ def arch_soffit_circle(half_span_m: float, rise_m: float) -> tuple[float, float,
     return radius, half_angle, radius - rise
 
 
+def arch_haunches_m2(opening, low_m: float = 0.0, high_m: float | None = None) -> float:
+    """Wall left standing in an arched opening's ``width x height`` box, beside its arc.
+
+    ``low_m``/``high_m`` are heights over the sill, for a layer that covers only a band of it.
+    """
+    if opening.arch_rise_m <= 1e-6:
+        return 0.0
+    half = opening.width_m / 2.0
+    spring = max(0.0, opening.height_m - opening.arch_rise_m)
+    radius, _angle, depth = arch_soffit_circle(half, opening.arch_rise_m)
+    low = max(low_m, spring) - spring
+    high = max(low, min(opening.height_m, opening.height_m if high_m is None else high_m) - spring)
+
+    def under(rise: float) -> float:
+        """The hole's area from the springline up to ``rise`` over it."""
+        y = min(rise + depth, radius)
+        return (y * math.sqrt(radius * radius - y * y) + radius * radius * math.asin(y / radius)
+                - depth * half - radius * radius * math.asin(depth / radius))
+
+    return opening.width_m * (high - low) - (under(high) - under(low))
+
+
+def opening_hole_m2(opening) -> float:
+    """What an opening takes out of the face of its wall."""
+    return opening.width_m * opening.height_m - arch_haunches_m2(opening)
+
+
 def _arch_soffit_segment_count(radius_m: float,
                                half_angle_rad: float = math.pi / 2.0) -> int:
     """Segments for a soffit arc sampled at even angular steps. One step's mid-chord sagitta

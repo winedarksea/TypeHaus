@@ -7,7 +7,9 @@ is ``test_shape_refusals``.
 
 from __future__ import annotations
 
+import math
 from functools import cache
+from types import SimpleNamespace
 
 import pytest
 from _box_plan import (
@@ -217,12 +219,23 @@ def test_an_arched_opening_is_drawn_and_ordered_as_arched() -> None:
     assert _fails(model, "integrity.condition_coverage") == []
 
 
-@pytest.mark.xfail(strict=True, reason="takeoff: an arched opening is deducted from the pour as "
-                   "a full rectangle, so the concrete under the arch is never ordered")
 def test_the_concrete_over_an_arch_s_haunches_is_ordered() -> None:
     [arched] = bill_of_materials(_holed(True))["wall_structure"]
     [square] = bill_of_materials(_holed(False))["wall_structure"]
-    assert arched["volume_cuft"] > square["volume_cuft"]
+    # 8" rise on 36": radius (18^2 + 8^2) / 16 = 24.25", so the arch is 199.4 of its 288 in2
+    # box. The other 88.6 in2 (0.6 sf, 0.4 cf in an 8" wall) is concrete.
+    assert arched["net_area_sqft"] - square["net_area_sqft"] == pytest.approx(0.6)
+    assert arched["volume_cuft"] - square["volume_cuft"] == pytest.approx(0.4)
+
+
+def test_an_arch_s_haunches_split_over_the_bands_that_cross_it() -> None:
+    from typehaus.resolve.geometry_prims import arch_haunches_m2
+
+    hole = SimpleNamespace(width_m=2.0, height_m=5.0, arch_rise_m=1.0)  # a semicircular head
+    assert arch_haunches_m2(hole) == pytest.approx(2.0 - math.pi / 2.0)
+    assert arch_haunches_m2(hole, 0.0, 4.0) == 0.0  # the straight jambs
+    assert (arch_haunches_m2(hole, 1.0, 4.5) + arch_haunches_m2(hole, 4.5, 9.0)
+            == pytest.approx(2.0 - math.pi / 2.0))
 
 
 # --- knee braces --------------------------------------------------------------------------

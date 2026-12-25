@@ -36,6 +36,7 @@ from typehaus.resolve.attic_regions import flat_assembly_areas_m2
 from typehaus.resolve.coatings import coating_tags
 from typehaus.resolve.face_extent import face_run_m
 from typehaus.resolve.geometry import length, polygon_area, sub, wall_frame
+from typehaus.resolve.geometry_prims import arch_haunches_m2, opening_hole_m2
 from typehaus.resolve.geometry_walls import cuts_layer
 from typehaus.resolve.layer_seat import mean_bottom
 from typehaus.resolve.model import ResolvedLayer, ResolvedModel, ResolvedWall
@@ -84,7 +85,7 @@ def wall_net_areas_m2(model: ResolvedModel) -> dict[str, float]:
     for opening in model.openings:
         if opening.is_blind:
             continue
-        openings_by_wall[opening.host_wall] += opening.width_m * opening.height_m
+        openings_by_wall[opening.host_wall] += opening_hole_m2(opening)
 
     areas: dict[str, float] = {}
     for wall in model.walls:
@@ -133,6 +134,9 @@ def wall_layer_net_area_m2(model: ResolvedModel, wall: ResolvedWall,
             lower = wall.base_ref_z_m + opening.sill_m
             height = max(0.0, min(top, lower + opening.height_m) - max(bottom, lower))
             area -= width * height
+            if width > 0.0:
+                area += width / opening.width_m * arch_haunches_m2(
+                    opening, bottom - lower, top - lower)
         return max(0.0, area)
     # Every layer runs off its own polygon (a through corner panel is longer than the axis,
     # a branch's board stops at the through wall's face); ``sheet_goods_takeoff`` measures
@@ -155,7 +159,9 @@ def wall_layer_net_area_m2(model: ResolvedModel, wall: ResolvedWall,
         overlap = (min(band_z1, wall.base_ref_z_m + opening.sill_m + opening.height_m)
                    - max(band_z0, wall.base_ref_z_m + opening.sill_m))
         if overlap > 0.0:
-            area -= opening.width_m * overlap
+            sill = wall.base_ref_z_m + opening.sill_m
+            area -= opening.width_m * overlap - arch_haunches_m2(
+                opening, band_z0 - sill, band_z1 - sill)
     return max(0.0, area)
 
 
@@ -224,7 +230,7 @@ def _covered_paneling(model: ResolvedModel, wall: ResolvedWall, layer: ResolvedL
 def _blind_deduction_m2(model: ResolvedModel, wall: ResolvedWall,
                         layer: ResolvedLayer) -> float:
     """Face area the blind openings that reach ``layer`` take out of it."""
-    return sum(opening.width_m * opening.height_m for opening in model.openings
+    return sum(opening_hole_m2(opening) for opening in model.openings
                if opening.is_blind and opening.host_wall == wall.tag
                and cuts_layer(wall, layer.name, opening))
 

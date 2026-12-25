@@ -29,6 +29,7 @@ from typehaus.model.enums import LayerFunction
 from typehaus.model.structure import Post
 from typehaus.quantities import FT_PER_M, SF_PER_M2
 from typehaus.resolve.geometry import length, sub
+from typehaus.resolve.geometry_prims import opening_hole_m2
 from typehaus.resolve.model import ResolvedModel
 from typehaus.takeoff.ceiling_areas import ceiling_area_m2, unroomed_ceilings
 from typehaus.takeoff.finishes import floor_waste, order_area
@@ -62,7 +63,7 @@ def wood_surfaces_takeoff(model: ResolvedModel) -> list[dict[str, object]]:
         # the layers their depth reaches — the same split ``envelope_layer_takeoff`` makes.
         if opening.is_blind:
             continue
-        openings_by_wall[opening.host_wall] += opening.width_m * opening.height_m
+        openings_by_wall[opening.host_wall] += opening_hole_m2(opening)
     replaced = replaced_finish_m2(model)
 
     liner_area: dict[str, float] = defaultdict(float)
