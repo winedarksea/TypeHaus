@@ -1435,6 +1435,21 @@ house's `deck_snow_psf = 35` is the figure IRC Table R507.6's 40 psf live alread
 psf at the wall) is not applied to these decks. **No snow path is built.** The joists stay
 2x12 at 12" o.c.
 
+**Why the basis has to be stated.** ASCE 7-16 combines snow with the live load: §2.4.1
+D + 0.75L + 0.75S and §2.3.1 1.2D + 1.6L + 0.5S. Even snow no heavier than the live load adds
+to it. At D = 10, L = 40, S = 40 psf:
+
+```
+ASD    D + L              = 10 + 40                    = 50 psf   (what is graded)
+       D + 0.75L + 0.75S  = 10 + 30 + 30               = 70 psf
+LRFD   1.2D + 1.6L        = 12 + 64                    = 76 psf   (what is graded)
+       1.2D + 1.6L + 0.5S = 12 + 64 + 20               = 96 psf
+```
+
+So "the live load governs up to 40 psf" holds only where the two never act together, which is a
+house's judgement (`deck_snow_not_concurrent`) and not the code's. This house states the other
+basis, no snow (`deck_snow_excluded`).
+
 **The planter (decision 6).** Over each beam line only, on a dimensioned support bearing
 directly on the beam, so no planter weight enters the plank or the joists. The house's
 allowance (`preferences.toml [structural] balcony_planter`):

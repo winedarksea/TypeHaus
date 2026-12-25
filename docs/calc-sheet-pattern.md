@@ -118,7 +118,7 @@ reference = "owner decision 9"
 ```
 
 A decision that lets a calculation leave something out is a `[structural]` key instead
-(`deck_snow_excluded`, `vertical_heel_tie_accepted`), and its absence is a `missing` input.
+(`deck_snow_excluded`, `deck_snow_not_concurrent`, `vertical_heel_tie_accepted`), and its absence is a `missing` input.
 A reading built from authored parts or parameters is worded in `engineering/owner_bases.py`.
 
 ### 6. Free-body sketch: `declare_sheet(figure=...)`

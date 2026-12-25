@@ -1,9 +1,13 @@
-"""Snow on a deck: no member here carries it, so past the live load a house has to say why.
+"""Snow on a deck: no member here carries it, so a house with snow has to say why.
 
-Every deck member is graded at IRC Table R301.5's 40 psf live and 10 psf dead. Snow is not taken
-with the live load, so up to 40 psf the live load governs. Above that the record is INCOMPLETE
-until the house states its basis (``preferences.toml [structural] deck_snow_excluded``), which
-then prints as the owner's own statement.
+Every deck member is graded at IRC Table R301.5's 40 psf live and 10 psf dead. ASCE 7-16
+adds snow to the live load (§2.4.1 D + 0.75L + 0.75S, §2.3.1 1.2D + 1.6L + 0.5S), so with any
+ground snow the record is INCOMPLETE until the house states one of two bases in
+``preferences.toml [structural]``, printed as the owner's own statement:
+
+* ``deck_snow_not_concurrent`` — snow and the deck's live load never act together. The live
+  load then governs up to its own 40 psf, and more snow than that is INCOMPLETE;
+* ``deck_snow_excluded`` — the decks carry no snow.
 """
 
 from __future__ import annotations
@@ -33,8 +37,8 @@ _NO_PATH = "no snow load path is built into the joists, beams, columns or stems"
 
 UNGRADED = NotCovered(
     "snow on the deck, drift included",
-    f"the {DECK_LIVE_LOAD_PSF:g} psf live load is taken to govern and {_NO_PATH}; a drift "
-    f"against a taller wall or roof is not derived",
+    f"dead and live load only are graded and {_NO_PATH}; a drift against a taller wall or "
+    f"roof is not derived",
     "the sealing engineer", "accepting the live load as governing")
 EXCLUDED = NotCovered(
     "snow on the deck, balanced or drifted",
@@ -54,25 +58,35 @@ def deck_snow(ctx: object) -> tuple[float | None, str]:
 
 
 def snow_gap(ctx: object) -> str | None:
-    """What a deck member still needs before its live load can stand for its snow."""
+    """What a deck member still needs before 40 psf live + 10 psf dead can stand for its loads."""
     if structural_input(ctx, "deck_snow_excluded"):
         return None
     psf, where = deck_snow(ctx)
     if psf is None:
         return ("Site.ground_snow_load_psf, to compare the snow on the deck with its "
                 f"{DECK_LIVE_LOAD_PSF:g} psf live load")
-    if psf <= DECK_LIVE_LOAD_PSF:
+    apart = bool(structural_input(ctx, "deck_snow_not_concurrent"))
+    if psf <= (DECK_LIVE_LOAD_PSF if apart else 0.0):
         return None
-    return (f"the snow on the deck: {psf:g} psf ({where}) is over the {DECK_LIVE_LOAD_PSF:g} psf "
-            f"live load graded here and {_NO_PATH}. State why the deck carries none "
-            f"(preferences.toml [structural] deck_snow_excluded) or have it designed for the snow")
+    why = (f"is over the {DECK_LIVE_LOAD_PSF:g} psf live load graded here" if apart else
+           f"acts with the {DECK_LIVE_LOAD_PSF:g} psf live load in ASCE 7-16 §2.4.1 "
+           f"(D + 0.75L + 0.75S) and §2.3.1 (1.2D + 1.6L + 0.5S)")
+    way = ("" if apart else "why snow and the deck's live load are not concurrent "
+           "(preferences.toml [structural] deck_snow_not_concurrent), or ")
+    return (f"the snow on the deck: {psf:g} psf ({where}) {why}, and {_NO_PATH}. State {way}why "
+            f"the deck carries none (preferences.toml [structural] deck_snow_excluded); otherwise "
+            f"it has to be designed for the snow")
 
 
 def snow_basis(ctx: object) -> StatedBasis | None:
-    """The house's reason its decks carry no snow, as the basis it is."""
+    """The house's reason its decks carry no snow, or carry it only alone, as the basis it is."""
     reason = structural_input(ctx, "deck_snow_excluded")
     if not reason:
-        return None
+        apart = structural_input(ctx, "deck_snow_not_concurrent")
+        return None if not apart else StatedBasis(
+            BasisKind.OWNER_BASIS, "deck loads, snow and live load not concurrent", str(apart),
+            reopens_if=f"snow on the decks over {DECK_LIVE_LOAD_PSF:g} psf, drift included",
+            reference="preferences.toml [structural] deck_snow_not_concurrent")
     return StatedBasis(
         BasisKind.OWNER_BASIS, "deck loads, no snow", str(reason),
         reopens_if=f"snow on the decks, balanced or drifted, is not graded: {_NO_PATH}",
@@ -110,7 +124,8 @@ def with_deck_snow(record: EngineeringRecord, ctx: object) -> EngineeringRecord:
     basis, gap = snow_basis(ctx), snow_gap(ctx)
     record = replace(
         record, bases=(*((basis,) if basis else ()), *record.bases),
-        not_covered=(*record.not_covered, EXCLUDED if basis else UNGRADED))
+        not_covered=(*record.not_covered,
+                     EXCLUDED if structural_input(ctx, "deck_snow_excluded") else UNGRADED))
     if gap is None:
         return record
     return replace(record, missing=(*record.missing, gap), status=(
@@ -135,9 +150,8 @@ def deck_basis_text(ctx: object) -> str:
         text += (f" (The joist-span table screen, IRC Table R507.6, reads a {screen:g} psf "
                  f"figure from the house's preferences: it is {governs}. It is a screen, not a "
                  f"design snow.)")
-    reason = structural_input(ctx, "deck_snow_excluded")
-    if reason:
-        text += f" The owner's stated basis: {reason}"
-    elif gap := snow_gap(ctx):
+    if basis := snow_basis(ctx):
+        text += f" The owner's stated basis: {basis.statement}"
+    if gap := snow_gap(ctx):
         text += f" OPEN: {gap}."
     return text

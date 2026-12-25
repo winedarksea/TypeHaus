@@ -67,7 +67,8 @@ max_window_ro_bearing_in = 27.5
 # elevated and wind-swept, and occupancy live load, not snow, is what they are used under.
 # That is a judgement about the site, not a calculation, so it is printed as the stated
 # basis (`deck_snow_excluded`, `engineering/deck_snow.py`), and no snow path is built into the
-# deck members. Without it every deck record would be INCOMPLETE: 42 psf is over the 40 live.
+# deck members. Without it every deck record would be INCOMPLETE: snow adds to the live load
+# (notes/balcony_moment_columns.md §20), and 42 psf is over the 40 live taken alone.
 #
 # What it is compared against, once: ASCE 7-16 §7.3 balanced flat-roof snow at the site's
 # 50 psf ground snow, Ct 1.2 (unheated open), Ce = Is = 1.0 is 0.7 x 1.2 x 50 = 42 psf

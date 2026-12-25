@@ -238,9 +238,11 @@ class StructuralPreferences:
     deck_balanced_snow_psf: float | None = None
     # --- what the house states and a calculation otherwise grades or asks for. ``None`` is
     # "not stated": the worse case is graded, or the record is INCOMPLETE naming the key.
-    #: Why this house's decks carry no snow load (``engineering/deck_snow.py``). No snow load
-    #: path is built into a deck member, so snow over the 40 psf live load needs this.
+    #: Why this house's decks carry no snow load, or why snow and the deck's live load never act
+    #: together (``engineering/deck_snow.py``). No snow load path is built into a deck member, so
+    #: an engineered one needs the first with any ground snow, or the second up to 40 psf.
     deck_snow_excluded: str | None = None
+    deck_snow_not_concurrent: str | None = None
     #: A closed loop of retaining walls: the most one retained side may stand above another
     #: while it is backfilled, ft (``engineering/retaining_system_staged.py``).
     retaining_backfill_step_ft: float | None = None
