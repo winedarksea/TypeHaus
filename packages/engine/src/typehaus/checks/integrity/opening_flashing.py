@@ -61,6 +61,7 @@ def opening_flashing_coverage(ctx: CheckContext) -> list:
         "veneer, say), so no head, membrane or pan is derived and the model is silent on how "
         "this opening is flashed",
         (o.tag, o.host_wall), Result.UNKNOWN,
-        fix="specify the flashing in the house's notes; a veneer's own opening flashing "
-            "(IRC R703.8.5) is not modelled either")
+        fix="specify this frame's head, membrane and pan in the house's notes. The sheet over a "
+            "brick opening's lintel (IRC R703.8.5) is a separate piece: author it as a Flashing "
+            "run on the brick wall, which structural.veneer_lintel grades")
         for o in missing]
