@@ -49,7 +49,7 @@ from typehaus.model import (
     inch,
     pt,
 )
-from typehaus.model.enums import TrimKind
+from typehaus.model.enums import StructuralRole, TrimKind
 from typehaus.quantities import Pitch
 from typehaus.resolve import resolve
 from typehaus.resolve.roof_geometry import roof_height_at
@@ -140,6 +140,15 @@ def test_the_walls_under_end_rafters_stop_below_them(house, slope) -> None:
         assert max(plate.z1_m, plate.z1_end_m) == pytest.approx(deck - plumb), wall.tag
 
 
+def _with_ends(assembly: str, *holes) -> PlanModel:
+    """The split gable with bearing end walls of ``assembly``."""
+    plan = _split_gable()
+    ends = {"assembly": assembly, "structural_role": StructuralRole.BEARING}
+    return plan.with_elements("main", (*(
+        e.model_copy(update=ends) if e.tag in ("W-20", "W-21", "W-40", "W-41") else e
+        for e in plan.elements["main"]), *holes))
+
+
 def test_an_end_wall_standing_on_the_plates_starts_its_rake_clear_of_its_sole() -> None:
     """The same gable, its end walls an attic's: no knee wall, their base at 9' on the plates."""
     plan = _split_gable()
@@ -158,6 +167,19 @@ def test_an_end_wall_standing_on_the_plates_starts_its_rake_clear_of_its_sole() 
         assert [z for z, _ in starts] == pytest.approx([inch(109.5).meters] * 2), tag
         assert [ft(7).meters - abs(y - ft(7).meters) for _, y in starts] == pytest.approx(
             [inch(9.59).meters, inch(6.59).meters], abs=inch(0.01).meters), tag
+
+
+@pytest.mark.parametrize("assembly", ["FOUNDATION_WALL_CMU_8", "GARAGE_ICF"])
+def test_an_unframed_end_wall_has_no_plates_to_set_down(assembly) -> None:
+    # Low jamb 54" in, the deck there at 147.28": a 140" head clears it. Framed, the plates are
+    # at 134.70".
+    hole = RoughOpening(uid="R000000001", tag="RO-1", host="W-20", width=ft(2), height=ft(3),
+                        sill_height=inch(104), position=from_node("N-2", inch(54)))
+    model = resolved(_with_ends(assembly, hole))
+    assert [model.wall(t).rake_plate_drop_m for t in ("W-20", "W-21")] == [0.0, 0.0]
+    assert _fails(model, "integrity.opening_fits") == []
+    framed, _ = resolve(_with_ends(_FRAMED, hole))
+    assert any("above the top of W-20" in line for line in _fails(framed, "integrity.opening_fits"))
 
 
 def test_a_shed_is_tied_down_at_both_bearing_walls() -> None:

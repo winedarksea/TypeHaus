@@ -103,8 +103,9 @@ def rake_plate_drop_m(model, roof: ResolvedRoof, wall) -> float:
     """How far a raked wall's framing stops under a sawn-rafter roof's deck plane.
 
     Under an end rafter it stops at the rafter's underside. Beside one, a laddered gable's
-    framing stops under the outlookers that pass over it.
+    framing stops under the outlookers that pass over it. A poured or laid wall has no plates.
     """
+    from typehaus.resolve.framing.solver import frames_as_members, structure_layer
     from typehaus.resolve.roof_geometry import (
         roof_structure_framing,
         roof_structure_plumb_depth_m,
@@ -112,6 +113,8 @@ def rake_plate_drop_m(model, roof: ResolvedRoof, wall) -> float:
 
     spec = roof_structure_framing(model, roof)
     if spec is None or spec.roof_frame == "truss" or not _SAWN.match(spec.member or ""):
+        return 0.0
+    if not frames_as_members(structure_layer(model.plan, wall.assembly)):
         return 0.0
     along = 0 if roof.ridge_direction == "x" else 1
     (a, b) = wall.axis
