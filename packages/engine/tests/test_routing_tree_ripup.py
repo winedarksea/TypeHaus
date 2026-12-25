@@ -8,7 +8,7 @@ from __future__ import annotations
 
 import heapq
 
-from typehaus.cli.route_tree_branches import Branches
+from typehaus.routing.drive.route_tree_branches import Branches
 from typehaus.routing.search import Route
 from typehaus.routing.tree import Terminal, build_tree
 

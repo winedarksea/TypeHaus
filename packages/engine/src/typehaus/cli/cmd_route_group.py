@@ -19,11 +19,11 @@ from typing import TYPE_CHECKING, Any
 import typer
 
 from typehaus.cli._shared import console
-from typehaus.cli.group_ties import tie_stations
 from typehaus.cli.route_options import RouteOptions
 from typehaus.model.fixture_class import FixtureClass
 from typehaus.model.placeable_symbols.symbol_classes import classes_by_tag
 from typehaus.quantities import M_PER_IN
+from typehaus.routing.drive.group_ties import tie_stations
 
 if TYPE_CHECKING:  # pragma: no cover - typing only
     from typehaus.resolve.model import ResolvedModel

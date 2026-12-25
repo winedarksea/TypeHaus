@@ -299,7 +299,7 @@ def _with_cleanouts(model, space, made):
     """Phase 5: the drain's UPC 707.4 cleanouts, their access panels priced into its cost."""
     from dataclasses import replace
 
-    from typehaus.cli.route_cleanouts import place_cleanouts
+    from typehaus.routing.drive.route_cleanouts import place_cleanouts
 
     cleanouts, cost, notes = place_cleanouts(model, space, made)
     terms = dict(made.terms)

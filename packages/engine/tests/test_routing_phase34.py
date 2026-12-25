@@ -443,8 +443,8 @@ def test_the_sweep_clamps_along_the_wall_and_not_across_it(catlin_model):
     — a WC's flange is over a foot into the room — so clamping the POINT to the wall's plan
     box refuses every station including the drawn one, and the sweep reports "no legal
     station" about a fixture that sweeps perfectly well."""
-    from typehaus.cli.cmd_route_sweep import stations
     from typehaus.resolve.mep import _expected_drain_point
+    from typehaus.routing.drive.route_sweep import stations
 
     point = _expected_drain_point(catlin_model, "FX-S-SUITEBATH-WC")
     assert point is not None
@@ -458,8 +458,8 @@ def test_the_sweep_clamps_along_the_wall_and_not_across_it(catlin_model):
 def test_the_sweep_walks_its_wall_axis_only(catlin_model):
     """Every station shares the drawn point's across-wall coordinate: a sweep that drifted
     off the wall would be offering positions in the middle of the room."""
-    from typehaus.cli.cmd_route_sweep import stations, wall_axis
     from typehaus.resolve.mep import _expected_drain_point
+    from typehaus.routing.drive.route_sweep import stations, wall_axis
 
     point = _expected_drain_point(catlin_model, "FX-S-SUITEBATH-WC")
     axis = wall_axis(catlin_model, "W-S-SN3")
@@ -473,7 +473,7 @@ def test_the_sweep_walks_its_wall_axis_only(catlin_model):
 def test_the_sweep_prints_a_fixture_not_a_pipe(catlin_model):
     """The whole point of the sweep is that the ANSWER is a fixture move, so the thing to
     paste is a ``Fixture(...)`` with ``drain_position`` — never a PipeRun."""
-    from typehaus.cli.cmd_route_sweep import Station, render
+    from typehaus.routing.drive.route_sweep import Station, render
 
     out = " ".join(render("FX-S-SUITEBATH-WC", [
         Station(0.0, 1.0, 2.0, True, 900.0, 3),
@@ -487,7 +487,7 @@ def test_the_sweep_prints_a_fixture_not_a_pipe(catlin_model):
 
 
 def test_a_sweep_where_nothing_routes_says_the_fixture_is_not_the_problem(catlin_model):
-    from typehaus.cli.cmd_route_sweep import Station, render
+    from typehaus.routing.drive.route_sweep import Station, render
 
     out = " ".join(render("FX-X", [Station(0.0, 1.0, 2.0, False, note="blocked"),
                                    Station(2.0, 1.1, 2.0, False, note="blocked")],
@@ -497,7 +497,7 @@ def test_a_sweep_where_nothing_routes_says_the_fixture_is_not_the_problem(catlin
 
 
 def test_the_sweep_does_not_claim_the_drawn_station_is_wrong_when_it_is_best(catlin_model):
-    from typehaus.cli.cmd_route_sweep import Station, render
+    from typehaus.routing.drive.route_sweep import Station, render
 
     out = " ".join(render("FX-X", [Station(0.0, 1.0, 2.0, True, 100.0, 0),
                                    Station(2.0, 1.1, 2.0, True, 400.0, 2)], catlin_model))

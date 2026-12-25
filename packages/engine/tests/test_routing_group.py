@@ -80,7 +80,7 @@ def test_tie_offer_spans_both_sides_of_a_floor_seam_nearest_first() -> None:
     and the whole offer capped (group_ties.MAX_TIES)."""
     from types import SimpleNamespace
 
-    from typehaus.cli.group_ties import MAX_TIES, tie_stations
+    from typehaus.routing.drive.group_ties import MAX_TIES, tie_stations
 
     def deck(y0, y1):
         return SimpleNamespace(storey="main", deck_outline=[(0, y0), (9, y0), (9, y1), (0, y1)])

@@ -96,8 +96,8 @@ def run_sweep(model: ResolvedModel, fixture: str, *, margin_ft: float,
               band: tuple[float, float] | None, avoid: frozenset[str],
               cost: RouteCost, slope: float | None, reach_in: float,
               search_for) -> None:
-    """``--sweep``: the fixture's own station as a design variable — see cmd_route_sweep."""
-    from typehaus.cli.cmd_route_sweep import render, sweep
+    """``--sweep``: the fixture's own station as a design variable — see route_sweep."""
+    from typehaus.routing.drive.route_sweep import render, sweep
 
     problems: list[str] = []
     ends = _endpoints(model, fixture, "fixture", problems)

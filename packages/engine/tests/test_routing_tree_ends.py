@@ -3,9 +3,9 @@ cleanouts across the whole tree (docs/routing.md)."""
 
 from __future__ import annotations
 
-from typehaus.cli.cmd_route_tree import _propose_tree
 from typehaus.model.enums import Service
 from typehaus.resolve.mep_sleeves import expected_port_point
+from typehaus.routing.drive.route_tree import _propose_tree
 
 
 def test_basement_tree_starts_at_the_port_and_places_its_cleanouts(catlin_model_ro):

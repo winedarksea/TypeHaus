@@ -96,7 +96,7 @@ class Ledger:
         return sorted(small, key=lambda t: (t not in named, -order.index(t)))
 
     def upsize(self, tag: str) -> tuple[Any, list[str]] | None:
-        from typehaus.cli.route_tree_upsize import next_size
+        from typehaus.routing.drive.route_tree_upsize import next_size
 
         index = self.branches.index_of(tag)
         found = self.found.get(tag)

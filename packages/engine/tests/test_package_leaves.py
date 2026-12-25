@@ -134,6 +134,7 @@ _EXCUSED: dict[str, set[str]] = {
     # the one the loader actually enforces.
     "routing/proposal.py": {"source"},
     # The one plan-frame point-to-segment distance, pure maths kept in a leaf.
+    "routing/drive/route_cleanouts.py": {"hardware"},
     "routing/drive/route_roots.py": {"hardware"},
     "schedule/model.py": set(),
     "schedule/inspection_state.py": set(),

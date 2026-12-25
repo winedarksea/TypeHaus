@@ -131,8 +131,8 @@ def _propose_tree(model: ResolvedModel, target: str, *, slope: float | None,
     # there is no later group — the sizes run widest first for exactly that reason.
     accepted: list[tuple[list[tuple[float, float]], list[float]]] = [
         _main_line(reachable, rungs, 0)]
-    from typehaus.cli.route_tree_branches import Branches
-    from typehaus.cli.route_tree_group import _route_group as route_group
+    from typehaus.routing.drive.route_tree_branches import Branches
+    from typehaus.routing.drive.route_tree_group import _route_group as route_group
     from typehaus.routing.trades import pipe as pipe_trade
 
     branches = Branches.of_main(
@@ -191,7 +191,7 @@ def _propose_tree(model: ResolvedModel, target: str, *, slope: float | None,
                 and text.split(":", 1)[0] not in on_column
             problems.append(f'{text} (stack ties tried: {spelled}")' if lowered else text)
     if spaces:  # UPC 707.4 reads the whole tree: a branch is walked through the one it ties onto
-        from typehaus.cli.route_cleanouts import place_tree_cleanouts
+        from typehaus.routing.drive.route_cleanouts import place_tree_cleanouts
 
         with clock.stage("cleanouts"):
             placed = {p.tag: p for p in place_tree_cleanouts(model, spaces)}

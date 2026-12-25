@@ -10,9 +10,9 @@ from types import SimpleNamespace
 
 import pytest
 
-from typehaus.cli.route_cleanouts import place_cleanouts
 from typehaus.quantities import M_PER_IN, inch
 from typehaus.routing.campaign import order_targets
+from typehaus.routing.drive.route_cleanouts import place_cleanouts
 from typehaus.routing.drive.route_roots import _landing, sleeve_hold, sump_endpoints
 from typehaus.routing.gravity import (
     CONDENSATE_LADDER,
@@ -91,8 +91,8 @@ def test_no_cleanouts_on_a_run_that_is_not_sanitary() -> None:
     ("bedroom", "wall", 36.0 + 48.0),  # finished floor: 36 + 72 loses to the wall station
 ])
 def test_a_buried_cleanout_takes_the_cheaper_of_floor_and_wall(occupancy, access, price) -> None:
-    from typehaus.cli.route_cleanouts import _cheapest, _price
     from typehaus.routing.cost import RouteCost
+    from typehaus.routing.drive.route_cleanouts import _cheapest, _price
 
     room = SimpleNamespace(kind="room", occupancy=occupancy)
     space = SimpleNamespace(cost=RouteCost(), soft_at=lambda xy, z: [room])

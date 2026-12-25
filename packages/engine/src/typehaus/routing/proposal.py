@@ -86,7 +86,7 @@ class RouteProposal:
     #: A raceway's pull boxes (interior ``points`` indices) and how they were assigned.
     pull_points: tuple[int, ...] = ()
     pull_assignment: Any = None  # trades.conduit.PullPointAssignment
-    #: UPC 707.4 cleanouts placed on a drain (``cli/route_cleanouts``), printed after it.
+    #: UPC 707.4 cleanouts placed on a drain (``routing/drive/route_cleanouts``), printed after it.
     cleanouts: tuple[ProposedCleanout, ...] = ()
     #: A fixture arm ending on a 908.2 wet vent (``drive/route_fixture_wet``): what it joins.
     wet_vent: dict | None = None

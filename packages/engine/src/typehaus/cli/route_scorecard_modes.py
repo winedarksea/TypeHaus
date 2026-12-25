@@ -158,7 +158,7 @@ def _pairs(model: ResolvedModel, target: ScoreTarget, made: list[tuple[Any, str]
 
 def _tree(directory, model, target, cost) -> Found:
     from typehaus.cli.cmd_route_supply_tree import is_supply_main, propose_supply_tree
-    from typehaus.cli.cmd_route_tree import _propose_tree
+    from typehaus.routing.drive.route_tree import _propose_tree
 
     if is_supply_main(model, target.tag):
         made, problems, _n, _r = propose_supply_tree(
