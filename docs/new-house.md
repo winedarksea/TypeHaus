@@ -145,7 +145,7 @@ RoughOpening(tag="O-BR-1", host="W-BRICK", position=from_node("N-BR-W", ft(4)),
 Node(tag="N-L1-W", position=pt(inch(44), inch(-4.3)))
 Node(tag="N-L1-E", position=pt(inch(82), inch(-4.3)))
 Beam(tag="BM-L1", start_node="N-L1-W", end_node="N-L1-E", size="L3x3x0.25",
-     top_elevation=inch(87), engineering_note="hot-dip galvanized")  # the check reads the coating here
+     top_elevation=inch(87), coating="galvanized")  # R703.8.3 asks for one
 Flashing(tag="FL-L1", kind=TrimKind.WRB_COUNTERFLASHING, host_ref="W-BRICK", material="epdm",
          path=(pt(inch(44), inch(-4.3)), pt(inch(82), inch(-4.3))),
          top_elevation=inch(87.0625), depth=inch(2), thickness=inch(0.04))

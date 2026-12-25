@@ -643,6 +643,10 @@ class Beam(Element):
     # Keeps a custom bridge/cantilever on the engineering register instead of applying
     # a simple-span table to a load path the table does not describe.
     engineering_note: str | None = None
+    # How a steel beam is kept from rusting: what IRC R703.8.3 asks of a veneer's lintel
+    # (``structural.veneer_lintel``). None: not stated.
+    coating: Literal["galvanized", "stainless", "corrosion-resistant",
+                     "rust-inhibitive paint"] | None = None
     datum: FaceRef | None = None
     # The published table row that answers this member's span, where one does. A
     # manufacturer's table is a PRESCRIPTIVE read — a reviewer opens the document and the
