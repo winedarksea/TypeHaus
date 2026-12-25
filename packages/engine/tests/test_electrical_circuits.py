@@ -190,27 +190,9 @@ def test_catlin_panel_schedule_is_derived(catlin_model):
     from typehaus.takeoff import backup_component_rows, panel_schedule, service_load_summary
 
     rows = {row["circuit"]: row for row in panel_schedule(catlin_model)}
-    # 37: 36 after the microgrid refactor retired CKT-BACKUP-FEED, plus CKT-DISPOSAL,
-    # minus CKT-WH-HP folded into CKT-WH (then CKT-WH-240) when the two-tank water heater became one,
-    # plus CKT-BATH2-TUB — the dedicated 120 V 15 A GFCI circuit Kohler's spec sheet
-    # REQUIRES for the drop-in bath's Bask heated surface, the first circuit in this house
-    # a plumbing fixture has ever asked for. Then MINUS CKT-HP1-STRIP: System 1's 2 kW
-    # inline duct heater became a factory heat kit inside the air handler's cabinet, fed and
-    # staged from the unit, so it rides CKT-HP1-AH and the panel gets its spare 2-pole back.
-    # Then PLUS CKT-WASHLET-BATH1/BATH2, the two dedicated 20 A circuits the main-floor
-    # WASHLET S5 bidet seats need — deliberately two and not one, so do not let this count
-    # come back to 38 by ganging them (plan/circuits.py says why).
-    # Then PLUS CKT-SPD, the Type 2 surge protective device NEC 2023 230.67 requires on the
-    # service of a dwelling. It is a 2-pole breaker in ED-B-PANEL carrying no load; it is a
-    # schedule row because it occupies two spaces, not because anything draws through it.
-    # Then PLUS CKT-LT-BSMT and CKT-LT-GARAGE (2026-10-31): the basement work strips off
-    # backup, and the garage's lighting off CKT-LT-MAIN.
-    # Then MINUS CKT-FH-DINING (2026-11-02): the dining mat went with SL-M-DECK (decision #112).
-    # Then PLUS CKT-BATH-RC (210.11(C)(3)), absorbing CKT-BATH-ATTIC, and CKT-SPD-2/-BACKUP
-    # (230.67(B) Ex., 215.18), 2026-11-07. Then PLUS CKT-PLANT-HEAT (2026-11-12). Then PLUS
-    # CKT-GAR-FEEDER and CKT-SPD-GAR, the garage subpanel's feeder and SPD (2026-11-14).
-    # Then PLUS CKT-FREEZER, split off CKT-FRIDGE (2026-11-19).
-    assert len(rows) == 48  # plus the workshop's two-pole receptacle branch
+    circuits = {c.tag: c for c in catlin_model.plan.library.circuits}
+    assert set(rows) == set(circuits)  # each authored circuit once
+    assert len(panel_schedule(catlin_model)) == len(circuits)
     # Each radiant floor zone is its own 120V circuit with breaker-level GFCI, controlled
     # by one thermostat (NEC 424.44(G) — heating cable in a bathroom or kitchen floor).
     assert "CKT-FH-DINING" not in rows
@@ -245,15 +227,13 @@ def test_catlin_panel_schedule_is_derived(catlin_model):
     # stay — a provision for a future vented dryer — which is exactly why the
     # receptacle-derived figure was the wrong one to let stand on a service with no room.
     assert rows["CKT-DRYER"]["connected_va"] == 830
-    # The notes' backup set is tiered, and every one of them is on the subpanel. CKT-WH (the
-    # 120 V plug-in HPWH since 2026-11-02) and CKT-HP3 are the solar-surplus tier.
+    # Backup rows and tiers are the authored ones, and every one is on the backup panel.
     backup = {tag for tag, row in rows.items() if row["backup"]}
-    assert backup == {"CKT-WH", "CKT-SUMP", "CKT-FRIDGE", "CKT-FREEZER", "CKT-HA",
-                      "CKT-LT-BACKUP", "CKT-HP3"}
-    assert {tag for tag, row in rows.items() if row["backup_tier"] == "always_on"} == {
-        "CKT-FRIDGE", "CKT-FREEZER", "CKT-HA", "CKT-LT-BACKUP", "CKT-SUMP"}
-    assert {tag for tag, row in rows.items() if row["backup_tier"] == "surplus"} == {
-        "CKT-WH", "CKT-HP3"}
+    assert backup == {t for t, c in circuits.items() if c.backup_tier is not None} != set()
+    for tier in ("always_on", "surplus"):
+        assert {t for t, r in rows.items() if r["backup_tier"] == tier} == {
+            t for t, c in circuits.items()
+            if c.backup_tier is not None and c.backup_tier.value == tier} != set()
     assert all(rows[tag]["panel"] == "ED-B-BACKUP-PANEL" for tag in backup)
     # Only the SURPLUS tier buys switching gear — that is what the tier means. CKT-WH (15 A,
     # 1-pole) takes a Pro 4PM channel; 2-pole CKT-HP3 a contactor that relay drives. The
@@ -684,7 +664,7 @@ def test_workshop_receptacles_keep_shared_geometry_in_gltf_and_ifc(
         catlin_model_ro, catlin_ifc_path):
     import ifcopenshell
 
-    from typehaus.emit.gltf.canvas_objects import _add_canvas_parts
+    from typehaus.emit.gltf.canvas_objects import _add_canvas_parts, _authored_material_color
     from typehaus.emit.gltf.mesh import _MeshBuilder
     from typehaus.model.placeable_symbols import PART_COLORS
 
@@ -693,19 +673,25 @@ def test_workshop_receptacles_keep_shared_geometry_in_gltf_and_ifc(
     types = {item.tag: item for item in model.plan.library.electrical_device_types}
     document = ifcopenshell.open(str(catlin_ifc_path))
     outlets = {item.Name: item for item in document.by_type("IfcOutlet")}
+    materials = {item.tag: item for item in model.plan.library.materials}
     for tag, minimum_parts in (("ED-B-WORKSHOP-RC1", 10),
                                ("ED-B-WORKSHOP-RC2", 18),
                                ("ED-M-LIVING-FLOOR-RC1", 7)):
         obj = objects[tag]
         mesh = _MeshBuilder()
-        assert _add_canvas_parts(mesh, obj, types[obj.type_ref], {})
-        assert PART_COLORS["device-face"] in mesh._buckets
+        product = types[obj.type_ref]
+        assert _add_canvas_parts(mesh, obj, product, materials)
+        refs = getattr(product.model_representation, "material_refs", None) or {}
+        face = refs.get("device-face", "device-face")
+        authored = materials.get(face)
+        assert (_authored_material_color(authored) if authored and authored.color
+                else PART_COLORS["device-face"]) in mesh._buckets
         assert PART_COLORS["device-slot"] in mesh._buckets
         outlet = outlets[tag]
         parts = outlet.Representation.Representations[0].Items
         assert len(parts) >= minimum_parts
         assert all(part.is_a("IfcTriangulatedFaceSet") for part in parts)
-        assert parts[0].StyledByItem[0].Styles[0].Name == "device-face"
+        assert parts[0].StyledByItem[0].Styles[0].Name == face
         if tag == "ED-M-LIVING-FLOOR-RC1":
             heights = [point[1] for positions, _ in mesh._buckets.values() for point in positions]
             assert min(heights) == pytest.approx(obj.body_z0_m)

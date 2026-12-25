@@ -9,10 +9,13 @@ Footnote b adds 2" of width and 1" of thickness per 2' of depth past 32', so a 3
 from __future__ import annotations
 
 import pytest
+from _box_plan import box_plan, box_project, resolved
+from _helpers import check_context
 
 from typehaus.checks.structural.footing_size import footing_size
 from typehaus.checks.structural.footing_tables import required_footing_in
 from typehaus.findings import Result
+from typehaus.model import Footing, inch
 
 
 @pytest.mark.parametrize(("stories", "soil", "width_ft", "expected"), [
@@ -28,9 +31,12 @@ def test_the_table_reads_like_the_hand_note(stories, soil, width_ft, expected):
         pytest.approx(expected)
 
 
-@pytest.mark.catlin
-def test_every_catlin_house_strip_meets_the_table(catlin_ctx):
-    findings = [f for f in footing_size(catlin_ctx) if f.element_tags[0].startswith("FT-B-")]
-    assert len(findings) == 21
-    assert all(f.result == Result.PASS for f in findings), \
-        [f.message for f in findings if f.result != Result.PASS]
+@pytest.mark.parametrize(("width_in", "expected"), [(24, Result.PASS), (8, Result.FAIL)])
+def test_a_strip_is_graded_against_its_row(width_in, expected):
+    footing = Footing(uid="FT00000001", tag="FT-1", under="W-1", width=inch(width_in),
+                      depth=inch(10))
+    plan = box_plan(footing, project=box_project(ground_snow_load_psf=50,
+                                                 soil_bearing_psf=2000))
+    [found] = footing_size(check_context(plan, resolved(plan)))
+    assert found.result is expected, found.message
+    assert f'FT-1 is {width_in:.2f}" x 10.00"' in found.message

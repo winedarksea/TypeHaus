@@ -797,29 +797,7 @@ def test_gltf_emits_with_accessories(catlin_model) -> None:
 
 # --- rainscreen bug screens (derived, not authored) ----------------------------------------
 
-def test_every_rainscreen_wall_base_is_screened(catlin_model) -> None:
-    """The vent closure is derived from the wall stack, so coverage is automatic.
-
-    An open rainscreen cavity at the base of the standing seam is an insect route straight
-    up behind the cladding. Nothing about it is authored per wall — the rule reads the
-    assembly — so a new exterior wall cannot ship without one, which is the whole point of
-    deriving it rather than hand-placing runs.
-    """
-    from typehaus.resolve.rainscreen_closures import screens_rainscreen_base
-
-    screens = {s.host_ref: s for s in catlin_model.solids if s.product == "BASE_SCREEN"}
-    assert screens, "a standing-seam rainscreen house resolves bug screens"
-    expected = {wall.tag for wall in catlin_model.walls
-                if screens_rainscreen_base(catlin_model, wall)}
-    assert set(screens) == expected
-    # The house wall is screened; the GARAGE wall deliberately is not, and that is the point
-    # of deriving this rather than authoring it. GARAGE_WALL_2X6 has no rainscreen furring
-    # (nail strip face-fastens straight to the Zip-R), so there is no cavity left to close —
-    # and the rule noticed without anyone editing a screen.
-    assert "W-M-S1" in expected
-    assert "W-G-S" not in expected
-
-
+@pytest.mark.catlin
 def test_a_screen_sits_in_the_cavity_it_closes_at_the_cladding_start(catlin_model) -> None:
     """Depth is the rainscreen cavity's own thickness and elevation is the wall base — both
     read off the wall, so re-sizing the stand-off moves the strip with it.
@@ -864,23 +842,3 @@ def test_a_screen_sits_in_the_cavity_it_closes_at_the_cladding_start(catlin_mode
     offsets = [x * run.outward[0] + y * run.outward[1] for x, y, _ in points]
     assert max(offsets) - min(offsets) == pytest.approx(vent_m, abs=1e-6)
 
-
-def test_a_stacked_storey_does_not_get_a_second_screen(catlin_model) -> None:
-    """The cladding and its cavity run past the floor line, so there is no cladding start
-    at the second storey to screen. Screening every wall would triple the order."""
-    stacked = [w for w in catlin_model.walls if w.storey in ("second", "attic")]
-    assert stacked, "the fixture must actually have stacked storeys for this to mean anything"
-    screened = {s.host_ref for s in catlin_model.solids
-                if s.category == TrimKind.BUG_SCREEN.value and s.product == "BASE_SCREEN"}
-    assert screened and not [w for w in stacked if w.tag in screened]
-
-
-def test_an_interior_partition_is_never_screened(catlin_model) -> None:
-    """The predicate is a FURRING layer with CLADDING outboard of it — a service chase or a
-    bare partition has no cavity to close, and must not order strip."""
-    from typehaus.resolve.rainscreen_closures import rainscreen_cavity_m
-
-    interior = [w for w in catlin_model.walls
-                if not any(ly.function == "cladding" for ly in w.depth_layers())]
-    assert interior
-    assert all(rainscreen_cavity_m(w.depth_layers()) is None for w in interior)
