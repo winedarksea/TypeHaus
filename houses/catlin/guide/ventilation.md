@@ -219,8 +219,8 @@ clear (checked by hand; `mep.air_handler_coordination` stays UNKNOWN).
 
 Undercuts held to 1/2"-3/4" (owner, #21): stock prehungs cut on site (`DoorType.undercut`,
 `TRIM-STANDARD.door_undercut`; A-601, `advisory.door_undercut`). At 3/4" the bedrooms, suite, studio,
-plant and east loft miss 3 Pa; grilles or jump ducts are open in `plans/TODO.md`
-(`notes/system1_return_path.md`). `D-S-PLANT` stays 1/2". Sealed doors depend on makeup through
+plant and east loft miss 3 Pa; accepted without grilles or jump ducts
+(owner, 2026-11-12, `notes/system1_return_path.md`). `D-S-PLANT` stays 1/2". Sealed doors depend on makeup through
 another: `D-S-BATH1` (through `REG-S-XFER-BATH1`/`-VANITY`), `D-B-SHOP` (through `D-B-CLOSET`, keep
 its 1/2"), `D-M-BED2` (through `D-M-BATH2`, keep its undercut), `D-B-SAUNA` (balanced). `D-B-PLAY` and
 `D-M-BATH1` keep 3/4".

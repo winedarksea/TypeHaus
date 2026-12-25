@@ -212,7 +212,7 @@ authored on the accessory because a check valve on a pipe sits on the pipe.
 A dual check, not an RPZ, because this is a low-hazard residential connection; it matches
 `PA-B-BFP-BATH` and `PA-B-BFP-SAUNA`. An AHJ that reads a below-grade weep as a *health*
 hazard would want an RPZ, which needs a drain and an annual test. That is a question for
-permit review, not something to build for ahead of the answer. -> `plans/TODO.md`.
+permit review, not something to build for ahead of the answer. -> `plans/permit-print-questions.md`.
 
 **How the check reads it.** `mep.backflow_prevention` grades the **connection**: the outlet
 and the run that feeds it are one thing, and every guard device on the feed lands in the

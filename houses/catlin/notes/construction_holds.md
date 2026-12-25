@@ -87,7 +87,7 @@ the model goes back to `plans/TODO.md` as a design item.
   - Broan: the derived 9 3/4" port 3-4 spacing; 8" flex on those centres. Weyerhaeuser: TJI 230
     row assumes a glue-nailed subfloor. BuildBlock: BB600 course height vs the 64" stem.
   - Frigidaire TWINSPAIRKIT 1/8" seam; freezer handle hand room 3/16" off W-M-PAN-S (floor sample); LG LDTS5552S side-mount with no sub-top. Carpet backing
-    thickness (Z-bar answer holds to 0.10"); Mohawk on the 3/8" pad. WAC Roland on a flat 753
+    thickness (Z-bar answer holds to 0.10"); the carpet on the 3/8" rebond pad. WAC Roland on a flat 753
     cover; DVFR1W trim stand-off. Bypass/bifold 1/2" head allowance.
   - Plumber: the attic WC's 1 1/2" vent (UPC 904.1); basement WC re-route under the slab to
     W-B-BA-E.
@@ -97,7 +97,7 @@ the model goes back to `plans/TODO.md` as a design item.
   increaser GV1360, §10.28); Linx's dimensioned E90/E45 submittal (centre-to-face, which `radius_m()`
   reads first; 1.0 D assumed). Broan: insulated ducts "same diameter as the ports" vs its own
   6-to-8 transition advice, and top-port drainage (draft at
-  `notes/air_distribution_products.md` :331). `REG-T-HP-PLANT-SIDE`'s throw (unread).
+  `notes/air_distribution_products.md` :331).
   The ERV trapeze: a published hanging rating for a strut-bridge lag into a TJI 230 flange
   (245 lb is TB-808's design example) and the 3/8" rod's 730 lb (B-Line, not MSS SP-58).
   ICC's own IMC 2018 Table 603.4 text (proofread on UpCodes; codes.iccsafe.org refused the fetch).
@@ -109,7 +109,6 @@ the model goes back to `plans/TODO.md` as a design item.
   stations, which assume a 24" pitch.
 - Product/cost review holds (2026-11-04):
   - 03-004 Simpson: HHUS410 fastener option and coating.
-  - 07-001 Breezeway: the 5.9 LF guard package (product, posts, price).
   - 05-001 Metal Sales: PBR jamb sticks, gutter end caps and straps (unpriced joins).
   - 13-002 Installer/AHJ: confirm the APsmart transmitter/receiver pairing for NEC 690.12.
 
@@ -138,6 +137,28 @@ the model goes back to `plans/TODO.md` as a design item.
   proposal"), with voltage drop on long runs (it would trigger 250.122(D)); `CD-B-INV-BACKUP`'s
   conductors; the PV wire and EGC (10 AWG PV 2000 V proposed); the short stub-up into
   `ED-G-PANEL`.
+
+### Orders and choices found in the notes (2026-12-25)
+
+Each note has the detail.
+
+- **D-B-SUNKEN's rim header:** run the ForteWEB report and keep it (`engineering_review_2026-11-22.md`).
+- **FORTIFIED roof:** two PE letters (ridge beam, PV load path), the UL 580, UL 2218 and UL 1703 reports, then the evaluator's visit (`fortified_roof_cert.md`).
+- **GRACE ULTRA:** written coverage for the unvented house roof (`roof_sheathing_and_membranes.md`).
+- **KDAT lumber:** which preservative, before ordering; the fasteners' coating follows it (`beam_water_protection.md`).
+- **Windows and doors:** Alucover nail fin and NAFS/DP, the garage door's rating at 16 ft, 1201 marks, a quote with sizes merged, one for security glass on the main floor (`window_and_door_procurement.md`); strike plates, DS2000 bore and warranty, factory black (`exterior_door_hardening.md`).
+- **Court ladder:** the WLA6SS data sheet's stand-off (7" assumed) and exit, before ordering (`plan/court_ladder_types.py`).
+- **Basement carpet:** the dealer's word on stretch-in, a slab moisture test, samples, seam layout (`basement_carpet.md`).
+- **Backup power:** the Rheem's element and ports, the Sapphire's HA support, V2H with Xcel, DSI on the 2026 NEC and ESS listing (`backup_power.md`).
+- **Smart home:** does the Schluter cable's warranty survive the Warmup thermostat; the RS-485 adapter for the inverter; the 87504 opener's button colour on arrival (`smart_home.md`).
+- **Lutron MA-T51:** the neutral or the no-neutral one (`wiring_device_geometry.md`).
+- **IKEA:** four unread AXSTAD and combination articles, basket clearance, METOD fit (`ikea_sektion_order.md`, `kitchen_stock_cabinet_details.md`).
+- **Sauna cushions:** suitability for a hot sauna, in writing (`sauna_seating.md`).
+- **Lights:** the items marked CONFIRM (SKU, wet and UL listing, W/ft) in `plan/products_lighting*.py`, `plan/lighting_types*.py` and `plan/ikea_lighting_types.py`.
+- **Finishes not chosen:** the primer sheet for PR-1, PT-5's colour code, the Trex deck colour, which prints on a sheet (`paint_selection.md`).
+- **Grounding** clamp and aluminium-to-copper connector brands (`plan/grounding_types.py`).
+- **Porch fan box:** its marked capacity and colour code (`porch_fan_box.md`).
+- **Plant room:** the chosen membrane's and KERDI-BOARD's published perms in place of the specified ones (`plant_room.md`).
 
 ## Image II eave sealing
 
@@ -172,6 +193,8 @@ Questions for the inspector (2026 NEC residue). An answer that changes the model
   room (480.10(E)).
 - `CD-B-SPA`, EMT cast into `W-SG-W1` (300.7(A)(3)); a fire-rated assembly for 300.23.
 - 690.31(D)(2) label count on concealed PV dc lengths.
+- The laundry receptor and its cleanout behind the pulled-out tower (`pocket_door_at_laundry.md`).
+- Permit lead days, appointment window, reinspection fee and inspectors' numbers (`inspections.toml`).
 - Ufer earth contact: footings on 7 in. washed stone over geotextile (`code.NEC_250_52_ufer`), at
   the footing inspection.
 
@@ -202,9 +225,6 @@ Questions for the inspector (2026 NEC residue). An answer that changes the model
   access, full hose stroke, cleanout clearance, vent fitting/bore envelopes and the inward
   tilt-turn window sweep (full turn likely obstructed). See `notes/kitchen_sink_installation.md`;
   product/connection specification is complete, physical fit is not released.
-- Plant supply hold: confirm the EWC 6RSD (or equal) body and actuator size, and that its
-  actuator can be reached through the grille opening, before W-S-C1's liner is closed. Not read.
-  See `notes/plant_supply_connection.md`.
 - Measure Glacier Bay QL033Y and SUNNERSTA on site; confirm the Chulton as one-hole.
 - **Read off the labels on delivery:** `ED-T-PANEL`'s bus rating (the QO154M200P sheet says only
   200 A; the model assumes 225 A, and at 200 A 705.12's 120% rule fails, 241.25 A against 240 A);
@@ -221,6 +241,8 @@ Questions for the inspector (2026 NEC residue). An answer that changes the model
 
 ## Commissioning
 
+- **Gym echo:** clap-test after move-in, before buying absorbers (`gym_acoustics.md`).
+- **Mechanical niche slab:** pour it to fall toward SM-B-RADON for the T&P discharge (`plan/mep_drainage.py`).
 - **Meter the EG4's real overhead.** `takeoff/backup_calc.py` counts the 12kPV's datasheet idle
   (<55 W standby) and 94% maximum efficiency; both flatter a ~250 W outage load. Measure
   islanded idle and low-load efficiency at commissioning, with the backup duty cycles and the 13

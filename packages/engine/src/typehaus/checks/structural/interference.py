@@ -47,8 +47,8 @@ _STAIR_HOUSED = frozenset({"tread", "winder", "riser"})
 # concrete foundation wall that carries a basement stringer) are stair carriage members:
 # they share volume with the treads/stringers/landing by design.
 # Stud kinds and wall plates stay cleared: stair members are laid out to the host wall's
-# axis, inside its stud cavity (defect D3 in plans/TODO.md), which must be fixed first.
-# ``sill`` joins them for the same D3 offset: a rough opening's sill is wall framing on the
+# axis, inside its stud cavity (plans/TODO.md, Found by the last sweep), which must be fixed first.
+# ``sill`` joins them for the same offset: a rough opening's sill is wall framing on the
 # same centreline (test_stair_past_a_rough_opening_sill_is_not_a_clash).
 # ``column`` is here for the same reason ``newel`` is: a post authored under a landing
 # corner carries it, and the landing rims/joists it carries are laid out to the corner
@@ -106,7 +106,7 @@ _TRUSS_KINDS = frozenset({"roof_truss"})
 # lapping two of them, the ladder is fitted between outriggers to carry a window flange, and
 # the buck is 3/8" ply lining a rough opening. None of them carries structural load. What
 # they do share plan with is a floor truss or an eave web stiffener laid out to the host
-# wall's *axis* rather than its finished face — defect D3 in plans/TODO.md, the same offset
+# wall's *axis* rather than its finished face — the same offset
 # that already clears every stud and plate below — so a contact there reports that datum, not
 # the elevation-arithmetic bug this check exists to catch.
 _ENVELOPE_SKIN_KINDS = values_where(interference_skin=True) | frozenset({
