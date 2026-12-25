@@ -95,6 +95,8 @@ from typehaus.engineering.spread_base import (
     REQUIRED_FS_OVERTURNING,
     SpreadResult,
     analyse,
+    pad_extents_ft,
+    pad_thickness_ft,
     pours_for,
     union_footprint,
 )
@@ -227,19 +229,8 @@ def _pad_plan_ft(ctx: EngineeringContext, pad) -> tuple[float, float] | None:  #
     nothing in this model says which way the wind blows — taking the larger would pick the
     favourable axis and call it a design.
     """
-    outline = getattr(pad, "outline", None)
-    if outline:
-        xs = [p.xy_m[0] for p in outline]
-        ys = [p.xy_m[1] for p in outline]
-        width = (max(xs) - min(xs)) / 0.3048
-        depth = (max(ys) - min(ys)) / 0.3048
-        if width > 0.0 and depth > 0.0:
-            return min(width, depth), width * depth
-    width_in = getattr(getattr(pad, "width", None), "inches", None)
-    if width_in:
-        side = float(width_in) / 12.0
-        return side, side * side
-    return None
+    extents = pad_extents_ft(pad)
+    return (min(extents), extents[0] * extents[1]) if extents else None
 
 
 def _one(ctx: EngineeringContext, pier: _Pier) -> EngineeringRecord:
@@ -359,7 +350,7 @@ def _one(ctx: EngineeringContext, pier: _Pier) -> EngineeringRecord:
     # Gravity at SERVICE, lateral at ASD: IBC §1605.3's basis, not the strength basis
     # `deck_post` grades the section on.
     moment_lb_ft = pier.wind_base_moment_lb_ft
-    axial_lb = pier.service_lb + area_ft2 * _pad_thickness_ft(pad) * 150.0
+    axial_lb = pier.service_lb + area_ft2 * pad_thickness_ft(pad) * 150.0
     # ** THE COLUMN'S LOAD, NOT ``axial_lb``, AND THE DIFFERENCE IS THE PAD ITSELF. **
     # ``axial_lb`` already carries the base's own weight for the evidence line below;
     # ``spread_base.analyse`` weighs every pour in the footprint and adds it at its OWN
@@ -469,7 +460,7 @@ def _pole(ctx: EngineeringContext, pier: _Pier, pad,  # type: ignore[no-untyped-
     from typehaus.engineering.deck_post import _dowel_anchorage, _fc_psi, cage_for
 
     tag = getattr(pad, "tag", None) or "the base"
-    thickness = _pad_thickness_ft(pad)
+    thickness = pad_thickness_ft(pad)
     width, how = _pad_projected_width_ft(pier, pad)
     cage = cage_for(pier)
     anchorage = _dowel_anchorage(pier, cage, _fc_psi(pier)) if cage is not None else None
@@ -495,21 +486,16 @@ def _pad_projected_width_ft(pier: _Pier, pad) -> tuple[float | None, str]:  # ty
     in). Where no axis resolves — a guard push acts "in any direction" — the LEAST plan
     dimension, the convention :func:`_pad_plan_ft` documents.
     """
-    outline = getattr(pad, "outline", None)
-    if outline:
-        xs = [p.xy_m[0] / 0.3048 for p in outline]
-        ys = [p.xy_m[1] / 0.3048 for p in outline]
-        east_west, north_south = max(xs) - min(xs), max(ys) - min(ys)
-        axis = pier.base_axis
-        if axis == "x":
+    extents = pad_extents_ft(pad)
+    if extents is not None:
+        east_west, north_south = extents
+        if not getattr(pad, "outline", None):
+            return east_west, "its width"
+        if pier.base_axis == "x":
             return north_south, "its N-S dimension, normal to the governing E-W motion"
-        if axis == "y":
+        if pier.base_axis == "y":
             return east_west, "its E-W dimension, normal to the governing N-S motion"
-        return (min(east_west, north_south),
-                "its LEAST plan dimension, no governing axis resolving")
-    width_in = getattr(getattr(pad, "width", None), "inches", None)
-    if width_in:
-        return float(width_in) / 12.0, "its width"
+        return min(extents), "its LEAST plan dimension, no governing axis resolving"
     return None, "no plan width resolves"
 
 
@@ -519,11 +505,6 @@ def _base_top_ft(pad) -> float | None:  # type: ignore[no-untyped-def]
     if bottom is None or thickness is None:
         return None
     return (float(bottom.inches) + float(thickness.inches)) / 12.0
-
-
-def _pad_thickness_ft(pad) -> float:  # type: ignore[no-untyped-def]
-    thickness = getattr(pad, "thickness", None) or getattr(pad, "depth", None)
-    return float(thickness.inches) / 12.0 if thickness is not None else 0.0
 
 
 def _inputs(pier: _Pier, shear_lb: float, height_ft: float, shaft_ft: float | None,

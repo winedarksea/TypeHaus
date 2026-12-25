@@ -22,6 +22,7 @@ from typehaus.engineering.soil import (
     presumptive,
     soil_is_presumed,
 )
+from typehaus.engineering.spread_base import pad_extents_ft
 
 if TYPE_CHECKING:
     from typehaus.engineering.base_rotation import _Column
@@ -67,7 +68,7 @@ class PoleBase:
         grade = getattr(getattr(ctx.plan.project, "site", None), "grade", None)
         bottom = getattr(pad, "bottom_elevation", None)
         thick = getattr(pad, "thickness", None) or getattr(pad, "depth", None)
-        extents = _plan_extents(pad)
+        extents = pad_extents_ft(pad)
         missing = tuple(t for ok, t in (
             (soil is not None, "a declared soil class (Site/profile soil_class)"),
             (grade is not None, "Site.grade — the pole is measured from it"),
@@ -296,16 +297,3 @@ class WallBase:
                 f"{self.footing_spring(ctx, delta_in):,.3g} lb-in/rad against the wall's "
                 f"4EI/H {4 * self.ei_lb_in2 / self.height_in:,.3g}; a footing that did not "
                 f"resist rotation at all (3EI/H) still gives R {r0:.2f}.")
-
-
-def _plan_extents(pad) -> tuple[float, float] | None:  # type: ignore[no-untyped-def]
-    """``(x extent ft, y extent ft)`` of a pad."""
-    outline = getattr(pad, "outline", None)
-    if outline:
-        xs = [p.xy_m[0] for p in outline]
-        ys = [p.xy_m[1] for p in outline]
-        dx, dy = (max(xs) - min(xs)) / 0.3048, (max(ys) - min(ys)) / 0.3048
-        if dx > 0.0 and dy > 0.0:
-            return dx, dy
-    width_in = getattr(getattr(pad, "width", None), "inches", None)
-    return (float(width_in) / 12.0,) * 2 if width_in else None

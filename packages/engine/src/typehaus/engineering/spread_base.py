@@ -57,6 +57,24 @@ CONCRETE_PCF = 150.0
 REQUIRED_FS_OVERTURNING = 1.5
 
 
+def pad_extents_ft(pad) -> tuple[float, float] | None:  # type: ignore[no-untyped-def]
+    """``(x extent, y extent)`` of a pad, ft, off its outline, else its square width."""
+    outline = getattr(pad, "outline", None)
+    if outline:
+        xs, ys = zip(*(p.xy_m for p in outline), strict=True)
+        dx, dy = (max(xs) - min(xs)) / _M_PER_FT, (max(ys) - min(ys)) / _M_PER_FT
+        if dx > 0.0 and dy > 0.0:
+            return dx, dy
+    width_in = getattr(getattr(pad, "width", None), "inches", None)
+    return (float(width_in) / 12.0,) * 2 if width_in else None
+
+
+def pad_thickness_ft(pad) -> float:  # type: ignore[no-untyped-def]
+    """A pad's thickness (a footing's depth), ft; 0 where it states none."""
+    thickness = getattr(pad, "thickness", None) or getattr(pad, "depth", None)
+    return float(thickness.inches) / 12.0 if thickness is not None else 0.0
+
+
 @dataclass(frozen=True)
 class Pour:
     """One body in a combined footing: its plan polygon in FEET and its thickness."""
