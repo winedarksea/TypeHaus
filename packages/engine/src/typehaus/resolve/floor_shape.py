@@ -6,13 +6,15 @@ by its extent across them. A notch would be filled with joists and subfloor.
 
 from __future__ import annotations
 
-from shapely.geometry import Polygon, box
+from shapely.geometry import LineString, Polygon, box
 
 from typehaus.findings import Finding, Result, Severity
+from typehaus.resolve.floor_bearing_refs import _bearing_axis
 from typehaus.resolve.overlay import difference, union_all
 
 _SQ_FT = 0.3048 ** 2
 _JOIN_M = 0.01  # closes the hairline between two walls' layers at a corner
+_BESIDE_M = 0.6  # more than any wall's thickness: a bearing line this near a loop bounds it
 
 
 def shape_findings(model, system, storey: str, along_x: bool, bearings: tuple[float, float],
@@ -42,13 +44,20 @@ def shape_findings(model, system, storey: str, along_x: bool, bearings: tuple[fl
 
 
 def _enclosed(model, storey: str, bearing_refs):
-    """Plan inside the closed wall loops of ``storey`` or of its bearing walls; None if none."""
+    """Plan inside the closed wall loops of ``storey`` or of its bearing walls; None where they
+    do not run round the floor (a side open on a beam and posts, a closet the only loop)."""
     below = {wall.storey for wall in model.walls if wall.tag in bearing_refs}
-    filled = []
+    filled, rooms = [], []
     for tag in sorted({storey, *below}):
         bands = union_all([Polygon(layer.polygon).buffer(_JOIN_M) for wall in model.walls
                            if wall.storey == tag for layer in wall.layers
                            if len(layer.polygon) >= 3])
-        filled += [Polygon(part.exterior) for part in getattr(bands, "geoms", [bands])
-                   if part.geom_type == "Polygon" and part.interiors]
-    return union_all(filled) if filled else None
+        loops = [part for part in getattr(bands, "geoms", [bands])
+                 if part.geom_type == "Polygon" and part.interiors]
+        filled += [Polygon(part.exterior) for part in loops]
+        rooms += [Polygon(ring) for part in loops for ring in part.interiors]
+    if not rooms:
+        return None
+    beside = union_all(rooms).buffer(_BESIDE_M)
+    lines = [axis for tag in bearing_refs if (axis := _bearing_axis(model, tag)) is not None]
+    return union_all(filled) if all(beside.covers(LineString(line)) for line in lines) else None
