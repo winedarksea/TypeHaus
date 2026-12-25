@@ -68,6 +68,30 @@ HOUSE_WALL_2X6_WITH_ZIPR = Assembly(
     source="Adapted from catlin-house ifcplot/assemblies.py",
 )
 
+# A brick front is two walls. The backing is the ZIP-R wall without its furring and siding; the
+# wythe is a wall of its own in front of it, ``alignment=face("air-gap-int")`` on the backing's
+# foam face and standing on a foundation ledge or footing. Its reveals are ``RoughOpening``s under
+# steel-angle ``Beam`` lintels. The veneer checks read ties, airspace, lintels and movement joints
+# off that pair (IRC R703.8); a ``VeneerTieStandard`` names the tie.
+HOUSE_WALL_2X6_ZIPR_VENEER_BACKING = Assembly(
+    tag="HOUSE_WALL_2X6_ZIPR_VENEER_BACKING",
+    label="2x6 @16\", mineral wool, 1-1/2\" ZIP-R, backing for a masonry veneer",
+    layers=HOUSE_WALL_2X6_WITH_ZIPR.layers[:2],
+    default_lining=GWB_LINING,
+    source="HOUSE_WALL_2X6_WITH_ZIPR without its rainscreen",
+)
+BRICK_VENEER_4 = Assembly(
+    tag="BRICK_VENEER_4",
+    label="3-5/8\" face brick wythe on a 1\" drained airspace",
+    layers=(
+        Layer(name="air-gap", material_ref="air-barrier", thickness=inch(1.0),
+              function=LayerFunction.AIRGAP),
+        Layer(name="brick", material_ref="brick", thickness=inch(3.625),
+              function=LayerFunction.STRUCTURE),
+    ),
+    source="IRC R703.8.4: 1\" nominal airspace off the sheathing or foam",
+)
+
 # ICF garage foundation/wall — layered solid + arithmetic unit takeoff (#23).
 GARAGE_ICF = Assembly(
     tag="GARAGE_ICF",

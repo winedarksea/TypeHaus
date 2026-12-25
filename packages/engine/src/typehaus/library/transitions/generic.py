@@ -52,6 +52,10 @@ _ROWS = (
     Transition(tag="TR-GEN-FRAMED-OPENING", title="Framed opening",
                condition_pattern="opening_perimeter:*HOUSE_WALL_*",
                overlay="window-head-jamb-sill", continuity=FRAMED_WALL, star=True),
+    # A veneer wythe's reveal: the lintel and its head flashing. The frame behind it has the
+    # framed opening's own sheet.
+    Transition(tag="TR-GEN-VENEER-OPENING", title="Veneer opening",
+               condition_pattern="opening_perimeter:*BRICK_VENEER*"),
     # Sill gasket on the PT sill, waterproofing lapped under the WRB.
     Transition(tag="TR-GEN-FOUNDATION", title="Wall on foundation",
                condition_pattern="wall_foundation:FOUNDATION_WALL_*|HOUSE_WALL_*",

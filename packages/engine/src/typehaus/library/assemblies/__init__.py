@@ -12,10 +12,12 @@ from typehaus.library.assemblies._layers import (
     STUD_BEARING,
 )
 from typehaus.library.assemblies.exterior import (
+    BRICK_VENEER_4,
     GARAGE_ICF,
     GLAZED_WALL_MULTIWALL_16MM,
     HOUSE_WALL_2X4_WITH_CI,
     HOUSE_WALL_2X6_WITH_ZIPR,
+    HOUSE_WALL_2X6_ZIPR_VENEER_BACKING,
 )
 from typehaus.library.assemblies.exterior_vinyl import (
     DORMER_WALL_2X4_ZIP_VINYL,
@@ -104,6 +106,8 @@ from typehaus.model import Assembly
 ALL_ASSEMBLIES: tuple[Assembly, ...] = (
     HOUSE_WALL_2X4_WITH_CI,
     HOUSE_WALL_2X6_WITH_ZIPR,
+    HOUSE_WALL_2X6_ZIPR_VENEER_BACKING,
+    BRICK_VENEER_4,
     HOUSE_WALL_2X6_ZIP_VINYL,
     HOUSE_WALL_2X6_ISS_VINYL,
     HOUSE_WALL_2X6_OSB_WRAP_VINYL,
@@ -196,6 +200,8 @@ __all__ = [
     "GLAZED_WALL_MULTIWALL_16MM",
     "HOUSE_WALL_2X4_WITH_CI",
     "HOUSE_WALL_2X6_WITH_ZIPR",
+    "HOUSE_WALL_2X6_ZIPR_VENEER_BACKING",
+    "BRICK_VENEER_4",
     "HOUSE_WALL_2X6_ZIP_VINYL",
     "HOUSE_WALL_2X6_ISS_VINYL",
     "HOUSE_WALL_2X6_OSB_WRAP_VINYL",
