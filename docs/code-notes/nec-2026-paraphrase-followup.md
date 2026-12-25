@@ -229,9 +229,11 @@ Tests: `test_nec_followup.py`. Constants: `typehaus.model.nec.NEC`.
 - **Engine:** `electrical.limited_energy_source` (ADVISORY) grades (A) from each placed supply
   type's `limited_energy_class` (`"2"`/`"3"`/unset) and `supply_listing`, and derives the (C)
   label (class, volts, amperes per conductor as `rated_output_w / output_voltage`). Unset types
-  make one unevaluable row (Catlin: the TRADFRI). 721.30(B) cannot be violated: `psu_ref` names one supply.
-  Catlin: the 60 W Diode and HLG-100H-24A are Class 2; the 200 W Diode ("Class 2: No" on its
-  sheet, above the ~100 VA of Chapter 9 Table 11, unread) is catalog-only and unset.
+  make one unevaluable row (Catlin: the TRADFRI and
+  the HLG-100H-24A). 721.30(B) cannot be violated: `psu_ref` names one supply.
+  Catlin: the 60 W Diode is a listed Class 2 source. The HLG-100H-24A sheet (2026-07-24) proves
+  a Class 2 output but shows UL Recognized, not Listed, so it is unset. The 200 W Diode
+  ("Class 2: No" on its sheet) is catalog-only and unset.
 
 ## Raceway articles (all numbered .24 for bends and .30 for support in the 2026 print)
 

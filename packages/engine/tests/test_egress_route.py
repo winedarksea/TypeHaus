@@ -46,6 +46,28 @@ def test_a_side_step_blocked_on_both_sides_fails(catlin_ctx):
     assert "no clear side step" in finding.message and "EQ-CRATE" in finding.message
 
 
+def _with_ladder(ctx, **spec):
+    plan = ctx.plan
+    types = tuple(t.model_copy(update={"ladder": t.ladder.model_copy(update=spec)}) if t.ladder
+                  else t for t in plan.library.furniture_types)
+    library = plan.library.model_copy(update={"furniture_types": types})
+    return replace(ctx, plan=plan.model_copy(update={"library": library}))
+
+
+def test_a_top_exit_is_taken_from_the_top_rung_not_one_partway_up(catlin_ctx):
+    # Twenty rungs: the terrace is level with rung 9, far below the top.
+    (finding,) = basement_storey_egress(_with_ladder(catlin_ctx, exit="top", rung_count=20))
+    assert finding.result is Result.FAIL
+
+
+def test_a_side_step_rises_past_its_wall_by_one_spacing_and_its_rails(catlin_ctx):
+    from typehaus.checks.integrity.wall_mounts import _rail_allowance
+
+    ladder = next(o for o in catlin_ctx.model.canvas_objects if o.tag == "LAD-SG-ESCAPE")
+    allowed = _rail_allowance(_with_ladder(catlin_ctx, rung_count=20), ladder, 0.0)
+    assert round(allowed / 0.0254, 2) == 14.0  # 12" spacing + 2" rails
+
+
 def test_the_exterior_stair_exemption_needs_the_doors_wall(monkeypatch):
     from types import SimpleNamespace
 

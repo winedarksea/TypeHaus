@@ -76,11 +76,11 @@ def test_411_listing_rows(catlin_plan, catlin_model_ro):
                 for f in light_run_psu(check_context(plan, catlin_model_ro))
                 if "411." in (f.code_ref or "")}
 
-    # Catlin: the 60 W Diode and HLG-100H are Class 2; the TRADFRI states nothing.
+    # Catlin: only the 60 W Diode is a listed Class 2 source; HLG and TRADFRI state no class.
     found = [f for f in light_run_psu(check_context(catlin_plan, catlin_model_ro))
              if NEC.LOW_VOLTAGE_LIGHTING_CONCEALED in (f.code_ref or "")]
     assert found[0].result.value == "unknown" and "ED-T-LT-PSU-TRADFRI-30" in found[0].message
-    assert "ED-T-LT-PSU-96-WE" not in found[0].message
+    assert "ED-T-LT-PSU-96-WE" in found[0].message and "PSU-60" not in found[0].message
     listed = _with_device_types(catlin_plan, {"supply_listing": "UL 8750",
                                               "limited_energy_class": "2",
                                               "isolating_secondary": True})

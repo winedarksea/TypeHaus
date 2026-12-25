@@ -12,7 +12,8 @@ left inside the studs after a retype. The body is graded, not the authored point
   and under its host wall's top at that station. ``Mount.elevation`` is the BASE, so a
   cabinet mounted "high on the wall" can stand through the deck with nothing else noticing.
   A ladder's hand hold may stand above the wall top: the ``rail_extension`` of one that exits
-  over the top, and whatever a ``side_step`` one has above the rung stepped from.
+  over the top; for a ``side_step`` one what stands above the rung stepped from, up to one
+  rung spacing plus its ``rail_extension``.
 """
 
 from __future__ import annotations
@@ -184,7 +185,10 @@ def _rail_allowance(ctx: CheckContext, obj: ResolvedCanvasObject, wall_top: floa
     rungs = [spec.first_rung_height.meters + i * spec.rung_spacing.meters
              for i in range(spec.rung_count)]
     stepped = max((r for r in rungs if obj.body_z0_m + r <= wall_top + _TOL_M), default=None)
-    return 0.0 if stepped is None else furniture.height.meters - stepped
+    if stepped is None:
+        return 0.0
+    return min(furniture.height.meters - stepped,
+               spec.rung_spacing.meters + spec.rail_extension.meters)
 
 
 def _borne_at(ctx: CheckContext, obj: ResolvedCanvasObject, z: float) -> bool:

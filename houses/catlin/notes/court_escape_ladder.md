@@ -35,8 +35,13 @@ text.** No cover, grille or gate stands on this route, so R310.4 has nothing to 
 - Host `W-SG-E2` court face (x 26'-6"), left face of the S->N wall, 178" from its south node
   (y -27'-4"), so the centre is **y -12'-6"**. Footprint x 25.792'..26.5', y -13.378'..-11.622'.
 - A side is the strip from the rail out 0.6 m (23-5/8"), back over the wall into the bed.
-  **South** (y -13.378' to -15.347'): W-SG-E2's top and `PB-TER-E`, nothing standing on either.
-  Clear: this is the side step the check credits.
+  The 0.6 m is the engine's exit reach, not a code figure.
+- **South** (y -13.378' to -15.347'): W-SG-E2's top and `PB-TER-E`, no wall, post, guard or
+  equipment: the side step the check credits. Plants are not graded. `PB-TER-E` is staked
+  tomatoes (`PT-SOL-TOMATO`, 42" mature, 24" spread) at 36" o.c. on x 29.0'.
+  **Nothing tall or thorny goes in the first 24" south of the ladder** (y -13.378' to -15.378').
+  The model's row still draws a tomato at y -13.42', 18" past the wall's back face, its spread
+  reaching x 28.0': leave that station unplanted.
 - **North** (y -11.622' to -9.654'): the E1/E2 joint (y -11'-0") is 7-1/2" past the rail, both
   wall tops at 0'-0", so it is no step. `PT-SG-BF3` (on E1, y -10.333'..-9.333') stands
   **15-1/2" past the north rail**, inside the strip, so the check counts that side blocked.

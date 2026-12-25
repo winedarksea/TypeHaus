@@ -281,8 +281,8 @@ AMBIENT_LUMINAIRE_TYPES = (
     # ~$2,900 of tape for 73.5 LF; this is an off-the-shelf IP67 COB tape in a generic
     # 1/2" aluminium U-channel with a clear cover, each run split in two halves, each half on
     # its own HLG-100H (PSU-96-WE) INDOORS behind a GL-C-208M. No fixture listing is claimed:
-    # the tape is cheap to swap, and the listed part is the driver (UL 8750, Class 2 — see
-    # PSU-96-WE).
+    # the tape is cheap to swap, and the part with a UL mark is the driver (UL 8750,
+    # recognized, marked Class 2 — see PSU-96-WE).
     #
     # ** damp_rated AND wet_rated ARE IP67, NOT A UL WET LISTING. ** Every run is under a
     # soffit, aperture down, in a closed channel; the gable run is the wet one (NEC 410.10).
@@ -463,12 +463,14 @@ LIGHTING_DEVICE_TYPES = (
                          parts=(ProductPart(role="fitting", product_ref="PROD-RACO-232"),
                                 ProductPart(role="fitting", product_ref="PROD-RACO-752"),
                                 ProductPart(role="fitting", product_ref="PROD-CORD-GRIP-GENERIC")),
-                         # Features list "Class 2 power unit" (HLG-100H-SPEC 2026-07-24 p.1;
-                         # its "class I" is the earthed housing). I/P-O/P 3.75 kVAC withstand and 100 Mohm isolation are its isolation.
+                         # No limited_energy_class: Class 2 marked, but cURus recognized, not
+                         # shown Listed, which 721.30(A) and 411.6(A) want. (Its "class I"
+                         # is the earthed housing.) I/P-O/P 3.75 kVAC withstand and 100 Mohm isolation are its isolation.
                          supply_listing="UL 8750 (type HL), CSA C22.2 No. 250.0-08",
-                         isolating_secondary=True, limited_energy_class="2",
+                         isolating_secondary=True,
                          source="Mean Well HLG-100H-24A (HLG-100H-SPEC 2025-04-10, case 994A): "
-                                "Class 2 power unit (2026-07-24 sheet), 96 W, 24 V / 4 A, IP65, UL 8750, 220 "
+                                "'Class 2 power unit' (2026-07-24 sheet, p.1) with a cURus (recognized) mark, no "
+                                "Listed mark shown; 96 W, 24 V / 4 A, IP65, UL 8750, 220 "
                                 "(196 body + two 12 mm ears) x 68 x 38.8 mm, Vo/Io pots at the "
                                 "DC end, not dimmable. A-type: SJOW 17 AWG cable leads (AC "
                                 "and DC), nothing encloses the AC side (the junction-box option "

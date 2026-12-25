@@ -128,7 +128,9 @@ the model goes back to `plans/TODO.md` as a design item.
 - **Unpublished datasheet facts** (the fields stay unset): `internal_clamps` on RACO 232/192
   and Carlon B122A/BH235A/B520A; `rear_projection` on the GFCI and smart-switch types;
   Schluter floor-heat lead ODs;
-  Class 2 marking on the IKEA TRADFRI 30 W driver (the Diode
+  a Listed (not only Recognized) Class 2 file for the Mean Well HLG-100H-24A (its 2026-07-24
+  sheet proves a Class 2 output and shows cURus, so `limited_energy_class` stays unset: read the
+  UL card, or swap the driver), a Class 2 marking on the IKEA TRADFRI 30 W driver (the Diode
   200 W is "Class 2: No" on its sheet), the TRADFRI's listing, an isolated-output statement
   for the Diode OMNIDRIVE X and TRADFRI (411.7(B)), any LED-driver output-cable listing
   (722.140(A)(3)); the Gree units' nameplate SCCR on delivery (440.10, none published); the

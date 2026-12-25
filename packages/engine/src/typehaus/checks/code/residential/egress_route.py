@@ -6,8 +6,9 @@ that floor is an area well deeper than 44", the well has a permanently affixed l
 The door's own floor is not enough: the sunken garden's door opens 75" below grade into a court
 closed by walls on every side. This follows the chain from that floor: a stair that reaches
 grade, or a ladder graded on its rung rules whose exit surface is joined by stairs to grade.
-The rung stepped from is the highest at or below the exit surface; rungs above it are hand
-holds. A ``side_step`` needs one side of the ladder clear (``egress_side_step``).
+A ``side_step`` is taken from the highest rung at or below the exit surface, rungs above it
+being hand holds, and needs one side of the ladder clear (``egress_side_step``). Every other
+exit is from the top rung.
 A ladder that exits up through a floor (``LadderSpec.exit == "hatch"``) needs a hatch in that
 floor over its rungs, and the hatch is a device on the route: R310.4 wants it released from
 inside without key, tool or special knowledge. A ladder that exits over the top
@@ -173,8 +174,10 @@ def _ladder_chain(ctx, opening, obj, grade: float, surfaces) -> tuple[str, str]:
 
     def stepped(top: float) -> float | None:
         """The rung stepped from onto a surface at ``top``, if within one spacing of it."""
-        rung = max((r for r in rungs if r <= top + 0.05), default=None)
-        if rung is None or top > rung + _MAX_RUNG_SPACING or top < grade - MAX_STAIR_RISER.meters:
+        rung = (max((r for r in rungs if r <= top + 0.05), default=None)
+                if spec.exit == "side_step" else rungs[-1])
+        if (rung is None or not rung - 0.05 <= top <= rung + _MAX_RUNG_SPACING
+                or top < grade - MAX_STAIR_RISER.meters):
             return None
         return rung
 
@@ -195,7 +198,8 @@ def _ladder_chain(ctx, opening, obj, grade: float, surfaces) -> tuple[str, str]:
             clear, why = sides(poly, top)
             if clear:
                 return "pass", (f"{_ladder_text(obj, spec)} steps off to the "
-                                f"{' or '.join(clear)} onto {name}'s open ground "
+                                f"{' or '.join(clear)} onto {name}'s open ground"
+                                f"{_planted(ctx, name)} "
                                 f"({gap:.1f}\" above the rung stepped from), a yard")
             blocked = why
     # The exit surface: a walkable plane beside the ladder, within one rung spacing above the
@@ -265,6 +269,17 @@ def _beds(ctx, foot: Polygon, grade: float):
         poly = Polygon([p.xy_m for p in bed.outline])
         if poly.is_valid and poly.distance(foot) <= _EXIT_REACH_M:
             yield bed.tag, poly, top
+
+
+def _planted(ctx, bed_tag: str) -> str:
+    """What stands on the bed stepped onto; plants are named, not graded as obstacles."""
+    bed = ctx.plan.by_tag(bed_tag)
+    plant = next((t for t in ctx.plan.library.plant_types if t.tag == bed.type_ref), None)
+    if plant is None:
+        return ""
+    height = plant.mature_height
+    tall = f", {height.inches:.0f}\" mature" if height is not None else ""
+    return f" (planted with {plant.common_name or plant.tag}{tall}; plants are not graded)"
 
 
 def _onward(ctx, poly: Polygon, top: float, grade: float) -> str | None:

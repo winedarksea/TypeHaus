@@ -243,14 +243,17 @@ def ladder_rows(model: ResolvedModel) -> tuple[tuple[str, ...], ...]:
 
 
 def _hand_hold_m(model: ResolvedModel, item, kind) -> float:
-    """What stands above the exit: the host wall's top, else the top rung."""
+    """What stands above the exit: over the host wall's top, else (a ladder that ends below
+    it, or has no wall) over the top rung."""
     spec = kind.ladder
     hung = item.location.attachment if item.location is not None else None
     wall = model.wall(hung.wall_ref) if hung is not None and spec.exit != "hatch" else None
     body = next((o for o in model.canvas_objects if o.uid == item.uid), None)
-    if wall is None or body is None or body.body_z1_m is None:
-        return kind.height.meters - spec.top_rung_height.meters
-    return body.body_z1_m - wall_top_at(wall, *body.position)
+    if wall is not None and body is not None and body.body_z1_m is not None:
+        above = body.body_z1_m - wall_top_at(wall, *body.position)
+        if above > 0:
+            return above
+    return kind.height.meters - spec.top_rung_height.meters
 
 
 def _serves(model: ResolvedModel, storey: str) -> str:
