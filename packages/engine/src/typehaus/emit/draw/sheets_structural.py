@@ -17,15 +17,13 @@ from typehaus.emit.draw.roof_framing_level import roof_groups, roof_view_id
 from typehaus.emit.draw.roofframingplan import build_roof_framing_plan
 from typehaus.emit.draw.schedule_block import ScheduleTable
 from typehaus.emit.draw.schedule_plan_sheet import schedule_plan_sheet
+from typehaus.emit.draw.schedules.engineering_schedule import engineering_register_blocks
+from typehaus.emit.draw.schedules.framing_schedule import framing_bom_tables
 from typehaus.emit.draw.schedules.hardware_schedule import (
     fastener_takeoff,
     hardware_tables,
 )
 from typehaus.emit.draw.schedules.paged_tables import continuation_number
-from typehaus.emit.draw.schedules.structural import (
-    engineering_register_blocks,
-    framing_bom_tables,
-)
 from typehaus.emit.draw.sheet_sets import FULL_ONLY
 from typehaus.emit.draw.sheet_spec import (
     SheetSpec,

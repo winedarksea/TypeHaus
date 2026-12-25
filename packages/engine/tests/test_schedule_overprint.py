@@ -56,12 +56,12 @@ class _Capture:
 def test_schedules_print_without_overprint(catlin_model_ro):
     from typehaus.emit.draw.framingplan import build_framing_plan
     from typehaus.emit.draw.schedule_plan_sheet import schedule_plan_sheet
+    from typehaus.emit.draw.schedules.hardware_schedule import hardware_tables
     from typehaus.emit.draw.schedules.paged_tables import (
         continuation_number,
         page_count,
         write_tables,
     )
-    from typehaus.emit.draw.schedules.structural import hardware_tables
     from typehaus.emit.draw.schedules.structural_notes import (
         structural_note_blocks,
         structural_notes_pages,

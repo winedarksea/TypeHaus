@@ -388,7 +388,8 @@ DFU (UPC Table 702.1, each fixture counted on its own, no bath-group discount):
   (`mep.drain_slope_margin`).
 - **Rough-ins.** Each WC flange is 12" off its finished wall. No tub, shower or lav is picked,
   so their drains take the usual place the library's port gives (Bath 2's tub drains at its
-  right end, 8 1/4" off the east wall, after `assets/sterling-71370126-spec.pdf` p.2, where it is
+  right end, 8 1/4" off the east wall, after Sterling 71370126's
+  [spec sheet](https://resources.kohler.com/plumbing/sterling/pdf/71370126_spec.pdf) p.2, where it is
   off the studs; the lavs' 20" outlet has no source). The enlarged plans mark each `*`, to confirm.
 - **Arms.** WC arms are 3", the tub and shower arms 2" (the tub must be 2" for
   `mep.pipe_sizing`), lavs 1 1/2". Every arm is well inside Table 1002.2's lengths.
