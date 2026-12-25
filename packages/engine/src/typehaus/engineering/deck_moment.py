@@ -11,7 +11,7 @@ decks are the hand sums in ``tests/test_pier_calcs.py``.
 
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 
 from typehaus.engineering.roof_moment import BaseCase
 
@@ -64,6 +64,16 @@ def base_case(shares: list[DeckShare], shaft_ft: float) -> BaseCase:
                                     for k in ("deck", "plank edge")) / deck_lb,
             "wind_shaft_height_ft": shaft_ft,
         })
+
+
+def worse_of(deck: BaseCase, roof: BaseCase) -> BaseCase:
+    """The deck's case or the roof's on one column, whichever governs, with each plan axis's
+    own worse kept: the element that governs one axis may not govern the other."""
+    case = roof if roof.wind_lb_ft > max(deck.wind_lb_ft, deck.guard_lb_ft) else deck
+    none = (0.0, 0.0)
+    return replace(case, parts=case.parts | {
+        axis: tuple(map(max, deck.parts.get(axis, none), roof.parts.get(axis, none)))
+        for axis in ("wind_x_base", "wind_y_base")})
 
 
 def _together(shares: list[DeckShare], axis: str) -> dict[str, tuple[float, float]]:

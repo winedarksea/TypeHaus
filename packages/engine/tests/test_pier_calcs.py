@@ -1226,6 +1226,10 @@ def test_a_roof_carrying_column_is_a_lateral_system_too(tag, piers) -> None:
     # invented 200 lb.
     assert pier.guard_base_moment_lb_ft == 0.0
     assert "RF-BW-CANOPY" in pier.moment_basis
+    # Both plan axes carry their own wind, the governing one the record's.
+    moments = {"x": pier.wind_x_base[0], "y": pier.wind_y_base[0]}
+    assert min(moments.values()) > 0.0
+    assert moments[pier.wind_axis] == max(moments.values()) == pier.wind_base_moment_lb_ft
 
 
 @pytest.mark.parametrize("tag", _CANOPY_COLUMNS)
@@ -1529,6 +1533,22 @@ def test_two_decks_on_one_column_stand_in_one_wind_and_share_one_guard_load():
         assert case.guard_lb_ft == pytest.approx(2_600.0)
         assert case.parts["wind_shaft_shear_lb"] == pytest.approx(50.0)
         assert case.parts["wind_deck_arm_ft"] == pytest.approx(7.0)
+
+
+def test_a_column_under_a_deck_and_a_roof_keeps_the_worse_of_each_axis():
+    """The roof governs x, the deck y: naming the governing case alone left the other axis at 0,
+    and a wall under the column bent about it saw no wind."""
+    from typehaus.engineering.deck_moment import worse_of
+    from typehaus.engineering.roof_moment import BaseCase
+
+    deck = BaseCase(3_000.0, 2_000.0, "deck", wind_axis="y", parts={
+        "wind_head_shear_lb": 300.0, "wind_x_base": (1_000.0, 100.0),
+        "wind_y_base": (3_000.0, 300.0)})
+    roof = BaseCase(5_000.0, 0.0, "roof", wind_axis="x", parts={
+        "wind_x_base": (5_000.0, 450.0), "wind_y_base": (2_000.0, 350.0)})
+    case = worse_of(deck, roof)
+    assert (case.basis, case.wind_axis) == ("roof", "x")
+    assert case.parts == {"wind_x_base": (5_000.0, 450.0), "wind_y_base": (3_000.0, 350.0)}
 
 
 def test_a_load_two_posts_up_reaches_the_pier_under_both(catlin_ctx, monkeypatch) -> None:
