@@ -64,7 +64,7 @@ pad, and so everything the court sees (§6), is under the base course and does n
 
 ### Authored section
 
-All five legs are one section. `params/raised_garden.py` (`AB_STONE`), `plan/assemblies.py`,
+All five legs are one section. `library/segmental_walls.py` (the unit), `params/raised_garden.py`, `plan/assemblies.py`,
 `plan/site.py`:
 
 | term | value | from |
