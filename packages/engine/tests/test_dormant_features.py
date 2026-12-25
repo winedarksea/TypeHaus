@@ -191,8 +191,6 @@ def test_an_icf_garage_is_poured_and_trussed() -> None:
     assert [(r["host_structure"], r["count"]) for r in bom["openings"]] == [("concrete", 1)]
 
 
-@pytest.mark.xfail(strict=True, reason="checks/integrity/transition_binding: TR-GEN-ICF-SILL "
-                   "FAILs as shadowed on an ICF house with no wall over or under the forms")
 def test_an_icf_garage_on_a_slab_faults_no_catalog_row() -> None:
     assert _fails(_icf_garage(), "integrity.transition_shadowed") == []
 
