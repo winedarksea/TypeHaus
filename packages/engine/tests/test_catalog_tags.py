@@ -58,6 +58,8 @@ def test_every_tag_keyed_catalog_is_covered() -> None:
     tag_keyed = set()
     for name, field in Library.model_fields.items():
         entries = getattr(Library(), name, ())
+        if isinstance(entries, dict):  # a choice by role (`hardware_roles`), whose keys cannot repeat
+            continue
         # Model the field's element type rather than an instance (the default is empty):
         # a catalog is tag-keyed if its declared item type carries a `tag` field.
         args = getattr(field.annotation, "__args__", ())

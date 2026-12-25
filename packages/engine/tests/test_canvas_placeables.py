@@ -257,7 +257,7 @@ def test_catlin_furniture_palette_operation_writes_and_reloads(tmp_path: Path) -
     house = tmp_path / "catlin"
     copy_house(source_house, house)
     assets = house / "assets"
-    assets.mkdir()
+    assets.mkdir(exist_ok=True)
     (assets / "placeables.json").write_text(
         '{"revision": 1, "types": [{"domain": "furniture", "tag": "F-PALETTE", '
         '"name": "Palette chair", "footprint_m": [0.6, 0.6], "height_m": 0.9}, '
