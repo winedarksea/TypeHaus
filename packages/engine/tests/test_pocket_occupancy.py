@@ -20,12 +20,12 @@ from typehaus.findings import Result
 
 @pytest.fixture(scope="module")
 def findings(catlin_model_ro):
-    report = run_from_model(catlin_model_ro, [], tier=Tier.CODE, only="mep.pocket_occupancy")
+    report = run_from_model(catlin_model_ro, [], tier=Tier.INTEGRITY, only="mep.pocket_occupancy")
     return [f for f in report.findings if f.check_id == "mep.pocket_occupancy"]
 
 
 def test_the_check_is_registered() -> None:
-    assert "mep.pocket_occupancy" in {cid for cid, _ in registered(Tier.CODE)}
+    assert "mep.pocket_occupancy" in {cid for cid, _ in registered(Tier.INTEGRITY)}
 
 
 @pytest.mark.catlin
@@ -117,7 +117,7 @@ def test_a_duct_in_the_leafs_travel_fails(catlin_model) -> None:
 
 
 def _fails(model):
-    return [f for f in run_from_model(model, [], tier=Tier.CODE,
+    return [f for f in run_from_model(model, [], tier=Tier.INTEGRITY,
                                       only="mep.pocket_occupancy").findings
             if f.check_id == "mep.pocket_occupancy" and f.result is Result.FAIL]
 

@@ -102,11 +102,6 @@ MN_2020 = JurisdictionProfile(
          "a durability rule on an authored premise (the surface at a wall's foot ponds), not a "
          "code article: no IRC section sets a minimum threshold height over standing water, so "
          "it stays in the full check report rather than on the permit checklist"),
-        ("mep.pocket_occupancy",
-         "a coordination rule between trades, not a code article: a pocket-door cavity has "
-         "no stud to fasten to and no depth to recess into, so nothing may be hosted in it. "
-         "No IRC section states that and no plan reviewer checks it; it stays in the full "
-         "check report, where the framer and the electrician both read it"),
     ),
     # 408.6 wants the utility's available fault current, 230.67(E) a figure off the arrester's
     # label, and Article 680 a tub somebody has chosen.

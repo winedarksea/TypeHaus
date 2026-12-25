@@ -16,10 +16,9 @@ from typehaus.source import load_plan
 
 #: The checks still silent, by house. One that starts to answer comes off this list.
 _SPA = {"code.NEC_680_spa"}  # its permit line prints only where a spa is found
-_POCKET = {"mep.pocket_occupancy"}  # cites no section, as every CODE finding must
 #: UNKNOWN is the honest answer: nothing states what the posts of a heat-pump stand carry.
 _RACKING = {"structural.lateral_racking"}
-SILENT = {"empty": _SPA | _POCKET, "starter": _SPA | _POCKET | _RACKING}
+SILENT = {"empty": _SPA, "starter": _SPA | _RACKING}
 
 
 @pytest.mark.parametrize("house", [
