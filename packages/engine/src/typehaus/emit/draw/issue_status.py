@@ -91,7 +91,7 @@ class OpenItems:
     maker: tuple[str, ...] = ()         #: the component maker's own sealed design
     unresolved: tuple[str, ...] = ()    #: a gating code item with no passing answer
     other: tuple[str, ...] = ()         #: open, and not holding the set
-    set_aside: tuple[str, ...] = ()     #: those of ``other`` the house set a finding aside on
+    set_aside: tuple[str, ...] = ()     #: those of any list the house set a finding aside on
     seal_note: str = ""                 #: how the seals behind ``to_seal`` stand
     #: The subject each name belongs to (``open_item_subjects``).
     subjects: Mapping[str, str] = field(default_factory=dict, compare=False, repr=False)
@@ -137,6 +137,8 @@ def _seal_note(items: list[PermitChecklistItem]) -> str:
                     "counted.")
     if Freshness.UNSEALED in states:
         said.append("Some items have no engineer's seal.")
+    if any(item.set_aside for item in items):
+        said.append("A seal does not cover a result set aside.")
     return " ".join(said)
 
 
@@ -154,8 +156,7 @@ def open_items(checklist: PermitChecklist, *, surveyed: bool = True,
     unsealed = checklist.unsealed
     settled = [item for item in checklist.items if item.detail != NO_FINDINGS
                and item.result not in GATE_OK
-               and (item.authority is not Authority.ENGINEERED
-                    or bool(item.set_aside) and item.sealed)]
+               and item.authority is not Authority.ENGINEERED]   # those are in ``unsealed``
     other = [_plain(i) for i in settled if not i.blocking]
     if not surveyed and _PLAIN[SURVEY_LABEL] not in other:
         other.insert(0, _PLAIN[SURVEY_LABEL])
@@ -165,8 +166,9 @@ def open_items(checklist: PermitChecklist, *, surveyed: bool = True,
         maker=tuple(_plain(i) for i in unsealed if _by_maker(i)),
         unresolved=tuple(_plain(i) for i in checklist.items
                          if i.blocking and i.result not in GATE_OK),
-        other=tuple(other), set_aside=tuple(
-            _plain(i) for i in settled if i.set_aside and not i.blocking),
+        other=tuple(other), set_aside=tuple(dict.fromkeys(
+            name for i in checklist.items if i.set_aside
+            for name in (_plain(i), _plain(i, model)))),
         subjects={_plain(i): subject_of(i.check_ids) for i in checklist.items})
 
 

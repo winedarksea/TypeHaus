@@ -172,7 +172,7 @@ def seal_note(plan: CoverPlan) -> str:
 def _seal_list(ax, box: Rect, items: OpenItems, _plan: CoverPlan) -> float:
     column = Stack(ax, box[0], box[3], box[2] - box[0])
     if items.to_seal:
-        _letter_items(ax, column, items.to_seal, 1)
+        _letter_items(ax, column, items.to_seal, 1, items.set_aside)
     else:
         column.put(BODY, "None.")
     return column.y
@@ -185,7 +185,7 @@ def _maker_list(ax, box: Rect, items: OpenItems, plan: CoverPlan) -> float:
         return column.y
     for line in plan.trusses or ("Roof trusses",):
         column.put(BODY_HEAD, line)
-    _letter_items(ax, column, items.maker, len(items.to_seal) + 1)
+    _letter_items(ax, column, items.maker, len(items.to_seal) + 1, items.set_aside)
     column.y -= 0.04
     column.put(BODY, maker_note(plan))
     return column.y

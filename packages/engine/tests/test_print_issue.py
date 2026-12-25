@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from dataclasses import replace
+
 import pytest
 
 from typehaus.checks.permit import PermitChecklist, PermitChecklistItem
@@ -61,8 +63,6 @@ def test_a_stale_seal_shows_beside_an_unsealed_item():
 
 
 def _checklist(findings, suppressed=()):
-    from dataclasses import replace
-
     from typehaus.checks import evaluate_permit_checklist
     from typehaus.checks.registry import CheckReport
     from typehaus.jurisdictions import DEFAULT_PROFILE_NAME, PermitItemSpec, get_profile
@@ -81,6 +81,15 @@ def test_a_suppressed_finding_leaves_its_line_open_and_not_gating():
     assert line.detail.startswith("1 finding set aside by the house") and checklist.ok
     items = open_items(checklist)
     assert items.other == items.set_aside == ("Stairs: 1 result set aside",)
+    # An engineered one is listed once, with the items to seal, sealed or not.
+    for seal in (Freshness.UNSEALED, Freshness.FRESH):
+        wall = PermitChecklist("p", (replace(
+            _item("Walls", "retaining_wall/W-1", seal, Result.UNKNOWN), blocking=False,
+            set_aside=1),))
+        items = open_items(wall)
+        assert items.to_seal == items.set_aside == ("Walls: 1 result set aside",)
+        assert not items.other and not items.unresolved
+        assert "1 ITEM TO SEAL" in engineering_line(wall)
     # What is still open beside it gates as before, and a suppressed PASS sets nothing aside.
     assert not _checklist([bad], [bad]).ok
     assert _checklist([ok], [ok]).items[0].result is Result.PASS
