@@ -23,6 +23,7 @@ from __future__ import annotations
 from datetime import date
 from typing import Any
 
+from typehaus.jurisdictions import LocateRule
 from typehaus.schedule.graph import implied_gates
 from typehaus.schedule.milestones import MILESTONE_OF_TRADE
 from typehaus.schedule.model import Constraint, Visit
@@ -43,19 +44,20 @@ def _matches(tag: str, patterns: tuple[str, ...]) -> bool:
     return not patterns or any(fnmatch(tag, pattern) for pattern in patterns)
 
 
-def holds_of(entry: Any, holidays: frozenset[date] = frozenset()) -> tuple[Constraint, ...]:
+def holds_of(entry: Any, holidays: frozenset[date] = frozenset(),
+             locate: LocateRule | None = None) -> tuple[Constraint, ...]:
     """An authored hold, carried across with everything that makes it actionable."""
     from typehaus.schedule.locates import locate_dates, locate_state
 
     out: list[Constraint] = []
     for hold in entry.constraints:
-        armed, expires, derived = locate_dates(hold, holidays)
+        armed, expires, derived = locate_dates(hold, locate, holidays)
         cleared = hold.cleared
-        if hold.kind == "locate":
+        if hold.kind == "locate" and locate is not None:
             # A ticket is its own clearance and it closes again on its own: a locate is met
             # while it is live and unmet before it arms and after it lapses, whatever date
             # somebody ticked into `cleared`.
-            state = locate_state(hold, holidays=holidays)
+            state = locate_state(hold, locate, holidays=holidays)
             cleared = armed if state in ("armed", "expiring") else None
             derived = f"{derived} — {state}" if derived else state
         out.append(Constraint(
@@ -85,7 +87,8 @@ def _guid(slug: str) -> str:
 def visit_from(item: Any, slug: str, entry: VisitEntry, depends_on: tuple[str, ...], *,
                implicit: bool, costs_entries: Any,
                claimed: frozenset[str] = frozenset(),
-               holidays: frozenset[date] = frozenset()) -> Visit:
+               holidays: frozenset[date] = frozenset(),
+               locate: LocateRule | None = None) -> Visit:
     """``claimed``: rows a sibling visit names, which a visit naming none leaves to it."""
     rows = tuple(row for row in item.rows
                  if (f"{row[0]}:{row[1]}" in entry.rows if entry.rows
@@ -103,7 +106,7 @@ def visit_from(item: Any, slug: str, entry: VisitEntry, depends_on: tuple[str, .
         milestone=entry.milestone or MILESTONE_OF_TRADE.get(item.trade, ""),
         status=status, scheduled=entry.scheduled, assignee=entry.assignee,
         contact=entry.contact, note=entry.note, depends_on=tuple(depends_on),
-        rows=rows, element_tags=tags, constraints=holds_of(entry, holidays),
+        rows=rows, element_tags=tags, constraints=holds_of(entry, holidays, locate),
         orphan_rows=orphan_rows,
         checked=tuple(entry.checked), estimate_fmt=item.estimate.fmt(),
         holdback_open=holdback, implicit=implicit,
@@ -118,7 +121,8 @@ def visit_from(item: Any, slug: str, entry: VisitEntry, depends_on: tuple[str, .
 
 
 def standalone_visit(slug: str, entry: VisitEntry,
-                     holidays: frozenset[date] = frozenset()) -> Visit:
+                     holidays: frozenset[date] = frozenset(),
+                     locate: LocateRule | None = None) -> Visit:
     """``site/<label>``: no package, no BOM rows, no element tags — and still an arrival."""
     trade = entry.trade or ""
     return Visit(
@@ -128,7 +132,7 @@ def standalone_visit(slug: str, entry: VisitEntry,
         milestone=entry.milestone or MILESTONE_OF_TRADE.get(trade, "preconstruction"),
         status=entry.derived_status, scheduled=entry.scheduled, assignee=entry.assignee,
         contact=entry.contact, note=entry.note, depends_on=tuple(entry.depends_on),
-        constraints=holds_of(entry, holidays), checked=tuple(entry.checked),
+        constraints=holds_of(entry, holidays, locate), checked=tuple(entry.checked),
         implicit=False, standalone=True, blocks_successors=entry.blocks_successors,
         shared_rows=entry.shared_rows,
         checkpoints=tuple(point.as_dict() for point in entry.checkpoints),
@@ -143,7 +147,8 @@ def standalone_visit(slug: str, entry: VisitEntry,
 def build_visits(work_items: Any, visits_state: Any, specs: tuple[Any, ...],
                  costs_entries: Any = None,
                  package_status: Any = None,
-                 holidays: frozenset[date] = frozenset()) -> tuple[Visit, ...]:
+                 holidays: frozenset[date] = frozenset(),
+                 locate: LocateRule | None = None) -> tuple[Visit, ...]:
     """One :class:`Visit` per authored visit, one per unsplit package, plus the standalones.
 
     The implicit visit is what makes a house that has authored nothing still get a complete
@@ -165,7 +170,7 @@ def build_visits(work_items: Any, visits_state: Any, specs: tuple[Any, ...],
             out.append(visit_from(item, item.slug,
                                   VisitEntry(status=statuses.get(item.slug, "todo")),
                                   depends, implicit=True, costs_entries=costs_entries,
-                                  holidays=holidays))
+                                  holidays=holidays, locate=locate))
             continue
         # A visit naming neither rows nor tags takes what its siblings leave, so one row can
         # be split out of a package without listing every other row it holds.
@@ -175,11 +180,11 @@ def build_visits(work_items: Any, visits_state: Any, specs: tuple[Any, ...],
             out.append(visit_from(item, slug, entry,
                                   tuple(entry.depends_on) or tuple(item.depends_on),
                                   implicit=False, costs_entries=costs_entries,
-                                  holidays=holidays,
+                                  holidays=holidays, locate=locate,
                                   claimed=claimed if not entry.element_tags else frozenset()))
     for slug, entry in sorted((visits_state.standalone if visits_state is not None
                                else {}).items()):
-        out.append(standalone_visit(slug, entry, holidays))
+        out.append(standalone_visit(slug, entry, holidays, locate))
     return tuple(out)
 
 

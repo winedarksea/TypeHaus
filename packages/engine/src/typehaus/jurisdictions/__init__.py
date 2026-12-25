@@ -7,6 +7,7 @@ schedule read a :class:`JurisdictionProfile`; none of them names a place.
 
 from __future__ import annotations
 
+from typehaus.jurisdictions.local_rules import LocalRules, LocateRule
 from typehaus.jurisdictions.profile import (
     InspectionSpec,
     JurisdictionProfile,
@@ -25,6 +26,7 @@ from typehaus.jurisdictions.registry import (
 
 __all__ = [
     "APPLIED_EDITIONS", "DEFAULT_PROFILE_NAME", "InspectionSpec", "JurisdictionProfile",
-    "PermitItemSpec", "PrescriptiveEnvelope", "UnknownProfile", "UnsupportedEdition",
+    "LocalRules", "LocateRule", "PermitItemSpec",
+    "PrescriptiveEnvelope", "UnknownProfile", "UnsupportedEdition",
     "get_profile", "profiles", "register_profile",
 ]

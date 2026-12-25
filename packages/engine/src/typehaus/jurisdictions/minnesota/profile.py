@@ -11,7 +11,7 @@ is a new module beside this one rather than a code change across several.
 from __future__ import annotations
 
 from typehaus.jurisdictions.books import MINNESOTA, MODEL_BOOKS
-from typehaus.jurisdictions.minnesota.citations import CITATIONS
+from typehaus.jurisdictions.minnesota.citations import CITATIONS, LOCAL_RULES, LOCATE
 from typehaus.jurisdictions.minnesota.coverage import COVERAGE
 from typehaus.jurisdictions.minnesota.inspections import MN_INSPECTIONS
 from typehaus.jurisdictions.minnesota.permit_items_building import BUILDING_ITEMS
@@ -21,7 +21,13 @@ from typehaus.model.nec import NEC
 
 #: Minn. R. 1322 (2012 IECC) Table R402.1.1, climate zone 6.
 MN_ZONE_6 = PrescriptiveEnvelope(ceiling_r=49.0, floor_r=30.0, basement_wall_r=15.0,
-                                 slab_r=10.0, window_u_max=0.32, door_u_max=0.32)
+                                 slab_r=10.0, window_u_max=0.32, door_u_max=0.32,
+                                 zone="6", neighbour_zone="7",
+                                 wall_options=((20.0, 0.0), (13.0, 5.0)),
+                                 wall_u_max=0.057,  # Table R402.1.3, frame wall
+                                 # MN Rules 1322 amends N1102.4.1.2 to one figure statewide.
+                                 ach50_max=3.0, code="MN 1322",
+                                 table="Minnesota energy code table (MN 1322, IRC N1102.1.2)")
 
 MN_2020 = JurisdictionProfile(
     name="mn-2020",
@@ -82,6 +88,10 @@ MN_2020 = JurisdictionProfile(
         "Engineer under the laws of the state of Minnesota."
     ),
     deferral_rule="Minn. R. 1300.0130, subp. 9.B",
+    rules=LOCAL_RULES,
+    locate=LOCATE,
+    # The energy certificate posted at the panel (Minn. R. 1322.0401).
+    forms=("general.ventilation",),
     inspections=MN_INSPECTIONS,
     permit_items=BUILDING_ITEMS + SYSTEMS_ITEMS,
     permit_exclusions=(

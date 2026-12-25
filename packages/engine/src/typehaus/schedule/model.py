@@ -65,7 +65,7 @@ class Constraint:
     owner: str | None = None
     next_action: str | None = None
     follow_up: str | None = None
-    #: ``"locate"`` for a Gopher State One Call ticket. A typed hold the board can date.
+    #: ``"locate"`` for a one-call ticket. A typed hold the board can date.
     ticket_kind: str = ""
     ticket: str | None = None
     ticket_start: str | None = None

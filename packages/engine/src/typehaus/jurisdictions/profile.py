@@ -12,6 +12,7 @@ from dataclasses import dataclass, field
 from typing import overload
 
 from typehaus.jurisdictions.books import MODEL_BOOKS
+from typehaus.jurisdictions.local_rules import LocalRules, LocateRule
 
 
 @dataclass(frozen=True)
@@ -99,6 +100,18 @@ class PrescriptiveEnvelope:
     # exemption for ONE side-hinged opaque door of 24 sf or less, which is why an opaque
     # exterior leaf that states nothing is not reported as a gap.
     door_u_max: float
+    # The climate zone, and the harsher one the place also holds. A rule scoped to a zone reads
+    # UNKNOWN where neither this nor the table names one.
+    zone: str = ""
+    neighbour_zone: str = ""
+    # The wood-frame wall row: (cavity R, continuous R) pairs, any one passing, or the wall's U.
+    wall_options: tuple[tuple[float, float], ...] = ()
+    wall_u_max: float | None = None
+    # The most a blower door may read, in air changes an hour at 50 Pa.
+    ach50_max: float | None = None
+    # The energy code by name, and its table as a sheet names it.
+    code: str = ""
+    table: str = "the energy code's prescriptive table (IRC N1102.1.2)"
 
 
 @dataclass(frozen=True)
@@ -190,6 +203,11 @@ class JurisdictionProfile:
     seal_certification: str | None = None
     # The rule under which the building official may approve a deferred submittal.
     deferral_rule: str = ""
+    # What the place's own book adds, by subject, and its one-call law. ``None`` dates no ticket.
+    rules: LocalRules = LocalRules()
+    locate: LocateRule | None = None
+    # The view ids of the forms the place itself asks for. Any other place's set leaves them out.
+    forms: tuple[str, ...] = ()
 
     def adopts(self, book: str) -> bool:
         return book in self.books

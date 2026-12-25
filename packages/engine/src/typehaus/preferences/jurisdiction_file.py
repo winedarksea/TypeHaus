@@ -6,7 +6,7 @@ It holds values and checklist lines. A rule is code and cannot be written here
 
 from __future__ import annotations
 
-from dataclasses import dataclass, fields, replace
+from dataclasses import MISSING, dataclass, fields, replace
 from pathlib import Path
 
 from typehaus.jurisdictions import (
@@ -72,14 +72,16 @@ def _shipped(name: str) -> bool:
 
 
 def _climate(table, base: PrescriptiveEnvelope | None) -> PrescriptiveEnvelope | None:
-    """The base's climate row with the file's numbers over it; every number where it has none."""
+    """The base's climate row with the file's values over it; the table's own six numbers where
+    the base has none. ``wall_options`` is pairs, which a settings file cannot spell."""
     if not table:
         return base
-    names = [f.name for f in fields(PrescriptiveEnvelope)]
+    names = [f.name for f in fields(PrescriptiveEnvelope) if f.name != "wall_options"]
     values = _FILE.values(PrescriptiveEnvelope, table, "[climate]", names)
     if base is not None:
         return replace(base, **values)
-    _FILE.require(table, names, "[climate]")
+    _FILE.require(table, [f.name for f in fields(PrescriptiveEnvelope) if f.default is MISSING],
+                  "[climate]")
     return PrescriptiveEnvelope(**values)
 
 

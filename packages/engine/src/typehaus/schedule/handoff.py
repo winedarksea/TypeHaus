@@ -211,17 +211,18 @@ def post_bases(model: Any) -> list[HandoffItem]:
                 "the post layout on the day")]
 
 
-def radon(model: Any) -> list[HandoffItem]:
+def radon(model: Any, profile: Any = None) -> list[HandoffItem]:
     """The passive soil-gas system's buried half: collection point, riser and sump."""
     found = [solid for solid in getattr(model, "solids", []) or []
              if "radon" in str(getattr(solid, "category", "") or "").lower()
              or "radon" in str(getattr(solid, "tag", "") or "").lower()]
     if not found:
         return []
+    rule = profile.rules.radon if profile is not None else ""
     return [HandoffItem(
         id="radon", label="Radon collection point, riser and sealed sump cover in place",
         count=len(found), element_tags=_tags(found), sheet_ref=_sheet(model, "foundation.plan"),
-        derived="solids naming radon (MN Rules 1303.2400-.2402); the membrane laps and the "
+        derived=f"solids naming radon{rule and f' ({rule})'}; the membrane laps and the "
                 "10 ft of perforated pipe are NOT modelled and must be verified by eye")]
 
 
@@ -386,4 +387,4 @@ _PROBES = {
 }
 
 #: The probes that also take the jurisdiction profile.
-_BY_PLACE = frozenset({"braced_walls"})
+_BY_PLACE = frozenset({"braced_walls", "radon"})

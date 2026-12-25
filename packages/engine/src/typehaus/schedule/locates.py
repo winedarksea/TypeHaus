@@ -1,9 +1,10 @@
-"""Gopher State One Call, as a typed hold with two derived dates.
+"""A utility locate ticket, as a typed hold with two derived dates.
 
-A locate is the one hold on this board whose dates are *not* the owner's judgement: Minn.
-Stat. 216D.04 subd. 1a fixes them. The excavator gives notice, the ticket arms 48 hours
-later excluding weekends and legal holidays, and it is good for 14 calendar days — six
-months where the operators and the excavator have a written refresh agreement.
+A locate is the one hold on this board whose dates are *not* the owner's judgement: the
+place's one-call law fixes them (``JurisdictionProfile.locate``). The excavator gives notice,
+the ticket arms some hours later excluding weekends and legal holidays, and it is good for a
+stated number of days. A place that states no such rule derives no dates, and its ticket is
+an ordinary hold the owner clears.
 
 So this module derives two dates and nothing else. It does not guess when the digging
 starts, it does not pick a notice date, and with no authored ``start`` it derives nothing
@@ -21,12 +22,8 @@ from __future__ import annotations
 from datetime import date, timedelta
 from typing import Any
 
-#: Minn. Stat. 216D.04 subd. 1a: notice at least 48 hours, excluding weekends and holidays.
-ARMING_HOURS = 48
-#: Minn. Stat. 216D.04 subd. 3: the ticket's life, in calendar days.
-TICKET_DAYS = 14
-#: With a written refresh agreement under subd. 3, measured in calendar days.
-REFRESH_DAYS = 183
+from typehaus.jurisdictions import LocateRule
+
 #: How many days ahead the board starts warning that a ticket is running out.
 EXPIRY_WARNING_DAYS = 3
 
@@ -52,8 +49,8 @@ def add_working_days(start: date, days: int, holidays: frozenset[date] = frozens
     return cursor
 
 
-def locate_dates(hold: Any, holidays: frozenset[date] = frozenset()
-                 ) -> tuple[str | None, str | None, str]:
+def locate_dates(hold: Any, rule: LocateRule | None,
+                 holidays: frozenset[date] = frozenset()) -> tuple[str | None, str | None, str]:
     """``(armed, expires, the sentence that says how)`` for one hold.
 
     Empty on any hold that is not ``kind = "locate"``. A locate with no ``start`` derives
@@ -62,30 +59,34 @@ def locate_dates(hold: Any, holidays: frozenset[date] = frozenset()
     """
     if str(getattr(hold, "kind", "") or "") != "locate":
         return None, None, ""
+    if rule is None:
+        return None, None, ("locate ticket: this place states no notice time or ticket life, so "
+                            "nothing is derived. Clear the hold when the lines are marked")
     start = parse_date(getattr(hold, "start", None))
     if start is None:
         return None, None, ("locate ticket: no notice date authored, so nothing is derived "
                             "— enter the date the ticket was called in")
-    armed = add_working_days(start, ARMING_HOURS // 24, holidays)
-    life = REFRESH_DAYS if getattr(hold, "refresh_agreement", False) else TICKET_DAYS
+    armed = add_working_days(start, rule.arming_hours // 24, holidays)
+    refreshed = getattr(hold, "refresh_agreement", False)
+    life = rule.refresh_days if refreshed else rule.ticket_days
     expires = start + timedelta(days=life)
-    basis = ("a written refresh agreement" if life == REFRESH_DAYS
-             else f"{TICKET_DAYS} calendar days")
+    basis = ("a written refresh agreement" if refreshed
+             else f"{rule.ticket_days} calendar days")
     counted = ("weekends and the house calendar's holidays" if holidays
                else "weekends only — no [calendar] holidays are authored")
     return (armed.isoformat(), expires.isoformat(),
-            f"Minn. Stat. 216D.04: notice {start.isoformat()}, arms after {ARMING_HOURS}h "
+            f"{rule.statute}: notice {start.isoformat()}, arms after {rule.arming_hours}h "
             f"excluding {counted}, expires on {basis}")
 
 
-def locate_state(hold: Any, today: date | None = None,
+def locate_state(hold: Any, rule: LocateRule | None, today: date | None = None,
                  holidays: frozenset[date] = frozenset()) -> str:
     """``""`` | ``"pending"`` | ``"armed"`` | ``"expiring"`` | ``"expired"``.
 
     A locate blocks its visit before it arms *and* after it expires, which is the one hold
     on this board that can close again on its own.
     """
-    armed, expires, _ = locate_dates(hold, holidays)
+    armed, expires, _ = locate_dates(hold, rule, holidays)
     if armed is None:
         return "needs_confirmation" if str(getattr(hold, "kind", "")) == "locate" else ""
     now = today or date.today()

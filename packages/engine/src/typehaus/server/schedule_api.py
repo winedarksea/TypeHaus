@@ -122,7 +122,8 @@ def build_inspections_payload(model: Any, house_dir: Path, findings: list[Any],
     from typehaus.takeoff.task_state import load_tasks
 
     board, _items, state = _board(model, house_dir, findings, set_aside=set_aside)
-    dates = inspection_dates(board.inspections, state.authorities, load_tasks(house_dir))
+    dates = inspection_dates(board.inspections, state.authorities, load_tasks(house_dir),
+                             board.profile.rules.notice_times)
     return {"profile": board.profile_name, "checks_pending": bool(checks_pending),
             "revision": site_revision(house_dir),
             "authorities": {key: value.as_dict()
