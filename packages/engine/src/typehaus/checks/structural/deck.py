@@ -29,7 +29,7 @@ from typehaus.checks.soil import site_soil_bearing_psf
 from typehaus.checks.structural.deck_piers import footing_pier_finding
 from typehaus.checks.structural.deck_tables import (
     DECK_DEAD_LOAD_PSF,
-    DECK_TABLE_LIVE_PSF,
+    DECK_LIVE_LOAD_PSF,
     DECK_TOTAL_LOAD_PSF,
     GUARD_MIN_HEIGHT_IN,
     GUARD_REQUIRED_ABOVE_IN,
@@ -203,16 +203,17 @@ def deck_joist_span(ctx: CheckContext) -> list[Finding]:
                                 f"no IRC Table R507.6 {row} row for {member} at "
                                 f"{deck.spacing_in:.0f}\" o.c.", (deck.tag,)))
             continue
-        if snow is not None and snow > DECK_TABLE_LIVE_PSF:
+        # R507.6 is read at this live load, and snow is not concurrent with it.
+        if snow is not None and snow > DECK_LIVE_LOAD_PSF:
             out.append(_unknown("structural.deck_joist_span",
                                 f"deck {deck.tag}: IRC Table R507.6 is "
-                                f"{DECK_TABLE_LIVE_PSF:.0f}+{DECK_DEAD_LOAD_PSF:.0f} psf; "
+                                f"{DECK_LIVE_LOAD_PSF:.0f}+{DECK_DEAD_LOAD_PSF:.0f} psf; "
                                 f"design snow {snow:g} psf is past it", (deck.tag,)))
             continue
         allowable, tabulated = limit
         at = (f"{tabulated:.0f}\" o.c." if abs(tabulated - deck.spacing_in) < 1e-9
               else f"the {tabulated:.0f}\" o.c. row (framed at {deck.spacing_in:.0f}\")")
-        load = (f"{DECK_TABLE_LIVE_PSF:.0f} psf live governs over {snow:g} psf snow"
+        load = (f"{DECK_LIVE_LOAD_PSF:.0f} psf live governs over {snow:g} psf snow"
                 if snow is not None else "snow not examined")
         # The limit is published to the inch; a span measured at it is at it.
         if span_ft > allowable + _SPAN_TOL_FT:

@@ -53,9 +53,6 @@ SPECIES_LABEL: dict[str, str] = {
 # next *wider* tabulated spacing (the conservative direction), and anything wider than the
 # widest published row has no answer at all.
 DECK_JOIST_SPACINGS_IN: tuple[float, ...] = (12.0, 16.0, 24.0)
-# R507.6 is 40 psf live, and snow is not concurrent with it: a design snow at or under
-# this is covered by the table, one over it is not.
-DECK_TABLE_LIVE_PSF = 40.0
 
 
 def _nominal(member: str) -> str:
