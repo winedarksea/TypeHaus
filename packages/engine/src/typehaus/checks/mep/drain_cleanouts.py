@@ -81,7 +81,8 @@ def drain_cleanouts(ctx: CheckContext):
         else:
             findings.append(failed("mep.drain_cleanouts",
                                    f"{requirement.pipe_ref} missing {requirement.reason} "
-                                   f"cleanout at {requirement.point}",
+                                   f"cleanout at ({requirement.point[0] / M_PER_IN / 12:.2f}', "
+                                   f"{requirement.point[1] / M_PER_IN / 12:.2f}')",
                                    (requirement.pipe_ref,), code=_CODE_LOCATION))
     for cleanout in cleanouts:
         host = next((r for r in ctx.model.pipe_runs if r.tag == cleanout.pipe_ref), None)

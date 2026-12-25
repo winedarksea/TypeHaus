@@ -127,6 +127,7 @@ def wall_roof_flashing(ctx: CheckContext) -> list[Finding]:
             out.append(grade(_WALL, f"{f.wall} at {f.roof}'s eave: a {size:g}\" kick-out "
                              "against R903.2.1's 2 1/2\"", tags, code=code))
         else:
-            out.append(unknown(_WALL, f"{f.wall} meets {f.roof}'s eave and the standard names "
-                               "no kickout (>= 2 1/2\")", tags, code=code))
+            out.append(unknown(_WALL, f"{f.wall} meets {f.roof}'s eave and the roofing "
+                               "standard states no kick-out", tags, code=code,
+                               fix="state RoofingStandard.kickout_length, 2 1/2\" or more"))
     return out

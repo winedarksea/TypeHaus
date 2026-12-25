@@ -348,7 +348,9 @@ def wet_wall_occupancy_check(ctx: CheckContext) -> list[Finding]:
                 out.append(defect(cid, problem["message"], tags, code=_WALL_CODE))
             else:
                 out.append(_fail(cid, problem["message"], tags, code=_WALL_CODE))
-    return out or no_plumbing(ctx, cid, code=_WALL_CODE)
+    return out or no_plumbing(ctx, cid, code=_WALL_CODE) or [_unknown(
+        cid, "no pipe run names the wall it stands in, so none was checked against its studs",
+        code=_WALL_CODE, fix="state PipeRun.wall_refs, one wall or None per leg")]
 
 
 @check(Tier.CODE, "structural.wet_wall_bearing")
@@ -450,7 +452,11 @@ def pipe_sizing(ctx: CheckContext) -> list[Finding]:
             out.append(_unknown(
                 cid, f"run {run.tag} serves {', '.join(unresolved)}, which carry no "
                      "fixture-unit table row — its load cannot be summed", (run.tag,),
-                code=_SIZING_CODE))
+                code=_SIZING_CODE,
+                fix="list only fixtures and appliances in serves: equipment such as a water "
+                    "heater has no units of its own, the fixtures it feeds do"
+                if any(getattr(ctx.plan.by_tag(t), "element_kind", "") == "Equipment"
+                       for t in unresolved) else None))
             continue
         diameter_in = run.diameter_m / M_PER_IN
         classes = [units_by_tag[t].fixture_class for t in serves if t in units_by_tag]
