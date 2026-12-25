@@ -4,6 +4,7 @@ court is ``test_cast_well.py``."""
 
 from __future__ import annotations
 
+import math
 from dataclasses import replace
 from types import SimpleNamespace
 
@@ -220,3 +221,30 @@ def test_a_cut_names_the_well_it_is_through():
         cut = Cut(solid=box(200.0, 0.0, 201.0, 1.0))
         assert dug(model, plane, None, cut, [], "head")[1] == []
         assert len(dug(model, plane, None, cut, [], "sill")[1]) == 1
+
+
+@pytest.mark.parametrize("side", ["east", "west", "south"])
+def test_a_court_notch_is_cut_the_same_on_a_skew_wall(side) -> None:
+    """World bounds overshot a rotated court: the notch missed its wall or cut a wedge."""
+    from typehaus.model.window_well import WellNotch
+    from typehaus.quantities import m
+    from typehaus.resolve.window_well_cast import _Box, _notch
+
+    def court(degrees):  # a south-facing house wall, turned
+        c, s = math.cos(math.radians(degrees)), math.sin(math.radians(degrees))
+        frame = SimpleNamespace(origin=(0.0, 0.0), along=(c, s), outward=(s, -c), face=0.0)
+        frame.xy = lambda a, d: (a * c + d * s, a * s - d * c)
+        return _Box(frame, 0.0, 2.0, 1.5, 0.2)
+
+    def cut(degrees):
+        box = court(degrees)
+        inside = {"east": [(1.0, 0.4), (1.0, 1.2)], "west": [(-1.0, 0.4), (-1.0, 1.2)],
+                  "south": [(-0.5, 1.5), (0.5, 1.5)]}[side]
+        read = 0 if side == "south" else 1
+        start, end = (m(box.frame.xy(*p)[read]) for p in inside)
+        return _notch(box, WellNotch(side=side, start=start, end=end, sill_elevation=m(0)))
+
+    assert cut(0).area == pytest.approx((1.0 if side == "south" else 0.8) * 0.2)
+    assert cut(30).symmetric_difference(cut(0)).area < 1e-9
+    north = WellNotch(side="north", start=m(0), end=m(1), sill_elevation=m(0))
+    assert _notch(court(30), north) is None  # the house's own side

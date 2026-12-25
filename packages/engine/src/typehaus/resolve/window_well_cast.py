@@ -58,15 +58,27 @@ def _pieces(geometry: Any) -> list[Polygon]:
             if isinstance(g, Polygon) and g.area > _EPS]
 
 
-def _notch(court: _Box, notch: Any) -> Polygon:
-    """The notch through its wall, in the court's frame."""
-    lo, hi = sorted((notch.start.meters, notch.end.meters))
-    far = 1e3
-    x0, y0, x1, y1 = Polygon(court.ring(court.inner)).bounds
-    ends = {"east": (x1, lo, far, hi), "west": (-far, lo, x0, hi),
-            "north": (lo, y1, hi, far), "south": (lo, -far, hi, y0)}[notch.side]
-    walls = difference(court.outer, court.inner)
-    return intersection(court.local_polygon(box(*ends).exterior.coords[:-1]), walls)
+def _notch(court: _Box, notch: Any) -> Polygon | None:
+    """The notch through its wall, in the court's frame; None on the house's own side.
+
+    ``side`` is the court wall facing nearest that way. ``start``/``end`` are the project
+    coordinate read along that wall's inside face, whatever angle the house wall stands at.
+    """
+    word = {"east": (1, 0), "west": (-1, 0), "north": (0, 1), "south": (0, -1)}[notch.side]
+    f = court.frame
+    facing = [sum(a * b for a, b in zip(word, axis, strict=True)) for axis in (f.along, f.outward)]
+    if -facing[1] > abs(facing[0]):
+        return None
+    front = facing[1] > abs(facing[0])
+    face = court.d1 if front else court.s1 if facing[0] > 0 else court.s0
+    read = 0 if word[0] == 0 else 1  # project x on a north or south wall, else y
+    at_zero = f.xy(0.0, face)[read] if front else f.xy(face, 0.0)[read]
+    per_m = (f.along if front else f.outward)[read]
+    lo, hi = sorted((v.meters - at_zero) / per_m for v in (notch.start, notch.end))
+    past = face + (1e3 if front or facing[0] > 0 else -1e3)
+    ring = [(lo, face), (lo, past), (hi, past), (hi, face)]
+    cut = Polygon(ring if front else [(s, d) for d, s in ring])
+    return intersection(cut, difference(court.outer, court.inner))
 
 
 def _slab_mesh(court: _Box, plan: Polygon, low_top: float, thickness: float,
@@ -205,7 +217,7 @@ def resolve_cast_well(model: ResolvedModel, storey: str, well: Any, standard: An
 
     walls = difference(court.outer, court.inner)
     notch = _notch(court, well.notch) if well.notch is not None else None
-    if notch is not None and notch.is_empty:
+    if well.notch is not None and (notch is None or notch.is_empty):
         return None, f"its notch misses the {well.notch.side} wall"
     if notch is not None and not slab_z < well.notch.sill_elevation.meters < rim_z:
         return None, "its notch's sill is not between the floor and the wall top"
