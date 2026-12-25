@@ -186,3 +186,22 @@ def test_a_screen_sits_in_the_cavity_it_closes_at_the_cladding_start(tag, cavity
     run = cavity_base_run(model, wall)
     offsets = [x * run.outward[0] + y * run.outward[1] for x, y in screen.outline]
     assert max(offsets) - min(offsets) == pytest.approx(inch(cavity_in).meters, abs=1e-6)
+
+
+def test_every_framed_member_reaches_ifc_with_geometry(model, tmp_path):
+    """A member whose profile has a constant cross-section is a solid, never a bare identity.
+    Only a plan-tapered winder tread has no swept section."""
+    pytest.importorskip("ifcopenshell")
+    import ifcopenshell.util.element
+
+    from typehaus._meta import PSET_SOURCE
+    from typehaus.emit.ifc import emit_ifc
+
+    members = ifcopenshell.open(str(emit_ifc(model, tmp_path / "house.ifc"))).by_type("IfcMember")
+    assert members
+    bare = [m for m in members if m.Representation is None]
+    psets = (ifcopenshell.util.element.get_psets(m, psets_only=True) for m in bare)
+    unexplained = [p for p in (str(s.get(PSET_SOURCE, {}).get("profile", "")) for s in psets)
+                   if p != "tapered tread"]
+    assert not unexplained, unexplained[:10]
+    assert len(bare) <= 0.01 * len(members)

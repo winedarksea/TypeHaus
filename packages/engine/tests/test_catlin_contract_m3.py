@@ -5,9 +5,6 @@ with knee 5' / ridge 11' over the attic floor, 12" basement walls + 2x2" XPS, 24
 4'-6 3/8" north at the wall lines (4'-0 1/2" of clear slot once both skins are on), the
 freestanding arched court structure — plus the views, checks and emitters those
 numbers feed. They guard the design against silent drift.
-
-Equivalence to the old catlin-house IFC is a separate claim, checked in
-``test_catlin_equivalence_m3.py``; contract facts live here.
 """
 
 from __future__ import annotations
