@@ -76,6 +76,9 @@ def _face(ctx: EngineeringContext, element, resolved
     from typehaus.resolve.site_earth import nearest_grade_station
 
     known = retained_side_sign(ctx.plan, element, resolved.storey)
+    word = getattr(element, "retained_side", None)
+    if known is None and word is not None:
+        return None, f"it runs along its stated retained_side, {word}"
     sign = known or wall_outward_sign(
         ctx.plan, element, resolved.storey,
         resolve_storey_windings(ctx.plan, resolved.storey).sign_for_wall(element))
@@ -83,8 +86,7 @@ def _face(ctx: EngineeringContext, element, resolved
     ux, uy = _direction(resolved.axis)
     face = (sign * uy, -sign * ux)      # -sign x the left-hand normal (-uy, ux)
     if known is not None:
-        stated = getattr(element, "retained_side", None) is not None
-        return face, "the wall's retained_side" if stated else "outward_sign (closed loop)"
+        return face, "the wall's retained_side" if word else "outward_sign (closed loop)"
     station = nearest_grade_station(ctx.model, Point((ax + bx) / 2.0, (ay + by) / 2.0))
     if station is None:
         return None, "no closed loop and no grade station"

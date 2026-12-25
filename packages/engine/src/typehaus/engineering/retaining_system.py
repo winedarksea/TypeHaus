@@ -173,9 +173,15 @@ def _members(ctx: EngineeringContext, walls: list, *, soil, soil_pcf: float
         if not length_m:
             missing.append(f"a non-zero length on {wall.tag}")
             continue
-        windings = resolve_storey_windings(ctx.plan, resolved.storey)
-        sign = retained_side_sign(ctx.plan, wall, resolved.storey) or wall_outward_sign(
-            ctx.plan, wall, resolved.storey, windings.sign_for_wall(wall))
+        sign = retained_side_sign(ctx.plan, wall, resolved.storey)
+        if sign is None and wall.retained_side is not None:
+            missing.append(f"a retained_side on {wall.tag} square to it: the wall runs along "
+                           f"its stated {wall.retained_side}")
+            continue
+        if sign is None:
+            windings = resolve_storey_windings(ctx.plan, resolved.storey)
+            sign = wall_outward_sign(ctx.plan, wall, resolved.storey,
+                                     windings.sign_for_wall(wall))
         # Left-hand normal of start->end, per ``resolve/geometry.normal``. The exterior face
         # is at +sign along it, so the retained soil pushes along -sign.
         nx, ny = -dy / length_m, dx / length_m

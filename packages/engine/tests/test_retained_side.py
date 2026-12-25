@@ -7,6 +7,9 @@ from _box_plan import box_library, box_plan, resolved
 
 from typehaus.engineering import EngineeringContext
 from typehaus.engineering.retaining_basis import _geometry
+from typehaus.engineering.retaining_system import _members
+from typehaus.engineering.soil import presumptive
+from typehaus.engineering.srw_tiers import _face
 from typehaus.model import (
     Assembly,
     Footing,
@@ -21,8 +24,8 @@ from typehaus.model import (
 )
 
 
-def _yard_wall(**fields):
-    """An 8" wall running east on a 4' footing set 8" to its left (north)."""
+def _yard_context(*, centred=False, **fields):
+    """An 8" wall running east on a 4' footing set 8" to its left (north), or centred."""
     pour = Assembly(tag="RW", layers=(Layer(name="wall", material_ref="concrete",
                                             thickness=inch(8), function=LayerFunction.STRUCTURE),))
     base = box_library()
@@ -37,9 +40,13 @@ def _yard_wall(**fields):
         Node(uid="NRW0000001", tag="N-RW1", position=pt(ft(30), ft(0)), open_end=True),
         Node(uid="NRW0000002", tag="N-RW2", position=pt(ft(50), ft(0)), open_end=True),
         wall, Footing(uid="FRW0000001", tag="FT-RW", under="W-RW", width=ft(4), depth=ft(1),
-                      offset=inch(8)),
+                      offset=None if centred else inch(8)),
         library=library)
-    return _geometry(EngineeringContext(plan=plan, model=resolved(plan), soil_class="GM"), wall)
+    return EngineeringContext(plan=plan, model=resolved(plan), soil_class="GM"), wall
+
+
+def _yard_wall(**fields):
+    return _geometry(*_yard_context(**fields))
 
 
 def test_an_open_wall_line_that_states_no_side_is_not_guessed() -> None:
@@ -62,3 +69,13 @@ def test_a_side_the_wall_runs_along_is_refused() -> None:
     geometry, missing = _yard_wall(retained_side="east")
     assert geometry is None
     assert "retained_side" in missing[0]
+
+
+def test_a_side_the_wall_runs_along_is_not_guessed_on_a_centred_footing() -> None:
+    """The footing says nothing here, so only the push direction and the tiers need the side."""
+    ctx, wall = _yard_context(centred=True, retained_side="east")
+    members, missing = _members(ctx, [wall], soil=presumptive("GM"), soil_pcf=120.0)
+    assert not members
+    assert "retained_side" in missing[0]
+    face, basis = _face(ctx, wall, ctx.model.wall("W-RW"))
+    assert face is None and "retained_side" in basis
