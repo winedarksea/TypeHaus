@@ -2,8 +2,6 @@
 
 from __future__ import annotations
 
-import pytest
-
 from typehaus.emit.draw.elevation_annotate import feet_inches_signed
 from typehaus.emit.draw.section_cuts import _building_cuts, building_cuts, uncut_stairs
 from typehaus.model.enums import SliceKind
@@ -33,14 +31,6 @@ def test_a_garage_section_gives_the_garages_own_levels(catlin_model_ro):
     (plate,) = [w for w in words if w.startswith("Top of wall plate")]
     wall = max(w.z1_m for w in catlin_model_ro.walls if w.storey == "garage")
     assert plate.endswith(feet_inches_signed(wall))
-
-
-@pytest.fixture(scope="module")
-def starter_model(starter_dir):
-    from typehaus.resolve import resolve
-    from typehaus.source import load_plan
-
-    return resolve(load_plan(starter_dir).plan)[0]
 
 
 def test_the_cross_cut_shows_a_truss_and_an_authored_one_replaces_it(starter_model, monkeypatch):

@@ -18,17 +18,8 @@ from typehaus.model.enums import LayerFunction
 from typehaus.quantities import M_PER_IN, inch
 
 
-@pytest.fixture(scope="module")
-def starter_model(starter_dir):
-    from typehaus.resolve.pipeline import resolve
-    from typehaus.source import load_plan
-
-    plan = load_plan(starter_dir).plan
-    return plan, resolve(plan)[0]
-
-
 def test_openings_take_the_kit_lineals_and_no_casing(starter_model):
-    _, model = starter_model
+    model = starter_model
     trims = Counter(s.product for s in model.solids if s.category == "cladding_trim")
     windows = [o for o in model.openings if o.kind == "window"]
     doors = [o for o in model.openings if o.kind == "door" and o.kit_trimmed]
@@ -49,7 +40,7 @@ def test_openings_take_the_kit_lineals_and_no_casing(starter_model):
 
 
 def test_vapor_retarder_wants_a_specified_class_ii(starter_model):
-    plan, _ = starter_model
+    plan = starter_model.plan
     library = plan.library
     assert retarder_verdict(HOUSE_WALL_2X6_ZIP_VINYL, library)[0] == "pass"
     bare = HOUSE_WALL_2X6_ZIP_VINYL.model_copy(
@@ -87,7 +78,7 @@ def test_vapor_retarder_wants_a_specified_class_ii(starter_model):
 
 
 def test_siding_nail_reach(starter_model):
-    plan, _ = starter_model
+    plan = starter_model.plan
     library = plan.library
     reach, crossed = siding_penetration_in(HOUSE_WALL_2X6_ZIP_VINYL,
                                            library.material("vinyl-lap-siding"))

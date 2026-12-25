@@ -16,7 +16,7 @@ from __future__ import annotations
 
 import uuid
 
-import pytest
+from _helpers import one_finding
 
 from typehaus.checks import run_from_model
 from typehaus.findings import Result
@@ -100,11 +100,7 @@ def _plan(*, jambs: bool = True, plinth_top=_PLINTH_TOP, head_base=_HEAD_BASE,
 
 
 def _finding(**kwargs):
-    model, resolve_findings = resolve(_plan(**kwargs))
-    matched = [f for f in run_from_model(model, resolve_findings, only=_CHECK_ID).findings
-               if f.check_id == _CHECK_ID]
-    assert len(matched) == 1, [f.message for f in matched]
-    return matched[0]
+    return one_finding(_plan(**kwargs), _CHECK_ID)
 
 
 def test_the_firebox_is_an_earned_opening_not_a_slot() -> None:

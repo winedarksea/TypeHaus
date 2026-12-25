@@ -14,7 +14,7 @@ with it.
 from __future__ import annotations
 
 import pytest
-from _helpers import check_context
+from _helpers import check_context, failed_findings
 
 from typehaus.checks.advisory.energy_storage import ess_clearance, ess_enclosure
 from typehaus.checks.advisory.energy_storage_anticipated import ess_capacity, ess_detection
@@ -34,10 +34,6 @@ def _unmoved(plan, model) -> CheckContext:
     """An edited plan over the unedited model: only for an edit the rule reads off the plan
     (a product type, a circuit, an alarm) and no resolve stage turns into geometry."""
     return check_context(plan, model)
-
-
-def _fails(findings) -> list:
-    return [f for f in findings if f.result is Result.FAIL]
 
 
 def _passes(findings) -> list:
@@ -85,7 +81,7 @@ def _without_alarm(plan, tag: str):
 
 def test_battery_declares_its_ul_9540_listing(catlin_plan, catlin_model):
     findings = ess_listing(_context(catlin_plan, catlin_model))
-    assert findings and not _fails(findings)
+    assert findings and not failed_findings(findings)
     assert any("EQ-B-ESS-BATT" in f.message and "UL 9540" in f.message for f in findings)
     assert all(f.code_ref == "R327.2" for f in findings)
 
@@ -94,7 +90,7 @@ def test_an_undeclared_listing_fails(catlin_plan, catlin_model):
     """False means "this model does not state that the unit is listed" — which is exactly
     the finding a plan reviewer needs, not a gap the check papers over."""
     plan = _retype_battery(catlin_plan, ul_9540_listed=False)
-    fails = _fails(ess_listing(_unmoved(plan, catlin_model)))
+    fails = failed_findings(ess_listing(_unmoved(plan, catlin_model)))
     assert len(fails) == 1 and "EQ-B-ESS-BATT" in fails[0].message
 
 
@@ -110,14 +106,14 @@ def test_the_battery_is_not_in_habitable_space(catlin_plan, catlin_model):
 
 def test_capacity_is_within_both_the_unit_and_the_aggregate_limit(catlin_plan, catlin_model):
     findings = ess_capacity(_context(catlin_plan, catlin_model))
-    assert not _fails(findings)
+    assert not failed_findings(findings)
     assert any("14.3 kWh indoor aggregate" in f.message for f in findings)
     assert all(f.code_ref == "2021 IRC R328.5" for f in findings)
 
 
 def test_an_oversized_unit_fails_the_per_unit_limit(catlin_plan, catlin_model):
     plan = _retype_battery(catlin_plan, storage_kwh=25.0)
-    fails = _fails(ess_capacity(_unmoved(plan, catlin_model)))
+    fails = failed_findings(ess_capacity(_unmoved(plan, catlin_model)))
     assert any("R328.5 limits one unit to 20 kWh" in f.message for f in fails)
 
 
@@ -133,7 +129,7 @@ def test_an_undeclared_capacity_is_unknown_not_zero(catlin_plan, catlin_model):
 
 def test_the_ess_room_has_both_smoke_and_heat_coverage(catlin_plan, catlin_model):
     findings = ess_detection(_context(catlin_plan, catlin_model))
-    assert not _fails(findings)
+    assert not failed_findings(findings)
     assert {"smoke", "heat"} <= {word for f in findings for word in f.message.split()}
 
 
@@ -143,7 +139,7 @@ def test_removing_either_alarm_fails(catlin_plan, catlin_model, tag, missing):
     """Both, not either: smoke is 2021 R328.7's line, heat the owner's closet standard
     (R328.7 asks heat only where a smoke alarm's listing bars one)."""
     plan = _without_alarm(catlin_plan, tag)
-    fails = _fails(ess_detection(_unmoved(plan, catlin_model)))
+    fails = failed_findings(ess_detection(_unmoved(plan, catlin_model)))
     assert len(fails) == 1 and f"no {missing} alarm" in fails[0].message
 
 
@@ -170,7 +166,7 @@ def test_an_oversized_source_fails(catlin_plan, catlin_model):
                   for t in catlin_plan.library.equipment_types)
     library = catlin_plan.library.model_copy(update={"equipment_types": types})
     plan = catlin_plan.model_copy(update={"library": library})
-    fails = _fails(interconnection_busbar(_unmoved(plan, catlin_model)))
+    fails = failed_findings(interconnection_busbar(_unmoved(plan, catlin_model)))
     assert len(fails) == 1 and "293.75A over 1.2 x 225A" in fails[0].message
 
 
@@ -209,7 +205,7 @@ def test_dropping_rsd_from_alternate_modules_fails_on_cold_voc(catlin_model):
     original = list(model.solar_panels)
     model.solar_panels[:] = panels
     try:
-        fails = _fails(rapid_shutdown(_context(model.plan, model)))
+        fails = failed_findings(rapid_shutdown(_context(model.plan, model)))
         assert fails and all("over the 80V limit" in f.message for f in fails)
         assert any("85.3V" in f.message for f in fails)
     finally:
@@ -258,7 +254,7 @@ def unprotected(catlin_plan):
 def test_a_plain_gypsum_wall_and_lid_both_fail_the_enclosure_standard(unprotected):
     """Same assembly, same thickness, same studs: the advisory has to notice, because it
     reads the RESOLVED layers' declared gypsum grade. The owner's box includes the lid."""
-    fails = _fails(ess_enclosure(unprotected))
+    fails = failed_findings(ess_enclosure(unprotected))
     assert len(fails) == 1 and "W-B-ESS-S (0.00\" Type X)" in fails[0].message
     assert "CEIL-RM-B-ESS" in fails[0].message
 
@@ -285,7 +281,7 @@ def test_an_inverter_on_a_foreign_circuit_is_an_other_device(catlin_plan, catlin
     the geometry changes, so this proves the exemption reads the authored link and not the
     inverter's kind, its tag or its distance."""
     plan = _recircuit(catlin_plan, "EQ-B-ESS-INV", "CKT-RC-BASEMENT")
-    fails = _fails(ess_clearance(_unmoved(plan, catlin_model)))
+    fails = failed_findings(ess_clearance(_unmoved(plan, catlin_model)))
     assert len(fails) == 1 and "EQ-B-ESS-INV" in fails[0].message
 
 
@@ -293,13 +289,13 @@ def test_a_battery_with_no_circuit_exempts_nothing(catlin_plan, catlin_model):
     """A battery that names no circuit has no declared pairing, so the exemption cannot
     fire — an unauthored link must never be inferred from the inverter alone."""
     plan = _recircuit(catlin_plan, "EQ-B-ESS-BATT", None)
-    fails = _fails(ess_clearance(_unmoved(plan, catlin_model)))
+    fails = failed_findings(ess_clearance(_unmoved(plan, catlin_model)))
     assert len(fails) == 1 and "EQ-B-ESS-INV" in fails[0].message
 
 
 @pytest.mark.slow
 def test_a_battery_with_no_required_zone_is_reported(unprotected):
-    fails = _fails(ess_clearance(unprotected))
+    fails = failed_findings(ess_clearance(unprotected))
     assert len(fails) == 1 and "declares no REQUIRED clearance zone" in fails[0].message
 
 
@@ -381,16 +377,16 @@ def test_pv_installation_rules_pass_on_catlin_and_fail_when_spliced(catlin_plan,
     ctx = _context(catlin_plan, catlin_model)
     for rule in (mod.pv_not_in_bathroom, mod.pv_max_voltage, mod.pv_dc_in_metal,
                  mod.pv_egc_size):
-        assert _passes(rule(ctx)) and not _fails(rule(ctx)), rule.__name__
+        assert _passes(rule(ctx)) and not failed_findings(rule(ctx)), rule.__name__
     panels, conduits = list(catlin_model.solar_panels), list(catlin_model.conduits)
     try:
         catlin_model.solar_panels[:] = [replace(p, voc_cold=70.0) for p in panels]
-        assert _fails(mod.pv_max_voltage(ctx))  # 9 x 70 = 630 V over 600
+        assert failed_findings(mod.pv_max_voltage(ctx))  # 9 x 70 = 630 V over 600
         catlin_model.solar_panels[:] = [replace(p, isc=None) for p in panels]
         assert [f.result for f in mod.pv_egc_size(ctx)] == [Result.UNKNOWN]
         catlin_model.conduits[:] = [replace(c, material="pvc") if c.service == "power_dc" else c
                                     for c in conduits]
-        assert _fails(mod.pv_dc_in_metal(ctx))
+        assert failed_findings(mod.pv_dc_in_metal(ctx))
     finally:
         catlin_model.solar_panels[:] = panels
         catlin_model.conduits[:] = conduits
@@ -407,10 +403,10 @@ def test_a_small_pv_egc_fails_and_a_bathroom_inverter_fails(catlin_plan, catlin_
     try:
         g.bonds[:] = [replace(b, size="12", material="copper") if b.tag == "BC-B-PV-TAIL" else b
                       for b in bonds]
-        assert [f.element_tags for f in _fails(mod.pv_egc_size(_context(catlin_plan,
+        assert [f.element_tags for f in failed_findings(mod.pv_egc_size(_context(catlin_plan,
                 catlin_model)))] == [("BC-B-PV-TAIL",)]  # #12 Cu under #10 for 25 A
     finally:
         g.bonds[:] = bonds
     room = type("R", (), {"tag": "RM-X", "occupancy": "bathroom"})()
     monkeypatch.setattr(mod, "room_owning", lambda *args: room)
-    assert _fails(mod.pv_not_in_bathroom(_context(catlin_plan, catlin_model)))
+    assert failed_findings(mod.pv_not_in_bathroom(_context(catlin_plan, catlin_model)))

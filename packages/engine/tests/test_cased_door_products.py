@@ -18,13 +18,6 @@ from typehaus.resolve.model import ResolvedLayer, ResolvedOpening, ResolvedWall
 from typehaus.server.model_json_fabric import wall_graph_json
 
 
-@pytest.fixture(scope="module")
-def starter_model(starter_dir):
-    from typehaus.resolve import resolve
-    from typehaus.source import load_plan
-    return resolve(load_plan(starter_dir).plan)[0]
-
-
 @pytest.fixture
 def product_fixture():
     wall = ResolvedWall(

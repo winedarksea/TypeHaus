@@ -12,15 +12,6 @@ from typehaus.emit.trades import (
 from typehaus.resolve.solid_categories import SOLID_CATEGORIES, solid_category
 
 
-@pytest.fixture(scope="module")
-def starter_model(starter_dir):
-    from typehaus.resolve import resolve
-    from typehaus.source import load_plan
-
-    model, _findings = resolve(load_plan(starter_dir).plan)
-    return model
-
-
 def _minted(model) -> set[str]:
     kinds = {element.kind for element in model.geometry.elements}
     return {solid.category for solid in model.solids} | kinds

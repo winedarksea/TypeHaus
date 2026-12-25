@@ -8,72 +8,60 @@ from pathlib import Path
 import pytest
 
 from typehaus.source import load_plan
-from typehaus.source.coordinator import (
-    ExternalEdit,
-    ProjectCoordinator,
-    RevisionMismatch,
-)
+from typehaus.source.coordinator import ProjectCoordinator, RevisionMismatch
 from typehaus.source.fmt import fmt_source
 from typehaus.source.ops import PatchOp, RawExpr, encode_value
 from typehaus.source.writeback import WritebackError, apply_ops_to_source
-from _helpers import copy_house
 
 
 @pytest.fixture
-def house(tmp_path: Path, starter_dir: Path) -> Path:
-    dst = tmp_path / "starter"
-    copy_house(starter_dir, dst)
-    return dst
+def coord(starter_copy: Path) -> ProjectCoordinator:
+    return ProjectCoordinator(starter_copy)
 
 
-@pytest.fixture
-def coord(house: Path) -> ProjectCoordinator:
-    return ProjectCoordinator(house)
+def _main(starter_copy: Path) -> str:
+    return (starter_copy / "plan" / "storeys" / "main.py").read_text()
 
 
-def _main(house: Path) -> str:
-    return (house / "plan" / "storeys" / "main.py").read_text()
-
-
-def test_update_changes_only_target_field_and_preserves_comments(coord, house):
-    before = _main(house)
+def test_update_changes_only_target_field_and_preserves_comments(coord, starter_copy):
+    before = _main(starter_copy)
     assert "# ---" in before  # a comment we must not disturb
     coord.apply_patch([PatchOp("update", "Wall", "W-101", {"top": "10'"})], coord.revision())
-    after = _main(house)
+    after = _main(starter_copy)
     assert "top=ft(10)" in after
     assert "# ---" in after
-    assert load_plan(house).ok
+    assert load_plan(starter_copy).ok
 
 
-def test_add_and_delete_round_trip_to_identity(coord, house):
-    before = _main(house)
+def test_add_and_delete_round_trip_to_identity(coord, starter_copy):
+    before = _main(starter_copy)
     coord.apply_patch(
         [PatchOp("add", "Window", "WIN-9", {
             "host": "W-102", "type_ref": "WT-2748",
             "position": RawExpr("centered()"), "sill_height": "2'"})],
         coord.revision(),
     )
-    assert "WIN-9" in _main(house)
+    assert "WIN-9" in _main(starter_copy)
     coord.undo()
-    assert _main(house) == before  # add → undo is byte-identical
+    assert _main(starter_copy) == before  # add → undo is byte-identical
 
 
-def test_delete_undo_preserves_uid_and_origin_file(coord, house):
+def test_delete_undo_preserves_uid_and_origin_file(coord, starter_copy):
     coord.apply_patch([PatchOp("delete", "Window", "WIN-101", {})], coord.revision())
-    assert "WIN-101" not in _main(house)
+    assert "WIN-101" not in _main(starter_copy)
     coord.undo()
-    restored = _main(house)
+    restored = _main(starter_copy)
     assert "WN10AAAAAA" in restored and "WIN-101" in restored  # immutable uid preserved
-    assert "WIN-101" not in (house / "plan" / "storeys" / "upper.py").read_text()
-    assert load_plan(house).ok
+    assert "WIN-101" not in (starter_copy / "plan" / "storeys" / "upper.py").read_text()
+    assert load_plan(starter_copy).ok
 
 
-def test_redo_reapplies(coord, house):
+def test_redo_reapplies(coord, starter_copy):
     coord.apply_patch([PatchOp("update", "Wall", "W-101", {"top": "12'"})], coord.revision())
     coord.undo()
-    assert "top=ft(12)" not in _main(house)
+    assert "top=ft(12)" not in _main(starter_copy)
     coord.redo()
-    assert "top=ft(12)" in _main(house)
+    assert "top=ft(12)" in _main(starter_copy)
 
 
 _ANNOTATION_SRC = '''# haus: editable
@@ -107,31 +95,31 @@ def test_detail_annotation_offset_update_adds_missing_field():
     assert "offset=pt(m(0), m(0.25))" in result.source
 
 
-def test_revision_mismatch_rejects_write(coord, house):
-    before = _main(house)
+def test_revision_mismatch_rejects_write(coord, starter_copy):
+    before = _main(starter_copy)
     with pytest.raises(RevisionMismatch):
         coord.apply_patch([PatchOp("update", "Wall", "W-101", {"top": "12'"})], "STALE")
-    assert _main(house) == before  # no partial write
+    assert _main(starter_copy) == before  # no partial write
 
 
-def test_external_edit_seals_journal(coord, house):
+def test_external_edit_seals_journal(coord, starter_copy):
     coord.apply_patch([PatchOp("update", "Wall", "W-101", {"top": "12'"})], coord.revision())
-    main = house / "plan" / "storeys" / "main.py"
+    main = starter_copy / "plan" / "storeys" / "main.py"
     main.write_text(main.read_text() + "\n# external edit\n")
     assert coord.check_external_edit() is True
     assert not coord._journal.can_redo
 
 
-def test_fifty_edits_keep_file_human_readable(coord, house):
+def test_fifty_edits_keep_file_human_readable(coord, starter_copy):
     for i in range(50):
         coord.apply_patch(
             [PatchOp("update", "Wall", "W-101", {"top": "9'" if i % 2 else "10'"})],
             coord.revision(),
         )
-    after = _main(house)
+    after = _main(starter_copy)
     assert "# ---" in after
     assert after.count("Wall(") >= 4
-    assert load_plan(house).ok
+    assert load_plan(starter_copy).ok
 
 
 def test_missing_target_raises():
@@ -163,30 +151,30 @@ def test_fmt_fills_a_blank_uid_where_it_stands():
     assert re.fullmatch(r'N = Node\(tag="N-1", uid="[0-9A-Z]{10}", position=.*\n', result.source)
 
 
-def test_op_inverse_op_identity_property(coord, house):
+def test_op_inverse_op_identity_property(coord, starter_copy):
     """update → inverse → update returns the file to its post-first-update state."""
     coord.apply_patch([PatchOp("update", "Wall", "W-101", {"top": "7'"})], coord.revision())
-    snapshot = _main(house)
+    snapshot = _main(starter_copy)
     coord.apply_patch([PatchOp("update", "Wall", "W-101", {"top": "8'"})], coord.revision())
     coord.undo()
-    assert _main(house) == snapshot
+    assert _main(starter_copy) == snapshot
 
 
-def test_door_surface_overrides_save_reload_undo_redo_and_reset(coord, house):
-    before = _main(house)
+def test_door_surface_overrides_save_reload_undo_redo_and_reset(coord, starter_copy):
+    before = _main(starter_copy)
     coord.apply_patch([PatchOp("update", "Door", "D-101", {
         "frame_material_ref": "oak-floor-custom", "leaf_material_ref": "oak-floor-custom"})],
         coord.revision())
-    authored = load_plan(house).plan.by_tag("D-101")
+    authored = load_plan(starter_copy).plan.by_tag("D-101")
     assert authored.frame_material_ref == authored.leaf_material_ref == "oak-floor-custom"
     coord.undo()
-    assert _main(house) == before
+    assert _main(starter_copy) == before
     coord.redo()
-    assert load_plan(house).plan.by_tag("D-101").frame_material_ref == "oak-floor-custom"
+    assert load_plan(starter_copy).plan.by_tag("D-101").frame_material_ref == "oak-floor-custom"
     coord.apply_patch([PatchOp("update", "Door", "D-101", {"frame_material_ref": None})],
                       coord.revision())
-    authored = load_plan(house).plan.by_tag("D-101")
+    authored = load_plan(starter_copy).plan.by_tag("D-101")
     assert authored.frame_material_ref is None
     assert authored.leaf_material_ref == "oak-floor-custom"
     coord.undo()
-    assert load_plan(house).plan.by_tag("D-101").frame_material_ref == "oak-floor-custom"
+    assert load_plan(starter_copy).plan.by_tag("D-101").frame_material_ref == "oak-floor-custom"

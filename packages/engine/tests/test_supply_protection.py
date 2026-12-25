@@ -14,7 +14,6 @@ against a 72" bury it does not have would fail it forever.
 
 from __future__ import annotations
 
-
 import pytest
 
 from typehaus.checks.mep.plumbing import (exterior_hydrant_protection, hydrant_freeze_depth,
@@ -26,9 +25,7 @@ from typehaus.checks.run import load_preferences
 from typehaus.findings import Result
 from typehaus.model.mep import PipeAccessory
 from typehaus.resolve import resolve
-from _helpers import CATLIN as CATLIN_DIR, check_context
-
-
+from _helpers import CATLIN as CATLIN_DIR, check_context, failed_findings
 
 
 @pytest.fixture(scope="module")
@@ -38,10 +35,6 @@ def catlin_prefs():
 
 def _context(plan, model, preferences: Preferences | None = None) -> CheckContext:
     return check_context(plan, model, preferences=preferences)
-
-
-def _fails(findings) -> list:
-    return [f for f in findings if f.result is Result.FAIL]
 
 
 def _without(plan, tag: str):
@@ -90,7 +83,7 @@ def test_the_house_passes_all_three_supply_protection_checks(catlin_plan, catlin
     for check in (main_shutoff, backflow_prevention, water_hammer_arrestor):
         findings = check(ctx)
         assert findings, f"{check.__name__} evaluated nothing at all"
-        assert not _fails(findings), [f.message for f in _fails(findings)]
+        assert not failed_findings(findings), [f.message for f in failed_findings(findings)]
 
 
 def test_no_finding_claims_a_review_it_did_not_do(catlin_plan, catlin_model):
@@ -108,8 +101,8 @@ def test_no_finding_claims_a_review_it_did_not_do(catlin_plan, catlin_model):
 @pytest.mark.slow
 def test_a_missing_main_shutoff_fails(stripped):
     findings = main_shutoff(stripped)
-    assert len(_fails(findings)) == 1
-    assert "UPC 606.2" in _fails(findings)[0].message
+    assert len(failed_findings(findings)) == 1
+    assert "UPC 606.2" in failed_findings(findings)[0].message
 
 
 def _with_accessories(plan, model, accessories) -> CheckContext:
@@ -127,8 +120,8 @@ def test_an_inaccessible_main_shutoff_fails_separately(catlin_plan, catlin_model
     buried = [dataclasses.replace(a, accessible=False) if a.tag == "PA-B-MAIN-SHUTOFF" else a
               for a in catlin_model.pipe_accessories]
     findings = main_shutoff(_with_accessories(catlin_plan, catlin_model, buried))
-    assert len(_fails(findings)) == 1
-    assert "accessible" in _fails(findings)[0].message
+    assert len(failed_findings(findings)) == 1
+    assert "accessible" in failed_findings(findings)[0].message
 
 
 def test_two_main_shutoffs_fail_because_the_main_is_singular(catlin_plan, catlin_model):
@@ -138,8 +131,8 @@ def test_two_main_shutoffs_fail_because_the_main_is_singular(catlin_plan, catlin
     doubled = [*catlin_model.pipe_accessories,
                dataclasses.replace(main, tag="PA-TEST-SECOND-MAIN")]
     findings = main_shutoff(_with_accessories(catlin_plan, catlin_model, doubled))
-    assert len(_fails(findings)) == 1
-    assert "singular" in _fails(findings)[0].message
+    assert len(failed_findings(findings)) == 1
+    assert "singular" in failed_findings(findings)[0].message
 
 
 @pytest.mark.slow
@@ -152,7 +145,7 @@ def test_a_hydrant_without_its_vacuum_breaker_fails(stripped):
     accessory to remove.
     """
     findings = backflow_prevention(stripped)
-    failed = [f.element_tags[0] for f in _fails(findings)]
+    failed = [f.element_tags[0] for f in failed_findings(findings)]
     assert [tag for tag in failed if tag.startswith("FX-")] == ["FX-G-HYDRANT"]
     # And the other two hydrants still pass, which is what makes it per-hydrant.
     passed = {f.element_tags[0] for f in findings if f.result is Result.PASS}
@@ -168,7 +161,7 @@ def test_a_wall_hydrant_needs_no_accessory_for_its_integral_vacuum_breaker(
     read the fixture *type*'s ``integral_vacuum_breaker`` flag instead of an accessory.
     """
     findings = backflow_prevention(_context(catlin_plan, catlin_model))
-    assert not _fails(findings), [f.message for f in _fails(findings)]
+    assert not failed_findings(findings), [f.message for f in failed_findings(findings)]
     for tag in ("FX-M-PORCH-HYD", "FX-S-BALCONY-HYD"):
         message = next(f.message for f in findings if f.element_tags[0] == tag)
         assert "integral" in message
@@ -206,7 +199,7 @@ def test_a_backflow_preventer_that_protects_nothing_in_the_model_fails(stripped)
     integrity error and never reaches a check. ``serves`` was nobody's: a tag naming no
     element schedules, prices and installs a device across a connection that is not there.
     """
-    failed = [f for f in _fails(backflow_prevention(stripped))
+    failed = [f for f in failed_findings(backflow_prevention(stripped))
               if not f.element_tags[0].startswith("FX-")]
     assert [f.element_tags[0] for f in failed] == ["PA-B-BFP-SAUNA"]
     assert "FX-B-SAUNA-NOPE" in failed[0].message
@@ -216,7 +209,7 @@ def test_a_backflow_preventer_that_protects_nothing_in_the_model_fails(stripped)
 def test_an_arrestor_is_required_per_supply_not_per_appliance(stripped):
     """The washer slams both solenoids shut; arresting only the cold leaves the hot to
     hammer, and a check that counted devices against appliances would call that done."""
-    failed = [f for f in _fails(water_hammer_arrestor(stripped))
+    failed = [f for f in failed_findings(water_hammer_arrestor(stripped))
               if "FX-M-LAUNDRY" in f.element_tags]
     assert len(failed) == 1
     assert "hot supply" in failed[0].message
@@ -224,7 +217,7 @@ def test_an_arrestor_is_required_per_supply_not_per_appliance(stripped):
 
 @pytest.mark.slow
 def test_the_dishwasher_is_a_quick_closing_valve_too(stripped):
-    failed = [f.element_tags[0] for f in _fails(water_hammer_arrestor(stripped))]
+    failed = [f.element_tags[0] for f in failed_findings(water_hammer_arrestor(stripped))]
     assert sorted(failed) == ["APPL-M-DW", "FX-M-LAUNDRY"]  # each once, and nothing else
 
 
@@ -252,7 +245,7 @@ def test_the_checks_are_unknown_on_a_plan_with_no_supply_runs(catlin_plan, catli
 def test_a_wall_hydrant_is_exempt_from_bury_depth_and_a_yard_hydrant_is_not(
         catlin_plan, catlin_model):
     findings = hydrant_freeze_depth(_context(catlin_plan, catlin_model))
-    assert not _fails(findings), [f.message for f in _fails(findings)]
+    assert not failed_findings(findings), [f.message for f in failed_findings(findings)]
     by_hydrant: dict[str, list[str]] = {}
     for finding in findings:
         by_hydrant.setdefault(finding.element_tags[0], []).append(finding.message)
@@ -271,7 +264,7 @@ def test_a_wall_hydrant_is_exempt_from_bury_depth_and_a_yard_hydrant_is_not(
 def test_removing_the_seal_drops_a_wall_hydrant_back_onto_the_bury_rule(stripped):
     """The PENETRATION_SEAL is the *declaration* that a hydrant is envelope-protected.
     Without it the check has no way to know, and correctly falls back to asking for 72"."""
-    failed = _fails(hydrant_freeze_depth(stripped))
+    failed = failed_findings(hydrant_freeze_depth(stripped))
     porch = [f.message for f in failed if "FX-M-PORCH-HYD" in f.element_tags]
     assert any('under the 72"' in message for message in porch), porch
     # The yard hydrant fails for its own missing vacuum breaker; the sealed one still passes.
@@ -284,7 +277,7 @@ def test_an_uninsulated_barrel_is_an_advisory_failure(stripped):
     from typehaus.findings import Severity
 
     findings = exterior_hydrant_protection(stripped)
-    failed = _fails(findings)
+    failed = failed_findings(findings)
     assert [f.element_tags[0] for f in failed] == ["FX-S-BALCONY-HYD"]
     assert failed[0].severity is Severity.WARN
     assert "thermal bridge" in failed[0].message
@@ -341,7 +334,7 @@ def test_a_restated_copper_rule_grades_the_trunks_under_concrete(catlin_prefs):
     findings = pipe_material_preference(
         _context(plan, _resolved(plan), _copper_prefs(catlin_prefs)))
     assert findings, "the rule is stated; the check must grade something"
-    assert {f.element_tags[0] for f in _fails(findings)} == {"PR-B-CW-PEX"}
+    assert {f.element_tags[0] for f in failed_findings(findings)} == {"PR-B-CW-PEX"}
     assert {f.element_tags[0] for f in findings} == {"PR-B-CW-PEX", "PR-B-CW-CU"}
 
 
@@ -354,7 +347,7 @@ def test_the_rule_re_derives_from_what_is_overhead_not_from_a_tag_list(catlin_pr
                       _trunk("TSTPM00002", "PR-B-CW-NEW2", 24))
     findings = pipe_material_preference(
         _context(plan, _resolved(plan), _copper_prefs(catlin_prefs)))
-    assert "PR-B-CW-NEW2" in [f.element_tags[0] for f in _fails(findings)]
+    assert "PR-B-CW-NEW2" in [f.element_tags[0] for f in failed_findings(findings)]
     assert "PR-B-CW-NEW" not in {f.element_tags[0] for f in findings}
 
 
@@ -384,14 +377,14 @@ def test_a_lavatory_supply_needs_its_own_valve(catlin_plan, catlin_model):
 
     ctx = _context(catlin_plan, catlin_model)
     passing = fixture_control_valve(ctx)
-    assert not _fails(passing), [f.message for f in _fails(passing)]
+    assert not failed_findings(passing), [f.message for f in failed_findings(passing)]
     assert not any("FX-B-BATH-WC" in f.element_tags for f in passing)  # rule 4: exempt
     # A capped stub teed past the kitchen stop does not hide the trunk's end at the sink.
     assert ("FX-M-KITCH-SINK", "PA-M-KITCH-STOP-CW") in {f.element_tags for f in passing}
     saved = list(catlin_model.pipe_accessories)
     try:
         catlin_model.pipe_accessories[:] = [a for a in saved if a.tag != "PA-B-LAV-TERMINAL-CW"]
-        failing = _fails(fixture_control_valve(ctx))
+        failing = failed_findings(fixture_control_valve(ctx))
     finally:
         catlin_model.pipe_accessories[:] = saved
     assert [f.element_tags[0] for f in failing] == ["FX-B-BATH-LAV"]
@@ -424,4 +417,4 @@ def test_the_rule_finds_the_basement_by_its_depth_not_its_tag(catlin_prefs):
     object.__setattr__(next(s for s in plan.storeys if s.tag == "basement"), "tag", "cellar")
     model.pipe_runs[:] = [replace(r, storey="cellar") for r in model.pipe_runs]
     findings = pipe_material_preference(_context(plan, model, _copper_prefs(catlin_prefs)))
-    assert [f.element_tags[0] for f in _fails(findings)] == ["PR-B-CW-PEX"]
+    assert [f.element_tags[0] for f in failed_findings(findings)] == ["PR-B-CW-PEX"]

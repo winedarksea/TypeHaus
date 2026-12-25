@@ -4,7 +4,6 @@ from __future__ import annotations
 
 import re
 from dataclasses import replace
-from pathlib import Path
 
 import pytest
 
@@ -21,14 +20,6 @@ from typehaus.emit.draw.foundationplan import build_foundation_plan
 from typehaus.emit.draw.scene import Leader, Polyline, Text
 
 pytestmark = pytest.mark.slow
-
-
-@pytest.fixture(scope="module")
-def starter_model(starter_dir: Path):
-    from typehaus.resolve import resolve
-    from typehaus.source import load_plan
-
-    return resolve(load_plan(starter_dir).plan)[0]
 
 
 def _texts(scene) -> list[str]:

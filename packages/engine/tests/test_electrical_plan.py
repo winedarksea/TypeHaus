@@ -8,18 +8,7 @@ import pytest
 
 from typehaus.emit.draw.electricalplan import build_electrical_plan, has_electrical_content
 from typehaus.emit.draw.scene import Symbol
-from typehaus.resolve import resolve
 from typehaus.resolve.placeables import placed_xy
-from typehaus.source import load_plan
-
-
-@pytest.fixture(scope="module")
-def starter_model(starter_dir: Path):
-    result = load_plan(starter_dir)
-    model, findings = resolve(result.plan)
-    errors = [f for f in findings if f.severity.value == "error"]
-    assert not errors, errors
-    return model
 
 
 def test_starter_models_a_minimal_electrical_package_on_every_storey(starter_model):

@@ -21,7 +21,7 @@ changed.** catlin is on the catlin truss — flat horizontal girts, ``truss_girt
 ``test_truss_girt_geometry.py`` — so there is no longer a Swinburne wall in the house to
 measure. The frame is not gone and is deliberately not gone: it is one assembly swap away
 (``EXT_2X6_SWINBURNE``), and a revert path nothing exercises is a revert path that
-does not work. ``conftest.swinburne_model`` is a two-wall L built on that very tuple, so
+does not work. ``_retired_fixtures.swinburne_model`` is a two-wall L built on that very tuple, so
 every assertion below still tests the real retired assembly rather than a copy of it.
 
 The catlin-sized count floors came down with the fixture — 700 measured laps became a

@@ -11,7 +11,6 @@ from __future__ import annotations
 
 import math
 import struct
-from pathlib import Path
 from typing import NamedTuple
 
 import pytest
@@ -216,13 +215,6 @@ def _frame_width_m(opening, available_height_m: float) -> float:
 
 
 # --- fixtures --------------------------------------------------------------------------
-
-@pytest.fixture(scope="module")
-def starter_model(starter_dir: Path):
-    result = load_plan(starter_dir)
-    model, _findings = resolve(result.plan)
-    return model
-
 
 @pytest.fixture(scope="module")
 def box_model(tmp_path_factory):

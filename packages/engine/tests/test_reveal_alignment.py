@@ -13,7 +13,8 @@ from __future__ import annotations
 
 import uuid
 
-from typehaus.checks import run_from_model
+from _helpers import one_finding
+
 from typehaus.findings import Result
 from typehaus.model import (
     Assembly, Building, Door, DoorType, Layer, LayerFunction, Library, Material, Node,
@@ -21,7 +22,6 @@ from typehaus.model import (
 )
 from typehaus.model.opening_size import OpeningSize
 from typehaus.model.refs import from_node
-from typehaus.resolve import resolve
 
 _CHECK_ID = "integrity.reveal_concentric"
 
@@ -83,11 +83,7 @@ def _plan(*, reveal_at=_DOOR_AT, backer_door: bool = True, veneer: bool = True,
 
 
 def _finding(**kwargs):
-    model, resolve_findings = resolve(_plan(**kwargs))
-    matched = [f for f in run_from_model(model, resolve_findings, only=_CHECK_ID).findings
-               if f.check_id == _CHECK_ID]
-    assert len(matched) == 1, [f.message for f in matched]
-    return matched[0]
+    return one_finding(_plan(**kwargs), _CHECK_ID)
 
 
 def test_a_reveal_centred_on_its_door_passes() -> None:

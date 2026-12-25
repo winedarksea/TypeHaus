@@ -362,7 +362,7 @@ def test_every_cast_concrete_pier_on_its_own_base_is_in_scope(piers) -> None:
 
     ``PT-SG-COL`` / ``PT-SG-FCOL`` left on 2026-09-22 with the 17'-0" court: both decks span
     wall to wall and there is no centre support line. Their oracle rows live on in
-    conftest's ``catlin_retired_columns``.
+    ``_retired_fixtures.retired_columns``.
     """
     assert set(piers) == {*_CORNER_PIERS, *_ENTRY_PIERS}
     assert not {"PT-SG-COL", "PT-SG-FCOL"} & set(piers)
@@ -404,19 +404,19 @@ def test_a_pad_borne_pier_gets_no_engineered_bearing_record(results, piers) -> N
         assert f"spread_footing/{tag}" not in results
     assert not [item for item in results if item.startswith("spread_footing/")], (
         "catlin has a belled pier again — restore a positive control here, and check whether "
-        "conftest's `catlin_retired_bells` should now read it off the house")
+        "`_retired_fixtures.retired_bells` should now read it off the house")
     assert piers, "every pier stopped being a pier — the fixture has drifted"
 
 
 @pytest.mark.parametrize("tag", sorted(_ORACLE))
-def test_the_load_path_reproduces_the_note(tag, catlin_retired_columns) -> None:
+def test_the_load_path_reproduces_the_note(tag, retired_columns) -> None:
     """§2's table, term by term. Two errors can cancel inside a d/c ratio.
 
-    On conftest's rebuilt columns since 2026-09-22: the tributary is the note's input, so
+    On the rebuilt columns since 2026-09-22: the tributary is the note's input, so
     what is checked is ``_Pier``'s D / L / P_u arithmetic against the note's own table.
     """
     want = _ORACLE[tag]
-    pier = catlin_retired_columns[tag]
+    pier = retired_columns[tag]
     assert pier.tributary_ft2 == pytest.approx(want["tributary_ft2"], abs=0.02)
     assert pier.dead_lb == pytest.approx(want["dead_lb"], abs=3.0)
     assert pier.live_lb == pytest.approx(want["live_lb"], abs=2.0)
@@ -433,7 +433,7 @@ def test_no_deck_borne_pillar_is_left_handing_a_share_to_nobody(catlin_plan, pie
     support line, so no catlin post stands on a ``FloorSystem`` any more and no pier carries
     a pillar's dead load. What is kept is the promise's other half: nothing in the court
     names a floor as its bearing, so there is no share to lose. The retired columns' own
-    48.33 ft2 pillar share is in ``catlin_retired_columns`` (note §2).
+    48.33 ft2 pillar share is in ``retired_columns`` (note §2).
     """
     from typehaus.model import FloorSystem, Post
 
@@ -446,20 +446,20 @@ def test_no_deck_borne_pillar_is_left_handing_a_share_to_nobody(catlin_plan, pie
         assert piers[tag].carried_dead_lb == 0.0, tag
 
 
-def test_the_bell_is_read_as_a_circle_not_the_resolved_square(catlin_retired_bells) -> None:
+def test_the_bell_is_read_as_a_circle_not_the_resolved_square(retired_bells) -> None:
     """§3a — the calculation disagrees with the resolved solid ON PURPOSE.
 
     `resolve/envelope.py` draws a post-hosted footing as a SQUARE of side `width`, and
     `params/sunken_garden.py` calls that same number a bell DIAMETER. Taking the square
     credits 27% more bearing area than exists, in the unconservative direction.
 
-    ** RUNS ON conftest's RECONSTRUCTED BELLS SINCE 2026-09-14 ** — catlin draws no
+    ** RUNS ON the RECONSTRUCTED BELLS SINCE 2026-09-14 ** — catlin draws no
     post-hosted footing solid any more, so the "and the resolved solid really is the bigger
     square" half cannot be re-read off ``catlin_model``; the square is computed from the same
     ``width`` the resolver would have taken. The disagreement itself is still live code in
     ``pier_basis``, which is what is asserted.
     """
-    _ctx, piers = catlin_retired_bells
+    _ctx, piers = retired_bells
     # One diameter on both since 2026-09-10, so this now reads as two identical rows. Keep
     # both: the point is that the CIRCLE is taken, and a single row could be satisfied by a
     # square of some other bell.
@@ -473,11 +473,11 @@ def test_the_bell_is_read_as_a_circle_not_the_resolved_square(catlin_retired_bel
 
 
 @pytest.fixture(scope="module")
-def records(catlin_retired_bells):
-    """``spread_footing`` on the two bells conftest puts back. See ``catlin_retired_bells``."""
+def records(retired_bells):
+    """``spread_footing`` on the two bells ``_retired_fixtures`` puts back. See ``retired_bells``."""
     from typehaus.engineering.spread_footing import _one
 
-    ctx, piers = catlin_retired_bells
+    ctx, piers = retired_bells
     return {tag: _one(ctx, pier) for tag, pier in piers.items()}
 
 
@@ -489,7 +489,7 @@ def test_bearing_checks_out_on_the_sites_own_soil(tag, records) -> None:
     augered to frost depth to bear on undisturbed soil and carry a 7" LEVELLING course;
     reading the stone's number off that would be a sixth of a section's worth of credit.
 
-    ** ON conftest's RECONSTRUCTED BELLS SINCE 2026-09-14 ** — both piers stand on pads now
+    ** ON the RECONSTRUCTED BELLS SINCE 2026-09-14 ** — both piers stand on pads now
     and mint no ``spread_footing`` record at all, which is what the test above asserts. The
     bearing derivation is unchanged and still the only one the engine has for a bell.
     """
@@ -503,19 +503,19 @@ def test_bearing_checks_out_on_the_sites_own_soil(tag, records) -> None:
 
 
 @pytest.fixture(scope="module")
-def retired_posts(catlin_retired_columns):
+def retired_posts(retired_columns):
     """``deck_post`` on the two columns conftest rebuilds from the note (retired 2026-09-22)."""
     from typehaus.engineering.deck_post import _one
 
-    return {f"deck_post/{tag}": _one(pier) for tag, pier in catlin_retired_columns.items()}
+    return {f"deck_post/{tag}": _one(pier) for tag, pier in retired_columns.items()}
 
 
 @pytest.mark.parametrize("tag", sorted(_ORACLE))
 def test_the_cage_reproduces_the_hand_worked_design(tag, retired_posts,
-                                                    catlin_retired_columns) -> None:
+                                                    retired_columns) -> None:
     """§4c and §4d — the cage the house authored, and the capacity it buys."""
     want = _ORACLE[tag]
-    assert catlin_retired_columns[tag].vertical_reinforcement == want["cage"]
+    assert retired_columns[tag].vertical_reinforcement == want["cage"]
 
     record = retired_posts[f"deck_post/{tag}"]
     assert record.status is Status.OK, record.summary
@@ -686,14 +686,14 @@ def test_parse_cage(spec, expected) -> None:
     assert (cage.count, cage.bar, cage.tie_bar, cage.tie_spacing_in) == expected
 
 
-def test_both_piers_are_columns_and_not_pedestals(catlin_retired_columns) -> None:
+def test_both_piers_are_columns_and_not_pedestals(retired_columns) -> None:
     """The ratio that decides which ACI chapter applies. A pedestal may be plain; a column
     may not, and that single fact is the whole reason the records above are INCOMPLETE."""
     from typehaus.engineering.deck_post import PEDESTAL_HEIGHT_RATIO
 
     assert PEDESTAL_HEIGHT_RATIO == 3.0
     for tag in _ORACLE:
-        pier = catlin_retired_columns[tag]
+        pier = retired_columns[tag]
         ratio = pier.height_in / pier.diameter_in
         assert ratio == pytest.approx(_ORACLE[tag]["h_over_d"], abs=0.05)
         assert ratio > PEDESTAL_HEIGHT_RATIO
@@ -1618,10 +1618,10 @@ def test_thinning_the_pad_under_a_fixed_column_stales_its_seal(piers) -> None:
 
 
 def test_a_weaker_bell_mix_stales_its_seal_while_bearing_governs(
-        catlin_retired_bells, records, monkeypatch) -> None:
+        retired_bells, records, monkeypatch) -> None:
     from typehaus.engineering import fingerprint, spread_footing
 
-    ctx, piers = catlin_retired_bells
+    ctx, piers = retired_bells
     sealed = records["PT-SG-COL"]
     mix = spread_footing._footing_fc(ctx, piers["PT-SG-COL"])
     monkeypatch.setattr(spread_footing, "_footing_fc", lambda *_a: 0.7 * mix)

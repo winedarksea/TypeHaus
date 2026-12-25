@@ -14,10 +14,10 @@ from datetime import date
 from pathlib import Path
 
 import pytest
+from _helpers import work_item
 
 
 from typehaus.checks.jurisdiction import InspectionSpec, JurisdictionProfile
-from typehaus.cli.prices import ZERO
 from typehaus.schedule.graph import find_cycles
 from typehaus.schedule.inspection_state import (
     Attempt,
@@ -32,7 +32,6 @@ from typehaus.schedule.rules import validate
 from typehaus.schedule.site_ops import SiteOpError, StaleRevision, apply_ops, site_revision
 from typehaus.schedule.timing import visit_dates
 from typehaus.takeoff.task_state import Calendar, TasksState, load_tasks
-from typehaus.takeoff.tasks import WorkItem
 from typehaus.takeoff.visit_state import (
     Checkpoint,
     VisitConstraint,
@@ -79,13 +78,6 @@ PROFILE = JurisdictionProfile(
 )
 
 
-def _item(trade, storey="building", rows=(("concrete", "footing"),),
-          tags=("FT-B-E2",), depends_on=()):
-    return WorkItem(id=f"id/{trade}/{storey}", slug=f"task/{trade}/{storey}", trade=trade,
-                    storey=storey, cost_code="", rows=tuple(rows),
-                    element_tags=tuple(tags), estimate=ZERO, depends_on=tuple(depends_on))
-
-
 def _board(items, visits=None, entries=None, tasks=None):
     return make_ready(
         _Model(), items,
@@ -102,7 +94,7 @@ def test_a_later_gate_on_the_same_trade_is_dropped_rather_than_deadlocking() -> 
     backfill inspection, which waits on the walls, which wait on the footings, which wait on
     excavation. The derivation terminated; the board was dead.
     """
-    board = _board([_item("earth"), _item("framing")])
+    board = _board([work_item("earth"), work_item("framing")])
     earth = board.visit("task/earth/building")
     assert earth.depends_on == ("insp/erosion",)
     assert ("earth", "insp/backfill") in board.dropped_gates
@@ -117,7 +109,7 @@ def test_a_late_visit_drops_out_of_package_level_expansion() -> None:
         "task/concrete/building/flatwork": VisitEntry(label="Apron",
                                                       blocks_successors=False),
     }
-    board = _board([_item("concrete"), _item("framing", depends_on=("task/concrete/building",))],
+    board = _board([work_item("concrete"), work_item("framing", depends_on=("task/concrete/building",))],
                    visits=visits)
     depends = board.visit("task/framing/building").depends_on
     assert "task/concrete/building/footings" in depends
@@ -129,7 +121,7 @@ def test_a_hand_authored_cycle_is_reported_by_name() -> None:
                   depends_on=("task/concrete/building/b",)),
               "task/concrete/building/b": VisitEntry(
                   depends_on=("task/concrete/building/a",))}
-    board = _board([_item("concrete")], visits=visits)
+    board = _board([work_item("concrete")], visits=visits)
     assert board.errors, "a loop is an error, not a silently dropped edge"
     assert "task/concrete/building/a" in board.errors[0]
     assert "task/concrete/building/b" in board.errors[0]
@@ -137,7 +129,7 @@ def test_a_hand_authored_cycle_is_reported_by_name() -> None:
 
 
 def test_a_standalone_visit_needs_no_package() -> None:
-    board = _board([_item("concrete")],
+    board = _board([work_item("concrete")],
                    visits={"site/building-permit": VisitEntry(
                        label="Permit", trade="earth", milestone="preconstruction")})
     visit = board.visit("site/building-permit")
@@ -157,7 +149,7 @@ def test_the_pour_checkpoint_is_unreleased_until_its_inspection_passes() -> None
     visits = _checkpointed()
     visits["task/concrete/building/walls"] = VisitEntry(
         depends_on=("task/concrete/building/footings#pour",))
-    board = _board([_item("concrete")], visits=visits)
+    board = _board([work_item("concrete")], visits=visits)
     walls = board.readiness["task/concrete/building/walls"]
     assert [c.label for c in walls.blockers] \
         == ["task/concrete/building/footings#pour done"]
@@ -187,7 +179,7 @@ def test_a_partial_pass_releases_only_the_approved_tags() -> None:
                   element_tags=("FT-B-*",), depends_on=("insp/footing",)),
               "task/concrete/building/court": VisitEntry(
                   element_tags=("FT-SG-*",), depends_on=("insp/footing",))}
-    item = _item("concrete", tags=("FT-B-E2", "FT-SG-W1"))
+    item = work_item("concrete", tags=("FT-B-E2", "FT-SG-W1"))
     board = _board([item], visits=visits, entries=entries)
     assert not board.readiness["task/concrete/building/house"].blockers
     assert board.readiness["task/concrete/building/court"].blockers
@@ -206,7 +198,7 @@ def test_a_second_instance_carries_its_own_booking() -> None:
     entries = {"footing": InspectionEntry(scheduled="2027-05-05"),
                "footing/court": InspectionEntry(scope=("FT-SG-*",),
                                                 scheduled="2027-06-02")}
-    board = _board([_item("concrete")], entries=entries)
+    board = _board([work_item("concrete")], entries=entries)
     ids = [record.id for record in board.inspections]
     assert "footing" in ids and "footing/court" in ids
     court = board.inspection("footing/court")
@@ -224,7 +216,7 @@ def test_a_bare_id_dependency_means_every_instance(tmp_path: Path) -> None:
     entries = {"footing": InspectionEntry(attempts=(Attempt("2027-05-05", "pass"),)),
                "footing/court": InspectionEntry(scope=("FT-SG-*",))}
     visits = {"task/concrete/building/walls": VisitEntry(depends_on=("insp/footing",))}
-    board = _board([_item("concrete")], visits=visits, entries=entries)
+    board = _board([work_item("concrete")], visits=visits, entries=entries)
     # One instance passed and the other has not, so the wall visit stays blocked.
     assert board.readiness["task/concrete/building/walls"].blockers
 
@@ -286,7 +278,7 @@ def test_done_under_an_open_hold_records_an_exception(tmp_path: Path) -> None:
 def test_validate_reports_a_verified_visit_with_an_unresolved_inspection() -> None:
     visits = {"task/concrete/building/walls": VisitEntry(
         status="verified", depends_on=("insp/footing",))}
-    board = _board([_item("concrete")], visits=visits)
+    board = _board([work_item("concrete")], visits=visits)
     errors, _warnings = validate(board, None)
     assert any("verified while insp/footing" in line for line in errors)
 
@@ -294,19 +286,19 @@ def test_validate_reports_a_verified_visit_with_an_unresolved_inspection() -> No
 def test_validate_reports_two_visits_claiming_one_bom_row() -> None:
     visits = {"task/concrete/building/a": VisitEntry(rows=("concrete:footing",)),
               "task/concrete/building/b": VisitEntry(rows=("concrete:footing",))}
-    board = _board([_item("concrete")], visits=visits)
+    board = _board([work_item("concrete")], visits=visits)
     errors, _warnings = validate(board, None)
     assert any("counts it once per visit" in line for line in errors)
     # Both saying so out loud is the way to keep a deliberate overlap.
     shared = {slug: VisitEntry(rows=("concrete:footing",), shared_rows=True)
               for slug in visits}
-    board = _board([_item("concrete")], visits=shared)
+    board = _board([work_item("concrete")], visits=shared)
     errors, _warnings = validate(board, None)
     assert not errors
 
 
 def test_a_rowless_visit_takes_what_its_siblings_leave() -> None:
-    item = _item("concrete", rows=(("concrete", "footing"), ("concrete", "slab")))
+    item = work_item("concrete", rows=(("concrete", "footing"), ("concrete", "slab")))
     visits = {"task/concrete/building/footings": VisitEntry(rows=("concrete:footing",)),
               "task/concrete/building/rest": VisitEntry()}
     board = _board([item], visits=visits)
@@ -333,7 +325,7 @@ def test_suggested_dates_respect_dependencies_and_cures() -> None:
             duration_days=1, depends_on=("task/concrete/building/footings",)),
     }
     tasks = TasksState(visits=VisitsState(entries=visits))
-    board = _board([_item("concrete")], tasks=tasks)
+    board = _board([work_item("concrete")], tasks=tasks)
     dates = visit_dates(board, tasks, today=date(2027, 5, 3))   # a Monday
     footings = dates["task/concrete/building/footings"]
     assert footings.suggested_start == "2027-05-03"
@@ -346,7 +338,7 @@ def test_suggested_dates_respect_dependencies_and_cures() -> None:
 def test_a_visit_with_no_duration_reports_needs_confirmation() -> None:
     visits = {"task/concrete/building/footings": VisitEntry()}
     tasks = TasksState(visits=VisitsState(entries=visits))
-    board = _board([_item("concrete")], tasks=tasks)
+    board = _board([work_item("concrete")], tasks=tasks)
     record = visit_dates(board, tasks, today=date(2027, 5, 3))[
         "task/concrete/building/footings"]
     assert record.needs_confirmation
@@ -363,7 +355,7 @@ def test_a_slipped_predecessor_threatens_a_booking_but_never_moves_it() -> None:
             booked=Booking(date="2027-05-06")),
     }
     tasks = TasksState(visits=VisitsState(entries=visits))
-    board = _board([_item("concrete")], tasks=tasks)
+    board = _board([work_item("concrete")], tasks=tasks)
     walls = visit_dates(board, tasks, today=date(2027, 5, 3))["task/concrete/building/walls"]
     assert walls.booked == "2027-05-06", "the engine does not rebook a concrete truck"
     assert walls.threatened_by_days and walls.threatened_by_days > 0
@@ -373,7 +365,7 @@ def test_the_house_calendar_is_what_a_working_day_means() -> None:
     calendar = Calendar(workdays=(0, 1, 2, 3), holidays=("2027-05-04",))
     tasks = TasksState(visits=VisitsState(entries={
         "task/concrete/building/footings": VisitEntry(duration_days=2)}), calendar=calendar)
-    board = _board([_item("concrete")], tasks=tasks)
+    board = _board([work_item("concrete")], tasks=tasks)
     record = visit_dates(board, tasks, today=date(2027, 5, 3))[
         "task/concrete/building/footings"]
     # Monday is worked, Tuesday the 4th is a holiday, so day two is Wednesday.
@@ -411,7 +403,7 @@ def test_an_expired_locate_blocks_its_visit_again() -> None:
     """The one hold on this board that can close on its own after it opened."""
     hold = VisitConstraint(label="locate", kind="locate", start="2020-01-02",
                            cleared="2020-01-06")
-    board = _board([_item("earth")],
+    board = _board([work_item("earth")],
                    visits={"site/dig": VisitEntry(trade="earth", constraints=(hold,))})
     blockers = board.readiness["site/dig"].blockers
     assert blockers and "expired" in blockers[0].derived

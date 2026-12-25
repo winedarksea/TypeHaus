@@ -251,14 +251,6 @@ def test_a_section_bubble_and_its_detail_link_to_each_other(catlin_model_ro, cat
         assert x0 <= a < c <= x1 and y0 <= b < d <= y1, link
 
 
-@pytest.fixture(scope="module")
-def starter_model(starter_dir):
-    from typehaus.resolve import resolve
-    from typehaus.source import load_plan
-
-    return resolve(load_plan(starter_dir).plan)[0]
-
-
 #: G is G-0xx only: a shackle's model number is G-209.
 _CITED = re.compile(r"\b(?:G-0\d\d|[CSAPME]-\d{3})(?:\.\d+)*\b")
 

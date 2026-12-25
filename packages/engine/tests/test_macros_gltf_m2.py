@@ -14,6 +14,7 @@ from pathlib import Path
 from types import SimpleNamespace
 
 import pytest
+from _helpers import serve
 
 from typehaus.emit.gltf import emit_glb, emit_gltf_dict
 from typehaus.model.elements import RoughOpening
@@ -22,7 +23,6 @@ from typehaus.quantities import ft, inch
 from typehaus.model.remap import ReferenceRemap, registered_ref_fields, remap_ops_for
 from typehaus.resolve import resolve
 from typehaus.source import load_plan, macros
-from _helpers import copy_house
 
 
 @pytest.fixture
@@ -33,19 +33,9 @@ def plan(starter_dir: Path):
 
 
 @pytest.fixture
-def house(tmp_path: Path, starter_dir: Path) -> Path:
-    dst = tmp_path / "starter"
-    copy_house(starter_dir, dst)
-    return dst
-
-
-@pytest.fixture
-def client(house: Path):
-    fastapi_testclient = pytest.importorskip("fastapi.testclient")
-    from typehaus.server.app import create_app
-
-    with fastapi_testclient.TestClient(create_app(house)) as c:
-        yield c, house
+def client(starter_copy: Path):
+    with serve(starter_copy) as c:
+        yield c, starter_copy
 
 
 # --- wall-draw ---------------------------------------------------------------

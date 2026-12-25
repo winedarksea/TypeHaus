@@ -22,13 +22,8 @@ _HEADS = 1  # WIN-B-SAUNA; the starter's vinyl takes J heads (``opening_kit``) s
 _HOST = "WIN-B-SAUNA"
 
 
-@pytest.fixture(scope="module")
-def starter_model(catlin_model_ro):
-    return catlin_model_ro
-
-
-def test_every_starter_head_is_flashed_strip_closed_and_graded(starter_model):
-    model = starter_model
+def test_every_starter_head_is_flashed_strip_closed_and_graded(catlin_model_ro):
+    model = catlin_model_ro
     heads = {s.host_ref for s in model.solids if s.product == DRIP_HEAD_PRODUCT}
     assert len(heads) == _HEADS
     assert heads <= {s.host_ref for s in model.solids if s.product == STRIP_PRODUCT
@@ -58,8 +53,8 @@ def _lowered(solid, dz):
     ("no strip-in", "not lapped under the WRB"),
     ("short", "does not run past the casing"),
 ])
-def test_drip_head_grade_fails(starter_model, case, needle):
-    model = copy(starter_model)
+def test_drip_head_grade_fails(catlin_model_ro, case, needle):
+    model = copy(catlin_model_ro)
     host = _HOST
     if case == "no strip":
         model.solids = [s for s in model.solids

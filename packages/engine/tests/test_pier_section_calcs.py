@@ -94,10 +94,10 @@ _ROOT_FC = math.sqrt(5000.0)
 
 
 @pytest.fixture(scope="module")
-def records(catlin_retired_bells):
+def records(retired_bells):
     from typehaus.engineering.spread_footing import _one
 
-    ctx, piers = catlin_retired_bells
+    ctx, piers = retired_bells
     return {tag: _one(ctx, pier) for tag, pier in piers.items()}
 
 
@@ -149,7 +149,7 @@ def test_one_way_shear_reproduces_the_note(records) -> None:
 
 
 def test_a_degenerate_one_way_section_is_published_and_not_omitted(
-        catlin_retired_bells) -> None:
+        retired_bells) -> None:
     """A state that vanishes when its geometry degenerates is indistinguishable from one
     nobody wrote, which is precisely the failure an engineering register exists to prevent.
 
@@ -165,7 +165,7 @@ def test_a_degenerate_one_way_section_is_published_and_not_omitted(
 
     from typehaus.engineering.spread_footing import _section_states
 
-    ctx, piers = catlin_retired_bells
+    ctx, piers = retired_bells
     pier = piers["PT-SG-COL"]
     assert pier.footing_width_in == 36.0, "the reconstructed bell is 36\"; this narrows a copy"
     narrow = dataclasses.replace(pier, footing_width_in=30.0)

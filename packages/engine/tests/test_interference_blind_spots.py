@@ -12,6 +12,8 @@ from __future__ import annotations
 
 from types import SimpleNamespace
 
+from _helpers import failed_findings
+
 from typehaus.checks.structural.interference import member_interference
 from typehaus.checks.structural.masonry_interference import member_in_masonry
 from typehaus.checks.structural.post_base_interference import post_base_interference
@@ -39,10 +41,6 @@ def _ctx(members=(), solids=(), walls=(), elements=(), library=None):
     return SimpleNamespace(model=model, preferences=_PREFS, plan=plan)
 
 
-def _fails(findings):
-    return [f for f in findings if f.result is Result.FAIL]
-
-
 # --------------------------------------------------------------- 1. the rafter seat
 def _rafter(bottom_at_outer_face: float) -> FramedMember:
     """A 2x10 rafter at 3:12 running +x, its underside at ``bottom_at_outer_face`` over
@@ -63,13 +61,13 @@ def _plate(top: float, parent: str = "W-1") -> FramedMember:
 def test_a_true_birdsmouth_seat_is_not_a_clash():
     """A 1.17" notch over the plate, underside above the plate's underside: a seat."""
     ctx = _ctx(members=[_rafter(2.40 - 1.17 * IN), _plate(2.40)])
-    assert not _fails(member_interference(ctx))
+    assert not failed_findings(member_interference(ctx))
 
 
 def test_a_plate_inside_the_rafter_fails_with_its_citation():
     """The attic-partition case: the plate stands inside the rafter's depth, not under it."""
     ctx = _ctx(members=[_rafter(2.40 - 1.17 * IN), _plate(2.52)])
-    [finding] = _fails(member_interference(ctx))
+    [finding] = failed_findings(member_interference(ctx))
     assert finding.code_ref == "IRC R802.7.1; NDS 4.4.3"
     assert "inside the rafter" in finding.message
     assert finding.element_tags[:2] == ("RF-1", "W-1")
@@ -87,8 +85,8 @@ def _stud_under_rafter(poke_in: float):
 
 def test_the_seat_is_capped_at_a_quarter_of_the_rafter_depth():
     """2" into a 9 1/4" rafter is a seat (limit 2.31"); 3" is not."""
-    assert not _fails(member_interference(_stud_under_rafter(2.0)))
-    [finding] = _fails(member_interference(_stud_under_rafter(3.0)))
+    assert not failed_findings(member_interference(_stud_under_rafter(2.0)))
+    [finding] = failed_findings(member_interference(_stud_under_rafter(3.0)))
     assert "exceeds 1/4" in finding.message
 
 
@@ -101,12 +99,12 @@ def _ridge_and_plate(plate_p0, plate_p1):
 
 
 def test_a_ridge_pocketed_in_a_gable_wall_is_cleared():
-    assert not _fails(member_interference(_ridge_and_plate((2.95, -1.0), (2.95, 1.0))))
+    assert not failed_findings(member_interference(_ridge_and_plate((2.95, -1.0), (2.95, 1.0))))
 
 
 def test_a_ridge_sunk_into_a_partition_under_it_fails():
     """Runs ALONG the wall: no end in it, so no pocket and no seat."""
-    [finding] = _fails(member_interference(_ridge_and_plate((0.5, 0.0), (2.5, 0.0))))
+    [finding] = failed_findings(member_interference(_ridge_and_plate((0.5, 0.0), (2.5, 0.0))))
     assert "no end pocketed" in finding.message
 
 
@@ -128,12 +126,12 @@ def _gable(plate_top_offset: float):
 
 def test_a_gable_end_rafter_on_its_raked_plate_is_the_gable_convention():
     """Plate raked to the rafter's own deck plane: the end rafter bearing on the gable."""
-    assert not _fails(member_interference(_gable(0.0)))
+    assert not failed_findings(member_interference(_gable(0.0)))
 
 
 def test_a_gable_plate_raked_off_the_deck_plane_still_fails():
     """The same pair with the plate 3" down inside the rafter is not the convention."""
-    assert _fails(member_interference(_gable(-3.0 * IN)))
+    assert failed_findings(member_interference(_gable(-3.0 * IN)))
 
 
 # ------------------------------------------------------ 2. framing in masonry/concrete
@@ -167,7 +165,7 @@ def _joist(x0, x1, z0=1.0, category="joist"):
 def test_a_joist_through_a_brick_wythe_fails():
     """The porch-joist defect: framing run through a masonry layer."""
     ctx = _ctx(members=[_joist(-1.0, 1.0)], walls=[_wythe()], library=_LIBRARY)
-    [finding] = _fails(member_in_masonry(ctx))
+    [finding] = failed_findings(member_in_masonry(ctx))
     assert finding.element_tags[:2] == ("FS-1", "W-BRICK")
     assert "brick (WYTHE)" in finding.message
 
@@ -182,7 +180,7 @@ def test_a_ledger_on_the_wall_face_and_a_joist_bearing_on_top_pass():
     ctx = _ctx(members=[ledger, bearing, _joist(_HALF, 1.0)], walls=[_wythe()],
                library=_LIBRARY)
     findings = member_in_masonry(ctx)
-    assert not _fails(findings)
+    assert not failed_findings(findings)
     assert [f.result for f in findings] == [Result.PASS]
 
 
@@ -198,7 +196,7 @@ def test_a_lintel_the_wythe_is_bedded_on_passes():
     lintel = ResolvedSolid(uid="BM-L", tag="BM-L", storey="S", category="beam",
                            outline=[(-0.02, -1.0), (0.02, -1.0), (0.02, 1.0), (-0.02, 1.0)],
                            z0_m=1.2, z1_m=1.2 + 3.5 * IN)
-    assert not _fails(member_in_masonry(_ctx(solids=[lintel], walls=[wall],
+    assert not failed_findings(member_in_masonry(_ctx(solids=[lintel], walls=[wall],
                                              library=_LIBRARY)))
 
 
@@ -208,9 +206,9 @@ def test_a_beam_pocket_is_cleared_only_when_the_beam_names_the_wall():
     named = Beam(uid="BM1AAAAAAA", tag="BM-1", start_node="A", end_node="B",
                  bearing_refs=("W-BRICK",))
     unnamed = Beam(uid="BM1AAAAAAA", tag="BM-1", start_node="A", end_node="B")
-    assert not _fails(member_in_masonry(_ctx(solids=[beam], walls=[wall], elements=[named],
+    assert not failed_findings(member_in_masonry(_ctx(solids=[beam], walls=[wall], elements=[named],
                                              library=_LIBRARY)))
-    assert _fails(member_in_masonry(_ctx(solids=[beam], walls=[wall], elements=[unnamed],
+    assert failed_findings(member_in_masonry(_ctx(solids=[beam], walls=[wall], elements=[unnamed],
                                          library=_LIBRARY)))
 
 
@@ -238,14 +236,14 @@ def _post_base_ctx(beam_x0: float):
 def test_a_beam_end_in_the_post_base_standoff_fails():
     """The PT-BW-W/-GW condition: the seat beam's end sits on the pier top inside the
     footprint of the post the ABU stands."""
-    [finding] = _fails(post_base_interference(_post_base_ctx(-0.02)))
+    [finding] = failed_findings(post_base_interference(_post_base_ctx(-0.02)))
     assert finding.element_tags == ("BM-SEAT", "CN-BASE", "PT-C")
     assert "1.18\" standoff" in finding.message
 
 
 def test_a_beam_stopped_at_the_post_face_passes():
     findings = post_base_interference(_post_base_ctx(0.08))
-    assert not _fails(findings)
+    assert not failed_findings(findings)
     assert [f.result for f in findings] == [Result.PASS]
 
 
@@ -264,10 +262,10 @@ def test_catlin_has_no_framing_in_concrete(catlin_ctx):
     width (``_stringer_offsets``). W-B-S2-FR/-S3-FR's open-end studs sit flush inside their
     plates, and the fireplace lintel, the backing blocks at concrete tees and every pier are
     cleared."""
-    assert _fails(member_in_masonry(catlin_ctx)) == []
+    assert failed_findings(member_in_masonry(catlin_ctx)) == []
 
 
 def test_catlin_has_no_post_base_clash(catlin_ctx):
     """PT-BW-W/-GW's seat beams stopped at the column's east face (2026-09-23); they used to
     run under the 6x6 inside the ABU66SS's 1 3/16" standoff."""
-    assert _fails(post_base_interference(catlin_ctx)) == []
+    assert failed_findings(post_base_interference(catlin_ctx)) == []
