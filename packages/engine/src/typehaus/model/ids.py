@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import hashlib
 import secrets
 import uuid
 
@@ -13,6 +14,16 @@ _UID_LEN = 10
 def new_uid() -> str:
     """A fresh 10-char Crockford-base32 uid. Minted once, retained in source forever."""
     return "".join(secrets.choice(_CROCKFORD) for _ in range(_UID_LEN))
+
+
+def derived_uid(key: str) -> str:
+    """The uid of a loop-generated element (``params``, where ``haus fmt`` mints nothing).
+
+    Deterministic in ``key``, which must be unique in the house and never change: the GlobalId
+    follows it. Never re-derive a uid that already exists.
+    """
+    digest = int.from_bytes(hashlib.sha256(key.encode()).digest(), "big")
+    return "".join(_CROCKFORD[(digest >> (5 * i)) & 31] for i in range(_UID_LEN))
 
 
 def derive_guid(project_uuid: uuid.UUID, uid: str) -> str:

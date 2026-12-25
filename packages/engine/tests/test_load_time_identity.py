@@ -79,3 +79,12 @@ def test_the_checks_tier_rule_still_mirrors_the_loader(catlin_plan) -> None:
 
     uids = [el.uid for el in catlin_plan.all_elements() if el.uid]
     assert len(uids) == len(set(uids))
+
+
+def test_derived_uid_is_stable_and_shaped_like_a_minted_one():
+    from typehaus.model.ids import _CROCKFORD, derived_uid
+
+    uid = derived_uid("solar/W/3")
+    assert uid == derived_uid("solar/W/3") != derived_uid("solar/W/4")
+    assert len(uid) == 10 and set(uid) <= set(_CROCKFORD)
+    assert uid == "607HBV8CJV"
