@@ -102,6 +102,9 @@ class Material(HausModel):
     # A wood structural panel (OSB, plywood, APA Rated Siding): sheathing that supports the
     # WSP bracing method (``resolve/braced_walls.py``). A house-local panel states it too.
     structural_panel: bool = False
+    # Bought as a 4x8 sheet: a ``panel`` member of it is ripped and ordered by the sheet
+    # (``takeoff/sheet_rips.py``). Coil, foam and sticks wear ``panel`` too and stay lineal.
+    sheet_stock: bool = False
     # A *coating* rather than a covering: a sealer, stain or paint that adds no measurable
     # thickness to what it is applied over. It still bills — by coverage area, with no waste
     # allowance — but it has no plane of its own, so the renderers must not draw one for it.
@@ -310,8 +313,8 @@ class Material(HausModel):
     # Extra materials ordered over the same floor area. The installed height above already
     # includes these layers; this tuple exists only for the priced takeoff.
     floor_companion_refs: tuple[str, ...] = ()
-    # Project-specific waste allowance for a finish whose cut pattern differs from the
-    # generic tag defaults. None uses the takeoff's default schedule.
+    # Ordering waste as a fraction of the net floor area; None is ``takeoff/finishes.py``'s
+    # default for goods cut to a room. A coating measured by coverage rate says 0.
     floor_waste_fraction: float | None = None
     # A floating floor (click-lock plank): it must not be pinned, so fixed casework with a
     # ``toe_kick_depth`` stands on the subfloor and the covering runs under its kick only

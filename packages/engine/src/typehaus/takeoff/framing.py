@@ -230,6 +230,7 @@ def framing_takeoff(model: ResolvedModel) -> list[dict[str, object]]:
     wear_members = {(m.parent_uid, m.child_key)
                     for m in (*separate_stair_wear_members(model),
                               *cast_stair_members(model))}
+    materials = {material.tag: material for material in model.plan.library.materials}
     cuts: dict[tuple[str, str, str], list[float]] = defaultdict(list)
     # Continuous support is a property of the member; ordering is a property of the group. A
     # group orders as spliceable only when EVERY member in it is — one member that spans,
@@ -253,7 +254,7 @@ def framing_takeoff(model: ResolvedModel) -> list[dict[str, object]]:
             continue  # ships inside a kit billed as hardware (a pocket frame's split studs)
         if member.category == "membrane":
             continue  # the eave strip-in: membrane by area, billed in takeoff/envelope
-        if rip_stock(member.profile, member.material) is not None:
+        if rip_stock(member.profile, materials.get(member.material)) is not None:
             # A plywood rip is ordered by the SHEET (``takeoff/sheet_rips``) and bills in
             # ``sheet_goods``. Leaving it here as well would order the same wood twice, once
             # as sheets and once as 8-ft sticks of a profile no yard stocks.

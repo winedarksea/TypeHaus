@@ -5,6 +5,7 @@ import pytest
 from shapely.geometry import box
 
 from typehaus.emit.draw.detail_layers import _tidy
+from typehaus.library import ALL_MATERIALS
 from typehaus.model.assembly import FramingSpec
 from typehaus.model.enums import LayerFunction
 from typehaus.quantities import inch
@@ -25,9 +26,11 @@ def test_strip_stands_three_and_a_half_tall_in_a_half_inch_band():
     assembly.layers[0].function = LayerFunction.FURRING
     members, findings = frame_wall_furring(plan, wall, [])
     assert not findings and members
+    plywood = next(m for m in ALL_MATERIALS if m.tag == "struct-1-plywood")
     for member in members:
+        assert member.material == plywood.tag
         assert member.z1_m - member.z0_m == pytest.approx(inch(3.5).meters)
-        assert rip_stock(member.profile, member.material).width_in == 3.5
+        assert rip_stock(member.profile, plywood).width_in == 3.5
 
 
 def test_ceiling_strips_lay_their_wide_face_on_the_ceiling():

@@ -894,7 +894,7 @@ def _with_sheet_tax(adjustments: Adjustments,
 WASTE_IN_QUANTITY = {
     "framing": "takeoff/framing.py::_order_length_ft (stock-length rounding)",
     "sheet_goods": "takeoff/sheet_goods.py + takeoff/glazing.py (`sheets` ceiling)",
-    "floor_finishes": "takeoff/finishes.py::_WASTE",
+    "floor_finishes": "takeoff/finishes.py::floor_waste (Material.floor_waste_fraction)",
     "wood_surfaces": "takeoff/wood_surfaces.py::_WASTE",
     "shelving": "takeoff/shelving.py::_WASTE",
     "reinforcement": "resolve/rebar (cut length = placed + laps + hooks, by counted piece)",

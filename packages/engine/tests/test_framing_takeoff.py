@@ -59,6 +59,10 @@ def _girt_returns(model) -> list:
     return [ext.member for ext in model.wall_skin_extensions if ext.function == "furring"]
 
 
+def _ripped(model, profile, material):
+    return rip_stock(profile, model.plan.library.material(material or ""))
+
+
 def test_framing_takeoff_reconciles_and_groups(catlin_model) -> None:
     members = [*catlin_model.all_members(), *_girt_returns(catlin_model)]
     assert members  # the catlin model frames thousands of members
@@ -73,7 +77,7 @@ def test_framing_takeoff_reconciles_and_groups(catlin_model) -> None:
     # The one family this table does NOT bill: a panel member cut from a sheet good, which
     # is ordered by the SHEET in `sheet_goods` (→ takeoff/sheet_rips.py). Billing it here as
     # well would order the plywood twice. Everything else still reconciles piece for piece.
-    ripped = [m for m in members if rip_stock(m.profile, m.material) is not None]
+    ripped = [m for m in members if _ripped(catlin_model, m.profile, m.material) is not None]
     assert ripped, "catlin has plywood bucks and web stiffeners; this should not be empty"
     # And the other family it does not bill: a stair whose walking surface is not lumber.
     # A finish tread is ordered by the PIECE (`separate_stair_wear_members`); a CAST one
@@ -96,14 +100,14 @@ def test_framing_takeoff_reconciles_and_groups(catlin_model) -> None:
     # Plus the framed ceiling linings, derived for the order only (→ takeoff/ceiling_framing).
     # A plywood strip lining bills as a rip, not here.
     ceiling = [m for m in ceiling_lining_members(catlin_model)
-               if rip_stock(m.profile, m.material) is None]
+               if _ripped(catlin_model, m.profile, m.material) is None]
     assert ceiling, "catlin frames the sauna, plant-room and ESS ceilings; this should not be empty"
     # Plus a ceiling hatch's two end blocks (→ resolve/attic_accesses.py).
     blocks = sum(len(a.block_lengths_m) for a in catlin_model.attic_accesses)
     assert sum(int(row["pieces"]) for row in rows) == (
         len(members) - len(ripped) - len(not_lumber) - len(straps) - len(hardware) - len(kit)
         - len(membrane) - len(skirts) + len(ceiling) + blocks)
-    assert not any(rip_stock(str(row["profile"]), row["material"]) for row in rows)
+    assert not any(_ripped(catlin_model, str(row["profile"]), row["material"]) for row in rows)
 
     for row in rows:
         # Sticks, not pieces: short cuts nest several to a stock length, so a group's bucket
@@ -345,7 +349,7 @@ def test_bill_of_materials_carries_every_section(catlin_model) -> None:
     # cast treads that replaced them are the same case (→ the same subtraction in
     # `test_framing_takeoff_reconciles_and_groups`).
     members = [*catlin_model.all_members(), *_girt_returns(catlin_model)]
-    ripped = sum(1 for m in members if rip_stock(m.profile, m.material) is not None)
+    ripped = sum(1 for m in members if _ripped(catlin_model, m.profile, m.material) is not None)
     not_lumber = sum(1 for m in members if m.category in {"tread", "winder", "landing", "riser"}
                      and m.material in _NOT_LUMBER)
     assert not_lumber, "catlin has treads that are not lumber; this should not be zero"
@@ -355,7 +359,7 @@ def test_bill_of_materials_carries_every_section(catlin_model) -> None:
     membrane = sum(1 for m in members if m.category == "membrane")
     skirts = sum(1 for m in members if m.category in ("stair_skirt", "stair_soffit"))
     ceiling = sum(1 for m in ceiling_lining_members(catlin_model)
-                  if rip_stock(m.profile, m.material) is None)
+                  if _ripped(catlin_model, m.profile, m.material) is None)
     blocks = sum(len(a.block_lengths_m) for a in catlin_model.attic_accesses)
     assert sum(int(row["pieces"]) for row in bom["framing"]) == (
         len(members) - ripped - not_lumber - straps - hardware - kit - membrane - skirts

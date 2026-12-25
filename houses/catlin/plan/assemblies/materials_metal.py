@@ -373,11 +373,9 @@ MATERIALS_METAL = [
     # `vinyl-sheet` — were authored here first and promoted to `library/materials/`
     # (CONTRIBUTING §Promotion flow): none of them carries a project
     # coordinate, an owner choice or a house-specific dimension, all three are ordinary
-    # catalog products with stable tags, and `takeoff/finishes.py::_WASTE` (engine code)
-    # names `vinyl-sheet` — an engine table may not depend on a material only one house
-    # defines. They arrive through `ALL_MATERIALS` above. See notes/plant_room.md for
-    # why the panel deliberately carries no permeance and the membrane carries a
-    # specification value.
+    # catalog products with stable tags. They arrive through `ALL_MATERIALS` above. See
+    # notes/plant_room.md for why the panel deliberately carries no permeance and the membrane
+    # carries a specification value.
     # White (whitewashed / white-fired) face brick laid with a grey mortar joint. Same clay
     # unit and R-value as the red brick; only the finish differs, and `finish` names the
     # recipe explicitly so no renderer has to infer "white" from the tag spelling.
