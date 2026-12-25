@@ -29,6 +29,7 @@ from typehaus.emit.draw.floor_sheet.walls import (
 )
 from typehaus.emit.draw.lineweights import LIGHT, PROFILE, REFERENCE
 from typehaus.emit.draw.open_items import OpenItem, open_items_table
+from typehaus.emit.draw.place import drawn_place
 from typehaus.emit.draw.plan_enlarged_items import Item, group_items
 from typehaus.emit.draw.plan_enlarged_strings import (
     bodies,
@@ -294,9 +295,10 @@ def _table(c: Canvas, model, items: list[Item], rooms) -> None:
 
 
 def _notes(model, rooms) -> list[str]:
+    place = drawn_place(model)
     zones = dict.fromkeys(
         f"{zone.purpose[:1].upper()}{zone.purpose[1:]}" + (
-            f": {zone.source.replace('centreline', 'centerline')}"
+            f": {place.cite(zone.source).replace('centreline', 'centerline')}"
             if any(ch.isdigit() for ch in zone.source or "") else "")
         for _o, zone in _required_zones(model, rooms))
     out = ["Dimensions run to finished wall faces, and from the center of each drain or basin. "

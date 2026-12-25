@@ -19,9 +19,9 @@ from __future__ import annotations
 from typehaus.analysis import _layer_rsi
 from typehaus.checks.building_science.glaser import layer_permeance_perms, vapor_retarder_class
 from typehaus.checks.code.residential._common import _fail, _na, _pass, _unknown
-from typehaus.checks.code.unvented_roof import CLIMATE_ZONE, NEIGHBOURING_ZONE
 from typehaus.checks.registry import CheckContext, Tier, check
 from typehaus.findings import Finding
+from typehaus.jurisdictions import PrescriptiveEnvelope
 from typehaus.jurisdictions.books import MINNESOTA
 from typehaus.model.enums import ControlLayer, LayerFunction
 from typehaus.quantities import rsi
@@ -39,7 +39,7 @@ TABLE_R702_7_1_CI: dict[str, tuple[float, float]] = {
 _FOAM_MAX_PERMS = 1.5
 
 
-def _ci_credit(assembly, library, zone: str) -> tuple[str, str]:
+def _ci_credit(assembly, library, zone: str, north_zone: str) -> tuple[str, str]:
     """(``met`` | ``short`` | ``unread``, what was read) for Table R702.7.1's ci row."""
     layers = list(assembly.layers)
     stud_at = next((i for i, layer in enumerate(layers)
@@ -73,13 +73,13 @@ def _ci_credit(assembly, library, zone: str) -> tuple[str, str]:
         if perms <= _FOAM_MAX_PERMS:
             foam_r = max(foam_r, mat.r_per_inch * inches)
     got, what = (ci_r, "ci") if ci_r >= foam_r else (foam_r, "cavity spray foam")
-    north = TABLE_R702_7_1_CI.get(NEIGHBOURING_ZONE, (0.0, 0.0))[member == "2x6"]
-    said = (f"R-{got:.3g} {what} over {member} vs R-{need:g} (zone {zone}; "
-            f"zone {NEIGHBOURING_ZONE} R-{north:g})")
+    north = TABLE_R702_7_1_CI.get(north_zone)
+    said = (f"R-{got:.3g} {what} over {member} vs R-{need:g} (zone {zone}"
+            + (f"; zone {north_zone} R-{north[member == '2x6']:g})" if north else ")"))
     return ("met" if got + 1e-6 >= need else "short"), said
 
 
-def retarder_verdict(assembly, library, zone: str = CLIMATE_ZONE) -> tuple[str, str]:
+def retarder_verdict(assembly, library, climate: PrescriptiveEnvelope) -> tuple[str, str]:
     """(``pass`` | ``fail`` | ``unknown``, what the warm side carries) for one frame wall.
 
     A layer with no permeance only adds resistance, so the walk passes over it: a Class I or
@@ -108,7 +108,8 @@ def retarder_verdict(assembly, library, zone: str = CLIMATE_ZONE) -> tuple[str, 
         if not rank[0]:
             return "pass", said
         film = (layer, perms, "unspecified Class II")  # at least the Class III film
-    state, ci = _ci_credit(assembly, library, zone) if film else ("short", "")
+    state, ci = (_ci_credit(assembly, library, climate.zone, climate.neighbour_zone) if film
+                 else ("short", ""))
     if state == "met":
         return "pass", f"{film[2]} {film[0].name} ({film[0].material_ref}), {ci} (R702.7.1)"
     if unknown is not None:
@@ -125,6 +126,8 @@ def retarder_verdict(assembly, library, zone: str = CLIMATE_ZONE) -> tuple[str, 
 def mn_vapor_retarder(ctx: CheckContext) -> list[Finding]:
     """Every above-grade frame envelope wall carries a specified Class I/II layer, or Class III
     with Table R702.7.1's continuous insulation."""
+    if ctx.profile.climate is None:
+        return [_unknown(_CID, "this place states no climate zone", (), _CODE)]
     geometry = envelope_geometry(ctx.model)
     tags = sorted({w.assembly for w in ctx.model.walls
                    if not w.is_foundation and geometry.is_envelope_wall(w)})
@@ -136,7 +139,7 @@ def mn_vapor_retarder(ctx: CheckContext) -> list[Finding]:
             continue
         if not any(layer.framing is not None for layer in assembly.layers):
             continue
-        verdict, said = retarder_verdict(assembly, ctx.plan.library)
+        verdict, said = retarder_verdict(assembly, ctx.plan.library, ctx.profile.climate)
         if verdict == "pass":
             out.append(_pass(_CID, f"{tag}: {said} on the interior side", _CODE))
         elif verdict == "fail":

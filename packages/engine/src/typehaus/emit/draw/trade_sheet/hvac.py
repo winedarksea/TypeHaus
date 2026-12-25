@@ -16,6 +16,7 @@ from typehaus.emit.draw.hvacplan import (
     build_hvac_plan,
 )
 from typehaus.emit.draw.lineweights import LIGHT, REFERENCE
+from typehaus.emit.draw.place import drawn_place
 from typehaus.emit.draw.schedule_block import ScheduleTable
 from typehaus.emit.draw.trade_sheet import duct_draw, glyphs, marks
 from typehaus.emit.draw.trade_sheet.closeup import clusters
@@ -366,7 +367,8 @@ def _notes(plan: Plan, blocked: bool, heat: bool, words: set[str], ducts: bool) 
         if blocked else "",
         f"Electric floor heat: {heated}." if heat and heated else "",
         "The dryer is a condensing (ductless) type. It has no duct and no outside vent "
-        "(MN 1346, IMC 504.1)." if _ductless_dryer(plan) else "",
+        f"({', '.join(filter(None, (drawn_place(plan.house).rules.mechanical, 'IMC 504.1')))})."
+        if _ductless_dryer(plan) else "",
         f"Duct gauge, sealing and supports: {construction}." if construction else "",
         f"Mechanical rooms at larger scale: {enlarged}." if enlarged else "",
         f"Ventilation rates: {ventilation}." if ventilation else "",

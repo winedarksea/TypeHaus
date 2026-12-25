@@ -493,7 +493,7 @@ def _resolve_vent(model: ResolvedModel, el: VentRun, storey: str) -> list[Findin
         return [Finding(
             severity=Severity.ERROR, check_id="integrity.vent_increaser_roof",
             message=(f"vent {el.tag}'s increaser stands {gap / 0.0254:.1f}\" below the roof "
-                     "surface; MN 4714.0906 subp. 3 wants the change in diameter >= 12\" "
-                     "below the roof, inside"),
+                     "surface; the change in diameter belongs >= 12\" below the roof, "
+                     "inside"),
             element_tags=(el.tag,), result=Result.FAIL)]
     return []

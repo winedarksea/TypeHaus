@@ -197,6 +197,7 @@ def _alarm_ctx(rooms, alarms, *, building_kind="dwelling"):
                              building=lambda tag: building if tag == building.tag else None),
         model=SimpleNamespace(rooms=[], walls=[], floors=[], stairs=[], canvas_objects=[],
                               solids=[]),
+        profile=get_profile("mn-2020"),
     )
 
 

@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from typehaus.emit.draw.model_memo import memo
 from typehaus.emit.draw.open_items import OpenItem, open_cell
+from typehaus.emit.draw.place import drawn_place
 from typehaus.emit.draw.schedules.certificate_rim import rim_row
 from typehaus.emit.draw.schedules.component_words import (
     insulation_words,
@@ -50,7 +51,8 @@ def _part(model: ResolvedModel, label: str, role: str, none: str) -> Line:
     """The R-value over the most of one part of the envelope, its insulation and its place."""
     from typehaus.checks.code.mn_energy import evaluate_envelope
 
-    rows = [row for row in evaluate_envelope(model, model.plan) if row.role == role]
+    rows = [row for row in evaluate_envelope(model, model.plan, drawn_place(model).climate)
+            if row.role == role]
     if not rows:
         return label, none, "Designer" if none == _no_r() else _DESIGN
     areas = {row.component: _area(model, role, row.component) for row in rows}
@@ -59,7 +61,7 @@ def _part(model: ResolvedModel, label: str, role: str, none: str) -> Line:
         by_value[row.provided] = by_value.get(row.provided, 0.0) + areas[row.component]
     # The widest value, then the widest part built to it.
     row = max(rows, key=lambda r: (by_value[r.provided], areas[r.component]))
-    if row.verdict == "unknown":
+    if row.provided.startswith("UNKNOWN"):
         return label, _no_r(), "Designer"
     assembly = slab_words(model, row.component)[2] if role == "slab" else row.component
     made = insulation_words(model, assembly)
@@ -124,7 +126,8 @@ def _ducts(model: ResolvedModel) -> str:
 def glass_rows(model: ResolvedModel, gaps: list[OpenItem]) -> list[Line]:
     from typehaus.checks.code.mn_energy import evaluate_envelope
 
-    graded = {row.component for row in evaluate_envelope(model, model.plan)
+    climate = drawn_place(model).climate
+    graded = {row.component for row in evaluate_envelope(model, model.plan, climate)
               if row.role in ("window", "door")}
     library, rows = model.plan.library, []
     for label, name, types, own in (

@@ -9,10 +9,11 @@ from __future__ import annotations
 
 import pytest
 
-from typehaus.checks.code.mn_energy import _MAX_ACH50, air_leakage_summary
+from typehaus.checks.code.mn_energy import air_leakage_summary
 from typehaus.checks.code.residential.whole_house_ventilation import whole_house_summary
 from typehaus.checks.registry import Preferences
 from typehaus.findings import Result
+from typehaus.jurisdictions.minnesota import MN_ZONE_6
 
 
 def test_the_formula_is_minnesotas_not_ashraes(catlin_model_ro) -> None:
@@ -98,16 +99,15 @@ def test_an_unrated_unit_is_a_different_gap_from_no_unit(catlin_model_ro) -> Non
 
 
 def test_air_leakage_summary_exposes_the_target_the_sheet_has_to_print() -> None:
-    assert _MAX_ACH50 == 3.0
-    assert air_leakage_summary(Preferences(ach50=1.0)).result is Result.PASS
-    assert air_leakage_summary(Preferences(ach50=1.0)).max_ach50 == 3.0
-    assert air_leakage_summary(Preferences(ach50=4.0)).result is Result.FAIL
-    assert air_leakage_summary(Preferences()).result is Result.UNKNOWN
+    assert air_leakage_summary(Preferences(ach50=1.0), MN_ZONE_6).result is Result.PASS
+    assert air_leakage_summary(Preferences(ach50=1.0), MN_ZONE_6).max_ach50 == 3.0
+    assert air_leakage_summary(Preferences(ach50=4.0), MN_ZONE_6).result is Result.FAIL
+    assert air_leakage_summary(Preferences(), MN_ZONE_6).result is Result.UNKNOWN
 
 
 def test_a_cfm50_with_no_ach50_is_not_converted() -> None:
     """A blower-door number is a measurement. Dividing it by a volume this engine does not
     resolve would quietly turn it into an estimate."""
-    summary = air_leakage_summary(Preferences(cfm50=1200.0))
+    summary = air_leakage_summary(Preferences(cfm50=1200.0), MN_ZONE_6)
     assert summary.result is Result.UNKNOWN
     assert summary.ach50 is None and summary.cfm50 == 1200.0

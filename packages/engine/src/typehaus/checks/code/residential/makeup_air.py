@@ -31,7 +31,7 @@ from typehaus.model.enums import Service
 
 CID, CODE = "code.MN_1346_0501_makeup_air", "Minn. R. 1346.0501 Table 501.4.1"
 #: Every table value below read 2026-12-19 at https://www.revisor.mn.gov/rules/1346.0501/
-_COMBUSTION = frozenset({"natural_gas", "propane", "oil", "wood"})
+COMBUSTION = frozenset({"natural_gas", "propane", "oil", "wood"})
 _FACTOR = {"A": 0.15, "B": 0.09, "C": 0.06, "D": 0.03}
 _DRYER_CFM = 135.0
 _LARGEST = 0.80
@@ -135,7 +135,7 @@ def makeup_air(ctx: CheckContext) -> list[Finding]:
     types = {t.tag: t for t in plan.library.equipment_types}
     burners = [types[e.type_ref] for e in plan.all_elements()
                if e.element_kind == "Equipment" and e.type_ref in types
-               and types[e.type_ref].fuel in _COMBUSTION]
+               and types[e.type_ref].fuel in COMBUSTION]
     column = _column(burners)
     if column is None:
         return [unknown(CID, "a fuel-burning appliance's type states no venting category, so "

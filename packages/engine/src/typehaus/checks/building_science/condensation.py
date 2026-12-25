@@ -28,6 +28,7 @@ from typehaus.checks.building_science.glaser import (  # re-exported: card/CLI/s
     analyze_layers_monthly,
     glaser_layers,
 )
+from typehaus.checks.code.unvented_roof import climate_zone
 from typehaus.checks.registry import CheckContext, Tier, check
 from typehaus.findings import Finding, Result, Severity, not_applicable
 from typehaus.model.assembly import Assembly, Layer
@@ -395,7 +396,7 @@ def _r806_5_deferral(ctx: CheckContext, surface: EnvelopeSurface) -> Finding | N
     """
     message = r806_5_deferral_message(
         surface.layers, ctx.plan.library.resolve_assembly(surface.assembly_tag),
-        ctx.plan.library, is_roof=surface.is_roof)
+        ctx.plan.library, is_roof=surface.is_roof, zone=climate_zone(ctx.profile))
     if message is None:
         return None
     return not_applicable(CHECK_ID, message, (surface.assembly_tag,), code="R806.5")
@@ -445,4 +446,5 @@ def assess_surface(ctx: CheckContext, surface: EnvelopeSurface) -> EnvelopeVerdi
         ctx.plan.library.resolve_assembly(surface.assembly_tag), ctx.plan.library,
         site=ctx.plan.project.site, preferences=ctx.preferences, is_roof=surface.is_roof,
         interior_relative_humidity=surface.interior_relative_humidity,
+        zone=climate_zone(ctx.profile),
     )

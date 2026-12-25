@@ -5,6 +5,7 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING
 
+from typehaus.emit.draw.place import drawn_place
 from typehaus.emit.draw.schedule_block import NoteBlock, ScheduleBlock, ScheduleTable
 from typehaus.emit.draw.schedules.legend import (  # noqa: F401 — re-exported
     ABBREVIATIONS,
@@ -111,7 +112,7 @@ def _build_up_rows(model: ResolvedModel) -> tuple[tuple[str, str, str], ...]:
     from typehaus.emit.draw.section_keys import _build_up
 
     foam, rows = code_facts(model).exposed_foam, []
-    for row in evaluate_envelope(model, model.plan):
+    for row in evaluate_envelope(model, model.plan, drawn_place(model).climate):
         if row.role in ("window", "door", "slab"):
             continue
         ref, roof = row.component, row.role == "roof"

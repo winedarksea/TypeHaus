@@ -625,8 +625,10 @@ def _band_width(outline) -> float:
 def test_raised_garden_is_not_part_of_the_thermal_envelope(catlin_model) -> None:
     """A landscape retaining wall has no prescriptive R-value; it encloses no space."""
     from typehaus.checks.code.mn_energy import evaluate_envelope
+    from typehaus.jurisdictions.minnesota import MN_ZONE_6
 
-    components = {row.component for row in evaluate_envelope(catlin_model, catlin_model.plan)}
+    components = {row.component for row in
+                  evaluate_envelope(catlin_model, catlin_model.plan, MN_ZONE_6)}
     assert "RETAINING_BLOCK_12" not in components
     # The sunken garden's own cast section stays out too.
     assert "SUNKEN_GARDEN_WALL" not in components

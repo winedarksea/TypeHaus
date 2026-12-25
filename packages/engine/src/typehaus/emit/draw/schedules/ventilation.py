@@ -1,4 +1,5 @@
-"""G-005: the energy certificate (``certificate``), whole-house and bath ventilation, block load.
+"""G-005, a state's form (``JurisdictionProfile.forms``): the energy certificate
+(``certificate``), whole-house and bath ventilation, block load.
 
 Rates come from ``whole_house_ventilation.whole_house_summary``, the function the check grades.
 """
@@ -6,10 +7,12 @@ Rates come from ``whole_house_ventilation.whole_house_summary``, the function th
 from __future__ import annotations
 
 import re
+from collections.abc import Iterable
 from typing import TYPE_CHECKING
 
 from typehaus.emit.draw.model_memo import memo
 from typehaus.emit.draw.open_items import OpenItem, item_ref, open_cell, open_items_table
+from typehaus.emit.draw.place import drawn_place
 from typehaus.emit.draw.schedule_block import NoteBlock, ScheduleBlock, ScheduleTable
 from typehaus.emit.draw.schedules.certificate import certificate
 from typehaus.emit.draw.schedules.component_words import equipment_name, join_words
@@ -33,38 +36,44 @@ def ventilation_blocks(model: ResolvedModel,
     from typehaus.checks.code.residential.whole_house_ventilation import whole_house_summary
     from typehaus.preferences import Preferences
 
+    place = drawn_place(model)
     prefs = preferences if preferences is not None else Preferences()
     vent = memo(model, "whole-house ventilation",
                 lambda: whole_house_summary(model, model.plan))
-    posted, gaps = certificate(model, vent, air_leakage_summary(prefs))
+    posted, gaps = certificate(model, vent, air_leakage_summary(prefs, place.climate))
     blocks: list[ScheduleBlock] = [
         posted,
         ScheduleTable("WHOLE-HOUSE VENTILATION — MN 1322 R403.5", ("ITEM", "VALUE", "BASIS"),
                       _whole_house_rows(model, vent)),
-        ScheduleTable("BATHROOM EXHAUST — IRC R303.3, IMC TABLE 403.3.1.1",
-                      ("ROOM", "PROVIDED", "RESULT"),
-                      _local_exhaust_rows(model, prefs),
-                      notes=("Required: 20 cfm running all the time, or 50 cfm on a switch, or a "
-                             "window that opens.",)),
-        *_light_table(model, prefs, vent),
-        *_block_load_tables(model, prefs),
+        *air_and_load_tables(model, prefs, vent),
     ]
-    table = open_items_table(model, _open_items(model, vent, prefs, gaps))
+    if vent is None:
+        gaps.append(OpenItem("Whole-house ventilation: no heated floor area is stated, so no "
+                             "rate is given.", "Designer", key=VENTILATION))
+    elif vent.provided_cfm is None:
+        gaps.append(OpenItem("Whole-house ventilation: no rated ventilator is chosen.",
+                             "Designer", key=VENTILATION))
+    table = open_items_table(model, air_and_load_items(model, prefs, gaps))
     return [*blocks, table] if table is not None else blocks
 
 
-def _open_items(model: ResolvedModel, vent, prefs: Preferences,
-                gaps: list[OpenItem]) -> list[OpenItem]:
+def air_and_load_tables(model: ResolvedModel, prefs: Preferences,
+                        vent=None) -> list[ScheduleBlock]:
+    """What any place's set prints: bath exhaust, rooms lit by exception, the block load."""
+    return [ScheduleTable("BATHROOM EXHAUST — IRC R303.3, IMC TABLE 403.3.1.1",
+                          ("ROOM", "PROVIDED", "RESULT"),
+                          _local_exhaust_rows(model, prefs),
+                          notes=("Required: 20 cfm running all the time, or 50 cfm on a switch, "
+                                 "or a window that opens.",)),
+            *_light_table(model, prefs, vent), *_block_load_tables(model, prefs)]
+
+
+def air_and_load_items(model: ResolvedModel, prefs: Preferences,
+                       gaps: Iterable[OpenItem] = ()) -> list[OpenItem]:
     items = [OpenItem("Room-by-room heating and cooling loads, equipment selection and duct design "
               "(ACCA Manuals J, S and D) are not in this set. The block load here does not "
               "replace them. The mechanical permit needs them.",
                       "Mechanical contractor", key=MANUAL_J), *gaps]
-    if vent is None:
-        items.append(OpenItem("Whole-house ventilation: no heated floor area is stated, so no "
-                              "rate is given.", "Designer", key=VENTILATION))
-    elif vent.provided_cfm is None:
-        items.append(OpenItem("Whole-house ventilation: no rated ventilator is chosen.",
-                              "Designer", key=VENTILATION))
     if unknown := [room for room, _rate, result in _local_exhaust_rows(model, prefs)
                    if result == open_cell(BATH_EXHAUST)]:
         items.append(OpenItem(f"Bathroom exhaust, {join_words(r.lower() for r in unknown)}: the "
@@ -204,12 +213,11 @@ def _light_table(model: ResolvedModel, prefs: Preferences, vent) -> list[Schedul
     from typehaus.checks.code.residential.ventilation import excepted_rooms
     from typehaus.checks.registry import CheckContext, run_scope
     from typehaus.emit.draw.plan_labels import room_name
-    from typehaus.preferences import resolve_profile
 
     def excepted() -> tuple:
         with run_scope():
             return prefs, excepted_rooms(CheckContext(
-                plan=model.plan, model=model, preferences=prefs, profile=resolve_profile(prefs)))
+                plan=model.plan, model=model, preferences=prefs, profile=drawn_place(model)))
 
     # ``prefs`` is kept beside the rooms so its id stays its own.
     rooms = memo(model, ("excepted rooms", id(prefs)), excepted)[1]
@@ -245,10 +253,9 @@ def _local_exhaust_rows(model: ResolvedModel, prefs: Preferences) -> list[tuple[
     )
     from typehaus.checks.registry import CheckContext
     from typehaus.emit.draw.plan_labels import room_name
-    from typehaus.preferences import resolve_profile
 
     ctx = CheckContext(plan=model.plan, model=model, preferences=prefs,
-                       profile=resolve_profile(prefs))
+                       profile=drawn_place(model))
     results = {"pass": "Meets", "fail": "DOES NOT MEET", "unknown": open_cell(BATH_EXHAUST)}
     rows: list[tuple[str, ...]] = []
     for finding in bathroom_exhaust(ctx):

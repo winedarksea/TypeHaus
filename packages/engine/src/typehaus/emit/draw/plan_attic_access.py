@@ -10,6 +10,7 @@ from __future__ import annotations
 from typehaus.emit.draw._shared import PLAN_RESERVATION_SCALE
 from typehaus.emit.draw._shared import to_in as _in
 from typehaus.emit.draw.lineweights import LIGHT
+from typehaus.emit.draw.place import drawn_place
 from typehaus.emit.draw.plan_labels import _block_box, line_pitch_m
 from typehaus.emit.draw.scene import Polyline, SceneBuilder, Text
 from typehaus.emit.draw.typography import TAG_PT, inches_fraction
@@ -66,5 +67,7 @@ def hatch_note(model: ResolvedModel, records) -> str:
         said[text] = said.get(text, 0) + 1
     if not said:
         return ""
+    climate = drawn_place(model).climate
+    code = climate.code if climate is not None else ""
     return (f"Attic hatch{'es' if sum(said.values()) > 1 else ''}: {'; '.join(said)} "
-            f"(IRC R807.1{'; MN 1322 R402.2.4' if energy else ''}).")
+            f"(IRC R807.1{f'; {code} R402.2.4' if energy and code else ''}).")

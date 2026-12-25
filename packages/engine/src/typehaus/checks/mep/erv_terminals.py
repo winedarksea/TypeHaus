@@ -246,6 +246,7 @@ def erv_outdoor_terminals(ctx: CheckContext) -> list[Finding]:
                   if d.system == DuctSystem.EXHAUST.value and _ends_outdoors(ctx, d)]
     vents, dryers = _plumbing_vent_terminals(ctx), _dryer_terminations(ctx)
 
+    height_rule = ctx.profile.rules.intake_height or None
     for intake in intakes:
         neighbours = _enclosing_walls(ctx, intake.storey)
         # An outdoor-air run is authored from its hood inward, so the hood is vertex 0.
@@ -294,7 +295,7 @@ def erv_outdoor_terminals(ctx: CheckContext) -> list[Finding]:
         if ground is None:
             out.append(unknown(cid, f"the site states no grade, so {intake.tag}'s hood "
                                     "height above it cannot be graded", (intake.tag,),
-                               code="MN 1322 R403.5.11"))
+                               code=height_rule))
             continue
         above_ft = (hood[2] - ground.z_at(hood[0], hood[1])) / 0.3048
         if above_ft < _HOOD_ABOVE_GRADE_FT - 1e-6:
@@ -303,12 +304,12 @@ def erv_outdoor_terminals(ctx: CheckContext) -> list[Finding]:
                      f"{_HOOD_ABOVE_GRADE_FT * 12:.0f}\" is the cold-climate rule of thumb "
                      "for clearing drifted snow, and a blocked intake stops the whole "
                      "balanced system",
-                (intake.tag,), code="MN 1322 R403.5.11",
+                (intake.tag,), code=height_rule,
                 fix="raise the hood to the storey above, or carry the run to a gable"))
         else:
             out.append(passed(
                 cid, f"{intake.tag}'s intake hood sits {above_ft * 12:.0f}\" above grade "
-                     f"(>= {_HOOD_ABOVE_GRADE_FT * 12:.0f}\")", (), code="MN 1322 R403.5.11"))
+                     f"(>= {_HOOD_ABOVE_GRADE_FT * 12:.0f}\")", (), code=height_rule))
     out.extend(exhaust_opening_clearances(ctx, discharges, _outdoor_end))
     return out
 

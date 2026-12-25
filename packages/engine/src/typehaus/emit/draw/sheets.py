@@ -36,6 +36,7 @@ from typehaus.emit.draw.open_item_sources import open_item_register, register_si
 from typehaus.emit.draw.paper import ARCH_D, composed_paper
 from typehaus.emit.draw.pdf_navigation import report_dead_references
 from typehaus.emit.draw.pdf_reduce import reduce_pdf
+from typehaus.emit.draw.place import CERTIFICATE_VIEW
 from typehaus.emit.draw.plan_series import PlanSet
 from typehaus.emit.draw.print_report import built_scene, collect_issues, on_sheet, worst_first
 from typehaus.emit.draw.save_sheet import save_sheet
@@ -165,7 +166,7 @@ def _index(model: ResolvedModel, preferences: Preferences | None,
     chosen = resolve_set_name(sets, details)
     printed = [spec for sheet in every
                if (spec := kept(sheet, chosen, preferences)) is not None]
-    index = index_of(printed, every)
+    index = replace(index_of(printed, every), place=profile)
     with set_view_index(index), set_paper(paper):
         permit = {view.id for sheet in every
                   if (spec := kept(sheet, PERMIT_SET, preferences)) is not None
@@ -259,9 +260,10 @@ def _general_sheets(model: ResolvedModel, profile: JurisdictionProfile | None,
                     pages=lambda: page_count(symbols_legend_tables(model), paper)),
         table_sheet("general.energy", "Energy compliance summary",
                     partial(energy_blocks, preferences=preferences)),
-        # Its own sheet: the MN Energy Code certificate is posted at the panel and read there.
-        table_sheet("general.ventilation", "Ventilation and energy certificate",
-                    partial(ventilation_blocks, preferences=preferences)),
+        # Its own sheet: the certificate is posted at the panel and read there.
+        *([table_sheet(CERTIFICATE_VIEW, "Ventilation and energy certificate",
+                       partial(ventilation_blocks, preferences=preferences))]
+          if profile is None or CERTIFICATE_VIEW in profile.forms else []),
         table_sheet(OPEN_ITEMS, REGISTER_TITLE, register_blocks),
         drawing_sheet(DEFAULT_SHEETS["site.plan"], "Site plan", "site.plan",
                       site_sheet, north_arrow=True),

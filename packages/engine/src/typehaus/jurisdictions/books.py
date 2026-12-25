@@ -18,13 +18,13 @@ MINNESOTA = "mn-2020"
 #: Needs no adopted book: geometry, engineering, the house's own standards.
 ANY = ""
 
-#: Each book in a reader's words.
+#: Each book in a reader's words, for a place that does not adopt it.
 TITLES: dict[str, str] = {
     IRC: "the 2018 IRC",
     IMC: "the 2018 IMC and IFGC",
     UPC: "the 2018 UPC",
     NEC: "the 2026 NEC",
     IECC: "the 2012 IECC, residential chapters",
-    MINNESOTA: "Minnesota's own rules and amendments",
+    MINNESOTA: "another state's own rules",
 }
 MODEL_BOOKS: tuple[str, ...] = (IRC, IMC, UPC, NEC, IECC)

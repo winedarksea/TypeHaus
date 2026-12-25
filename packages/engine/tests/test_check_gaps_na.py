@@ -11,6 +11,7 @@ from types import SimpleNamespace as NS
 import pytest
 
 from typehaus.findings import Result
+from typehaus.jurisdictions.minnesota import MN_2020, MN_ZONE_6
 from typehaus.model.enums import Occupancy, Service
 
 
@@ -31,7 +32,7 @@ def _model(plan, **fields):
 
 def _ctx(plan=None, **model_fields):
     plan = plan or _plan()
-    return NS(plan=plan, model=_model(plan, **model_fields),
+    return NS(plan=plan, model=_model(plan, **model_fields), profile=MN_2020,
               preferences=NS(mep=NS(max_drain_offset_slope_in_per_ft=12.0,
                                     max_drain_offset_fall_in=18.0)))
 
@@ -179,7 +180,7 @@ def test_energy_table_grades_only_placed_openings(monkeypatch):
 
     def verdicts(*type_refs):
         ctx = _ctx(plan, openings=[NS(type_ref=ref) for ref in type_refs])
-        ctx.profile = NS(climate=mn_energy.MN_ZONE_6)
+        ctx.profile = NS(climate=MN_ZONE_6)
         return {f.element_tags: f.result for f in mn_energy.energy_prescriptive(ctx)}
 
     assert verdicts("WT-GOOD") == {("WT-GOOD",): Result.PASS}

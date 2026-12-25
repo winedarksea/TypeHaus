@@ -167,8 +167,7 @@ ALL_DUCT_PRODUCT_TYPES = (
         roughness_m=0.0000914, bend_equivalent_length=inch(59) if side == 10 else None,
         name=f"Rectangular galvanized sheet-metal duct, largest side to {side}in, {gauge} ga",
         max_side=inch(side), gauge=gauge, thickness=inch(thickness),
-        source=("IRC 2018 Table M1601.1.1 (= IMC 2018 Table 603.4, Minn. R. 1346), "
-                "1/2 in. w.g. static "
+        source=("IRC 2018 Table M1601.1.1 (= IMC 2018 Table 603.4), 1/2 in. w.g. static "
                 f"column: {thickness} in. minimum galvanized for a largest side to {side} in.; "
                 f"{gauge} ga is the stock sheet that meets it"),
     ) for side, gauge, thickness in ((10, 30, 0.013), (12, 28, 0.016), (18, 26, 0.019),
