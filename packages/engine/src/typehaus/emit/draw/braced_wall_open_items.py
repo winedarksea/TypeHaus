@@ -30,14 +30,18 @@ def braced_wall_open_items(model: ResolvedModel, storey: str,
         names = (f"{', '.join(bare)} on the {floor}",)
         items.append(OpenItem(_NO_PANEL.format(*names), "Designer", row=BRACING, names=names,
                               whole=_NO_PANEL))
-    unsized: dict[str, list[str]] = {}
+    unsized: dict[tuple[str, str], list[str]] = {}
     for s in graded:
         if s.evaluation.required_ft is None:
-            unsized.setdefault("; ".join(s.evaluation.gaps), []).append(s.mark)
-    for gaps, marks in unsized.items():
+            said = ("the required length is not determined", "; ".join(s.evaluation.gaps))
+        elif s.evaluation.seismic:
+            said = ("the required length shown is for wind alone", s.evaluation.seismic)
+        else:
+            continue
+        unsized.setdefault(said, []).append(s.mark)
+    for (told, gaps), marks in unsized.items():
         items.append(OpenItem(f"Braced wall line{'s' if len(marks) > 1 else ''} "
-                              f"{', '.join(marks)} on the {floor}: the required length is not "
-                              f"determined. {gaps}.", "Designer"))
+                              f"{', '.join(marks)} on the {floor}: {told}. {gaps}.", "Designer"))
     for tag in model.plan.level_of(storey):
         for panel in resolved_braced_wall_panels(model, tag)[1]:
             items.append(OpenItem(f"Braced wall panel {panel.tag} {panel.reason}.",

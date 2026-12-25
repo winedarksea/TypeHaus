@@ -64,9 +64,13 @@ from typehaus.resolve.braced_walls import (
 )
 from typehaus.wind import wind_basis
 
-#: Seismic categories whose bracing is sized on wind alone; C for a detached house. Tables
-#: R602.10.3(3) and (4), which size it above them, are not transcribed (decision #79).
-WIND_ONLY_CATEGORIES = ("A", "B", "C")
+#: Seismic categories whose bracing is sized on wind alone (IRC R602.10.3). Tables
+#: R602.10.3(3) and (4), which size the others, are not transcribed (decision #79).
+WIND_ONLY_CATEGORIES = ("A", "B")
+
+#: The text to read before grading one more category, by category.
+_UNREAD = {"C": "the text exempting a detached house in category C from the seismic tables is "
+                "not in the code notes"}
 
 
 def seismic_gap(category: str | None) -> str | None:
@@ -75,8 +79,9 @@ def seismic_gap(category: str | None) -> str | None:
         return None
     where = (f"the seismic design category is {category}" if category
              else "no seismic design category is stated")
+    unread = _UNREAD.get(category or "", "Tables R602.10.3(3) and (4) are not transcribed")
     return (f"{where}, and wall bracing is graded here on wind alone, for categories "
-            f"{', '.join(WIND_ONLY_CATEGORIES)}")
+            f"{' and '.join(WIND_ONLY_CATEGORIES)}: {unread}")
 
 
 @dataclass(frozen=True)
@@ -104,11 +109,19 @@ class LineEvaluation:
     stories: tuple[str, ...] = ()
     #: How item 8 was read: "" not reached, "method", "no sheathing", "blocked", "unblocked".
     blocking: str = ""
+    #: On a line short for wind: why its seismic requirement is not graded beside it.
+    seismic: str = ""
 
     def at_category(self, category: str | None) -> LineEvaluation:
-        """This reading where the seismic category is ``category``: a gap wind cannot fill."""
+        """This reading where the seismic category is ``category``: a gap wind cannot fill.
+
+        A line short for wind stays short: no seismic row could make it pass."""
         gap = seismic_gap(category)
-        return self if gap is None else replace(self, gaps=(*self.gaps, gap))
+        if gap is None:
+            return self
+        if self.panels and self.required_ft is not None and not self.ok:
+            return replace(self, seismic=gap)
+        return replace(self, gaps=(*self.gaps, gap))
 
     @property
     def required_ft(self) -> float | None:
@@ -133,7 +146,8 @@ class LineEvaluation:
         if required is None:
             return "required length not determined: " + "; ".join(self.gaps)
         return (f"{self.provided_ft:.2f} ft provided against {required:.2f} ft required "
-                f"({len(self.panels)} panel(s))")
+                f"({len(self.panels)} panel(s))"
+                + (f" for wind alone; {self.seismic}" if self.seismic else ""))
 
 
 def braced_lines(model, storey: str) -> list[BracedWallLine]:
