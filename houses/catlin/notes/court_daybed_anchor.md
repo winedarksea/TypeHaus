@@ -175,19 +175,31 @@ hangers, so each hanger stands between two pairs instead of two single anchors.
 | west, as it was with two | (704.2 + 74.1) / 2 + 450 | 839 lb, 1.18 |
 | east, two anchors, none added | (373.7 + 74.1) / 2 + 450 | 674 lb, 0.95 |
 
+The four are taken to share alike; they stand 4 1/2" to 7 1/2" from the hanger line.
+
 Where they sit, against the letter's own limits:
 
 | letter | here |
 |---|---|
 | 2" from the ledger's top and bottom | 3 1/8" each |
-| rows 3" to 5" apart | 5", the new one straight over or under the old |
-| 4" to 8" from the ledger's ends | not end anchors; the nearest end is 29" off |
+| rows 3" to 5" apart, staggered | 5" apart; the new anchor 1 1/2" along from the old |
+| 4" to 8" from the ledger's ends | not end anchors; the nearest end is 29 1/8" off |
 | 2" below the wall's top; wall 6 1/4" thick | 3 1/8"; 12" |
 
-Each is 6" from the hanger line's centre, 3 11/16" clear of its 4 5/8" seat, and 6" from the
-LUS210SS beside it. `CN-SG-DAYLDG-4` is 5 1/4" from column PT-SG-BR1's centre line, as
-`CN-SG-LDGW-7` below it already was: `AN-SG-LEDGER-DOWELS` wants the dowels located before
-either hole is drilled.
+In inches along the ledger. Clearances run from the anchor's centre to the edge of the hanger's
+1" flange (half widths 3.31 for LUS210-3Z, 1.78 for LUS210SS); the anchor's head is 0.43 in radius.
+
+| new anchor | y | off its hanger line | old anchor | clear of the 3-ply hanger | clear of the LUS210SS |
+|---|---|---|---|---|---|
+| `CN-SG-DAYLDG-1` | -84.75 | 7.5 | `CN-SG-LDGW-3`, -83.25 | 4.19 | 2.72 |
+| `CN-SG-DAYLDG-2` | -69.75 | 7.5 | `CN-SG-LDGW-4`, -71.25 | 4.19 | 2.72 |
+| `CN-SG-DAYLDG-3` | -48.75 | 7.5 | `CN-SG-LDGW-6`, -47.25 | 4.19 | 2.72 |
+| `CN-SG-DAYLDG-4` | -36.75 | 4.5 | `CN-SG-LDGW-7`, -35.25 | 1.19 | 5.72 |
+
+`CN-SG-DAYLDG-4` steps toward its hanger, away from column PT-SG-BR1: 6 3/4" from the column's
+centre line, where `CN-SG-LDGW-7` is 5 1/4". Both are inside `AN-SG-LEDGER-DOWELS`' 8" zone,
+which reaches past the whole space between the hanger and the column, so the dowels are located
+before either hole is drilled.
 
 ## 6. What is NOT graded here
 
@@ -197,6 +209,9 @@ either hole is drilled.
 - **Lateral sway.** The ropes hang plumb; a swing's horizontal component reaches the line as
   a sideways pull on the saddle, and nothing grades it. The plank diaphragm braces the line.
 - **Load sharing** through the composite plank onto the 2x12s either side (beneficial, ignored).
+- **The concrete under a pair of ledger anchors.** Each new anchor stands 5 1/4" from its
+  neighbour. The 712 lb comes from single anchors 19" apart, and no anchor-group reduction
+  (overlapping breakout) is graded for the pairs.
 - **Fatigue**, and the padeye weld, which the fabricator proof-loads to 2 × P.
 
 ## Sources
