@@ -18,7 +18,8 @@ indoors).
 >
 > The hangers on the two 3-ply lines are **LUS210-3Z (ZMAX), not stainless**: no stainless
 > LUS210-3 is listed, and the rest of the porch hangs on LUS210SS. The owner accepted them on
-> 2026-12-25 (`preferences.toml [[stated_basis]]`); all four are looked at each spring
+> 2026-12-25 (`preferences.toml [structural] hung_line_hanger_finish_accepted`, printed by
+> `structural.suspension_anchor`); all four are looked at each spring
 > (`review_ease_of_repair_2026-11.md` §5).
 >
 > ⚠ The rating is the design basis. The Atlantic Swing Co. Simon this bed is sized from

@@ -138,5 +138,6 @@ with `structural.truss_reactions` and `Roof.published_reactions` for the reactio
 
 Beside `deck_snow_excluded`, `[structural]` takes `retaining_perched_snow_excluded`,
 `retaining_lean_wall_width_in`, `retaining_lean_wall_fc_psi`, `retaining_backfill_step_ft`,
-`deck_snow_not_concurrent` and `vertical_heel_tie_accepted`. A shop-made cap's bolts are
+`deck_snow_not_concurrent` and `vertical_heel_tie_accepted`. `hung_line_hanger_finish_accepted`
+prints on `structural.suspension_anchor`. A shop-made cap's bolts are
 `BoltedSaddle` (`model/post_joints.py`); a one-ply column head is `HETA20Z_PAIR_HEAD_1_PLY`.

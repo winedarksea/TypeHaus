@@ -130,6 +130,12 @@ max_guard_dead_load_on_wood_plf = 50
 # a swing or a drop into the seat. Basis: notes/hanging_seat_anchor.md §2.
 hanging_seat_impact_factor = 2.0
 
+# The daybed's lines 003 and 006 of FS-SG-PORCH hang in ZMAX (G185), the rest of the porch in
+# stainless LUS210SS (structural.suspension_anchor; notes/court_daybed_anchor.md §3.4). Reopens on
+# red rust on a hanger or its nails, or on Simpson listing a stainless LUS210-3.
+hung_line_hanger_finish_accepted = """Accepted by the owner, 2026-12-25: LUS210-3Z is ZMAX, as no \
+  stainless triple is listed; looked at every spring (review_ease_of_repair_2026-11.md §5)."""
+
 # The same allowance for a MASONRY WALL PASSING THROUGH A FLOOR DECK
 # (structural.through_deck_clearance). A sibling of the key above, not a stretch of it: the
 # number is the same and the rule is not, and raising one for a heavy parapet must not
@@ -282,16 +288,6 @@ statement = """W-SG-W1 and W-SG-E1 are backfilled together and only with the por
   joists hang in LUS210SS, the daybed's two 3-ply lines in LUS210-3Z."""
 reopens_if = "any of the three drawing notes changing"
 reference = "drawing notes AN-SG-BACKFILL, AN-SG-PLACEMENTS, AN-SG-LEDGER-DOWELS"
-
-[[stated_basis]]
-applies_to = ["column_support"]
-subject = "ZMAX hangers on the porch's two daybed lines"
-statement = """Accepted by the owner, 2026-12-25: the 3-ply joist lines 003 and 006 of FS-SG-PORCH \
-  hang in LUS210-3Z, ZMAX (G185) galvanized, where the rest of the porch hangs in stainless \
-  LUS210SS. No stainless triple is listed. They are looked at every spring \
-  (review_ease_of_repair_2026-11.md §5)."""
-reopens_if = "red rust on a hanger or its nails, or Simpson listing a stainless LUS210-3"
-reference = "court_daybed_anchor.md §3.4"
 
 [[stated_basis]]
 applies_to = ["column_head_joint"]
