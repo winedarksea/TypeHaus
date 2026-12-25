@@ -14,8 +14,8 @@ from __future__ import annotations
 
 from params.sunken_garden_options import OPTION
 from typehaus import (Beam, Flashing, FormedFlashingSection, FoundationWall, MovementJoint, Node,
-                      RoughOpening, Slice, SliceKind, Transition, TrimKind, face, from_node, ft,
-                      inch, pt)
+                      RoughOpening, Slice, SliceKind, Transition, TrimKind, VeneerTieStandard, face,
+                      from_node, ft, inch, pt)
 
 IS_BRICK = OPTION.has_brick_face
 
@@ -46,6 +46,25 @@ _WALLS = [
                    alignment=face("air-gap-int"),
                    unbalanced_fill=ft(0),
                    top_elevation=inch(-13.333), bottom_elevation=inch(-102.4375)),
+]
+
+# The owner's tie (G8) for the 4" foam, detailed to the 2024 IRC's W2.8 row (decision 10): the
+# 2018 table stops at 4 1/2" and this wythe stands 6 1/2" off the studs (veneer note §6k, §6l).
+_TIES = [
+    VeneerTieStandard(
+        uid="0J4YQAFV5A", tag="VENEER-TIE-STANDARD", kind="adjustable_slotted",
+        reading="a READING of Hohmann & Barnard HB-213-2X adjustable veneer anchor (H&B's sheet "
+                "does not use the word slotted; its own test is over 200 lbf at the 1 1/4\" "
+                "maximum offset)",
+        detail_irc_year=2024,
+        detail="W2.8 (3/16\") adjustable wire tie, 2 pintle legs, offset at most 1 1/4\", brick "
+               "face to pintle end at most 2\"; backing plate at least 0.074\" x 1 1/4\" "
+               "(Table R703.8.4(1)); fastener not smaller than an 8d common nail, long enough to "
+               "seat in the stud through the foam and sheathing. Product: "
+               "H&B HB-213-2X plate with 400H-2X hooks (adjustable slotted, TMS 402-22 Table 6)",
+        source="Hohmann & Barnard HB-213-2X, 14 ga plate 4\" (the foam's thickness) with 400H-2X "
+               "hooks, 3/16\" compressed legs; data sheet (c) MiTek / H&B 2013-2021, "
+               "buildsite.com HB-213-2X 2281554"),
 ]
 
 # The wythe's reveals in front of WIN-B-SAUNA and D-B-SUNKEN (not duplicate Window/Door),
@@ -187,7 +206,7 @@ _LP_JOINTS = [
                   compression_pct=25.0, backer=_LP_BACKER, source=_LP_SEAL_SOURCE),
 ]
 
-BASEMENT_ELEMENTS = ([*_NODES, *_WALLS, *_OPENINGS, *_BEAMS, *_FLASHINGS, *_JOINTS] if IS_BRICK
+BASEMENT_ELEMENTS = ([*_NODES, *_WALLS, *_OPENINGS, *_BEAMS, *_FLASHINGS, *_JOINTS, *_TIES] if IS_BRICK
                      else [*_LP_JOINTS])
 MAIN_ELEMENTS = [*_SLICES] if IS_BRICK else []
 TRANSITIONS = _TRANSITIONS if IS_BRICK else ()

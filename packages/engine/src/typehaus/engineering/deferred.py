@@ -205,24 +205,28 @@ def _tie_reach(ctx: EngineeringContext, tag: str) -> str:
     adopted = (f"the {ctx.irc_year} table's longest row allows "
                f"{rows[-1].max_to_backing_in:g}in" if rows else "no edition's table is adopted")
     text = f"{tag} stands {reach.to_structure_in:g}in off its backing's structure; {adopted}"
-    if VT.covering_row(VT.DETAIL_EDITION, reach.to_structure_in) is None:
-        return text + f", and no {VT.DETAIL_EDITION} row reaches it either"
-    return (text + f". The {VT.DETAIL_EDITION} row covers it, so the item is a dependency on the "
-            "code in force on the permit application date, not a design left undone")
+    tie = VT.tie_standard(ctx.model)
+    if tie is None:
+        return text + ", and no VeneerTieStandard names the tie or the edition it is detailed to"
+    if VT.covering_row(tie.detail_irc_year, reach.to_structure_in) is None:
+        return text + f", and no {tie.detail_irc_year} row reaches it either"
+    return (text + f". The {tie.detail_irc_year} row covers it, so the item is a dependency on "
+            f"the code in force on the permit application date, not a design left undone: "
+            f"{tie.detail}")
 
 
 _declare(Deferral(
     kind="veneer_anchor",
     reason="the anchored masonry stands further off its backing's structure than the adopted "
-           "edition's tie table (IRC Table R703.8.4(1)) covers. The 2024 IRC's table carries a "
-           "W2.8 adjustable-wire row to 6 5/8in, and the ties are detailed to it: every tie on "
-           "a stud, none into a concrete end, W2.8 with two pintle legs",
+           "edition's tie table (IRC Table R703.8.4(1)) covers. Later "
+           "editions carry a W2.8 adjustable-wire row to 6 5/8in. Every tie goes on a stud, none "
+           "into a concrete end",
     measured=_tie_reach,
     designer="the owner, as the permit applicant: the application date is the owner's to set",
-    deliverable="the permit application filed on or after the date a 2024-based "
-                "residential code takes effect, when the profile's edition carries the row and "
-                "this item retires with no house edit; failing that, a written request to the "
-                "building official under IRC R104.11 to accept the 2024 row, made before the "
+    deliverable="the permit application filed on or after the date a residential code with a "
+                "covering row takes effect, when the profile's edition carries the row and this "
+                "item retires with no house edit; failing that, a written request to the "
+                "building official under IRC R104.11 to accept the later row, made before the "
                 "application",
     unblocks="the veneer anchorage detail and the wall section through the wythe",
     citations=("IRC R703.8.4", "IRC Table R703.8.4(1)", "IRC R104.11",

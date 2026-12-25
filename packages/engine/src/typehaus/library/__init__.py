@@ -148,6 +148,7 @@ from typehaus.library.stair_kits import (
     STAIR_KIT_PRODUCTS,
     mylen_condor_60,
 )
+from typehaus.library.veneer import VENEER_TIE_HB_213_2X
 from typehaus.library.window_wells import (
     BLOCK_WELL_STANDARD,
     CAST_WELL_ROW,
@@ -273,7 +274,7 @@ __all__ = [
     "MYLEN_CONDOR_60_RISE", "MYLEN_CONDOR_60_TREAD_THICKNESS", "STAIR_KIT_PRODUCTS",
     "mylen_condor_60",
     "PLANT_MATERIALS", "PLANT_TYPES",
-    "BLOCK_WELL_STANDARD", "CAST_WELL_ROW",
+    "BLOCK_WELL_STANDARD", "CAST_WELL_ROW", "VENEER_TIE_HB_213_2X",
     "WINDOW_WELL_ROWS", "WINDOW_WELL_COVER", "WINDOW_WELL_LADDER", "WINDOW_WELL_PRODUCTS",
     "ALL_ELECTRICAL_DEVICE_TYPES",
     "GROUNDING_DEVICE_TYPES", "GROUNDING_PRODUCTS",

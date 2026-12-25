@@ -371,6 +371,7 @@ from typehaus.model.types import (
     TerminalNeckInlet,
     WindowType,
 )
+from typehaus.model.veneer_tie import VeneerTieStandard
 from typehaus.model.vent_piping import VentLengthRow, VentPiping, VentTerminationRule
 from typehaus.model.vent_run import VentIncreaser
 from typehaus.model.views import (
@@ -563,7 +564,7 @@ __all__ = [
     "SetbackSpec",
     "SpotElevation", "ImperviousSurface",
     "WindowWell", "WindowWellStandard", "CastWellSpec", "WellConstructionRow", "WellCoverRow",
-    "WellLadderRow", "WellNotch",
+    "WellLadderRow", "WellNotch", "VeneerTieStandard",
     "UtilityLine",
     "Easement", "ErosionControl", "StreetFrontage", "Benchmark",
     "Contour", "Basemap", "load_basemap_geojson",
