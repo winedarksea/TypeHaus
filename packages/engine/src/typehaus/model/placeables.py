@@ -204,6 +204,10 @@ def require_placed_or_hosted(item: object) -> None:
     if attachment is not None and (position is not None or placed is not None):
         raise ValueError(f"{tag}: author `position` or `location.attachment`, not both — "
                          "an attached placeable's centre comes from its wall face")
+    turn = getattr(item, "rotation", None) or getattr(location, "rotation", None)
+    if attachment is not None and getattr(turn, "degrees", 0.0):
+        raise ValueError(f"{tag}: `rotation` does nothing on an attached placeable, which turns "
+                         "with its wall; state the attachment's `rotation_offset`")
     if position is not None and placed is not None:
         raise ValueError(f"{tag}: author `position` or `location.position`, not both")
     if getattr(item, "rotation", None) is not None and getattr(

@@ -57,10 +57,14 @@ def move_placeable(plan: PlanModel, storey: str, *, tag: str, position: XY,
     if item is None:
         raise MacroError(f"no placeable {tag!r} on storey {storey!r}")
     x, y = _meters(position[0]), _meters(position[1])
-    ops = [PatchOp("update", item.element_kind, tag, {
+    fields = {
         "position": _point_expr(position[0], position[1]), "location": DELETE_FIELD,
         "room": _containing_room(plan, storey, (x, y), rooms=rooms),
-    })]
+    }
+    turn = getattr(getattr(item, "location", None), "rotation", None)
+    if turn is not None:   # the location goes, its turn does not
+        fields["rotation"] = RawExpr(turn.to_source())
+    ops = [PatchOp("update", item.element_kind, tag, fields)]
     followers, impacts = _follower_ops(plan, storey, item, (x, y))
     ops.extend(followers)
     return _with_impacts(ops, tag, impacts)
@@ -120,10 +124,11 @@ def attach_placeable(plan: PlanModel, storey: str, *, tag: str, wall: str, face:
     location = (f'Location(attachment=WallAttachment(wall_ref="{wall}", face="{face}", '
                 f'distance_from_start={d.to_source()}, normal_gap={normal_gap.to_source()}, '
                 f'rotation_offset={deg(rotation_offset).to_source()}))')
-    # Exactly one of position / attachment: the centre is now derived from the face.
-    return MutationResult(ops=[PatchOp("update", item.element_kind, tag,
-                                       {"location": RawExpr(location),
-                                        "position": DELETE_FIELD})])
+    # Exactly one of position / attachment: the centre and the turn now come from the wall.
+    fields = {"location": RawExpr(location), "position": DELETE_FIELD}
+    if getattr(item, "rotation", None) is not None:
+        fields["rotation"] = DELETE_FIELD
+    return MutationResult(ops=[PatchOp("update", item.element_kind, tag, fields)])
 
 
 def set_placeable_mount(plan: PlanModel, storey: str, *, tag: str,

@@ -45,6 +45,9 @@ def test_a_placeable_has_exactly_one_of_position_or_attachment() -> None:
                     "location": Location(rotation=deg(0))}):
         with pytest.raises(ValueError, match="ED-5: author .* not both"):
             ElectricalDevice(tag="ED-5", kind=DeviceKind.SWITCH, mount=wall, **beside)
+    with pytest.raises(ValueError, match="turns with its wall; state the .* `rotation_offset`"):
+        ElectricalDevice(tag="ED-6", kind=DeviceKind.SWITCH, mount=wall, location=_HOSTED,
+                         rotation=deg(90))
     with pytest.raises(ValueError, match="needs a `position`"):
         ElectricalDevice(tag="ED-4", kind=DeviceKind.SWITCH, mount=wall)
 

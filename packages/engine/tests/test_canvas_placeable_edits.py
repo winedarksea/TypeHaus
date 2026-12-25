@@ -240,6 +240,11 @@ def test_a_rotation_stated_in_the_location_is_turned_there(starter_plan, tmp_pat
     bench = load_plan(house).plan.by_tag("FU-Entry-BENCH")
     assert bench.rotation is None and bench.location.rotation.degrees == pytest.approx(180)
     assert bench.location.position.xy_m == pytest.approx((inch(233.5).meters, inch(64).meters))
+    # A move drops the location; the turn it stated stays with the bench.
+    moved = _apply(load_plan(house).plan, move_placeable(
+        load_plan(house).plan, "main", tag="FU-Entry-BENCH", position=(5.5, 1.5)))
+    bench = moved.by_tag("FU-Entry-BENCH")
+    assert bench.location is None and bench.rotation.degrees == pytest.approx(180)
 
 
 def test_equipment_kind_inference_matches_catlin(catlin_plan):

@@ -11,7 +11,6 @@ from __future__ import annotations
 import asyncio
 import contextlib
 import threading
-import tomllib
 from pathlib import Path
 from typing import Any
 
@@ -23,6 +22,7 @@ from typehaus.server.restart_api import ServeLaunch, register_restart_route
 from typehaus.server.review_api import register_review_routes
 from typehaus.server.state import ProjectState
 from typehaus.server.storeys_api import register_storeys_routes
+from typehaus.server.underlay_calibration import write_underlay_calibration
 from typehaus.server.watch import watch_house
 from typehaus.source.coordinator import ExternalEdit, RevisionMismatch
 from typehaus.source.ops import PatchOp
@@ -536,7 +536,7 @@ def create_app(house_dir: Path, ui_dist: Path | None = None, *,
     async def calibrate_underlay(body: dict[str, Any]) -> Any:
         """Persist a view-only underlay transform without touching authored plan geometry."""
         try:
-            _write_underlay_calibration(state.house_dir / "preferences.toml", body)
+            write_underlay_calibration(state.house_dir / "preferences.toml", body)
         except (KeyError, TypeError, ValueError) as exc:
             return JSONResponse({"error": str(exc)}, status_code=422)
         await _offload(state.rebuild)
@@ -643,36 +643,6 @@ def _mount_spa(app: Any, ui_dist: Path) -> None:
 def _reference_root(house_dir: Path) -> Path:
     """A checkout may keep reference drawings beside ``houses/``; standalone houses stay local."""
     return house_dir.parent.parent if house_dir.parent.name == "houses" else house_dir
-
-
-def _write_underlay_calibration(preferences_path: Path, body: dict[str, Any]) -> None:
-    """Replace one repeated TOML underlay table while preserving unrelated preferences.
-
-    Underlays are a deliberately small, schema-owned TOML surface.  Rewriting just the matched
-    table avoids introducing a general-purpose TOML formatter into the source-writeback path.
-    """
-    path = str(body["path"])
-    storey = str(body["storey"])
-    numeric_keys = ("origin_x_m", "origin_y_m", "width_m", "height_m", "rotation_deg", "opacity")
-    values = {key: float(body[key]) for key in numeric_keys}
-    if values["width_m"] <= 0 or values["height_m"] <= 0 or not 0 < values["opacity"] <= 1:
-        raise ValueError("underlay width/height must be positive and opacity must be in (0, 1]")
-    lines = preferences_path.read_text().splitlines(keepends=True)
-    starts = [index for index, line in enumerate(lines)
-              if line.split("#")[0].strip() == "[[underlay]]"]
-    for start in starts:
-        end = next((index for index in range(start + 1, len(lines))
-                    if lines[index].lstrip().startswith("[")), len(lines))
-        # TOML's own quoting and comments, as the preferences loader reads them.
-        fields = tomllib.loads("".join(lines[start:end]))["underlay"][0]
-        if fields.get("path") != path or fields.get("storey") != storey:
-            continue
-        replacement = ["[[underlay]]\n", f'path = "{path}"\n', f'storey = "{storey}"\n']
-        replacement.extend(f"{key} = {values[key]:.8g}\n" for key in numeric_keys)
-        lines[start:end] = replacement
-        preferences_path.write_text("".join(lines))
-        return
-    raise ValueError(f"configured underlay not found for {storey}: {path}")
 
 
 async def _history(state: ProjectState, bus: EventBus, undo: bool) -> Any:
