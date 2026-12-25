@@ -1490,7 +1490,7 @@ def test_a_pier_whose_demand_is_short_publishes_no_ratio() -> None:
         footing_width_in=24.0, footing_depth_in=12.0,
         base_thickness_in=12.0, base_kind="pad",
         vertical_reinforcement='(4) #5 vertical, #3 ties @ 10" o.c.',
-        unmodelled_load=("BM-X", "BM-Y"),
+        unmodelled_load=("BM-X", "BM-Y"), head_held_by="a knee brace",
     )
     record = _one(pier)
     assert record.status is Status.INCOMPLETE

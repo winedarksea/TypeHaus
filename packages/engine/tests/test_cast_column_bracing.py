@@ -4,7 +4,7 @@ not catlin (``engineering/deck_edge.py``, ``deck_post_unbraced.py``)."""
 from __future__ import annotations
 
 import pytest
-from _cast_deck_plan import cast_deck, context, guard
+from _cast_deck_plan import cast_deck, column, context, guard
 
 from typehaus.engineering.item import Status
 
@@ -36,3 +36,19 @@ def test_a_high_deck_with_no_guard_names_it_and_a_low_one_needs_none() -> None:
     assert "no Railing stands on its sheet" in record.missing[0]
     low = _piers(context(*cast_deck(top_ft=2.0, with_guard=False)))["PT-SW"]
     assert low.lateral_system and low.guard_base_moment_lb_ft == 0.0
+
+
+def test_a_lone_column_is_incomplete_and_a_held_one_names_its_holder() -> None:
+    """k = 1.0 needs a holder: hand values k*lu/r 40 held and 84 free (12" round, 10' tall)."""
+    from typehaus.engineering.deck_post import compute
+
+    lone = next(r for r in compute(context(*column("LONE", 60.0, 30.0))) if r.key == "PT-LONE")
+    assert lone.status is Status.INCOMPLETE
+    assert "what holds the head of PT-LONE" in lone.missing[0]
+    text = " ".join((lone.summary, *lone.missing, *lone.notes))
+    assert "braced bays" not in text and "k*lu/r 84.0" in text
+    held = next(r for r in compute(context(*column("HELD", 60.0, 30.0, within_wall="W-S")))
+                if r.key == "PT-HELD")
+    assert held.status is Status.OK
+    assert "held by W-S, the wall it stands in" in " ".join(held.notes)
+    assert "k*lu/r = 40.0" in " ".join(held.notes)

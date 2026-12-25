@@ -199,8 +199,8 @@ class _Pier:
     #: and how many cast columns shared that wind between them.
     wind_axis: str | None = None
     shear_takers: int | None = None
-    #: What is missing before this column's lateral case, or its brace, can be stated.
-    lateral_gap: str | None = None
+    lateral_gap: str | None = None  #: what is missing before its lateral case can be stated
+    head_held_by: str | None = None  #: ``head_restraint``: what holds the head against sway
 
     @property
     def deck_dead_effective_lb(self) -> float:
@@ -997,9 +997,7 @@ def _base_moments(ctx: EngineeringContext) -> tuple[dict[str, BaseCase], dict[st
             shares.setdefault(tag, []).append(DeckShare(bands, guard_arm_ft, basis))
     out = {tag: base_case(decks, _shaft_ft(ctx, posts, tag)) for tag, decks in shares.items()}
 
-    # ** THE WORSE OF THE TWO, NOT THE LAST ONE WRITTEN. ** A column can carry a deck AND
-    # a roof, and a plain ``update`` would let the roof overwrite a larger deck demand.
-    # Neither is SUMMED: they are one wind event on one structure seen through two elements.
+    # The worse of the two, not summed: one wind event on one structure through two elements.
     for tag, roof_case in roof_base_moments(ctx).items():
         deck_case = out.get(tag)
         if deck_case is None or roof_case.wind_lb_ft > max(deck_case.wind_lb_ft,
@@ -1214,6 +1212,7 @@ def _cast_piers(ctx: EngineeringContext) -> list[_Pier]:
                 handed_wall_basis[tag] = "; ".join(
                     filter(None, (handed_wall_basis.get(tag), arrived)))
 
+    from typehaus.engineering.head_restraint import head_restraint
     from typehaus.engineering.roof_lateral import roof_winds
 
     pinned_on = {p.below: p.tag for wind in roof_winds(ctx).values()
@@ -1283,6 +1282,7 @@ def _cast_piers(ctx: EngineeringContext) -> list[_Pier]:
             wind_axis=case.wind_axis if case else None,
             shear_takers=case.shear_takers if case else None,
             lateral_gap=moment_gaps.get(post.tag),
+            head_held_by=head_restraint(ctx, post.tag),
             **(case.parts if case else {}),
             footing_width_in=footing.width.inches if footing is not None else 0.0,
             footing_depth_in=footing.depth.inches if footing is not None else 0.0,

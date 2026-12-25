@@ -31,7 +31,10 @@ def unbraced(pier: _Pier, area: float, ratio: float, shape: str, minimum_steel: 
     axial and eccentricity states, which both read it, are not published."""
     states = _detailing_states(pier, area, minimum_steel, cage)[:-1]
     free = column_sway(pier, pier.factored_lb)
-    missing = [pier.lateral_gap or ""]
+    missing = [pier.lateral_gap or (
+        f"what holds the head of {pier.tag} against sway: no wall, no beam landing in one, no "
+        f"building floor, no deck tied to a wall and no knee brace reaches it. Author the brace, "
+        f"or have the engineer of record state the effective length and the base moment")]
     if pier.unmodelled_load:
         missing.append(f"the axial demand: {', '.join(pier.unmodelled_load)} bear(s) on it with "
                        f"no Roof or FloorSystem over them to take a tributary area from")

@@ -356,7 +356,7 @@ def _one(pier: _Pier) -> EngineeringRecord:
         return _unreinforced_column(pier, area, ratio, shape, demand, minimum_steel, common)
     if pier.lateral_system and cage is not None and not pier.unmodelled_load:
         return _moment_column(pier, area, ratio, shape, demand, minimum_steel, cage, common)
-    if pier.lateral_gap:
+    if pier.lateral_gap or not (pier.head_held_by or is_pedestal):
         return unbraced(pier, area, ratio, shape, minimum_steel, cage, common)
     if pier.unmodelled_load:
         # The demand is an under-count and this module knows by how little it can say.
@@ -1219,10 +1219,9 @@ def _reinforced_column(pier: _Pier, area: float, ratio: float, shape: str, deman
         f"{NONSWAY_SLENDERNESS_FLOOR:.0f} — "
         + ("NOT neglectable, so delta_ns is computed above"
            if slenderness > NONSWAY_SLENDERNESS_FLOOR else "neglectable outright")
-        + f". k is 1.0 on the LEANING-COLUMN assumption: `structural.lateral_racking` gives "
-          f"this post's storey shear to the braced bays on a diaphragm claim it reports as "
-          f"UNKNOWN. If that claim fails, k is 2.0 and the threshold is "
-          f"{SWAY_SLENDERNESS_LIMIT:.0f}.",
+        + (f". k is 1.0, a LEANING column's: its head is held by {pier.head_held_by}. If that "
+           f"hold fails, k is 2.0 and the threshold is {SWAY_SLENDERNESS_LIMIT:.0f}."
+           if pier.head_held_by else ". A pedestal: k is taken as 1.0."),
         "SCREENING: no bending from the beams' eccentric landing beyond the Code minimum "
         "above, no wind or seismic moment in the shaft, and no development, splice or cover "
         "detail. A stamped design is what turns this into a finished column.",

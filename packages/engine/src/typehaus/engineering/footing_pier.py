@@ -40,7 +40,8 @@ def exposed_ft(ctx: Any, tag: str) -> float | None:
 
 def is_footing_pier(ctx: Any, pier: Any) -> bool:
     """Pinned, on its own pad, and a pedestal above grade."""
-    if pier.lateral_system or pier.base_kind != "pad" or pier.diameter_in <= 0.0:
+    if (pier.lateral_system or pier.lateral_gap or pier.base_kind != "pad"
+            or pier.diameter_in <= 0.0):
         return False
     out = exposed_ft(ctx, pier.tag)
     return out is not None and out * 12.0 / pier.diameter_in <= PEDESTAL_RATIO + 1e-6
