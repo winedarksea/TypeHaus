@@ -105,6 +105,7 @@ def handoff(
         results=load.results, register=load.register, generated=generated,
         engine_version=version, content_hash=load.loaded.content_hash,
         profile_name=load.ctx.profile.name, checklist=load.checklist,
+        not_run=tuple(load.report.not_run_lines()),
         profile=load.ctx.profile, preferences=load.ctx.preferences,
         previous=read_previous(since if since is not None
                                else directory / "out" / "issued")))

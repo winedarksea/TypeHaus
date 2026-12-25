@@ -54,7 +54,7 @@ TESTLAND = JurisdictionProfile(
 
 
 @contextmanager
-def testland() -> Iterator[JurisdictionProfile]:
+def as_testland() -> Iterator[JurisdictionProfile]:
     """Testland on the list of places, for as long as the test runs."""
     try:
         yield register_profile(TESTLAND)

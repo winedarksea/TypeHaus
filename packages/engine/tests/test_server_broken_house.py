@@ -7,6 +7,7 @@ from pathlib import Path
 
 import pytest
 from _helpers import HOUSES, HOUSE_IGNORE
+from fixtures.testland import TESTLAND, as_testland
 
 from typehaus.server.watch import is_project_source_change
 
@@ -76,3 +77,12 @@ def test_crashed_checks_land_instead_of_hanging(house: Path) -> None:
     state._flush_checks()
     refused = [f for f in state.findings if "unknown key soil" in f.message]
     assert len(refused) == 1 and refused[0].fix_hint is None   # said once, and no engine line
+
+
+def test_the_payload_names_the_checks_a_place_does_not_run(house: Path) -> None:
+    rules = house / "preferences.toml"
+    rules.write_text(rules.read_text().replace('"mn-2020"', f'"{TESTLAND.name}"'))
+    with as_testland(), TestClient(create_app(house)) as client:
+        client.app.state.project._flush_checks()
+        line = client.get("/model").json()["notRun"][0]
+        assert "does not adopt" in line and client.get("/checks").json()["notRun"][0] == line

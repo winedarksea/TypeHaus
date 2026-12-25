@@ -191,6 +191,7 @@ def scope_page(inputs: PackageInputs) -> str:
             "(`02-item-register.md`). Move one of them and the seal goes stale, by design.",
             "**Anything outside these item ids.** Every requirement met from a "
             "prescriptive table is graded by `haus check` and is not in this package.",
+            *(f"**Checks** {line}." for line in inputs.not_run),
             "**Means and methods, MEP, energy, and the architectural set.** This package "
             "is structural calculation only.",
             "**Quantities.** The bill of materials is derived from the same model and is "

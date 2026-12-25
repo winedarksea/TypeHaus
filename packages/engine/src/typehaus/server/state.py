@@ -70,6 +70,7 @@ class ProjectState:
     provenance: Provenance = field(default_factory=Provenance)
     findings: list[Finding] = field(default_factory=list)
     set_aside: list[Finding] = field(default_factory=list)  # what [checks] suppress took out
+    not_run: list[str] = field(default_factory=list)  # one line per book the place lacks
     # Load-time findings from the last source load, for the fast path.
     _load_findings: list[Finding] = field(default_factory=list)
     _resolve_findings: list[Finding] = field(default_factory=list)
@@ -235,10 +236,11 @@ class ProjectState:
                 revision, plan, model, rfindings = self._checks_request
                 self._checks_request = None
             t0 = time.perf_counter()
-            crashed = False
+            crashed, not_run = False, []
             try:
                 report = run_from_model(model, rfindings, self.house_dir)
                 findings, ok, set_aside = report.findings, report.ok, report.suppressed
+                not_run = report.not_run_lines()
             except BUILD_ERRORS as exc:
                 crashed, ok, set_aside = True, False, []
                 findings = [*rfindings, failure_finding(self.house_dir, exc, "running the checks")]
@@ -247,12 +249,12 @@ class ProjectState:
                 stale = revision != self._revision and revision not in self._revision_aliases
                 if not stale:
                     self.findings, self.ok, self.set_aside = findings, ok, set_aside
-                    self._checks_crashed = crashed
+                    self._checks_crashed, self.not_run = crashed, not_run
                     self.timings["run_checks"] = elapsed
                     self.checks_pending = False
                     self._payload.with_findings(revision, self.findings, self.ok, {
                         "perf": {**self.timings, **self._payload.timings},
-                        "checksPending": False})
+                        "checksPending": False, "notRun": self.not_run})
             with self._checks_cv:
                 if self._checks_request is None:
                     self._checks_idle.set()
@@ -466,11 +468,9 @@ class ProjectState:
             if self.model is None:
                 return {
                     "revision": revision,
-                    "contentHash": self.content_hash,
-                    "units": "imperial",
+                    "contentHash": self.content_hash, "units": "imperial",
                     "findings": [f.model_dump(mode="json") for f in self.findings],
-                    "ok": False,
-                    "perf": dict(self.timings),
+                    "ok": False, "perf": dict(self.timings),
                     "checksPending": self.checks_pending,
                 }
             return self._payload.get(revision, lambda: model_to_dict(
@@ -483,7 +483,8 @@ class ProjectState:
                 # Graceful: absent or malformed variants.toml serves an empty catalog
                 # rather than failing the GET /model contract.
                 variants=load_variant_catalog(self.house_dir),
-            ), {"ok": self.ok, "perf": dict(self.timings), "checksPending": self.checks_pending})
+            ), {"ok": self.ok, "perf": dict(self.timings), "notRun": self.not_run,
+                "checksPending": self.checks_pending})
 
     def model_json_bytes(self) -> bytes:
         """``model_json()`` encoded once per payload (→ server/model_payload.py). The encode

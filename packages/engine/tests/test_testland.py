@@ -7,7 +7,7 @@ from dataclasses import replace
 from types import SimpleNamespace
 
 import pytest
-from fixtures.testland import ELSEWHERE, TESTLAND, testland
+from fixtures.testland import ELSEWHERE, TESTLAND, as_testland
 from typer.testing import CliRunner
 
 from typehaus.checks import evaluate_permit_checklist
@@ -55,7 +55,7 @@ def test_no_finding_sheet_calculation_or_checklist_line_names_another_place(
         text = path.read_text()
         assert was in text, name
         path.write_text(text.replace(was, now))
-    with testland():
+    with as_testland():
         model, found = resolve(load_plan(starter_copy).plan)
         preferences = load_preferences(starter_copy)
         report = run_checks(build_context_from_model(
@@ -86,6 +86,7 @@ def test_no_finding_sheet_calculation_or_checklist_line_names_another_place(
         assert ran.exit_code == 0, ran.output
         sums = "\n".join(p.read_text() for p in sorted((tmp_path / "c").rglob("*.md")))
         assert sums and not _elsewhere(sums)
+        assert report.not_run_lines()[0] in (tmp_path / "c" / "05-scope-of-review.md").read_text()
 
 
 @pytest.mark.parametrize(("rows", "result", "says"), [

@@ -66,7 +66,8 @@ def create_app(house_dir: Path, ui_dist: Path | None = None, *,
         def _notify_checks() -> None:
             async def _broadcast() -> None:
                 await bus.broadcast({"type": "checks", "revision": state.revision(),
-                                     "ok": state.ok, "findings": state.findings_json()})
+                                     "ok": state.ok, "findings": state.findings_json(),
+                                     "notRun": state.not_run})
             loop.call_soon_threadsafe(lambda: asyncio.create_task(_broadcast()))
 
         state._notify_checks = _notify_checks
@@ -125,7 +126,7 @@ def create_app(house_dir: Path, ui_dist: Path | None = None, *,
 
     @app.get("/checks")
     def get_checks() -> Any:
-        return JSONResponse({"findings": state.findings_json()})
+        return JSONResponse({"findings": state.findings_json(), "notRun": state.not_run})
 
     @app.get("/details")
     def get_details() -> Any:

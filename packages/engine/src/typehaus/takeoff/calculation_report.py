@@ -45,6 +45,7 @@ def calculation_report(
         register=ctx.engineering_register, generated=generated or generation_date(),
         engine_version=engine_version(), profile_name=ctx.profile.name,
         checklist=evaluate_permit_checklist(report, ctx.profile), model_revision=revision,
+        not_run=tuple(report.not_run_lines()),
         # A live edit can precede disk writeback, so a source hash would name another model.
         content_hash="", profile=ctx.profile, preferences=ctx.preferences,
     )

@@ -79,6 +79,7 @@ def calcs(
         content_hash=loaded.content_hash,
         profile_name=ctx.profile.name,
         checklist=checklist,
+        not_run=tuple(load.report.not_run_lines()),
         profile=ctx.profile,
         preferences=ctx.preferences,
         previous=read_previous(since if since is not None
