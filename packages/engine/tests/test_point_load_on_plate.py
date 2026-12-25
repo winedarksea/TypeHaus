@@ -10,13 +10,21 @@ from __future__ import annotations
 import dataclasses
 
 import pytest
-from _box_plan import box_floor, box_library, box_plan, box_roof, box_shell, box_storey
+from _box_plan import (
+    box_floor,
+    box_library,
+    box_plan,
+    box_roof,
+    box_shell,
+    box_storey,
+    resolved,
+)
 from _helpers import check_context
 
 from typehaus.checks.structural.point_load_on_plate import CID, grade, point_load_on_plate
 from typehaus.findings import Result
 from typehaus.library import ALL_DOOR_TYPES
-from typehaus.model import Door, JoistSpec, from_node, ft, inch
+from typehaus.model import Beam, Door, JoistSpec, Node, from_node, ft, inch, pt
 from typehaus.model.enums import StructuralRole
 from typehaus.resolve.framing.load_studs import place_load_studs
 
@@ -118,3 +126,18 @@ def test_a_beam_landing_takes_its_studs_and_is_graded(catlin_ctx):
     plates = {w.tag: p for w in catlin_ctx.model.walls if (p := _Plate(w)).ok}
     graded = {(load[0], tag) for load in _beam_loads(catlin_ctx, plates) for tag in load[2]}
     assert {("BM-M-HALL", "W-M-C3"), ("BM-M-HALL", "W-M-C5")} <= graded
+
+
+def test_a_beam_end_on_a_stud_wall_takes_a_derived_pack():
+    """A 3 1/2" LVL at y=7' on W-4 and W-2 takes three studs centred on it at each end."""
+    nodes = [Node(uid=f"NB{i:08d}", tag=f"N-B{i}", position=pt(ft(x), ft(7)))
+             for i, x in ((1, 0), (2, 20))]
+    beam = Beam(uid="BM00000001", tag="BM-1", start_node="N-B1", end_node="N-B2",
+                size="3.5x11.875 LVL", bearing_refs=("W-4", "W-2"),
+                top_elevation=ft(9) + inch(11.875))
+    model = resolved(box_plan(*nodes, beam))
+    for tag in ("W-2", "W-4"):
+        pack = sorted(round(m.p0[1] / 0.0254, 2) for m in model.wall(tag).members
+                      if m.child_key.startswith("stud-load-"))
+        assert pack == [82.5, 84.0, 85.5], tag
+
