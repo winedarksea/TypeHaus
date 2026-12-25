@@ -90,12 +90,10 @@ export async function houseWoodRoom(renderer: THREE.WebGLRenderer) {
   const materialSpecies = (ref?: string | null) => materials.find(m => m.tag === ref)?.species;
   const band = model.panelings!.find(p => p.tag === "WP-S-SUITE-HEADBOARD")!;
   const room = model.rooms.find(r => r.tag === band.room)!;
-  const storey = model.storeys.find(s => s.tag === room.storey)!;
   const group = new THREE.Group(), picks: THREE.Mesh[] = [], selected = new Map<string, THREE.Material[]>();
   const palette = RESOLVED_NORDIC_PALETTE.light;
-  const { buildRoomFloor, storeyFloorTopM } = await import("../three/builders/structure");
-  buildRoomFloor(group, room, storeyFloorTopM(model.floors ?? [], storey.tag, storey.elevation_m),
-    [0, 0], "nordic", palette, materials, picks, selected);
+  const { buildRoomFloor } = await import("../three/builders/structure");
+  buildRoomFloor(group, room, [0, 0], "nordic", palette, materials, picks, selected);
   for (const panel of model.panelings!.filter(p => p.room === room.tag))
     buildPaneling(group, panel, [0, 0], "nordic", palette, materials, picks, selected);
   for (const base of model.base_runs!.filter(r => r.room === room.tag))

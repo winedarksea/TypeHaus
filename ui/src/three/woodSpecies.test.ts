@@ -17,7 +17,7 @@ export function runWoodSpeciesTests() {
   assert(Object.keys(WOOD_SPECIES_PROFILES).length === 10, "Ten distinct species");
   assert(woodSpeciesProfile("oak")?.key === "oak", "Existing oak means white oak");
   assert(woodSpeciesProfile("plywood") === null, "No species guess for sheet goods");
-  assert(plankStyleOrNull("local-top", "clear-satin-hardwax-oil", "walnut") === solid,
+  assert(plankStyleOrNull("local-top", { finish: "clear-satin-hardwax-oil", species: "walnut" }) === solid,
     "An authored species makes a solid piece without changing its construction finish");
   for (const [key, profile] of Object.entries(WOOD_SPECIES_PROFILES)) {
     const figure = sampleWoodFigure(0.05, 0.4, 14, profile);

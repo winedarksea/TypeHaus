@@ -3,7 +3,7 @@ import type { Model } from "../model/types";
 import { RESOLVED_NORDIC_PALETTE } from "../nordic/palette";
 import { buildRoomFloor } from "../three/builders/structure";
 import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
-import { TILE_STYLES, applyTileUv, buildTileMaps, createTileMaterial, disposeTileTextures,
+import { TILE_STYLES, tileStyleOrNull, applyTileUv, buildTileMaps, createTileMaterial, disposeTileTextures,
   tileRepeatSizeM } from "../three/tileMaterial";
 import { tilePhotoRecipe, TILE_PHOTO_FACE_PIXELS } from "../three/tilePhotoCatalog";
 import { tileMapsSettled } from "../three/tileMaps";
@@ -11,6 +11,11 @@ import { tileMapsSettled } from "../three/tileMaps";
 const model: Model = await (await fetch("/__tile-review-house")).json();
 const materials = model.catalog!.materials;
 const failures: string[] = [];
+// The presets plus every surface the house's materials author, by finish.
+const STYLES = { ...TILE_STYLES, ...Object.fromEntries(materials.flatMap(material => {
+  const style = tileStyleOrNull(material);
+  return style ? [[material.finish ?? material.tag, style]] : [];
+})) };
 const detail = new URLSearchParams(location.search).has("detail");
 const gatsby = new URLSearchParams(location.search).has("gatsby");
 if (gatsby) {
@@ -20,18 +25,18 @@ if (gatsby) {
 }
 const records: unknown[] = [];
 // Exercise the real canvas cache and disposal lifecycle in a browser.
-for (const style of Object.values(TILE_STYLES)) {
+for (const style of Object.values(STYLES)) {
   const maps = buildTileMaps(style);
   if (!maps || maps !== buildTileMaps(style)) failures.push("Tile maps were not cached");
 }
 let disposed = 0;
-const old = buildTileMaps(TILE_STYLES["tile-carrara-grid"])!;
-const oldPhoto = buildTileMaps(TILE_STYLES["tile-onyx-jume-blue-grid"])!;
+const old = buildTileMaps(STYLES["tile-carrara-grid"])!;
+const oldPhoto = buildTileMaps(STYLES["tile-onyx-jume-blue-grid"])!;
 for (const map of Object.values(old)) map.addEventListener("dispose", () => { disposed++; });
 for (const map of Object.values(oldPhoto)) map.addEventListener("dispose", () => { disposed++; });
 disposeTileTextures();
-if (disposed !== 6 || old === buildTileMaps(TILE_STYLES["tile-carrara-grid"])
-  || oldPhoto === buildTileMaps(TILE_STYLES["tile-onyx-jume-blue-grid"])) {
+if (disposed !== 6 || old === buildTileMaps(STYLES["tile-carrara-grid"])
+  || oldPhoto === buildTileMaps(STYLES["tile-onyx-jume-blue-grid"])) {
   failures.push("Texture disposal failed to release and rebuild maps");
 }
 const probe = new THREE.WebGLRenderer();
@@ -48,9 +53,9 @@ function render(scene: THREE.Scene, camera: THREE.Camera, caption: string) {
   figure.append(cap, renderer.domElement); document.querySelector("main")!.append(figure);
 }
 // Product prints: a synthetic 2x2-repeat floor, top-down and at a grazing angle.
-for (const key of Object.keys(TILE_STYLES).filter(k => gatsby
-  ? TILE_STYLES[k].inlay === "gatsby" : TILE_STYLES[k].photo)) {
-  const style = TILE_STYLES[key];
+for (const key of Object.keys(STYLES).filter(k => gatsby
+  ? STYLES[k].inlay === "gatsby" : STYLES[k].photo)) {
+  const style = STYLES[key];
   const [w, h] = tileRepeatSizeM(style);
   const plane = new THREE.PlaneGeometry(w * 2, h * 2).rotateX(-Math.PI / 2).translate(w, 0, h);
   applyTileUv(plane, [w, h], style);
@@ -125,7 +130,7 @@ for (const tag of gatsby ? ["RM-S-PLANT", "RM-A-STUDIO", "RM-A-STUBATH", "RM-B-B
   const sun = new THREE.DirectionalLight(0xffffff, 2.6);
   sun.position.set(-3, 6, 4); scene.add(sun);
   const floor = new THREE.Group(), picks: THREE.Mesh[] = [];
-  buildRoomFloor(floor, room, 0, [0, 0], "nordic", RESOLVED_NORDIC_PALETTE.light,
+  buildRoomFloor(floor, room, [0, 0], "nordic", RESOLVED_NORDIC_PALETTE.light,
     materials, picks, new Map());
   scene.add(floor);
   await tileMapsSettled();
@@ -139,7 +144,7 @@ for (const tag of gatsby ? ["RM-S-PLANT", "RM-A-STUDIO", "RM-A-STUBATH", "RM-B-B
   render(scene, camera, `${tag} · ${material.name}`);
   const mesh = floor.children[0] as THREE.Mesh<THREE.BufferGeometry, THREE.MeshStandardMaterial>;
   // A stale snapshot may still name a retired finish; only declared recipes owe maps.
-  if (TILE_STYLES[material.finish ?? ""] && (!mesh?.material.map || !mesh.material.normalMap || !mesh.material.roughnessMap)) {
+  if (STYLES[material.finish ?? ""] && (!mesh?.material.map || !mesh.material.normalMap || !mesh.material.roughnessMap)) {
     failures.push(`${tag}: missing product surface maps`);
   }
   if (!mesh.geometry.getAttribute("uv") || picks.length === 0) failures.push(`${tag}: missing UVs/picking`);

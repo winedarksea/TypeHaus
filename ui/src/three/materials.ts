@@ -1,4 +1,6 @@
 import * as THREE from "three";
+import { masonryStyleFromSurface } from "./masonrySurface";
+import type { MasonrySurface } from "../model/types";
 import { textureTimer } from "./buildTimings";
 import { createBoardBattenMaterial, PROFILED_METAL_SKIN_POLYGON_OFFSET } from "./boardBattenMaterial";
 export { createProfiledMetalSkinMaterial } from "./boardBattenMaterial";
@@ -455,8 +457,7 @@ const BROWN_BRICK_STYLE: MasonryStyle = {
 // has it, since a wide jitter at a 4' wainscot's scale reads as mixed pallets, not clay.
 // `unitsPerTile: 1` because the Maximus unit is itself 24" long, unlike modular's 3-per-tile
 // 8" unit.
-// Kept in step with _FINISH_BASE in packages/engine/src/typehaus/emit/gltf/palette.py BY
-// HAND — the two tables mirror each other and nothing enforces it.
+// Kept in step with emit/gltf/palette.py _FINISH_BASE by hand.
 const ROMAN_MAXIMUS_BRICK_STYLE: MasonryStyle = {
   key: "roman-maximus-brick", unitM: ROMAN_MAXIMUS_UNIT_M, unitsPerTile: 1, coursesPerTile: 8,
   jointFraction: 0.016, halfLap: 0.5, mortar: "#b9b2a2", base: "#e4ddc9",
@@ -555,13 +556,14 @@ export const MASONRY_STYLES: Readonly<Record<string, MasonryStyle>> = {
 };
 
 /**
- * Pick the masonry finish recipe. An authored `finish` from the catalog is definitive — that
- * is the material declaring its own appearance. Absent one (or naming a recipe this build does
- * not know), fall back to inferring from the ref: CMU → white brick → default red brick.
+ * Pick the masonry recipe: an authored `surface`, else an authored `finish` naming a preset —
+ * the material declaring its own appearance. Absent both, fall back to inferring from the ref: CMU → white brick → default red brick.
  */
 export function masonryStyleFor(
   materialRef: string | null | undefined, finish?: string | null,
+  surface?: { kind: string } | null,
 ): MasonryStyle {
+  if (surface?.kind === "masonry") return masonryStyleFromSurface(surface as MasonrySurface);
   const declared = finish ? MASONRY_STYLES[finish] : undefined;
   if (declared) return declared;
   if (isCmu(materialRef)) return CMU_STYLE;
@@ -577,12 +579,10 @@ export function masonryTileSizeM(style: MasonryStyle): readonly [number, number]
 /** Default (red brick) repeat tile size, retained for callers/tests keyed to the brick module. */
 export const MASONRY_TILE_SIZE_M: readonly [number, number] = masonryTileSizeM(BRICK_STYLE);
 
-// Keyed by style + base-colour hex: the colour is baked into the map, so each finish/colour
-// combination needs one tile. The map stays small (only a couple ever exist per session).
+// Keyed by style + base-colour hex (the colour is baked in); only a few ever exist per session.
 const masonryMapCache = new Map<string, { colorMap: THREE.Texture; normalMap: THREE.Texture }>();
 
-// Deterministic per-unit jitter so a course looks laid, not printed — no Math.random, so the
-// two shared maps stay reproducible across reloads.
+// Deterministic per-unit jitter (no Math.random): maps reproduce across reloads.
 function hashUnit(course: number, unit: number): number {
   const h = Math.sin(course * 12.9898 + unit * 78.233) * 43758.5453;
   return h - Math.floor(h);

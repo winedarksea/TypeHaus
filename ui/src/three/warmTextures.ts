@@ -7,14 +7,14 @@ import { buildMarbleMap } from "./marbleMaterial";
 import {
   buildWashMaps, CORRUGATED_PROFILE, metalPanelNormalMap, RIBBED_PANEL_PROFILE, SEAM_PROFILE,
 } from "./materials";
-import { frostWhiteMap } from "./quartzMaterial";
+import { quartzMap } from "./quartzMaterial";
 import { buildSprayFoamMaps } from "./sprayFoamMaterial";
 
 const WARMERS: Array<() => unknown> = [
   () => metalPanelNormalMap(SEAM_PROFILE),
   () => metalPanelNormalMap(RIBBED_PANEL_PROFILE),
   () => metalPanelNormalMap(CORRUGATED_PROFILE),
-  buildWashMaps, buildSprayFoamMaps, buildCarpetMaps, buildLoopMaps, buildMarbleMap, frostWhiteMap,
+  buildWashMaps, buildSprayFoamMaps, buildCarpetMaps, buildLoopMaps, buildMarbleMap, quartzMap,
 ];
 
 /** Run each warmer in its own `idle` slot; returns a cancel. */

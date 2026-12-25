@@ -140,52 +140,21 @@ const FLOOR_REF_STYLES: Readonly<Record<string, PlankStyle>> = {
 };
 
 /**
- * True when a solid-board paneling ref. The library names T&G `<species>-tg` by convention;
- * a shiplap says so in the tag (`sauna-shiplap`). The shiplap needle is not optional — the
- * tag no longer ends in `-tg`, so without it a lined sauna would fall out of `isWoodPlank`
- * entirely and render as flat fill, which is worse than rendering as the wrong profile.
- */
-function isBoardPanelingRef(materialRef: string | null | undefined): boolean {
-  const s = (materialRef ?? "").toLowerCase();
-  return s.endsWith("-tg") || s.includes("tongue") || s.includes("shiplap");
-}
-
-/** True when a surface's material should be finished as wood boards, judged by ref alone. */
-export function isWoodPlank(materialRef: string | null | undefined): boolean {
-  if (!materialRef) return false;
-  const s = materialRef.toLowerCase();
-  if (WOOD_PLANK_STYLES[s]) return true;
-  return isBoardPanelingRef(s) || s in FLOOR_REF_STYLES;
-}
-
-/**
- * Pick the wood finish recipe. An authored `finish` from the catalog is definitive — that is
- * the material declaring its own appearance. Absent one (or naming a recipe this build does
- * not know, as `walnut-tg`'s "clear-satin-hardwax-oil" does), infer from the ref: a known
- * flooring ref, else T&G paneling.
- */
-export function plankStyleFor(
-  materialRef: string | null | undefined, finish?: string | null,
-): PlankStyle {
-  const declared = finish ? WOOD_PLANK_STYLES[finish] : undefined;
-  if (declared) return declared;
-  const ref = (materialRef ?? "").toLowerCase();
-  const floor = FLOOR_REF_STYLES[ref];
-  if (floor) return floor;
-  return ref.includes("shiplap") ? SHIPLAP_STYLE : TG_BOARD_STYLE;
-}
-
-/**
- * The recipe, or null when the surface is not boards. A declared recipe wins whatever the
- * tag — a house-local floor (`oak-floor-custom`) is boards because it says so, not because
- * its name matches a needle. Without one, only a ref `isWoodPlank` recognises is boarded.
+ * The recipe, or null when the surface is not boards, off what the material declares: its
+ * `finish` recipe first, then a shiplap milling profile, then a flooring ref, then a wood
+ * species. A house-local tag needs no needle in its name.
  */
 export function plankStyleOrNull(
-  materialRef: string | null | undefined, finish?: string | null, species?: string | null,
+  materialRef: string | null | undefined,
+  material?: { finish?: string | null; species?: string | null;
+    milling_profile?: string | null } | null,
 ): PlankStyle | null {
-  if (finish && WOOD_PLANK_STYLES[finish]) return WOOD_PLANK_STYLES[finish];
-  return isWoodPlank(materialRef) ? plankStyleFor(materialRef, finish)
-    : woodSpeciesProfile(species) ? SOLID_BOARD_STYLE : null;
+  if (material?.finish && WOOD_PLANK_STYLES[material.finish]) {
+    return WOOD_PLANK_STYLES[material.finish];
+  }
+  if (material?.milling_profile === "shiplap") return SHIPLAP_STYLE;
+  return FLOOR_REF_STYLES[(materialRef ?? "").toLowerCase()]
+    ?? (woodSpeciesProfile(material?.species) ? SOLID_BOARD_STYLE : null);
 }
 
 /** World size (metres) of one repeat tile: [across the boards, along them]. */

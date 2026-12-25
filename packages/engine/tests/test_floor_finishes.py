@@ -113,6 +113,7 @@ def test_second_storey_finishes_match_the_doorway_assemblies(catlin_model):
     assert finishes["RM-S-VANITY"] == "catlin-tile-jume-onyx-blue"
     vanity_tile = _material(catlin_model, finishes["RM-S-VANITY"])
     assert vanity_tile.finish == "tile-onyx-jume-blue-grid"
+    assert vanity_tile.surface.photo == "jume-onyx-blue"  # the viewer draws from this
     vanity_product = next(product for product in _library(catlin_model).products
                           if product.tag == vanity_tile.product_ref)
     assert vanity_product.brand == "Ivy Hill Tile"

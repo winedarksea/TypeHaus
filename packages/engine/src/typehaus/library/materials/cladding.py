@@ -173,6 +173,7 @@ _BASE_ROWS: tuple[Material, ...] = (
         perm_rating=2.9,
         hatch="lumber",
         color="#c98d5f",
+        finish="tg-board",
         source=f"{_UAF}: 'Wood, sugar pine' permeability 0.4-5.4 perm-in (the table's "
         "softwood entry); midpoint of the published range",
     ),

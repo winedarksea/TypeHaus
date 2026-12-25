@@ -26,10 +26,9 @@ import { buildSkinAbovePlate } from "./wallSkin";
 import {
   buildBrace, buildFloor, buildFootingBedding, buildRoof, buildRoomFloor,
   buildPaneling, buildSoffitFraming, buildSolarPanel, buildSolid, buildStair,
-  storeyFloorTopM,
 } from "./structure";
 import {
-  buildCanvasObjectItem, placeableElevationM, type PopulateSceneOptions, snapshot,
+  buildCanvasObjectItem, type PopulateSceneOptions, snapshot,
   type Snapshot, tagNew, tagStorey,
 } from "./scene";
 
@@ -161,11 +160,9 @@ export function sceneStages(options: PopulateSceneOptions): SceneStage[] {
     { name: "finishes", shell: false, items: [
       // Room finishes go over the decks. Each room's `field_finish` is already cut by the
       // wells at its level (resolve/room_finish.py).
-      ...each(model.rooms, (room) => {
-        const top = storeyFloorTopM(model.floors ?? [], room.storey, placeableElevationM(model, room.storey));
-        build(family("room_floor"), room.storey, () => buildRoomFloor(container(family("room_floor")),
-          room, top, center, mode, palette, materials, registry.picks, registry.byUid));
-      }),
+      ...each(model.rooms, (room) => build(family("room_floor"), room.storey, () => buildRoomFloor(
+        container(family("room_floor")), room, center, mode, palette, materials,
+        registry.picks, registry.byUid))),
       // A paneling band is the millworker's applied surface on a wall.
       ...each(model.panelings, (band) => {
         const trades = (band.trades?.length ? band.trades : family("paneling")) as Trade[];

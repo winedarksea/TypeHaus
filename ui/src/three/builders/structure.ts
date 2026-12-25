@@ -80,8 +80,7 @@ export function buildSolid(parent: THREE.Group, solid: Solid, center: PlanCenter
   // authored "horizontal", which says nothing about which horizontal.
   const woodRef = solid.material ?? assemblyFaceMaterial(catalog, solid.assembly);
   const appearances = materials ?? catalog?.materials;
-  const plankStyle = plankStyleOrNull(woodRef, authoredAppearance(woodRef, appearances)?.finish,
-    authoredAppearance(woodRef, appearances)?.species);
+  const plankStyle = plankStyleOrNull(woodRef, authoredAppearance(woodRef, appearances));
   if (plankStyle && !solid.sweep) {
     if (plankStyle.key === "solid-board" || plankStyle.key === "oak-board") {
       const [gx, gy] = planLongAxis(solid.outline);
@@ -95,7 +94,8 @@ export function buildSolid(parent: THREE.Group, solid: Solid, center: PlanCenter
   const perforated = !plankStyle && !foam
     && isPerforatedFinish(authoredAppearance(woodRef, appearances)?.finish);
   if (perforated) applyPerforatedUv(geo, center);
-  const stoneKind = plankStyle || foam || perforated ? null : aggregateKindOfSolid(solid, woodRef);
+  const stoneKind = plankStyle || foam || perforated ? null : aggregateKindOfSolid(solid,
+    authoredAppearance(woodRef, appearances)?.finish);
   if (stoneKind) uvForAggregate(geo, center, stoneKind);
   const firstChildIndex = parent.children.length;
   const material =
@@ -206,7 +206,7 @@ export function buildFloor(parent: THREE.Group, floor: Floor, center: PlanCenter
     if (!geometry) return;
     const materialRef = floor.subfloor.material;
     const appearance = authoredAppearance(materialRef, materials);
-    const plankStyle = plankStyleOrNull(materialRef, appearance?.finish, appearance?.species);
+    const plankStyle = plankStyleOrNull(materialRef, appearance);
     if (plankStyle) {
       // Deck boards run perpendicular to their joists. `Floor.direction` is the joist span
       // axis, so this uses the existing material recipe without inventing a second finish.
@@ -239,25 +239,10 @@ export function buildFloor(parent: THREE.Group, floor: Floor, center: PlanCenter
 export const ROOM_FINISH_THICKNESS_M = 0.02;
 
 /**
- * The top of the deck a storey's rooms sit on: the subfloor's upper face where the storey has
- * a framed floor, else the storey elevation (a slab-on-grade storey — basement, garage — has
- * no `Floor` at all). Returning the storey elevation rather than 0 is what keeps an upper
- * storey's finishes off the ground plane.
- */
-export function storeyFloorTopM(floors: readonly Floor[], storeyTag: string,
-  storeyElevationM: number): number {
-  let top = storeyElevationM;
-  for (const floor of floors) {
-    if (floor.storey !== storeyTag || !floor.subfloor || !floor.members.length) continue;
-    const deck = Math.max(...floor.members.map((member) => member.z1_m))
-      + floor.subfloor.thickness_m;
-    top = Math.max(top, deck);
-  }
-  return top;
-}
-
-/**
  * A room's floor finish — carpet, oak, LVP, tile — as a thin slab over the deck.
+ *
+ * The elevation is the engine's (`top_m` per part, `finished_floor_m` for the room,
+ * resolve/room_floor.py): it is the walking plane, so the slab is drawn downward from it.
  *
  * `Room.floor_finish` has been resolved and exported since M1, but nothing ever drew it:
  * `buildFloor` above renders `floor.subfloor` and stops, so every room read as bare deck no
@@ -278,7 +263,7 @@ export function storeyFloorTopM(floors: readonly Floor[], storeyTag: string,
  * hole alone is the drawing, and the slab solid below shows through it, which is the real
  * condition. A covering zone draws its own slab in the hole.
  */
-export function buildRoomFloor(parent: THREE.Group, room: Room, floorTopM: number,
+export function buildRoomFloor(parent: THREE.Group, room: Room,
   center: PlanCenter, mode: "nordic" | "schematic",
   palette: ResolvedNordicPalette, materials: readonly MaterialAppearance[] | undefined,
   picks: THREE.Mesh[], byUid: Map<string, THREE.Material[]>) {
@@ -292,22 +277,22 @@ export function buildRoomFloor(parent: THREE.Group, room: Room, floorTopM: numbe
   // the slab that already carries the colour. It still bills — takeoff/finishes.py.
   if (room.floor_finish && !authoredAppearance(room.floor_finish, materials)?.coating) {
     for (const part of field) {
-      addFinishPlane(parent, room, room.floor_finish, part.outline, part.holes, floorTopM,
-        center, mode, palette, materials, picks, byUid);
+      addFinishPlane(parent, room, room.floor_finish, part.outline, part.holes,
+        part.top_m ?? room.finished_floor_m, center, mode, palette, materials, picks, byUid);
     }
   }
   for (const zone of zones) {
     if (authoredAppearance(zone.material_ref, materials)?.coating) continue;
     for (const part of zone.parts ?? [{ outline: zone.outline, holes: [] }]) {
-      addFinishPlane(parent, room, zone.material_ref, part.outline, part.holes, floorTopM,
-        center, mode, palette, materials, picks, byUid);
+      addFinishPlane(parent, room, zone.material_ref, part.outline, part.holes,
+        part.top_m ?? room.finished_floor_m, center, mode, palette, materials, picks, byUid);
     }
   }
 }
 
-/** One finish plane — the room's field, or one of its zones — over the deck at `floorTopM`. */
+/** One finish plane — the room's field, or one of its zones — with its top at `topM`. */
 function addFinishPlane(parent: THREE.Group, room: Room, finish: string,
-  outline: readonly Vec2[], holes: readonly (readonly Vec2[])[], floorTopM: number,
+  outline: readonly Vec2[], holes: readonly (readonly Vec2[])[], topM: number,
   center: PlanCenter, mode: "nordic" | "schematic", palette: ResolvedNordicPalette,
   materials: readonly MaterialAppearance[] | undefined,
   picks: THREE.Mesh[], byUid: Map<string, THREE.Material[]>) {
@@ -315,7 +300,7 @@ function addFinishPlane(parent: THREE.Group, room: Room, finish: string,
   const finishDepthM = installedDepthIn == null
     ? ROOM_FINISH_THICKNESS_M : installedDepthIn * 0.0254;
   const geometry = createPlanPrismGeometry(
-    outline, floorTopM, floorTopM + finishDepthM, holes, center);
+    outline, topM - finishDepthM, topM, holes, center);
   if (!geometry) return;
   const firstChildIndex = parent.children.length;
   // A plank floor is boards, not a sheet: oak, owner-milled plank and LVP take the board
@@ -325,9 +310,9 @@ function addFinishPlane(parent: THREE.Group, room: Room, finish: string,
   // cut-pile carpet takes tuft, sheen and roughness maps. Boards run along the room's long axis.
   const declared = authoredAppearance(finish, materials)?.finish;
   const surface = floorSurface(finish, declared);
-  const plankStyle = plankStyleOrNull(finish, declared);
+  const plankStyle = plankStyleOrNull(finish, authoredAppearance(finish, materials));
   const marble = !plankStyle && isVeinedMarble(declared);
-  const tileStyle = tileStyleOrNull(declared);
+  const tileStyle = tileStyleOrNull(authoredAppearance(finish, materials));
   const plain = !plankStyle && !tileStyle && !marble;
   const carpet = plain && isCarpetPile(declared);
   const loop = plain && isCarpetRefineStructural(declared);
@@ -390,11 +375,10 @@ export function buildPaneling(parent: THREE.Group, band: Paneling, center: PlanC
   // `pieces` is the band net of its openings — the gross outline runs across a door.
   const pieces = band.pieces ?? [{ outline: band.outline, z0_m: bandZ0, z1_m: band.z1_m }];
   const plankStyle = plankStyleOrNull(band.material_ref,
-    authoredAppearance(band.material_ref, materials)?.finish,
-    authoredAppearance(band.material_ref, materials)?.species);
+    authoredAppearance(band.material_ref, materials));
   const declaredFinish = authoredAppearance(band.material_ref, materials)?.finish;
   const marble = !plankStyle && isVeinedMarble(declaredFinish);
-  const tileStyle = plankStyle || marble ? null : tileStyleOrNull(declaredFinish);
+  const tileStyle = plankStyle || marble ? null : tileStyleOrNull(authoredAppearance(band.material_ref, materials));
   const material = plankStyle
     ? createPlankMaterial(mode, plankStyle, materialColor(band.material_ref, palette, materials),
       undefined, authoredAppearance(band.material_ref, materials))

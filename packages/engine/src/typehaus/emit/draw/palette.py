@@ -323,6 +323,19 @@ def library_fill(library: Library | None, material_ref: str | None) -> str | Non
     return material_fill(material) if material is not None else None
 
 
+def with_table_fills(scene: dict) -> dict:
+    """Stamp the table's fill on a dumped scene's hatches, for a reader with no table.
+
+    Only the served payload: the writers ask :func:`detail_fill` themselves, and some passes
+    read an unset ``Hatch.fill``.
+    """
+    for node in scene["nodes"]:
+        if node.get("node") == "hatch" and not node.get("fill") \
+                and node.get("material") in DETAIL_FILL:
+            node["fill"] = DETAIL_FILL[node["material"]]
+    return scene
+
+
 _FUNCTION_AIA: dict[str, str] = by_value("aia")  # type: ignore[assignment]
 
 

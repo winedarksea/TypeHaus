@@ -2,6 +2,8 @@ import * as THREE from "three";
 import { tilePhotoRecipe } from "./tilePhotoCatalog";
 import { TILE_STYLES, TILE_RENDER_SETTINGS, tileStyleOrNull, tileRepeatSizeM,
   sampleTile, applyTileUv, buildTileMaps, createTileMaterial, disposeTileTextures } from "./tileMaterial";
+import { TILE_SURFACES, tileStyle } from "./tileSurfaces.fixture";
+import { masonryStyleFor } from "./materials";
 
 function assert(value: unknown, message: string): asserts value {
   if (!value) throw new Error(message);
@@ -9,11 +11,11 @@ function assert(value: unknown, message: string): asserts value {
 const close = (a: number, b: number) => Math.abs(a - b) < 1e-7;
 
 export function runTileMaterialTests() {
-  assert(tileStyleOrNull("porcelain-tile") === null && tileStyleOrNull(null) === null,
+  assert(tileStyleOrNull({ finish: "porcelain-tile" }) === null && tileStyleOrNull(null) === null,
     "Generic floors retain their existing rendering");
-  const brick = TILE_STYLES["tile-kaleo-running-bond"];
+  const brick = tileStyle("tile-kaleo-running-bond");
   const carrara = TILE_STYLES["tile-carrara-grid"];
-  const subway = TILE_STYLES["tile-swanstone-modern-subway"];
+  const subway = tileStyle("tile-swanstone-modern-subway");
   assert(close(subway.sizeM[0], 24 * 0.0254) && close(subway.sizeM[1], 6 * 0.0254),
     "Modern Subway relief is 6 by 24 inches");
   const face = sampleTile(subway, 0.1, 0.25), other = sampleTile(subway, 0.6, 0.75);
@@ -22,7 +24,7 @@ export function runTileMaterialTests() {
   assert(close(carrara.sizeM[0], 24 * 0.0254) && close(carrara.sizeM[1], 12 * 0.0254),
     "Economy Carrara is 12 by 24 inches");
   assert(close(carrara.jointM, 1 / 8 * 0.0254), "Carrara joint follows manufacturer recommendation");
-  const gatsby = TILE_STYLES["tile-gatsby-grid"];
+  const gatsby = tileStyle("tile-gatsby-grid");
   assert(close(gatsby.sizeM[0], 9 * 0.0254) && close(gatsby.sizeM[1], 9 * 0.0254),
     "Gatsby keeps the 9-inch printed squares");
   // Probe all four quarters of a diamond, including across the repeat boundary.
@@ -52,8 +54,11 @@ export function runTileMaterialTests() {
     "Black diamonds occupy the swatch's approximate area, keeping them visible at room scale");
   assert(gold / samplesPerAxis ** 2 > 0.01 && gold / samplesPerAxis ** 2 < 0.03,
     "The gold remains a pinstripe across the repeat");
-  for (const [key, style] of Object.entries(TILE_STYLES)) {
-    assert(tileStyleOrNull(key) === style, "Declared recipe selects its configuration");
+  const carrara2 = { finish: "tile-carrara-grid" };
+  assert(tileStyleOrNull(carrara2) === TILE_STYLES[carrara2.finish], "A finish names its preset");
+  for (const name of Object.keys(TILE_SURFACES)) {
+    const style = tileStyle(name);
+    assert(tileStyle(name) === style, "One surface, one style: the map cache is keyed on it");
     for (const [u, v] of [[0.13, 0.27], [0.89, 0.61], [-0.27, 0.91]]) {
       const a = sampleTile(style, u, v), b = sampleTile(style, u + 1, v - 1);
       assert(a.color.every((c, i) => close(c, b.color[i])) && close(a.heightM, b.heightM),
@@ -82,7 +87,7 @@ export function runTileMaterialTests() {
   assert(a.heightM === 0 && b.heightM > 0, "Running bond staggers vertical joints by half a tile");
   assert(w > 0, "Repeat is positive");
   const IN = 0.0254;
-  const jume = TILE_STYLES["tile-onyx-jume-blue-grid"];
+  const jume = tileStyle("tile-onyx-jume-blue-grid");
   assert(jume.photo === "jume-onyx-blue", "Jume uses bundled product photography");
   assert(close(jume.sizeM[0], 23.62 * IN) && close(jume.sizeM[1], 47.24 * IN)
     && close(jume.jointM, IN / 16), "Jume uses actual face dimensions and 1/16-inch joints");
@@ -91,7 +96,7 @@ export function runTileMaterialTests() {
     "Photo atlas keeps tile scale through its 2x2 repeat");
   assert(sampleTile(jume, 0.2, 0.2).heightM === sampleTile(jume, 0.3, 0.3).heightM,
     "Printed veining adds no physical relief");
-  const lime = TILE_STYLES["tile-limestone-grid"];
+  const lime = tileStyle("tile-limestone-grid");
   assert(lime.photo === "lifeproof-limestone", "Limestone uses bundled product photography");
   assert(close(lime.sizeM[0], 12 * IN) && close(lime.sizeM[1], 24 * IN) && close(lime.jointM, 3 / 16 * IN),
     "Limestone is 12x24 with the long axis along plan Y and 3/16-inch joints");
@@ -116,6 +121,11 @@ export function runTileMaterialTests() {
     "The printed stone adds no physical relief");
   assert(Math.hypot(lime.color[0] - jume.color[0], lime.color[1] - jume.color[1], lime.color[2] - jume.color[2]) > 10,
     "Limestone and Jume are different prints");
+  const block = masonryStyleFor("house-block", null, { kind: "masonry", unit_in: [16, 8],
+    units_per_repeat: 2, courses_per_repeat: 3, joint_fraction: 0.03, half_lap: 0.5,
+    mortar: "#b6b3ac", jitter: [0, 0, 0.05] } as never);
+  assert(close(block.unitM[0], 16 * IN) && block.coursesPerTile === 3,
+    "An authored masonry surface is its own coursing");
   // Geometry tests run without a DOM; browser review exercises actual cached canvas maps.
   assert(buildTileMaps(carrara) === null, "Headless sampling requires no DOM or external assets");
   disposeTileTextures();

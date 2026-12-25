@@ -1,6 +1,6 @@
 import * as THREE from "three";
 import {
-  aggregateKind, buildAggregateTexture, createAggregateMaterial, isAggregate, isSand,
+  aggregateKind, buildAggregateTexture, createAggregateMaterial,
 } from "./aggregateMaterial";
 import { createSolidMaterial } from "./solidMaterials";
 import { RESOLVED_NORDIC_PALETTE } from "../nordic/palette";
@@ -10,14 +10,10 @@ function assert(condition: unknown, message: string): asserts condition {
 }
 
 export function runAggregateMaterialTests() {
-  assert(isAggregate("capillary-break-stone") && isAggregate("footing-crushed-stone")
-    && isAggregate("mndot-class-5-base") && isAggregate(null, "drain_column")
-    && !isAggregate("concrete-4000") && !isAggregate(null, "slab") && !isAggregate("usga-choker-sand"),
-    "Stone aggregate is the named refs and the drain column, not sand or concrete");
-  assert(isSand("usga-choker-sand") && isSand("rootzone-sand") && !isSand("capillary-break-stone"),
-    "Sand is usga-* and the rootzone mix");
-  assert(aggregateKind("usga-choker-sand") === "sand" && aggregateKind(null, "drain_column") === "stone"
-    && aggregateKind("eps-foam") === null, "Each ref takes its own recipe, or none");
+  assert(aggregateKind("aggregate-stone") === "stone" && aggregateKind("aggregate-sand") === "sand"
+    && aggregateKind(null, "drain_column") === "stone", "The finish picks the recipe");
+  assert(aggregateKind("eps-foam") === null && aggregateKind(null, "slab") === null,
+    "No aggregate finish and no stone category: a plain fill");
 
   assert(buildAggregateTexture("stone") === null, "No 2D canvas: no texture, and no throw");
   const flat = createAggregateMaterial("nordic", "#8f8d88");

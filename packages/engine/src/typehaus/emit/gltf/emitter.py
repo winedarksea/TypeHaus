@@ -19,8 +19,6 @@ import json
 import struct
 from pathlib import Path
 
-from shapely.geometry import Polygon
-
 # Re-exported for callers that reach past the entry point (tests pinning palette parity, the
 # arch-soffit tessellation, the wall/roof builders). Import them from their own modules in new
 # code; this list keeps ``from typehaus.emit.gltf.emitter import ...`` working unchanged.
@@ -91,26 +89,14 @@ from typehaus.resolve.geometry_ir import GBox
 from typehaus.resolve.geometry_millwork import window_stool_prism
 from typehaus.resolve.model import ResolvedModel
 from typehaus.resolve.model_wall_skin import skin_of
-from typehaus.resolve.room_floor import room_finished_floor_elevation
+from typehaus.resolve.room_floor import finish_part_top, room_finished_floor_elevation
 from typehaus.resolve.slab_fall import solid_mesh
 from typehaus.resolve.sweep import sweep_legs
-from typehaus.resolve.walking_surface import surfaces_at
 
 
 def _solid_trades(model: ResolvedModel, solid) -> tuple[str, ...]:
     """The solid's trade set: its category, re-filed by what it is made of."""
     return solid_trades(solid.category, solid_material_ref(model.plan, solid))
-
-
-def _finish_top_at_part(model: ResolvedModel, room, finish: str,
-                        outline, holes, default_m: float) -> float:
-    """Read the part's own deck: a room centroid may sit on another finish zone."""
-    probe = Polygon(outline, holes).representative_point()
-    for surface in surfaces_at(model, (probe.x, probe.y)):
-        if surface.room_tag == room.tag and surface.finish_ref == finish \
-                and surface.surface_m is not None:
-            return surface.surface_m
-    return default_m
 
 
 def emit_gltf_dict(model: ResolvedModel, lod: str = "core") -> tuple[dict, bytes]:
@@ -207,7 +193,7 @@ def emit_gltf_dict(model: ResolvedModel, lod: str = "core") -> tuple[dict, bytes
                               if finish_material is not None
                               and finish_material.finish_thickness_in is not None else 0.02)
             for outline, holes in room.field_finish:
-                field_top_m = _finish_top_at_part(
+                field_top_m = finish_part_top(
                     model, room, room.floor_finish, outline, holes, storey_z)
                 mb.add_prism_with_rectangular_voids(
                     outline, holes, field_top_m - finish_depth_m, field_top_m,
@@ -224,7 +210,7 @@ def emit_gltf_dict(model: ResolvedModel, lod: str = "core") -> tuple[dict, bytes
                     zone_depth_m = (zone_material.finish_thickness_in * 0.0254
                                     if zone_material is not None
                                     and zone_material.finish_thickness_in is not None else 0.021)
-                    zone_top_m = _finish_top_at_part(
+                    zone_top_m = finish_part_top(
                         model, room, zone.material_ref, outline, holes, storey_z)
                     zb.add_prism_with_rectangular_voids(
                         outline, holes, zone_top_m - zone_depth_m, zone_top_m,

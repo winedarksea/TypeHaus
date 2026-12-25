@@ -1,17 +1,14 @@
-import { useEffect, useMemo, useState } from "react";
-import type { Model, Stair, Vec2 } from "../model/types";
-import { formatFtIn, parseFtIn } from "../model/geometry";
+import { useEffect, useState } from "react";
+import type { Model, Stair } from "../model/types";
+import { formatFtIn } from "../model/geometry";
 import { useStore } from "../state/store";
+import { findingsFor } from "../state/locate";
 import { EDIT_NEEDS_LOCAL } from "../state/editMode";
 
-const MAX_RISER_M = 7.75 * 0.0254;
-const MIN_TREAD_M = 10 * 0.0254;
-const MIN_HEADROOM_M = 6 * 0.3048 + 8 * 0.0254;
-
-// The resolver remains authoritative: this component only mirrors the scalar constraints
-// required to prevent writing an obviously invalid layout. When `focus` is passed (the
-// inspector selected a specific stair on the canvas) the picker is hidden and the editor is
-// pinned to that stair, so selecting a stair opens its own designer directly.
+// The engine solves and grades a stair; this component writes its inputs and shows the
+// engine's answer. It blocks nothing on a rule of its own: apply, then read the findings.
+// When `focus` is passed (the inspector selected a specific stair on the canvas) the picker is
+// hidden and the editor is pinned to that stair, so selecting a stair opens its own designer.
 export function StairDesigner({ model, focus }: { model: Model; focus?: Stair }) {
   const stairs = model.stairs ?? [];
   const applyOps = useStore((state) => state.applyOps);
@@ -39,13 +36,12 @@ export function StairDesigner({ model, focus }: { model: Model; focus?: Stair })
     setLandingDepth(formatFtIn(stair.landing_depth_m ?? stair.width_m));
   }, [stair?.uid, stair?.width_m, stair?.run_direction, stair?.run_reversed, stair?.layout, stair?.turn_direction, stair?.winder_count, stair?.landing_depth_m]);
 
-  const solved = useMemo(() => stair ? previewStair(model, stair, width, runDirection, runReversed, layout, winderCount, landingDepth) : null,
-    [model, stair, width, runDirection, runReversed, layout, winderCount, landingDepth]);
-  if (!stair || !solved) return null;
+  if (!stair) return null;
   const spiral = stair.layout === "spiral";
+  const findings = findingsFor(model, stair.uid);
 
   const save = async () => {
-    if (!solved.ok || spiral) return;
+    if (spiral) return;
     const ok = await applyOps([{
       op: "update", type: "Stair", tag: stair.tag,
       fields: { width, run_direction: runDirection, run_reversed: runReversed, layout,
@@ -66,10 +62,8 @@ export function StairDesigner({ model, focus }: { model: Model; focus?: Stair })
     </>}
     {spiral ? <SpiralSummary stair={stair} /> : <>
     <div className="kv" style={{ marginTop: 6 }}>
-      <span className="k">Floor-to-floor rise</span><span>{formatFtIn(solved.rise)}</span>
-      <span className="k">Opening</span><span>{formatFtIn(solved.run)} × {formatFtIn(solved.openingWidth)}</span>
-      <span className="k">Solve</span><span>{solved.riserCount} risers @ {formatFtIn(solved.riser)} · {formatFtIn(solved.tread)} tread</span>
-      <span className="k">Total run</span><span>{formatFtIn(solved.run)}</span>
+      <span className="k">Floor-to-floor rise</span><span>{formatFtIn(stair.riser_count * stair.riser_height_m)}</span>
+      <span className="k">Solve</span><span>{stair.riser_count} risers @ {formatFtIn(stair.riser_height_m)} · {formatFtIn(stair.going_depth_m)} tread</span>
     </div>
     <label style={{ display: "block", marginTop: 5 }}>Clear width <input value={width}
       onChange={(event) => setWidth(event.target.value)} /></label>
@@ -97,18 +91,12 @@ export function StairDesigner({ model, focus }: { model: Model; focus?: Stair })
       onChange={(event) => setWinderCount(Number(event.target.value))}>
       <option value={3}>three</option><option value={4}>four</option>
     </select></label>}
-    <StairRule pass={solved.riser <= MAX_RISER_M} label={`R311.7.5 · riser ≤ 7¾" (${formatFtIn(solved.riser)})`} />
-    <StairRule pass={solved.tread >= MIN_TREAD_M} label={`R311.7.5 · tread ≥ 10" (${formatFtIn(solved.tread)})`} />
-    <StairRule pass={solved.widthFits} label={`Clear width fits the ${formatFtIn(solved.openingWidth)} opening`} />
-    <StairRule pass={solved.flightFits} label={`Opening clears the full flight · headroom target ≥ ${formatFtIn(MIN_HEADROOM_M)}`} />
-    {layout.startsWith("u_") && <StairRule pass={solved.landingFits}
-      label={`R311.7.6 · landing ≥ 36″ (${formatFtIn(solved.landing)} effective)`} />}
-    <button className="btn" disabled={offline || !solved.ok} style={{ marginTop: 7 }}
-      title={offline ? EDIT_NEEDS_LOCAL : solved.ok ? "Write the valid Stair inputs" : "Fix the red stair constraints first"}
-      onClick={() => void save()}>{offline ? "Local install required" : "Apply valid stair"}</button>
-    {!solved.ok && <div className="finding error" style={{ marginTop: 6 }}>
-      The proposed flight does not fit its opening; no change has been written.
-    </div>}
+    <button className="btn" disabled={offline} style={{ marginTop: 7 }}
+      title={offline ? EDIT_NEEDS_LOCAL : "Write the Stair inputs; the engine grades the result"}
+      onClick={() => void save()}>{offline ? "Local install required" : "Apply stair"}</button>
+    {model.checksPending && <div className="muted" style={{ marginTop: 6 }}>Checking…</div>}
+    {findings.map((finding) => <div key={finding.key} style={{ marginTop: 5, padding: "4px 6px" }}
+      className={`finding ${finding.tier}`}>{finding.message}</div>)}
     <div className="muted" style={{ fontSize: 12, marginTop: 5 }}>
       Rise is derived from storey elevations. Applying re-resolves the stringers and treads in 2D and 3D.
     </div>
@@ -130,78 +118,4 @@ function SpiralSummary({ stair }: { stair: Stair }) {
       Edit the kit's SpiralSpec in the plan source. R311.7.10.1 is graded by the engine.
     </div>
   </>;
-}
-
-function StairRule({ pass, label }: { pass: boolean; label: string }) {
-  return <div className={`finding ${pass ? "info" : "error"}`} style={{ marginTop: 5, padding: "4px 6px" }}>
-    {pass ? "✓" : "×"} {label}
-  </div>;
-}
-
-interface StairPreview {
-  rise: number;
-  run: number;
-  openingWidth: number;
-  riserCount: number;
-  riser: number;
-  tread: number;
-  landing: number;
-  widthFits: boolean;
-  flightFits: boolean;
-  landingFits: boolean;
-  ok: boolean;
-}
-
-function previewStair(model: Model, stair: Stair, widthText: string, direction: "x" | "y",
-                      reversed: boolean, layout: Stair["layout"], winderCount: number,
-                      landingText: string): StairPreview {
-  const from = model.storeys.find((storey) => storey.tag === stair.storey);
-  const to = model.storeys.find((storey) => storey.tag === stair.to_storey);
-  const rise = Math.max(0, (to?.elevation_m ?? 0) - (from?.elevation_m ?? 0));
-  const xs = stair.outline.map((point) => point[0]);
-  const ys = stair.outline.map((point) => point[1]);
-  const minX = Math.min(...xs); const maxX = Math.max(...xs);
-  const minY = Math.min(...ys); const maxY = Math.max(...ys);
-  const run = direction === "x" ? maxX - minX : maxY - minY;
-  const openingWidth = direction === "x" ? maxY - minY : maxX - minX;
-  const riserCount = Math.ceil(rise / MAX_RISER_M);
-  const riser = riserCount ? rise / riserCount : Infinity;
-  const requestedWidth = parseLength(widthText);
-  const requestedLanding = parseLength(landingText);
-  // An unset landing reserves one stair width; an authored one is floored at 36".
-  const minimumLanding = 36 * 0.0254;
-  const effLanding = Math.max(requestedLanding ?? requestedWidth ?? Infinity, minimumLanding);
-  // One riser reaches a landing, one reaches the destination, and split landings
-  // spend a third riser crossing between their two platforms.
-  const uLayout = layout === "u_split_landing" || layout === "u_level_landing";
-  const maxFlightTreads = uLayout
-    ? Math.floor((Math.max(0, riserCount - (layout === "u_level_landing" ? 2 : 3)) + 1) / 2)
-    : riserCount - 1 - winderCount;
-  const reserved = layout === "straight" ? 0 : uLayout ? effLanding : requestedWidth ?? Infinity;
-  const tread = uLayout ? stair.going_depth_m
-    : maxFlightTreads > 0 ? (run - reserved) / maxFlightTreads : 0;
-  const widthFits = requestedWidth !== null && requestedWidth <= openingWidth + 1e-9;
-  const [startX, startY] = stair.start ?? defaultStart(direction, reversed, [minX, minY], [maxX, maxY]);
-  const signedRun = (reversed ? -1 : 1) * run;
-  const flightFits = uLayout
-    ? 2 * (requestedWidth ?? Infinity) + 4.5 * 0.0254 <= openingWidth + 1e-9
-      && effLanding + tread * maxFlightTreads <= run + 1e-9
-    : direction === "x"
-    ? Math.min(startX, startX + signedRun) >= minX - 1e-9 && Math.max(startX, startX + signedRun) <= maxX + 1e-9
-      && startY >= minY - 1e-9 && startY + (requestedWidth ?? Infinity) <= maxY + 1e-9
-    : Math.min(startY, startY + signedRun) >= minY - 1e-9 && Math.max(startY, startY + signedRun) <= maxY + 1e-9
-      && startX >= minX - 1e-9 && startX + (requestedWidth ?? Infinity) <= maxX + 1e-9;
-  const landingFits = !uLayout || effLanding + 1e-9 >= minimumLanding;
-  const validWinders = layout !== "right_angle_winder" || winderCount >= 3;
-  const ok = rise > 0 && riser <= MAX_RISER_M && tread >= MIN_TREAD_M && widthFits && flightFits && validWinders;
-  return { rise, run, openingWidth, riserCount, riser, tread, landing: Number.isFinite(effLanding) ? effLanding : 0,
-    widthFits, flightFits, landingFits, ok };
-}
-
-function defaultStart(direction: "x" | "y", reversed: boolean, min: Vec2, max: Vec2): Vec2 {
-  return direction === "x" ? [reversed ? max[0] : min[0], min[1]] : [min[0], reversed ? max[1] : min[1]];
-}
-
-function parseLength(value: string): number | null {
-  return parseFtIn(value);
 }

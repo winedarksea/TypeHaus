@@ -53,16 +53,10 @@ export function solidTrade(solid: Pick<Solid, "category" | "trades">): Trade {
 
 // Shop-finished metal accessories read as metal, not matte plastic: a gutter, a drip flashing
 // and an aluminium guard all catch the environment light. Everything else stays dielectric.
-// `cladding_trim` is absent: painted coil trim is dielectric PVDF, like the skin it trims.
-// `railing_glass` is deliberately absent: metalness is keyed on category alone, so a glass
-// lite listed here renders as dark metal however its material is authored.
-const METALLIC_SOLID_CATEGORIES = new Set([
-  "railing", "railing_infill", "gutter", "downspout", "flashing", "connector",
-  "connector_embedded", "connector_hanger",
-  "snow_guard", "seam_clamp", "panel_strap",
-  "beam_cap", "wall_corner", "opening_head_flashing",
-  "bug_screen",
-]);
+// Which categories are metal is the registry row's `metallic` (resolve/solid_category_table.py).
+// `cladding_trim` is not: painted coil trim is dielectric PVDF, like the skin it trims. Nor is
+// `railing_glass`: metalness is keyed on category alone, so a glass lite would draw as metal.
+const METALLIC_SOLID_CATEGORIES: ReadonlySet<string> = new Set(vocabulary.metallicSolidCategories);
 
 // In a coil that states its colour these are paint, so a leader matches its gutter member.
 const COIL_CATEGORIES: ReadonlySet<string> = new Set(["gutter", "downspout"]);

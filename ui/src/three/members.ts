@@ -60,13 +60,9 @@ export function categoryColor(category: string): number {
 // outlookers, barge rafters, the fascia nailed to the rafter tails) and skin (the
 // derived soffit, the roof-edge cladding). The sticks belong under the
 // framing toggle with every other stick in the building; the skin belongs with the roof shell
-// it finishes. Fascia counts as framing (a nailer on the rafter tails). Mirrors ROOF_SKIN_CATEGORIES in emit/gltf/members.py — keep
-// the two in step.
-const ROOF_SKIN_CATEGORIES = new Set([
-  "sheathing", "membrane", "insulation", "furring", "cladding", "airgap", "air_gap",
-  "lining", "finish", "soffit", "gutter", "ridge_cap", "corner_trim", "drip_edge",
-  "roof_panel_hem", "ridge_closure",
-]);
+// it finishes. Fascia counts as framing (a nailer on the rafter tails). The set is the engine's
+// (emit/gltf/members.py ROOF_SKIN_CATEGORIES).
+const ROOF_SKIN_CATEGORIES: ReadonlySet<string> = new Set(vocabulary.roofSkinMemberCategories);
 
 /**
  * Whether a member is a derived *skin* band rather than a stick of lumber.

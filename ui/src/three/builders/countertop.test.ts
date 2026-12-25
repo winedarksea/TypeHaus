@@ -11,7 +11,8 @@ function assert(condition: unknown, message: string): asserts condition {
 export function runCountertopTests() {
   const materials: MaterialAppearance[] = [
     { tag: "oak-counter", color: "#c9a978", finish: "hardwax-oil" },
-    { tag: "quartz-counter", color: "#f2efe9", finish: "polished" },
+    { tag: "quartz-counter", color: "#f2efe9", finish: "quartz-aggregate" },
+    { tag: "black-slab", color: "#202020", finish: "quartz-aggregate" },
   ];
   const palette = RESOLVED_NORDIC_PALETTE.light;
   // A 3 m x 0.3 m cantilever with a notch-free ring and a 0.1 m hole (a cut-out sink).
@@ -68,17 +69,18 @@ export function runCountertopTests() {
   const floorBounds = new THREE.Box3().setFromObject(floorGroup);
   assert(Math.abs(floorBounds.min.y - 0.8) < 1e-6 && Math.abs(floorBounds.max.y - 1) < 1e-6,
     "A recessed floor box's generated parts end at the floor");
-  const drawQuartz = (tag: string, mode: "nordic" | "schematic" = "nordic") => {
+  const drawQuartz = (material_ref: string, mode: "nordic" | "schematic" = "nordic") => {
     const parent = new THREE.Group();
-    buildCountertop(parent, { ...top, tag, material_ref: "quartz-counter" }, [0, 0],
+    buildCountertop(parent, { ...top, tag: "CT-ANY", material_ref }, [0, 0],
       mode, palette, materials, [], new Map());
     return parent.children[0] as THREE.Mesh<THREE.BufferGeometry, THREE.MeshStandardMaterial>;
   };
-  const kitchen = drawQuartz("CT-M-KIT-N");
+  const kitchen = drawQuartz("quartz-counter");
   assert(kitchen.material instanceof THREE.MeshPhysicalMaterial && kitchen.material.map,
-    "Kitchen quartz gets polished aggregate");
-  assert(!drawQuartz("CT-M-BATH-VANITY").material.map, "Vanity quartz stays unchanged");
-  assert(!drawQuartz("CT-M-KIT-N", "schematic").material.map, "Schematic stays flat");
+    "A slab declaring the aggregate finish gets it, whatever its tag");
+  assert(drawQuartz("black-slab").material.color.getHexString() === "202020",
+    "The aggregate is tinted by the material's colour: a black slab stays dark");
+  assert(!drawQuartz("quartz-counter", "schematic").material.map, "Schematic stays flat");
   const uv = kitchen.geometry.getAttribute("uv");
   let minU = Infinity, maxU = -Infinity;
   for (let i = 0; i < uv.count; i++) {

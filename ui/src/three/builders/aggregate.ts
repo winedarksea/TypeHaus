@@ -13,11 +13,11 @@ export function stoneMaterial(
   return createAggregateMaterial(mode, color, kind);
 }
 
-/** The speckle recipe a solid takes, judged by its material ref and category alone. */
+/** The speckle recipe a solid takes, judged by its material's finish and its category. */
 export function aggregateKindOfSolid(
-  solid: { category?: string | null }, materialRef?: string | null,
+  solid: { category?: string | null }, finish?: string | null,
 ): AggregateKind | null {
-  return aggregateKind(materialRef, solid.category);
+  return aggregateKind(finish, solid.category);
 }
 
 /** World UVs in the recipe's tile, so a clipped bed stays in phase with its neighbours. */

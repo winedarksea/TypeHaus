@@ -2,6 +2,7 @@
 // tile-map worker (→ tileMaps.worker.ts), which renders the 1024² maps off the main thread.
 import { writeHeightNormals } from "./heightNormals";
 import { latticeHash, tiledFbm } from "./valueNoise";
+import type { MasonrySurface, TileSurface } from "../model/types";
 import type { TilePhotoKey } from "./tilePhotoCatalog";
 import { sampleGatsbyPrint } from "./gatsbyPrint";
 
@@ -35,43 +36,48 @@ export interface TileStyle {
   readonly photo?: TilePhotoKey;
 }
 
+/** Presets named by `finish` alone, kept for a material that authors no `surface`. */
 export const TILE_STYLES: Readonly<Record<string, TileStyle>> = {
-  "tile-kaleo-running-bond": {
-    pattern: "running-bond", sizeM: [14.17 * INCH, 7.08 * INCH], jointM: INCH / 8,
-    color: [187, 115, 83], grout: [232, 218, 180], roughness: 0.82, variation: "terracotta",
-  },
   "tile-carrara-grid": {
     pattern: "grid", sizeM: [24 * INCH, 12 * INCH], jointM: INCH / 8,
     color: [244, 246, 246], grout: [250, 249, 245], roughness: 0.58, veinWeight: 0.42,
   },
-  // Printed marble, alternating black corner diamonds and paired diagonal gold pinstripes.
-  "tile-gatsby-grid": {
-    pattern: "grid", sizeM: [9 * INCH, 9 * INCH], jointM: INCH / 16,
-    color: [245, 245, 245], grout: [176, 177, 175], roughness: 0.4,
-    inlay: "gatsby", jointDepthM: 0, jointRoughness: 0.4, variation: "none",
-  },
-  // Swanstone Modern Subway: a 6x24 relief moulded into one gloss panel, so the "grout" is
-  // the body colour and only the recess reads.
-  "tile-swanstone-modern-subway": {
-    pattern: "running-bond", sizeM: [24 * INCH, 6 * INCH], jointM: INCH / 8,
-    color: [244, 244, 242], grout: [244, 244, 242], roughness: 0.35, variation: "none",
-    jointRoughness: 0.45,
-  },
-  // Lifeproof Limestone 12x24 matte porcelain, long axis along plan Y; Mapei Biscuit grout.
-  "tile-limestone-grid": {
-    pattern: "grid", sizeM: [12 * INCH, 24 * INCH], jointM: INCH * 3 / 16, repeat: [5, 2],
-    color: [205, 190, 169], grout: [180, 165, 145], roughness: 0.58, clearcoat: 0,
-    variation: "none", photo: "lifeproof-limestone",
-  },
-  "tile-onyx-jume-blue-grid": {
-    pattern: "grid", sizeM: [23.62 * INCH, 47.24 * INCH], jointM: INCH / 16, repeat: [2, 2],
-    color: [120, 148, 169], grout: [200, 201, 200], roughness: 0.16,
-    variation: "none", photo: "jume-onyx-blue",
-  },
 };
 
-export function tileStyleOrNull(finish: string | null | undefined): TileStyle | null {
-  return finish ? TILE_STYLES[finish] ?? null : null;
+const rgb = (hex: string): [number, number, number] => {
+  const value = parseInt(hex.slice(1), 16);
+  return [value >> 16, (value >> 8) & 255, value & 255];
+};
+
+// One style object per distinct surface: the tile-map cache is keyed by identity.
+const authored = new Map<string, TileStyle>();
+
+function styleFromSurface(surface: TileSurface): TileStyle {
+  const key = JSON.stringify(surface);
+  let style = authored.get(key);
+  if (!style) {
+    const [w, h] = surface.size_in;
+    style = {
+      pattern: surface.pattern, sizeM: [w * INCH, h * INCH], jointM: surface.joint_in * INCH,
+      color: rgb(surface.color), grout: rgb(surface.grout), roughness: surface.roughness,
+      variation: surface.variation, veinWeight: surface.vein_weight, repeat: surface.repeat,
+      clearcoat: surface.clearcoat ?? undefined,
+      jointRoughness: surface.joint_roughness ?? undefined,
+      jointDepthM: surface.joint_depth_in == null ? undefined : surface.joint_depth_in * INCH,
+      inlay: surface.inlay ?? undefined,
+      photo: (surface.photo ?? undefined) as TilePhotoKey | undefined,
+    };
+    authored.set(key, style);
+  }
+  return style;
+}
+
+/** The tile look a material declares: its own `surface`, else a preset its `finish` names. */
+export function tileStyleOrNull(material: {
+  finish?: string | null; surface?: TileSurface | MasonrySurface | null;
+} | null | undefined): TileStyle | null {
+  if (material?.surface?.kind === "tile") return styleFromSurface(material.surface);
+  return material?.finish ? TILE_STYLES[material.finish] ?? null : null;
 }
 
 /** Rectangular repeat contains whole staggered rows, including joints. */

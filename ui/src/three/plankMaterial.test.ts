@@ -2,9 +2,7 @@ import * as THREE from "three";
 import {
   applyPlankPlaneUv,
   applyPlankWallUv,
-  isWoodPlank,
   planLongAxis,
-  plankStyleFor,
   plankStyleOrNull,
   plankTileSizeM,
   WOOD_PLANK_STYLES,
@@ -18,41 +16,24 @@ function assert(condition: unknown, message: string): asserts condition {
 // procedural map generation needs a 2D canvas and is exercised in the browser; here we lock
 // the board module, the recipe routing and the UV frames the map builder consumes.
 export function runPlankMaterialTests() {
-  // --- what counts as a board surface -------------------------------------------------
-  assert(isWoodPlank("sauna-shiplap") && isWoodPlank("walnut-tg") && isWoodPlank("cedar-tg"),
-    "the library's `<species>-tg` paneling refs are all board surfaces");
-  assert(isWoodPlank("oak") && isWoodPlank("lvp"),
-    "the plank floor finishes are board surfaces");
-  assert(!isWoodPlank("gwb") && !isWoodPlank("tile") && !isWoodPlank("carpet")
-    && !isWoodPlank("sealed-concrete") && !isWoodPlank(null) && !isWoodPlank(undefined),
-    "sheet and monolithic finishes are not board surfaces");
-  // The sauna's plywood furring sits directly behind the T&G and must not itself be boarded.
-  assert(!isWoodPlank("struct-1-plywood") && !isWoodPlank("plywood-subfloor"),
-    "sheet goods are not boards, however wooden they are");
-
-  // --- recipe routing -----------------------------------------------------------------
-  // An authored `Material.finish` is definitive; `oak` carries "strip-floor".
-  assert(plankStyleFor("oak", "strip-floor").key === "strip-floor",
-    "an authored finish selects the recipe");
-  // Inference covers the refs that author nothing usable. `walnut-tg` spends its single
-  // `finish` slot on "clear-satin-hardwax-oil", which names no recipe — it must fall through
-  // to inference rather than to a default that is not paneling.
-  assert(plankStyleFor("walnut-tg", "clear-satin-hardwax-oil").key === "tg-board",
-    "a finish naming no known recipe falls through to inference, not to an error");
-  assert(plankStyleFor("sauna-shiplap").key === "shiplap",
-    "a `-tg` ref infers tongue-and-groove paneling");
-  assert(plankStyleFor("oak").key === "strip-floor",
-    "a flooring ref infers strip flooring even with no authored finish");
-  assert(plankStyleFor("lvp", "lvp-plank").key === "lvp-plank",
-    "LVP's authored recipe selects the printed plank");
-  assert(plankStyleFor("lvp").key === "lvp-plank",
-    "a bare `lvp` infers the printed plank, not 2 1/4in oak strip");
-  // A house-local tag matches no needle; its declared recipe is what makes it boards.
-  assert(plankStyleOrNull("house-oak", "plank-floor")?.key === "plank-floor",
-    "a declared recipe boards a house-local floor whatever its tag");
-  assert(plankStyleOrNull("gwb", null) === null, "an undeclared sheet good is not boards");
-  assert(plankStyleOrNull("walnut-tg", "clear-satin-hardwax-oil")?.key === "tg-board",
-    "an unknown declared finish still falls through to ref inference");
+  // --- what is boards, and which recipe -------------------------------------------------
+  // An authored `Material.finish` is definitive, whatever the tag.
+  assert(plankStyleOrNull("house-oak", { finish: "plank-floor" })?.key === "plank-floor"
+    && plankStyleOrNull("any-liner", { finish: "tg-board" })?.key === "tg-board"
+    && plankStyleOrNull("any-liner", { finish: "shiplap" })?.key === "shiplap",
+    "a declared recipe boards a material whatever its tag");
+  // A stain fills the `finish` slot without naming a recipe; the milling profile still says.
+  assert(plankStyleOrNull("any-wainscot", { finish: "clear-satin-hardwax-oil",
+    milling_profile: "shiplap", species: "walnut" })?.key === "shiplap",
+    "a shiplap-milled stock is shiplap under any stain");
+  assert(plankStyleOrNull("any-stock", { species: "walnut" })?.key === "solid-board",
+    "a species alone is a solid board");
+  assert(plankStyleOrNull("oak")?.key === "strip-floor"
+    && plankStyleOrNull("lvp")?.key === "lvp-plank",
+    "a flooring ref is boards with no authored finish");
+  assert([null, undefined, "gwb", "tile", "carpet", "sealed-concrete", "struct-1-plywood",
+    "plywood-subfloor", "a-tg"].every((ref) => plankStyleOrNull(ref) === null),
+    "a tag alone boards nothing else, however wooden it sounds");
 
   const tg = WOOD_PLANK_STYLES["tg-board"];
   const strip = WOOD_PLANK_STYLES["strip-floor"];

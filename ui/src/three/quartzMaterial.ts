@@ -3,12 +3,11 @@ import { textureTimer } from "./buildTimings";
 import { authoredAppearance, type MaterialAppearance } from "../nordic/palette";
 import { tiledValueNoise } from "./valueNoise";
 
-// Visual approximation of MSI's Frost White close-up: fine translucent aggregate in a
-// cool white ground. Scale is an estimate; confirm against the ordered physical sample.
-export const FROST_WHITE_SURFACE = {
+// Fine translucent aggregate in a polished ground, the ground being the material's colour.
+// Drawn from MSI's Frost White close-up; scale is an estimate, to confirm against a sample.
+export const QUARTZ_SURFACE = {
   tileSizeM: 0.24,
   textureSizePx: 512,
-  ground: 0xf5f5f4,
   roughness: 0.19,
   clearcoat: 0.35,
   clearcoatRoughness: 0.13,
@@ -18,30 +17,29 @@ export const FROST_WHITE_SURFACE = {
   cloudContrast: 0.025,
 } as const;
 
-/** Keep this selection on kitchen pieces even if a vanity later shares the slab ref. */
-export function isKitchenFrostWhite(piece: { tag: string; material_ref: string },
+/** A slab whose material declares the aggregate finish. */
+export function isQuartzAggregate(materialRef: string,
   materials: readonly MaterialAppearance[] | undefined): boolean {
-  return authoredAppearance(piece.material_ref, materials)?.finish === "polished"
-    && /^(CT-M-KIT(?:-|$)|STOOL-WIN-M-KIT(?:CH)?(?:-|$))/.test(piece.tag);
+  return authoredAppearance(materialRef, materials)?.finish === "quartz-aggregate";
 }
 
-export function frostWhiteLuminance(u: number, v: number): number {
-  const config = FROST_WHITE_SURFACE;
+export function quartzLuminance(u: number, v: number): number {
+  const config = QUARTZ_SURFACE;
   const grain = tiledValueNoise(u, v, config.grainFrequency);
   const cloud = tiledValueNoise(u, v, config.cloudFrequency);
   return 1 - config.grainContrast * Math.pow(grain, 4) - config.cloudContrast * cloud;
 }
 
 let aggregateMap: THREE.DataTexture | undefined;
-export function frostWhiteMap(): THREE.DataTexture {
+export function quartzMap(): THREE.DataTexture {
   if (aggregateMap) return aggregateMap;
   const timed = textureTimer("quartz");
-  const size = FROST_WHITE_SURFACE.textureSizePx;
+  const size = QUARTZ_SURFACE.textureSizePx;
   const pixels = new Uint8Array(size * size * 4);
   for (let y = 0; y < size; y++) {
     for (let x = 0; x < size; x++) {
       const index = (y * size + x) * 4;
-      const value = Math.round(255 * frostWhiteLuminance(x / size, y / size));
+      const value = Math.round(255 * quartzLuminance(x / size, y / size));
       pixels[index] = pixels[index + 1] = pixels[index + 2] = value;
       pixels[index + 3] = 255;
     }
@@ -58,11 +56,11 @@ export function frostWhiteMap(): THREE.DataTexture {
   return aggregateMap;
 }
 
-export function createFrostWhiteMaterial(): THREE.MeshPhysicalMaterial {
-  const config = FROST_WHITE_SURFACE;
+export function createQuartzMaterial(color: THREE.ColorRepresentation): THREE.MeshPhysicalMaterial {
+  const config = QUARTZ_SURFACE;
   // A polished slab is smooth: aggregate changes colour, not the surface's relief.
   return new THREE.MeshPhysicalMaterial({
-    color: config.ground, map: frostWhiteMap(), metalness: 0,
+    color, map: quartzMap(), metalness: 0,
     roughness: config.roughness, clearcoat: config.clearcoat,
     clearcoatRoughness: config.clearcoatRoughness,
   });

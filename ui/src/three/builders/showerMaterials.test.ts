@@ -1,7 +1,8 @@
 import * as THREE from "three";
 import type { CanvasObject, CanvasObjectType, Paneling } from "../../model/types";
 import { RESOLVED_NORDIC_PALETTE, type MaterialAppearance } from "../../nordic/palette";
-import { TILE_STYLES, tileRepeatSizeM } from "../tileMaterial";
+import { tileRepeatSizeM } from "../tileMaterial";
+import { TILE_SURFACES, tileStyle } from "../tileSurfaces.fixture";
 import { buildCanvasObject } from "./site";
 import { buildPaneling } from "./structure";
 
@@ -12,7 +13,8 @@ function assert(condition: unknown, message: string): asserts condition {
 export function runShowerMaterialTests() {
   const palette = RESOLVED_NORDIC_PALETTE.light;
   const materials: MaterialAppearance[] = [
-    { tag: "solid-surface-panel", color: "#f4f4f2", finish: "tile-swanstone-modern-subway" },
+    { tag: "solid-surface-panel", color: "#f4f4f2", finish: "tile-swanstone-modern-subway",
+      surface: TILE_SURFACES["tile-swanstone-modern-subway"] },
     { tag: "solid-surface-base", color: "#f4f4f2" },
   ];
   const parent = new THREE.Group();
@@ -25,7 +27,7 @@ export function runShowerMaterialTests() {
   const uv = wall.geometry.getAttribute("uv");
   assert(uv && Math.max(...Array.from(uv.array)) > 0.5,
     "Subway walls receive world-scaled UVs, not a flat fill or a floor projection");
-  const [, courseRepeat] = tileRepeatSizeM(TILE_STYLES["tile-swanstone-modern-subway"]);
+  const [, courseRepeat] = tileRepeatSizeM(tileStyle("tile-swanstone-modern-subway"));
   const position = wall.geometry.getAttribute("position");
   const topIndices = Array.from({ length: position.count }, (_, i) => i)
     .filter(i => position.getY(i) > 2);

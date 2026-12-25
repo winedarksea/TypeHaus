@@ -190,6 +190,20 @@ def room_finished_floor_elevation(model: ResolvedModel, room: ResolvedRoom) -> f
     return rim + (best.deck_top_m if best.surface_m is None else best.surface_m)
 
 
+def finish_part_top(model: ResolvedModel, room: ResolvedRoom, finish: str | None,
+                    outline, holes, default_m: float) -> float:
+    """The finished plane of one field or zone part, read off the part's own deck.
+
+    A room's centroid may stand on another finish zone, so ``default_m`` (the room's
+    finished floor) is only the answer where nothing is read under the part."""
+    probe = Polygon(outline, holes).representative_point()
+    for surface in surfaces_at(model, (probe.x, probe.y)):
+        if surface.room_tag == room.tag and surface.finish_ref == finish \
+                and surface.surface_m is not None:
+            return surface.surface_m
+    return default_m
+
+
 def _underfoot(model: ResolvedModel, point: tuple[float, float], structural: float):
     """The surface at ``point`` nearest the structural anchor, within the slab tolerance."""
     best = None

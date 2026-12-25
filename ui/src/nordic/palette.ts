@@ -182,10 +182,9 @@ export function familyOf(materialRef: string | null | undefined): string | null 
 // is "metal" by family, which would paint it the palette's blue-grey). Keyed by FINISH
 // vocabulary only: a house material's colourway is its authored `color`, which
 // `materialColor` reads from the catalog (decision #57 — no house tag here).
-// KNOWN GAP: NOTHING TESTS THAT THIS TABLE AND ITS PYTHON MIRROR AGREE.
-// `test_detail_fill_parity.py` does that job for DETAIL_FILL and there is no equivalent for
-// the finish bases, so the two are kept in step by this comment convention alone. A row
-// added here and forgotten there is a .glb that disagrees with the viewer, silently.
+// KNOWN GAP: NOTHING TESTS THAT THIS TABLE AND ITS PYTHON MIRROR AGREE. The two are kept in
+// step by this comment convention alone. A row added here and forgotten there is a .glb that
+// disagrees with the viewer, silently.
 const FINISH_BASE: Readonly<Record<string, string>> = {
   // The exposed-fastener PBR panel: the same white as the seamed skin (0xE8E8E2), which is
   // what createStandingSeamMaterial paints it. Mirrors _FINISH_BASE in emit/gltf/palette.py.
@@ -223,6 +222,9 @@ export interface MaterialAppearance {
   readonly finish?: string | null;
   species?: string | null;
   wood_surface?: "natural-clear" | "unfinished" | "painted" | null;
+  readonly milling_profile?: string | null;
+  readonly surface?: import("../model/types").TileSurface
+    | import("../model/types").MasonrySurface | null;
   // A sealer/stain rather than a covering: it colours what it is applied over and adds no
   // thickness, so nothing draws a plane for it (see `buildRoomFloor`).
   readonly coating?: boolean | null;

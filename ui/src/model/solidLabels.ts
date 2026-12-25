@@ -1,3 +1,4 @@
+import vocabulary from "../generated/vocabulary.json";
 import type { Catalog } from "./types";
 
 // How a resolved solid's category and material are spelled for a reader.
@@ -7,104 +8,10 @@ import type { Catalog } from "./types";
 // on the 2D side, where importing the material module dragged all of three.js into the entry
 // bundle for the sake of a string lookup.
 
-// Solid category → what a person calls it. The raw category reads fine for `slab` and badly
-// for anything with an underscore — worst of all for a family name: "pipe accessory" is true
-// of a shutoff, a backflow preventer and a can of foam alike, telling a reader nothing about
-// the thing they just clicked. Categories are per-device (see SOLID_CATEGORY_TRADE above);
-// this map gives the rest of them sentence case too.
-//
-// Anything absent falls back to the category with its underscores opened out, so a new
-// category is readable on the day it lands and gets a proper name when someone has one.
-const SOLID_CATEGORY_LABEL: Record<string, string> = {
-  // `connector` had no entry and worked only by the underscore fallback, which reads fine by
-  // luck. Its two carved-off families do not: "connector embedded" says nothing.
-  connector: "Connector",
-  connector_embedded: "Cast-in connector",
-  connector_hanger: "Joist hanger",
-  main_shutoff: "Main shutoff valve",
-  shutoff: "Isolation valve",
-  backflow_preventer: "Backflow preventer",
-  vacuum_breaker: "Vacuum breaker",
-  water_hammer_arrestor: "Water-hammer arrestor",
-  ro_stub: "RO tap provision (capped)",
-  penetration_seal: "Envelope penetration seal",
-  pipe_drain: "Waste pipe",
-  pipe_vent: "Vent pipe",
-  pipe_water_hot: "Hot water pipe",
-  pipe_water_cold: "Cold water pipe",
-  pipe_gas: "Gas pipe",
-  pipe_radon: "Radon pipe",
-  pipe_sump_discharge: "Sump discharge",
-  pipe_refrigerant: "Refrigerant lineset",
-  pipe_flue: "Burner vent (flue)",
-  pipe_combustion_air: "Combustion-air pipe",
-  pipe_sleeve: "Cast-in sleeve",
-  conduit_power: "Power conduit",
-  conduit_data: "Data conduit",
-  grounding_electrode: "Ground rod",
-  grounding_conductor: "Grounding conductor",
-  electrical_box: "Device box",
-  electrical_box_support: "Box mount",
-  wall_plate: "Wall plate",
-  duct_supply: "Supply duct",
-  duct_return: "Return duct",
-  duct_exhaust: "Exhaust duct",
-  duct_dryer: "Dryer exhaust duct",
-  duct_transfer: "Transfer opening",
-  duct_outdoor_air: "Outdoor-air duct",
-  insulation_wrap: "Duct insulation",
-  terminal_neck: "Grille boot / valve collar",
-  duct_fitting: "Duct fitting",
-  duct_damper: "Collar damper",
-  duct_connector: "Flex / vibration connector",
-  duct_support: "Duct hanger",
-  equipment_hanger: "Equipment hanger",
-  wall_sleeve: "Wall sleeve",
-  penetration_boot: "Pipe boot",
-  lineset_inlet: "Lineset wall inlet",
-  mount_block: "Mounting block",
-  mount_strut: "Strut standoff",
-  lineset_cover: "Lineset cover",
-  drain_tile: "Drain tile",
-  french_drain: "French drain",
-  drywell: "Drywell",
-  rain_garden_media: "Rain garden media",
-  rain_garden_stone: "Rain garden stone",
-  leader_extension: "Leader extension",
-  area_drain: "Area drain",
-  area_drain_riser: "Area drain riser",
-  plant: "Plant",
-  trellis: "Trellis",
-  planting_soil: "Planting soil",
-  planting_fill: "Planting bed fill",
-  sub_slab: "Under-slab layer",
-  drain_column: "Drain column (#57 stone)",
-  backfill_native: "Native backfill",
-  backfill_cap: "Backfill cap (clay)",
-  backfill_stone: "Stone backfill",
-  window_well_wall: "Window well wall",
-  window_well_cap: "Window well cap",
-  window_well_footing: "Window well footing",
-  window_well_slab: "Window well floor slab",
-  window_well_stone: "Window well stone",
-  window_well_drain_column: "Window well drain column",
-  window_well_cover: "Window well cover",
-  window_well_ladder: "Window well ladder",
-  attic_access: "Attic access hatch",
-  attic_access_block: "Attic access block",
-  opening_buck: "Window buck",
-  opening_termination_bar: "Termination bar",
-  downspout: "Downspout",
-  sump: "Sump pit",
-  thermal_break: "Thermal break",
-  bug_screen: "Insect screen",
-  glazing_trim: "Glazing trim",
-  window_trim: "Window casing",
-  opening_frame: "Opening frame",
-  ridge_cap: "Ridge cap",
-  corner_trim: "Corner trim",
-  drip_edge: "Drip edge",
-};
+// Solid category → what a person calls it: the engine's registry row
+// (resolve/solid_category_table.py), served in the generated vocabulary. A category the row
+// does not name falls back to itself with its underscores opened out.
+const SOLID_CATEGORY_LABEL = vocabulary.solidCategoryLabels as Record<string, string>;
 
 // A bug_screen solid is one of three closures, told apart by its `product`.
 const BUG_SCREEN_KIND_LABEL: Record<string, string> = {

@@ -15,8 +15,7 @@ from typehaus.resolve.model import FramedMember
 # bands, the derived soffit, the roof-edge cladding — envelope, and they belong with the roof
 # shell they finish). These are the skin categories: layer functions plus the derived trim.
 # Fascia is trim by category but framing by trade (its members carry trade="framing"), so it
-# counts as framing here. Mirrored by ``ROOF_SKIN_CATEGORIES`` in ui/src/three/members.ts —
-# keep the two in step.
+# counts as framing here. The viewer reads this set from the vocabulary manifest.
 ROOF_SKIN_CATEGORIES = values_where(roof_skin=True) | frozenset({
     "air_gap", "lining", "soffit", "gutter", "ridge_cap", "corner_trim", "drip_edge",
     "roof_panel_hem", "ridge_closure",

@@ -611,6 +611,8 @@ export interface Room {
   clear_face: Vec2[];
   /** The raw wall-axis cell — which room owns a point. */
   axis_face?: Vec2[];
+  /** The plane a foot lands on, metres (engine resolve/room_floor.py). */
+  finished_floor_m: number;
   floor_finish: string | null;
   /**
    * In-room floor-finish overrides. Each cuts its own area out of the field finish rather
@@ -636,6 +638,8 @@ export interface Room {
 export interface FinishPart {
   outline: Vec2[];
   holes: Vec2[][];
+  /** The walking plane of this part, metres; absent on an exclusion, which draws nothing. */
+  top_m?: number;
 }
 
 export interface FinishZone {
@@ -1685,6 +1689,9 @@ export interface MaterialSpec {
   finish?: string | null;
   species?: string | null;
   wood_surface?: "natural-clear" | "unfinished" | "painted" | null;
+  /** How a solid-wood stock is milled ("shiplap", "T&G", …). */
+  milling_profile?: string | null;
+  surface?: TileSurface | MasonrySurface | null;
   /** Purchasing grade/core for appearance plywood, separate from sawn stock. */
   panel_face_grade?: string | null;
   panel_core?: string | null;
@@ -1698,6 +1705,38 @@ export interface MaterialSpec {
   // The chosen product (`Catalog.products`), or null where this is still a specification
   // rather than a picked item. Resolve it with `productFor` (components/ProductRows.tsx).
   product_ref?: string | null;
+}
+
+/** A material's 3D surface parameters (engine model/surface.py); inches, `#rrggbb`. */
+export interface TileSurface {
+  kind: "tile";
+  pattern: "grid" | "running-bond";
+  size_in: [number, number];
+  joint_in: number;
+  color: string;
+  grout: string;
+  roughness: number;
+  clearcoat?: number | null;
+  variation?: "terracotta" | "subtle" | "none";
+  vein_weight?: number;
+  joint_roughness?: number | null;
+  joint_depth_in?: number | null;
+  repeat?: [number, number];
+  inlay?: "gatsby" | null;
+  photo?: string | null;
+}
+
+export interface MasonrySurface {
+  kind: "masonry";
+  unit_in: [number, number]; // [length, course], joints included
+  units_per_repeat: number;
+  courses_per_repeat: number;
+  joint_fraction: number;
+  half_lap: number;
+  mortar: string;
+  base?: string | null;
+  jitter: [number, number, number];
+  coating?: boolean;
 }
 
 export interface CatalogLayer {
