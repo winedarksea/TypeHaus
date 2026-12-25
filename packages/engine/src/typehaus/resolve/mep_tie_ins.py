@@ -16,7 +16,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 
-from typehaus.resolve.geometry import length, sub
+from typehaus.resolve.geometry import length, nearest_on_segment, sub
 
 # Arrival may read slightly below the receiving invert at the matched vertex: authored
 # inverts interpolate along whole segments, while the physical wye sits a little way
@@ -125,14 +125,9 @@ def _nearest_offset(parent, point: tuple[float, float], z: float) -> float:
     for i in range(len(parent.path) - 1):
         a = (*parent.path[i], parent.z_m[i])
         b = (*parent.path[i + 1], parent.z_m[i + 1])
-        d = [b[k] - a[k] for k in range(3)]
-        dd = sum(v * v for v in d)
-        t = 0.0 if dd <= 0 else max(0.0, min(1.0, sum(
-            (p - a[k]) * d[k] for k, p in enumerate((*point, z))) / dd))
-        q = [a[k] + t * d[k] for k in range(3)]
-        dist_sq = sum((p - q[k]) ** 2 for k, p in enumerate((*point, z)))
-        if best is None or dist_sq < best[0]:
-            best = (dist_sq, z - q[2])
+        distance, t = nearest_on_segment((*point, z), a, b)
+        if best is None or distance < best[0]:
+            best = (distance, z - (a[2] + t * (b[2] - a[2])))
     assert best is not None
     return best[1]
 

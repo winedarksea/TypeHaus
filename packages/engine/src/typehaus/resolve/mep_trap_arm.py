@@ -25,6 +25,7 @@ from dataclasses import dataclass
 from typehaus.model.fixture_class import BATHING, FixtureClass
 from typehaus.model.placeable_symbols.symbol_classes import classes_by_tag
 from typehaus.quantities import M_PER_IN
+from typehaus.resolve.geometry import nearest_on_segment
 from typehaus.resolve.plumbing_tables import (
     BATHROOM_GROUP,
     DRAIN_BRANCH_CAPACITY_DFU,
@@ -267,16 +268,6 @@ def run_points(run) -> list[Point3] | None:
     return [(p[0], p[1], h) for p, h in zip(run.path, z, strict=True)]
 
 
-def _project(p: Point3, a: Point3, b: Point3) -> tuple[float, float]:
-    """``(distance from p to segment ab, parameter t along it)``."""
-    ab = [b[i] - a[i] for i in range(3)]
-    span = sum(c * c for c in ab)
-    t = 0.0 if span == 0 else max(0.0, min(1.0, sum(ab[i] * (p[i] - a[i])
-                                                   for i in range(3)) / span))
-    q = [a[i] + t * ab[i] for i in range(3)]
-    return math.dist(p, q), t
-
-
 def drain_parent(end: Point3, own: str, drains: dict[str, list[Point3]],
             radii: dict[str, float]):
     """The drain run whose segment the child's last vertex stands on: (tag, index, t)."""
@@ -285,14 +276,14 @@ def drain_parent(end: Point3, own: str, drains: dict[str, list[Point3]],
         if tag == own:
             continue
         for i in range(len(pts) - 1):
-            d, t = _project(end, pts[i], pts[i + 1])
+            d, t = nearest_on_segment(end, pts[i], pts[i + 1])
             if d <= radii[tag] + TEE_TOL_M and (best is None or d < best[0]):
                 best = (d, tag, i, t)
     return None if best is None else best[1:]
 
 
 def _on_run(p: Point3, pts: list[Point3], reach: float) -> bool:
-    return any(_project(p, a, b)[0] <= reach for a, b in zip(pts, pts[1:], strict=False))
+    return any(nearest_on_segment(p, a, b)[0] <= reach for a, b in zip(pts, pts[1:], strict=False))
 
 
 def developed_arm(start_run: str, drains: dict[str, list[Point3]], radii: dict[str, float],
@@ -324,10 +315,11 @@ def developed_arm(start_run: str, drains: dict[str, list[Point3]], radii: dict[s
         for i in range(index, len(pts) - 1):
             a, b = pts[i], pts[i + 1]
             start = t0 if i == index else 0.0
-            hits = [(t, "a vent tee", None) for d, t in (_project(v, a, b) for v in vent_ends)
+            hits = [(t, "a vent tee", None)
+                    for d, t in (nearest_on_segment(v, a, b) for v in vent_ends)
                     if d <= reach and t >= start - 1e-9]
             hits += [(t, child, child) for child, end in joins.get(run, ())
-                     if child != came for d, t in [_project(end, a, b)]
+                     if child != came for d, t in [nearest_on_segment(end, a, b)]
                      if d <= reach and t >= start - 1e-9]
             for t, what, child in sorted(hits):
                 if child is not None:
@@ -343,7 +335,7 @@ def developed_arm(start_run: str, drains: dict[str, list[Point3]], radii: dict[s
         if run not in parents:
             break
         came, (run, index, t0) = run, parents[run]
-    gap = min((min(_project(v, a, b)[0] for pts in drains.values()
+    gap = min((min(nearest_on_segment(v, a, b)[0] for pts in drains.values()
                    for a, b in zip(pts, pts[1:], strict=False))
                for v in vent_ends), default=math.inf)
     return None, "", gap, notes
@@ -360,7 +352,7 @@ def _entered_wet_vent(run: str, entry: Order, came: str, vent_ends: list[Point3]
     found: list[tuple[Order, str | None]] = []
     for v in vent_ends:
         at = next(((i, t) for i in range(len(pts) - 1)
-                   for d, t in [_project(v, pts[i], pts[i + 1])] if d <= reach), None)
+                   for d, t in [nearest_on_segment(v, pts[i], pts[i + 1])] if d <= reach), None)
         if at is not None and _before(at, entry):
             found.append((at, None))
     found += [(parents[child][1:], child) for child, _end in joins.get(run, ())

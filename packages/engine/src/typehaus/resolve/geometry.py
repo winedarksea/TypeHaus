@@ -104,6 +104,27 @@ def project_onto_axis(point: Vec, origin: Vec, direction: Vec) -> float:
     return d[0] * direction[0] + d[1] * direction[1]
 
 
+def nearest_on_segment(point: Sequence[float], a: Sequence[float],
+                       b: Sequence[float]) -> tuple[float, float]:
+    """``(distance, t)`` from ``point`` to the segment ``a``->``b``, in plan or in space.
+
+    ``t`` is held to [0, 1]. A segment of no length (a riser's two ends, in plan) answers the
+    distance to that point at ``t = 0``.
+    """
+    d = [q - p for p, q in zip(a, b, strict=True)]
+    span = sum(v * v for v in d)
+    t = 0.0 if span == 0.0 else max(0.0, min(1.0, sum(
+        (p - o) * v for p, o, v in zip(point, a, d, strict=True)) / span))
+    return math.dist(point, [o + t * v for o, v in zip(a, d, strict=True)]), t
+
+
+def rotated_into_plan(local: Vec, origin: Vec, degrees: float) -> Vec:
+    """A point in a product's own frame, turned ``degrees`` CCW about ``origin``."""
+    radians = math.radians(degrees)
+    c, s = math.cos(radians), math.sin(radians)
+    return (origin[0] + local[0] * c - local[1] * s, origin[1] + local[0] * s + local[1] * c)
+
+
 def station_of(wall, xy: Vec) -> float:  # noqa: ANN001 — avoids an import cycle
     """Distance of ``xy``'s foot along ``wall``'s axis from its start node."""
     origin, tangent, _normal, _length = wall_frame(wall)

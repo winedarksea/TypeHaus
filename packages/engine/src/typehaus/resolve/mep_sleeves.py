@@ -24,7 +24,7 @@ from typehaus.model.placeables import MountKind, ServicePort
 from typehaus.model.spatial import Appliance, Fixture
 from typehaus.resolve.assembly_material import is_cast_beam
 from typehaus.resolve.framing.carriers import backing_wall
-from typehaus.resolve.geometry import circle_outline, length, sub, wall_frame
+from typehaus.resolve.geometry import circle_outline, length, rotated_into_plan, sub, wall_frame
 from typehaus.resolve.mep_concrete import is_concrete_host
 from typehaus.resolve.model import (
     ResolvedModel,
@@ -470,10 +470,7 @@ def rotate_into_plan(placeable, local: tuple[float, float],
         (px, py), degrees = placeable.position.xy_m, _fixture_degrees(placeable)
     else:
         (px, py), degrees = placed
-    radians = math.radians(degrees)
-    cos, sin = math.cos(radians), math.sin(radians)
-    x, y = local
-    return (px + x * cos - y * sin, py + x * sin + y * cos)
+    return rotated_into_plan(local, (px, py), degrees)
 
 
 def _fixture_degrees(fixture) -> float:
