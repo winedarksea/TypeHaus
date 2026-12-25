@@ -9,7 +9,7 @@ from shapely.ops import nearest_points
 
 from typehaus.emit.draw.floor_sheet.canvas import NOTE, TAG, Canvas
 from typehaus.emit.draw.lineweights import LIGHT, PROFILE
-from typehaus.emit.draw.site_metrics import OPEN_ROOF, buildings
+from typehaus.emit.draw.site_metrics import OPEN_ROOF
 from typehaus.emit.draw.siteplan_annotate import (
     _offset_edge,
     _project_onto_segment,
@@ -22,6 +22,7 @@ from typehaus.model.project import Site
 from typehaus.quantities import M_PER_IN
 from typehaus.resolve.model import ResolvedModel
 from typehaus.resolve.overlay import polygons
+from typehaus.resolve.setbacks import main_setback_shapes
 
 ALONG = tuple(t / 20.0 for t in range(3, 18))
 _LEAST_EDGE_IN = 48.0      #: a shorter jog in a footprint takes no figure
@@ -55,7 +56,7 @@ def setback_dims(c: Canvas, model: ResolvedModel, site: Site) -> None:
     parcel = [p.xy_m for p in site.parcel]
     if len(parcel) < 3:
         return
-    built = [shape_in(b.footprint) for b in buildings(model)]
+    built = [shape_in(shape) for _tag, shape in main_setback_shapes(model)]
     for spec in site.setbacks:   # every line first: a figure steers clear of them all
         a, b = parcel[spec.edge % len(parcel)], parcel[(spec.edge + 1) % len(parcel)]
         need = spec.distance.meters

@@ -69,8 +69,7 @@ MATERIALS = [
     # them anywhere in the repo was one docstring line in library/placeables/casework.py:
     # "continuous 1-inch white countertop" — no element, no material, no price row, i.e.
     # unpriced scope. This tag is the material half of the fix; the price row is keyed to it
-    # in prices.toml and driven off casework lineal feet, because a countertop is still not a
-    # modelled ELEMENT and this pass deliberately does not invent one (see plans/TODO.md).
+    # in prices.toml. The pieces themselves are `Countertop` elements.
     #
     # 3 cm, no debate: 2 cm's saving evaporates into a plywood subtop plus a laminated edge,
     # and it cannot do a good mitre. Eased edge is included in the fabrication; a 2-3" mitred

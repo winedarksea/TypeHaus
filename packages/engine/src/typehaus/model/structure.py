@@ -568,6 +568,10 @@ class Post(Element):
     # W-BW-SCREEN *and* on ABU66SS over cast piers). Consumers key that exemption on the
     # joint — ``tags_covered_by`` — never on this field alone.
     within_wall: str | None = None
+    # Tag of the Equipment this post is a stand leg under (a heat pump's stand), and the
+    # ``Product`` the stand is, whose ``rated_load_lb`` is held against the type's ``weight_lb``.
+    carries: str | None = None
+    product_ref: str | None = None
     # The reinforcing cage in a CAST post, verbatim — e.g. '(4) #5 vertical, #3 ties @ 10"
     # o.c.'. Same contract as FoundationWall.vertical_reinforcement (records what the member
     # HAS, so a check can compare it against what the code requires), but **the spec shape is

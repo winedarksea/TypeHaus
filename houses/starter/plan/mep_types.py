@@ -390,9 +390,20 @@ HP_PAD = Assembly(
     source="Starter heat-pump pad: the stoop and walk mix, F3/S0/W1/C2, 5,000 psi; no reinforcement.")
 
 # The outdoor unit's 18 in. ground stand: four 2 in. legs on the pad, one under each corner
-# (DiversiTech QSTD3000-class adjustable stand, 500 lb; snow and defrost-drain clearance).
+# (DiversiTech QSTD3000 adjustable stand; snow and defrost-drain clearance).
+HP_STAND_PRODUCT = Product(
+    tag="PROD-HP-STAND-QSTD3000", brand="DiversiTech (Quick-Sling)", model="QSTD3000",
+    name="Steel mechanical equipment stand, 18 in.", rated_load_lb=500,
+    source="Drawing FL-22415.3 R1 sheet 3 of 23 (Florida Product Approval FL22415), for "
+           "QSTD3000/3001: \"MAX. WEIGHT OF CONDENSER EQUIPMENT SUPPORTED ON ANY INDIVIDUAL "
+           "STAND IS 500 LBS.\" Steel per the FL22415.3 evaluation report (2024-04-29). The "
+           "sheet's anchorage (16 corrosion-resistant anchor points, 4 per foot, each rated "
+           "900 lb tension and 100 lb shear, with an engineer's supporting calculations) is for "
+           "180 mph wind on a roof or curb; it is not checked here. Read 2026-12-25.",
+    url="https://floridabuilding.org/upload/PR_Instl_Docs/"
+        "FL22415_R1_II_FL-22415.3-MiniSplit-AND-QuickStand.PDF")
 HP_STAND = Assembly(
     tag="HP_STAND_18",
-    layers=(Layer(name="hp-stand", material_ref="equipment-stand-aluminum", thickness=inch(2.0),
+    layers=(Layer(name="hp-stand", material_ref="galvanized-steel", thickness=inch(2.0),
                   function=LayerFunction.STRUCTURE),),
     source="Starter heat-pump ground stand: 18 in. legs, 2 in. square, anchored to SL-M-HP-PAD.")

@@ -28,6 +28,7 @@ from typehaus.model.enums import LayerFunction
 from typehaus.quantities import M_PER_IN
 from typehaus.resolve.geometry_slice import CutPlane, ring_intervals
 from typehaus.resolve.geometry_walls import cuts_layer
+from typehaus.resolve.intervals import subtract
 from typehaus.resolve.roof_geometry import (
     roof_plane_z,
     roof_ridge_coordinate,
@@ -256,12 +257,13 @@ def roof_structure_band(asm, library):
             if layer.function is LayerFunction.STRUCTURE]
 
 
-def emit_roof_cavity(b, roof, asm, plane: CutPlane, crop,
-                     library) -> list[DrawnBand]:
+def emit_roof_cavity(b, roof, asm, plane: CutPlane, crop, library,
+                     empty=()) -> list[DrawnBand]:
     """The bay fill, as a sloped band under the structure datum, clipped to the rafters.
 
     A truss roof's fill is blown onto the ceiling instead: level, and held to the attic
-    the trusses bound (``_truss_attic``).
+    the trusses bound (``_truss_attic``). Over the ``empty`` spans the rafters carry no fill:
+    it lies on the flat ceiling below.
 
     Returns what it drew, so the ladder can aim at the outlines rather than at a second
     derivation of where they ought to be.
@@ -294,8 +296,8 @@ def emit_roof_cavity(b, roof, asm, plane: CutPlane, crop,
                 else [])
         return [(u, plane_z(u)) for u in ([a] + fold + [b_])]
 
-    for (u0, u1) in intervals:
-        for ((layer, d0, d1), fill) in bands:
+    for (whole, ((layer, d0, d1), fill)) in ((i, band) for i in intervals for band in bands):
+        for (u0, u1) in subtract(*whole, list(empty)) if fill and empty else [whole]:
             a, b_ = u0, u1
             if structure_span is not None:
                 a, b_ = max(a, structure_span[0]), min(b_, structure_span[1])

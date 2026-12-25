@@ -117,7 +117,7 @@ def test_a_rafter_roof_that_states_no_spacing_fills_and_vents_16_inch_bays():
     model, _ = resolve(plan.model_copy(update={"library": library}).with_elements(
         "main", elements))
     assert any(s.category == "insulation" for s in model.solids)
-    assert bay_vent(model.plan, model.roofs[0], None).spacing_m == pytest.approx(inch(16).meters)
+    assert bay_vent(model, model.roofs[0], None).spacing_m == pytest.approx(inch(16).meters)
 
 
 def test_a_gable_wall_under_its_ridge_with_no_node_there_is_named():

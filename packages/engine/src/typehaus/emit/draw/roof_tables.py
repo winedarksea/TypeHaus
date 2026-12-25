@@ -20,6 +20,7 @@ from typehaus.resolve.roof_code_facts import (
 )
 from typehaus.resolve.roof_finished import finished_roof_elevations
 from typehaus.resolve.roof_geometry import roof_ceiling_area_m2
+from typehaus.resolve.roof_lid import built_assemblies
 from typehaus.resolve.roof_overhangs import roof_overhangs
 from typehaus.resolve.roof_vent_paths import roofing_standard
 
@@ -185,9 +186,8 @@ def _vented(model: ResolvedModel, roof: ResolvedRoof) -> str:
     if trim is not None and trim.soffit_vented:
         _intake, ridge, unrated = vent_areas(model, [(roof, trim)], [])
         return "Vented" if unrated else "Vented, soffit and ridge" if ridge else "Vented, soffit"
-    assembly = model.plan.library.resolve_assembly(roof.assembly)
-    layers = assembly.layers if assembly is not None else ()
-    filled = any(layer.cavity_fills or layer.function.value == "insulation" for layer in layers)
+    layers = [layer for built in built_assemblies(model, roof) for layer in built.layers]
+    filled = any(layer.function.value == "insulation" or layer.cavity_fills for layer in layers)
     if filled or any(member.category == "insulation" for member in roof.members):
         return _UNVENTED
     return "Not vented or insulated" if layers else "Not stated"

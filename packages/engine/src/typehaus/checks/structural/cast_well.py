@@ -6,7 +6,8 @@ from the highest grade to the slab's top (note e), and every table-wide note but
 anchored: nothing is framed on these walls). Note e's 6" of wall over grade keeps soil off
 what stands on it; at a stair notch the wall stops at the step instead, holding less soil.
 A condition that misses a note FAILs; no floor slab, a soil in no column, or bearing under
-note f's 2,000 psf that nobody has measured is UNKNOWN.
+note f's 2,000 psf that nobody has measured or assumed
+(``Site.cast_well_soil_bearing_psf``, ``checks/soil.cast_well_assumption``) is UNKNOWN.
 Hand check: ``houses/starter/notes/starter_basis.md``.
 """
 
@@ -15,6 +16,7 @@ from __future__ import annotations
 from typehaus.checks._authoring import structural_advisory as _advisory
 from typehaus.checks.registry import CheckContext, Tier, check
 from typehaus.checks.soil import (
+    cast_well_assumption,
     governing_frost_depth_in,
     retained_soil_class,
     retained_soil_words,
@@ -81,14 +83,25 @@ def _grade(ctx: CheckContext, well) -> list[Finding]:
     if faults:
         return [finding(f"{size} ({where}): " + "; ".join(faults), Result.FAIL)]
     out = [finding(f"{size}, {steel} against {needs} ({where})", Result.PASS)]
+    stated = ctx.plan.project.site.soil_bearing_psf is not None
+    assumed, refused = cast_well_assumption(ctx.plan, ctx.profile)
     bearing = site_soil_bearing_psf(ctx.plan, ctx.profile)
-    if bearing is None or bearing < _NOTE_F_PSF:
-        stated = ctx.plan.project.site.soil_bearing_psf is not None
+    place = ctx.profile.soil_bearing_psf if ctx.profile is not None else None
+    if refused and not stated and place is not None and ctx.profile.name in refused:
+        bearing = min(bearing or place, place)
+    if assumed is not None and not refused and assumed >= _NOTE_F_PSF:
+        out.append(finding(
+            f"note f's 20\" x 8\" footing: {assumed:,.0f} psf soil is the owner's assumption for "
+            "this footing, not a soils report", Result.PASS))
+    elif bearing is None or bearing < _NOTE_F_PSF or (refused and not stated):
+        said = (f"; the owner's {assumed:,.0f} psf assumption is not applied, {refused}"
+                if refused else "")
         out.append(finding(
             "note f sets the 20\" x 8\" footing on 2,000 psf soil; this site "
             + (f"is stated at {bearing:,.0f}" if stated else
                f"presumes {bearing:,.0f} until a soils report says otherwise" if bearing
-               else "states no bearing value"), Result.FAIL if stated else Result.UNKNOWN))
+               else "states no bearing value") + said,
+            Result.FAIL if stated else Result.UNKNOWN))
     return out
 
 

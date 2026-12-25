@@ -32,8 +32,7 @@ The north entry is in `site-north-entry.md`.
 
 - The overhead door faces north, garage x 6'..30' (`GARAGE_X_WEST`/`_EAST`). Revert recipe:
   `notes/garage_orientation_lot.md` (a south-lot revert also flips `SetbackSpec` edges 0 and 2).
-- `D-G-OVERHEAD` at 4'-0" is an open question (piers 5'/3'); its `door_framing_module` suppression stays
-  until decided. **Do not quietly re-decide it either way.** Its 4'-0" piers exceed R602.10.5's 35"; under
+- `D-G-OVERHEAD` stays centred at 12'-0" (owner, 2026-10-26), so its `door_framing_module` suppression stays. Its 4'-0" piers exceed R602.10.5's 35"; under
   35" the garage needs CS-PF portal framing.
 - `D-G-SERVICE`: east jamb x=9'-7", stock 32" leaf in a 34" RO (#96); the only hard bound is the corner
   pack. Sweep needs a hinge inset of ½..2" (flush fails). **Do not move the garage to solve anything
@@ -49,8 +48,8 @@ The north entry is in `site-north-entry.md`.
 
 ## Heat pumps on this side
 
-- `EQ-M-HP3-OD` on `SL-M-HP3PAD` (12 11/16" to glass): **its y-clearances are short** (8" vs 12", 25 11/16"
-  vs 6'-6"), an owner decision deferred; `params/hp3_pad.py::_BACK_CLEAR_IN` is the only record.
+- `EQ-M-HP3-OD` on `SL-M-HP3PAD` in the open north yard, 12" off the cladding
+  (`params/hp3_pad.py::_BACK_CLEAR_IN`, `notes/hp3_north_relocation.md`).
   **Nothing grades equipment against decks or clearances: check moves by hand.**
 - `EQ-M-HP1-OD` under the canopy's open end (owner assumes Gree accepts it): north discharge, 6" rear,
   12" to `PT-BW-PE`; defrost onto the walk, 42¾" passage.

@@ -114,6 +114,9 @@ class Site(HausModel):
     # allowable. Stated apart from ``soil_class`` because a report routinely gives one
     # without the other.
     soil_bearing_psf: float | None = None
+    # The owner's assumption for a cast window well's footing alone (Minn. R. 1309.0404 note f);
+    # no other footing is sized on it, and a ``soil_bearing_psf`` overrides it.
+    cast_well_soil_bearing_psf: float | None = None
     # Where ``soil_class`` came from. Absent, every engineering record takes the class as
     # PRESUMED and says so — saying nothing is not evidence. A ``provenance="geotechnical"``
     # basis is what an investigation on this parcel writes, and it clears the flag.

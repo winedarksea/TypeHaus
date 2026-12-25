@@ -56,9 +56,10 @@ In `plan/site.py`:
 | `soil_class`, `soil_bearing_psf` | the soils report, or the code's lowest class if there is none |
 | `soil_basis` | where the class came from. A report is `SoilBasis(provenance="geotechnical", source="...", expansive=False)`; a clay site's footings stay open until `expansive` is stated |
 | `backfill_class` | the soil placed against the foundation walls, only where it is not the site's own |
+| `cast_well_soil_bearing_psf` | the owner's assumption for a cast window well's footing alone, where no soils report states one |
 | `air_freezing_index_f_days` | the design index, only where a footing needs R403.3 frost insulation |
 | `address`, `pin`, `zoning_district` | what the title block prints |
-| `zoning_limits` | the district's coverage, height and paving caps; unstated ones print no limit |
+| `zoning_limits` | the district's coverage, height and paving caps and `yard_wall_setback_ft`; unstated ones print no limit |
 
 In `preferences.toml`:
 

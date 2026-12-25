@@ -9,6 +9,7 @@ demand or a capacity; an intermediate that is only displayed is shown from the s
 from __future__ import annotations
 
 from typehaus.engineering.item import Step, num
+from typehaus.engineering.one_way_shear import phi_vc_lb, shear_steps
 
 REQUIRED_FS = 1.5
 
@@ -17,6 +18,11 @@ SERVICE = ("D + H, service loads (IBC §1807.2.3: the safety factors take unfact
            (("D", 1.0), ("H", 1.0)))
 STRENGTH = ("strength: 1.6H on the earth pressure and the soil column it holds (ASCE 7-16 "
             "§2.3.1, IBC 2018 §1605.2)", (("H", 1.6),))
+
+#: The heel hangs a weight, not a lateral pressure, from the stem. With no live load on it
+#: 1.4D is always worse than 1.2D; both are worked on the sheet.
+STRENGTH_HEEL = ("strength: 1.4D on the soil and the concrete standing on the heel, worse than "
+                 "1.2D (ACI 318-19 Table 5.3.1, ASCE 7-16 §2.3.1)", (("D", 1.4),))
 
 #: The same with a cast column on the wall top: its wind (or guard load) at service, and at
 #: strength on the stem.
@@ -245,7 +251,7 @@ def stem_reported(case, stem_ft: float, h_in: float, fc_psi: float, bar: int, as
                if case.surcharge else 0.0)
     shear = 0.5 * case.efp_psf_per_ft * stem_ft ** 2 + lateral
     vu = factor * shear
-    phi_vc = 0.75 * 2.0 * fc_psi ** 0.5 * 12.0 * d
+    phi_vc = phi_vc_lb(fc_psi, 12.0, d, as_ft)
     rho = 0.0012 if bar <= 5 else 0.0015
     as_min = rho * 12.0 * h_in
     note = "reported with this row, not graded"
@@ -257,16 +263,14 @@ def stem_reported(case, stem_ft: float, h_in: float, fc_psi: float, bar: int, as
              "the stem: both upper bounds"),
         Step("V_u,stem", f"factored stem shear ({note})", vu, "lb/ft", "1.6 V_stem",
              f"{num(factor)} x {num(shear)}"),
-        Step("phi Vc,stem", f"design one-way shear strength of the stem per foot ({note})",
-             phi_vc, "lb/ft", "0.75 x 2 sqrt(f'c) x 12 d",
-             f"0.75 x 2 x sqrt({num(fc_psi)}) x 12 x {num(d)}",
-             "ACI 318-19 §22.5.5.1, phi from Table 21.2.1"),
-        Step("V/phiVc", f"stem shear demand over capacity ({note}); under 0.5 the §11.6.1 "
-             "minimum below applies (ACI 318-19 §11.6.2)", vu / phi_vc, "",
+        *shear_steps(fc_psi, 12.0, d, as_ft, "lb/ft",
+                     f"design one-way shear strength of the stem per foot ({note})",
+                     "phi Vc,stem"),
+        Step("V/phiVc", f"stem shear demand over capacity ({note})", vu / phi_vc, "",
              "V_u,stem / phi Vc,stem", f"{num(vu)} / {num(phi_vc)}"),
         Step("A_s,min", f"minimum vertical steel per foot of wall ({note})", as_min,
              "in^2/ft", "rho_min x 12 h", f"{num(rho)} x 12 x {num(h_in)}",
              "ACI 318-19 §11.6.1 vertical minimum, 0.0012 for deformed bars #5 and smaller, "
-             "0.0015 larger; compare A_s above"),
+             "0.0015 larger; §11.6.2 raises it for in-plane shear only; compare A_s above"),
         Step("A_s/A_s,min", f"steel provided over the minimum ({note}); 1 or more meets it",
              as_ft / as_min, "", "A_s / A_s,min", f"{num(as_ft)} / {num(as_min)}"))

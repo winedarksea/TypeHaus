@@ -1,7 +1,7 @@
 """Brand-name and build-identity constants, centralized for cheap rename (→ 01 §Naming).
 
 A rename touches only this file, the ``pyproject.toml`` ``name``, the ``src/typehaus``
-directory, and the UI ``branding.ts`` — see ``docs/RENAME.md``.
+directory, and the UI's brand strings — see ``docs/RENAME.md``.
 """
 
 from __future__ import annotations

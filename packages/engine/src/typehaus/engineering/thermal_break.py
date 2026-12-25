@@ -66,7 +66,8 @@ BASIS = ("ACI 347R-14 (fresh-concrete pressure); ACI 209R-92 (stem shrinkage); A
 #: Bumped whenever the arithmetic below changes — it rides in the fingerprint.
 #: ``"11"``: one record per loop; the court body is ``retaining_system``'s (2026-11-22).
 #: ``"12"``: the soil values the house's lateral path reads are fingerprinted.
-BASIS_VERSION = "12"
+#: ``"13"``: the house wall's shear by ACI 318-19 Table 22.5.5.1(c), no stirrups.
+BASIS_VERSION = "13"
 #: Multiples of an ESTIMATED modulus the sensitivity note re-grades at (free body §11i).
 E_SENSITIVITY = (2.0 / 3.0, 1.5, 2.0)
 

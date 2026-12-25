@@ -24,7 +24,7 @@ per-section sequence can.
 photocopied out of a package still has to say what it belongs to.
 
 **A reserved seal area on the cover**, empty. The engine never draws a stamp; ``haus print``
-and ``schedules/structural.py`` take the same line, and it is the same line: drawing one
+and ``schedules/engineering_schedule.py`` take the same line, and it is the same line: drawing one
 would be forging it.
 
 **Right-margin whitespace**, deliberately, so a PE can do arithmetic beside a number.

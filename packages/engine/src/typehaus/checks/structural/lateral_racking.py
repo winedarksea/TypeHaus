@@ -53,6 +53,7 @@ import math
 from typehaus.checks._authoring import engineered, passed, structural_advisory
 from typehaus.checks.registry import CheckContext, Tier, check
 from typehaus.checks.structural.braced_structures import BracedStructure, braced_structures
+from typehaus.checks.structural.equipment_stands import grade_stands, stand_legs
 from typehaus.engineering.balcony_wind import Demand, solid_bands
 from typehaus.engineering.deck_edge import deck_surface_ft, fascia_on, fascia_on_frame, guards_on
 from typehaus.engineering.ground import ring_about_m, wind_ground_ft
@@ -86,7 +87,6 @@ def _brace_axial_per_unit_shear(post_height_ft: float, leg_ft: float) -> float |
     with the brace at 45 degrees so its horizontal component is ``P·cos45``::
 
         V · h = P · cos45 · (h - a)      ->      P = V · h · sqrt(2) / (h - a)
-
     The brace's vertical component acts along the post axis and takes no moment about the
     base, which is why it does not appear. ``None`` where the brace is as long as the post —
     the free body degenerates and no finite force resists the shear.
@@ -101,11 +101,10 @@ def _brace_axial_per_unit_shear(post_height_ft: float, leg_ft: float) -> float |
 
 
 def _freestanding_possible(ctx: CheckContext) -> bool:
-    """A deck, or a post not standing inside a wall of the building, could be freestanding."""
-    from typehaus.model.floors import FloorSystem
-
+    """A deck, or a post neither inside a wall nor under equipment, could be freestanding."""
+    legs = {leg.tag for group in stand_legs(ctx).values() for leg in group}
     return any((isinstance(e, FloorSystem) and e.service == "deck")
-               or (isinstance(e, Post) and not e.within_wall)
+               or (isinstance(e, Post) and not e.within_wall and e.tag not in legs)
                for e in ctx.plan.all_elements())
 
 
@@ -113,15 +112,16 @@ def _freestanding_possible(ctx: CheckContext) -> bool:
 def lateral_racking(ctx: CheckContext) -> list[Finding]:
     """One finding per braced direction, plus one for the unbraced posts and one for the rail."""
     braces = [e for e in ctx.plan.all_elements() if isinstance(e, KneeBrace)]
+    stands, open_stands = grade_stands(ctx, _CID)
     if not braces:
         moments = _grade_moment_columns(ctx)
-        if moments or _freestanding_possible(ctx):
-            return moments
-        return [not_applicable(_CID, "no knee brace, no moment column, no deck and no post "
-                                     "outside a wall: no freestanding structure to rack")]
-
+        if moments or open_stands or _freestanding_possible(ctx):
+            return [*moments, *open_stands]
+        aside = f" but equipment stands ({'; '.join(stands)})" if stands else ""
+        return [not_applicable(_CID, "no knee brace, no moment column, no deck and no post outside "
+                                     f"a wall{aside}: no freestanding structure to rack")]
     # Runs whether or not some OTHER structure is braced: it skips the ones the braces hold.
-    moment_findings = _grade_moment_columns(ctx)
+    moment_findings = [*_grade_moment_columns(ctx), *open_stands]
 
     basis = wind_basis(ctx.plan.project.site)
     tags = tuple(sorted(b.tag for b in braces))

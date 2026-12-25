@@ -43,6 +43,7 @@ from typehaus.resolve.model import ResolvedLayer, ResolvedModel, ResolvedWall
 from typehaus.resolve.model_wall_skin import host_layer, skin_of
 from typehaus.resolve.rainscreen_closures import BUG_SCREEN_MATERIAL
 from typehaus.resolve.roof_geometry import roof_ceiling_area_m2
+from typehaus.resolve.roof_lid import rafter_fill_share
 from typehaus.resolve.roof_planes import layer_area_m2
 from typehaus.resolve.sheathing_corner import layer_run_m
 from typehaus.resolve.solid_categories import in_slab_family
@@ -302,6 +303,7 @@ def envelope_layer_takeoff(model: ResolvedModel) -> list[dict[str, object]]:
         # line, which ``resolve_roof`` already rejects as an integrity ERROR, so a roof
         # that reaches this loop has one.
         ceiling_m2 = roof_ceiling_area_m2(model, roof)
+        fill_share = rafter_fill_share(model, roof)
         # The eave strip-in over the drip-edge flanges (GCP IWSDET-102 option 2) is a swept
         # member, not a layer: its width is half its section ring's perimeter.
         for member in roof.members:
@@ -325,12 +327,13 @@ def envelope_layer_takeoff(model: ResolvedModel) -> list[dict[str, object]]:
             # Every fill in the bay, not just the first: a flash-and-batt roof orders the
             # foam and the batt as two rows over the SAME ceiling plane, each at its own
             # depth, because they are two products from two trades filling one joist bay.
+            # Rafters over an insulated flat ceiling get none (``resolve/roof_lid``).
             for fill in roof_layer.cavity_fills:
-                if ceiling_m2 is None:
+                if ceiling_m2 is None or fill_share <= 0.0:
                     break
                 depth = roof_layer.cavity_thickness(fill)
                 areas[("roof ceiling", "insulation (cavity)", fill.material_ref,
-                       depth.meters)] += ceiling_m2
+                       depth.meters)] += ceiling_m2 * fill_share
         # Its ``default_lining`` is a ceiling: billed between the walls, off
         # ``takeoff/ceiling_areas``, not over every wall top on this gross plane.
 

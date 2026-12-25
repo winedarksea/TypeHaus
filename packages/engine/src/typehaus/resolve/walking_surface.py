@@ -4,8 +4,7 @@ A storey elevation is the TOP OF JOISTS. A deck's ``deck_z1_m`` is the top of th
 sheet. Neither is the walking surface: the floor finish stands on the second of those, and
 until ``Material.finish_thickness_in`` existed nobody could say by how much — ``Room``
 carries a bare ``floor_finish`` tag with no depth. That gap is why catlin's basement flight
-climbed to the main joist tops and left an 8 1/4" step onto a floor 15/16" higher, at 0 FAIL
-(plans/TODO.md).
+climbed to the main joist tops and left an 8 1/4" step onto a floor 15/16" higher, at 0 FAIL.
 
 Two rules make this honest rather than convenient:
 
