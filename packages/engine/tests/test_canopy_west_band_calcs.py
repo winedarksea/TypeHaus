@@ -126,6 +126,36 @@ def test_an_unbridged_band_is_incomplete_by_name(catlin_ctx) -> None:
     assert any("band between W-BW-SCREEN's top" in text for text in found.missing)
 
 
+class _Respecied(_WithoutStraps):
+    """The plan with ``swaps`` (tag -> assembly tag) on the named posts and braces."""
+
+    def __init__(self, plan, swaps):
+        super().__init__(plan)
+        self._new = {tag: plan.by_tag(tag).model_copy(update={"assembly": assembly})
+                     for tag, assembly in swaps.items()}
+
+    def all_elements(self):
+        return [self._new.get(e.tag, e) for e in self._plan.all_elements()]
+
+    def by_tag(self, tag):
+        return self._new.get(tag) or self._plan.by_tag(tag)
+
+
+@pytest.mark.parametrize("tag", ["SB-BW-BAND", "PT-BW-CW"])
+def test_a_band_or_chord_of_another_species_is_not_graded_as_southern_pine(
+        catlin_ctx, tag) -> None:
+    """§3: 375 x 0.67 psi and the KBS1Z's wet DF/SP column are Southern Pine's."""
+    from typehaus.engineering.lateral_system import compute
+
+    ctx = replace(catlin_ctx.engineering.context,
+                  plan=_Respecied(catlin_ctx.plan, {tag: "PIER_CONCRETE_12"}))
+    found = next(r for r in compute(ctx) if r.item_id == _ITEM)
+    assert found.status is Status.INCOMPLETE
+    gaps = [text for text in found.missing if "species and grade" in text]
+    assert len(gaps) == 1 and tag in gaps[0]
+    assert not any(s.name.startswith("SB-BW-BAND") for s in found.limit_states)
+
+
 def test_the_corner_band_is_graded_on_the_interpolated_open_knee(record) -> None:
     """§3b/§5d: the WET DF/SP column (C-C-2026 p. 324), 1,042.3 lb at 45.868°, 0.660 (§11);
     nothing about the corner left INCOMPLETE."""

@@ -35,10 +35,10 @@ _M_PER_FT = 0.3048
 _ON_LINE_FT = 0.5
 #: A band shorter than this is a plate joint, not a band, ft.
 _GAP_FT = 1.0 / 12.0
-#: NDS 2018 Supplement Table 4D, Southern Pine No. 2 timbers, Fc-perp, and NDS Table 4.3.8's
-#: wet C_M on it — the chord post the plates bear on is graded wet like the rest of it.
-POST_FC_PERP_PSI = 375.0
-POST_FC_PERP_CM = 0.67
+#: Post material -> (Fc-perp psi, wet C_M): NDS 2018 Supplement Table 4D, Southern Pine No. 2
+#: timbers, and NDS Table 4.3.8 — the chord post the plates bear on is graded wet like the rest
+#: of it. A material with no row here is reported, never read as Southern Pine.
+POST_FC_PERP = {"kdat": (375.0, 0.67)}
 
 
 @dataclass
@@ -52,6 +52,21 @@ def _line(ctx: Any, wall: Any) -> tuple[tuple[float, float], tuple[float, float]
     from typehaus.engineering.lateral_lines import _ends_ft
 
     return _ends_ft(ctx, wall)
+
+
+def fc_perp_of(ctx: Any, tag: str, assembly: str | None,
+               missing: list[str]) -> tuple[float, float] | None:
+    """``POST_FC_PERP`` for the timber ``tag``'s assembly names, or ``None`` and the gap."""
+    from typehaus.resolve.assembly_material import assembly_structure_material
+
+    material = assembly_structure_material(ctx.plan, assembly)
+    row = POST_FC_PERP.get(material or "")
+    if row is None:
+        text = (f"wet NDS design values for {tag}'s species and grade (its assembly names "
+                f"{material or 'none'}; known here: {', '.join(POST_FC_PERP)})")
+        if text not in missing:
+            missing.append(text)
+    return row
 
 
 def _offset_and_station(line, x: float, y: float) -> tuple[float, float]:
@@ -115,7 +130,7 @@ def band_rows(ctx: Any, roof_tag: str, wall: Any, spec: Any, shear_lb: float,
         if band is not None:
             slat_rows(ctx, wall, collector, band, states, notes, missing, inputs)
             strapped = _strapped_out(ctx, wall, notes)
-            _end_bearing(ctx, wall, collector, shear_lb, panel_top_ft, states, strapped)
+            _end_bearing(ctx, wall, collector, shear_lb, panel_top_ft, states, missing, strapped)
             _collector_clips(ctx, roof_tag, collector, shear_lb, states, missing, inputs)
             if strapped:
                 return BandResult(handled=True)
@@ -131,7 +146,7 @@ def band_rows(ctx: Any, roof_tag: str, wall: Any, spec: Any, shear_lb: float,
         return BandResult(handled=True)
     _strap_rows(wall, straps, shear_lb, states, notes, inputs)
     strapped = _strapped_out(ctx, wall, notes)
-    _end_bearing(ctx, wall, collector, shear_lb, panel_top_ft, states, strapped)
+    _end_bearing(ctx, wall, collector, shear_lb, panel_top_ft, states, missing, strapped)
     _collector_clips(ctx, roof_tag, collector, shear_lb, states, missing, inputs)
     if strapped:
         return BandResult(handled=True)
@@ -228,7 +243,7 @@ def _members_bearing_on(wall, prefix: str, face: float, line) -> float:
     return area
 
 
-def _end_bearing(ctx, wall, collector, shear_lb, panel_top_ft, states,
+def _end_bearing(ctx, wall, collector, shear_lb, panel_top_ft, states, missing,
                  strapped: bool = False) -> None:
     """The top and base plates bear END-ON on a chord's inner face: compression only, and
     the two chords are the same section, so one face answers for either direction."""
@@ -250,7 +265,11 @@ def _end_bearing(ctx, wall, collector, shear_lb, panel_top_ft, states,
              and b.top_elevation is not None and b.top_elevation.inches / 12.0 < panel_top_ft]
     sill_in2 = sum(((cross_section(b.size).width_m or 0.0) / 0.0254)
                    * ((cross_section(b.size).depth_m or 0.0) / 0.0254) for b in sills)
-    fc_perp = POST_FC_PERP_PSI * POST_FC_PERP_CM
+    values = [fc_perp_of(ctx, p.tag, p.assembly, missing) for p in posts]
+    if any(v is None for v in values):
+        return
+    fc_perp_psi, wet_cm = min(values, key=lambda v: v[0] * v[1])
+    fc_perp = fc_perp_psi * wet_cm
     # Strapped out at the top plate, the base plate and sill carry no N-S to a chord.
     rows = (("top plate", "plate-top", 0.0),) + (
         () if strapped else (("base plate and sill", "plate-bottom", sill_in2),))
@@ -262,9 +281,9 @@ def _end_bearing(ctx, wall, collector, shear_lb, panel_top_ft, states,
             f"{wall.tag} {label} end bearing on a chord", shear_lb / area, fc_perp, "psi",
             f"the whole {shear_lb:,.1f} lb into ONE chord face over {area:.2f} in2 of end "
             f"grain — AWC NDS 2018 Supplement Table 4D Southern Pine No. 2 timbers Fc-perp "
-            f"{POST_FC_PERP_PSI:.0f} psi x wet C_M {POST_FC_PERP_CM}; compression only, so "
+            f"{fc_perp_psi:.0f} psi x wet C_M {wet_cm}; compression only, so "
             f"it needs no moment connection and serves either direction", **BW.cw(BW.WIND_ASD),
-            working=BW.end_bearing(shear_lb, area, fc_perp, POST_FC_PERP_PSI, POST_FC_PERP_CM)))
+            working=BW.end_bearing(shear_lb, area, fc_perp, fc_perp_psi, wet_cm)))
 
 
 def _collector_clips(ctx, roof_tag, collector, shear_lb, states, missing, inputs) -> None:
