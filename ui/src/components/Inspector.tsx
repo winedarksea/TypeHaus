@@ -385,9 +385,3 @@ function StairInspector({ model, stair }: { model: Model; stair: Stair }) {
     <Provenance p={stair.provenance} />
   </div>;
 }
-
-export function storeyRise(model: Model, stair: Stair): number {
-  const from = model.storeys.find((storey) => storey.tag === stair.storey);
-  const to = model.storeys.find((storey) => storey.tag === stair.to_storey);
-  return from && to ? to.elevation_m - from.elevation_m : 0;
-}
