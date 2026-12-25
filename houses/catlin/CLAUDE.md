@@ -35,12 +35,12 @@ After any spatial edit, render and look.
 | `guide/site-north-entry.md` | grade, the four structures, the canopy, north-entry bridge, piers, landing |
 | `guide/shell.md` | wall framing, the Catlin truss wall, cladding, sheathing, bracing, envelope |
 | `guide/floors.md` | bearing lines, floor decks, joists, the main deck |
-| `guide/attic-roof.md` | roof, trusses, rafters, eaves, gutters, attic rooms |
-| `guide/windows-facade.md` | any window, facade symmetry, window sizes and setouts |
+| `guide/attic-roof.md` | roof, trusses, rafters, eaves, gutters, attic rooms, attic stairs |
+| `guide/windows-facade.md` | any window, facade symmetry, window sizes and setouts, the fireplace |
 | `guide/doors-interiors.md` | doors, door sizing and hardware, exterior door approaches, mirrors, powder room, flooring changes |
 | `guide/ventilation.md` | ERV, ducts, soffits, heat pumps, radon, plumbing vents |
-| `guide/basement.md` | basement walls, footings, slab, sauna, baths |
-| `guide/decks-garage.md` | balcony and porch floors, the garage |
+| `guide/basement.md` | basement walls, footings, slab, sauna, baths, basement stairs |
+| `guide/decks-garage.md` | balcony and porch floors, the garage, porch and garage stairs |
 | `guide/exterior-veneer.md` | exterior colour, the balcony columns, the brick veneer |
 | `guide/court.md` | anything tagged `SG`: the sunken garden court, its walls and drainage |
 | `guide/services.md` | water, electrical service and backup, washlets, the kitchen, gardens |

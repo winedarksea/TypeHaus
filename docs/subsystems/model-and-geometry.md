@@ -76,3 +76,17 @@ Facts that used to be engine tables sit on the thing itself: `Material.mineral_b
 ## Tests
 
 `tests/_box_plan.py` is the small box house. Tests spell the reference house `_helpers.CATLIN`.
+
+## Findings and the clean report
+
+`haus check` exits 1 on any FAIL, not only on an ERROR — `--exit-on error` is the older,
+looser gate, and `scripts/verify.sh` does **not** use it on catlin: the reference house is
+held to a clean report, 0 FAIL. So is `houses/starter`; its one suppression is the placeholder
+parcel's survey line (`--no-suppress` shows it), which a new house closes with its survey.
+FAIL means something is wrong; ADVISORY means an owner may decline
+(decision #211: author with `defect` / `recommendation`, and a CODE or STRUCTURAL check always
+answers). A suppressed finding leaves its permit line open (#210).
+
+## Surfaces
+
+A tile or masonry look is `Material.surface` (`TileSurface` / `MasonrySurface`, `model/surface.py`). A `WallLiningException` names its board with `lining_ref`.

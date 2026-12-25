@@ -15,14 +15,6 @@ same picture flattened. Rasters size by `--long-edge` (default 4096) **or** `--d
 `haus print` is deliberately outside all of this — the review stack re-orders, and the submittal
 deliverable does not get restacked as a side effect.
 
-`haus check` exits 1 on any FAIL, not only on an ERROR — `--exit-on error` is the older,
-looser gate, and `scripts/verify.sh` does **not** use it on catlin: the reference house is
-held to a clean report, 0 FAIL. So is `houses/starter`; its one suppression is the placeholder
-parcel's survey line (`--no-suppress` shows it), which a new house closes with its survey.
-FAIL means something is wrong; ADVISORY means an owner may decline
-(decision #211: author with `defect` / `recommendation`, and a CODE or STRUCTURAL check always
-answers). A suppressed finding leaves its permit line open (#210).
-
 A printed sheet is composed of **views with stable ids** (decision #183, `docs/permit-prints.md`):
 cite `view_index(model).cite("schedule.doors")`, never a sheet number, and group sheets in
 `[[print.sheets]]`. Sheets print builder's words: no model tag or check id. Views group onto sheets
@@ -37,3 +29,9 @@ is not issued (decision #192); `--field` adds one-job task pages.
 when the engine on disk does not import). A house that does not build is served as its errors
 (`GET /model` without `storeys`), never a crash: `server/build_failure.py` catches whatever load,
 resolve, preferences or checks raise.
+
+## What prints
+
+A plan `Annotation` prints only with `on_plan`. Sheet geometry facts come from `resolve/`:
+`garage_separation`, `roof_code_facts`, `roof_overhangs`, `bed_drops`, `building_outlines`,
+`guard_lines` and `setbacks`.

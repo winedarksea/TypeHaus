@@ -53,6 +53,8 @@ flange (`resolve/trim_led.py`, decision #143); a rake soffit takes that receiver
 
 ## Luminaire placement
 
+A garage opener is found by `fixture_class` `GARAGE_DOOR_OPENER`, not its symbol.
+
 **Luminaire placement is a derived advisory** (decision #151): `advisory.luminaire_placement` (`checks/mep/lighting_placement.py`) flags a ceiling fixture over a tall body, a can near a tall face, a hung service under a surface fixture, and the garage door's panel zone and opener rail line. A body is an Appliance/Equipment or `storage`/`work_surface` Furniture; thresholds are `MepPreferences.luminaire_*`.
 
 ## Backup power

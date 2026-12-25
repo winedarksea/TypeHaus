@@ -78,17 +78,25 @@ will hit: `docs/authoring-traps.md`.
   never assumed (#215).
 - A house imports `typehaus.authoring`, never `typehaus.resolve` (lint, #222).
 
+## Findings
+
+- FAIL means something is wrong, ADVISORY that it works and an owner may decline, UNKNOWN that it is not
+  answered. Author with `defect` / `recommendation`; a CODE or STRUCTURAL check always answers (#211).
+- `haus check` exits 1 on any FAIL. Catlin and the starter are held to 0 FAIL.
+- A suppressed finding leaves its permit line open (#210).
+
 ## Subsystems: read the file before changing one
 
 | Read | When you touch (decision) |
 |---|---|
 | `docs/subsystems/envelope.md` | sheathing sheets (#146), wall skin above the plate (#184), skin past axis ends, open-wall outdoor side, metal-wall penetrations and mounts (#142), roof against a wall (#174), shingle ridge (#175), trim kits (#221), drip-edge sections, window wells (#172) |
-| `docs/subsystems/structure.md` | wall headers (#116), floor beams (#178), STHD straps (#141), dormers, subfloor and sill datum (#110), tee branches, pour slabs and rim bands (#107), attached garage (#171), owner judgements (#215), calc credits (#219), post tops |
+| `docs/subsystems/structure.md` | wall headers (#116), floor beams (#178), STHD straps (#141), dormers, subfloor and sill datum (#110), tee branches, pour slabs and rim bands (#107), attached garage (#171), framing standards, braced walls, knee braces, fixed-base columns, head restraint, anchors, footings and ground, retaining walls (#220), roof trusses, owner judgements (#215), calc credits (#219), post tops |
 | `docs/subsystems/finishes.md` | base and door casing (#85), drywall accessories (#103), paint (#113) |
 | `docs/subsystems/openings-stairs.md` | shower and bypass doors (#152, #187), leaf sides (#182), attic access (#169), stair undersides, stringer ends (#201), spiral stairs (#177) |
 | `docs/subsystems/mep.md` | ducts (#114), registers and manifolds (#126), drains and trapezes (#131, #132), lidded chases (#130), linesets (#139), burner vents (#179), condensate (#127) |
 | `docs/subsystems/electrical-lighting.md` | device boxes (#93), NEC labels (#134), LED runs (#137), luminaire placement (#151) |
 | `docs/subsystems/site.md` | ground and frost facts (#212), falling slabs (#138, #148), grade, compass, plants (#189) |
+| `docs/subsystems/engineering.md` | an engineered item: retaining walls, trussed roofs, seals, the calc package (#65) |
 | `docs/subsystems/drawings.md` | section and detail views, `haus render`, the print set (#183, #192) |
 
 ## Commands worth knowing

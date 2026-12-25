@@ -43,3 +43,7 @@ them with `scripts/plant_contact_sheet.py`.
 ## Zoning and climate on the site
 
 `Site.zoning_limits` and `air_freezing_index_f_days` print when stated, else "to be confirmed". `Site.topography` states K_zt (`flat` is 1.0). The deepest stated frost depth governs: state, `jurisdiction.toml`, `Site.frost_depth`.
+
+## Profile citations
+
+The state's wind, seismic and deck-load values sit on its profile: `statewide_wind_mph`, `wind_speed_rule`, `seismic_basis`, `deck_load_rule`.

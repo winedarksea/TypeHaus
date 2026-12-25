@@ -114,3 +114,18 @@ A cast column's P-M check is an envelope over ASCE 7-16 §2.3.1's five combinati
 axial load: below the balance point compression raises moment capacity, so grading the wind moment at
 another case's axial credits compression it does not have. The dowels' anchorage into the pad is
 graded beside the lap (`engineering/deck_post.py`).
+
+## Retaining walls and roof trusses
+
+A retaining wall outside the prescriptive tables is an engineered `retaining_wall/<tag>` item, graded
+at the worse soil weight for each row, heel shear included; clay and silt slide on cohesion, and soil
+over the toe counts only where the model shows cover (decision #220, `engineering/toe_cover.py`).
+Read `engineering.md` too. A trussed roof is the supplier's design: a `rafter/*` item deferred to them,
+with `structural.truss_reactions` and `Roof.published_reactions` for the reactions.
+
+## Stated engineering keys
+
+Beside `deck_snow_excluded`, `[structural]` takes `retaining_perched_snow_excluded`,
+`retaining_lean_wall_width_in`, `retaining_lean_wall_fc_psi`, `retaining_backfill_step_ft`,
+`deck_snow_not_concurrent` and `vertical_heel_tie_accepted`. A shop-made cap's bolts are
+`BoltedSaddle` (`model/post_joints.py`); a one-ply column head is `HETA20Z_PAIR_HEAD_1_PLY`.

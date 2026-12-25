@@ -58,6 +58,7 @@ def test_catlin_template_copies_the_real_house(tmp_path: Path):
     house = tmp_path / "newdefault"
     created = scaffold_house(house, "New Default", template="catlin")
     assert (house / "params" / "sunken_garden.py").is_file()
+    assert (house / "guide" / "court.md").is_file()  # the guide its CLAUDE.md points at
     manifest = (house / "plan" / "manifest.py").read_text()
     assert manifest.count('name="New Default"') == 2 and "Catlin House" not in manifest
     assert 'name="House", kind="dwelling"' in manifest  # its other Buildings keep their names

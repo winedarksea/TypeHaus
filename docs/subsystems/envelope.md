@@ -114,3 +114,9 @@ Exterior casing is `TrimStandard.window_casing`; `WindowType.exterior_casing` be
 ## A roof in a corner
 
 `step_drift.drifts_on` gives one drift per face line, so a roof in a corner has two. A wall the rafters bear on stops at their seat (`rafter_seat.bearing_wall_top_m`).
+
+## Names a house states here
+
+- `VeneerTieStandard`: the tie a masonry wythe is graded on (its TMS 402 row, the IRC detail, friction on the flashing).
+- `RoofingStandard.gutter_hanger` and `eave_strip_width`: the eave's two bought choices; unstated stays open on the detail.
+- `TrimStandard.window_casing` is a `WindowCasing`; `HORIZONTAL_JOINT` and `METAL_PANEL_FINISHES` are in `model/cladding_trim.py`.

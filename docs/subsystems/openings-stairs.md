@@ -64,3 +64,7 @@ An `AtticAccess` under a rafter-framed ceiling is graded for R807.1 (`resolve/at
 ## Exterior door parts
 
 Exterior door sill parts default to None (UNKNOWN); the preset is `SILL_PARTS_SURESILL_ENDURA` (`docs/library-presets.md`).
+
+## Railings on a surface
+
+`Railing.surface_post_mount` (`SurfacePostMount`) states the bearing under each surface post; rails still follow the nosing line.
