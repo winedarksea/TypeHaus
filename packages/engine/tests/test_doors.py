@@ -108,6 +108,11 @@ def test_catlin_door_catalog_tags_state_operation_and_width(catlin_plan):
         # D-M-BED2: a 32" in-swing set at the living-room face, out of the traffic lane.
         "DT-INT-SWING32-TRIMLESS-PUSH": (32.0, DoorOperation.SWING, False, False),
         "DT-INT-SWING24": (24.0, DoorOperation.SWING, False, False),
+        # Library closet and small-room stock; no catlin door hangs them.
+        "DT-INT-SWING28": (28.0, DoorOperation.SWING, False, False),
+        "DT-INT-BIFOLD24": (24.0, DoorOperation.BIFOLD, False, False),
+        "DT-INT-BIFOLD30": (30.0, DoorOperation.BIFOLD, False, False),
+        "DT-INT-BIFOLD36": (36.0, DoorOperation.BIFOLD, False, False),
         "DT-INT-BIFOLD56": (56.0, DoorOperation.BIFOLD, False, False),
         # RM-M-MUD-CLOSET's bypass slider: the framed replacement for FURN-M-MUD-CLOSET-S,
         # keeping the furniture's sliding-door intent.
