@@ -15,10 +15,11 @@ from typing import Any
 
 from shapely.geometry import Polygon, box
 
+from typehaus.resolve.geometry import polygon_area
 from typehaus.resolve.geometry_ir import GMesh
 from typehaus.resolve.model import ResolvedModel, ResolvedSolid
 from typehaus.resolve.model_window_well import ResolvedCastWell, ResolvedWindowWell
-from typehaus.resolve.overlay import difference, intersection
+from typehaus.resolve.overlay import difference, intersection, polygons
 
 _IN = 0.0254
 _FT = 0.3048
@@ -53,11 +54,6 @@ class _Box:
         return [self.frame.xy(s, d) for s, d in list(polygon.exterior.coords)[:-1]]
 
 
-def _pieces(geometry: Any) -> list[Polygon]:
-    return [g for g in getattr(geometry, "geoms", (geometry,))
-            if isinstance(g, Polygon) and g.area > _EPS]
-
-
 def _notch(court: _Box, notch: Any) -> Polygon | None:
     """The notch through its wall, in the court's frame; None on the house's own side.
 
@@ -88,7 +84,7 @@ def _slab_mesh(court: _Box, plan: Polygon, low_top: float, thickness: float,
     rings = [list(r.coords)[:-1] for r in (plan.exterior, *plan.interiors)]
     xs = sorted({round(s, 6) for r in rings for s, _d in r})
     ds = sorted({round(d, 6) for r in rings for _s, d in r})
-    flip = _signed(court.ring(box(0, 0, 1, 1))) < 0
+    flip = polygon_area(court.ring(box(0, 0, 1, 1))) < 0
     points: list[tuple[float, float, float]] = []
     index: dict[tuple[float, float, bool], int] = {}
 
@@ -116,11 +112,6 @@ def _slab_mesh(court: _Box, plan: Polygon, low_top: float, thickness: float,
             if (i + step[0], j + step[1]) not in filled:
                 quad(at(*p, False), at(*q, False), at(*q, True), at(*p, True))
     return GMesh(positions=tuple(points), triangles=tuple(triangles))
-
-
-def _signed(ring: list[tuple[float, float]]) -> float:
-    return sum(a[0] * b[1] - b[0] * a[1]
-               for a, b in zip(ring, ring[1:] + ring[:1], strict=True))
 
 
 def _cut_host(model: ResolvedModel, wall: Any, court: _Box, base_z: float, slab_z: float,
@@ -178,7 +169,8 @@ def _steps(model: ResolvedModel, court: _Box, ref: str | None, floor_z: float,
     for member in stair.members:
         if member.category not in ("tread", "stringer"):
             continue
-        for part in _pieces(intersection(court.local_polygon(member_footprint(member)[0]), zone)):
+        for part in polygons(
+                intersection(court.local_polygon(member_footprint(member)[0]), zone), _EPS):
             s0, d0, s1, d1 = part.bounds
             # In from the side the stair stands on: the shorter way out of the square.
             reach = max(reach, min(zone.bounds[3] - d0, s1 - zone.bounds[0],
@@ -238,7 +230,7 @@ def resolve_cast_well(model: ResolvedModel, storey: str, well: Any, standard: An
 
     def add(key: str, category: str, plan: Any, z0: float, z1: float, material: str,
             mesh: GMesh | None = None) -> None:
-        for n, piece in enumerate(_pieces(plan)):
+        for n, piece in enumerate(polygons(plan, _EPS)):
             solids.append(ResolvedSolid(
                 uid=f"{well.uid}-WW-{key}{f'-{n}' if n else ''}",
                 tag=f"{well.tag}-{key.upper()}{f'-{n + 1}' if n else ''}", storey=storey,
@@ -289,12 +281,12 @@ def resolve_cast_well(model: ResolvedModel, storey: str, well: Any, standard: An
         bar_grade_ksi=spec.bar_grade_ksi,
         horizontal_bar=spec.horizontal_bar, horizontal_rows=spec.horizontal_rows,
         clear_lengths_m=(projection, width),
-        wall_plan=tuple(tuple(court.ring(p)) for p in _pieces(walls)),
-        footing_plan=tuple(tuple(court.ring(p)) for p in _pieces(footing)),
+        wall_plan=tuple(tuple(court.ring(p)) for p in polygons(walls, _EPS)),
+        footing_plan=tuple(tuple(court.ring(p)) for p in polygons(footing, _EPS)),
         footing_ring=court.ring(box(court.s0 - t - over, frame.face, court.s1 + t + over,
                                     court.d1 + t + over)),
         opening_rings=tuple(tuple(court.ring(o)) for o in openings),
-        notch_ring=court.ring(_pieces(notch)[0]) if notch is not None else None,
+        notch_ring=court.ring(polygons(notch, _EPS)[0]) if notch is not None else None,
         notch_sill_m=notch_sill if notch is not None else None,
         wall_m3=walls.area * height - notch_area * (rim_z - notch_sill),
         footing_m3=footing.area * spec.footing_depth.meters, slab_m3=slab.area * slab_t,

@@ -14,7 +14,7 @@ from typehaus.emit.draw.scene import Hatch, IRNode, Polyline, SceneBuilder
 from typehaus.resolve.braced_walls import is_service_penetration
 from typehaus.resolve.geometry import opening_center, wall_frame
 from typehaus.resolve.model import ResolvedModel, ResolvedWall
-from typehaus.resolve.overlay import difference, intersection, union_all
+from typehaus.resolve.overlay import difference, intersection, polygons, union_all
 
 BEARING_LAYER, CONTEXT_LAYER = "S-WALL", "S-WALL-CNTX"
 WALL_FILL = "#ececec"   #: a screen: the framing over it is the work
@@ -31,8 +31,8 @@ def emit_walls(b: SceneBuilder, model: ResolvedModel, walls: Iterable[ResolvedWa
         if shape is None or shape.is_empty:
             continue
         holes = [h for op in model.openings if op.host_wall == wall.tag
-                 and not is_service_penetration(op) and (h := _hole(wall, op)) is not None]
-        pieces = polygons(difference(shape, union_all(holes)) if holes else shape)
+                 and not is_service_penetration(op) and (h := opening_hole(wall, op)) is not None]
+        pieces = drawn_polygons(difference(shape, union_all(holes)) if holes else shape)
         if wall.tag not in bearing:
             light += pieces
             continue
@@ -41,7 +41,7 @@ def emit_walls(b: SceneBuilder, model: ResolvedModel, walls: Iterable[ResolvedWa
             b.add(Hatch(boundary=ring(piece), pattern="SOLID", fill=WALL_FILL,
                         layer=BEARING_LAYER))
         for hole in holes:
-            for jamb in polygons(intersection(shape, hole)):
+            for jamb in drawn_polygons(intersection(shape, hole)):
                 b.add(Polyline(points=ring(jamb), layer=CONTEXT_LAYER, closed=True,
                                lineweight=REFERENCE))
     if light:
@@ -63,13 +63,13 @@ def walls_under(walls: Iterable[ResolvedWall], areas: Iterable[Polygon],
 
 
 def _outline(b: SceneBuilder, shape, layer: str, weight: float) -> None:
-    for piece in polygons(shape):
+    for piece in drawn_polygons(shape):
         for line in (piece.exterior, *piece.interiors):
             b.add(Polyline(points=tuple(to_in(p) for p in line.coords[:-1]), layer=layer,
                            closed=True, lineweight=weight))
 
 
-def _hole(wall: ResolvedWall, opening) -> Polygon | None:
+def opening_hole(wall: ResolvedWall, opening) -> Polygon | None:
     """The opening through its wall, wider than any wall is thick."""
     centre = opening_center(wall, opening)
     if centre is None:
@@ -80,11 +80,8 @@ def _hole(wall: ResolvedWall, opening) -> Polygon | None:
                        (centre[0] + tx * half, centre[1] + ty * half)]).buffer(1.0, cap_style=2)
 
 
-def polygons(shape) -> list[Polygon]:
-    if shape is None or shape.is_empty:
-        return []
-    return [g for g in getattr(shape, "geoms", (shape,)) if isinstance(g, Polygon)
-            and g.area > 1e-5]
+def drawn_polygons(shape) -> list[Polygon]:
+    return polygons(shape, 1e-5)
 
 
 def ring(shape: Polygon) -> tuple[tuple[float, float], ...]:

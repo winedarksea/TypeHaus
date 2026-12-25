@@ -37,7 +37,7 @@ def _ctx(boxes, objects=(), standard=None, wall_len=3.0, solids=()):
     elements = [standard] if standard else []
     return NS(model=NS(device_boxes=boxes, canvas_objects=list(objects), door_casings=[],
                        solids=list(solids), wall=lambda tag: wall),
-              plan=NS(all_elements=lambda: elements))
+              plan=NS(all_elements=lambda: elements, standard=lambda cls: standard))
 
 
 def test_bank_advisory_lists_banks_only():

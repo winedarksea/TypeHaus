@@ -16,6 +16,7 @@ import math
 from dataclasses import dataclass
 
 from typehaus.model.enums import DoorOperation, WindowOperation
+from typehaus.resolve.geometry import dot
 
 _VECTOR = {"north": (0.0, 1.0), "south": (0.0, -1.0), "east": (1.0, 0.0), "west": (-1.0, 0.0)}
 _OPPOSITE = {"north": "south", "south": "north", "east": "west", "west": "east"}
@@ -80,7 +81,7 @@ def opening_hand(el, operation: str | None, axis, outward=None) -> HandResult:  
     def side(field: str, default: tuple[float, float]) -> tuple[str, bool, bool]:
         word = getattr(el, field, None)
         if word is not None:
-            along = _dot(_VECTOR[word], default)
+            along = dot(_VECTOR[word], default)
             if abs(along) >= _MIN_COMPONENT:
                 return word, True, along < 0
             unusable.append((field, word))
@@ -95,7 +96,7 @@ def opening_hand(el, operation: str | None, axis, outward=None) -> HandResult:  
         word, stated, flip_swing = side("swing", left)
         facts.update(swing=word, swing_opposite=_OPPOSITE[word], swing_stated=stated)
     elif not is_door and outward is not None:
-        out_is_left = _dot(outward, left) > 0
+        out_is_left = dot(outward, left) > 0
         if operation in _OUT_WINDOWS:
             flip_swing = not out_is_left
         elif operation == WindowOperation.TILT_TURN.value:
@@ -116,12 +117,8 @@ def words_unusable_on(plan, el, axis) -> tuple[str, ...]:  # noqa: ANN001
     return tuple(field for field, _word in result.unusable)
 
 
-def _dot(a: tuple[float, float], b: tuple[float, float]) -> float:
-    return a[0] * b[0] + a[1] * b[1]
-
-
 def _nearest_word(vector: tuple[float, float]) -> str:
-    return max(_VECTOR, key=lambda word: round(_dot(_VECTOR[word], vector), 9))
+    return max(_VECTOR, key=lambda word: round(dot(_VECTOR[word], vector), 9))
 
 
 __all__ = ["HandResult", "OpeningHand", "opening_hand", "opening_operation",

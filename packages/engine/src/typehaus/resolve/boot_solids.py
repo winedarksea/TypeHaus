@@ -33,17 +33,15 @@ from typehaus.resolve.connector_geometry.mesh import combine_meshes
 from typehaus.resolve.duct_mesh import (
     _FACETS,
     Section,
-    _add,
     _box,
-    _dot,
     _ring,
-    _unit,
     loft,
     parse_section,
     prism,
 )
 from typehaus.resolve.geometry_ir import GMesh, Vec3
 from typehaus.resolve.sweep import leg_frame
+from typehaus.vec import add3, cross3, direction3, dot3
 
 COLLAR_LENGTH_M = 2.0 * M_PER_IN
 #: The flange's oversize past the side collar, each way, and its sheet thickness.
@@ -59,7 +57,7 @@ def _half_along(section: Section, run_axis: Vec3, d: Vec3) -> float:
     if section.is_round:
         return section.width / 2.0
     right, up = leg_frame(run_axis)
-    return (abs(_dot(d, right)) * section.width + abs(_dot(d, up)) * section.depth) / 2.0
+    return (abs(dot3(d, right)) * section.width + abs(dot3(d, up)) * section.depth) / 2.0
 
 
 class _Box:
@@ -77,12 +75,12 @@ class _Box:
             self.w, self.h = (big, small) if face.width_m >= face.height_m else (small, big)
 
     def half(self, d: Vec3) -> float:
-        return (abs(_dot(d, self.wa)) * self.w + abs(_dot(d, self.ha)) * self.h) / 2.0
+        return (abs(dot3(d, self.wa)) * self.w + abs(dot3(d, self.ha)) * self.h) / 2.0
 
     def mesh(self, c: Vec3, n: Vec3, deep: float) -> GMesh:
         mouth = Section(False, self.w, self.h)
         return prism(_ring(mouth, c, self.wa, self.ha, 4),
-                     _ring(mouth, _add(c, n, deep), self.wa, self.ha, 4))
+                     _ring(mouth, add3(c, n, deep), self.wa, self.ha, 4))
 
 
 def _reach(part: Any) -> float | None:
@@ -97,19 +95,19 @@ def _reach(part: Any) -> float | None:
 def _straight(part: Any, size: Section, face: Any, point: Vec3, axis: Vec3,
               run_m: float | None = None) -> tuple[GMesh, Vec3]:
     n, c = face.normal, face.centre
-    along = _dot(tuple(point[i] - c[i] for i in range(3)), n)
+    along = dot3(tuple(point[i] - c[i] for i in range(3)), n)
     depth = _reach(part) or size.larger
     if run_m is not None:  # never past the run's far end (a short stub into a plenum)
         depth = min(depth, along + run_m)
     length = max(depth, along)
-    k = _dot(axis, n)
+    k = dot3(axis, n)
     run = axis if k > 0.5 else n  # a straight end leaves within 45 degrees of the normal
-    start = _add(point, run, (length - along) / max(k, 0.5) if run is axis else length - along)
+    start = add3(point, run, (length - along) / max(k, 0.5) if run is axis else length - along)
     w, h = face.width_axis, face.height_axis
     duct = size
     if not size.is_round:  # the run's width lies along whichever face axis its right does
         right, _ = leg_frame(run)
-        if abs(_dot(right, w)) < abs(_dot(right, h)):
+        if abs(dot3(right, w)) < abs(dot3(right, h)):
             duct = Section(False, size.depth, size.width)
     mouth = Section(False, face.width_m, face.height_m)
     count = 4 if not size.is_round else _FACETS
@@ -125,7 +123,7 @@ def _end_90(part: Any, size: Section, face: Any, point: Vec3, axis: Vec3,
             plain_neck: bool = False) -> tuple[GMesh, Vec3]:
     n, c = face.normal, face.centre
     rel = tuple(point[i] - c[i] for i in range(3))
-    along, half = _dot(rel, n), _half_along(size, axis, n)
+    along, half = dot3(rel, n), _half_along(size, axis, n)
     box = _Box(part, face)
     into = plain_neck and _into_neck(face, along, half)
     parts = []
@@ -133,14 +131,14 @@ def _end_90(part: Any, size: Section, face: Any, point: Vec3, axis: Vec3,
         parts.append(box.mesh(c, n, box.depth or max(along + half, MIN_BOX_M)))
     # Lateral coordinate of the run end along its own axis, against the box's half extent:
     # the collar enters the short end or the long side, whichever the run comes in at.
-    q, e = _dot(rel, axis), box.half(axis)
-    wall = _add(point, axis, e - q)
+    q, e = dot3(rel, axis), box.half(axis)
+    wall = add3(point, axis, e - q)
     collar_len = max(q - e, COLLAR_LENGTH_M)
     # A run proud of a face plane keeps its collar behind it (the run's own offset stays);
     # one in a neck's depth keeps its own line, through the neck's cut side.
     shift = 0.0 if into else max(half - along, 0.0)
-    parts.append(loft(_add(wall, n, shift), axis, size, size, collar_len))
-    return combine_meshes(*parts), _add(wall, axis, collar_len)
+    parts.append(loft(add3(wall, n, shift), axis, size, size, collar_len))
+    return combine_meshes(*parts), add3(wall, axis, collar_len)
 
 
 def neck_side_joint(part: Any) -> tuple[Vec3, Vec3, Section, bool] | None:
@@ -151,39 +149,38 @@ def neck_side_joint(part: Any) -> tuple[Vec3, Vec3, Section, bool] | None:
     if size is None or boot_entry(part) not in ("end", "side"):
         return None
     face, point = part.face, part.point
-    axis = _unit(part.axis) or (0.0, 0.0, 1.0)
+    axis = direction3(part.axis) or (0.0, 0.0, 1.0)
     rel = tuple(point[i] - face.centre[i] for i in range(3))
-    along, half = _dot(rel, face.normal), _half_along(size, axis, face.normal)
+    along, half = dot3(rel, face.normal), _half_along(size, axis, face.normal)
     if not _into_neck(face, along, half):
         return None
     e = _Box(part, face).half(axis)
-    return (_add(point, axis, e - _dot(rel, axis)), axis, size, along + half > MIN_BOX_M)
+    return (add3(point, axis, e - dot3(rel, axis)), axis, size, along + half > MIN_BOX_M)
 
 
 def _side(part: Any, size: Section, face: Any, point: Vec3, axis: Vec3
           ) -> tuple[GMesh, Vec3]:
     n, c = face.normal, face.centre
     reach = _half_along(size, axis, n)
-    surface = _add(point, n, -reach)  # the trunk's face toward the terminal
-    gap = max(_dot(tuple(surface[i] - c[i] for i in range(3)), n), 0.0)
+    surface = add3(point, n, -reach)  # the trunk's face toward the terminal
+    gap = max(dot3(tuple(surface[i] - c[i] for i in range(3)), n), 0.0)
     box = _Box(part, face)
     depth = (min(box.depth, max(gap, MIN_BOX_M)) if box.depth
              else max(gap - COLLAR_LENGTH_M, gap / 2.0, MIN_BOX_M))
     parts = [box.mesh(c, n, depth)]
     # The collar: the box's extent along the trunk, inside the trunk's width across it.
-    across = _unit((n[1] * axis[2] - n[2] * axis[1], n[2] * axis[0] - n[0] * axis[2],
-                    n[0] * axis[1] - n[1] * axis[0])) or face.width_axis
+    across = direction3(cross3(n, axis)) or face.width_axis
     span = 2.0 * box.half(axis)
     cross = min(2.0 * box.half(across), 2.0 * _half_along(size, axis, across))
-    centre = _add(c, n, depth)
-    centre = _add(centre, across, _dot(tuple(surface[i] - centre[i] for i in range(3)), across))
-    collar_len = _dot(tuple(surface[i] - centre[i] for i in range(3)), n)
+    centre = add3(c, n, depth)
+    centre = add3(centre, across, dot3(tuple(surface[i] - centre[i] for i in range(3)), across))
+    collar_len = dot3(tuple(surface[i] - centre[i] for i in range(3)), n)
     if collar_len > 1e-3:
-        parts.append(_box(_add(centre, n, collar_len / 2.0), (axis, across, n),
+        parts.append(_box(add3(centre, n, collar_len / 2.0), (axis, across, n),
                           (span, cross, collar_len)))
     # On the trunk round the collar, never proud of the face (a trunk touching it).
     lift = max(collar_len - FLANGE_T_M / 2.0, FLANGE_T_M / 2.0 - depth)
-    flange = _add(centre, n, lift)
+    flange = add3(centre, n, lift)
     parts.append(_box(flange, (axis, across, n),
                       (span + 2 * FLANGE_LAP_M, cross + 2 * FLANGE_LAP_M, FLANGE_T_M)))
     return combine_meshes(*parts), point
@@ -209,7 +206,7 @@ def _shaped(part: Any, size: Section, plain_neck: bool = False,
     if entry is None:
         return None
     face, point = part.face, part.point
-    axis = _unit(part.axis) or (0.0, 0.0, 1.0)
+    axis = direction3(part.axis) or (0.0, 0.0, 1.0)
     if entry == "trunk":
         return _side(part, size, face, point, axis)
     if entry in ("end", "side"):
@@ -236,7 +233,7 @@ def _plain_boot(model: Any, part: Any, size: Section, neck: Section | None) -> G
         z = target.body_z0_m if target.body_z0_m is not None else part.point[2]
         to = (target.position[0] - part.point[0], target.position[1] - part.point[1],
               z - part.point[2])
-        direction = _unit(to) or direction
+        direction = direction3(to) or direction
         reach = math.sqrt(sum(c * c for c in to))
     length = part.length_m or max(size.larger, neck.larger)
     if part.length_m is None and reach:

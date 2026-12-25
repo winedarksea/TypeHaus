@@ -1,6 +1,6 @@
 """``mep.vent_connection`` — where a fixture's vent leaves its drain, and how it climbs.
 
-Graded at each vent run's end that meets a drain in 3D (``resolve/mep_trap_arm._project``
+Graded at each vent run's end that meets a drain in 3D (``resolve/geometry.nearest_on_segment``
 within the drain's bore plus ``TEE_TOL_M``); a branch vent tying into another vent is not a
 vent connection and is not graded here. Four UPC rules:
 
@@ -48,10 +48,10 @@ def _flat(a, b) -> bool:
 def vent_connection(ctx: CheckContext) -> list[Finding]:
     """Each vent's connection to its drain against UPC 905.2, 905.3, 905.5 and 1002.2."""
     from typehaus.model.enums import Service
+    from typehaus.resolve.geometry import nearest_on_segment
     from typehaus.resolve.mep_sleeves import _expected_drain_point, expected_port_point
     from typehaus.resolve.mep_trap_arm import (
         TEE_TOL_M,
-        _project,
         arm_leaves,
         developed_arm,
         fixture_rim_m,
@@ -74,7 +74,7 @@ def vent_connection(ctx: CheckContext) -> list[Finding]:
     out: list[Finding] = []
     for run, pts in vents:
         for seq in (pts, pts[::-1]):
-            tee = _tee(seq[0], data, _project, TEE_TOL_M)
+            tee = _tee(seq[0], data, nearest_on_segment, TEE_TOL_M)
             if tee is None:
                 continue
             drain, z_centre = tee

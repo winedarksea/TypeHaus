@@ -16,7 +16,7 @@ from typehaus.emit.draw.foundation_marks import (
 from typehaus.emit.draw.structural_common import outline_bbox
 from typehaus.quantities import M_PER_IN
 from typehaus.resolve.model import ResolvedModel, ResolvedWall
-from typehaus.resolve.overlay import union_all
+from typehaus.resolve.overlay import polygons, union_all
 
 Pt = tuple[float, float]
 _JOIN_M = 0.05  #: two outlines this close are one pour
@@ -30,11 +30,6 @@ def concrete_polygon(wall: ResolvedWall) -> BaseGeometry:
     if not rings:
         rings = [layer.polygon for layer in wall.layers if len(layer.polygon) > 2]
     return union_all([Polygon(ring) for ring in rings])
-
-
-def polygons(shape: BaseGeometry) -> list[Polygon]:
-    return [part for part in getattr(shape, "geoms", (shape,))
-            if isinstance(part, Polygon) and not part.is_empty]
 
 
 def merged(shapes: list[BaseGeometry]) -> list[Polygon]:

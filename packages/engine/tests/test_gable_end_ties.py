@@ -24,7 +24,7 @@ import pytest
 
 from typehaus.hardware.catalog import ROLE_GABLE_END_TIE, ROLE_GABLE_TRUSS_ANCHOR
 from typehaus.hardware.config import DEFAULT_HARDWARE_TAKEOFF_CONFIG
-from typehaus.joints import derived_joints
+from typehaus.joints.derive import derived_joints
 from typehaus.joints.gable import gable_end_ties
 from typehaus.resolve.geometry_walls import is_raked, wall_top_at
 

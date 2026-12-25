@@ -9,7 +9,6 @@ from typehaus.emit.draw.foundation_geometry import (
     concrete_polygon,
     court_walls,
     merged,
-    polygons,
 )
 from typehaus.emit.draw.foundation_holds import cast_holds
 from typehaus.emit.draw.foundation_legend import (
@@ -34,7 +33,7 @@ from typehaus.emit.draw.typography import model_in_per_pt
 from typehaus.quantities import M_PER_IN
 from typehaus.resolve.ground_slabs import slabs_on_grade
 from typehaus.resolve.model import ResolvedModel
-from typehaus.resolve.overlay import union_all
+from typehaus.resolve.overlay import polygons, union_all
 
 #: Drain tile runs on the footing's edge; it is drawn this far off so both lines read.
 _TILE_OFFSET_M = 5.0 * M_PER_IN

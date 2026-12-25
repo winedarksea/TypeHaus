@@ -7,22 +7,11 @@ from dataclasses import replace
 from typing import cast
 
 from typehaus.quantities import M_PER_IN
+from typehaus.resolve.geometry import polygon_area
 from typehaus.resolve.geometry_ir import GMesh, Vec3
+from typehaus.vec import cross3, dot3, sub3
 
 GEOMETRY_TOLERANCE = 1e-10
-
-
-def _cross(a: Vec3, b: Vec3) -> Vec3:
-    return (a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2],
-            a[0] * b[1] - a[1] * b[0])
-
-
-def _subtract(a: Vec3, b: Vec3) -> Vec3:
-    return cast(Vec3, tuple(x - y for x, y in zip(a, b, strict=True)))
-
-
-def _dot(a: Vec3, b: Vec3) -> float:
-    return sum(x * y for x, y in zip(a, b, strict=True))
 
 
 def _triangulate(profile: tuple[Vec3, ...], normal: Vec3) -> list[tuple[int, int, int]]:
@@ -34,9 +23,7 @@ def _triangulate(profile: tuple[Vec3, ...], normal: Vec3) -> list[tuple[int, int
         return ((b[0] - a[0]) * (c[1] - a[1])
                 - (b[1] - a[1]) * (c[0] - a[0]))
 
-    area = sum(a[0] * b[1] - b[0] * a[1]
-               for a, b in zip(projected, projected[1:] + projected[:1], strict=True))
-    sign = 1.0 if area > 0.0 else -1.0
+    sign = 1.0 if polygon_area(projected) > 0.0 else -1.0
     remaining = list(range(len(profile)))
     triangles = []
     while len(remaining) > 3:
@@ -64,13 +51,13 @@ def plate_mesh(profile_in: tuple[Vec3, ...], extrusion_in: Vec3) -> GMesh:
         raise ValueError("connector plate needs at least three vertices")
     # A first-triangle normal can face inward when the profile starts at a reflex corner.
     # Newell's full-polygon normal agrees with the perimeter winding for either outline.
-    edge_crosses = [_cross(a, b) for a, b in
+    edge_crosses = [cross3(a, b) for a, b in
                    zip(profile_in, profile_in[1:] + profile_in[:1], strict=True)]
     normal = cast(Vec3, tuple(sum(cross[i] for cross in edge_crosses) for i in range(3)))
-    orientation = _dot(normal, extrusion_in)
+    orientation = dot3(normal, extrusion_in)
     if abs(orientation) <= GEOMETRY_TOLERANCE:
         raise ValueError("connector plate extrusion must leave its profile plane")
-    if any(abs(_dot(normal, _subtract(point, profile_in[0]))) > GEOMETRY_TOLERANCE
+    if any(abs(dot3(normal, sub3(point, profile_in[0]))) > GEOMETRY_TOLERANCE
            for point in profile_in):
         raise ValueError("connector plate profile must be planar")
     count = len(profile_in)
@@ -114,7 +101,7 @@ def transform_mesh(mesh: GMesh, origin_m: Vec3 = (0.0, 0.0, 0.0),
                    x_axis: Vec3 = (1.0, 0.0, 0.0), y_axis: Vec3 = (0.0, 1.0, 0.0),
                    z_axis: Vec3 = (0.0, 0.0, 1.0)) -> GMesh:
     """Place a catalog mesh in a joint frame, preserving outward winding when mirrored."""
-    determinant = _dot(_cross(x_axis, y_axis), z_axis)
+    determinant = dot3(cross3(x_axis, y_axis), z_axis)
     if abs(determinant) < GEOMETRY_TOLERANCE:
         raise ValueError("connector placement frame must be invertible")
 

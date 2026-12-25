@@ -9,7 +9,7 @@ All coordinates are canonical SI meters. These are plain frozen dataclasses (not
 from __future__ import annotations
 
 from dataclasses import dataclass, field
-from typing import TYPE_CHECKING, Any
+from typing import TYPE_CHECKING
 
 from typehaus.model.assembly import Layer
 from typehaus.model.enums import ConditionKind
@@ -39,18 +39,36 @@ if TYPE_CHECKING:
     from typehaus.model.placeable_frame import PlaceableFrame
     from typehaus.model.placeables import Mount
     from typehaus.model.published_web import PublishedWebOpenings
+    from typehaus.resolve.alarm_heads import ResolvedAlarmHead
+    from typehaus.resolve.appliance_vents import ResolvedApplianceVent
     from typehaus.resolve.clear_zones import ResolvedClearZone
-    from typehaus.resolve.doorway import (
-        DoorwayAssembly,  # the IR imports this module, so the reference stays type-only
-    )
+    from typehaus.resolve.connector_geometry.embedded_straps import EmbeddedStrap
+    from typehaus.resolve.device_boxes import ResolvedDeviceBox
+    from typehaus.resolve.doorway import DoorwayAssembly  # it imports this module
+    from typehaus.resolve.electrical_labels import ResolvedElectricalLabel
+    from typehaus.resolve.equipment_hangers import ResolvedEquipmentHanger
     from typehaus.resolve.floor_ends import FloorEnds
     from typehaus.resolve.floor_tilt import DeckPlane
+    from typehaus.resolve.framing.dormer_overframe import OverframedDormer
+    from typehaus.resolve.framing.roof_opening import RoofOpening
     from typehaus.resolve.geometry_ir import GeometryModel, GMesh, GPrism
+    from typehaus.resolve.grounding import ResolvedGrounding
     from typehaus.resolve.jamb_fill import ResolvedJambFill
+    from typehaus.resolve.led_leads import ResolvedLedLead
+    from typehaus.resolve.linesets import ResolvedLineset
+    from typehaus.resolve.model_attic_access import ResolvedAtticAccess
+    from typehaus.resolve.model_window_well import ResolvedWindowWell
+    from typehaus.resolve.mount_blocks import ResolvedMountBlock
     from typehaus.resolve.open_web import OpenWebShape
+    from typehaus.resolve.plant_models import PlantPrototype
+    from typehaus.resolve.shower_enclosures import ResolvedShowerEnclosure
     from typehaus.resolve.slab_dish import DishSurface
+    from typehaus.resolve.stacked_ladder import LadderLine
     from typehaus.resolve.stairs.spiral_geometry import ResolvedSpiral
     from typehaus.resolve.stairs.winder_geometry import WinderLayout
+    from typehaus.resolve.suspension_anchors import ResolvedSuspensionAnchor
+    from typehaus.resolve.wall_abutment import WallAbutment
+    from typehaus.resolve.wall_penetrations import ResolvedWallPenetration
 
 # A polygon ring: list of (x, y) in meters. Layer polygons are simple rings.
 Ring = list[tuple[float, float]]
@@ -1831,23 +1849,22 @@ class ResolvedModel:
     construction_returns: list[ResolvedConstructionReturn] = field(default_factory=list)
     roofs: list[ResolvedRoof] = field(default_factory=list)
     # Roof openings framed round a dormer (resolve/framing/roof_opening.py, R802.9).
-    roof_openings: list = field(default_factory=list)
+    roof_openings: list[RoofOpening] = field(default_factory=list)
     # Dormers built on their host's deck (resolve/framing/dormer_overframe.py).
-    overframed_dormers: list = field(default_factory=list)
+    overframed_dormers: list[OverframedDormer] = field(default_factory=list)
     # Taller-wall faces an attached building covers (resolve/wall_abutment.py).
-    wall_abutments: list = field(default_factory=list)
+    wall_abutments: list[WallAbutment] = field(default_factory=list)
     stairs: list[ResolvedStair] = field(default_factory=list)
     floors: list[ResolvedFloor] = field(default_factory=list)
     # A wall over a wall along a floor's joists, station by station (→ resolve/stacked_ladder.py).
-    stacked_ladders: list[Any] = field(default_factory=list)
+    stacked_ladders: list[LadderLine] = field(default_factory=list)
     fireblocks: list[ResolvedFireblock] = field(default_factory=list)
     floor_opening_pocket_closures: list[ResolvedFloorOpeningPocketClosure] = field(
         default_factory=list
     )
     soffits: list[ResolvedSoffit] = field(default_factory=list)
     plants: list[ResolvedPlant] = field(default_factory=list)
-    # Plant prototypes by ref (``resolve/plant_models.PlantPrototype``), instanced by plants.
-    plant_models: dict[str, Any] = field(default_factory=dict)
+    plant_models: dict[str, PlantPrototype] = field(default_factory=dict)
     braces: list[ResolvedBrace] = field(default_factory=list)
     floor_heat: list[ResolvedFloorHeat] = field(default_factory=list)
     rooms: list[ResolvedRoom] = field(default_factory=list)
@@ -1878,10 +1895,8 @@ class ResolvedModel:
     passage_wraps: list[ResolvedPassageWrap] = field(default_factory=list)
     conditions: list[BoundaryCondition] = field(default_factory=list)
     stack_edges: list[StackEdge] = field(default_factory=list)
-    # Derived wall-line chains (#43): collinear within a storey, stacked across them,
-    # each with one origin and one direction. Built from the *authored* plan in the
-    # pipeline's first stage, because ``topology`` needs a wall's line while it is
-    # resolving that wall (→ resolve/layout_lines.py). Never exported as an element.
+    # Derived wall-line chains (#43), built from the *authored* plan in the first stage:
+    # ``topology`` reads a wall's line while it resolves that wall. Never exported.
     layout_lines: list[ResolvedLayoutLine] = field(default_factory=list)
     pipe_runs: list[ResolvedPipeRun] = field(default_factory=list)
     drain_cleanouts: list[ResolvedDrainCleanout] = field(default_factory=list)
@@ -1893,25 +1908,25 @@ class ResolvedModel:
     duct_supports: list[ResolvedDuctSupport] = field(default_factory=list)
     conduits: list[ResolvedConduitRun] = field(default_factory=list)
     # Derived device boxes, one per boxed wall device (→ resolve/device_boxes.py, #93).
-    device_boxes: list[Any] = field(default_factory=list)
+    device_boxes: list[ResolvedDeviceBox] = field(default_factory=list)
     # A shower's door in world space and its free swing (→ resolve/shower_enclosures.py, #152).
-    shower_enclosures: list[Any] = field(default_factory=list)
+    shower_enclosures: list[ResolvedShowerEnclosure] = field(default_factory=list)
     # Derived NEC labels, one record per label (→ resolve/electrical_labels.py).
-    electrical_labels: list[Any] = field(default_factory=list)
+    electrical_labels: list[ResolvedElectricalLabel] = field(default_factory=list)
     # One head per Alarm: point and body for viewer/GLB/IFC (→ resolve/alarm_heads.py).
-    alarm_heads: list[Any] = field(default_factory=list)
+    alarm_heads: list[ResolvedAlarmHead] = field(default_factory=list)
     light_runs: list[ResolvedLightRun] = field(default_factory=list)
     # Derived 24 V leads off the house's LedStandard (→ resolve/led_leads.py, #137).
-    led_leads: list[Any] = field(default_factory=list)
-    linesets: list[Any] = field(default_factory=list)  # → resolve/linesets.py, #139
-    appliance_vents: list[Any] = field(default_factory=list)  # → resolve/appliance_vents.py, #179
+    led_leads: list[ResolvedLedLead] = field(default_factory=list)
+    linesets: list[ResolvedLineset] = field(default_factory=list)  # → resolve/linesets.py, #139
+    appliance_vents: list[ResolvedApplianceVent] = field(default_factory=list)
     # Metal-wall crossings and exterior mounts (→ resolve/wall_penetrations.py, #142).
-    wall_penetrations: list[Any] = field(default_factory=list)
-    mount_blocks: list[Any] = field(default_factory=list)
+    wall_penetrations: list[ResolvedWallPenetration] = field(default_factory=list)
+    mount_blocks: list[ResolvedMountBlock] = field(default_factory=list)
     # Below-grade escape wells (→ resolve/window_wells.py, #172).
-    window_wells: list[Any] = field(default_factory=list)
+    window_wells: list[ResolvedWindowWell] = field(default_factory=list)
     # Ceiling hatches into a truss attic (→ resolve/attic_accesses.py, #173).
-    attic_accesses: list[Any] = field(default_factory=list)
+    attic_accesses: list[ResolvedAtticAccess] = field(default_factory=list)
     solar_panels: list[ResolvedSolarPanel] = field(default_factory=list)
     footing_beddings: list[ResolvedFootingBedding] = field(default_factory=list)
     # Pour slab uid -> (authored outline, authored voids, voids after the clip): the floor a
@@ -1923,42 +1938,28 @@ class ResolvedModel:
     excavations: list[ResolvedExcavation] = field(default_factory=list)
     canvas_objects: list[ResolvedCanvasObject] = field(default_factory=list)
     # Hang points and the joist line each framed (→ resolve/suspension_anchors.py).
-    suspension_anchors: list[Any] = field(default_factory=list)
-    # A hung machine's trapeze rods (→ resolve/equipment_hangers.py).
-    equipment_hangers: list[Any] = field(default_factory=list)
-    # Derived geometry: every solid the building contributes, built once by the pipeline's
-    # final stage so the emitters serialize rather than re-derive it. Optional because
+    suspension_anchors: list[ResolvedSuspensionAnchor] = field(default_factory=list)
+    equipment_hangers: list[ResolvedEquipmentHanger] = field(default_factory=list)
+    # Every solid the building contributes, built once so the emitters only serialize it.
     # ``resolve_preview`` (the drag-overlay path) skips the stage.
     geometry: GeometryModel | None = None
-    # Laid-out reinforcing bars, one set per reinforced host (→ resolve/rebar). Deliberately
-    # NOT framed members: nothing that walks ``all_members()`` may see a bar.
+    # Bars, one set per reinforced host. NOT framed members: ``all_members()`` never has one.
     rebar: list[ResolvedRebarSet] = field(default_factory=list)
     # Every placed STHD, as drawn (→ resolve/connector_geometry/embedded_straps.py).
-    embedded_straps: list[Any] = field(default_factory=list)
+    embedded_straps: list[EmbeddedStrap] = field(default_factory=list)
     # Electrodes, bonds and bonding systems (→ resolve/grounding.py, decision #123).
-    grounding: Any = None
-    # Per-stage resolve timings in milliseconds (Phase 0 instrumentation). Not serialized
-    # as source; surfaced to the UI via the `perf` payload for measurement, not correctness.
+    grounding: ResolvedGrounding | None = None
+    # Per-stage resolve timings in milliseconds, for the UI's `perf` payload.
     timings: dict[str, float] = field(default_factory=dict)
-    # Tag -> element, across every collection above that carries a ``tag`` (not junctions,
-    # keyed by ``node_tag``, or the untagged ``conditions``/``stack_edges``). Built once by
-    # ``resolve()`` as its final step (→ index_by_tag) — this dataclass is otherwise mutable,
-    # so an index built any earlier would go stale the moment a later stage appended to a
-    # collection; nothing mutates ``self`` after that point, so building it there is honest
-    # rather than lazy-and-hopeful. 56 call sites hand-rolled
-    # ``next((x for x in coll if x.tag == tag), None)`` over one collection each — this
-    # covers all of them in one dict lookup instead of a linear scan.
+    # Tag -> element, across the collections ``index_by_tag`` lists, first wins; any other
+    # record answers None. ``resolve()``'s last step, or a later stage would leave it stale.
     _tag_index: dict[str, object] = field(default_factory=dict, repr=False, compare=False)
-    # The derived thermal boundary (→ resolve/envelope_geometry.py), cached
-    # here for the same reason ``_tag_index`` is: it costs ~40 ms and ``estimate_block_load``
-    # runs eleven times in one check pass. Built lazily by ``envelope_geometry(model)`` on
-    # first ask rather than by a resolve stage, because ``checks`` is downstream of
-    # ``resolve`` and this dataclass may not import it. Not serialized, not compared.
+    # The derived thermal boundary (~40 ms, read many times in one check pass), cached by
+    # ``envelope_geometry(model)`` on first ask. Not serialized, not compared.
     _envelope_geometry: object | None = field(default=None, repr=False, compare=False)
 
     def index_by_tag(self) -> None:
-        """Build ``_tag_index`` from every current collection. Call once, after every
-        resolve stage has finished mutating ``self`` — see the field's docstring."""
+        """Build ``_tag_index``. Call once, after every resolve stage has run."""
         index: dict[str, object] = {}
         for collection in (
             self.clear_zones, self.walls, self.openings, self.solids, self.construction_returns,
@@ -1977,9 +1978,8 @@ class ResolvedModel:
         self._tag_index = index
 
     def by_tag(self, tag: str) -> object | None:
-        """Any tagged element, from any collection ``index_by_tag`` covers. Falls back to a
-        linear scan of ``walls`` alone if the index hasn't been built yet (e.g. a hand-built
-        ``ResolvedModel`` in a test) — the old ``next(...)`` behavior, not silently empty."""
+        """The element ``index_by_tag`` filed under ``tag``; walls alone before it has run
+        (a hand-built model in a test)."""
         if self._tag_index:
             return self._tag_index.get(tag)
         return self.wall(tag)

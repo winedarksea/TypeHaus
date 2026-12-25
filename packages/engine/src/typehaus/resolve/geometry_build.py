@@ -67,7 +67,7 @@ from typehaus.resolve.model_wall_skin import skin_of, wall_skin_uid
 from typehaus.resolve.placeable_bodies import bodied, body_prism
 from typehaus.resolve.site_earth import earth_plane_void_rings, site_grade_elevation_m
 from typehaus.resolve.site_surface import earth_sheet_mesh
-from typehaus.resolve.solid_categories import is_pour_category
+from typehaus.resolve.solid_categories import is_pour_category, solid_category
 from typehaus.resolve.sweep import sweep_legs
 
 # The site sheet is a presentation surface, not an excavation model: thick enough to read as
@@ -195,6 +195,7 @@ def _solid_geometry(solid: ResolvedSolid, plan) -> ElementGeometry:
                                  material_ref=solid_material_ref(plan, solid),
                                  role=solid.category, name=solid.tag)),),
             )
+    layer_group = solid_category(solid.category).layer_group
     prism = GPrism(ring=solid.outline, z0_m=solid.z0_m, z1_m=solid.z1_m,
                    voids=tuple(solid.voids))
     return ElementGeometry(
@@ -202,10 +203,8 @@ def _solid_geometry(solid: ResolvedSolid, plan) -> ElementGeometry:
         trades=resolved_solid_trades(plan, solid),
         parts=(GPart(key="body", solids=(prism,),
                      material_key=(layer_material_key(solid.material, "insulation")
-                                   if solid.category in {"tub_batt", "tub_insulation_return"}
-                                   else normalize(solid.category)),
-                     layer_group=("insulation" if solid.category in
-                                  {"tub_batt", "tub_insulation_return"} else "structure"),
+                                   if layer_group == "insulation" else normalize(solid.category)),
+                     layer_group=layer_group,
                      catalog=PartCatalogRef(material_ref=solid_material_ref(plan, solid),
                                             role=solid.category, name=solid.tag)),),
     )

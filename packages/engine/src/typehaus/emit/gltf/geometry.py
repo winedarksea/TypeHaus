@@ -16,7 +16,6 @@ from typehaus.resolve.geometry_prims import (  # noqa: F401 - re-exported for th
     _arch_soffit_segment_count,
     _dedupe_ring,
     _lerp,
-    _ring_signed_area,
     _slice,
     _thin_rect_edges,
     _without_collinear_vertices,

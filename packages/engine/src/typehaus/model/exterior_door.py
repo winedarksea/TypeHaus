@@ -255,6 +255,8 @@ class ExteriorDoorSillDesign(HausModel):
     approach_slope: float = Field(default=1 / 48, gt=0)
     approach_material_ref: str = "aluminum-extrusion"
     bearing_material_ref: str = "kdat"
+    #: The threshold's walking cap.
+    cap_material_ref: str = "composite-deck"
 
     @model_validator(mode="after")
     def positive_dimensions(self):

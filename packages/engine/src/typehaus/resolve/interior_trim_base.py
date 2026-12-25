@@ -109,8 +109,7 @@ def _room_runs(plan, model: ResolvedModel, scope: TrimScope, room: ResolvedRoom,
             spans = _butting(sides, Polygon(band.outline), _TOUCH_M)
             breaks.extend((a, b, band.tag) for a, b in spans)
 
-    kept = _subtract(rp.merged_intervals(finish, perimeter),
-                     rp.merged_intervals([(a, b) for a, b, _ in breaks], perimeter))
+    kept = rp.unbroken(finish, breaks, perimeter)
     pieces = _cut(ring, kept, wood, owned)
     return _runs(room, kind, scope, ring, perimeter, pieces, owned, breaks, floor_z, height)
 
@@ -228,17 +227,6 @@ def _casing_footprints(model: ResolvedModel, room: ResolvedRoom, floor_z: float,
         for piece in casing.pieces:
             if len(piece.outline) >= 3 and piece.z0_m < top and piece.z1_m > floor_z:
                 yield casing.opening_ref, Polygon(piece.outline)
-
-
-def _subtract(keep, cut):
-    out = []
-    for a, b in keep:
-        pieces = [(a, b)]
-        for c, d in cut:
-            pieces = [part for (p, q) in pieces
-                      for part in ((p, min(q, c)), (max(p, d), q)) if part[1] - part[0] > 1e-9]
-        out.extend(pieces)
-    return out
 
 
 def _cut(ring, kept, wood, owned):

@@ -15,6 +15,7 @@ from typing import Any
 from typehaus.model.floors import Slab
 from typehaus.quantities import M_PER_IN
 from typehaus.resolve.floor_tilt import DeckPlane
+from typehaus.resolve.geometry import polygon_area
 from typehaus.resolve.geometry_ir import GMesh
 
 _M_PER_FT = 0.3048
@@ -53,7 +54,7 @@ def sloped_slab_mesh(solid: Any) -> GMesh:
     if solid.voids:
         raise ValueError(f"{solid.tag}: a falling slab cannot carry voids yet")
     ring = _without_collinear([tuple(p) for p in solid.outline])
-    if sum(a[0] * b[1] - b[0] * a[1] for a, b in zip(ring, ring[1:] + ring[:1], strict=True)) < 0:
+    if polygon_area(ring) < 0:
         ring = ring[::-1]  # counter-clockwise in plan, so the top faces up
     thickness = solid.z1_m - solid.z0_m
     count = len(ring)

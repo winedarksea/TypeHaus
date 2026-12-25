@@ -34,6 +34,7 @@ from typehaus.resolve.framing.tables import (
 from typehaus.resolve.framing.terminal_bays import clear_of_spans
 from typehaus.resolve.geometry import add, scale
 from typehaus.resolve.geometry_walls import cuts_layer
+from typehaus.resolve.intervals import merge
 from typehaus.resolve.model import FramedMember
 
 #: A penetration at or under this, in inches, is a BORE: too small for any framing to be
@@ -315,28 +316,11 @@ def sole_plate_breaks(
     Stations are on the same wall axis ``WallOpening.center_m`` uses, which is the axis the
     plate is stationed on, so no reprojection is needed.
     """
-    return merge_spans([
+    return merge([
         (o.center_m - o.width_m / 2.0, o.center_m + o.width_m / 2.0)
         for o in openings
         if o.sill_m < -1e-9
     ])
-
-
-def merge_spans(spans: list[tuple[float, float]]) -> list[tuple[float, float]]:
-    """Sorted ``(lo, hi)`` spans, overlapping or touching ones fused into one.
-
-    Lifted out of :func:`sole_plate_breaks`, which grew it first, so the plate-break list
-    can be assembled from two producers — an opening that drops below the framing base, and
-    a post standing in the stud line (``framing/posts.py``) — without either learning about
-    the other, and without two spellings of the same merge drifting apart.
-    """
-    merged: list[tuple[float, float]] = []
-    for lo, hi in sorted(spans):
-        if merged and lo <= merged[-1][1] + 1e-9:
-            merged[-1] = (merged[-1][0], max(merged[-1][1], hi))
-        else:
-            merged.append((lo, hi))
-    return merged
 
 
 def frame_opening(rw, direction, wall_start, opening: WallOpening, member: str,

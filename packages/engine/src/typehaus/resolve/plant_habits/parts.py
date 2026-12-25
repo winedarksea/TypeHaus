@@ -5,6 +5,7 @@ from __future__ import annotations
 import math
 
 from typehaus.resolve.plant_models import MeshBuilder, Vec3, _frame
+from typehaus.vec import ZERO3, direction3
 
 
 def polar(r: float, a: float, z: float) -> Vec3:
@@ -17,8 +18,7 @@ def tangent(a: float) -> Vec3:
 
 
 def unit(v: Vec3) -> Vec3:
-    length = math.sqrt(sum(c * c for c in v)) or 1.0
-    return (v[0] / length, v[1] / length, v[2] / length)
+    return direction3(v, 0.0) or ZERO3
 
 
 def daisy(mesh: MeshBuilder, centre: Vec3, axis: Vec3, radius: float, *, rays: int,

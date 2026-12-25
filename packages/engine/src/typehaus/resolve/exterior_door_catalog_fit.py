@@ -14,11 +14,6 @@ _TESTED_SECTIONS = ("catalog-sill-outline", "approach-tread", "approach-board",
 _TOUCH_M2 = 1e-8
 
 
-def catalog_seat_conflicts(model, wall, opening, placement):
-    """The hard clashes of :func:`catalog_section_clashes`."""
-    return catalog_section_clashes(model, wall, opening, placement)[0]
-
-
 def catalog_section_clashes(model, wall, opening, placement):
     """Intersect the installation's sections and exterior boards with every solid near them.
 

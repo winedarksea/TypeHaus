@@ -44,6 +44,8 @@ from __future__ import annotations
 
 import ast
 import pathlib
+import subprocess
+import sys
 from functools import cache
 
 import pytest
@@ -71,7 +73,7 @@ _ALLOWED: dict[str, set[str]] = {
     # stopped existing in three hand-synchronised copies.
     "analytical": {"model", "resolve", "quantities", "engineering", "wind", "wind_tables",
                    "loads", "findings", "analytical"},
-    "routing": {"model", "resolve", "quantities", "routing"},
+    "routing": {"model", "resolve", "quantities", "vec", "routing"},
     # ``veneer_ties`` (2026-11-04) is the same class: IRC Table R703.8.4(1) and the wythe's
     # measured reach, read by ``structural.veneer_cavity_width`` and the ``veneer_anchor`` keys.
     "engineering": {"model", "resolve", "quantities", "wind", "wind_tables", "veneer_ties",
@@ -195,7 +197,8 @@ def test_the_rebar_layout_is_a_leaf_of_resolve() -> None:
     root = _SRC / "resolve" / "rebar"
     offences = [f"{path.relative_to(_SRC)} imports typehaus.{top}"
                 for path in sorted(root.rglob("*.py"))
-                for top in sorted(_typehaus_imports(path) - {"model", "quantities", "resolve"})]
+                for top in sorted(_typehaus_imports(path)
+                                      - {"model", "quantities", "resolve", "vec"})]
     assert not offences, "\n  ".join(offences)
     reachers = []
     for path in sorted((_SRC / "resolve").rglob("*.py")):

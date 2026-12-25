@@ -13,6 +13,7 @@ from __future__ import annotations
 
 from typehaus.resolve.flashing_config import FlashingConfig
 from typehaus.resolve.framing.truss_common import LADDER_CATEGORY
+from typehaus.resolve.geometry import station_of
 from typehaus.resolve.geometry_ir import GMesh
 from typehaus.resolve.model import ResolvedOpening, ResolvedWall
 from typehaus.resolve.sheet_geometry import extruded_quad
@@ -68,14 +69,10 @@ def sill_course(wall: ResolvedWall, opening: ResolvedOpening):
     """The flat course under the RO, its top on the sill; ``None`` on a wall without one."""
     lo = opening.center_along_m - opening.width_m / 2
     sill = wall.base_ref_z_m + opening.sill_m
-    (x0, y0), (x1, y1) = wall.axis
-    span = ((x1 - x0) ** 2 + (y1 - y0) ** 2) ** 0.5
-    along = ((x1 - x0) / span, (y1 - y0) / span)
     for member in wall.members:
         if member.category != LADDER_CATEGORY or abs(member.z1_m - sill) > _TOL_M:
             continue
-        stations = sorted((p[0] - x0) * along[0] + (p[1] - y0) * along[1]
-                          for p in (member.p0, member.p1))
+        stations = sorted(station_of(wall, p) for p in (member.p0, member.p1))
         if stations[0] - _TOL_M <= lo + opening.width_m / 2 <= stations[1] + _TOL_M:
             return member
     return None

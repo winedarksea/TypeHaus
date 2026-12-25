@@ -25,7 +25,7 @@ from typehaus.model.drywall import (
     ShadowGapProfile,
 )
 from typehaus.resolve.ceiling_over import rc_depth_m, split_holes
-from typehaus.resolve.geometry import add, length, normal, scale, sub, unit
+from typehaus.resolve.geometry import add, cross, length, normal, scale, sub, unit
 from typehaus.resolve.interior_trim_scope import face_is_gypsum
 from typehaus.resolve.model import ResolvedLightRun, ResolvedModel, ResolvedSolid
 from typehaus.resolve.soffits import SOFFIT_LINING_THICKNESS
@@ -191,7 +191,7 @@ def _reveal_path(run: ResolvedLightRun, profile: ShadowGapProfile, candidates: l
         best = None
         for (a, b), wall in candidates:
             e = sub(b, a)
-            if length(e) < 1e-6 or abs(_cross(d, e)) / length(e) > _PARALLEL:
+            if length(e) < 1e-6 or abs(cross(d, e)) / length(e) > _PARALLEL:
                 continue
             offset = (a[0] - p0[0]) * toward[0] + (a[1] - p0[1]) * toward[1]
             if offset < -1e-6:
@@ -227,18 +227,14 @@ def _join(lines: list, points: list) -> list:
     """Each leg's moved line, joined at the corners (a straight-on vertex keeps its leg's)."""
     out = [lines[0][0]]
     for (a, da), (b, db) in zip(lines, lines[1:], strict=False):
-        turn = _cross(da, db)
+        turn = cross(da, db)
         if abs(turn) < 1e-9:
             out.append(b)
             continue
-        out.append(add(a, scale(da, _cross(sub(b, a), db) / turn)))
+        out.append(add(a, scale(da, cross(sub(b, a), db) / turn)))
     last, d = lines[-1]
     out.append(add(last, scale(d, length(sub(points[-1], points[-2])))))
     return out
-
-
-def _cross(a, b) -> float:
-    return a[0] * b[1] - a[1] * b[0]
 
 
 def _cut_ceiling(model: ResolvedModel, host_uid: str, path, half_width: float,

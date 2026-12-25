@@ -22,7 +22,8 @@ import math
 from dataclasses import dataclass
 from typing import Any
 
-from typehaus.resolve.mount_blocks import penetration_standard, station_of, wall_face_frame
+from typehaus.resolve.geometry import station_of
+from typehaus.resolve.mount_blocks import penetration_standard, wall_face_frame
 
 #: A segment this near parallel to the wall runs IN it (a cavity run), not through it.
 _MIN_CROSSING_SINE = 0.5

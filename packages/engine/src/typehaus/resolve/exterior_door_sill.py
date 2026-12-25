@@ -126,7 +126,7 @@ def add_sill_design(assembly, opening, clad, model=None, wall=None):
     section("threshold-cap-design-envelope", (
         (start, crest - design.cap_height.meters),
         (cap_end, crest - design.cap_height.meters), (cap_end, crest),
-        (start, crest)), "composite-deck", "window_trim", purchase="factory_included")
+        (start, crest)), design.cap_material_ref, "window_trim", purchase="factory_included")
     cap_back = inner - FLASHING.back_dam_strip_m - thickness - design.drainage_clearance.meters
     if interior_floor is not None:
         section("interior-back-dam-cover", ((cap_back, interior_floor.surface_m),

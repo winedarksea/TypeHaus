@@ -14,14 +14,14 @@ from dataclasses import dataclass, field
 from shapely.geometry import LineString, MultiLineString, Polygon
 
 from typehaus.emit.draw._shared import to_in
-from typehaus.emit.draw.floor_sheet.canvas import HARD, Canvas, polygons
+from typehaus.emit.draw.floor_sheet.canvas import HARD, Canvas
 from typehaus.emit.draw.hvacplan import _system_layer, _wrap_m
 from typehaus.emit.draw.lineweights import LIGHT, PROFILE, REFERENCE
 from typehaus.emit.draw.trade_sheet import glyphs
 from typehaus.emit.draw.trade_sheet.duct_reducers import Reducer
 from typehaus.emit.draw.trade_sheet.duct_runs import Riser, Shown
 from typehaus.quantities import M_PER_IN
-from typehaus.resolve.overlay import union_all
+from typehaus.resolve.overlay import polygons, union_all
 
 Pt = tuple[float, float]
 

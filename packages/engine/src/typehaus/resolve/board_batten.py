@@ -18,6 +18,7 @@ from functools import lru_cache
 
 from typehaus.findings import Finding
 from typehaus.resolve.cladding_trim.corner_closures import clear_of_closures, corner_closures
+from typehaus.resolve.geometry import polygon_area
 from typehaus.resolve.geometry_ir import GMesh
 from typehaus.resolve.geometry_members import member_box
 from typehaus.resolve.geometry_prims import (
@@ -54,8 +55,7 @@ from typehaus.triangulation import planar_ring_triangles
 
 
 def _polygon_planes(ring):
-    area = sum(a[0] * b[1] - b[0] * a[1] for a, b in zip(ring, ring[1:] + ring[:1], strict=True))
-    ring = ring if area > 0 else list(reversed(ring))
+    ring = ring if polygon_area(ring) > 0 else list(reversed(ring))
     return [
         (b[1] - a[1], a[0] - b[0], 0.0, (b[1] - a[1]) * a[0] + (a[0] - b[0]) * a[1])
         for a, b in zip(ring, ring[1:] + ring[:1], strict=True)

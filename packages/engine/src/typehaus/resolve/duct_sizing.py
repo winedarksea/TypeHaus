@@ -28,7 +28,6 @@ the largest row silently, and never an interpolated bore nobody stocks.
 from __future__ import annotations
 
 import math
-from collections.abc import Iterable
 from dataclasses import dataclass
 from typing import Any
 
@@ -179,14 +178,6 @@ def friction_rate_from_preferences(table: dict[str, Any]) -> float:
     except (TypeError, ValueError):
         return DEFAULT_FRICTION_IN_WG_PER_100FT
     return rate if rate > 0 else DEFAULT_FRICTION_IN_WG_PER_100FT
-
-
-def candidate_summary(library: Any, material: str | None = None) -> Iterable[str]:
-    """One line per stocked row, for ``--explain``'s sizing table."""
-    from typehaus.quantities import M_PER_IN
-    for row in _rows(library, material):
-        yield (f'{row.nominal_diameter.meters / M_PER_IN:>5.3g}" {row.material:<12} '
-               f'bore {row.bore_diameter.meters / M_PER_IN:.3g}"')
 
 
 def rectangular_row(library: Any, material: str | None, width_m: float,

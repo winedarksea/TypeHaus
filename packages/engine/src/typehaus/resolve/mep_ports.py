@@ -28,6 +28,8 @@ from __future__ import annotations
 from dataclasses import dataclass
 from typing import TYPE_CHECKING, Any
 
+from typehaus.resolve.geometry import rotated_into_plan
+
 if TYPE_CHECKING:  # pragma: no cover - typing only
     from typehaus.model.placeables import ServicePort
     from typehaus.resolve.model import ResolvedModel
@@ -119,19 +121,13 @@ def placed_ports(model: ResolvedModel) -> list[PlacedPort]:
 def _place(obj: Any, local: tuple[float, float]) -> tuple[float, float]:
     """A point in the product frame, placed on the RESOLVED object.
 
-    The same two lines of trigonometry ``resolve/mep_sleeves.rotate_into_plan`` does for an
-    authored placeable, against ``ResolvedCanvasObject``'s own ``position`` and
-    ``rotation_degrees`` instead. They are not the same numbers: ``resolve/placeables``
-    pushes a wall-mounted object off the wall face by half its depth, so a collar placed
-    from the authored centre lands inside the wall.
+    What ``resolve/mep_sleeves.rotate_into_plan`` does for an authored placeable, against
+    ``ResolvedCanvasObject``'s own ``position`` and ``rotation_degrees`` instead. They are not
+    the same numbers: ``resolve/placeables`` pushes a wall-mounted object off the wall face by
+    half its depth, so a collar placed from the authored centre lands inside the wall.
     """
-    import math
-
-    radians = math.radians(float(getattr(obj, "rotation_degrees", 0.0) or 0.0))
-    cos, sin = math.cos(radians), math.sin(radians)
-    x, y = local
-    px, py = obj.position
-    return px + x * cos - y * sin, py + x * sin + y * cos
+    return rotated_into_plan(local, obj.position,
+                             float(getattr(obj, "rotation_degrees", 0.0) or 0.0))
 
 
 def _collars(machine: Any) -> tuple:

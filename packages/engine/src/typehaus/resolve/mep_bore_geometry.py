@@ -11,6 +11,7 @@ from dataclasses import dataclass
 from typing import TYPE_CHECKING, Any
 
 from typehaus.quantities import M_PER_IN
+from typehaus.resolve.geometry import nearest_on_segment, wall_frame
 
 if TYPE_CHECKING:  # pragma: no cover - typing only
     from typehaus.resolve.model import FramedMember, ResolvedWall
@@ -120,7 +121,7 @@ def leg_crossings(wall: ResolvedWall, a: tuple[float, float], b: tuple[float, fl
         axis_in = axis.intersection(shape)
         centre = (overlap if axis_in.is_empty else axis_in).centroid
         top = member.z1_m if member.z1_m is not None else wall.z1_m
-        if a == b:
+        if tuple(a) == tuple(b):
             # A riser occupies its whole z range at one plan point; its midpoint is not
             # where it meets anything (DU-ERV-RISER-EXH's fell 0.9" above W-M-MECH-S).
             low, high = min(za, zb), max(za, zb)
@@ -135,7 +136,7 @@ def leg_crossings(wall: ResolvedWall, a: tuple[float, float], b: tuple[float, fl
                 continue
         # The hole a stud gives up is the run's width across it; a plate or header gives
         # up its height; a riser its whole plan section.
-        if a == b:
+        if tuple(a) == tuple(b):
             diameter_m = 2.0 * plan_half
         elif member.p0 == member.p1:
             diameter_m = 2.0 * radius_m
@@ -164,9 +165,7 @@ def _riser_rect(wall: ResolvedWall, at: tuple[float, float], along: float,
                 across: float) -> Any:
     from shapely.geometry import Polygon
 
-    (x0, y0), (x1, y1) = wall.axis
-    length = ((x1 - x0) ** 2 + (y1 - y0) ** 2) ** 0.5 or 1.0
-    tx, ty = (x1 - x0) / length, (y1 - y0) / length
+    _origin, (tx, ty), _normal, _length = wall_frame(wall)
     return Polygon([(at[0] + s * along * tx - k * across * ty,
                      at[1] + s * along * ty + k * across * tx)
                     for s, k in ((-1, -1), (1, -1), (1, 1), (-1, 1))])
@@ -236,9 +235,7 @@ def member_plan_shape(member: FramedMember, section: Any) -> Any:
 
 def _z_at(a: tuple[float, float], b: tuple[float, float], za: float, zb: float,
           point: tuple[float, float]) -> float:
-    dx, dy = b[0] - a[0], b[1] - a[1]
-    span = dx * dx + dy * dy
-    if span <= 0:
+    if tuple(a) == tuple(b):
         return (za + zb) / 2.0
-    t = max(0.0, min(1.0, ((point[0] - a[0]) * dx + (point[1] - a[1]) * dy) / span))
+    _distance, t = nearest_on_segment(point, a, b)
     return za + t * (zb - za)

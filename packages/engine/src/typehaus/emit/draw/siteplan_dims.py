@@ -7,7 +7,7 @@ import math
 from shapely.geometry import LineString
 from shapely.ops import nearest_points
 
-from typehaus.emit.draw.floor_sheet.canvas import NOTE, TAG, Canvas, polygons
+from typehaus.emit.draw.floor_sheet.canvas import NOTE, TAG, Canvas
 from typehaus.emit.draw.lineweights import LIGHT, PROFILE
 from typehaus.emit.draw.site_metrics import OPEN_ROOF, buildings
 from typehaus.emit.draw.siteplan_annotate import (
@@ -21,6 +21,7 @@ from typehaus.emit.draw.typography import made_ft_in_m
 from typehaus.model.project import Site
 from typehaus.quantities import M_PER_IN
 from typehaus.resolve.model import ResolvedModel
+from typehaus.resolve.overlay import polygons
 
 ALONG = tuple(t / 20.0 for t in range(3, 18))
 _LEAST_EDGE_IN = 48.0      #: a shorter jog in a footprint takes no figure

@@ -202,7 +202,6 @@ def build_network(plan) -> DrainageNetwork:
     """
     network = DrainageNetwork()
     elements = list(plan.all_elements())
-    by_tag = {getattr(e, "tag", None): e for e in elements}
     sumps = [e for e in elements if isinstance(e, Sump)]
 
     network.nodes[DAYLIGHT] = DrainNode(tag=DAYLIGHT, kind="daylight", disposes=True)
@@ -283,7 +282,7 @@ def build_network(plan) -> DrainageNetwork:
             out_invert_m: float | None) -> None:
         if not target:
             return
-        resolved = _resolve_target(target, by_tag, sumps, network)
+        resolved = _resolve_target(target, sumps, network)
         if resolved is None:
             network.unresolved.append((source, target))
             return
@@ -329,7 +328,7 @@ def build_network(plan) -> DrainageNetwork:
     return network
 
 
-def _resolve_target(target: str, by_tag: dict, sumps: list,
+def _resolve_target(target: str, sumps: list,
                     network: DrainageNetwork) -> str | None:
     """A discharge string to a node tag, or ``None`` where it names nothing resolvable.
 
@@ -342,12 +341,8 @@ def _resolve_target(target: str, by_tag: dict, sumps: list,
         return DAYLIGHT
     if text.lower() == SUMP_KEYWORD:
         return sumps[0].tag if len(sumps) == 1 else None
-    if text in network.nodes:
-        return text
-    if text in by_tag:
-        # A real element that is not a drainage node — a pipe run, a slab.
-        return None
-    return None
+    # A real element that is not a drainage node (a pipe run, a slab) resolves to nothing.
+    return text if text in network.nodes else None
 
 
 # --- Connected bodies of stone, and whether a named connection is a real one --------------

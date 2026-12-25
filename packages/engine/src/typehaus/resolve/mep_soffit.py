@@ -24,6 +24,7 @@ from typing import Any
 
 from typehaus.quantities import M_PER_IN, inch
 from typehaus.resolve.framing.soffit import SoffitClearSection, soffit_clear_section
+from typehaus.resolve.geometry import nearest_on_segment
 from typehaus.resolve.model import ResolvedModel, ResolvedSoffit
 
 #: Air between two things hung in the same box: strap hangers, a duct flange, a hand.
@@ -271,22 +272,6 @@ def connected(model: ResolvedModel, machine: SoffitOccupant,
 DUCT_JOINT_TOLERANCE_M = inch(3).meters
 
 
-def plan_distance_to_segment(point: tuple[float, float], a: tuple[float, float],
-                             b: tuple[float, float]) -> tuple[float, float]:
-    """``(distance, t)`` from a plan point to the segment ``a``->``b``, ``t`` in [0, 1].
-
-    A degenerate segment — the two ends of a riser, which share a plan point — returns the
-    distance to that point at ``t = 0``, which is what a riser needs: its whole z span is
-    the segment's, and ``t`` has nothing to say about where along it a branch lands.
-    """
-    dx, dy = b[0] - a[0], b[1] - a[1]
-    length_sq = dx * dx + dy * dy
-    t = 0.0 if length_sq == 0.0 else max(0.0, min(1.0, ((point[0] - a[0]) * dx
-                                                        + (point[1] - a[1]) * dy) / length_sq))
-    near = (a[0] + t * dx, a[1] + t * dy)
-    return ((point[0] - near[0]) ** 2 + (point[1] - near[1]) ** 2) ** 0.5, t
-
-
 def duct_joint_index(point: tuple[float, float], z: float | None,
                      path: list[tuple[float, float]] | tuple[tuple[float, float], ...],
                      elevations: list[float] | tuple[float, ...]) -> int | None:
@@ -299,7 +284,7 @@ def duct_joint_index(point: tuple[float, float], z: float | None,
     the plan test, which is what the model actually knows about it.
     """
     for index in range(len(path) - 1):
-        span, _ = plan_distance_to_segment(point, path[index], path[index + 1])
+        span, _ = nearest_on_segment(point, path[index], path[index + 1])
         if span > DUCT_JOINT_TOLERANCE_M:
             continue
         if z is None or len(elevations) <= index + 1:

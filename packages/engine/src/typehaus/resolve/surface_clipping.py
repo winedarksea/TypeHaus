@@ -10,24 +10,13 @@ import math
 from itertools import chain
 
 from typehaus.resolve.geometry_ir import GMesh, Vec3
+from typehaus.vec import cross3, dot3, sub3
 
 CLIP_TOLERANCE_M = 1e-9
 MINIMUM_FACE_AREA_M2 = 1e-12
 CLIP_VERTEX_DECIMAL_PLACES = 10
 Plane = tuple[float, float, float, float]  # a*x + b*y + c*z <= d
 Faces = list[list[Vec3]]
-
-
-def dot(a, b):
-    return a[0] * b[0] + a[1] * b[1] + a[2] * b[2]
-
-
-def cross(a, b):
-    return (a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0])
-
-
-def subtract(a, b):
-    return a[0] - b[0], a[1] - b[1], a[2] - b[2]
 
 
 def face_normal(face):
@@ -71,7 +60,7 @@ def box_faces(x0, x1, y0, y1, z0, z1) -> Faces:
 def clip_faces(faces: Faces, plane: Plane) -> Faces:
     """Intersect a convex polyhedron with a half space; retain outward winding."""
     normal, limit = plane[:3], plane[3]
-    signed_faces = [[dot(normal, point) - limit for point in face] for face in faces]
+    signed_faces = [[dot3(normal, point) - limit for point in face] for face in faces]
     distances = [distance for signed in signed_faces for distance in signed]
     if not distances or min(distances) > CLIP_TOLERANCE_M:
         return []
@@ -100,14 +89,14 @@ def clip_faces(faces: Faces, plane: Plane) -> Faces:
     )
     if len(unique) >= 3:
         center = tuple(sum(p[i] for p in unique) / len(unique) for i in range(3))
-        first = subtract(unique[0], center)
-        second = cross(normal, first)
+        first = sub3(unique[0], center)
+        second = cross3(normal, first)
         unique.sort(
             key=lambda p: math.atan2(
-                dot(subtract(p, center), second), dot(subtract(p, center), first)
+                dot3(sub3(p, center), second), dot3(sub3(p, center), first)
             )
         )
-        if dot(face_normal(unique) or (0, 0, 0), normal) < 0:
+        if dot3(face_normal(unique) or (0, 0, 0), normal) < 0:
             unique.reverse()
         if face_normal(unique):
             result.append(unique)
@@ -118,7 +107,7 @@ def subtract_convex(faces: Faces, planes: list[Plane]) -> list[Faces]:
     """Partition A minus a convex opening without overlapping the retained pieces."""
     # Most panels miss a given opening; avoid splitting them at its other planes.
     if any(
-        all(dot(plane[:3], p) >= plane[3] - CLIP_TOLERANCE_M for face in faces for p in face)
+        all(dot3(plane[:3], p) >= plane[3] - CLIP_TOLERANCE_M for face in faces for p in face)
         for plane in planes
     ):
         return [faces]

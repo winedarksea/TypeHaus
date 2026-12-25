@@ -7,6 +7,7 @@ from dataclasses import replace
 
 from typehaus.resolve.construction_geometry import _EPS
 from typehaus.resolve.geometry import sub, unit
+from typehaus.resolve.intervals import cut
 from typehaus.resolve.model import ResolvedConstructionReturn, ResolvedModel
 
 #: The shortest framed wall on a pour that has a plate: the pier between two garage doors is
@@ -22,8 +23,6 @@ def cut_at_doors(model: ResolvedModel, plates: Iterable[ResolvedConstructionRetu
     has been lowered to: no board lies on the curb of a garage door. Joists on the same plate
     keep it.
     """
-    from typehaus.joints.sills import split_segments
-
     for plate in plates:
         wall = next((model.wall(tag) for tag in plate.element_tags[1:]
                      if model.wall(tag) is not None), None)
@@ -46,8 +45,8 @@ def cut_at_doors(model: ResolvedModel, plates: Iterable[ResolvedConstructionRetu
                     and (bottom <= plate.z1_m + _EPS
                          or (opening.sill_m < -_EPS and not joists))
                     and bottom + opening.height_m > plate.z0_m):
-                segments = split_segments(segments, opening.center_along_m - opening.width_m / 2,
-                                          opening.center_along_m + opening.width_m / 2)
+                segments = cut(segments, opening.center_along_m - opening.width_m / 2,
+                               opening.center_along_m + opening.width_m / 2)
         if segments == [(lo, hi)]:
             yield plate
             continue

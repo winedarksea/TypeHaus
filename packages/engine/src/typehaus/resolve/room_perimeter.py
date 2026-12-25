@@ -13,6 +13,7 @@ from collections.abc import Callable, Iterable
 
 from typehaus.resolve.geometry import opening_center
 from typehaus.resolve.intervals import merge as _merge_intervals
+from typehaus.resolve.intervals import subtract
 
 # How close to the room boundary a thing must sit to belong to that stretch of it.
 NEAR_WALL_M = 0.5
@@ -88,6 +89,13 @@ def merged_intervals(intervals: list[tuple[float, float]],
     otherwise manufacture a negative-length stretch between the two.
     """
     return _merge_intervals([(max(0.0, a), min(perimeter, b)) for a, b in intervals])
+
+
+def unbroken(intervals, breaks, perimeter: float) -> list[tuple[float, float]]:
+    """What is left of ``intervals`` between ``breaks``, both ``(from, to, ...)`` on the ring."""
+    gaps = [(brk[0], brk[1]) for brk in breaks]
+    return [span for a, b in merged_intervals(intervals, perimeter)
+            for span in subtract(a, b, gaps)]
 
 
 def door_intervals(model, ring: list, storey_tag: str,

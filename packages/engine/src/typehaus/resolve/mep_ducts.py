@@ -246,9 +246,9 @@ def resolve_duct_run(model: ResolvedModel, duct: DuctRun, storey,
             approach = (path[-1][0] + inlet[1][0] * straight.meters,
                         path[-1][1] + inlet[1][1] * straight.meters)
             # Keep this inside the authored last leg; never silently reroute around a wall.
-            from typehaus.resolve.mep_soffit import plan_distance_to_segment
+            from typehaus.resolve.geometry import nearest_on_segment
 
-            distance, _ = plan_distance_to_segment(approach, path[-2], path[-1])
+            distance, _ = nearest_on_segment(approach, path[-2], path[-1])
             if distance > 1e-6 or length(sub(path[-2], path[-1])) <= straight.meters:
                 return findings + [Finding(
                     severity=Severity.ERROR, check_id="integrity.duct_terminal_ref",

@@ -740,7 +740,7 @@ def test_dryer_exhaust_passes_a_short_run_and_fails_a_long_one():
         if turns:
             path.append(pt(ft(length_ft), ft(10)))
         run = SimpleNamespace(element_kind="DuctRun", tag="DR-DRYER",
-                              system=DuctSystem.DRYER, path=tuple(path), storey="main")
+                              system=DuctSystem.DRYER, path=tuple(path))
         dryer = SimpleNamespace(element_kind="Appliance", tag="AP-DRYER",
                                 type_ref="AT-DRYER")
         return SimpleNamespace(
@@ -793,7 +793,7 @@ def test_dryer_exhaust_charges_elbows_against_the_length_budget():
 
     def _ctx(path):
         run = SimpleNamespace(element_kind="DuctRun", tag="DR-DRYER",
-                              system=DuctSystem.DRYER, path=tuple(path), storey="main")
+                              system=DuctSystem.DRYER, path=tuple(path))
         return SimpleNamespace(
             plan=SimpleNamespace(all_elements=lambda: [run],
                                  library=SimpleNamespace(fixture_types=[], appliance_types=[])),

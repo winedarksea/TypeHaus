@@ -30,7 +30,7 @@ from typehaus.emit.draw.framing_schedule import (
     hardware_schedule,
     header_schedule,
 )
-from typehaus.emit.draw.framing_walls import emit_walls, polygons, ring, wall_rows
+from typehaus.emit.draw.framing_walls import drawn_polygons, emit_walls, ring, wall_rows
 from typehaus.emit.draw.lineweights import CUT, LIGHT, PROFILE
 from typehaus.emit.draw.open_items import open_items_table
 from typehaus.emit.draw.plan_details import emit_plan_details, roof_details
@@ -196,7 +196,7 @@ def _overframed(model: ResolvedModel, frame: RoofFrame) -> list[tuple]:
 
 
 def _dormer_outline(b: SceneBuilder, frame: RoofFrame) -> None:
-    for piece in polygons(union_all([Polygon(la.polygon) for w in frame.on_deck
+    for piece in drawn_polygons(union_all([Polygon(la.polygon) for w in frame.on_deck
                                      for la in w.layers if len(la.polygon) > 2])):
         b.add(Polyline(points=ring(piece), layer="A-ROOF", closed=True, lineweight=LIGHT,
                        linetype="DASHED"))
@@ -303,7 +303,7 @@ def _drift_zone(b: SceneBuilder, model: ResolvedModel, frame: RoofFrame, prefere
                 scale: float, within: Bounds) -> list[Label]:
     """The plan reach of the snow drift, outlined across every roof it runs over."""
     zone = drift_shape(model, frame, preferences)
-    pieces = polygons(zone)
+    pieces = drawn_polygons(zone)
     for piece in pieces:
         b.add(Polyline(points=ring(piece), layer=_DRIFT_LAYER, closed=True, lineweight=PROFILE,
                        linetype="DASHED"))

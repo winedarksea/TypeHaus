@@ -28,6 +28,8 @@ reference drawing.
 
 from __future__ import annotations
 
+from typing import Any, NamedTuple
+
 from typehaus.model.enums import LayerFunction
 from typehaus.quantities import inch
 from typehaus.resolve.coatings import layer_depth_m
@@ -51,6 +53,25 @@ def above_structure_layers(assembly) -> list:
         if layer.function is LayerFunction.STRUCTURE:
             last = index
     return list(assembly.layers[last + 1:])
+
+
+class RoofStack(NamedTuple):
+    """What stands over a roof's structure, and the roofing on top of it."""
+
+    layers: list
+    cladding: Any       # the outermost CLADDING layer, or None
+    material: Any       # its library Material, or None
+
+
+def roof_stack(model, roof) -> RoofStack:
+    """``roof``'s above-structure layers, roofing layer and roofing material."""
+    library = model.plan.library
+    layers = above_structure_layers(library.resolve_assembly(roof.assembly)
+                                    if roof.assembly else None)
+    cladding = next((layer for layer in reversed(layers)
+                     if layer.function is LayerFunction.CLADDING), None)
+    return RoofStack(layers, cladding,
+                     library.material(cladding.material_ref) if cladding is not None else None)
 
 
 def assembly_layer_spans(assembly, library) -> list[tuple[object, float, float]]:

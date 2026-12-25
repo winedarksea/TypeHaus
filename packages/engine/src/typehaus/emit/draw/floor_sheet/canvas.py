@@ -18,7 +18,7 @@ from typehaus.emit.draw.lineweights import LIGHT
 from typehaus.emit.draw.print_report import DimensionKind, Finding, Kind, emit
 from typehaus.emit.draw.scene import Hatch, IRNode, Polyline, Text
 from typehaus.emit.draw.sheet_style import LABEL, MARK, ROOM_NAME, TextRole, text_width
-from typehaus.resolve.overlay import union_all
+from typehaus.resolve.overlay import polygons, union_all
 
 Pt = tuple[float, float]
 Box = tuple[float, float, float, float]
@@ -205,11 +205,6 @@ class Canvas:
                              linetype=ink.linetype) for part in _lines(shape)
                     if part.length > 0.01]
         return [*out, *self._texts]
-
-
-def polygons(shape) -> list[Polygon]:
-    return [p for p in getattr(shape, "geoms", (shape,))
-            if isinstance(p, Polygon) and not p.is_empty]
 
 
 def _lines(shape) -> list[LineString]:

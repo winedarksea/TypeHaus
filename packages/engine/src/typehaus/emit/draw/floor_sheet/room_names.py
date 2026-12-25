@@ -7,7 +7,7 @@ from dataclasses import dataclass
 from shapely.geometry import LineString, Polygon, box
 
 from typehaus.emit.draw._shared import to_in
-from typehaus.emit.draw.floor_sheet.canvas import HARD, NAME, NOTE, Canvas, Pt, polygons
+from typehaus.emit.draw.floor_sheet.canvas import HARD, NAME, NOTE, Canvas, Pt
 from typehaus.emit.draw.floor_sheet.ceiling_lines import HEADS_IN, headroom_area
 from typehaus.emit.draw.floor_sheet.equipment import BODY
 from typehaus.emit.draw.floor_sheet.labels import _grid, _largest, _stack, _stack_size
@@ -23,6 +23,7 @@ from typehaus.emit.draw.plan_labels import (
 )
 from typehaus.model.enums import Occupancy
 from typehaus.resolve.model import ResolvedModel
+from typehaus.resolve.overlay import polygons
 from typehaus.resolve.room_floor import room_finished_floor_elevation
 
 _SMALL_IN2 = 3.2       #: a room under this much paper is named before the marks in it

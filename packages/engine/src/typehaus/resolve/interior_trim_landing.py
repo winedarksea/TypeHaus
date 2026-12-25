@@ -17,7 +17,6 @@ from typehaus.resolve.interior_trim_base import (
     _butting,
     _cut,
     _runs,
-    _subtract,
     finish_arcs,
     stair_skirt_footprints,
 )
@@ -107,8 +106,7 @@ def _landing_runs(model: ResolvedModel, scope: TrimScope, stair: ResolvedStair, 
     for tag, polygon in stair_skirt_footprints(model, stair.storey):
         if tag == stair.tag:
             breaks.extend((a, b, tag) for a, b in _butting(sides, polygon, _AGAINST_M))
-    kept = _subtract(rp.merged_intervals(finish, perimeter),
-                     rp.merged_intervals([(a, b) for a, b, _ in breaks], perimeter))
+    kept = rp.unbroken(finish, breaks, perimeter)
     runs = _runs(landing, kind, scope, ring, perimeter, _cut(ring, kept, [], owned), owned,
                  breaks, floor_z, height)
     # Distinct from the room's own runs on the same walls.

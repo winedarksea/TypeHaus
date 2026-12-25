@@ -12,6 +12,7 @@ from collections.abc import Sequence
 from typing import TypedDict
 
 from typehaus.quantities import M_PER_IN
+from typehaus.resolve.geometry import polygon_area
 from typehaus.resolve.model import ResolvedFootingBedding, ResolvedModel
 
 _M_TO_FT = 3.280839895
@@ -28,17 +29,6 @@ class _BeddingTotals(TypedDict):
     tile_m: float
     count: int
     tags: list[str]
-
-
-def _ring_area(ring: Sequence[tuple[float, float]]) -> float:
-    """Shoelace area of a closed ring, unsigned."""
-    if len(ring) < 3:
-        return 0.0
-    total = 0.0
-    # The ring against its own rotation-by-one: the same length, always.
-    for (x0, y0), (x1, y1) in zip(ring, list(ring[1:]) + [ring[0]], strict=True):
-        total += x0 * y1 - x1 * y0
-    return abs(total) / 2.0
 
 
 def _ring_perimeter(ring: Sequence[tuple[float, float]]) -> float:
@@ -60,7 +50,7 @@ def footing_bedding_takeoff(model: ResolvedModel) -> list[dict[str, object]]:
     """
     groups: dict[tuple[str, bool, _DrainTileKey], _BeddingTotals] = {}
     for bedding in model.footing_beddings:
-        area = _ring_area(bedding.outline)
+        area = abs(polygon_area(bedding.outline))
         depth = max(bedding.z1_m - bedding.stone_z0_m, 0.0)  # the flood course is stone too
         perimeter = _ring_perimeter(bedding.outline)
         key = (bedding.aggregate, bedding.geotextile, _tile_key(bedding))
