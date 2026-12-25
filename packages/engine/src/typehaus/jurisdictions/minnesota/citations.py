@@ -29,6 +29,7 @@ LOCAL_RULES = LocalRules(
     co_alarm="Minn. Stat. 299F.51",
     intake_height="MN 1322 R403.5.11",
     waterproofing="Minn. R. 1309.0406",
+    wall_top="Minn. R. 1309.0404",
     radon="Minn. R. 1303.2400 to .2402",
     mechanical="MN 1346",
     notice_times="Minn. R. 1300.0210 subp. 4",

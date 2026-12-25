@@ -14,7 +14,7 @@ from typehaus.hardware.config import (
     DEFAULT_HARDWARE_TAKEOFF_CONFIG,
     HardwareTakeoffConfig,
 )
-from typehaus.preferences import Preferences
+from typehaus.preferences import Preferences, resolve_profile
 from typehaus.resolve.model import ResolvedModel
 from typehaus.takeoff.anchors import sill_gasket_rows
 from typehaus.takeoff.appliance_vents import appliance_vent_takeoff
@@ -165,7 +165,9 @@ def bill_of_materials(
         "sheet_goods": sheet_goods_takeoff(model),
         "glazing_panels": glazing_panel_takeoff(model),
         "glazing_trim": glazing_trim_takeoff(model),
-        "hardware": hardware_takeoff(model, hardware_config),
+        "hardware": hardware_takeoff(
+            model, hardware_config,
+            resolve_profile(preferences).rules.wall_top if preferences is not None else ""),
         "placeables": placeables_takeoff(model),
         # Separately purchased shelf panels, by material/product.  Host-included shelves
         # bill in placeables and custom-milled shelves are a hardwood view.

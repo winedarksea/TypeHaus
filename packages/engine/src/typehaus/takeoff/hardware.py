@@ -40,7 +40,8 @@ from typehaus.takeoff.window_fasteners import window_fastener_rows
 
 
 def hardware_takeoff(model: ResolvedModel,
-                     config: HardwareTakeoffConfig = DEFAULT_HARDWARE_TAKEOFF_CONFIG) -> list:
+                     config: HardwareTakeoffConfig = DEFAULT_HARDWARE_TAKEOFF_CONFIG,
+                     wall_top: str = "") -> list:
     """Every critical hardware line item, derived from the resolved model.
 
     Rows share one schema (see
@@ -55,7 +56,7 @@ def hardware_takeoff(model: ResolvedModel,
         *joist_hanger_rows(model, config.hanger_detection),
         *ridge_tie_strap_rows(model, config.hanger_detection),
         *stair_spacer_screw_rows(model),
-        *uplift_rows(model, config.uplift, config.gable_end_ties),
+        *uplift_rows(model, config.uplift, config.gable_end_ties, wall_top),
         *anchorage_rows(model, config),
         *snow_retention_rows(model),
         *strap_brace_rows(model, config.wall_ties),

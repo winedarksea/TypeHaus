@@ -33,6 +33,8 @@ class LocalRules:
     intake_height: str = ""
     #: Waterproofing in place of IRC R406's dampproofing.
     waterproofing: str = ""
+    #: The floor's tie to the top of a concrete wall, by its own Table R404.1(1).
+    wall_top: str = ""
     #: Passive radon control in every new house.
     radon: str = ""
     #: The mechanical code's local chapter.

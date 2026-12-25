@@ -82,7 +82,8 @@ def _exposure(connection) -> str:
     return EXPOSURE_TREATED if connection.support_treated else EXPOSURE_DRY
 
 
-def bearing_uplift_tie_rows(model: ResolvedModel, rules: UpliftTieRules) -> list:
+def bearing_uplift_tie_rows(model: ResolvedModel, rules: UpliftTieRules,
+                            wall_top: str = "") -> list:
     """One tie per bearing joint, grouped by what bears where.
 
     Grouped on ``(member category, profile)`` rather than per support: a framer buys a box of
@@ -110,8 +111,9 @@ def bearing_uplift_tie_rows(model: ResolvedModel, rules: UpliftTieRules) -> list
         by_storey, supports = entry["by_storey"], entry["supports"]
         if sill_tie:
             item = hardware_by_model(sill_tie)
-            note = (" — joist to concrete-wall sill, Minn. R. 1309.0404 (listed capacity "
-                    "against the Table R404.1(1) top-of-wall reaction)")
+            note = " — joist to concrete-wall sill" + (
+                f", {wall_top} (listed capacity against the Table R404.1(1) top-of-wall "
+                "reaction)" if wall_top else "")
         else:
             item = hardware_for_role(tie_role, exposure=exposure, plan=model.plan)
             note = ("" if exposure == EXPOSURE_DRY else
@@ -130,8 +132,8 @@ def bearing_uplift_tie_rows(model: ResolvedModel, rules: UpliftTieRules) -> list
     return rows
 
 
-def wall_top_station_tie_rows(model: ResolvedModel) -> list:
-    """The ``JoistSpec.station_ties`` at the Minn. R. 1309.0404 blocking stations, by part."""
+def wall_top_station_tie_rows(model: ResolvedModel, wall_top: str = "") -> list:
+    """The ``JoistSpec.station_ties`` at the wall-top blocking stations, by part."""
     from typehaus.joints.wall_top import station_tie_points
 
     groups: dict = {}
@@ -148,10 +150,11 @@ def wall_top_station_tie_rows(model: ResolvedModel) -> list:
             hardware_by_model(part), scope="wall-top blocking station",
             count=int(sum(entry["by_storey"].values())),
             by_storey=dict(sorted(entry["by_storey"].items())),
-            basis=(f"{'/'.join(map(str, per))} per footnote f station x "
+            basis=(f"{'/'.join(map(str, per))} per "
+                   f"{'footnote f' if wall_top else 'blocking'} station x "
                    f"{sum(len(s) for s in walls.values())} stations, by wall "
                    + ", ".join(f"{tag} x{len(s)}" for tag, s in sorted(walls.items()))
-                   + " — block to concrete-wall sill, Minn. R. 1309.0404"))
+                   + " — block to concrete-wall sill" + (f", {wall_top}" if wall_top else "")))
         row["role"] = ROLE_WALL_TOP_TIE
         rows.append(row)
     return rows
@@ -286,12 +289,14 @@ def gable_end_tie_rows(model: ResolvedModel, rules: GableEndTieRules) -> list:
 
 
 def uplift_rows(model: ResolvedModel, rules: UpliftTieRules,
-                gable_rules: GableEndTieRules | None = None) -> list:
-    """Every uplift line, in the order the load path runs: roof down to the band."""
+                gable_rules: GableEndTieRules | None = None, wall_top: str = "") -> list:
+    """Every uplift line, in the order the load path runs: roof down to the band.
+
+    ``wall_top`` is the place's ``LocalRules.wall_top``, cited where a tie answers it."""
     gable_rules = GableEndTieRules() if gable_rules is None else gable_rules
     return [
-        *bearing_uplift_tie_rows(model, rules),
-        *wall_top_station_tie_rows(model),
+        *bearing_uplift_tie_rows(model, rules, wall_top),
+        *wall_top_station_tie_rows(model, wall_top),
         *continuous_bearing_tie_rows(model, rules),
         *ridge_plate_screw_rows(model, rules),
         *gable_end_tie_rows(model, gable_rules),
