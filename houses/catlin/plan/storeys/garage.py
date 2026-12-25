@@ -331,7 +331,8 @@ OPENINGS = [
     # requires a leaf bottom >=1in above the rough sill; set and check in the standard install.
     # Frame-mounted overhead STOP-ONLY at 87deg: AN-G-SERVICE-DOOR (owner, 2026-11-10). The
     # largest stop the sweep clears at the 1/2" pivot inset with the 1/8" allowance and 1/4"
-    # minimum (scripts/garage_service_door_clearance.py); at 90deg it meets SB-BW-BAND.
+    # minimum (houses/catlin/scripts/garage_service_door_clearance.py);
+    # at 90deg it meets SB-BW-BAND.
     # Its rough sill sits flush with the deck: KDAT under a sloped, back-dammed pan
     # (notes/opening_flashing_spec.md §6).
     #

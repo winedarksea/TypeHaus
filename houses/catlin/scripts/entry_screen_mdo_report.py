@@ -10,7 +10,7 @@ import sys
 from dataclasses import asdict
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "houses/catlin"))
 # The loader leaves the last-loaded house's `plan` cached; it may not be catlin's.
@@ -64,7 +64,7 @@ def previous_weight_plan(plan):
 
 
 def build_report(context, before):
-    from scripts.garage_service_door_clearance import service_door_clearance
+    from houses.catlin.scripts.garage_service_door_clearance import service_door_clearance
 
     pressure = roof_winds(context.engineering.context)["RF-BW-CANOPY"].pressure_psf
     checks = local_timber_checks(pressure)

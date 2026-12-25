@@ -2,7 +2,7 @@
 
 Current basis 2026-11-14. The shared source is `plan/entry_screen_finish_spec.py`; cuts,
 support mass, purchasing and the local checks all read it. Run
-`.venv/bin/python scripts/entry_screen_mdo_report.py --output houses/catlin/notes/entry_screen_mdo_calculations.json`
+`.venv/bin/python houses/catlin/scripts/entry_screen_mdo_report.py --output houses/catlin/notes/entry_screen_mdo_calculations.json`
 (exits 1 on any failed check). Acceptance reads **ok**, on the two reads named under
 "Still to read".
 
