@@ -154,6 +154,21 @@ Mirror 3 #5 top for the pocket restraint at each end. **The stirrups are no long
 detailing** — see §4: the torsion is above ACI's threshold, so they must be closed hoops
 with 135° hooks, not the open #3 the superseded pass called for.
 
+### 3a. At the span the model has (2026-12-25)
+
+The court study no longer assumes 19'-0". It takes the clear span `veneer_beam` grades, or the
+court's own 17'-0" clear width where the model has no spanning beam (today's court). Same loads:
+
+```
+L     = min(17.0 + 15.06/12, 17.0 + 0.5)              =  17.5 ft
+Mu    = 742 × 17.5² / 8                               = 28,405 ft-lb
+Vu    = 742 × 17.5 / 2                                =  6,493 lb
+As    = 28,405 × 12 / (0.9 × 60,000 × 0.9 × 15.0625)  =  0.4656 in²;  4/3 As = 0.6208 in²
+```
+
+2 #5 (0.620 in²) still clears neither 0.639 nor 0.6208, now by a hair. At §6j's 11'-0":
+L 11.5 ft, Mu 12,266 ft-lb, As 0.2011, 4/3 As 0.2681 in², and 2 #5 is enough.
+
 #### Superseded: the 1.2D / f'c 4,000 pass (retired 2026-09-14)
 
 ```

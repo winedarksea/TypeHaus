@@ -24,6 +24,7 @@ from typehaus.analytical.graph import (
     PlatePressure,
     SupportSpring,
 )
+from typehaus.analytical.materials import modulus_for
 from typehaus.analytical.solve import SolveResult, solve
 from typehaus.engineering.retaining_court.inputs import CourtDesignInput, PlantingProfile
 from typehaus.engineering.retaining_court.loads import pressure_at_height_psf
@@ -34,7 +35,6 @@ IN_TO_M = 0.0254
 LB_TO_N = 4.4482216152605
 PSF_TO_PA = 47.88025898033584
 PCI_TO_N_M3 = 27144790.0
-CONCRETE_E_PA = 30.0e9
 
 #: Midpoint strips per plate when averaging the earth-pressure profile over its height.
 #: 32 resolves the ordinary-yard knee and the strip-surcharge curvature to well under a
@@ -62,7 +62,8 @@ class CoupledAnalysisResult:
 
 
 class _Mesh:
-    def __init__(self) -> None:
+    def __init__(self, e_pa: float) -> None:
+        self.e_pa = e_pa
         self.nodes: dict[tuple[int, int, int], Node] = {}
         self.plates: list[Plate] = []
 
@@ -91,7 +92,7 @@ class _Mesh:
                 self.plates.append(Plate(
                     id=plate_id, tag=tag, i=ids[0], j=ids[1], m=ids[2], n=ids[3],
                     thickness_m=thickness_in * IN_TO_M, material="concrete",
-                    e_pa=CONCRETE_E_PA, poisson=0.2,
+                    e_pa=self.e_pa, poisson=0.2,
                     basis="monolithic formed wall; cracked stiffness sensitivity required",
                 ))
                 pressure(plate_id, z0, z1, pressure_multiplier)
@@ -108,7 +109,7 @@ class _Mesh:
                     id=f"{tag}:{len(self.plates):03d}", tag=tag,
                     i=ids[0], j=ids[1], m=ids[2], n=ids[3],
                     thickness_m=depth_ft * FT_TO_M, material="concrete",
-                    e_pa=CONCRETE_E_PA, poisson=0.2,
+                    e_pa=self.e_pa, poisson=0.2,
                     basis="monolithic reinforced footing plate",
                 ))
 
@@ -134,13 +135,20 @@ def build_coupled_model(design: CourtDesignInput, planting: PlantingProfile, *,
         missing.append("horizontal soil-support modulus")
     if reactions is None:
         missing.append("four balcony-column reactions")
+    geometry = design.geometry
+    if geometry.upper_leg_length_ft is None:
+        missing.append("walls carrying the legs past the court's open end")
+    if geometry.cross_member_depth_in is None:
+        missing.append("the cross-member's depth")
     if missing:
         raise ValueError("coupled model requires " + ", ".join(missing))
     # These are validated together above so the solver never sees a partial soil support.
     assert (vertical_pci is not None and horizontal_pci is not None
-            and reactions is not None)
+            and reactions is not None and geometry.upper_leg_length_ft is not None
+            and geometry.cross_member_depth_in is not None)
 
-    mesh = _Mesh()
+    e_pa, e_basis, _ = modulus_for("concrete", concrete_fc_psi=geometry.concrete_fc_psi)
+    mesh = _Mesh(e_pa)
     pressures: list[PlatePressure] = []
 
     def add_pressure(plate_id: str, z0_ft: float, z1_ft: float, multiplier: float) -> None:
@@ -176,7 +184,8 @@ def build_coupled_model(design: CourtDesignInput, planting: PlantingProfile, *,
 
     width = design.geometry.clear_width_ft + design.geometry.stem_thickness_in / 12.0
     tags = design.geometry.walls
-    north, middle, south = -8.0, 0.0, design.geometry.retained_side_length_ft
+    north, middle = -geometry.upper_leg_length_ft, 0.0
+    south = geometry.retained_side_length_ft
     height = design.geometry.concrete_stem_height_ft
     common: _WallOptions = {
         "height_ft": height,
@@ -212,21 +221,23 @@ def build_coupled_model(design: CourtDesignInput, planting: PlantingProfile, *,
                  y1_ft=south + stem_half + heel + design.geometry.end_heel_extension_ft,
                  depth_ft=design.geometry.footing_depth_ft, mesh_ft=mesh_ft)
 
-    beam_section = CrossSection("rect", design.geometry.stem_thickness_in * IN_TO_M,
-                                17.75 * IN_TO_M)
+    def section(depth_in: float) -> CrossSection:
+        return CrossSection("rect", geometry.stem_thickness_in * IN_TO_M, depth_in * IN_TO_M)
+
     members = [Member(
         id=tags.cross, tag=tags.cross, category="beam",
         n0=mesh.node(0.0, middle, 0.0), n1=mesh.node(width, middle, 0.0),
-        section=beam_section, material="concrete", e_pa=CONCRETE_E_PA,
-        e_basis="specified 5,000 psi normalweight concrete",
+        section=section(geometry.cross_member_depth_in), material="concrete", e_pa=e_pa,
+        e_basis=e_basis,
         item_ids=(f"retaining_system/{tags.cross}",),
     )]
-    if include_veneer_tie:
+    # A court whose model draws no tie is solved without one.
+    if include_veneer_tie and geometry.tie_depth_in is not None:
         members.append(Member(
             id=tags.tie, tag=tags.tie, category="beam",
             n0=mesh.node(0.0, north, height), n1=mesh.node(width, north, height),
-            section=beam_section, material="concrete", e_pa=CONCRETE_E_PA,
-            e_basis="specified 5,000 psi normalweight concrete",
+            section=section(geometry.tie_depth_in), material="concrete", e_pa=e_pa,
+            e_basis=e_basis,
         ))
 
     base_nodes = [node for node in mesh.nodes.values() if abs(node.z_m) < 1e-9]

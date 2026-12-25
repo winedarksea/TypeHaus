@@ -94,6 +94,16 @@ def test_inputs_are_the_concrete_layer_and_the_drawn_wythe(record) -> None:
     assert any(n.startswith("SPAN: 11.00' clear between FT-SG-W1 and FT-SG-E1") for n in rec.notes)
 
 
+def test_the_court_study_reads_the_span_this_record_grades(record, monkeypatch) -> None:
+    from typehaus.engineering import veneer_beam
+    from typehaus.engineering.retaining_court.model_inputs import _veneer_span_ft
+
+    ctx, rec = record
+    assert _veneer_span_ft(ctx, "W-SG-BRKBM") is None  # bedded: it spans nothing (§6k)
+    monkeypatch.setattr(veneer_beam, "compute", lambda _ctx: [rec])
+    assert _veneer_span_ft(ctx, "W-SG-BRKBM") == pytest.approx(11.0)
+
+
 def test_strength_rows_reproduce_the_hand_pass(record) -> None:
     """§6j at U = 1.4D on L = min(11 + d, 11 + 3.5) = 12.172' (d 14.0625 at 3" cover):
     Mu 12,723; Vu 4,181; As,req 0.2234 so §9.6.1.3's 4/3 is 0.2979, under §9.6.1.2's 0.597;
