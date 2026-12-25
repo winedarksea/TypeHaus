@@ -24,16 +24,20 @@ from typehaus.checks.mep.power_sources import rapid_shutdown
 from typehaus.checks.registry import CheckContext
 from typehaus.findings import Result
 from typehaus.model.enums import AlarmKind
+from typehaus.preferences import HouseStandards, Preferences
+
+#: Catlin asks for the advisory rules; a house that is silent is not graded on them.
+_ASKED = Preferences(standards=HouseStandards(energy_storage=True))
 
 
 def _context(plan, model=None) -> CheckContext:
-    return check_context(plan, model)
+    return check_context(plan, model, preferences=_ASKED)
 
 
 def _unmoved(plan, model) -> CheckContext:
     """An edited plan over the unedited model: only for an edit the rule reads off the plan
     (a product type, a circuit, an alarm) and no resolve stage turns into geometry."""
-    return check_context(plan, model)
+    return check_context(plan, model, preferences=_ASKED)
 
 
 def _passes(findings) -> list:
@@ -300,6 +304,15 @@ def test_a_battery_with_no_required_zone_is_reported(unprotected):
 
 
 # --- the guard ------------------------------------------------------------------------
+
+def test_a_house_that_does_not_ask_owes_only_the_code_rules(catlin_plan, catlin_model):
+    ctx = check_context(catlin_plan, catlin_model)
+    for rule in (ess_capacity, ess_detection, ess_enclosure, ess_clearance):
+        [found] = rule(ctx)
+        assert found.result is Result.NOT_APPLICABLE and "[standards]" in found.message
+    for rule in (ess_listing, ess_location):
+        assert {f.result for f in rule(ctx)} == {Result.PASS}
+
 
 @pytest.mark.slow
 def test_every_ess_rule_answers_not_applicable_on_a_house_with_no_battery(catlin_plan):
