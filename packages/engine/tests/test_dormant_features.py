@@ -277,6 +277,23 @@ def test_an_arch_s_haunches_split_over_the_bands_that_cross_it() -> None:
             == pytest.approx(2.0 - math.pi / 2.0))
 
 
+def test_a_sheet_siding_orders_the_haunches_too() -> None:
+    from typehaus.takeoff.sheet_goods import _cut_area_m2
+
+    [hole] = _holed(True).openings
+    sill = _holed(True).wall("W-1").base_ref_z_m + hole.sill_m
+    pieces = [SimpleNamespace(opening_cuts=("RO-1",))]
+
+    def cut(low_in: float, high_in: float) -> float:
+        return _cut_area_m2(_holed(True), SimpleNamespace(
+            pieces=pieces, z0=sill + inch(low_in).meters, z1=sill + inch(high_in).meters))
+
+    # 36" x 84" less the 88.6 in2 beside the arc, which stands in the top 8".
+    assert cut(0, 120) == pytest.approx((36 * 84 - 88.6) * 0.0254 ** 2, rel=1e-4)
+    assert cut(0, 76) == pytest.approx(36 * 76 * 0.0254 ** 2)
+    assert cut(90, 120) == 0.0
+
+
 # --- knee braces --------------------------------------------------------------------------
 
 
