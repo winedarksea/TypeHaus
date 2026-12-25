@@ -252,12 +252,8 @@ def exterior_door_landing(ctx: CheckContext) -> list[Finding]:
             out.append(_unknown(cid, f"{opening.tag} has a degenerate host-wall axis",
                                 (opening.tag,), code))
             continue
-        # ``sill_m`` is measured up from the host wall's sill datum, which is what
-        # ``base_ref_z_m`` answers — never the storey datum and never ``z0_m`` (a wall
-        # extended down over the rim starts 13 7/16" under its own floor). The two agree
-        # for an ordinary wall and differ by exactly the curb for a framed wall standing
-        # on one (``Wall.base_elevation``): reading the storey put D-B-SUNKEN's threshold
-        # 7 1/4" low and reported its step down into the sunken garden as 0.0".
+        # ``sill_m`` is measured up from the host wall's sill datum (``base_ref_z_m``), never the
+        # storey datum or ``z0_m``: they differ by the curb a framed wall stands on.
         from typehaus.resolve.doorway_heights import installed_threshold_elevation
 
         threshold, threshold_basis = installed_threshold_elevation(opening, wall)
@@ -367,21 +363,10 @@ _LANDING_COVERAGE = 0.85
 def _swings_over(opening: Any, patch: Any) -> bool:
     """Does the door leaf sweep over the landing R311.3.2 is measuring?
 
-    ``swing_clearance`` is the resolved quarter-circle of the leaf in the plan frame and
-    ``patch`` is the 36" landing rectangle outside the door, so the question is literally
-    whether the two overlap — no second outward-sign convention to keep in step with
-    ``_landing_patch``'s.
-
-    The leaf always brushes the patch edge it is hinged on, so a bare ``intersects`` would
-    answer True for every door in the house. The test is *area*, against a tenth of the
-    sweep: a door swinging in clips the patch with a corner, a door swinging out puts most
-    of its quarter-circle on it.
-
-    No resolved sweep — a fixed leaf, a stand-in wall in a unit fixture — answers False.
-    Absence of a sweep is not evidence of one over the landing.
+    ``swing_clearance`` is the leaf's resolved quarter-circle, ``patch`` the 36" rectangle
+    outside. A leaf always brushes the edge it is hinged on, so the test is area, against a
+    tenth of the sweep. No resolved sweep (a fixed leaf) answers False.
     """
-    from shapely.geometry import Polygon
-
     sweep = getattr(opening, "swing_clearance", None)
     if not sweep or len(sweep) < 3:
         return False
