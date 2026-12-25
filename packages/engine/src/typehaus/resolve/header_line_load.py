@@ -116,8 +116,7 @@ def header_line_load(ctx, index, wall, condition, span=None) -> HeaderLineLoad |
         trib = _roof_tributary(index, tag, axis, c)
         if trib is None:
             return f"{tag} has no tributary to this wall's line"
-        usual = roof_load(index.plan, index.model,
-                          next(r for r in index.model.roofs if r.tag == tag))
+        usual = roof_load(index.plan)
         if isinstance(usual, str):
             return usual
         feet = trib / M_PER_FT

@@ -74,7 +74,7 @@ def _grade(ctx: CheckContext, roof, beam: Beam) -> Finding:
     span_ft = hypot(x1 - x0, y1 - y0) / _FT
     bearing_in = min(cross_section(p.size).width_m for p in posts) / _IN
     trib = ridge_tributary_ft(roof)
-    load = roof_load(ctx.plan, ctx.model, roof)
+    load = roof_load(ctx.plan)
     demand: float | str = load if isinstance(load, str) else load.total_psf * trib
     return graded_against_published_line_load(
         _CID, f"ridge beam {beam.tag} under {roof.tag}", tags, span_ft, beam.published_span,

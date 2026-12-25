@@ -16,14 +16,6 @@ from typehaus.resolve.header_line_load import header_line_load
 from typehaus.resolve.header_loads import LoadIndex
 
 
-@pytest.fixture
-def heated(monkeypatch) -> None:
-    """The box and the porch enclose nothing: read their roofs as over heated space."""
-    from typehaus.resolve import roof_snow
-
-    monkeypatch.setattr(roof_snow, "roof_snow_thermal_factor", lambda model, roof: 1.0)
-
-
 @pytest.mark.parametrize(("ground", "limit_ft", "result", "said"), [
     (25.0, 14.1, Result.PASS, "Pg = 50 psf, read for the site's 25 psf"),
     (25.0, 7.0, Result.UNKNOWN, "a lighter one allows more"),
@@ -31,7 +23,7 @@ def heated(monkeypatch) -> None:
     (60.0, 14.1, Result.UNKNOWN, "past the 50 psf column"),
 ])
 def test_a_rafter_reads_the_next_heavier_column(
-        monkeypatch, heated, ground, limit_ft, result, said):
+        monkeypatch, ground, limit_ft, result, said):
     monkeypatch.setitem(snow._RAFTER_SPAN_FT, ("2x10", 16.0), limit_ft)
     plan, _model = _rafter_house(16, ground, 1.0)
     (finding,) = snow.rafter_span(check_context(plan, profile=None))
@@ -41,7 +33,7 @@ def test_a_rafter_reads_the_next_heavier_column(
 
 
 @pytest.mark.parametrize(("ground", "axial_lb", "symbol"), [(25.0, 953, "L_r"), (60.0, 1503, "S")])
-def test_a_ridge_post_carries_the_sites_snow(monkeypatch, heated, ground, axial_lb, symbol) -> None:
+def test_a_ridge_post_carries_the_sites_snow(monkeypatch, ground, axial_lb, symbol) -> None:
     from typehaus.engineering import post_readings, ridge_post
 
     for reader in (post_readings, ridge_post):
@@ -57,7 +49,7 @@ def test_a_ridge_post_carries_the_sites_snow(monkeypatch, heated, ground, axial_
 
 
 @pytest.mark.parametrize(("ground", "variable_plf"), [(25.0, 140.0), (60.0, 294.0)])
-def test_a_header_carries_the_sites_snow(heated, ground, variable_plf) -> None:
+def test_a_header_carries_the_sites_snow(ground, variable_plf) -> None:
     plan, model = _rafter_house(16, ground, 1.0)
     index, wall = LoadIndex.of(plan, model), model.wall("W-1")
     load = header_line_load(SimpleNamespace(plan=plan, model=model), index, wall,
@@ -65,27 +57,17 @@ def test_a_header_carries_the_sites_snow(heated, ground, variable_plf) -> None:
     assert (load.dead_plf, load.snow_plf) == pytest.approx((105.0, variable_plf))
 
 
-@pytest.mark.parametrize(("ground", "result", "said", "snow_plf", "total_psf"), [
-    (25.0, Result.PASS, "read for the site's 25 psf (30 psf over unheated space)", 147.0, 36.0),
-    (45.0, Result.UNKNOWN, "past the 50 psf column", 264.6, 52.8),
-    (50.0, Result.PASS, "Pg = 50 psf", 245.0, 50.0),        # still C_t 1.0 there (#228)
-    (60.0, Result.UNKNOWN, "past the 50 psf column", 352.8, 65.4),
-])
-def test_an_unheated_roof_carries_its_own_thermal_factor(
-        monkeypatch, ground, result, said, snow_plf, total_psf) -> None:
-    """The box is open, C_t 1.2."""
-    from typehaus.checks.structural.header_prescriptive import _wide_header_demand_psf
+def test_an_open_roof_is_read_at_the_same_snow_as_a_heated_one(monkeypatch) -> None:
+    """The box encloses nothing. The span tables have no thermal factor, so nor has the read."""
+    from typehaus.resolve.roof_snow import roof_load, roof_snow_thermal_factor
 
     monkeypatch.setitem(snow._RAFTER_SPAN_FT, ("2x10", 16.0), 14.1)
-    plan, model = _rafter_house(16, ground, 1.0)
-    ctx = check_context(plan, profile=None)
-    index, wall = LoadIndex.of(plan, model), model.wall("W-1")
-    (rafter,) = snow.rafter_span(ctx)
-    assert rafter.result is result and said in rafter.message
-    header = header_line_load(ctx, index, wall, index.condition(wall, 2.0, 3.0))
-    assert header.snow_plf == pytest.approx(snow_plf)
-    # That read cannot tell the roof and takes the plan's worst, or a floor's 50 psf.
-    assert _wide_header_demand_psf(ctx) == pytest.approx(max(total_psf, 50.0))
+    plan, model = _rafter_house(16, 50.0, 1.0)
+    (roof,) = model.roofs
+    assert roof_snow_thermal_factor(model, roof) == 1.2
+    assert roof_load(plan).total_psf == pytest.approx(50.0)
+    (rafter,) = snow.rafter_span(check_context(plan, profile=None))
+    assert rafter.result is Result.PASS
 
 
 def _joist_house(monkeypatch, ground, load_psf):
@@ -108,7 +90,7 @@ def _joist_house(monkeypatch, ground, load_psf):
 @pytest.mark.parametrize(("ground", "result"), [
     (50.0, Result.PASS), (30.0, Result.UNKNOWN), (90.0, Result.UNKNOWN)])
 def test_a_roof_row_that_states_no_load_is_believed_only_at_50_psf(
-        monkeypatch, heated, ground, result) -> None:
+        monkeypatch, ground, result) -> None:
     finding = _joist_house(monkeypatch, ground, None)(20)
     assert finding.result is result
     if result is Result.UNKNOWN:
@@ -118,7 +100,7 @@ def test_a_roof_row_that_states_no_load_is_believed_only_at_50_psf(
 
 @pytest.mark.parametrize(("load_psf", "result"), [(55.0, Result.UNKNOWN), (35.0, Result.FAIL)])
 def test_a_miss_on_a_heavier_roof_row_is_not_a_failure(
-        monkeypatch, heated, load_psf, result) -> None:
+        monkeypatch, load_psf, result) -> None:
     """At 25 psf ground snow the roof carries 35: a 55 psf row leaves a longer span open."""
     finding = _joist_house(monkeypatch, 25.0, load_psf)(7)
     assert finding.result is result

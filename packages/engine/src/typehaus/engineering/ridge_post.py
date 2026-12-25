@@ -133,7 +133,7 @@ def _one(ctx: EngineeringContext, tag: str, pairs: list[tuple[Any, Any]]) -> Eng
     least_in = min(width_in, depth_in)
     solid = next((s for s in ctx.model.solids if s.category == "column" and s.tag == tag), None)
     spans = [_span_ft(ctx, beam) for _roof, beam in pairs]
-    loads = [roof_load(ctx.plan, ctx.model, roof) for roof, _beam in pairs]
+    loads = [roof_load(ctx.plan) for roof, _beam in pairs]
     unloaded = "; ".join(dict.fromkeys(load for load in loads if isinstance(load, str)))
     others = _other_beams(ctx, tag, {beam.tag for _roof, beam in pairs})
     missing = [text for ok, text in (

@@ -164,9 +164,9 @@ def _line_load_read(ctx, op, index, spec, published, span_ft: float) -> Finding:
 
 def _wide_header_demand_psf(ctx: CheckContext) -> float | str:
     """The uniform load a header read is compared against where the check cannot tell roof from
-    floor, nor which roof: the larger, off the plan's worst roof. Else why there is none."""
+    floor: the larger. Else why there is none."""
     from typehaus.loads import FLOOR_TOTAL_LOAD_PSF
     from typehaus.resolve.roof_snow import roof_load
 
-    load = roof_load(ctx.plan, ctx.model)
+    load = roof_load(ctx.plan)
     return load if isinstance(load, str) else max(load.total_psf, FLOOR_TOTAL_LOAD_PSF)

@@ -6,49 +6,46 @@ What is left of the December 2026 review, which asked one question: how easy is 
 - Size: **S** under about 100 changed lines, **M** under about 400, **L** more.
 - "Low" at the end of a line means it was reported and not proved again.
 
-## 1. Your decisions
+## 1. Decided, to build
 
-Each line is the question, then what I recommend.
+The owner ruled on all of these on 2026-12-25.
 
 ### Structural
 
-1. **Concrete shear.** The retaining-wall and thermal-break sheets cite ACI 318-19 but use Vc = 2√f'c, which that edition keeps for members with stirrups. By the 318-19 formula Catlin's court toe is at 0.63 to 0.66. Its heel is at 1.01 to 1.07 with 1.6 on the soil's weight, and 0.76 to 0.80 with 1.2 as dead load. → use the 318-19 formula with 1.2D, and tell the engineer. `engineering/retaining_states.py`, `retaining_working.py`, `thermal_break_house.py`, `thermal_break_working.py`. M
-2. **Snow on unheated roofs.** Sheet S-001 and the drift code count the thermal factor of 1.2; the rafter, ridge and header checks count 1.0. Honouring it takes Catlin's garage roof from 50 to 57 psf. The overhead door's header row (55 psf) and D-M-LAUN's (52 psf) then no longer cover the load, and Catlin's print gate shuts. → do it, after finding a header row read at 57 psf or more. It is written, on branch `lane-7L-ct`. Until then the factor counts at every ground snow but 50 psf, so any house at 50 psf with an unheated roof is read 7 psf light there. S
-3. **A girt block over a door header can stand on bare sheathing.** Catlin's W-M-E1 over the fire niche has two, at station 96 in. → move them to wood; the engine fix moves Catlin. `resolve/framing/truss_girts.py`, expected failure in `test_truss_girt_gaps.py`. M
-4. **Catlin's I-joist end rafters share space with the gable studs.** The interference check pardons it. → frame them as sawn rafters now are; it moves the house. M
-5. **Two Catlin attic partitions** (W-A-STU-N, W-A-SN-EAST): the lower raked plate runs 3/4" into the sole plate. → drop the `rake_plate_drop_m` condition in `solver._append_plates`; each plate gets 1 1/2" shorter. S
-6. **Rafter batts above an insulated flat ceiling** are ordered as well as the flat's own. Which is meant? M
-7. A canopy joint passes only with one strap and one nail pattern (LSTA24). → wait until a house needs another. `engineering/joint_attachment.py`. M `[engineering-2-10]`
+1. **Concrete shear.** The retaining-wall and thermal-break sheets cite ACI 318-19 but use Vc = 2√f'c, which that edition keeps for members with stirrups. Use the 318-19 formula with 1.2 on the soil's weight, and say on the sheet which factor was used. Catlin's court toe goes to 0.63 to 0.66 and its heel to 0.76 to 0.80. `engineering/retaining_states.py`, `retaining_working.py`, `thermal_break_house.py`, `thermal_break_working.py`. M
+2. **A girt block over a door header can stand on bare sheathing.** Catlin's W-M-E1 over the fire niche has two, at station 96 in. Move them to wood. `resolve/framing/truss_girts.py`, expected failure in `test_truss_girt_gaps.py`. M
+3. **Blocks above flat headers** on Catlin's W-M-S2, W-S-S2 and W-S-N1 have no wood within 13 to 17": add a cripple or blocking. The end blocks at two ERV sleeves (AO-M-ERV-OA, AO-S-ERV-EA) miss the screw by 1/4": turn the sill and head flat. M
+4. **Catlin's I-joist end rafters share space with the gable studs,** and the interference check pardons it. Frame them as sawn rafters now are. M
+5. **Two Catlin attic partitions** (W-A-STU-N, W-A-SN-EAST): the lower raked plate runs 3/4" into the sole plate. Drop the `rake_plate_drop_m` condition in `solver._append_plates`; each plate gets 1 1/2" shorter. S
+6. **Attic insulation on the main ceiling means none in the rafters.** Both are ordered today. Most "ceiling" insulation is sound control between floors: never take that for the thermal layer. M
 
 ### Catlin and the starter
 
-8. **Catlin girt walls.** Blocks above flat headers on W-M-S2, W-S-S2 and W-S-N1 have no wood within 13 to 17", so they need a cripple or blocking. The end blocks at two ERV sleeves (AO-M-ERV-OA, AO-S-ERV-EA) miss the screw by 1/4"; turning the sill and head flat fixes that. M
-9. Three things still overlap a wall, and each move makes a new clash: the study bench and desk leaf (1.2" each) and the garage workbench (2.2"). S
-10. Catlin's 15 A outdoor GFCI type states no device box; its 20 A twin does. Intended? `houses/catlin/plan/device_types.py`. S
-11. The starter's garage has no ceiling, so six lights hang 7.6" below the truss chords. → hang them on the chord by rule. S
-12. The starter's cast egress well needs 2,000 psf soil and the site presumes 1,500, so the escape line prints open. S
-13. The starter's heat-pump stand legs state no load, so racking has no answer. It needs a relation from post to equipment. M
-14. Three hand derivations in Catlin's plan: door sill backers (M `[catlin-2-07]`), clamp columns, crown elevations and the PV layout (L `[catlin-2-05]`), wall-top blocking (L `[catlin-2-06]`). → derive each, with an override, when that file is next open.
-15. The entry screen's 6x6 and nail checks sit outside the check registry. → leave until a second case. L `[catlin-4-08]`
+7. **Overlaps.** Trim the study bench and the desk leaf (1.2" each) to clear the wall. Move the garage workbench (2.2") somewhere else. S
+8. Catlin's 15 A outdoor GFCI type takes the same device box as its 20 A twin. `houses/catlin/plan/device_types.py`. S
+9. The starter's six garage lights hang 7.6" below the truss chords. Hang them on the chord by rule. S
+10. The starter's egress well may assume 2,000 psf soil, stated as the owner's. S
+11. The starter's heat-pump stand legs state no load. Relate the posts to the equipment, so racking has an answer. M
 
 ### How the plan says things
 
-Each of these is a new field, so it is yours to name.
+12. **What a wall or roof assembly is.** Joint details are matched to an assembly by its tag's prefix, and a bare block wall with an air gap reads as a veneer. One `role` field on `Assembly` ends both. M
+13. **A lintel's coating** gets a field; it is read from `Beam.engineering_note` today, which also puts the beam on the engineering list. S
+14. **A makeup-air opening:** a `Register` on outdoor air with a type and the exhaust it serves. Neither house will have one, their ERV covers it. M
+15. **A backfill other than the site's soil**, and a soils report's word on expansive clay. A house on MH or CH clay cannot close its footing line until the plan can state these. M
+16. **A house may define its own hanger, connector or trim profile** when it needs one. The shared library stays the preferred place. A hanger with no published load reads UNKNOWN. M
+17. **Setbacks.** The main house's setback runs to the building. Retaining walls and fences are held to their own limit, where the place states one. The table counts Catlin's patio wall today and the drawn dimension does not. S `[emit-6-06]`
+18. **Delete** `emit/ifc/track_lighting.py`, `emit/draw/schedules/structural.py`, `houses/catlin/plan/sektion_hardware.py` (point its users at the library) and the Sterling PDF in `houses/starter/notes/assets/` (the note keeps the model number and a link). S
 
-16. **What a wall or roof assembly is.** Joint details are still matched to an assembly by its tag's prefix, and a bare block wall with an air gap reads as a veneer. → one `role` or `family` field on `Assembly` ends both. M
-17. **A lintel's coating** is read from `Beam.engineering_note`, which also puts the beam on the engineering list. → a field of its own. S
-18. **A makeup-air opening** has no element, so the check can only advise. → a `Register` on outdoor air with a type and the exhaust it serves. M
-19. **A backfill other than the site's soil**, and a soils report's word on expansive clay. A house on MH or CH clay cannot close its footing line until the plan can state these. M
-20. A house cannot add a hanger or connector of its own; it needs a library row. M
-21. A house cannot define its own trim profile, so another maker's kit is drawn bare. M
+### Left until something needs them
 
-### Scope
-
-22. **Which real place comes second?** → a 2018 IRC state with its own plumbing chapters. A house can now extend `model-2018` and state its own values; a state's own rules still need a Python profile. L `[x-jurisdiction-03]`
-23. Do garden walls and a sunken patio wall count toward a setback? The table counts the patio wall; the drawn dimension runs to the building. Every house passes either way. S `[emit-6-06]`
-24. Tile, brick and panel looks are recipes in TypeScript. → an optional surface spec on `Material`. L `[ui-3-05]`
-25. Not until a second house needs them: truss buck and pack sizes as fields (M `[resolve-4-10]`), IKEA family words out of the order list (S `[takeoff-2-14]`), a flow rate to grade the 1.75 gpm shower standard (M `[catlin-4-10]`).
-26. **Delete or keep?** `emit/ifc/track_lighting.py` (nothing imports it); `emit/draw/schedules/structural.py` (the same); `packages/engine/tests/_equivalence.py` with its test and `fixtures/catlin_reference/*.ifc.gz`; `houses/catlin/plan/sektion_hardware.py` (a bare re-export); `plans/starter-cape-catlin-fallout.md` once it is empty. And should the Sterling maker's PDF in `houses/starter/notes/assets/` stay in the repo? S
+- A second real state: none yet. A house can extend `model-2018` and state its own values; a state's own rules still need a Python profile. L `[x-jurisdiction-03]`
+- Three hand derivations in Catlin's plan: door sill backers (M `[catlin-2-07]`), clamp columns, crown elevations and the PV layout (L `[catlin-2-05]`), wall-top blocking (L `[catlin-2-06]`). Derive each, with an override, when that file is next open.
+- The entry screen's 6x6 and nail checks sit outside the check registry. L `[catlin-4-08]`
+- A canopy joint passes only with one strap and one nail pattern (LSTA24). `engineering/joint_attachment.py`. M `[engineering-2-10]`
+- Truss buck and pack sizes as fields (M `[resolve-4-10]`), IKEA family words out of the order list (S `[takeoff-2-14]`), a flow rate to grade the 1.75 gpm shower standard (M `[catlin-4-10]`).
+- Tile, brick and panel looks are recipes in TypeScript; an optional surface spec on `Material` would end that. L `[ui-3-05]`
+- `packages/engine/tests/_equivalence.py` with its test and reference model is kept. `plans/starter-cape-catlin-fallout.md` goes once it is empty.
 
 ## 2. Wrong or missing answers
 

@@ -177,8 +177,7 @@ class BeamTakedown:
         trib = _roof_tributary(self.index, tag, axis, line.axis[0][axis])
         if trib is None:
             raise _Underivable(f"{tag} has no tributary to this line")
-        roof = next(r for r in self.model.roofs if r.tag == tag)
-        load = roof_load(self.plan, self.model, roof)
+        load = roof_load(self.plan)
         if isinstance(load, str):
             raise _Underivable(load)
         feet = trib / M_PER_FT

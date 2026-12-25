@@ -3,15 +3,13 @@
 `resolve/roof_snow.roof_load`, checked by `test_roof_loads_by_ground_snow.py`.
 
 Total = max(0.7 × p_g, 20) + 15 psf of plan. 0.7 p_g is ASCE 7-16 eq. 7.3-1 with
-C_e = I_s = 1.0 and, in this table, C_t = 1.0; 20 psf is IRC R301.6's roof live load; 15 psf is the dead load.
+C_e = C_t = I_s = 1.0; 20 psf is IRC R301.6's roof live load; 15 psf is the dead load.
 ASCE 7-16 §7.3's low-slope minimum is not applied: the repository does not hold its text.
 
-An unheated roof has C_t = 1.2 (Table 7.3-2, as `roof_snow.SNOW_CT_UNHEATED` holds it): at 60 psf
-that is 0.7 × 1.2 × 60 + 15 = 65.4 psf, not 57; at 25 psf the snow is 21, over the 20 psf roof
-live load, so 36. At 50 psf the read still takes C_t = 1.0 for every roof, 50 psf and not 57: the
-owner has yet to rule on it (decision #228). The rafter table is read at C_t × p_g: 25 psf reads as
-30, and 45 psf as 54, past the 50 psf column, so UNKNOWN.
-7 ft of such a roof puts on a header, in snow alone: 25 psf 147 plf; 45 psf 264.6; 60 psf 352.8.
+C_t is 1.0 over unheated space too. IRC 2018 Tables R602.7(1) and R802.4.1(3) to (8) are entered at
+the ground snow alone and say nothing of heated or unheated space (read on up.codes 2026-12-25), and
+the owner holds these reads to the prescriptive code. The engineered calculations count
+ASCE 7-16 Table 7.3-2's 1.2.
 
 | p_g | 0.7 p_g | variable | total |
 |---|---|---|---|
