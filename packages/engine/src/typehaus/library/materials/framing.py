@@ -77,7 +77,7 @@ MATERIALS: tuple[Material, ...] = (
         specific_gravity=0.55,
         source="SYP is the densest of the framing softwoods (SG ~0.55 green vs SPF "
         "~0.42), and R/inch falls as density rises, so it sits below the "
-        "df-select-s4s 0.99-1.06 band already authored in catlin; "
+        "df-select-s4s 0.99-1.06 band; "
         f"permeability shares the softwood midpoint used for spf ({_UAF})",
     ),
     # Plain pressure-treated SYP, NOT kiln-dried after treatment: the sill plate on concrete

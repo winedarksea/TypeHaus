@@ -153,7 +153,7 @@ CORRUGATED_SILL_TO_SOFFIT = TrimProfile(
 
 RAINSCREEN_BASE_Z = TrimProfile(
     "Rainscreen base Z, 24 ga formed sheet", stock_lengths_in=(120.0,),
-    custom=True, maker="custom brake", source="Catlin wall base stack",
+    custom=True, maker="custom brake", source="Rainscreen wall base detail",
 )
 
 #: Stock face of the catalog Residential Rake's main leg (Residential Design Manual p. 9).
@@ -246,7 +246,7 @@ SUPPLIES = {
     "58603XX": ("Image II Z-Closure", "LF", "Residential Design Manual 5/2024"),
     "6403899": ("Double-bead tape", "LF", "Residential Design Manual 5/2024"),
     "butyl-tape": ("Butyl tape", "LF", "PBR Install Guide 4/2024 p. 69"),
-    "epdm-isolation": ("EPDM dissimilar-metal isolation", "LF", "Catlin wall base stack"),
+    "epdm-isolation": ("EPDM dissimilar-metal isolation", "LF", "Rainscreen wall base detail"),
     "tube-sealant": ("Tube sealant", "LF", "PBR Install Guide 4/2024 pp. 16-21"),
     "64032XX": ("Image II tube sealant, color match, by the cartridge", "ea",
                 "Image II Install Guide 4/2026 Accessories"),

@@ -160,9 +160,9 @@ MATERIALS: tuple[Material, ...] = (
         "Y=0.90 = #f3f3f3 as an ideal full-hiding chip; a photographed two-coat white "
         "silicate over as-cast grey loses 5-15% to mottle, thin-spot substrate bleed "
         "and matte micro-shadowing, landing near #ebe8e1 and reading very slightly "
-        "warm. #e9e6df is authored UNDER that, per houses/catlin/CLAUDE.md's rule that "
+        "warm. #e9e6df is authored UNDER that because "
         "the viewer's ambient lifts an albedo, and is deliberately the same hex as "
-        "WHITE_BRICK_STYLE's base - this house already tuned that value for a "
+        "WHITE_BRICK_STYLE's base, already tuned for a "
         "whitewashed masonry face in this renderer",
     ),
     # The SAME PRODUCT on dry-stacked segmental retaining block, split off solely so the
@@ -220,9 +220,9 @@ MATERIALS: tuple[Material, ...] = (
         "Y=0.90 = #f3f3f3 as an ideal full-hiding chip; a photographed two-coat white "
         "silicate over as-cast grey loses 5-15% to mottle, thin-spot substrate bleed "
         "and matte micro-shadowing, landing near #ebe8e1 and reading very slightly "
-        "warm. #e9e6df is authored UNDER that, per houses/catlin/CLAUDE.md's rule that "
+        "warm. #e9e6df is authored UNDER that because "
         "the viewer's ambient lifts an albedo, and is deliberately the same hex as "
-        "WHITE_BRICK_STYLE's base - this house already tuned that value for a "
+        "WHITE_BRICK_STYLE's base, already tuned for a "
         "whitewashed masonry face in this renderer. THIS TAG IS THE SRW-BLOCK VARIANT "
         "and differs from `silicate-wash-white` in appearance only - same product, same"
         " pail, same crew, same price. It also carries the SUBSTRATE WARNING that made "
@@ -312,8 +312,7 @@ MATERIALS: tuple[Material, ...] = (
         "`finish_thickness_in` is 6 mm nominal — the mainstream click-lock "
         "plank, 5 mm rigid core plus a 1 mm attached IXPE pad. A separate "
         "compressible acoustic mat laid under it is NOT counted: it crushes "
-        "under load, so the plane underfoot stays the plank's own (the basis "
-        "houses/catlin/params/main_deck.py works its flush-joint case from). "
+        "under load, so the plane underfoot stays the plank's own. "
         "A house on a thicker plank has to say so",
     ),
     Material(
@@ -338,8 +337,7 @@ MATERIALS: tuple[Material, ...] = (
         'commercial-weight cut pile over a 1/4" high-density rebond cushion. '
         "The pad is the half that is a judgement: carpet-council guidance caps "
         'stair cushion at 3/8" because a thicker one rolls the nosing '
-        'underfoot, and 1/4" is the safe end of that. Selected 2026-09-11 '
-        "for catlin's ST-B2M and taken as the house default",
+        'underfoot, and 1/4" is the safe end of that.',
     ),
     Material(
         tag="carpet-pad",

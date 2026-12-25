@@ -144,8 +144,8 @@ GOODMAN_GM9S96_60 = _furnace(
     _goodman_vent((45, 40, 35, 30, 25, 20, 15, 10), (168, 161, 154, 147, 140, 133, 126, 119)))
 
 # Single-stage: each row's one published output is its minimum and its maximum.
-_GLZS5_CITE = (_GLZS5_SPEC + ", heating with AMST24BU1300A (an air handler, not this house's "
-               "cased coil; the CAPTA pairing's AHRI rows are UNREAD), 70 F return.")
+_GLZS5_CITE = (_GLZS5_SPEC + ", heating with AMST24BU1300A (an air handler, not a "
+               "cased coil on a furnace; the CAPTA pairing's AHRI rows are UNREAD), 70 F return.")
 GOODMAN_GLZS5BA2410A = EquipmentType(
     tag="EQ-T-GOODMAN-GLZS5BA2410A", name="Goodman GLZS5BA2410A R-32 heat pump, 2 ton",
     footprint=(inch(29), inch(29)), height=inch(39.5), plan_symbol="heat-pump-outdoor",

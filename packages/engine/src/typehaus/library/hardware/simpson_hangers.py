@@ -292,7 +292,7 @@ LUS210_3Z_FACE_MOUNT_HANGER = StructuralHardware(
     fits_nominal=("3-2x10", "3-2x12"),
     source="Simpson Strong-Tie LUS210-3 in ZMAX (G185) — 18 ga, W 4-5/8\", H 8-3/16\", "
            "B 2\"; ZMAX per IRC R317.3.1 on a preservative-treated carrier. No stainless "
-           "triple is listed: the owner accepts ZMAX here or names another part",
+           "triple is listed: accept ZMAX here or name another part",
     allowable=AllowableLoads(
         uplift_lb=1445.0,
         download_lb=1830.0,

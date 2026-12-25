@@ -43,7 +43,8 @@ HOUSE_WALL_2X4_WITH_CI = Assembly(
               function=LayerFunction.CLADDING),
     ),
     default_lining=GWB_LINING,
-    source="Adapted from catlin-house ifcplot/assemblies.py",
+    source="2x4 stud wall, continuous polyiso, drained and back-vented cladding: general "
+           "practice, no maker's assembly",
 )
 
 # 2x6 wall with ZIP-R exterior sheathing (the PGH envelope).
@@ -65,7 +66,8 @@ HOUSE_WALL_2X6_WITH_ZIPR = Assembly(
               function=LayerFunction.CLADDING),
     ),
     default_lining=GWB_LINING,
-    source="Adapted from catlin-house ifcplot/assemblies.py",
+    source="2x6 stud wall, ZIP-R sheathing, drained and back-vented cladding: general "
+           "practice, no maker's assembly",
 )
 
 # A brick front is two walls. The backing is the ZIP-R wall without its furring and siding; the
