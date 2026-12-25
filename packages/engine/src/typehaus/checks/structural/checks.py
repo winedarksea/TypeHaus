@@ -21,7 +21,7 @@ from .published import graded_against_published
 from .slab_floors import no_floor_has, slab_floors_reason
 
 # Simplified allowable joist spans (ft) at 16" o.c., residential floor (40 psf live).
-# I-joists by depth; dimensional lumber per IRC R502.3.1(1), SPF #2.
+# I-joists by depth; dimensional lumber per IRC 2018 Table R502.3.1(2), SPF #2, 10 psf dead.
 _IJOIST_SPAN_FT: dict[str, float] = {
     "9.5 I-joist": 15.0,
     "11.875 I-joist": 18.5,
@@ -38,10 +38,10 @@ _IJOIST_SPAN_FT: dict[str, float] = {
     # it is a FloorSystem authored on one, which correctly reports UNKNOWN below.
     "14 I-joist": 22.0,
     "16 I-joist": 25.0,
-    "2x6": 9.9,
-    "2x8": 13.1,
-    "2x10": 16.4,
-    "2x12": 19.1,
+    "2x6": 9 + 4 / 12,
+    "2x8": 12 + 3 / 12,
+    "2x10": 15 + 5 / 12,
+    "2x12": 17 + 10 / 12,
 }
 
 # The o.c. spacing ``_IJOIST_SPAN_FT`` is published at. A floor framed at anything else has
@@ -156,18 +156,19 @@ def ijoist_span(ctx: CheckContext) -> list[Finding]:
                 element_tags=(floor.tag,), result=Result.UNKNOWN))
             continue
         span_ft = max(member.length_m for member in joists) / 0.3048
+        basis = ", SPF #2, 10 psf dead" if profile.startswith("2x") else ""
         if span_ft > allowable + 1e-6:
             out.append(_advisory(
                 "structural.ijoist_span",
                 f"floor {floor.tag} {profile} span {span_ft:.1f}' exceeds the "
-                f"{allowable:.1f}' table limit at {_IJOIST_TABLE_SPACING_IN:.0f}\" o.c.",
+                f"{allowable:.1f}' table limit at {_IJOIST_TABLE_SPACING_IN:.0f}\" o.c.{basis}",
                 (floor.tag,), Result.FAIL,
             ))
         else:
             out.append(_advisory(
                 "structural.ijoist_span",
                 f"floor {floor.tag} {profile} span {span_ft:.1f}' is within the "
-                f"{allowable:.1f}' table limit at {_IJOIST_TABLE_SPACING_IN:.0f}\" o.c."
+                f"{allowable:.1f}' table limit at {_IJOIST_TABLE_SPACING_IN:.0f}\" o.c.{basis}"
                 + (f" (framed at {spacing_in:.0f}\", tighter than the table: conservative)"
                    if spacing_in < _IJOIST_TABLE_SPACING_IN - 1e-6 else ""),
                 (floor.tag,), Result.PASS,
