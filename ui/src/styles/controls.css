@@ -56,8 +56,7 @@
 .rail-indicator,
 .reader-expand,
 .status-view-readout,
-.status-lens-trigger,
-.md-state {
+.status-lens-trigger {
   position: relative;
   isolation: isolate;
   overflow: hidden;
@@ -80,8 +79,7 @@
 .rail-indicator::before,
 .reader-expand::before,
 .status-view-readout::before,
-.status-lens-trigger::before,
-.md-state::before {
+.status-lens-trigger::before {
   content: "";
   position: absolute;
   inset: 0;
@@ -111,22 +109,19 @@
   .rail-item:hover:not(:disabled) .rail-indicator::before,
   .reader-expand:hover::before,
   .status-view-readout:hover::before,
-  .status-lens-trigger:hover::before,
-  .md-state:hover:not(:disabled)::before {
+  .status-lens-trigger:hover::before {
     opacity: var(--md-state-hover);
   }
 }
 
 .seg-btn:focus-visible::before,
-.btn:focus-visible::before,
-.md-state:focus-visible::before {
+.btn:focus-visible::before {
   opacity: var(--md-state-focus);
 }
 
 .seg-btn:active::before,
 .btn:active::before,
-.cmdk-item:active::before,
-.md-state:active::before {
+.cmdk-item:active::before {
   opacity: var(--md-state-press);
 }
 

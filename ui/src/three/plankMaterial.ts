@@ -413,12 +413,3 @@ export function planLongAxis(outline: readonly (readonly [number, number])[]): [
   }
   return best;
 }
-
-/** Drop the process-wide plank maps — only for teardown in tests/hot reload. */
-export function disposePlankTextures(): void {
-  for (const { colorMap, normalMap } of plankMapCache.values()) {
-    colorMap.dispose();
-    normalMap.dispose();
-  }
-  plankMapCache.clear();
-}
