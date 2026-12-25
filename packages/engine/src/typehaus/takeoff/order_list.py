@@ -17,7 +17,8 @@ from typing import Any
 
 from typehaus.model.electrical import luminaire_types
 from typehaus.resolve.model import ResolvedModel
-from typehaus.takeoff.placeables import _placeable_types, placeables_takeoff
+from typehaus.takeoff.placeable_catalogs import placeable_types
+from typehaus.takeoff.placeables import placeables_takeoff
 from typehaus.takeoff.sheet_nesting import cut_list, nest, sheet_pieces
 
 ORDER_COLUMNS = ("brand", "article", "name", "roles", "units", "pack_quantity", "packs",
@@ -46,7 +47,7 @@ def order_list(model: ResolvedModel,
     ``price_keys`` are the ``[placeables]`` keys a caller may price it by, product first.
     """
     library = model.plan.library
-    types = _placeable_types(model)
+    types = placeable_types(model.plan.library)
     rows = placeables_takeoff(model)
     part_brands = {str(row.get("brand") or "").lower() for row in rows if "roles" in row}
     wanted = {brand.lower()} if brand else part_brands

@@ -17,6 +17,8 @@ from __future__ import annotations
 from collections.abc import Mapping
 from typing import TYPE_CHECKING, Any
 
+from typehaus.takeoff.placeable_catalogs import PLACEABLE_CATALOGS
+
 if TYPE_CHECKING:
     from typehaus.model.plan import PlanModel
 
@@ -31,11 +33,9 @@ if TYPE_CHECKING:
 #: carries its manufacturer on the BOM row itself — none of them is a catalog tag, and
 #: inventing a product for one would be guessing.
 PRODUCT_REF_SOURCES: dict[str, tuple[str, ...]] = {
-    "placeables": ("furniture_types", "fixture_types", "appliance_types", "equipment_types",
-                   "register_types", "electrical_device_types"),
+    "placeables": PLACEABLE_CATALOGS,
     # The same BOM table as ``placeables``, priced into the furnishings split.
-    "furnishings": ("furniture_types", "fixture_types", "appliance_types", "equipment_types",
-                    "register_types", "electrical_device_types"),
+    "furnishings": PLACEABLE_CATALOGS,
     "openings": ("door_types", "window_types"),
     "railings": ("railing_types",),
     "envelope_layers": ("materials",),
