@@ -28,11 +28,12 @@ NEEDS_A_DRAWING = {f"structural.{name}" for name in (
     "deck_beam_cantilever", "deck_beam_span", "deck_post_size", "deck_post_bearing",
     "deck_footing_size", "deck_guard", "deck_ledger", "header_span", "wall_role_load",
     "flat_2x4_nonbearing_header")}
-SILENT = {"empty": _SPA, "starter": _SPA | _RACKING}
+SILENT = {"empty": _SPA, "starter": _SPA | _RACKING, "catlin": set()}
 
 
 @pytest.mark.parametrize("house", [
-    "empty", pytest.param("starter", marks=pytest.mark.starter)])
+    "empty", pytest.param("starter", marks=pytest.mark.starter),
+    pytest.param("catlin", marks=pytest.mark.catlin)])
 def test_every_code_and_structural_check_answers(house: str) -> None:
     report = run(load_plan(HOUSES / house).plan, HOUSES / house)
     graded = {cid for tier in (Tier.CODE, Tier.STRUCTURAL) for cid, _fn in registered(tier)}
