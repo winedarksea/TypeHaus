@@ -4,8 +4,8 @@ Profile rigor (#32): declares edition, effective date, amendment history vs. IRC
 and a coverage statement; every rule carries a citation; results are tri-state; output
 wording never says "code compliant".
 
-The profile also *owns* its permit checklist and its climate table, so adding a jurisdiction
-is a new module beside this one rather than a code change across several.
+The checklist is the model codes' own, in Minnesota's words (``permit_items``). The climate
+table and everything the state adds are here, so a second state is a module beside this one.
 """
 
 from __future__ import annotations
@@ -14,8 +14,8 @@ from typehaus.jurisdictions.books import MINNESOTA, MODEL_BOOKS
 from typehaus.jurisdictions.minnesota.citations import CITATIONS, LOCAL_RULES, LOCATE
 from typehaus.jurisdictions.minnesota.coverage import COVERAGE
 from typehaus.jurisdictions.minnesota.inspections import MN_INSPECTIONS
-from typehaus.jurisdictions.minnesota.permit_items_building import BUILDING_ITEMS
-from typehaus.jurisdictions.minnesota.permit_items_systems import SYSTEMS_ITEMS
+from typehaus.jurisdictions.minnesota.permit_items import PERMIT_ITEMS
+from typehaus.jurisdictions.model_2018 import MODEL_2018
 from typehaus.jurisdictions.profile import JurisdictionProfile, PrescriptiveEnvelope
 from typehaus.model.nec import NEC
 
@@ -93,35 +93,7 @@ MN_2020 = JurisdictionProfile(
     # The energy certificate posted at the panel (Minn. R. 1322.0401).
     forms=("general.ventilation",),
     inspections=MN_INSPECTIONS,
-    permit_items=BUILDING_ITEMS + SYSTEMS_ITEMS,
-    permit_exclusions=(
-        # ** AHEAD OF THIS PROFILE'S OWN EDITION, AND THAT IS THE WHOLE REASON. ** R403.5 —
-        # crushed stone footings under a nonretaining cast-in-place foundation — is a 2024
-        # IRC section. This profile's `irc_base` is "2018 IRC + MN amendments", which does
-        # not contain it, so it cannot be a line on THIS checklist without claiming the
-        # reviewer will look it up in a book that does not have it.
-        #
-        # It still runs, and it must: a house may author crushed stone footings against the
-        # edition Minnesota adopts next, and a retype no rule can see is a silent failure. When
-        # the 2024 profile is written, this moves onto the foundation item.
-        ("code.R403_5_crushed_stone_footings",
-         "2024 IRC R403.5, a section this profile's 2018 IRC base does not contain; it runs "
-         "for a house that authors crushed stone footings ahead of the adoption, but it is not "
-         "a 2020-cycle permit line"),
-        ("mep.hydrant_freeze_depth",
-         "a fixture-durability rule (a yard hydrant's own freeze protection), not a "
-         "permit-plan review item; it stays in the full check report"),
-        # Not a CODE-tier check, and listed here for exactly that reason: it is registered,
-        # it runs, and it is deliberately not a permit line. No IRC article states how far a
-        # threshold must stand ABOVE a surface that holds water — R311.3.1 bounds the same
-        # subtraction only from above — so the premise is authored on the wall
-        # (``Wall.min_threshold_step``) and the finding is the builder's, not the reviewer's.
-        ("building_science.flood_step_threshold",
-         "a durability rule on an authored premise (the surface at a wall's foot ponds), not a "
-         "code article: no IRC section sets a minimum threshold height over standing water, so "
-         "it stays in the full check report rather than on the permit checklist"),
-    ),
-    # 408.6 wants the utility's available fault current, 230.67(E) a figure off the arrester's
-    # label, and Article 680 a tub somebody has chosen.
-    stageable=("electrical.panel_sccr", "electrical.spd_nominal_discharge", "code.NEC_680_spa"),
+    permit_items=PERMIT_ITEMS,
+    permit_exclusions=MODEL_2018.permit_exclusions,
+    stageable=MODEL_2018.stageable,
 )

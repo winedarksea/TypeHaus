@@ -1,6 +1,6 @@
-"""Minnesota's permit checklist, second half: spans, plumbing, mechanical and engineered items.
+"""The model codes' permit checklist, second half: spans, piping, ducts and engineered items.
 
-A line's order here is its order on the checklist.
+A line's order here is its order on the checklist (see ``checklist_building``).
 """
 
 from __future__ import annotations
@@ -18,10 +18,6 @@ SYSTEMS_ITEMS: tuple[PermitItemSpec, ...] = (
     # (where the water stops) and `drain_offset_geometry` by its steepest (where the
     # geometry stops being a fitting).
     #
-    # ** THE CITATION WAS IRC P3005.3 AND MINNESOTA DELETED IT. ** Minn. R. 1309.0010
-    # subp. 3.D strikes IRC chapters 25-33; P3005 is in chapter 30. The sizing and
-    # trap-arm items below already cite ch. 4714 correctly, so this line was the one
-    # place the profile disagreed with itself about which plumbing code applies.
     # UPC 708.0 is 1/4"/ft at every size and 706.3 governs a change in direction.
     # `drain_tie_in` joins this line rather than earning its own: a reviewer asks
     # "does this drainage system fall correctly and are its fittings right" as ONE
@@ -31,10 +27,10 @@ SYSTEMS_ITEMS: tuple[PermitItemSpec, ...] = (
     PermitItemSpec("Plumbing drain slope and offsets",
                    ("mep.drain_slope", "mep.drain_offset_geometry",
                     "mep.drain_tie_in", "mep.vent_grade", "mep.drain_cleanouts"),
-                   ("MN Plumbing Code (ch. 4714) 708.0",
-                    "MN Plumbing Code (ch. 4714) 706.3",
-                    "MN Plumbing Code (ch. 4714) 905.1",
-                    "MN Plumbing Code (ch. 4714) 707.4")),
+                   ("UPC 2018 708.0",
+                    "UPC 2018 706.3",
+                    "UPC 2018 905.1",
+                    "UPC 2018 707.4")),
     # Every one of these plumbing checks answers a line a plan reviewer actually asks
     # about, so they go on the checklist rather than into the exclusion list — the
     # pour-day sleeve schedule most of all, since it is the one item that cannot be
@@ -49,32 +45,22 @@ SYSTEMS_ITEMS: tuple[PermitItemSpec, ...] = (
     # UNKNOWN, and "this house routes its basement main at the ceiling" is not an
     # unevaluated permit question.
     #
-    # ** THE CITATION WAS IRC P2604 AND MINNESOTA DELETED IT TOO. ** The comment above
-    # called P3005.3 "the one place the profile disagreed with itself". It was not:
-    # 1309.0010 subp. 3.D strikes IRC ch. 25-33 and P2604 is in ch. 26. The governing
-    # text is UPC ch. 3, incorporated at Minn. R. 4714.0050 — 314.1 is the 45 degree
-    # influence line off "the bottom exterior edge of the footing" that
-    # `footing_clearance` measures, 314.4 the bedding `under_slab_burial` grades.
-    # Minn. R. 4714.0314 once deleted UPC 314.0-314.4 outright; 45 SR 1007 (2021-09-27)
-    # REPEALED that deletion, so ch. 3 applies unamended. The rule is here because a
-    # repeal put it back — the kind of thing a stale citation hides.
-    # The finding prose in `checks/mep/plumbing_concrete.py`, `resolve/mep_sleeves.py`
-    # and the catlin plan files was swept to match on 2026-09-19; nothing in the
-    # plumbing band says "IRC P2604" any more.
+    # UPC 314.1 is the 45 degree influence line off "the bottom exterior edge of the footing"
+    # that `footing_clearance` measures, 314.4 the bedding `under_slab_burial` grades.
     # A sump pit is not a trench, so 314.1 does not reach it: `mep.pit_footing_clearance`
     # is an integrity clash (pit vs footing concrete) and is not on this item.
     PermitItemSpec("Pipe below and beside concrete",
                    ("mep.under_slab_burial", "mep.footing_clearance"),
-                   ("MN Plumbing Code (ch. 4714) 314.1",
-                    "MN Plumbing Code (ch. 4714) 314.4")),
+                   ("UPC 2018 314.1",
+                    "UPC 2018 314.4")),
     PermitItemSpec("Building sewer invert at the exit sleeve",
                    ("mep.sewer_exit_invert",), ()),
     PermitItemSpec("Drain and supply pipe sizing", ("mep.pipe_sizing",),
-                   ("MN Plumbing Code (ch. 4714) Tables 702.1, 703.2, 610.3, 610.4",)),
+                   ("UPC 2018 Tables 702.1, 703.2, 610.3, 610.4",)),
     PermitItemSpec("Trap-arm length", ("mep.trap_arm_length",),
-                   ("MN Plumbing Code (ch. 4714) Table 1002.2",)),
+                   ("UPC 2018 Table 1002.2",)),
     PermitItemSpec("Aggregate vent area", ("mep.vent_aggregate_area",),
-                   ("MN Plumbing Code (ch. 4714) 904.1 (4714.0050, unamended)",)),
+                   ("UPC 2018 904.1",)),
     # Grouped as one line because a reviewer asks them as one question — "how is the
     # potable supply controlled and protected" — and because two of the three are
     # contingent on what the house contains: a plan with no hose connection produces no
@@ -82,27 +68,25 @@ SYSTEMS_ITEMS: tuple[PermitItemSpec, ...] = (
     # would grade an item UNKNOWN for the honest reason that the house has nothing to
     # evaluate.
     #
-    # ** THE CITATIONS WERE IRC P2902 / P2903.5 / P2903.9.1 AND MINNESOTA DELETED
-    # THEM. ** Same strike, 1309.0010 subp. 3.D. What a Minnesota reviewer opens is
+    # What a reviewer opens is
     # UPC 606.2 (the fullway valve on the building supply) with 606.6 (access to it),
     # 603.5.7 (a backflow preventer or vacuum breaker at every hose thread), and
     # 609.10 (a water-hammer arrester where a quick-acting valve is installed).
     PermitItemSpec("Water supply protection and shutoff",
                    ("mep.main_shutoff", "mep.backflow_prevention",
                     "mep.water_hammer_arrestor"),
-                   ("MN Plumbing Code (ch. 4714) 606.2",
-                    "MN Plumbing Code (ch. 4714) 606.6",
-                    "MN Plumbing Code (ch. 4714) 603.5.7",
-                    "MN Plumbing Code (ch. 4714) 609.10")),
+                   ("UPC 2018 606.2",
+                    "UPC 2018 606.6",
+                    "UPC 2018 603.5.7",
+                    "UPC 2018 609.10")),
     # A control valve immediately ahead of each appliance and slip-joint supply, or a
     # valved port on a readily accessible home-run manifold (notes/supply_isolation_basis.md).
     PermitItemSpec("Fixture and appliance control valves", ("mep.fixture_control_valve",),
-                   ("MN Plumbing Code (ch. 4714) 606.5",
-                    "MN Plumbing Code (ch. 4714) 606.6")),
+                   ("UPC 2018 606.5",
+                    "UPC 2018 606.6")),
     PermitItemSpec("Hot-water pipe insulation", ("mep.pipe_insulation",),
-                   ("MN Rules 1322.0010 (2012 IECC) R403.4.2",)),
-    PermitItemSpec("Duct and plenum insulation", ("mep.duct_insulation",),
-                   ("MN Rules 1322.0403 Table R403.2.1",)),
+                   ("IECC 2012 R403.4.2",)),
+    PermitItemSpec("Duct and plenum insulation", ("mep.duct_insulation",)),
     # A balanced ventilator's outdoor-side terminations. A plan reviewer
     # does look at these — an intake within ten feet of a discharge short-circuits the
     # machine, and one within three feet of a plumbing vent draws sewer gas into every
@@ -118,14 +102,13 @@ SYSTEMS_ITEMS: tuple[PermitItemSpec, ...] = (
                    ("IMC 401.4", "IMC 501.3.1")),
     # Decisions #165-#166 (starter Cape P6).
     PermitItemSpec("Vent terminal clearances", ("mep.vent_termination_clearance",),
-                   ("IFGC 503.8", "Minn. R. 1322.0403 R403.5.11")),
+                   ("IFGC 503.8",)),
     # Decision #179: a burner's own pipes, read against its installation manual.
     PermitItemSpec("Appliance vent and combustion-air piping",
                    ("mep.appliance_vent_reach", "mep.appliance_vent_length",
                     "mep.appliance_vent_slope", "mep.appliance_vent_material"),
                    ("IFGC 2018 503.2.3", "IFGC 2018 503.4.1", "IFGC 2018 503.9")),
-    PermitItemSpec("Kitchen makeup air", ("code.MN_1346_0501_makeup_air",),
-                   ("Minn. R. 1346.0501 Table 501.4.1",)),
+    PermitItemSpec("Kitchen makeup air", ("code.MN_1346_0501_makeup_air",)),
 
     # --- Engineered design ----------------------------------------------------------
     #
@@ -217,7 +200,7 @@ SYSTEMS_ITEMS: tuple[PermitItemSpec, ...] = (
                     "AWC NDS 2018 Ch. 3 and 5 (wet service)"),
                    plain="Deck beams outside the code span table"),
     # ** WALL BRACING IS A PERMIT LINE, AND IT IS ENGINEERED WHERE THE HOUSE SAYS SO. **
-    # R602.10 is prescriptive and Minnesota adopts it unamended (decision #79), so the
+    # R602.10 is prescriptive (decision #79), so the
     # three checks below are ordinary table reads — except on a line whose walls carry a
     # `ShearPanelSpec`, where the verdict is N/A with `Authority.ENGINEERED` and the item
     # is the lateral system's. A reviewer has to be able to see that hand-off on the

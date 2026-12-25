@@ -17,6 +17,7 @@ from typehaus.jurisdictions.profile import (
 from typehaus.jurisdictions.registry import (
     APPLIED_EDITIONS,
     DEFAULT_PROFILE_NAME,
+    MODEL_PROFILE_NAME,
     UnknownProfile,
     UnsupportedEdition,
     get_profile,
@@ -26,7 +27,7 @@ from typehaus.jurisdictions.registry import (
 
 __all__ = [
     "APPLIED_EDITIONS", "DEFAULT_PROFILE_NAME", "InspectionSpec", "JurisdictionProfile",
-    "LocalRules", "LocateRule", "PermitItemSpec",
+    "LocalRules", "LocateRule", "MODEL_PROFILE_NAME", "PermitItemSpec",
     "PrescriptiveEnvelope", "UnknownProfile", "UnsupportedEdition",
     "get_profile", "profiles", "register_profile",
 ]

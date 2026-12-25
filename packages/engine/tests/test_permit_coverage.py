@@ -28,6 +28,8 @@ REPO = Path(__file__).resolve().parents[3]
 STARTER = REPO / "houses" / "starter"
 
 ALL_PROFILES = profiles()
+#: Every place takes one list of lines, so the reference houses are graded under one place.
+REFERENCE = [get_profile(DEFAULT_PROFILE_NAME)]
 
 
 @functools.cache
@@ -294,7 +296,7 @@ def _engineered_labels(profile) -> set[str]:
     return {item.label for item in checklist.engineered}
 
 
-@pytest.mark.parametrize("profile", ALL_PROFILES, ids=lambda p: p.name)
+@pytest.mark.parametrize("profile", REFERENCE, ids=lambda p: p.name)
 def test_the_non_gating_lane_only_shrinks(profile) -> None:
     engineered = _engineered_labels(profile)
     staged = [item.label for item in profile.permit_items
@@ -306,7 +308,7 @@ def test_the_non_gating_lane_only_shrinks(profile) -> None:
     )
 
 
-@pytest.mark.parametrize("profile", ALL_PROFILES, ids=lambda p: p.name)
+@pytest.mark.parametrize("profile", REFERENCE, ids=lambda p: p.name)
 def test_the_unsealed_lane_only_shrinks(profile) -> None:
     """Engineered items awaiting a calculation or a seal — a ratchet, like the lane above.
 
@@ -368,7 +370,7 @@ def test_the_default_profile_states_a_climate_table() -> None:
 # reference houses and demands that every finding claiming Authority.ENGINEERED is on a
 # permit item or explicitly excluded with a reason.
 
-@pytest.mark.parametrize("profile", ALL_PROFILES, ids=lambda p: p.name)
+@pytest.mark.parametrize("profile", REFERENCE, ids=lambda p: p.name)
 @pytest.mark.parametrize("house", ["catlin", "starter"])
 def test_every_engineered_finding_is_on_a_permit_item(profile, house) -> None:
     from typehaus.findings import Authority
@@ -389,7 +391,7 @@ def test_every_engineered_finding_is_on_a_permit_item(profile, house) -> None:
     )
 
 
-@pytest.mark.parametrize("profile", ALL_PROFILES, ids=lambda p: p.name)
+@pytest.mark.parametrize("profile", REFERENCE, ids=lambda p: p.name)
 @pytest.mark.parametrize("house", ["catlin", "starter"])
 def test_every_engineered_finding_names_an_item_a_signoff_could_cover(profile, house) -> None:
     """An ENGINEERED verdict with no item id is the old prose handoff wearing a new label.

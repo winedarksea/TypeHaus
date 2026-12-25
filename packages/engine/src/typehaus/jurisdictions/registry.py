@@ -18,9 +18,12 @@ APPLIED_EDITIONS: dict[str, object] = {
 #: The jurisdiction used when neither a flag nor the house names one.
 DEFAULT_PROFILE_NAME = "mn-2020"
 
+#: The model codes alone: what a house outside every shipped place extends.
+MODEL_PROFILE_NAME = "model-2018"
+
 #: Shipped places, each a module here that calls :func:`register_profile`. A place comes
 #: after the one it extends.
-_PLACES = ("minnesota",)
+_PLACES = ("model_2018", "minnesota")
 
 _PROFILES: dict[str, JurisdictionProfile] = {}
 
@@ -74,8 +77,12 @@ def get_profile(name: str) -> JurisdictionProfile:
     try:
         return found[name]
     except KeyError:
-        raise UnknownProfile(f"unknown jurisdiction profile {name!r}; this build defines: "
-                             f"{', '.join(sorted(found))}") from None
+        raise UnknownProfile(
+            f"unknown jurisdiction profile {name!r}; this build defines: "
+            f"{', '.join(place.name for place in profiles())}. A house anywhere else writes its "
+            f"own jurisdiction.toml with extends = \"{MODEL_PROFILE_NAME}\", the model codes "
+            "alone, and states its place's values (docs/jurisdiction-toml-format.md)"
+        ) from None
 
 
 def _loaded() -> dict[str, JurisdictionProfile]:
