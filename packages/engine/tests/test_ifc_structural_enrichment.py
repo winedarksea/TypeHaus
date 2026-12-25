@@ -248,3 +248,14 @@ def test_a_bar_names_the_specification_it_is_made_to(coating, grade):
         "diameter_in": 0.5, "area_in2": 0.2}
     _emit_bar(f, model, host, row)
     assert f.by_type("IfcReinforcingBar")[0].SteelGrade == grade
+
+
+def test_each_stair_covering_wears_its_own_material(enriched):
+    """A nosing of another stock must not export as the treads' carpet."""
+    f, _model, _ctx = enriched
+    coverings = [c for c in f.by_type("IfcCovering")
+                 if ue.get_psets(c).get("Pset_TH_Source", {}).get("category") == "stair_finish"]
+    assert len({ue.get_psets(c)["Pset_TH_Source"]["material"] for c in coverings}) > 1
+    for covering in coverings:
+        assert (ue.get_material(covering).Name
+                == ue.get_psets(covering)["Pset_TH_Source"]["material"]), covering.Name

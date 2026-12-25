@@ -374,17 +374,19 @@ def _emit_stair(f: Any, body: Any, stair: Any, storeys: dict[str, Any], project_
     members = [_emit_framed_member(f, body, stair.tag, stair.uid, member, project_uuid)
                for member in sorted(stair.members, key=lambda item: item.child_key)]
     coverings = []
-    finish_material = None
+    materials: dict[str, Any] = {}
     for part in stair.finish_parts:
         covering = ll.create_entity(f, "IfcCovering", name=f"{stair.tag}/{part.key}")
         covering.GlobalId = derive_child_guid(project_uuid, stair.uid, part.key)
         covering.PredefinedType = "FLOORING" if part.role == "walking" else "CLADDING"
         ll.assign_representation(f, covering, ll.add_prisms_from_profiles(
             f, body, [list(part.outline)], part.z1_m - part.z0_m, part.z0_m))
-        if finish_material is None:
-            finish_material = f.create_entity("IfcMaterial", Name=part.material_ref)
+        material = materials.get(part.material_ref)
+        if material is None:
+            material = f.create_entity("IfcMaterial", Name=part.material_ref)
+            materials[part.material_ref] = material
         f.create_entity("IfcRelAssociatesMaterial", GlobalId=ll.new_guid(),
-                        RelatedObjects=[covering], RelatingMaterial=finish_material)
+                        RelatedObjects=[covering], RelatingMaterial=material)
         ll.ensure_pset(f, covering, PSET_SOURCE, {
             "uid": stair.uid, "tag": f"{stair.tag}/{part.key}",
             "category": "stair_finish", "material": part.material_ref,
