@@ -99,8 +99,6 @@ def test_one_block_carries_each_course_at_a_seam_with_wall_start_studs(hole):
     assert len(field) > 2
 
 
-@pytest.mark.xfail(strict=True, reason="truss_girts snap(): a block over a door header lands "
-                   "between cripples and laps no wood")
 @pytest.mark.parametrize("offset_in", [28, 36, 52])
 def test_every_field_block_over_a_door_header_laps_wood(offset_in):
     model, _ = resolve(girt_shell_plan(seated_in=offset_in))

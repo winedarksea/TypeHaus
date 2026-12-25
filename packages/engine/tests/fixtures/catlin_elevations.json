@@ -38620,6 +38620,12 @@
 8,
 "a670b3c43692"
 ],
+"geometry/CMW103AAAA::framing/member:block-2-005-16": [
+2.4384,
+2.5273,
+8,
+"a670b3c43692"
+],
 "geometry/CMW103AAAA::framing/member:block-2-006-00": [
 2.9591,
 3.048,
@@ -102096,6 +102102,12 @@
 "bb27eba390a0"
 ],
 "member/CMW103AAAA/block-2-005-15": [
+2.4384,
+2.5273,
+2,
+"bb27eba390a0"
+],
+"member/CMW103AAAA/block-2-005-16": [
 2.4384,
 2.5273,
 2,
