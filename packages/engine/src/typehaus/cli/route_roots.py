@@ -9,7 +9,6 @@ from dataclasses import replace
 from functools import partial
 from typing import TYPE_CHECKING, Any
 
-from typehaus.cli.route_miss import miss
 from typehaus.cli.route_supply_roots import (  # supply roots, split out; re-exported
     _supply_children,
     _supply_refusal,
@@ -18,6 +17,7 @@ from typehaus.cli.route_supply_roots import (  # supply roots, split out; re-exp
     supply_records,
 )
 from typehaus.hardware.plan_geometry import distance_point_to_segment
+from typehaus.routing.drive.route_miss import miss
 
 __all__ = ["_supply_children", "_supply_refusal", "_supply_trunk", "reroot_supply",
            "supply_records"]

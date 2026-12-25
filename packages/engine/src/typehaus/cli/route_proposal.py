@@ -5,8 +5,8 @@ from __future__ import annotations
 from typing import TYPE_CHECKING, Any
 
 from typehaus.cli.route_fall import _fall
-from typehaus.cli.route_ports import attach_priced
-from typehaus.cli.route_support import Endpoints
+from typehaus.routing.drive.endpoints import Endpoints
+from typehaus.routing.drive.route_ports import attach_priced
 
 if TYPE_CHECKING:  # pragma: no cover - typing only
     from typehaus.resolve.model import ResolvedModel

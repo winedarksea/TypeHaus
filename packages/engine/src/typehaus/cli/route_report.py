@@ -11,7 +11,7 @@ import typer
 
 from typehaus.cli._shared import console
 from typehaus.cli.route_decision import bore_counts, decision_view
-from typehaus.cli.route_support import _storey_datum
+from typehaus.routing.drive.model_reads import _storey_datum
 from typehaus.routing.proposal import render
 
 

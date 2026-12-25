@@ -8,16 +8,16 @@ from __future__ import annotations
 from dataclasses import dataclass
 from typing import TYPE_CHECKING, Any
 
-from typehaus.cli.cmd_route_tree import _line_nodes
 from typehaus.cli.route_duct_search import search_for as _search_for
 from typehaus.cli.route_duct_search import z_radius_m
 from typehaus.cli.route_fixture_wet import wet_terminals
-from typehaus.cli.route_miss import Miss, MissLog
-from typehaus.cli.route_ports import terminal_refusal
 from typehaus.cli.route_proposal import one_proposal as _one_proposal
 from typehaus.cli.route_roots import hold_upstream, reroot_supply
-from typehaus.cli.route_support import _endpoints, _nearest, _root_nodes
+from typehaus.cli.route_support import _endpoints
 from typehaus.routing.diagnostics import Refusal
+from typehaus.routing.drive.lattice_nodes import _line_nodes, _nearest, _root_nodes
+from typehaus.routing.drive.route_miss import Miss, MissLog
+from typehaus.routing.drive.route_ports import terminal_refusal
 
 if TYPE_CHECKING:  # pragma: no cover - typing only
     from typehaus.resolve.model import ResolvedModel
@@ -205,7 +205,7 @@ def _propose(model: ResolvedModel, targets: list[str], *, mode: str,
                 problems.append(f"{target}: {exc}")
                 continue
             clock.lattice(graph)
-            from typehaus.cli.route_ports import forbid_port_reversal
+            from typehaus.routing.drive.route_ports import forbid_port_reversal
 
             forbid_port_reversal(graph, ends)  # no doubling back over a port's stub
             start = _nearest(graph, ends.origin)
@@ -214,7 +214,7 @@ def _propose(model: ResolvedModel, targets: list[str], *, mode: str,
             # modelled as one vertex the search structurally could not propose the merge —
             # on catlin PR-S-BATH1-VENT runs 18.5 ft to the chase while its origin sits 0.9
             # INCHES from PR-S-SUITEBATH-VENT's north leg. `--tree` already does this for
-            # drains (`cmd_route_tree._line_nodes`); vents never reached that code.
+            # drains (`lattice_nodes._line_nodes`); vents never reached that code.
             goals = set()
             for path in ends.root_paths:
                 # The z gate applies exactly where the search is 3-D and the goal line has

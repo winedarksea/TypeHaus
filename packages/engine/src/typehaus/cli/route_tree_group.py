@@ -1,18 +1,17 @@
 """One size group of a drain tree: RSPH over the branches of one diameter, with rip-up.
 
-Split out of ``cmd_route_tree`` (which keeps ``_propose_tree``, ``_line_nodes`` and
-``TIE_TOLERANCE_M``). ``Ledger`` is the group's laid state as ``routing/tree_ripup`` sees
-it: lift a branch, roll a trial back exactly (``mep_tree_ripup_basis.md`` §1)."""
+Split out of ``cmd_route_tree`` (which keeps ``_propose_tree``). ``Ledger`` is the group's laid
+state as ``routing/tree_ripup`` sees it: lift a branch, roll a trial back exactly
+(``mep_tree_ripup_basis.md`` §1)."""
 
 from __future__ import annotations
 
 from typing import TYPE_CHECKING, Any
 
-from typehaus.cli.cmd_route_tree import TIE_TOLERANCE_M, _line_nodes
 from typehaus.cli.route_fall import _fall
-from typehaus.cli.route_support import _nearest
 from typehaus.cli.route_tree_ledger import _PROPOSED, Ledger
 from typehaus.cli.route_tree_upsize import on_lattice, widen
+from typehaus.routing.drive.lattice_nodes import TIE_TOLERANCE_M, _line_nodes, _nearest
 
 if TYPE_CHECKING:  # pragma: no cover - typing only
     from typehaus.resolve.model import ResolvedModel

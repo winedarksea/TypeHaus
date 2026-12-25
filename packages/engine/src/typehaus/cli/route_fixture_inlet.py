@@ -11,11 +11,11 @@ from dataclasses import replace
 from math import cos, radians, sin
 from typing import TYPE_CHECKING
 
-from typehaus.cli.route_ports import PortLead, stub_length_m
+from typehaus.routing.drive.route_ports import PortLead, stub_length_m
 
 if TYPE_CHECKING:  # pragma: no cover - typing only
-    from typehaus.cli.route_support import Endpoints
     from typehaus.resolve.model import ResolvedModel
+    from typehaus.routing.drive.endpoints import Endpoints
 
 _MATCH_M = 1e-3
 

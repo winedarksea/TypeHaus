@@ -102,9 +102,9 @@ def network_view(model: Any, proposals: list[Any]) -> tuple[dict, dict, frozense
     sanitary drains the proposals do not replace, plus the proposals as runs. A branch
     that ties onto another proposal is walked through it (UPC 707.4's 100 ft and 135 degrees
     run to the building drain)."""
-    from typehaus.cli.route_eval import _replaced_tags
     from typehaus.resolve.cleanout_rules import building_drains, sanitary_drains
     from typehaus.resolve.mep_tie_ins import drain_tie_ins
+    from typehaus.routing.drive.replaced import _replaced_tags
 
     replaced: set[str] = set()
     for p in proposals:
@@ -126,7 +126,7 @@ def place_required(model: Any, space: Any, proposal: Any, required: list[Any]
 
     pts = proposal.points
     clear_in = 18.0 if proposal.diameter_m <= 2 * M_PER_IN + 1e-9 else 24.0
-    from typehaus.cli.route_eval import _storey_for
+    from typehaus.routing.drive.replaced import _storey_for
 
     storey = _storey_for(model, proposal)
     datum = next((s.elevation.meters for s in model.plan.storeys if s.tag == storey), 0.0)

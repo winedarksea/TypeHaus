@@ -80,7 +80,7 @@ class Branches:
 
     def admits(self, model: Any, line: int, tag: str) -> bool:
         """Can ``tag`` tie onto ``line`` without any pipe downstream needing upsizing?"""
-        from typehaus.cli.route_support import branch_diameter_m
+        from typehaus.routing.drive.model_reads import branch_diameter_m
 
         index: int | None = line
         while index is not None and index != 0:
@@ -113,7 +113,7 @@ class Branches:
 
     def owners(self, graph: Any) -> dict[int, int]:
         """Lattice node -> the line it lies on; the main wins where lines coincide."""
-        from typehaus.cli.cmd_route_tree import TIE_TOLERANCE_M, _line_nodes
+        from typehaus.routing.drive.lattice_nodes import TIE_TOLERANCE_M, _line_nodes
 
         out: dict[int, int] = {}
         for index in range(len(self.lines) - 1, -1, -1):

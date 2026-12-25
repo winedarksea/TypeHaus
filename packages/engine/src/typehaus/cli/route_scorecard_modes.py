@@ -85,7 +85,7 @@ def propose_target(directory: Path, model: ResolvedModel, target: ScoreTarget,
 
 def _opts(directory: Path, model: ResolvedModel, target: ScoreTarget, cost: RouteCost
           ) -> RouteOptions:
-    from typehaus.cli.route_support import storey_band
+    from typehaus.routing.drive.model_reads import storey_band
 
     band = storey_band(model, target.level) if target.level else None
     return RouteOptions(
@@ -111,8 +111,8 @@ def _tree_terminals(model: ResolvedModel, target: ScoreTarget) -> set[str]:
     if is_supply_main(model, target.tag):
         net = _network(model, target.tag, [])
         return set(net.ends) if net is not None and net.ends else {target.tag}
-    from typehaus.cli.route_support import _storey_of
     from typehaus.model.spatial import Fixture
+    from typehaus.routing.drive.model_reads import _storey_of
 
     main = next((r for r in model.pipe_runs if r.tag == target.tag), None)
     if main is None:

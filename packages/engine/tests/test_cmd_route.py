@@ -550,7 +550,7 @@ def test_the_root_line_z_gate_keeps_a_branch_off_the_trunks_plan_shadow() -> Non
     could "arrive" on the trunk's plan line five feet below the trunk and be reported found.
     `_root_nodes(..., with_z=True)` would never catch it, because `_line_nodes` returned a
     non-empty set first."""
-    from typehaus.cli.cmd_route_tree import _line_nodes
+    from typehaus.routing.drive.lattice_nodes import _line_nodes
     from typehaus.routing.graph import Graph, Node
 
     line = ((0.0, 0.0, 2.0), (4.0, 0.0, 2.0))

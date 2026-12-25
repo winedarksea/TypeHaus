@@ -16,10 +16,10 @@ from _helpers import CATLIN
 from typehaus.cli.route_eval import (
     GRADED_PREFIXES,
     _candidate_plan,
-    _replaced_tags,
     evaluate_proposals,
     render_reports,
 )
+from typehaus.routing.drive.replaced import _replaced_tags
 from typehaus.routing.proposal import RouteProposal
 
 pytestmark = pytest.mark.slow
@@ -83,7 +83,7 @@ def test_a_drain_proposal_does_not_delete_the_supply_lines_to_its_own_fixture(
     valves and fixtures then pointed at a run that no longer resolved. Invisible on one
     branch's ``--evaluate``; unmissable the moment a campaign evaluates seventeen at once.
     """
-    from typehaus.cli.route_eval import _replaced_tags
+    from typehaus.routing.drive.replaced import _replaced_tags
 
     proposal = _wc_branch()
     replaced = _replaced_tags(catlin_model_ro, proposal)

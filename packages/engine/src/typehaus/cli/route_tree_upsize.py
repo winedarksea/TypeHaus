@@ -25,7 +25,7 @@ def on_lattice(graph: Any, found: Any, laid: list[tuple[float, float, float]],
     laid line, in order along it: what reachability and tie owners read."""
     from dataclasses import replace
 
-    from typehaus.cli.cmd_route_tree import _line_nodes
+    from typehaus.routing.drive.lattice_nodes import _line_nodes
 
     plan = [p[:2] for p in laid]
     starts = [0.0]
@@ -53,7 +53,7 @@ def widen(model: Any, branches: Any, points: list[tuple[float, float, float]],
     lattice) or None. ``world(size, lane)`` builds (space, graph) round the lane only, so the
     branch may shift within that margin and no further; ``branches`` holds every laid line
     but this one; ``tie_tag`` is the line the tie lies on, pardoned at the tie."""
-    from typehaus.cli.route_support import _nearest
+    from typehaus.routing.drive.lattice_nodes import _nearest
     from typehaus.routing.fitting_room import fitting_terms
     from typehaus.routing.gravity import minimum_slope
     from typehaus.routing.gravity_band import band_obstacles, member_constraints, terminal_pardons

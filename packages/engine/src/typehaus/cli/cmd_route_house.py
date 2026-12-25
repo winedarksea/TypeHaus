@@ -27,7 +27,7 @@ def manifold_branches(model: Any, equipment_tag: str) -> frozenset[str]:
 
 
 def _port_leads(model: Any, tags: frozenset[str], *, inflate_m: float) -> dict[str, list]:
-    """Each target's port lead (``cli/route_ports``) as hard prisms, by target tag."""
+    """Each target's port lead (``routing/drive/route_ports``) as hard prisms, by target tag."""
     from typehaus.cli.route_support import _endpoints
     from typehaus.resolve.mep_envelopes import run_envelope
     from typehaus.routing.obstacles import HardPrism
@@ -200,9 +200,10 @@ def run_house_campaign(model: Any, *, directory: Path, trades: list[str] | None,
     Exit 1 when anything was refused — a campaign that could not serve a terminal is a
     result somebody has to look at, and an exit code is how a script finds out.
     """
-    from typehaus.cli.route_eval import _storey_for, as_dict, evaluate_network, render_reports
+    from typehaus.cli.route_eval import as_dict, evaluate_network, render_reports
     from typehaus.cli.route_report import emit_report, proposal_rows
     from typehaus.routing.corridors import skew_wall_notice
+    from typehaus.routing.drive.replaced import _storey_for
 
     def announce(targets: list, _unassigned: list[str]) -> None:
         if not targets and not as_json:

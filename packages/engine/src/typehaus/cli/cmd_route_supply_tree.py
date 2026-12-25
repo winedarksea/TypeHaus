@@ -51,9 +51,10 @@ class _Net:
 
 def _network(model: ResolvedModel, tree: str, problems: list[str]) -> _Net | None:
     from typehaus.cli.route_roots import _supply_trunk
-    from typehaus.cli.route_support import _endpoints, _storey_datum
+    from typehaus.cli.route_support import _endpoints
     from typehaus.resolve.mep_ports import placed_ports
     from typehaus.resolve.mep_tie_ins import supply_tie_in_records
+    from typehaus.routing.drive.model_reads import _storey_datum
     from typehaus.routing.supply_tree import own_fixtures, terminal_tags
 
     runs = {r.tag: r for r in model.pipe_runs}
@@ -180,7 +181,7 @@ def _lay_trunk(model, tree, opts, net, order, clock, problems, notices, refusals
     """The trunk: root to the farthest end that routes inside the gate. ``(tag, proposal, far)``."""
     from typehaus.cli.route_diagnose import refuse
     from typehaus.cli.route_proposal import one_proposal
-    from typehaus.cli.route_support import _nearest, _root_nodes
+    from typehaus.routing.drive.lattice_nodes import _nearest, _root_nodes
     from typehaus.routing.search import shortest_route
     from typehaus.routing.space import RoutingSpaceTooLarge
     from typehaus.routing.supply_tree import HOLE_M, gate_prisms, outside_prisms_holed

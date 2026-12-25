@@ -72,11 +72,11 @@ def wet_goals(model: Any, ends: Any, graph: Any, reach: dict, grade: float,
     within one arm diameter of it: lower is uphill, a bigger fall before the vent an S-trap.
     A water closet traps in its bowl, so it may drop to the drain (908.2.1.3 "except for
     water closets"; ``mep_group_wet_vent_basis.md`` §4.3 adds the drop to its arm)."""
-    from typehaus.cli.cmd_route_tree import TIE_TOLERANCE_M, _line_nodes
     from typehaus.model.fixture_class import FixtureClass
     from typehaus.model.placeable_symbols.symbol_classes import classes_by_tag
     from typehaus.resolve.mep_trap_arm import run_points, wet_vent_data
     from typehaus.resolve.mep_wet_tie import grade_hypothetical_tie
+    from typehaus.routing.drive.lattice_nodes import TIE_TOLERANCE_M, _line_nodes
     from typehaus.routing.trap_vent import arm_invert_m
 
     if not ends.wet_candidates:

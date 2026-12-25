@@ -115,6 +115,11 @@ ORACLES: dict[str, tuple[Oracle, ...]] = {
     "freeze_bay": (Oracle(note="supply_freeze_basis.md", section="§4, §5",
                           test="tests/test_routing_supply.py"),),
     # -- /E5 --
+    # A directed port's stub (its search and its put-back) and a kit's straight flex lead.
+    "drive/route_ports": (Oracle(note="mep_drain_routing_basis.md", section="§11",
+                                 test="tests/test_routing_port_lead.py"),
+                          Oracle(note="mep_duct_routing_basis.md", section="§8",
+                                 test="tests/test_routing_duct_fittings.py"),),
 }
 
 #: Modules that compute nothing and so oracle nothing, named so their absence is a
@@ -152,6 +157,9 @@ NOT_A_CALCULATION = frozenset({
     "terminal_block",  # a search for a clear point along a wall: geometry, no calculation
     "terminal_band",  # a vent's z band read off storey datums: a selection, no arithmetic
     "trades/__init__", "trades/pipe", "trades/conduit",
+    # ``drive``'s readings: records, tag lookups and node sets, no arithmetic to work by hand.
+    "drive/__init__", "drive/endpoints", "drive/lattice_nodes", "drive/model_reads",
+    "drive/replaced", "drive/route_metadata", "drive/route_miss",
     # -- E0 --
     # -- /E0 --
     # -- E1 --

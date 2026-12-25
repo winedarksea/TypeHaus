@@ -182,8 +182,8 @@ def test_an_opening_made_for_a_run_is_no_obstacle_to_it(catlin_model_ro) -> None
 
 @pytest.mark.slow
 def test_an_avoided_run_stays_an_obstacle_even_when_touched(catlin_model_ro) -> None:
-    from typehaus.cli.route_support import unusable_avoids
     from typehaus.resolve.can_housings import can_housings
+    from typehaus.routing.drive.model_reads import unusable_avoids
     from typehaus.routing.obstacles import hard_prisms
 
     run = next(r for r in catlin_model_ro.pipe_runs if len(r.path) > 1).tag

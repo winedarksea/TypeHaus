@@ -10,7 +10,8 @@ from typing import TYPE_CHECKING, Any
 import typer
 from rich.console import Console
 
-from typehaus.cli.route_support import _endpoints, _nearest, _root_nodes
+from typehaus.cli.route_support import _endpoints
+from typehaus.routing.drive.lattice_nodes import _nearest, _root_nodes
 
 if TYPE_CHECKING:  # pragma: no cover - typing only
     from typehaus.resolve.model import ResolvedModel

@@ -192,18 +192,18 @@ def test_catlin_cold_trunk_lays_inside_the_gate_with_no_refusal(request) -> None
 
 def test_replaces_overrides_the_serves_rule_and_never_takes_the_tied_into_run(
         monkeypatch) -> None:
-    """``route_eval._replaced_tags``: a trunk serving what its lateral serves keeps the lateral."""
+    """``replaced._replaced_tags``: a trunk serving what its lateral serves keeps the lateral."""
     from types import SimpleNamespace as NS
 
-    from typehaus.cli import route_eval
-    from typehaus.cli.route_eval import _replaced_tags
+    from typehaus.routing.drive import replaced
+    from typehaus.routing.drive.replaced import _replaced_tags
     from typehaus.routing.proposal import RouteProposal
 
     def run(tag, serves, z=0.0, x=0.0):
         return NS(tag=tag, system="drain", serves=serves, path=[(x, 0.0), (x + 1.0, 0.0)],
                   z_m=[z, z])
 
-    monkeypatch.setattr(route_eval, "_tie_parents", lambda _m, _s: {"ARM": "STACK"})
+    monkeypatch.setattr(replaced, "_tie_parents", lambda _m, _s: {"ARM": "STACK"})
     model = NS(pipe_runs=[run("STACK", ("A",)), run("ARM", ("A",))], ducts=[], conduits=[],
                plan=None)
     tied = RouteProposal(tag="FX-A-PROPOSED", kind="pipe", points=[(0.5, 0.0, 0.0),

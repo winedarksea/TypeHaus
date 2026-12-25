@@ -163,8 +163,8 @@ def test_an_endpoint_miss_becomes_a_structured_refusal(catlin_model_ro, monkeypa
 
 
 def test_a_supply_miss_names_the_run_standing_there_as_its_element(catlin_model_ro) -> None:
-    from typehaus.cli.route_miss import MissLog
     from typehaus.cli.route_roots import _supply_trunk
+    from typehaus.routing.drive.route_miss import MissLog
 
     run = next(r for r in catlin_model_ro.pipe_runs if r.tag == "PR-M-CW-PLANT-STUB")
     log = MissLog()

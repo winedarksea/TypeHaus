@@ -79,9 +79,9 @@ def test_the_router_turns_an_exact_ports_lead_toward_the_far_end(catlin_model_ro
     west at the corner 8" up; one 100" straight above keeps the straight lead."""
     from dataclasses import replace
 
-    from typehaus.cli.route_ports import with_port_leads
     from typehaus.cli.route_support import _endpoints
     from typehaus.resolve.mep_ports import placed_ports
+    from typehaus.routing.drive.route_ports import with_port_leads
 
     model = catlin_model_ro
     port = next(p for p in placed_ports(model)

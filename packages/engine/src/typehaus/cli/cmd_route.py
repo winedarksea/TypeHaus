@@ -16,8 +16,9 @@ from typehaus.cli.cmd_route_tree import _propose_tree
 from typehaus.cli.route_duct_search import search_for as _search_for
 from typehaus.cli.route_options import RouteOptions
 from typehaus.cli.route_propose import _LETTERS, _propose, _with_cleanouts  # noqa: F401
-from typehaus.cli.route_support import _load, _points, storey_band, unusable_avoids
+from typehaus.cli.route_support import _load, _points
 from typehaus.model.spatial import Fixture
+from typehaus.routing.drive.model_reads import storey_band, unusable_avoids
 
 if TYPE_CHECKING:  # pragma: no cover - typing only
     from typehaus.resolve.model import ResolvedModel

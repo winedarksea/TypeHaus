@@ -90,7 +90,7 @@ class RouteProposal:
     cleanouts: tuple[ProposedCleanout, ...] = ()
     #: A fixture arm ending on a 908.2 wet vent (``cli/route_fixture_wet``): what it joins.
     wet_vent: dict | None = None
-    #: Authored run tags this proposal stands in for. When set, ``route_eval._replaced_tags``
+    #: Authored run tags this proposal stands in for. When set, ``drive/replaced._replaced_tags``
     #: replaces exactly these (plus nothing by ``serves``): a trunk serving what its service
     #: lateral serves must not delete the lateral, and a tree stands in for runs no tag names.
     replaces: tuple[str, ...] = ()

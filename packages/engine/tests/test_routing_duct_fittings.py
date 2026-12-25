@@ -175,8 +175,8 @@ def test_a_jog_too_short_for_two_90s_is_laid_as_an_offset():
 def test_a_far_end_plumb_on_the_lead_is_refused_with_its_shortfall():
     """DU-B-ERV-SUP-TRUNK's shape: the far end on the lead's own axis (where the squared
     offset can round below zero), 10.401" up a 12" lead."""
-    from typehaus.cli.route_ports import PortLead, _lead_overshoot
-    from typehaus.cli.route_support import Endpoints
+    from typehaus.routing.drive.endpoints import Endpoints
+    from typehaus.routing.drive.route_ports import PortLead, _lead_overshoot
 
     port = (2.25186875, 9.261474999999999, -0.8594725000000003)
     far = (port[0], port[1], port[2] + 10.401 * M_PER_IN)

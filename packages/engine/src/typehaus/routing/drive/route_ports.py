@@ -20,7 +20,7 @@ from typehaus.quantities import M_PER_IN
 from typehaus.resolve.mep_ports import placed_ports
 
 if TYPE_CHECKING:  # pragma: no cover - typing only
-    from typehaus.cli.route_support import Endpoints
+    from typehaus.routing.drive.endpoints import Endpoints
 
 Point3 = tuple[float, float, float]
 
