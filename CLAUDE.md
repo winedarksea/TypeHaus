@@ -16,10 +16,11 @@ Run it before touching `pyproject.toml` dependencies or a CI step.
 console script `.venv/bin/haus` is the real entry point. `uv` is **not** installed; ignore
 any `uv sync` / `PYTHONPATH=packages/engine/src python -m typehaus.cli.app` incantation you
 find in older docs. Pytest defaults are configured in the **root** `pyproject.toml`, the only
-pytest config in the repo (`-n 6 --dist loadfile`). Bare `pytest` leaves out the `slow` tests and the `starter` tests
-(any test reaching the `starter_dir` fixture is marked for you); **naming a file runs all of
-it**, and `--all-tests` runs everything. Those two tiers run in `scripts/verify.sh --full`,
-before a release, so after changing what one covers, name its file.
+pytest config in the repo (`-n 6 --dist loadfile`). Bare `pytest` leaves out the `slow` tests, the `starter`
+tests (any test reaching the `starter_dir` fixture is marked for you) and the `catlin` tests (Catlin's own
+design, not an engine rule); **naming a file runs all of it**, `--catlin` adds that tier, and
+`--all-tests` runs everything. All three run in `scripts/verify.sh --full`, before a release
+(`catlin` also in the short gate when `houses/catlin` changed), so after changing what one covers, name its file.
 
 ## Non-negotiables
 
