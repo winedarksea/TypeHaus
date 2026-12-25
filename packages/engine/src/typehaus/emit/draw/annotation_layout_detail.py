@@ -90,6 +90,20 @@ def _dim_options(node: ArchDimension, per_pt: float, scale: float) -> list[tuple
     return list(dict.fromkeys((o, a) for o in offsets for a in alongs))
 
 
+def _chain_steps(dims: list, offsets: list[float]) -> dict[int, float]:
+    """Strings authored on one line stay on one: where they parted, all take the furthest move."""
+    lines: dict = {}
+    for index, node in enumerate(dims):
+        axis = 0 if is_upright(node) else 1
+        lines.setdefault((axis, round(node.p0[axis] + node.offset, 3)), []).append(index)
+    steps = {}
+    for chain in lines.values():
+        moves = [offsets[i] - dims[i].offset for i in chain]
+        if len({round(move, 6) for move in moves}) > 1:
+            steps.update(dict.fromkeys(chain, max(moves, key=abs)))
+    return steps
+
+
 def _segment_hits_box(start, end, b, inset: float = 1e-6) -> bool:
     """Does segment ``start``-``end`` touch box ``b`` shrunk by ``inset``? (Liang-Barsky)"""
     x0, y0, x1, y1 = b[0] + inset, b[1] + inset, b[2] - inset, b[3] - inset
@@ -287,26 +301,39 @@ def layout_detail(scene: Scene, frame: Frame) -> Scene:
                                else n.points[1:], strict=False)]
 
     # 1. Dimension strings, each kept on its own line.
-    options: dict = {}
-    requests = []
-    for index, node in enumerate(dims):
-        key = f"dim:{index}"
-        tries = _dim_options(node, per_pt, scale)
-        cands = []
-        for offset, along in tries:
-            at, rotation, _line = _dim_geometry(node, offset, along, scale)
-            options[(key, round(at[0], 6), round(at[1], 6))] = (offset, along)
-            cands.append(Candidate(at, "center", rotation))
-        requests.append(AnnotationRequest(key, dim_label(node), cands[0].at, tuple(cands),
-                                          height_pt=node.height_pt, priority=30))
-    placements = run(requests, ink_all) if requests else {}
-    for index, node in enumerate(dims):
-        placed = placements[f"dim:{index}"]
-        at = placed.candidate.at
-        offset, along = options[(f"dim:{index}", round(at[0], 6), round(at[1], 6))]
+    def strings(steps: dict[int, float]) -> list:
+        """``(offset, along, box)`` per string; ``steps`` holds one to a line's move."""
+        options: dict = {}
+        requests = []
+        for index, node in enumerate(dims):
+            key = f"dim:{index}"
+            cands = []
+            for offset, along in _dim_options(node, per_pt, scale):
+                if index in steps and offset - node.offset != steps[index]:
+                    continue
+                at, rotation, _line = _dim_geometry(node, offset, along, scale)
+                options[(key, round(at[0], 6), round(at[1], 6))] = (offset, along)
+                cands.append(Candidate(at, "center", rotation))
+            wide, tall = dim_text_size(node, scale)
+            requests.append(AnnotationRequest(key, dim_label(node), cands[0].at, tuple(cands),
+                                              height_pt=node.height_pt, priority=30,
+                                              extent_pt=(wide / per_pt, tall / per_pt)))
+        placements = run(requests, ink_all) if requests else {}
+        out = []
+        for index in range(len(dims)):
+            placed = placements[f"dim:{index}"]
+            at = placed.candidate.at
+            offset, along = options[(f"dim:{index}", round(at[0], 6), round(at[1], 6))]
+            out.append((offset, along, placed.box))
+        return out
+
+    chosen = strings({})
+    if steps := _chain_steps(dims, [offset for offset, _along, _box in chosen]):
+        chosen = strings(steps)
+    for node, (offset, along, taken) in zip(dims, chosen, strict=True):
         new = node.model_copy(update={"offset": offset, "text_along": along})
         replace[id(node)] = [new]
-        fixed_boxes.append(placed.box)
+        fixed_boxes.append(taken)
         fixed_lines.append(_dim_geometry(new, offset, along, scale)[2])
 
     # 2. A leader that overprints a ladder slides up or down its own column.
