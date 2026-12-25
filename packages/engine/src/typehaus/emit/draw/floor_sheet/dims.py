@@ -212,7 +212,7 @@ def _openings(model: ResolvedModel, walls, frame: Frame, side: str) -> list[floa
             continue
         frame.located.add(opening.tag)
         wide = opening.is_door and opening.width_m >= _WIDE_M
-        half = opening.width_m / 2 if wide or is_masonry_host(wall) else 0.0
+        half = opening.width_m / 2 if wide or is_masonry_host(model.plan, wall) else 0.0
         stations += [at[along] - half, at[along] + half] if half else [at[along]]
         if not half and lo < at[along] < hi:
             frame.centers.setdefault(side, {})[opening.tag] = at[along] - lo

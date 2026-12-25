@@ -70,7 +70,8 @@ _STATED: dict[int, tuple[Any, StatedTrades]] = {}
 
 
 def stated_trades(library: Any) -> StatedTrades:
-    """The library's own ``Material.trade`` answers, cached per library instance."""
+    """The library's own ``Material.trade`` answers, cached per library instance. A pour or
+    masonry (``mineral_body``) whose tag names no trade takes that one."""
     hit = _STATED.get(id(library))
     if hit is not None and hit[0] is library:
         return hit[1]
@@ -78,6 +79,9 @@ def stated_trades(library: Any) -> StatedTrades:
     if unknown := {tag: trade for tag, trade in stated.items() if trade not in TRADES}:
         raise ValueError(f"Material.trade names trades that do not exist: {unknown}; "
                          f"one of {sorted(TRADES)}")
+    for m in library.materials:
+        if m.mineral_body and material_trade(m.tag, stated) is None:
+            stated[m.tag.lower()] = m.mineral_body
     if len(_STATED) > 16:
         _STATED.clear()
     _STATED[id(library)] = (library, stated)

@@ -354,7 +354,7 @@ def _wall_kinds(model: ResolvedModel, storey: str) -> set[str]:
     from typehaus.emit.draw.plan_dimensions import bearing_wall_tags
 
     bearing = bearing_wall_tags(model)
-    return {"masonry" if is_masonry_host(w) else "bearing" if w.tag in bearing else "framed"
-            for w in cut_walls(model, storey)}
+    return {"masonry" if is_masonry_host(model.plan, w)
+            else "bearing" if w.tag in bearing else "framed" for w in cut_walls(model, storey)}
 
 

@@ -82,9 +82,9 @@ def _kind(model: ResolvedModel, wall: ResolvedWall, parting: frozenset[str],
     if core is None:
         return None
     nominal = nominal_r(assembly, library)
-    masonry, stud = is_masonry_host(wall), ""
+    masonry, stud = is_masonry_host(model.plan, wall), ""
     if masonry:
-        word = masonry_word(layers[core].material_ref) or "masonry"
+        word = masonry_word(model.plan, layers[core].material_ref) or "masonry"
         build = f"{inches_text(_eighth(layers[core].thickness.inches))} {word}" + (
             " in foam forms" if in_foam_forms(wall) else "")
     else:

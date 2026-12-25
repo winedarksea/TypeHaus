@@ -29,6 +29,7 @@ from typehaus.emit.draw.lineweights import CUT, LIGHT, PROFILE, REFERENCE
 from typehaus.emit.draw.scene import Hatch, Polyline, SceneBuilder
 from typehaus.emit.draw.schedules.guard_schedule import _rail_faces
 from typehaus.quantities import M_PER_IN
+from typehaus.resolve.assembly_material import mineral_body
 from typehaus.resolve.model import ResolvedModel
 from typehaus.takeoff.railing_hardware import inch_text
 
@@ -56,7 +57,7 @@ def handrail_panel(b: SceneBuilder, model: ResolvedModel, key, railings, ox: flo
     wall = ox + (gap or _NEAR_IN / 2 if rep.mount == "wall" else 14.0)
     _stair(b, model, rep, ox - _LEFT_IN, wall, labels)
     if rep.mount == "wall":
-        _wall(b, bands or [("structure", "", _WALL_IN)], wall, under - 2.5, top, labels)
+        _wall(b, bands or [("structure", "", _WALL_IN, True)], wall, under - 2.5, top, labels)
         b.add(Polyline(points=((ox, under), (ox, under - 1.5), (wall, under - 2.5)),
                        layer=_RAIL, lineweight=PROFILE))
         _box(b, wall - 0.25, under - 4, wall, under - 1, weight=PROFILE)
@@ -67,7 +68,7 @@ def handrail_panel(b: SceneBuilder, model: ResolvedModel, key, railings, ox: flo
     circle = tuple((ox + radius * math.cos(a / 16 * math.pi),
                     top - radius + radius * math.sin(a / 16 * math.pi)) for a in range(32))
     b.add(Polyline(points=circle, closed=True, layer=_RAIL, lineweight=PROFILE))
-    right = wall + sum(depth for _f, _w, depth in bands) + _LABEL_AT_IN
+    right = wall + sum(depth for _f, _w, depth, _s in bands) + _LABEL_AT_IN
     _labels(b, [("Handrail", (ox + radius * 0.7, top - 0.6 * radius)), *labels], right)
     _dim(b, (ox - radius, 0), (ox - radius, top), -8, inch_text(round(top * 16) / 16))
     pitch = max(_pitch(model, r) for r in railings)
@@ -124,9 +125,8 @@ def _stair(b: SceneBuilder, model: ResolvedModel, rep, left: float, wall: float,
 def _wall(b: SceneBuilder, bands, wall: float, bracket: float, top: float, labels: list) -> None:
     """The wall's layers from the rail's side, broken off top and bottom."""
     low, high, at = -_BELOW_IN, top + _ABOVE_IN, wall
-    boards = [words for function, words, _depth in bands if function != "structure"]
-    for function, words, depth in bands:
-        stud = function == "structure" and "concrete" not in words and "block" not in words
+    boards = [words for function, words, *_ in bands if function != "structure"]
+    for function, words, depth, stud in bands:
         _fill(b, at, low, at + depth, high,
               _BOARD if function != "structure" else "#ffffff" if stud else _POUR)
         for u in (at, at + depth):
@@ -186,7 +186,7 @@ def _labels(b: SceneBuilder, labels, x: float) -> None:
 
 def _wall_behind(model: ResolvedModel, railings) -> tuple[float | None, list]:
     """``(rail centre to the face of the wall it hangs on, that wall's layers)``: the least of
-    the runs'. A layer is ``(function, words, depth)``, the rail's side first; inches."""
+    the runs'. A layer is ``(function, words, depth, is_stud)``, the rail's side first; inches."""
     found = []
     for railing in railings:
         middle = LineString([p.xy_m for p in railing.path]).interpolate(0.5, normalized=True)
@@ -208,9 +208,12 @@ def _wall_behind(model: ResolvedModel, railings) -> tuple[float | None, list]:
         if depth < 0.1 or off < reached - 0.1 or layer.is_cavity or not low <= z <= high:
             continue
         name = _words(model, layer.material_ref)
-        stud = layer.function == "structure" and round(depth, 2) in (3.5, 5.5)
-        words = f"2x{math.ceil(depth)} studs" if stud else (
+        framed = (layer.function == "structure"
+                  and mineral_body(model.plan, layer.material_ref) is None)
+        sawn = framed and round(depth, 2) in (3.5, 5.5)
+        words = f"2x{math.ceil(depth)} studs" if sawn else (
             name if name[:1].isdigit() else f"{inch_text(depth)} {name}")
-        bands.append((layer.function, words, depth))
+        stud = framed and "concrete" not in words and "block" not in words
+        bands.append((layer.function, words, depth, stud))
         reached = off + depth
     return gap, bands
