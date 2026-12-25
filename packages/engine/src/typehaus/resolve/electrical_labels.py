@@ -311,10 +311,10 @@ def _heat_labels(elements, devices, circuits):
 
 def _evse_labels(devices, circuits, rooms):
     """625.43(C): a hardwired EVSE whose only disconnect, its breaker, is in another room.
-    An EV circuit is the one whose description says EV charging (``service_load._bucket``)."""
+    An EV circuit is ``load_class="ev"``, else one whose description says EV charging."""
     out = []
     for c in sorted(circuits, key=lambda c: c.tag):
-        if c.source or "ev charging" not in c.description.lower():
+        if c.source or not c.is_ev:
             continue
         on = [d for d in devices.values() if d.circuit == c.tag]
         panel = devices.get(c.panel_ref)

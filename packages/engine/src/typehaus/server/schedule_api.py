@@ -48,10 +48,10 @@ def _board(model: Any, house_dir: Path, findings: list[Any],
     from typehaus.cli.prices import estimate_costs, load_prices
     from typehaus.preferences import load_preferences, resolve_profile
     from typehaus.schedule.readiness import make_ready
-    from typehaus.server.space_summary import estimate_areas
     from typehaus.takeoff.bom import bill_of_materials
     from typehaus.takeoff.costs import load_costs
     from typehaus.takeoff.product_labels import product_labels
+    from typehaus.takeoff.space_summary import estimate_areas
     from typehaus.takeoff.task_state import load_tasks
     from typehaus.takeoff.tasks import build_work_items
 

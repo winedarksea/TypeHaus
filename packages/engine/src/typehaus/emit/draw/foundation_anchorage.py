@@ -126,10 +126,11 @@ def _mudsill_anchor_schedule_rows(model: ResolvedModel) -> list[tuple[str, ...]]
     grouped: dict[tuple[str, str, str], list[str]] = {}
     for spot in mudsill_anchor_stations(model, rules, config.sill_plate_takeoff_category):
         grouped.setdefault((spot.storey, place(spot.pour_tag),
-                            hardware_for_role(spot.role).model), []).append(spot.pour_tag)
+                            hardware_for_role(spot.role, plan=model.plan).model),
+                           []).append(spot.pour_tag)
     plates: dict[tuple[str, str, str], list[PlateAnchors]] = {}
     for plate in _plates(model):
-        part = hardware_for_role(plate.role).model
+        part = hardware_for_role(plate.role, plan=model.plan).model
         plates.setdefault((plate.storey, place(plate.pour_tag), part), []).append(plate)
     marks = foundation_marks(model).concrete
     pitch = f"{feet_inches(rules.mudsill_anchor_pitch_ft / M_TO_FT)} O.C."

@@ -94,7 +94,7 @@ def mudsill_anchor_rows(model: ResolvedModel, rules: SillPlateAnchorRules,
             continue
         total_length_m = sum(ret.length_m for ret in runs)
         short = len(one_anchor_pieces(model, runs))
-        item = hardware_for_role(role)
+        item = hardware_for_role(role, plan=model.plan)
         block = [ret for ret in runs if on_masonry(model, ret)]
         why = ("" if role == ROLE_MUDSILL_ANCHOR else
                "; the plate is wider than ESR-2555's 2x4/2x6 sills, so cast-in bolts with "
@@ -127,7 +127,8 @@ def partition_pin_rows(model: ResolvedModel, rules: SillPlateAnchorRules,
         station.storey for station in partition_pin_stations(model, rules, sill_category))
     total_length_m = sum(ret.length_m for ret in returns)
     return [hardware_row(
-        hardware_for_role(ROLE_SLAB_PLATE_PIN), scope="partition plate on slab",
+        hardware_for_role(ROLE_SLAB_PLATE_PIN, plan=model.plan),
+        scope="partition plate on slab",
         count=int(sum(by_storey.values())), by_storey=dict(sorted(by_storey.items())),
         length_ft=total_length_m * _M_TO_FT, tags=_pours(returns),
         basis=(f"{rules.partition_pin_pitch_in:g} in o.c. (min "
@@ -171,7 +172,8 @@ def strap_holdown_rows(model: ResolvedModel, rules: SillPlateAnchorRules,
     by_size = Counter(strap_holdown_model(model, station)
                       for station in strap_holdown_stations(model, rules, sill_category))
     return [hardware_row(
-        hardware_by_model(size) or hardware_for_role(ROLE_EMBEDDED_STRAP_HOLDOWN),
+        hardware_by_model(size)
+        or hardware_for_role(ROLE_EMBEDDED_STRAP_HOLDOWN, plan=model.plan),
         scope="sill plate on concrete", count=count, tags=_pours(returns),
         basis=(f"{rules.holdowns_per_run_end} per exterior foundation corner; "
                f"{len(locations)} corners over {len(returns)} exterior sill runs; the RJ "
@@ -273,7 +275,7 @@ def coil_strap_rows(model: ResolvedModel, rules: WallTieRules) -> list:
         return []
     total_ft = sum(straps) * _M_TO_FT
     coils = int(math.ceil(total_ft / rules.coil_strap_coil_length_ft))
-    item = hardware_for_role(ROLE_COIL_STRAP)
+    item = hardware_for_role(ROLE_COIL_STRAP, plan=model.plan)
     # Coiled strapping is ordered by the coil, so the purchasable count *is* the coil count;
     # the straps it is cut into stay visible in the basis.
     return [hardware_row(
@@ -316,7 +318,7 @@ def knee_brace_rows(model: ResolvedModel, rules: KneeBraceRules) -> list:
     by_storey: Counter = Counter()
     for storey, _ in braces:
         by_storey[storey] += rules.braces_per_location
-    item = hardware_for_role(ROLE_KNEE_BRACE)
+    item = hardware_for_role(ROLE_KNEE_BRACE, plan=model.plan)
     return [hardware_row(
         item, scope="braced post/beam joint",
         count=len(braces) * rules.braces_per_location,
@@ -356,7 +358,7 @@ def brace_bolt_rows(model: ResolvedModel, rules: KneeBraceRules) -> list:
         for storey, _ in group:
             by_storey[storey] += rules.bolts_per_brace
         rows.append(hardware_row(
-            hardware_for_role(role), scope=scope,
+            hardware_for_role(role, plan=model.plan), scope=scope,
             count=len(group) * rules.bolts_per_brace,
             by_storey=dict(sorted(by_storey.items())),
             basis=(f"{rules.bolts_per_brace} per brace ({where}) x {len(group)} "
@@ -418,7 +420,7 @@ def authored_connector_rows(model: ResolvedModel) -> list:
     # Carriers required by a pipe clamp but not otherwise modeled: their own row, keyed by
     # the *carrier's* published model so it prices and orders as the same part number.
     for (role, requiring), count in sorted(carried.items()):
-        carrier = hardware_for_role(role)
+        carrier = hardware_for_role(role, plan=model.plan)
         rows.append(hardware_row(
             carrier, scope="carried-mount", count=count, part_number=carrier.model,
             basis=f"{count} required to mount a modeled {requiring}"))

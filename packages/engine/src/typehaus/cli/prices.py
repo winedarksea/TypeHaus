@@ -477,7 +477,7 @@ def _unread_table_rows(bom_key: str, table: list[Any]) -> list[dict[str, Any]]:
 
 #: The two scalars a driver may address that are not a BOM table: the ``areas`` denominators
 #: ``estimate_costs`` is already given. Spelled ``space_summary.<name>`` because that is the
-#: module they come from (``server/space_summary.build_space_summary``), and because a house
+#: module they come from (``takeoff/space_summary.build_space_summary``), and because a house
 #: reading its own file should not have to know that the engine calls the mapping "areas".
 DRIVER_SCALARS = {"space_summary.conditioned_sf": "conditioned",
                   "space_summary.gross_sf": "gross"}
@@ -730,7 +730,7 @@ def estimate_costs(bom: dict[str, Any], prices: Prices,
     - ``bid``: the ``net -> waste -> ordered -> contingency -> markup -> tax -> total``
       ladder from :mod:`typehaus.takeoff.cost_model`, each stage its own reported line.
     - ``per_sf``: $/sf against the ``areas`` mapping the caller supplies (conditioned and
-      gross, from ``server/space_summary.build_space_summary``). Absent when ``areas`` is.
+      gross, from ``takeoff/space_summary.build_space_summary``). Absent when ``areas`` is.
 
     ``products`` is the *specified* product per ``(section, key)`` — see
     :func:`typehaus.takeoff.product_labels.product_labels`. A row that has one gains a

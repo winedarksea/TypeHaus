@@ -47,7 +47,7 @@ def build_tasks_payload(model: Any, house_dir: Path) -> dict[str, Any]:
         raise TasksRequestError(str(exc)) from exc
     bom = bill_of_materials(model)
     # Same denominators ``haus takeoff`` uses — see ``cmd_tasks._load_priced_model``.
-    from typehaus.server.space_summary import estimate_areas
+    from typehaus.takeoff.space_summary import estimate_areas
 
     estimate = (estimate_costs(bom, prices, estimate_areas(model),
                                product_labels(model.plan))

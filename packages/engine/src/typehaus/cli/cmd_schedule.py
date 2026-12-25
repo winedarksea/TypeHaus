@@ -42,11 +42,11 @@ def _board(directory: Path) -> tuple[Any, Any, Any]:
     from typehaus.findings import Severity
     from typehaus.schedule.inspection_state import load_inspections
     from typehaus.schedule.readiness import make_ready
-    from typehaus.server.space_summary import estimate_areas
     from typehaus.source import load_plan
     from typehaus.takeoff import bill_of_materials
     from typehaus.takeoff.costs import load_costs
     from typehaus.takeoff.product_labels import product_labels
+    from typehaus.takeoff.space_summary import estimate_areas
     from typehaus.takeoff.task_state import load_tasks
     from typehaus.takeoff.tasks import build_work_items
 

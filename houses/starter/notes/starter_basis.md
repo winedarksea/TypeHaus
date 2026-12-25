@@ -1,8 +1,7 @@
 # Starter house — hand-worked basis (decision 167, two-storey family box)
 
 The numbers the model reads, worked by hand. Code and maker reads are in `p0_reads.md`;
-`cape_basis.md` keeps only the retired Cape's §3 oracle. Re-work a section when you change
-what it reads.
+Re-work a section when you change what it reads.
 
 ## 1. Stairs
 <!-- structure lane -->

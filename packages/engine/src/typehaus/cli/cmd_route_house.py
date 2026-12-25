@@ -202,6 +202,7 @@ def run_house_campaign(model: Any, *, directory: Path, trades: list[str] | None,
     """
     from typehaus.cli.route_eval import _storey_for, as_dict, evaluate_network, render_reports
     from typehaus.cli.route_report import emit_report, proposal_rows
+    from typehaus.routing.corridors import skew_wall_notice
 
     def announce(targets: list, _unassigned: list[str]) -> None:
         if not targets and not as_json:
@@ -237,7 +238,10 @@ def run_house_campaign(model: Any, *, directory: Path, trades: list[str] | None,
             for line in render_reports(evaluations):
                 console.print(line)
 
+    unpriced = skew_wall_notice(model)
     if not as_json:
+        for line in unpriced:
+            console.print(line, style="yellow", markup=False)
         _print(result, explain=explain)
     if as_json or out_dir is not None:
         report = result.as_dict()
@@ -248,7 +252,7 @@ def run_house_campaign(model: Any, *, directory: Path, trades: list[str] | None,
         diagnostics = run.diagnostics
         report["problems"] = [line for problems, _, _ in diagnostics.values()
                               for line in problems]
-        report["notices"] = [line for _, notices, _ in diagnostics.values()
+        report["notices"] = unpriced + [line for _, notices, _ in diagnostics.values()
                              for line in notices]
         report["refusals"] = [item.payload() for _, _, refusals in diagnostics.values()
                               for item in refusals]

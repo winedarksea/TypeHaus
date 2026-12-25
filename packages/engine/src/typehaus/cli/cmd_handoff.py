@@ -99,7 +99,9 @@ def handoff(
     # same document, or a reviewer marking up one is marking up something the owner cannot
     # regenerate.
     files = calc_package(PackageInputs(
-        house=directory.name, model=load.ctx.model, item_ids=load.item_ids,
+        house=directory.name, model=load.ctx.model,
+        house_notes=frozenset(p.name for p in (directory / "notes").glob("*.md")),
+        item_ids=load.item_ids,
         results=load.results, register=load.register, generated=generated,
         engine_version=version, content_hash=load.loaded.content_hash,
         profile_name=load.ctx.profile.name, checklist=load.checklist,
@@ -131,7 +133,8 @@ def handoff(
     for name in notes:
         source = directory / "notes" / name
         if not source.is_file():
-            console.print(f"[yellow]cited note not on disk, skipped: {name}[/yellow]")
+            console.print(f"[yellow]cited note is not this house's, named as an engine "
+                          f"verification: {name}[/yellow]")
             continue
         written.append(_write_text(root / "notes" / name,
                                    source.read_text(encoding="utf-8"), root))

@@ -73,6 +73,13 @@ def roof_edge_kit(model: ResolvedModel, roof: ResolvedRoof) -> str | None:
     return material.roof_edge_trim_kit if material is not None else None
 
 
+def image_ii_ridge(model: ResolvedModel, roof: ResolvedRoof) -> bool:
+    """Whether the roofing names an Image II ridge cover (closed or vented peak)."""
+    _, _, material = _roofing(model, roof)
+    kit = material.roof_ridge_trim_profile if material is not None else None
+    return kit is not None and kit.startswith("IMAGE_II")
+
+
 def image_ii_covering(model: ResolvedModel, roof: ResolvedRoof) -> bool:
     return roof_edge_kit(model, roof) == IMAGE_II_KIT
 

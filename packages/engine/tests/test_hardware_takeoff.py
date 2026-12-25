@@ -966,3 +966,58 @@ def test_coated_and_stainless_connectors_carry_a_matching_fastener_schedule(catl
                        else {"hdg", "mech_galv"} | STAINLESS_FINISHES)
             assert schedule.finish in STAINLESS_FINISHES | ZINC_FINISHES, part
             assert fastener.finish in allowed, f"{part} ({schedule.finish}) with {model}"
+
+
+def test_panel_screws_follow_the_walls_girt_course_not_its_studs():
+    from types import SimpleNamespace
+
+    from typehaus.model.enums import LayerFunction
+    from typehaus.takeoff.panel_fasteners import girt_pitch_in
+
+    def layer(function, spacing=None, direction=None):
+        framing = SimpleNamespace(spacing=inch(spacing), direction=direction) if spacing else None
+        return SimpleNamespace(function=function, framing=framing)
+
+    def pitch(*layers):
+        assembly = SimpleNamespace(layers=layers)
+        library = SimpleNamespace(resolve_assembly=lambda tag: assembly)
+        return girt_pitch_in(SimpleNamespace(plan=SimpleNamespace(library=library)), "W", 24.0)
+
+    stud = layer(LayerFunction.STRUCTURE, 16)
+    assert pitch(stud, layer(LayerFunction.FURRING, 16, "horizontal")) == 16.0
+    assert pitch(layer(LayerFunction.FURRING, 12), stud) == 24.0  # liner furring, inboard
+
+
+def test_a_house_picks_the_part_that_serves_a_role():
+    from types import SimpleNamespace
+
+    from typehaus.hardware.catalog import hardware_for_role
+    from typehaus.hardware.roles import ROLE_HURRICANE_TIE
+
+    dry = hardware_for_role(ROLE_HURRICANE_TIE, exposure="dry")
+    treated = hardware_for_role(ROLE_HURRICANE_TIE, exposure="treated")
+    def house(*tags):
+        return SimpleNamespace(library=SimpleNamespace(hardware_roles={ROLE_HURRICANE_TIE: tags}))
+
+    picks = house(treated.tag)
+    assert dry.tag != treated.tag
+    assert hardware_for_role(ROLE_HURRICANE_TIE, exposure="treated", plan=picks) == treated
+    assert hardware_for_role(ROLE_HURRICANE_TIE, plan=picks) == treated
+    with pytest.raises(LookupError, match="names no library item"):
+        hardware_for_role(ROLE_HURRICANE_TIE, plan=house("X"))
+
+
+def test_a_hanger_pick_that_cannot_fit_the_member_is_refused_not_ignored() -> None:
+    from types import SimpleNamespace
+
+    from typehaus.hardware.catalog import ROLE_CONCEALED_FLANGE_HANGER, structural_hardware_catalog
+    from typehaus.joints.authored import hanger_part
+
+    sized = next(i for i in structural_hardware_catalog()
+                 if i.role == ROLE_CONCEALED_FLANGE_HANGER and i.fits_nominal)
+    house = SimpleNamespace(library=SimpleNamespace(
+        hardware_roles={ROLE_CONCEALED_FLANGE_HANGER: (sized.tag,)}))
+    end = SimpleNamespace(carrier_tag="C", member_floor="F", sloped=False,
+                          carrier_category="column", member_profile="4x99")
+    with pytest.raises(LookupError, match="picks no item that fits"):
+        hanger_part(end, {}, house)

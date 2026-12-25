@@ -155,14 +155,15 @@ def _is_resistance_heat(circuit, consumers: list) -> bool:
 
     Typed first: an ``Equipment`` of kind ``space_heater`` on the circuit is the modeled
     answer. Radiant floor has no placeable to read (a ``FloorHeat`` zone carries no
-    ``circuit``; its thermostat is a SWITCH like any other), so those fall back to the
-    description — the one name-match left in this function, and the reason the heat-pump
-    branch above no longer has one.
+    ``circuit``; its thermostat is a SWITCH like any other), so those say
+    ``load_class="space_heat"``, else fall back to the description.
     """
     for element in consumers:
         kind = getattr(element, "kind", None)
         if element.element_kind == "Equipment" and getattr(kind, "value", None) == "space_heater":
             return True
+    if circuit.load_class is not None:
+        return circuit.load_class == "space_heat"
     return "radiant floor heat" in circuit.description.lower()
 
 
@@ -183,12 +184,19 @@ def _bucket(model: ResolvedModel, circuit, consumers: list) -> str:
     """
     if circuit.source:
         return "source"
-    description = circuit.description.lower()
     if _is_heat_pump(circuit, consumers):
         return "heat_pump"
     if _is_resistance_heat(circuit, consumers):
         return "resistance_heat"
-    if "ev charging" in description:
+    if circuit.load_class is not None:
+        return circuit.load_class
+    return _described_bucket(circuit) or "appliance"
+
+
+def _described_bucket(circuit) -> str | None:
+    """The fallback for a circuit that states no ``load_class``: words in its description."""
+    description = circuit.description.lower()
+    if circuit.is_ev:
         return "ev"
     if "small-appliance" in description:
         return "small_appliance"
@@ -196,7 +204,18 @@ def _bucket(model: ResolvedModel, circuit, consumers: list) -> str:
         return "laundry"
     if "lighting" in description or "general receptacles" in description:
         return "general"
-    return "appliance"
+    return None
+
+
+def _classed_by_words(circuit, consumers: list) -> bool:
+    """Whether this circuit's 120.82 term came from its description."""
+    if circuit.load_class is not None or circuit.source or _is_heat_pump(circuit, consumers):
+        return False
+    typed_heat = any(e.element_kind == "Equipment"
+                     and getattr(getattr(e, "kind", None), "value", None) == "space_heater"
+                     for e in consumers)
+    return not typed_heat and (_is_resistance_heat(circuit, consumers)
+                               or _described_bucket(circuit) is not None)
 
 
 # Buckets (B)(1)/(B)(2) price per square foot or per circuit, not by connected VA.
@@ -468,6 +487,9 @@ def service_load_summary(
     panel_rating = max([b for b in bus if b is not None], default=None)
     amps = round_amps(demand_va / 240.0)  # 120.5(B)
     return {
+        # Circuits that state no ``load_class``, so a word in their description chose the term.
+        "classed_by_description": [c.tag for c in scope
+                                   if _classed_by_words(c, consumers.get(c.tag, []))],
         "method": f"{NEC.EDITION} {NEC.OPTIONAL_DWELLING} optional method (estimate)",
         "optional_method_applies": service_amps >= OPTIONAL_METHOD_MIN_AMPS,
         "floor_area_ft2": round(floor_area_ft2, 0),

@@ -255,7 +255,7 @@ def wall_corridors(model: ResolvedModel) -> list[Corridor]:
             continue
         (ax, ay), (bx, by) = wall.axis[0], wall.axis[-1]
         horizontal = abs(bx - ax) >= abs(by - ay)
-        if min(abs(bx - ax), abs(by - ay)) > 1e-6:
+        if is_skew(wall):
             continue  # a raked or angled wall is not a rectilinear corridor
         structure = next((ly for ly in wall.layers if ly.function == "structure"), None)
         if structure is None:
@@ -270,6 +270,21 @@ def wall_corridors(model: ResolvedModel) -> list[Corridor]:
             lo_m=min(ax, bx) if horizontal else min(ay, by),
             hi_m=max(ax, bx) if horizontal else max(ay, by)))
     return out
+
+
+def is_skew(wall: Any) -> bool:
+    """A wall off both plan axes: no corridor runs in it and no member of it is priced."""
+    (ax, ay), (bx, by) = wall.axis[0], wall.axis[-1]
+    return min(abs(bx - ax), abs(by - ay)) > 1e-6
+
+
+def skew_wall_notice(model: Any) -> list[str]:
+    """One line naming the walls a route crosses unpriced, or nothing."""
+    tags = sorted(w.tag for w in model.walls if len(w.axis) >= 2 and is_skew(w))
+    if not tags:
+        return []
+    return [f"not priced: {len(tags)} wall(s) off the plan axes, so a route may bore their "
+            f"studs and plates at no cost: {', '.join(tags)}"]
 
 
 def _member_span(floor: ResolvedFloor, along: str) -> tuple[float, float] | None:

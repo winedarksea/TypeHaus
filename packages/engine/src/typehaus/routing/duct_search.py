@@ -87,10 +87,10 @@ class DuctFittingProblem:
     #: ``(theta, take-off)`` of the elbows an offset may be made with, tried in order.
     offsets: tuple[tuple[float, float], ...] = ()
     offset_jog_max_m: float = 0.0
-    #: Budgets: labels popped and wall seconds. Either one refuses with ``stopped`` set — a
-    #: budget, not a proof. A refusal must come back in seconds, not CPU minutes.
+    #: Budgets: labels popped, and wall seconds only where asked for (a clock differs between
+    #: machines). Either refuses with ``stopped`` set — a budget, not a proof.
     max_labels: int = 1_000_000
-    max_seconds: float = 45.0
+    max_seconds: float | None = None
 
 
 
@@ -216,7 +216,7 @@ def fitted_route(graph: Graph, space: RoutingSpace, start: int, goals: set[int],
         report.reached += 1
         expanded += 1
         stopped = ("labels" if expanded > problem.max_labels else
-                   "seconds" if expanded % 4096 == 0
+                   "seconds" if problem.max_seconds is not None and expanded % 4096 == 0
                    and time.monotonic() - clock > problem.max_seconds else None)
         if stopped is not None:
             report.stopped = stopped

@@ -268,7 +268,7 @@ class OfflineEngine:
         the offline view shows the same join/estimate/check-off state. Read-only: edits go
         through the server (``PyodideEngineClient.patchCosts`` rejects)."""
         from typehaus.cli.prices import load_prices
-        from typehaus.server.space_summary import build_space_summary
+        from typehaus.takeoff.space_summary import build_space_summary
         from typehaus.takeoff.bom import bill_of_materials
         from typehaus.takeoff.costs import CostsState, costs_payload, load_costs
         from typehaus.takeoff.product_labels import product_labels

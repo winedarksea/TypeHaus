@@ -69,6 +69,7 @@ def calcs(
     checklist = load.checklist
     files = calc_package(PackageInputs(
         house=directory.name,
+        house_notes=frozenset(p.name for p in (directory / "notes").glob("*.md")),
         model=ctx.model,
         item_ids=item_ids,
         results=ctx.engineering,

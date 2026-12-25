@@ -258,7 +258,7 @@ def test_the_reference_house_now_needs_its_areas(bom):
     ``envelope-air-sealing-and-blower-door`` is $/SF of gross floor area, so an estimate
     built without the denominator has no quantity for it — and a driven quantity that cannot
     be found must never quietly become zero. Every production caller passes areas
-    (``server/space_summary.estimate_areas``); this pins that a caller who forgets is told,
+    (``takeoff/space_summary.estimate_areas``); this pins that a caller who forgets is told,
     rather than handed a house that air-seals for free."""
     from typehaus.cli.prices import load_prices
 

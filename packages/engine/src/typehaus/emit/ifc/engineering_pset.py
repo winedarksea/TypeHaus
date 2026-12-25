@@ -21,6 +21,7 @@ record knows them, because those are the fields a structural importer actually r
 from __future__ import annotations
 
 import math
+from pathlib import Path
 from typing import Any
 
 from typehaus.emit.ifc import lowlevel as ll
@@ -39,9 +40,12 @@ def attach_engineering_psets(f: Any, model: Any, element_entities: dict[str, Any
     # but the STANDARD pset has one Reference field, so the first record in id order wins
     # and the later one does not silently overwrite it.
     done: set[str] = set()
+    root = getattr(model.plan, "source_root", None)
+    house_notes = (frozenset(p.name for p in (Path(root) / "notes").glob("*.md"))
+                   if root else None)
     for item_id in sorted(engineering):
         record = engineering[item_id]
-        properties = _properties(record, register)
+        properties = _properties(record, register, house_notes)
         for tag in record.element_tags:
             element = element_entities.get(tag)
             if element is None:
@@ -58,7 +62,8 @@ def attach_engineering_psets(f: Any, model: Any, element_entities: dict[str, Any
     return written
 
 
-def _properties(record: Any, register: Any) -> dict[str, Any]:
+def _properties(record: Any, register: Any,
+                house_notes: frozenset[str] | None = None) -> dict[str, Any]:
     """The record as flat IFC properties — strings and reals, no nesting.
 
     IFC property sets are flat by nature and a reviewer reads them in a table, so the
@@ -91,7 +96,8 @@ def _properties(record: Any, register: Any) -> dict[str, Any]:
         properties["OpenInputs"] = "; ".join(record.missing)
     if record.oracle:
         properties["OracleNotes"] = ", ".join(
-            oracle.note for oracle in record.oracle if getattr(oracle, "note", None))
+            oracle.note if oracle.shipped(house_notes) else oracle.label(house_notes)
+            for oracle in record.oracle if getattr(oracle, "note", None))
 
     # The fingerprint, and whether anybody's seal still matches it. A record with no inputs
     # (a deferred kind) has nothing to hash, and saying so beats printing a digest of an

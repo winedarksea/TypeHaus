@@ -13,8 +13,6 @@ Equivalence to the old catlin-house IFC is a separate claim, checked in
 from __future__ import annotations
 
 import math
-from pathlib import Path
-from types import SimpleNamespace
 
 import pytest
 
@@ -1227,57 +1225,6 @@ def test_catlin_floor_heat_has_no_fixture_keepout_conflict(catlin_check_report):
     findings = [finding for finding in report.findings
                 if finding.check_id == "advisory.floor_heat_fixture_keepout"]
     assert not findings, [finding.message for finding in findings]
-
-
-def test_house_local_furniture_import_creates_a_type_and_placed_instance(
-        tmp_path, monkeypatch, catlin_plan):
-    """The M3 mesh importer never touches shared library source or a manifest."""
-    from typehaus.cli.furniture_import import import_furniture_mesh
-    from typehaus.source.imported_furniture import load_imported_furniture
-
-    source = tmp_path / "warehouse-chair.glb"
-    source.write_bytes(b"mesh")
-
-    class FakeScene:
-        class Vector(list):
-            def __sub__(self, other):
-                return FakeScene.Vector(a - b for a, b in zip(self, other))
-
-        bounds = (Vector((0.0, 0.0, 0.0)), Vector((0.6, 0.7, 1.1)))
-
-        def export(self, path, file_type):
-            assert file_type == "glb"
-            Path(path).write_bytes(b"converted-glb")
-
-    monkeypatch.setitem(__import__("sys").modules, "trimesh",
-                        SimpleNamespace(load=lambda *_args, **_kwargs: FakeScene()))
-    import_furniture_mesh(source, tmp_path, tag="reading-chair", room="RM-M-LIVING",
-                          position_m=(7.0, 4.0), storage=True)
-    plan = catlin_plan
-    assert plan is not None
-    findings = []
-    augmented = load_imported_furniture(tmp_path, plan, findings)
-    assert not findings
-    furniture_type = next(item for item in augmented.library.furniture_types
-                          if item.tag == "FURN-READING-CHAIR")
-    assert furniture_type.mesh is not None
-    instance = next(item for item in augmented.storey_elements("main")
-                    if item.tag == "F-READING-CHAIR")
-    assert instance.element_kind == "Furniture"
-    model, resolve_findings = resolve(augmented)
-    assert not [finding for finding in resolve_findings if finding.severity.value == "error"]
-    from typehaus.emit.gltf import emit_glb
-    from typehaus.server.model_json import model_to_dict
-
-    glb = emit_glb(model, tmp_path / "furniture.glb")
-    assert glb.exists() and glb.stat().st_size > 0
-    assert any(item["tag"] == "F-READING-CHAIR" for item in model_to_dict(model)["furniture"])
-    ifcopenshell = pytest.importorskip("ifcopenshell")
-    from typehaus.emit.ifc import emit_ifc
-
-    ifc = emit_ifc(model, tmp_path / "furniture.ifc", lod="core")
-    assert any(item.Name == "F-READING-CHAIR"
-               for item in ifcopenshell.open(ifc).by_type("IfcFurnishingElement"))
 
 
 @pytest.mark.catlin

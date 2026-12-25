@@ -66,7 +66,8 @@ def _copy_tree(source: Path, dest: Path) -> list[Path]:
     if not source.is_dir():
         return []
     shutil.copytree(source, dest, dirs_exist_ok=True,
-                    ignore=shutil.ignore_patterns("__pycache__"))
+                    # A retired design's engine oracle notes stay with the tests.
+                    ignore=shutil.ignore_patterns("__pycache__", "cape_*.md"))
     return sorted(p for p in dest.rglob("*") if p.is_file())
 
 

@@ -57,7 +57,7 @@ def register_page(inputs: PackageInputs) -> str:
             ratio_cell(governing.ratio if governing else None),
             graded or "—",
             state.value + (f" ({signoff.id})" if signoff else ""),
-            ", ".join(str(o) for o in record.oracle) or "**none**",
+            ", ".join(o.label(inputs.house_notes) for o in record.oracle) or "**none**",
         ])
     return document(
         heading(f"Item register — {inputs.house}"),

@@ -37,7 +37,7 @@ def floor_waste(material: Material | None) -> float:
     return material.floor_waste_fraction
 
 
-def _order_area(net_ft2: float, waste: float) -> float:
+def order_area(net_ft2: float, waste: float) -> float:
     """Net area plus waste, rounded up to the whole square foot an estimator orders in."""
     return float(math.ceil(net_ft2 * (1.0 + waste) - 1e-9))
 
@@ -84,7 +84,7 @@ def floor_finish_rows(model: ResolvedModel) -> list[dict[str, object]]:
             "coating": bool(material is not None and material.coating),
             "net_area_sqft": round(net_ft2, 1),
             "waste_pct": round(waste * 100.0, 1),
-            "order_area_sqft": _order_area(net_ft2, waste),
+            "order_area_sqft": order_area(net_ft2, waste),
             "rooms": sorted(set(rooms_by_finish[finish])),
         })
         companion_refs = material.floor_companion_refs if material is not None else ()
@@ -98,7 +98,7 @@ def floor_finish_rows(model: ResolvedModel) -> list[dict[str, object]]:
                 "coating": False,
                 "net_area_sqft": round(net_ft2, 1),
                 "waste_pct": round(waste * 100.0, 1),
-                "order_area_sqft": _order_area(net_ft2, waste),
+                "order_area_sqft": order_area(net_ft2, waste),
                 "rooms": sorted(set(rooms_by_finish[finish])),
                 "under": finish,
             })

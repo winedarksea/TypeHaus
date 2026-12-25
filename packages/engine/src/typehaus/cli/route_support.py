@@ -12,7 +12,7 @@ from typing import TYPE_CHECKING, Any
 
 import typer
 
-from typehaus.cli._shared import _print_findings, _resolve_house
+from typehaus.cli._shared import _resolve_house, load_model
 from typehaus.cli.route_metadata import run_metadata as _run_metadata
 from typehaus.cli.route_miss import miss
 from typehaus.routing.trades import pipe as pipe_trade
@@ -106,19 +106,9 @@ __all__ = ["_discharge", "_nearest_main", "_vent_siblings"]
 
 
 def _load(house: Path | None) -> tuple[Path, Any]:
-    from typehaus.resolve import resolve
-    from typehaus.source import load_plan
 
     directory = _resolve_house(house)
-    loaded = load_plan(directory)
-    if loaded.plan is None:
-        _print_findings(loaded.findings)
-        raise typer.Exit(1)
-    model, findings = resolve(loaded.plan)
-    errors = [f for f in findings if f.severity.value == "error"]
-    if errors:
-        _print_findings(errors)
-        raise typer.Exit(1)
+    _, model = load_model(directory)
     return directory, model
 
 

@@ -31,9 +31,9 @@ def build_costs_payload(model: Any, house_dir: Path) -> dict:
     browser had no $/sf at all while the terminal printed it.
     """
     from typehaus.cli.prices import load_prices
-    from typehaus.server.space_summary import build_space_summary
     from typehaus.takeoff.bom import bill_of_materials
     from typehaus.takeoff.product_labels import product_labels
+    from typehaus.takeoff.space_summary import build_space_summary
     from typehaus.takeoff.tasks import level_index
 
     try:

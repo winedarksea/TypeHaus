@@ -113,7 +113,7 @@ def bearing_uplift_tie_rows(model: ResolvedModel, rules: UpliftTieRules) -> list
             note = (" — joist to concrete-wall sill, Minn. R. 1309.0404 (listed capacity "
                     "against the Table R404.1(1) top-of-wall reaction)")
         else:
-            item = hardware_for_role(tie_role, exposure=exposure)
+            item = hardware_for_role(tie_role, exposure=exposure, plan=model.plan)
             note = ("" if exposure == EXPOSURE_DRY else
                     " — preservative-treated bearings, so a G185/ZMAX tie under IRC R317.3.1")
         per = per_end if sill_tie else rules.ties_per_bearing
@@ -190,7 +190,7 @@ def continuous_bearing_tie_rows(model: ResolvedModel, rules: UpliftTieRules) -> 
     # the line that has to start asking — a member carries no material ref of its own, so
     # there is nothing here to ask *with* yet, and an invented answer would be worse than a
     # stated assumption.
-    item = hardware_for_role(ROLE_HURRICANE_TIE, exposure=EXPOSURE_DRY)
+    item = hardware_for_role(ROLE_HURRICANE_TIE, exposure=EXPOSURE_DRY, plan=model.plan)
     rows = []
     for (category, profile), entry in sorted(groups.items()):
         runs = ", ".join(f"{length} x{n}" for length, n in sorted(entry["runs"].items()))
@@ -204,7 +204,7 @@ def continuous_bearing_tie_rows(model: ResolvedModel, rules: UpliftTieRules) -> 
 
 def ridge_plate_screw_rows(model: ResolvedModel, rules: UpliftTieRules) -> list:
     """The screws holding a beveled ridge plate to the wall under it, two per joist bay."""
-    item = hardware_for_role(ROLE_RIDGE_PLATE_SCREW)
+    item = hardware_for_role(ROLE_RIDGE_PLATE_SCREW, plan=model.plan)
     return [hardware_row(
         item, scope="ridge plate", size=run.profile, count=run.count,
         part_number=item.part_number_by_length_in[6.0],
@@ -237,7 +237,7 @@ def lateral_tie_plate_rows(model: ResolvedModel, rules: UpliftTieRules) -> list:
         walls += 1
     if not walls:
         return []
-    item = hardware_for_role(ROLE_LATERAL_TIE_PLATE)
+    item = hardware_for_role(ROLE_LATERAL_TIE_PLATE, plan=model.plan)
     return [hardware_row(
         item, scope="wall on floor band", count=int(sum(by_storey.values())),
         by_storey=dict(sorted(by_storey.items())), length_ft=total_length_m * _M_TO_FT,
@@ -279,7 +279,7 @@ def gable_end_tie_rows(model: ResolvedModel, rules: GableEndTieRules) -> list:
                  f"{rules.anchors_per_gable_truss} per gable-end truss, truss to top plate: "
                  + ", ".join(f"{e.roof_tag} {e.gable_truss} on {e.wall_tag}" for e in group))
         rows.append(hardware_row(
-            hardware_for_role(role), scope="gable end wall",
+            hardware_for_role(role, plan=model.plan), scope="gable end wall",
             count=int(sum(by_storey.values())), by_storey=dict(sorted(by_storey.items())),
             basis=basis))
     return rows

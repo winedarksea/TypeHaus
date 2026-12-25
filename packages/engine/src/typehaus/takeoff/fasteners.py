@@ -37,6 +37,7 @@ from typehaus.resolve.geometry import length, sub
 from typehaus.resolve.model import ResolvedModel
 from typehaus.resolve.model_wall_skin import skin_of
 from typehaus.takeoff.hardware_row import hardware_row
+from typehaus.takeoff.panel_fasteners import girt_pitch_in
 
 # Float slack when a run divides evenly into its spacing (an 18 ft wall at 16 in o.c.).
 _GRID_EPSILON = 1e-9
@@ -184,7 +185,7 @@ def exterior_insulation_screw_rows(model: ResolvedModel,
             return
         required_in = fastening.required_screw_length_in(rules)
         item, length_in, part_number = screw_for_required_length(
-            ROLE_EXTERIOR_INSULATION_SCREW, required_in)
+            ROLE_EXTERIOR_INSULATION_SCREW, required_in, plan=model.plan)
         key = (scope, part_number)
         group: Group = groups.setdefault(key, {
             "item": item, "length_in": length_in, "part_number": part_number,
@@ -312,7 +313,7 @@ def truss_wall_block_screw_rows(model: ResolvedModel,
                         else None)
             clamped_in = (GIRT_STOCK_M + block_m) / M_PER_IN
             item, length_in, part_number, thread_in = _block_screw_choice(
-                authored, required_in, clamped_in)
+                authored, required_in, clamped_in, model.plan)
             group = groups.setdefault((scope, part_number, round(required_in, 3)), {
                 "item": item, "length_in": length_in, "part_number": part_number,
                 "count": 0, "by_storey": Counter(), "required_in": required_in,
@@ -334,7 +335,8 @@ def truss_wall_block_screw_rows(model: ResolvedModel,
     ) for _key, group in sorted(groups.items())]
 
 
-def _block_screw_choice(framing, required_in: float, clamped_in: float) -> tuple:
+def _block_screw_choice(framing, required_in: float, clamped_in: float,
+                        plan=None) -> tuple:
     """The screw this row bills: the one the house AUTHORED, else the derived ladder.
 
     Returns ``(item, length_in, part_number, thread_in)``.
@@ -352,11 +354,10 @@ def _block_screw_choice(framing, required_in: float, clamped_in: float) -> tuple
     apart, and a row billing such a screw is worse than no row.
     """
     from typehaus.hardware.catalog import screw_by_part_number
-
     part = getattr(framing, "standoff_fastener_part", None) if framing is not None else None
     if part is None:
         item, length_in, part_number = screw_for_required_length(
-            ROLE_EXTERIOR_INSULATION_SCREW, required_in)
+            ROLE_EXTERIOR_INSULATION_SCREW, required_in, plan=plan)
         thread_in = item.thread_length_in_by_length_in.get(length_in)
     else:
         item, length_in, thread_in = screw_by_part_number(part)
@@ -436,44 +437,43 @@ def exposed_fastener_cladding_screw_rows(model: ResolvedModel,
 
     Two terms, because they answer to different geometry:
 
-    *Field* — the panel screwed to its supports. One screw per flat between major ribs at
-    every support crossing, which is exactly the rectangular grid
-    :func:`fastener_grid_count` walks: rib pitch across the run, support pitch up the rise.
+    *Field* — one screw per flat between major ribs at every support crossing: the grid
+    :func:`fastener_grid_count` walks, rib pitch across the run, girt pitch up the rise.
 
     *Sidelap* — a stitch line down each panel-to-panel joint, at one joint per panel
     coverage width, spaced along its height. The field grid cannot produce these: a sidelap
     is not a support, so no support crossing lands on it. It bills a different part — a
     self-drilling lap screw, metal to metal — because there is no wood behind a sidelap.
 
-    Openings are not deducted, following the convention of
-    :func:`exterior_insulation_screw_rows`: trim, closures and jamb returns take those
-    screws back, so the gross count is what a crew orders against.
+    Openings are not deducted, as in :func:`exterior_insulation_screw_rows`: trim, closures
+    and jamb returns take those screws back, so a crew orders the gross count.
     """
     rib_pitch_m = rules.rib_pitch_in * M_PER_IN
-    support_pitch_m = rules.support_pitch_in * M_PER_IN
     coverage_m = rules.panel_coverage_in * M_PER_IN
     stitch_pitch_m = rules.sidelap_stitch_pitch_in * M_PER_IN
 
     required_in = rules.panel_thickness_in + rules.support_embedment_in
     item, length_in, part_number = screw_for_required_length(
-        ROLE_EXPOSED_FASTENER_PANEL_SCREW, required_in)
-    stitch = hardware_for_role(ROLE_SIDELAP_STITCH_SCREW)
+        ROLE_EXPOSED_FASTENER_PANEL_SCREW, required_in, plan=model.plan)
+    stitch = hardware_for_role(ROLE_SIDELAP_STITCH_SCREW, plan=model.plan)
 
     field_by_storey: Counter = Counter()
     sidelap_by_storey: Counter = Counter()
+    pitches: set[float] = set()
     for wall in model.walls:
         layer = _exposed_fastener_cladding_layer(model, wall)
+        pitch_in = girt_pitch_in(model, getattr(wall, "assembly", None), rules.support_pitch_in)
         for run_m, rise_m in _fields(model, wall, layer.name) if layer is not None else ():
             if run_m <= 0.0 or rise_m <= 0.0:
                 continue
             field_by_storey[wall.storey] += fastener_grid_count(
-                run_m, rise_m, rib_pitch_m, support_pitch_m)
+                run_m, rise_m, rib_pitch_m, pitch_in * M_PER_IN)
+            pitches.add(pitch_in)
             # Joints, not panels: N panels lap at N-1 joints, and a run one coverage wide has
             # none. A partial last panel still makes a joint, hence ceil.
             joints = max(0, int(math.ceil(run_m / coverage_m - _GRID_EPSILON)) - 1)
             per_joint = int(math.floor(rise_m / stitch_pitch_m + _GRID_EPSILON)) + 1
             sidelap_by_storey[wall.storey] += joints * per_joint
-
     embedment = (f"{rules.panel_thickness_in:g} in panel + "
                  f"{rules.support_embedment_in:g} in support embedment = "
                  f"{required_in:.2f} in required")
@@ -481,8 +481,8 @@ def exposed_fastener_cladding_screw_rows(model: ResolvedModel,
     for scope, by_storey, basis, part, part_no, size in (
         ("exposed-fastener panel field", field_by_storey,
          f"{rules.rib_pitch_in:g} in o.c. flats between major ribs x "
-         f"{rules.support_pitch_in:g} in o.c. supports, openings not deducted "
-         f"({embedment})", item, part_number, f"{length_in:g} in"),
+         f"{' / '.join(f'{p:g}' for p in sorted(pitches))} in o.c. supports, openings not "
+         f"deducted ({embedment})", item, part_number, f"{length_in:g} in"),
         ("exposed-fastener panel sidelap", sidelap_by_storey,
          f"one stitch line per {rules.panel_coverage_in:g} in panel coverage at "
          f"{rules.sidelap_stitch_pitch_in:g} in o.c., metal to metal through the lap",

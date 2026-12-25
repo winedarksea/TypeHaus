@@ -156,7 +156,7 @@ def hard_prisms(model: ResolvedModel, radius_m: float, *, avoid: frozenset[str] 
     # A flight's R311.7.2 headroom and its own structure (``resolve/stair_headroom``, the
     # volume the check grades). Fixed: nobody moves a stair to make room for a duct. Goings
     # are PAIRED here (z band the pair's envelope): every riser was a lattice line, and one
-    # per going took DU-B-ERV-R-SAUNA-SUP over MAX_LATTICE_NODES. The check stays exact.
+    # per going took DU-B-ERV-R-SAUNA-SUP over the lattice node cap. The check stays exact.
     from itertools import groupby
 
     from typehaus.resolve.stair_headroom import headroom_prisms

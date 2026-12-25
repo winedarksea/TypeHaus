@@ -37,7 +37,7 @@ def stair_spacer_screw_rows(model: ResolvedModel) -> list:
         by_host[host.tag] += _studs_crossed(members, host.uid, spacer)
     if not by_host:
         return []
-    item = hardware_for_role(ROLE_STAIR_SPACER_SCREW)
+    item = hardware_for_role(ROLE_STAIR_SPACER_SCREW, plan=model.plan)
     length = min(length for length, thread in item.thread_length_in_by_length_in.items()
                  if length - thread >= stack_in - 1e-6)
     thread = item.thread_length_in_by_length_in[length]

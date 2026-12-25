@@ -15,6 +15,7 @@ from __future__ import annotations
 
 import math
 
+from typehaus.model.backup import BackupStandard
 from typehaus.model.enums import BackupTier
 from typehaus.model.nec import NEC
 from typehaus.resolve.model import ResolvedModel
@@ -30,14 +31,6 @@ from typehaus.takeoff.service_load import load_management_credits as load_manage
 from typehaus.takeoff.service_load import service_load_summary as service_load_summary
 
 _M2_TO_FT2 = 10.7639104167
-
-# One Shelly Pro 4PM switches four circuits; the DIN rail carries one 24V PSU and one UPS
-# regardless of relay count.
-BACKUP_CIRCUITS_PER_RELAY = 4
-# A Pro 4PM channel is rated 16A at 120V — a backup circuit breakered above that, or any
-# 2-pole one, switches through a relay-driven DIN contactor instead (notes line 10:
-# "Smart Relays (Shelly Pro 4PM) and contactors").
-RELAY_CHANNEL_AMPS = 16
 
 def panel_schedule(model: ResolvedModel) -> list[dict[str, object]]:
     """One row per authored circuit: breaker, poles, NEMA, protection, load, consumers."""
@@ -224,25 +217,33 @@ def backup_component_rows(model: ResolvedModel) -> list[dict[str, object]]:
                       + (f", {spaces}-space enclosure" if spaces else "")),
         })
 
-    if surplus:
+    standard = model.plan.standard(BackupStandard)
+    relay = standard.relay if standard else None
+    if standard is None and (surplus or placed["batteries"] or placed["inverters"]):
+        rows.append({
+            "component": "backup switching gear: not stated", "count": 0,
+            "basis": "no BackupStandard: the relay, contactor, power supply and UPS are "
+                     "neither counted nor priced",
+        })
+    if surplus and relay:
         relay_circuits = [c for c in surplus
-                          if c.breaker_amps <= RELAY_CHANNEL_AMPS and c.poles == 1]
+                          if c.breaker_amps <= relay.channel_amps and c.poles == 1]
         contactor_circuits = [c for c in surplus
-                              if c.breaker_amps > RELAY_CHANNEL_AMPS or c.poles == 2]
+                              if c.breaker_amps > relay.channel_amps or c.poles == 2]
         if relay_circuits:
             rows.append({
-                "component": "Shelly Pro 4PM 4-channel DIN relay",
-                "count": math.ceil(len(relay_circuits) / BACKUP_CIRCUITS_PER_RELAY),
+                "component": relay.component,
+                "count": math.ceil(len(relay_circuits) / relay.channels),
                 "basis": (f"{len(relay_circuits)} surplus-tier circuit"
                           f"{'s' if len(relay_circuits) != 1 else ''} "
                           f"({', '.join(c.tag for c in relay_circuits)}) at "
-                          f"{BACKUP_CIRCUITS_PER_RELAY} channels per relay"),
+                          f"{relay.channels} channels per relay"),
             })
         if contactor_circuits:
             rows.append({
-                "component": "DIN contactor (relay-driven)",
+                "component": relay.contactor,
                 "count": len(contactor_circuits),
-                "basis": (f"surplus-tier circuits over the {RELAY_CHANNEL_AMPS}A relay "
+                "basis": (f"surplus-tier circuits over the {relay.channel_amps:g}A relay "
                           f"channel or 2-pole "
                           f"({', '.join(c.tag for c in contactor_circuits)})"),
             })
@@ -250,7 +251,7 @@ def backup_component_rows(model: ResolvedModel) -> list[dict[str, object]]:
         # entirely of contactor circuits still needs the relay that commands them.
         if contactor_circuits and not relay_circuits:
             rows.append({
-                "component": "Shelly Pro 4PM 4-channel DIN relay", "count": 1,
+                "component": relay.component, "count": 1,
                 "basis": "one relay to drive the surplus-tier contactor coils",
             })
 
@@ -263,12 +264,8 @@ def backup_component_rows(model: ResolvedModel) -> list[dict[str, object]]:
                      "transmitter)",
         })
 
-    rows.extend([
-        {"component": "24V DIN-rail power supply", "count": 1,
-         "basis": "one 24V bus for LED backup lighting + PoE"},
-        {"component": "DIN-rail 24V UPS module", "count": 1,
-         "basis": "backup light/network ride-through"},
-    ])
+    rows.extend({"component": supply.component, "count": 1, "basis": supply.basis}
+                for supply in (standard.supplies if standard else ()))
     return rows
 
 

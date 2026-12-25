@@ -11,7 +11,7 @@ from typehaus.resolve.roof_geometry import (
     roof_headroom_areas,
     roof_headroom_region,
 )
-from typehaus.server.space_summary import build_space_summary
+from typehaus.takeoff.space_summary import build_space_summary
 
 SF_PER_M2 = 10.7639
 

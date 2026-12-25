@@ -350,7 +350,7 @@ def load_plan(
         return LoadResult(plan=None, findings=findings, provenance=prov, timings=timings)
 
     t0 = time.perf_counter()
-    # Capture covers only the manifest import — furniture/placeable loaders below build
+    # Capture covers only the manifest import — placeable loader below builds
     # engine-side wrappers whose authorship is the JSON/GLB asset, not a stack frame.
     from typehaus.source.parameter_overrides import activated
 
@@ -368,10 +368,10 @@ def load_plan(
     for tag, loc in captured.items():
         prov.add_generated(tag, loc)
     if plan is not None:
-        from typehaus.source.imported_furniture import load_imported_furniture
         from typehaus.source.placeables import load_project_placeables
 
-        plan = load_imported_furniture(house_dir, plan, findings)
+        # Sheet notes and house-relative assets are read from here.
+        plan = plan.model_copy(update={"source_root": str(house_dir)})
         plan = load_project_placeables(house_dir, plan, findings)
     timings["import"] = (time.perf_counter() - t0) * 1000.0
 

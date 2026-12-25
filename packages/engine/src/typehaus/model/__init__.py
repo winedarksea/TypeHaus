@@ -25,6 +25,7 @@ from typehaus.model.assembly import (
 )
 from typehaus.model.attic_access import AtticAccess
 from typehaus.model.backing import WallBacking
+from typehaus.model.backup import BackupRelay, BackupStandard, BackupSupply
 from typehaus.model.base import Element, HausModel
 from typehaus.model.braced_wall import BracedWallPanel
 from typehaus.model.braces import SlatBrace, StrapBrace
@@ -550,6 +551,7 @@ __all__ = [
     "BoxSupport", "PlateRow", "ConduitRun", "LightRun",
     "RacewayCable",
     "GroundingStandard", "GroundingElectrode", "BondingConductor", "ServiceEntrance",
+    "BackupRelay", "BackupStandard", "BackupSupply",
     "LabelStandard", "LedCable", "LedChannel", "LedController", "LedStandard", "LedStrip",
     "LinesetStandard", "RefrigerantLimits", "VentTerminalLimits",
     "VentLengthRow", "VentPiping", "VentTerminationRule",

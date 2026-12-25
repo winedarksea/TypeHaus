@@ -2,7 +2,7 @@
 
 **The criterion, stated before the optimisation and not after it.** A whole-storey campaign
 over catlin's pipes and ducts has to be possible at all, which means every single target on
-it has to build a lattice that fits inside ``MAX_LATTICE_NODES``. Before the per-level
+it has to build a lattice that fits inside the ``max_lattice_nodes`` cap. Before the per-level
 lattice landed, ``DU-M-ERV-R-KITCH`` — one duct, from the ERV to the kitchen — nominated
 ``287 x 302 x 9 = 780,066`` nodes and the router refused outright; at ``--margin 2``, a
 margin too tight to route in, it still wanted 204,792.
@@ -25,8 +25,9 @@ from __future__ import annotations
 import pytest
 from _helpers import CATLIN
 
+from typehaus.routing.cost import MAX_LATTICE_NODES
 from typehaus.routing.graph import candidate_levels, candidate_lines_at
-from typehaus.routing.space import MAX_LATTICE_NODES, RoutingSpace
+from typehaus.routing.space import RoutingSpace
 
 
 def _lattice_size(space: RoutingSpace, terminals, levels=None) -> int:

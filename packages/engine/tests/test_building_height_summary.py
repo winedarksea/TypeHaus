@@ -7,7 +7,7 @@ from dataclasses import replace
 
 import pytest
 
-from typehaus.server.building_height_summary import build_building_height_summary
+from typehaus.takeoff.building_height_summary import build_building_height_summary
 
 
 def test_catlin_height_summary_uses_site_grade_and_finished_gable_miter(catlin_model):

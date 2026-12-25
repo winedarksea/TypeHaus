@@ -20,6 +20,7 @@ from typehaus.emit.trade_rules import (
     member_types_trade,
     solid_trades,
 )
+from typehaus.emit.trades import TRADES
 
 _WET_SERVICES = frozenset({"water_hot", "water_cold", "drain", "gas"})
 _LINE_SERVICES = frozenset({"power_120", "power_240"})
@@ -60,6 +61,11 @@ def _electrical_trade(row: Mapping[str, Any]) -> str:
 
 
 def _placeable_trade(row: Mapping[str, Any]) -> str | None:
+    if authored := row.get("bid_trade"):
+        if authored not in TRADES:
+            raise ValueError(f"{row.get('type')}: unknown bid_trade {authored!r}; "
+                             f"one of {sorted(TRADES)}")
+        return str(authored)
     domain = str(row.get("domain") or "")
     name = str(row.get("name") or "").lower()
     if domain == "plumbing":

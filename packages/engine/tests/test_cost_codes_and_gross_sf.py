@@ -11,7 +11,7 @@ import pytest
 
 from typehaus.cli.prices import ESTIMATE_PLANS
 from typehaus.emit.trades import TRADES
-from typehaus.server.space_summary import build_space_summary, gross_area_sf
+from typehaus.takeoff.space_summary import build_space_summary, gross_area_sf
 from typehaus.takeoff.cost_codes import KEY_PATTERNS, SECTION_CODES, cost_code
 
 # Spaces that must never be billed as conditioned floor area
@@ -375,3 +375,11 @@ def test_catlin_allowances_split_across_their_trades(catlin_model, catlin_areas)
     assert by_key["finish-wall-tile-material"] == "tile"
     assert by_key["finish-floor-prep-and-self-levelling"] == "flooring"
     assert "earth" not in {t for k, t in by_key.items() if k.startswith("permits-")}
+
+
+def test_a_types_authored_bid_trade_wins_over_its_name() -> None:
+    from typehaus.takeoff.cost_facts import fact_trade
+
+    row = {"domain": "furniture", "name": "Sofa", "type": "T-1"}
+    assert fact_trade("placeables", row) == "furniture"
+    assert fact_trade("placeables", {**row, "bid_trade": "carpentry"}) == "carpentry"

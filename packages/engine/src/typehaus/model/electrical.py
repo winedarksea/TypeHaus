@@ -66,6 +66,10 @@ class Circuit(Element):
     # The service-load summary excludes these: a backfeed breaker is not demand. The
     # 705.12 interconnection check reads exactly this flag to find the source breakers.
     source: bool = False
+    # Which 120.82 term the load lands in. None: read off ``description`` by words, which the
+    # load summary reports. A typed space heater or heat pump on the circuit wins over this.
+    load_class: Literal["ev", "laundry", "small_appliance", "general", "space_heat",
+                        "appliance"] | None = None
     # This position holds a plug-on surge protective device: no load, no source.
     spd: bool = False
     # ``spd`` only: the plug-on's catalog ``ElectricalDeviceType`` (never placed), whose
@@ -128,6 +132,13 @@ class Circuit(Element):
                 and self.continuous_va > self.load_va + 1e-9):
             raise ValueError(f"{self.tag}: continuous_va exceeds load_va")
         return self
+
+    @property
+    def is_ev(self) -> bool:
+        """An EV charging circuit: ``load_class``, else "ev charging" in its description."""
+        if self.load_class is not None:
+            return self.load_class == "ev"
+        return "ev charging" in self.description.lower()
 
 
 register_constructor("Circuit", Circuit)

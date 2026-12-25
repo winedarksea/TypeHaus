@@ -58,7 +58,7 @@ def eave_screw_rows(model: ResolvedModel, rules: ExteriorInsulationFastenerRules
             authored = bands[1].framing if bands is not None else None
             clamped_in = (girt_m + ply_m) / M_PER_IN
             item, length_in, part, _thread = _block_screw_choice(
-                authored, required_in, clamped_in)
+                authored, required_in, clamped_in, model.plan)
             group = girt.setdefault(part, {
                 "item": item, "length_in": length_in, "by_storey": Counter(),
                 "through_in": through_in, "required_in": required_in,

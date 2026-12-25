@@ -90,7 +90,7 @@ def plate_facts(model: ResolvedModel) -> PlateFacts:
     from typehaus.resolve.ground_slabs import slabs_on_grade
 
     config = DEFAULT_HARDWARE_TAKEOFF_CONFIG
-    anchors = [(hardware_for_role(s.role).model, s.point_m, s.z_m, s.axis)
+    anchors = [(hardware_for_role(s.role, plan=model.plan).model, s.point_m, s.z_m, s.axis)
                for s in mudsill_anchor_stations(model, config.sill_plate_anchors,
                                                 config.sill_plate_takeoff_category)]
     return PlateFacts(

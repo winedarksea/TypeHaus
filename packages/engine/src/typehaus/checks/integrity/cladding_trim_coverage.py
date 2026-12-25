@@ -193,8 +193,10 @@ def _roof_edges(ctx):
                 findings.append(failed(COVERAGE, f"{tag} has no catalog roof-edge piece",
                                        (roof.tag,)))
     if runs and not findings:
-        findings.append(passed(COVERAGE, f"{runs} Image II eave, rake and ridge runs "
-                                         "map to catalog pieces"))
+        formed = any(str(r["part"]).startswith("formed-drip-edge") for r in rows)
+        kind = "eave, rake and ridge runs map to trim rows" if formed else \
+            "Image II eave, rake and ridge runs map to catalog pieces"
+        findings.append(passed(COVERAGE, f"{runs} {kind}"))
     return findings
 
 

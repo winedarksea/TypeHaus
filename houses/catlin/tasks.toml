@@ -20,12 +20,30 @@ trades = ["roofing", "siding", "gutters"]
 [crews.carpentry]
 label = "Finish carpentry, stairs and guards"
 trades = ["carpentry", "stairs"]
+note = "Owner-milled stair treads are install only."
 
 [crews.owner]
 label = "Owner — batts, blown fill, low voltage and smart home"
 trades = ["insulation", "low_voltage"]
 self_performed = true
 note = "The electrician sets every box, raceway and LED driver; the owner pulls the cable, terminates and mounts the devices."
+
+# A crew's note prints on its request for quote: what this house means by the scope.
+[crews.masonry]
+trades = ["masonry"]
+note = "The brick veneer and the fireplace wythe."
+
+[crews.flooring]
+trades = ["flooring"]
+note = "Plank is the site-milled oak and the LVP."
+
+[crews.electrical]
+trades = ["electrical"]
+note = "Includes the PV array with its inverter and battery, and the appliance control kits."
+
+[crews.furniture]
+trades = ["furniture"]
+note = "Includes the porch enclosure panels."
 
 # One sub, one mobilisation, three stops — which is exactly what checkpoints are for. The
 # footing inspection sits BETWEEN the first and the second, and before checkpoints existed

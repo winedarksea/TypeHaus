@@ -10,13 +10,7 @@ from pathlib import Path
 
 import typer
 
-from typehaus.cli._shared import (
-    _print_findings,
-    _resolve_house,
-    app,
-    console,
-    house_files,
-)
+from typehaus.cli._shared import _resolve_house, app, console, house_files, load_model
 from typehaus.cli.takeoff_report import (
     _print_basis,
     _print_bid_ladder,
@@ -26,10 +20,10 @@ from typehaus.cli.takeoff_report import (
     _print_provenance,
     _print_run_schedule,
     _print_takeoff_summary,
+    _print_unshown_sections,
     _unpriced_note,
     print_price_gaps,
 )
-from typehaus.findings import Severity
 from typehaus.model.nec import NEC
 from typehaus.resolve.strap_braces import STRAP_CATEGORY
 
@@ -84,8 +78,6 @@ def _takeoff(house: Path | None, as_json: bool, summary: bool, csv: Path | None,
 
     from typehaus.cli.prices import estimate_costs, load_prices
     from typehaus.preferences import load_preferences
-    from typehaus.resolve import resolve
-    from typehaus.source import load_plan
     from typehaus.takeoff import bill_of_materials
     from typehaus.takeoff.labels import LabelIndex
     from typehaus.takeoff.product_labels import product_labels
@@ -94,17 +86,10 @@ def _takeoff(house: Path | None, as_json: bool, summary: bool, csv: Path | None,
     from typehaus.takeoff.tasks import level_index
 
     d = _resolve_house(house)
-    loaded = load_plan(d)
-    if loaded.plan is None:
-        _print_findings(loaded.findings)
-        raise typer.Exit(1)
+    _, model = load_model(d)
     with house_files():
         prices = load_prices(d)
         preferences = load_preferences(d)
-    model, findings = resolve(loaded.plan)
-    if any(finding.severity is Severity.ERROR for finding in findings):
-        _print_findings(findings)
-        raise typer.Exit(1)
     framing = Counter(f"{member.category}:{member.profile}" for member in model.all_members()
                       if member.category != STRAP_CATEGORY)
     bom = bill_of_materials(model, preferences=preferences)
@@ -216,13 +201,13 @@ def _takeoff(house: Path | None, as_json: bool, summary: bool, csv: Path | None,
         # $/sf needs a denominator, and the only honest ones are the space summary's:
         # conditioned area is what the energy code grades, gross is what a builder means
         # by "$/sf". Both come from the model, neither from a constant.
-        from typehaus.server.space_summary import build_space_summary, estimate_areas
+        from typehaus.takeoff.space_summary import build_space_summary, estimate_areas
 
         space_summary = build_space_summary(model)["overall"]
         areas = estimate_areas(model)
         payload["cost_estimate"] = estimate_costs(bom, prices, areas,
-                                                  product_labels(loaded.plan),
-                                                  LabelIndex.from_plan(loaded.plan),
+                                                  product_labels(model.plan),
+                                                  LabelIndex.from_plan(model.plan),
                                                   level_of=level_index(model))
         payload["space_summary"] = space_summary
     if csv is not None:
@@ -489,4 +474,5 @@ def _takeoff(house: Path | None, as_json: bool, summary: bool, csv: Path | None,
                           f"{estimate['grand_total_fmt']}[/bold]")
         print_price_gaps(estimate, console)
         _print_driver_overlaps(estimate, console)
+    _print_unshown_sections(payload, console)
     return payload

@@ -56,8 +56,8 @@ check, never silence it.
 - **Hand-worked numbers** are in `notes/starter_basis.md`, one section per lane: stairs,
   rooms and windows, the truss roof and attic, the dormer, foundation, bracing, ventilation,
   makeup air, ducts, DWV and radon, water, electrical, acoustics, exterior steps and gutters.
-  `notes/p0_reads.md` holds the code and maker reads. `cape_basis.md` is the retired Cape's
-  §3, kept only as an engineering oracle. Re-work a section when you change what it reads.
+  `notes/p0_reads.md` holds the code and maker reads. Re-work a section when you change what
+  it reads.
 
 ## The roof is a supplier's trusses
 

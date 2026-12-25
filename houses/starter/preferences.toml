@@ -6,7 +6,8 @@ jurisdiction = "mn-2020"
 # Aluplast Ideal 4000, double pane, U 0.28 (code limit 0.32). plan/window_types.py sets each
 # type's own number; this is the fallback for a type with none.
 window_u = 0.28
-# Design blower-door target: under N1102.4.1.2's 3.0 and MN's R402.2.8 2.6 (cape_open_reads 2).
+# Design blower-door target: under N1102.4.1.2's 3.0 and MN's R402.2.8 2.6 (1322 leaves R402.4 at
+# 2012 IECC's limit; DOE BECP FAQ).
 ach50 = 2.5
 # LBL height correction for the infiltration divisor N (base x height x shielding). Two
 # storeys, which is a reading of this house's own storey list, not a judgement about it.

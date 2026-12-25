@@ -64,7 +64,7 @@ assert "typehaus.cli._shared" not in sys.modules
 assert "Live model revision" in calculations["files"]["00-cover.md"]
 glb = b"" if ${REPORTS_ONLY ? "True" : "False"} else ENGINE.glb_bytes()
 
-from typehaus.server.space_summary import build_space_summary
+from typehaus.takeoff.space_summary import build_space_summary
 spaces = build_space_summary(ENGINE.model)
 
 json.dumps({

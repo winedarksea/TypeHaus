@@ -245,7 +245,7 @@ def landing_rim_support(ctx: CheckContext) -> list[Finding]:
                 out.append(_end_finding(ctx, stair, rim, end, label, posts))
         for key, member in sorted(hung_members.items()):
             for connection in hung[f"{member.parent_uid}:{key}"]:
-                _role, item, part = hanger_part(connection, specs)
+                _role, item, part = hanger_part(connection, specs, ctx.model.plan)
                 allowable = allowable_for_model(part) or item.allowable
                 demand = _hung_reaction_lb(stair, member, _hung_end(member, connection))
                 capacity = allowable.download_lb if allowable else None

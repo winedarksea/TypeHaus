@@ -41,11 +41,14 @@ MEP_PREFIXES = ("mep.", "integrity.", "structural.member_interference")
 #: a clean one — because an absent finding reads as a pass, and a loop that iterates on the
 #: report is the one reader who cannot recover from that.
 KNOWN_GAPS: tuple[str, ...] = (
-    "mep.run_interference and mep.run_through_stud ARE graded, and this house "
-    "blanket-suppresses both — a trial with suppression on cannot see the open "
-    "campaign's score at all. Run --no-suppress to score against it",
     "a proposal's fittings are counted from turns, never modelled — Phase 5",
 )
+
+
+def _suppression_gap(suppressed: list[str]) -> str:
+    """Name the MEP ids this house's ``[checks] suppress`` hides from a suppressed trial."""
+    return (f"this house suppresses {', '.join(suppressed)} — a trial with suppression on "
+            "cannot see that open score at all. Run --no-suppress to score against it")
 
 
 @dataclass
@@ -155,12 +158,14 @@ def record(directory: Path, *, suppress: bool = True) -> dict:
         # cannot reach another reader; `replace` keeps every other preference intact.
         ctx.preferences = replace(ctx.preferences, suppressed=frozenset())
     report = run_checks(ctx)
+    hidden = sorted(s for s in ctx.preferences.suppressed if s.startswith(MEP_PREFIXES))
     return {
         "house": str(directory),
         "content_hash": loaded.content_hash,
         "engine": engine_version(),
         "profile": getattr(ctx.profile, "name", ""),
         "suppress": suppress,
+        "suppressed_mep": hidden,
         "findings": [_row(f) for f in report.findings],
         "runs": {row["tag"]: {"digest": _digest(row), "row": row}
                  for row in run_schedule(model)},
@@ -232,18 +237,17 @@ def score(directory: Path, baseline: dict, *, checks: str = "mep",
     for tag in sorted(set(old_runs) - set(current["runs"])):
         card.moved_runs.append({"tag": tag, "status": "deleted"})
 
-    card.coverage = _coverage(card, suppress=suppress)
+    card.coverage = _coverage(card, current.get("suppressed_mep", []))
     return card
 
 
-def _coverage(card: Scorecard, *, suppress: bool = True) -> list[str]:
+def _coverage(card: Scorecard, suppressed: list[str]) -> list[str]:
     """What this scorecard cannot see. Stated, because a silent hole reads as a pass.
 
-    The suppression gap is the first line and is dropped under ``--no-suppress`` — it is
-    the one entry that a flag actually closes, and leaving it printed there would teach a
-    reader to ignore the block.
+    ``suppressed`` is empty under ``--no-suppress``, which clears the preference.
     """
-    out = [g for g in KNOWN_GAPS if suppress or "suppress" not in g]
+    out = [_suppression_gap(suppressed)] if suppressed else []
+    out += KNOWN_GAPS
     if card.moved_runs and not (card.new_fail or card.new_unknown or card.new_advisory
                                or card.resolved_fail or card.resolved_unknown
                                or card.resolved_advisory):

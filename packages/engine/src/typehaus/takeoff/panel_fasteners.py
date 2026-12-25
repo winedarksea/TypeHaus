@@ -32,6 +32,24 @@ def panel_screw_count(area_m2: float, coverage_in: float, pitch_in: float) -> in
     return math.ceil(area_m2 / tributary_m2 - 1e-9) if area_m2 > 0 else 0
 
 
+def girt_pitch_in(model: ResolvedModel, assembly_tag: str | None, default: float) -> float:
+    """The o.c. of the horizontal furring or girt the cladding lands on, else ``default``.
+
+    Only a course outboard of the structure counts: a stud wall's own spacing is not a
+    support crossing up the rise.
+    """
+    assembly = model.plan.library.resolve_assembly(assembly_tag) if assembly_tag else None
+    layers = assembly.layers if assembly else ()
+    for layer in reversed(layers):
+        if layer.function is LayerFunction.STRUCTURE:
+            break
+        framing = layer.framing
+        if (layer.function is LayerFunction.FURRING and framing and framing.spacing
+                and framing.direction != "vertical"):
+            return round(float(framing.spacing.inches), 3)
+    return default
+
+
 def _counted_material(model: ResolvedModel, material_ref: str):
     """The cladding material, if it bills its concealed screws; refuses a half-authored one."""
     material = model.plan.library.material(material_ref)

@@ -147,7 +147,8 @@ def _bearing_tie_joints(model, config: HardwareTakeoffConfig, grid_m: float) -> 
     for connection in bearing_connections(model, config.uplift):
         exposure = EXPOSURE_TREATED if connection.support_treated else EXPOSURE_DRY
         item = (hardware_by_model(connection.sill_tie) if connection.sill_tie
-                else hardware_for_role(connection.tie_role, exposure=exposure))
+                else hardware_for_role(connection.tie_role, exposure=exposure,
+                                       plan=model.plan))
         for i in range(connection.sill_ties if connection.sill_tie else ties):
             # A pack's second sill tie is on its other outer face: its own joint and marker.
             member_key = connection.member_key
@@ -188,7 +189,7 @@ def _continuous_tie_joints(model, config: HardwareTakeoffConfig,
     its own, so there is nothing here to ask with yet, and an invented answer would be worse
     than a stated assumption.
     """
-    item = hardware_for_role(ROLE_HURRICANE_TIE, exposure=EXPOSURE_DRY)
+    item = hardware_for_role(ROLE_HURRICANE_TIE, exposure=EXPOSURE_DRY, plan=model.plan)
     out: list[Joint] = []
     for run in continuous_bearing_members(model, config.uplift):
         axis = axis_of(run.p0, run.p1)
@@ -222,7 +223,7 @@ def _gable_tie_joints(model, config: HardwareTakeoffConfig, grid_m: float) -> li
     """
     out: list[Joint] = []
     for end in gable_end_ties(model, config.gable_end_ties):
-        item = hardware_for_role(end.role)
+        item = hardware_for_role(end.role, plan=model.plan)
         # ``station_z_m``, never the scalar ``end.z_m``: a gable wall RAKES, and its
         # ``z1_m`` is the bounding prism's ridge height rather than the plate the tie is
         # nailed to. Zipped strict — the two tuples are built together and a length
@@ -242,7 +243,7 @@ def _hanger_joints(model, config: HardwareTakeoffConfig, grid_m: float) -> list[
     specs = hanger_specs(model)
     out: list[Joint] = []
     for connection in hung_connections(model, config.hanger_detection):
-        role, _item, part = hanger_part(connection, specs)
+        role, _item, part = hanger_part(connection, specs, model.plan)
         out.append(_joint(
             role, part, storeys.get(connection.carrier_tag, ""),
             connection.point_m, connection.carrier_soffit_m, connection.axis,
@@ -258,7 +259,7 @@ def _ridge_strap_joints(model, config: HardwareTakeoffConfig, grid_m: float) -> 
     storeys = _carrier_storeys(model)
     out: list[Joint] = []
     for straps in ridge_strap_pairs(model, config.hanger_detection):
-        item = hardware_for_role(straps.role)
+        item = hardware_for_role(straps.role, plan=model.plan)
         storey = storeys.get(straps.carrier_tag, "")
         for station_m in straps.stations_m:
             out.append(_joint(
@@ -271,16 +272,17 @@ def _ridge_strap_joints(model, config: HardwareTakeoffConfig, grid_m: float) -> 
 
 def _sill_joints(model, config: HardwareTakeoffConfig, grid_m: float) -> list[Joint]:
     rules, category = config.sill_plate_anchors, config.sill_plate_takeoff_category
-    ltp = hardware_for_role(ROLE_LATERAL_TIE_PLATE)
+    ltp = hardware_for_role(ROLE_LATERAL_TIE_PLATE, plan=model.plan)
     out: list[Joint] = []
     # Every return shares one tag, so at a 6" grid the two plates' anchors at a corner were
     # one key and one marker; a placed anchor needs no float-hair tolerance.
     for station in mudsill_anchor_stations(model, rules, category):
-        out.append(_joint(station.role, hardware_for_role(station.role).model, station.storey,
+        part = hardware_for_role(station.role, plan=model.plan).model
+        out.append(_joint(station.role, part, station.storey,
                           station.point_m, station.z_m, station.axis, embedded=True,
                           members=(station.run_tag,), anchor_tag=station.run_tag,
                           grid_m=min(grid_m, M_PER_IN)))
-    pin = hardware_for_role(ROLE_SLAB_PLATE_PIN)
+    pin = hardware_for_role(ROLE_SLAB_PLATE_PIN, plan=model.plan)
     for station in partition_pin_stations(model, rules, category):
         out.append(_joint(ROLE_SLAB_PLATE_PIN, pin.model, station.storey, station.point_m,
                           station.z_m, station.axis, embedded=False,
@@ -316,14 +318,14 @@ def _post_joints(model, config: HardwareTakeoffConfig, grid_m: float) -> list[Jo
                           embedded=bears_on_concrete(model, post),
                           members=(post.tag, post.supported_by or ""),
                           anchor_tag=post.tag, grid_m=grid_m))
-    anchor = hardware_for_role(ROLE_POST_BASE_ANCHOR)
+    anchor = hardware_for_role(ROLE_POST_BASE_ANCHOR, plan=model.plan)
     for storey, post in post_base_anchor_joints(model, config.uplift):
         point, axis = _post_point(model, post)
         out.append(_joint(ROLE_POST_BASE_ANCHOR, anchor.model, storey, point,
                           _pour_top_z(model, post), axis, embedded=True,
                           members=(post.tag, post.supported_by or ""),
                           anchor_tag=post.tag, grid_m=grid_m))
-    strap = hardware_for_role(ROLE_BEAM_HOLD_DOWN)
+    strap = hardware_for_role(ROLE_BEAM_HOLD_DOWN, plan=model.plan)
     per_joint = config.uplift.straps_per_post_beam_joint
     for storey, beam, post in post_beam_strap_joints(model, config.uplift):
         point, axis = _post_point(model, post)

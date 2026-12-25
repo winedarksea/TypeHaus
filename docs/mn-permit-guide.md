@@ -78,7 +78,7 @@ The verifier requires imported walls, roofs, spaces, storeys, and Blender geomet
 not replace a professional's visual review of the drawing set.
 
 The handoff bundle contains the permit PDF, per-plan DXFs, `model.json`, project brief, and
-decision log. Core IFC is included when the optional `ifcopenshell` dependency is installed.
+the house's `decisions.md` when it has one. Core IFC is included when the optional `ifcopenshell` dependency is installed.
 
 Furniture meshes remain house-local. For a `.glb`, `.gltf`, or `.dae` download, use
 `haus import furniture <mesh> <house> --analyze`, then `--confirm --tag <tag> --name <name>`.

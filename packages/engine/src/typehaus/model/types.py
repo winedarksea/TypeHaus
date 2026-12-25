@@ -465,6 +465,9 @@ class FurnitureType(HausModel):
     footprint: tuple[Length, Length]  # (width, depth)
     height: Length
     storage: bool = False
+    # The trade that bids it (``emit/trades``), e.g. "furniture" for a loose piece or
+    # "carpentry" for casework. None: read off the product's name and tag.
+    bid_trade: str | None = None
     # A framed access panel: its opening is how concealed gear is reached
     # (``electrical.led_gear_access``).
     access_opening: bool = False

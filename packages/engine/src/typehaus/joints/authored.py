@@ -99,7 +99,7 @@ def hanger_specs(model: ResolvedModel) -> dict[tuple[str, str], str]:
     return specs
 
 
-def hanger_part(connection, specs: dict[tuple[str, str], str]):
+def hanger_part(connection, specs: dict[tuple[str, str], str], plan=None):
     """``(role, catalog item, part number)`` for one hung end.
 
     An authored spec for its (carrier, floor) wins and bills under its own catalog role.
@@ -118,6 +118,7 @@ def hanger_part(connection, specs: dict[tuple[str, str], str]):
         ROLE_STAIR_STRINGER_CONNECTOR,
         hardware_by_model,
         hardware_for_role,
+        role_items,
         sized_hanger_model,
         structural_hardware_catalog,
     )
@@ -133,48 +134,64 @@ def hanger_part(connection, specs: dict[tuple[str, str], str]):
         return item.role, item, item.model if swapped else authored
     if connection.carrier_category == "column":
         # A post face is no wider than the hanger's flanges: the concealed-flange part.
-        item, part = _sized_in_role(ROLE_CONCEALED_FLANGE_HANGER, connection.member_profile)
+        item, part = _sized_in_role(ROLE_CONCEALED_FLANGE_HANGER, connection.member_profile,
+                                    plan=plan)
         return ROLE_CONCEALED_FLANGE_HANGER, item, part
     if connection.member_category == "stringer":
-        item = hardware_for_role(ROLE_STAIR_STRINGER_CONNECTOR)
+        item = hardware_for_role(ROLE_STAIR_STRINGER_CONNECTOR, plan=plan)
         return ROLE_STAIR_STRINGER_CONNECTOR, item, item.model
     if connection.sloped:
-        item, part = _sized_in_role(ROLE_SLOPED_JOIST_HANGER, connection.member_profile, "LSSR")
+        item, part = _sized_in_role(ROLE_SLOPED_JOIST_HANGER, connection.member_profile, "LSSR",
+                                    plan=plan)
         return ROLE_SLOPED_JOIST_HANGER, item, part
     exposure = EXPOSURE_TREATED if connection.carrier_treated else EXPOSURE_DRY
     # A multi-ply LVL (a floor-opening header) takes the part catalogued for its profile.
-    scl = next((item for item in structural_hardware_catalog()
-                if item.role == ROLE_SCL_FACE_MOUNT_HANGER
-                and connection.member_profile in item.fits_nominal
-                and item.exposure in (None, exposure)), None)
+    def serves(item):
+        return (connection.member_profile in item.fits_nominal
+                and item.exposure in (None, exposure))
+
+    scl = next((i for i in role_items(ROLE_SCL_FACE_MOUNT_HANGER, plan) if serves(i)), None)
+    if scl is None and any(serves(i) for i in structural_hardware_catalog()
+                           if i.role == ROLE_SCL_FACE_MOUNT_HANGER):
+        _refuse_pick(ROLE_SCL_FACE_MOUNT_HANGER, connection.member_profile)
     if scl is not None:
         return ROLE_SCL_FACE_MOUNT_HANGER, scl, scl.model
     # An I-joist or open-web truss end takes its own family, never the sawn-lumber LUS: the
     # row catalogued for its series and depth, else the bare family (no flange invented).
     shape = cross_section(connection.member_profile.split(":")[0]).shape
     if shape == "i_joist":
-        item, part = _sized_in_role(ROLE_IJOIST_FACE_MOUNT_HANGER, connection.member_profile)
+        item, part = _sized_in_role(ROLE_IJOIST_FACE_MOUNT_HANGER, connection.member_profile,
+                                    plan=plan)
         return ROLE_IJOIST_FACE_MOUNT_HANGER, item, part
     if shape == "floor_truss":
-        item = hardware_for_role(ROLE_FLOOR_TRUSS_HANGER)
+        item = hardware_for_role(ROLE_FLOOR_TRUSS_HANGER, plan=plan)
         return ROLE_FLOOR_TRUSS_HANGER, item, item.model
-    item = hardware_for_role(ROLE_FACE_MOUNT_JOIST_HANGER, exposure=exposure)
+    item = hardware_for_role(ROLE_FACE_MOUNT_JOIST_HANGER, exposure=exposure, plan=plan)
     return (ROLE_FACE_MOUNT_JOIST_HANGER, item,
             sized_hanger_model(item, connection.member_profile))
 
 
-def _sized_in_role(role: str, profile: str, family: str | None = None):
+def _sized_in_role(role: str, profile: str, family: str | None = None, *, plan=None):
     """``(item, part)``: the ``role`` row whose ``fits_nominal`` names this member (series
     and depth), else the role's unsized record under its family name — never a guess."""
-    from typehaus.hardware.catalog import structural_hardware_catalog
+    from typehaus.hardware.catalog import role_items, structural_hardware_catalog
 
     nominal = profile.split(":")[0].strip()
-    items = [item for item in structural_hardware_catalog() if item.role == role]
+    items = role_items(role, plan)
     sized = next((item for item in items if nominal in item.fits_nominal), None)
     if sized is not None:
         return sized, sized.model
-    generic = next((item for item in items if not item.fits_nominal), items[0])
+    every = [item for item in structural_hardware_catalog() if item.role == role]
+    generic = next((item for item in items if not item.fits_nominal), None)
+    if len(items) < len(every) and generic is None:
+        _refuse_pick(role, profile)
+    generic = generic or items[0]
     return generic, family or generic.model
+
+
+def _refuse_pick(role: str, profile: str) -> None:
+    raise LookupError(f"hardware_roles[{role!r}] picks no item that fits {profile}; add one "
+                      "to the pick or remove the role")
 
 
 def authored_hanger_item(authored: str, profile: str):

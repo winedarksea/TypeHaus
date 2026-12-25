@@ -261,6 +261,14 @@ def test_catlin_panel_schedule_is_derived(catlin_model):
     components = {row["component"]: row["count"] for row in backup_component_rows(catlin_model)}
     assert components["Shelly Pro 4PM 4-channel DIN relay"] == 1
     assert components["DIN contactor (relay-driven)"] == 1
+    assert components["DIN-rail 24V UPS module"] == 1
+    # A house that states no BackupStandard is billed no relay, supply or UPS.
+    with pytest.MonkeyPatch.context() as patch:
+        patch.setattr(type(catlin_model.plan), "standard", lambda self, cls: None)
+        unstated = {row["component"] for row in backup_component_rows(catlin_model)}
+    assert not unstated & {"Shelly Pro 4PM 4-channel DIN relay", "DIN contactor (relay-driven)",
+                           "24V DIN-rail power supply", "DIN-rail 24V UPS module"}
+    assert "backup switching gear: not stated" in unstated
     # The source circuit is a source, and the schedule says so rather than leaving a reader
     # to infer it from a zero.
     assert rows["CKT-ESS-GRID"]["source"] and not rows["CKT-ESS-GRID"]["backup"]
@@ -1144,3 +1152,15 @@ def test_an_unstated_load_says_so_beside_every_total():
     items = [row[1] for row in panel_tables(model)[-1].rows]
     assert items[0].startswith("Panel A: circuits are scheduled, but no panel is shown")
     assert not any("the main breaker and the feeder size are not stated" in i for i in items)
+
+
+def test_an_authored_load_class_wins_over_the_description():
+    """A dryer described with its laundry room would drop into the laundry allowance."""
+    from typehaus.model import Circuit
+    from typehaus.takeoff.service_load import _bucket, _classed_by_words
+
+    dryer = Circuit(uid="CKTDRYERXX", tag="CKT-DRYER", panel_ref="ED-PANEL", breaker_amps=30,
+                    poles=2, load_va=5000, description="Electric dryer, laundry room")
+    assert _bucket(None, dryer, []) == "laundry" and _classed_by_words(dryer, [])
+    stated = dryer.model_copy(update={"load_class": "appliance"})
+    assert _bucket(None, stated, []) == "appliance" and not _classed_by_words(stated, [])

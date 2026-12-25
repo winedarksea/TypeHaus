@@ -80,6 +80,9 @@ class PackageInputs:
     #: then says the gate was not evaluated rather than implying it opened.
     checklist: object = None
     notes_dir: str = "notes/"
+    #: File names in the house's ``notes/``; a cited note outside it is named as an engine
+    #: verification. ``None``: not looked, so every citation prints as a note.
+    house_notes: frozenset[str] | None = None
     model_revision: str = ""
     records: tuple[EngineeringRecord, ...] = field(default_factory=tuple)
     #: The ``JurisdictionProfile`` (code and loads editions, seismic category) and the house's
@@ -111,7 +114,10 @@ def calc_package(inputs: PackageInputs, *, only: str | None = None) -> dict[str,
         "03-open-items.md": open_items_page(inputs),
         "04-assumptions.md": _assumptions(inputs),
         "05-scope-of-review.md": scope_page(inputs),
-        CONVENTIONS_FILE: render_conventions(house=inputs.house),
+        CONVENTIONS_FILE: render_conventions(
+            house=inputs.house,
+            engine_verified=any(not o.shipped(inputs.house_notes)
+                                for r in inputs.records for o in r.oracle)),
     }
     kept = [record for record in inputs.records
             if only is None or record.item_id == only]
@@ -125,12 +131,14 @@ def calc_package(inputs: PackageInputs, *, only: str | None = None) -> dict[str,
     for kind, records in families(kept).items():
         files[f"calcs/{family_filename(kind)}"] = render_family(
             kind, records, inputs.register, generated=inputs.generated,
-            house=inputs.house, design_method=design_method(kind, records))
+            house=inputs.house, design_method=design_method(kind, records),
+            house_notes=inputs.house_notes)
         files[appendix_filename(kind)] = render_appendix(
             kind, records, house=inputs.house)
     for record in kept:
         files[f"appendix/{sheet_filename(record.item_id)}"] = render_sheet(
-            record, inputs.register, generated=inputs.generated, house=inputs.house)
+            record, inputs.register, generated=inputs.generated, house=inputs.house,
+            house_notes=inputs.house_notes)
     return dict(sorted(files.items()))
 
 
