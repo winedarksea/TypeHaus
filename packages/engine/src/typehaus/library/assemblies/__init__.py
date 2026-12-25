@@ -28,7 +28,6 @@ from typehaus.library.assemblies.exterior_vinyl import (
 )
 from typehaus.library.assemblies.floors_roofs import (
     HOUSE_ROOF,
-    STARTER_FLOOR,
 )
 from typehaus.library.assemblies.foundation import (
     FOOTING_CAPILLARY_COAT,
@@ -102,61 +101,9 @@ from typehaus.library.assemblies.structural import (
 )
 from typehaus.model import Assembly
 
-# Assemblies whose R-value / card should render for M1 acceptance.
-ALL_ASSEMBLIES: tuple[Assembly, ...] = (
-    HOUSE_WALL_2X4_WITH_CI,
-    HOUSE_WALL_2X6_WITH_ZIPR,
-    HOUSE_WALL_2X6_ZIPR_VENEER_BACKING,
-    BRICK_VENEER_4,
-    HOUSE_WALL_2X6_ZIP_VINYL,
-    HOUSE_WALL_2X6_ISS_VINYL,
-    HOUSE_WALL_2X6_OSB_WRAP_VINYL,
-    HOUSE_WALL_2X4_CI_VINYL,
-    GARAGE_ICF,
-    FOUNDATION_WALL_8_INT,
-    FOUNDATION_WALL_12_INT,
-    FOUNDATION_WALL_CMU_8,
-    FOUNDATION_WALL_8_XPS4,
-    FOUNDATION_WALL_8_WP_DIMPLE_POLYISO,
-    FOOTING_CAPILLARY_COAT,
-    SLAB_4_POLY10_STONE4,
-    SLAB_4_XPS2_POLY10_STONE4,
-    FOUNDATION_WALL_12_XPS4,
-    HOUSE_ROOF,
-    CAPE_ROOF_2X12_VENTED,
-    CAPE_ATTIC_FLOOR,
-    HOUSE_ROOF_TRUSS_VENTED,
-    DORMER_ROOF_2X6_COLD,
-    DORMER_WALL_2X4_ZIP_VINYL,
-    INT_2X4_PARTITION,
-    INT_2X4_RC,
-    INT_2X4_RC_DOUBLE_GWB,
-    INT_2X4_STAGGERED_DOUBLE_GWB,
-    INT_2X4_STAGGERED_GWB,
-    INT_2X4_DOUBLE_STUD_MINERAL_WOOL,
-    INT_2X6_PLUMBING,
-    INT_2X6_STAGGERED_PLUMBING,
-    GLAZED_WALL_MULTIWALL_16MM,
-    INT_2X6_BRG,
-    INT_2X6_BRG_RC,
-    INT_2X6_BRG_PLUMBING,
-    INT_2X6_PLUMBING_BATT,
-    INT_2X8_PLUMBING,
-    INT_ESS_CLOSET_STEEL,
-    INT_ESS_CLOSET_STEEL_6,
-    BEAM_GLULAM_TREATED,
-    BEAM_GLULAM_TREATED_DF,
-    BEAM_KDAT,
-    BEAM_LVL,
-    FOOTING_STONE_20,
-    FOOTING_STRIP,
-    FROST_WING_XPS_1IN,
-    FROST_WING_XPS_2IN,
-    POST_DFL_NO2,
-    POST_KDAT,
-    RETAINING_BLOCK_12,
-    *HALF_PARTITIONS,
-)
+# Every assembly imported above, once each: the R-value / card acceptance reads it.
+ALL_ASSEMBLIES: tuple[Assembly, ...] = tuple({a.tag: a for a in (
+    *globals().values(), *GARAGE_ASSEMBLIES, *HALF_PARTITIONS) if isinstance(a, Assembly)}.values())
 
 __all__ = [
     "INT_2X4_PARTITION_HALF",
@@ -218,7 +165,6 @@ __all__ = [
     "GARAGE_ROOF_TRUSS",
     "GARAGE_SEPARATION_GWB_HALF",
     "GARAGE_SLAB_4_STONE4",
-    "STARTER_FLOOR",
     "FOUNDATION_WALL_8_INT",
     "FOUNDATION_WALL_8_XPS4",
     "FOUNDATION_WALL_8_WP_DIMPLE_POLYISO",
