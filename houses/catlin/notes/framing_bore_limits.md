@@ -731,7 +731,7 @@ placeholder 3 1/2" is gone), and each plumbing end is 4 1/2" deeper:
   48.5", 409.5"), the shelf narrowed to 15 1/2". The arm runs 10 1/2" west in the 400"..412.9"
   bay to a tee at x=38" (0.25" under the weir), the vent rises in the chase wall, and the drop
   goes through `FO-S-BATH1-TUB-DRAIN` into RM-M-MECH's ceiling. Nothing bores the header, so
-  `VERSA_LAM_HEADER_HOLES` is attached (`framing_charts.with_header_holes`) and reads N/A.
+  `VERSA_LAM_HEADER_HOLES` is attached (`framing_charts.OPENING_DATA`) and reads N/A.
   Flipping the tub east was studied first and refused: the drain can drop only over RM-M-MECH
   (x < 6'), the vent would rise at the east end, and in the band the weir is 1.53" short of any
   tie (`haus route`).

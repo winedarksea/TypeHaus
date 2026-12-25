@@ -1143,10 +1143,9 @@ ROOMS = [
     # (16'-4", 7'-0"; `drain_dishes`, decision #148). No shower since 2026-11-25 (it is the
     # bath's), so no tile either. `integrity.concrete_finish_needs_concrete_deck` is satisfied
     # by SL-B-FLOOR. Still BATHROOM occupancy while it has a floor drain.
-    # Ceiling: the same shiplap-over-foil-polyiso liner as the walls (assemblies.py's
-    # `_SAUNA_LINER`), restated rather than imported — the editable dialect cannot import
-    # a sibling plan module. Keep the two in step by hand. The ceiling's boards are ASPEN
-    # (`catlin-sauna-ceiling-shiplap`, 2026-10-18; willow from 2026-10-16).
+    # Ceiling: its own stack, over the same furring and foil-polyiso as the walls' liner
+    # (assemblies.py's `_SAUNA_LINER`): aspen boards (`catlin-sauna-ceiling-shiplap`,
+    # 2026-10-18; willow from 2026-10-16), no wall-height limit, a service cavity above.
     Room(uid="CBR403AAAA", tag="RM-B-SAUNA", seed=pt(ft(11), ft(5)),
          occupancy=Occupancy.BATHROOM, humidity_class=HumidityClass.WET,
          floor_finish="sealed-concrete",

@@ -7,7 +7,7 @@ from typing import Literal
 from typehaus.model.base import Element, HausModel
 from typehaus.model.column_top import ColumnTop
 from typehaus.model.drain_column import DrainColumn
-from typehaus.model.elements import Wall
+from typehaus.model.elements import PlanSide, Wall
 from typehaus.model.enums import ConnectorKind, RailingKind
 from typehaus.model.rebar import ReinforcementSpec
 from typehaus.model.refs import FaceRef, HeadConnector, InServiceMoisture, PublishedSpan
@@ -101,6 +101,11 @@ class FoundationWall(Wall):
     # one with a slab bearing against its inside face. Left None it is derived — see
     # checks/structural/foundation.py.
     unbalanced_fill: Length | None = None
+    #: The side the retained soil stands on, as a plan word (project north): where an
+    #: off-centre footing's heel is. None takes the outdoor side of the closed wall loop the
+    #: wall is part of; a straight or L-shaped yard wall has no loop and states it here. The
+    #: assembly's own faces do not read it.
+    retained_side: PlanSide | None = None
     # An engineer's design for this wall, verbatim. Same escape hatch as Door.header_spec:
     # an authored spec IS the design, so the prescriptive table stops applying and the check
     # reports PASS citing it rather than FAIL demanding what is already in hand.
@@ -250,8 +255,8 @@ class Footing(Element):
     #:
     #: The frame is geometric and deliberately not structural: it says which way, not which
     #: side is the toe. ``engineering/retaining_basis._geometry`` resolves toe from heel with
-    #: ``resolve/orientation.wall_outward_sign``, and refuses (INCOMPLETE) rather than guess
-    #: where an offset is authored and the storey's winding is unrecoverable.
+    #: ``FoundationWall.retained_side``, else the storey's winding, and refuses (INCOMPLETE)
+    #: rather than guess where an offset is authored and neither answers.
     offset: Length | None = None
     #: How far the strip runs on past its wall's ``start_node`` / ``end_node``, along the
     #: axis (negative trims). For a bearing point beyond the host's own run — a jamb pack at
@@ -726,14 +731,15 @@ class Dowel(Element):
     #: side of it and no check anywhere that grades a thermal break for continuity.
     foam_length: Length | None = None
     foam_psi: float = 40.0  # XPS compressive rating
-    #: XPS compressive modulus, psi, off the board's datasheet. None -> the thermal-movement
-    #: row of ``thermal_break_transfer`` is INCOMPLETE naming it.
+    #: XPS compressive modulus, psi, off the board's datasheet. This and the bar's values
+    #: below are a record for the engineer: no check grades a doweled joint
+    #: (``thermal_break_transfer`` reads an ``IsolationBoard``).
     foam_modulus_psi: float | None = None
     #: The board's datasheet, named — the rating and modulus come off it.
     foam_source: str | None = None
     #: The GFRP bar's published values, per bar at ``diameter`` (ASTM D7957 datasheet):
     #: transverse shear (ASTM D7617) and guaranteed tensile load, lb, and tensile modulus,
-    #: psi. ``bar_source`` names the document. None -> the dowel reserve is INCOMPLETE.
+    #: psi. ``bar_source`` names the document.
     bar_shear_lb: float | None = None
     bar_tensile_lb: float | None = None
     bar_modulus_psi: float | None = None
@@ -887,7 +893,6 @@ class PlateTie(Element):
     gauge: float = 0.054  # sheet thickness, inches — 16 ga is R602.6.1's floor
     width: Length = inch(1.5)
     lap: Length = inch(6)  # past the opening, each way
-    nails_each_side: int = 8  # 10d
 
 
 @register_element
@@ -980,9 +985,6 @@ class Wedge(Element):
     ``position`` — the **thick** end, ``rise`` deep — and feathers to nothing at the far end
     along ``axis``/``direction``. A pair back to back on one member therefore makes a crown,
     which is exactly how a flat roof is given its fall.
-
-    ``bears_on`` names the members the wedge is nailed to, for the same reason
-    ``Beam.bearing_refs`` does: the take-off and the details need to know what carries it.
     """
 
     position: Point2D  # the thick (crown) end, in plan
@@ -992,7 +994,6 @@ class Wedge(Element):
     axis: str = "x"  # "x" | "y": the plan direction the taper runs
     direction: int = 1  # +1 / -1 sense along ``axis``
     member: str = "2x4"  # the stock the taper is ripped from
-    bears_on: tuple[str, ...] = ()  # member tags the wedge is fastened to
     assembly: str | None = None  # optional finish assembly, same contract as Post.assembly
 
 
@@ -1110,10 +1111,6 @@ class GlazingPanel(Element):
     plane: Literal["horizontal", "vertical"] = "horizontal"
     base_elevation: Length | None = None  # vertical panels; required when plane="vertical"
     assembly: str | None = None
-    # Applied film — UV, solar-control, or bird-safety patterning. Recorded rather than
-    # modeled: it is 2 mil of surface treatment, not a layer with a thermal or dimensional
-    # consequence, but it is a line on the order and a note on the drawing.
-    film: str | None = None
     # Safety glazing. A breezeway enclosure and a canopy are both R308.4 hazardous
     # locations by construction — a free-standing sheet at walking height is the case the
     # section was written for — so this is the one place the flag is nearly always true.

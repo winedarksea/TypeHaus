@@ -20,45 +20,16 @@ def _bounds(
 
 
 def _emitted_parts_bounds(model: ResolvedModel, item, hosted_countertops, base_z_m: float):
-    """Bounds of a furniture or fixture the emitter draws from generated parts, else None."""
-    from typehaus.emit.ifc.placeable_parts import draws_ifc_parts, fixture_parts
-    from typehaus.model.placeable_symbols import model_parts
-    from typehaus.model.placeable_symbols._frame import is_counter_part
-    from typehaus.model.symbol_lookup import model_symbol_for
+    """Bounds of a placeable the emitter draws from its type's parts, else None."""
+    from typehaus.emit.ifc.placeable_parts import ifc_parts
 
-    furniture = next((t for t in model.plan.library.furniture_types if t.tag == item.type_ref),
-                     None)
-    if furniture is not None and getattr(furniture, "curtain_track", None) is not None:
-        from typehaus.model.placeable_symbols._curtain_track import curtain_track_type_geometry
-
-        return _parts_bounds(curtain_track_type_geometry(furniture)[1], item.position,
-                             item.rotation_degrees, base_z_m)
-    if (furniture is not None and getattr(furniture, "built_in_bench", None) is None
-            and draws_ifc_parts(furniture)):
-        # Hosted countertops drop their counter-coloured parts (emit/ifc/architectural).
-        parts = [part for part in model_parts(
-            model_symbol_for(furniture), *(d.meters for d in furniture.footprint),
-            furniture.height.meters)
-            if item.tag not in hosted_countertops or not is_counter_part(part)]
-        return _parts_bounds(parts, item.position, item.rotation_degrees, base_z_m)
-    # Equipment with a model symbol is drawn from its parts (emit/ifc/mep._emit_equipment).
-    equipment = (next((t for t in model.plan.library.equipment_types if t.tag == item.type_ref),
-                      None) if item.kind == "Equipment" else None)
-    symbol = getattr(getattr(equipment, "model_representation", None), "symbol", None)
-    if symbol:
-        parts = model_parts(symbol, equipment.footprint[0].meters,
-                            equipment.footprint[1].meters, equipment.height.meters,
-                            air_handler_installation=equipment.air_handler_installation,
-                            ports=equipment.ports)
-        return _parts_bounds(parts, item.position, item.rotation_degrees, base_z_m)
-    fixture = next((t for t in (*model.plan.library.fixture_types,
-                                *model.plan.library.appliance_types)
-                    if t.tag == item.type_ref), None)
-    parts = (fixture_parts(fixture, item.tag, hosted_countertops)
-             if fixture is not None else None)
-    if parts is not None:
-        return _parts_bounds(parts, item.position, item.rotation_degrees, base_z_m)
-    return None
+    library = model.plan.library
+    product = next((t for t in (
+        *library.furniture_types, *(library.equipment_types if item.kind == "Equipment" else ()),
+        *library.fixture_types, *library.appliance_types) if t.tag == item.type_ref), None)
+    parts = ifc_parts(product, slab_hosted=item.tag in hosted_countertops)
+    return (None if parts is None
+            else _parts_bounds(parts, item.position, item.rotation_degrees, base_z_m))
 
 
 def _parts_bounds(parts, position, rotation_degrees: float, base_z_m: float, *, frame=None):

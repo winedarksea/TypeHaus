@@ -72,21 +72,13 @@ def _axis_ft(ctx: EngineeringContext, tag: str) -> tuple[tuple[float, float],
 def _outward_sign(ctx: EngineeringContext, wall) -> float | None:
     """+1 or -1 in the ``normal(start->end)`` frame, toward the retained soil.
 
-    ``None`` where the storey's winding is unrecoverable — refused rather than defaulted,
-    for the reason ``retaining_basis._heelward_offset`` gives: the fallback sign is a real
-    value a real structure can also have, so taking it would read the *court* as the
-    retained side on exactly the input where being wrong inverts the answer.
+    ``None`` where nothing says which side that is: guessed, it could read the *court* as
+    the retained side.
     """
-    from typehaus.resolve.orientation import resolve_storey_windings, wall_outward_sign
+    from typehaus.resolve.orientation import retained_side_sign
 
     resolved = next((w for w in ctx.model.walls if w.tag == wall.tag), None)
-    if resolved is None:
-        return None
-    windings = resolve_storey_windings(ctx.plan, resolved.storey)
-    key = windings.component_key_for_wall(wall)
-    if not windings.outer_loop_area_by_component_key.get(key):
-        return None
-    return wall_outward_sign(ctx.plan, wall, resolved.storey, windings.sign_for_wall(wall))
+    return None if resolved is None else retained_side_sign(ctx.plan, wall, resolved.storey)
 
 
 def ordinary_retained_height_ft(ctx: EngineeringContext) -> tuple[float | None, str]:

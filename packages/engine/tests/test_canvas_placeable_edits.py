@@ -225,13 +225,29 @@ def test_hosted_rotation_reaches_resolved_symbols(
     assert wallward_edge - finish_offset == pytest.approx(attachment.normal_gap.meters)
 
 
+def test_a_rotation_stated_in_the_location_is_turned_there(starter_plan, tmp_path):
+    """A ``rotation=`` beside it is a second authored turn, which the model refuses to load."""
+    from typehaus.source.coordinator import ProjectCoordinator
+    from typehaus.source.ops import DELETE_FIELD, PatchOp, RawExpr
+
+    house = tmp_path / "starter"
+    ProjectCoordinator(house).apply_patch([PatchOp("update", "Furniture", "FU-Entry-BENCH", {
+        "position": DELETE_FIELD, "rotation": DELETE_FIELD,
+        "location": RawExpr("Location(position=pt(inch(233.5), inch(64)), rotation=deg(90))"),
+    })], expected_revision=None)
+    turned = rotate_placeable(load_plan(house).plan, "main", tag="FU-Entry-BENCH", degrees=180)
+    ProjectCoordinator(house).apply_patch(_stamped(turned, "main"), expected_revision=None)
+    bench = load_plan(house).plan.by_tag("FU-Entry-BENCH")
+    assert bench.rotation is None and bench.location.rotation.degrees == pytest.approx(180)
+    assert bench.location.position.xy_m == pytest.approx((inch(233.5).meters, inch(64).meters))
+
+
 def test_equipment_kind_inference_matches_catlin(catlin_plan):
     """Placing equipment from the catalog must not file every machine as a furnace.
 
-    ``EquipmentType`` carries no kind, so the macro reads the product's own words. Catlin's
-    21 authored equipment types are the oracle: each one's authored kind is what a person
-    chose for that product, and the inference has to reproduce all of them. A new product
-    whose name defeats the tokens fails here rather than landing silently as a FURNACE.
+    Catlin's 21 authored equipment types are the oracle: each one's authored kind is what a
+    person chose for that product, and its stated kind, or the guess from its words, has to
+    reproduce all of them. A new product whose name defeats the tokens states its ``kind``.
     """
     from typehaus.source.macros_placeables import _infer_equipment_kind
 
@@ -242,6 +258,28 @@ def test_equipment_kind_inference_matches_catlin(catlin_plan):
              for ref, kind in authored.items()
              if _infer_equipment_kind(catlin_plan, ref) is not kind}
     assert not wrong, f"inferred != authored: {wrong}"
+
+
+def test_a_product_that_states_its_kind_is_never_guessed(starter_plan):
+    from typehaus.library.electrical import ALL_ELECTRICAL_DEVICE_TYPES
+    from typehaus.library.hvac import REG_T_HP_RET
+    from typehaus.library.hvac_gas import GOODMAN_CAPTA2422B3
+    from typehaus.library.lighting import luminaire_class
+    from typehaus.model.enums import DeviceKind, DuctSystem, EquipmentKind
+    from typehaus.source import macros_placeables as mp
+
+    # Each name reads as something else: a coil as a furnace, a pendant as a receptacle, a
+    # 240 V disconnect as a receptacle, and a return renamed to read as a transfer grille.
+    library = starter_plan.library.model_copy(update={
+        "equipment_types": (GOODMAN_CAPTA2422B3,),
+        "register_types": (REG_T_HP_RET.model_copy(update={"name": "Transfer grille"}),),
+        "electrical_device_types": (*ALL_ELECTRICAL_DEVICE_TYPES,
+                                    luminaire_class("ED-T-LT-PENDANT"))})
+    plan = starter_plan.model_copy(update={"library": library})
+    assert mp._infer_equipment_kind(plan, GOODMAN_CAPTA2422B3.tag) is EquipmentKind.AIR_HANDLER
+    assert mp._infer_register_kind(plan, REG_T_HP_RET.tag) is DuctSystem.RETURN
+    assert mp._infer_device_kind(plan, "ED-T-LT-PENDANT") is DeviceKind.LIGHT
+    assert mp._infer_device_kind(plan, "ED-T-DISCONNECT-3R") is DeviceKind.DISCONNECT
 
 
 def test_register_kind_inference_reads_the_exhaust_products(catlin_plan):

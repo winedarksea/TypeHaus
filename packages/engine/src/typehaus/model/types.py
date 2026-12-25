@@ -27,7 +27,10 @@ from typehaus.model.electrical_facts import (
     EvseElectricalFacts,
 )
 from typehaus.model.enums import (
+    DeviceKind,
     DoorOperation,
+    DuctSystem,
+    EquipmentKind,
     LuminaireForm,
     RatingBasis,
     Service,
@@ -719,10 +722,10 @@ class AirHandlingProductFacts(HausModel):
     is a *register* and the part that is opened to reach it is the same register, so the
     facts have to be sayable of both families or they have nowhere to live.
 
-    The first three are documentation that no schedule reads yet. Nothing grades them,
-    deliberately: a rule that decides whether a filter can be *reached* needs a swing
-    envelope and a standing position, which this model does not have, and a MERV rule needs
-    a design pressure drop the catalog does not state.
+    The first three print in the part's schedule row (``emit/draw/schedules/mechanical``).
+    Nothing grades them, deliberately: a rule that decides whether a filter can be *reached*
+    needs a swing envelope and a standing position, which this model does not have, and a MERV
+    rule needs a design pressure drop the catalog does not state.
     """
 
     #: Nominal filter size as it is ordered, e.g. ``"28x12x1"``. A string and not three
@@ -801,6 +804,9 @@ class HeatPumpRating(HausModel):
 
 class EquipmentType(FurnitureType, AirHandlingProductFacts, EquipmentElectricalFacts,
                     CombustionFacts):
+    #: What the machine is. Placing one from the catalog takes it; None: the editor guesses
+    #: from the product's words.
+    kind: EquipmentKind | None = None
     air_handler_installation: AirHandlerInstallation | None = None
     #: What the unit burns, or "electric". None: unstated, which a combustion rule reads as
     #: UNKNOWN on a furnace or water heater rather than guessing all-electric.
@@ -1074,6 +1080,8 @@ class EquipmentType(FurnitureType, AirHandlingProductFacts, EquipmentElectricalF
 
 
 class RegisterType(FurnitureType, AirHandlingProductFacts):
+    #: The air system it serves, where the product settles it; None where either could.
+    kind: DuctSystem | None = None
     #: Explicit opt-in to shared physical terminal geometry.
     face_style: Literal["rectangular_grille", "disc_valve", "cast_scroll_grille",
                         "laser_cut_chevron"] | None = None
@@ -1098,6 +1106,8 @@ class RegisterType(FurnitureType, AirHandlingProductFacts):
 
 
 class ElectricalDeviceType(FurnitureType, DeviceElectricalFacts):
+    #: What the device is; as ``EquipmentType.kind``.
+    kind: DeviceKind | None = None
     needs: frozenset[Service] = frozenset({Service.POWER_120})
     # NEC 314.27 (floor boxes; (B) before 2026): floor receptacles need a box listed for it.
     # A general receptacle listing alone does not establish that application.
@@ -1199,6 +1209,7 @@ class LuminaireType(ElectricalDeviceType):
     so on the schedule rather than carry an invented number.
     """
 
+    kind: DeviceKind | None = DeviceKind.LIGHT
     form: LuminaireForm
     type_mark: str | None = None  # schedule letter — "A", "B", … unique per house
     lamp: str | None = None  # "LED integrated" | "T8 LED" | "E26" — what gets replaced

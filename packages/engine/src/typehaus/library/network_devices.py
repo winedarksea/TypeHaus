@@ -1,6 +1,6 @@
 """Provisional UniFi references for ceiling, wall and sheltered porch APs."""
 
-from typehaus import ElectricalDeviceType, Service, ServicePort
+from typehaus import DeviceKind, ElectricalDeviceType, Service, ServicePort
 from typehaus.model import ModelRepresentation
 from typehaus.quantities import mm
 
@@ -19,7 +19,8 @@ U6_PRO_SOURCE = (
 
 def _access_point_type(tag: str, mounting: str, *, wall: bool = False) -> ElectricalDeviceType:
     return ElectricalDeviceType(
-        tag=tag, name=f"Ubiquiti UniFi U6 Pro reference, {mounting}, PoE",
+        tag=tag, kind=DeviceKind.DATA_OUTLET,
+        name=f"Ubiquiti UniFi U6 Pro reference, {mounting}, PoE",
         footprint=(U6_PRO_DIAMETER, U6_PRO_THICKNESS if wall else U6_PRO_DIAMETER),
         height=U6_PRO_DIAMETER if wall else U6_PRO_THICKNESS,
         source=U6_PRO_SOURCE,

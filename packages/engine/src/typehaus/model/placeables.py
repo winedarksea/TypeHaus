@@ -185,13 +185,20 @@ class Mount(HausModel):
 def require_placed_or_hosted(item: object) -> None:
     """Exactly one of a plan point (``position`` / ``location.position``) or a wall
     attachment: an attached placeable's centre is derived, so a second, authored one could
-    only disagree with it."""
+    only disagree with it. A free one's turn likewise has one home, ``rotation`` or
+    ``location.rotation``."""
     location = getattr(item, "location", None)
     attachment = getattr(location, "attachment", None)
     position = getattr(item, "position", None)
+    placed = getattr(location, "position", None)
     tag = getattr(item, "tag", "?")
-    if attachment is not None and position is not None:
+    if attachment is not None and (position is not None or placed is not None):
         raise ValueError(f"{tag}: author `position` or `location.attachment`, not both — "
                          "an attached placeable's centre comes from its wall face")
-    if attachment is None and position is None and getattr(location, "position", None) is None:
+    if position is not None and placed is not None:
+        raise ValueError(f"{tag}: author `position` or `location.position`, not both")
+    if getattr(item, "rotation", None) is not None and getattr(
+            location, "rotation", None) is not None:
+        raise ValueError(f"{tag}: author `rotation` or `location.rotation`, not both")
+    if attachment is None and position is None and placed is None:
         raise ValueError(f"{tag}: a placeable needs a `position` or a `location.attachment`")

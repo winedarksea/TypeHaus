@@ -42,7 +42,6 @@ class Site(HausModel):
     # bearing − θ. Read only through ``resolve/compass.py`` (decision #153).
     true_north: Angle = deg(0)
     grade: Length | None = None
-    parcel_refs: tuple[str, ...] = ()
     design_temp_heating: Temperature | None = None  # 99% heating design temp
     design_temp_cooling: Temperature | None = None  # 1% cooling design temp
     # The wet bulb coincident with ``design_temp_cooling`` (the "88/72" a code table prints).

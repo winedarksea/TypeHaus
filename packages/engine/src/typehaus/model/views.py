@@ -9,10 +9,9 @@ from typehaus.quantities import Length, Point2D
 
 
 class ExaggerationSpec(HausModel):
-    """Thin-layer exaggeration with true-dimension labels (#36)."""
+    """Thin-layer exaggeration, its labels keeping the true dimension (#36)."""
 
     min_draw_thickness: Length
-    label_true: bool = True
 
 
 class SliceDimension(HausModel):
@@ -48,7 +47,6 @@ class Slice(Element):
     crop: tuple[Point2D, Point2D] | None = None
     scale: str = "1/4\"=1'"
     exaggeration: ExaggerationSpec | None = None
-    simplified_poche: bool = False  # conventional gray-box plan for jurisdictions
     title: str | None = None  # sheet name override (→ Permit-ready plan set Phase 6)
     condition_key: str | None = None  # authored DETAIL claims this condition, suppressing
     # its auto-scaffold

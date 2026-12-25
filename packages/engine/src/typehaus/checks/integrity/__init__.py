@@ -27,6 +27,7 @@ from typehaus.checks.integrity import (  # noqa: F401 - registers checks
     plate_in_deck,
     rainscreen_cavity,
     reinforcement_layout,
+    retained_side,
     reveal_alignment,
     roof_clearance,
     shear_panel_layer,

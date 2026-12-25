@@ -38,7 +38,15 @@ class WallLiningException(Element):
 
     tag: str = "lining-exc"
     wall_ref: str
-    lining: tuple[Layer, ...]
+    lining: tuple[Layer, ...] = ()
+    #: A ``Library.linings`` tag in place of ``lining``.
+    lining_ref: str | None = None
+
+    @model_validator(mode="after")
+    def _one_lining(self) -> WallLiningException:
+        if ("lining" in self.model_fields_set) == (self.lining_ref is not None):
+            raise ValueError(f"{self.tag}: give the lining or a lining_ref, one of the two")
+        return self
 
 
 @register_element
@@ -58,6 +66,9 @@ class Room(Element):
     # Room side first, same convention as ``wall_lining``. Empty = no override, fall
     # through to the derived default.
     ceiling_lining: tuple[Layer, ...] = ()
+    #: A ``Library.linings`` tag in place of ``wall_lining`` / ``ceiling_lining``.
+    wall_lining_ref: str | None = None
+    ceiling_lining_ref: str | None = None
     # The room owns its paint (``resolve/room_paint.py``). ``paint`` names the coating
     # material its faces take: it swaps an authored coat and is the coat added to bare
     # gypsum (None = the library's latex). ``unpainted`` strips coatings from its faces and
@@ -136,6 +147,13 @@ class Room(Element):
     def _paint_or_unpainted(self) -> Room:
         if self.paint is not None and self.unpainted:
             raise ValueError(f"Room {self.tag}: paint and unpainted contradict each other")
+        return self
+
+    @model_validator(mode="after")
+    def _one_lining_each(self) -> Room:
+        for field in ("wall_lining", "ceiling_lining"):
+            if getattr(self, field) and getattr(self, f"{field}_ref") is not None:
+                raise ValueError(f"Room {self.tag}: give {field} or {field}_ref, not both")
         return self
 
     @property

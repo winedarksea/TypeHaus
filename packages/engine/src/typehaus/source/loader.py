@@ -338,10 +338,9 @@ def load_plan(
     house_entries = {k: v for k, v in _SCAN_CACHE.items() if k in live_keys}
     for stale in [k for k in _SCAN_CACHE if k not in live_keys and k.startswith(str(house_dir))]:
         del _SCAN_CACHE[stale]
-    # Rewrite only when the file on disk is actually out of date: something re-scanned, or
-    # the house gained/lost a file. A cold run over an unchanged house reads the cache and
-    # writes nothing, and a warm ``haus serve`` rebuild touches disk at all only when a save
-    # invalidated an entry.
+    # Rewrite only when the file on disk is out of date: something re-scanned, or the house
+    # gained/lost a file. A cold run over an unchanged house writes nothing, and a warm
+    # ``haus serve`` rebuild touches disk only when a save invalidated an entry.
     if scanned_any or (on_disk is not None and set(on_disk) != set(house_entries)):
         _write_disk_cache(house_dir, house_entries)
     timings["lint_provenance"] = (time.perf_counter() - t0) * 1000.0
@@ -368,11 +367,12 @@ def load_plan(
     for tag, loc in captured.items():
         prov.add_generated(tag, loc)
     if plan is not None:
+        from typehaus.source.library_refs import apply_library_refs
         from typehaus.source.placeables import load_project_placeables
 
         # Sheet notes and house-relative assets are read from here.
         plan = plan.model_copy(update={"source_root": str(house_dir)})
-        plan = load_project_placeables(house_dir, plan, findings)
+        plan = apply_library_refs(load_project_placeables(house_dir, plan, findings), findings)
     timings["import"] = (time.perf_counter() - t0) * 1000.0
 
     t0 = time.perf_counter()

@@ -6,13 +6,10 @@ from collections.abc import Collection
 from math import atan2, degrees
 from typing import Any
 
-from typehaus.model.built_in_bookcase import built_in_bookcase_parts
 from typehaus.model.placeable_symbols import (
     PART_COLORS,
     lamp_role,
-    model_parts,
     part_hex,
-    plan_symbol_strokes,
 )
 from typehaus.model.placeable_symbols._frame import (
     DEPTH_CYLINDER_SEGMENTS,
@@ -21,7 +18,7 @@ from typehaus.model.placeable_symbols._frame import (
 )
 from typehaus.model.placeables import PlacementStrategy
 from typehaus.model.plan import PlanModel
-from typehaus.model.symbol_lookup import model_symbol_for
+from typehaus.model.type_parts import type_parts, type_strokes
 from typehaus.resolve.geometry import opening_center, wall_frame
 
 _TYPE_COLLECTIONS = (
@@ -137,87 +134,39 @@ def _symbol_geometry(item: Any, footprint: Any, wood: Any | None = None,
     in the symbol's local frame (origin at the footprint centre); every consumer already owns
     the rotate-and-translate, and ``placeable_symbols.place_local`` is that one transform.
     """
-    bench = getattr(item, "built_in_bench", None)
-    if bench is not None:
-        from typehaus.model.bench_parts import bench_canvas_parts
-
-        width, depth = bench.width.meters, bench.overall_depth_m
-        return {"plan_strokes": [{"points": [[-width / 2, -depth / 2],
-                                             [width / 2, -depth / 2],
-                                             [width / 2, depth / 2],
-                                             [-width / 2, depth / 2]],
-                                  "closed": True, "weight": .18, "fill": None}],
-                "model_parts": bench_canvas_parts(bench, materials or {})}
-    bookcase = getattr(item, "built_in_bookcase", None)
-    if bookcase is not None:
-        parts = built_in_bookcase_parts(bookcase)
-        return {
-            # Board outlines let plan outputs show the stepped run and bay divisions instead
-            # of a furniture bounding box.  Horizontal boards coincide in plan, so only backs,
-            # dividers and closed-base fronts carry the drafting signal.
-            "plan_strokes": [
-                {"points": [list(point) for point in part.outline], "closed": True,
-                 "weight": 0.18, "fill": None}
-                for part in parts if part.role in {"back", "divider", "front_panel"}
-            ],
-            "model_parts": [
-                {"center": list(part.center), "size": list(part.size),
-                 **_wood_part("wood", (materials or {})[part.material_ref]
-                              if part.material_ref else wood),
-                 "role": part.role, "bay_index": part.bay_index}
-                for part in parts
-            ],
-        }
-    symbol = getattr(item, "plan_symbol", None)
-    model_symbol = model_symbol_for(item)
-    height = getattr(item, "height", None)
-    if footprint is None:
-        return {"plan_strokes": [], "model_parts": []}
-    width_m, depth_m = (part.meters for part in footprint)
-    height_m = height.meters if height is not None else 0.0
     lamp = lamp_role(getattr(item, "cct_k", None))
-    track = getattr(item, "track_lighting", None)
-    if track is not None:
-        from typehaus.model.placeable_symbols._track_lighting import track_geometry
-
-        strokes, parts = track_geometry(track)
-    elif getattr(item, "curtain_track", None) is not None:
-        from typehaus.model.placeable_symbols._curtain_track import curtain_track_type_geometry
-
-        strokes, parts = curtain_track_type_geometry(item)
-    else:
-        # Not one build for both halves: some builders' strokes do read the height.
-        strokes = plan_symbol_strokes(symbol, width_m, depth_m,
-                air_handler_installation=getattr(item, "air_handler_installation", None),
-                shower_enclosure=getattr(item, "shower_enclosure", None))
-        parts = model_parts(model_symbol, width_m, depth_m, height_m,
-                air_handler_installation=getattr(item, "air_handler_installation", None),
-                shower_assembly=getattr(item, "shower_assembly", None),
-                shower_enclosure=getattr(item, "shower_enclosure", None),
-                            ports=getattr(item, "ports", ()),
-                            material_refs=getattr(getattr(item, "model_representation", None),
-                                                  "material_refs", None)) if with_parts else ()
     return {
         "plan_strokes": [{"points": [list(point) for point in stroke["points"]],
                           "closed": stroke["closed"], "weight": stroke["weight"],
                           "fill": part_hex(_lamp(stroke["fill"], lamp)) if stroke["fill"] else None}
-                         for stroke in strokes],
-        # Ring outlines and oriented primitives are opt-in, keeping ordinary box models small.
-        # ``role: counter`` lets a viewer drop the symbol's counter under a drawn slab.
-        "model_parts": [{"center": list(part["center"]), "size": list(part["size"]),
-                         **_generated_part_appearance({**part, "color": _lamp(part["color"], lamp)},
-                                                     wood, materials),
-                         **({"material_ref": part["material_ref"]}
-                            if "material_ref" in part else {}),
-                         **({"role": "counter"} if is_counter_part(part)
-                            else {"role": "tapestry"} if part["color"] == "tapestry" else {}),
-                         **({"shape": part["shape"], "radial_segments": DEPTH_CYLINDER_SEGMENTS}
-                            if part["shape"] == "cylinder-depth" else {}),
-                         **({"shape": "mesh", "mesh": part["mesh"]} if "mesh" in part else {}),
-                         **({"points": [list(point) for point in part["points"]]}
-                            if part["points"] else {})}
-                        for part in parts],
+                         for stroke in type_strokes(item)],
+        "model_parts": [_wire_part(part, lamp, wood, materials or {})
+                        for part in (type_parts(item) if with_parts else ())],
     }
+
+
+def _wire_part(part: dict[str, Any], lamp: str, wood: Any | None,
+               materials: dict[str, Any]) -> dict[str, Any]:
+    if "grain_axis" in part:  # a bench board or pad: its own material, whole
+        return {**{key: value for key, value in part.items() if key != "material_coloured"},
+                "color": materials[part["material_ref"]].color}
+    if part["shape"] == "board":
+        return {"center": list(part["center"]), "size": list(part["size"]),
+                **_wood_part("wood", materials[part["material_ref"]]
+                             if "material_ref" in part else wood),
+                "role": part["role"], "bay_index": part["bay_index"]}
+    # Ring outlines and oriented primitives are opt-in, keeping ordinary box models small.
+    # ``role: counter`` lets a viewer drop the symbol's counter under a drawn slab.
+    return {"center": list(part["center"]), "size": list(part["size"]),
+            **_generated_part_appearance({**part, "color": _lamp(part["color"], lamp)},
+                                         wood, materials),
+            **({"material_ref": part["material_ref"]} if "material_ref" in part else {}),
+            **({"role": "counter"} if is_counter_part(part)
+               else {"role": "tapestry"} if part["color"] == "tapestry" else {}),
+            **({"shape": part["shape"], "radial_segments": DEPTH_CYLINDER_SEGMENTS}
+               if part["shape"] == "cylinder-depth" else {}),
+            **({"shape": "mesh", "mesh": part["mesh"]} if "mesh" in part else {}),
+            **({"points": [list(point) for point in part["points"]]} if part["points"] else {})}
 
 
 def _lamp(role: str, lamp: str) -> str:

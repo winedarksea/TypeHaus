@@ -9,7 +9,7 @@ from pathlib import Path
 from library.exterior_doors import SILL_PARTS_SURESILL_ENDURA
 from params.sunken_garden_options import OPTION
 from typehaus import (ApproachBearing, ExteriorDoorCatalogInstallation,
-                      ExteriorDoorInstallation, Material, inch)
+                      ExteriorDoorInstallation, Material, OpeningData, inch)
 
 _ASSETS = Path(__file__).resolve().parents[1] / 'notes/assets'
 _OUTLINE = json.loads((_ASSETS / 'endura-zai4565fn-outline.json').read_text())
@@ -140,11 +140,10 @@ ENTRY_INSTALLATION = framed_floor_installation(
     catalog=_MAIN_FLOOR_FLASHING, exterior_wrap_material_ref='metal-dark-exterior')
 
 
-def with_catalog_installations(elements):
-    installations = {'D-B-SUNKEN': SUNKEN_DOOR_INSTALLATION, 'D-S-BALCONY': STUDY_INSTALLATION,
-                     'D-M-PORCH': PORCH_INSTALLATION, 'D-M-ENTRY': ENTRY_INSTALLATION}
-    return tuple(element.model_copy(update={'exterior_installation': installations[element.tag]})
-                 if element.tag in installations else element for element in elements)
+OPENING_DATA = tuple(
+    OpeningData(opening_ref=tag, exterior_installation=installation) for tag, installation in (
+        ('D-B-SUNKEN', SUNKEN_DOOR_INSTALLATION), ('D-S-BALCONY', STUDY_INSTALLATION),
+        ('D-M-PORCH', PORCH_INSTALLATION), ('D-M-ENTRY', ENTRY_INSTALLATION)))
 
 
 # Performance specifications, no product selected: graded geometry, supplier-held products.

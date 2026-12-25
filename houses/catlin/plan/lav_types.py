@@ -11,6 +11,7 @@ from plan.bath_finish import (
 )
 from plan.lav_ports import lav_ports
 from typehaus.model import (
+    FixtureClass,
     FixtureType,
     Footprint2D,
     ModelRepresentation,
@@ -107,6 +108,7 @@ SUNNERSTA_BAR_SINK = FixtureType(
     footprint=(inch(18), inch(14)), height=inch(20 + 6.25), basin=True,
     flood_rim_height=inch(20),
     mount=Mount(elevation=inch(16)), plan_symbol="lavatory-wall-hung", needs=NEEDS,
+    fixture_class=FixtureClass.BAR_SINK,  # drawn as a lavatory, used as the studio's bar sink
     product_ref="PROD-IKEA-SUNNERSTA-SINK",
     parts=(UTILITY_FAUCET_PART, TUBULAR_TRAP),
     model_representation=ModelRepresentation(symbol="sunnersta-sink", material_refs=UTILITY_MATERIAL_REFS),

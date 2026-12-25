@@ -77,7 +77,7 @@ def _wall_geometry(
 
 def baseline_elems(model: ResolvedModel) -> list[DiffElem]:
     """Project every emitted occurrence onto the stable reconciliation vocabulary."""
-    from typehaus.emit.ifc.placeable_parts import device_parts  # IFC is out of the Pyodide core
+    from typehaus.emit.ifc.placeable_parts import ifc_parts  # IFC is out of the Pyodide core
 
     puid = model.plan.project.project_uuid
     elems: list[DiffElem] = []
@@ -204,7 +204,7 @@ def baseline_elems(model: ResolvedModel) -> list[DiffElem]:
             points = [point for stroke in strokes for point in stroke["points"]]
             centroid, bbox = _bounds(place_local(points, item.position, item.rotation_degrees),
                                      body_z0, body_z1)
-        elif parts := device_parts(product_type):
+        elif parts := ifc_parts(product_type):
             centroid, bbox = _parts_bounds(parts, item.position, item.rotation_degrees, body_z0,
                                            frame=item.model_frame)
         attrs = {"type": item.type_ref or ""}

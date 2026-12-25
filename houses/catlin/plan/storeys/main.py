@@ -19,7 +19,6 @@ from typehaus import (
     BookcaseDoorSpec,
     Connector,
     ConnectorKind,
-    ControlLayer,
     Door,
     DoorType,
     FramingSpec,
@@ -1548,35 +1547,17 @@ ROOMS = [
          wall_lining_exceptions=(
              WallLiningException(
                  uid="J0FSF34P94", tag="LX-M-BATH1-W2", wall_ref="W-M-W2",
-                 lining=(
-                     Layer(name="paint", material_ref="latex-paint",
-                           thickness=inch(0.01), function=LayerFunction.FINISH,
-                           control={ControlLayer.VAPOR}),
-                     Layer(name="gwb-int", material_ref="gwb-mr", thickness=inch(0.5),
-                           function=LayerFunction.FINISH),
-                 )),
+                 lining_ref="LIN-GWB-MR"),
          ),
-         ceiling_lining=(
-             Layer(name="gwb-ceil", material_ref="gwb-mr", thickness=inch(0.625),
-                   function=LayerFunction.FINISH),
-         )),
+         ceiling_lining_ref="LIN-CEIL-MR"),
     Room(uid="CMR404AAAA", tag="RM-M-BATH2", seed=pt(ft(4), ft(18)),
          occupancy=Occupancy.BATHROOM, floor_finish="catlin-tile-limestone",
          wall_lining_exceptions=(
              WallLiningException(
                  uid="0DBYNX5F4F", tag="LX-M-BATH2-W3", wall_ref="W-M-W3",
-                 lining=(
-                     Layer(name="paint", material_ref="latex-paint",
-                           thickness=inch(0.01), function=LayerFunction.FINISH,
-                           control={ControlLayer.VAPOR}),
-                     Layer(name="gwb-int", material_ref="gwb-mr", thickness=inch(0.5),
-                           function=LayerFunction.FINISH),
-                 )),
+                 lining_ref="LIN-GWB-MR"),
          ),
-         ceiling_lining=(
-             Layer(name="gwb-ceil", material_ref="gwb-mr", thickness=inch(0.625),
-                   function=LayerFunction.FINISH),
-         )),
+         ceiling_lining_ref="LIN-CEIL-MR"),
     Room(uid="CMR405AAAA", tag="RM-M-LAUNDRY", seed=pt(ft(10, 6), ft(20)),
          occupancy=Occupancy.LAUNDRY, floor_finish="lvp"),
     # A 16 sf call booth behind a door: a study closet, not a habitable room, so R304/R305
@@ -1604,22 +1585,10 @@ ROOMS = [
          wall_lining_exceptions=(
              WallLiningException(
                  uid="7P4Y8EG912", tag="LX-M-MUDROOM-N3", wall_ref="W-M-N3",
-                 lining=(
-                     Layer(name="paint", material_ref="latex-paint",
-                           thickness=inch(0.01), function=LayerFunction.FINISH,
-                           control={ControlLayer.VAPOR}),
-                     Layer(name="gwb-int", material_ref="gwb-ar", thickness=inch(0.5),
-                           function=LayerFunction.FINISH),
-                 )),
+                 lining_ref="LIN-GWB-AR"),
              WallLiningException(
                  uid="Z7Q35P12Q0", tag="LX-M-MUDROOM-W1", wall_ref="W-M-W1",
-                 lining=(
-                     Layer(name="paint", material_ref="latex-paint",
-                           thickness=inch(0.01), function=LayerFunction.FINISH,
-                           control={ControlLayer.VAPOR}),
-                     Layer(name="gwb-int", material_ref="gwb-ar", thickness=inch(0.5),
-                           function=LayerFunction.FINISH),
-                 )),
+                 lining_ref="LIN-GWB-AR"),
          )),
     # Framed MEP shaft closet, replacing FURN-M-MUD-CLOSET-N: the
     # radon+plumbing riser rides its SW corner. STORAGE, not CLOSET: a service shaft, not a

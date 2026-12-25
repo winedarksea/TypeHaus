@@ -31,6 +31,7 @@ from dataclasses import dataclass
 
 from typehaus.model.plan import PlanModel
 from typehaus.resolve.geometry import Vec, normal, polygon_area, sub, unit
+from typehaus.resolve.opening_hand import _MIN_COMPONENT, _VECTOR
 
 # Leave the authored geometry alone when the winding cannot be recovered: a component with
 # no closed loop (a freestanding garden wall, a partially authored storey) has no inside to
@@ -286,3 +287,27 @@ def wall_outward_sign(plan: PlanModel, wall, storey_tag: str, component_sign: fl
         return component_sign
     # Interior face lies at -sign * n, so it faces the seed when sign is the opposite side.
     return -1.0 if side > 0.0 else 1.0
+
+
+def retained_side_sign(plan: PlanModel, wall, storey_tag: str) -> float | None:
+    """+1 or -1 along the wall's ``normal(start->end)``, toward the soil it retains.
+
+    The side the wall names (``FoundationWall.retained_side``), else outdoors by its
+    structure's winding. ``None`` where neither says: an open wall line has zero signed
+    outer-loop area, and ``UNRECOVERABLE_WINDING_OUTWARD_SIGN`` is a real value a real
+    structure can also have, so it is never taken here. Nor is a named side the wall runs along.
+    """
+    side = getattr(wall, "retained_side", None)
+    if side is not None:
+        nodes = {e.tag: e.position.xy_m for e in plan.storey_elements(storey_tag)
+                 if e.element_kind == "Node"}
+        start, end = nodes.get(wall.start_node), nodes.get(wall.end_node)
+        if start is None or end is None or start == end:
+            return None
+        n = normal(unit(sub(end, start)))
+        toward = n[0] * _VECTOR[side][0] + n[1] * _VECTOR[side][1]
+        return None if abs(toward) < _MIN_COMPONENT else math.copysign(1.0, toward)
+    windings = resolve_storey_windings(plan, storey_tag)
+    if not windings.outer_loop_area_by_component_key.get(windings.component_key_for_wall(wall)):
+        return None
+    return wall_outward_sign(plan, wall, storey_tag, windings.sign_for_wall(wall))

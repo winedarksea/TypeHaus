@@ -36,8 +36,6 @@ from typehaus import (
     FloorOpening,
     FloorOpeningPurpose,
     FollowRoof,
-    Layer,
-    LayerFunction,
     LayerMaterial,
     Node,
     Occupancy,
@@ -456,10 +454,7 @@ ROOMS = [
     Room(uid="ACQ0FY2BZD", tag="RM-A-STUBATH", name="Studio bath", seed=pt(ft(13), ft(20)),
          occupancy=Occupancy.BATHROOM, floor_finish="catlin-vinyl-gatsby",
          ceiling=FollowRoof(roof_ref="RF-HOUSE"),
-         ceiling_lining=(
-             Layer(name="gwb-ceil", material_ref="gwb-mr", thickness=inch(0.625),
-                   function=LayerFunction.FINISH),
-         )),
+         ceiling_lining_ref="LIN-CEIL-MR"),
     # Occupancy.STORAGE keeps this out of `_HABITABLE`, which is what keeps R210.52 receptacle
     # spacing and the R303.1 glazing rule off a room nobody occupies.
     Room(uid="17XB5CH977", tag="RM-A-POCKET", name="Storage", seed=pt(ft(5), ft(30)),
