@@ -73,6 +73,8 @@ def ctx(tmp_path_factory):
     main = main.replace("ft(20))),\n]", "ft(20))),\n" + _NODES, 1)
     main = main.replace("top=ft(9)),\n]", "top=ft(9)),\n" + _WALLS, 1)
     (dst / "plan/storeys/main.py").write_text(main + _ROOFS)
+    shared = dst / "plan/assemblies.py"  # this house states its own roofing standard
+    shared.write_text(shared.read_text().replace(", ROOFING_ASPHALT_SHINGLE]", "]"))
     assemblies = dst / "plan/assemblies.py"
     assemblies.write_text(assemblies.read_text().replace(
         "from library import (", "from library import (CAPE_ROOF_2X12_VENTED, "
