@@ -4,6 +4,7 @@ A house imports these names from here, never from ``typehaus.resolve`` (a lint h
 resolver can be refactored without breaking a house. Add a name when a house needs it.
 """
 
+from typehaus.joints.wall_top import block_station_offsets
 from typehaus.model.ids import derived_uid
 from typehaus.resolve.accessories import seam_clamp_half_length_m
 from typehaus.resolve.connector_geometry.bases_caps import (
@@ -27,6 +28,7 @@ __all__ = [
     "SHEET_THICKNESS_IN",
     "STEEL_GAUGE_THICKNESS_IN",
     "EaveStack",
+    "block_station_offsets",
     "cross_section",
     "derived_uid",
     "eave_deck_z_m",
