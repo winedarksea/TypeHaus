@@ -19,7 +19,7 @@ from __future__ import annotations
 from dataclasses import replace
 from typing import TYPE_CHECKING
 
-from typehaus.checks.structural.bracing_eval import evaluate_storey
+from typehaus.checks.structural.bracing_eval import evaluate_storey, seismic_gap
 from typehaus.emit.draw._shared import PLAN_RESERVATION_SCALE
 from typehaus.emit.draw.braced_wall_linework import LevelDrawing
 from typehaus.emit.draw.braced_wall_marks import (
@@ -82,15 +82,18 @@ def build_braced_wall_plan(model: ResolvedModel, storey: str,
 build_braced_wall_plan.together = True  # type: ignore[attr-defined]
 
 
-def braced_wall_summary(model, storey: str) -> tuple[int, int, float, float]:
-    """``(graded lines, panels, required ft, provided ft)`` for one storey of the REAL model.
+def braced_wall_summary(model, storey: str, seismic_design_category: str | None,
+                        ) -> tuple[int, int, float, float, str | None]:
+    """``(graded lines, panels, required ft, provided ft, seismic gap)`` for one storey of the
+    REAL model.
 
     The sheet's own arithmetic, exported for ``schedule/handoff.py`` so the framer's list
     and S-103 quote one number. Lines that owe no length (a gable end, a foundation) are not
     counted; a line whose requirement cannot be determined contributes 0 to both totals.
+    Where there is a seismic gap, that is every line but one short for wind.
     """
-    evaluations = evaluate_storey(model, storey)
+    evaluations = [e.at_category(seismic_design_category) for e in evaluate_storey(model, storey)]
     panels, _unplaced = resolved_braced_wall_panels(model, storey)
     known = [e for e in evaluations if e.required_ft is not None]
     return (len(evaluations), len(panels), sum((e.required_ft for e in known), 0.0),
-            sum((e.provided_ft for e in known), 0.0))
+            sum((e.provided_ft for e in known), 0.0), seismic_gap(seismic_design_category))

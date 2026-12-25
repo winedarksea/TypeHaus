@@ -8,6 +8,7 @@ of. A handoff list that only agreed with itself would not be a check on anything
 
 from __future__ import annotations
 
+from typehaus.jurisdictions.minnesota import MN_2020
 from typehaus.schedule.handoff import handoff_items
 from typehaus.schedule.model import Visit
 from typehaus.schedule.roof_penetrations import roof_penetrations
@@ -106,7 +107,7 @@ def test_the_roofer_is_told_of_each_vent_through_the_starters_roof(starter_dir) 
 def test_the_braced_wall_item_carries_the_lengths_s103_prints(catlin_model_ro) -> None:
     """The framer's list and S-103 quote one number — the panels are modelled now, so the
     item states what R602.10.3 asks of each storey and what stands on it."""
-    items = [i for i in handoff_items(catlin_model_ro, _visit("framing"))
+    items = [i for i in handoff_items(catlin_model_ro, _visit("framing"), MN_2020)
              if i.id.startswith("braced_walls:")]
     assert items, "catlin has braced wall lines"
     assert all("provided against" in item.label for item in items)

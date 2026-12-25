@@ -166,7 +166,7 @@ def schedule(
                                      "needs re-walk")
             if readiness.state in ("done", "in_progress"):
                 skipped = {x["id"]: x["reason"] for x in visit.skipped}
-                for item in handoff_items(model, visit):
+                for item in handoff_items(model, visit, board.profile):
                     tick = ("x" if item.id in visit.checked
                             else ("-" if item.id in skipped else " "))
                     why = (f"  [dim]skipped: {skipped[item.id]}[/dim]"
@@ -302,7 +302,7 @@ def _schedule_payload(model: Any, board: Any, directory: Path | None = None
             "readiness": readiness.state,
             "constraints": [c.as_dict() for c in readiness.constraints],
             "handoff": [item.as_dict() | {"checked": item.id in visit.checked}
-                        for item in handoff_items(model, visit)],
+                        for item in handoff_items(model, visit, board.profile)],
             "dates": (dates[visit.slug].as_dict() if visit.slug in dates else {})})
     return {"profile": board.profile_name, "checks_pending": False,
             "milestones": [m.as_dict() for m in board.milestones],

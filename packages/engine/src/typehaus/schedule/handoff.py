@@ -43,8 +43,10 @@ _AIR = frozenset({"supply_air", "return_air", "outdoor_air", "exhaust_air"})
 _WIRE = frozenset({"power_120", "power_240", "power_24", "power_dc", "data"})
 
 
-def handoff_items(model: Any, visit: Any) -> list[HandoffItem]:
-    """Everything ``visit`` has to leave behind, filtered to the elements it covers."""
+def handoff_items(model: Any, visit: Any, profile: Any = None) -> list[HandoffItem]:
+    """Everything ``visit`` has to leave behind, filtered to the elements it covers.
+
+    ``profile`` is the jurisdiction: some labels depend on it, no id does."""
     wanted = _BY_TRADE.get(getattr(visit, "trade", ""), ())
     tags = set(getattr(visit, "element_tags", ()) or ())
     out: list[HandoffItem] = []
@@ -52,7 +54,8 @@ def handoff_items(model: Any, visit: Any) -> list[HandoffItem]:
         probe = _PROBES.get(name)
         if probe is None:
             continue
-        for item in probe(model) or []:
+        found = probe(model, profile) if name in _BY_PLACE else probe(model)
+        for item in found or []:
             # An item whose elements are all outside this visit's scope belongs to another
             # arrival in the same trade. One with no tags at all (a count with no
             # positions) rides every visit of the trade, which is the honest default.
@@ -293,25 +296,31 @@ def window_order(model: Any) -> list[HandoffItem]:
                 "its RO is a return, and it is cheaper to find on the truck than in the wall")]
 
 
-def braced_walls(model: Any) -> list[HandoffItem]:
+def braced_walls(model: Any, profile: Any = None) -> list[HandoffItem]:
     """Braced wall lines, their panels, and what R602.10.3 asks of each storey."""
     from typehaus.emit.draw.bracedwallplan import braced_wall_summary
     from typehaus.resolve.braced_walls import braced_wall_lines
 
     out: list[HandoffItem] = []
+    category = getattr(profile, "seismic_design_category", None)
     for storey in getattr(getattr(model, "plan", None), "storeys", []) or []:
         try:
             lines = braced_wall_lines(model, storey.tag)
-            graded, panels, required, provided = braced_wall_summary(model, storey.tag)
+            graded, panels, required, provided, gap = braced_wall_summary(
+                model, storey.tag, category)
         except Exception:  # noqa: BLE001
             continue
         if not lines:
             continue
+        lengths = f"{provided:.1f} ft provided against {required:.1f} ft required"
+        if gap:
+            short = f"; {lengths} on the lines short for wind alone" if required else ""
+            lengths = f"required length not determined: {gap}{short}"
         sheet = _sheet(model, *(f"bracing.{tag}" for tag in model.plan.level_of(storey.tag)))
         out.append(HandoffItem(
             id=f"braced_walls:{storey.tag}",
             label=(f"{graded} braced wall line(s) on {storey.tag}, {panels} panel(s), "
-                   f"{provided:.1f} ft provided against {required:.1f} ft required"),
+                   f"{lengths}"),
             count=panels, sheet_ref=sheet,
             derived="resolve/braced_walls + checks/structural/bracing_eval — the LINES are "
                     "derived and the PANELS are authored; mark each panel on the wall from "
@@ -375,3 +384,6 @@ _PROBES = {
     "braced_walls": braced_walls,
     "roof_penetrations": roof_penetrations_item,
 }
+
+#: The probes that also take the jurisdiction profile.
+_BY_PLACE = frozenset({"braced_walls"})
