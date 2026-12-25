@@ -140,6 +140,26 @@ def test_the_walls_under_end_rafters_stop_below_them(house, slope) -> None:
         assert max(plate.z1_m, plate.z1_end_m) == pytest.approx(deck - plumb), wall.tag
 
 
+def test_an_end_wall_standing_on_the_plates_starts_its_rake_clear_of_its_sole() -> None:
+    """The same gable, its end walls an attic's: no knee wall, their base at 9' on the plates."""
+    plan = _split_gable()
+    on_plates = {"base_elevation": ft(9)}
+    model = resolved(plan.with_elements("main", tuple(
+        e.model_copy(update=on_plates) if e.tag in ("W-20", "W-21", "W-40", "W-41") else e
+        for e in plan.elements["main"])))
+    assert _fails(model, "structural.member_interference") == []
+    for tag in ("W-20", "W-21", "W-40", "W-41"):
+        wall = model.wall(tag)
+        assert min(m.z0_m for m in wall.members) == pytest.approx(ft(9).meters), tag
+        starts = sorted((min((m.z0_m, m.p0[1]), (m.z0_end_m, m.p1[1])) for m in wall.members
+                         if m.category == "raked_plate"), key=lambda s: abs(s[1] - ft(7).meters))
+        # Undersides 106.205" and 104.705" at the side wall, rising 1/2" an inch, meet the sole
+        # plate's top (109.5") 6.59" and 9.59" in.
+        assert [z for z, _ in starts] == pytest.approx([inch(109.5).meters] * 2), tag
+        assert [ft(7).meters - abs(y - ft(7).meters) for _, y in starts] == pytest.approx(
+            [inch(9.59).meters, inch(6.59).meters], abs=inch(0.01).meters), tag
+
+
 def test_a_shed_is_tied_down_at_both_bearing_walls() -> None:
     assert _fails(_shed(), "structural.uplift_path_coverage") == []
     rows = bill_of_materials(_shed())["hardware"]
