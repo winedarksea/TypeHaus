@@ -17,6 +17,8 @@ from __future__ import annotations
 import math
 from dataclasses import dataclass
 
+from typehaus.engineering.item import Quantity
+
 #: IBC Table 1806.2 soil classes, by the IRC Table R405.1 group symbols the model declares.
 #: Class 4 — "sand, silty sand, clayey sand, silty gravel and clayey gravel (SW, SP, SM, SC,
 #: GM and GC)"; class 5 — "clay, sandy clay, silty clay, clayey silt, silt and sandy silt (CL,
@@ -33,10 +35,13 @@ _HIGHLY_PLASTIC = frozenset({"MH", "CH"})
 EXPANSIVE_NOT_GRADED = "highly plastic soil: whether it is expansive is not graded here"
 
 
-def expansive_words(soil_class: str | None) -> str:
-    """:data:`EXPANSIVE_NOT_GRADED` to follow a bearing reading on MH or CH, else ``""``."""
+def expansive_words(soil_class: str | None, expansive: bool | None = None) -> str:
+    """What to follow a bearing reading with: :data:`EXPANSIVE_NOT_GRADED` on MH or CH, or the
+    soils report's own word (``SoilBasis.expansive``) where it gives one; else ``""``."""
+    if expansive:
+        return "; the soils report finds this soil expansive, and that is not graded here"
     plastic = (soil_class or "").strip().upper() in _HIGHLY_PLASTIC
-    return f"; {EXPANSIVE_NOT_GRADED}" if plastic else ""
+    return f"; {EXPANSIVE_NOT_GRADED}" if plastic and expansive is None else ""
 
 
 #: Each group in Table 1806.2's own words (MH from Table 1610.1's), for a sheet to print.
@@ -137,13 +142,23 @@ class PresumptiveSoil:
     provenance: str = "presumed"
     basis_source: str | None = None
     basis_note: str | None = None
+    #: ``Site.backfill_class``, where the pressures are its row and not the site's.
+    backfill_class: str | None = None
+    #: ``SoilBasis.expansive``.
+    expansive: bool | None = None
 
     @property
     def citation(self) -> str:
         tables = "Table 1806.2" if math.isnan(self.active_efp_psf_per_ft) else (
             "Table 1610.1 and Table 1806.2")
-        return (f"IBC {tables} class {self.ibc_class} "
-                f"(presumptive, {self.soil_class}){expansive_words(self.soil_class)}")
+        fill = f", {self.backfill_class} backfill" if self.backfill_class else ""
+        return (f"IBC {tables} class {self.ibc_class} (presumptive, {self.soil_class}{fill})"
+                f"{expansive_words(self.soil_class, self.expansive)}")
+
+    @property
+    def retained_class(self) -> str:
+        """The group that pushes on a wall."""
+        return self.backfill_class or self.soil_class
 
     def sliding_resistance(self, dead_load: float, contact_area: float) -> float:
         """Friction, or cohesion on the area in contact up to half the dead load."""
@@ -167,8 +182,8 @@ def contact_width_ft(width_ft: float, eccentricity_ft: float) -> float:
     return width_ft if e <= width_ft / 6.0 else max(0.0, 3.0 * (width_ft / 2.0 - e))
 
 
-def presumptive(soil_class: str | None, *, basis: object = None,
-                retained: bool = True) -> PresumptiveSoil | None:
+def presumptive(soil_class: str | None, *, basis: object = None, retained: bool = True,
+                backfill: str | None = None) -> PresumptiveSoil | None:
     """The code tables' values for a declared group, or ``None`` if it declares none.
 
     ``None`` is never defaulted around: a calculation with no soil class reports INCOMPLETE
@@ -181,12 +196,15 @@ def presumptive(soil_class: str | None, *, basis: object = None,
 
     ``retained=False`` is for a base that only stands on the ground: MH and CH bear, but Table
     1610.1 gives them no pressure as backfill. Their pressures are then NaN, never a number.
+
+    ``backfill`` is the group placed against the walls, where it is not the site's: the
+    pressures are its row, everything else the site's.
     """
     if not soil_class:
         return None
     key = soil_class.strip().upper()
     ibc_class = _IBC_1806_2_CLASS.get(key)
-    pressures = _IBC_1610_1.get(key)
+    pressures = _IBC_1610_1.get(backfill or key)
     if ibc_class is None or (pressures is None and retained):
         return None
     pressures = pressures or (math.nan, math.nan)
@@ -198,17 +216,43 @@ def presumptive(soil_class: str | None, *, basis: object = None,
         friction_coefficient=friction, cohesion_psf=cohesion,
         provenance=str(getattr(basis, "provenance", None) or "presumed"),
         basis_source=getattr(basis, "source", None),
-        basis_note=getattr(basis, "basis", None),
+        basis_note=getattr(basis, "basis", None), backfill_class=backfill,
+        expansive=getattr(basis, "expansive", None),
     )
 
 
-def missing_backfill(soil_class: str | None) -> str:
-    """What a retaining calculation lacks where :func:`presumptive` gives it no row."""
-    key = (soil_class or "").strip().upper()
+def retained_soil(ctx: object) -> PresumptiveSoil | None:
+    """:func:`presumptive` for a wall that holds earth back: the site's soil, and the stated
+    backfill's pressures."""
+    site = getattr(getattr(getattr(ctx, "plan", None), "project", None), "site", None)
+    return presumptive(getattr(ctx, "soil_class", None), basis=getattr(ctx, "soil_basis", None),
+                       backfill=getattr(site, "backfill_class", None))
+
+
+def missing_backfill(ctx: object) -> str:
+    """What a retaining calculation lacks where :func:`retained_soil` gives it no row."""
+    key = (getattr(ctx, "soil_class", None) or "").strip().upper()
     if key in _IBC_1806_2_CLASS:
         return (f"a backfill: IBC Table 1610.1 calls the site's {key} unsuitable as backfill, "
-                f"so what stands against the wall must be stated or replaced")
+                f"so state what is placed against the wall (Site.backfill_class)")
     return "a declared soil class (Site/profile soil_class)"
+
+
+def owner_soil_inputs(soil: PresumptiveSoil) -> tuple[Quantity, ...]:
+    """The owner's statements about the ground, for a record's fingerprint: the backfill's
+    group and the report's word on expansion. Nothing where neither is stated."""
+    return (*((Quantity(f"backfill_{soil.backfill_class}", 1.0, "-", 0.5,
+                        label=f"backfill stated as {soil.backfill_class}"),)
+              if soil.backfill_class else ()),
+            *((Quantity("soil_expansive", float(soil.expansive), "-", 0.5,
+                        label="soils report finds the soil expansive"),)
+              if soil.expansive is not None else ()))
+
+
+def soil_basis_inputs(soil: PresumptiveSoil) -> tuple[Quantity, ...]:
+    """Whether the class is presumed, then :func:`owner_soil_inputs`."""
+    return (Quantity("soil_presumed", 1.0 if soil_is_presumed(soil) else 0.0, "-", 0.5),
+            *owner_soil_inputs(soil))
 
 
 def soil_is_presumed(soil: PresumptiveSoil | None) -> bool:
@@ -229,6 +273,8 @@ def soil_provenance_note(soil: PresumptiveSoil | None) -> str:
     where = (f" — {soil.basis_source} ({soil.basis_note})"
              if soil.basis_source else
              " — no geotechnical investigation is on file for this parcel")
+    fill = (f" The backfill is stated as {soil.backfill_class}, taken to fill the whole wedge a "
+            f"wall holds back, and the EFP is its row." if soil.backfill_class else "")
     if soil_is_presumed(soil):
         return (f"THE SOIL IS PRESUMED, NOT MEASURED: the class {soil.soil_class} is read "
                 f"regionally{where}, and every value taken from it (EFP, allowable "
@@ -236,11 +282,11 @@ def soil_provenance_note(soil: PresumptiveSoil | None) -> str:
                 f"{'cohesion' if soil.cohesion_psf else 'friction'}) is a published code "
                 f"table row for that presumption. It grades every record built on it as DRAFT; an "
                 f"investigation on this parcel confirms or replaces the class, and the gap "
-                f"register keeps that open until it does.")
+                f"register keeps that open until it does.{fill}")
     return (f"THE SOIL CLASS IS ESTABLISHED: {soil.soil_class} from a geotechnical "
             f"investigation on this parcel{where}. The table values read off it are still "
             f"the code's presumptive ones — a report's own allowables replace them element "
-            f"by element, not here.")
+            f"by element, not here.{fill}")
 
 
 #: IBC Table 1806.2 class 3 — "sandy gravel and/or gravel (GW and GP)". A clean, open-graded

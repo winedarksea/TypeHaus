@@ -16,8 +16,8 @@ from typehaus.checks._authoring import structural_advisory as _advisory
 from typehaus.checks.registry import CheckContext, Tier, check
 from typehaus.checks.soil import (
     governing_frost_depth_in,
+    retained_soil_class,
     site_soil_bearing_psf,
-    site_soil_class,
 )
 from typehaus.checks.structural._mn_r404_cantilever_table import (
     MAX_BAR_CENTRE_IN,
@@ -68,7 +68,7 @@ def _grade(ctx: CheckContext, well) -> list[Finding]:
     if row is None:
         return [finding(f"{size}: outside the table, so it needs a design", Result.FAIL)]
     (_t, row_h, row_f), cells = row
-    soil = (site_soil_class(ctx.plan, ctx.profile) or "").upper()
+    soil = (retained_soil_class(ctx.plan, ctx.profile) or "").upper()
     if soil not in SOIL_COLUMN:
         return [finding(f"{size}: soil class {soil or 'unstated'} is in no column of the table",
                         Result.UNKNOWN)]

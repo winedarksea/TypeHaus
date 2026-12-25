@@ -12,6 +12,8 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, Literal
 
+from pydantic import model_validator
+
 from typehaus.model.base import HausModel
 from typehaus.model.enums import UtilityKind
 from typehaus.model.registry import register_constructor
@@ -68,6 +70,9 @@ class SoilBasis(HausModel):
     ``source`` names where the reading comes from and ``basis`` says what kind of reading it
     is, exactly as on :class:`SubgradeModulus`. Absent altogether, every calculation takes
     the class as presumed: saying nothing is not evidence.
+
+    ``expansive`` is the report's word on whether the ground shrinks and swells; None where it
+    says nothing, which leaves an MH or CH site's footings open.
     """
 
     provenance: Literal["presumed", "geotechnical"] = "presumed"
@@ -75,6 +80,14 @@ class SoilBasis(HausModel):
     basis: str | None = None
     report_date: str | None = None
     investigated_by: str | None = None
+    expansive: bool | None = None
+
+    @model_validator(mode="after")
+    def _a_report_says_it(self) -> SoilBasis:
+        if self.expansive is not None and self.provenance != "geotechnical":
+            raise ValueError("expansive is a soils report's finding: it needs "
+                             'provenance="geotechnical"')
+        return self
 
 
 class SoilParameters(HausModel):

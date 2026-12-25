@@ -62,8 +62,8 @@ from typehaus.engineering.soil import (
     CONCRETE_UNIT_WEIGHT_PCF,
     SOIL_UNIT_WEIGHT_BAND_PCF,
     missing_backfill,
-    presumptive,
-    soil_is_presumed,
+    retained_soil,
+    soil_basis_inputs,
     soil_provenance_note,
 )
 from typehaus.engineering.tier_surcharge import TierLoad, court_surcharges
@@ -277,10 +277,9 @@ def _one(ctx: EngineeringContext, wall,  # type: ignore[no-untyped-def]
                        f"court that restraint belongs to does not check out "
                        f"(see the retaining_system record)")
 
-    soil = presumptive(getattr(ctx, "soil_class", None),
-                       basis=getattr(ctx, "soil_basis", None))
+    soil = retained_soil(ctx)
     if soil is None:
-        missing.append(missing_backfill(getattr(ctx, "soil_class", None)))
+        missing.append(missing_backfill(ctx))
 
     geometry, geometry_missing = _geometry(ctx, wall)
     missing.extend(geometry_missing)
@@ -331,7 +330,7 @@ def _one(ctx: EngineeringContext, wall,  # type: ignore[no-untyped-def]
         Quantity("at_rest_efp" if restrained else "active_efp",
                  soil.at_rest_efp_psf_per_ft if restrained else soil.active_efp_psf_per_ft,
                  "psf/ft", 1.0),
-        Quantity("soil_presumed", 1.0 if soil_is_presumed(soil) else 0.0, "-", 0.5),
+        *soil_basis_inputs(soil),
         # A restrained wall's sliding is the court's, on the court's soil basis (incl. the
         # specified/confirmed soil); a free one slides on its own base.
         *(court_soil_inputs(ctx, soil) if restrained else
@@ -369,7 +368,7 @@ def _one(ctx: EngineeringContext, wall,  # type: ignore[no-untyped-def]
         "SCREENING on presumptive code values, not a design: "
         f"{soil.citation}.",
         soil_provenance_note(soil),
-        f"Retained soil: {soil.soil_class}. Base bears on: {base.soil_class} "
+        f"Retained soil: {soil.retained_class}. Base bears on: {base.soil_class} "
         f"({_grip(base)}, allowable "
         f"{base.allowable_bearing_psf:,.0f} psf).",
         _drainage_note(ctx, wall),

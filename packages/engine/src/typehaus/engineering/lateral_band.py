@@ -392,11 +392,16 @@ def _pad_bearing_rows(ctx, bases, piers, overturning, states, missing, inputs) -
     C-6): gravity plus the overturning couple, gross on the pad against the presumptive
     allowable (IBC Table 1806.2). The gravity-only case is ``structural.deck_footing_size``'s."""
     from typehaus.engineering.deck_snow import DECK_LIVE_INPUT
-    from typehaus.engineering.soil import CONCRETE_UNIT_WEIGHT_PCF, presumptive
+    from typehaus.engineering.soil import (
+        CONCRETE_UNIT_WEIGHT_PCF,
+        owner_soil_inputs,
+        presumptive,
+    )
     from typehaus.model.structure import Pad
 
     soil = presumptive(getattr(ctx, "soil_class", None), basis=getattr(ctx, "soil_basis", None),
                        retained=False)
+    inputs.extend(owner_soil_inputs(soil) if soil is not None else ())
     for tag in sorted({t for b in bases for t in b.connects if t in piers}):
         pier = piers[tag]
         pad = ctx.plan.by_tag(getattr(ctx.plan.by_tag(tag), "supported_by", "") or "")

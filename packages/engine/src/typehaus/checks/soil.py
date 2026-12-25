@@ -32,19 +32,29 @@ def site_soil_class(plan: PlanModel, profile: JurisdictionProfile | None) -> str
             or (profile.soil_class if profile is not None else None))
 
 
+def retained_soil_class(plan: PlanModel, profile: JurisdictionProfile | None) -> str | None:
+    """The soil a foundation wall holds back: the stated backfill, else the site's soil."""
+    site = _site(plan)
+    return (site.backfill_class if site is not None else None) or site_soil_class(plan, profile)
+
+
 def plastic_soil_words(plan: PlanModel, profile: JurisdictionProfile | None) -> str:
-    """What a bearing check adds to its reading on a highly plastic soil; else ``""``."""
-    return expansive_words(site_soil_class(plan, profile))
+    """What a bearing check adds to its reading on a highly plastic soil, or one the soils
+    report finds expansive; else ``""``."""
+    return expansive_words(site_soil_class(plan, profile),
+                           getattr(site_soil_basis(plan, profile), "expansive", None))
 
 
 def expansive_soil(plan: PlanModel, profile: JurisdictionProfile | None,
                    check_id: str) -> list[Finding]:
-    """One UNKNOWN on a site whose soil is MH or CH: it bears, and may still move."""
+    """One UNKNOWN where the soil bears and may still move: MH or CH with no report's word on
+    it, or a report that finds it expansive."""
     words = plastic_soil_words(plan, profile)
     if not words:
         return []
     return [unknown(check_id, f"the site's soil is {site_soil_class(plan, profile)}{words}",
-                    fix="ask the soils report; no field of the plan answers this")]
+                    fix="state the soils report's word: SoilBasis(provenance=\"geotechnical\", "
+                        "source=..., expansive=False) in Site.soil_basis")]
 
 
 def site_soil_basis(plan: PlanModel, profile: JurisdictionProfile | None) -> SoilBasis | None:

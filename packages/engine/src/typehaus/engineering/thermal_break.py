@@ -142,10 +142,9 @@ def compute(ctx: EngineeringContext) -> list[EngineeringRecord]:
     temps = brd.temps(ctx)
     mobilised = loop_mobilisation(ctx)
     from typehaus.engineering.retaining_system_cases import soil_stated_basis
-    from typehaus.engineering.soil import presumptive
+    from typehaus.engineering.soil import retained_soil
 
-    stated = soil_stated_basis(ctx, presumptive(getattr(ctx, "soil_class", None),
-                                                basis=getattr(ctx, "soil_basis", None)))
+    stated = soil_stated_basis(ctx, retained_soil(ctx))
     out = []
     for key, mine in sorted(groups.items()):
         joint = None
@@ -275,10 +274,9 @@ def _thrust_rows(ctx, board, sh, pour, states, missing, inputs, notes) -> None:
     found = sh["lines"].get(board.loop_ref)
     if found is not None:
         line.line_rows(*found, states=states, inputs=inputs)
-    from typehaus.engineering.soil import presumptive
+    from typehaus.engineering.soil import retained_soil
 
-    soil = presumptive(getattr(ctx, "soil_class", None),
-                       basis=getattr(ctx, "soil_basis", None))
+    soil = retained_soil(ctx)
     winter.winter_rows(ctx, board, sh["restraint_bodies"], soil, states, missing, inputs,
                        notes)
 

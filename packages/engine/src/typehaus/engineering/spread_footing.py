@@ -38,7 +38,7 @@ from typehaus.engineering.soil import (
     CONCRETE_UNIT_WEIGHT_PCF,
     displaced_soil_credit_lb,
     presumptive,
-    soil_is_presumed,
+    soil_basis_inputs,
     soil_provenance_note,
 )
 
@@ -146,7 +146,7 @@ def _one(ctx: EngineeringContext, pier: _Pier) -> EngineeringRecord:
         Quantity("dead_load", pier.dead_lb, "lb", 1.0),
         Quantity("live_load", pier.live_lb, "lb", 1.0),
         Quantity("allowable_bearing", soil.allowable_bearing_psf, "psf", 1.0),
-        Quantity("soil_presumed", 1.0 if soil_is_presumed(soil) else 0.0, "-", 0.5),
+        *soil_basis_inputs(soil),
         Quantity("concrete_unit_weight", CONCRETE_UNIT_WEIGHT_PCF, "pcf", 1.0),
         Quantity("fc", _footing_fc(ctx, pier) or PRESUMPTIVE_FC_PSI, "psi", 1.0),
         Quantity("displaced_soil", displaced, "lb", 1.0),

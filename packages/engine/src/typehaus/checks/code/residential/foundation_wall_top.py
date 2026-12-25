@@ -25,7 +25,7 @@ import math
 from typehaus.checks.code.residential._common import _fail, _na, _pass, _unknown
 from typehaus.checks.code.residential.wall_top_edge_pack import edge_pack_lines
 from typehaus.checks.registry import CheckContext, Tier, check
-from typehaus.checks.soil import site_soil_class
+from typehaus.checks.soil import retained_soil_class
 from typehaus.checks.structural._mn_r404_1_table import SOIL_GROUP_PCF, top_of_wall_row
 from typehaus.checks.structural.foundation import _unbalanced_fill_ft, _wall_height_ft
 from typehaus.findings import Finding
@@ -260,7 +260,7 @@ def foundation_wall_top(ctx: CheckContext) -> list[Finding]:
                 if grade is None or (_unbalanced_fill_ft(walls[t], grade.meters) or 0) > 0.05}
     if not carrying:
         return [_na(_CID, "no backfilled foundation wall carries a floor", (), _CODE)]
-    soil = site_soil_class(ctx.plan, ctx.profile)
+    soil = retained_soil_class(ctx.plan, ctx.profile)
     pcf = SOIL_GROUP_PCF.get((soil or "").upper())
     if grade is None or pcf is None:
         return [_unknown(_CID, "no site grade or no soil class Table R404.1(1) lists, so no "

@@ -263,7 +263,8 @@ def _snow_block(site: Any, inputs: PackageInputs) -> str:
 def _soil_block(inputs: PackageInputs, soil_module: Any, site: Any) -> str:
     soil_class = getattr(site, "soil_class", None) if site is not None else None
     basis = getattr(site, "soil_basis", None) if site is not None else None
-    presumptive = soil_module.presumptive(soil_class, basis=basis, retained=False)
+    presumptive = soil_module.presumptive(soil_class, basis=basis, retained=False,
+                                          backfill=getattr(site, "backfill_class", None))
     if presumptive is None:
         return (f"This model declares no usable soil group (`soil_class` = "
                 f"{soil_class!r}). No lateral pressure, bearing value or base friction is "
@@ -273,6 +274,9 @@ def _soil_block(inputs: PackageInputs, soil_module: Any, site: Any) -> str:
     bed = soil_module.aggregate_bed()
     rows = [
         ["Declared soil group", presumptive.soil_class, "", "IRC Table R405.1 / Unified"],
+        *([["Stated backfill", presumptive.backfill_class, "",
+            "`Site.backfill_class`: the equivalent fluid pressures are its row"]]
+          if presumptive.backfill_class else []),
         ["IBC presumptive class", presumptive.ibc_class, "", presumptive.citation],
         *([["Equivalent fluid pressure", "none", "",
             "IBC Table 1610.1 note b: unsuitable as backfill material"]]
@@ -296,7 +300,7 @@ def _soil_block(inputs: PackageInputs, soil_module: Any, site: Any) -> str:
         ["Soil unit weight band", f"{soil_module.SOIL_UNIT_WEIGHT_BAND_PCF[0]:g}–"
          f"{soil_module.SOIL_UNIT_WEIGHT_BAND_PCF[1]:g}", "pcf",
          f"not a code value — loose-to-medium "
-         f"{soil_module.SOIL_GROUP_WORDS[presumptive.soil_class]} through well compacted"],
+         f"{soil_module.SOIL_GROUP_WORDS[presumptive.retained_class]} through well compacted"],
         ["Concrete unit weight", soil_module.CONCRETE_UNIT_WEIGHT_PCF, "pcf",
          "conventional, and not in dispute"],
         ["Provenance of the declared group", presumptive.provenance, "",

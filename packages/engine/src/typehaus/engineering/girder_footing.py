@@ -155,7 +155,7 @@ def _crossing(line: _Line, ends: Any) -> float | None:
 
 def _one(ctx: EngineeringContext, footing: Any, wall: Any, girders: list[Any]) -> EngineeringRecord:
     from typehaus.engineering.ridge_post import ridge_post_axial_lb
-    from typehaus.engineering.soil import expansive_words, presumptive
+    from typehaus.engineering.soil import expansive_words, owner_soil_inputs, presumptive
     from typehaus.model.elements import Wall
     from typehaus.model.floors import FloorSystem
     from typehaus.model.structure import Beam, Post
@@ -167,8 +167,8 @@ def _one(ctx: EngineeringContext, footing: Any, wall: Any, girders: list[Any]) -
                   if s.category == "footing" and s.tag == footing.tag), None)
     site = ctx.plan.project.site
     soil = getattr(site, "soil_bearing_psf", None)
+    row = presumptive(ctx.soil_class, basis=ctx.soil_basis, retained=False)
     if soil is None:
-        row = presumptive(ctx.soil_class, retained=False)
         soil = row.allowable_bearing_psf if row is not None else None
     tags = (footing.tag, wall.tag, *(g.tag for g in girders))
     missing = [t for ok, t in ((resolved is not None and solid is not None,
@@ -243,13 +243,14 @@ def _one(ctx: EngineeringContext, footing: Any, wall: Any, girders: list[Any]) -
     inputs = (Quantity("total_lb", total, "lb", 1.0),
               Quantity("bearing_area_sf", area, "sf", 0.01),
               Quantity("soil_bearing_psf", soil, "psf", 1.0),
-              Quantity("width_in", width_ft * 12.0, "in", 0.01))
+              Quantity("width_in", width_ft * 12.0, "in", 0.01),
+              *(owner_soil_inputs(row) if row is not None else ()))
     return EngineeringRecord(
         item_id=ident, kind=KIND, key=footing.tag, basis_version=BASIS_VERSION, basis=BASIS,
         status=Status.OK if state.ok else Status.OVER,
         summary=(f"{footing.tag}: {pressure:,.0f} psf average under {total / 1000:.1f} k, "
                  f"against {soil:,.0f} psf ({pressure / soil:.2f})"
-                 f"{expansive_words(ctx.soil_class)}"),
+                 f"{expansive_words(ctx.soil_class, getattr(ctx.soil_basis, 'expansive', None))}"),
         inputs=inputs, limit_states=(state,), element_tags=tags,
         notes=("Average pressure on a rigid strip; the girder and the wall over it spread a "
                "post's load along the strip.",))

@@ -177,15 +177,14 @@ def path_rows(ctx, boards, total_lb: float, floor_line_lb: float, states, missin
     inputs = [] if inputs is None else inputs
     from typehaus.engineering.item import Quantity as _Quantity
     from typehaus.engineering.soil import (
-        presumptive,
-        soil_is_presumed,
+        retained_soil,
+        soil_basis_inputs,
         soil_provenance_note,
     )
     from typehaus.engineering.thermal_break_geometry import facing_footings
     from typehaus.resolve.concrete import concrete_spec_for, fc_psi
 
-    soil = presumptive(getattr(ctx, "soil_class", None),
-                       basis=getattr(ctx, "soil_basis", None))
+    soil = retained_soil(ctx)
     footings = sorted({t for b in boards for t in facing_footings(ctx, b)})
     found = house_slab(ctx, footings) if footings else None
     if soil is None or found is None:
@@ -195,7 +194,7 @@ def path_rows(ctx, boards, total_lb: float, floor_line_lb: float, states, missin
     # Three of the four links below are read off the site's soil class — friction, at-rest
     # and lateral bearing — so this record carries its provenance like every other one that
     # reads a code table row for the ground.
-    inputs += [_Quantity("soil_presumed", 1.0 if soil_is_presumed(soil) else 0.0, "-", 0.5),
+    inputs += [*soil_basis_inputs(soil),
                _Quantity("soil_friction", soil.friction_coefficient, "", 0.001),
                _Quantity("soil_at_rest_efp", soil.at_rest_efp_psf_per_ft, "psf/ft", 1.0),
                _Quantity("soil_lateral_bearing", soil.lateral_bearing_psf_per_ft, "psf/ft", 1.0)]
