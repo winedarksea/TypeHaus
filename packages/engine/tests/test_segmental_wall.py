@@ -29,9 +29,9 @@ from typehaus.engineering.segmental_wall import (
     Tier,
     analyse,
     lower_tiers,
-    published_refusal,
     segmental_walls,
 )
+from typehaus.engineering.srw_chart import published_refusal
 from typehaus.engineering.srw_gravity import (
     DrainageZone,
     coulomb_ka,

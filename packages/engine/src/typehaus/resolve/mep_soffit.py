@@ -22,9 +22,9 @@ import math
 from dataclasses import dataclass
 from typing import Any
 
+from typehaus.planmath import nearest_on_segment
 from typehaus.quantities import M_PER_IN, inch
 from typehaus.resolve.framing.soffit import SoffitClearSection, soffit_clear_section
-from typehaus.resolve.geometry import nearest_on_segment
 from typehaus.resolve.model import ResolvedModel, ResolvedSoffit
 
 #: Air between two things hung in the same box: strap hangers, a duct flange, a hand.

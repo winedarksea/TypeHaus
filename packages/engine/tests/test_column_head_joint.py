@@ -159,7 +159,7 @@ def test_bearing_demand_is_the_head_reaction(catlin_cast_ctx):
 
 def test_the_prop_reaction_is_exported_not_back_solved(catlin_cast_ctx):
     """The torsion-corrected force ``roof_moment`` grades the base on, never below k/Σk."""
-    from typehaus.engineering.lateral_system import column_head_reactions
+    from typehaus.engineering.diaphragm_shares import column_head_reactions
     from typehaus.engineering.roof_moment import frame_cases_of
 
     heads = column_head_reactions(catlin_cast_ctx.engineering.context)
@@ -181,8 +181,8 @@ def test_a_square_columns_depth_reads_its_own_bars():
     """By hand, 12" less 2" cover, a #4 tie and half a #6: 12 - 2 - 0.5 - 0.375 = 9.125"."""
     from types import SimpleNamespace
 
+    from typehaus.engineering.column_cage import parse_cage
     from typehaus.engineering.column_head_joint import _shear_section
-    from typehaus.engineering.deck_post import parse_cage
 
     pier = SimpleNamespace(round_section=False, diameter_in=12.0, specified_cover_in=2.0)
     cage = parse_cage('(4) #6 vertical, #4 ties @ 10" o.c.')

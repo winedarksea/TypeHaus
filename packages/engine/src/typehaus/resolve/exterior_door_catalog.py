@@ -2,12 +2,12 @@
 
 from dataclasses import replace
 
-from typehaus.engineering.exterior_door_support import (
+from typehaus.resolve.exterior_door_catalog_layout import catalog_installation_layout
+from typehaus.resolve.exterior_door_catalog_parts import catalog_sill_sections
+from typehaus.resolve.exterior_door_support import (
     cantilever_support_report,
     foam_bed_support_report,
 )
-from typehaus.resolve.exterior_door_catalog_layout import catalog_installation_layout
-from typehaus.resolve.exterior_door_catalog_parts import catalog_sill_sections
 
 _IN = 0.0254
 

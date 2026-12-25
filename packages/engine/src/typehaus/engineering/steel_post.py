@@ -39,6 +39,7 @@ import math
 from dataclasses import dataclass
 from typing import Any
 
+from typehaus.engineering.context import EngineeringContext
 from typehaus.engineering.item import (
     EngineeringRecord,
     LimitState,
@@ -47,7 +48,7 @@ from typehaus.engineering.item import (
     Status,
     item_id,
 )
-from typehaus.engineering.registry import EngineeringContext, calc, keys, oracled_by
+from typehaus.engineering.registry import calc, keys, oracled_by
 from typehaus.engineering.retaining_basis import PRESUMPTIVE_FC_PSI
 
 KIND = "steel_post"
@@ -160,15 +161,14 @@ def _one(ctx: EngineeringContext, post, wind) -> EngineeringRecord:  # type: ign
     from typehaus.engineering.holdown_anchor import anchor_inputs, round_pier_anchor
     from typehaus.engineering.holdown_anchor import states as anchor_states
     from typehaus.engineering.pier_basis import (
-        _round_size,
         design_roof_dead_psf,
         design_roof_snow_psf,
         roof_tributaries,
     )
+    from typehaus.engineering.post_readings import _round_size
     from typehaus.model.enums import ConnectorKind
     from typehaus.resolve.concrete import concrete_spec_for, fc_psi
     from typehaus.resolve.framing.profiles import cross_section
-
     ident = item_id(KIND, post.tag)
     element = ctx.plan.by_tag(post.tag)
     size = element.size

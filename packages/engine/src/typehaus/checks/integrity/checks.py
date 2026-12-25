@@ -549,7 +549,7 @@ def reinforcement_spec_agrees(ctx: CheckContext) -> list[Finding]:
     contract both parsers already keep, and reporting that as a conflict would punish a
     house for writing prose.
     """
-    from typehaus.engineering.deck_post import parse_cage
+    from typehaus.engineering.column_cage import parse_cage
     from typehaus.engineering.retaining_basis import parse_reinforcement
 
     out: list[Finding] = []

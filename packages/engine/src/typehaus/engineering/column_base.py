@@ -74,6 +74,7 @@ from __future__ import annotations
 
 import dataclasses
 
+from typehaus.engineering.context import EngineeringContext
 from typehaus.engineering.ground import column_ground_ft
 from typehaus.engineering.item import (
     EngineeringRecord,
@@ -84,13 +85,8 @@ from typehaus.engineering.item import (
     item_id,
 )
 from typehaus.engineering.pier_basis import _Pier, cast_piers
-from typehaus.engineering.pole_embedment import (
-    PIVOT_RATIO_BAND,
-    Pole,
-    band_straddle,
-    verdict,
-)
-from typehaus.engineering.registry import EngineeringContext, calc, keys, oracled_by
+from typehaus.engineering.pole_embedment import PIVOT_RATIO_BAND, Pole, band_straddle, verdict
+from typehaus.engineering.registry import calc, keys, oracled_by
 from typehaus.engineering.soil import presumptive, soil_is_presumed, soil_provenance_note
 from typehaus.engineering.spread_base import (
     REQUIRED_FS_OVERTURNING,
@@ -462,7 +458,8 @@ def _pole(ctx: EngineeringContext, pier: _Pier, pad,  # type: ignore[no-untyped-
     dowels developed into the pad. ``deck_post``'s dowel anchorage state is what grades the
     second half; over or ungraded, the pad is refused and the shaft stands alone.
     """
-    from typehaus.engineering.deck_post import _dowel_anchorage, _fc_psi, cage_for
+    from typehaus.engineering.column_cage import _fc_psi, cage_for
+    from typehaus.engineering.deck_post_basis import _dowel_anchorage
 
     tag = getattr(pad, "tag", None) or "the base"
     thickness = pad_thickness_ft(pad)

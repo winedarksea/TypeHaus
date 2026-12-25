@@ -14,7 +14,7 @@ cannot disagree with the records a check reads beside it.
 
 from __future__ import annotations
 
-from typehaus.engineering.registry import EngineeringContext
+from typehaus.engineering.context import EngineeringContext
 
 
 def engineering_context(ctx) -> EngineeringContext:  # type: ignore[no-untyped-def]

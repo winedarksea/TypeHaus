@@ -8,7 +8,7 @@ land in the same component of the bridge-free graph, which is what
 
 from __future__ import annotations
 
-from typehaus.engineering.registry import EngineeringContext
+from typehaus.engineering.context import EngineeringContext
 from typehaus.engineering.retaining_basis import _structure_thickness_in
 from typehaus.resolve.assembly_material import is_concrete
 

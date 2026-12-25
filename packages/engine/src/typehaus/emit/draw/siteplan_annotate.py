@@ -36,6 +36,7 @@ from typehaus.emit.draw.siteplan_topo import topography_notes
 from typehaus.emit.draw.trade_sheet.marks import names_by_tag, plain
 from typehaus.emit.draw.typography import DIM_TEXT_PT, TEXT_PT, made_ft_in_m
 from typehaus.model.project import Site
+from typehaus.planmath import nearest_on_segment
 from typehaus.quantities import FT_PER_M
 from typehaus.resolve.model import ResolvedModel
 from typehaus.resolve.setbacks import setback_points
@@ -325,7 +326,5 @@ def _project_onto_segment(point: tuple[float, float], a: tuple[float, float],
     of an edge is that far from the *lot line*, not from its infinite extension.
     """
     dx, dy = b[0] - a[0], b[1] - a[1]
-    length2 = dx * dx + dy * dy or 1.0
-    t = ((point[0] - a[0]) * dx + (point[1] - a[1]) * dy) / length2
-    t = min(1.0, max(0.0, t))
+    _, t = nearest_on_segment(point, a, b)
     return (a[0] + t * dx, a[1] + t * dy)

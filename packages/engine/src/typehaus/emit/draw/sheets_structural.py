@@ -141,7 +141,8 @@ def structural_sheets(model: ResolvedModel, level_tags: list[str],
 
 def _register_sized(model: ResolvedModel, preferences: Preferences | None) -> list[ScheduleTable]:
     """The register at a row an item, the most it can come to, without running the checks."""
-    from typehaus.engineering.registry import EngineeringContext, keys_of, registered_kinds
+    from typehaus.engineering.context import EngineeringContext
+    from typehaus.engineering.registry import keys_of, registered_kinds
 
     ctx = EngineeringContext(plan=model.plan, model=model, preferences=preferences)
     row = ("1", "Retaining walls acting together", "House, main floor to second floor", "10",

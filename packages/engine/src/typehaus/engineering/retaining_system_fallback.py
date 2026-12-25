@@ -17,10 +17,8 @@ passive's centroid.
 
 from __future__ import annotations
 
-from dataclasses import dataclass
-
 from typehaus.engineering import retaining_system_working as W
-from typehaus.engineering.house_bases import SNOW_APART, stated_flag, structural_input
+from typehaus.engineering.house_bases import SNOW_APART, LeanWall, stated_flag, structural_input
 from typehaus.engineering.item import LimitState, Quantity
 from typehaus.engineering.retaining_basis import REQUIRED_FS
 from typehaus.engineering.soil import SOIL_UNIT_WEIGHT_BAND_PCF
@@ -31,24 +29,6 @@ _LOW_PCF = SOIL_UNIT_WEIGHT_BAND_PCF[0]
 _PHI_PLAIN = 0.60
 #: Submerged stone carries about its buoyant share of the dry lateral bearing.
 SUBMERGED_FACTOR = 0.6
-
-
-@dataclass(frozen=True)
-class LeanWall:
-    width_in: float
-    fc_psi: float
-
-
-def lean_wall(ctx) -> tuple[LeanWall | None, str | None]:  # type: ignore[no-untyped-def]
-    """``(the fallback the house states, the half of it that is missing)``."""
-    keys = ("retaining_lean_wall_width_in", "retaining_lean_wall_fc_psi")
-    width, fc = (structural_input(ctx, key) for key in keys)
-    if width is not None and fc is not None:
-        return LeanWall(float(width), float(fc)), None
-    if width is None and fc is None:
-        return None, None
-    return None, (f"preferences.toml [structural] {keys[0] if width is None else keys[1]}: the "
-                  f"other half of the lean-wall fallback the house states")
 
 
 def _wall(ctx, body):  # type: ignore[no-untyped-def]
@@ -169,4 +149,3 @@ def fallback_states(ctx, ref: str, walls: list, members, floor_ft: float, stem_f
         lambda b, key: staged.staged(b, members, floor_ft, stem_ft, rule_ft, key)[0])
     return fallback_rows(ctx, body, lean, levels, stages,
                          bed.lateral_bearing_psf_per_ft)
-

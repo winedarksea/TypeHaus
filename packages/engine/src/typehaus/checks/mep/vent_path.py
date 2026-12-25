@@ -18,6 +18,7 @@ from dataclasses import dataclass
 
 from typehaus.model.enums import PipeSystem
 from typehaus.model.mep import VentRun
+from typehaus.planmath import distance_point_to_segment
 from typehaus.quantities import inch
 from typehaus.resolve.model import ResolvedModel, ResolvedWall
 from typehaus.resolve.vent_termination import chase_top_point
@@ -90,7 +91,7 @@ def _chase_through(model: ResolvedModel, run, seen: frozenset[str] = frozenset()
         if (other.system != PipeSystem.VENT.value or other.tag in seen
                 or len(other.path) < 2):
             continue
-        if not any(_distance_to_segment(end, a, b) <= COMMON_VENT_TOLERANCE_M
+        if not any(distance_point_to_segment(end, a, b) <= COMMON_VENT_TOLERANCE_M
                    for end in ends for a, b in zip(other.path, other.path[1:], strict=False)):
             continue
         found = _chase_through(model, other, seen)
@@ -125,20 +126,9 @@ def _chase_at_either_end(model: ResolvedModel, path) -> str | None:
 def _touches_wall_axis(path, axis) -> bool:
     """Whether any vertex of the run sits on the wet wall — i.e. the vent really starts
     inside the wall the fixture is plumbed into rather than crossing the room to it."""
-    return any(_distance_to_segment(point, axis[0], axis[1]) <= VENT_CONNECTION_TOLERANCE_M
+    return any(distance_point_to_segment(point, axis[0], axis[1]) <= VENT_CONNECTION_TOLERANCE_M
                for point in path)
 
 
 def _distance(a: tuple[float, float], b: tuple[float, float]) -> float:
     return ((a[0] - b[0]) ** 2 + (a[1] - b[1]) ** 2) ** 0.5
-
-
-def _distance_to_segment(point: tuple[float, float], start: tuple[float, float],
-                         end: tuple[float, float]) -> float:
-    dx, dy = end[0] - start[0], end[1] - start[1]
-    denominator = dx * dx + dy * dy
-    if denominator < 1e-12:  # degenerate wall axis — fall back to the endpoint
-        return _distance(point, start)
-    t = ((point[0] - start[0]) * dx + (point[1] - start[1]) * dy) / denominator
-    t = max(0.0, min(1.0, t))
-    return _distance(point, (start[0] + t * dx, start[1] + t * dy))

@@ -79,7 +79,7 @@ def truss_heel_note(spec: FramingSpec) -> str | None:
 def roof_snow_drift(model: ResolvedModel, roof: ResolvedRoof,
                     preferences: object) -> DriftReach | None:
     """The authored drift on ``roof`` as ``structural.truss_reactions`` grades it, or ``None``."""
-    from typehaus.engineering.registry import EngineeringContext
+    from typehaus.engineering.context import EngineeringContext
     from typehaus.engineering.roof_beam import compute
     from typehaus.engineering.snow_drift import drift_reach
 
@@ -120,7 +120,7 @@ def truss_snow(model: ResolvedModel, roof: ResolvedRoof,
     beams' bearing is graded on). A drift authored as an average alone holds every truss in
     its reach to that average.
     """
-    from typehaus.engineering.registry import EngineeringContext
+    from typehaus.engineering.context import EngineeringContext
     from typehaus.engineering.truss_on_beam import drift_triangle
     from typehaus.resolve.roof_snow import flat_roof_snow_psf, roof_snow_thermal_factor
     from typehaus.resolve.step_drift import drifts_on, surcharge_psf

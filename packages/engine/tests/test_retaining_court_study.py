@@ -332,7 +332,7 @@ def test_sizing_sweep_is_bounded_and_never_claims_development() -> None:
 
 
 def _catlin_context(plan, model):
-    from typehaus.engineering.registry import EngineeringContext
+    from typehaus.engineering.context import EngineeringContext
 
     return EngineeringContext(plan=plan, model=model)
 

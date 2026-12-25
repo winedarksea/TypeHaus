@@ -305,7 +305,7 @@ def _soil_block(inputs: PackageInputs, soil_module: Any, site: Any) -> str:
 
 def _court_soil(inputs: PackageInputs, site: Any) -> str:
     """The soil parameters a retaining court is closed on, and whether a report confirms them."""
-    from typehaus.engineering.retaining_system_fallback import lean_wall
+    from typehaus.engineering.house_bases import lean_wall
 
     specified = getattr(site, "specified_soil", None)
     confirmed = getattr(site, "confirmed_soil", None)

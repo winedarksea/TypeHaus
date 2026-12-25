@@ -39,9 +39,9 @@ from dataclasses import dataclass
 
 from typehaus.hardware.catalog import ROLE_GABLE_END_TIE, ROLE_GABLE_TRUSS_ANCHOR
 from typehaus.hardware.config import FT_TO_M, GableEndTieRules
-from typehaus.hardware.plan_geometry import point_in_ring
 from typehaus.joints.hung import point_along
 from typehaus.joints.model import axis_of
+from typehaus.planmath import point_in_ring
 from typehaus.resolve.geometry_walls import wall_top_at
 from typehaus.resolve.model import ResolvedModel
 

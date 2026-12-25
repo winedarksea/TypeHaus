@@ -42,11 +42,11 @@ from typehaus.checks._authoring import not_applicable as _na
 from typehaus.checks._authoring import passed as _pass
 from typehaus.checks.registry import CheckContext, Tier, check
 from typehaus.findings import Finding, Result
-from typehaus.hardware.plan_geometry import point_in_ring
 from typehaus.jurisdictions.books import IMC
 from typehaus.model.floors import FloorSystem
 from typehaus.model.mep import Equipment, PipeRun
 from typehaus.model.structure import Beam, Connector
+from typehaus.planmath import point_in_ring
 from typehaus.wind import capacity_caveat
 
 #: Named for what this rule grades: whether the anchorage is COVERED — every anchor in

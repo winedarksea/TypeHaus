@@ -18,6 +18,7 @@ and it is the same leaf discipline ``findings.py`` documents for itself.
 
 from __future__ import annotations
 
+from typehaus.engineering.context import EngineeringContext
 from typehaus.engineering.deferred import DEFERRALS, Deferral
 from typehaus.engineering.fingerprint import (
     SETTLED,
@@ -44,7 +45,6 @@ from typehaus.engineering.register import (
 )
 from typehaus.engineering.registry import (
     NO_ENGINEERING,
-    EngineeringContext,
     EngineeringResults,
     calc,
     keys,

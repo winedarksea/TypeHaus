@@ -1,7 +1,7 @@
 """The ties holding a deck to another structure — ``deck_tie/<FloorSystem tag>``.
 
 A deck tied to a wall is braced by it: ``pier_basis`` stops treating its cast columns as the
-lateral system (``deck_tie_basis.wall_ties``). That is a claim that REMOVES demand from the
+lateral system (``deck_bracing.wall_ties``). That is a claim that REMOVES demand from the
 columns, so the tie that makes it is graded here, the ``lateral_system`` doctrine.
 
 **The tie joints are a bolt group, not a shared total.** Every load on the deck
@@ -31,6 +31,8 @@ A joint on concrete also grades its anchors (``deck_tie_anchor``, ACI 318-19 Ch.
 **Wind at the published value, a guard at it over the C_D inside it** (NDS Table 2.3.2:
 occupancy live is 1.0). Wind and guard are not combined (ASCE 7-16 §2.4.1).
 
+Reads ``wood_roof_post``'s records, one way (``deck_tie_basis.loads_on``): a slat band's push.
+
 Oracle: ``houses/catlin/notes/north_entry_piers.md`` §10.
 """
 
@@ -41,15 +43,16 @@ from typing import Any
 
 from typehaus.engineering import deck_tie_anchor as anchor
 from typehaus.engineering import deck_tie_working as W  # noqa: N812
-from typehaus.engineering.deck_edge import guard_gap
-from typehaus.engineering.deck_tie_basis import (
+from typehaus.engineering.context import EngineeringContext
+from typehaus.engineering.deck_bracing import (
+    TENSION_TIE_ROLES,
     DeckWind,
-    Load,
     TieJoint,
     deck_wind,
-    loads_on,
     wall_ties,
 )
+from typehaus.engineering.deck_edge import guard_gap
+from typehaus.engineering.deck_tie_basis import Load, loads_on
 from typehaus.engineering.deck_tie_working import Distribution, Governing
 from typehaus.engineering.house_bases import stated_flag, structural_input
 from typehaus.engineering.item import (
@@ -62,7 +65,7 @@ from typehaus.engineering.item import (
     item_id,
 )
 from typehaus.engineering.owner_bases import vertical_heel_reading
-from typehaus.engineering.registry import EngineeringContext, calc, keys, oracled_by
+from typehaus.engineering.registry import calc, keys, oracled_by
 
 KIND = "deck_tie"
 BASIS = ("the tie part's published allowables with the linear interaction its document "
@@ -86,8 +89,6 @@ MIN_FC_PSI = 2_500.0
 WET_SERVICE_CM = 0.70
 #: The same table at <= 19 %: only where the joint's parts AUTHOR dry service, with a basis.
 DRY_SERVICE_CM = 1.0
-#: Hardware roles read as a tension tie along ``Connector.axis`` (a strap, a DTT pair).
-TENSION_TIE_ROLES = frozenset({"post_tension_tie", "floor_tie_holdown"})
 #: ASCE 7-16 §2.3 / §2.4: strength wind is ASD wind / 0.6; a guard (live) takes 1.6.
 STRENGTH_FROM_ASD_WIND = 1.0 / 0.6
 STRENGTH_FROM_GUARD = 1.6

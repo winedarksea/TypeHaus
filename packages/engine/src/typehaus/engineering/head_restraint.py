@@ -12,7 +12,7 @@ from __future__ import annotations
 
 from typing import Any
 
-from typehaus.engineering.registry import EngineeringContext
+from typehaus.engineering.context import EngineeringContext
 
 #: Walls this close in plan are joined: a tee's branch stops at the through wall's face.
 _JOINED_M = 0.1
@@ -107,7 +107,7 @@ def _braced_along(ctx: EngineeringContext, tag: str, axis: str) -> bool:
 
 def head_restraint(ctx: EngineeringContext, tag: str) -> str | None:
     """What holds this post's head, in words, or ``None`` where the model shows nothing."""
-    from typehaus.engineering.deck_tie_basis import wall_ties
+    from typehaus.engineering.deck_bracing import wall_ties
     from typehaus.model.floors import FloorSystem
 
     walls = _building_walls(ctx)

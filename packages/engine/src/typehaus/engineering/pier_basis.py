@@ -20,21 +20,22 @@ import math
 from dataclasses import dataclass, field
 from typing import TYPE_CHECKING, Any
 
+from typehaus.engineering.context import EngineeringContext
 from typehaus.engineering.deck_tributary import deck_post_tributaries
 from typehaus.engineering.deck_tributary import delivered_to_posts as _delivered_to_posts
 from typehaus.engineering.memo import once
-from typehaus.engineering.registry import EngineeringContext
+from typehaus.engineering.post_readings import _round_size, knee_braced
 from typehaus.engineering.soil import CONCRETE_UNIT_WEIGHT_PCF
-from typehaus.resolve.framing.tables import section_of
 
 if TYPE_CHECKING:
-    from typehaus.engineering.roof_moment import BaseCase
+    from typehaus.engineering.frame_cases import BaseCase
 
 #: IRC R507.1 / Table R301.5 — the loads a deck is designed for, re-exported from
 #: ``typehaus/loads.py``. They were restated here, and in ``engineering/glulam_beam``, and in
 #: ``checks/structural/deck_tables``: three copies of one number, each commented "if one
 #: moves, move the other".
 from typehaus.loads import DECK_DEAD_LOAD_PSF, DECK_LIVE_LOAD_PSF  # noqa: E402
+from typehaus.planmath import distance_point_to_segment
 
 #: ASCE 7-16 §2.3.1 / IBC 2018 §1605.2 combination 2: ``1.2D + 1.6L``.
 DEAD_LOAD_FACTOR = 1.2
@@ -130,7 +131,7 @@ class _Pier:
     #: they share. Empty where no wall bears on anything this post carries.
     wall_load_basis: str = ""
     #: ``Post.vertical_reinforcement`` verbatim, or None for a plain section. Parsed by
-    #: ``deck_post.parse_cage``; a string that will not parse is read as NO steel, which is
+    #: ``column_cage.parse_cage``; a string that will not parse is read as NO steel, which is
     #: the conservative direction and one the record names rather than swallows.
     vertical_reinforcement: str | None = None
     #: Beams bearing on this pier (or on a post handed down to it) whose load NOTHING in
@@ -148,7 +149,7 @@ class _Pier:
     #: 3,000 psi: it is "this model does not say", and ``deck_post`` falls back to
     #: ``PRESUMPTIVE_FC_PSI`` and names which of the two every state was computed on.
     #: The cage, structured. **Where this is authored it GOVERNS** and
-    #: ``deck_post.parse_cage`` is not called at all — see ``deck_post.cage_for``.
+    #: ``column_cage.parse_cage`` is not called at all — see ``column_cage.cage_for``.
     reinforcement: object | None = None
     specified_fc_psi: float | None = None
     #: The clear cover this pier's assembly SPECIFIES, inches, or None. Cover sets the bar
@@ -194,7 +195,7 @@ class _Pier:
     #: The resolved shaft's height, ft: the shaft's own wind acts over it, from the base.
     wind_shaft_height_ft: float = 0.0
     #: The ``(ASD shear lb, arm above the column base ft)`` the larger base moment was built
-    #: from, and the plan axis it acts along (``roof_moment.BaseCase``).
+    #: from, and the plan axis it acts along (``frame_cases.BaseCase``).
     base_shear: tuple[float, float] | None = None
     wind_shears: tuple[tuple[float, float], ...] = ()  #: ``BaseCase.wind_shears``
     base_axis: str | None = None
@@ -279,26 +280,6 @@ class _Pier:
 def _shoelace(ring: list[tuple[float, float]]) -> float:
     return 0.5 * sum(x0 * y1 - x1 * y0
                      for (x0, y0), (x1, y1) in zip(ring, ring[1:] + ring[:1], strict=True))
-
-
-def _round_size(size: str | None) -> tuple[float, bool] | None:
-    """``"12 round"`` -> ``(12.0, True)``; ``"6x6"`` -> ``(5.5, False)``.
-
-    A nominal square post is read at its DRESSED size, because that is the section that
-    carries load; a size already dressed (``"5.5x5.5"``) passes through (``section_of``).
-    """
-    section = section_of(size)
-    return None if section is None else (min(section[:2]), section[2])
-
-
-def post_section(size: str | None) -> tuple[float, bool] | None:
-    """``Post.size`` -> ``(least lateral dimension in, is round)``, the public name.
-
-    ``checks/structural/deck.py`` needs the same reading to weigh a shaft, and a second
-    parser for "6x6 means 5.5" is the ``post-size-nominal-silently-wrong`` trap waiting to
-    happen twice.
-    """
-    return _round_size(size)
 
 
 def _deck_tributaries(ctx: EngineeringContext) -> dict[str, float]:
@@ -797,28 +778,6 @@ def _unmodelled_beams(ctx: EngineeringContext,
     return {tag: tuple(sorted(beams)) for tag, beams in collected.items()}
 
 
-def knee_braced(plan: Any, tags: set[str]) -> bool:
-    """Is a ``KneeBrace`` attached to THIS structure? **Not: does the plan hold one.**
-
-    A brace elsewhere in the house does not switch this column's moment grading off.
-
-    A brace is placed by the post and beam its ``connects`` names, else by its ``position``,
-    the braced post's own plan centre.
-    """
-    from typehaus.model.structure import KneeBrace, Post
-
-    here = {plan.by_tag(t).position.xy_m for t in tags
-            if isinstance(plan.by_tag(t), Post)}
-    for brace in plan.all_elements():
-        if not isinstance(brace, KneeBrace):
-            continue
-        if set(brace.connects or ()) & tags:
-            return True
-        if not brace.connects and brace.position.xy_m in here:
-            return True
-    return False
-
-
 def _shaft_ft(ctx: EngineeringContext, posts: dict, tag: str) -> float:
     """The resolved shaft's height, which ends under the beam, not the authored Post.height."""
     solid = ctx.model.by_tag(tag)
@@ -883,9 +842,9 @@ def _base_moments(ctx: EngineeringContext) -> tuple[dict[str, BaseCase], dict[st
     larger.
     """
     from typehaus.engineering.balcony_wind import ft as _bw_ft
+    from typehaus.engineering.deck_bracing import deck_wind, wall_ties
     from typehaus.engineering.deck_edge import guard_gap
     from typehaus.engineering.deck_moment import DeckShare, base_case, worse_of
-    from typehaus.engineering.deck_tie_basis import deck_wind, wall_ties
     from typehaus.engineering.roof_moment import roof_base_moments
     from typehaus.model.elements import Wall
     from typehaus.model.floors import FloorSystem
@@ -919,7 +878,7 @@ def _base_moments(ctx: EngineeringContext) -> tuple[dict[str, BaseCase], dict[st
         if knee_braced(ctx.plan, {*columns, *(b.tag for b in beams), deck.tag}):
             continue
 
-        # Fascia, guards and q_h are this deck's own (`deck_edge`): `deck_tie_basis.deck_wind`,
+        # Fascia, guards and q_h are this deck's own (`deck_edge`): `deck_bracing.deck_wind`,
         # which this and the tie record both read.
         wind = deck_wind(ctx, deck)
         gap = ("a site wind basis and a resolved deck sheet" if wind is None
@@ -1069,7 +1028,7 @@ def _piers_below(ctx: EngineeringContext, post) -> tuple[str, ...]:
         span = _beam_segment(ctx, beam)
         if span is None:
             continue
-        distance = _point_to_segment(here, *span)
+        distance = distance_point_to_segment(here, *span)
         posts = tuple(sorted(t for t in (beam.bearing_refs or ())
                              if isinstance(ctx.plan.by_tag(t), Post)))
         if not posts:
@@ -1087,15 +1046,6 @@ def _beam_segment(ctx: EngineeringContext, beam):
     if start is None or end is None:
         return None
     return (start.position.xy_m, end.position.xy_m)
-
-
-def _point_to_segment(point, a, b) -> float:
-    """Plan distance from a point to a line segment, in metres."""
-    (px, py), (ax, ay), (bx, by) = point, a, b
-    dx, dy = bx - ax, by - ay
-    span = dx * dx + dy * dy
-    t = 0.0 if span <= 1e-12 else max(0.0, min(1.0, ((px - ax) * dx + (py - ay) * dy) / span))
-    return math.hypot(px - (ax + dx * t), py - (ay + dy * t))
 
 
 def cast_piers(ctx: EngineeringContext) -> list[_Pier]:

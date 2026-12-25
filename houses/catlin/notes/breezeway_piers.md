@@ -113,7 +113,7 @@ number — 1,239.91 lb service over 1,500 psf is 0.83 ft², still under the 12"-
 that governs), and §4's capacity is 169× the demand.
 
 The 6x6 uses its DRESSED 5.5" section and a conventional 35 pcf for wood, matching
-`pier_basis._round_size` and `handed_dead`. Its height 82.75" is `_POST_TOP − _PIER_TOP`.
+`post_readings._round_size` and `handed_dead`. Its height 82.75" is `_POST_TOP − _PIER_TOP`.
 
 ## 3. How the roof entered the number, and what is still outside it
 

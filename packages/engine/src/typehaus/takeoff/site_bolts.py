@@ -21,9 +21,9 @@ from typehaus.hardware.catalog import (
     structural_hardware_catalog,
 )
 from typehaus.hardware.connector_fastening import connector_fastening
-from typehaus.hardware.plan_geometry import centerline_endpoints
 from typehaus.model.enums import LayerFunction
 from typehaus.model.structure import Connector
+from typehaus.planmath import centerline_endpoints
 from typehaus.quantities import M_PER_IN
 from typehaus.resolve.connector_geometry.bases_caps import (
     ANGLE_DIMENSIONS,

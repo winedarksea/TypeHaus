@@ -9,7 +9,9 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 
-from typehaus.engineering.deck_tie_basis import Load, TieJoint
+from typehaus.engineering.context import EngineeringContext
+from typehaus.engineering.deck_bracing import TieJoint
+from typehaus.engineering.deck_tie_basis import Load
 from typehaus.engineering.item import (
     EngineeringRecord,
     Figure,
@@ -18,7 +20,6 @@ from typehaus.engineering.item import (
     Step,
     num,
 )
-from typehaus.engineering.registry import EngineeringContext
 
 #: The combination each row carries: wind at the published value (ASD, the 0.6 in it), a
 #: guard at 1.0 against the row's own C_D 1.0 value.

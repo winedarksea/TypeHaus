@@ -26,6 +26,8 @@ Absent → ``n_h = 2 S1 / δ_ref`` (IBC §1806.3.4 pairs twice the tabular later
 the motion at grade) and ``k_v = q_a / δ_ref``, run at both ends
 of ``soil.MOTION_AT_ALLOWABLE_BAND_IN``; the verdict publishes only where both agree.
 
+Reads ``column_base``'s key list, one way: the pad-borne columns graded here are that set.
+
 **Oracle.** ``houses/catlin/notes/column_base_rotation.md``, hand-worked in a separate pass;
 ``tests/test_base_rotation_calcs.py`` reproduces it.
 """
@@ -37,7 +39,8 @@ from dataclasses import dataclass
 
 from typehaus.engineering import base_rotation_working as W
 from typehaus.engineering import base_spring as spring
-from typehaus.engineering.base_supports import PoleBase, WallBase, measured
+from typehaus.engineering.base_supports import PoleBase, WallBase, _Case, _Column, measured
+from typehaus.engineering.context import EngineeringContext
 from typehaus.engineering.item import (
     EngineeringRecord,
     LimitState,
@@ -48,7 +51,7 @@ from typehaus.engineering.item import (
     item_id,
 )
 from typehaus.engineering.pier_basis import _Pier, cast_piers
-from typehaus.engineering.registry import EngineeringContext, calc, keys, oracled_by
+from typehaus.engineering.registry import calc, keys, oracled_by
 from typehaus.engineering.soil import (
     MOTION_AT_ALLOWABLE_BAND_IN,
     MOTION_AT_ALLOWABLE_SENSITIVITY_IN,
@@ -105,59 +108,6 @@ def compute(ctx: EngineeringContext) -> list[EngineeringRecord]:
 
 
 # --- the column --------------------------------------------------------------------------
-
-@dataclass(frozen=True)
-class _Case:
-    """One ASCE 7-16 §2.3.1 pair ``deck_post`` grades: its axial, first-order moment, phi*Mn."""
-
-    label: str
-    pu_lb: float
-    mu_lb_ft: float
-    phi_mn_lb_ft: float
-    #: The combination's own letters and factors (``deck_post._Combination.factors``).
-    factors: tuple[tuple[str, float], ...] = ()
-
-
-@dataclass(frozen=True)
-class _Column:
-    """``deck_post``'s own column, read through its own functions: the rigid-base bound."""
-
-    length_in: float
-    ei_lb_in2: float
-    pu_lb: float
-    mu_lb_ft: float
-    phi_mn_lb_ft: float
-    pc_rigid_lb: float
-    cases: tuple[_Case, ...] = ()
-    #: The pieces of ``ei_lb_in2`` (``f'c`` psi, round diameter in, ``beta_dns``) and the
-    #: ``k`` of ``pc_rigid_lb``, for the sheet's working.
-    fc_psi: float = 0.0
-    diameter_in: float = 0.0
-    beta_dns: float = 0.0
-    k_rigid: float = 0.0
-
-    @classmethod
-    def of(cls, pier: _Pier) -> _Column | None:
-        from typehaus.engineering import deck_post as dp
-
-        cage = dp.cage_for(pier)
-        if cage is None or pier.height_in <= 0.0 or pier.factored_lb <= 0.0:
-            return None
-        # `deck_post`'s own EI and P_c, so R -> inf returns its delta.
-        rigid = dp.column_sway(pier, pier.factored_lb)
-        wind_mu = pier.wind_base_moment_lb_ft * dp.STRENGTH_FROM_ASD_WIND
-        guard_mu = pier.guard_base_moment_lb_ft * dp.GUARD_LOAD_FACTOR
-        cover = dp._cover_in(pier)
-        cases = tuple(_Case(c.label, c.axial_lb, c.moment_lb_ft,
-                            dp._pm_point(pier, cage, cover, c.axial_lb)[0], c.factors)
-                      for c in dp._combinations(pier, wind_mu, guard_mu) if c.moment_lb_ft > 0.0)
-        first = max(cases, key=lambda c: c.mu_lb_ft / c.phi_mn_lb_ft, default=None)
-        mu = first.mu_lb_ft if first else max(wind_mu, guard_mu)
-        phi_mn = first.phi_mn_lb_ft if first else dp._pm_point(
-            pier, cage, cover, pier.factored_lb)[0]
-        return cls(pier.height_in, rigid.stiffness, pier.factored_lb, mu, phi_mn,
-                   rigid.critical, cases, rigid.fc, pier.diameter_in, rigid.sustained,
-                   rigid.k)
 
 
 @dataclass(frozen=True)

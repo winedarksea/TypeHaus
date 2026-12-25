@@ -15,10 +15,10 @@ from dataclasses import dataclass
 
 from typehaus.hardware.catalog import ROLE_RIDGE_PLATE_STRAP, ROLE_RIDGE_TIE_STRAP
 from typehaus.hardware.config import HangerDetectionRules
-from typehaus.hardware.plan_geometry import centerline_endpoints, distance_point_to_segment
 from typehaus.joints.bearing import is_treated
 from typehaus.joints.model import axis_of
 from typehaus.joints.ridge_plate import ridge_plate_of
+from typehaus.planmath import centerline_endpoints, distance_point_to_segment
 from typehaus.quantities import M_PER_FT, M_PER_IN
 from typehaus.resolve.framing.profiles import cross_section, is_sawn_lumber
 from typehaus.resolve.model import ResolvedModel

@@ -794,7 +794,7 @@ gets close.
   (`notes/north_entry_structure.md` §1a). §8 is the hand pass for the east pair. What
   remains ungraded is not the system but four of its assumptions, and all four are in
   §8d. A `KBS1Z` knee brace at each column stays the cheap fallback and is a live,
-  rated, priced row in this house — `pier_basis.knee_braced` is scoped per structure since
+  rated, priced row in this house — `post_readings.knee_braced` is scoped per structure since
   2026-09-11, so authoring one here no longer silences the balcony's moment grading.
 - **The soil bearing value itself.** 2,000 psf is presumptive, not measured; no boring log
   exists for this site. `PT-BW-W` at d/c 0.90 is what feels a lower number first.
@@ -1017,7 +1017,7 @@ conservative bound; that axial pair is not graded (a few hundred pounds against 
 
 The joint's demand is the force the beam hands the head. Deck columns: the per-column storey
 shear, or IRC R301.5's 200 lb guard. Canopy columns: each column's share of the diaphragm's
-shear (`lateral_system.column_head_reactions`) **with its torsional increment**
+shear (`diaphragm_shares.column_head_reactions`) **with its torsional increment**
 (`north_entry_canopy_lateral.md` §8h, a relief never credited), **not netted** against the
 column's own drag reaction pushing the other way.
 

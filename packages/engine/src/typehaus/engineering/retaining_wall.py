@@ -20,7 +20,8 @@ numbers a reviewer can disagree with term by term.
 The free body itself — geometry, one load case, the limit states — is
 `engineering/retaining_basis.py`, which `engineering/retaining_system.py` shares. This
 module is the per-wall RECORD: which walls are in scope, and what a reader of one wall's
-row is told. `_Geometry` and `analyse` are re-exported here under their old names.
+row is told. It reads `retaining_system`, one way: a wall in a loop prints the loop's factors
+beside its own. `_Geometry` and `analyse` are re-exported here under their old names.
 """
 
 from __future__ import annotations
@@ -29,6 +30,7 @@ from dataclasses import replace
 
 from typehaus.engineering import retaining_sheet
 from typehaus.engineering import retaining_working as W
+from typehaus.engineering.context import EngineeringContext
 from typehaus.engineering.item import (
     EngineeringRecord,
     LimitState,
@@ -38,12 +40,7 @@ from typehaus.engineering.item import (
     declare_sheet,
     item_id,
 )
-from typehaus.engineering.registry import (
-    EngineeringContext,
-    calc,
-    keys,
-    oracled_by,
-)
+from typehaus.engineering.registry import calc, keys, oracled_by
 from typehaus.engineering.retaining_basis import (
     BASIS,
     REQUIRED_FS,

@@ -45,6 +45,7 @@ from typehaus.findings import Finding, Result, Severity
 from typehaus.model.enums import ConnectorKind
 from typehaus.model.floors import FloorSystem
 from typehaus.model.structure import Connector, Post
+from typehaus.planmath import distance_point_to_segment
 from typehaus.quantities import M_PER_IN
 
 # The bearing lines a deck's joists land on are the resolver's own derivation — a resolved
@@ -91,21 +92,6 @@ def _axis_perp(point: tuple[float, float], along_x: bool) -> tuple[float, float]
     """A plan point as (along the joists, across them) — the resolver's own frame."""
     x, y = point
     return (x, y) if along_x else (y, x)
-
-
-def _point_to_segment_m(point: tuple[float, float], p0: tuple[float, float],
-                        p1: tuple[float, float]) -> float:
-    """Plan distance from a point to a segment. A block is measured to its whole length,
-    not to an end: a post standing over the middle of a block is nearer it than either end.
-    """
-    dx, dy = p1[0] - p0[0], p1[1] - p0[1]
-    length2 = dx * dx + dy * dy
-    if length2 <= 0.0:
-        return ((point[0] - p0[0]) ** 2 + (point[1] - p0[1]) ** 2) ** 0.5
-    t = ((point[0] - p0[0]) * dx + (point[1] - p0[1]) * dy) / length2
-    t = min(1.0, max(0.0, t))
-    near = (p0[0] + t * dx, p0[1] + t * dy)
-    return ((point[0] - near[0]) ** 2 + (point[1] - near[1]) ** 2) ** 0.5
 
 
 @dataclass(frozen=True)
@@ -256,9 +242,9 @@ def _mitigations(ctx: CheckContext, deck: _Cantilever,
     if sisters:
         reasons.append(f"{len(sisters)} sistered {sisters[0].profile} plies within "
                        f"{half_spacing / M_PER_IN:.0f}\" of it")
-    # (b) — blocking at the load.
+    # (b) — blocking at the load, measured to the block's whole length rather than an end.
     blocks = [m for m in deck.members("blocking")
-              if _point_to_segment_m(post_xy, m.p0, m.p1) <= _BLOCKING_NEAR_M]
+              if distance_point_to_segment(post_xy, m.p0, m.p1) <= _BLOCKING_NEAR_M]
     if blocks:
         reasons.append(f"{len(blocks)} solid blocks within "
                        f"{_BLOCKING_NEAR_M / M_PER_IN:.0f}\" of it")

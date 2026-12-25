@@ -5,7 +5,7 @@ from __future__ import annotations
 import math
 
 from typehaus.hardware.config import FT_TO_M, SillPlateAnchorRules
-from typehaus.hardware.plan_geometry import centerline_endpoints
+from typehaus.planmath import centerline_endpoints
 from typehaus.quantities import M_PER_IN
 from typehaus.resolve.sill_solids import framed_on_the_pour
 

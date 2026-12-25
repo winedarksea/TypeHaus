@@ -1,8 +1,26 @@
-"""Small plan-frame geometry the hardware derivations share (meters, project frame)."""
+"""Point, segment and ring helpers every package may use (plan or space, any one unit).
+
+A root leaf: it imports nothing from ``typehaus``, so no layer has a reason for its own copy.
+``vec`` holds the 3D vector algebra; what needs a resolved wall is ``resolve/geometry``."""
 
 from __future__ import annotations
 
 import math
+from collections.abc import Sequence
+
+
+def nearest_on_segment(point: Sequence[float], a: Sequence[float],
+                       b: Sequence[float]) -> tuple[float, float]:
+    """``(distance, t)`` from ``point`` to the segment ``a``->``b``, in plan or in space.
+
+    ``t`` is held to [0, 1]. A segment of no length (a riser's two ends, in plan) answers the
+    distance to that point at ``t = 0``.
+    """
+    d = [q - p for p, q in zip(a, b, strict=True)]
+    span = sum(v * v for v in d)
+    t = 0.0 if span == 0.0 else max(0.0, min(1.0, sum(
+        (p - o) * v for p, o, v in zip(point, a, d, strict=True)) / span))
+    return math.dist(point, [o + t * v for o, v in zip(a, d, strict=True)]), t
 
 
 def distance_point_to_segment(point: tuple, p0: tuple, p1: tuple) -> float:
@@ -11,13 +29,7 @@ def distance_point_to_segment(point: tuple, p0: tuple, p1: tuple) -> float:
     Clamped to the segment, so a member ending beyond a beam's run is correctly *not*
     reported as touching it.
     """
-    span_x, span_y = p1[0] - p0[0], p1[1] - p0[1]
-    span_sq = span_x * span_x + span_y * span_y
-    if span_sq <= 0.0:
-        return math.hypot(point[0] - p0[0], point[1] - p0[1])
-    t = ((point[0] - p0[0]) * span_x + (point[1] - p0[1]) * span_y) / span_sq
-    t = max(0.0, min(1.0, t))
-    return math.hypot(point[0] - (p0[0] + t * span_x), point[1] - (p0[1] + t * span_y))
+    return nearest_on_segment(point[:2], p0[:2], p1[:2])[0]
 
 
 def centerline_endpoints(ring: list) -> tuple:

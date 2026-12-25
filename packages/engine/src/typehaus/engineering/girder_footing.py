@@ -23,6 +23,7 @@ from __future__ import annotations
 
 from typing import Any
 
+from typehaus.engineering.context import EngineeringContext
 from typehaus.engineering.item import (
     EngineeringRecord,
     LimitState,
@@ -31,7 +32,7 @@ from typehaus.engineering.item import (
     Status,
     item_id,
 )
-from typehaus.engineering.registry import EngineeringContext, calc, keys, oracled_by
+from typehaus.engineering.registry import calc, keys, oracled_by
 from typehaus.loads import FLOOR_TOTAL_LOAD_PSF
 
 KIND = "girder_footing"

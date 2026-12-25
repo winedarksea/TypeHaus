@@ -22,11 +22,14 @@ from __future__ import annotations
 from typing import Any
 
 from typehaus.engineering import glulam_beam_working as W
+from typehaus.engineering.context import EngineeringContext
+from typehaus.engineering.deck_beam_bearings import _bearing_stations, _glulam_deck_beams
 from typehaus.engineering.deck_tributary import beam_tributary_ft as _beam_tributary_ft
 from typehaus.engineering.deck_tributary import cantilevers_m
 from typehaus.engineering.deck_tributary import joist_span_ft as _joist_span_ft
 from typehaus.engineering.glulam_values import (
     BY_MATERIAL,
+    LIVE_DEFLECTION_DENOMINATOR,
     SP_24F_V5M1,
     WET_E,
     WET_FB,
@@ -44,7 +47,7 @@ from typehaus.engineering.item import (
     declare_sheet,
     item_id,
 )
-from typehaus.engineering.registry import EngineeringContext, calc, keys, oracled_by
+from typehaus.engineering.registry import calc, keys, oracled_by
 
 KIND = "glulam_beam"
 
@@ -59,11 +62,7 @@ BASIS_VERSION = "5"
 
 #: IRC R507.1 / Table R301.5 — 40 psf live plus 10 psf dead, re-exported from
 #: ``typehaus/loads.py``. One definition since 2026-09-18; there were three.
-from typehaus.loads import (  # noqa: E402,F401  (DECK_TOTAL_LOAD_PSF is a re-export)
-    DECK_DEAD_LOAD_PSF,
-    DECK_LIVE_LOAD_PSF,
-    DECK_TOTAL_LOAD_PSF,
-)
+from typehaus.loads import DECK_DEAD_LOAD_PSF, DECK_LIVE_LOAD_PSF  # noqa: E402
 
 #: AWC NDS Table 2.3.2 — the load duration factor for occupancy live load on a floor or
 #: deck. Not 1.15 (snow) and emphatically not 1.6 (wind): a deck's governing case is people.
@@ -77,8 +76,6 @@ LOAD_DURATION_FACTOR = 1.0
 #: figure rather than a magic number.
 SNOW_LOAD_DURATION_FACTOR = 1.15
 
-#: IRC Table R301.7 — the deflection limit for a floor member under live load.
-LIVE_DEFLECTION_DENOMINATOR = 360.0
 
 #: IRC R507.6 — the minimum bearing a deck beam takes on wood or metal; on concrete or
 #: masonry it is 3". The pure ``nds_states`` takes this when no seat is authored; the record
@@ -93,10 +90,6 @@ BEARING_ADJUSTMENT_MIN_END_IN = 3.0
 CREEP_FACTOR_BOUND = 2.0
 
 _M_PER_FT = 0.3048
-#: How far a bearing post may sit off the beam's axis, or past its ends, and still bear it.
-_BEARING_TOL_M = 0.1524
-
-
 
 
 def _section(beam: Any) -> tuple[float, float] | None:
@@ -226,33 +219,6 @@ oracled_by(
 declare_sheet(KIND, not_covered=W.NOT_COVERED, labels=W.LABELS, figure=W.figure)
 
 
-def _glulam_deck_beams(ctx: EngineeringContext) -> dict[str, tuple[Any, Any]]:
-    """``beam tag -> (beam, deck)`` for every glulam a ``service="deck"`` FloorSystem bears on.
-
-    **Keyed on the beam's own MATERIAL, not on the IRC table falling short.** "Off the end of
-    R507.5(1)" is the check's question and lives in ``checks/structural/deck_tables.py``,
-    which this package may not import. The material is the fact that makes the member this
-    module's business: a glulam has no nominal-ply row anywhere in the IRC, and its
-    supplier's table is dry-use.
-    """
-    from typehaus.model.floors import FloorSystem
-    from typehaus.model.structure import Beam
-    from typehaus.resolve.assembly_material import assembly_structure_material
-
-    out: dict[str, tuple[Any, Any]] = {}
-    for deck in ctx.plan.all_elements():
-        if not isinstance(deck, FloorSystem) or deck.service != "deck":
-            continue
-        for ref in deck.joists.bearing_refs or ():
-            beam = ctx.plan.by_tag(ref)
-            if not isinstance(beam, Beam) or beam.ledger_on:
-                continue
-            material = assembly_structure_material(ctx.plan, beam.assembly) or ""
-            if material.startswith("glulam"):
-                out.setdefault(beam.tag, (beam, deck))
-    return out
-
-
 @keys(KIND)
 def enumerate_glulam_beams(ctx: EngineeringContext) -> list[str]:
     return sorted(_glulam_deck_beams(ctx))
@@ -262,43 +228,6 @@ def enumerate_glulam_beams(ctx: EngineeringContext) -> list[str]:
 def compute(ctx: EngineeringContext) -> list[EngineeringRecord]:
     beams = _glulam_deck_beams(ctx)
     return [_one(ctx, tag, beam, deck) for tag, (beam, deck) in sorted(beams.items())]
-
-
-def _bearing_stations(ctx: EngineeringContext, beam: Any) -> (
-        tuple[tuple[float, str], tuple[float, str], tuple[float, float, float]] | str):
-    """``((t, post) at the low bearing, (t, post) at the high one, (a, span, b) ft)``, or why not.
-
-    Stations are the ``bearing_refs`` posts projected onto the node-to-node axis. Exactly
-    two distinct bearings are graded; one is a cantilever and three are continuous, and
-    this two-support pass says so rather than guessing.
-    """
-    start = ctx.plan.by_tag(beam.start_node or "")
-    end = ctx.plan.by_tag(beam.end_node or "")
-    if start is None or end is None:
-        return "two placed nodes to take the beam's length between"
-    (x0, y0), (x1, y1) = start.position.xy_m, end.position.xy_m
-    length = ((x1 - x0) ** 2 + (y1 - y0) ** 2) ** 0.5
-    if length <= 0.0:
-        return "two distinct nodes to take the beam's length between"
-    ux, uy = (x1 - x0) / length, (y1 - y0) / length
-    stations: list[tuple[float, str]] = []
-    for ref in beam.bearing_refs or ():
-        position = getattr(ctx.plan.by_tag(ref), "position", None)
-        if position is None or not hasattr(position, "xy_m"):
-            return f"bearing ref {ref} placed as a point support (a post) on {beam.tag}"
-        px, py = position.xy_m[0] - x0, position.xy_m[1] - y0
-        t, off = px * ux + py * uy, abs(px * uy - py * ux)
-        if off > _BEARING_TOL_M or not -_BEARING_TOL_M <= t <= length + _BEARING_TOL_M:
-            return f"bearing ref {ref} under {beam.tag}'s axis ({off / _M_PER_FT:.2f}' off it)"
-        if all(abs(t - other) > 0.0762 for other, _ in stations):
-            stations.append((min(max(t, 0.0), length), ref))
-    if len(stations) != 2:
-        why = ("a single bearing is a cantilever" if len(stations) == 1 else
-               "no bearing_refs" if not stations else
-               f"{len(stations)} bearings make a continuous beam")
-        return f"exactly two bearings under {beam.tag} ({why}; this pass grades two)"
-    lo, hi = sorted(stations)
-    return lo, hi, (lo[0] / _M_PER_FT, (hi[0] - lo[0]) / _M_PER_FT, (length - hi[0]) / _M_PER_FT)
 
 
 def _seat(ctx: EngineeringContext, beam: Any) -> tuple[float, str] | None:

@@ -5,8 +5,8 @@ Split from ``lateral_system`` to keep that module under 500 lines.
 
 from __future__ import annotations
 
+from typehaus.engineering.context import EngineeringContext
 from typehaus.engineering.item import LimitState, Quantity
-from typehaus.engineering.registry import EngineeringContext
 from typehaus.engineering.retaining_basis import PRESUMPTIVE_FC_PSI
 
 
@@ -21,10 +21,11 @@ def anchorage(ctx: EngineeringContext, wall: object, tension_lb: float, shear_lb
     pier under it raises no row, because there is then no concrete to design, and a hold-down
     with no ``holdown_anchor`` stated is missing one.
     """
-    from typehaus.engineering.column_head_joint import _net_uplift
+    from typehaus.engineering.column_head_uplift import _net_uplift
     from typehaus.engineering.holdown_anchor import anchor_inputs, round_pier_anchor
     from typehaus.engineering.holdown_anchor import states as anchor_states
-    from typehaus.engineering.pier_basis import _round_size, cast_piers
+    from typehaus.engineering.pier_basis import cast_piers
+    from typehaus.engineering.post_readings import _round_size
 
     posts = [e for e in ctx.plan.all_elements()
              if getattr(e, "within_wall", None) == getattr(wall, "tag", None)]

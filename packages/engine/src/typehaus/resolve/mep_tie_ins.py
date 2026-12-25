@@ -16,7 +16,8 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 
-from typehaus.resolve.geometry import length, nearest_on_segment, sub
+from typehaus.planmath import nearest_on_segment
+from typehaus.resolve.geometry import length, sub
 
 # Arrival may read slightly below the receiving invert at the matched vertex: authored
 # inverts interpolate along whole segments, while the physical wye sits a little way

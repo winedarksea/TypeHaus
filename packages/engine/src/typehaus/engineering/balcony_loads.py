@@ -114,13 +114,13 @@ def column_statics(ctx: Any) -> dict[str, ColumnStatics]:
     Empty for a beam this pass cannot grade (not exactly two bearings). The tributary is
     ``deck_tributary.beam_tributary_ft``, the rule ``glulam_beam`` loads the beam with.
     """
-    from typehaus.engineering import glulam_beam as gb
+    from typehaus.engineering.deck_beam_bearings import _bearing_stations, _glulam_deck_beams
     from typehaus.engineering.deck_tributary import beam_tributary_ft
 
     allowance = planter_allowance(ctx)
     out: dict[str, ColumnStatics] = {}
-    for tag, (beam, deck) in sorted(gb._glulam_deck_beams(ctx).items()):
-        stations = gb._bearing_stations(ctx, beam)
+    for tag, (beam, deck) in sorted(_glulam_deck_beams(ctx).items()):
+        stations = _bearing_stations(ctx, beam)
         trib = beam_tributary_ft(ctx, deck, beam)
         if isinstance(stations, str) or trib is None:
             continue

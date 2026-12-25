@@ -23,6 +23,7 @@ from typehaus.cli.group_ties import tie_stations
 from typehaus.cli.route_options import RouteOptions
 from typehaus.model.fixture_class import FixtureClass
 from typehaus.model.placeable_symbols.symbol_classes import classes_by_tag
+from typehaus.planmath import nearest_on_segment
 from typehaus.quantities import M_PER_IN
 
 if TYPE_CHECKING:  # pragma: no cover - typing only
@@ -465,16 +466,8 @@ def _cut_arm(drain: RouteProposal, tee: tuple) -> RouteProposal:
         head.append(tuple(tee))
     return replace(drain, points=head, cleanouts=tuple(
         c for c in drain.cleanouts if _seg_index(c.point, drain.points) < cut
-        or _seg_dist(c.point, drain.points[cut], tee) < 1e-3))
-
-
-def _seg_dist(p: tuple, a: tuple, b: tuple) -> float:
-    d = [b[i] - a[i] for i in range(3)]
-    span = sum(c * c for c in d)
-    t = 0.0 if span == 0 else max(0.0, min(1.0, sum((p[i] - a[i]) * d[i]
-                                                   for i in range(3)) / span))
-    return math.dist(p, [a[i] + t * d[i] for i in range(3)])
+        or nearest_on_segment(c.point, drain.points[cut], tee)[0] < 1e-3))
 
 
 def _seg_index(p: tuple, pts: list) -> int:
-    return min(range(len(pts) - 1), key=lambda i: _seg_dist(p, pts[i], pts[i + 1]))
+    return min(range(len(pts) - 1), key=lambda i: nearest_on_segment(p, pts[i], pts[i + 1])[0])

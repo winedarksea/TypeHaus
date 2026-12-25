@@ -1,7 +1,7 @@
 """Uplift at a column head for ``column_head_joint``: the roof q_h and a sealed deck.
 
-Split out of ``column_head_joint`` (file size); arithmetic unchanged. ``UpliftBuild`` carries
-the surrogate's own numbers to the sheet.
+Read by ``column_head_joint`` and by the lateral anchorage, band and collector rows.
+``UpliftBuild`` carries the surrogate's own numbers to the sheet.
 """
 
 from __future__ import annotations
@@ -9,8 +9,8 @@ from __future__ import annotations
 from dataclasses import dataclass
 from typing import Any
 
+from typehaus.engineering.context import EngineeringContext
 from typehaus.engineering.item import Step, num
-from typehaus.engineering.registry import EngineeringContext
 
 
 @dataclass(frozen=True)
@@ -55,7 +55,7 @@ def sealed_deck_uplift(ctx: EngineeringContext, pier: Any, notes: list[str]
     applies — ``0.6 q G C_f`` at the Case A/B bound, less 0.6 of the deck's dead — spent on
     the column's tributary (review B-06). The reviewer's hand estimate with C_N -1.5 was 380 lb.
     """
-    from typehaus.engineering.deck_tie_basis import deck_wind
+    from typehaus.engineering.deck_bracing import deck_wind
     from typehaus.engineering.deck_tributary import beam_tributary_ft
     from typehaus.engineering.pier_basis import DECK_DEAD_LOAD_PSF
     from typehaus.model.floors import FloorSystem
@@ -129,3 +129,36 @@ def roof_q_h(ctx: EngineeringContext, tag: str) -> float | None:
             q_h = velocity_pressure_psf(basis, roof.ridge_z_m / 0.3048 - ground)
             best = q_h if best is None else max(best, q_h)
     return best
+
+
+def _net_uplift(ctx: EngineeringContext, pier: Any, notes: list[str]) -> float | None:
+    """0.6D + 0.6W on the roof this column carries, ASD lb up; ``None`` with no roof. The
+    lateral kinds read this number; the sheet's build-up is :func:`_net_uplift_build`."""
+    built = _net_uplift_build(ctx, pier, notes)
+    return None if built is None else built[0]
+
+
+def _net_uplift_build(ctx: EngineeringContext, pier: Any, notes: list[str]
+                      ) -> tuple[float, UpliftBuild] | None:
+    """:func:`_net_uplift` with the surrogate's own numbers, for the sheet."""
+    from typehaus.engineering.pier_basis import design_roof_dead_psf
+    from typehaus.wind_tables import (
+        GUST_EFFECT_RIGID,
+        MAX_VERIFIED_CASE_AB,
+        asd_solid_band_psf,
+    )
+
+    if pier.roof_tributary_ft2 <= 0.0:
+        return sealed_deck_uplift(ctx, pier, notes)
+    q_h = roof_q_h(ctx, pier.tag)
+    if q_h is None:
+        return None
+    up = asd_solid_band_psf(q_h)
+    roof_dead = design_roof_dead_psf(ctx)
+    notes.append(
+        f"UPLIFT is the roof_moment surrogate spent on plan area: 0.6 x {q_h:.3f} x "
+        f"{GUST_EFFECT_RIGID} x {MAX_VERIFIED_CASE_AB} = {up:.3f} psf, a bound on any "
+        f"published free-roof C_N, less 0.6 x {roof_dead:g} psf of roof dead.")
+    net = (up - 0.6 * roof_dead) * pier.roof_tributary_ft2
+    return net, UpliftBuild("roof", "the roof's ridge", q_h, up, roof_dead,
+                            pier.roof_tributary_ft2, net)

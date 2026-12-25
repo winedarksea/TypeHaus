@@ -10,7 +10,7 @@ from __future__ import annotations
 import math
 from dataclasses import dataclass
 
-from typehaus.hardware.plan_geometry import centerline_endpoints
+from typehaus.planmath import centerline_endpoints
 from typehaus.resolve.assembly_material import (
     assembly_structure_material,
     is_concrete,

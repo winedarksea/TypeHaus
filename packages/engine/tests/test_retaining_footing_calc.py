@@ -65,7 +65,7 @@ _WALLS = ("W-SG-W2", "W-SG-E2", "W-SG-S")
 def geometry_and_case(catlin_plan, catlin_model_ro):
     """``W-SG-W2``'s geometry and the governing case, straight out of the module."""
     from typehaus.engineering import retaining_basis as rb
-    from typehaus.engineering.registry import EngineeringContext
+    from typehaus.engineering.context import EngineeringContext
     from typehaus.engineering.soil import presumptive
     from typehaus.model.structure import FoundationWall
 

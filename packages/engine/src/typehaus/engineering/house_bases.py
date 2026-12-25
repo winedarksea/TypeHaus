@@ -8,7 +8,7 @@ basis a calculation built from the house's own inputs (``owner_bases``).
 from __future__ import annotations
 
 from collections.abc import Collection
-from dataclasses import replace
+from dataclasses import dataclass, replace
 
 from typehaus.engineering.item import BasisKind, EngineeringRecord, Quantity, StatedBasis
 from typehaus.findings import HouseInputError
@@ -47,3 +47,21 @@ def refuse_unknown_kinds(ctx: object, kinds: Collection[str]) -> None:
     if unknown := sorted({k for row in rows for k in row.applies_to} - set(kinds)):
         raise HouseInputError(f"preferences.toml [[stated_basis]] applies_to: no calculation is "
                               f"named {', '.join(unknown)}; known: {', '.join(sorted(kinds))}")
+
+
+@dataclass(frozen=True)
+class LeanWall:
+    width_in: float
+    fc_psi: float
+
+
+def lean_wall(ctx) -> tuple[LeanWall | None, str | None]:  # type: ignore[no-untyped-def]
+    """``(the fallback the house states, the half of it that is missing)``."""
+    keys = ("retaining_lean_wall_width_in", "retaining_lean_wall_fc_psi")
+    width, fc = (structural_input(ctx, key) for key in keys)
+    if width is not None and fc is not None:
+        return LeanWall(float(width), float(fc)), None
+    if width is None and fc is None:
+        return None, None
+    return None, (f"preferences.toml [structural] {keys[0] if width is None else keys[1]}: the "
+                  f"other half of the lean-wall fallback the house states")

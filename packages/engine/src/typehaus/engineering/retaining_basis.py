@@ -38,8 +38,8 @@ import re
 from dataclasses import dataclass, field
 
 from typehaus.engineering import retaining_working as W
+from typehaus.engineering.context import EngineeringContext
 from typehaus.engineering.item import Step
-from typehaus.engineering.registry import EngineeringContext
 from typehaus.engineering.soil import (
     CONCRETE_UNIT_WEIGHT_PCF,
     SOIL_UNIT_WEIGHT_BAND_PCF,

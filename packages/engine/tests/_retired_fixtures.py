@@ -108,7 +108,7 @@ def retired_bells(retired_columns):
     under them are gone, and only the calculation reads their mix."""
     import dataclasses
 
-    from typehaus.engineering.registry import EngineeringContext
+    from typehaus.engineering.context import EngineeringContext
 
     bare = PlanModel(project=box_project(), storeys=(box_storey(),),
                      library=box_library(materials=ALL_MATERIALS, assemblies=(_PIER_BASE_12,)))

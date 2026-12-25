@@ -25,8 +25,8 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 from typing import Any
 
+from typehaus.engineering.context import EngineeringContext
 from typehaus.engineering.memo import once
-from typehaus.engineering.registry import EngineeringContext
 
 _M_PER_FT = 0.3048
 
@@ -258,7 +258,7 @@ def column_drag_bands(posts: dict[str, Any], columns: list[str], roof: Any,
     column shorter than its own exposure — a modelling error — cannot inflate the demand.
     """
     from typehaus.engineering.balcony_wind import Band
-    from typehaus.engineering.pier_basis import _round_size
+    from typehaus.engineering.post_readings import _round_size
 
     out = []
     for tag in columns:
@@ -272,41 +272,3 @@ def column_drag_bands(posts: dict[str, Any], columns: list[str], roof: Any,
             continue
         out.append(Band(f"{tag} drag", exposed_ft, size[0] / 12.0, tag))
     return tuple(out)
-
-
-def panel_forces(ctx: EngineeringContext, roof_tag: str) -> dict[str, dict[str, float]]:
-    """``axis -> {panel wall tag: ASD lb}`` — what a roof's shear panels are graded at.
-
-    Where the roof DELIVERS to a neighbour, the envelope of
-    ``notes/canopy_garage_diaphragm.md`` §4: every panel is taken at 100% of the deck-level
-    shear along its own direction, because no stiffness judgement is made across the joint.
-    Otherwise the panel's share of the frame distribution ``roof_moment`` built, as before.
-    """
-    from typehaus.engineering.lateral_lines import panel_runs_along, panels_under
-    from typehaus.engineering.roof_moment import frame_cases_of
-
-    element = ctx.plan.by_tag(roof_tag)
-    spec = getattr(element, "diaphragm", None)
-    out: dict[str, dict[str, float]] = {}
-    cases = frame_cases_of(ctx, roof_tag)
-    framed = {case.axis for case in cases}
-    if spec is not None and spec.delivers_to is not None:
-        wind = roof_winds(ctx).get(roof_tag)
-        resolved = next((r for r in ctx.model.roofs if r.tag == roof_tag), None)
-        if wind is None or resolved is None:
-            return out
-        # ** 100% ONLY ON AN AXIS THE DECK HAS NO FRAME ON. ** Where cast columns share the
-        # axis with the panel (the `cast` variant), the panel's share of the canopy's OWN
-        # frame is a split inside one structure and stands; what the envelope refuses is a
-        # stiffness judgement ACROSS the joint, and the garage is graded at 100% for that.
-        for wall in panels_under(ctx, resolved):
-            for axis in ("x", "y"):
-                if axis not in framed and panel_runs_along(ctx, wall, axis):
-                    here = out.setdefault(axis, {})
-                    here[wall.tag] = max(here.get(wall.tag, 0.0), wind.delivered_lb(axis))
-    for case in cases:
-        here = out.setdefault(case.axis, {})
-        for tag, share in case.panels_governing.shares.items():
-            if tag in case.panel_tags:
-                here[tag] = max(here.get(tag, 0.0), share * case.diaphragm_shear_lb)
-    return out

@@ -1,6 +1,6 @@
 """A deck's ties to another structure, as horizontal springs — the ``deck_tie`` joints.
 
-``engineering/deck_tie_basis.wall_ties`` is the one derivation of what ties a deck (the same
+``engineering/deck_bracing.wall_ties`` is the one derivation of what ties a deck (the same
 one ``pier_basis`` reads to make its columns lean), so this reads it and adds nothing: each
 joint becomes a node ON the tied member's axis and two support springs there, DX and DY.
 Nothing vertical — the tie block stands 1/4" off the concrete and carries no gravity.
@@ -36,7 +36,7 @@ _BASIS = ("deck tie {joint}: {parts} x {model} into {wall} (deck_tie/{deck}), a 
 
 
 def _tied(ctx: Any, scope: Any) -> list[tuple[Any, list[Any]]]:
-    from typehaus.engineering.deck_tie_basis import wall_ties
+    from typehaus.engineering.deck_bracing import wall_ties
     from typehaus.model.floors import FloorSystem
 
     out = []

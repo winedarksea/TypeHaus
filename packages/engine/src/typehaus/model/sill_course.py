@@ -21,7 +21,7 @@ class SillCourseFastening(HausModel):
     each screw in combined lateral and withdrawal (NDS 12.4.1), the axial value the least of
     ``withdrawal_lb_per_in`` x embedded thread and each ``pull_through_lb`` column x
     ``pull_through_wet_factor``, about a compression resultant ``seat_bearing_inset`` off the
-    seat's bearing edge (``engineering/sill_seat_rotation.py``). ``course_modulus_psi`` feeds the
+    seat's bearing edge (``resolve/sill_seat_rotation.py``). ``course_modulus_psi`` feeds the
     screw-share solve; ``course_fall_per_ft`` is the fall ripped across the beam's top.
     """
 

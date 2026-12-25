@@ -33,6 +33,7 @@ from __future__ import annotations
 import math
 from typing import Any
 
+from typehaus.engineering.context import EngineeringContext
 from typehaus.engineering.item import (
     EngineeringRecord,
     LimitState,
@@ -41,12 +42,7 @@ from typehaus.engineering.item import (
     Status,
     item_id,
 )
-from typehaus.engineering.registry import (
-    EngineeringContext,
-    calc,
-    keys,
-    oracled_by,
-)
+from typehaus.engineering.registry import calc, keys, oracled_by
 
 KIND = "post_bearing"
 
@@ -198,7 +194,7 @@ def _reaction_lb(ctx: EngineeringContext, post: Any) -> tuple[float | None, tupl
     cannot size, and it makes the record INCOMPLETE rather than quietly under-reporting.
     """
     from typehaus.engineering.deck_tributary import beam_tributary_ft
-    from typehaus.engineering.glulam_beam import DECK_TOTAL_LOAD_PSF
+    from typehaus.loads import DECK_TOTAL_LOAD_PSF
     from typehaus.model.floors import FloorSystem
     from typehaus.model.structure import Beam
 

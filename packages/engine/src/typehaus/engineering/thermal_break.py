@@ -22,7 +22,8 @@ body. What is graded is what the boards and the house behind them must survive â
 
 Temperatures come from ``Site.concrete_service_temperature`` (a cited concrete range and a
 specified set floor), never design air. A row over its capacity makes the item OVER even
-while an input is still missing. An ESTIMATED modulus adds a sensitivity note on E.
+while an input is still missing. The court's loops and shortfalls are read off
+``retaining_system``, one way. An ESTIMATED modulus adds a sensitivity note on E.
 """
 
 from __future__ import annotations
@@ -38,6 +39,7 @@ from typehaus.engineering import thermal_break_line as line
 from typehaus.engineering import thermal_break_path as path
 from typehaus.engineering import thermal_break_sheet as sheet
 from typehaus.engineering import thermal_break_winter as winter
+from typehaus.engineering.context import EngineeringContext
 from typehaus.engineering.item import (
     EngineeringRecord,
     LimitState,
@@ -47,7 +49,7 @@ from typehaus.engineering.item import (
     declare_sheet,
     item_id,
 )
-from typehaus.engineering.registry import EngineeringContext, calc, keys, oracled_by
+from typehaus.engineering.registry import calc, keys, oracled_by
 from typehaus.engineering.retaining_system import (
     footing_shortfalls,
     loop_free_bodies,

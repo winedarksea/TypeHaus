@@ -23,7 +23,7 @@ from __future__ import annotations
 import math
 from dataclasses import replace
 
-from typehaus.engineering.registry import EngineeringContext
+from typehaus.engineering.context import EngineeringContext
 from typehaus.engineering.retaining_basis import _geometry
 from typehaus.engineering.retaining_court.inputs import (
     BasedValue,

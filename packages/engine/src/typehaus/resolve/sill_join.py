@@ -8,7 +8,7 @@ from __future__ import annotations
 from collections.abc import Iterable
 from dataclasses import replace
 
-from typehaus.hardware.plan_geometry import centerline_endpoints
+from typehaus.planmath import centerline_endpoints
 from typehaus.resolve.geometry import add, length, project_onto_axis, scale, sub, unit
 from typehaus.resolve.model import ResolvedConstructionReturn, ResolvedModel
 

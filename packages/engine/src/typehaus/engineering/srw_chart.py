@@ -16,7 +16,7 @@ from __future__ import annotations
 import math
 from dataclasses import dataclass
 
-from typehaus.engineering.registry import EngineeringContext
+from typehaus.engineering.context import EngineeringContext
 from typehaus.engineering.soil import SOIL_UNIT_WEIGHT_BAND_PCF, soil_is_presumed
 from typehaus.engineering.srw_gravity import phi_from_efp
 from typehaus.engineering.srw_scope import R404_4_FILL_LIMIT_FT

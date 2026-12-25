@@ -16,6 +16,7 @@ import math
 from typing import Any
 
 from typehaus.model.enums import EquipmentKind, Service
+from typehaus.planmath import nearest_on_segment
 from typehaus.resolve.mep_ports import placed_ports
 
 _TIE_M = 0.0127  # a stated 1/2" in 3D, the manifold ports' own tolerance
@@ -31,17 +32,11 @@ def _end_points(run: Any) -> list[tuple[float, float, float]]:
     return [(*run.path[i][:2], run.z_m[i]) for i in (0, -1)]
 
 
-def _seg_dist(p, a, b) -> float:
-    ab = [b[i] - a[i] for i in range(3)]
-    n = sum(v * v for v in ab)
-    t = 0.0 if n == 0 else max(0.0, min(1.0, sum((p[i] - a[i]) * ab[i] for i in range(3)) / n))
-    return math.dist(p, [a[i] + t * ab[i] for i in range(3)])
-
-
 def _on_run(point, run) -> bool:
     pts = [(*run.path[i][:2], run.z_m[i]) for i in range(len(run.path))] \
         if run.z_m and len(run.z_m) == len(run.path) else []
-    return any(_seg_dist(point, a, b) <= _TIE_M for a, b in zip(pts, pts[1:], strict=False))
+    return any(nearest_on_segment(point, a, b)[0] <= _TIE_M
+               for a, b in zip(pts, pts[1:], strict=False))
 
 
 def manifold_feeds(ctx: Any, hot: list) -> tuple[dict[str, str], list[str]]:

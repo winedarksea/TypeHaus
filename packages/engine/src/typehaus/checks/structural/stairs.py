@@ -9,7 +9,7 @@ from typehaus.checks._authoring import structural_advisory as _advisory
 from typehaus.checks.code.residential.stairless import one_level_reason
 from typehaus.checks.registry import CheckContext, Tier, check
 from typehaus.findings import Finding, Result, Severity
-from typehaus.hardware.plan_geometry import point_in_ring
+from typehaus.planmath import point_in_ring
 from typehaus.quantities import inch
 from typehaus.resolve.model import FramedMember, ResolvedStair
 from typehaus.resolve.solid_categories import in_slab_family

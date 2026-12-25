@@ -603,7 +603,7 @@ def test_a_moment_column_cage_under_the_full_one_percent_is_over(piers) -> None:
 ])
 def test_parse_cage(spec, expected) -> None:
     """A count and a spacing are different specs, and only one of them is a column's."""
-    from typehaus.engineering.deck_post import parse_cage
+    from typehaus.engineering.column_cage import parse_cage
 
     cage = parse_cage(spec)
     if expected is None:
@@ -635,8 +635,8 @@ def test_the_deck_tributary_rule_is_single_sourced(catlin_model, catlin_plan) ->
     from _helpers import check_context
 
     from typehaus.checks.structural.deck import _decks, _tributaries_ft2
+    from typehaus.engineering.context import EngineeringContext
     from typehaus.engineering.pier_basis import _deck_tributaries
-    from typehaus.engineering.registry import EngineeringContext
 
     mine = _deck_tributaries(EngineeringContext(plan=catlin_plan, model=catlin_model))
 
@@ -657,8 +657,8 @@ def test_the_deck_tributary_rule_is_single_sourced(catlin_model, catlin_plan) ->
 
     # post_bearing's beam load is the same strip at 50 psf; BR1 sits 7.333' behind BF1,
     # which is 0.667' in from the front of the 9.667' beam (analytical_model_basis §3c).
-    from typehaus.engineering.glulam_beam import DECK_TOTAL_LOAD_PSF
     from typehaus.engineering.post_bearing import _reaction_lb
+    from typehaus.loads import DECK_TOTAL_LOAD_PSF
 
     ectx = EngineeringContext(plan=catlin_plan, model=catlin_model)
     reaction, beams = _reaction_lb(ectx, catlin_plan.by_tag("PT-SG-BR1"))
@@ -840,7 +840,7 @@ def test_the_corner_column_is_graded_in_bending_and_it_checks_out(tag, results) 
     # factored Pu — two bases inside one P-M point. The guard's SERVICE 200 lb now takes
     # ASCE 7-16 §2.3.1's 1.6L and wind goes from 0.6W back to 1.0W. Nothing about the
     # structure moved and no column is re-sized: a sixth of phi*Mn is still a section
-    # nowhere near spent. See deck_post.STRENGTH_FROM_ASD_WIND.
+    # nowhere near spent. See deck_post_basis.STRENGTH_FROM_ASD_WIND.
     # 0.16 -> 0.17 on 2026-09-23: the guard's lever gained the 13 3/8" of deck (note §16).
     assert guard.demand / guard.capacity == pytest.approx(0.17, abs=0.01)
     assert guard.demand == pytest.approx(
@@ -866,7 +866,7 @@ def test_the_cantilever_uses_k_2_1_and_the_sway_threshold(tag, results) -> None:
     (Table R6.2.5, fixed base / free top, not the ideal 2.0) and the threshold is the SWAY
     limit of 22.
     """
-    from typehaus.engineering.deck_post import CANTILEVER_EFFECTIVE_LENGTH_FACTOR
+    from typehaus.engineering.round_column_flexure import CANTILEVER_EFFECTIVE_LENGTH_FACTOR
 
     assert CANTILEVER_EFFECTIVE_LENGTH_FACTOR == 2.1
     citation = next(s for s in results[f"deck_post/{tag}"].limit_states
@@ -976,7 +976,7 @@ def test_the_overhang_envelope_against_the_hand_pass() -> None:
 def test_a_glulam_not_on_two_bearings_names_why(posts, fragment) -> None:
     from types import SimpleNamespace
 
-    from typehaus.engineering.glulam_beam import _bearing_stations
+    from typehaus.engineering.deck_beam_bearings import _bearing_stations
 
     m = 0.3048
     at = {"N0": 0.0, "N1": 10.0, **dict(posts)}
@@ -1278,7 +1278,7 @@ def test_one_knee_brace_does_not_silence_every_other_column(tmp_path, catlin_pla
     break — so one brace authored there would have switched moment grading off for the four
     BALCONY columns half a house away, at zero FAIL and with nothing in any report to read.
     """
-    from typehaus.engineering.pier_basis import knee_braced
+    from typehaus.engineering.post_readings import knee_braced
 
     plan = catlin_plan
     # No brace anywhere today, so nothing is braced and every structure keeps its moment.
@@ -1340,8 +1340,8 @@ def test_a_wall_on_a_beam_is_a_line_load_and_reaches_the_piers_under_it(catlin_m
     piers that actually carry the load with nothing, which is the failure this whole
     mechanism exists to correct.
     """
+    from typehaus.engineering.context import EngineeringContext
     from typehaus.engineering.pier_basis import cast_piers, wall_line_loads
-    from typehaus.engineering.registry import EngineeringContext
     from typehaus.resolve.assembly_weight import wall_line_plf
 
     model = catlin_model
@@ -1384,7 +1384,7 @@ def test_a_wall_that_states_no_weight_accounts_nothing(catlin_model,
     naming it, rather than quietly carrying a wall short one layer.
     """
     from typehaus.engineering import pier_basis
-    from typehaus.engineering.registry import EngineeringContext
+    from typehaus.engineering.context import EngineeringContext
 
     ctx = EngineeringContext(plan=catlin_plan, model=catlin_model, soil_class="GM")
     monkeypatch.setattr(pier_basis, "wall_line_loads", lambda _c: ({}, set()))
@@ -1500,7 +1500,7 @@ def test_a_column_under_a_deck_and_a_roof_keeps_the_worse_of_each_axis():
     """The roof governs x, the deck y: naming the governing case alone left the other axis at 0,
     and a wall under the column bent about it saw no wind."""
     from typehaus.engineering.deck_moment import worse_of
-    from typehaus.engineering.roof_moment import BaseCase
+    from typehaus.engineering.frame_cases import BaseCase
 
     deck = BaseCase(3_000.0, 2_000.0, "deck", wind_axis="y", parts={
         "wind_head_shear_lb": 300.0, "wind_x_base": (1_000.0, 100.0),

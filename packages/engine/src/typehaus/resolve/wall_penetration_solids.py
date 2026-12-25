@@ -8,6 +8,7 @@ from __future__ import annotations
 
 from typing import Any
 
+from typehaus.planmath import distance_point_to_segment
 from typehaus.resolve.duct_part_solids import _solid
 from typehaus.resolve.wall_penetration_mesh import (
     Frame,
@@ -210,7 +211,7 @@ def gasket_solid(el: Any, storey: str, centre: tuple[float, float, float],
     if len(path) < 2:
         return None
     a, b = min(zip(path, path[1:], strict=False),
-               key=lambda seg: _point_segment_m(centre[:2], seg[0], seg[1]))
+               key=lambda seg: distance_point_to_segment(centre[:2], seg[0], seg[1]))
     if math.dist(a, b) < 1e-4:
         return None  # a riser: no level axis to ring
     mesh = gasket_mesh(centre, (b[0] - a[0], b[1] - a[1]), pipe_run_outside_diameter_m(host))
@@ -220,14 +221,3 @@ def gasket_solid(el: Any, storey: str, centre: tuple[float, float, float],
         category=el.kind.value,
         outline=((min(xs), min(ys)), (max(xs), min(ys)), (max(xs), max(ys)), (min(xs), max(ys))),
         z0_m=min(zs), z1_m=max(zs), body_mesh=mesh)
-
-
-def _point_segment_m(p: tuple[float, float], a: tuple[float, float],
-                     b: tuple[float, float]) -> float:
-    import math
-
-    dx, dy = b[0] - a[0], b[1] - a[1]
-    length2 = dx * dx + dy * dy
-    t = 0.0 if length2 == 0 else max(0.0, min(1.0, ((p[0] - a[0]) * dx + (p[1] - a[1]) * dy)
-                                             / length2))
-    return math.dist(p, (a[0] + dx * t, a[1] + dy * t))

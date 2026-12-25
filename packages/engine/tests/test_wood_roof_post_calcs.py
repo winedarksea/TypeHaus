@@ -5,8 +5,8 @@ import pytest
 
 
 def test_wet_southern_pine_column_stability() -> None:
-    from typehaus.engineering.nds import column_stability
-    from typehaus.engineering.wood_roof_post import EMIN_WET_PSI, SIDE_IN
+    from typehaus.engineering.nds import EMIN_WET_PSI, column_stability
+    from typehaus.engineering.wood_roof_post import SIDE_IN
 
     fce, cp = column_stability(74.125, SIDE_IN, 525.0 * 1.15, EMIN_WET_PSI)
     assert fce == pytest.approx(1990, rel=0.001)
@@ -84,7 +84,7 @@ def _porch(wind: bool = True, north: tuple = ("PT-NW", "PT-NE"), **posts):
 
 
 def test_a_roof_post_of_any_wood_gets_a_record_and_an_unread_grade_says_so(monkeypatch) -> None:
-    from typehaus.engineering import ridge_post
+    from typehaus.engineering import post_readings, ridge_post
     from typehaus.engineering.wood_roof_post import compute
 
     ctx = _porch(SW={"assembly": "PINE"}, SE={"assembly": "SPF"}, NW={})
@@ -99,8 +99,9 @@ def test_a_roof_post_of_any_wood_gets_a_record_and_an_unread_grade_says_so(monke
     # load is a gap there, whichever of the two is read first.
     shared = _porch(north=("PT-SW", "PT-NE"), SW={"assembly": "FIR"})
     for ridge, other in (("BM-S", "BM-N"), ("BM-N", "BM-S")):
-        monkeypatch.setattr(ridge_post, "ridge_beams", lambda ctx, ridge=ridge: [
-            (ctx.model.roofs[0], ctx.plan.by_tag(ridge))])
+        for reader in (post_readings, ridge_post):
+            monkeypatch.setattr(reader, "ridge_beams", lambda ctx, ridge=ridge: [
+                (ctx.model.roofs[0], ctx.plan.by_tag(ridge))])
         assert not compute(shared)
         record = next(r for r in ridge_post.compute(shared) if r.key == "PT-SW")
         assert any(f"the load {other} brings" in gap for gap in record.missing), record.missing

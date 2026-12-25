@@ -10,7 +10,6 @@ from __future__ import annotations
 
 import math
 
-from typehaus.hardware.plan_geometry import point_in_ring
 from typehaus.model.elements import Door, RoughOpening, Window
 from typehaus.model.enums import Occupancy
 from typehaus.model.floors import FloorOpening, FloorSystem, Slab
@@ -18,6 +17,7 @@ from typehaus.model.plan import PlanModel
 from typehaus.model.refs import from_node
 from typehaus.model.remap import MutationResult
 from typehaus.model.spatial import Room, Stair
+from typehaus.planmath import point_in_ring
 from typehaus.quantities.length import ft, m
 from typehaus.quantities.point import pt
 from typehaus.resolve.opening_hand import words_unusable_on

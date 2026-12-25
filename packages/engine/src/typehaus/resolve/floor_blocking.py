@@ -40,8 +40,8 @@ from collections.abc import Sequence
 from typing import cast
 
 from typehaus.hardware.config import DEFAULT_HARDWARE_TAKEOFF_CONFIG
-from typehaus.hardware.plan_geometry import point_in_ring
 from typehaus.model.floors import FloorSystem, JoistSpec
+from typehaus.planmath import point_in_ring
 from typehaus.quantities import inch
 from typehaus.resolve.blocking_parts import (
     BASE_TOL_M,
@@ -378,7 +378,7 @@ def _line_coords(model: ResolvedModel, spec: JoistSpec, axis_i: int) -> list[flo
 
 
 def _beam_axis(model: ResolvedModel, tag: str) -> tuple[Vec2, Vec2] | None:
-    from typehaus.hardware.plan_geometry import centerline_endpoints
+    from typehaus.planmath import centerline_endpoints
 
     solid = next((s for s in model.solids if s.tag == tag), None)
     if solid is None or not solid.outline:

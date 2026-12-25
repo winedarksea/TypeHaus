@@ -13,6 +13,8 @@ stock reads anywhere from SPF's to DF-L's Fc, and that spread decides this check
 half plan depth to the eave tails (:func:`ridge_tributary_ft`), times half of each beam's
 post-to-post span, plus the post's own weight. One roof, one ridge load.
 
+Reads ``wood_roof_post``'s key list, one way: a post graded there is not graded twice.
+
 Oracle: ``houses/starter/notes/cape_basis.md`` §3; ``tests/test_ridge_post_calcs.py``.
 """
 
@@ -21,6 +23,7 @@ from __future__ import annotations
 import math
 from typing import Any
 
+from typehaus.engineering.context import EngineeringContext
 from typehaus.engineering.item import (
     EngineeringRecord,
     LimitState,
@@ -30,7 +33,8 @@ from typehaus.engineering.item import (
     item_id,
 )
 from typehaus.engineering.nds import column_stability, structural_stock
-from typehaus.engineering.registry import EngineeringContext, calc, keys, oracled_by
+from typehaus.engineering.post_readings import ridge_beams
+from typehaus.engineering.registry import calc, keys, oracled_by
 from typehaus.loads import DERIVED_AT_GROUND_SNOW_PSF, ROOF_DEAD_PSF, ROOF_SNOW_PSF
 
 KIND = "ridge_post"
@@ -61,18 +65,6 @@ def ridge_tributary_ft(roof: Any) -> float:
     axis = 1 if roof.ridge_direction == "x" else 0
     values = [p[axis] for p in roof.footprint]
     return (max(values) - min(values)) / 2.0 / _FT
-
-
-def ridge_beams(ctx: EngineeringContext) -> list[tuple[Any, Any]]:
-    """(roof, beam) for every ridge beam the model resolves under a roof."""
-    from typehaus.model.structure import Beam
-
-    beams = {e.uid: e for e in ctx.plan.all_elements() if isinstance(e, Beam)}
-    out = []
-    for roof in ctx.model.roofs:
-        uids = dict.fromkeys(m.parent_uid for m in roof.members if m.category == "ridge_beam")
-        out += [(roof, beams[uid]) for uid in uids if uid in beams]
-    return out
 
 
 def _wood_posts(ctx: EngineeringContext) -> dict[str, list[tuple[Any, Any]]]:

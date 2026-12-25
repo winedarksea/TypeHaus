@@ -17,6 +17,9 @@ discoverable only by scrolling a terminal.
 
 Registering a kind here also makes it a *registered kind*, which is what puts it in front of
 the Phase-1d oracle lint: a deferred item must still say which note reasons about it.
+
+Reads one calculation's records, one way: a rafter's snow drift is traced through
+``roof_beam``'s.
 """
 
 from __future__ import annotations
@@ -24,8 +27,9 @@ from __future__ import annotations
 from collections.abc import Callable
 from dataclasses import dataclass, field
 
+from typehaus.engineering.context import EngineeringContext
 from typehaus.engineering.item import EngineeringRecord, Oracle, no_calc
-from typehaus.engineering.registry import EngineeringContext, keys, oracled_by
+from typehaus.engineering.registry import deferred_to, keys, oracled_by
 
 
 @dataclass(frozen=True)
@@ -65,6 +69,7 @@ def _declare(deferral: Deferral) -> Deferral:
     computed kind faces — an item nobody computes still has to say which note reasons
     about it."""
     DEFERRALS[deferral.kind] = deferral
+    deferred_to(deferral.kind, deferral.record)
     oracled_by(deferral.kind, *deferral.oracle)
     return deferral
 

@@ -21,8 +21,8 @@ from __future__ import annotations
 from typing import Any
 
 from typehaus.engineering import delivery_working as DW
+from typehaus.engineering.frame_cases import FrameCase
 from typehaus.engineering.item import LimitState, Quantity
-from typehaus.engineering.roof_moment import FrameCase
 from typehaus.engineering.torsion import Torsion, line_force_lb
 
 _M_PER_FT = 0.3048
@@ -136,7 +136,7 @@ def _head_collector(ctx: Any, case: FrameCase, torsion: Torsion | None, column_t
                     states: list[LimitState], notes: list[str],
                     inputs: list[Quantity]) -> None:
     """The collector's END CONNECTION at a cast column: the head tie's published interaction."""
-    from typehaus.engineering.column_head_joint import _net_uplift
+    from typehaus.engineering.column_head_uplift import _net_uplift
     from typehaus.engineering.pier_basis import cast_piers
 
     post = ctx.plan.by_tag(column_tag)

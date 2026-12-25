@@ -13,8 +13,8 @@ import pytest
 
 from typehaus.checks.structural._engineering import engineering_context
 from typehaus.engineering import base_spring as spring
-from typehaus.engineering.base_rotation import KIND, _Column, _k_theta, _Point, compute
-from typehaus.engineering.base_supports import PoleBase, WallBase
+from typehaus.engineering.base_rotation import KIND, _k_theta, _Point, compute
+from typehaus.engineering.base_supports import PoleBase, WallBase, _Column
 from typehaus.engineering.item import Status
 from typehaus.engineering.pier_basis import cast_piers
 from typehaus.model import Site, SubgradeModulus
@@ -103,7 +103,7 @@ def test_the_wall_top_spring_reproduces_section_4() -> None:
 
 def test_the_rigid_bound_is_deck_posts_own_magnifier(ectx) -> None:
     """R → ∞ must return deck_post's δ, or this record is not citing deck_post's bound."""
-    from typehaus.engineering.deck_post import _sway_magnifier
+    from typehaus.engineering.round_column_flexure import _sway_magnifier
 
     for tag in _WORKED:
         pier, column, _points_ = _points(ectx, tag)

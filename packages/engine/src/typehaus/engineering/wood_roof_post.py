@@ -9,6 +9,7 @@ from dataclasses import dataclass
 from typing import Any
 
 from typehaus.engineering import wood_roof_post_working as WRP
+from typehaus.engineering.context import EngineeringContext
 from typehaus.engineering.item import (
     EngineeringRecord,
     LimitState,
@@ -18,8 +19,8 @@ from typehaus.engineering.item import (
     declare_sheet,
     item_id,
 )
-from typehaus.engineering.nds import SAWN_C, column_stability, structural_stock
-from typehaus.engineering.registry import EngineeringContext, calc, keys, oracled_by
+from typehaus.engineering.nds import SAWN_C, TIMBER_WET, column_stability, structural_stock
+from typehaus.engineering.registry import calc, keys, oracled_by
 from typehaus.engineering.retaining_basis import PRESUMPTIVE_FC_PSI
 
 KIND = "wood_roof_post"
@@ -37,13 +38,7 @@ oracled_by(KIND, Oracle(note="canopy_garage_diaphragm.md", section="§5a",
            Oracle(note="canopy_west_band.md", section="§5",
                   test="tests/test_canopy_west_band_calcs.py"))
 
-# Table 4D explicitly publishes these Southern Pine timber values for WET service.
 SIDE_IN = 5.5
-FC_WET_PSI = 525.0
-FB_WET_PSI = 850.0
-EMIN_WET_PSI = 440_000.0
-#: ``Material.stress_grade`` -> (Fc, Fb, E_min psi), the wet row above.
-TIMBER_WET = {"Southern Pine No. 2": (FC_WET_PSI, FB_WET_PSI, EMIN_WET_PSI)}
 CD_SNOW = 1.15
 CD_WIND = 1.60
 SLENDERNESS_LIMIT = 50.0
@@ -73,7 +68,7 @@ def _posts(ctx: EngineeringContext) -> list[_Case]:
     a wall is that wall's framing, unless it is a shear panel's chord (its demand leaves the
     chord out, but it carries the panel's out-of-plane load and its own ends' reactions) or
     names a grade graded here. Any other grade, or none, is INCOMPLETE, never left out."""
-    from typehaus.engineering.ridge_post import ridge_beams
+    from typehaus.engineering.post_readings import ridge_beams
     from typehaus.engineering.roof_lateral import bearing_beams, drag_width_ft, roof_winds
     from typehaus.model.spatial import Roof
     from typehaus.model.structure import Post
@@ -132,7 +127,7 @@ def _plate_load(ctx: EngineeringContext, case: _Case, header: Any, base_ft: floa
     chord, as a point load at the plate. Taken on the full solid face (the slats are ~50%
     open, so this is the conservative end).
     """
-    from typehaus.engineering.lateral_band import _beam_z_ft
+    from typehaus.engineering.lateral_band_geometry import _beam_z_ft
     from typehaus.engineering.lateral_lines import panel_chords_ft
 
     wall = case.wall
@@ -154,14 +149,14 @@ def _plate_load(ctx: EngineeringContext, case: _Case, header: Any, base_ft: floa
 def _one(ctx: EngineeringContext, case: _Case) -> EngineeringRecord:
     from typehaus.engineering.holdown_anchor import anchor_inputs, round_pier_anchor
     from typehaus.engineering.holdown_anchor import states as anchor_states
-    from typehaus.engineering.lateral_band_slats import band_for_wall
+    from typehaus.engineering.lateral_band_geometry import band_for_wall
     from typehaus.engineering.lateral_lines import panel_chords_ft, panel_runs_along
     from typehaus.engineering.pier_basis import (
-        _round_size,
         design_roof_dead_psf,
         design_roof_snow_psf,
         roof_tributaries,
     )
+    from typehaus.engineering.post_readings import _round_size
     from typehaus.engineering.roof_lateral import bearing_beams
     from typehaus.engineering.wood_roof_post_joints import EndDemands, joint_rows
     from typehaus.hardware.catalog import hardware_by_model

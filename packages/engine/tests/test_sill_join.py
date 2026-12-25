@@ -7,7 +7,7 @@ from types import SimpleNamespace
 import pytest
 
 from typehaus.hardware.config import DEFAULT_HARDWARE_TAKEOFF_CONFIG as CONFIG
-from typehaus.hardware.plan_geometry import centerline_endpoints
+from typehaus.planmath import centerline_endpoints
 from typehaus.resolve.model import ResolvedConstructionReturn
 from typehaus.resolve.sill_join import join_short_pieces
 

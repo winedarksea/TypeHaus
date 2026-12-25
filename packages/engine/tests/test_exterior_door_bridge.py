@@ -96,8 +96,8 @@ def test_end_seat_sill_beam_is_graded(catlin_model_ro, tag, demand, span, deflec
 
 
 def test_a_seat_row_inside_the_published_spacing_fails():
-    from typehaus.engineering.exterior_door_support import screw_spacing_failures
     from typehaus.hardware.catalog import screw_by_part_number
+    from typehaus.resolve.exterior_door_support import screw_spacing_failures
 
     rule = screw_by_part_number("TLOK10")[0].spacing
     beam = ("beam", 0.0, 63.3125, -4.75, 0.75, "top", rule)

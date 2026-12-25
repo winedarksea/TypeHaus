@@ -251,7 +251,7 @@ vertical axis, and that is what the torsion row is for: a stability statement fi
 Torsion relieves the panel to about 0.42 of the deck's shear, and crediting that would take a graded member's
 demand down on the strength of an arithmetic refinement. Relief is never credited; only the increment is
 (`Torsion.multipliers` floors at 1.0). The column force is ONE function, `torsion.column_forces_lb` (direct
-share + `max(torsion, 0)`), which `roof_moment`, `lateral_system.column_head_reactions` and the collector rows
+share + `max(torsion, 0)`), which `roof_moment`, `diaphragm_shares.column_head_reactions` and the collector rows
 all read, so no two modules pin different forces for one column.
 
 *Equilibrium check, N-S, signed forces (§8g's own values):*

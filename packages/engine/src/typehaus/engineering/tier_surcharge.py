@@ -33,9 +33,9 @@ from __future__ import annotations
 import math
 from dataclasses import dataclass
 
+from typehaus.engineering.context import EngineeringContext
 from typehaus.engineering.item import Quantity
 from typehaus.engineering.memo import once
-from typehaus.engineering.registry import EngineeringContext
 from typehaus.engineering.retaining_basis import Surcharge, _geometry
 from typehaus.engineering.segmental_wall import lower_tiers, reading, segmental_walls
 

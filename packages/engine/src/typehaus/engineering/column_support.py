@@ -8,14 +8,16 @@ the same (Pu, magnified Mu) pairs ``deck_post`` grades the column on:
 
 * **bearing on the wall top**, ACI 318-19 §22.8.3, on the COMPRESSION BLOCK. The base sits
   far outside the kern (e = Mu/Pu against D/8 for a circle), so the load arrives on a
-  circular segment, not the gross section. The block is ``deck_post._pm_point``'s at that
+  circular segment, not the gross section. The block is ``round_column_flexure._pm_point``'s at that
   Pu; the force on it is the dowel couple's compression. ``√(A2/A1)`` is read off the wall's
   own width and is 1.0 where the round is as wide as the stem.
 * **dowel tension across the joint**, per bar, φ 0.90.
 * **shear friction across the cold joint**, §22.9, μ from the authored
   ``BarSpec.joint_surface``; the tension the couple spends is deducted from Avf.
-* **dowel development into the stem**, ``deck_post._dowel_anchorage`` — the same state the
+* **dowel development into the stem**, ``deck_post_basis._dowel_anchorage`` — the same state the
   column's own record prints, against the authored ``BarSpec.embedment``.
+
+Reads one calculation, one way: ``base_rotation``'s magnifier for a base that turns.
 
 **Oracle.** ``houses/catlin/notes/balcony_moment_columns.md`` §11, hand-worked in a separate
 pass; ``tests/test_column_support_calc.py`` reproduces it.
@@ -27,13 +29,21 @@ import dataclasses
 import math
 
 from typehaus.engineering import column_support_working as W  # noqa: N812
+from typehaus.engineering.column_cage import _cover_in, _fc_psi, cage_for, dowel_entry
 from typehaus.engineering.column_stem import StemDemand
 from typehaus.engineering.column_support_stem import (
-    GUARD_LOAD_LB,
+    _shear_asd_lb,
     cantilever_row,
     stem_rows,
 )
 from typehaus.engineering.column_support_working import CaseParams, Couple
+from typehaus.engineering.context import EngineeringContext
+from typehaus.engineering.deck_post_basis import (
+    GUARD_LOAD_FACTOR,
+    STRENGTH_FROM_ASD_WIND,
+    _combinations,
+    _dowel_anchorage,
+)
 from typehaus.engineering.item import (
     EngineeringRecord,
     LimitState,
@@ -45,8 +55,9 @@ from typehaus.engineering.item import (
     item_id,
 )
 from typehaus.engineering.pier_basis import _Pier, cast_piers
-from typehaus.engineering.registry import EngineeringContext, calc, keys, oracled_by
+from typehaus.engineering.registry import calc, keys, oracled_by
 from typehaus.engineering.retaining_basis import _BAR, PRESUMPTIVE_FC_PSI, REINFORCEMENT_FY_PSI
+from typehaus.engineering.round_column_flexure import _beta_1, _pm_point, _segment, _sway_magnifier
 from typehaus.wind import ASD_WIND_FACTOR
 
 KIND = "column_support"
@@ -120,20 +131,6 @@ def _clear_side_in(ctx: EngineeringContext, pier: _Pier, wall_tag: str) -> float
     return round(min(max(ts) - tc, tc - min(ts)) / 0.0254, 3)  # 1/1000" — a flush round reads 6.000
 
 
-def _shear_asd_lb(pier: _Pier) -> tuple[float, float]:
-    """``(wind, guard)`` ASD base shear, lb. The deck path builds the wind moment as
-    ``V x column height`` (``pier_basis._base_moments``), so that factorisation is exact; a
-    roof-borne column records its own shear and arm, which is read instead."""
-    guard = GUARD_LOAD_LB if pier.guard_base_moment_lb_ft > 0.0 else 0.0
-    if pier.wind_head_shear_lb:       # the bands' own total: the shaft's wind is below the head
-        return max([pier.wind_head_shear_lb + pier.wind_shaft_shear_lb,
-                    *(force for force, _ in pier.wind_shears)]), guard
-    if pier.wind_shears:
-        return max(force for force, _ in pier.wind_shears), guard
-    height_ft = pier.height_in / 12.0
-    return (pier.wind_base_moment_lb_ft / height_ft if height_ft else 0.0), guard
-
-
 def _couple(mu_lb_in: float, pu_lb: float, radius_in: float, fc_psi: float,
             offsets: tuple[float, ...]) -> Couple:
     """A :class:`Couple`: the compression on the block and the dowel tension that
@@ -145,7 +142,6 @@ def _couple(mu_lb_in: float, pu_lb: float, radius_in: float, fc_psi: float,
     shallower segment whose centroid is further out, which lengthens the lever. (Taking the
     P-M point's own block, a different force's, overstated the tension, review 2026-11-23.)
     Where no tension is needed, C = Pu."""
-    from typehaus.engineering import deck_post as dp
 
     tension = [-o for o in offsets if o < -1e-9]
     lever = sum(tension) / len(tension)
@@ -155,11 +151,11 @@ def _couple(mu_lb_in: float, pu_lb: float, radius_in: float, fc_psi: float,
         lo, hi = 0.0, 2.0 * radius_in
         for _ in range(60):
             mid = 0.5 * (lo + hi)
-            if dp._segment(radius_in, mid)[0] < area:
+            if _segment(radius_in, mid)[0] < area:
                 lo = mid
             else:
                 hi = mid
-        ybar = dp._segment(radius_in, 0.5 * (lo + hi))[1]
+        ybar = _segment(radius_in, 0.5 * (lo + hi))[1]
         updated = (mu_lb_in + pu_lb * lever) / (ybar + lever)
         if abs(updated - compression) < 0.01:
             compression = updated
@@ -174,16 +170,15 @@ def _couple(mu_lb_in: float, pu_lb: float, radius_in: float, fc_psi: float,
 def _column_states(ctx: EngineeringContext, pier: _Pier, wall_tag: str,
                    missing: list[str], inputs: list[Quantity],
                    extents: dict[str, tuple[float, float]]) -> list[LimitState]:
-    from typehaus.engineering import deck_post as dp
 
-    cage = dp.cage_for(pier)
-    dowel = dp.dowel_entry(pier)
+    cage = cage_for(pier)
+    dowel = dowel_entry(pier)
     if cage is None or dowel is None or dowel.bar not in _BAR:
         missing.append(f"{pier.tag}: a structured cage with a `dowels` BarSpec row")
         return []
-    col_fc = dp._fc_psi(pier)
+    col_fc = _fc_psi(pier)
     wall_fc = pier.base_fc_psi or PRESUMPTIVE_FC_PSI
-    cover = dp._cover_in(pier)
+    cover = _cover_in(pier)
     radius = pier.diameter_in / 2.0
     dowel_db, dowel_area = _BAR[dowel.bar][1], _BAR[dowel.bar][0]
     # Dowels sit one bar inside the verticals (resolve/rebar's contact lap), one per vertical.
@@ -205,23 +200,23 @@ def _column_states(ctx: EngineeringContext, pier: _Pier, wall_tag: str,
     vn_max = (min(0.2 * fc_sf, 480.0 + 0.08 * fc_sf, 1600.0) if rough
               else min(0.2 * fc_sf, 800.0)) * area
     wind_v, guard_v = _shear_asd_lb(pier)
-    wind_mu = pier.wind_base_moment_lb_ft * dp.STRENGTH_FROM_ASD_WIND
-    guard_mu = pier.guard_base_moment_lb_ft * dp.GUARD_LOAD_FACTOR
+    wind_mu = pier.wind_base_moment_lb_ft * STRENGTH_FROM_ASD_WIND
+    guard_mu = pier.guard_base_moment_lb_ft * GUARD_LOAD_FACTOR
 
     from typehaus.engineering.base_rotation import flexible_magnifier
 
     flexible = flexible_magnifier(ctx, pier)
     worst: dict[str, tuple[float, float, float, object, str, tuple]] = {}
     stem_demand: StemDemand | None = None
-    for case in dp._combinations(pier, wind_mu, guard_mu):
+    for case in _combinations(pier, wind_mu, guard_mu):
         # The joint sits on a base that turns: the flexible delta where the spring forms,
         # the rigid base's (k 2.1) otherwise. The larger governs; it is the flexible one.
-        rigid = dp._sway_magnifier(pier, case.axial_lb)[1]
+        rigid = _sway_magnifier(pier, case.axial_lb)[1]
         soft = flexible(case.axial_lb) if flexible else 1.0
         delta = max(rigid, soft)
         mu_in = case.moment_lb_ft * delta * 12.0
-        _phi_mn, _phi, c = dp._pm_point(pier, cage, cover, case.axial_lb)
-        block, ybar = dp._segment(radius, min(dp._beta_1(col_fc) * c, 2.0 * radius))
+        _phi_mn, _phi, c = _pm_point(pier, cage, cover, case.axial_lb)
+        block, ybar = _segment(radius, min(_beta_1(col_fc) * c, 2.0 * radius))
         couples = [_couple(mu_in, case.axial_lb, radius, col_fc, offs) for offs in layouts]
         comp = max(k[0] for k in couples)
         pull = max(k[1] for k in couples)
@@ -284,7 +279,7 @@ def _column_states(ctx: EngineeringContext, pier: _Pier, wall_tag: str,
                f"{PHI_SHEAR * vn_max:,.0f} lb; wind at 1.0W plus the {guard_v:.0f} lb guard "
                f"load, compression not credited"),
     ]
-    anchorage = dp._dowel_anchorage(pier, cage, col_fc)
+    anchorage = _dowel_anchorage(pier, cage, col_fc)
     if anchorage is None:
         missing.append(f"{pier.tag}: `BarSpec.embedment` on its `dowels` row")
     else:

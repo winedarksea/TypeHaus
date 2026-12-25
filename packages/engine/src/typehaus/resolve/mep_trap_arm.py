@@ -24,8 +24,8 @@ from dataclasses import dataclass
 
 from typehaus.model.fixture_class import BATHING, FixtureClass
 from typehaus.model.placeable_symbols.symbol_classes import classes_by_tag
+from typehaus.planmath import nearest_on_segment
 from typehaus.quantities import M_PER_IN
-from typehaus.resolve.geometry import nearest_on_segment
 from typehaus.resolve.plumbing_tables import (
     BATHROOM_GROUP,
     DRAIN_BRANCH_CAPACITY_DFU,
