@@ -48,12 +48,14 @@ def _assembly(thickness_in: float) -> Assembly:
 
 
 def _context(*, thickness_in: float = 12.0, bottom_ft: float = -9.0,
-             soil_class: str | None = "GM", **wall_kwargs) -> CheckContext:
+             soil_class: str | None = "GM", backfill_class: str | None = None,
+             **wall_kwargs) -> CheckContext:
     """One 20' foundation wall from grade (0) down to ``bottom_ft``."""
     assembly = _assembly(thickness_in)
     plan = box_plan(
         library=box_library(materials=(_CONCRETE,), assemblies=(assembly,)),
-        project=box_project(grade=ft(0)), storey=box_storey("basement", elevation=ft(-9)),
+        project=box_project(grade=ft(0), backfill_class=backfill_class),
+        storey=box_storey("basement", elevation=ft(-9)),
         compass=True, prefix="F-", wall_type=FoundationWall, assembly=assembly.tag,
         alignment=face("concrete-ext"), top_elevation=ft(0), bottom_elevation=ft(bottom_ft),
         **wall_kwargs)
@@ -70,6 +72,14 @@ def test_a_tabulated_nr_cell_passes_with_no_steel() -> None:
     assert [f.result for f in findings] == [Result.PASS]
     assert "needs no vertical reinforcement" in findings[0].message
     assert "the 5' wall x 5' backfill row" in findings[0].message
+
+
+def test_a_clay_site_reads_the_table_at_its_stated_backfill() -> None:
+    held = {"bottom_ft": -5.0, "lateral_support": "top_and_bottom", "soil_class": "CH"}
+    (unread,) = foundation_unbalanced_fill(_context(**held))
+    assert unread.result is Result.UNKNOWN and "Site.backfill_class" in unread.message
+    (read,) = foundation_unbalanced_fill(_context(**held, backfill_class="SW"))
+    assert read.result is Result.PASS and "(SW stated backfill, 30 psf/ft)" in read.message
 
 
 def test_the_nine_by_nine_cell_that_the_old_invented_table_got_wrong() -> None:

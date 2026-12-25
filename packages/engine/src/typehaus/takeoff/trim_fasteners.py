@@ -68,7 +68,7 @@ def trim_fastener_rows(model: ResolvedModel) -> list:
         notes[spec.part][(material, what, spec.pitch_in, spec.rows)] += 1
     rows = []
     for part, by_storey in sorted(counts.items()):
-        item = hardware_by_model(part)
+        item = hardware_by_model(part, model.plan)
         if item is None or item.model != part:
             raise LookupError(f"Material.trim_fastening names {part!r}, which is not catalogued")
         basis = "; ".join(f"{material} {what} x{n} runs at {pitch:g} in, {across} row(s)"

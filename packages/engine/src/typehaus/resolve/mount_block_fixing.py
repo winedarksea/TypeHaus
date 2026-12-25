@@ -47,7 +47,7 @@ def fix_block(model: Any, block: Any, row: Any) -> Any:
         screws, backing = block_screws(block, row, backing_members(model, wall))
     return replace(
         block,
-        head_closure=kit_part(panel, TrimCondition.PANEL_TOP),
+        head_closure=kit_part(panel, TrimCondition.PANEL_TOP, model.plan),
         sides_bear=profile is not None and not has_flats(profile), screws=screws,
         screw_product=row.screw_ref, backing=backing)
 

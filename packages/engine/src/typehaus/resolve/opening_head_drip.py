@@ -24,7 +24,7 @@ DRIP_HEAD_PRODUCT = "OPENING_HEAD_DRIP_FLASHING"
 
 def drip_head_key(model, wall, opening) -> str | None:
     """The kit's generic head flashing for this opening, or None (metal wall, no cavity)."""
-    from typehaus.library.trim.catalog import PROFILES
+    from typehaus.library.trim.catalog import trim_profiles
     from typehaus.resolve.cladding_trim.openings import is_profiled_metal_wall
     from typehaus.resolve.cladding_trim.runs import kit_faces
     from typehaus.resolve.rainscreen_closures import rainscreen_band
@@ -35,7 +35,7 @@ def drip_head_key(model, wall, opening) -> str | None:
     condition = TrimCondition.DOOR_HEAD if opening.kind == "door" else TrimCondition.OPENING_HEAD
     key = next((key for face, key in kit_faces(model, condition)
                 if face.wall.tag == wall.tag), None)
-    return key if key == DRIP_HEAD_PRODUCT and key in PROFILES else None
+    return key if key == DRIP_HEAD_PRODUCT and key in trim_profiles(model.plan) else None
 
 
 def swept_head_trim(wall, opening, frame, profile, *, points, dam, start, span, product,
@@ -72,14 +72,15 @@ def swept_head_trim(wall, opening, frame, profile, *, points, dam, start, span, 
 def drip_head_solids(model, wall, opening, frame, material, key,
                      cfg: FlashingConfig = FLASHING) -> list:
     """The Z swept over the head: RO plus casing and a 1" lap past each end."""
-    from typehaus.library.trim.catalog import PROFILES
+    from typehaus.library.trim.catalog import trim_profiles
     from typehaus.resolve.opening_flashing import head_flashing_section
 
     head = head_flashing_section(wall, opening, frame, cfg)
     (water, bend), (front, seat) = head.points[1], head.points[2]
     rise = cfg.head_end_dam_m
     dam = ((water, bend), (front, seat), (front, seat + rise), (water, bend + rise))
-    return swept_head_trim(wall, opening, frame, PROFILES[key], points=head.points, dam=dam,
+    return swept_head_trim(wall, opening, frame, trim_profiles(model.plan)[key],
+                           points=head.points, dam=dam,
                            start=head.start, span=head.span, product=key, material=material,
                            uid=f"{opening.uid}-trim-head", tag=f"{opening.tag}-TRIM-HEAD")
 

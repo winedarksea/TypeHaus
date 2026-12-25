@@ -28,7 +28,8 @@ from typehaus.engineering.soil import (
     MOTION_AT_ALLOWABLE_BAND_IN,
     missing_backfill,
     presumptive,
-    soil_is_presumed,
+    retained_soil,
+    soil_basis_inputs,
 )
 from typehaus.engineering.spread_base import pad_extents_ft
 
@@ -58,9 +59,9 @@ class PoleBase:
     shear: tuple[float, float] | None  # (P lb ASD, h above grade ft)
     missing: tuple[str, ...]
     notes: tuple[str, ...]
-    #: 1.0 where the soil CLASS behind s1/q_allow is a presumption (``engineering/soil``).
+    #: Where the soil CLASS behind s1/q_allow came from (``engineering/soil``).
     #: Last, with a default, so every positional construction above keeps working.
-    soil_presumed: float = 1.0
+    soil_basis: tuple[Quantity, ...] = ()
 
     @classmethod
     def build(cls, ctx: EngineeringContext, pier: _Pier) -> PoleBase:
@@ -118,7 +119,7 @@ class PoleBase:
         return cls(tags, profile, motion, pier.height_in / 12.0 - shaft,
                    soil.lateral_bearing_psf_per_ft,
                    None if shear is None else (shear[0], shear[1] - shaft),
-                   (), tuple(notes), 1.0 if soil_is_presumed(soil) else 0.0)
+                   (), tuple(notes), soil_basis_inputs(soil))
 
     def n_h(self, ctx: EngineeringContext, delta_in: float | None) -> float:
         """lb/ft⁴ per foot of width."""
@@ -150,7 +151,7 @@ class PoleBase:
         return (Quantity("pole_depth", self.profile[-1][1], "ft", 0.01),
                 Quantity("pole_toe_width", self.profile[-1][2], "ft", 0.01),
                 Quantity("head_above_grade", self.head_above_grade_ft, "ft", 0.01),
-                Quantity("soil_presumed", self.soil_presumed, "-", 0.5))
+                *self.soil_basis)
 
     not_graded = (
         "NOT GRADED, and each is a real question. (1) HOW THE BASE MOMENT SPLITS between "
@@ -209,7 +210,7 @@ class WallBase:
     missing: tuple[str, ...]
     notes: tuple[str, ...]
     #: As :class:`PoleBase`'s — the provenance of the class q_allow is read off.
-    soil_presumed: float = 1.0
+    soil_basis: tuple[Quantity, ...] = ()
 
     @classmethod
     def build(cls, ctx: EngineeringContext, pier: _Pier) -> WallBase:
@@ -220,8 +221,7 @@ class WallBase:
         post = ctx.plan.by_tag(pier.tag)
         wall = ctx.plan.by_tag(getattr(post, "supported_by", "") or "")
         footing = ctx.plan.by_tag(pier.footing_tag or "")
-        soil = presumptive(getattr(ctx, "soil_class", None),
-                           basis=getattr(ctx, "soil_basis", None))
+        soil = retained_soil(ctx)
         assembly = ctx.plan.library.resolve_assembly(getattr(wall, "assembly", "") or "")
         thick = next((ly.thickness.inches for ly in getattr(assembly, "layers", ())
                       if ly.function is LayerFunction.STRUCTURE), None)
@@ -229,7 +229,7 @@ class WallBase:
         width = getattr(footing, "width", None)
         held = getattr(wall, "lateral_support", None) == "top_and_bottom"
         missing = tuple(t for ok, t in (
-            (soil is not None, missing_backfill(getattr(ctx, "soil_class", None))),
+            (soil is not None, missing_backfill(ctx)),
             (thick is not None, "a STRUCTURE layer on the wall's assembly"),
             (top is not None and bot is not None, "top and bottom elevations on the wall"),
             (width is not None, "a width on the wall's strip footing"),
@@ -254,7 +254,7 @@ class WallBase:
             f"({float(width.inches):g}\") rocks on the subgrade as a rigid strip.",)
         return cls(tags, ei, height, strip_in / 12.0, float(width.inches) / 12.0,
                    soil.allowable_bearing_psf, (), notes,
-                   1.0 if soil_is_presumed(soil) else 0.0)
+                   soil_basis_inputs(soil))
 
     def k_v(self, ctx: EngineeringContext, delta_in: float | None) -> float:
         """lb/ft³."""
@@ -281,7 +281,7 @@ class WallBase:
         return (Quantity("wall_EI_strip", self.ei_lb_in2, "lb-in2", 1e6),
                 Quantity("wall_height", self.height_in, "in", 0.125),
                 Quantity("footing_width", self.footing_ft, "ft", 0.01),
-                Quantity("soil_presumed", self.soil_presumed, "-", 0.5))
+                *self.soil_basis)
 
     not_graded = (
         "NOT GRADED, and each is a real question. (1) The wall top's own CAPACITY to receive "

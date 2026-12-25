@@ -18,9 +18,9 @@ import math
 from shapely.geometry import Polygon, box
 
 from typehaus.library.trim._image_ii import IMAGE_II_RESIDENTIAL_RAKE, IMAGE_II_RIDGE_COVER
-from typehaus.library.trim.profile import TrimProfile
 from typehaus.model.spatial import Roof
 from typehaus.model.trim import EaveTrim
+from typehaus.model.trim_profile import TrimProfile
 from typehaus.quantities import M_PER_IN, inch
 from typehaus.resolve.framing.profiles import panel_profile
 from typehaus.resolve.metal_skin_profiles import SHEET_24_GA_M, _inset_section

@@ -106,7 +106,7 @@ def concealed_panel_screw_rows(model: ResolvedModel) -> list:
     rows = []
     for (ref, scope, pitch), by_storey_m2 in sorted(areas.items()):
         material = model.plan.library.material(ref)
-        item = hardware_by_model(material.panel_fastener_part)
+        item = hardware_by_model(material.panel_fastener_part, model.plan)
         if item is None or item.model != material.panel_fastener_part:
             raise LookupError(f"{ref}: panel_fastener_part {material.panel_fastener_part!r} "
                               "is not a catalogued part")

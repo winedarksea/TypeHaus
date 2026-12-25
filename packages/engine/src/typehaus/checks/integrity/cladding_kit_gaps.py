@@ -11,7 +11,7 @@ from collections import defaultdict
 
 from typehaus.checks.integrity.cladding_trim_runs import metal_wall_openings
 from typehaus.findings import recommendation, unknown
-from typehaus.library.trim.catalog import PROFILES, kit_part, soffit_receiver
+from typehaus.library.trim.catalog import kit_part, soffit_receiver, trim_profiles
 from typehaus.model.cladding_trim import METAL_PANEL_FINISHES, TrimCondition
 from typehaus.resolve.cladding_trim.openings import SMALL_PENETRATION_M
 from typehaus.resolve.cladding_trim.runs import covered_below, metal_faces
@@ -50,13 +50,13 @@ def needed_conditions(model) -> dict[str, dict[TrimCondition, set[str]]]:
     for edge in exposed_wall_top_edges(model):
         ref = edge.face.layer.material_ref
         needs[ref][edge.condition].add(edge.wall.tag)
-        if edge.condition is TrimCondition.EAVE_TOP and soffit_receiver(edge.product):
+        if edge.condition is TrimCondition.EAVE_TOP and soffit_receiver(edge.product, model.plan):
             needs[ref][TrimCondition.PANEL_TOP].add(edge.wall.tag)
     for mount in model.mount_blocks:
         if mount.kind == "block":
             on_wall(mount.wall_tag, TrimCondition.PANEL_TOP)
     for ref, conditions in needs.items():
-        base = PROFILES.get(kits[ref].get(TrimCondition.BASE, ""))
+        base = trim_profiles(model.plan).get(kits[ref].get(TrimCondition.BASE, ""))
         if base is not None and base.ends_panel:
             conditions[TrimCondition.PANEL_END] |= conditions[TrimCondition.BASE]
     return needs
@@ -106,7 +106,7 @@ def unknown_parts(model, check_id: str) -> list:
     findings = []
     for material in model.plan.library.materials:
         bad = [f"{key} for {condition.value}" for condition, key in material.trim_kit.items()
-               if key and kit_part(material, condition) is None]
+               if key and kit_part(material, condition, model.plan) is None]
         if bad and material.tag in walls:
             findings.append(unknown(
                 check_id, f"{material.tag}'s trim_kit names {', '.join(bad)}: the trim catalog "

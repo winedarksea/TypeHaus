@@ -133,7 +133,7 @@ def grip_in(model: ResolvedModel, connector: Connector, z_m: float, leg: int,
 
 def site_bolt_rows(model: ResolvedModel) -> list:
     """One row per (bolt or lag family, stocked length), by storey."""
-    catalog = structural_hardware_catalog()
+    catalog = structural_hardware_catalog(model.plan)
     solids = {solid.tag: solid for solid in model.solids}
     counts: dict[tuple, Counter] = defaultdict(Counter)
     notes: dict[tuple, list[str]] = defaultdict(list)
@@ -144,7 +144,7 @@ def site_bolt_rows(model: ResolvedModel) -> list:
             schedule = connector_fastening(connector.size)
             if schedule is None or not schedule.site_bolts:
                 continue
-            angle = hardware_by_model(connector.size)
+            angle = hardware_by_model(connector.size, model.plan)
             dims = HEAVY_ANGLES.get(connector.size.removesuffix("HDG"))
             steel_in = STEEL_GAUGE_THICKNESS_IN[dims.gauge] if dims else 0.0
             solid = solids.get(connector.tag)

@@ -69,7 +69,7 @@ def hardware_takeoff(model: ResolvedModel,
     # Decisions #105/#147: every authored fastening schedule, counted.
     return [
         *rows,
-        *connector_fastener_rows(rows),
+        *connector_fastener_rows(rows, model.plan),
         *site_bolt_rows(model),
         *tension_rod_rows(model),
         *treated_framing_fastener_rows(model, config.treated_framing),

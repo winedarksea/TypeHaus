@@ -93,7 +93,7 @@ def _head(ctx, stair, name: str, free, loads) -> End:
             continue
         carrier = framing[joint.carrier_tag]
         _role, item, part = hanger_part(joint, {}, ctx.model.plan)
-        allowable = allowable_for_model(part) or item.allowable
+        allowable = allowable_for_model(part, ctx.plan) or item.allowable
         load = loads[member.child_key]
         run = math.dist(member.p0, member.p1)
         cut_top = max(z for s, z in member.elevation_profile if s > run - 1e-3)

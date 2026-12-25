@@ -188,13 +188,13 @@ def cantilever_row(ctx: EngineeringContext, wall_tag: str, piers: list[_Pier], f
     """The stem as the cantilever it is under the wind across it (``push_axis``): its columns'
     ``M + V H`` over the union of their spreads, plus the retained soil, against the wall's own
     bars on the earth face."""
-    from typehaus.engineering.soil import presumptive
+    from typehaus.engineering.soil import owner_soil_inputs, retained_soil
 
     wall = ctx.plan.by_tag(wall_tag)
     fill = _unbalanced_fill_m(ctx, wall)
     reinforcement = getattr(wall, "reinforcement", None)
     vertical = joint_vertical(reinforcement)
-    soil = presumptive(getattr(ctx, "soil_class", None), basis=getattr(ctx, "soil_basis", None))
+    soil = retained_soil(ctx)
     if fill is None or vertical is None or soil is None or not extents:
         missing.append(f"{wall_tag}: its authored unbalanced_fill, vertical bars that cross "
                        f"the stem-to-footing joint (a spacing, hooked from the footing or "
@@ -270,7 +270,7 @@ def cantilever_row(ctx: EngineeringContext, wall_tag: str, piers: list[_Pier], f
                Quantity(f"{wall_tag}.soil_prop_per_ft", prop_lb_per_ft, "lb/ft", 1.0),
                Quantity(f"{wall_tag}.allowable_bearing", soil.allowable_bearing_psf, "psf",
                         1.0),
-               *soil_inputs(ctx, soil)]
+               *soil_inputs(ctx, soil), *owner_soil_inputs(soil)]
     states = [LimitState(
         f"{wall_tag}: stem as a cantilever under {way} wind and the retained soil",
         wind_per_ft + soil_per_ft, capacity, "lb-ft/ft",

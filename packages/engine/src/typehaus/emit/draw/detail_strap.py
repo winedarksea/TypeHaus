@@ -148,7 +148,7 @@ def strap_words(model: ResolvedModel, strap: EmbeddedStrap) -> str:
 
     wall = model.wall(strap.framed_tag) if strap.framed_tag else None
     face = "room" if wall is not None and _room_face(model, wall, strap) else "outside"
-    load = allowable_for_model(strap.part)
+    load = allowable_for_model(strap.part, model.plan)
     nails = _nails(load.fasteners) if load is not None else ""
     return f"up the {face} face of the studs" + (
         f", {nails} above the bottom plate" if nails else "")

@@ -815,7 +815,7 @@ def frame_model(plan: PlanModel, model: ResolvedModel) -> list[Finding]:
                               door_types[op.type_ref].pocket_frame,
                               round((op.sizing.passage_w_m if op.sizing else op.width_m)
                                     / M_PER_IN),
-                              getattr(model.wall(op.host_wall), "layers", ()))),
+                              getattr(model.wall(op.host_wall), "layers", ()), model.plan)),
             frame_start_supported=bool(op.frame_start_support_wall),
             frame_end_supported=bool(op.frame_end_support_wall),
             exterior=op.is_door and op.type_ref in exterior_door_types,

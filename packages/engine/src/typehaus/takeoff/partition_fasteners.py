@@ -54,7 +54,7 @@ def partition_deflection_screw_rows(model: ResolvedModel,
     for joint in joints:
         required_in = joint.gap_in + joint.plate_in + rules.minimum_embedment_in
         item = hardware_for_role_and_nominal(ROLE_PARTITION_DEFLECTION_SCREW,
-                                             joint.plate_condition)
+                                             joint.plate_condition, plan=model.plan)
         reaching = [n for n in item.available_lengths_in if n + 1e-9 >= required_in]
         if not reaching:
             refusals.append(f"{joint.wall_tag}: no {item.model} length reaches "

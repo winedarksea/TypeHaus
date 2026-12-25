@@ -105,6 +105,7 @@ _HUMID_LINER = (
 # 1/2" sheathing everywhere else.
 PLANT_EXT_2X6_HUMID = Assembly(
     tag="PLANT_EXT_2X6_HUMID",
+    role="exterior_wall",
     rainscreen_base_flashing=RainscreenBaseFlashing(material="metal-flat-sheet"),
     layers=(
         *_HUMID_LINER,
@@ -263,6 +264,7 @@ PLANT_INT_2X6_BRG_HUMID = Assembly(
 # a fan running continuously, not for an energy code.
 PLANT_INT_2X4_HUMID = Assembly(
     tag="PLANT_INT_2X4_HUMID",
+    role="partition",
     layers=(
         *_HUMID_LINER,
         Layer(name="stud", material_ref="spf", thickness=inch(3.5),
@@ -320,6 +322,7 @@ PLANT_INT_2X4_HUMID = Assembly(
 # face. Built 2x4 on the flat; modelled as 2x2 (the same 1 1/2" depth), 1/2" MR board each side.
 INT_2X2_TUB_END_HALF = Assembly(
     tag="INT_2X2_TUB_END_HALF",
+    role="partition",
     layers=(
         Layer(name="gwb-a", material_ref="gwb-mr", thickness=inch(0.5),
               function=LayerFunction.FINISH),
@@ -333,6 +336,7 @@ INT_2X2_TUB_END_HALF = Assembly(
 
 TUBDECK_INT_2X3 = Assembly(
     tag="TUBDECK_INT_2X3",
+    role="partition",
     layers=(
         Layer(name="ply-room", material_ref="struct-1-plywood", thickness=inch(0.5),
               function=LayerFunction.SHEATHING, sheet_length=inch(96.0)),

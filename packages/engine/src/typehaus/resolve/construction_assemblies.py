@@ -32,17 +32,22 @@ def _bears_as_masonry(plan, layer) -> bool:
 def is_veneer(plan, asm: Assembly) -> bool:
     """A masonry wythe standing off its own air space: tied back, it carries nothing.
 
-    Framing in the same stack is what carries. Without it the wythe's assembly is the masonry,
-    its gap, membranes and the masonry's own finish; a skin across the gap, a cladding, a
-    lining or a second wythe there says the masonry is the wall being covered."""
+    Framing in the same stack is what carries. Without it the assembly's ``role`` says, and
+    where it says nothing, the layers: a wythe's assembly is the masonry, its gap, membranes
+    and the masonry's own finish; a skin across the gap, a cladding, a lining or a second
+    wythe there says the masonry is the wall being covered."""
     layers = asm.layers
     masonry = [i for i, layer in enumerate(layers) if _bears_as_masonry(plan, layer)]
+    if asm.role == "veneer":
+        return bool(masonry)
     gaps = [i for i, layer in enumerate(layers) if layer.function is LayerFunction.AIRGAP]
     if not masonry or not gaps or any(masonry[0] < gap < masonry[-1] for gap in gaps):
         return False
     others = [(i, layer.function) for i, layer in enumerate(layers) if i not in masonry]
     if any(function is LayerFunction.STRUCTURE for _i, function in others):
         return True
+    if asm.role != "enclosure":
+        return False
 
     def on_the_masonry(i: int) -> bool:
         return not any(min(i, masonry[0]) < gap < max(i, masonry[0]) for gap in gaps)

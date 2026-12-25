@@ -181,12 +181,13 @@ def _catalog(model: ResolvedModel, provenance: Provenance | None) -> dict[str, A
 
 def _used_trim_profiles(model: ResolvedModel) -> list[dict[str, Any]]:
     """Identity of the manufacturer trim profiles the model's solids actually reference."""
-    from typehaus.library.trim.catalog import PROFILES
+    from typehaus.library.trim.catalog import trim_profiles
 
-    keys = sorted({solid.product for solid in model.solids if solid.product in PROFILES})
-    return [{"key": key, "name": PROFILES[key].name, "maker": PROFILES[key].maker,
-             "custom": PROFILES[key].custom,
-             "part_numbers": sorted({row[3] for row in PROFILES[key].part_numbers})}
+    profiles = trim_profiles(model.plan)
+    keys = sorted({solid.product for solid in model.solids if solid.product in profiles})
+    return [{"key": key, "name": profiles[key].name, "maker": profiles[key].maker,
+             "custom": profiles[key].custom,
+             "part_numbers": sorted({row[3] for row in profiles[key].part_numbers})}
             for key in keys]
 
 

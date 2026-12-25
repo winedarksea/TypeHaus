@@ -34,6 +34,7 @@ MATERIALS = ALL_MATERIALS
 # centred D-101 sits in a bay and the windows mirrored about it each land on a stud line.
 HOUSE_WALL_2X6_ISS_VINYL_S = Assembly(
     tag="HOUSE_WALL_2X6_ISS_VINYL_S",
+    role="exterior_wall",
     label="2x6 @16\", R-20 unfaced batt, smart retarder, ZIP-R3, vinyl lap siding, in-line grid",
     layers=(
         Layer(name="smart-vr", material_ref="intello-plus", thickness=inch(0.01),
@@ -60,6 +61,7 @@ HOUSE_WALL_2X6_ISS_VINYL_S = Assembly(
 # horizontal joint falls inside a panel (R602.10.4.4).
 GARAGE_DOOR_WALL_2X4_ZIP_VINYL = Assembly(
     tag="GARAGE_DOOR_WALL_2X4_ZIP_VINYL",
+    role="unheated_wall",
     label="2x4 @16\", 1/2\" gypsum inside, 7/16\" ZIP in 9' sheets, vinyl lap siding (garage door wall)",
     layers=(
         Layer(name="stud", material_ref="spf", thickness=inch(3.5),

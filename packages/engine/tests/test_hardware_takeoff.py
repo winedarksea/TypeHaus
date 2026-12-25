@@ -1004,7 +1004,7 @@ def test_a_house_picks_the_part_that_serves_a_role():
     assert dry.tag != treated.tag
     assert hardware_for_role(ROLE_HURRICANE_TIE, exposure="treated", plan=picks) == treated
     assert hardware_for_role(ROLE_HURRICANE_TIE, plan=picks) == treated
-    with pytest.raises(LookupError, match="names no library item"):
+    with pytest.raises(LookupError, match="names no item"):
         hardware_for_role(ROLE_HURRICANE_TIE, plan=house("X"))
 
 

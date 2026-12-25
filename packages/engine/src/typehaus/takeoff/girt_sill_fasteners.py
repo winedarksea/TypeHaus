@@ -32,7 +32,7 @@ def girt_sill_screw_rows(model: ResolvedModel) -> list:
         groups.setdefault(part, Counter())[wall.storey] += sum(counts)
     rows = []
     for part, by_storey in sorted(groups.items()):
-        item, length_in, thread_in = screw_by_part_number(part)
+        item, length_in, thread_in = screw_by_part_number(part, model.plan)
         spec = specs[part]
         rows.append(hardware_row(
             item, scope=SCOPE, count=sum(by_storey.values()), part_number=part,

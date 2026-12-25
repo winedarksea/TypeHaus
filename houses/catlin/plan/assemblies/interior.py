@@ -228,6 +228,7 @@ _SAUNA_LINER = (
 # Sauna partition: hot side liner, 2x4 framing, gwb on the cold side.
 SAUNA_2X4 = Assembly(
     tag="SAUNA_2X4",
+    role="partition",
     layers=(
         *_SAUNA_LINER,
         Layer(name="stud", material_ref="spf", thickness=inch(3.5),
@@ -348,6 +349,7 @@ SAUNA_LINER_INT_2X6_BRG = Assembly(
 # mudroom, so they were always the ones a broken module showed up on.
 INT_2X6_BRG_EXPOSED_PLY = Assembly(
     tag="INT_2X6_BRG_EXPOSED_PLY",
+    role="partition",
     layers=(
         Layer(name="stud", material_ref="spf", thickness=inch(5.5),
               function=LayerFunction.STRUCTURE,
@@ -457,6 +459,7 @@ INT_2X6_BRG_HALF_DFL = Assembly(
 # `resolve/stairs/well_wall.py` frames the rest of the wall round the posts and rims.
 STAIRWELL_PARTITION_4H = Assembly(
     tag="STAIRWELL_PARTITION_4H",
+    role="partition",
     layers=(
         PAINT_FINISH_A,
         Layer(name="gwb-a", material_ref="gwb", thickness=inch(0.5),

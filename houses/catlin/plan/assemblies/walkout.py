@@ -118,6 +118,7 @@ _GARDEN_CURB_CORE = (
 
 GARDEN_CURB_6 = Assembly(
     tag="GARDEN_CURB_6",
+    role="foundation_wall",
     layers=(
         *_GARDEN_CURB_CORE,
     ),
@@ -142,6 +143,7 @@ SAUNA_LINER_ON_GARDEN_CURB = Assembly(
 
 GARDEN_FRAMED_2X6 = Assembly(
     tag="GARDEN_FRAMED_2X6",
+    role="exterior_wall",
     layers=(
         PAINT_FINISH,  # the Class III film R702.7.1 credits over the 4" XPS
         Layer(name="gwb-a", material_ref="gwb", thickness=inch(0.5),

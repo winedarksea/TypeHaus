@@ -83,10 +83,12 @@ _OPENINGS = [
 _BEAMS = [
     Beam(uid="310GJ6VFEJ", tag="BM-B-BRICK-LINTEL-WIN", start_node="N-B-LINTEL-WIN-W", end_node="N-B-LINTEL-WIN-E",
          size="L3x3x0.25", bearing_refs=("W-B-BRICK",), top_elevation=inch(-42.4375),
+         coating="galvanized",
          engineering_note="L3x3x1/4 hot-dip galvanized (ASTM A123) steel angle lintel over AO-B-BRICK-WIN, 4 in bearing each side: IRC Table R703.8.3.1, 3x3x1/4, no story above, 6 ft"),
     Beam(uid="GA9XME0R7M", tag="BM-B-BRICK-LINTEL-DOOR", start_node="N-B-LINTEL-DOOR-W",
          end_node="N-B-LINTEL-DOOR-E", size="L3x3x0.25", bearing_refs=("W-B-BRICK",),
          top_elevation=inch(-19.4375),
+         coating="galvanized",
          engineering_note="L3x3x1/4 hot-dip galvanized (ASTM A123) steel angle lintel over AO-B-BRICK-DOOR, 4 in bearing each side: IRC Table R703.8.3.1, 3x3x1/4, no story above, 6 ft"),
 ]
 

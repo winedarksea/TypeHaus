@@ -302,7 +302,8 @@ def applicability(ctx: EngineeringContext, wall, tiers: list[Tier]) -> list[Cond
     out.append(Condition(
         "soil friction", f">= {chart.soil_phi_deg:g} deg (the row's floor)",
         f"{min(phis):.1f}-{max(phis):.1f} deg, "
-        + ("PRESUMED" if soil_is_presumed(read.soil) else "stated"),
+        + (read.soil.retained_words if read.soil.backfill_class
+           else "PRESUMED" if soil_is_presumed(read.soil) else "stated"),
         min(phis) + 1e-6 >= chart.soil_phi_deg))
     out.append(_drain(ctx, chart, FootingBedding))
     out.append(Condition(

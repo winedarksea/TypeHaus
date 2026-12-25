@@ -193,8 +193,24 @@ def test_a_plastic_silt_or_clay_bears_but_is_no_backfill() -> None:
 
 def test_a_retaining_wall_on_plastic_clay_asks_for_its_backfill() -> None:
     (said,) = [m for m in _record(soil_class="CH").missing if "Table 1610.1" in m]
-    assert "CH unsuitable as backfill" in said and "replaced" in said
+    assert "CH unsuitable as backfill" in said and "Site.backfill_class" in said
     assert "a declared soil class (Site/profile soil_class)" in _record(soil_class=None).missing
+
+
+def test_a_stated_backfill_pushes_and_the_sites_clay_still_bears() -> None:
+    """Sand behind the wall on a CH site: Table 1610.1's SW row, 30 active and 60 at rest, on
+    Table 1806.2's class 5. The statement joins the fingerprint, by group: GW and SW have the
+    same row and are not the same fill."""
+    from typehaus.engineering.fingerprint import fingerprint
+
+    sand, gravel, silt = (_record(soil_class="CH", site={"backfill_class": fill})
+                          for fill in ("SW", "GW", "ML"))
+    given = {q.name: q.value for q in sand.inputs}
+    assert not sand.missing and given["active_efp"] == 30.0
+    assert given["cohesion"] == 130.0 and given["backfill_SW"] == 1.0
+    assert {q.name: q.value for q in silt.inputs}["active_efp"] == 45.0
+    assert sand.ratio == gravel.ratio and fingerprint(sand) != fingerprint(gravel)
+    assert any("Retained soil: SW" in note for note in sand.notes)
 
 
 def test_a_wall_is_graded_at_the_lowest_station_standing_in_its_strip() -> None:

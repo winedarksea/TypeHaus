@@ -9,7 +9,7 @@ from typing import cast
 
 from shapely.geometry import Point, Polygon
 
-from typehaus.hardware.catalog import ROLE_RIDGE_PLATE_STRAP, ROLE_RIDGE_TIE_STRAP
+from typehaus.hardware.catalog import ROLE_RIDGE_PLATE_STRAP, ROLE_RIDGE_TIE_STRAP, house_hanger
 from typehaus.hardware.connector_dimensions import HEAVY_ANGLES, STEEL_GAUGE_THICKNESS_IN
 from typehaus.joints.model import Joint
 from typehaus.model import Beam, Connector, Element, KneeBrace
@@ -328,7 +328,8 @@ def _body_at_joint(index: ConnectorPlacementIndex, solid: ResolvedSolid,
     support_width_m = None
     strap_length_in, spoon_in, jog_in = None, None, 0.0
 
-    if part.startswith(HANGER_PREFIXES):
+    own = house_hanger(part, index.model.plan)
+    if own is not None or part.startswith(HANGER_PREFIXES):
         if joint is not None:
             outward = joint.outward_xy
             z_m = joint.seat_z_m if joint.seat_z_m is not None else z_m
@@ -481,7 +482,7 @@ def _body_at_joint(index: ConnectorPlacementIndex, solid: ResolvedSolid,
                           support_width_in=support_width_m / M_PER_IN
                           if support_width_m is not None else None, slope_radians=slope,
                           strap_length_in=strap_length_in, spoon_projection_in=spoon_in,
-                          strap_jog_in=jog_in)
+                          strap_jog_in=jog_in, own_hanger=own.hanger if own else None)
     return transform_mesh(body, origin_m=(*point, z_m), x_axis=x_axis, y_axis=y_axis,
                           z_axis=z_axis) if body is not None else None
 

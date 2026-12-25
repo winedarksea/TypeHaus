@@ -145,7 +145,7 @@ def _floor_line(ctx, board: Board, patch: dict, states, missing) -> None:
         parts = s.tag.split("~")
         # Only the concrete-to-sill link: an A35Z tying the sill to the floor above it is
         # in series with the anchor, not beside it.
-        allow = next((h.allowable for h in (*structural_hardware_catalog(),
+        allow = next((h.allowable for h in (*structural_hardware_catalog(ctx.plan),
                                             *hardware_capacity_records())
                       if len(parts) > 2 and h.model == parts[1]
                       and h.role == ROLE_MUDSILL_ANCHOR), None)

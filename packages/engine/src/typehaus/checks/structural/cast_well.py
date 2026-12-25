@@ -18,8 +18,9 @@ from typehaus.checks.registry import CheckContext, Tier, check
 from typehaus.checks.soil import (
     cast_well_assumption,
     governing_frost_depth_in,
+    retained_soil_class,
+    retained_soil_words,
     site_soil_bearing_psf,
-    site_soil_class,
 )
 from typehaus.checks.structural._mn_r404_cantilever_table import (
     MAX_BAR_CENTRE_IN,
@@ -70,7 +71,7 @@ def _grade(ctx: CheckContext, well) -> list[Finding]:
     if row is None:
         return [finding(f"{size}: outside the table, so it needs a design", Result.FAIL)]
     (_t, row_h, row_f), cells = row
-    soil = (site_soil_class(ctx.plan, ctx.profile) or "").upper()
+    soil = (retained_soil_class(ctx.plan, ctx.profile) or "").upper()
     if soil not in SOIL_COLUMN:
         return [finding(f"{size}: soil class {soil or 'unstated'} is in no column of the table",
                         Result.UNKNOWN)]
@@ -78,7 +79,7 @@ def _grade(ctx: CheckContext, well) -> list[Finding]:
     faults = _faults(ctx, well, thickness, cell)
     steel = (f"#{cast.vertical_bar} @ {cast.vertical_spacing_m / _IN:g}\"")
     needs = "no steel" if cell is None else f"#{cell[0]} @ {cell[1]}\""
-    where = f"the {row_h}' x {row_f}' row, {soil}"
+    where = f"the {row_h}' x {row_f}' row, {retained_soil_words(ctx.plan, ctx.profile)}"
     if faults:
         return [finding(f"{size} ({where}): " + "; ".join(faults), Result.FAIL)]
     out = [finding(f"{size}, {steel} against {needs} ({where})", Result.PASS)]

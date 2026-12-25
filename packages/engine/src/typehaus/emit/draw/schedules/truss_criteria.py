@@ -197,7 +197,7 @@ def _uplift(model: ResolvedModel, roof_tag: str, specified: tuple) -> list[tuple
             out["Heel tie", f"{row.connector or 'None named'}; its load: "
                 f"{open_cell(uplift_key(roof_tag), 'none published')}"] = None
             continue
-        allowable = allowable_for_model(row.connector or "")
+        allowable = allowable_for_model(row.connector or "", model.plan)
         nails = inch_marks(allowable.fasteners.split(" — ")[0].split(" (")[0]) if allowable else ""
         for part, mark in marks.items():
             nails = nails.replace(part, f"{mark} {part}") if len(part) > 4 else nails

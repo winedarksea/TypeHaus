@@ -36,8 +36,8 @@ def _placed_windows(model: ResolvedModel):
             yield opening, kind, wall.storey if wall else "building"
 
 
-def _catalogued(part: str):
-    item = hardware_by_model(part)
+def _catalogued(part: str, plan):
+    item = hardware_by_model(part, plan)
     if item is None or item.model != part:
         raise LookupError(f"WindowType.install_fastening names {part!r}, not catalogued")
     return item
@@ -59,8 +59,8 @@ def window_fastener_rows(model: ResolvedModel) -> list:
             counts[spec.strap_part][storey] += 2 * spec.jamb_straps_per_side
             notes[spec.strap_part].add(f"{kind.tag}: {spec.jamb_straps_per_side} per jamb")
     return [hardware_row(
-        _catalogued(part), scope="window install fasteners", count=sum(by_storey.values()),
-        part_number=part, by_storey=dict(sorted(by_storey.items())),
+        _catalogued(part, model.plan), scope="window install fasteners",
+        count=sum(by_storey.values()), part_number=part, by_storey=dict(sorted(by_storey.items())),
         basis="per placed unit: " + "; ".join(sorted(notes[part])))
         for part, by_storey in sorted(counts.items())]
 

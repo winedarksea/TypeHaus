@@ -60,7 +60,7 @@ def post_base_rows(model: ResolvedModel, rules: UpliftTieRules) -> list:
     rows = []
     for size in sorted(by_size):
         entry = by_size[size]
-        item = hardware_for_role_and_nominal(ROLE_POST_BASE, size)
+        item = hardware_for_role_and_nominal(ROLE_POST_BASE, size, plan=model.plan)
         by_storey = entry["by_storey"]
         rows.append(hardware_row(
             item, scope="post base", count=int(sum(by_storey.values())), size=size,

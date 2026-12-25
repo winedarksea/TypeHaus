@@ -68,10 +68,10 @@ def _end_text(plates: list[PlateAnchors]) -> str:
     return least if least == most else f"{least} to {most}"
 
 
-def _part_text(part: str) -> str:
+def _part_text(part: str, plan) -> str:
     from typehaus.hardware.catalog import hardware_by_model
 
-    item = hardware_by_model(part)
+    item = hardware_by_model(part, plan)
     return f"{item.manufacturer} {part}, {item.name}" if item is not None else part
 
 
@@ -91,7 +91,7 @@ def _anchor_bolt_rows(model: ResolvedModel) -> list[tuple[str, ...]]:
     bolts = [e for e in model.plan.all_elements()
              if e.element_kind == "Connector"
              and getattr(e, "kind", None) is ConnectorKind.ANCHOR_BOLT
-             and getattr(hardware_by_model(str(getattr(e, "size", "") or "")), "role",
+             and getattr(hardware_by_model(str(getattr(e, "size", "") or ""), model.plan), "role",
                          None) != ROLE_HOLDOWN_ANCHOR_BOLT
              and not any(is_ledger(host) or isinstance(host, Stair)
                          for host in map(model.plan.by_tag, getattr(e, "connects", ())))]
@@ -103,7 +103,7 @@ def _anchor_bolt_rows(model: ResolvedModel) -> list[tuple[str, ...]]:
     for size, items in sorted(grouped.items()):
         hosts = {marks[tag] for bolt in items for tag in getattr(bolt, "connects", ())
                  if tag in marks}
-        rows.append((mark_list(hosts) or "Concrete", _part_text(size) if size else "—",
+        rows.append((mark_list(hosts) or "Concrete", _part_text(size, model.plan) if size else "—",
                      "As placed on plan", "As placed on plan", str(len(items))))
     return rows
 
@@ -136,6 +136,6 @@ def _mudsill_anchor_schedule_rows(model: ResolvedModel) -> list[tuple[str, ...]]
     marks = foundation_marks(model).concrete
     pitch = f"{made_ft_in_m(rules.mudsill_anchor_pitch_ft / FT_PER_M)} O.C."
     return [(f"{where} {mark_list({marks[tag] for tag in pours if tag in marks})}".strip(),
-             _part_text(part), pitch, _end_text(plates.get((storey, where, part), [])),
+             _part_text(part, model.plan), pitch, _end_text(plates.get((storey, where, part), [])),
              str(len(pours)))
             for (storey, where, part), pours in sorted(grouped.items())]

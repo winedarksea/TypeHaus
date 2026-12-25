@@ -54,6 +54,8 @@ In `plan/site.py`:
 | `design_temp_heating`, `design_temp_cooling`, `monthly_normals` | the local climate |
 | `ground_snow_load_psf`, `design_wind_speed_mph`, `wind_exposure`, `topography` | the building department's figures |
 | `soil_class`, `soil_bearing_psf` | the soils report, or the code's lowest class if there is none |
+| `soil_basis` | where the class came from. A report is `SoilBasis(provenance="geotechnical", source="...", expansive=False)`; a clay site's footings stay open until `expansive` is stated |
+| `backfill_class` | the soil placed against the foundation walls, only where it is not the site's own |
 | `cast_well_soil_bearing_psf` | the owner's assumption for a cast window well's footing alone, where no soils report states one |
 | `air_freezing_index_f_days` | the design index, only where a footing needs R403.3 frost insulation |
 | `address`, `pin`, `zoning_district` | what the title block prints |
@@ -90,6 +92,16 @@ Door(tag="D-210", host="W-240", type_ref="DT-INT-SWING30",
 
 The full rules are in [plan-source.md](plan-source.md). Stock
 walls, doors, windows, fixtures and hardware come from `packages/engine/src/typehaus/library/`.
+
+### A wall of your own
+
+An `Assembly` you write for a wall says what the wall is in `role`: `exterior_wall`, `unheated_wall` (a
+garage, a cold dormer), `partition`, `foundation_wall`, `frost_wall` (under an unheated wall), `icf_wall`,
+`glazed_wall`, `veneer` or `lining`. The library's walls state theirs. The stock joint details
+(`GENERIC_TRANSITIONS`) bind by role, never by the wall's name, and a wall that states none is reported
+until it does. A `Transition` of your own goes ahead of them; its `condition_pattern` may name a tag
+(`"opening_perimeter:MY_WALL"`) or a role (`"opening_perimeter:@partition"`). Bare block with an air gap
+reads as a veneer unless its role says it is the wall.
 
 ### A house on a slab
 
@@ -136,7 +148,7 @@ RoughOpening(tag="O-BR-1", host="W-BRICK", position=from_node("N-BR-W", ft(4)),
 Node(tag="N-L1-W", position=pt(inch(44), inch(-4.3)))
 Node(tag="N-L1-E", position=pt(inch(82), inch(-4.3)))
 Beam(tag="BM-L1", start_node="N-L1-W", end_node="N-L1-E", size="L3x3x0.25",
-     top_elevation=inch(87), engineering_note="hot-dip galvanized")  # the check reads the coating here
+     top_elevation=inch(87), coating="galvanized")  # R703.8.3 asks for one
 Flashing(tag="FL-L1", kind=TrimKind.WRB_COUNTERFLASHING, host_ref="W-BRICK", material="epdm",
          path=(pt(inch(44), inch(-4.3)), pt(inch(82), inch(-4.3))),
          top_elevation=inch(87.0625), depth=inch(2), thickness=inch(0.04))
@@ -170,6 +182,55 @@ Stair(tag="ST-MAIN", floor_opening="FO-STAIR", from_storey="main", to_storey="up
 The gypsum on the house wall an attached garage stands against is a `Wall` of its own, on the garage
 storey. Its nodes, and the garage walls that end on it, lie past the house wall's sheathing by the
 board's thickness. Draw it anywhere near and the build says how far to move it.
+
+### Makeup air for a kitchen hood
+
+A big ducted hood pulls in more air than the walls leak, and the code then asks for an opening
+that lets the rest in. `code.MN_1346_0501_makeup_air` says when, and what size. The opening is a
+`Register` on an outdoor-air duct drawn from its hood inward; the duct's diameter is its size:
+
+```python
+# the library's register_types
+RegisterType(tag="REG-T-MAKEUP", name="Makeup-air opening", kind=DuctSystem.OUTDOOR_AIR,
+             makeup_air="damper",                # or "passive" (open), or "powered" (a fan)
+             needs=frozenset({Service.OUTDOOR_AIR}), footprint=(inch(12), inch(12)), height=inch(2),
+             plan_symbol="register")
+# the plan
+DuctRun(tag="DU-MAKEUP", system=DuctSystem.OUTDOOR_AIR, diameter=inch(9), material="galv",
+        path=(pt(inch(40), inch(346)), pt(inch(40), inch(300))),
+        start_elevation=inch(60), end_elevation=inch(60))
+Register(tag="REG-MAKEUP", kind=DuctSystem.OUTDOOR_AIR, type_ref="REG-T-MAKEUP", room="RM-KITCHEN",
+         position=pt(inch(40), inch(300)), duct_ref="DU-MAKEUP",
+         makeup_for="AP-HOOD")                   # the exhaust its damper or fan runs with
+```
+
+A powered one also states `design_cfm`, which must match the hood's.
+
+### A hanger, connector or trim of your own
+
+Use the shared library's first; a part another house could buy belongs there
+([CONTRIBUTING.md](../CONTRIBUTING.md), "Promotion flow"). For one it does not hold, state the record in
+your own `Library` and name it where it is used:
+
+```python
+from typehaus.authoring import AllowableLoads, HangerDimensions, StructuralHardware, TrimProfile
+
+LIBRARY = Library(
+    ...,
+    hardware=(StructuralHardware(
+        tag="house-forged-hanger", name="Forged 2x12 hanger", role="face_mount_joist_hanger",
+        manufacturer="...", model="FORGED-212", source="the maker's drawing",
+        hanger=HangerDimensions(1.5625, 8.0, 2.0, 14, 1.0),   # seat W, H, B; gauge; face flange
+        allowable=AllowableLoads(download_lb=..., citation="...")),),
+    trim_profiles={"SHOP_JOINT": TrimProfile(name="Shop joint flashing", maker="...", ...)},
+)
+```
+
+A part is used only where the plan names it: a `Connector.size` gives its `model`, `hardware_roles` picks its
+`tag` for a whole role, and a material's `trim_kit` names a profile's key. The roles are in
+`typehaus/hardware/roles.py`. A name the shared library already has is refused. A hanger with no published
+download reads UNKNOWN in `structural.hanger_seat_fit` until you state its load and where you read it, and
+one with no `hanger` envelope is neither drawn to size nor checked for fit.
 
 ## 5. Preferences
 

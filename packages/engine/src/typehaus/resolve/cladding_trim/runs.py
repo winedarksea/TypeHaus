@@ -5,7 +5,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 
 from typehaus.library.trim.catalog import kit_part
-from typehaus.library.trim.profile import TrimProfile
+from typehaus.model.trim_profile import TrimProfile
 from typehaus.quantities import M_PER_IN
 from typehaus.resolve.cladding_trim.members import split_stock_run
 from typehaus.resolve.cladding_trim.section import folded_section_mesh
@@ -115,7 +115,7 @@ def kit_faces(model, condition):
     materials = {m.tag: m for m in model.plan.library.materials}
     for wall in model.walls:
         for layer in wall.layers:
-            key = kit_part(materials.get(layer.material_ref), condition)
+            key = kit_part(materials.get(layer.material_ref), condition, model.plan)
             outermost = layer.function == "cladding" or layer is wall.layers[-1]
             if key and outermost and (face := cladding_face(wall, layer)) is not None:
                 yield face, key

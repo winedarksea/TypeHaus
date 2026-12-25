@@ -93,7 +93,7 @@ def _grade(model, element, anchor, sites, bars, demand) -> Finding:
 
     row = hd.HOLDOWNS[element.size]
     tags = (element.tag, anchor.strap.tag, anchor.strap.core_tag)
-    hold = allowable_for_model(element.size)
+    hold = allowable_for_model(element.size, model.plan)
     if hold is None or hold.uplift_lb is None:
         return unknown(_ID, f"{element.tag}: {element.size} carries no published row", tags,
                        code=_CODE)

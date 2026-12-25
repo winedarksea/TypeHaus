@@ -45,6 +45,7 @@ from .mixes import _WASH_FILM
 _VENEER_WYTHE = inch(3.625)
 BASEMENT_BRICK_VENEER = Assembly(
     tag="BASEMENT_BRICK_VENEER",
+    role="veneer",
     layers=(
         # ** 1.94" OF DRAINED CAVITY: MEASURED, NOT CHOSEN (2026-11-04). ** The wythe bears
         # on W-SG-BRKBM, whose concrete north face sits 2" off the house strips (-4") on

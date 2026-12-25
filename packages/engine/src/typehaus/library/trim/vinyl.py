@@ -7,7 +7,7 @@ schematic centrelines sized to a 3/4 in. projection siding. Codes and stock leng
 standard.
 """
 
-from typehaus.library.trim.profile import TrimProfile
+from typehaus.model.trim_profile import TrimProfile
 
 _CTS205 = ("CertainTeed Vinyl Siding Installation Guide CTS205 (c 01/17); "
            "stock length a house standard (not read)")

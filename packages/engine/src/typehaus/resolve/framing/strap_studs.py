@@ -33,8 +33,8 @@ _CUT_ROUND = frozenset({"plate", "raked_plate", "blocking"})  # never in a new s
 _NEEDS = "double 2x"  # the catalog's words for the member such a strap nails to
 
 
-def needs_double(part: str) -> bool:
-    load = allowable_for_model(part)
+def needs_double(part: str, plan) -> bool:
+    load = allowable_for_model(part, plan)
     return load is not None and _NEEDS in load.fasteners
 
 
@@ -47,7 +47,7 @@ def strap_points(plan, model) -> dict[str, list[tuple[float, float]]]:
     for el in plan.all_elements():
         if (getattr(el, "kind", None) is not ConnectorKind.HOLD_DOWN
                 or getattr(el, "position", None) is None
-                or not is_strap_holdown(el.size) or not needs_double(el.size)):
+                or not is_strap_holdown(el.size) or not needs_double(el.size, plan)):
             continue
         framed = next((tag for tag in el.connects if (w := model.wall(tag)) is not None
                        and not w.is_foundation), None)
@@ -55,7 +55,7 @@ def strap_points(plan, model) -> dict[str, list[tuple[float, float]]]:
             out.setdefault(framed, []).append(el.position.xy_m)
     for station in strap_holdown_stations(model, config.sill_plate_anchors,
                                           config.sill_plate_takeoff_category):
-        if station.framed_tag and needs_double(strap_holdown_model(model, station)):
+        if station.framed_tag and needs_double(strap_holdown_model(model, station), plan):
             out.setdefault(station.framed_tag, []).append(station.point_m)
     return out
 

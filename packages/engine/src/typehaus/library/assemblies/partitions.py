@@ -71,6 +71,7 @@ from typehaus.model import (
 # not on the batt being worth little.
 INT_2X4_PARTITION = Assembly(
     tag="INT_2X4_PARTITION",
+    role="partition",
     layers=(
         Layer(name="gwb-a", material_ref="gwb", thickness=inch(0.625),
               function=LayerFunction.FINISH),
@@ -92,6 +93,7 @@ INT_2X4_PARTITION = Assembly(
 
 INT_2X4_RC = Assembly(
     tag="INT_2X4_RC",
+    role="partition",
     layers=(
         Layer(name="gwb-resilient", material_ref="gwb", thickness=inch(0.625),
               function=LayerFunction.FINISH),
@@ -116,6 +118,7 @@ INT_2X4_RC = Assembly(
 
 INT_2X4_RC_DOUBLE_GWB = Assembly(
     tag="INT_2X4_RC_DOUBLE_GWB",
+    role="partition",
     layers=(
         Layer(name="gwb-a-outer", material_ref="gwb", thickness=inch(0.625),
               function=LayerFunction.FINISH),
@@ -143,6 +146,7 @@ INT_2X4_RC_DOUBLE_GWB = Assembly(
 
 INT_2X4_STAGGERED_DOUBLE_GWB = Assembly(
     tag="INT_2X4_STAGGERED_DOUBLE_GWB",
+    role="partition",
     layers=(
         Layer(name="gwb-a-outer", material_ref="gwb", thickness=inch(0.625),
               function=LayerFunction.FINISH),
@@ -176,6 +180,7 @@ INT_2X4_STAGGERED_DOUBLE_GWB = Assembly(
 # this assembly to cut, not the insulation.
 INT_2X4_STAGGERED_GWB = Assembly(
     tag="INT_2X4_STAGGERED_GWB",
+    role="partition",
     layers=(
         Layer(name="gwb-a", material_ref="gwb", thickness=inch(0.625),
               function=LayerFunction.FINISH),
@@ -197,6 +202,7 @@ INT_2X4_STAGGERED_GWB = Assembly(
 
 INT_2X4_DOUBLE_STUD_MINERAL_WOOL = Assembly(
     tag="INT_2X4_DOUBLE_STUD_MINERAL_WOOL",
+    role="partition",
     layers=(
         Layer(name="gwb-a", material_ref="gwb", thickness=inch(0.5),
               function=LayerFunction.FINISH),
@@ -229,6 +235,7 @@ INT_2X4_DOUBLE_STUD_MINERAL_WOOL = Assembly(
 # layer, so it does not inherit that assembly's STC 52 rating.
 INT_2X6_PLUMBING = Assembly(
     tag="INT_2X6_PLUMBING",
+    role="partition",
     layers=(
         PAINT_FINISH_A,
         Layer(name="gwb-a", material_ref="gwb", thickness=inch(0.625),
@@ -245,6 +252,7 @@ INT_2X6_PLUMBING = Assembly(
 
 INT_2X6_STAGGERED_PLUMBING = Assembly(
     tag="INT_2X6_STAGGERED_PLUMBING",
+    role="partition",
     layers=(
         PAINT_FINISH_A,
         Layer(name="gwb-a", material_ref="gwb", thickness=inch(0.625),
@@ -272,6 +280,7 @@ INT_2X6_STAGGERED_PLUMBING = Assembly(
 # claims an STC rating: none is a tested build.
 INT_2X6_BRG = Assembly(
     tag="INT_2X6_BRG",
+    role="partition",
     layers=(
         PAINT_FINISH_A,
         Layer(name="gwb-a", material_ref="gwb", thickness=inch(0.625),
@@ -289,6 +298,7 @@ INT_2X6_BRG = Assembly(
 
 INT_2X6_BRG_RC = Assembly(
     tag="INT_2X6_BRG_RC",
+    role="partition",
     variant_of="INT_2X6_BRG",
     substitute=(
         Substitution(
@@ -313,6 +323,7 @@ INT_2X6_BRG_RC = Assembly(
 
 INT_2X6_BRG_PLUMBING = Assembly(
     tag="INT_2X6_BRG_PLUMBING",
+    role="partition",
     variant_of="INT_2X6_BRG",
     substitute=(
         Substitution(
@@ -331,6 +342,7 @@ INT_2X6_BRG_PLUMBING = Assembly(
 
 INT_2X6_PLUMBING_BATT = Assembly(
     tag="INT_2X6_PLUMBING_BATT",
+    role="partition",
     variant_of="INT_2X6_PLUMBING",
     substitute=(
         Substitution(
@@ -349,6 +361,7 @@ INT_2X6_PLUMBING_BATT = Assembly(
 
 INT_2X8_PLUMBING = Assembly(
     tag="INT_2X8_PLUMBING",
+    role="partition",
     variant_of="INT_2X6_PLUMBING",
     substitute=(
         Substitution(
@@ -366,6 +379,7 @@ INT_2X8_PLUMBING = Assembly(
 
 INT_ESS_CLOSET_STEEL = Assembly(
     tag="INT_ESS_CLOSET_STEEL",
+    role="partition",
     layers=(
         PAINT_FINISH_A,
         Layer(name="gwb-x-a", material_ref="gwb-x", thickness=inch(0.625),
@@ -384,6 +398,7 @@ INT_ESS_CLOSET_STEEL = Assembly(
 
 INT_ESS_CLOSET_STEEL_6 = Assembly(
     tag="INT_ESS_CLOSET_STEEL_6",
+    role="partition",
     variant_of="INT_ESS_CLOSET_STEEL",
     substitute=(
         Substitution(

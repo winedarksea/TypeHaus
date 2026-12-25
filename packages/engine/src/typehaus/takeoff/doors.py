@@ -37,7 +37,7 @@ def door_hardware_rows(model: ResolvedModel) -> list[dict]:
                       * _M_TO_IN)
         wall = model.wall(opening.host_wall)
         item = pocket_frame_kit(families.get(opening.type_ref or ""), width,
-                                pocket_wall_is_deep(wall.layers if wall else ()))
+                                pocket_wall_is_deep(wall.layers if wall else ()), plan=model.plan)
         entry = kits.setdefault((item.tag, width), (item, []))
         entry[1].append(opening.tag)
 

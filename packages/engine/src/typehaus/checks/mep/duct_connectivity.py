@@ -73,7 +73,7 @@ if TYPE_CHECKING:
 #: under the local name every message in this module formats.
 JOINT_TOLERANCE_M = DUCT_JOINT_TOLERANCE_M
 
-def _ends_outdoors(ctx: CheckContext, point: tuple[float, float]) -> bool:
+def point_outdoors(ctx: CheckContext, point: tuple[float, float]) -> bool:
     """Whether a plan point lands outside every resolved room's clear face."""
     from shapely.geometry import Point
 
@@ -304,7 +304,7 @@ def duct_connectivity(ctx: CheckContext) -> list[Finding]:
                     f"duct {duct.tag} {label} is the cap past {capped}'s take-off — a served "
                     "trunk ends, it does not land", (duct.tag,)))
                 continue
-            if _ends_outdoors(ctx, point):
+            if point_outdoors(ctx, point):
                 out.append(passed(
                     "mep.duct_connectivity",
                     f"duct {duct.tag} {label} terminates outdoors — a hood, not an orphan",

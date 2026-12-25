@@ -1433,6 +1433,7 @@ export interface Condition {
   kind: string;
   key: string;
   elements: string[];
+  transition: string | null; // tag of the Transition that binds it (first match), or none
 }
 
 // A library Transition: post-resolve *documentation* of how one condition pattern is detailed

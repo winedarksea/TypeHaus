@@ -63,7 +63,7 @@ def _overturning(ctx: Any, rows: DeliveryRows, wall: Any, force: float,
                and wall.tag in (getattr(c, "connects", ()) or ())]
     if required:
         rows.inputs.append(Quantity(f"receiving_{wall.tag}_end_tension_lb", tension, "lb", 1.0))
-    capacities = [(c, getattr(allowable_for_model(c.size or ""), "uplift_lb", None))
+    capacities = [(c, getattr(allowable_for_model(c.size or "", ctx.plan), "uplift_lb", None))
                   for c in devices]
     capacities = [(c, cap) for c, cap in capacities if cap]
     if not capacities and not required:

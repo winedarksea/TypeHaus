@@ -196,14 +196,21 @@ def _criteria_rows(inputs: PackageInputs) -> list[list[str]]:
                  if category else "no category stated; no seismic demand computed here"])
     soil_class = getattr(site, "soil_class", None)
     presumptive = soil_module.presumptive(soil_class, basis=getattr(site, "soil_basis", None),
-                                          retained=False)
+                                          retained=False,
+                                          backfill=getattr(site, "backfill_class", None))
     if presumptive is not None:
         active = presumptive.active_efp_psf_per_ft
-        rows.append(["Ground", f"soil group {presumptive.soil_class} (presumed, not measured): "
+        rows.append(["Ground", f"soil group {presumptive.soil_class} "
+                               + ("(presumed, not measured): " if
+                                  soil_module.soil_is_presumed(presumptive) else
+                                  "(from the soils report): ")
                                + ("not a backfill, " if math.isnan(active) else
-                                  f"active EFP {active:g} psf/ft, ") +
+                                  f"active EFP {active:g} psf/ft"
+                                  + (f" ({presumptive.retained_words}), "
+                                     if presumptive.backfill_class else ", ")) +
                                f"bearing {presumptive.allowable_bearing_psf:g} psf"
-                               + soil_module.expansive_words(presumptive.soil_class)])
+                               + soil_module.expansive_words(presumptive.soil_class,
+                                                             presumptive.expansive)])
     mats = material_rows(inputs)
     for key, label in (("f'c", "Concrete f'c"), ("f_y", "Reinforcement f_y")):
         vals = sorted({v for p, v, *_ in mats if p.startswith(key)})

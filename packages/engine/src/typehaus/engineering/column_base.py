@@ -87,7 +87,7 @@ from typehaus.engineering.item import (
 from typehaus.engineering.pier_basis import _Pier, cast_piers
 from typehaus.engineering.pole_embedment import PIVOT_RATIO_BAND, Pole, band_straddle, verdict
 from typehaus.engineering.registry import calc, keys, oracled_by
-from typehaus.engineering.soil import presumptive, soil_is_presumed, soil_provenance_note
+from typehaus.engineering.soil import presumptive, soil_basis_inputs, soil_provenance_note
 from typehaus.engineering.spread_base import (
     REQUIRED_FS_OVERTURNING,
     SpreadResult,
@@ -537,7 +537,7 @@ def _inputs(pier: _Pier, shear_lb: float, height_ft: float, shaft_ft: float | No
         Quantity("isolated_pole_doubling", 1.0 if pole_claimed else 0.0, "-", 0.5),
         Quantity("lateral_bearing", soil.lateral_bearing_psf_per_ft, "psf/ft", 1.0),
         Quantity("allowable_bearing", soil.allowable_bearing_psf, "psf", 1.0),
-        Quantity("soil_presumed", 1.0 if soil_is_presumed(soil) else 0.0, "-", 0.5),
+        *soil_basis_inputs(soil),
     ) if q is not None)
 
 

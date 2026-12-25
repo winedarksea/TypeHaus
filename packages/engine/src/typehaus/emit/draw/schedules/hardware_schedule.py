@@ -215,7 +215,7 @@ def fasten_words(model: ResolvedModel, item: HardwareItem, marks: dict[str, str]
         return "; ".join(f'({b.per_leg}) {b.diameter_in:g}" {b.kind}' + (
             f', {b.min_length_in:g}" long' if b.min_length_in else "")
             for b in schedule.site_bolts).replace('0.75"', '3/4"')
-    allowable = allowable_for_model(item.part)
+    allowable = allowable_for_model(item.part, model.plan)
     text = _SOURCE.sub("", allowable.fasteners if allowable is not None else "")
     text = text.removeprefix("by nail count — ")
     text = re.split(r"; |: |\. (?=[A-Z0-9])", text)[0].strip().rstrip(".")

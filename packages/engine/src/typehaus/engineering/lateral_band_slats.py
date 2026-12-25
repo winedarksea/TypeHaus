@@ -75,7 +75,7 @@ def slat_rows(ctx: Any, wall: Any, collector: Any, sb: SlatBand, states: list[Li
     if any(row is None for row in perps):
         return  # every row below reads the band's own species, or the chords'
     role = ROLE_KNEE_BRACE_EQUAL_WIDTH if el.connectors_per_end == 2 else ROLE_KNEE_BRACE
-    allow = allowable_for_model(el.connector, role=role)
+    allow = allowable_for_model(el.connector, ctx.plan, role=role)
     wet = _KBS1Z_WET_DFSP.get(role) if el.connector == "KBS1Z" else None
     if wet is not None:
         # The canopy's exposure rule: WET. C-C-2026 publishes the > 19% column; the slats and
@@ -97,7 +97,7 @@ def slat_rows(ctx: Any, wall: Any, collector: Any, sb: SlatBand, states: list[Li
     _slat_buckling(el, lay, p, states, missing, sb)
     if el.corner_to_corner:
         _corner_bearing(el, lay, sb, states, min(perps, key=lambda v: v[0] * v[1]))
-    _centre_post(el, lay, sb, states, missing)
+    _centre_post(el, lay, sb, states, missing, ctx.plan)
     _plate_screws(el, collector, wall, sb, states, missing)
     notes.append(
         f"BAND, {el.tag}: each chord takes {sb.chord_push_lb():,.1f} lb across the band from "
@@ -190,7 +190,7 @@ def _corner_bearing(el, lay, sb, states, perp: tuple[float, float]) -> None:
                                        min(f_theta, fc_perp))))
 
 
-def _centre_post(el, lay, sb, states, missing) -> None:
+def _centre_post(el, lay, sb, states, missing, plan=None) -> None:
     from typehaus.engineering.nds import FB_WET_PSI
     from typehaus.hardware.catalog import allowable_for_model
     from typehaus.resolve.framing.profiles import cross_section
@@ -226,7 +226,7 @@ def _centre_post(el, lay, sb, states, missing) -> None:
         **BW.cw(BW.WIND_ASD),
         working=BW.centre_post_bending(sb, force, span_ft, m_uniform, point, a_ft, m_point,
                                        moment, fb, FB_WET_PSI * CD_WIND, FB_WET_PSI, CD_WIND)))
-    allow = allowable_for_model(el.centre_post_tie)
+    allow = allowable_for_model(el.centre_post_tie, plan)
     values = [v for v in (getattr(allow, "lateral_f1_lb", None),
                           getattr(allow, "lateral_f2_lb", None)) if v]
     if not values:
