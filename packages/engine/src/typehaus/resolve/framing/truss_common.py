@@ -42,6 +42,12 @@ BLOCK_CATEGORY = "truss_block"
 LADDER_CATEGORY = "truss_blocking"
 BUCK_CATEGORY = "buck"
 
+#: Categories the framing solver emits as a vertical stick a block's screw can land in. A
+#: block "over a stud" may equally land on a king, a jack, a cripple or a corner post — the
+#: same 1-1/2" of wood in the same plane — and reading only ``stud`` would report every block
+#: beside a rough opening as landing on nothing.
+STUDLIKE = frozenset({"stud", "king", "jack", "cripple", "corner", "trimmer"})
+
 #: Buck stock: 3/8" plywood, non-structural, lining the RO from the sheathing face out to
 #: the mount plane. Its WIDTH is the stand-off depth and so differs between the two frames —
 #: 5" on the Swinburne truss, 6" on the girts — which is why it is derived rather than named.

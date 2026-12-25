@@ -67,6 +67,7 @@ from typehaus.resolve.framing.furring import (
     opening_margin,
 )
 from typehaus.resolve.framing.girt_jamb_backing import jamb_backing
+from typehaus.resolve.framing.girt_seams import SplitSeam, split_seams
 from typehaus.resolve.framing.solver import _structure_module_signature, continuation_roles
 from typehaus.resolve.framing.truss_common import (  # noqa: F401 - the package's public names
     BLOCK_CATEGORY,
@@ -109,10 +110,9 @@ from typehaus.resolve.model import (
 )
 
 #: What ``_girt_context`` hands back:
-#: ``wall_tag -> (layout line, continuation roles, ends whose studs start again)``.
-#: The pass threads it straight into ``frame_wall_girts``'s last three parameters.
+#: ``wall_tag -> (layout line, continuation roles, seams whose studs start again)``.
 _GirtContext = Callable[[str], tuple[object | None, tuple[str | None, str | None],
-                                     tuple[bool, bool]]]
+                                     tuple[SplitSeam | None, SplitSeam | None]]]
 
 #: The package face. Everything a caller outside ``resolve/framing`` needs is importable from
 #: here whichever side of the truss_wall/truss_frame split it actually lives on, so the split
@@ -268,27 +268,28 @@ def _girt_context(plan: PlanModel, model: ResolvedModel) -> _GirtContext:
 
     lines_for_wall = lines_by_wall(model.layout_lines)
     resolved_by_tag = {wall.tag: wall for wall in model.walls}
-    roles_by_layer: dict[str, dict[tuple[str, str], str]] = {}
+    by_layer: dict[str, tuple[dict[tuple[str, str], str], dict[tuple[str, str], SplitSeam]]] = {}
     studs = continuation_roles(model, lambda tag: _structure_module_signature(
         plan, resolved_by_tag.get(tag), lines_for_wall.get(tag)))
 
-    def roles_for(layer_name: str) -> dict[tuple[str, str], str]:
-        if layer_name not in roles_by_layer:
-            roles_by_layer[layer_name] = continuation_roles(
-                model, lambda tag: _furring_module_signature(
-                    plan, resolved_by_tag.get(tag), lines_for_wall.get(tag), layer_name))
-        return roles_by_layer[layer_name]
+    def reading(layer_name: str) -> tuple[dict[tuple[str, str], str],
+                                          dict[tuple[str, str], SplitSeam]]:
+        if layer_name not in by_layer:
+            roles = continuation_roles(model, lambda tag: _furring_module_signature(
+                plan, resolved_by_tag.get(tag), lines_for_wall.get(tag), layer_name))
+            by_layer[layer_name] = roles, split_seams(model, roles, studs, layer_name)
+        return by_layer[layer_name]
 
     def context(wall_tag: str) -> tuple[object | None, tuple[str | None, str | None],
-                                        tuple[bool, bool]]:
+                                        tuple[SplitSeam | None, SplitSeam | None]]:
         wall = resolved_by_tag.get(wall_tag)
         bands = truss_girt_bands(plan, wall.assembly) if wall is not None else None
         if bands is None:
-            return lines_for_wall.get(wall_tag), (None, None), (False, False)
-        roles = roles_for(bands[1].name)
+            return lines_for_wall.get(wall_tag), (None, None), (None, None)
+        roles, seams = reading(bands[1].name)
         start, end = (wall_tag, "start"), (wall_tag, "end")
         return (lines_for_wall.get(wall_tag), (roles.get(start), roles.get(end)),
-                (start in roles and start not in studs, end in roles and end not in studs))
+                (seams.get(start), seams.get(end)))
 
     return context
 
@@ -460,7 +461,7 @@ def girt_band_findings(plan: PlanModel, wall_tag: str,
 def frame_wall_girts(plan: PlanModel, wall: ResolvedWall, openings: list[ResolvedOpening],
                      line: object | None,
                      continuations: tuple[str | None, str | None],
-                     split_seams: tuple[bool, bool] = (False, False),
+                     seams: tuple[SplitSeam | None, SplitSeam | None] = (None, None),
                      ) -> tuple[tuple[FramedMember, ...], list[Finding]]:
     """Every catlin-truss piece on one wall: blocks, jamb posts, head/sill courses, bucks.
 
@@ -474,8 +475,7 @@ def frame_wall_girts(plan: PlanModel, wall: ResolvedWall, openings: list[Resolve
     outer = resolved.get(bands[1].name)
     if outer is None or (bands[0] is not None and inner is None):
         return (), []
-    frame = GirtFrame.build(plan, wall, inner, outer, line, continuations,
-                            split_seams)
+    frame = GirtFrame.build(plan, wall, inner, outer, line, continuations, seams)
     if frame is None:
         return (), []
 
@@ -523,11 +523,11 @@ def frame_wall_girts(plan: PlanModel, wall: ResolvedWall, openings: list[Resolve
                             op.center_along_m + op.width_m / 2.0 + margin))
     # The wall's own vertical framing, so a block near an opening lands on the stick that
     # is actually there rather than on the module station the opening displaced.
-    verticals = tuple(
+    verticals = [
         (frame.station_of(member), member.z0_m, member.z1_m)
-        for member in wall.members if member.category in STUDLIKE)
-    members, findings = frame.blocks(field, voids, butts, verticals)
-    members.extend(frame.rake_blocks(rakes, voids, verticals))
+        for member in wall.members if member.category in STUDLIKE]
+    members, findings = frame.blocks(field, voids, butts, tuple(verticals))
+    members.extend(frame.rake_blocks(rakes, voids, tuple(verticals)))
     elevations = course_elevations(wall, bands[1].framing, frame.stock_face)
     # `index` runs over EVERY opening, penetrations included (see above).
     for index, opening in enumerate(openings):
@@ -535,6 +535,8 @@ def frame_wall_girts(plan: PlanModel, wall: ResolvedWall, openings: list[Resolve
             continue
         pieces = frame.opening_frame(opening, index, elevations)
         members.extend(pieces)
-        members.extend(jamb_backing(frame, opening, index, pieces, verticals))
+        backing = jamb_backing(frame, opening, index, pieces, verticals, voids)
+        members.extend(backing)  # and the next opening's blocks may bear on it
+        verticals.extend((frame.station_of(m), m.z0_m, m.z1_m) for m in backing)
         members.extend(frame.buck(opening, index))
     return tuple(members), findings

@@ -62,18 +62,41 @@ def test_a_bored_penetration_is_invisible_and_a_big_sleeve_is_framed():
         assert framed_around(hole) is expected, (size, named)
 
 
-def test_blocks_stay_on_module_across_a_seam_with_wall_start_studs():
-    model, _ = resolve(girt_shell_plan(stud_origin="wall-start"))
-    courses: dict[float, list[float]] = {}
-    for tag in ("W-3a", "W-3b"):  # no openings on this facade
-        for m in model.wall(tag).members:
-            if m.category == "truss_block" and _tier(m) == "2":
-                courses.setdefault(round(m.z0_m, 6), []).append(m.p0[0])
-    assert len(courses) > 2
-    for stations in courses.values():
-        row = sorted(stations)
+def _hole(tag: str, host: str, node: str, edge_in: float, *, width: float, height: float,
+          sill: float) -> RoughOpening:
+    return RoughOpening(uid=f"HOLE{tag[-6:]:0>6}", tag=tag, host=host, width=inch(width),
+                        height=inch(height), sill_height=inch(sill),
+                        position=_at(node, edge_in / 12), penetration_for=("DR-X",))
+
+
+@pytest.mark.parametrize("hole", [None, ("W-3a", 5.5), ("W-3b", 5.5), ("W-3a", 4), ("W-3b", 4)])
+def test_one_block_carries_each_course_at_a_seam_with_wall_start_studs(hole):
+    """W-3a owns the seam. A hole in either wall may take its place there: the course is then
+    blocked on the other wall's end stud, or by neither where the jamb post is in the way."""
+    extra = () if hole is None else (
+        _hole("RO-SEAM", hole[0], "N-P2", hole[1], width=20, height=30, sill=30),)
+    model, _ = resolve(girt_shell_plan(stud_origin="wall-start", extra=extra))
+    walls = [model.wall(tag) for tag in ("W-3a", "W-3b")]
+    seam = walls[0].axis[1][0]
+    blocks = [m for w in walls for m in w.members if m.category == "truss_block"]
+    studs = [m.p0[0] for w in walls for m in w.members if m.category in _STUDLIKE]
+    field: dict[float, list[float]] = {}
+    for block in blocks:
+        if block.child_key[len("block-2-"):][:3].isdigit():  # a field course's, not a hole's
+            field.setdefault(round(block.z0_m, 6), []).append(block.p0[0])
+    for z, stations in field.items():
+        beside = [b.p0[0] for b in blocks if "-jamb-" in b.child_key
+                  and abs(b.z0_m - z) < 3.5 * IN - 1e-6]
+        row = sorted([*stations, *beside])
         bays = [b - a for a, b in zip(row, row[1:], strict=False)]
-        assert max(bays) <= 35.5 * IN + 1e-6 and min(bays) >= 3.5 * IN - 1e-6
+        assert min(bays) >= 3.5 * IN - 1e-6
+        if hole is None:
+            assert max(bays) <= 35.5 * IN + 1e-6
+        at_seam = [x for x in stations if abs(x - seam) < 3.5 * IN]
+        # The screw is at the block's centre: 0.7" of wood each side of it, in one stud.
+        assert all(min(abs(x - s) for s in studs) <= 0.05 * IN for x in at_seam)
+        assert at_seam or (hole is not None and hole[1] == 4 and beside)
+    assert len(field) > 2
 
 
 @pytest.mark.xfail(strict=True, reason="truss_girts snap(): a block over a door header lands "
@@ -95,9 +118,7 @@ def test_every_field_block_over_a_door_header_laps_wood(offset_in):
 def test_a_small_framed_sleeve_has_wood_behind_its_jamb_blocks(sill_in):
     """7" in a clear bay. The end blocks bear on the rough sill and the head nailer; a course
     at 48" blocks the posts between them, on an upright each side. At 30" no course does."""
-    sleeve = RoughOpening(uid="SLEEVE0002", tag="RO-SMALL", host="W-4", width=inch(7),
-                          height=inch(7), sill_height=inch(sill_in),
-                          position=_at("N-4", 44.5 / 12), penetration_for=("DR-X",))
+    sleeve = _hole("RO-SMALL", "W-4", "N-4", 44.5, width=7, height=7, sill=sill_in)
     model, _ = resolve(girt_shell_plan(extra=(sleeve,)))
     wall = model.wall("W-4")
     jambs = [m for m in wall.members
@@ -108,3 +129,18 @@ def test_a_small_framed_sleeve_has_wood_behind_its_jamb_blocks(sill_in):
     sides = [m for m in wall.members if m.child_key.startswith("cripple-side-")]
     assert len(sides) == (2 if sill_in == 48 else 0)
     assert all(m.profile == "2x6" and m.length_m == pytest.approx(7 * IN) for m in sides)
+
+
+def test_two_sleeves_side_by_side_share_the_upright_between_them():
+    pair = tuple(_hole(f"RO-PAIR-{i}", "W-4", "N-4", edge, width=4.5, height=7, sill=sill)
+                 for i, (edge, sill) in enumerate(((41, 47), (48.5, 50))))
+    wall = resolve(girt_shell_plan(extra=pair))[0].wall("W-4")
+    sticks = [m for m in wall.members if m.category in _STUDLIKE]
+    sides = [m for m in sticks if m.child_key.startswith("cripple-side-")]
+    assert len(sides) == 1
+    assert not [m.child_key for m in sticks if m is not sides[0]
+                and abs(_station(m, wall) - _station(sides[0], wall)) < 1.5 * IN - 1e-6
+                and m.z0_m < sides[0].z1_m - 1e-6 and sides[0].z0_m < m.z1_m - 1e-6]
+    assert not [m.child_key for m in wall.members if m.category == "truss_block"
+                and m.child_key.startswith(("block-2-jamb-002-", "block-2-jamb-003-"))
+                and _lap(m, wall) < 0.75 * IN - 1e-6 and not _on_a_horizontal(m, wall)]

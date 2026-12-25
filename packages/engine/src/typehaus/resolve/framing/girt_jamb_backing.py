@@ -8,6 +8,8 @@ the box with a short upright from the sill to the head, behind that block and no
 
 from __future__ import annotations
 
+from collections.abc import Sequence
+
 from typehaus.resolve.framing.short_members import MIN_STUD_LINE_M
 from typehaus.resolve.framing.truss_common import BLOCK_CATEGORY, BandFrame
 from typehaus.resolve.geometry import add, scale
@@ -31,11 +33,13 @@ def _rail(frame: BandFrame, opening: ResolvedOpening, category: str,
 
 def jamb_backing(frame: BandFrame, opening: ResolvedOpening, index: int,
                  pieces: list[FramedMember],
-                 verticals: tuple[tuple[float, float, float], ...]) -> list[FramedMember]:
+                 verticals: Sequence[tuple[float, float, float]],
+                 voids: Sequence[tuple[float, float, float, float]]) -> list[FramedMember]:
     """The uprights ``pieces`` (this opening's girt frame) need, at most one a side.
 
     ``verticals`` are the wall's uprights as ``(station, z0, z1)``. A block is backed when it
-    covers one's centreline.
+    covers one's centreline. No upright goes where another stands, or into one of the ``voids``
+    (``(lo, hi, z0, z1)``): beside a second hole that close there is no room for it.
     """
     z_sill = frame.wall.base_ref_z_m + opening.sill_m
     z_head = z_sill + opening.height_m
@@ -55,7 +59,13 @@ def jamb_backing(frame: BandFrame, opening: ResolvedOpening, index: int,
             for centre, z0, z1 in verticals)]
         if not bare:
             continue
-        run = frame.station_of(bare[0]) - frame.station_of(sill)
+        station, half = frame.station_of(bare[0]), (sill.z1_m - sill.z0_m) / 2.0
+        if any(abs(centre - station) < 2.0 * half - _TOL and z0 < z_head and z_sill < z1
+               for centre, z0, z1 in verticals) or any(
+                   lo < station + half - _TOL and station - half < hi - _TOL
+                   and z0 < z_head and z_sill < z1 for lo, hi, z0, z1 in voids):
+            continue
+        run = station - frame.station_of(sill)
         point = add(sill.p0, scale(frame.direction, run))
         out.append(FramedMember(
             frame.wall.uid, f"cripple-side-{index:03d}-{side}", "cripple", sill.profile,

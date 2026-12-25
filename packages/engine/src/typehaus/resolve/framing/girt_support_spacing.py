@@ -36,24 +36,6 @@ def complete_support_stations(stations: Iterable[float], *, spacing: float, face
     return stations
 
 
-def block_split_seams(stations: list[float], *, seams: tuple[float, float],
-                      roles: tuple[str | None, str | None], split: tuple[bool, bool],
-                      face: float) -> list[float]:
-    """Block the seam stud where a course runs on but the stud grid starts again.
-
-    Each wall frames an end stud there, so neither module reaches over the seam: the last
-    block of one and the first of the next stood up to two modules apart. The ``"owner"``
-    blocks that stud and both walls keep their module blocks clear of it.
-    """
-    for seam, role, starts_again in zip(seams, roles, split, strict=True):
-        if role is None or not starts_again:
-            continue
-        stations = [s for s in stations if abs(s - seam) >= face - _SPACING_TOLERANCE_M]
-        if role == "owner":
-            stations.append(seam)
-    return sorted(stations)
-
-
 def land_free_ends(stations: list[float], *, reach: float, face: float, lap: float,
                    verticals: tuple[tuple[float, float, float], ...], z0: float,
                    bounds: tuple[float, float], free: tuple[bool, bool],

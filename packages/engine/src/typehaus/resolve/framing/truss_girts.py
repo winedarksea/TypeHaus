@@ -90,9 +90,9 @@ from typehaus.resolve.framing.furring import (  # noqa: F401 - re-exported by tr
     course_elevations,
     opening_margin,
 )
+from typehaus.resolve.framing.girt_seams import SplitSeam, block_split_seams
 from typehaus.resolve.framing.girt_sill_course import end_seat_sill_course, sill_on_base
 from typehaus.resolve.framing.girt_support_spacing import (
-    block_split_seams,
     complete_support_stations,
     land_free_ends,
 )
@@ -103,6 +103,7 @@ from typehaus.resolve.framing.truss_common import (
     BLOCK_CATEGORY,
     JAMB_PREFIX,
     LADDER_CATEGORY,
+    STUDLIKE,  # noqa: F401 - re-exported by truss_wall
     BandFrame,
     Vec,
     door_sill_drop,
@@ -117,12 +118,6 @@ from typehaus.resolve.model import (
     ResolvedOpening,
     ResolvedWall,
 )
-
-#: Categories the framing solver emits as a vertical stick a block's screw can land in. A
-#: block "over a stud" may equally land on a king, a jack, a cripple or a corner post — the
-#: same 1-1/2" of wood in the same plane — and reading only ``stud`` would report every block
-#: beside a rough opening as landing on nothing.
-STUDLIKE = frozenset({"stud", "king", "jack", "cripple", "corner", "trimmer"})
 
 #: The tiers a girt wall may have, in the order the stack resolves them and the order they
 #: are built in. They are also how a block spells which tier it belongs to, in its own child
@@ -244,8 +239,7 @@ class GirtFrame(BandFrame):
         self.block_phase = block_phase
         self.continuations = continuations
         self.sill_course = None  # FramingSpec.sill_course, set by build()
-        #: Ends where the course continues but each wall starts its own stud grid.
-        self.split_seams = (False, False)
+        self.split_seams: tuple[SplitSeam | None, SplitSeam | None] = (None, None)
 
         #: The stock every piece here is cut from: a girt, a jamb post, a head course and a
         #: block are the outer band's own board turned four ways.
@@ -319,7 +313,8 @@ class GirtFrame(BandFrame):
     def build(cls, plan: PlanModel, wall: ResolvedWall, inner: ResolvedLayer | None,
               outer: ResolvedLayer, line: object | None,
               continuations: tuple[str | None, str | None],
-              split_seams: tuple[bool, bool] = (False, False)) -> GirtFrame | None:
+              split_seams: tuple[SplitSeam | None, SplitSeam | None] = (None, None),
+              ) -> GirtFrame | None:
         _origin, _tangent, across, axis_length = wall_frame(wall)
         if axis_length <= _TOL:
             return None
@@ -405,6 +400,10 @@ class GirtFrame(BandFrame):
                         lap=self.stock_thickness / 2.0, verticals=verticals, z0=segment.z0_m,
                         bounds=(seg_lo, seg_hi), free=free,
                         in_void=lambda station, z0=segment.z0_m: self._in_void(station, z0, voids))
+                    stations = [s for s, _z in self._at_seams(
+                        [(s, segment.z0_m) for s in stations], (seg_lo, seg_hi), tier,
+                        lambda _station, z0=segment.z0_m: z0)]
+                    # Last: what this adds keeps a face from the blocks either side of it.
                     stations = complete_support_stations(stations, spacing=self._module(tier)[0],
                         face=self.stock_face, verticals=verticals, z0=segment.z0_m,
                         bounds=(seg_lo, seg_hi),
@@ -421,14 +420,9 @@ class GirtFrame(BandFrame):
                     ) -> list[FramedMember]:
         """Blocks under a RAKED nailer, on the same module the field courses use.
 
-        Its own branch because :meth:`blocks` turns on a course having ONE elevation: it
-        pairs the two tiers by ``z0_m``. A rake has an elevation per station, so read as a
-        course it pairs against whatever else happens to start at the same number.
-
-        What does carry over is the module (:meth:`_module`), each block's own ``z0`` read
-        off the rake at its own station. The block is drawn square, as every other block is;
-        it is cut on the rake on the job, and the 3-1/2" it is wide puts its two upper
-        corners within an inch of the nailer's underside on catlin's 6:12 gables.
+        Its own branch because :meth:`blocks` pairs the tiers by a course's ONE elevation and
+        a rake has one per station: each block's ``z0`` is read off the rake at its own. It is
+        drawn square and cut on the rake on the job.
         """
         out: list[FramedMember] = []
         for tier in self.tiers:
@@ -440,17 +434,17 @@ class GirtFrame(BandFrame):
                     continue
                 z_lo = member.z0_m
                 z_hi = member.z0_end_m if member.z0_end_m is not None else member.z0_m
-                count = 0
-                for station in self._run_stations(seg_lo, seg_hi, tier):
-                    z0 = z_lo + (z_hi - z_lo) * (station - run_lo) / (run_hi - run_lo)
-                    z0 -= self.stock_face
-                    if self._in_void(station, z0, voids):
-                        continue
-                    station = self.snap(station, z0, verticals, voids, (seg_lo, seg_hi))
-                    out.append(self._block(
-                        tier, station, z0,
-                        f"block-{tier}-rake-{index:03d}-{count:02d}"))
-                    count += 1
+
+                def under(at, z_lo=z_lo, z_hi=z_hi, run_lo=run_lo, run_hi=run_hi):
+                    return z_lo + (z_hi - z_lo) * (at - run_lo) / (run_hi - run_lo)
+
+                placed = [(self.snap(s, z0, verticals, voids, (seg_lo, seg_hi)), z0)
+                          for s in self._run_stations(seg_lo, seg_hi, tier)
+                          if not self._in_void(s, z0 := under(s) - self.stock_face, voids)]
+                placed = self._at_seams(placed, (seg_lo, seg_hi), tier, under, rake=True)
+                for count, (station, z0) in enumerate(placed):
+                    out.append(self._block(tier, station, z0,
+                                           f"block-{tier}-rake-{index:03d}-{count:02d}"))
         return out
 
     def _in_void(self, station: float, z0: float,
@@ -578,15 +572,21 @@ class GirtFrame(BandFrame):
         return sorted(set(stations))
 
     def _run_stations(self, seg_lo: float, seg_hi: float, tier: str) -> list[float]:
-        """One segment's module stations, its end blocks and its seam blocks."""
+        """One segment's module stations and its end blocks."""
         half = self.stock_face / 2.0
         spacing, phase = self._module(tier)
-        roles = self._segment_continuations(seg_lo, seg_hi)
-        seams = (0.0, self.run)
-        stations = _module_stations(seg_lo + half, seg_hi - half, spacing, self.stock_face,
-                                    module=True, phase=phase, continuations=roles, seams=seams)
-        return block_split_seams(stations, seams=seams, roles=roles, split=self.split_seams,
-                                 face=self.stock_face)
+        return _module_stations(seg_lo + half, seg_hi - half, spacing, self.stock_face,
+                                module=True, phase=phase, seams=(0.0, self.run),
+                                continuations=self._segment_continuations(seg_lo, seg_hi))
+
+    def _at_seams(self, placed: list[tuple[float, float]], span: tuple[float, float],
+                  tier: str, course_z: Callable[[float], float],
+                  rake: bool = False) -> list[tuple[float, float]]:
+        """``placed`` with each split seam's one block, and clear of it (``girt_seams``)."""
+        return block_split_seams(
+            placed, self.split_seams, self._segment_continuations(*span), tag=self.wall.tag,
+            run=self.run, band=self.band_names[tier], course_z=course_z, rake=rake,
+            face=self.stock_face, buck=self.buck_thickness)
 
     def _segment_continuations(self, seg_lo: float,
                                seg_hi: float) -> tuple[str | None, str | None]:
