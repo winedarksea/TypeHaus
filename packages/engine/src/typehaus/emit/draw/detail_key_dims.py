@@ -22,7 +22,7 @@ from typehaus.emit.draw.detail_strap import KEY as STRAP_KEY
 from typehaus.emit.draw.detail_strap import strap_strings
 from typehaus.emit.draw.elevation_annotate import feet_inches_signed
 from typehaus.emit.draw.roof_dimensions import footprint_box
-from typehaus.emit.draw.roof_tables import roof_length, roof_overhangs
+from typehaus.emit.draw.roof_tables import roof_length
 from typehaus.emit.draw.scene import IRNode
 from typehaus.emit.draw.section_levels import rungs_met
 from typehaus.emit.draw.section_poche import Cut
@@ -31,6 +31,7 @@ from typehaus.quantities import M_PER_IN
 from typehaus.resolve.geometry_members import member_solid
 from typehaus.resolve.geometry_slice import CutPlane, ring_intervals, slice_solid
 from typehaus.resolve.model import ResolvedModel
+from typehaus.resolve.roof_overhangs import roof_overhangs
 
 _LEAST_IN = 0.75          #: a shorter length is no use to a tape
 _AT_IN = 0.45             #: a string's stand off the face it measures, paper

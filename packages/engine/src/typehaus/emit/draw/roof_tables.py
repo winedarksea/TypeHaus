@@ -4,7 +4,6 @@ from __future__ import annotations
 
 from typehaus.emit.draw.elevation_annotate import feet_inches_signed
 from typehaus.emit.draw.open_items import OpenItem, open_cell, open_items_table
-from typehaus.emit.draw.roof_dimensions import footprint_box
 from typehaus.emit.draw.schedule_block import NoteBlock, ScheduleBlock, ScheduleTable
 from typehaus.emit.draw.typography import feet_inches_8th
 from typehaus.emit.draw.view_index import view_index
@@ -21,14 +20,13 @@ from typehaus.resolve.roof_code_facts import (
 )
 from typehaus.resolve.roof_finished import finished_roof_elevations
 from typehaus.resolve.roof_geometry import roof_ceiling_area_m2
+from typehaus.resolve.roof_overhangs import roof_overhangs
 from typehaus.resolve.roof_vent_paths import roofing_standard
 
 _SF_PER_M2 = 1.0 / 0.09290304
 ATTIC_VENTS = "roof.attic_vents"
 ICE_BARRIER = "roof.ice_barrier"
 _LEAST_IN = 1.0      #: a shorter overhang is a lap
-_ALIKE_IN = 1.0 / 16.0   #: overhangs this near are one length
-
 
 def roof_pitch(model: ResolvedModel, roof: ResolvedRoof) -> str:
     pitch = getattr(model.plan.by_tag(roof.tag), "pitch", None)
@@ -36,25 +34,6 @@ def roof_pitch(model: ResolvedModel, roof: ResolvedRoof) -> str:
         return f"{pitch.rise:g}:{pitch.run:g}"
     a, b, _c = roof.planes[0].equation
     return f"{(a * a + b * b) ** 0.5 * 12.0:.3g}:12"
-
-
-def roof_overhangs(model: ResolvedModel, roof: ResolvedRoof) -> dict[str, float]:
-    """Cladding face to roof edge by side, metres; empty where no wall stands under it. Those
-    within 1/16" of one another are one length, so that they round alike."""
-    x0, x1, y0, y1 = footprint_box(roof)
-    faces = [p for w in model.walls if w.storey == roof.storey and all(
-        x0 - 0.01 <= q[0] <= x1 + 0.01 and y0 - 0.01 <= q[1] <= y1 + 0.01 for q in w.axis)
-        for layer in w.depth_layers()[-1:] if layer.function == "cladding" for p in layer.polygon]
-    if not faces or roof.host_roof is not None:
-        return {}
-    xs, ys = [p[0] for p in faces], [p[1] for p in faces]
-    sides = {"west": max(min(xs) - x0, 0.0), "east": max(x1 - max(xs), 0.0),
-             "south": max(min(ys) - y0, 0.0), "north": max(y1 - max(ys), 0.0)}
-    out: dict[str, float] = {}
-    for side in sorted(sides, key=lambda side: -sides[side]):
-        out[side] = next((wide for wide in out.values()
-                          if wide - sides[side] <= _ALIKE_IN * M_PER_IN), sides[side])
-    return out
 
 
 def roof_length(metres: float) -> str:

@@ -26,6 +26,7 @@ from typehaus.emit.draw.scene import (
 from typehaus.emit.draw.structural_dimensions import emit_structural_tiers
 from typehaus.quantities import M_PER_IN
 from typehaus.resolve.model import ResolvedModel, ResolvedRoof
+from typehaus.resolve.roof_overhangs import roof_overhangs
 
 # Half-length of a slope arrow in inches (the writers draw the glyph from its params).
 _ARROW_HALF_IN = 24.0
@@ -111,40 +112,17 @@ def _emit_slope_arrows(b: SceneBuilder, roof: ResolvedRoof,
 
 def _emit_overhangs(b: SceneBuilder, model: ResolvedModel, roof: ResolvedRoof,
                     bbox: tuple[float, float, float, float]) -> None:
-    """Ghost the bearing-wall face and dimension wall face → roof edge per edge value.
+    """Ghost the cladding face under the roof and dimension it to the roof edge per edge value.
 
-    The wall face is the bearing walls' outermost resolved layer (the same cladding
-    extent the footprint resolver laps), so the dimension measures the built overhang,
-    not the authored axis offset. One ``ArchDimension`` per distinct value (to 1/4"),
-    eave edges first, so a uniform overhang reads once instead of four times.
+    One ``ArchDimension`` per distinct value (to 1/4"), eave edges first, so a uniform overhang
+    reads once instead of four times.
     """
-    authored = model.plan.by_tag(roof.tag)
-    bearing = [w for w in (model.wall(ref) for ref in
-                           getattr(authored, "bearing_refs", ()) or ())
-               if w is not None]
-    if not bearing:
+    overhangs = roof_overhangs(model, roof)
+    if not overhangs:
         return
     fx0, fx1, fy0, fy1 = bbox
-    # The face an overhang is measured from is the CLADDING under the roof. A rafter plate
-    # bears the roof but is not that face: off it, the flush house eave read 0'-8" (E1-010).
-    under = [w for w in model.walls
-             if all(fx0 - 0.01 <= p[0] <= fx1 + 0.01 and fy0 - 0.01 <= p[1] <= fy1 + 0.01
-                    for p in w.axis)]
-    clad_pts: list[tuple[float, float]] = [
-        p for w in under for layer in w.depth_layers()[-1:]
-        if layer.function == "cladding" for p in layer.polygon]
-    if not clad_pts:
-        for wall in bearing:
-            layers = wall.depth_layers()
-            clad_pts.extend(layers[-1].polygon if layers else wall.axis)
-    if not clad_pts:
-        return
-    cx0 = max(min(p[0] for p in clad_pts), fx0)
-    cx1 = min(max(p[0] for p in clad_pts), fx1)
-    cy0 = max(min(p[1] for p in clad_pts), fy0)
-    cy1 = min(max(p[1] for p in clad_pts), fy1)
-    overhangs = {"west": cx0 - fx0, "east": fx1 - cx1,
-                 "south": cy0 - fy0, "north": fy1 - cy1}
+    cx0, cx1 = fx0 + overhangs["west"], fx1 - overhangs["east"]
+    cy0, cy1 = fy0 + overhangs["south"], fy1 - overhangs["north"]
     if max(overhangs.values()) / M_PER_IN >= _MIN_OVERHANG_IN:
         b.add(Polyline(points=(_in((cx0, cy0)), _in((cx1, cy0)),
                                _in((cx1, cy1)), _in((cx0, cy1))),
