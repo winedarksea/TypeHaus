@@ -74,12 +74,12 @@ def test_poe_load_is_not_on_the_panel_schedule(catlin_model):
 
 def test_ceiling_access_points_hang_below_their_mounting_planes(catlin_model_ro):
     from typehaus import ft
-    from typehaus.resolve.ceilings import ceiling_faces, flat_board_at
+    from typehaus.resolve.ceilings import CeilingIndex, finished_ceiling_at
 
     objects = {item.tag: item for item in catlin_model_ro.canvas_objects}
     kitchen = objects["ED-M-KITCH-AP"]
-    ceiling = flat_board_at(ceiling_faces(catlin_model_ro), "main", "RM-M-LIVING",
-                                  kitchen.position)
+    ceiling = finished_ceiling_at(CeilingIndex(catlin_model_ro), "main", "RM-M-LIVING",
+                                  kitchen.position).z_m
     assert ceiling is not None
     assert kitchen.body_z1_m == pytest.approx(ceiling)
     assert kitchen.body_z0_m == pytest.approx(ceiling - .035)

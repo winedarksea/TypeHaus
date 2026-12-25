@@ -136,31 +136,6 @@ def _drop_clear_heads(model: ResolvedModel) -> None:
             model.rooms[index] = replace(room, clear_height_m=head)
 
 
-#: ``(storey, room_ref, cover, face z)`` per flat resolved ceiling — :func:`flat_board_at`.
-CeilingFace = tuple[str, str, Any, float]
-
-
-def ceiling_faces(model: ResolvedModel) -> list[CeilingFace]:
-    """Every flat ceiling's plan cover and room face, built once for many point queries."""
-    return [(c.storey, c.room_ref, Polygon(c.outline).buffer(1e-6), c.z0_m)
-            for c in model.ceilings if c.z0_m is not None and len(c.outline) >= 3]
-
-
-def flat_board_at(faces: list[CeilingFace], storey_tag: str, room_tag: str | None,
-                        xy: tuple[float, float]) -> float | None:
-    """The finished ceiling face over ``xy`` in ``room_tag`` (any room when None), or None.
-
-    The plane a ceiling mount with no stated elevation hangs from: the board as resolved
-    here, channel and all, not ``Storey.default_ceiling_height``. None over an open well or
-    under a sloped ceiling, where the caller keeps its own fallback.
-    """
-    point = Point(xy)
-    hits = [z for storey, room, cover, z in faces
-            if storey == storey_tag and (room_tag is None or room == room_tag)
-            and cover.covers(point)]
-    return min(hits) if hits else None
-
-
 CeilingKind = Literal["board", "sloped", "soffit", "roof", "stair", "none"]
 
 

@@ -45,6 +45,12 @@ Use these before writing another: `vec.py` (3D vectors), `resolve/geometry.py` (
 `wall_frame`, `station_of`, `nearest_on_segment`), `resolve/intervals.py` (`cut`, `subtract`),
 `resolve/overlay.py` (`union_all`, `polygons`), `hardware/plan_geometry.point_in_ring`.
 
+## What ceiling is over a point
+
+Ask `resolve/ceilings.finished_ceiling_at(CeilingIndex(model), storey, room, xy)`: the height and its kind,
+`board`, `sloped`, `soffit`, `roof`, `stair` or `none`. Build the index once. A caller writes only what it does
+with `none`.
+
 ## Where the shared words live
 
 Trades, trade rules, finish keys, material families and the Markdown writer are `typehaus/vocabulary/`.

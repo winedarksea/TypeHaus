@@ -6,7 +6,7 @@ from typehaus.checks._authoring import failed, not_applicable, passed, unknown
 from typehaus.checks.registry import Tier, check
 from typehaus.model.placeable_symbols import place_local
 from typehaus.model.placeable_symbols._shower_hardware import shower_hardware_parts
-from typehaus.resolve.ceilings import ceiling_faces, flat_board_at
+from typehaus.resolve.ceilings import CeilingIndex, finished_ceiling_at
 from typehaus.resolve.mep_sleeves import placed_port_point
 
 CHECK_ID = "mep.shower_assembly_alignment"
@@ -28,7 +28,7 @@ def shower_assembly_alignment(ctx):
     fixtures = {item.tag: item for item in ctx.model.canvas_objects if item.kind == "Fixture"}
     storeys = {item.tag: storey for storey in ctx.plan.storeys
                for item in ctx.plan.storey_elements(storey.tag)}
-    faces = ceiling_faces(ctx.model)
+    ceilings = CeilingIndex(ctx.model)
     tolerance = ctx.preferences.plumbing.fixture_port_exact_tolerance_in * 0.0254
     findings = []
     for authored in ctx.plan.elements_of_kind("Fixture"):
@@ -69,20 +69,7 @@ def shower_assembly_alignment(ctx):
             for xy in place_local([(x + sx * w / 2, y + sy * d / 2)
                                    for sx in (-1, 1) for sy in (-1, 1)],
                                   fixture.position, fixture.rotation_degrees):
-                ceiling = flat_board_at(faces, fixture.storey, authored.room, xy)
-                if ceiling is None:
-                    from typehaus.resolve.roof_geometry import (
-                        roof_height_at,
-                        roof_underside_depth_m,
-                    )
-
-                    room = ctx.plan.by_tag(authored.room)
-                    roof_ref = getattr(getattr(room, "ceiling", None), "roof_ref", None)
-                    roof = next((r for r in ctx.model.roofs if r.tag == roof_ref), None)
-                    depth = (roof_underside_depth_m(ctx.model, roof, authored.room)
-                             if roof else None)
-                    if depth is not None:
-                        ceiling = roof_height_at(roof, xy) - depth
+                ceiling = finished_ceiling_at(ceilings, fixture.storey, authored.room, xy).z_m
                 if ceiling is not None:
                     clearances.append(ceiling - (fixture.z_m + z + h / 2))
         if clearances:
