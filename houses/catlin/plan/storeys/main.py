@@ -973,8 +973,8 @@ WALLS = [
     # ** THE SILL CAME BACK DOWN TO 24" AFF (2026-09-11, OWNER'S REVERSAL OF THE SAME DAY'S
     # DECISION). ** This block argued FOR 32" until this revision, and the argument is kept
     # here rather than deleted because it was not wrong — it was outvoted. It ran: the SE
-    # corner unit sat with its top at 28", a foot under the seated eye, `plans/
-    # pattern_language_review.md` C9 asked for fire AT seated eye level, and 32" AFF bought a
+    # corner unit sat with its top at 28", a foot under the seated eye, the
+    # pattern-language review C9 asked for fire AT seated eye level, and 32" AFF bought a
     # 14" rise onto that old top while landing on course 12 exactly. The owner has looked at
     # it at 32" and reversed it: at 32" the firebox reads as a picture hung on the wall rather
     # than a hearth, the 45 1/2" panel is top-heavy with 32" of blank plinth under a 20 5/8"

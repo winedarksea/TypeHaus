@@ -119,7 +119,7 @@ KRF1/KFZ1 are recessed DVFR1W behind the fridge pair; FURN-B-PLAY-TV stands 3 1/
   main (135.7 A and 120.7 A of 200 A, 2026-11-07); `electrical.service_load` grades the house against the
   meter (250.4 A of 320 A, **69.6 A of margin**, 2026-11-07: 2026 NEC 2 VA/ft2, first 8 kVA, heat kit at 65%). `CKT-RANGE` is 40 A / 11,900 VA (the LG
   nameplate) and `CKT-KETTLE` 3,000 VA (a typical nameplate, not the breaker) — replace the
-  kettle's with the purchased unit's. The ways back to 200 A are in `plans/cost-options.md`.
+  kettle's with the purchased unit's. The ways back to 200 A are in the cost-options study.
 - **Both panels state `service_amps=200` on their types, and must keep doing so.**
   `code.NEC_705_12_interconnection` reads the panel's own main first and falls back to the
   service size — drop the field and the ESS backfeed gets graded against 320 A on a 225 A

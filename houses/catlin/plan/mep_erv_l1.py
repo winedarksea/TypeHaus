@@ -47,7 +47,7 @@
 # grille. Twenty-three radials at 5-30 cfm each, one run per terminal, nothing doubled.
 #
 # ** THE 75 mm SEMI-RIGID TUBE IS GONE AND IT WAS A SOURCING DECISION, NOT A PRESSURE ONE. **
-# (plans/buildability.md BLD-08.) Radial semi-rigid at 75 mm has three US sellers — Zehnder,
+# (the buildability study BLD-08.) Radial semi-rigid at 75 mm has three US sellers — Zehnder,
 # and Brink through 475 — and no Minnesota dealer for either; the owner's decision is no
 # proprietary tube. The TOPOLOGY survives intact, because a home run off a dampered plenum is
 # documented standard practice and needs no special part: an 8" plenum with 4" takeoffs,

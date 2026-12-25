@@ -43,7 +43,7 @@ Note that many of the pinned decisions in the code base here aren't as fixed as 
 - **Dektite #2** has no row: no published US listing for it was found (2026-11-20), so a pipe
   between #1 and #3 takes the #3.
 
-### From the 2026-09-10 `plans/notes.md` triage
+### From the 2026-09-10 notes triage
 
 - **Low-voltage devices still unmodelled:** the doorbell, both cameras, the leak probe and
   the lock exist (`plan/smart_home.py`); an outdoor weather station and any access reader
@@ -111,7 +111,7 @@ branch overlaps, ERV trunk/flex/ERV-R-BATH refusals, wall-hung port stub, WC arm
   and complete PV-to-roof load path, the DLI roof load table for 873 lb of modules,
   AHJ acceptance of a rake-end pathway, the PV homerun path (keep it out of the pathway). The
   R324 text is read off [MN DLI's sheet](https://www.dli.mn.gov/sites/default/files/pdf/fs_res_solar.pdf); confirm with St Paul DSI.
-  `plans/cost-options.md` lines 94 and 402 still say 5.28 kW.
+  The cost-options study lines 94 and 402 still say 5.28 kW.
 
 ### House menu on `haus serve`
 
@@ -119,6 +119,15 @@ branch overlaps, ERV trunk/flex/ERV-R-BATH refusals, wall-hung port stub, WC arm
   Preferred local shape: `haus serve A B`, one URL per house, each with its own state.
 
 ### Someday (low value)
+
+- **IFC/glTF interop** (found 2026-08-22, not fixed). The spatial structure (`IfcProject`, site,
+  building, storeys, property sets) gets a random GlobalId on every build, so a linked-model reopen
+  does not recognise the containers; per-element ids are stable. glTF materials are named by colour
+  (`color_rrggbbaa`), not by category. Only a real Revit or SketchUp can settle: units and axis on
+  Revit's Import 3D, and SketchUp's reading of the flat colours. Revit ignores `IfcMaterial` property
+  sets (revit-ifc#172), so add none.
+- `params/sunken_garden.py` and `plan/electrical.py` (catlin) are far over 500 lines; split them on a
+  quiet tree. The sections of the court file name the seams.
 
 - **Pipe support spacing is ungraded** (UPC Table 313.3 via Minn. R. 4714.0313, plus MN Table
   313.3.1); the profile says so. Needs a `support_spacing_in` on `PipeRun` and a

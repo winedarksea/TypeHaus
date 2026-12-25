@@ -107,7 +107,7 @@ the model goes back to `plans/TODO.md` as a design item.
 - ERV level 2 flat trunk (`notes/erv_static_budget.md` §10.14): a shop drawing confirming the
   rectangular elbows at r/W 1.0; TrimJoist's and TRIFORCE's shop layouts for the deck pocket
   stations, which assume a 24" pitch.
-- Product/cost review holds (2026-11-04, `plans/catlin-product-cost-review/REPORT.md`):
+- Product/cost review holds (2026-11-04):
   - 03-004 Simpson: HHUS410 fastener option and coating.
   - 07-001 Breezeway: the 5.9 LF guard package (product, posts, price).
   - 05-001 Metal Sales: PBR jamb sticks, gutter end caps and straps (unpriced joins).

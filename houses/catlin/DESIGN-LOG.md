@@ -751,7 +751,7 @@ fronts, the hinges and the drawers, and the part numbers lived in prose.
 
 ## Studio eave services, the pocket door and a shared corner pack (2026-10-29)
 
-Owner answers to the door-sizing and MEP-batch questions (`plans/door-sizing.md`).
+Owner answers to the door-sizing and MEP-batch questions (the door-sizing study).
 
 - **Studio eave services stay exposed.** The lav lines (`PR-A-STUBATH-LAV-ARM/-CW/-HW`) run
   1"-3" proud of `W-A-STU-W` at 19"-32" AFF, and `DU-A-ERV-R-ATTIC/-BED3/-STUBATH` and
@@ -1298,7 +1298,7 @@ The condensate no longer air-gaps over `FX-B-SAUNA-FD`: the owner wanted a sink,
 sump or the sauna. It falls ~1.8"/ft to `FX-B-BATH-LAV`'s trap, entering the bath inside
 `W-B-STR2`'s cavity. A west slot (x 15–40") was tried at length and abandoned: the NW
 chase's riser row (y 403–411") boxed in the exhaust, and the bath sink is east of the
-lane, so nothing west of it drains by gravity. Record: `plans/dry-fire-lane.md`.
+lane, so nothing west of it drains by gravity. Record: the dry-fire lane study.
 
 ## Red oak, not white oak: the species reassignment (2026-10-16)
 
@@ -1494,7 +1494,7 @@ pan. See notes/composite_decking.md for cuts, fastening and purchasing scope.
 
 ## Required dry-fire lane through D-B-FURN (2026-10-14)
 
-Implemented the fallback from `plans/dry-fire-lane.md`: a required finite reservation,
+Implemented the fallback from the dry-fire lane study: a required finite reservation,
 27.5" wide and 80" high, from the target face at y13" to y352". Its usable length is
 8.6106 m; the earlier 8.74 m figure included space behind the target. The machine and
 outdoor hoods stay at their existing stations. Westward relocation conflicts with panel
@@ -2104,7 +2104,7 @@ because `resolve/framing/solver.frame_wall` no longer emits them. **No catlin ge
 
 ### The girt screw went engineered, and the screw itself was replaced (2026-09-12)
 
-`plans/buildability.md` BLD-01b's first finding was that the crossing screw has thread
+The buildability study BLD-01b's first finding was that the crossing screw has thread
 engaged in both members with no clamp-up, and that nothing in the house answered it. That
 finding was right, and it had been right for eleven days.
 
@@ -2872,7 +2872,7 @@ eight-unit BESTA relayout (three south, five north of it) with the seating turne
 **2026-09-11, the sill went up and came back down the same day.** The morning's decision
 raised the firebox sill 24" → 32" AFF; the owner looked at it and reversed it by evening.
 The 32" case was sound and is worth keeping on the record, because it will be made again:
-`plans/pattern_language_review.md` C9 wanted fire at seated eye level, the retired SE-corner
+the pattern-language review C9 wanted fire at seated eye level, the retired SE-corner
 unit's top sat at 28" (a foot under it, and unraisable there — `WIN-M-LIV-E1`'s rough
 opening was directly over it), 32" bought a 14" rise onto that old top, it landed on course
 12 exactly, and it put the firebox sill on the east window row's own 2'-8" line so one datum
@@ -4412,7 +4412,7 @@ replace the lumber forms and the bedding tile, and serve as the sub-slab radon c
 
 ### BLD-02 answered: the cage became a part, and the bar spec became a goal (2026-09-12)
 
-`plans/buildability.md` BLD-02 graded the freestanding sunken-garden concrete HIGH · OWNER
+The buildability study BLD-02 graded the freestanding sunken-garden concrete HIGH · OWNER
 CALL on four findings from outside the model. Two were rebutted and two were acted on. The
 owner's read: the engineering already checks out — every court column, wall and pier is a
 `draft` record with a published d/c, and the only thing a seal really adds is base fixity,
@@ -4656,7 +4656,7 @@ which is already two named **deferred** items (`column_support/W-SG-W1`/`E1`).
       out into the vented cavity. It also beats XPS in long-term ground
       contact, and this run's foot is in a court that can pond.
     - **`IRC R703.15`'s 4" foam limit does not govern here, and the trap is
-      real**, because `plans/cost-options.md` §6 kills a different foam swap in
+      real**, because the cost-options study §6 kills a different foam swap in
       this house on exactly that limit — and this wall now carries 6". R703.15
       covers cladding whose dead weight hangs on a fastener in bending, and it
       explicitly excepts anchored masonry veneer to R703.8. This wythe stands
@@ -5496,7 +5496,7 @@ one of them was about length.
   23'-3" at 8'-0". Taking the width first raised the floor under the length, which leaves
   about **2'-1"** rather than the 2'-8" the width cut alone would have bought. The two cuts
   are not independent and the floor must be re-derived, never quoted.
-  The saving is $700-1,300 per foot. `plans/cost-options.md` had a row pricing 28' → 16' at
+  The saving is $700-1,300 per foot. the cost-options study had a row pricing 28' → 16' at
   $9,700-16,600; that row is not available as written — 16' fails sliding in all four soil
   corners.
 - **The footing was a fossil.** `notes/sunken_garden_court_free_body.md` §3 records that the
@@ -5565,7 +5565,7 @@ one of them was about length.
 **2026-09-22 — nameplate correction, 267.4 A -> 265.8 A.** `CKT-RANGE` 50 A / 12,000 VA ->
 40 A / 11,900 VA (LG LSIL6336FE: 11.9 kW, 40 A minimum circuit); `CKT-KETTLE` 3,840 -> 3,000 VA
 (3,840 was 20 A x 240 V, the breaker). Feeder 1 157.5 -> 155.9 A. Class 320, spa and both EV
-circuits kept; the measured route back to 200 A is in `plans/cost-options.md`.
+circuits kept; the measured route back to 200 A is in the cost-options study.
 
 ### BLD-06 answered: the service went Class 320 and load management left the house (2026-09-12)
 
@@ -6112,7 +6112,7 @@ surface that reaches the court, so the water goes there.
   clear of the cabinet, pad and both canopy piers; it remains within sight of the unit.
   The north-wall refrigerant penetration/riser follows the new cabinet; developed
   length and field charge are installation measurements, not modelled geometry.
-- The assumption is recorded in plans/hp1-canopy-siting-study.md. Regression checks
+- The assumption is recorded in the HP1 canopy siting study. Regression checks
   verify physical access and matching geometry without claiming manufacturer approval.
 
 ## 2026-10-02 — HP1 pad joins the entry walk pour
@@ -6150,7 +6150,7 @@ surface that reaches the court, so the water goes there.
   room's 606 Btu/h loss. The electric heat keepout check now recognizes fixed floor storage.
 - Configured price rows count two open units and one drawer unit, including shelves,
   hinges, legs, rail and plinth. Trim is separate; material $3,312..3,900 and installation
-  $490..1,160. The retired generic row has no instance. Plan/order: plans/bath1-sektion-closet.md.
+  $490..1,160. The retired generic row has no instance. Plan/order: the bath1 SEKTION closet plan.
 
 ## 2026-10-02 — BED3 heat-pump supply becomes a straight side collar
 
@@ -6577,7 +6577,7 @@ surface that reaches the court, so the water goes there.
 
 ### 2026-10-05 — Living-room hammock chair on a derived LVL line
 
-- `FURN-M-MEDIA` is retired (no TV in this room; `plans/pattern_language_review.md`
+- `FURN-M-MEDIA` is retired (no TV in this room; the pattern-language review
   C9/C10 had left it as an owner call). `FURN-M-HAMMOCK` hangs in its place, centred on
   the south wall at (26'-10", 4'-0"), back to the wall, seat 12" off the floor.
 - The hang point is `HA-M-HAMMOCK`, a `SuspensionAnchor` hosted on the chair. It upgrades
@@ -7575,7 +7575,7 @@ general information manual publishes no brake limits, so the gate is ours.
 ## Door holds released: the owner's answers (2026-10-29)
 
 Every held door now frames its derived or published RO. The per-door resolutions are in
-`plans/door-sizing.md`. Three of the owner's directions needed a choice:
+the door-sizing study. Three of the owner's directions needed a choice:
 
 - **D-M-BATH2's receptacle went east, not west.** The nightstand the owner named stands east
   of the door, and the measured option put RC9 at 64". The GFCI the owner asked for landed on
@@ -7918,7 +7918,7 @@ Quantities, from the manufacturers' published tables:
 Sources: BuildDeck Design, Engineering and Installation Manual (BuildBlock, 2022) and its
 McLaren shoring design; LiteDeck WRS installation manual, Sept 2020 (liteform.com);
 Insul-Deck technical summary; ICF Builder's foam-decking comparison. No ICC-ES report was
-found for any of the four EPS deck systems examined — see plans/buildability.md BLD-03.
+found for any of the four EPS deck systems examined — see the buildability study BLD-03.
 
 ## Wall-top restraint, DF-L plates, and the straight kitchen drain (2026-11-02)
 
@@ -9024,7 +9024,7 @@ bend dimensions. See `notes/porch_enclosure.md` for that remaining connection de
 
 ## Exterior door sills: an end-seated beam, a joint cover, a seated tread (2026-11-17/18, owner)
 
-Review: `plans/exterior-door-sill-and-approach.md`; design and hand oracle:
+Review: the door sill and approach study; design and hand oracle:
 `notes/exterior_door_sill_beam.md`.
 
 - **The girt sill course is retired.** Its end screws sat at 3/4" pitch 1" from the end
@@ -9192,7 +9192,7 @@ Review: `plans/exterior-door-sill-and-approach.md`; design and hand oracle:
   exterior walls", continuous to the underside of the truss top chord. DLI's garage guide shows
   a WRB over the sheathing, and the 2024-IRC TAG worksheet deletes the narrowed shed exception.
   The detached-accessory exception the wall cited since 2026-08-31 was never adopted here
-  (`plans/catlin-construction-design-review.md` §1).
+  (the construction design review §1).
 - **Taken.** 7/16" ZIP System, every seam taped, as sheathing + WRB + air barrier (ESR-1474);
   GP ForceField 7/16" (APA PR-N136, its own tapes) as the framer's alternate; 2" ccSPF kept.
   The ZIP layer claims `{AIR, WATER}`, the cavity foam `{AIR, VAPOR, THERMAL}`; the garage
@@ -9906,7 +9906,7 @@ The dated blocks that stood above the guide. What still holds is in `guide/`.
 > PROPH80 T0 RH120-MSO, side taps on its HydroBoost riser, cord to `ED-B-WH-RC` (`notes/water_service.md` §1).
 > `Circuit.start_va` sets a surge start (else 3x). Oracle: `backup_power.md` §6.
 
-> **Door sizing, 2026-10-29 (`plans/door-sizing.md`, decisions #96-#98):** `DoorType.width`
+> **Door sizing, 2026-10-29 (the door-sizing study, decisions #96-#98):** `DoorType.width`
 > is the nominal leaf; the RO is published (`rough_opening`) or derived from `TRIM-STANDARD`.
 > No door holds its framing since the owner's answers (2026-10-29; per-door resolutions in
 > the plan): `DoorTrim.casing_width` gives one-off casing widths (D-M-BATH1, D-S-BED1) and

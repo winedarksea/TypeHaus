@@ -332,7 +332,7 @@ FA8-P permits.
   (+7'-4" screen, ladder, HP3 disconnect overlap). It is now the west-wall hood about 4' over
   grade, plus a discharge-hood row. The orphaned 10x10 grille-filter bullet was replaced with the
   real System 1 filter sizes.
-- `notes/heat_pump_ground_pad.md`: replaced the link to `plans/hp1-canopy-siting-study.md`,
+- `notes/heat_pump_ground_pad.md`: replaced the link to the HP1 canopy siting study,
   which has never existed in git.
 - `notes/grounding_bonding.md`: said "no garage SPD", but `CKT-SPD-GAR` (HOM2175SB) is on
   ED-G-PANEL. The note now says the device was replaced by the breaker SPD.

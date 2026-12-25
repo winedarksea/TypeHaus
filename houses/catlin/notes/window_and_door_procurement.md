@@ -121,7 +121,7 @@ frame, U ≤ 0.25, SHGC at least ~0.08 higher, and VT no lower.
   0.05 × 7,500 HDD × 24 ≈ 9,000 Btu/sf·yr. Breaking even takes ~1,000 Btu/sf·day on south glass
   (assumed, not oracled) × 212 days × 0.08 ΔSHGC × a **53%** heating-season sunlit fraction.
   `WIN-M-BED-S1/S2` are 51% sunlit at the winter peak and fully shaded by the equinox
-  (`plans/pattern_language_review.md` §5), so the swap loses heat.
+  (the pattern-language review §5), so the swap loses heat.
 
 The current glass is kept, and the TODO item is closed.
 

@@ -65,7 +65,7 @@ const SiteApp = lazy(() => import("./components/site/SiteApp")
   .then((m) => ({ default: m.SiteApp })));
 
 // The armed-tool badge. Select is the resting state and gets none: an idle "SELECT" only
-// covered the level control (plans/frontend-design-review.md, visual direction).
+// covered the level control (the front-end design review, visual direction).
 function interactionLabel(tool: string, subOperation: boolean): string | null {
   switch (tool) {
     case "wall":

@@ -133,7 +133,7 @@ BASEMENT_PLACEABLES = [
 MAIN_PLACEABLES = [
     # --- the sitting circle, turned onto the fire (2026-09-06) ---------------------------
     #
-    # `plans/pattern_language_review.md` C9 (The Fire) / C10 (Sitting circle): the electric
+    # The pattern-language review C9 (The Fire) / C10 (Sitting circle): the electric
     # fireplace was a foot below the seated eye in the SE corner and NOTHING FACED IT. This
     # turns the seats onto it. The fire is now W-M-FIRE-* at x=34'-11 7/8", centred on y=7'-4" since 2026-10-16
     # (plan/storeys/main.py), and the convention on this floor is rotation 0 = back at +y, so

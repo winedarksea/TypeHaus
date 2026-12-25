@@ -191,7 +191,7 @@ runs y = 37'-2 5/8" to 43'-2 5/8":
 | dead | roofing + deck + framing + self weight | 10 psf |
 | **design total** | | **83.7 psf** |
 
-This agrees with the 90–101 psf screen already recorded in `plans/north-gable-extension.md`
+This agrees with the 90–101 psf screen already recorded in the north-gable study
 at the peak, so the number is not new to the house.
 
 **Taking the full §7.7 surcharge on a GABLE lower roof is conservative and is not a
@@ -1411,7 +1411,7 @@ nailer or filler on the drawing, set before drywall.
 - IBC Table 1806.2 — presumptive load-bearing values of foundation materials.
 - Minn. R. 1303.1600 — frost depth by zone; Zone II is named to include Ramsey County, this
   parcel's own (it names Hennepin too — the depth is the same 42" for both).
-- `plans/north-gable-extension.md` — the 90–101 psf drift screen this note agrees with.
+- the north-gable study — the 90–101 psf drift screen this note agrees with.
 - Simpson Strong-Tie C-C-2024 p. 303, HL heavy angle table and fns 2-8 (excerpt:
   https://cdn.shopify.com/s/files/1/0398/5188/4705/files/HL_Heavy_Angle_and_Gusset.pdf); C-C-2019 p. 287 for the superseded row.
 - ICC-ES ESR-2713 (Titen HD), rev. 2026-03, Tables 1A, 2A, 3 and §5.20:

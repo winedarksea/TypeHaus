@@ -67,7 +67,7 @@ B&B heads keep 58114XX (58720XX does not fit the window-first outie).
   (ψ_e 1.2–1.5 lengthens every lap ~50%; delaminates) and stainless (4–6×,
   austenitic thermal mismatch) stay **refused**. Sources: AZZ Galvanizing,
   Winsted MN and NE Minneapolis (the A767 after-fab route); CMC GalvaBar,
-  Catoosa OK (A1094, stocked). (→ `plans/buildability.md` BLD-02.)
+  Catoosa OK (A1094, stocked). (→ the buildability study BLD-02.)
 - **The cage is a part, not a field-bent detail.** 8" out-to-out of ties — a
   6-5/8" bar circle + 0.625" (one #5 dia.) + 2 × 0.375" (a #3 ring each side) =
   8.0", which is also 12" less 2 × 2" cover — (4) #5 verticals, #3 rings @ 10"

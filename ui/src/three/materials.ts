@@ -16,7 +16,7 @@ import { applyWorldBoxUv } from "./worldBoxUv";
  * offline and a mechanically seamed roof/wall covers most of the envelope, so the seam
  * rhythm and the sheet-metal "oil canning" waviness are both carried by one procedural
  * normal map shared across every surface. Per-surface `repeat` puts the 16" pan module
- * at true scale (see plans/standing_seam_design_hints.md).
+ * at true scale (see the standing-seam design notes).
  */
 
 /** Nominal flat-pan width of a mechanically seamed panel. */

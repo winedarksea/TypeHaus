@@ -487,7 +487,7 @@ This is steel that is not there, because §7e of `sunken_garden_court_free_body.
 toe at its new 3'-0" length and found the bigger bar carrying 43% of unused capacity.
 
 At a black-bar material price of $1.05-1.35/lb, **3,515 lb is $3,691-4,745.** The allowance
-register (`plans/cost-options.md`, `prices.toml` `[allowances]`) carries rebar at
+register (the cost-options study, `prices.toml` `[allowances]`) carries rebar at
 **$10,000-18,000**, and the plan's acceptance condition is explicit:
 
 > If the new section's subtotal lands outside $10,000-18,000, either the takeoff or the rate
@@ -626,7 +626,7 @@ In order, and the first is most of the money:
   does not, this note says why before anyone touches a dollar.
 
 Then, and only then, the cut itself — in ONE commit, per the standing condition
-`prices.toml` states in two places and `plans/cost-options.md` in a third:
+`prices.toml` states in two places and the cost-options study in a third:
 
 - **cut the MATERIAL half only.** `[basis_notes] concrete` is explicit that material is an
   independently sourced number (Twin Cities ready-mix $180-200/cy plus rebar) and that

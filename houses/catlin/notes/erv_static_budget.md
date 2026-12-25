@@ -66,7 +66,7 @@ is offered for checking, not for deciding.
 
 ## 1. The system as built
 
-After the 2026-09-12 redesign (`plans/buildability.md` BLD-08) there is no proprietary part
+After the 2026-09-12 redesign (the buildability study BLD-08) there is no proprietary part
 anywhere in the distribution. The topology — one home run per terminal off a dampered
 plenum — did not change; what it is built from did.
 

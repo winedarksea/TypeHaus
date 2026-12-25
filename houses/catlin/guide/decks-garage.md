@@ -111,7 +111,7 @@ House facts that must stay true. Reasons and rejected options: `DESIGN-LOG.md`, 
     and drainage outline follow; walk C meets the pad on its west, north and east edges as
     one continuous pour. Defrost drains north onto the walk, with 42 3/4" of paved passage
     beyond the pad. ED-M-HP1-DISC stays at x 32'-5", with its 30" × 36" working strip now
-    clear. `plans/hp1-canopy-siting-study.md` records the assumption and geometry.
+    clear. the HP1 canopy siting study records the assumption and geometry.
   - `ED-G-SW`/`ED-G-EXT-SW` are at x=10'-8"/10'-2", east of the king, at 76" over the slab
     (a garage device's `Mount.elevation` is off the SLAB), so they can be reached from the top
     tread. They were at 80" while the landing stood 34" up. `ED-G-LT3` is over the flight.

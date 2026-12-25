@@ -62,7 +62,7 @@ head is 230 1/4".
     (`EQ-T-ERV-MANIFOLD-6/-6-EXH/-10`); five `type_ref`s, the price rows and the goldens key
     on them. **4" and not 3" is a CATALOGUE decision, not a pressure one**: 3" pipe and
     collars are stocked but 3" dampers and grilles are a thin Amazon-grade catalogue.
-  - **The fan curve is typed data now, and it closes `plans/buildability.md` open question
+  - **The fan curve is typed data now, and it closes the buildability study open question
     3.** `EQ-T-BROAN-B210E75RT.fan_curve` carries all ten published points (214 cfm @ 0.1"
     w.g. down to 176 @ 1.2") plus `fan_curve_max_static_in_wg=1.3` — a HARD CEILING above
     which the core deforms, a different statement from the curve's last point. The old
