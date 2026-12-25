@@ -966,3 +966,23 @@ def test_coated_and_stainless_connectors_carry_a_matching_fastener_schedule(catl
                        else {"hdg", "mech_galv"} | STAINLESS_FINISHES)
             assert schedule.finish in STAINLESS_FINISHES | ZINC_FINISHES, part
             assert fastener.finish in allowed, f"{part} ({schedule.finish}) with {model}"
+
+
+def test_panel_screws_follow_the_walls_girt_course_not_its_studs():
+    from types import SimpleNamespace
+
+    from typehaus.model.enums import LayerFunction
+    from typehaus.takeoff.panel_fasteners import girt_pitch_in
+
+    def layer(function, spacing=None, direction=None):
+        framing = SimpleNamespace(spacing=inch(spacing), direction=direction) if spacing else None
+        return SimpleNamespace(function=function, framing=framing)
+
+    def pitch(*layers):
+        assembly = SimpleNamespace(layers=layers)
+        library = SimpleNamespace(resolve_assembly=lambda tag: assembly)
+        return girt_pitch_in(SimpleNamespace(plan=SimpleNamespace(library=library)), "W", 24.0)
+
+    stud = layer(LayerFunction.STRUCTURE, 16)
+    assert pitch(stud, layer(LayerFunction.FURRING, 16, "horizontal")) == 16.0
+    assert pitch(layer(LayerFunction.FURRING, 12), stud) == 24.0  # liner furring, inboard
