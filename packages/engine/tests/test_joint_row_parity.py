@@ -21,10 +21,13 @@ from __future__ import annotations
 from collections import Counter
 
 import pytest
+from _box_plan import box_plan, resolved
 
 from typehaus.hardware.config import DEFAULT_HARDWARE_TAKEOFF_CONFIG as CONFIG
 from typehaus.joints import derived_joints
 from typehaus.joints.derive import COVERED_ROLES
+from typehaus.model.enums import StructuralRole
+from typehaus.resolve.model import ResolvedConstructionReturn
 from typehaus.takeoff.hardware import hardware_takeoff
 
 #: An authored ``Connector``'s row. See the module docstring.
@@ -80,3 +83,39 @@ def test_the_covered_roles_are_the_ones_actually_located(catlin_model_ro) -> Non
         f"is vacuous for them: {sorted(COVERED_ROLES - set(joints) - set(_WITNESSED_ELSEWHERE))}")
     assert not set(joints) & set(_WITNESSED_ELSEWHERE), \
         "a role catlin locates again belongs back in the catlin parity, not the witness list"
+
+
+def _plates(*plates, **walls):
+    """The box with a 10' sill plate under each ``(wall tag, width in inches)``."""
+    model = resolved(box_plan(**walls))
+    model.construction_returns = [ResolvedConstructionReturn(
+        uid=f"CR-{wall}", tag=f"CR-{wall}", kind="bearing_plate", applies_to="framed_on_concrete", storey="main",
+        takeoff_category=CONFIG.sill_plate_takeoff_category, material_ref="pt-syp",
+        element_tags=("SL-1", wall), z0_m=0.0, z1_m=0.0381, thickness_m=width * 0.0254,
+        length_m=3.048, lap_m=0.0,
+        outline=[(0.0, y), (3.048, y), (3.048, y + width * 0.0254), (0.0, y + width * 0.0254)])
+        for y, (wall, width) in enumerate(plates)]
+    return model
+
+
+def _sill_parts(model) -> dict:
+    """``{role: count}`` of the sill parts, the located joints agreeing with the order."""
+    roles = ("mudsill_anchor", "sill_anchor_bolt", "slab_plate_pin")
+    joints = Counter(j.role for j in derived_joints(model, CONFIG) if j.role in roles)
+    assert joints == {r: n for r, n in _derived_row_counts(model).items() if r in roles}
+    return dict(joints)
+
+
+def test_a_bearing_plate_on_the_slab_is_cast_in_and_a_partition_is_pinned() -> None:
+    model = _plates(("W-1", 5.5), ("W-2", 5.5),
+                    each={"W-1": {"structural_role": StructuralRole.BEARING}})
+    # 10' plates: MASA at 4' o.c. against pins at 24" o.c.
+    assert _sill_parts(model) == {"mudsill_anchor": 4, "slab_plate_pin": 6}
+
+
+def test_a_sill_wider_than_2x6_takes_bolts_not_masa() -> None:
+    bearing = {"structural_role": StructuralRole.BEARING}
+    model = _plates(("W-1", 5.5), ("W-3", 7.25), each={"W-1": bearing, "W-3": bearing})
+    parts = _sill_parts(model)
+    assert set(parts) == {"mudsill_anchor", "sill_anchor_bolt"}, parts
+
