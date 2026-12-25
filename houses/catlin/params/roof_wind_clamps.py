@@ -8,6 +8,7 @@ to these. The eave x-stations are derived from the cladding face and the eave st
 """
 
 from params.cladding import HOUSE_EW_OUTBOARD_IN
+from params.roof_panel import SEAM_STATIONS_IN
 from params.roof_trim import EAVE_STACK
 from typehaus import Connector, ConnectorKind, inch, pt
 from typehaus.authoring import LAP_GAP_M, seam_clamp_half_length_m
@@ -20,9 +21,9 @@ _SIZE = "S-5-N Mini"
 _SEAT_IN = (EAVE_STACK.pan_cut_u() - seam_clamp_half_length_m(_SIZE) - LAP_GAP_M) / M_PER_IN
 WEST_EAVE_IN = -HOUSE_EW_OUTBOARD_IN - _SEAT_IN
 EAST_EAVE_IN = 36 * 12 + HOUSE_EW_OUTBOARD_IN + _SEAT_IN
-# Plan y of the three seams in from each rake.
-SOUTH_STATIONS_IN = (8, 24, 40)
-NORTH_STATIONS_IN = (424, 408, 392)
+# Plan y of the three seams in from each rake, off the roof's register.
+SOUTH_STATIONS_IN = SEAM_STATIONS_IN[:3]
+NORTH_STATIONS_IN = SEAM_STATIONS_IN[::-1][:3]
 
 
 def _clamp(uid: str, tag: str, x_in: float, y_in: float) -> Connector:

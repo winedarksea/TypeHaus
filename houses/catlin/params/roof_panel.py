@@ -6,7 +6,7 @@ from plan.assemblies.envelope_roofs import ROOF as HOUSE_ROOF
 from plan.assemblies.board_batten import EXT_2X6_BOARD_BATTEN
 from typehaus import inch
 from typehaus.quantities import M_PER_IN
-from typehaus.authoring import eave_deck_z_m
+from typehaus.authoring import eave_deck_z_m, panel_stations
 
 PITCH = 6 / 12
 PANEL_PITCH_IN = 16.0
@@ -30,9 +30,9 @@ EAVE_DECK_IN = eave_deck_z_m(
 RAKE_CLADDING_IN = next(layer.thickness.inches for layer in EXT_2X6_BOARD_BATTEN.layers
                        if layer.function.value == 'cladding')
 RAKE_METAL_OUTBOARD_IN = HOUSE_NS_OUTBOARD_IN - RAKE_CLADDING_IN + .6
-SEAM_STATIONS_IN = tuple(RIDGE_IN + k * PANEL_PITCH_IN for k in range(
-    math.ceil((-RAKE_METAL_OUTBOARD_IN - RIDGE_IN) / PANEL_PITCH_IN),
-    math.floor((36 * 12 + RAKE_METAL_OUTBOARD_IN - RIDGE_IN) / PANEL_PITCH_IN) + 1))
+# The engine's own register off the roofing rectangle's rakes, datum on the ridge midpoint.
+SEAM_STATIONS_IN = panel_stations(-RAKE_METAL_OUTBOARD_IN, 36 * 12 + RAKE_METAL_OUTBOARD_IN,
+                                  PANEL_PITCH_IN, RIDGE_IN)
 
 
 def seam_top_inches(x_inches):

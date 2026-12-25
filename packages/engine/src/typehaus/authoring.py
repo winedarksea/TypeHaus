@@ -19,6 +19,7 @@ from typehaus.resolve.railings.fascia_layout import fascia_stations
 from typehaus.resolve.railings.frame import railing_post_stations
 from typehaus.resolve.railings.guard_line import offset_path
 from typehaus.resolve.roof_image_ii_eave import LAP_GAP_M, EaveStack
+from typehaus.resolve.roof_panel_skin import panel_stations
 
 __all__ = [
     "COLUMN_BASE_DIMENSIONS",
@@ -34,6 +35,7 @@ __all__ = [
     "eave_deck_z_m",
     "fascia_stations",
     "offset_path",
+    "panel_stations",
     "post_outline",
     "railing_post_stations",
     "seam_clamp_half_length_m",
