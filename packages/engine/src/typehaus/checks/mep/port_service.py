@@ -240,14 +240,20 @@ def _exact_findings(ctx: CheckContext, element: object, obj: ResolvedCanvasObjec
 
 def _nearest_end(ctx: CheckContext, point: tuple[float, float, float], system: str,
                  what: str) -> tuple[str, str]:
-    """``(which end of this system is nearest and which way the port is, the move)``."""
+    """``(which end of this system is nearest and which way the port is, the move)``. An end
+    already on another stated port is that port's, and is not offered."""
+    from typehaus.resolve.mep_ports import placed_ports
+
+    taken = [port.point for port in placed_ports(ctx.model) if port.exact]
     ends = [(math.dist((*duct.path[i], duct.z_m[i]), point), duct.tag, i, duct)
             for duct in ctx.model.ducts
             if len(duct.path) >= 2 and len(duct.z_m) == len(duct.path)
             and getattr(duct.system, "value", duct.system) == system
-            for i in (0, len(duct.path) - 1)]
+            for i in (0, len(duct.path) - 1)
+            if not any(math.dist((*duct.path[i], duct.z_m[i]), at) <= JOINT_TOLERANCE_M
+                       for at in taken)]
     if not ends:
-        return f"No {system} run is drawn", ""
+        return f"No {system} run has an end free to take to it", ""
     _away, _tag, index, duct = min(ends, key=lambda end: end[:3])
     here = (*duct.path[index], duct.z_m[index])
     return (f"The nearest is {end_name(ctx, duct, index)} at {end_place(ctx, duct, index)}: "
