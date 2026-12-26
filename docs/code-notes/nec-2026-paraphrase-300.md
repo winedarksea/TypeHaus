@@ -311,6 +311,6 @@ applied.
    corrosion protection is question 4.)
 4. Is a retaining-wall-embedded EMT (`CD-B-SPA`) acceptable to the inspector, or should it
    go in a PVC sleeve across the wall?
-5. Fill: do you want conductor sizes authored on the 11 unnamed power runs (feeders, PV,
-   riser) so `mep.raceway_fill` can grade them? And is the model's ENT outside diameter right
+5. Fill: one power run, `CD-B-INV-BACKUP` (inverter load output), names no circuit or cable;
+   its conductors are the electrician's to size. And is the model's ENT outside diameter right
    (IPS 0.840 at 1/2 in. against a 0.602 in. ID)? Say which ENT product Catlin buys.
