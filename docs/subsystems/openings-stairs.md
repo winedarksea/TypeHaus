@@ -4,7 +4,9 @@ Read before you change this subject. Decision numbers point to `plans/01-decisio
 
 ## Shower doors
 
-**A shower's door is `FixtureType.shower_enclosure`** (decision #152, `model/shower_enclosure.py`): `placeable_symbols/_shower_door.py` holds the one leaf-sector function (glyph, `resolve/shower_enclosures.py` record, BATH2's `door_swing_outline`); the record's `free_angle_degrees` (room face or body below the head) is graded by `code.MN_4714_0408_shower_door` against UPC 408.5's 22" opening, never IRC P2708.1 (struck in MN). A shower with no spec is UNKNOWN, a curtain N/A; the zone in front is `advisory.shower_door_swing`, since UPC 402.5 names only WCs and bidets.
+**A shower's door is `FixtureType.shower_enclosure`** (decision #152, `model/shower_enclosure.py`): `placeable_symbols/_shower_door.py` holds the one leaf-sector function (`resolve/shower_enclosures.py` record, BATH2's `door_swing_outline`); the record's `free_angle_degrees` (room face or body below the head) is graded by `code.MN_4714_0408_shower_door` against UPC 408.5's 22" opening, never IRC P2708.1 (struck in MN). A shower with no spec is UNKNOWN, a curtain N/A; the zone in front is `advisory.shower_door_swing`, since UPC 402.5 names only WCs and bidets.
+
+**In plan a swinging shower door draws as a room door** (`door_strokes`): leaf at `leaf_width`, never past 90 deg, quarter arc, fixed glass beside it; strokes carry `role` so every writer and the canvas ink them as doors. The handle reaches only the clearance sector. Room doors are likewise drawn no further than 90 deg (`door_symbols`, `swingDoorSymbols.ts`); the authored stop still feeds the checks.
 
 ## Bypass doors
 

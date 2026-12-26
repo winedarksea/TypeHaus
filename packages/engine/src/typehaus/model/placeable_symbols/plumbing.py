@@ -32,7 +32,7 @@ from typehaus.model.placeable_symbols._frame import (
     rect,
 )
 from typehaus.model.placeable_symbols._laundry_sink import laundry_tub
-from typehaus.model.placeable_symbols._shower_door import entry_edge, hinge_frame, leaf_sector
+from typehaus.model.placeable_symbols._shower_door import door_strokes, entry_edge
 from typehaus.model.placeable_symbols._undermount_sink import single_bowl_undermount
 from typehaus.model.placeable_symbols._wall_hydrant import wall_hydrant
 from typehaus.model.placeable_symbols.registry import register_symbols
@@ -281,7 +281,7 @@ def shower(*, corner_cut_fraction: float | None = None, enclosure=None,
     resolver's collision footprint.
 
     ``enclosure`` (a ``ShowerEnclosure``) puts glass and curb on its entry and fixed-glass
-    edges, the walls on the rest, and draws a hinged/pivot door's swing. Without one the
+    edges, the walls on the rest, and draws a hinged/pivot door as a room door. Without one the
     glass stands on the -y leg and the ``glass_end`` x leg; the others are walls.
     ``drain`` is the drain's station as fractions of width and depth from centre; the pan's
     diagonals run to it.
@@ -314,19 +314,12 @@ def shower(*, corner_cut_fraction: float | None = None, enclosure=None,
         if glass_end > 0:  # square pans only: the valve is on the -x wall
             open_edges[0] = (ring[4], ring[0], (-1.0, 0.0))
         if enclosure is not None:
-            open_edges, door = [], None
+            open_edges = []
             for name in (enclosure.entry_edge, *enclosure.fixed_glass_edges):
                 edge = entry_edge(ring, name)
                 if edge is not None:
                     open_edges.append((edge[0], edge[1], (-edge[2][0], -edge[2][1])))
-                if name == enclosure.entry_edge:
-                    door = edge
-            if door is not None and enclosure.swings:
-                hinge, closed = hinge_frame(door, enclosure.hinge, enclosure.hinge_inset.meters,
-                                            enclosure.plane_inset.meters)
-                strokes.append(polygon(leaf_sector(
-                    hinge, closed, door[2], enclosure.reach.meters,
-                    enclosure.max_opening_degrees), weight=DETAIL_WEIGHT))
+            strokes.extend(door_strokes(ring, enclosure))
         parts: list[Part] = [prism(ring, 0.0, pan_h, "porcelain")]
         for p0, p1, inward in open_edges:
             parts.append(prism(_edge_band(p0, p1, inward, curb), 0.0, wall_z0, "porcelain"))

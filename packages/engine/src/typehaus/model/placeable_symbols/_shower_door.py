@@ -9,8 +9,14 @@ from __future__ import annotations
 
 import math
 
-from typehaus.model.placeable_symbols._frame import Point
+from typehaus.model.placeable_symbols._frame import DETAIL_WEIGHT, Point, Stroke, polygon
+from typehaus.model.shower_enclosure import ShowerEnclosure
 
+DOOR_ROLE = "door"  # the leaf: a room door's pen
+GLASS_ROLE = "door-glass"  # fixed beside it: a light pen, so it reads as no wall
+SWING_ROLE = "door-swing"
+GLASS_THICKNESS_M = 0.25 * 0.0254  # tempered shower glass
+_MIN_PANE_M = 0.0254  # shorter is a jamb rail, not glass
 Edge = tuple[Point, Point, Point]  # p0, p1, outward unit normal
 
 _AXIS_NORMALS = {"-y": (0.0, -1.0), "+y": (0.0, 1.0), "-x": (-1.0, 0.0), "+x": (1.0, 0.0)}
@@ -77,3 +83,47 @@ def degrees_for_passage(leaf_width: float, passage: float) -> float | None:
     if passage > leaf_width + 1e-9:
         return None
     return math.degrees(math.acos(max(-1.0, 1.0 - passage / leaf_width)))
+
+
+def _pane(start: Point, end: Point, across: Point, role: str = GLASS_ROLE) -> Stroke:
+    """A sheet of glass from ``start`` to ``end``, its thickness toward unit ``across``."""
+    dx, dy = across[0] * GLASS_THICKNESS_M, across[1] * GLASS_THICKNESS_M
+    quad = (start, end, (end[0] + dx, end[1] + dy), (start[0] + dx, start[1] + dy))
+    return {**polygon(quad, weight=DETAIL_WEIGHT), "role": role}
+
+
+def door_strokes(ring: tuple[Point, ...], spec: ShowerEnclosure) -> list[Stroke]:
+    """A hinged or pivot door in plan, drawn as a room door: the leaf at its true width open
+    at 90 degrees (or short of it), the arc from shut, and the fixed glass beside it.
+
+    The handle's reach stays out: that is the clearance sector's (:func:`leaf_sector`).
+    """
+    door = entry_edge(ring, spec.entry_edge)
+    if door is None or not spec.swings:
+        return []
+    (ax, ay), (bx, by), out = door
+    hinge, closed = hinge_frame(door, spec.hinge, spec.hinge_inset.meters,
+                                spec.plane_inset.meters)
+    width = spec.leaf_width.meters
+    degrees = min(spec.max_opening_degrees, 90.0)
+    arc = leaf_sector(hinge, closed, out, width, degrees)[1:]
+    tip, angle = arc[-1], math.radians(degrees)
+    shut_side = tuple(math.sin(angle) * c - math.cos(angle) * n
+                      for c, n in zip(closed, out, strict=True))
+
+    def along(distance: float) -> Point:
+        return (hinge[0] + closed[0] * distance, hinge[1] + closed[1] * distance)
+
+    inward = (-out[0], -out[1])
+    strokes = [_pane(hinge, tip, shut_side, DOOR_ROLE),
+               {**polygon(arc, closed=False, weight=DETAIL_WEIGHT), "role": SWING_ROLE}]
+    # The entry beyond the leaf, either end, stands glazed in the door's own plane.
+    end = math.dist((ax, ay), (bx, by)) - spec.hinge_inset.meters
+    for a, b in ((-spec.hinge_inset.meters, 0.0), (width, end)):
+        if b - a > _MIN_PANE_M:
+            strokes.append(_pane(along(a), along(b), inward))
+    for name in spec.fixed_glass_edges:
+        edge = entry_edge(ring, name)
+        if edge is not None:
+            strokes.append(_pane(edge[0], edge[1], (-edge[2][0], -edge[2][1])))
+    return strokes

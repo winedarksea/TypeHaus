@@ -185,7 +185,9 @@ def door_symbol_geometry(node: Symbol) -> DoorSymbolGeometry:
     frame = _SymbolFrame(node.insert, node.rotation, swing_sign)
     if node.name in (DOOR_SWING, DOOR_SWING_DOUBLE):
         thickness = float(node.params.get("leaf_thickness_in", 0.0))
-        maximum = float(node.params.get("maximum_opening_degrees", 90.0))
+        # Drawn no further than square: a leaf parked at 174 reads as a half circle. The
+        # authored stop still sizes the clearance checks and overlay.
+        maximum = min(float(node.params.get("maximum_opening_degrees", 90.0)), 90.0)
         if node.name == DOOR_SWING:
             leaves = _swing_leaf(node.insert, node.rotation, swing_sign, width_in,
                                  float(node.params["closed_leaf_sign"]), maximum, thickness)

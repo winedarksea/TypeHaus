@@ -814,6 +814,8 @@ export interface PlanStroke {
   closed: boolean;
   fill: string | null;
   weight: number;
+  /** A door inside a fixture's glyph, inked as a room door. */
+  role?: "door" | "door-glass" | "door-swing";
 }
 
 export interface ModelPart {

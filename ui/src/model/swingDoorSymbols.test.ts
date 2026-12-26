@@ -25,7 +25,7 @@ export function runSwingDoorSymbolTests() {
         arc.radius, "The arc starts at the closed leaf tip");
       const side = geometry.arcs.length === 2 ? (arc === geometry.arcs[0] ? -1 : 1) : input.hingeSign;
       if (arc.sweepFlag !== (side * input.operatingSign > 0 ? 1 : 0)) {
-        throw new Error("Arc sweeps toward the authored operating side, including 180 degree stops");
+        throw new Error("Arc sweeps toward the authored operating side");
       }
     }
     const shifted = swingDoorGeometry({ ...input,
