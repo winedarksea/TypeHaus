@@ -54,6 +54,15 @@ def test_the_drawn_lane_is_offered_where_nothing_beats_it(build) -> None:
     assert any(n.startswith("the drawn route is already the best") for n in same.notes)
 
 
+def test_an_oblique_offset_is_not_called_the_drawn_lane(build) -> None:
+    square = build(_duct("DU-R", [(0, 0), (10, 0), (10, 0), (20, 0)], (-2, -2, -1.5, -1.5)))
+    made = _one(_go(square, "DU-R"))
+    points = made.points
+    slanted = any(sum(abs(p - q) > 0.02 for p, q in zip(a, b, strict=True)) > 1
+                  for a, b in zip(points, points[1:], strict=False))
+    assert slanted and not any("this is its lane" in n for n in made.notes), made.notes
+
+
 def test_a_vent_leaves_the_drain_it_stands_on_and_not_a_pipe_it_touches(build) -> None:
     stack = _pipe("PR-STACK", [(20, 20), (20, 30), (20, 40)], (3, 3, 3), PipeSystem.VENT)
     vent = _pipe("PR-VENT", [(0, 30), (0, 30), (20, 30)], (-1, 3, 3), PipeSystem.VENT)

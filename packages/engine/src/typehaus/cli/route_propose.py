@@ -357,7 +357,7 @@ def _propose(model: ResolvedModel, targets: list[str], *, mode: str,
             with clock.stage("search"):
                 drawn = None if lost is not None else route_drawn.drawn_route(
                     graph, space, ends, start, goals, drawn_line,
-                    partial(_search_for, model, graph, ends, slope))
+                    partial(_search_for, model, graph, slope=slope))
                 found_all = route_drawn.with_drawn(found_all, drawn, alternatives,
                                                    whole_price=not ends.falls)
             for found in found_all:
@@ -413,7 +413,7 @@ def _propose(model: ResolvedModel, targets: list[str], *, mode: str,
 
                     vent = vent_proposal(found, made, ends, target, suffix)
                     pair += [vent] if vent is not None else []
-                ranked.append((pair, drawn is not None and found.nodes == drawn.nodes))
+                ranked.append((pair, route_drawn.same_line(found, drawn)))
             # Ranked on the whole price — cleanout access panels included — not the search's.
             ranked.sort(key=lambda p: p[0][0].cost - route_drawn.SAME_IN * p[1])
             if drawn_line and ranked:

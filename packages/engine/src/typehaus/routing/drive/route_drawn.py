@@ -8,11 +8,12 @@ from __future__ import annotations
 
 import math
 from collections.abc import Callable, Sequence
+from dataclasses import replace
 from typing import TYPE_CHECKING, Any
 
 from typehaus.planmath import nearest_on_segment
 from typehaus.routing.grid import GRID_M
-from typehaus.routing.waypoints import WayPoint
+from typehaus.routing.waypoints import WayPoint, missed
 
 if TYPE_CHECKING:  # pragma: no cover - typing only
     from typehaus.routing.drive.endpoints import Endpoints
@@ -86,12 +87,29 @@ class _Lane:
 
 
 def drawn_route(graph: Any, space: Any, ends: Endpoints, start: int, goals: set[int],
-                line: Sequence[Point3], make: Callable[[], tuple[Any, Any]]) -> Any:
-    """What the search ``make()`` returns first finds on the drawn line and nothing else: a
+                line: Sequence[Point3], make: Callable[[Endpoints], tuple[Any, Any]]) -> Any:
+    """What the search ``make(ends)`` returns first finds on the drawn line and nothing else: a
     route, by every rule and price a found one has, or None where the line is not on the
-    lattice or breaks a rule. A search of its own, so its refusals reach no report."""
+    lattice, breaks a rule, or turns only by an oblique offset, which is another line. A search
+    of its own, so its refusals reach no report."""
     nodes = _walk(graph, ends, start, goals, line)
-    return None if nodes is None else make()[0](_Lane(graph, nodes), space, start, {nodes[-1]})
+    if nodes is None:
+        return None
+    walked = [graph.nodes[i] for i in nodes]
+    lane = tuple(WayPoint(n.x, n.y, None if ends.falls else n.z) for n in walked)
+    turns = tuple(b for a, b, c in zip(lane, lane[1:], lane[2:], strict=False)
+                  if [p == q for p, q in zip((a.x, a.y, a.z), (b.x, b.y, b.z), strict=True)]
+                  != [p == q for p, q in zip((b.x, b.y, b.z), (c.x, c.y, c.z), strict=True)])
+    for held in (ends, replace(ends, via=(), pins=turns)):  # square, where it was not
+        found = make(held)[0](_Lane(graph, nodes), space, start, {nodes[-1]})
+        if found is None or missed(found.polyline(), lane) is None:
+            return found
+    return None
+
+
+def same_line(a: Any, b: Any) -> bool:
+    """By the points printed: straightening moves those and leaves the nodes."""
+    return b is not None and a.polyline() == b.polyline()
 
 
 def _walk(graph: Any, ends: Endpoints, start: int, goals: set[int],
@@ -142,7 +160,7 @@ def with_drawn(found: list, drawn: Any, asked: int, *, whole_price: bool) -> lis
 
     A gravity search's price is not its last (cleanouts follow), so there the lane is kept
     beside the best one and the caller cuts to ``asked`` once both are priced."""
-    if drawn is None or any(r.nodes == drawn.nodes for r in found):
+    if drawn is None or any(same_line(r, drawn) for r in found):
         return found
     first = [r for r in found if r.cost < drawn.cost - SAME_IN]
     ranked = [*first, drawn, *found[len(first):]]
