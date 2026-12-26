@@ -65,7 +65,11 @@ def write_artifacts(report: dict, out_dir: Path) -> None:
     out_dir.mkdir(parents=True, exist_ok=True)
     (out_dir / "report.json").write_text(json.dumps(report, indent=2) + "\n")
     rows = report["accepted"] if "accepted" in report else report["proposals"]
-    (out_dir / "proposed.py").write_text(source_artifact(rows))
+    source = source_artifact(rows)
+    if report.get("edits"):
+        source += "\n".join(["# EDITS to what is already drawn:",
+                             *(f"# {edit}" for edit in report["edits"])]) + "\n"
+    (out_dir / "proposed.py").write_text(source)
 
 
 def emit_report(report: dict, *, as_json: bool, summary: bool,
@@ -85,7 +89,8 @@ def report_proposals(model: Any, directory: Path, proposals: list[tuple[Any, str
                      evaluations: list, problems: list[str], notices: list[str],
                      refusals: list, clock: list[str] | None, cost: Any,
                      explain: bool, as_json: bool, summary: bool,
-                     out_dir: Path | None) -> None:
+                     out_dir: Path | None, edits: list[str] | None = None) -> None:
+    """``edits`` (``--grow``) are the lines what is already drawn must now carry."""
     from typehaus.cli.route_eval import as_dict, render_reports
     from typehaus.routing.corridors import skew_wall_notice
 
@@ -101,6 +106,7 @@ def report_proposals(model: Any, directory: Path, proposals: list[tuple[Any, str
             "evaluations": [as_dict(item) for item in evaluations],
             "problems": list(problems), "notices": report_notices,
             "refusals": [item.payload() for item in refusals],
+            **({"edits": list(edits)} if edits is not None else {}),
         }
         emit_report(report, as_json=as_json, summary=summary, out_dir=out_dir)
     if as_json:
@@ -128,3 +134,7 @@ def report_proposals(model: Any, directory: Path, proposals: list[tuple[Any, str
     if any(count > 1 for count in bases.values()):
         console.print("[yellow]these are ALTERNATIVES to the same problem and they share "
                       "a `serves` — paste exactly ONE[/yellow]")
+    if edits:
+        console.print("[bold]edits to what is already drawn[/bold]")
+        for line in edits:
+            console.print(f"  {line}", markup=False, soft_wrap=True)

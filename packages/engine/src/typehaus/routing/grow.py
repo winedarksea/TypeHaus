@@ -92,6 +92,7 @@ def _wants(kind: Any, service: Service) -> bool:
 def undrained(model: ResolvedModel, seeded: frozenset[str]) -> tuple[list[Want], list[Missing]]:
     """Every fixture and appliance that needs a drain and that no drain starts at."""
     from typehaus.model.fixture_class import FixtureClass
+    from typehaus.model.placeable_symbols.symbol_classes import fixture_class
     from typehaus.resolve.mep_sleeves import _expected_drain_point, expected_port_point
 
     drains = [r for r in model.pipe_runs if r.system == "drain" and r.z_m]
@@ -101,7 +102,7 @@ def undrained(model: ResolvedModel, seeded: frozenset[str]) -> tuple[list[Want],
         if not _wants(kind, Service.DRAIN) or getattr(el, "drain_receptor_ref", None):
             continue
         named = any(el.tag in r.serves for r in drains)
-        if kind.fixture_class is FixtureClass.DISHWASHER:
+        if fixture_class(kind) is FixtureClass.DISHWASHER:
             if not named:
                 missing.append(Missing(el.tag, "drain", "a dishwasher drains by its hose into "
                                        "the sink's branch: name it in that run's serves"))
@@ -173,8 +174,12 @@ def unducted(model: ResolvedModel, seeded: frozenset[str]) -> tuple[list[Want], 
     ducts = {d.tag: d for d in model.ducts}
     placed = {o.tag: o for o in model.canvas_objects}
     networks = duct_networks(model, seeded)
-    out: list[Want] = []
-    missing: list[Missing] = []
+    stacks = [n for n in networks if all(_plumb(ducts[t]) for t in n)]
+    if len(stacks) < len(networks):  # a stack alone feeds nothing: it waits for a branch too
+        networks = [n for n in networks if n not in stacks]
+    else:
+        stacks = []
+    out, missing = _stack_wants(model, stacks, networks)
     for storey in model.plan.storeys:
         for el in model.plan.storey_elements(storey.tag):
             if el.element_kind != "Register" or el.kind is DuctSystem.TRANSFER:
@@ -203,6 +208,33 @@ def unducted(model: ResolvedModel, seeded: frozenset[str]) -> tuple[list[Want], 
                     t for t in mine[0] if systems_join(("duct", system),
                                                        ("duct", ducts[t].system))),
                     (*obj.position, obj.body_z0_m), el.design_cfm or 0.0))
+    return out, missing
+
+
+def _plumb(duct: Any) -> bool:
+    return all(math.dist(p, duct.path[0]) < 1e-6 for p in duct.path)
+
+
+def _stack_wants(model: ResolvedModel, stacks: list[frozenset[str]],
+                 trunks: list[frozenset[str]]) -> tuple[list[Want], list[Missing]]:
+    """A branch from each stack drawn in a wall to the trunk of its air, from its nearer end."""
+    from typehaus.resolve.mep_envelopes import systems_join
+
+    ducts = {d.tag: d for d in model.ducts}
+    out: list[Want] = []
+    missing: list[Missing] = []
+    for tag in sorted(min(n) for n in stacks):
+        duct, system = ducts[tag], str(getattr(ducts[tag].system, "value", ducts[tag].system))
+        mine = [n for n in trunks if any(
+            systems_join(("duct", system), ("duct", ducts[t].system)) for t in n)]
+        if len(mine) != 1:
+            missing.append(Missing(tag, "duct", f"this stack joins no trunk and {len(mine)} "
+                                   f"{system} trunks are drawn: draw its branch"))
+            continue
+        ends = [(*duct.path[i], duct.z_m[i]) for i in (0, -1)]
+        line = lines(model, mine[0])
+        foot = min(ends, key=lambda e: min(math.dist(e, p) for pts in line for p in pts))
+        out.append(Want(f"{tag}-BRANCH", tag, "duct", system, str(duct.storey), mine[0], foot))
     return out, missing
 
 

@@ -12,6 +12,8 @@ from types import SimpleNamespace
 from typing import TYPE_CHECKING, Any
 
 if TYPE_CHECKING:  # pragma: no cover - typing only
+    from pathlib import Path
+
     from typehaus.resolve.model import ResolvedModel
 
 
@@ -46,6 +48,15 @@ def stands_through(model: ResolvedModel, tags: frozenset[str]) -> list[str]:
     return _failed((run_interference, drain_tie_in), model, tags)
 
 
+def vent_faults(model: ResolvedModel, fixture: str, directory: Path) -> list[str]:
+    """What is wrong between a fixture's trap and its vent, in this model."""
+    from typehaus.checks.mep.trap_arm import trap_arm_length
+    from typehaus.preferences import load_preferences, resolve_profile
+
+    return _failed((trap_arm_length,), model, frozenset({fixture}),
+                   profile=resolve_profile(load_preferences(directory)))
+
+
 def branch_faults(model: ResolvedModel, proposals: list[Any]) -> list[str]:
     """What a ``--fixture`` branch does wrong in the place of the run it replaces, the pipes
     downstream that its load is now too much for included."""
@@ -60,7 +71,7 @@ def branch_faults(model: ResolvedModel, proposals: list[Any]) -> list[str]:
 
 
 def _failed(checks: tuple[Any, ...], model: ResolvedModel,
-            tags: frozenset[str] | None = None) -> list[str]:
-    ctx: Any = SimpleNamespace(model=model, plan=model.plan)
+            tags: frozenset[str] | None = None, **more: Any) -> list[str]:
+    ctx: Any = SimpleNamespace(model=model, plan=model.plan, **more)
     return [f.message.split(". ")[0] for run in checks for f in run(ctx)
             if f.result.value == "fail" and (tags is None or tags & set(f.element_tags))]

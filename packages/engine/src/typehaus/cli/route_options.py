@@ -38,7 +38,8 @@ class RouteOptions:
     timing: list[str] | None  #: --timing sink (append lines); None when off
 
 
-_SEARCHES = frozenset({"run", "fixture", "unconnected", "tree", "group", "house", "manifold"})
+_SEARCHES = frozenset({"run", "fixture", "unconnected", "tree", "group", "house", "manifold",
+                       "grow"})
 _ONE_BY_ONE = frozenset({"run", "fixture", "unconnected"})
 _PRINTED = _SEARCHES | {"space"}
 
@@ -52,14 +53,14 @@ READ_BY: dict[str, frozenset[str]] = {
     "--avoid": _PRINTED | {"sweep"},
     "--margin": _PRINTED | {"sweep"},
     "--slope": (_SEARCHES | {"sweep"}) - {"manifold"},
-    "--max-seconds": frozenset({"run", "house", "scorecard"}),  # the modes that lay ducts
+    "--max-seconds": frozenset({"run", "house", "grow", "scorecard"}),  # the modes that lay ducts
     "--sweep": frozenset({"sweep"}),
-    "--storey": frozenset({"house", "manifold"}),
+    "--storey": frozenset({"house", "manifold", "grow"}),
     "--locked": frozenset({"house", "manifold"}),
     "--orders": frozenset({"house", "manifold"}),
-    "--rip-up": frozenset({"house", "manifold"}),
-    "--trades": frozenset({"house"}),
-    "--timing": _ONE_BY_ONE | {"tree", "group"},
+    "--rip-up": frozenset({"house", "manifold", "grow"}),
+    "--trades": frozenset({"house", "grow"}),
+    "--timing": _ONE_BY_ONE | {"tree", "group", "grow"},
     "--evaluate": _SEARCHES,
     "--explain": _SEARCHES,
     "--json": _PRINTED,
