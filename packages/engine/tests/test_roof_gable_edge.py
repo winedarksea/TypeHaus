@@ -12,6 +12,7 @@ from _box_plan import resolved
 from _girt_shell_house import INT, girt_shell_plan
 from _helpers import failed_findings
 
+from typehaus.checks.structural import _gable_joint
 from typehaus.checks.structural._gable_joint import nail_uplift_lb
 from typehaus.checks.structural.girt_block_backing import girt_block_backing
 from typehaus.checks.structural.header_spans import (
@@ -20,12 +21,14 @@ from typehaus.checks.structural.header_spans import (
     wall_role_load,
 )
 from typehaus.checks.structural.interference import member_interference
+from typehaus.checks.structural.uplift_path import uplift_path_coverage
 from typehaus.findings import Result, Severity
 from typehaus.hardware.catalog import ROLE_GABLE_PLATE_TIE
 from typehaus.hardware.config import DEFAULT_HARDWARE_TAKEOFF_CONFIG
 from typehaus.joints.gable import gable_end_ties
-from typehaus.model import Beam, JoistSpec, ft, inch
+from typehaus.model import Beam, JoistSpec, Layer, LayerFunction, ft, inch
 from typehaus.model.enums import StructuralRole
+from typehaus.model.sheathing_nailing import SheathingNailing
 from typehaus.quantities import M_PER_FT, M_PER_IN
 from typehaus.resolve import resolve
 from typehaus.resolve.beam_bearings import BeamLine
@@ -41,12 +44,12 @@ from typehaus.wind_tables import roof_corner_suction_psf
 _EAST_M = ft(20).meters
 
 
-def _roof_of(plan, **changes):
-    """The shell under an 11 7/8" I-joist roof with no overhang."""
+def _roof_of(plan, deck=(), **changes):
+    """The shell under an 11 7/8" I-joist roof with no overhang; ``deck`` layers lie on it."""
     layer = INT.layers[0]
     joists = INT.model_copy(update={"tag": "RAFTERS", "layers": (layer.model_copy(update={
         "thickness": inch(11.875),
-        "framing": layer.framing.model_copy(update={"member": "11.875 TJI 230"})}),)})
+        "framing": layer.framing.model_copy(update={"member": "11.875 TJI 230"})}), *deck)})
     library = plan.library.model_copy(update={
         "assemblies": (*plan.library.assemblies, joists)})
     plan = plan.model_copy(update={"library": library})
@@ -186,6 +189,33 @@ def test_a_deck_nails_uplift_is_the_nds_value() -> None:
     dense = nail_uplift_lb("RSRS-01 0.113x2.375", 0.55, 0.59375, 1.5, 0.42)
     assert dense[0] == pytest.approx(84, abs=1) and "pull-through" in dense[1]
     assert isinstance(nail_uplift_lb("S8ACN", 0.42, 0.59375, 1.5, 0.42), str)
+
+
+def test_an_overloaded_gable_joint_says_by_how_much(monkeypatch) -> None:
+    """115 mph, B, 6:12: 33 psf over the 1.447' strip (``_STRIP``) is 47.7 plf. A ring nail through
+    1/2" of deck has 1.125" of ring in the plate: 35.9 lb/in x 1.125" x 1.6 = 64.6 lb. At 4" o.c.
+    that is 194 plf and holds; at 24" it is 32.3 plf, and 47.7 / 32.3 is 48% over."""
+    def gables(edge_in):
+        deck = Layer(name="deck", material_ref="cdx-plywood", thickness=inch(0.5),
+                     function=LayerFunction.SHEATHING, nailing=SheathingNailing(
+                         part="RSRS-01 0.113x2.375", edge_oc_in=edge_in, field_oc_in=edge_in))
+        model = resolved(_roof_of(girt_shell_plan(), deck=(deck,)))
+        return lambda: [f for f in uplift_path_coverage(_ctx(model))
+                        if f.element_tags[:1] == ("W-U-4a",) and "RF" in f.element_tags]
+
+    read = gables(4.0)
+    [holds] = read()
+    assert holds.result is Result.PASS and "194 plf" in holds.message
+    [short] = gables(24.0)()
+    assert short.result is Result.FAIL and "break" not in short.message
+    assert "over capacity: the deck's nails" in short.message
+    assert "hold 32 plf and are asked for 48, 48% over" in short.message
+    assert "nail the deck closer" in short.fix_hint and "bearing_ref" not in short.fix_hint
+    # The studs' ties are held to their own demand: 500 lb on a 355 lb SP6.
+    monkeypatch.setattr(_gable_joint, "_demand", lambda *_a: (40.0, 500.0, 33.0, 1.2))
+    [strap] = read()
+    assert strap.result is Result.FAIL and "355 lb and are asked for 500, 41% over" in strap.message
+    assert "studs closer" in strap.fix_hint
 
 
 def test_the_roofs_corner_suction_is_the_codes_printed_row() -> None:

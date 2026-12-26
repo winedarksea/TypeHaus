@@ -114,37 +114,37 @@ class Link:
     #: missing connector, and reporting it as one would put a modelling gap in the same
     #: column as a real break — and take ``haus check`` to exit 1 over it.
     not_evaluable: str | None = None
-    #: Why this joint is outside what a *connector-coverage* rule governs at all — as
-    #: opposed to ``not_evaluable``, which is "I could not look". They are different
-    #: sentences: a post that never declares what it stands on is a hole in the model
-    #: somebody can fill, while a cast column on a cast footing has no connector by design
-    #: and never will. The first is UNKNOWN; the second is NOT_APPLICABLE, which is a verdict
-    #: about the building.
+    #: Why this joint is outside what a *connector-coverage* rule governs at all: a cast
+    #: column on a cast footing has no connector by design. NOT_APPLICABLE, not UNKNOWN.
     not_governed: str | None = None
     #: ``hardware`` already states its capacity beside this joint's own demand.
     compared: bool = False
+    #: It is connected, and its demand is past what connects it: by how much, and the fix.
+    over: str | None = None
+    fix: str | None = None
 
 
 def _finding(link: Link, site) -> Finding:
     """Covered -> PASS, uncovered -> FAIL, outside the rule -> N/A. See the docstring."""
     if link.not_governed is not None:
-        # N/A, and it is earned rather than assumed: a cast column on a cast footing is
-        # joined by a doweled lap into the column's own bar cage, so it has no connector by
-        # design and never will. A connector-coverage rule does not govern it — a verdict
-        # about the building, not a confession that an input is missing.
+        # Earned: a cast column on a cast footing is joined by a doweled lap, never a connector.
         return not_applicable(
             _CHECK_ID,
             f"[advisory, not engineering] {link.name} is outside what a connector-coverage "
             f"rule governs: {link.not_governed}",
             link.tags)
     if link.not_evaluable is not None:
-        # Still UNKNOWN, and the contrast with the branch above is the whole point: this is
-        # a hole in the model somebody can fill, not a joint the rule does not reach.
+        # A hole in the model somebody can fill, not a joint the rule does not reach.
         return Finding(
             severity=Severity.WARN, check_id=_CHECK_ID, result=Result.UNKNOWN,
             message=(f"[advisory, not engineering] {link.name} cannot be graded: "
                      f"{link.not_evaluable}"),
             element_tags=link.tags)
+    if link.over is not None:
+        return Finding(
+            severity=Severity.WARN, check_id=_CHECK_ID, result=Result.FAIL,
+            message=f"[advisory, not engineering] {link.name} is over capacity: {link.over}",
+            element_tags=link.tags, fix_hint=link.fix)
     if link.hardware is None:
         return Finding(
             severity=Severity.WARN, check_id=_CHECK_ID, result=Result.FAIL,
@@ -160,8 +160,7 @@ def _finding(link: Link, site) -> Finding:
             message=f"[advisory, not engineering] {link.name} is connected by {link.hardware}",
             element_tags=link.tags)
     # PASS, of a rule named for what it grades: "there is hardware here" is never mistaken
-    # for "this joint is adequate" (#64), because that question is one named ENGINEERED item
-    # per roof, which a signoff has to cover and `haus engineering` lists.
+    # for "this joint is adequate" (#64), one named ENGINEERED item per roof.
     return Finding(
         severity=Severity.WARN, check_id=_CHECK_ID, result=Result.PASS,
         message=(f"[advisory, not engineering] {link.name} is connected by {link.hardware} "
@@ -495,8 +494,9 @@ def _gable_links(ctx: CheckContext) -> list:
             links.append(Link(f"gable-end wall {end.wall_tag} to {end.roof_tag}", tags,
                               "an authored Connector naming it"))
             continue
-        name, hardware, gap, compared = gable_joint(ctx.model, end)
-        links.append(Link(name, tags, hardware, not_evaluable=gap, compared=compared))
+        joint = gable_joint(ctx.model, end)
+        links.append(Link(joint.name, tags, joint.hardware, not_evaluable=joint.gap,
+                          compared=joint.compared, over=joint.over, fix=joint.fix))
     return links
 
 
