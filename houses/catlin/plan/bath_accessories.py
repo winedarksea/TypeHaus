@@ -27,19 +27,24 @@ MAIN_BATH_ACCESSORIES = [
               location=Location(attachment=WallAttachment(
                   wall_ref="W-M-W2", face="left", distance_from_start=inch(19.0),
                   rotation_offset=deg(-180)))),
+    # On the vanity's north end panel, 14" ahead of the bowl (2026-12-26); the pad is inside the cabinet.
     Furniture(uid="4APHG6FW5N", tag="FURN-M-BATH2-TP", type_ref="FT-MOEN-ALIGN-TP-CH",
-              room="RM-M-BATH2", mount=Mount(kind=MountKind.WALL, elevation=_HOLDER_BASE),
-              location=Location(attachment=WallAttachment(
-                  wall_ref="W-M-W3", face="left", distance_from_start=inch(41.26),
-                  rotation_offset=deg(-180)))),
+              room="RM-M-BATH2", host_fixture_ref="FURN-M-BATH2-VANITY-END",
+              position=pt(inch(18.5), inch(220.42)), rotation=deg(180),
+              mount=Mount(kind=MountKind.WALL, elevation=_HOLDER_BASE)),
+    Furniture(uid="9TP1YB44PH", tag="FURN-M-BATH2-TP-PAD", type_ref="FT-TP-CABINET-BACKING-12",
+              room="RM-M-BATH2", host_fixture_ref="FX-M-BATH2-SINK",
+              position=pt(inch(17.5), inch(217.125)), rotation=deg(180),
+              mount=Mount(kind=MountKind.WALL, elevation=_PAD_BASE,
+                          recessed_into_host_surface=True)),
     # Shared vertical bar (2026-12-06, owner): a pull for rising off the WC and a steady over
-    # the tub head deck, NOT ADA side-wall geometry. Bay B of W-M-HS1 (studs x 40/56), clear
-    # of the WC's 15" (x 45) and the cabinets (x 48); flanges 33"/57" AFF on BK-M-HS1-GRAB-S
+    # the tub head deck, NOT ADA side-wall geometry. Bay C of W-M-HS1 (studs x 56/72), over
+    # the deck's west edge, clear of the WC's 15" (x 57) and the cabinets (x 60); flanges 33"/57" AFF on BK-M-HS1-GRAB-S
     # and -GRAB-S-V.
     Furniture(uid="JN7XX15R4R", tag="FURN-M-BATH2-GRAB", type_ref="FT-GRAB-24-V-CH",
               room="RM-M-BATH2", mount=Mount(kind=MountKind.WALL, elevation=inch(31.375)),
               location=Location(attachment=WallAttachment(
-                  wall_ref="W-M-HS1", face="right", distance_from_start=inch(51),
+                  wall_ref="W-M-HS1", face="right", distance_from_start=inch(63),
                   rotation_offset=deg(0)))),
 ]
 
@@ -51,7 +56,7 @@ SECOND_BATH_ACCESSORIES = [
                   rotation_offset=deg(-180)))),
     # Loose, between the tub and the bowl's front (2026-12-26): no wall is in reach here.
     Furniture(uid="TPSBATH201", tag="FURN-S-SUITEBATH-TP", type_ref="FT-MOEN-SAGE-TP-FLOOR",
-              room="RM-S-SUITEBATH", position=pt(inch(152.7), inch(238))),
+              room="RM-S-SUITEBATH", position=pt(inch(152.7), inch(238)), rotation=deg(90)),
 ]
 
 ATTIC_BATH_ACCESSORIES = [

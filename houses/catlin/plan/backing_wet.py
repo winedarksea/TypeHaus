@@ -86,10 +86,10 @@ MAIN_WET_BACKING = [
                 elevation=_GRAB_ELEVATION, datum="finished-floor", height=_GRAB_HEIGHT,
                 profile=_GRAB_PROFILE, material_ref="spf",
                 purpose="FX-M-BATH2-WC grab bar (CRC R328.1.1), FX-M-BATH2-TUB end; FURN-M-BATH2-GRAB lower flange"),
-    # FURN-M-BATH2-GRAB's upper flange (57" AFF), bay B only (studs x 40/56), clear above
+    # FURN-M-BATH2-GRAB's upper flange (57" AFF), bay C only (studs x 56/72), clear above
     # MID-S's 51 3/4" AFF top.
     WallBacking(uid="H2QCQ3SM1Z", tag="BK-M-HS1-GRAB-S-V", wall_ref="W-M-HS1", face="right",
-                start=inch(40.75), length=inch(14.5),
+                start=inch(56.75), length=inch(14.5),
                 elevation=inch(53.5), datum="finished-floor", height=_GRAB_HEIGHT,
                 profile=_GRAB_PROFILE, material_ref="spf",
                 purpose="FURN-M-BATH2-GRAB upper flange"),
@@ -118,8 +118,8 @@ MAIN_WET_BACKING = [
     WallBacking(uid="V6XB1CWBFD", tag="BK-M-HS1-BASIN-MIRROR", wall_ref="W-M-HS1", face="left",
                 elevation=inch(72), height=inch(7.25), profile="2x8",
                 material_ref="spf", purpose="ED-M-BATH1-MIRROR fastening"),
-    # The halo mirror on W-M-W3 (2026-10-22): 42" wide, centred y=15'-3 3/4" (wall distance
-    # 84 1/4"), 42"-78" AFF. Studs at 60"/76"/92"/108" along the wall; the cleats run from the
+    # The halo mirror on W-M-W3 (2026-10-22): 42" wide, centred y=15'-8 1/4" (wall distance
+    # 79 3/4"), 42"-78" AFF. Studs at 60"/76"/92"/108" along the wall; the cleats run from the
     # outer face of stud-000 to the outer face of stud-003, so each end bears on a whole stud.
     WallBacking(uid="WKTYSGFTJZ", tag="BK-M-W3-MID", wall_ref="W-M-W3",
                 start=inch(59.25), length=inch(49.5),
@@ -131,16 +131,16 @@ MAIN_WET_BACKING = [
                 elevation=_HIGH_ELEVATION, height=_HIGH_HEIGHT,
                 profile=_HIGH_PROFILE, material_ref="spf",
                 purpose="ED-M-BATH2-MIRROR-HALO top cleats; ED-M-BATH2-MIRROR"),
-    # The floating SEKTION vanity (2026-10-22): its 51" run stands 58 3/4"..109 3/4"
-    # along W-M-W3; the courses start on the stud at 60". Elevations are off the storey datum (1 1/2" floor
+    # The floating SEKTION vanity (2026-10-22): its 60" run stands 49 3/4"..109 3/4"
+    # along W-M-W3; the courses start at the window's king stud. Elevations are off the storey datum (1 1/2" floor
     # build-up): frame tops at 37", so the suspension rail lands on the 30"..37 1/4" course;
     # the 2 1/4" ledger chase's foot screws to the low course behind the frames' 7" bottoms.
     WallBacking(uid="92JXG2K65B", tag="BK-M-W3-VANITY-RAIL", wall_ref="W-M-W3",
-                start=inch(59.25), length=inch(50.375),
+                start=inch(44.5), length=inch(65.125),
                 elevation=inch(30), height=inch(7.25), profile="2x8", material_ref="spf",
                 purpose="FX-M-BATH2-SINK SEKTION suspension rail and ledger chase head"),
     WallBacking(uid="HXWGPTAPRF", tag="BK-M-W3-VANITY-FOOT", wall_ref="W-M-W3",
-                start=inch(59.25), length=inch(50.375),
+                start=inch(44.5), length=inch(65.125),
                 elevation=inch(5), height=inch(5.5), profile="2x6", material_ref="spf",
                 purpose="FX-M-BATH2-SINK ledger chase foot"),
 ]

@@ -13613,14 +13613,12 @@ What each file holds and the traps in it. The short list is in `../CLAUDE.md`.
   movable instances that reference them live in the editable modules above. **`plan/
   fixture_types.py` holds the selected plumbing fixtures** — `FX-KOHLER-UNDERSCORE-6032`
   (the K-1130-W1 60x32 drop-in since 2026-10-22: deck face on the shower glass line, 2x3
-  knee walls at 24" o.c. under one plate, a 20x15 heater-end leaf `FURN-M-BATH2-TUBDK-AP-N`
-  with the Bask outlet on HS1 behind the head; both service leaves are flush 12 mm
-  Corian, 20x15 head / 14x14 foot, 1/8" perimeter reveals, concealed retainers and
-  suction-cup removal pending fabricator detail, `notes/bath2_tub_hardware.md`), `FX-MOEN-ALIGN-ROMAN` (its deck filler, `FX-M-BATH2-FILLER` on the foot
+  knee walls at 24" o.c. under one plate, the Bask outlet on HS1 behind the head; serviced
+  from the hall and the closet since 2026-12-26, `notes/bath2_tub_hardware.md`), `FX-MOEN-ALIGN-ROMAN` (its deck filler, `FX-M-BATH2-FILLER` on the foot
   ledge, pardoned against the rim by `host_fixture_ref`; the deck narrowed to 2x3 knee walls
   the rim laps, 2026-10-21; centered Align filler and twin chrome bars, 2026-10-22,
   documented in `notes/bath2_tub_hardware.md`; one-piece Corian deck, faces and splash,
-  2026-10-22, `notes/bath2_tub_deck_finish.md`) and `FX-VANITY-51-SEKTION`
+  2026-10-22, `notes/bath2_tub_deck_finish.md`) and `FX-VANITY-60-SEKTION`
   (RM-M-BATH2's floating SEKTION vanity under a Corian or equal top, `plan/bath2_vanity_types.py`), plus
   the selected lavatory assemblies in `plan/lav_types.py`: HAVBÄCK 36 / ORRSJÖN 37
   in the kids bath, two SEKTION 30 halves below one 61 in. Corian top in
@@ -13693,3 +13691,19 @@ north, and `FX-S-SUITEBATH-LAV` (`FX-VANITY-60-SEKTION`, 15 + 30 + 15) under one
 - **Paper holder:** no wall is in reach of the bowl's front, so it is a loose floor stand. `FurnitureType.hand_movable`
   keeps such a piece out of clear floor space.
 - **Cost of it:** the shower backs onto the suite's bed wall, and the riser ball valves are behind the tank.
+
+## Master bath: tub serviced from behind, 60 in. vanity (2026-12-26, owner)
+
+The Bask tub's two access leaves held the floor in front of the apron, and the toilet stood in front of the vanity.
+Moving the access to the rooms behind the tub freed both. This supersedes the 52" counter above.
+
+- **Access:** a 20x15 panel in the hall (`AO-M-TUB-HEAD`, W-M-HS2) for the heater supply and a 14x14 in the closet
+  (`AO-M-TUB-FOOT`, W-M-BA2E2) for the drain and filler valve. The Corian apron is one unbroken sheet.
+- **Rejected:** the laundry wall for the heater. It reaches the supply from the side and holds a cold riser there.
+- **Toilet:** 12" east to x 42, beside the counter instead of ahead of it, 1 1/2" over UPC 402.5's 15" on each side.
+- **Vanity:** the suite's `FX-VANITY-60-SEKTION` (15 + 30 + 15, one centred bowl) under a 62" top.
+- **Moved with them:** the over-toilet cabinets, the grab bar (x 63"), both towel hooks, the mirror and its light. The paper
+  holder is on the vanity's north end panel.
+- **Tub vent:** 8" south to clear the closet hole, back on two 45s under the suite's extract duct.
+- **Engine:** a tub enclosure takes panels in a room's wall; a rough opening may state no jacks; a hole closed by an access
+  panel joins no rooms for transfer air; a furnishing may hang on another that is fixed to a wall (the end panel).

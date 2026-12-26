@@ -64,7 +64,7 @@ def plan_view(ax, model, tub, filler, bars, types):
     cx, cy = (v / IN for v in tub.position)
     ax.add_patch(Rectangle((cx - BASIN_TOP_DEPTH_IN / 2, cy - BASIN_TOP_WIDTH_IN / 2),
                            BASIN_TOP_DEPTH_IN, BASIN_TOP_WIDTH_IN, fc="#edf5f7", ec=BLUE))
-    # Service: the heater-end leaf and Bask outlet (north), the foot leaf (south).
+    # Service: the hall panel and Bask outlet (north), the closet panel (south).
     for tag in ("FURN-M-BATH2-TUBDK-AP-N", "FURN-M-BATH2-TUBDK-AP", "ED-M-BATH2-TUB-RC"):
         part = next(c for c in model.canvas_objects if c.tag == tag)
         px0, py0, px1, py1 = bounds(part)

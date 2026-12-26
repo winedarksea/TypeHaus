@@ -74,19 +74,16 @@ MAIN_FIXTURES = (
     # Backs W-M-HS1 (retyped to the plumbing assembly for it, see storeys/main.py) at
     # rotation 0, which is the rotation that puts the tank on +y.
     #
-    # x=2'-6" is bounded on BOTH sides and there is not much room between them. P2705.1
-    # wants 15" clear each side of the centreline: west of 1'-9 5/8" the envelope runs into
-    # W-M-W3's face, east of 3'-5.24" it runs into the tub deck's west face at x=4'-8.24".
-    # 2'-6" sits in that 1'-7 5/8" band, 11 1/4" clear of the deck (7" before the 2026-10-21
-    # deck narrowing).
+    # x=3'-6" since 2026-12-26 (2'-6" before): it stands between the 60" vanity and the tub deck,
+    # so its 24" of front floor (UPC 402.5) runs down the aisle beside the counter. The 15" a side
+    # leaves 1 1/2" to the counter's front edge (x 25.5) and 1 5/8" to the apron (x 58.6).
     # y=249.33375" is the bowl centre with its tank 1 1/4" off the wall face: SS-01809's 3/4" and
-    # 1/2" more (2026-12-24), so the flange centre stands 2.6" off joist 016's face. The
-    # 24" front clearance (UPC 402.5) starts 15/16" past CT-M-BATH2-VANITY's north end — the room's tightest dimension; nothing on the vanity may grow north.
+    # 1/2" more (2026-12-24), so the flange centre stands 2.6" off joist 016's face.
     #
     # No `drain_position`: the convention (under the bowl) is correct, and PR-B-WC2-DRAIN
     # follows the bowl to its new flange rather than the reverse.
     Fixture(uid="CMQ803AAAA", tag="FX-M-BATH2-WC", type_ref="FX-TOTO-CARLYLE-II", room="RM-M-BATH2",
-            position=pt(ft(2, 6), inch(249.33375)), rotation=deg(0), wall_ref="W-M-HS1"),
+            position=pt(inch(42), inch(249.33375)), rotation=deg(0), wall_ref="W-M-HS1"),
     # BATH2 has separate bathing fixtures: the 36" shower at the south end of the east
     # plumbing wall, the drop-in bath north of it. Intentionally separate instances/types
     # rather than a tub-shower combination, so the permit schedule and future owner
@@ -121,8 +118,9 @@ MAIN_FIXTURES = (
     #
     # Rim x 5'-2.49"..7'-10.49", 1/8" off W-M-BA2E; y 16'-10 5/8"..21'-10 5/8", 2" of Corian
     # deck at the head. Rotation 90 puts the drain end SOUTH (foot, with the filler) and the
-    # lumbar end and Bask heater pad NORTH. Service: FURN-M-BATH2-TUBDK-AP-N at the heater,
-    # FURN-M-BATH2-TUBDK-AP at the drain and filler rough.
+    # lumbar end and Bask heater pad NORTH. Service is from behind (2026-12-26):
+    # FURN-M-BATH2-TUBDK-AP-N in the hall at the heater, FURN-M-BATH2-TUBDK-AP in the closet at
+    # the drain and filler rough. The apron is unbroken.
     #
     # ** THE FLOOR UNDER IT IS STILL NOT SETTLED HERE. ** Kohler's minimum floor load is
     # 59 lb/ft2. Filled, 81 gal = 676 lb of water on 81 lb of shell; with a 200 lb occupant that
@@ -144,10 +142,10 @@ MAIN_FIXTURES = (
             host_fixture_ref="FX-M-BATH2-TUB",
             position=pt(inch(78.49), inch(203.800625)), rotation=deg(180),
             mount=Mount(kind=MountKind.FLOOR, elevation=inch(21.25))),
-    # Floating 51 in. SEKTION: 15 in. storage + 36 in. sink cabinet, AXSTAD fronts,
-    # Corian bonded bowl. Wall ports, dedicated stops and vent: mep_lavatories.py.
-    Fixture(uid="CMQ807AAAA", tag="FX-M-BATH2-SINK", type_ref="FX-VANITY-51-SEKTION",
-            room="RM-M-BATH2", position=pt(inch(15.51), inch(183.75)), rotation=deg(90),
+    # Floating 60 in. SEKTION (2026-12-26, 51 in. before): 15 + 30 + 15 in. cabinets, AXSTAD fronts,
+    # Corian bonded bowl centred in the 30. Wall ports, dedicated stops and vent: mep_lavatories.py.
+    Fixture(uid="CMQ807AAAA", tag="FX-M-BATH2-SINK", type_ref="FX-VANITY-60-SEKTION",
+            room="RM-M-BATH2", position=pt(inch(15.51), inch(188.25)), rotation=deg(90),
             wall_ref="W-M-W3"),
     # --- RM-M-LAUNDRY -------------------------------------------------------------------
     # 56 1/4"x47 1/4" clear alcove behind D-M-LAUN's 36" pocket door — a

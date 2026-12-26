@@ -28,7 +28,7 @@ BASEMENT_SUPPLY_BRANCHES = [
     # x=1'-0" leg, east in FS-M-MECH's bay and up through the floor clear of the base.
     PipeRun(uid="DP63F1BTDQ", tag="PR-B-BATH2-WC-CW", system=PipeSystem.WATER_COLD,
             # Tees on PR-B-CW-BATH2's x=1'-1" riser line (ESR-1153 moved it off 1'-0").
-            path=(pt(inch(13), inch(263.1)), pt(inch(24), inch(263.1)), pt(inch(24), inch(263.1)),),
+            path=(pt(inch(13), inch(263.1)), pt(inch(36), inch(263.1)), pt(inch(36), inch(263.1)),),
             elevations=(inch(100.6375), inch(100.6375), inch(118.9375),),
             diameter=inch(0.5), material="pex", serves=("FX-M-BATH2-WC",)),
     # FX-M-BATH2-SH's valve in W-M-BA2E2. Cold off the trunk's y=14'-8" lane straight south
@@ -52,7 +52,7 @@ BASEMENT_SUPPLY_BRANCHES = [
                         inch(103.2), inch(158.188), inch(158.188)),
             diameter=inch(0.5), material="pex", serves=("FX-M-BATH2-SH",)),
     # FX-M-BATH2-FILLER: the 4794 rough's inlets, inside the tub deck's foot bay (reached
-    # through FURN-M-BATH2-TUBDK-AP). Both rise inside the trim's footprint, between
+    # from the closet through FURN-M-BATH2-TUBDK-AP). Both rise inside the trim's footprint, between
     # W-M-TUBDK-S and the shell: cold off the trunk's x=4'-9" leg in the same 192..208 bay
     # (y=16'-4"), east to the riser west of the bay's sister block, no bore; hot off header out-7, stepping up over PR-M-S-SUITE-DRAIN west of
     # PR-B-TUB2-DRAIN's riser. They name the tub too, whose fixture-unit row is the demand.
@@ -67,7 +67,7 @@ BASEMENT_SUPPLY_BRANCHES = [
     PipeRun(uid="TAXS7CPYFM", tag="PR-B-FILLER-HW", system=PipeSystem.WATER_HOT,
             path=(pt(inch(113), inch(202.811)), pt(inch(113), inch(202.811)),
                   pt(inch(83.49), inch(202.811)), pt(inch(83.49), inch(202.811)),
-                  pt(inch(83.49), inch(201.5)), pt(inch(83.49), inch(201.5)),
+                  pt(inch(83.49), inch(202.1)), pt(inch(83.49), inch(202.1)),
                   pt(inch(83.49), inch(200.41))),
             elevations=(inch(84.149), inch(81.5), inch(81.5), inch(91.4375), inch(91.4375),
                         inch(126.938), inch(126.938)),

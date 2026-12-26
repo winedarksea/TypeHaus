@@ -105,6 +105,8 @@ authored runs:
 
 ## 4. RM-M-BATH2 by hand
 
+**Positions since moved (2026-12-26):** WC x 42, lav y 188.25, tub tee y 196. The figures below are the old layout.
+
 Drain points (authored): WC (30, 252.74), tub (78.49, 215.18), shower (76.62, 179.0), lav (12, 182.38); main
 tie (72, 271, -16.0). Plan Manhattan distances: tub-shower **38.05"**, tub-WC 86.05", shower-WC 120.36",
 WC-head **60.26"**. Existing tees: shower (98, 180.5, -3.5), tub (98, 204, -3.5), 23.5" apart on x = 98.

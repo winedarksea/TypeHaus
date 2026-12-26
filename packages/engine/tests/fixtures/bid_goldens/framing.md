@@ -3,8 +3,8 @@
 **House:** Catlin House  
 **Trade:** Framing  
 **Engine:** 0.1.2  
-**Model hash:** b9ab54821fb814d3  
-**Lines:** 298
+**Model hash:** d48e1f0256a1895a  
+**Lines:** 300
 
 Sticks by size with piece counts, sheet goods by the sheet, the structural hardware, any decks and their boards, and the tape on every member top. Trusses and engineered wood are called out by the profile. Set the windows and exterior doors (supplied under Windows and doors).
 
@@ -68,7 +68,7 @@ Sticks by size with piece counts, sheet goods by the sheet, the structural hardw
 | 2x3 SPF No. 2 & Btr framing lumber, 8' (2x3) | 6 | pc | corner stud, plate, stud | 48 LF | building |
 | 2x4 SPF No. 2 & Btr framing lumber, 92 5/8" PET (2x4) | 76 | pc | corner stud, king stud, stud | 586.6 LF | building |
 | 2x4 SPF No. 2 & Btr framing lumber, 8' (2x4) | 142 | pc | attic access block, blocking, cripple stud, header, jack stud, king stud, ledger, outlooker, partition backer, plate, raked top plate, sill, stud | 1136 LF | building |
-| 2x4 SPF No. 2 & Btr framing lumber, 104 5/8" PET (2x4) | 243 | pc | corner stud, king stud, stud | 2118.7 LF | building |
+| 2x4 SPF No. 2 & Btr framing lumber, 104 5/8" PET (2x4) | 238 | pc | corner stud, king stud, stud | 2075.1 LF | building |
 | 2x4 SPF No. 2 & Btr framing lumber, 10' (2x4) | 29 | pc | partition backer, plate, raked top plate | 290 LF | building |
 | 2x4 SPF No. 2 & Btr framing lumber, 12' (2x4) | 2 | pc | plate, raked top plate | 24 LF | building |
 | 2x4 SPF No. 2 & Btr framing lumber, 14' (2x4) | 12 | pc | plate | 168 LF | building |
@@ -81,8 +81,8 @@ Sticks by size with piece counts, sheet goods by the sheet, the structural hardw
 | 2x4 Pressure-treated southern yellow pine No. 2 (sill plate), 8' (2x4:pt-syp) | 4 | pc | plate | 32 LF | building |
 | 2x4 SPF No. 2 & Btr framing lumber, 8' (2x4:spf) | 17 | pc | blocking, ceiling furring, girt strapping | 136 LF | building |
 | 2x6 SPF No. 2 & Btr framing lumber, 92 5/8" PET (2x6) | 85 | pc | corner stud, king stud, stud | 656.1 LF | building |
-| 2x6 SPF No. 2 & Btr framing lumber, 8' (2x6) | 422 | pc | blocking, corner stud, cripple stud, door blocking, header, jack stud, joist, king stud, plate, raked top plate, sill, strongback, stud | 3376 LF | building |
-| 2x6 SPF No. 2 & Btr framing lumber, 104 5/8" PET (2x6) | 214 | pc | corner stud, king stud, stud | 1865.8 LF | building |
+| 2x6 SPF No. 2 & Btr framing lumber, 8' (2x6) | 424 | pc | blocking, corner stud, cripple stud, door blocking, header, jack stud, joist, king stud, plate, raked top plate, sill, strongback, stud | 3392 LF | building |
+| 2x6 SPF No. 2 & Btr framing lumber, 104 5/8" PET (2x6) | 218 | pc | corner stud, king stud, stud | 1900.7 LF | building |
 | 2x6 SPF No. 2 & Btr framing lumber, 116 5/8" PET (2x6) | 6 | pc | king stud, stud | 58.3 LF | building |
 | 2x6 SPF No. 2 & Btr framing lumber, 10' (2x6) | 47 | pc | plate, raked top plate, strongback | 470 LF | building |
 | 2x6 SPF No. 2 & Btr framing lumber, 12' (2x6) | 5 | pc | plate | 60 LF | building |
@@ -101,12 +101,12 @@ Sticks by size with piece counts, sheet goods by the sheet, the structural hardw
 | 2x6 Pressure-treated southern yellow pine No. 2 (sill plate), 8' (2x6:pt-syp) | 11 | pc | plate | 88 LF | building |
 | 2x6 Pressure-treated southern yellow pine No. 2 (sill plate), 10' (2x6:pt-syp) | 1 | pc | plate | 10 LF | building |
 | 2x6 Pressure-treated southern yellow pine No. 2 (sill plate), 14' (2x6:pt-syp) | 1 | pc | plate | 14 LF | building |
-| 2x6 SPF No. 2 & Btr framing lumber, 8' (2x6:spf) | 10 | pc | blocking | 80 LF | building |
+| 2x6 SPF No. 2 & Btr framing lumber, 8' (2x6:spf) | 9 | pc | blocking | 72 LF | building |
 | 2x8 KDAT southern yellow pine No. 2 (treated exterior framing), 8' (2x8:kdat) | 1 | pc | blocking | 8 LF | building |
 | 2x8 KDAT southern yellow pine No. 2 (treated exterior framing), 8' (2x8:kdat) | 8 | pc | joist, rim board, sister joist | 64 LF | building |
 | 2x8 Pressure-treated southern yellow pine No. 2 (sill plate), 8' (2x8:pt-syp) | 4 | pc | plate | 32 LF | building |
 | 2x8 Pressure-treated southern yellow pine No. 2 (sill plate), 16' (2x8:pt-syp) | 3 | pc | plate | 48 LF | building |
-| 2x8 SPF No. 2 & Btr framing lumber, 8' (2x8:spf) | 39 | pc | blocking | 312 LF | building |
+| 2x8 SPF No. 2 & Btr framing lumber, 8' (2x8:spf) | 38 | pc | blocking | 304 LF | building |
 | 2x12 KDAT southern yellow pine No. 2 (treated exterior framing), 20' (3-2x12:kdat) | 6 | pc | joist (3-ply) | 120 LF | building |
 | 2x4 KDAT southern yellow pine No. 2 (treated exterior framing), 8' (3-2x4:kdat) | 141 | pc | truss girt block (3-ply) | 1128 LF | building |
 | 2x6 KDAT southern yellow pine No. 2 (treated exterior framing), 8' (3-2x6:kdat) | 9 | pc | truss girt block (3-ply) | 72 LF | building |
@@ -265,7 +265,7 @@ Sticks by size with piece counts, sheet goods by the sheet, the structural hardw
 | SCNR ring-shank connector nail, 0.148in x 3in, Type 316 (SSA10D:connector fasteners) | 192 | ea |  | building |
 | SCNR ring-shank connector nail, 0.131in x 2.5in, Type 316 (SSA8D:connector fasteners) | 100 | ea |  | building |
 | SCNR ring-shank connector nail, 0.148in x 1.5in, Type 316 (SSNA10D:connector fasteners) | 360 | ea |  | building |
-| 15-gauge DA finishing nail, 2-1/2in, Type 316 (T15N250SFN:trim fasteners) | 412 | ea |  | building |
+| 15-gauge DA finishing nail, 2-1/2in, Type 316 (T15N250SFN:trim fasteners) | 410 | ea |  | building |
 | THA422 top-flange floor truss hanger (THA422:hung framing) | 1 | ea |  | building |
 | THA422 top-flange floor truss hanger (THA422:hung framing) | 2 | ea |  | building |
 | Titen HD 1/2 in x 6 in Type 316 stainless screw anchor, deck ledger to concrete (THD50600H6SS:modeled connector) | 25 | ea |  | building |
@@ -357,6 +357,8 @@ Sticks by size with piece counts, sheet goods by the sheet, the structural hardw
 | rough opening, 9" x 9" (no type) (None) | 1 | ea | 9" x 9" | second |
 | rough opening, 10.5" x 6.5" (no type) (None) | 2 | ea | 10 1/2" x 6 1/2" | second |
 | rough opening, 12" x 10" (no type) (None) | 1 | ea | 12" x 10" | main |
+| rough opening, 14.25" x 14.25" (no type) (None) | 1 | ea | 14 1/4" x 14 1/4" | main |
+| rough opening, 20.25" x 15.25" (no type) (None) | 1 | ea | 20 1/4" x 15 1/4" | main |
 | rough opening, 30" x 80" (no type) (None) | 1 | ea | 30" x 80" | second |
 | rough opening, 32" x 80" (no type) (None) | 1 | ea | 32" x 80" | second |
 | rough opening, 34" x 25" (no type) (None) | 1 | ea | 34" x 25" | main |
@@ -665,6 +667,8 @@ Sticks by size with piece counts, sheet goods by the sheet, the structural hardw
 | rough opening, 9" x 9" (no type) (None) | AO-S-ERV-EA |
 | rough opening, 10.5" x 6.5" (no type) (None) | AO-S-XFER-PLANT-HI, AO-S-XFER-PLANT-LO |
 | rough opening, 12" x 10" (no type) (None) | AO-M-XFER-MUD |
+| rough opening, 14.25" x 14.25" (no type) (None) | AO-M-TUB-FOOT |
+| rough opening, 20.25" x 15.25" (no type) (None) | AO-M-TUB-HEAD |
 | rough opening, 30" x 80" (no type) (None) | D-S-STUDY2 |
 | rough opening, 32" x 80" (no type) (None) | O-S-VANITY |
 | rough opening, 34" x 25" (no type) (None) | AO-M-FIRE-NICHE |

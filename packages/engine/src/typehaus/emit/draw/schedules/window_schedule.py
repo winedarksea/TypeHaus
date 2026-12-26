@@ -38,6 +38,7 @@ from typehaus.emit.draw.schedules.opening_facts import (
 from typehaus.model.enums import WindowOperation
 from typehaus.quantities import M_PER_IN
 from typehaus.resolve.model_window_seat import window_frame_dimensions
+from typehaus.resolve.room_openings import closed_by_access_panel
 
 UNIT_COLUMNS = ("MARK", "QTY", "ROOM", "LEVEL", "FACES", "OPERATION", "HINGE", "ROUGH OPENING",
                 "SILL ABOVE {floor}", "HEAD ABOVE {floor}", "NET CLEAR", "CLEAR SF", "ESCAPE",
@@ -371,4 +372,6 @@ def _purpose(model, opening) -> str:
         return ", ".join(dict.fromkeys(said))
     if opening.is_passage:
         return "Passage, no door"
+    if closed_by_access_panel(model, opening):
+        return "Access panel"
     return "Wall opening" if opening.depth_m is None else "Recess"

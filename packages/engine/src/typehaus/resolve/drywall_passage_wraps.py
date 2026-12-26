@@ -5,7 +5,8 @@ the reveal, and the face's outside corners take the standard's corner bead up bo
 and across the head. Nothing runs along the floor, so a floor transition under the passage
 (oak to tile) changes nothing. A pass-through off the floor (a sill) also returns across
 the sill and beads it. A face without gypsum (a brick reveal) is skipped, as are blind ROs
-and penetrations (``ResolvedOpening.is_leafless_through``).
+and penetrations (``ResolvedOpening.is_leafless_through``) and a hole an access panel closes:
+the panel's own frame covers the cut edge.
 
 Each gypsum face is one ``ResolvedPassageWrap`` record on ``model.passage_wraps``: its bead
 and its share of the reveal's return strips (board and coatings, half the core depth each,
@@ -28,6 +29,7 @@ from typehaus.resolve.interior_trim_scope import face_is_gypsum
 from typehaus.resolve.model import ResolvedSolid
 from typehaus.resolve.model_trim import ResolvedPassageWrap
 from typehaus.resolve.room_lookup import room_owning
+from typehaus.resolve.room_openings import closed_by_access_panel
 
 _CATEGORY = "passage_return"
 _ROOM_PROBE_M = 0.15
@@ -47,7 +49,8 @@ def passage_wraps(ctx: TrimContext) -> None:
     walls = {wall.tag: wall for wall in model.walls}
     for opening in sorted(model.openings, key=lambda o: o.uid):
         wall = walls.get(opening.host_wall)
-        if not opening.is_leafless_through or wall is None:
+        if (not opening.is_leafless_through or wall is None
+                or closed_by_access_panel(model, opening)):
             continue
         for record, solids in _faces(model, ctx.materials, opening, wall):
             model.passage_wraps.append(record)

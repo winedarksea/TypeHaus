@@ -65,18 +65,31 @@ Moen's sheet identifies separately purchased 104465 as ASSE 1070 certified. The 
 includes a $100–200 material allowance for this device and its fittings; that is an allowance,
 not a vendor quote or an additional routed valve element.
 
-Two flush, lift-out west-apron leaves in matching 12 mm Corian (drawn ½ in.), not hinged
-metal doors. Sizes below are the leaves, with a ⅛ in. reveal on every edge. See
-`bath2_tub_deck_finish.md` §3 for cutouts, retention and removal. **North, 20×15 in.**
-(`FURN-M-BATH2-TUBDK-AP-N`, matching Kohler's published minimum clear service size at the
-heater end; keep retainers out of that opening) reaches the Bask power supply and its
-outlet on HS1 behind the head. **South, 14×14 in.** reaches the end drain, K-7272 and the 4794. The knee
-walls are 2x3 at 24 in. o.c. under one top plate (IRC R602.5), so both leaves sit in whole
-bays. Before closing the apron, demonstrate access to each valve nut, hose release, drain
-connection, Bask plug and power supply with the actual parts installed. Hose loops and the limiting
-device must remain serviceable and clear of electrical components. Final access adequacy
-and template clearances require the delivered parts; the model does not represent the
-rough's complete hose/manifold geometry.
+**Service is from behind the tub (owner, 2026-12-26)**, so the Corian apron has no leaves and
+nothing in the bathroom has to stay clear of them. Each panel is a stock drywall access panel,
+painted with the wall, gasketed, in a framed hole lined through the wall.
+
+| | Hall, behind the head | Closet, behind the foot |
+|---|---|---|
+| Panel | `FURN-M-BATH2-TUBDK-AP-N`, 20 × 15 in. | `FURN-M-BATH2-TUBDK-AP`, 14 × 14 in. |
+| Framed hole | `AO-M-TUB-HEAD` in W-M-HS2, 20¼ × 15¼ in., x 75–95¼ | `AO-M-TUB-FOOT` in W-M-BA2E2, 14¼ × 14¼ in., y 198½–212¾ |
+| Bottom | 3¾ in. above the finished floor, just over the base | 3¾ in. above the finished floor, behind the low rod's clothes |
+| Reaches | Bask power supply and its outlet | end drain, K-7272 and the 4794 |
+
+- **Why the hall:** Kohler's K-1130-W1 sheet (p. 3) draws its 20 × 15 in. minimum panel behind the
+  lumbar end, facing the power supply and junction box; the guide (1196030-2-E, p. 4) wants a panel
+  for servicing the supply or heater. The keypad is on the rim, so the panel is for repairs only.
+- **Fit:** the panel cannot go further west than BATH1's wall, so it stands about 7 in. east of the
+  tub's centreline, and its east ½ in. is behind the laundry wall's board.
+- **Flanges:** the hall panel is 7/8 in. off the corner and 1/4 in. above the base; the closet panel is
+  1/8 in. off its corner and 1/4 in. above its base. Buy panels whose flange fits, or trim it.
+- **Framing:** both walls are nonbearing. A 2-2×6 head and a 2×6 sill nail between two full-height
+  studs, no jacks. In the hall those studs stand just inside the end studs of the walls each side.
+- **Tub vent:** `PR-M-BATH2-TUB-VENT` rises 8 in. south of where it did, clear of the closet hole, and
+  offsets back on two 45s from 60 in. up. It bores that hole's south stud.
+- **Before the walls close:** demonstrate access to each valve nut, hose release, drain connection,
+  Bask plug and power supply with the actual parts installed, and keep the insulation out of both
+  service paths. The model does not represent the rough's complete hose and manifold geometry.
 
 The K-1130-W1 sheet publishes the 59½ × 31½ in. cutout and the 20 × 15 in. heater-end panel;
 the carton template and delivered Moen trim still govern final drilling.

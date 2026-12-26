@@ -53,20 +53,20 @@ MAIN_MIRRORS = [
             location=Location(attachment=WallAttachment(
                 wall_ref="W-M-C2", face="left", distance_from_start=inch(18),
                 normal_gap=inch(0), rotation_offset=deg(-180)))),
-    # Bath2 glass, light and plug are centred on the vanity (wall distance 84 1/4" = y 15'-3 3/4").
+    # Bath2 glass, light and plug are centred on the vanity (wall distance 79 3/4" = y 15'-8 1/4").
     ElectricalDevice(uid="QTM000QAAA", tag="ED-M-BATH2-MIRROR", kind=DeviceKind.LIGHT,
             type_ref="ED-T-LT-MIRROR-DAY", box_use="bracket", room="RM-M-BATH2",
             circuit="CKT-LT-MAIN", controlled_by=("ED-M-BATH2-SW-DAY",),
             mount=Mount(kind=MountKind.WALL, elevation=inch(80)),
             location=Location(attachment=WallAttachment(
-                wall_ref="W-M-W3", face="left", distance_from_start=inch(84.25),
+                wall_ref="W-M-W3", face="left", distance_from_start=inch(79.75),
                 normal_gap=inch(0), rotation_offset=deg(-180)))),
     ElectricalDevice(uid="5AE57JENYW", tag="ED-M-BATH2-MIRROR-HALO", kind=DeviceKind.LIGHT,
             type_ref="ED-T-LT-MIRROR-HALO-2700", room="RM-M-BATH2",
             circuit="CKT-BATH-RC", plugs_into="ED-M-BATH2-MIRROR-PLUG",
             mount=Mount(kind=MountKind.WALL, elevation=inch(42)),
             location=Location(attachment=WallAttachment(
-                wall_ref="W-M-W3", face="left", distance_from_start=inch(84.25),
+                wall_ref="W-M-W3", face="left", distance_from_start=inch(79.75),
                 normal_gap=inch(0), rotation_offset=deg(-180)))),
     ElectricalDevice(uid="783AC05790", tag="ED-M-BATH2-MIRROR-PLUG", kind=DeviceKind.RECEPTACLE,
             type_ref="ED-T-LEV-DUPLEX-20", room="RM-M-BATH2",
@@ -74,7 +74,7 @@ MAIN_MIRRORS = [
             mount=Mount(kind=MountKind.WALL, elevation=inch(64),
                         recessed_into_host_surface=True),
             location=Location(attachment=WallAttachment(
-                wall_ref="W-M-W3", face="left", distance_from_start=inch(84.25),
+                wall_ref="W-M-W3", face="left", distance_from_start=inch(79.75),
                 normal_gap=inch(0), rotation_offset=deg(-180)))),
     WallBacking(uid="440C21E67C", tag="BK-M-HS1-MIRROR-LOW", wall_ref="W-M-HS1", face="left",
         start=inch(48.75), length=inch(14.5),
@@ -141,7 +141,7 @@ SECOND_MIRRORS = [
                 normal_gap=inch(0), rotation_offset=deg(0)))),
     # P5 three-light bar (2026-10-31) over the lav on W-S-C2C, centred on its bowl.
     ElectricalDevice(uid="QTS000EAAA", tag="ED-S-SUITEBATH-MIRROR", kind=DeviceKind.LIGHT,
-            type_ref="ED-T-LT-KARLIE-3-BN", room="RM-S-SUITEBATH",
+            type_ref="ED-T-LT-KARLIE-3-BN", box_use="bracket", room="RM-S-SUITEBATH",
             circuit="CKT-LT-UPPER", controlled_by=("ED-S-SUITEBATH-SW",),
             mount=Mount(kind=MountKind.WALL, elevation=inch(76)),
             location=Location(attachment=WallAttachment(

@@ -524,7 +524,7 @@ def peg_rail(*, pegs: int = 6) -> Builder:
         # The plan glyph is height-blind: size its heads off width and depth alone.
         plan_head_length = min(depth * 0.15, (depth - plate_depth) * 0.4)
         plan_head_radius = min(width / max(2, pegs) * 0.12, depth * 0.12)
-        plan_head_cy = -depth / 2 + plan_head_length / 2
+        plan_head_cy = -depth / 2 + max(plan_head_length / 2, plan_head_radius)
         strokes = [rect(0, plate_cy, width, plate_depth, fill="wood")]
         parts = [box(0, plate_cy, 0.0, height, width, plate_depth, "wood")]
         for index in range(count):

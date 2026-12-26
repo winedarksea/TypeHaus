@@ -23,8 +23,7 @@ BASEMENT_VANITY_SHELVES = [
 MAIN_VANITY_SHELVES = [
     ShelfBank(
         uid="830F8WP640", tag="SB-M-BATH2-VAN",
-        # The floating vanity's two cabinets, south to north (2026-10-22): the 15" storage
-        # cabinet, then the 36" sink cabinet. Each bay is one shelf plus the case top, 14" deep
+        # The floating vanity's three cabinets, 15 + 30 + 15 in. (2026-12-26). Each bay is one shelf plus the case top, 14" deep
         # inside the carcass, as on every vanity. Bought with the cabinets; confirm at order.
         host="FX-M-BATH2-SINK",
         material_ref="cabinet-plywood",
@@ -33,7 +32,8 @@ MAIN_VANITY_SHELVES = [
         profile="S4S",
         procurement=ShelfProcurement.INCLUDED_IN_HOST,
         bays=(ShelfBay(width=inch(13.5), clear_height=inch(28.5), shelf_count=2),
-              ShelfBay(width=inch(34.5), clear_height=inch(28.5), shelf_count=2)),
+              ShelfBay(width=inch(28.5), clear_height=inch(28.5), shelf_count=2),
+              ShelfBay(width=inch(13.5), clear_height=inch(28.5), shelf_count=2)),
     ),
 ]
 

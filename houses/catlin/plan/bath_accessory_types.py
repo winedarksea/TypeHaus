@@ -77,13 +77,15 @@ STERLING_GRAB_18_NICKEL = Product(
 MOEN_SAGE_FLOOR_PAPER_HOLDER = Product(
     tag="PROD-MOEN-DN6850BN", brand="Moen", model="DN6850BN",
     name="Sage freestanding toilet-paper holder, brushed nickel",
-    url="https://www.moen.com/products/dn6850bn",
-    source="Retail listing read 2026-12-26: 7.38 in. long, 6 in. wide, 21.46 in. high. "
-           "Measure the piece before relying on its reach.",
+    url="https://assets.moen.com/shared/docs/product-specifications/dn6850bnsp.pdf",
+    source="Moen technical specification DN6850, read 2026-12-26: 7 3/8 in. across the roll "
+           "arm, 5 13/16 in. dia. base, arm 3 1/16 in. ahead of the post, 21 7/16 in. high, "
+           "roll bar 18 3/8 in.",
 )
 FLOOR_PAPER_HOLDER = FurnitureType(
     tag="FT-MOEN-SAGE-TP-FLOOR", name="Moen Sage DN6850BN freestanding paper holder",
-    footprint=(inch(6), inch(7.38)), height=inch(21.46), hand_movable=True,
+    footprint=(inch(7.38), inch(6)), height=inch(21.46), hand_movable=True,
+    plan_symbol="floor-paper-stand",
     product_ref=MOEN_SAGE_FLOOR_PAPER_HOLDER.tag,
     source="Loose on the floor; no blocking and no holes in the finish.",
 )

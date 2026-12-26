@@ -1,4 +1,4 @@
-"""Five wall holders and one floor stand, real fixing targets, and a furnishing handoff to the trades."""
+"""Five holders on walls and vanities, one floor stand, real fixing targets, and a furnishing handoff to the trades."""
 
 
 import pytest
@@ -65,14 +65,15 @@ def test_mounting_positions_are_referenced_to_actual_supports(catlin_model_ro):
     # I2-008), not the 30" envelope; the TOTO tanks stand 3/4" (Drake 13/16") off the wall
     # since 2026-11-06 (this one and the suite's 1 1/4" since 2026-12-24), so the floor bowls' fronts come that much closer to the holders.
     # RM-B-BATH's holder is on the vanity's east side (2026-12-21), checked below.
-    for room, y, gap in zip(ROOMS[1:3], (300.5, 226.74), (8, 8.4375), strict=True):
-        holder = next(obj for obj in _holders(catlin_model_ro) if obj.room == room)
-        toilet = next(obj for obj in objects.values()
-                      if obj.room == room and obj.tag.endswith("-WC"))
-        assert holder.position[1] / IN == pytest.approx(y)
-        bowl = Polygon(toilet.footprint).bounds
-        distance = (y - bowl[3] / IN if room == "RM-M-BATH1" else bowl[1] / IN - y)
-        assert distance == pytest.approx(gap)
+    for tag, bowl_tag, y, gap in (("FURN-M-BATH1-TP", "FX-M-BATH1-WC", 300.5, 8),
+                                  ("FURN-M-BATH2-TP", "FX-M-BATH2-WC", 220.42, 14.76)):
+        assert objects[tag].position[1] / IN == pytest.approx(y)
+        bowl = Polygon(objects[bowl_tag].footprint).bounds
+        distance = y - bowl[3] / IN if tag == "FURN-M-BATH1-TP" else bowl[1] / IN - y
+        assert distance == pytest.approx(gap, abs=0.01)
+    # BATH2's is screwed to the vanity's north end panel, west of the bowl (2026-12-26).
+    assert Polygon(objects["FURN-M-BATH2-TP"].footprint).bounds[1] == pytest.approx(
+        Polygon(objects["FURN-M-BATH2-VANITY-END"].footprint).bounds[3])
     # 4 1/2" east with the chase wall since the tub end was furred (2026-11-08).
     assert objects["FURN-S-BATH1-TP"].position[0] / IN == pytest.approx(31.5)
     # (holder edge, vanity edge) that touch: bounds are (x0, y0, x1, y1).
@@ -94,7 +95,7 @@ def test_mounting_positions_are_referenced_to_actual_supports(catlin_model_ro):
 def test_both_posts_have_exact_support_and_blocks_fill_stud_bays(catlin_ctx):
     findings = [f for f in wall_fixing_support(catlin_ctx)
                 if any(tag.endswith("-TP") for tag in f.element_tags)]
-    assert len(findings) == 6  # two posts on each of the three wall-mounted holders
+    assert len(findings) == 4  # two posts on each of the two wall-mounted holders
     assert all(f.result.value == "pass" for f in findings)
     bands = backing_bands(catlin_ctx.plan)
     count = 0
@@ -109,7 +110,7 @@ def test_both_posts_have_exact_support_and_blocks_fill_stud_bays(catlin_ctx):
             assert band.profile == "2x6" and band.material_ref == "spf"
             centre = wall.base_ref_z_m + band.elevation_m + band.height_m / 2
             assert centre == pytest.approx(holder.z_m + 0.67 * IN)
-    assert count == 4
+    assert count == 2
 
 
 @pytest.mark.catlin
@@ -143,19 +144,21 @@ def test_panel_is_raised_and_cabinet_pads_cover_both_post_stations(catlin_plan, 
     assert catlin_plan.by_tag("BK-S-CH-S-AP").elevation.inches == pytest.approx(34)
     assert objects[panel.tag].body_z0_m > objects["FURN-S-BATH1-TP"].z_m + 8.11 * IN
     pads = [obj for obj in objects.values() if obj.type_ref == "FT-TP-CABINET-BACKING-12"]
-    assert len(pads) == 2
+    assert len(pads) == 3
     for pad in pads:
         holder = objects[pad.tag.removesuffix("-PAD")]
         vanity = objects[pad.host_fixture_ref]
         assert Polygon(vanity.footprint).buffer(1e-7).covers(Polygon(pad.footprint))
-        _, pad_y0, _, pad_y1 = Polygon(pad.footprint).bounds
+        # BATH2's hangs on the vanity's end, so its posts run along x.
+        run = 0 if holder.tag == "FURN-M-BATH2-TP" else 1
+        bounds = Polygon(pad.footprint).bounds
         for offset in (-3.385, 3.385):
-            assert pad_y0 <= holder.position[1] + offset * IN <= pad_y1
+            assert bounds[run] <= holder.position[run] + offset * IN <= bounds[run + 2]
         assert pad.body_z0_m < holder.z_m + 0.67 * IN < pad.body_z1_m
         # Pads sit inward of a 3/4 in. cabinet side; their through-fasteners stay on
         # the side panel, clear of the front plane and basin plumbing in the centre.
         # The basement's holder is on its vanity's east side, toward the WC; the attic's west.
-        side = {"FURN-B-BATH-TP": 2, "FURN-A-STUBATH-TP": 0}[holder.tag]
+        side = {"FURN-B-BATH-TP": 2, "FURN-A-STUBATH-TP": 0, "FURN-M-BATH2-TP": 3}[holder.tag]
         assert abs(Polygon(pad.footprint).bounds[side]
                    - Polygon(vanity.footprint).bounds[side]) / IN == pytest.approx(0.75)
 
@@ -174,7 +177,7 @@ def test_new_blocks_do_not_intersect_routed_services(catlin_model_ro):
         indices = {index for index, band in enumerate(ordered) if "-TP" in band.tag}
         blocks.extend(member for member in wall.members if any(
             member.child_key.startswith(f"backing-{index}-") for index in indices))
-    assert len(blocks) == 4
+    assert len(blocks) == 2
     sections = run_sections(model)
     for member in blocks:
         outline, bottom, top = member_footprint(member)
@@ -201,7 +204,7 @@ def test_new_blocks_do_not_intersect_routed_services(catlin_model_ro):
 def test_holders_and_pads_are_counted_and_keep_host_in_model_json(catlin_model_ro):
     rows = placeables_takeoff(catlin_model_ro)
     assert sum(row["count"] for row in rows if row["type"] in {"FT-MOEN-ALIGN-TP", "FT-MOEN-ALIGN-TP-CH"}) == 5
-    assert sum(row["count"] for row in rows if row["type"] == "FT-TP-CABINET-BACKING-12") == 2
+    assert sum(row["count"] for row in rows if row["type"] == "FT-TP-CABINET-BACKING-12") == 3
     payload = model_to_dict(catlin_model_ro)
     holders = [obj for obj in payload["canvas_objects"] if obj["type"] in {"FT-MOEN-ALIGN-TP", "FT-MOEN-ALIGN-TP-CH"}]
     assert len(holders) == 5

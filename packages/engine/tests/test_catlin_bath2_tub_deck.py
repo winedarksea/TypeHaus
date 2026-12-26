@@ -226,11 +226,9 @@ def test_the_knee_walls_frame_and_stand_on_the_subfloor():
         assert round(wall.z1_m / M_PER_IN, 4) == 20.0
         categories = {m.category for m in wall.members}
         assert {"stud", "plate"} <= categories, f"{tag} framed nothing"
-        # Studs and plates are 2x3 (2026-10-21). The one member that is not is BK-M-TUBDK-AP
-        # (plan/backing.py), the 2x8 flat framing the tub access panel in the west skirt.
-        assert all(m.profile == "2x3" for m in wall.members if m.category != "blocking")
-        blocks = [m for m in wall.members if m.category == "blocking"]
-        assert {m.profile for m in blocks} <= {"2x8"}, f"{tag} grew unexpected blocking"
+        # Studs and plates are 2x3 (2026-10-21), and nothing is let into them: the tub is
+        # serviced through the walls behind it (2026-12-26).
+        assert {m.profile for m in wall.members} == {"2x3"}
 
 
 @pytest.mark.catlin
@@ -270,12 +268,22 @@ def test_the_bask_heated_surface_has_its_dedicated_gfci_circuit_and_outlet():
     assert tub[0] <= x <= tub[1]
     assert y > tub[3], "the outlet is not behind the bath's head"
     assert y - tub[3] < 4.0, "the outlet has left the head of the box"
-    # The heater-end service leaf: Kohler's 20"L x 15"H minimum, overlapping the head.
+    # The heater's service panel, in the hall behind the head: Kohler's 20"L x 15"H minimum.
     panel = _canvas(model, "FURN-M-BATH2-TUBDK-AP-N")
-    px0, px1, py0, py1 = _bounds(panel.footprint)
-    assert py1 - py0 >= 20 - 1e-6
+    px0, px1, py0, _py1 = _bounds(panel.footprint)
+    assert panel.room == "RM-M-LIVING" and py0 > tub[3]
+    assert px1 - px0 >= 20 - 1e-6
     assert (panel.body_z1_m - panel.body_z0_m) / M_PER_IN >= 15 - 1e-6
-    assert py1 > (tub[2] + tub[3]) / 2 + 20 and y - py1 < 24
+    assert 0 <= px0 - x < 12, "the outlet is out of reach through the hall panel"
+    # Each panel closes a framed hole at least its own size, clear of the deck's 20" soffit.
+    for tag, hole_tag in ((panel.tag, "AO-M-TUB-HEAD"), ("FURN-M-BATH2-TUBDK-AP", "AO-M-TUB-FOOT")):
+        body = _canvas(model, tag)
+        hole = next(o for o in model.openings if o.tag == hole_tag)
+        wall = model.wall(hole.host_wall)
+        assert body.attachment_wall == wall.tag
+        sill = wall.base_ref_z_m + hole.sill_m
+        assert sill <= body.body_z0_m and body.body_z1_m <= sill + hole.height_m
+        assert (sill + hole.height_m) / M_PER_IN <= 20.0
 
 
 @pytest.mark.catlin
@@ -362,8 +370,8 @@ def test_align_filler_is_centred_and_its_mounts_and_outlet_clear_the_rim(catlin_
     assert products["PROD-KOHLER-7272"].model == "K-7272-CP"
     # The vanity's faucet is the 2026-10-24 lavatory selection (Delta 15840LF before).
     assert products["PROD-MOEN-6702"].model == "Genta LX 6702"
-    assert "Genta LX 6702" in next(
-        t.source for t in catlin_plan.library.fixture_types if t.tag == "FX-VANITY-51-SEKTION")
+    vanity = next(t for t in catlin_plan.library.fixture_types if t.tag == "FX-VANITY-60-SEKTION")
+    assert "PROD-MOEN-6702" in {part.product_ref for part in vanity.parts}
 
 
 def test_align_filler_exports_its_detailed_geometry(catlin_ifc_path):

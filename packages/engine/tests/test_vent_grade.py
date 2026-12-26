@@ -119,6 +119,7 @@ def test_four_runs_clear_the_house_grade(catlin_model_ro) -> None:
     plain = [f for f in findings if not f.message.startswith("ADVISORY — ")]
     assert {t for f in plain for t in f.element_tags} == {
         "PR-B-BATH-VENT", "PR-B-SAUNA-FD-VENT", "PR-M-KITCH-LOCAL-VENT",
+        "PR-M-BATH2-TUB-VENT",  # its 45 offset (2026-12-26); plumb before
         "PR-A-STUBATH-LAV-REVENT", "PR-M-BATH2-LAV-VENT", "PR-A-STUBATH-SH-VENT",
         "PR-A-STUBATH-WC-VENT", "PR-S-VANITY-VENT", "PR-S-BATH1-LAV-VENT",
         "PR-S-SUITEBATH-WC-VENT", "PR-S-SUITEBATH-LAV-VENT",

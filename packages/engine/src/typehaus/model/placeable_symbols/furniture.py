@@ -38,6 +38,7 @@ from typehaus.model.placeable_symbols._families import (
                                                         slab,
 )
 from typehaus.model.placeable_symbols._fiddle_leaf_fig import fiddle_leaf_fig
+from typehaus.model.placeable_symbols._floor_paper_stand import floor_paper_stand
 from typehaus.model.placeable_symbols._footrest import footrest
 from typehaus.model.placeable_symbols._frame import box, rect
 from typehaus.model.placeable_symbols._hammock_chair import hammock_chair
@@ -151,6 +152,8 @@ register_symbols({
     # casegoods' stained ``wood`` because that is what a folding rack is made of.
     "wall-rack": drying_rack(bars=5),
     "peg-rail": peg_rail(pegs=6),
+    "peg-rail-2": peg_rail(pegs=2),
+    "floor-paper-stand": floor_paper_stand,
     # A plain mirror is a furnishing, not a luminaire: no lamp, no housing.
     "arch-shelf-mirror": arch_shelf_mirror(),
     "plain-round-mirror-nickel": plain_mirror("round", "brushed-nickel"),

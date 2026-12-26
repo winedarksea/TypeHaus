@@ -126,12 +126,15 @@ def test_returns_and_mortar_preserve_support_and_service_access(catlin_model_ro,
         shell_section = _placed(
             bath.section((solid.z1_m-tub.z_m)/inch(21).meters, width, depth), tub)
         assert Polygon(solid.outline, solid.voids).intersection(shell_section).area < 1e-10
-        for panel in panels:
-            local, _world, _run = _frame(model.wall(panel.attachment_wall))
-            panel_range = [local(p)[0] for p in panel.footprint]
-            stations = [local(p)[0] for p in solid.outline]
-            assert min(max(stations), max(panel_range))-max(
-                min(stations), min(panel_range)) <= 1e-8
+        for panel in panels:  # in the rooms behind: clear from the panel to the tub's centre
+            local, world, _run = _frame(model.wall(panel.attachment_wall))
+            stations, depths = zip(*(local(p) for p in panel.footprint), strict=True)
+            centre = local(tub.position)[1]
+            near = max(depths) if centre > max(depths) else min(depths)
+            corridor = Polygon([world(s, d) for s, d in (
+                (min(stations), near), (max(stations), near),
+                (max(stations), centre), (min(stations), centre))])
+            assert Polygon(solid.outline, solid.voids).intersection(corridor).area < 1e-10
     # The full 21 in. shell sits on 1 in. of mortar over the ¾ in. subfloor.
     # The downstream connection remains distinct from the physical center drain.
     assert tub.z_m == pytest.approx(inch(1.75).meters)
@@ -221,56 +224,80 @@ def test_occupied_space_includes_the_rim_and_the_whole_framed_deck(catlin_model_
     assert tub.body_z1_m == pytest.approx(top.z1_m)
 
 
-def test_corian_service_leaves_are_flush_and_have_real_perimeter_gaps(catlin_model_ro):
-    from typehaus.model.canvas import canvas_object_types
-    from typehaus.model.placeable_symbols import part_hex
-    from typehaus.resolve.paneling_access import tub_access_cutouts
+def _with_leaves_in_the_apron(model):
+    """The deck as it was until 2026-12-26: both service panels as leaves of the west apron."""
+    wall = model.wall("W-M-TUBDK-W")
+    local, world, _run = _frame(wall)
+    apron = next(b for b in model.panelings if b.wall_tag == wall.tag)
+    depths = [local(p)[1] for p in apron.outline]
+    objects = list(model.canvas_objects)
+    for tag, start, width, bottom, height in (("FURN-M-BATH2-TUBDK-AP", 4, 14, 3, 14),
+                                              ("FURN-M-BATH2-TUBDK-AP-N", 40, 20, 1, 15)):
+        index = next(i for i, o in enumerate(objects) if o.tag == tag)
+        lo, hi = inch(start).meters, inch(start + width).meters
+        z0 = wall.base_ref_z_m + inch(bottom).meters
+        objects[index] = replace(
+            objects[index], attachment_wall=wall.tag, attachment_face="right",
+            footprint=tuple(world(s, d) for s, d in (
+                (lo, min(depths)), (hi, min(depths)), (hi, max(depths)), (lo, max(depths)))),
+            body_z0_m=z0, body_z1_m=z0 + inch(height).meters)
+    return replace(model, canvas_objects=objects, panelings=[]), wall
 
-    model = catlin_model_ro
-    apron = next(band for band in model.panelings
-                 if band.tag == "WP-M-BATH2-TUBDK-APRON" and band.wall_tag == "W-M-TUBDK-W")
-    wall = model.wall(apron.wall_tag)
-    local, _world, _run = _frame(wall)
-    types = {row["tag"]: row for row in canvas_object_types(model.plan)}
-    material = next(m for m in model.plan.library.materials if m.tag == apron.material_ref)
-    panels = [item for item in model.canvas_objects
-              if item.tag in {"FURN-M-BATH2-TUBDK-AP", "FURN-M-BATH2-TUBDK-AP-N"}]
-    assert len(panels) == 2
-    face_depths = [local(point)[1] for point in apron.outline]
-    fixed_face = unary_union([
-        Polygon([(min(local(p)[0] for p in ring), bottom),
-                 (max(local(p)[0] for p in ring), bottom),
-                 (max(local(p)[0] for p in ring), top),
-                 (min(local(p)[0] for p in ring), top)])
-        for ring, bottom, top in apron.pieces])
-    hole_area = 0.0
-    for panel in panels:
-        row = types[panel.type_ref]
-        part, = row["model_parts"]
-        assert part["color"] == material.color
-        assert part["material_ref"] == apron.material_ref
-        assert part["size"][1] == pytest.approx(apron.thickness_m)
-        leaf_depths = [local(point)[1] for point in panel.footprint]
-        assert (min(leaf_depths), max(leaf_depths)) == pytest.approx(
-            (min(face_depths), max(face_depths)))
-    assert part_hex("solid-surface-white") == material.color
+
+def test_leaves_in_the_apron_cut_it_with_real_perimeter_gaps(catlin_model_ro):
     from shapely.geometry import box
 
+    from typehaus.resolve.paneling import resolve_paneling
+    from typehaus.resolve.paneling_access import tub_access_cutouts
+
+    model, wall = _with_leaves_in_the_apron(catlin_model_ro)
+    resolve_paneling(model.plan, model)
+    apron = next(b for b in model.panelings
+                 if b.tag == "WP-M-BATH2-TUBDK-APRON" and b.wall_tag == wall.tag)
+    local, _world, _run = _frame(wall)
+    fixed_face = unary_union([
+        box(min(local(p)[0] for p in ring), bottom, max(local(p)[0] for p in ring), top)
+        for ring, bottom, top in apron.pieces])
     cutouts = tub_access_cutouts(model)[(wall.tag, "right")]
-    assert len(cutouts) == 2
-    for left, right, bottom, top in cutouts:
-        opening = box(left, bottom + wall.base_ref_z_m,
-                      right, top + wall.base_ref_z_m)
-        assert fixed_face.intersection(opening).area < 1e-10
-        hole_area += opening.area
+    holes = [box(left, bottom + wall.base_ref_z_m, right, top + wall.base_ref_z_m)
+             for left, right, bottom, top in cutouts]
+    assert len(holes) == 2
+    assert all(fixed_face.intersection(hole).area < 1e-10 for hole in holes)
     # Sheet ordering retains the leaf stock; geometry removes the leaves plus their reveals.
-    assert fixed_face.area == pytest.approx(apron.area_m2 - hole_area)
+    assert fixed_face.area == pytest.approx(apron.area_m2 - sum(h.area for h in holes))
     reveal = model.plan.by_tag("FX-M-BATH2-TUB").tub_enclosure.access_panel_reveal.meters
-    for panel, dimensions in zip(sorted(panels, key=lambda p: p.tag),
-                                 ((14, 14), (20, 15)), strict=True):
+    for panel in (o for o in model.canvas_objects if o.tag.startswith("FURN-M-BATH2-TUBDK-AP")):
         stations = [local(point)[0] for point in panel.footprint]
-        width = max(stations) - min(stations)
-        height = panel.body_z1_m - panel.body_z0_m
-        assert (width, height) == pytest.approx(tuple(inch(v).meters for v in dimensions))
         leaf = box(min(stations), panel.body_z0_m, max(stations), panel.body_z1_m)
         assert fixed_face.distance(leaf) == pytest.approx(reveal)
+
+
+@pytest.mark.catlin
+def test_the_apron_is_whole_when_the_panels_are_in_the_rooms_behind(catlin_model_ro):
+    from typehaus.resolve.paneling_access import tub_access_cutouts
+
+    assert tub_access_cutouts(catlin_model_ro) == {}
+
+
+def test_a_panel_beside_the_tub_deck_does_not_serve_it(catlin_model_ro):
+    from typehaus.findings import Result
+    from typehaus.resolve.tub_enclosures import resolve_tub_enclosures
+
+    model = catlin_model_ro
+    objects = [replace(o, footprint=tuple((x + 1.0, y) for x, y in o.footprint))
+               if o.tag == "FURN-M-BATH2-TUBDK-AP-N" else o for o in model.canvas_objects]
+    moved = replace(model, canvas_objects=objects,
+                    solids=[s for s in model.solids if s.category not in ENCLOSURE_CATEGORIES])
+    failure, = resolve_tub_enclosures(moved)
+    assert failure.result is Result.FAIL and "does not open into" in failure.message
+
+
+@pytest.mark.catlin
+def test_a_hole_closed_by_an_access_panel_joins_no_rooms(catlin_model_ro):
+    from typehaus.resolve.room_openings import closed_by_access_panel
+
+    holes = [o for o in catlin_model_ro.openings if o.tag.startswith("AO-M-TUB-")]
+    assert len(holes) == 2
+    assert all(closed_by_access_panel(catlin_model_ro, hole) for hole in holes)
+    bare = replace(catlin_model_ro, canvas_objects=[])
+    assert not any(closed_by_access_panel(bare, hole) for hole in holes)

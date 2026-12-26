@@ -16,6 +16,7 @@ class TubEnclosureSpec(HausModel):
     """
 
     knee_wall_refs: tuple[str, str]
+    #: Placed panels in a knee wall, or in a room wall the deck dies into.
     access_panel_refs: tuple[str, ...]
     deck_ref: str
     insulation_material_ref: str = "mineral-wool"

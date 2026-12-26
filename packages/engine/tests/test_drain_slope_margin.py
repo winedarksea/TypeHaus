@@ -57,7 +57,8 @@ def test_the_engine_default_is_a_sixteenth(catlin_plan, catlin_model_ro) -> None
     # 2026-11-25 (basement replan): PR-B-BATH-DRAIN retired and the WC's own arm now falls
     # 0.315"/ft, so two left the list; PR-B-SAUNA-DRAIN (the one 3" branch) stays at 1/4.
     # 2026-12-21 (bath mirrored): the shower (0.276) and the floor drain's 2" lead (0.300) joined.
-    assert len(thin) == 23
+    # 2026-12-26: BATH2's lav arm left, steeper from the 60" vanity's bowl.
+    assert len(thin) == 22
 
 
 @pytest.mark.catlin

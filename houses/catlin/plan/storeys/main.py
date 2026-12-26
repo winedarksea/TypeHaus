@@ -688,7 +688,8 @@ WALLS = [
     # it, matching HS1 — the band reads as one wall, which it always did.
     Wall(uid="CMW123AAAA", tag="W-M-HS2", start_node="N-M-BA2",
          end_node="N-M-D1", assembly="INT_2X6_STAGGERED_PLUMBING_HALF",
-         layer_materials=(LayerMaterial(layer="gwb-a", material="gwb-ar", extent=AR_LOWER_BAND), LayerMaterial(layer="gwb-b", material="gwb-mr"),), top=ft(9)),
+         layer_materials=(LayerMaterial(layer="gwb-a", material="gwb-ar", extent=AR_LOWER_BAND), LayerMaterial(layer="gwb-b", material="gwb-mr"),), top=ft(9),
+         structural_role=StructuralRole.NONBEARING),
     # The 2x4 sections are 2" thinner than HS2. Move their whole sections 1" north
     # from the shared node line so the hall-side gypsum stays flush across the change.
     # Keep the nodes on y=22'-4" for the bath/laundry/study tees and pocket travel.
@@ -718,7 +719,8 @@ WALLS = [
     # Bath face gwb-glass-mat: the shower backer, whole face (#27; notes/bath2_shower.md §6).
     Wall(uid="CMW127AAAA", tag="W-M-BA2E2", start_node="N-M-D2",
          end_node="N-M-D3", assembly="INT_2X6_STAGGERED_PLUMBING_HALF",
-         layer_materials=(LayerMaterial(layer="gwb-b", material="gwb-glass-mat"),), top=ft(9)),
+         layer_materials=(LayerMaterial(layer="gwb-b", material="gwb-glass-mat"),), top=ft(9),
+         structural_role=StructuralRole.NONBEARING),
     # W-M-LS and W-M-CLN2 (below) are RM-M-STUDY-CLOSET's west and south walls, and the study is
     # now a built-in call booth (FURN-M-STUDY-BENCH / -DESK). STAGGERED, originally
     # STAGGERED_DOUBLE_GWB at STC 52, not INT_2X4_RC_DOUBLE_GWB, which reaches STC 54 in
@@ -803,7 +805,8 @@ WALLS = [
     #   3/4"      top of subfloor  = `base_elevation`; the box is framed ON the deck, and
     #             the bath's mortar bed sits on this same sheet, not on the box
     #   20"       top of the 2x3 framing  = base + `top` (19 1/4"); the cap's flat 2x4
-    #             blocking bears here and on ledgers against W-M-BA2E / W-M-HS1
+    #             blocking bears here and on ledgers against W-M-BA2E / W-M-HS1. The ledgers
+    #             stop each side of AO-M-TUB-HEAD / -FOOT and the blocking spans the gap
     #   21 1/2"   top of that blocking (1 1/2" laid flat)
     #   22 1/4"   top of SL-M-TUBDK's 3/4" ply
     #   22 3/4"   finished deck: the 12 mm Corian top (drawn 1/2") = the slab's
@@ -1183,6 +1186,16 @@ OPENINGS = [
     Door(uid="CMD206AAAA", tag="D-M-BATH2", host="W-M-BDN1", type_ref="DT-INT-SWING32-PRIV",
          position=from_node("N-M-W3", inch(24.635)), hinge="west", swing="south",
          doorway=BEDROOM_ZBAR),
+    # FX-M-BATH2-TUB is serviced from behind (2026-12-26): a framed hole through each wall, closed
+    # by FURN-M-BATH2-TUBDK-AP-N (hall) and -AP (closet), lined and gasketed. Heads stop 1/4"
+    # under the deck's 20" soffit. Nonbearing walls: the head nails between the kings, no jacks.
+    # AO-M-TUB-HEAD's kings stand inside the end studs of W-M-HS1 and W-M-HS3.
+    RoughOpening(uid="AVXKTD5R4Q", tag="AO-M-TUB-HEAD", host="W-M-HS2", position=from_node("N-M-BA2", inch(3)),
+                 width=inch(20.25), height=inch(15.25), sill_height=inch(4.625),
+                 header_spec="2-2x6", header_jacks=0),
+    RoughOpening(uid="CC0F0HBPAX", tag="AO-M-TUB-FOOT", host="W-M-BA2E2", position=from_node("N-M-D2", inch(3.25)),
+                 width=inch(14.25), height=inch(14.25), sill_height=inch(5.375),
+                 header_spec="2-2x6", header_jacks=0),
     # Pocket, not the 56" bifold it was. The leaf parks east inside W-M-HS4,
     # which hosts nothing and now never may: `mep.pocket_occupancy` refuses a pipe, a
     # register or a wall-mounted device anywhere in the cavity, and nothing hangs on that
@@ -1734,12 +1747,12 @@ FLOOR_HEAT = [
     # coverage. ** Do NOT reclaim the 3" the narrowed vanity freed at y=214.375": ** that
     # would GROW the zone, and this polygon is sized to one purchased cable SKU.
     FloorHeat(uid="CMH801AAAA", tag="FH-M-BATH2", room_ref="RM-M-BATH2",
+              # Redrawn for the 60" vanity and the bowl at x=42" (2026-12-26), at the same 17.5 ft2.
               zone=(pt(inch(29.635), inch(160.375)), pt(inch(54.615), inch(160.375)),
-                    pt(inch(54.615), inch(192.375)), pt(inch(50), inch(192.375)),
-                    pt(inch(50), inch(262.615)), pt(inch(42), inch(262.615)),
-                    pt(inch(42), inch(232.615)), pt(inch(18), inch(232.615)),
-                    pt(inch(18), inch(262.615)), pt(inch(8.635), inch(262.615)),
-                    pt(inch(8.635), inch(214.375)), pt(inch(29.635), inch(214.375))),
+                    pt(inch(54.615), inch(192.375)), pt(inch(51.5), inch(192.375)),
+                    pt(inch(51.5), inch(232.615)), pt(inch(30), inch(232.615)),
+                    pt(inch(30), inch(262.615)), pt(inch(8.635), inch(262.615)),
+                    pt(inch(8.635), inch(223)), pt(inch(29.635), inch(223))),
               # ** 3 5/8", NOT THE 3" THE OTHER TWO ZONES CARRY, AND IT IS THE PRODUCT'S
               # OWN NUMBER. ** DHEHK12016 covers 16.0 ft2 with 52.9 ft of cable, which is
               # 3.63" of effective spacing at DITRA-HEAT's "3-stud" setting — 3" was a
@@ -2280,9 +2293,8 @@ PANELING = [
     # shop piece (notes/bath2_tub_deck_finish.md): the W apron on W-M-TUBDK-W's right
     # (room) face, and the stall face on W-M-TUBDK-S's right (south) face over the pan's
     # 3'. `height=None` runs each to the deck's finished 22 3/4": `resolve/paneling.py`
-    # clamps a knee wall's band to its tub deck. FURN-M-BATH2-TUBDK-AP (foot: drain, filler
-    # rough) and -AP-N (head: the Bask supply) are removable leaves cut from the apron, 1/8"
-    # reveal, on BK-M-TUBDK-AP / -AP-N.
+    # clamps a knee wall's band to its tub deck. Neither face is
+    # cut: the service panels are in the walls behind the tub.
     # The W apron runs past node C to the stall line (y 194 1/4"), flush with the pan's north
     # edge. WP-M-BATH2-TUBDK-STALL is the stall face: it stands on the SS-3636's rim
     # (+6 1/4", offset over the wall's 3/4" base) and starts 2 1/4" west of node C, wrapping

@@ -597,8 +597,8 @@ MAIN_DEVICES = [
     # ** AT THE HEAD, BESIDE THE HEATER (2026-10-22). ** Inside SL-M-TUBDK's deck box, on
     # W-M-HS1's bath face at x=5'-6 1/2", 8" up, facing south. The K-1130-W1's heater pad and
     # power supply are on the lumbar (north) end, and that end's 34-degree slope leaves ~11"
-    # of void between shell and wall at this height, so a plug fits. Reached through
-    # FURN-M-BATH2-TUBDK-AP-N. Until this date it sat in the SOUTH foot bay, 40"+ from a
+    # of void between shell and wall at this height, so a plug fits. Reached from
+    # the hall through FURN-M-BATH2-TUBDK-AP-N. Until this date it sat in the SOUTH foot bay, 40"+ from a
     # head-end supply, against Kohler's 24".
     #
     # RECEPTACLE, not RECEPTACLE_GFCI: the protection is at the breaker (CKT-BATH2-TUB's
@@ -2202,15 +2202,14 @@ NEC_FILL_MAIN = [
     # breakers (code.E3902_gfci_locations): CKT-RC-MAIN/CKT-RC-SECOND span a whole storey
     # non-GFCI, so one splashed outlet can't take the floor down with it.
     #
-    # This one is the hall's receptacle; ED-M-BATH2-RC1 below is RM-M-BATH2's vanity
-    # outlet. x=6'-10" is on W-M-HS2 (6'-0"..8'-0"), whose NORTH face is hall. y=22'-8 3/8"
-    # is that face. It clears ED-M-HALL-SW's plate (x 6'-3 3/8"..6'-5 3/8") by 2 5/8".
+    # This one is the hall's receptacle, on W-M-HS3 since 2026-12-26: the tub's service panel took
+    # its place on W-M-HS2. ED-M-BATH2-RC1 below is RM-M-BATH2's vanity outlet.
     ElectricalDevice(uid="NEC066AAAA", tag="ED-M-LIVING-RC8", kind=DeviceKind.RECEPTACLE_GFCI,
                      type_ref="ED-T-LEV-GFCI-20",
                      circuit="CKT-RC-MAIN",
                      mount=Mount(kind=MountKind.WALL, elevation=inch(16)),
                      location=Location(attachment=WallAttachment(
-                         wall_ref="W-M-HS2", face="left", distance_from_start=inch(10),
+                         wall_ref="W-M-HS3", face="left", distance_from_start=inch(10),
                          normal_gap=inch(0), rotation_offset=deg(180)))),
     # RM-M-BATH2's vanity outlet, and the room's only usable one. NEC 210.52(D) wants a
     # receptacle within 36" of the outside edge of EACH BASIN. ** THE ENGINE
@@ -2228,7 +2227,7 @@ NEC_FILL_MAIN = [
     #
     # ** ED-M-BATH2-TUB-RC IS NOT AN ANSWER TO 210.52(D) AND MUST NEVER BE READ AS ONE. **
     # It measures 32" from this basin's east edge, so a naive check would call the rule
-    # satisfied — but it is sealed inside SL-M-TUBDK's deck box behind FURN-M-BATH2-TUBDK-AP,
+    # satisfied — but it is sealed inside SL-M-TUBDK's deck box behind FURN-M-BATH2-TUBDK-AP-N,
     # serving the bath's Bask heater, and nobody plugs a razor into it.
     #
     # GFCI at the DEVICE, not the breaker: a bathroom outlet under 210.8(A)(1) outright, on
@@ -2237,7 +2236,7 @@ NEC_FILL_MAIN = [
     # ED-M-BATH2-TUB-RC, which is breaker-protected because it is sealed inside the deck box
     # and could never be reset.
     ElectricalDevice(uid="N7TTYA9RV6", tag="ED-M-BATH2-RC1", kind=DeviceKind.RECEPTACLE_GFCI,
-                     type_ref="ED-T-LEV-GFCI-GUIDE",
+                     type_ref="ED-T-LEV-GFCI-GUIDE", box_use="bracket",
                      circuit="CKT-BATH-RC", room="RM-M-BATH2",
                      mount=Mount(kind=MountKind.WALL, elevation=inch(44)),
                      location=Location(attachment=WallAttachment(
@@ -2300,7 +2299,8 @@ NEC_FILL_MAIN = [
     # ** CORD REACH IS WHAT MAKES THIS WORK AND NOTHING GRADES IT. ** A WASHLET's cord exits
     # the seat's rear-left (viewed facing the fixture, i.e. the west side of both of these
     # bowls) on about 4 ft of lead. From the SP's west china edge at x=18.91" the run is
-    # ~7"; from the Carlyle II's at x=20.875" it is ~9". Move either bowl east and re-measure
+    # ~7"; from FX-M-BATH2-WC's at x=33.75" (the bowl moved 12" east, 2026-12-26) it is ~23",
+    # so confirm it on TOTO's template. Move either bowl east and re-measure
     # rather than assuming — no check in this engine compares a device to the fixture it
     # feeds, and an out-of-reach outlet builds and checks clean.
     ElectricalDevice(uid="FZ7A2MC93E", tag="ED-M-BATH1-WC-RC", kind=DeviceKind.RECEPTACLE_GFCI,

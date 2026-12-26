@@ -71,8 +71,8 @@ MAIN_TOWEL_ACCESSORIES = [
             )
         ),
     ),
-    # Over the counter's north end, into the stud at 60": a bar on the vanity's side would stand in
-    # the water closet's 24" (UPC 402.5). A gathered hand towel hangs clear above ED-M-BATH2-RC1.
+    # Over the counter's north end, between the halo mirror and the window. A gathered hand towel
+    # hangs clear beside ED-M-BATH2-RC1.
     Furniture(
         uid="TWMBHAND02",
         tag="FURN-M-BATH2-HAND-TOWEL",
@@ -83,12 +83,12 @@ MAIN_TOWEL_ACCESSORIES = [
             attachment=WallAttachment(
                 wall_ref="W-M-W3",
                 face="left",
-                distance_from_start=inch(60),
+                distance_from_start=inch(51.375),
                 rotation_offset=deg(-180),
             )
         ),
     ),
-    # The gap between vanity and window is too short for an 18 in. bar plus its posts.
+    # West of the bowl, into the carrier's king stud (2026-12-26): the counter took its old place.
     Furniture(
         uid="TWMBHOOK01",
         tag="FURN-M-BATH2-BATH-TOWEL",
@@ -97,10 +97,10 @@ MAIN_TOWEL_ACCESSORIES = [
         mount=Mount(kind=MountKind.WALL, elevation=inch(63.33)),
         location=Location(
             attachment=WallAttachment(
-                wall_ref="W-M-W3",
-                face="left",
-                distance_from_start=inch(51.375),
-                rotation_offset=deg(-180),
+                wall_ref="W-M-HS1",
+                face="right",
+                distance_from_start=inch(12.34375),
+                rotation_offset=deg(0),
             )
         ),
     ),

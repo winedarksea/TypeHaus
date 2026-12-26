@@ -135,17 +135,17 @@ DRAINS = [
                         inch(92.03), inch(91.91), inch(91.65), inch(75.6), inch(75.0),
                         inch(-19.0), inch(-19.1)),
             serves=("FX-M-KITCH-SINK",)),
-    # BATH2's WC, at its flange on the wet wall (→ SP-M-WC2): x 2'-6", y 21'-0 1/4", the
+    # BATH2's WC, at its flange on the wet wall (→ SP-M-WC2): x 3'-6", y 21'-0 1/4", the
     # Carlyle's 12" rough-in and 1/2" more off W-M-HS1's finish (clear of the joist), starting at the finished floor.
     PipeRun(uid="CBPD01AAAA", tag="PR-B-WC2-DRAIN", system=PipeSystem.DRAIN,
-            path=(pt(ft(2, 6), inch(252.24)), pt(ft(2, 6), inch(252.24)),
-                  pt(ft(2, 6), ft(16, 6)), pt(ft(3), ft(16, 6))),
+            path=(pt(inch(42), inch(252.24)), pt(inch(42), inch(252.24)),
+                  pt(inch(42), inch(204)), pt(ft(3), ft(16, 6))),
             diameter=inch(3), material="pvc",
             # Straight south from the bowl since 2026-12-21: the 1 1/2" offset only threaded the
-            # studs of W-B-CW, gone. One 90° east into the stack is under 707.4's 135°, so
+            # studs of W-B-CW, gone. One 45° west into the stack is under 707.4's 135°, so
             # it needs no turn cleanout; CO-B-WC2-HEAD stays at its upper terminal.
             # The raised collector shortens the south leg's fall to 2 1/2"; the
-            # final 6" leg still falls 2", keeping the shower branch above it.
+            # final 8 1/2" leg still falls 2", keeping the shower branch above it.
             elevations=(ft(9, 2.9375), ft(7, 4.4375), ft(7, 1.9375), ft(6, 11.9375)),
             serves=("FX-M-BATH2-WC",)),
     # ** BATH1's WALL-HUNG WC, ON ITS OWN BRANCH, NOT PR-B-MAIN-DRAIN'S FIRST VERTEX. **
@@ -186,17 +186,18 @@ DRAINS = [
     # Clearflo, PROD-KOHLER-7272 — is a 1 1/2" PVC tee.
     # The trap is 1 1/2"; the run is 2" since 2026-11-10, because past the vent tee it is a
     # branch and UPC Table 703.2 gives 1 1/2" horizontal only 1 DFU (a bathtub is 2).
-    # The trap hangs 3" under the subfloor and the arm runs 22 1/2" SE at 1/4"/ft, through
+    # The trap hangs 3" under the subfloor and the arm runs 27 1/2" SE at 1/4"/ft, through
     # FS-M-WEST's partition block at x=6'-8" and joist 13's web, to a sanitary tee under
-    # W-M-BA2E2 at (8'-2", 17'-0") — PR-M-BATH2-TUB-VENT rises from it. The bay-209 station
+    # W-M-BA2E2 at (8'-2", 16'-4"), south of the closet's service opening (2026-12-26; 17'-0"
+    # before) — PR-M-BATH2-TUB-VENT rises from it. The bay-209 station
     # under the wall is shut by the x=8'-1" partition block's flange. From the tee it drops
-    # below the joists, runs 26" west on y=17'-0" (1.5" fall), into the main's upper half.
+    # below the joists, runs 27" west to y=17'-0" (1.5" fall), into the main's upper half.
     PipeRun(uid="CBPD03AAAA", tag="PR-B-TUB2-DRAIN", system=PipeSystem.DRAIN,
             path=(pt(inch(78.49), inch(215.1775)), pt(inch(78.49), inch(215.1775)),
-                  pt(inch(98), inch(204)), pt(inch(98), inch(204)),
+                  pt(inch(98), inch(196)), pt(inch(98), inch(196)),
                   pt(ft(6), inch(204)), pt(ft(6), inch(204))),
             diameter=inch(2), material="pvc",
-            elevations=(ft(9, 3.1875), inch(106.4375), inch(105.9375), inch(95.4375),
+            elevations=(ft(9, 3.1875), inch(106.4375), inch(105.84), inch(95.4375),
                         inch(93.9375), inch(84.9375)),
             serves=("FX-M-BATH2-TUB",)),
     PipeRun(uid="CBPD04AAAA", tag="PR-B-SH2-DRAIN", system=PipeSystem.DRAIN,

@@ -2411,6 +2411,34 @@
       "node": "polyline",
       "points": [
         [
+          75.07874015748033,
+          19.875
+        ],
+        [
+          75.0,
+          19.875
+        ],
+        [
+          75.0,
+          4.625
+        ],
+        [
+          94.82874015748033,
+          4.625
+        ]
+      ],
+      "layer": "A-WALL-BEYD",
+      "lineweight": 0.18,
+      "linetype": "CONTINUOUS",
+      "closed": false,
+      "uid": null,
+      "tag": null
+    },
+    {
+      "space": "model",
+      "node": "polyline",
+      "points": [
+        [
           108.61811023622049,
           241.37000000000003
         ],
@@ -3251,12 +3279,92 @@
       "node": "polyline",
       "points": [
         [
+          77.76377952755907,
+          19.953740157480315
+        ],
+        [
+          77.76377952755907,
+          4.546259842519685
+        ]
+      ],
+      "layer": "A-WALL-BEYD",
+      "lineweight": 0.13,
+      "linetype": "CONTINUOUS",
+      "closed": false,
+      "uid": null,
+      "tag": null
+    },
+    {
+      "space": "model",
+      "node": "polyline",
+      "points": [
+        [
           265.1712598425197,
           227.375
         ],
         [
           425.5787401574803,
           227.375
+        ]
+      ],
+      "layer": "A-WALL-BEYD",
+      "lineweight": 0.13,
+      "linetype": "CONTINUOUS",
+      "closed": false,
+      "uid": null,
+      "tag": null
+    },
+    {
+      "space": "model",
+      "node": "polyline",
+      "points": [
+        [
+          78.88188976377953,
+          19.953740157480315
+        ],
+        [
+          78.88188976377953,
+          4.546259842519685
+        ]
+      ],
+      "layer": "A-WALL-BEYD",
+      "lineweight": 0.13,
+      "linetype": "CONTINUOUS",
+      "closed": false,
+      "uid": null,
+      "tag": null
+    },
+    {
+      "space": "model",
+      "node": "polyline",
+      "points": [
+        [
+          78.01377952755905,
+          4.546259842519685
+        ],
+        [
+          78.01377952755905,
+          19.953740157480315
+        ]
+      ],
+      "layer": "A-WALL-BEYD",
+      "lineweight": 0.13,
+      "linetype": "CONTINUOUS",
+      "closed": false,
+      "uid": null,
+      "tag": null
+    },
+    {
+      "space": "model",
+      "node": "polyline",
+      "points": [
+        [
+          78.76377952755905,
+          19.953740157480315
+        ],
+        [
+          78.76377952755905,
+          4.546259842519685
         ]
       ],
       "layer": "A-WALL-BEYD",
@@ -14796,8 +14904,8 @@
       "lineweight": 0.13,
       "linetype": "CONTINUOUS",
       "closed": true,
-      "uid": "CMQ806AAAA-lower-return-1",
-      "tag": "FX-M-BATH2-TUB:lower-return-1"
+      "uid": "CMQ806AAAA-lower-return-0",
+      "tag": "FX-M-BATH2-TUB:lower-return-0"
     },
     {
       "space": "model",

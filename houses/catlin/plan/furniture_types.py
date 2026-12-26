@@ -10,6 +10,7 @@ from __future__ import annotations
 from library.placeables.allowances import (
     ACCESS_PANEL_1414,
     ACCESS_PANEL_1429,
+    ACCESS_PANEL_2015,
     ACCESS_PANEL_CLG_3029,
     CELLULAR_BLIND_2748,
     CLOSET_SHELF_36,
@@ -198,7 +199,7 @@ SUITEBATH_SHELF_0730 = FurnitureType(
 SUITEBATH_PEGS_12 = FurnitureType(
     tag="FT-SUITEBATH-PEGS-12", name='Solid oak wall-mounted peg rail, 12", two knobs',
     footprint=(inch(12), inch(4)), height=inch(3.5),
-    plan_symbol="peg-rail", mount=Mount(kind=MountKind.WALL),
+    plan_symbol="peg-rail-2", mount=Mount(kind=MountKind.WALL),
     wood_material_ref="oak-shelf-4q",
     source="Solid-oak 12 in backplate with two rounded, projecting oak knobs; the "
            "FURN-M-CLOSET-PEGS rail at a shorter length.",
@@ -449,7 +450,7 @@ FURNITURE_TYPES = (STUDY_BUILT_IN_BOOKCASE,
                    CURTAIN_ROD_48, CURTAIN_ROD_84, CELLULAR_BLIND_2748, CELLULAR_BLIND_8448,
                    PORCH_TRACK_176,
                    PORCH_TRACK_102,
-                   ACCESS_PANEL_1414, ACCESS_PANEL_1429, ACCESS_PANEL_CLG_3029,
+                   ACCESS_PANEL_1414, ACCESS_PANEL_1429, ACCESS_PANEL_2015, ACCESS_PANEL_CLG_3029,
                    TUB_ACCESS_PANEL_1414, TUB_ACCESS_PANEL_2015,
                    BATH1_SHELF_1630,
                    MEDIA_SECTIONAL_U,

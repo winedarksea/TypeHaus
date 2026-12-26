@@ -107,14 +107,14 @@ MAIN_COUNTERTOPS = [
     # RM-M-BATH2's deck: Corian Glacier White since 2026-10-22, from the tub deck's
     # fabricator and lot, in the deck's edge language — 12 mm with a built-up eased front
     # edge — and a bonded solid-surface bowl in the type's cutout. 19" over the 18" floating box;
-    # 52" long: 51" of cabinet, the 1/2" end panel and 1/2" past it.
+    # 62" long: 60" of cabinet, the 1/2" end panel and 1 1/2" past it.
     Countertop(
         uid="TKX0M17VZQ", tag="CT-M-BATH2-VANITY",
         hosts=("FX-M-BATH2-SINK",),
         cutouts=("FX-M-BATH2-SINK",),
         material_ref="solid-surface-fabricated",
         thickness=inch(0.472),
-        length=inch(52),
+        length=inch(62),
         overhang=inch(1),
         profile="built-up eased",
         corner_radius=inch(1),

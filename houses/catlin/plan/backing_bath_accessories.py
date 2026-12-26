@@ -14,15 +14,6 @@ MAIN_TP_BACKING = [
                 start=inch(16.25), length=inch(14.5), elevation=inch(24.2755906),
                 height=inch(5.5), profile="2x6", material_ref="spf",
                 purpose="FURN-M-BATH1-TP south mounting post; north post fixes to stud"),
-    # BATH2 floor is 1.5 in.; window king/jack divide the two fixing bays, below the sill.
-    WallBacking(uid="TPMBLOCK02", tag="BK-M-BATH2-TP-S", wall_ref="W-M-W3", face="left",
-                start=inch(44.5), length=inch(14.75), elevation=inch(24.75),
-                height=inch(5.5), profile="2x6", material_ref="spf",
-                purpose="FURN-M-BATH2-TP south mounting post, stud to window king"),
-    WallBacking(uid="TPMBLOCK03", tag="BK-M-BATH2-TP-N", wall_ref="W-M-W3", face="left",
-                start=inch(31.25), length=inch(10.25), elevation=inch(24.75),
-                height=inch(5.5), profile="2x6", material_ref="spf",
-                purpose="FURN-M-BATH2-TP north mounting post, window jack to sill cripple"),
 ]
 
 SECOND_TP_BACKING = [
