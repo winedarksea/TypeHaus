@@ -369,6 +369,7 @@ class PipeAccessoryKind(Enum):
     EXPANSION_TANK = "expansion_tank"
     # UPC 608.2 — static pressure over 80 psi.
     PRV = "prv"
+    UNION = "union"                          # the joint that lets a part out without a cut
 
 
 class DuctSystem(Enum):

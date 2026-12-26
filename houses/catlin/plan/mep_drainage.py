@@ -13,6 +13,8 @@
 from typehaus import (
     DrainTile,
     FrenchDrain,
+    PipeAccessory,
+    PipeAccessoryKind,
     PipeRun,
     PipeSystem,
     Sump,
@@ -776,7 +778,7 @@ S_BED_LEADS = [
 # 1 1/2" PVC Sch 40 up out of the pit's lid, north through W-B-N4 in SP-B-N4-SUMP (the one
 # concrete it crosses), and out to a wye on TR-RF-LEADER-W-EXT-RISER (-40" to +12").
 # Elevations are basement-relative (datum -109 7/16"). Check valve and ice guard are on the
-# pump (SM-B-RADON).
+# pump (SM-B-RADON). Above the lid, a union then a ball valve: close, undo, lift the pump.
 SUMP_DISCHARGE = [
     PipeRun(uid="23NF4WJS89", tag="PR-B-SUMP-DISCH", system=PipeSystem.SUMP_DISCHARGE,
             # ** IT LEAVES NORTH THROUGH W-B-N4, ABOVE GRADE (2026-11-05). ** The pit moved with
@@ -791,6 +793,14 @@ SUMP_DISCHARGE = [
             diameter=inch(1.5), material="pvc",
             # From the pump in the pit; 1/4"/ft after the rise, nothing climbs again.
             elevations=(inch(-18), inch(90.0), inch(89.43), inch(88.54), inch(88.26))),
+    PipeAccessory(uid="ZWNZH0BNNQ", tag="PA-B-SUMP-UNION", kind=PipeAccessoryKind.UNION,
+                  pipe_ref="PR-B-SUMP-DISCH", position=pt(inch(32.3), inch(410)),
+                  elevation=inch(12), accessible=True, room="RM-B-WORKSHOP",
+                  model="1 1/2 in. PVC Sch 40 union"),
+    PipeAccessory(uid="9R378SM71X", tag="PA-B-SUMP-VALVE", kind=PipeAccessoryKind.SHUTOFF,
+                  pipe_ref="PR-B-SUMP-DISCH", position=pt(inch(32.3), inch(410)),
+                  elevation=inch(18), accessible=True, room="RM-B-WORKSHOP",
+                  model="1 1/2 in. PVC ball valve"),
 ]
 
 # --- the guest studio ---------------------------------------------------------------------

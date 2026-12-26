@@ -205,6 +205,7 @@ _PALETTE: dict[str, tuple[float, float, float, float]] = {
     "vacuum_breaker": (0.72, 0.58, 0.28, 1.0),
     "ro_stub": (0.72, 0.58, 0.28, 1.0),
     "prv": (0.72, 0.58, 0.28, 1.0),
+    "union": (0.86, 0.88, 0.90, 1.0),                 # a PVC fitting, not brass
     "water_hammer_arrestor": (0.62, 0.64, 0.66, 1.0),  # sealed steel chamber, not a valve
     "expansion_tank": (0.62, 0.64, 0.66, 1.0),         # steel vessel, not a valve
     "penetration_seal": (0.95, 0.72, 0.35, 1.0),       # the foam/gasket kit, not plumbing metal
