@@ -48,6 +48,11 @@ export function PlaceableGlyph({ type, domain, x, y, scale, rotation, selected =
       const points = symbolStroke.points
         .map(([sx, sy]) => `${x + sx * scale},${y - sy * scale}`).join(" ");
       const outline = index === 0; // the first generated stroke is the outline; it carries selection
+      if (symbolStroke.role) { // a shower door: the room door's ink (OpeningShapes)
+        const Shape = symbolStroke.closed ? "polygon" : "polyline";
+        return <Shape key={index} points={points} fill="none" stroke="var(--canvas-wood)"
+          strokeWidth={symbolStroke.role === "door" ? 1.5 : 1} />;
+      }
       return symbolStroke.closed
         ? <polygon key={index} points={points} fill={symbolStroke.fill ?? "none"}
           stroke={selected && outline ? "var(--ink)" : stroke}

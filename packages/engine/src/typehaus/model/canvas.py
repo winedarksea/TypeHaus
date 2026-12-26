@@ -138,7 +138,8 @@ def _symbol_geometry(item: Any, footprint: Any, wood: Any | None = None,
     return {
         "plan_strokes": [{"points": [list(point) for point in stroke["points"]],
                           "closed": stroke["closed"], "weight": stroke["weight"],
-                          "fill": part_hex(_lamp(stroke["fill"], lamp)) if stroke["fill"] else None}
+                          "fill": part_hex(_lamp(stroke["fill"], lamp)) if stroke["fill"] else None,
+                          **({"role": stroke["role"]} if "role" in stroke else {})}
                          for stroke in type_strokes(item)],
         "model_parts": [_wire_part(part, lamp, wood, materials or {})
                         for part in (type_parts(item) if with_parts else ())],

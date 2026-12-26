@@ -17,6 +17,14 @@ from typehaus.emit.draw.door_symbols import (
 from typehaus.emit.draw.dxf_writer import write_dxf
 from typehaus.emit.draw.floorplan import build_floorplan
 from typehaus.emit.draw.scene import Scene, Symbol
+from typehaus.model.placeable_symbols._shower_door import (
+    DOOR_ROLE,
+    GLASS_ROLE,
+    SWING_ROLE,
+    door_strokes,
+)
+from typehaus.model.shower_enclosure import ShowerEnclosure
+from typehaus.quantities import inch
 from typehaus.resolve.door_plan_dimensions import door_plan_dimensions
 from typehaus.server.model_json_opening_parts import door_plan_dimensions_json
 
@@ -140,3 +148,16 @@ def test_catlin_drawing_and_json_use_the_same_resolved_dimensions(catlin_model_r
                     == pytest.approx(value)
         expected_strokes = 4 if node.name == DOOR_SWING_DOUBLE else 3
         assert len(door_symbol_geometry(node).strokes) == expected_strokes
+
+
+def test_a_shower_door_is_drawn_as_a_leaf_at_its_true_width_without_the_handle():
+    ring = ((-0.45, -0.45), (0.45, -0.45), (0.45, 0.45), (-0.45, 0.45))
+    spec = ShowerEnclosure(kind="hinged", entry_edge="-y", hinge="left", leaf_width=inch(24),
+                           clear_opening=inch(24), swing_radius=inch(26))
+    leaf, swing, pane = door_strokes(ring, spec)
+    assert (leaf["role"], pane["role"]) == (DOOR_ROLE, GLASS_ROLE)
+    hinge, tip = leaf["points"][:2]
+    assert math.dist(hinge, tip) == pytest.approx(inch(24).meters)
+    assert tip == pytest.approx((hinge[0], hinge[1] - inch(24).meters))  # square, outward
+    assert swing["role"] == SWING_ROLE and swing["points"][-1] == pytest.approx(tip)
+    assert math.dist(*pane["points"][:2]) == pytest.approx(0.9 - inch(24).meters)

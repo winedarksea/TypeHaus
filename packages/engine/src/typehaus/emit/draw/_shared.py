@@ -23,6 +23,7 @@ from typehaus.emit.draw.scene import (
 from typehaus.emit.draw.typography import DIM_TEXT_PT, TEXT_PT, feet_inches_8th
 from typehaus.model.canvas import canvas_object_types
 from typehaus.model.placeable_symbols import place_local
+from typehaus.model.placeable_symbols._shower_door import DOOR_ROLE
 from typehaus.model.plan import PlanModel
 from typehaus.quantities import M_PER_IN
 from typehaus.resolve.assembly_material import mineral_body
@@ -186,8 +187,11 @@ def emit_fixtures(b: SceneBuilder, model: ResolvedModel, storey: str,
         strokes = symbols.get(item.type_ref or "", ())
         for stroke in strokes:
             placed = place_local(stroke["points"], item.position, item.rotation_degrees)
-            b.add(Polyline(points=tuple(to_in(point) for point in placed), layer=layer,
-                           closed=stroke["closed"], lineweight=stroke["weight"],
+            ink, weight = layer, stroke["weight"]
+            if role := stroke.get("role"):  # a door inside a glyph takes the door's pen
+                ink, weight = "A-DOOR", PROFILE if role == DOOR_ROLE else LIGHT
+            b.add(Polyline(points=tuple(to_in(point) for point in placed), layer=ink,
+                           closed=stroke["closed"], lineweight=weight,
                            uid=item.uid, tag=item.tag))
         if not labels:
             continue

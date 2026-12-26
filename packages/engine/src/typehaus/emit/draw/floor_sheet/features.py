@@ -10,7 +10,7 @@ from shapely.ops import substring
 from typehaus.emit.draw._shared import room_faces, to_in
 from typehaus.emit.draw.floor_sheet.canvas import HARD, TAG, Canvas
 from typehaus.emit.draw.floor_sheet.drain_glyph import at_drain
-from typehaus.emit.draw.floor_sheet.walls import cut_walls, floor_z, wall_shape
+from typehaus.emit.draw.floor_sheet.walls import DOOR, cut_walls, floor_z, wall_shape
 from typehaus.emit.draw.floorplan import railing_outlines, surface_outlines
 from typehaus.emit.draw.lineweights import LIGHT, PROFILE, REFERENCE
 from typehaus.emit.draw.model_memo import memo
@@ -21,6 +21,7 @@ from typehaus.emit.draw.stair_symbol import PLAN_CUT_HEIGHT_M, emit_stairs
 from typehaus.emit.draw.stair_travel import split_travel
 from typehaus.model.canvas import canvas_object_types
 from typehaus.model.placeable_symbols import place_local
+from typehaus.model.placeable_symbols._shower_door import DOOR_ROLE
 from typehaus.quantities import M_PER_IN
 from typehaus.resolve.model import ResolvedModel
 from typehaus.resolve.overlay import union_all
@@ -127,6 +128,11 @@ def emit_placeables(c: Canvas, model: ResolvedModel, storey: str,
         for stroke in strokes:
             placed = [to_in(p) for p in place_local(stroke["points"], item.position,
                                                     item.rotation_degrees)]
+            if role := stroke.get("role"):  # inked as ``walls._emit_door`` inks a room door
+                leaf = role == DOOR_ROLE
+                c.line(placed, DOOR, PROFILE if leaf else LIGHT, closed=stroke["closed"],
+                       soft=3.0 if leaf else 2.0)
+                continue
             c.line(placed, layer, REFERENCE, closed=stroke["closed"], soft=soft * 0.6)
 
 

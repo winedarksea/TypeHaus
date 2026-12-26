@@ -35,6 +35,8 @@ class Stroke(TypedDict):
     closed: bool
     fill: str | None  # a PART_COLORS role, or None for an unfilled line
     weight: float
+    # A door drawn inside a fixture's glyph, inked as a room door: leaf, fixed glass or swing.
+    role: NotRequired[str]
 
 
 class PartMesh(TypedDict):
