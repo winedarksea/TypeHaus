@@ -132,20 +132,27 @@ def vent_before_drop(model: ResolvedModel, ends: Endpoints, plan: Sequence[Point
     return None
 
 
-def left_behind(ends: Endpoints, target: str, points: Sequence[Point3]) -> tuple[str, ...]:
+def left_behind(model: ResolvedModel, ends: Endpoints, target: str,
+                points: Sequence[Point3]) -> tuple[str, ...]:
     """What pasting ``points`` obliges: the branches that no longer end on the line."""
     from typehaus.planmath import nearest_on_segment
+    from typehaus.resolve.mep_envelopes import run_systems
     from typehaus.resolve.mep_trap_arm import TEE_TOL_M
 
-    line = list(points)
+    line, systems = list(points), run_systems(model)
 
-    def met(at: Point3) -> bool:
+    def met(tag: str, at: Point3) -> bool:
         if not ends.falls:
             return _on_line(line, at) is not None
+        # A drain ties to the nearest line in plan, which may be another storey's.
+        aside = min(nearest_on_segment(at[:2], a[:2], b[:2])[0]
+                    for a, b in zip(line, line[1:], strict=False))
+        if systems[tag] == ("pipe", "drain") and aside > _SAME_M:
+            return False
         return any(nearest_on_segment(at, a, b)[0] <= ends.diameter_m / 2.0 + TEE_TOL_M
                    for a, b in zip(line, line[1:], strict=False))  # as a drain's inlets are read
 
-    return moved((tag for tag, at in ends.joins if at is None or not met(at)), target)
+    return moved((tag for tag, at in ends.joins if at is None or not met(tag, at)), target)
 
 
 def moved(tags: Any, target: str) -> tuple[str, ...]:

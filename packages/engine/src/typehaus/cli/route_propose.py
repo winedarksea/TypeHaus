@@ -401,7 +401,8 @@ def _propose(model: ResolvedModel, targets: list[str], *, mode: str,
                     continue
                 if made.system == "drain":
                     made = _with_cleanouts(model, space, made)
-                made = replace(made, after=made.after + left_behind(ends, target, made.points))
+                made = replace(made, after=made.after + left_behind(
+                    model, ends, target, made.points))
                 pair = [made]
                 if found.vent is not None:
                     from typehaus.routing.drive.route_fixture_vent import vent_proposal
