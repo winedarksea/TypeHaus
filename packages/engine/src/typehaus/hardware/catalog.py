@@ -295,6 +295,11 @@ def hardware_for_role(role: str, *, exposure: str | None = None,
     return items[0]
 
 
+def is_shared_part(item: StructuralHardware) -> bool:
+    """Whether ``item`` is the shared library's record rather than one a house defines."""
+    return item in structural_hardware_catalog()
+
+
 def sized_hanger_model(item: StructuralHardware, profile: str) -> str:
     """The orderable size of a face-mount hanger family for one member: LUS + 2x8 -> LUS28,
     and the ZMAX record's trailing ``Z`` kept (LUS28Z). A profile that is not a single
@@ -302,8 +307,8 @@ def sized_hanger_model(item: StructuralHardware, profile: str) -> str:
 
     A 2x12 takes the 2x10 part: Simpson C-C-2017 p. 127 lists LUS210 under the 2x12 joist
     size (H 7-13/16", over the 60% of depth a face-mount wants) and there is no LUS212.
-    A part that states its own envelope is one size already."""
-    if item.hanger is not None:
+    Only a shared-library family is sized: a house's own part keeps its own model."""
+    if not is_shared_part(item):
         return item.model
     match = re.fullmatch(r"2x(4|6|8|10|12)", profile.split(":")[0].strip())
     if match is None:

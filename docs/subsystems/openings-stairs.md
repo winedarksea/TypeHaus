@@ -50,6 +50,7 @@ A straight flight names its own: `Stair.head_ledger` / `foot_cleat` (#206, `stra
 (room for the last hanger; 2" apart back to back on a shared rim) and cuts each end to the rim's face;
 `joints/landing_hung.py` hangs it: LUC, or an L70Z in the corner where the member is deeper than the
 rim. A wall-fastened joist and an end on a post keep that. Graded in `structural.landing_rim_support`.
+A member no catalog hanger fits bills `NO PART FOR <size>` (`joints/authored.NO_PART`) and FAILs there.
 
 ## Spiral stairs
 

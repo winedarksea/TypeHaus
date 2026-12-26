@@ -103,6 +103,20 @@ def _part(profile: TrimProfile, stock: float, key: str) -> str:
     return matches[0] if matches else key
 
 
+def _listed_part(profile: TrimProfile, stock: float, key: str, plan) -> tuple[str, str]:
+    """``(part, note)``. A house's own profile bills its own row at that stock length, any
+    gauge or finish: the first it lists, and the note names the others."""
+    library = getattr(plan, "library", None)
+    if key not in (getattr(library, "trim_profiles", None) or {}):
+        return _part(profile, stock, key), ""
+    listed = list(dict.fromkeys(number for _, _, length, number in profile.part_numbers
+                                if abs(length - stock) < 1e-6))
+    if not listed:
+        return key, ""
+    others = ", ".join(listed[1:])
+    return listed[0], f"first listed at this length; also listed: {others}" if others else ""
+
+
 def _supply(rows: TrimRows, part: str, length_m: float, tag: str, *, count: float = 1.0) -> None:
     name, unit, _ = SUPPLIES[part]
     rows.add("supply", part, name, None, count=count, length_m=length_m if unit == "LF" else 0.0,
@@ -149,9 +163,10 @@ def _wall_trim_rows(model: ResolvedModel, rows: TrimRows) -> None:
             stock_lengths = (round(spec.stock_length.meters / M_PER_IN, 6),) if spec else ()
         if stock not in stock_lengths or length <= 0 or length > stock * M_PER_IN + 1e-9:
             raise ValueError(f"{solid.tag}: invalid cut or stock length")
-        part = _part(profile, stock, solid.product)
+        part, note = _listed_part(profile, stock, solid.product, model.plan)
         rows.add("trim", part, profile.name, stock, count=0 if profile.pooled else 1,
-                 length_m=length, tag=solid.tag, unit="LF" if profile.custom else "ea")
+                 length_m=length, tag=solid.tag, unit="LF" if profile.custom else "ea",
+                 note=note)
         if profile.pooled:
             rows.pool("trim", part, stock, length / M_PER_IN)
         if solid.product == "RAINSCREEN_BASE_Z":
@@ -343,8 +358,9 @@ def _catalog_gutter_rows(model: ResolvedModel, rows: TrimRows) -> None:
             pieces = split_stock_run(length_m, stock_m, profile.min_lap_in * M_PER_IN)
             for start, end, stock in pieces:
                 stock_in = round(stock / M_PER_IN, 6)
-                rows.add("trim", _part(profile, stock_in, element.product), profile.name,
-                         stock_in, count=1, length_m=end - start, tag=element.tag)
+                part, note = _listed_part(profile, stock_in, element.product, plan)
+                rows.add("trim", part, profile.name, stock_in, count=1,
+                         length_m=end - start, tag=element.tag, note=note)
             if len(pieces) > 1:
                 _supply(rows, "tube-sealant", _LAP_SEALANT_FT * M_PER_FT * (len(pieces) - 1),
                         element.tag)
@@ -377,8 +393,9 @@ def _catalog_leader_rows(model: ResolvedModel, rows: TrimRows) -> None:
         for start, end, stock in split_stock_run(leader_length_m(element), stock_m,
                                                  profile.min_lap_in * M_PER_IN):
             stock_in = round(stock / M_PER_IN, 6)
-            rows.add("trim", _part(profile, stock_in, element.product), profile.name,
-                     stock_in, count=1, length_m=end - start, tag=element.tag)
+            part, note = _listed_part(profile, stock_in, element.product, plan)
+            rows.add("trim", part, profile.name, stock_in, count=1, length_m=end - start,
+                     tag=element.tag, note=note)
         if element.outlet is not None and element.outlet.xy_m != element.position.xy_m:
             _supply(rows, "58102XX", 0.0, element.tag, count=2)
         if element.clamp_refs:

@@ -21,6 +21,7 @@ from _helpers import (
 )
 from _resolved_copy import ResolvedCopies
 from _retired_fixtures import retired_bells, retired_columns, swinburne_model  # noqa: F401
+from _shared_guard import shared_models_left_alone, watch  # noqa: F401
 from _suite_costs import CostRecorder
 from _suite_selection import (
     deselect_release_tier,
@@ -183,8 +184,8 @@ def _catlin_resolved(catlin_plan) -> ResolvedCopies:
 def catlin_hung_model(tmp_path_factory):
     """Catlin with the documented swap-back applied: joists hung on a 16" LVL ridge.
 
-    The house bears on a beveled plate, and the hung branch stays live for other houses and
-    for ``notes/ridge_beam_detail.md``'s revert. Read-only.
+    The house bears on a beveled plate; the hung branch stays live for other houses and for
+    ``notes/ridge_beam_detail.md``'s revert. Read-only.
     """
     from typehaus.resolve import resolve
     from typehaus.source import load_plan
@@ -201,6 +202,7 @@ def catlin_hung_model(tmp_path_factory):
     loaded = load_plan(house)
     assert loaded.plan is not None, [f.message for f in loaded.findings]
     model, _findings = resolve(loaded.plan)
+    watch("catlin_hung_model", model)
     return model
 
 
@@ -227,7 +229,9 @@ def _catlin_brick_resolved(catlin_brick_plan) -> ResolvedCopies:
 @pytest.fixture(scope="session")
 def catlin_brick_model_ro(_catlin_brick_resolved):
     """The brick variant's resolved model, once per worker, **read-only**."""
-    return _catlin_brick_resolved.copy()
+    model = _catlin_brick_resolved.copy()
+    watch("catlin_brick_model_ro", model)
+    return model
 
 
 @pytest.fixture(scope="module")
@@ -241,21 +245,22 @@ def catlin_brick_ctx(_catlin_brick_resolved):
     """``build_context`` on the brick variant, once per worker, **read-only**."""
     from typehaus.checks.run import build_context_from_model
 
-    return build_context_from_model(
+    ctx = build_context_from_model(
         _catlin_brick_resolved.copy(), _catlin_brick_resolved.findings, CATLIN)
+    watch("catlin_brick_ctx.model", ctx.model)
+    return ctx
 
 
 @pytest.fixture(scope="session")
 def catlin_model_ro(_catlin_resolved):
     """The resolved catlin model, once for the whole suite — for **read-only** use.
 
-    ``catlin_model`` below is module-scoped because ``ResolvedModel`` is mutable and one
-    module's edits must not leak into another's. Take this one when the test does not mutate
-    the model (emitting, taking off, asserting on geometry); take ``catlin_model`` the moment
-    it might. Handing this to a mutating test is the failure mode, and it is a quiet one —
-    the damage lands in whatever module runs next.
+    Take this one when the test does not mutate the model (emitting, taking off, asserting on
+    geometry); take ``catlin_model`` below the moment it might (→ ``_shared_guard``).
     """
-    return _catlin_resolved.copy()
+    model = _catlin_resolved.copy()
+    watch("catlin_model_ro", model)
+    return model
 
 
 @pytest.fixture(scope="session")
@@ -382,18 +387,12 @@ def wall_assembly():
 
 @pytest.fixture(scope="session")
 def catlin_ctx(_catlin_resolved):
-    """``build_context(catlin_plan, CATLIN)[0]`` — once per worker, **read-only**.
+    """``build_context(catlin_plan, CATLIN)[0]`` — once per worker, **read-only**: build your
+    own context the moment a test might mutate the model. ``run_checks`` does not.
 
-    Holds its own copy of the session resolve (→ ``_catlin_resolved``), and carries the
-    same rule in the same words: take this when the test does not mutate the model, and
-    build your own context the moment it might. ``run_checks`` does not mutate it.
+    ``ctx.engineering`` memoises each record on first read, which is *why* sharing pays.
 
-    ``ctx.engineering`` memoises each record on first read, which is *why* sharing pays:
-    the engineering suite is computed once for every module that grades against it rather
-    than once per test.
-
-    Two contexts must NOT take this and build their own instead, for reasons that are about
-    correctness and not about speed:
+    These must NOT take this and build their own, for correctness and not speed:
 
     * a test that edits ``ctx.model`` (``test_member_interference.py`` has one);
     * a test that asserts the results map is still lazy (``ctx.engineering._records == {}``)
@@ -404,15 +403,16 @@ def catlin_ctx(_catlin_resolved):
     """
     from typehaus.checks.run import build_context_from_model
 
-    return build_context_from_model(_catlin_resolved.copy(), _catlin_resolved.findings, CATLIN)
+    ctx = build_context_from_model(_catlin_resolved.copy(), _catlin_resolved.findings, CATLIN)
+    watch("catlin_ctx.model", ctx.model)
+    return ctx
 
 
 @pytest.fixture(scope="session")
 def catlin_cast_ctx(tmp_path_factory):
-    """``build_context`` on catlin with ``EAST_POST_SYSTEM = "cast"`` — once per worker,
-    **read-only**. The fixed-base canopy columns' oracles (``entry_column_base_fixity.md``,
-    ``north_entry_piers.md`` §8/§9, ``north_entry_canopy_lateral.md`` §8) grade that variant
-    now that the active design uses pinned KDAT posts."""
+    """Catlin with ``EAST_POST_SYSTEM = "cast"``, **read-only**: the fixed-base canopy columns'
+    oracles (``entry_column_base_fixity.md``, ``north_entry_piers.md`` §8/§9,
+    ``north_entry_canopy_lateral.md`` §8) grade it; the active design pins KDAT posts."""
     from _helpers import east_variant_house
 
     from typehaus.checks.run import build_context
@@ -422,6 +422,7 @@ def catlin_cast_ctx(tmp_path_factory):
     loaded = load_plan(house)
     assert loaded.plan is not None, [f.message for f in loaded.findings]
     ctx, _ = build_context(loaded.plan, house)
+    watch("catlin_cast_ctx.model", ctx.model)
     return ctx
 
 
@@ -437,6 +438,7 @@ def catlin_steel_ctx(tmp_path_factory):
     loaded = load_plan(house)
     assert loaded.plan is not None, [f.message for f in loaded.findings]
     ctx, _ = build_context(loaded.plan, house)
+    watch("catlin_steel_ctx.model", ctx.model)
     return ctx
 
 
@@ -444,9 +446,7 @@ def catlin_steel_ctx(tmp_path_factory):
 def catlin_check_report(catlin_ctx):
     """A ``report(tier=None)`` **factory**, memoised per tier — once per worker.
 
-    A factory rather than a value because ``tier`` varies across the suite and a re-run
-    costs the full ~20 s; memoising on the tier gives every caller the value it asked for
-    at the price of the first one.
+    A factory because ``tier`` varies across the suite and a re-run costs the full ~20 s.
 
     ``run(plan, house_dir, tier=t)`` *is* ``build_context(plan, house_dir)`` +
     ``run_checks(ctx, t)`` (``checks/run.py``), so what comes back is value-identical to

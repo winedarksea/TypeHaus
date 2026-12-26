@@ -89,8 +89,6 @@ def test_two_ledger_anchors_stand_each_side_of_each_west_hanger(catlin_plan):
             assert all(-11.25 + 2.0 <= z <= -2.0 for z in (z0, z1))
             for hanger, half in ((line, 3.31), (line + 12 * side, 1.78)):
                 assert all(abs(y - hanger) - half > 0.43 for y in (y0, y1)), (line, side)
-    each = (1125.5 - 421.35 + 74.1) / 4 + 450 / 2
-    assert each / (450 * 19 / 12) == pytest.approx(0.59, abs=0.005)
 
 
 def test_the_daybed_bills_its_bed_and_hardware(catlin_model_ro):

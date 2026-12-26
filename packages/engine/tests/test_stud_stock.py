@@ -54,10 +54,13 @@ def test_catlin_main_bearing_walls_bill_lsl(catlin_model) -> None:
     assert {tag for tag, mats in by_wall.items() if "lsl" in mats} == _LSL_WALLS
     for tag in _LSL_WALLS:
         assert by_wall[tag] == {"lsl"}, tag
-    plates = [m for w in catlin_model.walls if w.tag in _LSL_WALLS for m in w.members
+    plates = [(w.tag, m) for w in catlin_model.walls if w.tag in _LSL_WALLS for m in w.members
               if m.category == "plate"]
     # W-M-C3's sole alone is DF-L (``Wall.sole_plate_material_ref``): a point load crosses it.
-    assert plates and {m.material for m in plates} == {None, "df-l-no2"}
+    assert plates and {m.material for _, m in plates} == {None, "df-l-no2"}
+    soles = [(tag, m) for tag, m in plates
+             if tag == "W-M-C3" and m.child_key.startswith("plate-bottom")]
+    assert [p for p in plates if p[1].material == "df-l-no2"] == soles
     rows = {(r["profile"], r["material"]) for r in framing_bom_by_size(catlin_model)}
     assert ("2x6", "lsl") in rows
 

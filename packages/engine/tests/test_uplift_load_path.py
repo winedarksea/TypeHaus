@@ -18,6 +18,8 @@ any of the four takes the whole gate down with it.
 
 from __future__ import annotations
 
+import re
+
 import pytest
 from _helpers import check_context
 
@@ -68,13 +70,19 @@ def test_a_covered_link_passes_and_says_where_the_capacity_question_went(finding
     assert all("[advisory, not engineering]" in f.message for f in findings)
     # A gable whose plates carry the deck prints its own demand beside the 355 lb a stud.
     compared = [f for f in covered if "the demand is" in f.message]
-    assert len(compared) == 6 and all("(355 lb" in f.message for f in compared)
+    assert compared and all(re.search(r"studs \([\d,]+ lb,", f.message) for f in compared)
     for finding in (f for f in covered if f not in compared):
         assert "CAPACITY is not graded here" in finding.message
         # It must still say WHERE, and since 2026-09-14 that is a rule rather than an item:
         # `lateral_uplift/<roof>` was the answer until the kind was retired.
         assert "structural.uplift_capacity" in finding.message
         assert "lateral_uplift" not in finding.message
+
+
+@pytest.mark.catlin
+def test_catlin_compares_six_gables_against_the_published_strap(findings) -> None:
+    compared = [f for f in findings if "the demand is" in f.message]
+    assert len(compared) == 6 and all("(355 lb" in f.message for f in compared)
 
 
 def test_the_capacity_question_moved_rather_than_vanished(ctx) -> None:

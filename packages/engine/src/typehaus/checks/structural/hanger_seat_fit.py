@@ -75,11 +75,12 @@ def _authored(model) -> list[_Hanger]:
 def _derived(model) -> list[_Hanger]:
     from typehaus.hardware.catalog import house_hanger
     from typehaus.hardware.config import DEFAULT_HARDWARE_TAKEOFF_CONFIG
+    from typehaus.joints.authored import NO_PART
     from typehaus.joints.derive import derived_joints
     from typehaus.resolve.connector_geometry.placement import HANGER_PREFIXES
 
     def is_hanger(part: str) -> bool:
-        return (part.upper().startswith(HANGER_PREFIXES)
+        return (part.upper().startswith((*HANGER_PREFIXES, NO_PART))
                 or house_hanger(part, model.plan) is not None)
 
     return [(f"{joint.part} at {'/'.join(joint.members)}", joint.part,
@@ -101,12 +102,16 @@ def _unrated(plan, parts: set[str]) -> list[str]:
 @check(Tier.STRUCTURAL, _CHECK_ID)
 def hanger_seat_fit(ctx: CheckContext) -> list[Finding]:
     """Every face-mount hanger's seat width fits its carried member (−1/32" / +1/8")."""
+    from typehaus.joints.authored import NO_PART
     from typehaus.resolve.connector_geometry.hangers import hanger_dimensions, has_seat
 
     if getattr(ctx.model, "plan", None) is None:
         return []
-    hangers = [h for h in _authored(ctx.model) + _derived(ctx.model) if has_seat(h[1])]
-    if not hangers:
+    derived = _derived(ctx.model)
+    bare = {tags[0] for _label, part, _w, _d, tags in derived if part.startswith(NO_PART)}
+    hangers = [h for h in _authored(ctx.model) + derived
+               if not h[1].startswith(NO_PART) and has_seat(h[1])]
+    if not hangers and not bare:
         return [not_applicable(_CHECK_ID, "no face-mount hanger is authored or derived in "
                                "this plan")]
     out: list[Finding] = []
@@ -134,6 +139,12 @@ def hanger_seat_fit(ctx: CheckContext) -> list[Finding]:
             severity=Severity.WARN, check_id=_CHECK_ID, result=Result.PASS,
             message=f"{len(fit)} face-mount hanger seat(s) fit their members' width",
             element_tags=tuple(sorted(t for t in fit if " at " not in t))))
+    if bare:  # FAILed once a member by structural.landing_rim_support, so not again here
+        out.append(Finding(
+            severity=Severity.WARN, check_id=_CHECK_ID, result=Result.UNKNOWN,
+            message=("no seat to grade where no hanger fits (structural.landing_rim_support "
+                     f"fails each member), on: {', '.join(sorted(bare)[:6])}"),
+            fix_hint="see structural.landing_rim_support"))
     if unknown:
         out.append(Finding(
             severity=Severity.WARN, check_id=_CHECK_ID, result=Result.UNKNOWN,
