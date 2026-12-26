@@ -216,8 +216,8 @@ def check(
              "worked against — it writes nothing and does not change the file."),
     about: list[str] | None = typer.Option(
         None, "--about", metavar="TAG",
-        help="Run only the checks that read pipes, ducts, raceways or fixtures, and print "
-             "what concerns this tag (repeatable). `changed`: whatever differs from git HEAD."),
+        help="Print what concerns this run or fixture (repeatable), and whatever fails "
+             "elsewhere. `changed`: every run or fixture that differs from git HEAD."),
     watch: bool = typer.Option(
         False, "--watch", help="With --about: grade again after every saved change."),
 ) -> None:
@@ -235,10 +235,13 @@ def check(
         options = Options(d, tuple(about or (CHANGED,)), profile,
                           Tier(tier.value) if tier else None, not no_suppress)
         if watch:
+            if as_json or json_summary:
+                raise typer.BadParameter("--watch prints as it goes; it has no JSON form")
             watch_about(options, keep, plain=plain_out)
             return
-        code = check_about(options, keep, as_json=as_json or json_summary, plain=plain_out)
-        raise typer.Exit(0 if exit_on is ExitOn.none else code)
+        seen = check_about(options, keep, as_json=as_json or json_summary, plain=plain_out)
+        gated = seen.failed if exit_on is ExitOn.fail else seen.errors
+        raise typer.Exit(0 if exit_on is ExitOn.none or not gated else 1)
     result = load_plan(d)
     if result.plan is None:
         _print_findings(result.findings, plain=plain_out)

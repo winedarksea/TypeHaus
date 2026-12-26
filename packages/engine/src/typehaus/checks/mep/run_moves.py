@@ -60,21 +60,22 @@ class Move:
     axis: int  # 0 east, 1 north, 2 up; ``sign`` turns it round
     sign: int
     distance_m: float
-    #: What is wrong with the new place: runs it then meets, a drain leg left too flat.
+    #: What is wrong with the new place: runs it meets (still, or only then), a drain leg
+    #: left too flat.
     faults: tuple[str, ...] = ()
     #: What the move pulls away from where it lands: this run's ends, other runs' ends on it.
     carries: tuple[str, ...] = ()
 
     @property
-    def cost(self) -> tuple[bool, float]:
-        return bool(self.faults), self.distance_m + 6 * M_PER_IN * len(self.carries)
+    def cost(self) -> tuple[int, float]:
+        return len(self.faults), self.distance_m + 6 * M_PER_IN * len(self.carries)
 
 
 # --- saying where ----------------------------------------------------------------------
 
 
 def _authored(ctx: CheckContext, tag: str):
-    by_tag = getattr(ctx.model.plan, "by_tag", None)
+    by_tag = getattr(getattr(ctx.model, "plan", None), "by_tag", None)
     return by_tag(tag) if by_tag is not None else None
 
 
@@ -218,13 +219,16 @@ def own_heights(element) -> bool:
 
 def _first_clear(ctx: CheckContext, field: RunField, track: Track, leg: int, axis: int,
                  sign: int, clears: Callable[[Track], bool]) -> Move | None:
+    first: Move | None = None
     best: Move | None = None
 
     def at(steps: int) -> Move | None:
         """The move, where it clears and a hair either side of it does too."""
         by = sign * steps * STEP_M
         near = [shifted(track, leg, axis, by + hair) for hair in (0.0, _HAIR_M, -_HAIR_M)]
-        return near[0] if all(m is not None and clears(m.after) for m in near) else None
+        if not all(m is not None and clears(m.after) for m in near):
+            return None
+        return None if _new_joint(field, track, near[0].after) else near[0]
 
     for steps in range(_STRIDE, int(REACH_M[axis] / STEP_M) + 1, _STRIDE):
         if shifted(track, leg, axis, sign * steps * STEP_M) is None:
@@ -236,10 +240,12 @@ def _first_clear(ctx: CheckContext, field: RunField, track: Track, leg: int, axi
             move = next((m for s in range(steps - _STRIDE + 1, steps)
                          if (m := at(s)) is not None), move)
         move = judged(ctx, field, track, move)
-        best = best or move
+        first = first or move
+        if best is None or move.cost < best.cost:
+            best = move
         if not move.faults:
             return move
-        if move.distance_m - best.distance_m > _FURTHER_M:
+        if move.distance_m - first.distance_m > _FURTHER_M:
             break
     return best
 
@@ -250,14 +256,17 @@ def judged(ctx: CheckContext, field: RunField, before: Track, move: Move) -> Mov
 
     after = move.after
     met = field.met_by(after.tag, after.path, after.z)
-    if met:  # only a contact the move makes is the move's
-        met -= field.met_by(before.tag, before.path, before.z)
-    faults = [f"it then meets {', '.join(sorted(met))}"] if met else []
+    faults = []
+    if met:
+        had = field.met_by(before.tag, before.path, before.z)
+        faults = [f"it {word} {', '.join(sorted(tags))}"
+                  for word, tags in (("then meets", met - had), ("still meets", met & had)) if tags]
     faults += _flattened(field, before, move)
     around = surroundings(ctx, after.kind, after.tag, after.path, after.z)
     if around:
         held = _as_drawn(ctx, before)
-        faults += sorted({words for key, words in around.items() if key not in held})
+        faults += sorted({words.replace("it then ", "it still ", 1) if key in held else words
+                          for key, words in around.items()})
     carries = []
     for index, words in ((0, "start"), (len(after.path) - 1, "end")):
         if move.first <= index <= move.last and not _still_joined(field, before, after, index):
@@ -277,6 +286,27 @@ def _as_drawn(ctx: CheckContext, track: Track) -> dict:
     """What the run does where it is, asked once however many moves are tried."""
     return shared(ctx, f"run_moves.drawn:{track.tag}", lambda: surroundings(
         ctx, track.kind, track.tag, track.path, track.z))
+
+
+def _new_joint(field: RunField, before: Track, after: Track) -> bool:
+    """Whether the place reads as a fitting nobody drew: an end of either run within a
+    joint's reach of the other, where that end was not. The contact there would be pardoned."""
+    from typehaus.resolve.mep_soffit import duct_joint_index
+
+    def ends_on(end: Track, i: int, path: tuple, z: tuple) -> bool:
+        return duct_joint_index(end.path[i], end.z[i], path, z) is not None
+
+    for tag, (path, z) in field.tracks.items():
+        if tag == after.tag or len(path) < 2 or len(z) != len(path) \
+                or not field.may_join((after.tag, tag)):
+            continue
+        other = Track("", tag, path, z)
+        for i in (0, -1):
+            if (ends_on(after, i, path, z) and not ends_on(before, i, path, z)) or (
+                    ends_on(other, i, after.path, after.z)
+                    and not ends_on(other, i, before.path, before.z)):
+                return True
+    return False
 
 
 def _still_joined(field: RunField, before: Track, after: Track, index: int) -> bool:
@@ -348,16 +378,20 @@ def notes_text(move: Move) -> str:
 
 
 def moves_text(ctx: CheckContext, moves: list[Move], what: str,
-               tracks: Iterable[Track]) -> str:
+               tracks: Sequence[Track], axes: Iterable[int] = (0, 1, 2)) -> str:
     """``To <what>: <move>; or <move>.`` from the best plan move and the best vertical one of
-    ``tracks``. Says so where nothing in reach does it, and nothing where none can be moved."""
+    ``tracks``. Says so where nothing along the ``axes`` tried does it, and nothing where none
+    can be moved."""
     if not any(movable(ctx, track) for track in tracks):
         return ""
     offered = [min(group, key=lambda m: m.cost) for group in (
         [m for m in moves if m.axis != 2], [m for m in moves if m.axis == 2]) if group]
     if not offered:
+        rose = 2 in axes and any(own_heights(_authored(ctx, track.tag)) for track in tracks
+                                 if movable(ctx, track))
+        height = f" or {plan_inches(REACH_M[2])} up or down" if rose else ""
         return (f"Sliding that leg alone does not {what} within {plan_inches(REACH_M[0])} in "
-                f"plan or {plan_inches(REACH_M[2])} up or down: it wants another lane. ")
+                f"plan{height}: it wants another lane. ")
     offered.sort(key=lambda m: m.cost)
     return (f"To {what}: {'; or '.join(move_text(ctx, m) for m in offered)}. {UNTRIED}")
 

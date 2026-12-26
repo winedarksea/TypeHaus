@@ -6,11 +6,12 @@ import contextlib
 import json
 import time
 from collections import Counter
+from collections.abc import Callable
 from pathlib import Path
 
 from typehaus.cli._shared import _print_findings, console
 from typehaus.cli.about import CHANGED, Look, Options, head_shapes, look
-from typehaus.findings import Finding, Result
+from typehaus.findings import Finding, Result, Severity
 
 _POLL_S = 0.5
 
@@ -19,11 +20,18 @@ def _say(text: str) -> None:
     console.print(text, soft_wrap=True, highlight=False, markup=False)
 
 
-def _subset_line(options: Options, seen: Look) -> str:
-    what = (f"{seen.ran} checks that read {', '.join(seen.tags)}" if seen.tags
-            else "no checks were run")
-    return (f"A SUBSET: {what}; other findings are not shown. "
-            f"The whole house: haus check {options.house}")
+def _print_look(options: Options, seen: Look, keep: frozenset[Result] | None,
+                plain: bool | None) -> None:
+    """What concerns the tags, then every FAIL and error elsewhere, and a count of the rest."""
+    _print_findings(_shown(seen.near, keep), plain=plain)
+    away = seen.elsewhere
+    bad = [f for f in away if f.result is Result.FAIL or f.severity is Severity.ERROR]
+    if bad:
+        _say(f"-- elsewhere in the house ({len(bad)})")
+        _print_findings(bad, plain=plain)
+    _say(f"\nabout {', '.join(seen.tags) or 'nothing named'}: {_tally(seen.near)}")
+    _say(f"elsewhere: {_tally(away)}; only what fails there is listed "
+         f"(haus check {options.house} lists the rest). {seen.seconds:.1f} s")
 
 
 def _header(options: Options, seen: Look, plain: bool | None) -> None:
@@ -35,8 +43,8 @@ def _header(options: Options, seen: Look, plain: bool | None) -> None:
     for tag in seen.missing:
         _say(f"--about: no element is tagged {tag}")
     if seen.removed:
-        _say(f"removed since the comparison: {', '.join(seen.removed)} (not graded)")
-    if not seen.tags and CHANGED in options.about:
+        _say(f"removed since the comparison: {', '.join(seen.removed)}")
+    if not seen.tags and not seen.removed and CHANGED in options.about:
         _say("no run, register, cleanout, sleeve or fixture differs")
 
 
@@ -44,40 +52,39 @@ def _shown(findings: list[Finding], keep: frozenset[Result] | None) -> list[Find
     return findings if keep is None else [f for f in findings if f.result in keep]
 
 
-def _tally(findings: list[Finding], seen: Look) -> str:
+def _tally(findings: list[Finding]) -> str:
     counts = Counter(f.result for f in findings)
     return (f"{counts[Result.FAIL]} fail, {counts[Result.UNKNOWN]} not evaluable, "
-            f"{counts[Result.ADVISORY]} advisory, {counts[Result.PASS]} pass "
-            f"({seen.seconds:.1f} s)")
+            f"{counts[Result.ADVISORY]} advisory, {counts[Result.PASS]} pass")
 
 
-def _baseline(options: Options) -> dict | None:
+def _baseline(options: Options, tell: Callable[[str], None] = _say) -> dict | None:
     if CHANGED not in options.about:
         return None
     head = head_shapes(options.house)
     if isinstance(head, str):
-        _say(f"--about changed: cannot compare with git HEAD ({head}); name the tags, or edit "
+        tell(f"--about changed: cannot compare with git HEAD ({head}); name the tags, or edit "
              "while --watch runs")
         return {}
     return head
 
 
 def check_about(options: Options, keep: frozenset[Result] | None, *, as_json: bool,
-                plain: bool | None) -> int:
-    """One look. Returns the exit code, as ``haus check`` would."""
-    seen = look(options, options.about, _baseline(options))
+                plain: bool | None) -> Look:
+    """One look, printed."""
+    notes: list[str] = []
+    seen = look(options, options.about, _baseline(options, notes.append if as_json else _say))
     if as_json:
         console.print_json(json.dumps({
-            "subset": True, "about": list(seen.tags), "checks": seen.ran,
-            "missing": list(seen.missing), "full_command": f"haus check {options.house}",
-            "findings": [f.model_dump(mode="json") for f in (*seen.problems, *seen.findings)]}))
+            "loaded": seen.loaded, "about": list(seen.tags), "missing": list(seen.missing),
+            "removed": list(seen.removed), "notes": notes,
+            "findings": [f.model_dump(mode="json") for f in (*seen.problems, *seen.near)],
+            "elsewhere": [f.model_dump(mode="json") for f in seen.elsewhere]}))
     else:
         _header(options, seen, plain)
         if seen.loaded:
-            _print_findings(_shown(seen.findings, keep), plain=plain)
-            _say(f"\n{_tally(seen.findings, seen)}")
-            _say(_subset_line(options, seen))
-    return 1 if seen.failed else 0
+            _print_look(options, seen, keep, plain)
+    return seen
 
 
 def _key(finding: Finding) -> tuple:
@@ -100,10 +107,12 @@ def report_change(before: list[Finding], after: list[Finding], plain: bool | Non
 def _stamps(house: Path) -> dict[Path, int]:
     from typehaus.server.watch import is_project_source_change
 
+    graded = {house / "engineering.toml"}  # the check reads it; the viewer does not
+
     out: dict[Path, int] = {}
     for path in house.rglob("*"):
         if (path.suffix in (".py", ".toml", ".json") and "__pycache__" not in path.parts
-                and is_project_source_change(house, path)):
+                and (path in graded or is_project_source_change(house, path))):
             with contextlib.suppress(OSError):
                 out[path] = path.stat().st_mtime_ns
     return out
@@ -111,15 +120,14 @@ def _stamps(house: Path) -> dict[Path, int]:
 
 def watch_about(options: Options, keep: frozenset[Result] | None, *,
                 plain: bool | None) -> None:
-    """Grade, then grade again after every saved change, until interrupted."""
+    """Grade, then grade again after every saved change, until interrupted. A change anywhere
+    in the house is reported, whichever element it names."""
     baseline = _baseline(options)
     stamps = _stamps(options.house)
     last = look(options, options.about, baseline)
     _header(options, last, plain)
     if last.loaded:
-        _print_findings(_shown(last.findings, keep), plain=plain)
-        _say(f"\n{_tally(last.findings, last)}")
-        _say(_subset_line(options, last))
+        _print_look(options, last, keep, plain)
     _say("watching for saved changes; Ctrl-C stops")
     findings, followed = _shown(last.findings, keep), last.tags
     with contextlib.suppress(KeyboardInterrupt):
@@ -141,6 +149,5 @@ def watch_about(options: Options, keep: frozenset[Result] | None, *,
             if not seen.loaded:
                 continue  # keep the last graded findings to compare the fix against
             report_change(findings, _shown(seen.findings, keep), plain)
-            _say(_tally(seen.findings, seen))
-            _say(_subset_line(options, seen))
+            _say(f"the whole house: {_tally(seen.findings)}. {seen.seconds:.1f} s")
             findings, followed, last = _shown(seen.findings, keep), seen.tags, seen

@@ -271,7 +271,7 @@ def _verdict(ctx: CheckContext, field: DeckField, track: Track, through: _Throug
             moves = moves_text(ctx, clear_by(
                 ctx, track, through.leg,
                 lambda t: (deck.tag, through.leg) not in field.faults(t.tag, t.path, t.z),
-                axes=(0, 1)), f"stand clear of {deck.tag}'s members", [track])
+                axes=(0, 1)), f"stand clear of {deck.tag}'s members", [track], axes=(0, 1))
         return _advisory(
             _CID,
             f"{tag} stands through {deck.tag} on {member.category} {member.child_key} at "

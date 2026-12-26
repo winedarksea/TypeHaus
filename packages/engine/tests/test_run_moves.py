@@ -130,3 +130,35 @@ def test_a_machine_moved_off_its_pipes_is_said_once_with_the_distance(starter_di
     assert found.result.value == "advisory" and '8" east' in found.message
     assert {"PR-B-CW-WH", "PR-B-HW-WH"} < set(found.element_tags)
     assert "x 144" in found.fix_hint
+
+
+def test_a_move_says_what_the_run_still_meets_and_makes_no_fitting(starter_dir):
+    """PR-A lies between two crossings: parting it from one drives it into the other, and a
+    crossing slid to PR-A's very end is a crossing still, not a tee."""
+    from typehaus.checks.registry import run_checks
+    from typehaus.checks.run import build_context_from_model
+    from typehaus.model.mep import PipeRun
+    from typehaus.resolve import resolve
+    from typehaus.source.loader import load_plan
+
+    def vent(tag, a, b, z):
+        return PipeRun(uid=f"pr-{tag[-1].lower() * 6}", tag=tag, system="vent", material="PVC",
+                       diameter=inch(1.5), path=(pt(*map(inch, a)), pt(*map(inch, b))),
+                       elevations=(inch(z), inch(z)))
+
+    plan = load_plan(starter_dir).plan
+    storey = plan.storeys[0].tag
+    model, findings = resolve(plan.with_elements(storey, [
+        *plan.elements[storey], vent("PR-A", (-600, 0), (-500, 0), 50),
+        vent("PR-B", (-580, -50), (-580, 50), 50.5), vent("PR-C", (-520, -50), (-520, 50), 49.5)]))
+    ctx = build_context_from_model(model, findings, starter_dir, None)
+    hints = {f.element_tags: f.fix_hint
+             for f in run_checks(ctx, only=["mep.run_interference"]).findings
+             if f.result.value == "fail"}
+    assert set(hints) == {("PR-A", "PR-B"), ("PR-A", "PR-C")}
+    for (_a, crossing), hint in hints.items():
+        other = {"PR-B": "PR-C", "PR-C": "PR-B"}[crossing]
+        for move in hint.split("To part them: ")[1].split(". Path points")[0].split("; or "):
+            assert " of PR-A " not in move or f"still meets {other}" in move \
+                or "clear of" in move and "1.375" not in move, hint
+        assert '17.25"' not in hint, hint
