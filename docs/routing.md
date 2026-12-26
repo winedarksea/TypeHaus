@@ -70,6 +70,7 @@ routing exit codes.
 | `--alternatives N` | Distinct lanes for a target; incompatible with trees |
 | `--orders N` | Try up to three campaign conflict orders; fewest refusals ranks first |
 | `--locked TAG` / `--rip-up N` | Preserve an authored run / bound campaign rip-up |
+| `--avoid TAG` / `--avoid "X0,Y0,X1,Y1[,Z0,Z1]"` | Keep off an element, or out of a box in feet; a box with heights needs `--run`, `--fixture` or `--unconnected` |
 | `--level STOREY` | Restrict the search's elevation band; distinct from target `--storey` |
 | `--hold-upstream N` | Keep N authored legs at the search origin: the first N of a drain or vent `--run`, the last N (fixture end) of a supply |
 | `--counterfactual` | Diagnose whether lifting one movable blocker opens a route |

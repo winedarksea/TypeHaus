@@ -5,6 +5,7 @@ Workflow and module map: docs/routing.md."""
 
 from __future__ import annotations
 
+import math
 from pathlib import Path
 from typing import TYPE_CHECKING, Any
 
@@ -12,6 +13,7 @@ import typer
 
 from typehaus.cli._shared import _resolve_house, load_model
 from typehaus.cli.route_endpoints_duct import _conduit_endpoints, _duct_endpoints
+from typehaus.routing.avoid import AvoidBox
 from typehaus.routing.drive.endpoints import Endpoints
 from typehaus.routing.drive.model_reads import branch_diameter_m, storey_datum, storey_of
 from typehaus.routing.drive.route_metadata import run_metadata as _run_metadata
@@ -38,6 +40,14 @@ def _load(house: Path | None) -> tuple[Path, Any]:
     return directory, model
 
 
+def _numbers(item: str) -> list[float] | None:
+    try:
+        values = [float(v) for v in item.split(",")]
+    except ValueError:
+        return None
+    return values if all(math.isfinite(v) for v in values) else None
+
+
 def _points(via: list[str]) -> list[tuple[float, float]]:
     out = []
     for item in via:
@@ -47,6 +57,24 @@ def _points(via: list[str]) -> list[tuple[float, float]]:
             raise typer.BadParameter(f'--via wants "X,Y" in feet, got {item!r}') from exc
         out.append((x * 0.3048, y * 0.3048))
     return out
+
+
+def _avoids(avoid: list[str]) -> frozenset[Any]:
+    """``--avoid``: element tags as they are, a row of numbers as a box in metres."""
+    out: set[Any] = set()
+    for item in avoid:
+        feet = _numbers(item)
+        if feet is None:
+            out.add(item)
+            continue
+        if len(feet) not in (4, 6):
+            raise typer.BadParameter('--avoid wants an element tag, or a box "X0,Y0,X1,Y1" '
+                                     f'or "X0,Y0,X1,Y1,Z0,Z1" in feet, got {item!r}')
+        x0, y0, x1, y1, *z = (v * 0.3048 for v in feet)
+        low, high = sorted(z) if z else (None, None)
+        out.add(AvoidBox(min(x0, x1), min(y0, y1), max(x0, x1), max(y0, y1), low, high,
+                         text=item.replace(" ", "")))
+    return frozenset(out)
 
 
 def _endpoints(model: ResolvedModel, target: str, mode: str,

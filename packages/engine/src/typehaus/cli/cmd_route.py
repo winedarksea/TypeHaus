@@ -14,8 +14,9 @@ import typer
 from typehaus.cli._shared import app, console
 from typehaus.cli.route_options import RouteOptions
 from typehaus.cli.route_propose import _LETTERS, _propose, _with_cleanouts  # noqa: F401
-from typehaus.cli.route_support import _load, _points
+from typehaus.cli.route_support import _avoids, _load, _points
 from typehaus.model.spatial import Fixture
+from typehaus.routing.avoid import boxes
 from typehaus.routing.drive.model_reads import storey_band, unusable_avoids
 from typehaus.routing.drive.route_duct_search import search_for as _search_for
 from typehaus.routing.drive.route_tree import _propose_tree
@@ -111,7 +112,10 @@ def route(
     level: str | None = typer.Option(
         None, "--level", help="Restrict the search to one storey's z band."),
     avoid: list[str] = typer.Option(
-        [], "--avoid", help="Treat these element tags as hard obstacles."),
+        [], "--avoid", help='Keep off an element, by tag, or out of a box "X0,Y0,X1,Y1" or '
+                            '"X0,Y0,X1,Y1,Z0,Z1" (feet; Z as the run\'s own elevations are '
+                            "authored, so only with --run, --fixture or --unconnected). "
+                            "Repeatable."),
     via: list[str] = typer.Option(
         [], "--via", help='Force the route through "X,Y" (feet), repeatable.'),
     alternatives: int = typer.Option(
@@ -158,14 +162,20 @@ def route(
     if summary and (not as_json or out_dir is None or space_of or sweep > 0):
         raise typer.BadParameter("--summary requires --json --out DIR and a proposal mode; "
                                  "it cannot be used with --space or --sweep")
-    directory, model = _load(house)
-    validate_output_directory(out_dir, directory)
+    avoids = _avoids(avoid)
     selectors = [bool(run), bool(fixture), bool(tree), unconnected, whole_house,
                  bool(space_of), scorecard, bool(manifold), bool(group)]
     if sum(selectors) != 1:
         console.print("[red]choose exactly one of --run, --fixture, --tree, --unconnected, "
                       "--house, --manifold, --group, --space, --scorecard[/red]")
         raise typer.Exit(2)
+    if any(box.z0 is not None for box in boxes(avoids)) and (
+            sweep > 0 or not (run or fixture or unconnected)):
+        console.print("[red]--avoid: a box states elevations from its run's own storey; "
+                      "without --run, --fixture or --unconnected give it without them[/red]")
+        raise typer.Exit(2)
+    directory, model = _load(house)
+    validate_output_directory(out_dir, directory)
     for flag, given in (("--lift", lift), ("--topology", topology)):
         if given and not tree:
             console.print(f"[red]{flag} applies to a --tree; it needs --tree[/red]")
@@ -192,7 +202,7 @@ def route(
             console.print(f"[red]--level {level} is not a storey in this model[/red]")
             raise typer.Exit(2)
 
-    if avoid and (unusable := unusable_avoids(model, frozenset(avoid))):
+    if avoid and (unusable := unusable_avoids(model, avoids)):
         console.print(f"[red]--avoid {', '.join(unusable)}: no such element, or one with no "
                       "outline a route can be kept off[/red]")
         raise typer.Exit(2)
@@ -208,7 +218,7 @@ def route(
         from typehaus.cli.route_space import print_space_view
 
         raise typer.Exit(print_space_view(
-            model, space_of, margin_ft=margin_ft, band=band, avoid=frozenset(avoid),
+            model, space_of, margin_ft=margin_ft, band=band, avoid=avoids,
             cost=cost, as_json=as_json, svg_path=out_dir))
 
     clock: list[str] = [] if timing else None  # type: ignore[assignment]
@@ -219,7 +229,7 @@ def route(
             directory=directory, cost=cost, out_dir=out_dir, as_json=as_json,
             summary=summary, explain=explain, details=collect_details,
             evaluate=evaluate or as_json, margin_ft=margin_ft, level=level, band=band,
-            avoid=frozenset(avoid), via=tuple(_points(via)), slope=slope,
+            avoid=avoids, via=tuple(_points(via)), slope=slope,
             alternatives=alternatives, timing=clock)
 
     if group:
@@ -244,7 +254,7 @@ def route(
             model, directory=directory, only=only,
             trades=["supply"] if manifold else list(trades) or None, storey=storey,
             locked=frozenset(locked), margin_ft=margin_ft, band=band,
-            avoid=frozenset(avoid), cost=cost, slope=slope, alternatives=alternatives,
+            avoid=avoids, cost=cost, slope=slope, alternatives=alternatives,
             rip_up_budget=rip_up_budget, out_dir=out_dir, as_json=as_json,
             explain=explain, evaluate=evaluate or as_json, orders=orders, summary=summary)
         raise typer.Exit(code)
@@ -267,7 +277,7 @@ def route(
         from typehaus.cli.route_diagnose import run_sweep
 
         run_sweep(model, fixture, margin_ft=margin_ft, band=band,
-                  avoid=frozenset(avoid), cost=cost, slope=slope, reach_in=sweep,
+                  avoid=avoids, cost=cost, slope=slope, reach_in=sweep,
                   search_for=_search_for)
         return
 
@@ -284,14 +294,14 @@ def route(
         else:
             proposals, problems, route_notices, refusals = _propose_tree(
                 model, tree, slope=slope, margin_ft=margin_ft, level=level,
-                avoid=frozenset(avoid), via=_points(via), explain=collect_details,
+                avoid=avoids, via=_points(via), explain=collect_details,
                 cost=cost, timing=clock)
     else:
         proposals, problems, route_notices, refusals = _propose(
             model, targets, mode=("run" if run else "fixture" if fixture
                                   else "unconnected"),
             slope=slope, margin_ft=margin_ft, band=band,
-            avoid=frozenset(avoid), via=_points(via), explain=collect_details, cost=cost,
+            avoid=avoids, via=_points(via), explain=collect_details, cost=cost,
             alternatives=alternatives, timing=clock,
             counterfactual=counterfactual, hold=hold_upstream)
 

@@ -7,7 +7,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 from pathlib import Path
-from typing import TYPE_CHECKING, NoReturn
+from typing import TYPE_CHECKING, Any, NoReturn
 
 import typer
 
@@ -32,7 +32,7 @@ class RouteOptions:
     margin_ft: float
     level: str | None  #: --level name
     band: tuple[float, float] | None  #: that storey's z band
-    avoid: frozenset[str]
+    avoid: frozenset[Any]  #: element tags and ``routing/avoid.AvoidBox``es
     via: tuple[tuple[float, float], ...]  #: --via points in metres
     slope: float | None  #: in/ft; None = code minimum
     alternatives: int

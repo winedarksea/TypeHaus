@@ -69,6 +69,8 @@ class Endpoints:
     weir_m: float | None = None
     #: ``--fixture``: bathroom-group drains the arm may end on as a 908.2 wet vent.
     wet_candidates: tuple[str, ...] = ()
+    #: ``--avoid``, for the lattices built inside a search (a fixture's vent).
+    avoid: frozenset[Any] = frozenset()
 
     @property
     def weir(self) -> float:

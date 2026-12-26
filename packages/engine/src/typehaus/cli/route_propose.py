@@ -5,12 +5,13 @@ reach it through there too."""
 
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from typing import TYPE_CHECKING, Any
 
 from typehaus.cli.route_support import _endpoints
 from typehaus.routing.diagnostics import Refusal
 from typehaus.routing.drive.lattice_nodes import line_nodes, nearest_node, root_nodes
+from typehaus.routing.drive.model_reads import storey_datum
 from typehaus.routing.drive.route_duct_search import search_for as _search_for
 from typehaus.routing.drive.route_duct_search import z_radius_m
 from typehaus.routing.drive.route_fixture_wet import wet_terminals
@@ -77,7 +78,7 @@ def _holes(model: ResolvedModel, ends: Any, target: str, lifted: frozenset[str],
 
 def _propose(model: ResolvedModel, targets: list[str], *, mode: str,
              slope: float | None, margin_ft: float, band: tuple[float, float] | None,
-             avoid: frozenset[str], via: list[tuple[float, float]], explain: bool,
+             avoid: frozenset[Any], via: list[tuple[float, float]], explain: bool,
              cost: RouteCost, alternatives: int = 1, timing: list[str] | None = None,
              counterfactual: bool = False, extra_prisms: list | None = None,
              hold: int = 0, racks: list | None = None, lifted: frozenset[str] = frozenset(),
@@ -91,6 +92,7 @@ def _propose(model: ResolvedModel, targets: list[str], *, mode: str,
     ``root_lines`` a re-laid feeder's new line by tag, which a supply tees onto instead;
     ``laid`` (``holes.laid_lines``) the campaign's runs whose holes a crossing keeps clear of.
     Every target refusal is reported; it never becomes an approximate route."""
+    from typehaus.routing import avoid as avoid_boxes
     from typehaus.routing.alternatives import alternative_routes
     from typehaus.routing.graph import build_graph
     from typehaus.routing.space import RoutingSpaceTooLarge, build_space
@@ -125,6 +127,9 @@ def _propose(model: ResolvedModel, targets: list[str], *, mode: str,
                 notices.append(f"{target}: already vented ({vented}); no vent to search")
         if explain:
             notices.extend(ends.advice)
+        here = avoid_boxes.placed(
+            avoid, 0.0 if ends.kind == "conduit" else storey_datum(model, ends.storey))
+        ends = replace(ends, avoid=here)
         terminals = [ends.origin, ends.root, *[(p[0], p[1], ends.root[2]) for p in via]]
         # Seed the lattice along the whole parent line where the tie may land anywhere on
         # it: a goal on a line the graph never built is worth nothing, which is the failure
@@ -148,7 +153,7 @@ def _propose(model: ResolvedModel, targets: list[str], *, mode: str,
             try:
                 with clock.stage("build-space"):
                     space = build_space(model, radius_m=ends.radius_m, terminals=terminals,
-                                        margin_ft=margin_ft, avoid=avoid,
+                                        margin_ft=margin_ft, avoid=here,
                                         touch=ends.touch | lifted, z_band=space_band,
                                         cost=cost.for_run(ends.kind, ends.system),
                                         cavity_radius_m=ends.cavity_radius_m or None,
@@ -237,6 +242,9 @@ def _propose(model: ResolvedModel, targets: list[str], *, mode: str,
                     f"{target}: a terminal stands inside {', '.join(graph.blocked_terminals)} "
                     "— routed anyway, because a route must reach where it is told, but the "
                     "tie itself is a detail somebody has to draw")
+            notices.extend(f"{target}: {box.tag} lies outside the space searched, so it "
+                           "changes nothing" for box in avoid_boxes.boxes(here)
+                           if not box.meets(space.bbox))
             search, report = _search_for(model, graph, ends, slope)
             with clock.stage("search"):
                 if alternatives > 1:
@@ -260,7 +268,7 @@ def _propose(model: ResolvedModel, targets: list[str], *, mode: str,
                     from typehaus.cli.route_diagnose import counterfactual_lines
                     notices.extend(counterfactual_lines(
                         model, ends, refused, margin_ft=margin_ft, band=band,
-                        avoid=avoid, cost=cost, via=via, slope=slope,
+                        avoid=here, cost=cost, via=via, slope=slope,
                         search_for=_search_for))
                 continue
             if alternatives > 1 and len(found_all) < alternatives:
@@ -297,8 +305,6 @@ def _propose(model: ResolvedModel, targets: list[str], *, mode: str,
 
 def _with_cleanouts(model, space, made):
     """Phase 5: the drain's UPC 707.4 cleanouts, their access panels priced into its cost."""
-    from dataclasses import replace
-
     from typehaus.routing.drive.route_cleanouts import place_cleanouts
 
     cleanouts, cost, notes = place_cleanouts(model, space, made)

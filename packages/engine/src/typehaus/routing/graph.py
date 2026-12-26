@@ -248,16 +248,16 @@ def candidate_lines_at(space: RoutingSpace,
                 prism.z1_m < reach[0] or prism.z0_m > reach[1])):
             continue
         px0, py0, px1, py1 = prism.footprint.bounds
-        xs.extend((px0, px1))
-        ys.extend((py0, py1))
+        xs.extend((px0 - prism.lane_m, px1 + prism.lane_m))
+        ys.extend((py0 - prism.lane_m, py1 + prism.lane_m))
     for prism in space.hard:
         if prism.footprint.is_empty or prism.kind in _NO_TURN:
             continue  # never turned at
         if prism.z1_m < reach[0] or prism.z0_m > reach[1]:
             continue
         px0, py0, px1, py1 = prism.footprint.bounds
-        xs.extend((px0, px1))
-        ys.extend((py0, py1))
+        xs.extend((px0 - prism.lane_m, px1 + prism.lane_m))
+        ys.extend((py0 - prism.lane_m, py1 + prism.lane_m))
 
     xs = _unique(v for v in xs if minx - _LINE_TOL_M <= v <= maxx + _LINE_TOL_M)
     ys = _unique(v for v in ys if miny - _LINE_TOL_M <= v <= maxy + _LINE_TOL_M)
