@@ -204,6 +204,10 @@ class LedgerAnchorDimensions:
     diameter_in: float = 0.5
     length_in: float = 6.0
     head_across_flats_in: float = 0.75
+    #: Hole past the tip; the maker's instruction quoted in ``library/hardware/specialty``.
+    hole_overdrill_in: float = 0.5
 
 
 LEDGER_ANCHOR = LedgerAnchorDimensions()
+#: Anchors drilled into cured concrete, by model.
+SCREW_ANCHORS = {"THD50600H6SS": LEDGER_ANCHOR, "THD50600H4SS": LEDGER_ANCHOR}

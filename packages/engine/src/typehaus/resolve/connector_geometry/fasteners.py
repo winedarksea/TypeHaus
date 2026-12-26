@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import math
 
-from typehaus.hardware.connector_dimensions import LEDGER_ANCHOR
+from typehaus.hardware.connector_dimensions import SCREW_ANCHORS
 from typehaus.resolve.connector_geometry.mesh import combine_meshes, plate_mesh
 from typehaus.resolve.geometry_ir import GMesh, Vec3
 
@@ -15,9 +15,9 @@ SHAFT_SEGMENTS = 12
 
 def fastener_mesh(part: str) -> GMesh | None:
     """Head bearing face at y=0, shaft into -y, with published length below the head."""
-    if part.strip().upper() not in ("THD50600H6SS", "THD50600H4SS"):
+    dimensions = SCREW_ANCHORS.get(part.strip().upper())
+    if dimensions is None:
         return None
-    dimensions = LEDGER_ANCHOR
 
     def ring(radius: float, count: int) -> tuple[Vec3, ...]:
         return tuple((radius * math.cos(2 * math.pi * i / count), 0.0,

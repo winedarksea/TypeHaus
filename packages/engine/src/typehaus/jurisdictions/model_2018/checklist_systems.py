@@ -164,7 +164,7 @@ SYSTEMS_ITEMS: tuple[PermitItemSpec, ...] = (
     # A deck hung off a wall: the ledger, its anchors and the wall face. On concrete the
     # anchor spacing is the anchor maker's, so the verdict there is UNKNOWN until read.
     PermitItemSpec("Deck ledgers and their attachment",
-                   ("structural.deck_ledger",),
+                   ("structural.deck_ledger", "structural.anchor_hole_clear_of_bars"),
                    ("IRC R507.9", "AWC DCA6 ledger attachment")),
     PermitItemSpec("Deck and porch posts and their footings",
                    ("structural.deck_post_size", "structural.deck_footing_size"),
