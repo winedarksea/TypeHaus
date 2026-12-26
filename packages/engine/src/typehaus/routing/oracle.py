@@ -78,6 +78,8 @@ ORACLES: dict[str, tuple[Oracle, ...]] = {
                     test="tests/test_routing_supply.py"),),
     "members": (Oracle(note="framing_bore_limits.md", section="§10",
                        test="tests/test_routing_members.py"),),
+    "risers": (Oracle(note="framing_bore_limits.md", section="§10",
+                      test="tests/test_routing_members.py"),),
     "holes": (Oracle(note="framing_bore_limits.md", section="§10, §11, §14",
                      test="tests/test_routing_hole_spacing.py"),),
     "floor_bars": (Oracle(note="framing_bore_limits.md", section="§15",
@@ -183,12 +185,18 @@ NOT_A_CALCULATION = frozenset({
     # ``drive``'s readings: records, tag lookups and node sets, no arithmetic to work by hand.
     "drive/__init__", "drive/endpoints", "drive/lattice_nodes", "drive/model_reads",
     "drive/replaced", "drive/route_metadata", "drive/route_miss",
+    "drive/route_drawn",  # the authored line, put to the search its rival came from
+    "drive/route_joined",  # ``mep_soffit.duct_joint_index``'s joint, cut out of a prism
+    "drive/route_duct_ties",  # ``terminal_joints``' boots and that joint, as points to pass
+    "drive/route_open_air",  # ``resolve/riser_cover``'s zones as prisms
     "drive/route_supply_roots",  # the feeder ``resolve/mep_tie_ins`` derives, as goal lines
     "drive/route_fixture_inlet",  # ``route_ports``' stub at a shower inlet
     "drive/route_fixture_wet",  # joins graded by ``resolve/mep_wet_tie``, the check's own walk
     "drive/route_takeoff_table",  # a refusal's printed rows, off the search's own numbers
     "drive/route_proposal",  # assembles a proposal from the modules above
     "drive/route_tree_group",  # the loop over ``tree``, ``tree_ripup`` and the gravity search
+    "drive/drain_line",  # points along a drawn drain at its own resolved invert: ``gravity``'s fall
+    "grow",  # what no run reaches yet, and which drawn run may feed it: a selection
     "drive/route_tree_ledger",  # laid lines kept so a trial can be rolled back
     "drive/route_cleanouts",  # ``resolve/cleanout_rules``' requirements, stationed and priced
     "drive/route_ways",  # which nodes stand for a ``--via`` point, and why one is out of reach

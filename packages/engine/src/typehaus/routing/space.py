@@ -72,6 +72,9 @@ class RoutingSpace:
     z_band: tuple[float, float] | None = None
     #: ``run`` tags that block a terminal bay (``terminal_block``); the CLI's ducts.
     blocking_runs: frozenset[str] = frozenset()
+    #: Whether an end standing in another run is pardoned at its own level only, not up its
+    #: column (``terminal_block.strict_block``).
+    runs_solid: bool = False
     #: Plan indices over ``hard`` and ``soft``, built lazily on first query. A lattice asks
     #: "what is here" once per node and twice per edge, so a linear scan over a hundred
     #: prisms is the whole cost of building a graph. Measured on the catlin suite-bath

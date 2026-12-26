@@ -32,6 +32,8 @@ from typehaus.quantities import M_PER_IN
 from typehaus.routing.floor_bars import bore_ok
 from typehaus.routing.holes import ijoist_bores_ok, web_refused
 from typehaus.routing.member_lines import _BUCKET_M, _Floor, _floor, _Wall, _wall
+from typehaus.routing.risers import riser_on_member as _riser_on_member
+from typehaus.routing.risers import wall_cuts
 
 if TYPE_CHECKING:  # pragma: no cover - typing only
     from typehaus.resolve.model import ResolvedModel
@@ -45,6 +47,8 @@ class Penetrations:
     riser_cover: Any = None
     #: Blocked bearing-line bays (``routing/bearing_bays``); None grades none.
     bays: Any = None
+    #: Half the short side of a duct laid flat in a stud bay (``risers.stack_half_m``).
+    stack_m: float | None = None
     #: A flat duct's half-height where it is not ``radius_m``.
     z_radius_m: float | None = None
 
@@ -98,27 +102,17 @@ class Penetrations:
         r, zr = self.radius_m, self.z_r
         if axis == "z":
             low, high = sorted((a[2], b[2]))
-            cav = self.cavity_radius_m
-            for wall in self._walls_at("x", a[1]) + self._walls_at("y", a[0]):
-                along = a[0] if wall.axis == "x" else a[1]
-                across = a[1] if wall.axis == "x" else a[0]
-                if not (wall.along[0] <= along <= wall.along[1]
-                        and wall.perp[0] - cav < across < wall.perp[1] + cav):
-                    continue
-                if high > wall.z0 and low < wall.z1 and not (
-                        wall.perp[0] + cav - 1e-6 <= across <= wall.perp[1] - cav + 1e-6):
-                    # Proud of the stud plane, or a hub the cavity cannot hold (a 3" stack in
-                    # a 2x4): every stud and plate along it notched (``mep.run_through_stud``).
-                    return None
-                for z0, z1, _profile, width in wall.plates:
-                    if high > z0 + 1e-6 and low < z1 - 1e-6:
-                        kind = "plate_tie" if 2 * r > 0.5 * width else "plate"
-                        out[kind] = out.get(kind, 0) + 1
+            stood = wall_cuts(self._walls_at("x", a[1]) + self._walls_at("y", a[0]), a[0],
+                              a[1], low, high, r, self.cavity_radius_m, self.stack_m)
+            if stood is None:
+                return None  # proud of a stud plane, or a hub or stack its cavity cannot hold
+            out, halves = stood
             for floor in self.floors:
                 if floor.misses(low, high):
                     continue
-                if _riser_on_member(floor, a, low, high, r) or (
-                        floor.bars is not None and floor.bars.riser_on(a[0], a[1], low, high, r)):
+                if _riser_on_member(floor, a, low, high, halves) or (
+                        floor.bars is not None and floor.bars.riser_on(
+                            a[0], a[1], low, high, min(halves))):
                     return None  # through a joist or chord: not a hole, the member's removal
             if self.riser_cover is not None and self.riser_cover.exposed(a[0], a[1], low,
                                                                          high, r):
@@ -315,27 +309,6 @@ def _solid_bore_ok(floor: _Floor, diameter_m: float) -> bool:
     from typehaus.resolve.mep_bores import joist_bore
 
     return joist_bore(floor.profile, diameter_m / M_PER_IN).ok is True
-
-
-def _riser_on_member(floor: _Floor, p: tuple[float, float, float], low: float, high: float,
-                     r: float) -> bool:
-    """Whether a vertical at ``p`` from ``low`` to ``high`` passes through a member line."""
-    for x0, y0, x1, y1, z0, z1 in floor.blocks:
-        if (x0 - r < p[0] < x1 + r and y0 - r < p[1] < y1 + r
-                and high > z0 + 1e-6 and low < z1 - 1e-6):
-            return True
-    across = p[1] if floor.across == "y" else p[0]
-    along = p[0] if floor.across == "y" else p[1]
-    widths = floor.half_widths
-    reach = max(widths, default=0.0) + r
-    for i in range(bisect_left(floor.stations, across - reach),
-                   bisect_right(floor.stations, across + reach)):
-        at, start, end, z0, z1 = floor.joists[i]
-        hw = widths[i] if i < len(widths) else 0.0
-        if (abs(across - at) < hw + r - 1e-6 and start - 1e-6 <= along <= end + 1e-6
-                and high > z0 + 1e-6 and low < z1 - 1e-6):
-            return True
-    return False
 
 
 def _hits_a_stud(wall: _Wall, station: float, z: float, radius: float) -> bool:

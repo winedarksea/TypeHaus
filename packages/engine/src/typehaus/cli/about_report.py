@@ -29,7 +29,8 @@ def _print_look(options: Options, seen: Look, keep: frozenset[Result] | None,
     if bad:
         _say(f"-- elsewhere in the house ({len(bad)})")
         _print_findings(bad, plain=plain)
-    _say(f"\nabout {', '.join(seen.tags) or 'nothing named'}: {_tally(seen.near)}")
+    named = ", ".join((*seen.tags, *seen.removed)) or "nothing named"
+    _say(f"\nabout {named}: {_tally(seen.near)}")
     _say(f"elsewhere: {_tally(away)}; only what fails there is listed "
          f"(haus check {options.house} lists the rest). {seen.seconds:.1f} s")
 

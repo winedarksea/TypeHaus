@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import math
 from typing import TYPE_CHECKING, Any
 
 from typehaus.routing.drive.endpoints import Endpoints
@@ -17,6 +18,7 @@ def one_proposal(model: ResolvedModel, ends: Endpoints, found: Any, target: str,
                  suffix: str, slope: float | None, explain: bool,
                  problems: list[str], *, space: Any = None) -> RouteProposal | None:
     """One found route, given its elevations and its concealment, or None with a reason."""
+    from typehaus.routing.drive.drain_line import arrival_m
     from typehaus.routing.gravity import HeadBudget, minimum_slope
     from typehaus.routing.proposal import RouteProposal, bay_note, concealment
     from typehaus.routing.trades import conduit as conduit_trade
@@ -41,8 +43,9 @@ def one_proposal(model: ResolvedModel, ends: Endpoints, found: Any, target: str,
     # vent merge is about: PR-S-BATH1-VENT's origin sits 0.9" from PR-S-SUITEBATH-VENT's
     # north leg. But "paste this" is the wrong thing to say about it, and printing a 1-tuple
     # of points emits dialect that will not even parse. So it is reported, never proposed.
-    # A supply end under its host is a plumb tee stub (a lav 5" below a branch), not that finding.
-    plumb = ends.tie_is_the_goal and len({round(z, 3) for _x, _y, z in points}) > 1
+    # A plumb run (a stack duct, a lav's stub 5" below its branch) is a run, not that finding.
+    plumb = (not ends.falls and len({round(z, 3) for _x, _y, z in points}) > 1
+             and (ends.tie_is_the_goal or not _on_the_root(ends)))
     if len({(round(x, 6), round(y, 6)) for x, y, _z in points}) < 2 and not plumb:
         problems.append(
             f"{target + suffix}: its origin already stands on what it is being routed to, "
@@ -67,13 +70,19 @@ def one_proposal(model: ResolvedModel, ends: Endpoints, found: Any, target: str,
         def fall(plan: list) -> tuple[list, str] | None:
             developed_ft = sum(((b[0] - a[0]) ** 2 + (b[1] - a[1]) ** 2) ** 0.5
                                for a, b in zip(plan, plan[1:], strict=False)) / 0.3048
-            wet = getattr(found, "wet", None)
+            wet, start_m = getattr(found, "wet", None), getattr(found, "start_m", None)
+            takeoff = getattr(found, "takeoff_xy", None)
+            fall_m = grade * developed_ft * 0.0254
+            # An arm vented where it ties enters a plumb pipe's side at its own height.
+            head_m = (ends.weir if takeoff is not None
+                      and math.dist(takeoff, plan[-1][:2]) < 1e-4 else start_m)
             budget = HeadBudget(ceiling_m=ends.weir,
-                                required_m=ends.root[2] if wet is None else wet.join[2],
+                                required_m=(wet.join[2] if wet is not None else
+                                            arrival_m(ends, plan[-1], head_m, fall_m)),
                                 developed_ft=developed_ft, diameter_m=ends.diameter_m)
             return _fall(plan, ends.origin, budget, grade, target + suffix, problems,
-                         start_m=getattr(found, "start_m", None),
-                         takeoff_xy=getattr(found, "takeoff_xy", None))
+                         start_m=start_m,
+                         takeoff_xy=takeoff)
 
         fallen, compacted = None, _compacted(model, space, points, ends.via)
         if compacted is not None:
@@ -94,12 +103,17 @@ def one_proposal(model: ResolvedModel, ends: Endpoints, found: Any, target: str,
 
     routing, floor_ref, soffit_ref = (None, None, None)
     if ends.kind == "duct":
-        routing, floor_ref, soffit_ref = concealment(model, found.corridor_tags)
+        routing, floor_ref, soffit_ref = concealment(
+            model, found.corridor_tags, points, ends.depth_m or ends.diameter_m)
         note = bay_note(model, found.corridor_tags, ends.radius_m)
         if note:
             notes.append(note)
     if ends.kind == "pipe":
+        from typehaus.routing.risers import hub_notes
         from typehaus.routing.trades.pipe import coupling_disclosure
+
+        if space is not None and space.members is not None:
+            notes.extend(hub_notes(space.members, points))
 
         couplings = coupling_disclosure(line(points),ends.echo.get("material"))
         if couplings:
@@ -167,3 +181,14 @@ def _diagonals_clear(model: Any, space: Any, points: list) -> bool:
     return all(segment_clear(space, model, a, b)
                for a, b in zip(points, points[1:], strict=False)
                if abs(b[0] - a[0]) > 1e-6 and abs(b[1] - a[1]) > 1e-6)
+
+
+def _on_the_root(ends: Endpoints) -> bool:
+    """Whether the origin is already joined to the line it ties to: within a fitting of it."""
+    from typehaus.planmath import nearest_on_segment
+    from typehaus.resolve.mep_envelopes import joint_tolerance_m
+
+    near = joint_tolerance_m() * 2.0 ** 0.5
+    return any(nearest_on_segment(ends.origin, a, b)[0] <= near
+               for path in ends.root_paths for a, b in zip(path, path[1:], strict=False)
+               if len(a) > 2 and len(b) > 2)

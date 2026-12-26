@@ -53,6 +53,8 @@ def routing_cli(monkeypatch, tmp_path):
         return state.evaluations
 
     monkeypatch.setattr(cmd_route, "_load", lambda _house: (state.directory, model))
+    monkeypatch.setattr(cmd_route, "start_lines", lambda *_args: [])  # reads a whole model
+    monkeypatch.setattr("typehaus.cli.route_start.nothing_to_lay_again", lambda *_args: [])
     monkeypatch.setattr(cmd_route, "_route_cost", lambda _directory: RouteCost())
     monkeypatch.setattr(cmd_route, "_propose", propose)
     monkeypatch.setattr(cmd_route, "_propose_tree", propose)

@@ -278,8 +278,10 @@ def _on_leg(p: tuple, a: tuple, b: tuple) -> bool:
     return math.dist(p, [a[i] + t * d[i] for i in range(3)]) < _TOL_M
 
 
-def _on_drain(drain: list, at: tuple) -> tuple | None:
-    """The drain's graded centreline under ``at`` — the take-off's tee, mid-leg or not."""
+def _on_drain(drain: list, at: tuple, weir_m: float) -> tuple | None:
+    """The drain's graded centreline under ``at`` — the take-off's tee, mid-leg or not; where
+    a drop gives the point two heights, the top one: a vent below the drop makes an S-trap."""
+    found = [p[2] for p in drain if math.dist(at[:2], p[:2]) < 1e-3]
     for a, b in zip(drain, drain[1:], strict=False):
         span = math.dist(a[:2], b[:2])
         if span < 1e-9:
@@ -287,8 +289,9 @@ def _on_drain(drain: list, at: tuple) -> tuple | None:
         t = ((at[0] - a[0]) * (b[0] - a[0]) + (at[1] - a[1]) * (b[1] - a[1])) / span ** 2
         if -1e-6 <= t <= 1 + 1e-6 and math.dist(
                 at[:2], (a[0] + t * (b[0] - a[0]), a[1] + t * (b[1] - a[1]))) < 1e-3:
-            return (at[0], at[1], a[2] + t * (b[2] - a[2]))
-    return None
+            found.append(a[2] + t * (b[2] - a[2]))
+    top = max((z for z in found if z <= weir_m + 1e-6), default=None)
+    return None if top is None else (at[0], at[1], top)
 
 
 def vent_proposal(found: Any, drain: Any, ends: Any, target: str, suffix: str) -> Any:
@@ -305,7 +308,7 @@ def vent_proposal(found: Any, drain: Any, ends: Any, target: str, suffix: str) -
     if nodes is None:
         return None
     points = [(n.x, n.y, n.z) for n in (context.graph.nodes[i] for i in nodes)]
-    tee = _on_drain(drain.points, points[0])
+    tee = _on_drain(drain.points, points[0], ends.weir)
     if tee is not None:
         # Leave the arm at its graded centreline (905.2): the lattice node may sit off it.
         points = [tee, *(p for p in points if math.dist(p[:2], tee[:2]) > 1e-6

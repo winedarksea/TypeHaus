@@ -47,7 +47,10 @@ def _fall(points: list[Point3], origin: Point3, budget: Any, grade: float,
         budget = replace(budget, ceiling_m=arm[-1][2], developed_ft=plan_ft(rest))
         start_m = None if start_m is None else start_m - grade * arm_ft * 0.0254
     if len(rest) < 2:  # the arm ends on its tie: a wet-vent join (§14)
-        fallen, over = [(*rest[0][:2], budget.required_m)], ""
+        end = budget.required_m
+        if abs(end - arm[-1][2]) < 1e-9:  # it enters a plumb pipe where the grid leaves it
+            end = _arm_on_grid(arm, grade)[-1][2]
+        fallen, over = [(*rest[0][:2], end)], ""
     else:
         fallen, over = _profile(rest, budget, grade, target, problems, start_m)
     if fallen is None:
