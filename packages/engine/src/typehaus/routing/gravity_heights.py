@@ -283,8 +283,16 @@ class Heights:
             (max(x, p), min(y, q)) for x, y in bands for p, q in need) if q >= p]
         return max(min(off, default=said[0] * M_PER_IN), 0.0) / M_PER_IN, said[1]
 
-    def shut(self, starts: Iterable[int]) -> list[str]:
-        """What closes in the starts' own region where the plan holds no lane out of it."""
+    def head_short(self) -> float:
+        """Inches of head missing to the easiest tie, were the way there straight."""
+        return min((z - self.ceiling + self.per_m * min(
+            abs(self.graph.nodes[n].x - x) + abs(self.graph.nodes[n].y - y)
+            for x, y in self.starts) for n, z in self.problem.required_m.items()),
+            default=0.0) / M_PER_IN
+
+    def shut(self, starts: Iterable[int]) -> tuple[list[str], bool]:
+        """What closes in the starts' own region, and whether a lane may lead out to a tie:
+        False only where every node in reach was read and none is one."""
         why: set[str] = set()
         seen, queue = set(starts), deque(starts)
         while queue and len(seen) < _NAMING:
@@ -300,7 +308,7 @@ class Heights:
                         queue.append(other)
                 elif (said := self.blocked_by(here, other, -_INF, _INF)) is not None:
                     why.add(said[1].removesuffix(" across the fall band"))
-        return sorted(why)
+        return sorted(why), bool(queue) or not seen.isdisjoint(self.problem.required_m)
 
     def blocked_by(self, a: int, b: int, low: float, high: float
                    ) -> tuple[float, str] | None:

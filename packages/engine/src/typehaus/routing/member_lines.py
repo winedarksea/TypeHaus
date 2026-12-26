@@ -30,6 +30,7 @@ class _Wall:
     stations: list[float] = field(default_factory=list)
     studs: list[tuple[float, float, float, float, str, float]] = field(default_factory=list)
     plates: list[tuple[float, float, str, float]] = field(default_factory=list)  # z0 z1 prof w
+    over: float = float("-inf")  #: top of a rake plate or truss block standing on the plates
 
 
 @dataclass
@@ -88,6 +89,8 @@ def _wall(wall: Any, bearing: bool) -> _Wall | None:
             centre = member.p0[1] if axis == "x" else member.p0[0]
             studs.append((at, centre, max(section.depth_m, section.width_m) / 2.0, top,
                           member.profile, member.z0_m))
+        elif member.category in ("raked_plate", "truss_block"):
+            out.over = max(out.over, top)
         elif member.category in _PLATE_CATEGORIES and member.p0 != member.p1:
             out.plates.append((member.z0_m, top, member.profile,
                                max(section.depth_m, section.width_m)))

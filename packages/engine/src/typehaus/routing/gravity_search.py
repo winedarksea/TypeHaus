@@ -8,41 +8,24 @@ afterwards would discover that the invert at its third bend was six inches insid
 chord. The refusal, when it came, named a head budget rather than the crossing that broke
 it, and a route that would have fitted one bay over was never offered.
 
-**The insight that makes it cheap.** The invert is a function of *developed length alone*,
-so a search state that already carries "how far have I come" carries everything the
-elevation needs. Put the developed length in the label and every constraint on the run's
-height becomes testable at relaxation time, where it can actually steer the search.
+**Every rule reads the height where the run stands.** From a node at height ``h`` a step at
+grade is legal for a fixed set of ``h``: member windows, banded prisms (§8a: passed over or
+under, so a label may split in two) and the ties are all read there. So the heights that still
+tie in are spread back from the ties once (``gravity_heights``, then ``gravity_corners`` with
+each corner's room), and a label carries the interval of them it may stand at. The start is not
+pinned to the ceiling: head spent early is head the next branch has not got.
 
-**What the label carries is a BAND, not a height.** The run does not have to start at the
-ceiling — ``gravity.profile_for`` deliberately builds the profile from the arrival *upward*,
-because head spent early is head unavailable to whatever ties in downstream — so the real
-question at a truss is not "does the ceiling-anchored profile fit" but "is there ANY legal
-start elevation that fits here and everywhere else". Every constraint is linear in the start
-elevation, so the set of legal starts is an interval, and a label carries it: a member window
-``[w0, w1]`` at developed ``d`` says ``start ∈ [w0 + r + slope·d, w1 − r + slope·d]``, and a
-tie at ``required`` says ``start ≥ required + slope·D``. Intersect as you go; empty is a
-refusal, and the number to report is how far the intersection missed by.
+**Dominance.** Labels at one ``(node, heading)`` are compared on cost, that interval and the
+straight behind them. Developed length does not count: what it spent is in the height.
+Intervals within 1/16" are one, which may set aside the only label to survive the 1/16" snap;
+where an arrival misses by no more than that, the search runs once more to 1/256".
 
-Anchoring at the ceiling instead reports a route infeasible because a pipe that nobody would
-build there does not fit — which is a true statement about the wrong run.
-
-**Label-setting, with a Pareto frontier per state.** A label is
-``(node, incoming axis, developed_ft, start band)`` with cost ``g``. At one ``(node, axis)``
-a label dominates another when its cost is no greater, its developed length is no greater
-**and** its band of legal starts is no narrower: cheaper is better, shorter is better and
-more room is better, and none of the three implies the others on a weighted lattice — a
-corridor discount buys length with money, and a detour round a truss buys head with length.
-So a state keeps a frontier rather than a single best, which is what the extra dimensions
-cost.
-
-**Why dominance is valid.** Every constraint tested here is monotone in the invert once the
-start ceiling is fixed: a longer route arrives lower, and lower is worse at a member window
-and worse at a goal. So a label that is both cheaper and shorter can never be beaten later.
-
-**The one non-monotone case.** A prism that spans only part of the run's band is NOT
-monotone — the run may pass over it or under it. ``gravity_band`` turns each into a
-forbidden interval of start elevations per edge, and a label whose band it splits becomes
-two, an "under" and an "over" (§8a).
+**No loops** (``gravity_lane``). A loop loses head, so a step that comes back on the run's own
+line is refused. The line behind is not part of dominance, so a label set aside for a cheaper
+one may have been the one free to go on. A route found with no step refused this way is the
+cheapest there is; past one it is a legal route that may not be, and a search that ends on none
+says it is no proof. The refusals ``gravity_heights`` and ``gravity_corners`` make stand: they
+allow loops, and still find nothing.
 
 **Rises never.** A vertical edge downward lowers the ceiling for the remainder of the route
 (a drop is free fall and takes no grade). A vertical edge upward is not relaxed at all.
@@ -63,6 +46,7 @@ from typehaus.routing.gravity_band import Constraints, Obstacles
 from typehaus.routing.gravity_corners import Corners, Heels
 from typehaus.routing.gravity_grid import grid_start
 from typehaus.routing.gravity_heights import Heights
+from typehaus.routing.gravity_lane import Lane
 from typehaus.routing.gravity_togo import NONE, ToGo, Turns, heading
 from typehaus.routing.grid import GRID_M
 from typehaus.routing.search import Route, price_route
@@ -223,6 +207,13 @@ def sloped_route(graph: Graph, space: RoutingSpace, start: int, goals: set[int],
             report.settle()
             return None
         found = search.run(problem.max_labels, corners)
+        if found is None and not search.spent and search.missed_m <= _SAME_M:
+            found = search.run(min(_FINE_ROUND, problem.max_labels), corners, _TOL_M)
+            search.spent = False
+    if found is None and search.lane.met and not search.spent:
+        report.notes.append(f"{search.lane.met:,} step(s) would have come back on the run's own "
+                            "line, and a lane set aside for one of those was not tried again: "
+                            "not a proof")
     if found is None and search.spent:
         report.notes.append(f"the search stopped after {problem.max_labels:,} labels "
                             "with no legal arrival: a budget, not a proof")
@@ -234,6 +225,8 @@ def sloped_route(graph: Graph, space: RoutingSpace, start: int, goals: set[int],
 _WHOLE = "Every lane and height in this space was tried; no budget ran out"
 #: Labels before the heights are spread over the whole space, corners and all.
 _LOOK_ROUND = 3000
+#: Labels for the closer look at heights the 1/16" reading set aside.
+_FINE_ROUND = 30_000
 #: Two labels' heights this close are one: the 1/16" grid the profile is snapped to
 #: (``gravity_grid``). ``Corners`` holds what this gives away: a label is only dropped for
 #: one that can itself still tie in.
@@ -251,13 +244,16 @@ class _Search:
         self.ties, self.seeds, self.report = ties, seeds, report
         self.nipple = problem.nipple_m - _TOL_M
         self.spent = False  #: the last run stopped on its budget
+        self.lane = Lane(graph, problem.diameter_m)
+        self.missed_m = float("inf")  #: least head an arrival missed by, the snap included
 
-    def run(self, budget: int, corners: Corners | None) -> Route | None:
+    def run(self, budget: int, corners: Corners | None, same: float = _SAME_M) -> Route | None:
         graph, problem, heights, report = self.graph, self.problem, self.heights, self.report
         price, nipple, goals = self.turns.price, self.nipple, frozenset(self.ties)
         to_go = ToGo(graph, self.space, heights, self.turns, goals, self.seeds)
         trail = trail_of(graph, self.space)
         self.labels = labels = []
+        self.lane = lane = Lane(graph, problem.diameter_m)
         gone = bytearray()  # by label: dominated since it was pushed
         # Per state, its labels as ``(cost, low, high, straight behind, label id)``.
         frontier: dict[tuple, list[tuple[float, float, float, float, int]]] = {}
@@ -274,11 +270,11 @@ class _Search:
             kept = frontier.setdefault(key, [])
             pruned = False
             for o_cost, o_low, o_high, o_straight, lid in kept:
-                if (o_cost <= cost + 1e-9 and o_low <= low + _SAME_M
-                        and o_high >= high - _SAME_M and o_straight >= straight - 1e-9):
+                if (o_cost <= cost + 1e-9 and o_low <= low + same
+                        and o_high >= high - same and o_straight >= straight - 1e-9):
                     return
-                if (cost <= o_cost + 1e-9 and low <= o_low + _SAME_M
-                        and high >= o_high - _SAME_M and straight >= o_straight - 1e-9):
+                if (cost <= o_cost + 1e-9 and low <= o_low + same
+                        and high >= o_high - same and straight >= o_straight - 1e-9):
                     gone[lid] = 1
                     pruned = True
             if pruned:
@@ -287,6 +283,10 @@ class _Search:
             kept.append((cost, low, high, straight, lid))
             labels.append(label)
             gone.append(0)
+            if before is None:
+                lane.start(self.seeds[node][2])
+            else:
+                lane.record(before, labels[before].node, into)
             if trail is not None:
                 trail.record(lid, before, node)
             heapq.heappush(open_heap, (cost + to_go(node, into, 0.0)[0], -cost, node, into, lid))
@@ -333,7 +333,8 @@ class _Search:
                 ways[index] = _ways(graph, heights, index)
             for other, way, weight, leg_m, plan_ft, drop, bands in ways[index]:
                 turn = price[into][way]
-                if turn is None or (trail is not None and trail.crosses(lid, other)):
+                if turn is None or (trail is not None and trail.crosses(lid, other)) \
+                        or lane.meets(lid, index, other, way):
                     continue
                 since = label.since_m + leg_m
                 span = (label.low_m, label.high_m)
@@ -389,6 +390,7 @@ class _Search:
         if blocker is not None:
             _note(report, f"{blocker} across the drop into the tie", 0.0)
         elif snapped > label.high_m + _TOL_M:
+            self.missed_m = min(self.missed_m, snapped - label.high_m)
             _note(report, f"the tie at node {index}", (snapped - label.high_m) / M_PER_IN)
         else:
             found.start_m = arrival + spent
@@ -416,15 +418,23 @@ def _prove(report: GravityRefusal, heights: Heights, seeds: dict) -> None:
     """No height the start may take reaches a tie: say so, and what stands between."""
     said = heights.stopper(seeds)
     count = f"{len(heights.tied):,} of {len(heights.graph.nodes):,} lattice nodes reach one"
-    if said is None:
-        stopped = heights.shut(seeds)
+    stopped, lane = heights.shut(seeds) if said is None else ([], True)
+    if not lane:
         report.notes.append(f"no plan lane to any tie: {count}, the start is not among them"
                             + (f"; stopped by {', '.join(stopped[:6])}" if stopped else ""))
         return
+    why = "" if said is None else f' where the two come closest ({count} from some height)'
+    if said is None and (head := heights.head_short()) > 0.0:
+        said = ("the head to any tie", head)  # by plan distance: no lane is shorter
+        why = " at the least"
+    elif said is None:
+        report.notes.append("no height at the start falls to any tie"
+                            + (f"; stopped by {', '.join(stopped[:6])}" if stopped else "")
+                            + f". {_WHOLE}")
+        return
     report.tightest = report.front = said
     report.notes.append(f'no height at the start falls to any tie: {said[0]}, short '
-                        f'{said[1]:.3f}" where the two come closest ({count} from some '
-                        f"height). {_WHOLE}")
+                        f'{said[1]:.3f}"{why}. {_WHOLE}')
 
 
 def _note(report: GravityRefusal, what: str, shortfall_in: float) -> None:

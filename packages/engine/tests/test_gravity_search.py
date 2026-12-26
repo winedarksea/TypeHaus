@@ -233,6 +233,46 @@ def test_a_height_a_hair_over_the_ceiling_does_not_hold_the_refusal_up() -> None
     assert "no plan lane to any tie" in report.notes[0]
 
 
+def test_a_run_that_could_only_lose_its_head_by_circling_is_refused() -> None:
+    """Six 24" steps in a row and a loop off the middle. Over a duct on the first (100" up),
+    under one on the fifth (97" down): four steps lose 2.0", the loop's four 2.0" more."""
+    cells = [(i, 0) for i in range(7)] + [(2, 1), (3, 1)]
+    graph, space = _world()
+    graph = Graph(nodes=[Node(index=k, x=i * STEP, y=j * STEP, z=0.0)
+                         for k, (i, j) in enumerate(cells)])
+    for a, (i, j) in enumerate(cells):
+        for b, (k, m) in enumerate(cells):
+            if abs(i - k) + abs(j - m) == 1:
+                graph.edges.setdefault(a, {}).setdefault("y" if i == k else "x", []).append(b)
+                graph.weights[(a, b)] = 24.0
+                graph.terms[(a, b)] = {"travel_in": 24.0}
+    problem = replace(_problem(), ceiling_m=120 * M_PER_IN, required_m={6: 80 * M_PER_IN})
+
+    def ducts(low_in: float):
+        spans = {(0, 1): (-1e3, low_in * M_PER_IN), (4, 5): (97 * M_PER_IN, 1e3)}
+        return lambda a, b: [(0.0, 1.0, *spans[k], "DU-X")
+                             for k in [(min(a, b), max(a, b))] if k in spans]
+
+    report = GravityRefusal()
+    assert sloped_route(graph, space, 0, {6}, problem, obstacles=ducts(100),
+                        refusal=report) is None
+    assert "not a proof" in report.notes[-1]
+    straight = sloped_route(graph, space, 0, {6}, problem, obstacles=ducts(98))
+    assert straight is not None and straight.nodes == list(range(7))
+
+
+@pytest.mark.parametrize(("tie_in", "short_in"), [(118.0, 3.0), (116.0, 1.0)])
+def test_a_head_shortfall_says_head_and_not_that_there_is_no_lane(tie_in, short_in) -> None:
+    """A to D is 6 ft, 1.5" of fall, under a 116.50" start: a tie at 118" is 3.0" short."""
+    graph, space = _world()
+    report = GravityRefusal()
+    problem = replace(_problem(), required_m={3: tie_in * M_PER_IN})
+    assert sloped_route(graph, space, 0, {3}, problem, refusal=report) is None
+    assert report.tightest[0] == "the head to any tie"
+    assert report.tightest[1] == pytest.approx(short_in, abs=0.01)
+    assert "no plan lane" not in report.sentence()
+
+
 def test_the_grid_allowance_covers_section_13s_three_legs() -> None:
     """§13: 5.1 + 3.3 + 2.0 ft at 1/4"/ft is 2.600" exact, 2.6875" on the grid."""
     from typehaus.routing.drive.route_fall import _on_grid

@@ -98,6 +98,8 @@ ORACLES: dict[str, tuple[Oracle, ...]] = {
     # §8's world with nipples, and the cheapest lane it must still pick.
     "gravity_corners": (Oracle(note="mep_drain_routing_basis.md", section="§8",
                                test="tests/test_gravity_search.py"),),
+    "gravity_lane": (Oracle(note="mep_drain_routing_basis.md", section="§13",
+                            test="tests/test_gravity_search.py"),),
     "gravity_togo": (Oracle(note="mep_drain_routing_basis.md", section="§8",
                             test="tests/test_gravity_search.py"),),
     "gravity_grid": (Oracle(note="mep_drain_routing_basis.md", section="§13",

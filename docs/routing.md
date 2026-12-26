@@ -206,6 +206,7 @@ exterior wall. Every rule has a hand-worked note (`routing/oracle.py`).
 | An obstacle's lattice lines run 0.1 mm outside its inflated edge, which itself is blocked | `obstacles.HardPrism.lane_m` | drain basis §4 |
 | Couplings per stock length are disclosed, not counted (no stock length on record) | `trades/pipe.coupling_disclosure` | — |
 | A falling run's arrival holds the 1/16" snap's head; a band that cannot reach any tie by plan distance is dropped | `gravity.grid_allowance`, `gravity_heights` | drain basis §13 |
+| A falling run never comes back on its own line, a node twice or within its own outside, in plan; past such a step the route found may not be the cheapest, and a search that ends on none says it is no proof | `routing/gravity_lane` | drain basis §13 |
 | A falling run over a bearing wall's top plate is clear of its studs: the wall's skin goes on to the deck, its framing does not | `members.wall_prisms` | `framing_bore_limits.md` §10 |
 | A falling run crosses rims and joists, never rides them, and never a blocking flange; foundation walls, exterior insulated cavities (at their own height) and the outside of the decks are hard; a tie is pardoned only its own run; the drop into a tie is tested | `gravity_band.rail_prisms`, `obstacles`, `gravity_band.terminal_pardons` | drain basis §13 |
 | A trunk's level legs stay inside the floor system's z gate; a riser only in a 24" hole at each end | `routing/supply_tree`, `cli/cmd_route_supply_tree` | `mep_supply_trunk_basis.md` §5 |
