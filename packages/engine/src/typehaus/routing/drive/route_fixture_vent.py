@@ -169,6 +169,7 @@ def _vent_context(model: Any, ends: Any, drain_graph: Any, cost: Any, candidates
         space = build_space(model, radius_m=pipe_trade.radius_m(vent_d), terminals=terminals,
                             cost=cost.for_run("pipe", "vent"), margin_ft=_VENT_MARGIN_FT,
                             touch=frozenset({*(t for t, *_ in legs), *ends.touch}),
+                            avoid=ends.avoid,
                             cavity_radius_m=pipe_trade.cavity_radius_m(vent_d, "vent"))
         _close_finished_rooms(model, space)
         # A terminal in a closed room would be kept, and its edges excused from the room.

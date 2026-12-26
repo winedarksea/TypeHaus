@@ -418,6 +418,7 @@ def _search(model: ResolvedModel, ends: Any, target: str, wet: tuple[str, ...],
     from typehaus.routing.gravity_band import prepare_falling
     from typehaus.routing.space import RoutingSpaceTooLarge, build_space
 
+    ends = replace(ends, avoid=opts.avoid)
     terminals = [ends.origin, ends.root, *wet_terminals(model, ends)]
     try:
         space = build_space(model, radius_m=ends.radius_m, terminals=terminals,

@@ -86,6 +86,27 @@ def test_json_keeps_warning_timing_and_evaluation_without_console_prose(routing_
     assert report["evaluations"][0]["coverage"]
 
 
+def test_several_runs_share_one_load_and_one_run_reads_as_before(routing_cli, monkeypatch):
+    loads = []
+    load = cmd_route._load
+    monkeypatch.setattr(cmd_route, "_load", lambda house: loads.append(house) or load(house))
+    asked = []
+    propose = cmd_route._propose
+    monkeypatch.setattr(cmd_route, "_propose", lambda model, targets, **kw: (
+        asked.append(list(targets)) or propose(model, targets, **kw)))
+
+    one = json.loads(routing_cli.invoke("--run", "R", "--json").stdout)
+    assert (asked, len(loads)) == ([["R"]], 1)
+    assert not any("--house" in notice for notice in one["notices"])
+
+    many = routing_cli.invoke("--run", "R", "--run", "S", "--run", "R", "--json")
+    assert many.exit_code == 0 and (asked[1:], len(loads)) == ([["R", "S"]], 2)
+    assert any("--house" in notice for notice in json.loads(many.stdout)["notices"])
+
+    steered = routing_cli.invoke("--run", "R", "--run", "S", "--via", "1,2")
+    assert steered.exit_code == 2 and len(loads) == 2
+
+
 @pytest.mark.parametrize("geometric_refusal", [False, True])
 def test_no_proposal_still_returns_json_and_exit_one(routing_cli, geometric_refusal):
     routing_cli.proposals = []

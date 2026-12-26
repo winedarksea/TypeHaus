@@ -53,6 +53,10 @@ def one_proposal(model: ResolvedModel, ends: Endpoints, found: Any, target: str,
             "search")
         return None
     notes: list[str] = lead_notes
+    if ends.via:
+        from typehaus.routing.drive.route_ways import note as via_note
+
+        notes.append(via_note(ends))
     if ends.falls:
         grade = slope if slope is not None else (
             getattr(found, "grade_in_per_ft", None) or minimum_slope(ends.diameter_m))
@@ -72,7 +76,7 @@ def one_proposal(model: ResolvedModel, ends: Endpoints, found: Any, target: str,
                          start_m=start_m,
                          takeoff_xy=getattr(found, "takeoff_xy", None))
 
-        fallen, compacted = None, _compacted(model, space, points)
+        fallen, compacted = None, _compacted(model, space, points, ends.via)
         if compacted is not None:
             before = len(problems)
             fallen = fall(compacted[0])
@@ -137,16 +141,20 @@ def _duct_standard(model: Any, ends: Endpoints) -> Any:
     return duct_standard(getattr(model, "plan", None))[0]
 
 
-def _compacted(model: Any, space: Any, points: list) -> tuple[list, str] | None:
-    """The plan route with its short jogs as 45-degree pairs (oracle §10), or None."""
+def _compacted(model: Any, space: Any, points: list,
+               ways: tuple = ()) -> tuple[list, str] | None:
+    """The plan route with its short jogs as 45-degree pairs (oracle §10), or None. A pair
+    that would cut the corner off a ``--via`` point keeps its jog."""
     if space is None:
         return None
     from typehaus.quantities import M_PER_IN
     from typehaus.routing.compaction import compact_offsets, segment_clear
+    from typehaus.routing.waypoints import missed
 
     out, made = compact_offsets(
         points, space.cost.offset_jog_max_in * M_PER_IN,
-        lambda candidate, i: segment_clear(space, model, candidate[i], candidate[i + 1]))
+        lambda candidate, i: (segment_clear(space, model, candidate[i], candidate[i + 1])
+                              and missed(candidate, ways) is None))
     if not made:
         return None
     return out, (f"offset: {made} short jog(s) drawn as a pair of 1/8 bends rather than "
