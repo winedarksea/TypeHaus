@@ -3,7 +3,7 @@
 **House:** Catlin House  
 **Trade:** Framing  
 **Engine:** 0.1.2  
-**Model hash:** 8d58472d81d5e218  
+**Model hash:** 27079a6616525196  
 **Lines:** 290
 
 Sticks by size with piece counts, sheet goods by the sheet, the structural hardware, any decks and their boards, and the tape on every member top. Trusses and engineered wood are called out by the profile. Set the windows and exterior doors (supplied under Windows and doors).
@@ -77,8 +77,8 @@ Sticks by size with piece counts, sheet goods by the sheet, the structural hardw
 | 2x4 KDAT southern yellow pine No. 2 (treated exterior framing), 20' (2x4:kdat) | 22 | pc | girt strapping | 440 LF | building |
 | 2x4 Pressure-treated southern yellow pine No. 2 (sill plate), 8' (2x4:pt-syp) | 4 | pc | plate | 32 LF | building |
 | 2x4 SPF No. 2 & Btr framing lumber, 8' (2x4:spf) | 17 | pc | blocking, ceiling furring, girt strapping | 136 LF | building |
-| 2x6 SPF No. 2 & Btr framing lumber, 92 5/8" PET (2x6) | 121 | pc | corner stud, king stud, stud | 934 LF | building |
-| 2x6 SPF No. 2 & Btr framing lumber, 8' (2x6) | 390 | pc | blocking, corner stud, cripple stud, door blocking, header, jack stud, king stud, plate, raked top plate, sill, strongback, stud | 3120 LF | building |
+| 2x6 SPF No. 2 & Btr framing lumber, 92 5/8" PET (2x6) | 95 | pc | corner stud, king stud, stud | 733.3 LF | building |
+| 2x6 SPF No. 2 & Btr framing lumber, 8' (2x6) | 416 | pc | blocking, corner stud, cripple stud, door blocking, header, jack stud, king stud, plate, raked top plate, sill, strongback, stud | 3328 LF | building |
 | 2x6 SPF No. 2 & Btr framing lumber, 104 5/8" PET (2x6) | 214 | pc | corner stud, king stud, stud | 1865.8 LF | building |
 | 2x6 SPF No. 2 & Btr framing lumber, 116 5/8" PET (2x6) | 6 | pc | king stud, stud | 58.3 LF | building |
 | 2x6 SPF No. 2 & Btr framing lumber, 10' (2x6) | 47 | pc | plate, raked top plate, strongback | 470 LF | building |
@@ -137,7 +137,7 @@ Sticks by size with piece counts, sheet goods by the sheet, the structural hardw
 | item | quantity | unit | detail | storeys |
 |---|---|---|---|---|
 | HDG smooth-shank connector nail, 0.131in x 1.5in (0.131x1.5 connector nail:connector fasteners) | 84 | ea |  | building |
-| HDG smooth-shank connector nail, 0.148in x 1.5in (0.148x1.5 connector nail:connector fasteners) | 1,168 | ea |  | building |
+| HDG smooth-shank connector nail, 0.148in x 1.5in (0.148x1.5 connector nail:connector fasteners) | 1,177 | ea |  | building |
 | HDG 10d common nail, 0.148in x 3in, ASTM A153 (10d common 0.148x3:connector fasteners) | 40 | ea |  | building |
 | HDG 10d common nail, 0.148in x 3in, ASTM A153 (10d common 0.148x3:treated framing nails (allowance)) | 901 | ea |  | building |
 | HDG smooth-shank strap nail, 0.148in x 2.5in (10d short common 0.148x2.5:connector fasteners) | 26 | ea |  | building |
@@ -274,7 +274,7 @@ Sticks by size with piece counts, sheet goods by the sheet, the structural hardw
 | Column (column) | 1.2 | bf | 1 placed, 0.1 SF plan | second |
 | Column — ELM_TIMBER (column:ELM_TIMBER) | 56.4 | bf | 2 placed, 0.5 SF plan; 0.17 cy in the takeoff | second |
 | Column — EQUIP_STAND_ALUM (column:EQUIP_STAND_ALUM) | 12 | ea | 12 placed, 0.3 SF plan; 0.02 cy in the takeoff | main |
-| Column — POST_CONCEALED_SPF (column:POST_CONCEALED_SPF) | 20.4 | bf | 3 placed, 0.3 SF plan; 0.06 cy in the takeoff | main |
+| Column — POST_CONCEALED_SPF (column:POST_CONCEALED_SPF) | 37.2 | bf | 5 placed, 0.5 SF plan; 0.11 cy in the takeoff | basement, main |
 | Column — POST_PAINTED_SPF (column:POST_PAINTED_SPF) | 9.6 | bf | 1 placed, 0.1 SF plan; 0.03 cy in the takeoff | second |
 | Slab deck — AH_PLATFORM_PLY (slab_deck:AH_PLATFORM_PLY) | 9.4 | SF | 1 placed, 9.4 SF plan; 0.12 cy in the takeoff | attic |
 | Slab platform — KNEE_WALL_OAK_CAP (slab_platform:KNEE_WALL_OAK_CAP) | 2.6 | SF | 1 placed, 2.6 SF plan; 0.01 cy in the takeoff | second |
@@ -288,7 +288,7 @@ Sticks by size with piece counts, sheet goods by the sheet, the structural hardw
 | Beam — BEAM_GLULAM_TREATED_DF (beam:BEAM_GLULAM_TREATED_DF) | 58.8 | bf | 2 placed, 5.0 SF plan; 0.18 cy in the takeoff | main |
 | Beam — BEAM_KDAT (beam:BEAM_KDAT) | 57.6 | bf | 6 placed, 6.8 SF plan; 0.18 cy in the takeoff | main |
 | Beam — BEAM_LVL (beam:BEAM_LVL) | 158.4 | bf | 7 placed, 13.4 SF plan; 0.49 cy in the takeoff | main, second |
-| Column — POST_KDAT (column:POST_KDAT) | 79.2 | bf | 5 placed, 1.0 SF plan; 0.24 cy in the takeoff | basement, main |
+| Column — POST_KDAT (column:POST_KDAT) | 68.4 | bf | 4 placed, 0.8 SF plan; 0.21 cy in the takeoff | main |
 
 ## Member protection tape
 
@@ -609,7 +609,7 @@ Sticks by size with piece counts, sheet goods by the sheet, the structural hardw
 | Column (column) | P-S-SN3-SQUASH |
 | Column — ELM_TIMBER (column:ELM_TIMBER) | P-S-TUDOR1, P-S-TUDOR2 |
 | Column — EQUIP_STAND_ALUM (column:EQUIP_STAND_ALUM) | PT-M-HP1-L1, PT-M-HP1-L2, PT-M-HP1-L3, PT-M-HP1-L4, PT-M-HP3-L1, PT-M-HP3-L2, PT-M-HP3-L3, PT-M-HP3-L4, PT-SG-HPB1, PT-SG-HPB2, PT-SG-HPB3, PT-SG-HPB4 |
-| Column — POST_CONCEALED_SPF (column:POST_CONCEALED_SPF) | P-M-C3-SQUASH, P-M-STRWELL-S, P-M-STRWELL-SS |
+| Column — POST_CONCEALED_SPF (column:POST_CONCEALED_SPF) | P-B-CN-C3, P-B-CN-TRIM, P-M-C3-SQUASH, P-M-STRWELL-S, P-M-STRWELL-SS |
 | Column — POST_PAINTED_SPF (column:POST_PAINTED_SPF) | P-S-NOOK |
 | Slab deck — AH_PLATFORM_PLY (slab_deck:AH_PLATFORM_PLY) | SL-A-HP1-PLATFORM |
 | Slab platform — KNEE_WALL_OAK_CAP (slab_platform:KNEE_WALL_OAK_CAP) | SL-S-KNEE-CAP |
@@ -618,7 +618,7 @@ Sticks by size with piece counts, sheet goods by the sheet, the structural hardw
 | Beam — BEAM_GLULAM_TREATED_DF (beam:BEAM_GLULAM_TREATED_DF) | BM-BW-RE, BM-BW-RW |
 | Beam — BEAM_KDAT (beam:BEAM_KDAT) | BM-BW-FE, BM-BW-GARAGE-SEAT, BM-BW-HOUSE-SEAT, BM-BW-SCSILL, BM-SG-LDGE, BM-SG-LDGW |
 | Beam — BEAM_LVL (beam:BEAM_LVL) | BM-M-HALL, BM-M-NOOK-BLK, BM-S-BATH-E, BM-S-GALLERY, BM-S-HALL, BM-S-NOOK-E, BM-S-VOID-E |
-| Column — POST_KDAT (column:POST_KDAT) | P-B-CN-C3, PT-BW-CNW, PT-BW-CW, PT-BW-RE, PT-BW-RNE |
+| Column — POST_KDAT (column:POST_KDAT) | PT-BW-CNW, PT-BW-CW, PT-BW-RE, PT-BW-RNE |
 | butyl-tape, 1 1/2" on beam (butyl-tape) | BM-SG-LDGE, BM-SG-LDGW |
 | butyl-tape, 1 1/2" on deck (butyl-tape) | FS-BW-FLOOR, FS-SG-BALCONY, FS-SG-PORCH |
 | butyl-tape, 4 1/2" on deck (butyl-tape) | FS-SG-PORCH |

@@ -3303,7 +3303,7 @@ PORCH_SLOT_CLOSURE = Flashing(
 # Minted 2026-11-23 with typehaus.model.ids.new_uid(). Review B-05.
 LEDGER_DOWEL_NOTE = Annotation(
     uid="SJXPPQJKRE", tag="AN-SG-LEDGER-DOWELS", on_plan=True,
-    position=pt(inch(120), inch(-58)), leader_to=pt(inch(114.75), inch(-36)),
+    position=pt(inch(120), inch(-66)), leader_to=pt(inch(114.75), inch(-36)),
     text="PORCH LEDGER ANCHORS: skip or move any within 8 in of a column's center line; its "
          "rebar is in the wall. Keep the 2 here, at the daybed hanger: scan before drilling both.")
 
