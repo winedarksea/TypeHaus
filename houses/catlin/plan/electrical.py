@@ -2680,6 +2680,15 @@ NEC_FILL_SECOND = [
                      location=Location(attachment=WallAttachment(
                          wall_ref="W-S-BD2", face="left", distance_from_start=inch(9.5),
                          normal_gap=inch(0), rotation_offset=deg(180)))),
+    # The linen closet's vacuum charger, under the light switch and a full stud bay south of
+    # ED-S-BED3-RC5's: clear of the shelves on the north wall, and 3 ft under the LED drivers.
+    ElectricalDevice(uid="4D7RC4W7WG", tag="ED-S-NCLOSET-RC1", kind=DeviceKind.RECEPTACLE,
+                     type_ref="ED-T-LEV-DUPLEX-20", room="RM-S-NCLOSET",
+                     circuit="CKT-RC-SECOND",
+                     mount=Mount(kind=MountKind.WALL, elevation=inch(16)),
+                     location=Location(attachment=WallAttachment(
+                         wall_ref="W-S-BW4", face="left", distance_from_start=inch(18),
+                         normal_gap=inch(0), rotation_offset=deg(-180)))),
     # RM-S-BED3's west wall, y 34'-0", behind FURN-S-DESK3 (2026-10-02). ED-S-BED3-RC1 left
     # the NW corner for x 35'-0", so the run from D-S-BED3's north jamb round to
     # ED-S-BED3-RC2 grew past 210.52(A)(1)'s 12'. Here: 3'-10" to the jamb, 11'-8" to RC2.
