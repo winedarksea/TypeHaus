@@ -4,7 +4,8 @@
   segment by segment, at ``typehaus.loads``' 40/10 psf (every storey, sleeping rooms too).
   Its joists are cut on their bearing lines, so each side is a simple span.
 * A wall standing on the beam brings its own weight and, recursively, what bears on it and
-  the walls above it. A stair bringing a ledger is a strip, half its width.
+  the walls above it: under a gable, the strip of roof deck it carries. A stair bringing a
+  ledger is a strip, half its width.
 * A beam landing on the line is a point at its landing's centre, from its own takedown. So is
   one whose end stands over it through a wall (``beam_stack``). A point over the line's own
   lap is all that support's: it loads the plate and studs there, not the span.
@@ -192,6 +193,9 @@ class BeamTakedown:
                     half = element.width.meters / M_PER_FT / 2
                     out.append(Load(*hit, FLOOR_DEAD_LOAD_PSF * half,
                                     FLOOR_LIVE_LOAD_PSF * half, 0.0, load.source))
+            elif load.edge is not None:
+                out.append(self._deck(load.source, load.edge.width_m, run,
+                                      f"{load.source}'s edge"))
             else:
                 for tag in load.floors:
                     out.extend(self._floor(line, self.plan.by_tag(tag), run, holes.get(tag, 0)))
@@ -221,14 +225,18 @@ class BeamTakedown:
 
     def _roof(self, line, tag, run) -> Load:
         axis = _across(line, tag)
-        trib = _roof_tributary(self.index, tag, axis, line.axis[0][axis])
+        return self._deck(tag, _roof_tributary(self.index, tag, axis, line.axis[0][axis]),
+                          run, tag)
+
+    def _deck(self, tag, trib, run, what) -> Load:
+        """``trib`` metres of roof ``tag`` over ``run``."""
         if trib is None:
             raise _Underivable(f"{tag} has no tributary to this line")
         load = roof_load(self.plan)
         if isinstance(load, str):
             raise _Underivable(load)
         feet = trib / M_PER_FT
-        return Load(*run, ROOF_DEAD_PSF * feet, 0.0, load.variable_psf * feet, tag)
+        return Load(*run, ROOF_DEAD_PSF * feet, 0.0, load.variable_psf * feet, what)
 
     def _floor(self, line, floor: FloorSystem, run, hole: int = 0) -> list[Load]:
         """``hole``: the side (+/-1) of the line that an opening leaves without deck."""

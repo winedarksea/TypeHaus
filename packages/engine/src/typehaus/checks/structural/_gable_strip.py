@@ -1,6 +1,6 @@
 """The strip of roof deck a gable wall carries where no rafter stands in it, and what it does to
-the wall's authored role. IRC 2018 R202: a wall "supporting any vertical load in addition to its
-own weight" is load-bearing. It names no least load."""
+the authored role of that wall and of the walls under it. IRC 2018 R202: a wall "supporting any
+vertical load in addition to its own weight" is load-bearing. It names no least load."""
 
 from __future__ import annotations
 
@@ -10,7 +10,6 @@ from typehaus.checks._authoring import structural_advisory as _advisory
 from typehaus.findings import Finding, Result
 from typehaus.quantities import M_PER_FT, M_PER_IN
 from typehaus.resolve.framing.profiles import cross_section
-from typehaus.resolve.framing.roof_gable_edge import edge_strips_m
 from typehaus.resolve.roof_snow import RoofLoad, roof_load
 
 #: SPF No. 2, NDS Supplement Table 4A, at C_D 1.15 for snow. The size and flat-use increases are
@@ -23,48 +22,66 @@ _ASK = ("author the wall BEARING, with its headers off Table R602.7, or have the
 @dataclass(frozen=True)
 class Strip:
     roof: str
-    width_ft: float
+    width_ft: float | None  # None: the roof's joists are not framed
     load: RoofLoad | str
+    #: The walls it comes down through, their own weight not in ``plf``.
+    via: tuple[str, ...] = ()
 
     @property
     def plf(self) -> float | None:
-        return None if isinstance(self.load, str) else self.width_ft * self.load.total_psf
+        return (None if isinstance(self.load, str) or self.width_ft is None
+                else self.width_ft * self.load.total_psf)
 
     def describe(self) -> str:
+        if self.width_ft is None:
+            return f"a strip of {self.roof}'s deck, width not known: its joists are not framed"
         what = f"a {self.width_ft:.2f}' strip of {self.roof}'s deck"
-        if self.plf is None:
+        if isinstance(self.load, str):
             return f"{what}, load not known: {self.load}"
         return f"{what}, {self.plf:.0f} plf ({self.load.words} + dead, on the plan)"
 
+    @property
+    def above(self) -> str:
+        return f", down through {', '.join(self.via)}, whose weight is not in it" if self.via \
+            else ""
 
-def gable_strips(ctx) -> dict[str, Strip]:
-    load = roof_load(ctx.plan)
-    return {wall: Strip(roof.tag, width / M_PER_FT, load) for roof in ctx.model.roofs
-            for wall, width in edge_strips_m(ctx.model, roof).items()}
+
+def strip_on(plan, condition) -> Strip | None:
+    """The deck edges ``condition`` (``LoadIndex.condition``) finds on a wall, as one strip."""
+    edges = condition.edges
+    if not edges:
+        return None
+    widths = [edge.width_m for edge in edges]
+    return Strip(" and ".join(dict.fromkeys(edge.roof for edge in edges)),
+                 None if None in widths else sum(widths) / M_PER_FT, roof_load(plan),
+                 condition.via)
 
 
 def role_findings(cid: str, strips: dict[str, Strip]) -> list[Finding]:
-    """The nonbearing gables that carry a strip, said once per roof and load."""
-    groups: dict[str, list[str]] = {}
+    """The nonbearing walls under a strip, said once per roof and load: the gables, and the
+    walls below them."""
+    groups: dict[tuple[bool, str], list[str]] = {}
     for wall, strip in sorted(strips.items()):
-        groups.setdefault(strip.describe(), []).append(wall)
-    return [_advisory(cid, f"NONBEARING {', '.join(walls)} on the raked plates: {what}. IRC R202 "
-                      "calls a wall that supports any vertical load besides its own weight "
+        groups.setdefault((bool(strip.via), strip.describe()), []).append(wall)
+    return [_advisory(cid, f"NONBEARING {', '.join(walls)} "
+                      f"{'under a gable wall' if below else 'on the raked plates'}: {what}. IRC "
+                      "R202 calls a wall that supports any vertical load besides its own weight "
                       "load-bearing",
                       tuple(walls), Result.ADVISORY, _ASK, code="IRC R202 / R602.7.4")
-            for what, walls in groups.items()]
+            for (below, what), walls in sorted(groups.items())]
 
 
-def flat_header_findings(cid: str, headers, strips: dict[str, Strip]) -> list[Finding]:
-    """Each flat header under a strip, bending alone under all of it."""
+def flat_header_findings(cid: str, headers) -> list[Finding]:
+    """Each flat header under a strip, bending alone under all of it: ``headers`` holds
+    (wall, header, opening, strip). The wall over it is not counted, in a gable or below one."""
     out: list[Finding] = []
     held: list[tuple[float, str, str]] = []
-    for wall, header, op in headers:
-        plf = strips[wall.tag].plf
+    for wall, header, op, strip in headers:
+        plf = strip.plf
         size = cross_section(header.profile)
         what = f"{op.tag}'s flat {header.profile} in {wall.tag}"
         if plf is None:
-            out.append(_advisory(cid, f"{what} is under {strips[wall.tag].describe()}",
+            out.append(_advisory(cid, f"{what} is under {strip.describe()}",
                                  (op.tag, wall.tag), Result.UNKNOWN, code="IRC R602.7.4"))
             continue
         span_ft = header.length_m / M_PER_FT
@@ -78,8 +95,8 @@ def flat_header_findings(cid: str, headers, strips: dict[str, Strip]) -> list[Fi
             held.append((stress, said, op.tag))
     if held:
         out.append(_advisory(
-            cid, f"{len(held)} flat header(s) stand in gables that carry a strip of roof deck. The "
-            f"worst, alone under all of it: {max(held)[1]}, against {_FB_PSI:.0f} psi (SPF No. 2, "
-            "C_D 1.15)", tuple(tag for _s, _t, tag in held), Result.ADVISORY, _ASK,
-            code="IRC R202 / R602.7.4"))
+            cid, f"{len(held)} flat header(s) stand in or under gables that carry a strip of roof "
+            f"deck. The worst, alone under all of it: {max(held)[1]}, against {_FB_PSI:.0f} psi "
+            "(SPF No. 2, C_D 1.15). The weight of the wall over a header is not in that",
+            tuple(tag for _s, _t, tag in held), Result.ADVISORY, _ASK, code="IRC R202 / R602.7.4"))
     return out

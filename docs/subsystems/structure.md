@@ -141,8 +141,9 @@ Where a gable's raked plates reach an I-joist roof's deck (`resolve/framing/roof
 flush corner frames no end joist: the deck is nailed into the plate, which laps the eave wall. Past an
 eave or rake overhang the end joist stands against the gable framing's inner face. A line that would
 stand in the studs is dropped, and no bay outgrows the spacing (`roof_lines.clear_gables`). The gable
-ties go stud to plate (`ROLE_GABLE_PLATE_TIE`), and the wall carries a strip of deck, so a NONBEARING role
-prints an advisory (`checks/structural/_gable_strip.py`, IRC R202). No I-joist rake has a ladder.
+ties go stud to plate (`ROLE_GABLE_PLATE_TIE`), and the wall carries a strip of deck. `LoadIndex` takes
+that strip down to every wall, header and floor beam under the gable (`HeaderCondition.edges`), and a
+NONBEARING role on any of those walls prints an advisory (`checks/structural/_gable_strip.py`, IRC R202). No I-joist rake has a ladder.
 
 ## Stated engineering keys
 

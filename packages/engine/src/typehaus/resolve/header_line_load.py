@@ -112,8 +112,8 @@ def header_line_load(ctx, index, wall, condition, span=None) -> HeaderLineLoad |
     c = wall.axis[0][axis]
     dead = live = snow = 0.0
     parts: list[str] = []
-    for tag in condition.roofs:
-        trib = _roof_tributary(index, tag, axis, c)
+    roofs = [(tag, _roof_tributary(index, tag, axis, c)) for tag in condition.roofs]
+    for tag, trib in [*roofs, *((edge.roof, edge.width_m) for edge in condition.edges)]:
         if trib is None:
             return f"{tag} has no tributary to this wall's line"
         usual = roof_load(index.plan)

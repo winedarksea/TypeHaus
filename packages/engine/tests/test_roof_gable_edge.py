@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import copy
+from dataclasses import replace
 from itertools import pairwise
 from types import SimpleNamespace
 
@@ -22,12 +24,17 @@ from typehaus.findings import Result, Severity
 from typehaus.hardware.catalog import ROLE_GABLE_PLATE_TIE
 from typehaus.hardware.config import DEFAULT_HARDWARE_TAKEOFF_CONFIG
 from typehaus.joints.gable import gable_end_ties
-from typehaus.model import ft, inch
+from typehaus.model import Beam, JoistSpec, ft, inch
 from typehaus.model.enums import StructuralRole
-from typehaus.quantities import M_PER_IN
+from typehaus.quantities import M_PER_FT, M_PER_IN
 from typehaus.resolve import resolve
+from typehaus.resolve.beam_bearings import BeamLine
+from typehaus.resolve.beam_takedown import BeamTakedown
+from typehaus.resolve.framing.header_choice import host_table
 from typehaus.resolve.framing.roof_gable_edge import gable_edges
 from typehaus.resolve.framing.roof_lines import GableFace, clear_gables, module_lines
+from typehaus.resolve.header_line_load import header_line_load
+from typehaus.resolve.header_loads import LoadIndex
 from typehaus.resolve.roof_geometry import roof_height_at
 from typehaus.wind_tables import roof_corner_suction_psf
 
@@ -201,6 +208,91 @@ def test_a_nonbearing_gables_window_header_is_read_under_its_strip() -> None:
     [read] = [f for f in header_span(SimpleNamespace(plan=plan, model=resolved(plan)))
               if "WIN-G" in f.element_tags]
     assert read.result is Result.PASS and "strip of RF's deck" in read.message
+
+
+#: The west gable's strip, by hand. Studs' inner face 6 5/8"; the first joist stands at 16", its
+#: 2 5/16" flange from 14.844": halfway is 10.734". The deck's edge is 6 5/8" the other side of
+#: the axis, so 17.359" = 1.447'. At 15 psf dead and 0.7 x 50 = 35 psf snow: 21.7 + 50.6 plf.
+_STRIP = (21.70, 50.63)
+
+
+@pytest.fixture(scope="module")
+def below():
+    """The joists run south to north, so nothing frames onto the main storey's gable-end walls:
+    W-4 (NONBEARING) and W-2 (BEARING) have only the gables over them. 50 psf ground snow."""
+    plan = _roof_of(girt_shell_plan())
+    plan = plan.with_elements("upper", tuple(
+        e.model_copy(update={"joists": JoistSpec(direction="y", bearing_refs=(
+            "W-1a", "W-1b", "W-3a", "W-3b"))}) if e.tag == "FS-1" else e
+        for e in plan.elements["upper"]))
+    roles = {"W-4": StructuralRole.NONBEARING, "W-2": StructuralRole.BEARING}
+    plan = plan.with_elements("main", tuple(
+        e.model_copy(update={"structural_role": roles[e.tag]}) if e.tag in roles else e
+        for e in plan.elements["main"]))
+    library = plan.library.model_copy(update={"materials": tuple(
+        m.model_copy(update={"density": 500.0}) for m in plan.library.materials)})
+    site = plan.project.site.model_copy(update={"ground_snow_load_psf": 50.0})
+    plan = plan.model_copy(update={"library": library, "project": plan.project.model_copy(
+        update={"site": site})})
+    return SimpleNamespace(plan=plan, model=resolved(plan))
+
+
+def test_the_wall_under_a_gable_carries_its_strip(below) -> None:
+    """72.3 plf comes down through the gable onto the wall below, on top of the gable's weight."""
+    index, wall = LoadIndex.of(below.plan, below.model), below.model.wall("W-4")
+    load = index.condition(wall, 1.5, 3.0)
+    assert load.carries and not load.bears_framing and set(load.via) == {"W-U-4a", "W-U-4b"}
+    line = header_line_load(below, index, wall, load)
+    assert line.snow_plf == pytest.approx(_STRIP[1], abs=0.01) and line.live_plf == 0
+    gable = float(line.basis.rsplit("above ", 1)[1].split()[0])
+    assert line.dead_plf == pytest.approx(gable + _STRIP[0], abs=0.51)
+
+    # Before the roof is framed the strip is there and its width is not: a reason, never 0.
+    unframed = copy.copy(below.model)
+    unframed.roofs = [replace(roof, members=()) for roof in below.model.roofs]
+    index = LoadIndex.of(below.plan, unframed)
+    early = index.condition(wall, 1.5, 3.0)
+    assert early.carries and "no tributary" in header_line_load(below, index, wall, early)
+
+    [said] = [f for f in wall_role_load(below) if "W-4" in f.element_tags]
+    assert said.result is Result.ADVISORY and "under a gable wall" in said.message
+    assert "72 plf" in said.message
+    # The BEARING one opposite has its load, so its door's header is read at the table.
+    assert not [f for f in wall_role_load(below) if "W-2" in f.element_tags]
+    [door] = [f for f in header_span(below) if "D-RAISED" in f.element_tags]
+    assert door.result in (Result.PASS, Result.FAIL) and "Roof and ceiling" in door.message
+
+
+def _beam_under_the_west_gable(ctx):
+    beam = Beam(uid="BM0000000G", tag="BM-G", start_node="N-U-4", end_node="N-U-1",
+                size="3-1.75x11.875 LVL", bearing_refs=("W-3b", "W-1a"))
+    line = BeamLine(ctx.plan, ctx.model, beam, ctx.model.wall("W-U-4a").frame_base_z_m)
+    return BeamTakedown(ctx, {"BM-G": line}).loads(line)
+
+
+def test_a_beam_under_a_gable_carries_its_strip_once(below, flush) -> None:
+    """The gable is two walls, 7' each: 72.3 plf over 14', and over no foot of it twice."""
+    strips = [x for x in _beam_under_the_west_gable(below) if x.snow]
+    assert [(x.dead, x.snow) for x in strips] == [pytest.approx(_STRIP, abs=0.01)] * 2
+    runs = sorted((x.lo / M_PER_FT, x.hi / M_PER_FT) for x in strips)
+    assert [end for run in runs for end in run] == pytest.approx([0, 7, 7, 14], abs=0.01)
+    # A site with no ground snow cannot size the strip, and the beam says so.
+    bare = SimpleNamespace(plan=flush.plan.model_copy(update={"library": below.plan.library}),
+                           model=flush)
+    assert "no ground snow" in _beam_under_the_west_gable(bare)
+
+
+def test_a_strip_counts_as_roof_beside_a_floor(flush) -> None:
+    """Table R602.7(2) has no roof row, so an interior wall under both has no cell. The floor
+    bears on W-2 here; without the strip the same wall reads the "One floor only" row."""
+    index, wall = LoadIndex.of(flush.plan, flush), flush.wall("W-2")
+    index.outdoor = frozenset()
+    opening = SimpleNamespace(center_m=2.0, width_m=0.9, operation=None, pocket_run_m=0.0,
+                              pocket_sign=0)
+    assert "carrying roof" in host_table(index, 50.0, wall, opening)
+    for tag in ("W-U-2a", "W-U-2b"):
+        index.on[tag] = [load for load in index.on[tag] if load.edge is None]
+    assert host_table(index, 50.0, wall, opening).row == "one_floor"
 
 
 def test_under_no_gable_the_end_joist_stays_at_the_bearings_end() -> None:

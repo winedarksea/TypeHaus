@@ -5,7 +5,8 @@
   (x 0.70 where cripples bear on it, note f) and NJ against what is framed.
 * ``structural.wall_role_load`` — a NONBEARING wall nothing may bear on; a header host or a
   loaded wall whose role is UNKNOWN; a BEARING host nothing derivable bears on; a NONBEARING
-  gable whose raked plates carry the roof's deck edge (``_gable_strip``). A foundation
+  gable whose raked plates carry the roof's deck edge, and the walls under it
+  (``_gable_strip``). A foundation
   wall is graded by its own rules and owes no role.
 * ``structural.flat_2x4_nonbearing_header`` — the R602.7.4 flat nailer's limits, windows
   included, measured to the plate underside at the span's ends (a raked top's worst).
@@ -22,9 +23,10 @@ from types import SimpleNamespace
 from typehaus.checks._authoring import structural_advisory as _advisory
 from typehaus.checks.registry import CheckContext, Tier, check
 from typehaus.checks.structural._gable_strip import (
+    Strip,
     flat_header_findings,
-    gable_strips,
     role_findings,
+    strip_on,
 )
 from typehaus.findings import Finding, Result, none_found, not_applicable, passed, unknown
 from typehaus.model.enums import StructuralRole
@@ -38,7 +40,7 @@ from typehaus.resolve.framing.header_choice import (
     plate_underside_at,
     span_stations,
 )
-from typehaus.resolve.framing.header_tables import TableCondition, row_for, table_condition
+from typehaus.resolve.framing.header_tables import TableCondition, row_for
 from typehaus.resolve.header_loads import LoadIndex
 
 _FLAT = re.compile(r"^2x\d+$")
@@ -106,7 +108,6 @@ def header_span(ctx: CheckContext) -> list[Finding]:
     site = getattr(ctx.plan.project, "site", None)
     snow = getattr(site, "ground_snow_load_psf", None)
     index = LoadIndex.of(ctx.plan, ctx.model)
-    strips = gable_strips(ctx)
     out: list[Finding] = []
     for wall, header, op, seen in _headers(ctx):
         lo, hi = span_stations(seen)
@@ -117,21 +118,20 @@ def header_span(ctx: CheckContext) -> list[Finding]:
         tags = (op.tag, wall.tag)
         what = f"{op.tag}'s {header.profile} header in {wall.tag} ({span_in:.1f}\" clear)"
         role = _role(ctx, wall.tag)
-        strip = strips.get(wall.tag)
+        strip = strip_on(ctx.plan, index.condition(wall, lo, hi))
         if strip is not None:
-            what += f", under {strip.describe()}"
-        elif role is StructuralRole.NONBEARING:
-            out.append(_advisory(_SPAN_CID, f"N/A — {what}: a NONBEARING host gives R602.7 "
-                                 "nothing to carry", tags, Result.NOT_APPLICABLE, code=_R602_7))
+            what += f", under {strip.describe()}{strip.above}"
+        if role is StructuralRole.NONBEARING and (strip is None or strip.via):
+            why = ("gives R602.7 nothing to carry" if strip is None else
+                   f"is not read off R602.7 below the gable; {_ROLE_CID} names it")
+            out.append(_advisory(_SPAN_CID, f"N/A — {what}: a NONBEARING host {why}", tags,
+                                 Result.NOT_APPLICABLE, code=_R602_7))
             continue
         if role is StructuralRole.UNKNOWN:
             out.append(_advisory(_SPAN_CID, f"{what}: host role is UNKNOWN", tags,
                                  Result.UNKNOWN, "author Wall.structural_role", code=_R602_7))
             continue
-        # A strip is lighter than any roof row, so it reads the narrowest building's.
-        table = (host_table(index, snow, wall, seen)
-                 if strip is None or index.condition(wall, lo, hi).carries else
-                 table_condition(wall.tag in index.outdoor, True, (), 2 * strip.width_ft, snow))
+        table = host_table(index, snow, wall, seen)
         if not isinstance(table, TableCondition):
             out.append(_advisory(_SPAN_CID, f"{what}: no R602.7 row — {table}", tags,
                                  Result.UNKNOWN, _TRIAGE, code=_R602_7))
@@ -170,9 +170,7 @@ def wall_role_load(ctx: CheckContext) -> list[Finding]:
     light: list[str] = []  # NONBEARING, and nothing bears on it
     idle: list[str] = []  # BEARING with nothing on it, but no header rests on that reading
     unstated = 0  # no role authored, and nothing asks for one
-    strips = gable_strips(ctx)
-    gables = {tag: strip for tag, strip in strips.items()
-              if _role(ctx, tag) is StructuralRole.NONBEARING}
+    edges: dict[str, Strip] = {}  # NONBEARING, under a gable's strip of deck alone
     for wall in ctx.model.walls:
         role = _role(ctx, wall.tag)
         carried = index.condition(wall, 0.0, math.dist(*wall.axis))
@@ -183,8 +181,6 @@ def wall_role_load(ctx: CheckContext) -> list[Finding]:
                 continue
             elif carried.carries:
                 why = f"carries {carried.describe()}"
-            elif wall.tag in strips:
-                why = f"carries {strips[wall.tag].describe()}"
             else:
                 unstated += 1
                 continue
@@ -192,25 +188,26 @@ def wall_role_load(ctx: CheckContext) -> list[Finding]:
                                  (wall.tag,), Result.UNKNOWN,
                                  "author Wall.structural_role", code=_R602_7))
             continue
-        if not carried.carries and wall.tag not in strips:
+        if not carried.carries:
             (light if role is StructuralRole.NONBEARING else idle).append(wall.tag)
-        if role is StructuralRole.NONBEARING and carried.carries:
+        if role is StructuralRole.NONBEARING and carried.bears_framing:
             out.append(_advisory(_ROLE_CID, f"{wall.tag} is NONBEARING and carries "
                                  f"{carried.describe()}", (wall.tag,), Result.FAIL,
                                  "author it BEARING, or move what bears on it", code=_R602_7))
-        elif role is StructuralRole.BEARING and wall.tag in hosts and not carried.carries \
-                and wall.tag not in strips:
+        elif role is StructuralRole.NONBEARING and carried.edges:
+            edges[wall.tag] = strip_on(ctx.plan, carried)
+        elif role is StructuralRole.BEARING and wall.tag in hosts and not carried.carries:
             out.append(_advisory(_ROLE_CID, f"{wall.tag} is BEARING and nothing derivable "
                                  "bears on it (no roof, floor, beam, opening or stair names it "
                                  "or a wall above it)", (wall.tag,), Result.UNKNOWN,
                                  "name it in what bears on it, or author it NONBEARING",
                                  code=_R602_7))
-    said = role_findings(_ROLE_CID, gables)
+    said = role_findings(_ROLE_CID, edges)
     if out:
         return out + said
     if not ctx.model.walls:
         return [unknown(_ROLE_CID, "no wall is drawn", code=_R602_7)]
-    if not hosts and not light and not strips:
+    if not hosts and not light and not edges:
         return [not_applicable(_ROLE_CID, "no wall is NONBEARING and none hosts a header",
                                code=_R602_7)]
     note = f"; nothing derivable bears on {', '.join(idle)}, BEARING with no header" if idle else ""
@@ -233,7 +230,7 @@ def flat_2x4_nonbearing_header(ctx: CheckContext) -> list[Finding]:
     if ctx.plan is None:
         return []
     out: list[Finding] = []
-    flat, strips, under = 0, gable_strips(ctx), []
+    flat, index, under = 0, LoadIndex.of(ctx.plan, ctx.model), []
     for wall, header, op, seen in _headers(ctx):
         if not _FLAT.match(header.profile):
             continue
@@ -257,9 +254,9 @@ def flat_2x4_nonbearing_header(ctx: CheckContext) -> list[Finding]:
                 code="IRC R602.7.4",
                 fix_hint="use a table-sized header or explicitly correct the nonbearing "
                          "wall, RO, and plate clearance"))
-        elif wall.tag in strips:
-            under.append((wall, header, op))
-    loaded = flat_header_findings(_FLAT_CID, under, strips)
+        elif strip := strip_on(ctx.plan, index.condition(wall, lo, hi)):
+            under.append((wall, header, op, strip))
+    loaded = flat_header_findings(_FLAT_CID, under)
     if out:
         return out + loaded
     if flat:

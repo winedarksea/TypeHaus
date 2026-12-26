@@ -21,6 +21,8 @@ plan's ``bearing_refs`` — and the checks call the same walk on the finished mo
   the trimmer — a header (the corner's cross edge names no bearer), or a named beam whose
   end there rests on none of its own ``bearing_refs`` (a hung beam rides the trimmer down
   to the trimmer's bearing).
+* A gable wall whose raked plates carry the roof's deck edge is under a strip of that roof
+  (``edges``, ``roof_gable_edge.edge_strips_m``), and so is every wall under it.
 * Then the walls above: on the next storey up of the same building that carries a wall on
   this line, every wall whose collinear run covers the span, recursively. Read off the
   line, not one stack edge, so an upper wall spanning two lower segments is found. Role-
@@ -49,6 +51,19 @@ _HUNG_M = 6 * 0.0254  # a beam end this near an opening corner hangs in that cor
 
 
 @dataclass(frozen=True)
+class RoofEdge:
+    """The strip of a roof's deck along a gable, borne by the gable wall's raked plates."""
+
+    roof: str
+    #: None until the roof's joists are framed: a load, its amount not known.
+    width_m: float | None
+
+    def describe(self) -> str:
+        width = "" if self.width_m is None else f"{self.width_m / 0.3048:.2f}' "
+        return f"a {width}strip of {self.roof}'s deck edge"
+
+
+@dataclass(frozen=True)
 class HeaderCondition:
     """The derived load on one span of one wall."""
 
@@ -65,10 +80,21 @@ class HeaderCondition:
     ladders: tuple[str, ...] = ()
     #: Stairs bearing along this wall on a ledger or anchored rim, inside the span.
     strips: tuple[str, ...] = ()
+    #: The deck edges of the gables on or over this wall; ``roofs`` never holds them.
+    edges: tuple[RoofEdge, ...] = ()
+
+    @property
+    def bears_framing(self) -> bool:
+        """Something frames onto it, beside a deck edge."""
+        return bool(self.roofs or self.floors or self.point_loads or self.strips)
 
     @property
     def carries(self) -> bool:
-        return bool(self.roofs or self.floors or self.point_loads or self.strips)
+        return self.bears_framing or bool(self.edges)
+
+    @property
+    def has_roof(self) -> bool:
+        return bool(self.roofs or self.edges)
 
     def describe(self) -> str:
         parts = ([f"roof {', '.join(self.roofs)}"] if self.roofs else []) + [
@@ -77,6 +103,7 @@ class HeaderCondition:
             parts.append(f"point loads {', '.join(self.point_loads)}")
         if self.strips:
             parts.append(f"stair ledger {', '.join(self.strips)}")
+        parts += [edge.describe() for edge in self.edges]
         text = "; ".join(parts) or "nothing"
         text += f", via {', '.join(self.via)}" if self.via else ""
         return text + (f" ({'; '.join(self.ladders)})" if self.ladders else "")
@@ -98,6 +125,8 @@ class _Load:
     hung: tuple[tuple[str, tuple[float, float]], ...] = ()
     #: A stair's ledger or anchored rim along the wall: a uniform strip over ``footprint``.
     strip: bool = False
+    #: A gable's deck edge, uniform over the wall.
+    edge: RoofEdge | None = None
 
 
 @dataclass
@@ -121,6 +150,8 @@ class LoadIndex:
 
     # --- index -----------------------------------------------------------------------
     def _build(self) -> None:
+        from typehaus.resolve.framing.roof_gable_edge import edge_strips_m
+
         plan, model = self.plan, self.model
         self.walls = {wall.tag: wall for wall in model.walls}
         self.nodes = {node.tag: node.position.xy_m for node in plan.elements_of_kind("Node")}
@@ -140,6 +171,10 @@ class LoadIndex:
                              footprint=tuple(roof.footprint) if roof else ())
                 self._add(el.bearing_refs, load, beam_loads)
                 self.widths[el.tag] = self._roof_width(el)
+                for wall, width in (edge_strips_m(model, roof) if roof else {}).items():
+                    if wall not in el.bearing_refs:  # which is under the whole roof already
+                        self._add((wall,), _Load(el.tag, False, edge=RoofEdge(el.tag, width)),
+                                  beam_loads)
                 for ridge in (self._ridge_beams(roof) if roof else ()):
                     beam_loads.setdefault(ridge, []).append(_Load(el.tag, False, (el.tag,)))
             elif isinstance(el, FloorSystem) and el.joists is not None:
@@ -311,8 +346,11 @@ class LoadIndex:
         return walls_over(self.plan, self.walls.values(), wall)
 
     def condition(self, wall, lo_m: float, hi_m: float) -> HeaderCondition:
-        roofs, floors, points, via, ladders, strips = self._walk(wall, lo_m, hi_m, set(), wall)
+        roofs, floors, points, via, ladders, strips, edges = self._walk(
+            wall, lo_m, hi_m, set(), wall)
         widths = [w for tag in (*roofs, *floors) if (w := self.widths.get(tag)) is not None]
+        # A strip is a tributary, and a table's roof brings a wall half its building's width.
+        widths += [2 * edge.width_m for edge in edges if edge.width_m is not None]
         # A floor is a LEVEL: two half-decks framing to one centre bearing are one floor.
         levels: dict[str, list[str]] = {}
         for tag in floors:
@@ -323,7 +361,7 @@ class LoadIndex:
                 self.floor_kind.get(tag) == "center" for tag in tags) else "clear")
                 for tags in levels.values()),
             point_loads=tuple(points), building_width_m=max(widths) if widths else None,
-            via=tuple(via), ladders=tuple(ladders), strips=tuple(strips))
+            via=tuple(via), ladders=tuple(ladders), strips=tuple(strips), edges=tuple(edges))
 
     def _walk(self, wall, lo: float, hi: float, seen: set[str], root):
         roofs: dict[str, None] = {}
@@ -332,8 +370,12 @@ class LoadIndex:
         via: dict[str, None] = {}
         ladders: dict[str, None] = {}
         strips: dict[str, None] = {}
+        edges: dict[RoofEdge, None] = {}
         seen.add(wall.tag)
         for load in self.on.get(wall.tag, ()):
+            if load.edge is not None:
+                edges[load.edge] = None
+                continue
             a, b = _extent(wall.axis, load.footprint, lo, hi)
             if load.strip:
                 if min(b, hi) - max(a, lo) > _OVERLAP_M:
@@ -368,15 +410,15 @@ class LoadIndex:
                 continue
             ends = sorted(_station(upper.axis, _point(wall.axis, s)) for s in (run_lo, run_hi))
             sub = self._walk(upper, ends[0], ends[1], seen, root)
-            for target, found in zip((roofs, floors, points, via, ladders, strips), sub,
-                                     strict=True):
+            for target, found in zip((roofs, floors, points, via, ladders, strips, edges),
+                                     sub, strict=True):
                 target.update(dict.fromkeys(found))
             via[upper.tag] = None
             note = ladder_note(self.model, wall, upper, _point(wall.axis, run_lo),
                                _point(wall.axis, run_hi))
             if note is not None:
                 ladders[note] = None
-        return roofs, floors, points, via, ladders, strips
+        return roofs, floors, points, via, ladders, strips, edges
 
     def _on_a_bearing_corner(self, wall, points) -> bool:
         """Points landing on the end of ``wall`` (the wall being graded, not one above it)
