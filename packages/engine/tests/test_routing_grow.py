@@ -84,14 +84,19 @@ def test_a_named_seed_grows_its_own_trade_only() -> None:
     assert not out.missing
 
 
-def test_two_ducts_of_one_system_ask_which() -> None:
+@pytest.mark.parametrize(("named", "said"), [
+    ("DU-ERV", "names DU-ERV, which is not drawn: draw DU-ERV, or change duct_ref"),
+    (None, "set it to the supply duct it is on (DU-SUP)"),
+    ("DU-RET", "names DU-RET, which carries return air")])
+def test_a_register_goes_on_the_duct_it_names_or_none(named, said) -> None:
+    """The one supply trunk drawn is not assumed to be its air, nor a return offered to it."""
     from typehaus.routing.grow import seeds, unducted
 
-    other = crude(DuctRun, "DU-ERV", [(20, 150), (220, 150)], (-30, -30),
-                 system=DuctSystem.SUPPLY, diameter=inch(6), material="galvanized")
-    model = sketched_house("duct", extra=(other,))
+    other = crude(DuctRun, "DU-RET", [(20, 150), (220, 150)], (-30, -30),
+                  system=DuctSystem.RETURN, diameter=inch(6), material="galvanized")
+    model = sketched_house("duct", extra=(other,), register_on=named)
     found, missing = unducted(model, seeds(model)["duct"])
-    assert not found and all("DU-ERV; DU-SUP" in m.why for m in missing) and len(missing) == 2
+    assert not found and len(missing) == 2 and all(said in m.why for m in missing)
 
 
 def test_a_stack_drawn_in_a_wall_gets_its_branch_and_is_no_second_trunk() -> None:
@@ -101,7 +106,9 @@ def test_a_stack_drawn_in_a_wall_gets_its_branch_and_is_no_second_trunk() -> Non
                   system=DuctSystem.SUPPLY, width=inch(3.25), depth=inch(10),
                   material="galvanized")
     model = sketched_house("duct", extra=(stack,))
-    made = {p.tag: p for p, _s in grow(model, (), _opts(), trades=("duct",)).proposals}
+    alone = grow(model, (), _opts(), trades=("duct",))
+    assert ["--grow DU-STACK --grow DU-SUP" in m.why for m in alone.missing] == [True]
+    made = {p.tag: p for p, _s in grow(model, ("DU-SUP", "DU-STACK"), _opts()).proposals}
     assert {"REG-1-PROPOSED", "REG-2-PROPOSED", "DU-STACK-BRANCH-PROPOSED"} == set(made)
     branch = made["DU-STACK-BRANCH-PROPOSED"]
     assert {round(p[2] / 0.0254) for p in branch.points} == {-30}

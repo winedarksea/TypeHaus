@@ -128,14 +128,15 @@ What comes back, for you to paste, move or leave:
 - The edits your own elements need: each register's `duct_ref`, and `serves` on each water trunk (a
   drain's load is read from where its branches tie in, so a drain needs none).
 - By name, everything not laid: refused with the reason, or what is missing. A water point needs a
-  `ServicePort` on the fixture's type; a register needs `design_cfm`; a washer's standpipe and a
-  dishwasher's hose have no drain point; two separate supply ducts need `duct_ref` to choose between.
+  `ServicePort` on the fixture's type; a register needs `design_cfm`, and a `duct_ref` naming a drawn
+  duct of its air system (it is never guessed); a washer's standpipe and a dishwasher's hose have no
+  drain point.
 - `--evaluate` grades the whole grown network with your runs as they stand. Stops, wrap, cleanouts on
   your own lines and the machines' connections stay yours, and show as findings.
 
 A grown duct never crosses the open air of a finished room. So for a register in an upper wall, draw
 its stack too: a `DuctRun` at one plan point in the cavity, two heights, the lower one level with the
-trunk, named in the register's `duct_ref`. `--grow` then joins the stack to the trunk. A register in a
+trunk, named in the register's `duct_ref`. `--grow <trunk> --grow <stack>` joins the two. A register in a
 wall takes a duct the size of its own neck, whose air nothing has checked; elsewhere the duct is
 sized from its `design_cfm`.
 

@@ -98,7 +98,7 @@ class Ground:
         if in_wall(work, want):
             reason += (". Draw its stack in the wall (DuctRun, one point twice, two heights, "
                        "ending level with the trunk), name it in the register's duct_ref, "
-                       "and grow again")
+                       "and run --grow <trunk> --grow <stack>")
         return Outcome(reason=reason.removeprefix(f"{want.tag}: "),
                        blockers=self._movable(refusals, laid))
 

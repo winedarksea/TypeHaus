@@ -77,7 +77,7 @@ def grow(model: ResolvedModel, tags: tuple[str, ...], opts: RouteOptions, *,
     drawn = seeds(model, tags)
     if tags:  # only the trades the named runs carry
         trades = tuple(t for t in trades if drawn[t])
-    asked, missing = wants(model, drawn, trades)
+    asked, missing = wants(model, drawn, trades, named=bool(tags))
     if storey is not None:
         here = {e.tag for e in model.plan.storey_elements(storey) if getattr(e, "tag", None)}
         asked = [w for w in asked if w.storey == storey]
