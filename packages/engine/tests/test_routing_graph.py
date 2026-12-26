@@ -172,8 +172,32 @@ def test_rail_blocks_with_no_hard_prisms():
     assert space.edge_blocked((2.0, 7.0), (3.0, 7.0), 0.1, 0.1) is None
     a = np.array([[2.0, 5.0, 0.1], [2.0, 7.0, 0.1]])
     b = np.array([[3.0, 5.0, 0.1], [3.0, 7.0, 0.1]])
-    blocked, _ = edges_state(space, a, b, np.array([0, 0]))
+    blocked = edges_state(space, a, b, np.array([0, 0]))
     assert blocked.tolist() == [True, False]
+
+
+def test_an_edge_is_priced_when_read_and_an_illegal_cut_is_never_counted_reachable():
+    """The price is lazy; what a refusal reports and what a whole-list reader sees are not."""
+    from types import SimpleNamespace
+
+    from typehaus.routing.diagnostics import reachable
+    from typehaus.routing.edge_prices import edge_keys
+
+    def walled():
+        space = _space()  # a joist line at x = 4.5 no bore may cross
+        space.members = SimpleNamespace(cuts=lambda a, b, axis, band=None: (
+            None if axis == "x" and min(a[0], b[0]) < 4.5 < max(a[0], b[0]) else {}))
+        return space, build_graph(space, [(0.0, 0.0, 0.0), (3.0, 3.0, 0.0), (9.0, 9.0, 0.0)],
+                                  [0.0])
+
+    space, graph = walled()
+    assert graph.weights.priced == 0 and len(edge_keys(graph)) == 24
+    start = next(n.index for n in graph.nodes if n.plan == (0.0, 0.0))
+    side = {n.index for n in graph.nodes if n.x < 4.5}
+    assert reachable(graph, start) == side
+    whole = walled()[1]
+    assert len(whole.weights) == len(dict(whole.weights)) == 18  # 3 of 12 edges cross it
+    assert all(whole.terms[key]["travel_in"] == cost for key, cost in whole.weights.items())
 
 
 def test_a_recessed_can_housing_is_a_hard_prism_over_its_body(catlin_model_ro):

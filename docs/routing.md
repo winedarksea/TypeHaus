@@ -374,7 +374,8 @@ and a supply end on a shower-assembly inlet leaves on a straight stub along the 
 `[mep.routing] max_candidate_lines` (450) bounds the lines on a plan axis and `max_lattice_nodes`
 (650,000) the whole lattice, which is the guard that holds: 400 x 400 x 60 passes the line cap and
 is nine million nodes. Past either the search refuses rather than coarsening the world. Raise a key
-having measured why (`--timing`). The defaults were raised for catlin:
+having measured why (`--timing`: `edges` are the steps clear of every obstacle, `priced` those the
+search read). The defaults were raised for catlin:
 
 | Date | Cap | Why (measured) |
 |---|---|---|
@@ -401,10 +402,10 @@ grading and the modes that still read a house's preferences for their ends.
 | Bathroom group (908.2) | `cli/cmd_route_group`, `routing/drive/group_ties`, `routing/group_order` | `test_routing_group` |
 | Supply trunk and tree | `cli/cmd_route_supply_tree`, `cli/route_supply_group`, `routing/supply_tree`, `resolve/riser_cover`, `routing/terminal_block` | `test_routing_supply_tree`, `test_routing_riser_terminal` |
 | Fitted duct search | `routing/drive/route_duct_search` (the one entry), `routing/duct_search`, `routing/duct_fittings`, `routing/drive/route_ports` | `test_routing_duct_fittings` |
-| Space and graph | `routing/space`, `routing/obstacles`, `routing/graph` | `test_routing_graph`, `test_routing_perf_guard` |
+| Space and graph | `routing/space`, `routing/obstacles`, `routing/graph`, `routing/edge_prices` (an edge is priced, and its member cuts judged, when it is first read) | `test_routing_graph`, `test_routing_perf_guard` |
 | Search and gravity | `routing/search`, `routing/gravity*` (incl. `gravity_grid`), `routing/tree` | `test_routing_oracle`, `test_gravity_search`, `test_routing_vent`, `test_routing_hole_spacing` |
 | Minor systems | `routing/drive/route_roots` (sump and condensate ends), `routing/campaign` (trades) | `test_routing_minor_systems` |
-| Plumber's rules | `routing/members`, `holes`, `bearing_bays`, `rails`, `fitting_room`, `compaction`, `trap_vent`, `rack` | `test_routing_members`, `test_routing_hole_spacing`, `test_routing_compaction`, `test_routing_trap_vent`, `test_routing_supply` |
+| Plumber's rules | `routing/members`, `member_lines`, `holes`, `bearing_bays`, `rails`, `fitting_room`, `compaction`, `trap_vent`, `rack` | `test_routing_members`, `test_routing_hole_spacing`, `test_routing_compaction`, `test_routing_trap_vent`, `test_routing_supply` |
 | Fixture vent, cleanouts | `routing/drive/route_fixture_vent`, `routing/drive/route_cleanouts`, `resolve/cleanout_rules` | `test_drain_cleanouts` |
 | Scorecard | `cli/route_scorecard`, `route_scorecard_targets` (reads the house's `route_scorecard.toml`), `route_scorecard_modes` (how each mode is proposed) | `test_route_scorecard` (`-m autorouter`) |
 | Campaign policy | `routing/campaign` | `test_routing_campaign`, `test_routing_campaign_cli` |

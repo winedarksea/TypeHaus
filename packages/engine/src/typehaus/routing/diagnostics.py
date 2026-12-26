@@ -9,6 +9,7 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 from enum import Enum
 
+from typehaus.routing.edge_prices import is_refused
 from typehaus.routing.graph import Graph
 from typehaus.routing.space import RoutingSpace
 
@@ -160,8 +161,9 @@ def reachable(graph: Graph, start: int) -> set[int]:
     seen = {start}
     stack = [start]
     while stack:
-        for other, _axis in graph.neighbours(stack.pop()):
-            if other not in seen:
+        here = stack.pop()
+        for other, _axis in graph.neighbours(here):
+            if other not in seen and not is_refused(graph, here, other):
                 seen.add(other)
                 stack.append(other)
     return seen

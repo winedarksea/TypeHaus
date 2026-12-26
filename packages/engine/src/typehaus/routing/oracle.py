@@ -166,6 +166,8 @@ NOT_A_CALCULATION = frozenset({
     "__init__", "space", "obstacles", "cost", "proposal", "oracle", "timing",
     "diagnostics", "counterfactual", "campaign", "space_view",
     "graph_batch",  # vectorised queries for graph: same answers, oracled through it
+    "edge_prices",  # when an edge of graph is priced: the same prices, oracled through it
+    "member_lines",  # ``members``' sorted reading of the resolved framing, split out of it
     "grid",  # one constant
     "obstacles_floor",  # ``obstacles``' floor prisms, split out of it
     "rails",  # floor members as rails: geometry the model carries, like ``space``
