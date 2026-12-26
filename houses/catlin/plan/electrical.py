@@ -1146,9 +1146,9 @@ PV_JBOX_CLAMP = []
 # THE PANEL'S PLAN FOOTPRINT ** and stays out of the 110.26(A) working spaces
 # (plan/panel_working_space.py): over 78" in front of the panels, or along the wall strip. Each run travels its plan polyline flat at start_elevation and rises
 # vertically at its last point to end_elevation; the takeoff bills the developed length.
-# The spa feed's southward leg station, shared by the run and BOTH of its sleeves — see the
-# comment on CD-B-SPA below for why it is 1/8" inside W-SG-W1's court face (9'-5 7/8" vs 9'-6").
-_SPA_CHASE_X = ft(9, 5.875)
+# The hot tub feed's southward leg, shared by the run and all three of its sleeves: 9'-0", the
+# centre of W-SG-W1's 12" pour (x 8'-6"..9'-6"), 5 3/8" of concrete either side.
+_SPA_CHASE_X = ft(9)
 # The shared PV chase station (x 1'-8", y 33'-8"): the riser's head, CD-A-PV-EAST's start and
 # CD-B-PV-INV's start. They chain only on an exact match (conduit_pulls, 1/16" tolerance), and
 # 20" holds 0.28" off the ERV supply elbow where 19.6" held 0.
@@ -1391,49 +1391,36 @@ CONDUIT_TRUNKS = [
                pull_points=(5, 9),
                circuits=("CKT-KITCH-SA2",),
                from_ref="ED-B-PANEL", to_ref="ED-M-LIVING-KGF3"),
-    # South out of the basement to the hot tub disconnect under the porch. The east leg runs
-    # 1' north of the y=0 sheathing line, so it crosses W-B-S1 once rather than running
-    # 6'-6" inside it.
-    #
-    # (The court narrowed 1'-0" on 2026-09-22 and the leg moved with it: 9'-5 7/8" against a
-    # 9'-6" court face, pour 102"..114". The history below is at the old 8'-6" face.)
-    # ** THE SOUTHWARD LEG IS 8'-5 7/8", NOT 8'-6", AND IT HAD NO CONCRETE COVER BEFORE
-    # 2026-09-13. ** 8'-6" is exactly where W-SG-W1's 12" pour used to FACE — x 90"..102" about
-    # a centreline at 96" — so this leg and both of its sleeves ran tangent to the court face
-    # with zero cover on that side, and the two wall crossings were found by touching a polygon
-    # boundary rather than by passing through anything. `integrity.sleeve_in_opening` tests a
-    # sleeve centre against its host's STRUCTURE polygon buffered by 1e-6, so the tangency
-    # passed only because the buffer includes the boundary.
-    #
-    # It was FOUND because SUNKEN_GARDEN_WALL took a 1/8" mineral silicate wash at layer 0
-    # (2026-09-13): before the court axis shift was authored on those walls the stack re-centred and
-    # the pour's court face slid 1/16" west, and this sleeve dropped out of its own host with a
-    # FAIL. The pour does NOT move any more — the alignment holds it on 90"..102" and the wash
-    # oversails into the court — so the tangency would work again. ** THE LEG STAYS AT 8'-5 7/8"
-    # ANYWAY, BECAUSE THE TANGENCY WAS THE DEFECT. ** A cast-in conduit needs concrete cover and
-    # this one had exactly none on its court side; 1/8" west puts it 1/8" inside the pour, which
-    # is a real crossing of a real wall rather than a polygon-boundary graze that only passed
-    # through a 1e-6 buffer. 1/8" is below every tolerance in this house, and the run's function,
-    # elevation and endpoints are unchanged.
-    #
-    # Both sleeves reference _SPA_CHASE_X so they can never drift apart from the run again.
-    ConduitRun(uid="CDT004AAAA", tag="CD-B-SPA", trade_size=inch(1),
-               # The south-wall cross-lane leg clears 80" AFF. The two vertical
-               # offsets keep both garden sleeves at their original -4' elevation.
-               # Since 2026-10-31 from ED-B-PANEL-2 (CKT-SPA's panel): up its top to 79 1/4"
-               # AFF, 3/8" under DU-B-ERV-R-SAUNA-EXH and over the 78" working spaces, south
-               # on x=1'-5" (west of DU-B-ERV-R-BENCH), rising to 81.9" by the south wall.
+    # The hot tub feed, indoor leg: EMT from ED-B-PANEL-2 (CKT-SPA's panel), up its top to 79 1/4"
+    # AFF, 3/8" under DU-B-ERV-R-SAUNA-EXH and over the 78" working spaces, south on x=1'-5"
+    # (west of DU-B-ERV-R-BENCH), rising to 81.9" by the south wall. East along it, exposed in
+    # the workshop, and down at x=9'-0" to the LB that CD-B-SPA leaves from.
+    ConduitRun(uid="PMHVNWSDSE", tag="CD-B-SPA-IN", trade_size=inch(1),
                path=(pt(inch(11), inch(296)), pt(inch(11), inch(296)), pt(inch(17), inch(296)),
-                     pt(inch(17), inch(40)), pt(inch(17), ft(1)), pt(ft(7), ft(1)),
-                     pt(ft(7), ft(1)), pt(_SPA_CHASE_X, ft(1)),
-                     pt(_SPA_CHASE_X, ft(-7.833))),
+                     pt(inch(17), inch(40)), pt(inch(17), ft(1)), pt(_SPA_CHASE_X, ft(1)),
+                     pt(_SPA_CHASE_X, ft(1)), pt(_SPA_CHASE_X, inch(9))),
                start_elevation=inch(-31.4375), end_elevation=ft(-4),
                elevations=(inch(-31.4375), inch(-30.1875), inch(-30.1875), inch(-30.1875),
-                           inch(-27.5), inch(-27.5), ft(-4), ft(-4), ft(-4)),
-               # Pull box at the south-west corner (1'-5", 1'-0"), outside the dry-fire
-               # lane's x 40.5"..68" band. Splits the bends (NEC 358.26).
-               pull_points=(4,),
-               # Duct seal in that indoor pull box, the warm side of the wall (300.9(A)(1)).
+                           inch(-27.5), inch(-27.5), ft(-4), ft(-4)),
+               # 4 = pull box at the south-west corner (1'-5", 1'-0"), outside the dry-fire
+               # lane's x 40.5"..68" band. 6 = the LB at the wall.
+               pull_points=(4, 6),
+               circuits=("CKT-SPA",),
+               from_ref="ED-B-PANEL-2", to_ref="ED-B-SPA-DISC"),
+    # The cast leg: 1" Sch 40 PVC tied to the steel at mid-wall before the pour, through W-B-S1,
+    # down the middle of W-SG-W1, and out of the court face into ED-B-SPA-DISC's back.
+    # PVC, not EMT: cast EMT needs approved corrosion protection (358.10(B)(1)).
+    # ** A MOVEMENT JOINT AT THE FOAM GAP. ** House and court are separate pours with 6 11/16"
+    # of foam and joint between them (y 0 to -6 11/16"). Set a PVC expansion-deflection fitting
+    # there, free of both pours, so settlement cannot shear the pipe (300.6(H)).
+    # The elbow at y=-7'-10" is a 5 3/4" radius sweep, so its end stands at the court face.
+    ConduitRun(uid="CDT004AAAA", tag="CD-B-SPA", trade_size=inch(1), material="pvc",
+               pvc_schedule=40,
+               path=(pt(_SPA_CHASE_X, inch(9)), pt(_SPA_CHASE_X, ft(-7.833)),
+                     pt(ft(9, 6), ft(-7.833))),
+               start_elevation=ft(-4), end_elevation=ft(-4),
+               elevations=(ft(-4), ft(-4), ft(-4)),
+               # Duct seal in the indoor LB, the warm side of the wall (300.9(A)(1)).
                sealed_ends=("start",),
                sealant="Polywater FST foam duct sealant (TDS: compatible with common cable jacket materials; complies with NEC raceway-seal articles; UL Classified R39313)",
                circuits=("CKT-SPA",),
@@ -1875,14 +1862,17 @@ CONDUIT_SLEEVES = [
                       sleeve_diameter=inch(6), purpose=Service.POWER_240),
     # (CD-B-KITCHEN, CD-B-DATA-MEDIA and CD-B-PLAY-SPARE cross no concrete since decision #112:
     # they ride the truss bays over the framed x=18' plate, so none carries a sleeve.)
-    # Host is W-B-S1 again since the sauna shrink undid the 2026-09-05 pour split: the leg's
-    # x (9'-5 7/8") is in the one south segment. Same hole, same station.
+    # CD-B-SPA, cast in: through W-B-S1, along W-SG-W1, and the turn-out to the court face.
     SleevePenetration(uid="CNS015AAAA", tag="SP-B-S1-CD-SPA", host_ref="W-B-S1",
                       position=pt(_SPA_CHASE_X, ft(0, 6)), pipe_diameter=inch(1),
                       sleeve_diameter=inch(1.75), purpose=Service.POWER_240,
                       axis="horizontal", center_elevation=ft(-4)),
     SleevePenetration(uid="CNS016AAAA", tag="SP-SG-W1-CD-SPA", host_ref="W-SG-W1",
                       position=pt(_SPA_CHASE_X, ft(-4.3332)), pipe_diameter=inch(1),
+                      sleeve_diameter=inch(1.75), purpose=Service.POWER_240,
+                      axis="horizontal", center_elevation=ft(-4)),
+    SleevePenetration(uid="WMCTZ1WA6J", tag="SP-SG-W1-CD-SPA-OUT", host_ref="W-SG-W1",
+                      position=pt(ft(9, 3), ft(-7.833)), pipe_diameter=inch(1),
                       sleeve_diameter=inch(1.75), purpose=Service.POWER_240,
                       axis="horizontal", center_elevation=ft(-4)),
 ]

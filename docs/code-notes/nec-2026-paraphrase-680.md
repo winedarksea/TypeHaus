@@ -170,8 +170,8 @@ coaxial cable stays 10 ft over the water; network-powered broadband follows the 
 - **Engine:** not graded (no spa heater data).
 
 **680.11 Underground wiring.** *(summary kept local)*
-- **Engine:** not graded: no tub footprint to measure the 5 ft from, and `CD-B-SPA` is EMT
-  running inside the basement to sleeves at `W-SG-W1`.
+- **Engine:** not graded: no tub footprint to measure the 5 ft from, and `CD-B-SPA` is PVC
+  cast into `W-SG-W1`.
 
 **680.12 Equipment rooms.** *(summary kept local)*
 - **Engine:** not graded; no spa equipment room is modeled.
