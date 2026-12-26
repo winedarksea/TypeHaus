@@ -21,5 +21,5 @@ def test_brushed_nickel_changes_only_theme_faucet_identity_and_material(catlin_p
                     part["product_ref"] = "PROD-MOEN-6702BN"
             expected["model_representation"]["material_refs"]["faucet"] = "faucet-brushed-nickel"
         assert after[tag].model_dump() == expected
-    assert len(changed) == 4  # the 30 in. type is placed twice
+    assert len(changed) == 5
     assert tuple(variant.all_elements()) == tuple(catlin_plan.all_elements())

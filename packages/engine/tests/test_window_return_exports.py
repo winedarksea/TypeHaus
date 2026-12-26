@@ -148,8 +148,15 @@ def test_bom_estimate_csv_and_drywall_bid_bill_each_item_once(catlin_model_ro, r
     labels = LabelIndex.from_plan(model.plan)
     estimate = estimate_costs(return_bom, Prices(path=Path('unused')), labels=labels)
     unpriced = [r for r in estimate['unpriced'] if r['section'] == 'drywall_trims']
-    assert len(unpriced) == len(return_bom['drywall_trims'])
-    assert not [r for r in estimate_rows(estimate) if r['section'] == 'drywall_trims']
+    # One unpriced row per bead product, carrying all its footage, and the CSV lists it bare.
+    billed = {}
+    for r in return_bom['drywall_trims']:
+        billed[r['material']] = billed.get(r['material'], 0.0) + r['length_ft']
+    assert len(unpriced) == len(billed)
+    assert {r['key']: r['quantity'] for r in unpriced} == pytest.approx(billed, abs=0.5)
+    listed = [r for r in estimate_rows(estimate) if r['section'] == 'drywall_trims']
+    assert sorted(r['key'] for r in listed) == sorted(billed)
+    assert all(r['price_kind'] == 'unpriced' and r['total_low'] is None for r in listed)
     packages = build_bid_packages(model, return_bom, labels=labels, views=view_index(model))
     lines = [line for group in packages['drywall'].groups for line in group.lines
              if line.section == 'drywall_trims']
