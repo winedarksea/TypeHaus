@@ -71,12 +71,12 @@ def test_inspections_lists_the_profiles_own_list_plus_the_houses_extra(house: Pa
     records = payload["inspections"]
     from typehaus.jurisdictions.minnesota import MN_INSPECTIONS
 
-    # + girt_screws, truss_mep_review, break_blockouts_stripped, frost_soil_replacement
-    assert len(records) == len(MN_INSPECTIONS) + 4
+    # + the house's six [[extra]] holds
+    assert len(records) == len(MN_INSPECTIONS) + 6
     assert records[0]["id"] == "erosion"
     assert sorted(r["id"] for r in records if r["extra"]) == [
-        "break_blockouts_stripped", "frost_soil_replacement", "girt_screws",
-        "truss_mep_review"]
+        "break_blockouts_stripped", "foam_air_water_test", "frost_soil_replacement",
+        "girt_screws", "soils_report", "truss_mep_review"]
     # The engine ships no phone numbers; the house does.
     assert payload["authorities"]["building"]["phone"]
 

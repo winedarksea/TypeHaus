@@ -73,7 +73,7 @@ checkpoints = [
   { id = "strip", label = "Strip and cure — the footing blockouts stay in until the walls strip", cure_days = 3 },
 ]
 constraints = [
-  { label = "rebar fabricated, delivered and inspected — galvanized, A1094 stock or A767 after fabrication, route named on the order (includes the column cages, 12 off)" },
+  { label = "rebar fabricated, delivered and inspected — galvanized, A1094 stock or A767 after fabrication, route named on the order (includes the column cages, 10 off)" },
   # ** INVERTED 2026-09-22 (basis 7, free body §11j). ** This line used to say the board is
   # cast WITH the footing, which is now the sentence that causes the mistake: a board cast
   # against locks in the pour's squeeze and puts the house back over. Blockouts, then boards.
@@ -148,18 +148,18 @@ label = "Slabs on grade — basement, garage, court floor"
 # 2026-11-03: the exterior on-grade pours (walks, entry tiers, HP and court-stair pads) moved
 # to flatwork. They sit on backfill, and this visit is before the backfill inspection.
 rows = ["concrete:slab",
-        "concrete:column:PIER_CONCRETE_12", "concrete:column:SUNKEN_GARDEN_COLUMN_12",
+        "concrete:column:PIER_CONCRETE_12", "concrete:column:PIER_CONCRETE_14",
+        "concrete:column:SUNKEN_GARDEN_COLUMN_12",
         "allowances:radon-passive-pipe-and-stack",
         "allowances:concrete-cold-weather-protection", "envelope_layers:xps:1.0"]
 element_tags = ["SL-B-*", "SL-G-*", "SL-SG-FLOOR", "PT-SG-*", "PT-BW-*"]
-# Not the trade order: the sleeves, the radon collection point and the in-floor tube are all
-# plumbing work, and every one of them is under the slab. This is the dependency a
+# Not the trade order: the sleeves and the radon collection point are plumbing work, and both
+# are under the slab. This is the dependency a
 # (trade x storey) package could not express.
 depends_on = ["task/concrete/basement/walls", "insp/underground_plumbing",
               "insp/radon_rough", "insp/break_blockouts_stripped"]
 constraints = [
   { label = "under-slab insulation and vapour retarder placed, lapped and unpunctured" },
-  { label = "in-floor tube pressurised and gauged, and it stays under pressure through the pour" },
   { label = "radon collection point and riser set, sump cover gasketed" },
   { label = "confirmed with the sub 48 hours ahead" },
 ]
@@ -255,6 +255,7 @@ rows = ["envelope_layers:paint-wall", "envelope_layers:paint-ceiling",
         "allowances:paint-trim-residual"]
 depends_on = ["task/drywall/building"]
 constraints = [
+  { label = "ceilings under the roof: no vapour-barrier primer, no polyethylene" },
   { label = "drywall finished to the agreed level" },
   { label = "colours confirmed per room", owner = "owner" },
 ]
@@ -335,6 +336,73 @@ constraints = [
   { label = "confirmed with the sub 48 hours ahead" },
 ]
 
+# --- INSULATION: two arrivals, so the foam test does not wait on itself ----------------------
+# `insp/foam_air_water_test` requires the air-seal visit; the batts wait on the test. An
+# authored visit inherits no trade gate and no package predecessor, so both restate them.
+[visits."task/insulation/building/air-seal"]
+label = "Air sealing and rim foam"
+rows = ["allowances:envelope-air-sealing-and-blower-door", "construction_returns:rim-spray-foam"]
+depends_on = [
+  "task/electrical/attic",
+  "task/electrical/basement",
+  "task/electrical/building",
+  "task/electrical/main",
+  "task/electrical/second",
+  "task/low_voltage/attic",
+  "task/low_voltage/basement",
+  "task/low_voltage/building",
+  "task/low_voltage/main",
+  "task/low_voltage/second",
+  "task/mechanical/attic",
+  "task/mechanical/basement",
+  "task/mechanical/building",
+  "task/mechanical/main",
+  "task/mechanical/second",
+  "task/plumbing/attic",
+  "task/plumbing/basement",
+  "task/plumbing/building",
+  "task/plumbing/main",
+  "task/plumbing/second",
+  "task/spray_foam/building/foam-and-girts",
+  "insp/framing",
+]
+constraints = [
+  { label = "every duct, vent and pipe opening capped for the blower-door run", owner = "owner" },
+]
+
+# Names no rows: it takes whatever the air-seal visit does not.
+[visits."task/insulation/building/batts"]
+label = "Batts, blown fill and board insulation"
+depends_on = [
+  "task/electrical/attic",
+  "task/electrical/basement",
+  "task/electrical/building",
+  "task/electrical/main",
+  "task/electrical/second",
+  "task/low_voltage/attic",
+  "task/low_voltage/basement",
+  "task/low_voltage/building",
+  "task/low_voltage/main",
+  "task/low_voltage/second",
+  "task/mechanical/attic",
+  "task/mechanical/basement",
+  "task/mechanical/building",
+  "task/mechanical/main",
+  "task/mechanical/second",
+  "task/plumbing/attic",
+  "task/plumbing/basement",
+  "task/plumbing/building",
+  "task/plumbing/main",
+  "task/plumbing/second",
+  "task/spray_foam/building/foam-and-girts",
+  "insp/framing",
+  "task/insulation/building/air-seal",
+  "insp/foam_air_water_test",
+]
+constraints = [
+  { label = "R-30C batts tight to the roof foam, photographed before drywall", owner = "owner" },
+]
+
 # ** AUTHORED ONLY TO NAME ITS BLOCKERS, AND THE SLUG HAD TO CHANGE TO DO IT. **
 # A visit slug is a PACKAGE slug plus a label, so there is no way to author the implicit
 # `task/framing/building` visit in place — `task/framing/building/frame` is a new visit id.
@@ -396,6 +464,7 @@ depends_on = [
   "task/concrete/building",
   "task/concrete/basement",
   "insp/foundation_backfill",
+  "site/roof-trusses",
   "site/long-lead-orders",
 ]
 # Pieces of the study void the model has no field for (notes/spiral_column_load.md §3-4,
@@ -453,7 +522,7 @@ constraints = [
 label = "Building permit — Saint Paul DSI"
 trade = "general"
 milestone = "preconstruction"
-depends_on = ["site/survey-stakes"]
+depends_on = ["site/survey-stakes", "site/engage-engineer", "site/soils-report"]
 constraints = [
   { label = "approved plan set issued and on site", owner = "owner", next_action = "haus print houses/catlin --sealed once the seals are pinned" },
   { label = "lead time, appointment window and reinspection fee asked for at issuance", owner = "owner", next_action = "Minn. R. 1300.0210 subp. 4 obliges DSI to state them; write them into [authorities]", follow_up = "at issuance" },
@@ -461,6 +530,35 @@ constraints = [
   { label = "inspection record card received, to be posted on site", owner = "owner" },
   # Open since 2026-12-25 (notes/study_landing.md). A "no" puts ST-S2A back at the attic floor.
   { label = "the official's answer IN WRITING, with a sketch: ST-S2A's spiral ends at a full landing, and the three steps from it are a separate ordinary flight; the kit's square platform is one corner of that landing", owner = "owner", next_action = "ask DSI plan review before the set is filed", follow_up = "before the permit set is filed" },
+]
+
+[visits."site/engage-engineer"]
+label = "Engage the sealing engineer"
+trade = "general"
+milestone = "preconstruction"
+constraints = [
+  { label = "engineer engaged; sent the calc package and a one-page list of the owner-stated judgements in preferences.toml (deck_snow_excluded, vertical_heel_tie_accepted, retaining_perched_snow_excluded and the rest)", owner = "owner", next_action = "haus handoff; ask for answers on the judgements first" },
+]
+
+[visits."site/soils-report"]
+label = "Soil report — borings and lab work, before the lot closes if the seller allows"
+trade = "earth"
+milestone = "preconstruction"
+constraints = [
+  { label = "scope sent to the geotechnical firm: Site.specified_soil.report_scope in plan/site.py", owner = "owner", next_action = "ask for it as a purchase condition; ask the engineer to confirm the specified values, not to design" },
+  { label = "answers written down with what each triggers: OSHA Type B or C cut = shoring or an easement; clay or silt at the court bed = the 4.2 cy lean wall (AN-SG-SOIL); poor infiltration = the 18 in. stone course", owner = "owner" },
+  { label = "excavator asked for a shoring alternate in the same bid", owner = "owner", severity = "attention" },
+]
+
+[visits."site/energy-programs"]
+label = "Utility rate, rebates and warranty sign-ups"
+trade = "electrical"
+milestone = "preconstruction"
+constraints = [
+  { label = "Xcel residential electric space-heating rate enrolled with the service application (if Xcel serves the lot)", owner = "owner", severity = "attention" },
+  { label = "2027 Xcel rebate sheet read before ordering heat pumps and water heater: amounts, new-home eligibility, contractor rules", owner = "owner", severity = "attention" },
+  { label = "Minnesota HEAR rebate checked: open, income-eligible, and whether it needs approval before purchase", owner = "owner", severity = "attention" },
+  { label = "HVAC bidders asked whether they are Gree Select Dealers; equipment registered within 60 days of install", owner = "owner", severity = "attention", follow_up = "within 60 days of install" },
 ]
 
 [visits."site/construction-management-acknowledgement"]
@@ -555,7 +653,7 @@ constraints = [
 # nothing downstream referenced it. `insp/truss_mep_review` is an owner hold in
 # inspections.toml; see the comment on it for why it is an `[[extra]]` with no `gates`.
 [visits."site/long-lead-orders"]
-label = "Long-lead orders — trusses, windows, ERV, steel, cabinets"
+label = "Long-lead orders — floor trusses, windows, ERV, steel, cabinets"
 trade = "framing"
 milestone = "preconstruction"
 depends_on = ["insp/truss_mep_review"]
@@ -563,8 +661,7 @@ depends_on = ["insp/truss_mep_review"]
 # time unknown" and asks for it thirty days before the suggested start; it never defaults
 # one, because a fabricated lead time is the number a schedule gets built on.
 materials = [
-  { id = "roof-trusses", label = "Roof trusses — quote against the DRIFT case, not the ground snow", source = "fabricator TBD" },
-  { id = "floor-trusses", label = "FS-S-WEST open-web floor trusses, 18' trimmable blanks", source = "fabricator TBD" },
+  { id = "floor-trusses", label = "FS-S-WEST and FS-M-NE open-web floor trusses, 18' trimmable blanks", source = "fabricator TBD" },
   { id = "windows", label = "Windows and glazed doors, against the RO schedule on A-601" },
   { id = "erv", label = "Broan B210E75RT and its manifolds" },
   # ** THE HAND IS ORDERED, NOT FIELD-FOUND. ** The FXU24 is a multi-position cabinet. Its
@@ -575,8 +672,8 @@ materials = [
   # cabinet, which is a separate part from the factory one inside it.
   { id = "heat-pumps", label = "Gree FLEXX Ultra 24 air handler and outdoor units — state the horizontal hand (LEFT or RIGHT) on the order; RIGHT means relocating the factory drain pan in the field" },
   { id = "air-handler-drain-pan", label = "Emergency drain pan under EQ-S-HP1-AH, min 1 1/2\" deep x 3\" larger than the 43 1/2 x 21 1/4 cabinet each way (IRC M1411.3.1), corrosion-resistant, with a float switch wired into the cooling call (IMC 307.2.3 item 3; owner, 2026-11-11: no second drain line) — on SL-A-HP1-PLATFORM in RM-A-EAST-UNFIN, over finished ceilings" },
-  { id = "lvl-and-glulam", label = "RB-HOUSE 2-1.75x16 LVL in three 12' pieces; the three treated SYP glulams" },
-  { id = "galvanized-rebar", label = "Column cages, 12 off, galvanized — A1094 stock or A767 after fabrication, route named on the order" },
+  { id = "lvl-and-glulam", label = "RB-HOUSE ridge plate, 5.5x3.5 LSL, 36 LF, shop-bevelled; two treated SYP 3.5x11.875 glulams (BM-SG-BLW/-BLE); two treated DF 5.5x11.875 glulams (BM-BW-RW/-RE)" },
+  { id = "galvanized-rebar", label = "Column cages, 10 off, galvanized: six 8 in. cages with (4)#5 for the 12 in. rounds (PT-SG-BR1/BR3/BF1/BF3, PT-BW-E/GE), four 10 in. with (6)#5 for the 14 in. rounds (PT-BW-W/GW/PNE/PE) — A1094 stock or A767 after fabrication, route named on the order" },
   { id = "cabinets", label = "Kitchen and bath casework" },
   { id = "spiral-kit", label = "Mylen Condor 60 spiral, 10 treads, 100.4 in. rise, nw platform, clockwise up", source = "Mylen" },
   { id = "metal-panel", label = "Board-and-batten and PBR wall panel, Metal Sales — the only verified open-girt report" },
@@ -585,6 +682,18 @@ constraints = [
   { label = "every lead time above quoted and written in", owner = "owner", next_action = "a blank lead_days is the board asking, not the board defaulting", severity = "attention" },
   { label = "Mylen confirms for ST-S2A: the 10-tread Condor 60 at a 100.4 in. rise, the platform's real depth (3.9 in. is scaled; over 4.15 fails headroom), and lagging the platform to wood on its north and west", owner = "owner", next_action = "ask before the kit is ordered; notes/study_landing.md", follow_up = "before the spiral is ordered" },
   { label = "ST-S2A's finished floor to floor, and the finished ceiling at x=311 in., measured before the kit is ordered: the headroom under the platform has 1/4 in. to spare", owner = "owner", follow_up = "before the spiral is ordered" },
+]
+
+# The roof trusses owe the floor-truss MEP review nothing, so they are their own order.
+[visits."site/roof-trusses"]
+label = "Roof truss order"
+trade = "framing"
+milestone = "preconstruction"
+materials = [
+  { id = "roof-trusses", label = "Roof trusses — quote against the DRIFT case, not the ground snow", source = "fabricator TBD" },
+]
+constraints = [
+  { label = "maker's drawing shows five truss-side nails landing at each canopy heel, or the tie is changed, before the canopy glulams and ties are bought", owner = "owner", next_action = "request is printed as AN-G-TRUSS-ORDER" },
 ]
 
 # ---------------------------------------------------------------------------------------
@@ -607,6 +716,7 @@ milestone = "complete"
 blocks_successors = false
 constraints = [
   { label = "certificate completed and posted", owner = "owner", next_action = "Minn. R. 1322.0401 — it names the general contractor, which on this build is the owner" },
+  { label = "final blower-door result written into preferences.toml (ach50)", owner = "owner" },
 ]
 
 [visits."site/punch-list"]

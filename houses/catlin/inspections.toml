@@ -86,6 +86,57 @@ label = "Third-party test report, filed with DSI"
 lead_days = 0
 
 
+[entries.foundation_backfill]
+note = "Court walls W-SG-W1/W2/S/E1/E2: fill behind is granular, ASTM D2487 GW through SM; clay and silt spoil goes elsewhere or off site; stockpile the granular spoil separately in the cut (AN-SG-BACKFILL)."
+
+# Comes after the wall and roof foam, the windows and doors, and the air sealing.
+[entries.foam_air_water_test]
+requires = [
+  "task/spray_foam/building/foam-and-girts",
+  "task/openings/main",
+  "task/openings/second",
+  "task/openings/attic",
+  "task/openings/building",
+  "task/insulation/building/air-seal",
+]
+
+# Scope and triggers: tasks.toml `site/soils-report`.
+[entries.soils_report]
+requires = ["site/soils-report"]
+
+[[extra]]
+# The dig is drawn as Type A clay and the court bed needs granular soil: settle it before digging.
+id = "soils_report"
+label = "Soil report read against the design, before any excavation"
+authority = "owner"
+gates = ["earth"]
+on_site = [
+  "OSHA soil type through the full cut at both house side cuts",
+  "seasonal high groundwater against the slab, the relief lip and the stone bottom",
+  "soluble sulfate",
+  "field infiltration at the court course and each rain-garden floor",
+  "ASTM D2487 class of the spoil to be reused as backfill",
+  "court values confirmed (AN-SG-SOIL), or the fallback wall chosen",
+]
+milestone = "preconstruction"
+
+[[extra]]
+# The foam is the only air and water layer in the wall: test while it is still open. Holds the
+# siding and the board; the batts name it in tasks.toml, the air-seal visit does not.
+id = "foam_air_water_test"
+label = "Blower-door and hose test on the foamed shell, before siding, batts and drywall"
+authority = "owner"
+after = ["framing"]
+gates = ["siding", "drywall"]
+on_site = [
+  "wall foam, roof foam, windows and doors in their flashing all in",
+  "duct, vent and pipe openings temporarily sealed",
+  "blower door run; leaks marked and foamed; result compared with 1.0 ACH50",
+  "hose test on the first two or three windows and one door, watched from inside",
+  "hose test on one of each other opening type",
+]
+milestone = "weathertight"
+
 [[extra]]
 # ** THIS ONE HAS NO `gates`, DELIBERATELY, AND `girt_screws` ABOVE IS WHY. **
 #
@@ -113,7 +164,7 @@ label = "MEP layout reviewed against the floor-truss webs, before the trusses ar
 authority = "owner"
 check_ids = ["mep.run_member_crossing"]
 on_site = [
-  "FS-S-WEST layout issued to the truss fabricator, with the MEP overlay on it",
+  "FS-S-WEST and FS-M-NE layouts issued to the truss fabricator, with the MEP overlay on them",
   "plumber has reviewed the drain layout against the 8 7/8\" web window and signed it",
   "chases designed INTO the webs where a run cannot hold the window",
   "electrician and HVAC have marked their crossings on the same sheet",
