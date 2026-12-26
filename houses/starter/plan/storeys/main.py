@@ -14,7 +14,8 @@
 #
 # The stair, its well and the y=13' bearing line are the Cape's: the foot opens east into
 # the kitchen/dining room, the head lands at the x=11'-4" partition. Node lines are the
-# studs' outside face. Partitions are nonbearing: the upper trusses clear-span 26'.
+# studs' outside face. The gables carry their trusses' strip of roof, so they are bearing (IRC R202).
+# Partitions are nonbearing: the upper trusses clear-span 26'.
 from typehaus import (
     Alarm,
     AlarmKind,
@@ -108,9 +109,9 @@ WALLS = [
          alignment=face("stud-ext"), structural_role=StructuralRole.BEARING),
     Wall(uid="W104AAAAAA", tag="W-104", start_node="N-4", end_node="N-W1",
          assembly="HOUSE_WALL_2X6_ISS_VINYL", alignment=face("stud-ext"),
-         structural_role=StructuralRole.NONBEARING, stacks_on="W-B-W"),
+         structural_role=StructuralRole.BEARING, stacks_on="W-B-W"),
     Wall(uid="JPQ010GK4H", tag="W-104S", start_node="N-W1", end_node="N-1", assembly="HOUSE_WALL_2X6_ISS_VINYL_S",
-         alignment=face("stud-ext"), structural_role=StructuralRole.NONBEARING),
+         alignment=face("stud-ext"), structural_role=StructuralRole.BEARING),
     # --- the bearing line (y=13'), over W-B-STR-S and its two beams --------------------
     Wall(uid="EXV7M2MYMP", tag="W-110", start_node="N-W1", end_node="N-C1", assembly="INT_2X4_STAGGERED_X_HALF",
          structural_role=StructuralRole.BEARING),

@@ -58,6 +58,7 @@ fixture; shift on site to the lowest point of the floor.
    notify) + the Reolink chime/HA speaker; reminder every 30 min until `off`.
 3. Battery < 20% -> notification; check all 16 each spring.
 4. Zigbee reach: end devices need a mains router, and the house has none (the cove
-   controllers are Matter since 2026-12-26). Sensors out of direct reach of the basement ZBT-2
-   (likely main, second, attic and north basement) need **mains Zigbee plugs or relays as
-   routers** (any ZHA-supported plug on an unswitched outlet). Check LQI after install.
+   controllers are Matter since 2026-12-26). Owner, 2026-12-26: wait until installed. After
+   move-in, test each sensor where it lies (LQI, and a wet-probe alert), the ones far from the
+   basement ZBT-2 first (main, second, attic, north basement). Buy **mains Zigbee plugs** (any
+   ZHA-supported plug on an unswitched outlet) only where the signal is weak.

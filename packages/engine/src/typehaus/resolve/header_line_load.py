@@ -113,9 +113,12 @@ def header_line_load(ctx, index, wall, condition, span=None) -> HeaderLineLoad |
     dead = live = snow = 0.0
     parts: list[str] = []
     roofs = [(tag, _roof_tributary(index, tag, axis, c)) for tag in condition.roofs]
-    for tag, trib in [*roofs, *((edge.roof, edge.width_m) for edge in condition.edges)]:
+    edges = [(edge.roof, edge.width_m) for edge in condition.edges]
+    for tag, trib in [*roofs, *edges]:
         if trib is None:
-            return f"{tag} has no tributary to this wall's line"
+            why = next((f": {edge.unknown}" for edge in condition.edges
+                        if edge.roof == tag and edge.width_m is None), "")
+            return f"{tag} has no tributary to this wall's line{why}"
         usual = roof_load(index.plan)
         if isinstance(usual, str):
             return usual

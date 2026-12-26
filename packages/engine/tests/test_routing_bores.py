@@ -131,12 +131,12 @@ def test_the_sauna_vent_cuts_no_plate_since_its_re_line(catlin_ctx) -> None:
 
 def test_R602_6_exterior_is_a_weather_skin_and_lagging_stops_at_the_framing(catlin_ctx) -> None:
     """C6-E4: an attic partition beside the unroomed stair void (`W-A-HALL-S`) is not
-    exterior; a clad wall is. C6-E3: a lagged run bores bare and says so."""
+    exterior; a clad nonbearing wall is. C6-E3: a lagged run bores bare and says so."""
     from typehaus.checks.mep.routing_bore_scope import lagging_at_framing, r602_6_role
 
     roles = r602_6_role(catlin_ctx)
     assert "W-A-HALL-S" not in roles
-    assert roles.get("W-M-S1") == "exterior"
+    assert roles.get("W-BW-SCREEN") == "exterior"
     assert roles.get("W-M-W3") == "bearing"  # authored BEARING outranks exterior (C2 E8)
     extra, phrase = lagging_at_framing(catlin_ctx)["PR-B-HW-SUITE"]
     assert extra == 0.0 and "stops at the framing" in phrase

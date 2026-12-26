@@ -215,6 +215,8 @@ class HeaderRow:
     jacks: int
     condition: TableCondition
     unbraced: bool = False
+    #: The printed row read, where the table has none for ``size``.
+    read_as: str | None = None
 
     @property
     def allowable_in(self) -> float:
@@ -223,7 +225,8 @@ class HeaderRow:
     def describe(self) -> str:
         span = f"{int(self.span_in // 12)}'-{int(self.span_in % 12)}\""
         factor = f" x {UNBRACED_FACTOR:.2f} (top unbraced, cripples)" if self.unbraced else ""
-        return (f"{self.condition.describe()}: {self.size} {span}{factor} = "
+        size = f"{self.size}, read at the {self.read_as} row," if self.read_as else self.size
+        return (f"{self.condition.describe()}: {size} {span}{factor} = "
                 f"{self.allowable_in:.1f}\", NJ {self.jacks}")
 
 
@@ -269,15 +272,20 @@ def table_condition(exterior: bool, roof: bool, floors: tuple[str, ...],
 
 
 def row_for(condition: TableCondition, size: str, unbraced: bool = False) -> HeaderRow | None:
-    """The tabulated cell for ``size`` at ``condition``, or None where the table has none."""
+    """The tabulated cell for ``size`` at ``condition``, or None where the table has none.
+
+    The tables print no 3- or 4-ply 2x4 or 2x6. Such a header reads the most plies printed at
+    its depth: the same member with one more ply is never weaker.
+    """
     rows = EXTERIOR_ROWS if condition.table == EXTERIOR_TABLE else INTERIOR_ROWS
-    printed = rows.get((condition.row, size))
-    if printed is None:
+    plies, member = size.split("-", 1)
+    row = next((name for n in range(int(plies), 0, -1)
+                if (condition.row, name := f"{n}-{member}") in rows), None)
+    if row is None:
         return None
-    span, jacks = printed.split()[condition.column()].split("/")
-    member = size.split("-", 1)[1]
+    span, jacks = rows[condition.row, row].split()[condition.column()].split("/")
     return HeaderRow(size, _feet_inches(span), int(jacks), condition,
-                     unbraced and member in UNBRACED_MEMBERS)
+                     unbraced and member in UNBRACED_MEMBERS, None if row == size else row)
 
 
 def header_row(condition: TableCondition, clear_span_in: float, stud_depth_in: float, *,

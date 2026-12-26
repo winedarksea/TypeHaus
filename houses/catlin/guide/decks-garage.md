@@ -21,6 +21,9 @@ The north entry is in `site-north-entry.md`.
 - **No furring**: the corrugation is the rainscreen, drained by closures (`[allowances]`), vented at base,
   solid at head. **Do not author a 7/8" airgap layer.**
 - Do not recess the sheathing to hold the cladding face: `alignment` puts it on the node line.
+- **All four garage walls are BEARING.** The truss reactions land on `W-G-E`/`-W`; the gable-end trusses stand
+  on `W-G-S` (97 plf, with the canopy deck's last bay) and `W-G-N` (143 plf), and IRC R202 sets no lower limit.
+  So no flat header in either (R602.7.4); `notes/header_spans_r602_7.md` §7.
 - No 16" stud zone at the overhead door (2-ply 14" LVL on jamb packs).
 - The garage is white (`corrugated-panel-24` Linen White, 34⅔" wall coverage); the green nail-strip tag
   stays unreferenced. Roof keeps S-5-N clamps; walls have none (face screws carry corner uplift).
@@ -35,7 +38,7 @@ The north entry is in `site-north-entry.md`.
 - `D-G-OVERHEAD` stays centred at 12'-0" (owner, 2026-10-26), so its `door_framing_module` suppression stays. Its 4'-0" piers exceed R602.10.5's 35"; under
   35" the garage needs CS-PF portal framing.
 - `D-G-SERVICE`: east jamb x=9'-7", stock 32" leaf in a 34" RO (#96); the only hard bound is the corner
-  pack. Sweep needs a hinge inset of ½..2" (flush fails). **Do not move the garage to solve anything
+  pack. Header 3-2x4 on edge, tight under the plates and flush outside, 1" packed inside. Sweep needs a hinge inset of ½..2" (flush fails). **Do not move the garage to solve anything
   here.** `D-M-ENTRY` cannot move (`N-M-N2` tee).
 - **No interior landing** (swings out, R311.7.6 exception, AHJ to confirm;
   `notes/garage_service_door_outswing.md`). `FS-BW-GARAGE`, `PT-BW-IC`/`-IE`, `BM-BW-FC` are retired

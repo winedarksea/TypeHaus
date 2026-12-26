@@ -13707,3 +13707,16 @@ Moving the access to the rooms behind the tub freed both. This supersedes the 52
 - **Tub vent:** 8" south to clear the closet hole, back on two 45s under the suite's extract duct.
 - **Engine:** a tub enclosure takes panels in a room's wall; a rough opening may state no jacks; a hole closed by an access
   panel joins no rooms for transfer air; a furnishing may hang on another that is fixed to a wall (the end panel).
+
+## The garage's gable walls are bearing too (2026-12-26, owner)
+
+`W-G-S` and `W-G-N` are the garage's gable ends. The trusses' reactions land on the east and west walls, but each
+gable-end truss stands on its own wall: 97 plf on the south with the canopy deck's last bay, 143 on the north under its rake ladder. IRC R202
+has no lower limit, so both are BEARING, as the house's gables are.
+
+- **`D-G-SERVICE`:** the flat 2x6 is for nonbearing walls (R602.7.4). Three 2x4s on edge fill the 3 1/2" between the
+  81 1/2" unit's rough head and the plates, on the one jack a side already there. Table R602.7(1)'s 2-2x4 row covers it.
+- **`D-G-OVERHEAD`:** no change; its published row is for half the roof.
+- **Unchanged:** studs, jacks, stem, footings, the hold-down and every panel.
+- **Limit:** nothing deeper than a 2x4 on edge fits there without raising the plates.
+- `notes/header_spans_r602_7.md` §7, `notes/garage_door_header.md` §3.

@@ -22,7 +22,8 @@ plan's ``bearing_refs`` — and the checks call the same walk on the finished mo
   end there rests on none of its own ``bearing_refs`` (a hung beam rides the trimmer down
   to the trimmer's bearing).
 * A gable wall whose raked plates carry the roof's deck edge is under a strip of that roof
-  (``edges``, ``roof_gable_edge.edge_strips_m``), and so is every wall under it.
+  (``edges``, ``roof_gable_edge.edge_strips_m``), and so is every wall under it. A gable-end
+  truss hands the wall it stands on the same (``truss_gable_load.truss_strips``).
 * Then the walls above: on the next storey up of the same building that carries a wall on
   this line, every wall whose collinear run covers the span, recursively. Read off the
   line, not one stack edge, so an upper wall spanning two lower segments is found. Role-
@@ -71,7 +72,7 @@ class HeaderCondition:
     #: The deck edges of the gables on or over this wall, the most over any one point of the
     #: span; ``roofs`` never holds them.
     edges: tuple[RoofEdge, ...] = ()
-    #: One of ``edges`` is on this wall's own raked plates, not on a wall above.
+    #: One of ``edges`` is on this wall's own plates, not on a wall above.
     gable: bool = False
 
     @property
@@ -116,7 +117,7 @@ class _Load:
     hung: tuple[tuple[str, tuple[float, float]], ...] = ()
     #: A stair's ledger or anchored rim along the wall: a uniform strip over ``footprint``.
     strip: bool = False
-    #: A gable's deck edge, uniform over the wall.
+    #: A gable's strip of roof, uniform over ``footprint``.
     edge: RoofEdge | None = None
 
 
@@ -142,6 +143,7 @@ class LoadIndex:
     # --- index -----------------------------------------------------------------------
     def _build(self) -> None:
         from typehaus.resolve.framing.roof_gable_edge import edge_strips_m
+        from typehaus.resolve.framing.truss_gable_load import truss_strips
 
         plan, model = self.plan, self.model
         self.walls = {wall.tag: wall for wall in model.walls}
@@ -166,6 +168,10 @@ class LoadIndex:
                     if wall not in el.bearing_refs:  # which is under the whole roof already
                         self._add((wall,), _Load(el.tag, False, edge=RoofEdge(el.tag, width)),
                                   beam_loads)
+                for strip in (truss_strips(model, roof) if roof else ()):
+                    if strip.wall not in el.bearing_refs:
+                        self._add((strip.wall,), _Load(strip.edge.roof, False, edge=strip.edge,
+                                                       footprint=strip.run), beam_loads)
                 for ridge in (self._ridge_beams(roof) if roof else ()):
                     beam_loads.setdefault(ridge, []).append(_Load(el.tag, False, (el.tag,)))
             elif isinstance(el, FloorSystem) and el.joists is not None:
@@ -345,7 +351,8 @@ class LoadIndex:
         # Alone, a strip is a tributary, and a table's roof brings a wall half its building's
         # width. Beside a roof or floor of no known width it says nothing of the building.
         if not (roofs or floors):
-            widths = [2 * edge.width_m for edge in over if edge.width_m is not None]
+            known = [edge.width_m for edge in over if edge.width_m is not None]
+            widths = [2 * sum(known)] if known and len(known) == len(over) else []
         # A floor is a LEVEL: two half-decks framing to one centre bearing are one floor.
         levels: dict[str, list[str]] = {}
         for tag in floors:
@@ -370,7 +377,10 @@ class LoadIndex:
         seen.add(wall.tag)
         for load in self.on.get(wall.tag, ()):
             if load.edge is not None:
-                edges[load.edge, (_point(wall.axis, lo), _point(wall.axis, hi))] = None
+                a, b = _extent(wall.axis, load.footprint, lo, hi)
+                a, b = max(a, lo), min(b, hi)
+                if b - a > _OVERLAP_M:
+                    edges[load.edge, (_point(wall.axis, a), _point(wall.axis, b))] = None
                 continue
             a, b = _extent(wall.axis, load.footprint, lo, hi)
             if load.strip:

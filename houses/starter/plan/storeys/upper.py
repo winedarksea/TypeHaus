@@ -6,7 +6,7 @@
 # W-253 stays at y=14' so the two floor registers still clear BM-FLUSH at y=13'.
 # The baths share the x=20'-6" wet wall. The children's closets back together on y=13'.
 # Partitions are nonbearing; the walls stop flat at the plates and the gable triangles are
-# the gable-end trusses'.
+# the gable-end trusses', which stand on W-202*/W-204*: a strip of roof, so both are bearing (IRC R202).
 from typehaus import (
     Alarm,
     AlarmKind,
@@ -104,9 +104,9 @@ WALLS = [
     Wall(uid="ZC824E7W16", tag="W-201E", start_node="N-2S2", end_node="N-202", assembly=_EXT_S,
          alignment=face("stud-ext"), structural_role=StructuralRole.BEARING, stacks_on="W-101E"),
     Wall(uid="W202AAAAAA", tag="W-202", start_node="N-202", end_node="N-2E5", assembly=_EXT,
-         alignment=face("stud-ext"), structural_role=StructuralRole.NONBEARING, stacks_on="W-102"),
+         alignment=face("stud-ext"), structural_role=StructuralRole.BEARING, stacks_on="W-102"),
     Wall(uid="MMFYD41ZCC", tag="W-202N", start_node="N-2E5", end_node="N-203", assembly=_EXT,
-         alignment=face("stud-ext"), structural_role=StructuralRole.NONBEARING, stacks_on="W-102"),
+         alignment=face("stud-ext"), structural_role=StructuralRole.BEARING, stacks_on="W-102"),
     Wall(uid="7MMF490QFN", tag="W-203E", start_node="N-203", end_node="N-2N0", assembly=_EXT,
          alignment=face("stud-ext"), structural_role=StructuralRole.BEARING, stacks_on="W-103E"),
     Wall(uid="GT5A7CV7GP", tag="W-203K", start_node="N-2N0", end_node="N-2N1", assembly=_EXT,
@@ -118,13 +118,13 @@ WALLS = [
     Wall(uid="VWJ40VKWSV", tag="W-203W", start_node="N-2N3", end_node="N-204", assembly=_EXT,
          alignment=face("stud-ext"), structural_role=StructuralRole.BEARING, stacks_on="W-103W"),
     Wall(uid="W204AAAAAA", tag="W-204", start_node="N-204", end_node="N-2W15", assembly=_EXT,
-         alignment=face("stud-ext"), structural_role=StructuralRole.NONBEARING, stacks_on="W-104"),
+         alignment=face("stud-ext"), structural_role=StructuralRole.BEARING, stacks_on="W-104"),
     Wall(uid="JJC8QXX8HW", tag="W-204C", start_node="N-2W15", end_node="N-2WR", assembly=_EXT,
-         alignment=face("stud-ext"), structural_role=StructuralRole.NONBEARING, stacks_on="W-104"),
+         alignment=face("stud-ext"), structural_role=StructuralRole.BEARING, stacks_on="W-104"),
     Wall(uid="SCTQD7E8P8", tag="W-204D", start_node="N-2WR", end_node="N-2W11", assembly=_EXT,
-         alignment=face("stud-ext"), structural_role=StructuralRole.NONBEARING, stacks_on="W-104S"),
+         alignment=face("stud-ext"), structural_role=StructuralRole.BEARING, stacks_on="W-104S"),
     Wall(uid="3668DARRTJ", tag="W-204S", start_node="N-2W11", end_node="N-201", assembly=_EXT_S,
-         alignment=face("stud-ext"), structural_role=StructuralRole.NONBEARING, stacks_on="W-104S"),
+         alignment=face("stud-ext"), structural_role=StructuralRole.BEARING, stacks_on="W-104S"),
     # --- x=11'-4": the children's rooms | study, hall, linen --------------------------------
     Wall(uid="RE2BQFB5WX", tag="W-210", start_node="N-2S1", end_node="N-2H1", assembly="INT_2X4_PARTITION",
          structural_role=StructuralRole.NONBEARING),

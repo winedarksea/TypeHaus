@@ -261,3 +261,4 @@ Questions for the inspector (2026 NEC residue). An answer that changes the model
   alarms' standby, and re-author them. See `notes/backup_power.md` §6.
 - **Plant heater on the Eve Energy plug:** 12.5 A continuous is 83% of its 15 A; set the heater
   to its 900/1200 W step (design loss about 510 W) or confirm continuous duty with Eve.
+- **Leak sensors:** after move-in, test each of the 16 where it lies; buy mains Zigbee plugs only where the signal is weak (`leak_detectors.md`).

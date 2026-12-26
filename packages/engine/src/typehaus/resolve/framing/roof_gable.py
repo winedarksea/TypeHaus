@@ -35,6 +35,7 @@ from typehaus.resolve.model import (
     FramedMember,
     ResolvedModel,
     ResolvedRoof,
+    ResolvedWall,
     TrussShape,
 )
 from typehaus.resolve.roof_bearing import resolved_bearings
@@ -141,14 +142,9 @@ class TrussLayout:
 _END_NAMES = {"x": ("west", "east"), "y": ("south", "north")}
 
 
-def _wall_supports(model: ResolvedModel, ridge_direction: str, along: float,
-                   span_lo: float, span_hi: float, plate_top_m: float) -> bool:
-    """Is there a wall plate running under the whole of a truss station at ``along``?
-
-    The gable-end test, and it is deliberately about the WALL rather than about the station's
-    position in the list. Several walls may answer — an overhead door or a service door
-    splits a gable wall into segments, and the bottom chord over them is supported just the
-    same — so their span extents are accumulated and the shortfall is what is graded.
+def walls_under_station(model: ResolvedModel, ridge_direction: str, along: float,
+                        plate_top_m: float) -> list[ResolvedWall]:
+    """The walls whose plates run under a truss station at ``along``.
 
     A wall qualifies when it runs perpendicular to the ridge (a gable wall does; a bearing
     wall parallel to it does not), sits within its own thickness of the station, and reaches
@@ -156,8 +152,7 @@ def _wall_supports(model: ResolvedModel, ridge_direction: str, along: float,
     the deck supports the chord exactly as a flat one at the plate does.
     """
     ridge_ax = 0 if ridge_direction == "x" else 1
-    span_ax = 1 - ridge_ax
-    cuts: list[tuple[float, float]] = []
+    out: list[ResolvedWall] = []
     for wall in model.walls:
         (ax, ay), (bx, by) = wall.axis
         start, end = (ax, ay), (bx, by)
@@ -169,7 +164,22 @@ def _wall_supports(model: ResolvedModel, ridge_direction: str, along: float,
         tops = [z for z in (wall.z1_m, wall.top_z0_m, wall.top_z1_m) if z is not None]
         if not tops or max(tops) < plate_top_m - _GABLE_PLATE_TOLERANCE_M:
             continue
-        cuts.append((min(start[span_ax], end[span_ax]), max(start[span_ax], end[span_ax])))
+        out.append(wall)
+    return out
+
+
+def _wall_supports(model: ResolvedModel, ridge_direction: str, along: float,
+                   span_lo: float, span_hi: float, plate_top_m: float) -> bool:
+    """Is there a wall plate running under the whole of a truss station at ``along``?
+
+    The gable-end test, and it is deliberately about the WALL rather than about the station's
+    position in the list. Several walls may answer — an overhead door or a service door
+    splits a gable wall into segments, and the bottom chord over them is supported just the
+    same — so their span extents are accumulated and the shortfall is what is graded.
+    """
+    span_ax = 1 if ridge_direction == "x" else 0
+    cuts = [tuple(sorted(p[span_ax] for p in wall.axis))
+            for wall in walls_under_station(model, ridge_direction, along, plate_top_m)]
     if not cuts:
         return False
     gaps = subtract_spans(span_lo, span_hi, cuts)
@@ -239,6 +249,14 @@ def build_truss_layout(
         positions.pop()
 
     chord = spec.chord_member or spec.member
+    # A field truss set against a wall on the end line stands inside the line, as a gable frame
+    # does: centred on it, it would run half its chord off the plates and into that wall.
+    half = cross_section(chord).width_m / 2.0
+    for end, line, inward in ((0, along_lo, 1.0), (-1, along_hi, -1.0)):
+        if (not gable_ends[end] and abs(positions[end] - line) <= _TOL_M and len(positions) > 1
+                and walls_under_station(model, roof.ridge_direction, line,
+                                        max(z for _, z in bearings))):
+            positions[end] = line + inward * half
     web = spec.web_member or "2x4"
     return TrussLayout(
         roof_uid=roof.uid, ridge_direction=roof.ridge_direction,
@@ -308,20 +326,30 @@ def truss_member(layout: TrussLayout, pos: float, key: str,
     )
 
 
+def gable_frame_line(layout: TrussLayout, index: int) -> float:
+    """The centre of the gable-end frame at truss station ``index``, its outer face on it."""
+    outward = -1.0 if index == 0 else 1.0
+    return layout.positions[index] - outward * cross_section(layout.chord).width_m / 2.0
+
+
+def has_rake_ladder(layout: TrussLayout, index: int) -> bool:
+    """Do outlookers cantilever over the gable-end frame at ``index`` to a barge rafter?"""
+    rake = layout.rake_lo if index == 0 else layout.rake_hi
+    return abs(rake - layout.positions[index]) > _FLUSH_RAKE_TOLERANCE_M
+
+
 def gable_end_members(layout: TrussLayout, index: int, key: str) -> tuple[FramedMember, ...]:
     """The full gable end at truss station ``index``: drop truss + rake framing."""
-    station = layout.positions[index]
     outward = -1.0 if index == 0 else 1.0
     rake_edge = layout.rake_lo if index == 0 else layout.rake_hi
-    overhang = abs(rake_edge - station)
-    drop = (cross_section(layout.stock.outlooker_member).depth_m
-            if overhang > _FLUSH_RAKE_TOLERANCE_M else 0.0)
+    ladder = has_rake_ladder(layout, index)
+    drop = cross_section(layout.stock.outlooker_member).depth_m if ladder else 0.0
     # Truss stations come from the bearing walls' axes, which lie on the sheathing plane.
     # An interior truss straddles its station, but the gable truss's *outboard face* is that
     # plane — it is what the gable sheathing lands on — so it sits half a chord inboard.
-    pos = station - outward * cross_section(layout.chord).width_m / 2.0
+    pos = gable_frame_line(layout, index)
     members: list[FramedMember] = [_drop_truss(layout, pos, key, drop)]
-    if overhang > _FLUSH_RAKE_TOLERANCE_M:
+    if ladder:
         members.extend(_outlookers(layout, pos, key, rake_edge, drop, outward))
         members.extend(_barge_rafters(layout, key, rake_edge, outward))
     return tuple(members)
@@ -341,7 +369,8 @@ def _outlookers(
     truss, and lands on the barge rafter — the standard rake detail a lookout-less overhang
     cannot reproduce.
     """
-    back_span = abs(layout.positions[1] - layout.positions[0]) if len(layout.positions) > 1 else 0.0
+    end = layout.positions if outward < 0 else layout.positions[::-1]  # this end's own bay
+    back_span = abs(end[1] - end[0]) if len(end) > 1 else 0.0
     inboard = pos - outward * back_span
     spacing = layout.stock.outlooker_spacing.meters
     count = int((layout.foot_hi - layout.foot_lo) / spacing)

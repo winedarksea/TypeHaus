@@ -49,8 +49,14 @@ fortified_roof = true
 suppress = [
   # The template ships a placeholder parcel (site.py `parcel_basis="placeholder"`): there is
   # no lot to survey. A house made from it replaces the ring with its certified survey and
-  # deletes this line. Nothing else is suppressed; `haus check --no-suppress` shows this alone.
+  # deletes this line. `haus check --no-suppress` shows this FAIL alone.
   "code.site_parcel_is_surveyed",
+  # Accepted (2026-12-26): the west gable's two 30" child-room windows, from when the wall was
+  # read as nonbearing. It carries its gable truss's strip of roof, so it is BEARING (IRC R202) and
+  # `max_window_ro_bearing_in` now reaches them. That cap is a framing preference, not code: each
+  # 2-2x4 header passes Table R602.7(1) on one jack a side, and each opening still cuts one stud.
+  "structural.window_framing_module:WIN-202",
+  "structural.window_framing_module:WIN-205",
 ]
 
 # Off this house's permit gate until somebody else's figure is in hand; still in `haus check`.

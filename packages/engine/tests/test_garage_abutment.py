@@ -34,6 +34,16 @@ def test_siding_stops_over_the_garage_roof_and_flashing_follows(ctx):
     assert max(y for _x, y in inside[0].polygon) < 4 * 0.3048  # none inside the garage
 
 
+def test_the_west_truss_spans_the_garage_clear_of_the_lining(ctx):
+    """W-1G-W/-WS are board with no studs: a common truss stands against them, on W-1G-S/-N."""
+    roof = next(r for r in ctx.model.roofs if r.tag == "RF-GARAGE")
+    end = next(m for m in roof.members if m.child_key == "truss-000")
+    board = max(x for w in ("W-1G-W", "W-1G-WS") for layer in ctx.model.wall(w).layers
+                for x, _y in layer.polygon)
+    assert not end.truss.gable
+    assert end.p0[0] - 0.0381 / 2 == pytest.approx(board, abs=1e-6)
+
+
 def test_garage_walls_take_no_house_rim_foam(ctx):
     """The garage stands beside FS-MAIN, its stem level with the house pour."""
     foam = [r for r in ctx.model.construction_returns if r.tag == "CR-RIM-FOAM"]

@@ -68,7 +68,7 @@ WALLS = [
     Wall(uid="YHCA1PQ5DR", tag="W-1G-S", start_node="N-G1", end_node="N-G2", assembly="GARAGE_DOOR_WALL_2X4_ZIP_VINYL",
          alignment=face("stud-ext"), structural_role=StructuralRole.BEARING, top=inch(97.125)),
     Wall(uid="FMS43M07DT", tag="W-1G-E", start_node="N-G2", end_node="N-G3", assembly="DORMER_WALL_2X4_ZIP_VINYL",
-         alignment=face("stud-ext"), structural_role=StructuralRole.NONBEARING, top=inch(97.125)),
+         alignment=face("stud-ext"), structural_role=StructuralRole.BEARING, top=inch(97.125)),
     Wall(uid="RWGSY0E16Y", tag="W-1G-N", start_node="N-G3", end_node="N-G4", assembly="DORMER_WALL_2X4_ZIP_VINYL",
          alignment=face("stud-ext"), structural_role=StructuralRole.BEARING, top=inch(97.125)),
     Wall(uid="1GAQ2Z3JJA", tag="W-1G-W", start_node="N-G4", end_node="N-G5", assembly="GARAGE_SEPARATION_GWB_HALF",
@@ -136,6 +136,9 @@ ROOFS = [
     Roof(uid="W5B1ND6P45", tag="RF-GARAGE", form=RoofForm.GABLE, pitch=Pitch(8, 12),
          bearing_refs=("W-1G-S", "W-1G-N"), assembly="GARAGE_ROOF_TRUSS", overhang=inch(12),
          edge_overhangs=(("east", inch(12)), ("west", inch(0))), ridge_direction="x",
+         # The west end is a common truss on W-1G-S/-N, against W-102's board: no framed wall
+         # stands under it, only the gypsum of W-1G-W/-WS, and it hands them nothing.
+         gable_ends=("east",),
          eave_trim=EaveTrim(
              fascia=(FasciaBoard(material="spf", thickness=inch(1.5), depth=inch(5.5)),
                      FasciaBoard(material="aluminum-coil-prefinished", thickness=inch(0.019),
