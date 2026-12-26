@@ -49,6 +49,24 @@ from typehaus.library.hvac_gas import (
                       RHEEM_XG40T06PV40UO,
 )
 
+# Water stubs are this house's rough-in, the plumber's to hold, so they are exact. The shower
+# valve inlets stay nominal until a valve is chosen.
+_SETOUT = "House setout: this house's rough-in position, held by the builder. "
+_WATER = (Service.WATER_HOT, Service.WATER_COLD)
+
+
+def _house_setout(kind, y_in: float | None = None):
+    """``kind`` with its water stubs exact, moved to ``y_in`` behind the body's centre."""
+    def stub(port):
+        x, y, z = port.position
+        return port.model_copy(update={
+            "certainty": PortCertainty.EXACT, "notes": _SETOUT + port.notes,
+            "position": (x, y if y_in is None else inch(y_in), z)})
+
+    return kind.model_copy(update={
+        "ports": tuple(stub(p) if p.service in _WATER else p for p in kind.ports)})
+
+
 # Every shower takes a curtain: no swing, so MN 4714.0408's door rule is N/A, not graded.
 _CURTAIN = {
     "FX-TUBSHOWER-60": ShowerEnclosure(kind="curtain", entry_edge="-y", clear_opening=inch(57)),
@@ -67,7 +85,7 @@ FAUCET_8WS = Product(
 _FAUCET = ProductPart(role="faucet", product_ref=FAUCET_8WS.tag)
 # Baths 1 and 2: the library's HAVBÄCK 30, wall-hung on its rail (the library row keeps
 # catlin's default mount), a black BAGGANÄS pull a drawer.
-HAVBACK_30_STARTER = HAVBACK_30.model_copy(update={
+HAVBACK_30_STARTER = _house_setout(HAVBACK_30, y_in=12).model_copy(update={
     "mount": Mount(kind=MountKind.WALL, elevation=inch(8.375)),
     "parts": (*HAVBACK_30.parts, _FAUCET,
               ProductPart(role="pull", product_ref=BAGGANAS_PULL_BLACK.tag, quantity=2))})
@@ -99,9 +117,11 @@ VANITY_PRIMARY = VANITY_60_SINGLE.model_copy(update={
                           connection_size=inch(1.5), direction=(0, 0, -1),
                           notes="Nominal: the tailpiece under a centered bowl. Confirm on the "
                                 "top bought."),
-              # Stubs rise inside the base beside the drain: y is this house's setout.
-              *water_stubs(2.4, 20, direction=(0, 0, -1),
-                           note=LAV_STUB_NOTE + " Floor stubs in the base.")),
+              # Stubs rise inside the base beside the drain.
+              *water_stubs(2.375, 20, direction=(0, 0, -1), certainty=PortCertainty.EXACT,
+                           note=_SETOUT + "Floor stubs in the base, 2 3/8\" behind its "
+                                          "centre; spacing and height as generic. "
+                                          + LAV_STUB_NOTE)),
 })
 VANITY_PRODUCTS = (HAVBACK_30_CABINET, ORRSJON_31, RANNILEN, BAGGANAS_PULL_BLACK, CANFIELD_60,
                    CALANOVA_61, FAUCET_8WS)
@@ -109,7 +129,9 @@ VANITY_MATERIALS = (FAUCET_CHROME,)
 FIXTURE_TYPES = tuple(
     t.model_copy(update={"shower_enclosure": _CURTAIN[t.tag]}) if t.tag in _CURTAIN
     else t
-    for t in (*STARTER_FIXTURE_TYPES, TUB_SHOWER_RIGHT, SHOWER_60X32, HAVBACK_30_STARTER, VANITY_PRIMARY,
+    for t in (*(_house_setout(t, y_in=15) if t.tag == "FX-TOILET-STD" else t
+                for t in STARTER_FIXTURE_TYPES),
+              TUB_SHOWER_RIGHT, SHOWER_60X32, HAVBACK_30_STARTER, VANITY_PRIMARY,
               *kitchen_types.KITCHEN_FIXTURE_TYPES))
 
 # Broan Sahale BKSH130 (notes/starter_basis.md §8): HVI 250 cfm high / 150 normal on 7 in.
@@ -147,8 +169,8 @@ _STARTER_ROWS = {
     "APPL-DISHWASHER": {"kitchen_outlet": True, "plan_symbol": "dishwasher-bar-handle"},
     "APPL-ELECTRIC-RANGE": {"plan_symbol": "front-control-range"},
 }
-APPLIANCE_TYPES = (*(t.model_copy(update=_STARTER_ROWS.get(t.tag, {}))
-                     for t in STARTER_APPLIANCE_TYPES), BROAN_BKSH130, HEAT_PUMP_DRYER,
+APPLIANCE_TYPES = (*((_house_setout(t) if t.tag == "APPL-WASHER" else t).model_copy(
+                       update=_STARTER_ROWS.get(t.tag, {})) for t in STARTER_APPLIANCE_TYPES), BROAN_BKSH130, HEAT_PUMP_DRYER,
                    *kitchen_types.KITCHEN_APPLIANCE_TYPES)
 
 # R403.5.2 at 2,758 sf and 4 bedrooms: 0.02 x 2,758 + 15 x 5 = 130.2 cfm (notes §7). The

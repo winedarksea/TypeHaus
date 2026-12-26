@@ -18,6 +18,7 @@ from typehaus import (
     LuminaireType,
     Material,
     Mount,
+    PortCertainty,
     MountKind,
     Product,
     ProductPart,
@@ -196,8 +197,9 @@ KITCHEN_SINK = FixtureType(
                                           pt(inch(16), inch(10.5)), pt(inch(-16), inch(10.5)))),
     needs=frozenset({Service.WATER_HOT, Service.WATER_COLD, Service.DRAIN, Service.VENT}),
     # z is from the body base, 26 in. AFF: stubs at 18 in. AFF.
-    ports=water_stubs(11, -8, note="Nominal wall stubs at 18 in. AFF, this house's setout. "
-                                   "Neither sink nor faucet sheet gives a supply height."),
+    ports=water_stubs(10, -8, certainty=PortCertainty.EXACT,
+                      note="House setout: wall stubs 18 in. AFF, 4 in. each side, held by the "
+                           "builder. Neither sink nor faucet sheet gives a supply height."),
     product_ref=KRAUS_SINK.tag,
     parts=(ProductPart(role="faucet", product_ref=FAUCET_KITCHEN.tag),),
     source="Kraus KHT300-33 spec sheet. The cutout is not published: 32 x 21 in. is nominal, "
