@@ -312,7 +312,7 @@ WEST_FLOOR = FloorSystem(
                                    "W-B-CN2"),
                      # The x=18' plate is shared with FS-M-NE's trusses north of y=13'.
                      end_bearing=(("W-B-CS2", _JOIST_BEARING), ("W-B-CN2", _JOIST_BEARING)),
-                     # The gable-end edge line is a 1 1/4" LSL rim board (owner, 2026-11-18).
+                     edge_rim_board="1.3E TimberStrand LSL",  # 1 1/4" (owner, 2026-11-18)
                      edge_rims=("lo",), sill_tie="A35Z", station_ties=5,
                      # ONE RIM BOARD RUNS PAST THE 18' SEAM (2026-11-23): FS-M-EAST's carries on
                      # 12" west, to x 17'-0", so the splice is 20 1/3" from D-B-SUNKEN's west jamb
@@ -337,7 +337,7 @@ MECH_FLOOR = FloorSystem(
     uid="CMFS03AAAA", tag="FS-M-MECH",
     joists=JoistSpec(member=_JOIST, spacing=_JOIST_OC, direction="x",
                      bearing_refs=("W-B-W1", "W-B-STR3B", "W-B-STR3", "W-B-STR"),
-                     # an LSL rim (owner, 2026-11-18)
+                     edge_rim_board="1.3E TimberStrand LSL",  # 1 1/4" (owner, 2026-11-18)
                      edge_rims=("hi",), sill_tie="A35Z", station_ties=5),
     subfloor=DeckLayer(material_ref="plywood-subfloor", thickness=_SUBFLOOR,
                        nailing=SUBFLOOR_FASTENING),
@@ -377,7 +377,7 @@ STAIR_FLOOR = FloorSystem(
                      # W-M-HS3/HS4 (BEARING, decision 22) stand mid-bay on stud band
                      # y 267.25"-270.75": a line at 268" and its sister (below) both land in it.
                      extra_lines=(inch(268),),
-                     # The gable-end edge line is a 1 1/4" LSL rim board (owner, 2026-11-18).
+                     edge_rim_board="1.3E TimberStrand LSL",  # 1 1/4" (owner, 2026-11-18)
                      edge_rims=("hi",), end_bearing=(("W-B-CN", _JOIST_BEARING),)),
     subfloor=DeckLayer(material_ref="plywood-subfloor", thickness=_SUBFLOOR,
                        nailing=SUBFLOOR_FASTENING),
@@ -419,7 +419,7 @@ EAST_FLOOR = FloorSystem(
                      # South of y=13'-10", so its west bearing is the framed pair W-B-CS
                      # (y 0..10'-0") and W-B-CS3 (10'-0"..13'-10").
                      bearing_refs=("W-B-CS", "W-B-CS3", "W-B-E1"),
-                     # The gable-end edge line is a 1 1/4" LSL rim board (owner, 2026-11-18).
+                     edge_rim_board="1.3E TimberStrand LSL",  # 1 1/4" (owner, 2026-11-18)
                      edge_rims=("lo",), sill_tie="A35Z", station_ties=5,
                      edge_rim_extend=(inch(12), inch(0))),
     subfloor=DeckLayer(material_ref="plywood-subfloor", thickness=_SUBFLOOR,
@@ -537,7 +537,7 @@ NE_FLOOR = FloorSystem(
                      web_openings=TRIFORCE_OJ_WEB_OPENINGS,
                      end_bearing=(("W-B-CS3", _TRUSS_BEARING), ("W-B-CS2", _TRUSS_BEARING),
                                   ("W-B-CN2", _TRUSS_BEARING), ("W-B-CN", _TRUSS_BEARING)),
-                     line_overrides=_TRUSS_LINE_MOVES,  # north edge: LSL rim (2026-11-18)
+                     line_overrides=_TRUSS_LINE_MOVES, edge_rim_board="1.3E TimberStrand LSL",
                      edge_rims=("hi",), sill_tie="A35Z", station_ties=5),
     subfloor=DeckLayer(material_ref="plywood-subfloor", thickness=_SUBFLOOR,
                        nailing=SUBFLOOR_FASTENING),

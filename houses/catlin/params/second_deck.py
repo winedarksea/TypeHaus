@@ -144,6 +144,7 @@ WEST_FLOOR = FloorSystem(
                      # Both gable-end edge lines are a 1 1/4" LSL rim board, as on every TJI
                      # field (owner, 2026-11-18; north added 2026-11-22: the main wall's 4x10
                      # sheet laps the band, and a joint there needs backing at its face).
+                     edge_rim_board="1.3E TimberStrand LSL",
                      edge_rims=("lo", "hi"),
                      end_bearing=(("W-M-C2", _TRUSS_BEARING),)),
     subfloor=DeckLayer(material_ref="plywood-subfloor", thickness=_SUBFLOOR,
@@ -203,7 +204,7 @@ EAST_FLOOR = FloorSystem(
                      # The second carries ST-S2A's column.
                      extra_lines=(inch(9.5), COLUMN_LINE),
                      line_overrides=(COLUMN_NEIGHBOUR,),
-                     # The gable-end edge lines are a 1 1/4" LSL rim boards (owner, 2026-11-18).
+                     edge_rim_board="1.3E TimberStrand LSL",  # 1 1/4" (owner, 2026-11-18)
                      edge_rims=("lo", "hi"),
                      end_bearing=(("W-M-C2", _JOIST_BEARING),)),
     subfloor=DeckLayer(material_ref="plywood-subfloor", thickness=_SUBFLOOR,

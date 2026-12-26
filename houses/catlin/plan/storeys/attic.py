@@ -785,8 +785,8 @@ FLOOR = [
                                  # RIM. ** The engine models neither; this note is the
                                  # record.
                                  rim_member="1.75x11.875 LSL",
-                                 # The two gable-end edge lines are 1 1/4" LSL rim boards
-                                 # (owner, 2026-11-18).
+                                 # Both gable ends, 1 1/4" (owner, 2026-11-18).
+                                 edge_rim_board="1.3E TimberStrand LSL",
                                  edge_rims=("lo", "hi"),
                                  # BM-S-HALL is the centre line for its 8'-6"; the joists
                                  # either side of the hall opening hang off it.

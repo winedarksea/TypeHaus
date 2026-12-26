@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import math
 import re
+from typing import NamedTuple
 
 from typehaus.hardware.catalog import (
     EXPOSURE_DRY,
@@ -29,9 +30,16 @@ _RING_IN = 1.5  # an RSRS nail's deformed length, from the point (NDS Table L6)
 _HEAD_IN = 0.234  # Table 12.2F's smallest head: no nail record here states its own
 
 
-def gable_joint(model, end) -> tuple[str, str | None, str | None, bool]:
-    """(the joint, what connects it, why it cannot be read, is it held to a demand) for one
-    ``GableEnd``."""
+class GableJoint(NamedTuple):
+    name: str
+    hardware: str | None = None  # what connects it
+    gap: str | None = None  # why it cannot be read
+    compared: bool = False  # ``hardware`` is held to a demand
+    over: str | None = None  # what connects it, and by how much the demand passes it
+    fix: str | None = None
+
+
+def gable_joint(model, end) -> GableJoint:
     ties = len(end.stations_m)
     feet = f"{end.length_m * 3.28084:.1f} ft of"
     if end.carries_deck:
@@ -39,40 +47,40 @@ def gable_joint(model, end) -> tuple[str, str | None, str | None, bool]:
     hardware = (f"{ties} derived LTP4 tying {end.gable_truss}" if end.gable_truss
                 else f"{ties} derived gable-end ties") if ties else None
     name = f"gable-end wall {end.wall_tag} to {end.roof_tag} over {feet} top plate"
-    return name, hardware, None, False
+    return GableJoint(name, hardware)
 
 
-def _to_deck(model, end, ties: int, feet: str) -> tuple[str, str | None, str | None, bool]:
+def _to_deck(model, end, ties: int, feet: str) -> GableJoint:
     """The deck nailed into the raked plates, and those strapped down to each stud."""
     name = f"gable-end wall {end.wall_tag} to the deck of {end.roof_tag} over {feet} raked plate"
     wall = model.wall(end.wall_tag)
     rules = DEFAULT_HARDWARE_TAKEOFF_CONFIG.wall_ties
     studs = [m for m in wall.members if m.category in rules.tied_stud_categories]
     if not studs:
-        return name, None, None, False
+        return GableJoint(name)
     stud = studs[0]
     exposure = EXPOSURE_TREATED if is_treated(model, wall.assembly, stud.material) \
         else EXPOSURE_DRY
     strap = hardware_for_role_and_nominal(ROLE_STUD_PLATE_TIE, stud.profile, exposure=exposure,
                                           plan=model.plan)
     if strap.allowable is None or strap.allowable.uplift_lb is None:
-        return name, None, (f"no published uplift is on record for the {strap.model} at each "
-                            "stud"), False
+        return GableJoint(name, gap=f"no published uplift is on record for the {strap.model} at "
+                                    "each stud")
     roof = next(r for r in model.roofs if r.tag == end.roof_tag)
     assembly = model.plan.library.resolve_assembly(roof.assembly)
     deck = next((layer for layer in assembly.layers
                  if layer.function is LayerFunction.SHEATHING and layer.nailing), None)
     if deck is None:
-        return name, None, ("the deck is nailed straight into the wall's raked plate, and the "
-                            "roof assembly states no nailing for its deck"), False
+        return GableJoint(name, gap="the deck is nailed straight into the wall's raked plate, "
+                                    "and the roof assembly states no nailing for its deck")
     plate = next(m for m in wall.members if m.category == "raked_plate")
     ref = plate.material or assembly_structure_material(model.plan, wall.assembly)
     nail = nail_uplift_lb(deck.nailing.part, _gravity(model, ref), deck.thickness.meters / _IN,
                           cross_section(plate.profile).width_m / _IN,
                           _gravity(model, deck.material_ref))
     if isinstance(nail, str):
-        return name, None, ("the deck's nails into the raked plate have no uplift value: "
-                            f"{nail}"), False
+        return GableJoint(name, gap="the deck's nails into the raked plate have no uplift value: "
+                                    f"{nail}")
     lb, basis = nail
     line_lb = lb * 12 / deck.nailing.edge_oc_in
     per_stud = strap.allowable.uplift_lb
@@ -84,16 +92,23 @@ def _to_deck(model, end, ties: int, feet: str) -> tuple[str, str | None, str | N
         said = (f"the demand is {plf:.0f} plf and {stud_lb:.0f} lb at the most loaded stud: "
                 f"{psf:.1f} psf, IRC Table R301.2(2) roof zone 3 with R301.2(3), over {width:.2f}' "
                 "of deck, no dead load taken off")
-        if plf > line_lb or stud_lb > per_stud:
-            return (f"{name} (it has {line_lb:.0f} plf of deck nails and {per_stud:,.0f} lb a stud "
-                    f"in the {strap.model}; {said})"), None, None, True
-    return name, (
+        short = [(f"{what} hold {has:,.0f} {unit} and are asked for {asked:,.0f}, "
+                  f"{asked / has - 1:.0%} over", fix) for what, has, asked, unit, fix in (
+            (f"the deck's nails at {deck.nailing.edge_oc_in:g}\" o.c. into the raked plate",
+             line_lb, plf, "plf", "nail the deck closer together along the gable"),
+            (f"the {strap.model} ties at the most loaded stud", per_stud, stud_lb, "lb",
+             "stand the gable's studs closer together, or tie them with a stronger strap"))
+            if asked > has]
+        if short:
+            return GableJoint(name, over=f"{'; '.join(text for text, _fix in short)}; {said}",
+                              fix="; ".join(fix for _text, fix in short))
+    return GableJoint(name, (
         f"the deck's {deck.nailing.part} nails at {deck.nailing.edge_oc_in:g}\" o.c. into the "
         f"upper raked plate ({lb:.0f} lb a nail, {line_lb:.0f} plf: {basis}) and an {strap.model} "
         f"over the plates at each of {len(studs)} studs ({per_stud:,.0f} lb, "
         f"{strap.allowable.species}; the maker's page does not address a sloped plate, and this "
         f"one runs {_rise(roof) * 12:g}:12); {said}; the {ties} stud angles are the lateral "
-        "tie and are not counted here"), None, not isinstance(demand, str)
+        "tie and are not counted here"), compared=not isinstance(demand, str))
 
 
 def _rise(roof) -> float:
@@ -117,7 +132,10 @@ def _demand(model, roof, wall, studs) -> tuple[float, float, float, float] | str
                                   math.degrees(math.atan(_rise(roof))))
     if psf is None:
         return f"IRC Tables R301.2(2) and (3) do not reach {basis.describe()} at {height:.0f} ft"
-    width = edge_strips_m(model, roof)[wall.tag] / M_PER_FT
+    strip_m = edge_strips_m(model, roof).get(wall.tag)
+    if strip_m is None:
+        return "the roof's joists are not framed"
+    width = strip_m / M_PER_FT
     at = sorted({round(math.dist(wall.axis[0], m.p0) / M_PER_FT, 3) for m in studs})
     bounds = [-at[0], *at, 2 * math.dist(*wall.axis) / M_PER_FT - at[-1]]
     reach = max((b - a) / 2 for a, b in zip(bounds, bounds[2:], strict=False))

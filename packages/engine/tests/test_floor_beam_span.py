@@ -231,13 +231,61 @@ def _on_wall(tag, end, soffit):
     return line
 
 
+_CORNER = ((-0.1, -0.1), (0.2, -0.1), (0.2, 0.2), (-0.1, 0.2))
+
+
+def _wall(tag, base, top, rake=(None, None)):
+    return SimpleNamespace(tag=tag, frame_base_z_m=base, z1_m=top, top_z0_m=rake[0],
+                           top_z1_m=rake[1], axis=((0.0, 0.0), (0.0, 4.0)))
+
+
+#: Over the corner, and an L whose notch the corner stands in.
+_DECK = ((-1.0, -1.0), (3.0, -1.0), (3.0, 4.0), (-1.0, 4.0))
+_ELL = ((-1.0, 1.0), (1.0, 1.0), (1.0, -1.0), (3.0, -1.0), (3.0, 4.0), (-1.0, 4.0))
+
+
+def _joists(z0, z1, deck=_DECK):
+    """A floor's joists round the corner, from ``z0`` to ``z1``."""
+    return SimpleNamespace(deck_outline=deck, deck_voids=(), members=[SimpleNamespace(
+        category="joist", p0=(x, -1.0), p1=(x, 4.0), z0_m=z0, z1_m=z1) for x in (-1.0, 3.0)])
+
+
+@pytest.mark.parametrize(("w", "base2", "floors", "followed"), [
+    # Trusses 0.95 m (37") deep, seated on W: deeper than the 30" taken for a floor on trust.
+    (_wall("W", 2.72, 5.0), 5.97, [_joists(5.0, 5.95)], True),
+    # W's top rakes from 4 m to 6: at the corner it is 4 m, 0.3 m of floor under W2.
+    (_wall("W", 2.72, 6.0, rake=(4.0, 6.0)), 4.3, [], True),
+    # The same gap as the first with nothing drawn in it.
+    (_wall("W", 2.72, 5.0), 5.97, [], False),
+    # W2 stands on a floor 1 m clear of W: a room is between, and the joists carry W2.
+    (_wall("W", 2.72, 5.0), 6.32, [_joists(6.0, 6.3)], None),
+    # That floor is an L and W2 is in its notch, so nothing says what holds W2 up.
+    (_wall("W", 2.72, 5.0), 6.32, [_joists(6.0, 6.3, _ELL)], False),
+    # The floor's joists are on the lower beam itself, and W2 on the floor.
+    (_wall("W", 0.0, 2.4), 3.02, [_joists(2.7, 3.0)], True)])
+def test_a_beam_end_over_another_is_followed_told_or_left(monkeypatch, w, base2, floors,
+                                                          followed):
+    """Beam A's end is over the lower beam in plan, on W2; only W stands on the lower beam."""
+    monkeypatch.setattr(beam_stack, "structure_ring", lambda wall: _CORNER)
+    model = SimpleNamespace(walls=[w, _wall("W2", base2, base2 + 2.5)], floors=floors, solids=[])
+    low, high = _on_wall("LOW", (3.0, 0.0), 2.46), _on_wall("A", (3.0, 0.0), base2 + 2.5)
+    near = SimpleNamespace(kind="wall", lo=0.0, hi=0.14, length_m=0.14, refs=("W2",))
+    high.spans = lambda: [SimpleNamespace(left=near, right=SimpleNamespace(kind="post"))]
+    over = beam_stack.beams_over(model, low, [low, high])
+    assert [told for *_, told in over] == ([] if followed is None else [followed])
+    if followed is False:  # and the beam's load is not known, rather than short
+        takedown = BeamTakedown.__new__(BeamTakedown)
+        takedown.model, takedown.lines = model, {"LOW": low, "A": high}
+        with pytest.raises(_Underivable, match="A ends over the line"):
+            takedown._stacked(low, [])
+
+
 def test_two_beams_at_one_level_both_load_the_beam_below(monkeypatch):
     """Neither carries the other, so both count; a third standing on one of them does not."""
-    walls = [SimpleNamespace(tag="W", frame_base_z_m=2.72, z1_m=5.0),
-             SimpleNamespace(tag="W2", frame_base_z_m=5.26, z1_m=7.5)]
-    corner = ((-0.1, -0.1), (0.2, -0.1), (0.2, 0.2), (-0.1, 0.2))
-    monkeypatch.setattr(beam_stack, "structure_ring", lambda wall: corner)
+    walls = [_wall("W", 2.72, 5.0), _wall("W2", 5.26, 7.5)]
+    monkeypatch.setattr(beam_stack, "structure_ring", lambda wall: _CORNER)
     lines = [_on_wall("A", (3.0, 0.0), 2.46), _on_wall("B", (3.0, 0.0), 5.0),
              _on_wall("C", (0.0, 3.0), 5.0), _on_wall("D", (3.0, 0.0), 7.5)]
-    over = beam_stack.beams_over(SimpleNamespace(walls=walls), lines[0], lines)
+    over = beam_stack.beams_over(
+        SimpleNamespace(walls=walls, floors=[], solids=[]), lines[0], lines)
     assert [o.beam.tag for o, *_ in over] == ["B", "C"]

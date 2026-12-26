@@ -16,8 +16,10 @@ through each other — and the supplemental corner stud landed outside the corne
 
 from __future__ import annotations
 
+import math
 from dataclasses import dataclass
 
+from typehaus.resolve.framing.short_members import MIN_STUD_LINE_M
 from typehaus.resolve.model import ResolvedModel, Ring
 
 #: This wall's framing runs through the shared corner square (the junction's framing owner).
@@ -210,6 +212,35 @@ def corner_stud_stations(end: WallEndFraming, at_start: bool, stud_thickness_m: 
             studs.append(CornerStud(station_m=station, along_axis_m=width,
                                     laid_flat=laid_flat))
     return tuple(studs)
+
+
+def corner_stud_stands(stud: CornerStud, underside_at, sole_top_m: float) -> bool:
+    """Is there room for a piece that can be nailed between the sole and the top plates? Not at
+    a low rake's toe."""
+    return underside_at(stud.station_m) - sole_top_m >= MIN_STUD_LINE_M - 1e-9
+
+
+def corner_studs_lost_at_toe(plan, rw, endpoint: str, style: str) -> int:
+    """How many of ``style``'s supplemental studs find no room at a framed wall's owned end."""
+    from typehaus.resolve.framing.header_choice import plate_underside_at
+    from typehaus.resolve.framing.solver import _framing_axis, structure_layer
+    from typehaus.resolve.framing.tables import member_actual
+
+    underside = plate_underside_at(plan, rw)
+    soles = [m for m in rw.members if m.child_key.startswith("plate-bottom")]
+    if underside is None or not soles:
+        return 0
+    (x0, y0), (x1, y1) = _framing_axis(rw)
+    axis_len = math.hypot(x1 - x0, y1 - y0)
+    along = [((x - x0) * (x1 - x0) + (y - y0) * (y1 - y0)) / axis_len
+             for m in soles for x, y in (m.p0, m.p1)]
+    thickness, depth = (v * 0.0254 for v in member_actual(
+        structure_layer(plan, rw.assembly).framing.member))
+    at_start = endpoint == "start"
+    cut, inboard = (min(along), 1.0) if at_start else (max(along), -1.0)
+    studs = corner_stud_stations(WallEndFraming(cut, cut + inboard * thickness / 2.0), at_start,
+                                 thickness, style, axis_len, stud_depth_m=depth)
+    return sum(not corner_stud_stands(stud, underside, soles[0].z1_m) for stud in studs)
 
 
 @dataclass(frozen=True)

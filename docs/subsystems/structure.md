@@ -29,7 +29,8 @@ storey down), a sister where an opening blocks the spot; graded by `point_load_o
 **A floor beam's load is walked down its own axis** (decision #178): `resolve/beam_bearings.py`
 reads its supports and spans off `bearing_refs`, `resolve/beam_takedown.py` its strips and
 points (a plate on walls from end to end hands its load down; a beam whose own wall stands on this one
-adds its end, over the lap too, `resolve/beam_stack.py`; an opening's edge along the
+adds its end, over the lap too, `resolve/beam_stack.py`, and one that ends over it with nothing drawn between
+is UNKNOWN; an opening's edge along the
 whole beam means no deck on that side); a beam hung in an opening's trimmers names the
 `FloorOpening`, and its hanger names both. `structural.floor_beam_span` grades them against the `PublishedSpan` row (total, live,
 `shear_lb`) and each end across the plate and on the studs under it. A beam end on a stud wall takes a derived pack
@@ -141,8 +142,14 @@ Where a gable's raked plates reach an I-joist roof's deck (`resolve/framing/roof
 flush corner frames no end joist: the deck is nailed into the plate, which laps the eave wall. Past an
 eave or rake overhang the end joist stands against the gable framing's inner face. A line that would
 stand in the studs is dropped, and no bay outgrows the spacing (`roof_lines.clear_gables`). The gable
-ties go stud to plate (`ROLE_GABLE_PLATE_TIE`), and the wall carries a strip of deck, so a NONBEARING role
-prints an advisory (`checks/structural/_gable_strip.py`, IRC R202). No I-joist rake has a ladder.
+ties go stud to plate (`ROLE_GABLE_PLATE_TIE`), and the wall carries a strip of deck. `LoadIndex` takes
+that strip down to every wall, header and floor beam under the gable (`HeaderCondition.edges`), and a
+NONBEARING role on any of those walls prints an advisory (`checks/structural/_gable_strip.py`, IRC R202).
+Table R602.7's roof row knows none of the walls, floor edges and jamb packs over a header there, so a
+header on edge must also carry them by itself (`checks/structural/_header_alone.py`, loads from
+`_opening_loads.py`). One that does not, and any flat nailer, passes only under a floor rim the plan
+names (`JoistSpec.edge_rim_board`) that meets each condition of its maker's table
+(`_rim_over_opening.py`). No I-joist rake has a ladder.
 
 ## Stated engineering keys
 

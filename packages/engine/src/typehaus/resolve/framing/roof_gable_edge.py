@@ -184,13 +184,17 @@ def bay_faces(rafters, ridge_ax: int, gables) -> list[tuple[float, float]]:
     return sorted(faces)
 
 
-def edge_strips_m(model: ResolvedModel, roof: ResolvedRoof) -> dict[str, float]:
-    """Gable wall -> the width of deck it carries: half the end bay, and all past it."""
+def edge_strips_m(model: ResolvedModel, roof: ResolvedRoof) -> dict[str, float | None]:
+    """Gable wall -> the width of deck it carries: half the end bay, and all past it. None
+    while the roof has no joists to measure the bay to: the wall carries one, width unknown."""
     along = 0 if roof.ridge_direction == "x" else 1
     edge = [p[along] for p in roof.footprint]
     rafters = [m for m in roof.members if m.category == "rafter"]
-    out: dict[str, float] = {}
-    for gable in gable_edges(model, roof) if rafters else ():
+    if not rafters:
+        return {wall.tag: None for _end, walls, _flush in _rake_gables(model, roof)
+                for wall in walls if wall.rake_plate_drop_m < _ON_DECK_M}
+    out: dict[str, float | None] = {}
+    for gable in gable_edges(model, roof):
         faces = bay_faces(rafters, along, ())
         width = ((gable.hi + faces[0][0]) / 2 - min(edge)
                  if abs(gable.end - faces[0][0]) < abs(gable.end - faces[-1][1])

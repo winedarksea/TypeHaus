@@ -431,7 +431,7 @@ def corner_style_matches_preference(ctx: CheckContext) -> list[Finding]:
     whole point: an independent, human-authored statement is the one thing immune to a bug
     *in* that resolution, which is what let the original four overrides go unnoticed.
     """
-    from typehaus.resolve.framing.corners import corner_junctions
+    from typehaus.resolve.framing.corners import corner_junctions, corner_studs_lost_at_toe
 
     rules = ctx.preferences.framing
     expected = _CORNER_STYLE_STUD_COUNT.get(rules.corner)
@@ -464,20 +464,19 @@ def corner_style_matches_preference(ctx: CheckContext) -> list[Finding]:
         # loop; it is scoped out here rather than being told to build studs it has none of.
         if spec.wall_frame != "studs":
             continue
-        sole = max((m.z1_m for m in wall.members if m.child_key == "plate-bottom"), default=None)
         for endpoint in sorted(endpoints):
-            top = wall.top_z0_m if endpoint == "start" else wall.top_z1_m
-            if None not in (top, sole) and top - wall.rake_plate_drop_m <= sole + 1e-6:
-                continue  # a rake's toe: its top plate dies on the sole plate, no stud fits
+            fit = expected - corner_studs_lost_at_toe(ctx.plan, wall, endpoint, rules.corner)
+            if fit <= 0:
+                continue  # a rake's toe: the solver has no room for a stud there
             read += 1
             built = sum(1 for m in wall.members
                        if m.category == "corner"
                        and m.child_key.startswith(f"corner-{endpoint}"))
-            if built != expected:
+            if built != fit:
                 out.append(_advisory(
                     "structural.corner_style_matches_preference",
                     f"{wall_tag} {endpoint}: built {built} supplemental corner stud(s), "
-                    f"{expected} expected at the house's {rules.corner!r} corner (preferences.toml "
+                    f"{fit} expected at the house's {rules.corner!r} corner (preferences.toml "
                     "[framing] corner, or its default)",
                     (wall_tag,), Result.FAIL,
                     fix_hint="match the preference to what is built: state "

@@ -626,7 +626,7 @@ OPENINGS = [
     # The study still reaches the balcony through D-S-BALCONY, which is what the source drew.
     Door(uid="CSD211AAAA", tag="D-S-BALCONY", host="W-S-S2", type_ref="DT-EXT-FRENCH60-CATALOG",
          position=from_node("N-S-S1", inch(8.34375)), swing="north",  # the product swings IN
-         header_spec="2-2x8"),  # as D-M-PORCH (decision #116)
+         header_spec="3-2x8"),  # as D-M-PORCH; attic jambs stand over it
     # Windows — east wall, on the source's four 2'-8" openings (we build 27", the bearing cap).
     # WIN-S-STUDY3 moved off its source position (y 3'-10") to y=5'-4" for an
     # exact 9'-0" rhythm on one sill line — within-storey rhythm wins over between-storey
@@ -739,9 +739,9 @@ OPENINGS = [
     # and 6'-8" head as PLANT1/2, and centre x 14'-8" continues their exact 5'-4" beat — the
     # station is a stud line on W-S-S1's grid (it is the one the door was moved onto on
     # 2026-08-24) and still columns over WIN-M-BED-S2 one storey down. Three equal windows
-    # on one line where there were two and a door.
+    # on one line where there were two and a door. Header on edge: an attic jamb stands over it.
     Window(uid="T84MSZYSVQ", tag="WIN-S-PLANT4", host="W-S-S1", type_ref="WT-3048-HP",
-           position=from_node("N-S-SW", ft(13, 5)), sill_height=ft(2, 8)),    # x 14'-8"
+           position=from_node("N-S-SW", ft(13, 5)), sill_height=ft(2, 8), header_spec="2-2x6"),
     # The plant room's west window is on W-S-W4, a bearing wall, so it takes the 27" bearing
     # type, not the 30" south-glazing one ("resize windows to the grid", guide/windows-facade.md).
     # 27x54 on a 2'-3 1/2" sill since 2026-10-21, matching the suite pair's egress retype

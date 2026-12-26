@@ -64,9 +64,9 @@ def staggered_bearing_read(wall, assembly, spec, condition) -> tuple[bool | None
                     default=wall.z1_m - wall.z0_m) / _FT
     if height_ft > row[0] + 1e-6:
         return False, f"its studs stand {height_ft:.1f}', past the table's {row[0]:g}'"
-    if not (condition.floors or condition.roofs):
+    if not (condition.floors or condition.has_roof):
         return None, f"no floor or roof load is derivable on it ({load})"
-    floors, roof = len(condition.floors), bool(condition.roofs)
+    floors, roof = len(condition.floors), condition.has_roof
     what = (f"{floors} floor{'' if floors == 1 else 's'}{' plus a roof' if roof else ''}"
             if floors else "a roof")
     allowed = allowed_spacing_in(spec.member, floors, roof)

@@ -105,6 +105,9 @@ class JoistSpec(HausModel):
     # end, where the edge line stands on a wall and spans nothing. Emitted as ``rim``
     # members keyed ``edge-rim-*`` (``resolve/model.EDGE_RIM_PREFIX``).
     edge_rims: tuple[Literal["lo", "hi"], ...] = ()
+    # The board those edge rims are, as ``library/rim_boards`` names it ("1.3E TimberStrand LSL").
+    # None is no product named, and then no maker's header row is read for one.
+    edge_rim_board: str | None = None
     # WHERE AN EDGE RIM'S SPLICE IS. Two floor fields meeting at a bearing line each derive an
     # edge rim ending at the seam, so the joint stands on the seam; the crew runs one board
     # past it. ``edge_rim_extend`` lengthens this field's edge rim past the field's low / high
