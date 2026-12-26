@@ -89,7 +89,8 @@ roofs are **one plane**; change either and they step apart.
   ratio.
 - **Every wood-on-concrete beam seat is a drained standoff, never a sill gasket** (owner):
   `SS316-SHIM-35` packs (`CN-BW-STDF-*`, `CN-SG-STDF-*`), cast ¾" low so the pack is modelled
-  (`column_heads.STANDOFF_PACK_IN`; field-trim HETA straps, `AN-*-HETA-TRIM`). No grout islands. The tie
+  (`column_heads.STANDOFF_PACK_IN`). HETA straps: trim the north entry's (`AN-BW-HETA-TRIM`), wrap the
+  balcony's over the beam and never trim them (`AN-SG-HETA-TRIM`). No grout islands. The tie
   is a cast-in `HETA20Z` pair, **never `HGAM10`** (its screws can't go outdoors). `BM-BW-RW` never touches
   concrete. No IRC provision requires more; a closed-cell gasket would hold water. Backups and pour-day
   items: `notes/column_head_connector_options.md`.
