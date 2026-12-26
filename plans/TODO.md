@@ -93,14 +93,35 @@ finished area drops out.
 branch overlaps, ERV trunk/flex/ERV-R-BATH refusals, wall-hung port stub, WC arm, search U-turns,
 `--lift` on a first-leg tee). Open holds:
 
-- [ ] The scorecard's reference (`tests/data/route_scorecard.json`, blessed 2026-11-14) is behind
-  Catlin, so `test_route_scorecard.py --autorouter` fails. Now refused: `run:KITCH-DRAIN`,
-  `tree:basement`, all of `tree:CW-TRUNK` and half of `tree:main`; `house:basement-duct` is longer.
-  `tree:CW-TRUNK` and `run:KITCH-DRAIN` stop at their time limits. Read each row, then bless.
-- [ ] `--tree PR-M-S-SUITE-DRAIN` refuses TUBSH and WC at every rung: real holds (trusses y=224/240
+@@SCORECARD@@- [ ] `--tree PR-M-S-SUITE-DRAIN` refuses TUBSH and WC at every rung: real holds (trusses y=224/240
   leave only D13, held by PR-B-CW-SUITE; D14 likewise; the WC's D12 is PR-A-HW-STUBATH's).
 - [ ] `--group BATH2` refuses TUB (held to its own vent) and WC (the wye inlets at y 262/271 on
   PR-B-MAIN-DRAIN block y 254-279). The authored three-vent design stands; 908.2 is an AHJ question.
+
+Next steps for the routing tools (the first two need the owner's word, the rest are ranked):
+
+- [ ] **What a hole with no published row in an I-joist web costs a route** (`bore_unpublished_in`, 96" of
+  pipe today). At 36" the starter's pipes come out as long as the drawn ones (8.0 ft against 8.4; 8.9 at 96")
+  with 30 such holes instead of 15; the drawn house has 78. Catlin's lanes do not change.
+- [ ] **Water ports on eight catalog fixtures**: `FX-TOILET-STD` (cold); `FX-HAVBACK-30`,
+  `FX-VANITY-60-SINGLE`, `FX-SHOWER-36`, `FX-SHOWER-60X32`, `FX-TUBSHOWER-60-RIGHT`,
+  `FX-KITCHEN-SINK-33-DROPIN`, `APPL-WASHER` (cold and hot), each off its rough-in sheet. Without them
+  `--grow` reaches 3 of the starter's 14 water points.
+- [ ] Repair by nudging: offer the smallest set of leg moves that clears every finding on one run, keeping
+  its shape, where one move (`checks/mep/run_moves`) is not enough.
+- [ ] Follow the fixture: moving one drags its drain, supply and vent ends (`edit/macros_followers.py`
+  does part), also from the command line.
+- [ ] Runs in the 2D plan view with their elevations, then a vertex to drag; and "finish this run" from the
+  viewer, on a server that keeps the house loaded.
+- [ ] A price for pipe hanging low in unfinished rooms: a grown hose-bib line dips to 2 ft off the floor.
+- [ ] Lanes beside a drawn run of the same trade, offered to `--run` and `--grow` as campaigns get them.
+- [ ] Rectangular ducts in `--grow` (round only today), and a hot supply tree.
+- [ ] A campaign branch still aims at the authored line of a main that was itself laid elsewhere.
+- [ ] Trap arms and cleanouts are not tried when a move is suggested; nor are openings, fixtures or equipment.
+- [ ] `haus check --watch` resolves the whole house again on each save (7.9 s of 16 on Catlin).
+- [ ] Negotiated congestion (runs share lanes at a rising price, then settle) only if order still causes
+  refusals: in the basement duct campaign none did.
+- [ ] Catlin's `APPL-M-DISP` states a drain port no run reaches (4.16" off).
 
 ### Performance / energy follow-ups
 

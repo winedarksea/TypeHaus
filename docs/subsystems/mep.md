@@ -75,6 +75,14 @@ graded by `mep.appliance_vent_{reach,length,slope,material}` against the type's
 **Condensate overflow is authored on the unit** (decision #127): `Equipment.secondary_drain_pan`
 / `overflow_drain_ref` / `float_switch_ref`, graded by `mep.condensate_overflow` (IMC 307.2.3).
 
+## Findings on runs
+
+A finding on a run says where in the units the plan is typed in, and offers the smallest move that clears
+it: `checks/mep/run_moves.clear_by` slides the leg and asks the check's own predicate, then the other runs,
+framing and rooms. Pass a new check's predicate to it; never write a second reading. A move says what the run
+still meets, and none makes a tee of a crossing. `mep.equipment_pipe_ports` advises where a machine's pipe
+port is not where its pipes end.
+
 ## Equipment collisions
 
 **Equipment collides** (decision #84): only an authored relation pardons a contact.
