@@ -48,7 +48,7 @@ class Grown:
             if asked or lacking:
                 done = sum(w.tag in laid for w in asked)
                 out.append(f"{noun}: {done} of {len(asked) + lacking} laid"
-                           + (f"; {lacking} have nothing to start from" if lacking else ""))
+                           + (f"; {lacking} need something drawn or stated" if lacking else ""))
         return out
 
     def problems(self) -> list[str]:

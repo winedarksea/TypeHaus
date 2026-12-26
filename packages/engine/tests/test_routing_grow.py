@@ -7,7 +7,7 @@ from pathlib import Path
 import pytest
 from _sketched_house import crude, sketched_house
 
-from typehaus.model import DuctRun, DuctSystem, inch
+from typehaus.model import DuctRun, DuctSystem, PipeRun, PipeSystem, inch
 
 
 def _opts(directory=Path("."), **more):
@@ -41,7 +41,7 @@ def test_everything_grows_onto_what_was_drawn(grown) -> None:
     """Each branch starts at its fixture, register or port and ends on a drawn run."""
     model, out = grown
     assert out.counts() == ["fixture drains: 3 of 3 laid", "registers: 2 of 2 laid",
-                            "water points: 2 of 4 laid; 2 have nothing to start from"]
+                            "water points: 2 of 4 laid; 2 need something drawn or stated"]
     drawn = {r.tag: r for r in (*model.pipe_runs, *model.ducts)}
     starts = {w.tag: w for w in out.wants}
     for made, _storey in out.proposals:
@@ -97,6 +97,42 @@ def test_a_register_goes_on_the_duct_it_names_or_none(named, said) -> None:
     model = sketched_house("duct", extra=(other,), register_on=named)
     found, missing = unducted(model, seeds(model)["duct"])
     assert not found and len(missing) == 2 and all(said in m.why for m in missing)
+
+
+def test_a_run_that_only_names_a_fixture_does_not_serve_it() -> None:
+    """A trunk ending under a fixture on the floor below, and a collector starting under one."""
+    from typehaus.routing.grow import seeds, wants
+
+    cold = crude(PipeRun, "PR-CW-WC", [(200, 84), (108, 84)], (-20, -20), diameter=inch(0.75),
+                 system=PipeSystem.WATER_COLD, material="pex", serves=("FX-WC",))
+    low = crude(PipeRun, "PR-LOW", [(112, 40), (112, 160)], (-14, -17), diameter=inch(2),
+                system=PipeSystem.DRAIN, material="pvc", serves=("FX-LAV",))
+    model = sketched_house("drain", "supply", extra=(cold, low))
+    found, missing = wants(model, seeds(model), ("drain", "supply"))
+    assert "FX-LAV" in {w.tag for w in found}
+    assert "FX-WC" in {m.element for m in missing if m.trade == "supply"}
+
+
+def test_no_vent_is_offered_that_ends_on_nothing() -> None:
+    from typehaus.cli.cmd_route_grow import grow
+    from typehaus.model import VentRun
+
+    loose = crude(PipeRun, "PR-VENT", [(120, 162), (120, 162)], (40, 100), diameter=inch(2),
+                  system=PipeSystem.VENT, material="pvc")
+    model = sketched_house("drain", extra=(loose,), without=(VentRun,))
+    out = grow(model, (), _opts(), trades=("drain",))
+    assert out.proposals and not [p for p, _s in out.proposals if p.system == "vent"]
+
+
+def test_a_pipe_along_the_floor_does_not_stand() -> None:
+    from dataclasses import replace
+
+    from typehaus.cli.route_faults import in_the_floor
+
+    model = sketched_house("supply")
+    run = next(r for r in model.pipe_runs if r.tag == "PR-CW")
+    assert in_the_floor(model, run) is None
+    assert "main floor" in in_the_floor(model, replace(run, z_m=(0.02, 0.02)))
 
 
 def test_a_stack_drawn_in_a_wall_gets_its_branch_and_is_no_second_trunk() -> None:

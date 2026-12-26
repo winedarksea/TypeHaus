@@ -68,7 +68,7 @@ def _fixture(tag, kind, x, y):
                    room="RM-1", position=pt(inch(x), inch(y)), rotation=deg(-90))
 
 
-def sketched_house(*trades: str, extra=(), register_on="DU-SUP"):
+def sketched_house(*trades: str, extra=(), register_on="DU-SUP", without=()):
     """The house with the named trades of :data:`SKETCH` drawn in it, resolved."""
     main = box_storey()
     base = box_storey("basement", elevation=ft(-9))
@@ -94,7 +94,7 @@ def sketched_house(*trades: str, extra=(), register_on="DU-SUP"):
                    position=pt(inch(x), inch(20)), type_ref="REG-T-HP-SUP", mount=floor,
                    design_cfm=80.0, duct_ref=register_on) for i, x in ((1, 40), (2, 180))),
     ]
-    plan = plan.with_elements("main", tuple(house))
+    plan = plan.with_elements("main", tuple(e for e in house if not isinstance(e, without)))
     plan = plan.with_elements("basement", (*(r for t in trades for r in SKETCH[t]), *extra))
     model, findings = resolve(plan)
     errors = [f.message for f in findings if f.severity.value == "error"]
