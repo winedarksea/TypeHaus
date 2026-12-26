@@ -93,6 +93,11 @@ Door(tag="D-210", host="W-240", type_ref="DT-INT-SWING30",
 The full rules are in [plan-source.md](plan-source.md). Stock
 walls, doors, windows, fixtures and hardware come from `packages/engine/src/typehaus/library/`.
 
+### Pipes and ducts
+
+Draw the few that decide the layout, then let `haus route --grow` propose the branches:
+[routing.md](routing.md#start-a-new-house).
+
 ### A wall of your own
 
 An `Assembly` you write for a wall says what the wall is in `role`: `exterior_wall`, `unheated_wall` (a
