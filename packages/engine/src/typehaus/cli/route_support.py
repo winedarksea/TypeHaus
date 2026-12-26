@@ -100,7 +100,8 @@ def _target_endpoints(model: ResolvedModel, target: str, mode: str,
         port = expected_port_point(model, target, Service.DRAIN)
         datum_m = storey_datum(model, storey)
         floor_m = datum_m + (port[2] if port is not None else 0.0)
-        near = _nearest_main(model, point, floor_m, problems, target, exclude=target)
+        near = _nearest_main(model, point, floor_m, problems, target, exclude=target,
+                             datum_m=datum_m)
         if near is None:
             return None
         root, parent = near

@@ -265,37 +265,41 @@ def sleeve_hold(model: ResolvedModel, run: Any
     return best
 
 
-def _nearest_main(model: ResolvedModel, point: tuple[float, float], floor_m: float,
-                  problems: list[str], target: str, *, exclude: str | None = None
+def _nearest_main(model: ResolvedModel, point: tuple[float, float], station_m: float,
+                  problems: list[str], target: str, *, exclude: str | None = None,
+                  datum_m: float | None = None
                   ) -> tuple[tuple[float, float, float], str] | None:
     """The nearest drain run's vertex on this fixture's own floor.
 
-    The vertical gate is ``mep.fixture_drain_reach``'s: a run counts only where it passes
-    within two feet below and six inches above the fixture's storey datum. Without it the
-    nearest main is whatever happens to lie beneath, two storeys down.
+    The vertical gate is ``mep.fixture_drain_reach``'s, read at the drain port: two feet
+    below to six inches above ``station_m``. Without it the nearest main is whatever happens
+    to lie beneath, two storeys down. **A port up a wall reads past the floor**: a lavatory's
+    is 20" up, so its band stops short of a collector in the joists, which its arm drops to in
+    the wall. With nothing at the port, the same band is read at the floor (``datum_m``).
 
     **A run that already serves this fixture is excluded**, and that is not a nicety: asking
     for a branch to a fixture that has one means asking for a REPLACEMENT, and routing to
     the run being replaced finds its own start and reports a negative feasible slope — a
     true statement about a question nobody asked.
     """
-    best = None
-    for run in model.pipe_runs:
-        if run.system != "drain" or not run.z_m:
-            continue
-        if exclude is not None and exclude in run.serves:
-            continue
-        for (x, y), z in zip(run.path, run.z_m, strict=False):
-            if not (floor_m - 2.0 * 0.3048 <= z <= floor_m + 0.5 * 0.3048):
+    for level in dict.fromkeys((station_m, station_m if datum_m is None else datum_m)):
+        best = None
+        for run in model.pipe_runs:
+            if run.system != "drain" or not run.z_m:
                 continue
-            distance = ((x - point[0]) ** 2 + (y - point[1]) ** 2) ** 0.5
-            if best is None or distance < best[0]:
-                best = (distance, (x, y, z), run.tag)
-    if best is None:
-        miss(problems, target, "no drain run passes on this fixture's own floor, so "
-             "there is nothing to route it to")
-        return None
-    return (best[1], best[2])
+            if exclude is not None and exclude in run.serves:
+                continue
+            for (x, y), z in zip(run.path, run.z_m, strict=False):
+                if not (level - 2.0 * 0.3048 <= z <= level + 0.5 * 0.3048):
+                    continue
+                distance = ((x - point[0]) ** 2 + (y - point[1]) ** 2) ** 0.5
+                if best is None or distance < best[0]:
+                    best = (distance, (x, y, z), run.tag)
+        if best is not None:
+            return (best[1], best[2])
+    miss(problems, target, "no drain run passes on this fixture's own floor, so "
+         "there is nothing to route it to")
+    return None
 
 
 def hold_upstream(model: ResolvedModel, ends: Any, target: str, count: int,
