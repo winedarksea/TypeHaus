@@ -325,10 +325,10 @@ def test_a_strip_is_no_building_width_beside_a_roof_of_unknown_width(below) -> N
     assert index.condition(wall, 1.5, 3.0).building_width_m is None
 
 
-def _beam_under_the_west_gable(ctx):
+def _beam_under_the_west_gable(ctx, drop=0.0):
     beam = Beam(uid="BM0000000G", tag="BM-G", start_node="N-U-4", end_node="N-U-1",
                 size="3-1.75x11.875 LVL", bearing_refs=("W-3b", "W-1a"))
-    line = BeamLine(ctx.plan, ctx.model, beam, ctx.model.wall("W-U-4a").frame_base_z_m)
+    line = BeamLine(ctx.plan, ctx.model, beam, ctx.model.wall("W-U-4a").frame_base_z_m - drop)
     return BeamTakedown(ctx, {"BM-G": line}).loads(line)
 
 
@@ -338,6 +338,12 @@ def test_a_beam_under_a_gable_carries_its_strip_once(below, flush) -> None:
     assert [(x.dead, x.snow) for x in strips] == [pytest.approx(_STRIP, abs=0.01)] * 2
     runs = sorted((x.lo / M_PER_FT, x.hi / M_PER_FT) for x in strips)
     assert [end for run in runs for end in run] == pytest.approx([0, 7, 7, 14], abs=0.01)
+    # Dropped under the joists the gable stands on, it carries the same.
+    [floor] = [f for f in below.model.floors if f.tag == "FS-1"]
+    drop = below.model.wall("W-U-4a").frame_base_z_m - min(
+        m.z0_m for m in floor.members if m.category == "joist")
+    assert drop > inch(8).meters
+    assert _beam_under_the_west_gable(below, drop) == _beam_under_the_west_gable(below)
     # A site with no ground snow cannot size the strip, and the beam says so.
     bare = SimpleNamespace(plan=flush.plan.model_copy(update={"library": below.plan.library}),
                            model=flush)

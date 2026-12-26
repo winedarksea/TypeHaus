@@ -260,7 +260,9 @@ def _joists(z0, z1, deck=_DECK):
     # W2 stands on a floor 1 m clear of W: a room is between, and the joists carry W2.
     (_wall("W", 2.72, 5.0), 6.32, [_joists(6.0, 6.3)], None),
     # That floor is an L and W2 is in its notch, so nothing says what holds W2 up.
-    (_wall("W", 2.72, 5.0), 6.32, [_joists(6.0, 6.3, _ELL)], False)])
+    (_wall("W", 2.72, 5.0), 6.32, [_joists(6.0, 6.3, _ELL)], False),
+    # The floor's joists are on the lower beam itself, and W2 on the floor.
+    (_wall("W", 0.0, 2.4), 3.02, [_joists(2.7, 3.0)], True)])
 def test_a_beam_end_over_another_is_followed_told_or_left(monkeypatch, w, base2, floors,
                                                           followed):
     """Beam A's end is over the lower beam in plan, on W2; only W stands on the lower beam."""

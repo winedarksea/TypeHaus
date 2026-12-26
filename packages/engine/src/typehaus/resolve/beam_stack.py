@@ -87,6 +87,8 @@ def _down(model, line: BeamLine, wall, here, land, seen) -> bool | None:
     if base < line.top_z:
         return False  # it runs down beside the beam
     soffit = _floor_soffit(model, base, land)
+    if soffit is not None and soffit - line.top_z <= _STAND_M[1]:
+        return True  # it stands on the floor whose joists are on the beam
     under = []
     for below in here:
         # A raked wall is as tall here as its rake is here, not as its ridge.
@@ -98,7 +100,7 @@ def _down(model, line: BeamLine, wall, here, land, seen) -> bool | None:
             under.append(below)
     if under:
         return _any(_down(model, line, below, here, land, seen | {wall.tag}) for below in under)
-    if soffit is not None and soffit - line.top_z > _STAND_M[1]:
+    if soffit is not None:
         return False  # it stands on a floor with a room under it
     if any((s.category == "beam" or is_pour_slab(s.category)) and s.tag != line.beam.tag
            and _STAND_M[0] <= base - s.z1_m <= _STAND_M[1]
@@ -129,6 +131,21 @@ def _covers(floor, joists, land) -> bool:
         deck = union_all([LineString((m.p0, m.p1)).buffer(_HALF_BAY_M, cap_style=2)
                           for m in joists if m.p0 != m.p1])
     return deck.intersection(land).area > _MIN_AREA_M2
+
+
+def stands_on(model, line: BeamLine, wall) -> bool | None:
+    """Does ``wall``, running along ``line`` a floor's depth over it, stand on that floor and the
+    floor on the beam? None where nothing drawn says what carries the wall."""
+    ring = structure_ring(wall)
+    land = Polygon(line.ring(0.0, line.length_m)).intersection(Polygon(ring)) \
+        if len(ring) >= 3 else None
+    if land is None or land.area < _MIN_AREA_M2:
+        return False
+    if land.geom_type != "Polygon":
+        return None
+    along = [w for w in model.walls if len(ring := structure_ring(w)) >= 3
+             and Polygon(ring).intersection(land).area > land.area / 2]
+    return _down(model, line, wall, along, land, frozenset())
 
 
 def lies_on_walls(model, line: BeamLine) -> bool:

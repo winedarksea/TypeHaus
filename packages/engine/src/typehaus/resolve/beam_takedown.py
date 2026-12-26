@@ -3,9 +3,9 @@
 * A floor bearing on the line brings half the distance to its nearest bearing line each side,
   segment by segment, at ``typehaus.loads``' 40/10 psf (every storey, sleeping rooms too).
   Its joists are cut on their bearing lines, so each side is a simple span.
-* A wall standing on the beam brings its own weight and, recursively, what bears on it and
-  the walls above it: under a gable, the strip of roof deck it carries. A stair bringing a
-  ledger is a strip, half its width.
+* A wall standing on the beam, or on the floor whose joists are on it, brings its own weight
+  and, recursively, what bears on it and the walls above it: under a gable, the strip of roof
+  deck it carries. A stair bringing a ledger is a strip, half its width.
 * A beam landing on the line is a point at its landing's centre, from its own takedown. So is
   one whose end stands over it through a wall (``beam_stack``). A point over the line's own
   lap is all that support's: it loads the plate and studs there, not the span.
@@ -38,7 +38,7 @@ from typehaus.model.structure import Post
 from typehaus.quantities import M_PER_FT
 from typehaus.resolve.assembly_weight import wall_line_plf
 from typehaus.resolve.beam_bearings import BeamLine, BeamSpan
-from typehaus.resolve.beam_stack import beams_over, lies_on_walls
+from typehaus.resolve.beam_stack import beams_over, lies_on_walls, stands_on
 from typehaus.resolve.floor_shape import storey_points
 from typehaus.resolve.header_line_load import _roof_tributary
 from typehaus.resolve.header_loads import LoadIndex
@@ -49,6 +49,7 @@ _IN = 0.0254
 _LINE_M = 2.0 * _IN  # a wall whose axis is this near the beam's stands on it
 _EDGE_M = 6.0 * _IN  # deck past its last bearing line by less is its own rim
 _STAND_M = (-0.5 * _IN, 2.5 * _IN)  # a wall's plate above the beam top: the subfloor
+_FLOOR_M = 48.0 * _IN  # a wall further above the beam than a floor is deep is over a room
 _MIN_M = 1.0 * _IN
 _STEPS = 400
 
@@ -115,11 +116,19 @@ class BeamTakedown:
             self._bearers(line, [*self.index.on_beams.get(tag, ()), *self.index.on.get(tag, ())],
                           line.axis, whole, out)
             self._posts(tag)
-            for wall in self.model.walls:
+            for wall in sorted(self.model.walls, key=lambda w: w.frame_base_z_m):
                 run = collinear_overlap(line.axis, wall.axis, _LINE_M)
-                if (run is None or run[1] - run[0] <= _MIN_M
-                        or not _STAND_M[0] <= wall.frame_base_z_m - line.top_z <= _STAND_M[1]):
+                up = wall.frame_base_z_m - line.top_z
+                if (run is None or run[1] - run[0] <= _MIN_M or not _STAND_M[0] <= up <= _FLOOR_M
+                        # One lower on the line has already brought it down.
+                        or up > _STAND_M[1] and any(x.what == wall.tag for x in out)):
                     continue
+                on = up <= _STAND_M[1] or stands_on(self.model, line, wall)
+                if on is False:
+                    continue
+                if on is None:
+                    raise _Underivable(f"{wall.tag} stands over the line, and what carries it "
+                                       "down is not drawn")
                 self._wall(line, wall, run, out, set())
             self._stacked(line, out)
         except _Underivable as why:
