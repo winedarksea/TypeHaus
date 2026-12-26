@@ -45,7 +45,8 @@ _RISE_M = 0.6
 #: Fittings a plan must find, by letters.
 _FITTINGS = {"main_shutoff": ("SO", "Main shutoff"), "backflow_preventer": ("BF",
              "Backflow preventer"), "expansion_tank": ("XT", "Expansion tank"),
-             "vacuum_breaker": ("VB", "Vacuum breaker")}
+             "vacuum_breaker": ("VB", "Vacuum breaker"),
+             "backwater_valve": ("BW", "Backwater valve")}
 
 
 def runs_on(model: ResolvedModel, storey: str) -> list:

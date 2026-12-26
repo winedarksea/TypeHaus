@@ -78,6 +78,8 @@ North of the sauna. Clear x 120¼"..212¾", y 100"..153¾", ceiling 84 3/16" und
 - The valve shares the 198¾"-211¾" bay with the condensate drops (hot at 206¼", cold one bay west,
   bores `stud-005`). One 3" `PR-B-SAUNA-DRAIN` from x=172" west; individual vents onto
   `PR-B-SAUNA-VENT`. **Keep 24" clear round `CO-B-SAUNA-HEAD`** (172", 141½").
+- **`PA-B-BACKWATER`** (3'-6", 15'-4⅝") guards every basement fixture; no upstairs drain passes it. The
+  utility sink joins upstream of it. Keep its 20" x 12½" floor lid clear, and clean the flap yearly.
 - Surround `WP-B-BATH-SURR` (QWALL-2 on glass-mat). Exhaust `REG-B-EXH1` on its own radial by the
   shower door.
 
