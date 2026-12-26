@@ -1,3 +1,16 @@
+## Court walls: the top bar 6" down, clear of the porch ledger anchors (2026-12-26, owner)
+
+The court walls' top horizontal stood 3 1/4" below the wall top, and the porch ledgers' upper anchors are
+drilled 3 1/8" down: ten of them, two of the daybed's among them, would have hit it. The horizontals are
+now eight evenly spaced rows a face from 6" down, the same bars in number and length
+(`notes/rebar_layout_basis.md`).
+
+- **Not taken.** Cast-in anchors: the bar would still have to move, and they would need an engineer.
+- **The old rule was wrong about the column.** Its dowels miss every hole, so nothing is skipped or moved
+  within 8" of one. Every hole is still scanned; a bar in the way stops the work.
+- **A third note prints**, on the basement plan, because the main floor plan is read after the pour.
+- Engine: `structural.anchor_hole_clear_of_bars`, advice only.
+
 ## Study spiral: up to a landing, then three steps (2026-12-25, owner)
 
 `ST-S2A` moves 34" east, to (311", 69"). It used to end at the attic floor, where the ceiling held it to

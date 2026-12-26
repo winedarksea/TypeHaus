@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 from typehaus.checks.structural import (
+    anchor_hole_bars,  # noqa: F401 - registers checks
     anchor_rod_hold_down,  # noqa: F401 - registers checks
     bearing_block_seat,  # noqa: F401 - registers checks
     bearing_seat,  # noqa: F401 - registers checks

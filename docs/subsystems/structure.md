@@ -113,7 +113,7 @@ A storey holding only foundation walls under 6'-8", with nothing placed and no s
 
 ## Head restraint and anchors
 
-A non-moment cast column takes k = 1.0 only where `engineering/head_restraint.py` finds what holds its head (a wall of a closed loop, a tie to one, or knee braces both ways); else its record is INCOMPLETE. Stated anchorage: `ShearPanelSpec.holdown_anchor`, `Connector.anchor` (`CastInAnchor`), `Connector.saddle` (`BoltedSaddle`); unstated is INCOMPLETE. A deck's guards and fascia are read off its own sheet (`engineering/deck_edge.py`).
+A non-moment cast column takes k = 1.0 only where `engineering/head_restraint.py` finds what holds its head (a wall of a closed loop, a tie to one, or knee braces both ways); else its record is INCOMPLETE. Stated anchorage: `ShearPanelSpec.holdown_anchor`, `Connector.anchor` (`CastInAnchor`), `Connector.saddle` (`BoltedSaddle`); unstated is INCOMPLETE. A deck's guards and fascia are read off its own sheet (`engineering/deck_edge.py`). A screw anchor's hole is read against the bars as drawn (`structural.anchor_hole_clear_of_bars`, advice only), its depth from an anchor authored at its ledger's centre.
 
 ## Braced structures
 

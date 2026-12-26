@@ -1543,14 +1543,15 @@ class B lap, §25.5.2.1, 1.3 l_d, the column bars at 2" + tie + half a bar = 2.6
 
 The dowels are straight; the comment that called them "hooked" was wrong and is fixed.
 The state is graded once, in `column_support/<wall>`; `deck_post` prints a cross-reference.
-Constructability: the porch ledger's 1/2" x 6" Titen HD anchors drill into the wall's top
-11" through the dowel zone (dowels 3.3-4.1" off the court face), so `AN-SG-LEDGER-DOWELS`
-tells the crew to skip or relocate any anchor within 8" of a column centre line. The note prints on
-the main floor plan and says only that and the scan (owner, 2026-12-25). What stands behind it: the
-#5 dowels run 48" down the stem, and a 6" anchor drilled from the court face reaches them. Locating
-the dowels with a scanner is the other way to keep an anchor where it is drawn. Drawn inside 8":
-`CN-SG-LDGW-7`/`-8`, `LDGE-7`/`-8` and `DAYLDG-4`. `LDGW-7` and `DAYLDG-4` carry the daybed's hanger and
-cannot be skipped (`court_daybed_anchor.md` §5): both are scanned first.
+Constructability: the porch ledger's 1/2" x 6" Titen HD anchors drill 5" into the wall's top
+8 3/8", past the dowels (3.3-4.1" off the court face, 48" down the stem). Drawn within 8" of a
+column's centre line: `CN-SG-LDGW-7`/`-8`, `LDGE-7`/`-8` and `DAYLDG-4`. Measured hole edge to bar
+edge they miss the dowels by 1.9" or more, and by 1.4" with the cage turned to its worst, so the old
+rule (skip or move any inside 8") is withdrawn (owner, 2026-12-26). The bar they did hit was the
+wall's own top horizontal, now 6" down (`rebar_layout_basis.md`, 2026-12-26). `AN-SG-LEDGER-DOWELS` prints on
+the main floor plan: scan before drilling, and stop and ask if a bar is in the way. `AN-SG-TOP-BAR`
+prints on the basement plan, for the pour. Neither the dowel lap above nor the stem's rows read a
+horizontal bar, so no ratio in this note moved.
 
 ## 22. The stem, the head prop and the strut (2026-11-23, B-05 / D-R3, decision 7) — SUPERSEDED by §27
 
@@ -1575,8 +1576,8 @@ The balcony's governing M_u is the §25 envelope's (wind with the guard, planter
 numbers are in §25. The review's 760 lb prop (M_u 4,612 lb-ft, no V) is superseded by the
 wind model of §24. **The ledger anchors' own pull-out under R is not graded:** no
 THD50600H6SS allowable is catalogued (`court_daybed_anchor.md`), and ESR-2713 as read
-(FL15730 R9) lists no Type 316 stainless Titen HD. `AN-SG-LEDGER-DOWELS` and the W1/E1 wall
-comment carry the path; a PE or a Simpson letter closes it.
+(FL15730 R9) lists no Type 316 stainless Titen HD. The W1/E1 wall
+comment carries the path; a PE or a Simpson letter closes it.
 
 ## 23. The head tie on the 1-ply row, and wind uplift of the sealed deck (2026-11-23, B-06, B-09)
 
@@ -1888,8 +1889,8 @@ plank           not a strut, not relied on
 **Assumptions to confirm.** The joist ends bear tight on the ledger (a hanger gap of 1/8" lets the
 stem head move that far before the strut engages); the porch is framed before backfill and the two
 sides are backfilled together (L1's `AN-SG-BACKFILL` (b)): a one-sided stage would push the porch
-into the far stem as a cantilever, which this record does not grade. The anchors keep the 8" skip
-at every column (`AN-SG-LEDGER-DOWELS`). The coordinator's request to read a published stainless
+into the far stem as a cantilever, which this record does not grade. Every anchor hole is
+scanned before drilling (`AN-SG-LEDGER-DOWELS`, §21). The coordinator's request to read a published stainless
 anchor (ESR-3037 Strong-Bolt 2 316 SS, an adhesive 316 rod) is not needed for this load and was not
 read; it would be needed only if a design reversed the thrust.
 
@@ -1899,7 +1900,7 @@ read; it would be needed only if a design reversed the thrust.
 
 §27 and §29 graded the stem cantilever on `#6 @ 38"`. As laid, those bars started 3" above the
 stem's base, so none of them crossed the cold joint into FT-SG-W1/E1. W1/E1 now carry W2's stem
-steel: #5 @ 10" on the retained face, run from the footing mat on a 90° foot, and #4 @ 16" on
+steel: #5 @ 10" on the retained face, run from the footing mat on a 90° foot, and 8 rows of #4 on
 each face (court free body §15n). `column_support` credits only a vertical that crosses the
 joint.
 

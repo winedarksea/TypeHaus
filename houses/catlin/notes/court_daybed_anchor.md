@@ -198,9 +198,11 @@ In inches along the ledger. Clearances run from the anchor's centre to the edge 
 | `CN-SG-DAYLDG-4` | -36.75 | 4.5 | `CN-SG-LDGW-7`, -35.25 | 1.19 | 5.72 |
 
 `CN-SG-DAYLDG-4` steps toward its hanger, away from column PT-SG-BR1: 6 3/4" from the column's
-centre line, where `CN-SG-LDGW-7` is 5 1/4". Both are inside `AN-SG-LEDGER-DOWELS`' 8" zone,
-which reaches past the whole space between the hanger and the column, so the dowels are located
-before either hole is drilled.
+centre line, where `CN-SG-LDGW-7` is 5 1/4". The dowels are not in the way: 4.3" and 2.8" clear of the
+holes as drawn, 2.9" and 1.4" with the cage turned to its worst. The wall's top bar was: `-1` and `-4`
+went into it at 3 1/4" down, so it is now laid 6" down (`rebar_layout_basis.md`, 2026-12-26), 2.4"
+under those two and 1.6" over `-2` and `-3`. Every hole is still scanned first, and a bar in the way
+stops the work (`AN-SG-LEDGER-DOWELS`).
 
 ## 6. What is NOT graded here
 
@@ -210,6 +212,8 @@ before either hole is drilled.
 - **Lateral sway.** The ropes hang plumb; a swing's horizontal component reaches the line as
   a sideways pull on the saddle, and nothing grades it. The plank diaphragm braces the line.
 - **Load sharing** through the composite plank onto the 2x12s either side (beneficial, ignored).
+- **A daybed anchor that cannot go where it is drawn.** The 0.59 stands on all four at each hanger; one
+  left out or moved is a new sum, so the crew stops and asks.
 - **The concrete under a pair of ledger anchors.** Each new anchor stands 5 1/4" from its
   neighbour. The 712 lb comes from single anchors 19" apart, and no anchor-group reduction
   (overlapping breakout) is graded for the pairs.
