@@ -246,7 +246,7 @@ branch overlaps, ERV trunk/flex/ERV-R-BATH refusals, wall-hung port stub, WC arm
 - Over ST-M2S's landing post the partition rim, the LVL and one joist overlap in the model.
 - **LED drivers (13 HLG-100H, and TRADFRI):** find a UL listing that says Listed Class 2, or swap them; until then `electrical.limited_energy_source` stays UNKNOWN.
 - The takeoff files the attic air handler under plumbing, not mechanical.
-- **Six attic gable walls carry 88 plf of roof edge** and are authored nonbearing; IRC R202 calls any wall with a vertical load load-bearing. Their window headers pass the bearing table. Marking them BEARING gives six R502.4 FAILs (joists doubled under a parallel bearing wall, though each stands over the wall below), because the walls under them are nonbearing too, and marking those adds 23 UNKNOWNs. The roof strip also has to join the load takedown first (`resolve/` `LoadIndex`). M
+- **Six attic gable walls carry 88 plf of roof edge** and are authored nonbearing; IRC R202 calls any wall with a vertical load load-bearing. Their window headers pass the bearing table. Marking them BEARING gives six R502.4 FAILs (joists doubled under a parallel bearing wall, though each stands over the wall below), because the walls under them are nonbearing too, and marking those adds 23 UNKNOWNs. M
 - About 220 sf of gypsum is billed through the joist band at storey lines (`notes/partition_top_deflection.md` §4).
 - The theater ceiling's first reflection (y about 29'-4", bare gypsum) is untreated.
 - For the sealing engineer: how `column_support` takes the bearing block. The other reading puts the dowels near 0.93, over the accepted 0.92 (`notes/engineering_review_2026-11-22.md`).
@@ -304,12 +304,14 @@ review's working files. The approved work is done; these are left.
 - The court corner's in-plane shear is a hand sum; ACI 318-19 11.5.4 has not been read. S
 - A retaining wall's own sheet puts no snow on the heel, though the court calculation does. By hand 1.4D still governs. S, low
 - An I-joist roof's rake overhang gets no ladder and nothing says so. `resolve/framing/roof_rakes.py`. S
+- Nothing tests a gable-end header under a rake overhang, or its uplift. `checks/structural/_opening_loads.py`. S
+- A bearing header under a gable is sized before the gable's strip is known, so a house must author the bigger one. `resolve/framing/header_choice.py`. S
 - A rafter roof with no framed gable overlaps its last two rafters when its length is under one flange over a multiple of the spacing (30'-2" at 24"). `resolve/framing/roof_lines.py`. S
 - Nothing grades a wall's point load where it crosses a floor (squash blocks). Catlin's one case, 6,486 lb under W-M-C3, is worked by hand in `houses/catlin/notes/center_beams.md` §6. M
-- **The x=18 ft basement plates stand 1 9/16" below the floor they carry** (W-B-CN, -CN2, -CS2, -CS3), with nothing drawn between. W-B-S2-FR and W-B-S3-FR had the same gap and were raised. S
-- A beam's load is dropped without a word where the walls under it break: a floor over 30" deep, or a lower wall with a raked top (`resolve/beam_stack._stands`). It should be UNKNOWN. S
 - FO-A-HALL's trimmers overlap the south ends of BM-S-BATH-E and BM-S-HALL (y 268 to 270.4). S
 - The bolts and nails that join a multi-ply beam appear only in the published row's conditions; check that the takeoff bills them. S
+- Three court ledger anchors (LDGW-8, LDGE-7, LDGE-8) are drawn within 8" of a column's centre line, among its bars; the reinforcing scan decides each. `houses/catlin/notes/construction_holds.md`. S
+- `integrity.sheet_note_legibility` does not read plan annotations. S
 - The angles that hold a gable against wind out of plane (LS30) are placed, not graded. S
 - A sound batt in a deck's `ceiling_below` is ordered as 4x8 sheets. `takeoff/sheet_goods.py`. S
 - The foam-plastic check reads a roof assembly as authored, not with its emptied rafter bays. S, low

@@ -151,6 +151,9 @@ header on edge must also carry them by itself (`checks/structural/_header_alone.
 names (`JoistSpec.edge_rim_board`) that meets each condition of its maker's table
 (`_rim_over_opening.py`). No I-joist rake has a ladder.
 
+**A post on a wall's own plate.** A `Post` with `supported_by` equal to its `within_wall` is studs added on
+that wall's uncut sole plate. Wall backing stops at it, and the backing and point-load checks count it.
+
 ## Stated engineering keys
 
 Beside `deck_snow_excluded`, `[structural]` takes `retaining_perched_snow_excluded`,
