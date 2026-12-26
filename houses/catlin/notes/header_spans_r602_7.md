@@ -357,6 +357,38 @@ then construction; 0.2 W apart, so 3-2x8 for the doors): D-M-PORCH (the rims of 
 **On site**, only if a header here is ever put back to a flat nailer: no joint in the rim over that opening or
 within 12" of either side of it, no hole through it over the opening, and no post, beam or hanger on it there.
 
+## 7. The garage's gable ends (2026-12-26)
+
+Oracle for `resolve/framing/truss_gable_load.py` on Catlin; the small fixture is `tests/test_truss_gable_load.py`.
+A gable-end truss has verticals at stud spacing and no engineered web, so it stands on its wall and does not span.
+It hands the wall half the bay to the next truss, the rake past it, and half of any bay of the next roof whose deck
+lands on it. y in inches; roof 15 psf dead + 0.7 x 50 = 35 psf snow, no thermal factor (section 5, decision 228).
+
+| wall | from | to | strip | D | S | total |
+|---|---|---|---|---|---|---|
+| `W-G-S`, `RF-GARAGE` | bay middle (519.375 + 542.625)/2 = 531.0 | deck edge 517.75 | 13.25" = 1.104' | 16.6 | 38.6 | |
+| `W-G-S`, `RF-BW-CANOPY` | 517.75 | bay middle (496.0 + 519.375)/2 = 507.69 | 10.06" = 0.839' | 12.6 | 29.4 | |
+| **`W-G-S`** | | | **1.943'** | 29.1 | 68.0 | **97 plf** |
+| **`W-G-N`**, `RF-GARAGE` | bay middle (782.625 + 805.875)/2 = 794.25 | deck edge 822.625 | **2.365'** | 35.5 | 82.8 | **118 plf** |
+
+R202 calls a wall under any vertical load but its own weight load-bearing, so both are BEARING. They stand on the
+ICF stem: no joist runs under them for R502.4 to double.
+
+**D-G-SERVICE, 3-2x4 on edge** (S 9.19 in3, A 15.75 in2; 34" clear, one jack and two kings a side, as before;
+span 35.5" = 2.958'). The rough head is 93 1/2" and the plates' underside 97", so 3 1/2" is all that fits.
+
+- **Table R602.7(1)**, "Roof and ceiling", 50 psf, 12' column (2 x 1.943'): it prints no 3-2x4, so the 2-2x4 row is
+  read, **3'-5" = 41", NJ 1**. 34 / 41 = **0.83**. No cripples; note f does not name a 2x4.
+- **Alone**: 97.1 + 8.1 of plates and header = 105.2 plf. M 115 lb-ft, 150 of 875 x 1.5 x 1.15 = 1,509 psi, **0.10**;
+  V 156 lb, 15 of 155 psi, 0.10; bearing 162 lb on 4 1/2" x 1 1/2", 24 of 425 psi, 0.06.
+- **With the canopy's engineered snow** (73.7 psf: open-air factor and the drift off the house) over the whole strip,
+  and 15 plf of gable frame and skin: 1.943 x 88.7 + 23 = 195 plf, 279 psi, 0.19.
+
+**D-G-OVERHEAD** keeps its published row (`garage_door_header.md`). The rake ladder cantilevers 16.75" past the frame
+from a truss 23.25" behind it, so statics can put 40.0^2 / (2 x 23.25) = 34.4", 143 plf, there instead of 118. With
+4.3' of gable frame and skin at the ridge (43) and the header and plates (25), 211 plf against the row's
+12' x 55 = 660: 0.32.
+
 ## Cross-checks of the table read (not catlin openings)
 
 - R602.7(1) "Roof and ceiling", 50 psf, 36': 2-2x8 = 4'-2" NJ 2 (50 × 0.70 = 35.0").

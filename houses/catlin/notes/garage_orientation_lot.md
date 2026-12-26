@@ -49,7 +49,7 @@ windows stayed on `W-G-W` and `D-G-SERVICE` stayed on `W-G-S` at x=8'-0", concen
 | `OVERHEAD_DOOR_OFFSET` | 4'-0" | **4'-0", unchanged** — see §5 |
 | `RF-GARAGE.ridge_direction` | `"x"` | `"y"` |
 | `RF-GARAGE.bearing_refs` | `("W-G-S", "W-G-N")` | `("W-G-E", "W-G-W")` |
-| bearing roles | S/N BEARING, E/W NONBEARING | **E/W BEARING, S/N NONBEARING** |
+| bearing roles | S/N BEARING, E/W NONBEARING | **E/W BEARING, S/N NONBEARING** (all four BEARING since 2026-12-26: each gable-end truss hands its wall a strip of roof, `header_spans_r602_7.md` §7) |
 | eaves / rakes | eaves S+N, rakes E+W | eaves E+W, rakes S+N |
 | `EaveGutter.edges` | `("south",)` | `("east", "west")` |
 | downspouts | `TR-G-LEADER-E` only | `TR-G-LEADER-E` + `TR-G-LEADER-W` |

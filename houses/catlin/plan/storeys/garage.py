@@ -111,17 +111,18 @@ NODES = [
 
 # 8'-4" plates, not 8'-0". The garage sits 4" down from grade while D-G-SERVICE's threshold
 # stays pinned to the breezeway deck at 0'-0" — so the door climbs 4" inside its own wall,
-# and the plate height is now set by that rough head and the truss heels alone: the head
-# carries a flat nonbearing nailer, not a beam (see D-G-SERVICE). The slab sits at the same
-# grade, so the interior clear height is unchanged.
+# and the plate height is now set by that rough head, its 3 1/2" header (see D-G-SERVICE) and
+# the truss heels. The slab sits at the same grade, so the interior clear height is unchanged.
 WALLS = [
-    # ** THE BEARING PAIR IS E/W SINCE 2026-09-07. ** The ridge turned with the overhead
-    # door, so the trusses now span east-west and land on W-G-E/W-G-W; W-G-S and W-G-N are
-    # the gable ends. All four keep `top=ft(8, 4)` — the two gable triangles are closed by
+    # ** THE TRUSS REACTIONS LAND ON E/W SINCE 2026-09-07. ** The ridge turned with the overhead
+    # door, so the trusses span east-west onto W-G-E/W-G-W. W-G-S and W-G-N are the gable ends,
+    # and BEARING too (owner, 2026-12-26): each gable-end truss stands on its wall and hands it a
+    # strip of roof, 97 plf south and 118 north, and IRC R202 sets no lower limit
+    # (notes/header_spans_r602_7.md §7). All four keep `top=ft(8, 4)` — the two gable triangles are closed by
     # resolve/roof_edge.py's wall→roof closure, whichever pair they fall on.
     Wall(uid="CGW101AAAA", tag="W-G-S", start_node="N-G-SW", end_node="N-G-SE",
          assembly="GARAGE_WALL_2X6", alignment=face("sheathing-ext"), top=ft(8, 4),
-         structural_role=StructuralRole.NONBEARING),
+         structural_role=StructuralRole.BEARING),
     # This wall carried Western States "Classic Green" nail-strip for part of 2026-08-26 —
     # it was the overhead-door facade then — and is back to the house white. The revert is
     # one line: drop the `layer_materials=` override and it is `GARAGE_WALL_2X6` like its
@@ -134,7 +135,7 @@ WALLS = [
          structural_role=StructuralRole.BEARING),
     Wall(uid="CGW103AAAA", tag="W-G-N", start_node="N-G-NE", end_node="N-G-NW",
          assembly="GARAGE_WALL_2X6", alignment=face("sheathing-ext"), top=ft(8, 4),
-         structural_role=StructuralRole.NONBEARING),
+         structural_role=StructuralRole.BEARING),
     Wall(uid="CGW104AAAA", tag="W-G-W", start_node="N-G-NW", end_node="N-G-SW",
          assembly="GARAGE_WALL_2X6", alignment=face("sheathing-ext"), top=ft(8, 4),
          structural_role=StructuralRole.BEARING),
@@ -303,9 +304,9 @@ OPENINGS = [
     # The header is a PRESCRIPTIVE read, not an engineered beam (since 2026-09-11). The
     # supplier's own header table answers a 16' rough opening under this roof load, and a
     # reviewer opens the document and closes the question — see notes/garage_door_header.md.
-    # The row is read for a bearing eave wall and this is a gable end, which carries less;
-    # the condition names it, because a conservative read is still a read of a row that
-    # assumes something else.
+    # The row is read for an eave wall under half the roof and this is a gable end under a strip
+    # of it (118 plf); the condition names it, because a conservative read is still a read of a
+    # row that assumes something else.
     Door(uid="CGD201AAAA", tag="D-G-OVERHEAD", host="W-G-N",
          type_ref="DT-EXT-OVERHEAD192", position=from_node("N-G-NE", OVERHEAD_DOOR_OFFSET), swing="south",
          sill_height=ft(-1, -10), header_spec='2-ply 14" LVL',
@@ -315,7 +316,7 @@ OPENINGS = [
              member='2-ply 14" LVL',
              span=ft(16, 3),
              load_psf=55.0,
-             condition="the row is for a BEARING EAVE wall and W-G-N is a GABLE END, so the real tributary is smaller; Ps 35 psf is read at the table's 40 psf column; three jacks each end are framed against the row's two trimmers; deflection L/240 live and L/180 total; the jamb pack and the door operator's own loads are not in the row")),
+             condition="the row is for an EAVE wall under half the roof and W-G-N is a GABLE END under a 2.4 ft strip of it, so the real tributary is smaller; Ps 35 psf is read at the table's 40 psf column; three jacks each end are framed against the row's two trimmers; deflection L/240 live and L/180 total; the jamb pack and the door operator's own loads are not in the row")),
     # **This door reaches up to the breezeway, not down to the slab.** The deck is the
     # landing outside this door (code.R311_3_exterior_landing, and the house rule that both
     # breezeway doors open onto it at one level), so the threshold has to stay at 0'-0"
@@ -336,19 +337,17 @@ OPENINGS = [
     # Its rough sill sits flush with the deck: KDAT under a sloped, back-dammed pan
     # (notes/opening_flashing_spec.md §6).
     #
-    # ** A FLAT NONBEARING HEADER (owner, 2026-10-31). ** W-G-S is a NONBEARING gable end
-    # (the trusses land on W-G-E/W-G-W), so IRC R602.7.4 lets a flat 2x laid on the wall's
-    # width head the opening: no jacks, and no cripples over it. The rough head is 93 1/2"
-    # off the wall base (12" sill + the MMI unit's 81 1/2" RO, fixed by the product) under
-    # 97" of plates, so a 1 1/2" nailer fits with 2" to spare and nothing deeper does: the
-    # 3-ply 5 1/2" LVL this door carried ran 2" into the double top plate
-    # (integrity.header_under_plate; geometry review C3-E1), and a 1/2" RO trim is not
-    # possible on an 81" unit.
+    # ** THREE 2x4s ON EDGE (owner, 2026-12-26). ** W-G-S carries the gable-end truss's strip of
+    # roof (97 plf), so it is BEARING and R602.7.4's flat 2x6, for nonbearing walls, is out. The
+    # rough head is 93 1/2" off the wall base (12" sill + the MMI unit's 81 1/2" RO, fixed by the
+    # product) under 97" of plates, so 3 1/2" is all that fits: tight to the plates, no cripples
+    # (integrity.header_under_plate). Table R602.7(1)'s 2-2x4 row covers it at 3'-5", NJ 1. It
+    # sits flush with the ZIP; the 1" left inside is packed for the board and casing.
     Door(uid="CGD202AAAA", tag="D-G-SERVICE", host="W-G-S", type_ref="DT-EXT-SWING32-G",
          position=from_node("N-G-SW", SERVICE_DOOR_OFFSET), hinge="west", swing="south",
          sill_height=ft(1),
          maximum_opening_degrees=87,
-         header_spec="flat 2x6 nonbearing",
+         header_spec="3-2x4",
          # The MMI listing's 6-9/16" composite frame, set flush with the sheathing.
          exterior_installation=ExteriorDoorInstallation(interior_material_ref="pine-fj-base",
              # No cantilever (owner, 2026-11-13): the plate rests on its landing over
@@ -951,7 +950,7 @@ SERVICE_DOOR_HARDWARE = [
     Annotation(uid="GTREXSPEC1", tag="AN-G-COMPOSITE-DECKING", position=pt(ft(8), ft(44)),
                text="FS-BW-FLOOR, FS-SG-PORCH and ST-G-SERVICE: TREX ENHANCE BASICS, actual 0.94 x 5.5in square-edge, color TBD. Service treads: four 36 x 11in assemblies, each front 5.5in + 1/4in gap + rear rip 5.25in; five KDAT stringers <=9in o.c., EACH on a 316 stainless stem seat. BUTYL TAPE all deck framing tops and stepped stringer cuts; field-treat wood cuts. Both decks and treads: 316 stainless Cap-Tor xd #10 x 2-3/4in, TWO per board at EVERY support, flush; support all board ends. Retain KDAT rough sill under sloped pan, 1/2in open drainage gap, no board through doorway. See notes/composite_decking.md"),
     Annotation(uid="VJDMQAGNCA", tag="AN-G-SERVICE-DOOR", position=pt(ft(8, 1), ft(42, 6)),
-               text="D-G-SERVICE: MMI Z0364688R stock 32x80 six-panel insulated steel RH OUTSWING, 6-9/16 composite frame, factory fixed sill/seals/NRP hinges. West hinges; black exterior/white interior. Frame published RO 34x81.5, x=81..115in. Plumb/square the prehung unit in the RO; hinge pivot must sit 1/2..2in from the west RO edge (flush hits the brick base). Schlage BE365 622 keypad deadbolt, F10 LAT 622 passage lever, StrikeMaster II Pro strike reinforcement (A-601 hardware). Mechanical overhead stop-only SET AT 87deg (clears the slat band); no attachment to brick. HTT4 on the EAST face of the double full-height east kings (x=119.5in, in the stud bay, never the reveal), (18) 0.148x1.5in nails, seat on the sill over a cast-in SSTB16 at x=120 13/16in, y=523 1/8in, embedment line z=-12in; one #4x50.5in bar 4in below pour top (Simpson C-C-2026 pp. 43, 63). Support factory sill continuously on KDAT under the sloped pan; leaf/sweep >=1in above deck. Set stair risers from installed threshold. Keep stair-to-threshold arrangement; AHJ approval remains required. See notes/garage_service_door_outswing.md"),
+               text="D-G-SERVICE: MMI Z0364688R stock 32x80 six-panel insulated steel RH OUTSWING, 6-9/16 composite frame, factory fixed sill/seals/NRP hinges. West hinges; black exterior/white interior. Frame published RO 34x81.5, x=81..115in. Header (3) 2x4 on edge, tight under the top plates, flush outside, 1in packing inside. Plumb/square the prehung unit in the RO; hinge pivot must sit 1/2..2in from the west RO edge (flush hits the brick base). Schlage BE365 622 keypad deadbolt, F10 LAT 622 passage lever, StrikeMaster II Pro strike reinforcement (A-601 hardware). Mechanical overhead stop-only SET AT 87deg (clears the slat band); no attachment to brick. HTT4 on the EAST face of the double full-height east kings (x=119.5in, in the stud bay, never the reveal), (18) 0.148x1.5in nails, seat on the sill over a cast-in SSTB16 at x=120 13/16in, y=523 1/8in, embedment line z=-12in; one #4x50.5in bar 4in below pour top (Simpson C-C-2026 pp. 43, 63). Support factory sill continuously on KDAT under the sloped pan; leaf/sweep >=1in above deck. Set stair risers from installed threshold. Keep stair-to-threshold arrangement; AHJ approval remains required. See notes/garage_service_door_outswing.md"),
 ]
 
 ELEMENTS = [*NODES, *WALLS, *OPENINGS, *ROOMS, *ROOFS,

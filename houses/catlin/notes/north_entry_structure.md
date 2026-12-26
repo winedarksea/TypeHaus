@@ -28,7 +28,8 @@ hold, and billing one would order 144 sf of R-38 blown fiberglass and 5/8" gypsu
 > **That last bay is the one place a little gravity does cross.** The bridging sheathing hands the gable truss
 > half a 2'-0" bay over 24 feet: roughly **2,000 lb** under 73.7 psf drift snow plus 10 psf dead, inside the
 > 9.8' drift zone off the house gable. It lands on a frame bearing **continuously** on `W-G-S`, so it spreads to
-> about **84 plf** on a 2x6 wall already carrying half a garage bay. Trivial, and real: §1a's "never gravity" is
+> about **84 plf** on a 2x6 wall already carrying half a garage bay. Small, and real: with the garage's own strip it
+> makes `W-G-S` a bearing wall (`header_spans_r602_7.md` §7). §1a's "never gravity" is
 > about the **strap line**, not the deck edge.
 
 > ⚠ **The headers do not bear on `W-G-W` / `W-G-E`.** A reaction of about 3,130 lb on the END of a stud wall wants

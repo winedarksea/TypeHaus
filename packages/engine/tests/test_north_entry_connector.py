@@ -106,7 +106,7 @@ def test_service_door_narrowing_retains_stair_and_clears_exterior_guard(catlin_p
     rail = catlin_plan.by_tag("RL-BW-ENTRY")
     assert min(point.x.meters for point in rail.path) / inch(1).meters == pytest.approx(120.25)
     door = catlin_plan.by_tag("D-G-SERVICE")
-    assert door.header_spec == "flat 2x6 nonbearing"
+    assert door.header_spec == "3-2x4"
 
 
 def test_tiers_are_cast_pours_at_an_18in_going_over_a_clear_lower_landing(catlin_model_ro):

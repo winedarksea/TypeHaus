@@ -13693,3 +13693,16 @@ north, and `FX-S-SUITEBATH-LAV` (`FX-VANITY-60-SEKTION`, 15 + 30 + 15) under one
 - **Paper holder:** no wall is in reach of the bowl's front, so it is a loose floor stand. `FurnitureType.hand_movable`
   keeps such a piece out of clear floor space.
 - **Cost of it:** the shower backs onto the suite's bed wall, and the riser ball valves are behind the tank.
+
+## The garage's gable walls are bearing too (2026-12-26, owner)
+
+`W-G-S` and `W-G-N` are the garage's gable ends. The trusses' reactions land on the east and west walls, but each
+gable-end truss stands on its own wall: 97 plf on the south with the canopy deck's last bay, 118 on the north. IRC R202
+has no lower limit, so both are BEARING, as the house's gables are.
+
+- **`D-G-SERVICE`:** the flat 2x6 is for nonbearing walls (R602.7.4). Three 2x4s on edge fill the 3 1/2" between the
+  81 1/2" unit's rough head and the plates, on the one jack a side already there. Table R602.7(1)'s 2-2x4 row covers it.
+- **`D-G-OVERHEAD`:** no change; its published row is for half the roof.
+- **Unchanged:** studs, jacks, stem, footings, the hold-down and every panel.
+- **Limit:** nothing deeper than a 2x4 on edge fits there without raising the plates.
+- `notes/header_spans_r602_7.md` §7, `notes/garage_door_header.md` §3.

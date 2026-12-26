@@ -110,7 +110,8 @@ roofs are **one plane**; change either and they step apart.
 - `SL-G-FLOOR` falls 1/8"/ft north to the overhead door (#138): 3½" pour, -2'-10" at the door.
 - `D-G-OVERHEAD` has the plan's only negative `sill_height`; the stem gaps there and there is **no grade
   beam**. The open U is why every `W-GF-*` names `interior_room="RM-GARAGE"`. Its header is a 2-ply 14"
-  LVL; `D-G-SERVICE`'s head is a flat 2x6 nonbearing nailer (`integrity.header_under_plate`). Plates are
+  LVL; `D-G-SERVICE`'s is three 2x4s on edge, all the 3 1/2" under the plates takes
+  (`integrity.header_under_plate`). Plates are
   8'-4".
 - `Stair.floor_opening` is optional, but slabs instead of a `Stair` draw no riser or handrail finding.
 - **ICF stem and wood wall are coplanar outside** (`GARAGE_Y_SOUTH`/`NORTH`): walls align `sheathing-ext`,
