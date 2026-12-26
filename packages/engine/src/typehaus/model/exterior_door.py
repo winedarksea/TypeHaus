@@ -145,6 +145,8 @@ class ExteriorDoorCatalogInstallation(HausModel):
     # at least ``drain_slab_clearance`` in from that slab's own edge (the joint to the host).
     drain_slab_ref: str | None = None
     drain_slab_clearance: Length = inch(0.5)
+    # A joint cover (``TrimKind.JOINT_COVER``) lying on that slab's top, where the pour stops short.
+    drain_cover_ref: str | None = None
     # Box sides sealed to separately supported masonry: the joint must take the reserved
     # house/court movement at the sealant's ASTM C920 class (0.5 = Class 50).
     box_side_sealant_ref: str | None = None
@@ -221,6 +223,8 @@ class ExteriorDoorCatalogInstallation(HausModel):
             raise ValueError("a joint drain names its wall, its material and its stone bed")
         if self.drain_slab_ref and any(drain):
             raise ValueError("a tread drains down a joint or onto a slab, not both")
+        if self.drain_cover_ref and not self.drain_slab_ref:
+            raise ValueError("a drain cover lies on a drain slab: name the slab too")
         if self.drain_slab_clearance.meters <= 0:
             raise ValueError("the slab drip clearance must be positive")
         if self.bed_face_coating_material_ref and (

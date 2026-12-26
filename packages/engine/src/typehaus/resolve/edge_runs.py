@@ -42,6 +42,7 @@ _TRIM_CATEGORY = {
     # contractor's, not the roofer's, so it keeps its own label and rides the siding trade.
     "wall_corner": "wall_corner",
     "movement_joint": "movement_joint",  # the mason's sealant joint, not formed metal
+    "joint_cover": "joint_cover",  # a walked-on strip, not formed metal
     # The glazing extrusions share the edge-run shape but not the flashing category: they
     # are an aluminium order billed by the lineal foot, and the take-off groups on this.
     "glazing_channel": "glazing_trim",

@@ -131,7 +131,7 @@ KEY_GLOSSARY: dict[tuple[str, str], str] = {
     ("roofing", "ridge_cap_bundles"): "Hip and ridge bundles",
     ("roofing", "ridge_cap_nails"): "Ridge cap nails", ("roofing", "vent_baffle"): "Vent baffle",
     ("edge_trim", "movement_joint"): "Masonry movement joint",
-    ("edge_trim", "sealant_joint"): "Sealant joint",
+    ("edge_trim", "sealant_joint"): "Sealant joint", ("edge_trim", "joint_cover"): "Joint cover",
     ("concrete", "movement_joint"): "Masonry movement joint",
     ("edge_trim", "wrb_counterflashing"): "WRB counterflashing",
     ("drainage", "downspout"): "Downspout", ("drainage", "gutter"): "Gutter",

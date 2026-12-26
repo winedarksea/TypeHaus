@@ -1,5 +1,7 @@
 """No-cantilever door approaches and the foam-bed tread's water path (2026-11-13)."""
 
+from types import SimpleNamespace
+
 import pytest
 
 from typehaus import ApproachBearing, inch
@@ -127,14 +129,14 @@ def test_landing_conflicts_are_measured():
 
 
 def test_foam_bed_nose_drips_onto_the_rim_slab(catlin_model_ro):
-    """LP court face (default): no beam, so the tread's nose drips onto SL-SG-FLOOR, all but its
-    last 4.9", which is over TB-SG-E1's bare top: the pour stops at the board's x 282. That is a
-    FAIL until the board is covered. The brick switch keeps the joint drain (``joint_drain_*``)."""
+    """LP court face (default): no beam, so the tread's nose drips onto SL-SG-FLOOR, its east end
+    onto the joint cover over TB-SG-E1, where the pour stops at the board's x 282. The brick
+    switch keeps the joint drain (``joint_drain_*``)."""
     doorway = _door(catlin_model_ro, "D-B-SUNKEN").doorway
     report = doorway.exterior_placement.installation_report
     assert report["drain_slab"] == "SL-SG-FLOOR"
-    assert report["drain_slab_nose_off_in"] == pytest.approx(4.9, abs=0.05)
-    assert any("onto TB-SG-E1 (xps)" in conflict for conflict in doorway.conflicts)
+    assert report["drain_slab_nose_off_in"] == 0 and not doorway.conflicts
+    assert report["drain_cover_nose_in"] == pytest.approx(286.90625 - 281.5, abs=0.01)
     assert report["drain_slab_drop_in"] > 3
     assert report["sheet_lap_under_pan_in"] == pytest.approx(2.0)
     # The bed's open front face is coated, drawn and billed (``bed_face_coating_material_ref``).
@@ -149,6 +151,32 @@ def test_foam_bed_nose_drips_onto_the_rim_slab(catlin_model_ro):
     nose = max(abs(x) for x, _ in tread.polygon_m)
     assert max(abs(x) for x, _ in coat.polygon_m) == pytest.approx(nose)
     assert not any("names no outlet" in u for u in doorway.unknown)
+
+
+@pytest.mark.parametrize("change, said", [
+    (None, "onto TB-SG-E1 (xps)"), ({"material": None}, "names no material"),
+    ({"z0_m": -2.7}, "does not lie on")])
+def test_a_drain_cover_is_credited_only_where_it_lies(catlin_model_ro, change, said):
+    """Short, unnamed or lifted, the cover catches nothing and the nose is past the pour."""
+    from dataclasses import replace
+
+    from shapely.geometry import LineString
+
+    from typehaus.resolve.exterior_door_foam_bed import _grade_slab_drain
+
+    placement = _door(catlin_model_ro, "D-B-SUNKEN").doorway.exterior_placement
+    spec = placement.specification.catalog_installation
+    solids = [s for s in catlin_model_ro.solids if s.category != "joint_cover"]
+    cover, = (s for s in catlin_model_ro.solids if s.tag == "FL-SG-E1-COVER-1")
+    # ``None``: laid 12" east of the nose.
+    solids.append(replace(cover, **change) if change else replace(
+        cover, outline=[(x + 12 * _IN, y) for x, y in cover.outline]))
+    slab, = (s for s in solids if s.tag == "SL-SG-FLOOR" and s.category == "slab")
+    nose = LineString([(x * _IN, -5.52 * _IN) for x in (225.1, 286.9)])
+    conflicts: list[str] = []
+    layout = SimpleNamespace(approach_front=-100 * _IN, thickness=0.0)
+    _grade_slab_drain(solids, slab, nose, spec, layout, conflicts, {})
+    assert any(said in c for c in conflicts) and any("onto TB-SG-E1" in c for c in conflicts)
 
 
 def test_a_joint_drain_names_all_three_parts():

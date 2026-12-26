@@ -72567,6 +72567,12 @@
 32,
 "7a73a25447d2"
 ],
+"geometry/HQJVKR3N8M-00/body": [
+-2.7797125,
+-2.7733625,
+2,
+"17be58402c25"
+],
 "geometry/HQQQFQ576Z-00/body": [
 -0.3429,
 -0.254,
@@ -82808,6 +82814,12 @@
 0.60325,
 200,
 "5af9a8053878"
+],
+"geometry/V0FB2AHP5B-00/body": [
+-2.7797125,
+-2.7733625,
+2,
+"17be58402c25"
 ],
 "geometry/V1N49SWD8W-run/body": [
 3.65125,
@@ -132905,6 +132917,10 @@
 "solids/FH-S-BATH1-COLD-LEAD-RUN/z1_m": 4.29895,
 "solids/FH-S-BATH1-SENSOR-RUN/z0_m": 3.06705,
 "solids/FH-S-BATH1-SENSOR-RUN/z1_m": 4.29895,
+"solids/FL-SG-E1-COVER-1/z0_m": -2.7797125,
+"solids/FL-SG-E1-COVER-1/z1_m": -2.7733625,
+"solids/FL-SG-W1-COVER-1/z0_m": -2.7797125,
+"solids/FL-SG-W1-COVER-1/z1_m": -2.7733625,
 "solids/FO-A-ERV-CHASE-fireblock-sheet/z0_m": 6.096,
 "solids/FO-A-ERV-CHASE-fireblock-sheet/z1_m": 6.11505,
 "solids/FO-A-ERV-CHASE-fireblock-wool/z0_m": 6.0071,

@@ -73,7 +73,8 @@ if OPTION.has_brick_face:
 else:
     # No beam: the nose overhangs the rim slab's north edge (1/2" off the curb's foam) and drips
     # onto SL-SG-FLOOR under the porch roof; the tread covers the joint, so none drains into it.
-    _SUNKEN_TREAD.update(drain_slab_ref='SL-SG-FLOOR')
+    # Its east end is past the pour, over TB-SG-E1's cover (params/court_face.py).
+    _SUNKEN_TREAD.update(drain_slab_ref='SL-SG-FLOOR', drain_cover_ref='FL-SG-E1-COVER')
 
 
 # The box sides. Brick: Trex Tide Pool fascia ripped ~6" deep, frame to the brick's back, sealed
@@ -162,11 +163,13 @@ DOOR_INSTALLATION_MATERIALS = (
              source="ASTM C578 XPS with vertical drainage channels and a bonded filter fabric; "
                     "replaces W-SG-BRKBM's isolation board under D-B-SUNKEN's drain slot, foot "
                     "on FB-SG-BRKBM's stone (owner 2026-11-13). Product not selected."),
-    Material(tag="frp-joint-cover", name="Gritted FRP joint cover, cut to the door width",
+    Material(tag="frp-joint-cover", name="Gritted FRP joint cover, cut to length",
              color="#6f7a6a", hatch="rigid",
              source="Removable cover over D-M-PORCH's walking joint (owner 2026-11-17): molded or "
                     "pultruded FRP, gritted top, open to drain, its thickness the deck's; fixed "
-                    "on the landing joist, sliding on a KDAT ledge. Product not selected."),
+                    "on the landing joist, sliding on a KDAT ledge. Also 1/4 in flat strips over "
+                    "the court's bare board tops, FL-SG-W1/E1-COVER (owner 2026-12-25). Product "
+                    "not selected."),
     Material(tag="frp-bearing-plate", name="FRP bearing plate, 1/4 in, under D-B-SUNKEN's tread",
              color="#d8d4c8", hatch="rigid",
              source="Flat 1/4 in FRP (or cellular PVC) sheet spreading the scalloped Trex tread "
