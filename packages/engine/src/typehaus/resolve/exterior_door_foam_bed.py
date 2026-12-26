@@ -135,7 +135,7 @@ def _grade_slab_drain(solids, slab, nose, spec, layout, conflicts, report):
     net = union_all([_net(s) for s in (slab, *(
         s for s in others if is_pour_category(s.category)
         and abs(s.top_at(mid.x, mid.y) - top) <= _FLUSH))])
-    cover = _drain_cover(solids, spec.drain_cover_ref, top, conflicts)
+    cover = _drain_cover(solids, spec.drain_cover_ref, top, net, conflicts)
     if cover and nose.intersects(laid := union_all([_net(s) for s in cover])):
         net = union_all([net, laid])
         top = max(s.z1_m for s in cover)
@@ -160,8 +160,8 @@ def _grade_slab_drain(solids, slab, nose, spec, layout, conflicts, report):
         conflicts.append(f"{slab.tag} is not below the tread's nose")
 
 
-def _drain_cover(solids, ref, top, conflicts):
-    """The named joint cover's solids, where it has a material and lies on the slab's top."""
+def _drain_cover(solids, ref, top, pour, conflicts):
+    """The named joint cover's solids, where it has a material and laps the slab's top."""
     if ref is None:
         return []
     cover = [s for s in solids if s.category == "joint_cover" and s.tag.rpartition("-")[0] == ref]
@@ -171,6 +171,8 @@ def _drain_cover(solids, ref, top, conflicts):
         conflicts.append(f"tread drain cover {ref} names no material")
     elif any(abs(s.z0_m - top) > _FLUSH for s in cover):
         conflicts.append(f"tread drain cover {ref} does not lie on the drain slab's top")
+    elif not all(_net(s).intersection(pour).area > _TOL ** 2 for s in cover):
+        conflicts.append(f"tread drain cover {ref} does not lap the drain slab's concrete")
     else:
         return cover
     return []

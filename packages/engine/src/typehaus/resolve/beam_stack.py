@@ -24,16 +24,14 @@ def beams_over(model, line: BeamLine, lines) -> list[tuple[BeamLine, int, int, f
     """(beam, its span, 0 left | 1 right, station on ``line``) of each end standing on it."""
     body = Polygon(line.ring(0.0, line.length_m))
     found: list[tuple[BeamLine, int, int, float]] = []
-    taken: list[Polygon] = []
+    held: set[tuple[str, int, int]] = set()
     for other in sorted((o for o in lines if o is not line and o.soffit_z > line.top_z),
                         key=lambda o: (o.soffit_z, o.beam.tag)):
         hit = False
         for (index, end), ring in _ends(other):
             land = body.intersection(ring)
-            if land.area < _MIN_AREA_M2:
-                continue
-            # A nearer beam already found takes this one's load and hands it down with its own.
-            if any(ring.intersection(p).area > _MIN_AREA_M2 for p in taken):
+            # A nearer beam that holds this end hands its load down with its own.
+            if land.area < _MIN_AREA_M2 or (other.beam.tag, index, end) in held:
                 continue
             span = other.spans()[index]
             refs = (span.right if end else span.left).refs
@@ -41,8 +39,14 @@ def beams_over(model, line: BeamLine, lines) -> list[tuple[BeamLine, int, int, f
                 centre, hit = land.centroid, True
                 found.append((other, index, end, line.station((centre.x, centre.y))))
         if hit:
-            taken.append(Polygon(other.ring(0.0, other.length_m)))
+            held |= _held(model, other, lines)
     return found
+
+
+def _held(model, line: BeamLine, lines) -> set[tuple[str, int, int]]:
+    """Every beam end standing on ``line``, straight or through another beam on it."""
+    ends = {(o.beam.tag, i, end): o for o, i, end, _ in beams_over(model, line, lines)}
+    return set(ends).union(*(_held(model, o, lines) for o in ends.values()))
 
 
 def _ends(line: BeamLine):

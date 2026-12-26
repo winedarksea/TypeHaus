@@ -7,6 +7,7 @@ in ``houses/catlin/notes/center_beams.md``.
 from __future__ import annotations
 
 import math
+from types import SimpleNamespace
 
 import pytest
 
@@ -14,6 +15,7 @@ from typehaus.checks.structural.floor_beam_span import _grade
 from typehaus.findings import Result
 from typehaus.model.refs import PublishedSpan
 from typehaus.quantities import ft
+from typehaus.resolve import beam_stack
 from typehaus.resolve.beam_bearings import BeamBearing, BeamLine, BeamSpan, beam_lines
 from typehaus.resolve.beam_stack import lies_on_walls
 from typehaus.resolve.beam_takedown import (
@@ -215,3 +217,27 @@ def test_starter_beams_match_the_hand_takedown(starter_dir):
     # The flush beam 3/4" behind the stair well's edge carries it: no header beside the beam.
     assert not [m for f in model.floors for m in f.members
                 if m.child_key.startswith("header-FO-BSMT-STAIR")]
+
+
+def _on_wall(tag, end, soffit):
+    """A 3 m beam from the origin to ``end``, its near bearing on walls W and W2."""
+    line = BeamLine.__new__(BeamLine)
+    line.beam, line.section = SimpleNamespace(tag=tag), SimpleNamespace(width_m=0.1, depth_m=0.24)
+    line.axis, line.length_m = ((0.0, 0.0), end), 3.0
+    line.direction = (end[0] / 3.0, end[1] / 3.0)
+    line.soffit_z, line.top_z = soffit, soffit + 0.24
+    near = SimpleNamespace(kind="wall", lo=0.0, hi=0.14, length_m=0.14, refs=("W", "W2"))
+    line.spans = lambda: [SimpleNamespace(left=near, right=SimpleNamespace(kind="post"))]
+    return line
+
+
+def test_two_beams_at_one_level_both_load_the_beam_below(monkeypatch):
+    """Neither carries the other, so both count; a third standing on one of them does not."""
+    walls = [SimpleNamespace(tag="W", frame_base_z_m=2.72, z1_m=5.0),
+             SimpleNamespace(tag="W2", frame_base_z_m=5.26, z1_m=7.5)]
+    corner = ((-0.1, -0.1), (0.2, -0.1), (0.2, 0.2), (-0.1, 0.2))
+    monkeypatch.setattr(beam_stack, "structure_ring", lambda wall: corner)
+    lines = [_on_wall("A", (3.0, 0.0), 2.46), _on_wall("B", (3.0, 0.0), 5.0),
+             _on_wall("C", (0.0, 3.0), 5.0), _on_wall("D", (3.0, 0.0), 7.5)]
+    over = beam_stack.beams_over(SimpleNamespace(walls=walls), lines[0], lines)
+    assert [o.beam.tag for o, *_ in over] == ["B", "C"]

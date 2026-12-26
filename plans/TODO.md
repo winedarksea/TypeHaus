@@ -307,6 +307,7 @@ review's working files. The approved work is done; these are left.
 - A rafter roof with no framed gable overlaps its last two rafters when its length is under one flange over a multiple of the spacing (30'-2" at 24"). `resolve/framing/roof_lines.py`. S
 - Nothing grades a wall's point load where it crosses a floor (squash blocks). Catlin's one case, 6,486 lb under W-M-C3, is worked by hand in `houses/catlin/notes/center_beams.md` §6. M
 - **The x=18 ft basement plates stand 1 9/16" below the floor they carry** (W-B-CN, -CN2, -CS2, -CS3), with nothing drawn between. W-B-S2-FR and W-B-S3-FR had the same gap and were raised. S
+- A beam's load is dropped without a word where the walls under it break: a floor over 30" deep, or a lower wall with a raked top (`resolve/beam_stack._stands`). It should be UNKNOWN. S
 - FO-A-HALL's trimmers overlap the south ends of BM-S-BATH-E and BM-S-HALL (y 268 to 270.4). S
 - The bolts and nails that join a multi-ply beam appear only in the published row's conditions; check that the takeoff bills them. S
 - The angles that hold a gable against wind out of plane (LS30) are placed, not graded. S
