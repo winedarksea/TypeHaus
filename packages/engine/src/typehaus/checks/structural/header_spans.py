@@ -2,7 +2,9 @@
 
 * ``structural.header_span`` — a sawn header in a BEARING wall up to 8' with no published
   row, read off Table R602.7(1)/(2) at the load ``resolve/header_loads.py`` derives: span
-  (x 0.70 where cripples bear on it, note f) and NJ against what is framed.
+  (x 0.70 where cripples bear on it, note f) and NJ against what is framed. A NONBEARING
+  wall below a gable is read there too, unless the floor's rim over the opening carries it
+  (``_rim_over_opening``).
 * ``structural.wall_role_load`` — a NONBEARING wall nothing may bear on; a header host or a
   loaded wall whose role is UNKNOWN; a BEARING host nothing derivable bears on; a NONBEARING
   gable whose raked plates carry the roof's deck edge, and the walls under it
@@ -22,6 +24,7 @@ from types import SimpleNamespace
 
 from typehaus.checks._authoring import structural_advisory as _advisory
 from typehaus.checks.registry import CheckContext, Tier, check
+from typehaus.checks.structural import _rim_over_opening as rim_header
 from typehaus.checks.structural._gable_strip import (
     Strip,
     flat_header_findings,
@@ -121,12 +124,18 @@ def header_span(ctx: CheckContext) -> list[Finding]:
         strip = strip_on(ctx.plan, index.condition(wall, lo, hi))
         if strip is not None:
             what += f", under {strip.describe()}{strip.above}"
-        if role is StructuralRole.NONBEARING and (strip is None or strip.below):
-            why = ("gives R602.7 nothing to carry" if strip is None else
-                   f"is not read off R602.7 below the gable; {_ROLE_CID} names it")
-            out.append(_advisory(_SPAN_CID, f"N/A — {what}: a NONBEARING host {why}", tags,
-                                 Result.NOT_APPLICABLE, code=_R602_7))
+        elif role is StructuralRole.NONBEARING:
+            out.append(_advisory(_SPAN_CID, f"N/A — {what}: a NONBEARING host gives R602.7 "
+                                 "nothing to carry", tags, Result.NOT_APPLICABLE, code=_R602_7))
             continue
+        rim = (rim_header.rim_over(ctx, index, wall, header, lo, hi)
+               if role is StructuralRole.NONBEARING else None)
+        if rim is not None:
+            what += f". {rim.describe()}"
+            if not rim.missing:
+                out.append(_advisory(_SPAN_CID, f"{what}, so the header is a nailer", tags,
+                                     Result.PASS, code=rim_header.CODE))
+                continue
         if role is StructuralRole.UNKNOWN:
             out.append(_advisory(_SPAN_CID, f"{what}: host role is UNKNOWN", tags,
                                  Result.UNKNOWN, "author Wall.structural_role", code=_R602_7))
@@ -231,6 +240,7 @@ def flat_2x4_nonbearing_header(ctx: CheckContext) -> list[Finding]:
         return []
     out: list[Finding] = []
     flat, index, under = 0, LoadIndex.of(ctx.plan, ctx.model), []
+    rims = []
     for wall, header, op, seen in _headers(ctx):
         if not _FLAT.match(header.profile):
             continue
@@ -255,8 +265,12 @@ def flat_2x4_nonbearing_header(ctx: CheckContext) -> list[Finding]:
                 fix_hint="use a table-sized header or explicitly correct the nonbearing "
                          "wall, RO, and plate clearance"))
         elif strip := strip_on(ctx.plan, index.condition(wall, lo, hi)):
-            under.append((wall, header, op, strip))
-    loaded = flat_header_findings(_FLAT_CID, under)
+            if rim := rim_header.rim_over(ctx, index, wall, header, lo, hi):
+                rims.append((op.tag, header, rim))
+            if rim is None or rim.missing:
+                under.append((wall, header, op, strip))
+    loaded = [*rim_header.flat_findings(_FLAT_CID, rims),
+              *flat_header_findings(_FLAT_CID, under)]
     if out:
         return out + loaded
     if flat:

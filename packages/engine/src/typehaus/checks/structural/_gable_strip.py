@@ -14,7 +14,7 @@ from typehaus.resolve.roof_snow import RoofLoad, roof_load
 
 #: SPF No. 2, NDS Supplement Table 4A, at C_D 1.15 for snow. The size and flat-use increases are
 #: left out.
-_FB_PSI = 875.0 * 1.15
+FB_PSI = 875.0 * 1.15
 _ASK = ("author the wall BEARING, with its headers off Table R602.7, or have the building official "
         "accept it as nonbearing")
 
@@ -73,6 +73,12 @@ def role_findings(cid: str, strips: dict[str, Strip]) -> list[Finding]:
             for (below, what), walls in sorted(groups.items())]
 
 
+def flat_bending_psi(header, plf: float) -> float:
+    size = cross_section(header.profile)
+    modulus = (size.depth_m / M_PER_IN) * (size.width_m / M_PER_IN) ** 2 / 6
+    return plf * (header.length_m / M_PER_FT) ** 2 / 8 * 12 / modulus
+
+
 def flat_header_findings(cid: str, headers) -> list[Finding]:
     """Each flat header under a strip, bending alone under all of it: ``headers`` holds
     (wall, header, opening, strip). The wall over it is not counted, in a gable or below one."""
@@ -80,25 +86,23 @@ def flat_header_findings(cid: str, headers) -> list[Finding]:
     held: list[tuple[float, str, str]] = []
     for wall, header, op, strip in headers:
         plf = strip.plf
-        size = cross_section(header.profile)
         what = f"{op.tag}'s flat {header.profile} in {wall.tag}"
         if plf is None:
             out.append(_advisory(cid, f"{what} is under {strip.describe()}",
                                  (op.tag, wall.tag), Result.UNKNOWN, code="IRC R602.7.4"))
             continue
-        span_ft = header.length_m / M_PER_FT
-        modulus = (size.depth_m / M_PER_IN) * (size.width_m / M_PER_IN) ** 2 / 6
-        stress = plf * span_ft ** 2 / 8 * 12 / modulus
-        said = f"{what}: {plf:.0f} plf over {span_ft * 12:.1f}\" bends it to {stress:.0f} psi"
-        if stress > _FB_PSI:
-            out.append(_advisory(cid, f"{said}, over {_FB_PSI:.0f} psi", (op.tag, wall.tag),
+        stress = flat_bending_psi(header, plf)
+        said = (f"{what}: {plf:.0f} plf over {header.length_m / M_PER_IN:.1f}\" bends it to "
+                f"{stress:.0f} psi")
+        if stress > FB_PSI:
+            out.append(_advisory(cid, f"{said}, over {FB_PSI:.0f} psi", (op.tag, wall.tag),
                                  Result.FAIL, "a header off Table R602.7", code="IRC R602.7.4"))
         else:
             held.append((stress, said, op.tag))
     if held:
         out.append(_advisory(
             cid, f"{len(held)} flat header(s) stand in or under gables that carry a strip of roof "
-            f"deck. The worst, alone under all of it: {max(held)[1]}, against {_FB_PSI:.0f} psi "
+            f"deck. The worst, alone under all of it: {max(held)[1]}, against {FB_PSI:.0f} psi "
             "(SPF No. 2, C_D 1.15). The weight of the wall over a header is not in that",
             tuple(tag for _s, _t, tag in held), Result.ADVISORY, _ASK, code="IRC R202 / R602.7.4"))
     return out

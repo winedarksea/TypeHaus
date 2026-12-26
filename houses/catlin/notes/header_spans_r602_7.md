@@ -260,6 +260,47 @@ and the handrail is gone, so the row carries less than it was read at.
   pocket in `W-B-BA-E` until then. Graded by `structural.header_span`; not pinned by
   `tests/test_header_spans.py`.
 
+## 6. The rim over the gable ends' lower openings (2026-12-25)
+
+Oracle for `checks/structural/_rim_over_opening.py`. No joist frames onto the north and south walls,
+so what stands over an opening there is the roof strip of the gable, the walls and each floor's edge
+bay. All of it crosses the floor's 1 1/4" x 11 7/8" LSL edge rim before it reaches a header.
+
+**Conditions**, Weyerhaeuser TJ-8000 (March 2025, read 2026-12-25) and IRC 2018 R602.7.2 as Minnesota
+adopts it (UpCodes, read the same day): p.6 uniform load, simple span, at least 4 1/2" of end bearing,
+span centre to centre of bearing, header weight neglected; p.5 joints 12" or more beyond the opening;
+p.4 no hole over an opening wider than 24"; R602.7.2 a full-height stud each end for every stud
+displaced by half the span, and engineering for a concentrated load. Figure R602.7.2 (as AWC reprints
+it, *Wood Design Focus* 27) ends or splices the rim 6" or more past the outer full-height stud. The
+p.6 rows are 100% duration, so snow is read conservatively.
+
+**Every opening**: roof strip 1.764' x 15 = 26.5 plf dead, x 35 = 61.8 snow. Wall weights are the
+engine's, from the assemblies' own layers (the method of section 5b); they are not re-worked here.
+
+**Worst door, D-M-PORCH** (63.31" clear; two kings each side, their centre 4 1/2" out):
+
+- Walls: `W-A-S3` 111.2 + `W-S-S2` 105.8 = 217.0 plf.
+- Floors: `FS-S-EAST` rim at y 1.12", joist at 9.5": 4.19 + 1.12 = 5.31". `FS-ATTIC` trimmer at 2.6":
+  0.75 + 1.12 = 1.87". Together 0.598' x 10 = 6.0 dead, x 40 = 23.9 live.
+- D = 249.5, L = 23.9, S = 61.8. D + 0.75(L + S) = **313.8 plf** governs (D + S 311.3).
+- Span 63.31 + 9 = 72.31" = 6.03': the 6'-6" row, **731 plf**. 313.8 / 731 = 0.43.
+- **Not counted all the same.** The rims of `FS-S-WEST` and `FS-S-EAST` meet at x = 216.75", 7.59" from
+  the opening (224.34"), under 12"; and `D-S-BALCONY`'s sill-beam seats load the rim inside the span.
+  So the 2-2x8 is read off Table R602.7(1): 6'-5" x 0.70 = 53.9" < 63.3", **FAIL**.
+- D-S-BALCONY: 200.9 plf, 0.27 of the same row, and not counted either: the joint at x = 216" is 8.34"
+  away, and `W-A-S3`'s jamb pack at x 253.75..256.75" stands inside the span.
+
+**Worst window counted, WIN-M-BED-S1** (30" clear, one king each side, centre 2 1/4" out):
+
+- Walls 61.2 + 143.1 = 204.3. Floors: rims at 1.12", joists at 16": 7.44 + 1.12 = 8.56" twice =
+  1.427' x 10 = 14.3 dead, x 40 = 57.1 live.
+- D = 245.1; D + 0.75(57.1 + 61.8) = **334.3 plf**. Span 34.5" = 2.875': the 3'-0" row, **1,589 plf**,
+  0.21. One king is the one stud half of 30" displaces at 16" o.c.
+- End: 334.3 x (1.25 + 0.25)' = 501 lb, against 5,400 plf x 4 1/2" = 2,025 lb (p.5).
+
+**Not counted, windows:** WIN-M-BED-S2 (384.5 plf, 0.24): `CD-M-DATA-PORCH` bores the rim over the
+opening. WIN-S-PLANT4 (212.9 plf, 0.13): `W-A-S2`'s jamb pack stands inside the span.
+
 ## Cross-checks of the table read (not catlin openings)
 
 - R602.7(1) "Roof and ceiling", 50 psf, 36': 2-2x8 = 4'-2" NJ 2 (50 × 0.70 = 35.0").
