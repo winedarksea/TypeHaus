@@ -46,15 +46,18 @@ def test_a_staggered_wall_is_framed_on_half_its_authored_spacing(catlin_model):
 def test_it_is_dormant_on_windows_and_live_on_doors(catlin_model):
     """Why it is fixed *before* the door check exists. No catlin window sits on a staggered
     wall, so the window check never saw the disagreement; the one remaining door does."""
-    on_staggered = {"window": [], "door": []}
+    on_staggered = {"window": [], "door": [], "rough": []}
     for opening in catlin_model.openings:
         wall = catlin_model.wall(opening.host_wall)
         if wall is None:
             continue
         framing = _framing(catlin_model, wall)
         if framing is not None and framing.layout is PartitionLayout.STAGGERED:
-            on_staggered["door" if opening.is_door else "window"].append(opening.tag)
+            # A bare RoughOpening is read by the door check, as a cased opening is.
+            kind = "door" if opening.is_door else "window" if opening.type_ref else "rough"
+            on_staggered[kind].append(opening.tag)
     assert on_staggered["window"] == []
+    assert sorted(on_staggered["rough"]) == ["AO-M-TUB-FOOT", "AO-M-TUB-HEAD"]
     # D-S-SUITEBATH and D-M-BATH1 left this list when their hosts became plain 2x4
     # partitions. Neither wall has a plumbing assembly that needs staggered framing now.
     # D-B-BATH left it (2026-11-25): the basement replan moved it onto the bath's north wall (W-B-BT-N), not staggered.

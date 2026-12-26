@@ -696,6 +696,9 @@ suppress = [
   # it. D-B-SHOP: at 38" in W-B-HALL-W's 60" no station fixes it.
   "structural.door_framing_module:D-B-PLAY",
   "structural.door_framing_module:D-B-SHOP",
+  # Owner accepts (2026-12-26): the tub's service hole stands in the closet corner, where its drain
+  # and filler valve are. One extra stud is cut in a nonbearing wall.
+  "structural.door_framing_module:AO-M-TUB-FOOT",
 
 
   # Owner accepts (2026-09-26): each of these cuts one stud more than a module-true station
