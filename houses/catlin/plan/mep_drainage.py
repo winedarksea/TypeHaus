@@ -779,6 +779,8 @@ S_BED_LEADS = [
 # concrete it crosses), and out to a wye on TR-RF-LEADER-W-EXT-RISER (-40" to +12").
 # Elevations are basement-relative (datum -109 7/16"). Check valve and ice guard are on the
 # pump (SM-B-RADON). Above the lid, a union then a ball valve: close, undo, lift the pump.
+# Left bare (owner, 2026-12-26): outside it runs ~5' about 14" over grade and only falls to the
+# leader riser, so it drains after each cycle; the pump's ice relief covers a frozen buried line.
 SUMP_DISCHARGE = [
     PipeRun(uid="23NF4WJS89", tag="PR-B-SUMP-DISCH", system=PipeSystem.SUMP_DISCHARGE,
             # ** IT LEAVES NORTH THROUGH W-B-N4, ABOVE GRADE (2026-11-05). ** The pit moved with

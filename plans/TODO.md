@@ -248,7 +248,6 @@ Next steps for the routing tools (the first two need the owner's word, the rest 
 - Door residue: the steel and sauna slabs are modelled cut down 1/8" (the steel may need ordering to size).
 - AD-SG-COURT connection: resolve the bottom-drop adapter/product; the named [NDS 1200](https://www.adspipe.com/nds/products/drainage/catch-basins-and-grates/square-catch-basins/1200-12-in-square-catch-basin-drain-with-2-openings) has lateral outlets. Geometry remains representative, within the authored nominal envelope.
 - ED-M-FIRE-RC: measure the delivered RACO 862 handy-box cover. It must be no wider than the pocket's 2 3/8" strip (nominal 2 5/16"; Hubbell's table reads 2.425").
-- `PR-B-SUMP-DISCH` runs unlagged outside along the foundation foam face from SP-B-N4-SUMP to the leader riser: freeze protection (lag, heat or drain-back) is undecided.
 
 - If in st paul, and if the north side is the street, then the current garage is not set back far enough. Also if north is the "street" side, then the north street façade has about 6% openings against a 15% requirement.
 - ERV intake lot line (2026-11-27): the intake moved to the mud-closet west wall (17.0 ft from the
