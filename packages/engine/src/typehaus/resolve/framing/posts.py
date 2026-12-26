@@ -32,6 +32,8 @@ A leaf: it imports ``model``/``quantities``/``resolve`` primitives and is import
 
 from __future__ import annotations
 
+import math
+
 from typehaus.findings import Finding, Result, Severity
 from typehaus.model.plan import PlanModel
 from typehaus.model.structure import Post
@@ -41,7 +43,7 @@ from typehaus.resolve.framing.profiles import cross_section, post_outline
 from typehaus.resolve.geometry import sub, unit
 
 __all__ = ["cuts_top_plates", "post_bands", "post_cut_bands", "post_keepouts",
-           "posts_by_wall", "short_post_findings", "sole_top_m", "stands_on_sole"]
+           "post_extent_m", "posts_by_wall", "short_post_findings", "sole_top_m", "stands_on_sole"]
 
 # How far past the post face a module stud's *centreline* has to stay: half a stud face,
 # so the stud's near edge lands on the column face rather than inside it. ``in_exclusion``
@@ -144,6 +146,12 @@ def post_keepouts(bands: tuple[tuple[float, float], ...],
 def _reach_m(post: Post) -> float:
     """How far above the wall's framing base the post tops out."""
     return post.height.meters + (_SOLE_M if stands_on_sole(post) else 0.0)
+
+
+def post_extent_m(post: Post, base_z_m: float) -> tuple[float, float]:
+    """The elevations ``post`` stands between, over a wall framed from ``base_z_m``."""
+    low = base_z_m + (_SOLE_M if stands_on_sole(post) else 0.0)
+    return low, math.inf if post.height is None else base_z_m + _reach_m(post)
 
 
 def cuts_top_plates(post: Post, framing_height_m: float, top_plates_m: float) -> bool:

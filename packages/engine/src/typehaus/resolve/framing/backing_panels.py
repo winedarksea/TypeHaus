@@ -28,16 +28,20 @@ from dataclasses import dataclass
 from typehaus.model.backing import WallBacking
 from typehaus.model.enums import LayerFunction
 from typehaus.model.plan import PlanModel
+from typehaus.model.structure import Post
 from typehaus.resolve.framing.footprint import member_footprint
 from typehaus.resolve.framing.openings import WallOpening
-from typehaus.resolve.framing.profiles import cross_section
+from typehaus.resolve.framing.posts import post_extent_m
+from typehaus.resolve.framing.profiles import cross_section, post_outline
 from typehaus.resolve.geometry import add, scale
 from typehaus.resolve.intervals import subtract
 from typehaus.resolve.model import FramedMember, ResolvedWall
 
-__all__ = ["BackingBand", "backing_bands", "append_backing_members"]
+__all__ = ["BackingBand", "append_backing_members", "backing_bands", "posts_at_band"]
 
 _EPSILON = 1e-9
+#: A post face this near the plane it is read against is flush with it.
+_FLUSH_M = 0.0625 * 0.0254
 #: A surviving run shorter than this is a sliver, not a board — a band clipped by an opening
 #: to half an inch is a cut nobody makes. One stud face wide.
 _MIN_RUN_M = 1.5 * 0.0254
@@ -169,11 +173,50 @@ def _stud_breaks(members: list[FramedMember], parent_uid: str, band_bottom: floa
     return sorted(breaks)
 
 
+def _band_across(rw: ResolvedWall, band: BackingBand, direction, wall_start) -> tuple[float, float]:
+    """The board's extent across the wall, off its axis."""
+    at = _backing_face_axis(rw, band, direction, wall_start)
+    centre = ((at[0] - wall_start[0]) * -direction[1] + (at[1] - wall_start[1]) * direction[0])
+    half = cross_section(band.profile).width_m / 2
+    return centre - half, centre + half
+
+
+def posts_at_band(rw: ResolvedWall, band: BackingBand, posts: tuple[Post, ...], bottom: float,
+                  top: float, direction, wall_start,
+                  ) -> tuple[list[tuple[float, float]], list[tuple[float, float]]]:
+    """``(stops, carries)``: the runs of wall where a post stops this board, and those where
+    one takes its nails.
+
+    A post the board would run into stops it, as a stud does. It carries the cut ends only
+    where it stands the board's whole height and reaches the middle of its thickness (a
+    furred board: the stud face it lies on), so the nails find wood.
+    """
+    low, high = _band_across(rw, band, direction, wall_start)
+    if band.furred:  # it lies on the stud face
+        low = high = low if band.face == "left" else high
+    middle = (low + high) / 2
+    stops, carries = [], []
+    for post in posts:
+        z0, z1 = post_extent_m(post, rw.frame_base_z_m)
+        ring = post_outline(post.position.xy_m, cross_section(post.size))
+        across = [(x - wall_start[0]) * -direction[1] + (y - wall_start[1]) * direction[0]
+                  for x, y in ring]
+        along = [_station(point, direction, wall_start) for point in ring]
+        run = min(along), max(along)
+        if (not band.furred and z1 > bottom + _EPSILON and z0 < top - _EPSILON
+                and max(across) > low + _EPSILON and min(across) < high - _EPSILON):
+            stops.append(run)
+        if (z0 <= bottom + _EPSILON and z1 >= top - _EPSILON
+                and min(across) - _FLUSH_M <= middle <= max(across) + _FLUSH_M):
+            carries.append(run)
+    return stops, carries
+
+
 def append_backing_members(members: list[FramedMember], rw: ResolvedWall,
                            bands: list[BackingBand], direction, wall_start,
                            sill_datum: float, axis_len: float, top_at,
                            openings: list[WallOpening],
-                           post_bands: tuple[tuple[float, float], ...] = ()) -> None:
+                           posts: tuple[Post, ...] = ()) -> None:
     """Emit one member per surviving run of each band on this wall.
 
     Three things clip a band, and each of them is a real carpentry limit rather than a
@@ -183,7 +226,7 @@ def append_backing_members(members: list[FramedMember], rw: ResolvedWall,
     * **An opening it passes through.** Split, never bridged — a band across a window is a
       board the framer cannot install. An opening it passes *under* or *over* does not
       interrupt it.
-    * **Every stud it crosses, and every post standing in the wall** (``post_bands``; not a
+    * **Every stud it crosses, and every post standing in its way** (``posts_at_band``; not a
       furred nailer, which runs over them). Blocks fit between studs; a flush run through
       them is a dado.
     * **A raking stud top.** ``top_at`` is the same callable the corner, opening, tee and
@@ -202,15 +245,14 @@ def append_backing_members(members: list[FramedMember], rw: ResolvedWall,
         if end - start <= _MIN_RUN_M:
             continue
         band_start = _backing_face_axis(rw, band, direction, wall_start)
-        centre = ((band_start[0] - wall_start[0]) * -direction[1]
-                  + (band_start[1] - wall_start[1]) * direction[0])
-        half = cross_section(band.profile).width_m / 2
         breaks = _opening_breaks(members, rw.uid, bottom, top, direction, wall_start,
                                  openings, sill_datum)
         if not band.furred:
             breaks = sorted(breaks + _stud_breaks(members, rw.uid, bottom, top, direction,
-                                                  wall_start, centre - half, centre + half)
-                            + [(at - reach, at + reach) for at, reach in post_bands])
+                                                  wall_start,
+                                                  *_band_across(rw, band, direction, wall_start))
+                            + posts_at_band(rw, band, posts, bottom, top, direction,
+                                            wall_start)[0])
         for ordinal, (s0, s1) in enumerate(subtract(start, end, breaks, _MIN_RUN_M)):
             # The conservative end of a raking run: if the LOWER of the two stud tops cannot
             # reach the band's top, the run has bays with nothing behind it.

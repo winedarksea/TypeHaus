@@ -14,6 +14,7 @@ from typehaus.findings import Finding, Result, Severity
 from typehaus.model.elements import Door, RoughOpening, Wall, Window
 from typehaus.model.enums import LayerFunction, PartitionLayout
 from typehaus.model.plan import PlanModel
+from typehaus.model.structure import Post
 from typehaus.quantities import M_PER_IN
 from typehaus.resolve.framing.backing import append_blocking_rows, append_tee_backing
 from typehaus.resolve.framing.backing_panels import (
@@ -124,6 +125,7 @@ def frame_wall(plan: PlanModel, rw: ResolvedWall, openings: list[WallOpening],
                neighbour_insets_end: tuple[float, float] | None = None,
                stud_keepouts: tuple[tuple[float, float], ...] = (),
                carrier_bays: tuple[tuple[float, float], ...] = (),
+               posts: tuple[Post, ...] = (),
                post_bands: tuple[tuple[float, float], ...] = (),
                post_sole_bands: tuple[tuple[float, float], ...] | None = None,
                post_top_bands: tuple[tuple[float, float], ...] | None = None,
@@ -157,7 +159,7 @@ def frame_wall(plan: PlanModel, rw: ResolvedWall, openings: list[WallOpening],
     ``post_bands`` are the (centre, half-width) footprints of any post the plan declares
     standing *inside* this wall (``Post.within_wall``, via ``framing/posts.py``): the module
     studs part around them (widened to a stud centreline by ``post_keepouts``, here because
-    only this function knows the stud face) and backing stops at them. ``post_sole_bands``
+    only this function knows the stud face). ``posts`` stop backing. ``post_sole_bands``
     and ``post_top_bands`` are the subsets that cut the sole plate and the top courses
     (``None``: all of them). They are NOT framed like a carrier bay: a post standing in the
     wall *is* the member on that line.
@@ -437,7 +439,7 @@ def frame_wall(plan: PlanModel, rw: ResolvedWall, openings: list[WallOpening],
     # plate, because ``WallBacking.elevation`` is authored on the datum an opening's
     # ``sill_m`` uses.
     append_backing_members(members, rw, list(backing), d, p0, rw.base_ref_z_m, axis_len,
-                           top_at, openings, post_bands)
+                           top_at, openings, posts)
     # The ONE choke point for the stud-line minimum. Every vertical that frames into this
     # wall is already in ``members`` — module studs, corner studs, the opening king/jack/
     # cripple pack, tee packs, carrier studs, pocket-split and flank studs — so one filter
@@ -1021,13 +1023,13 @@ def frame_model(plan: PlanModel, model: ResolvedModel) -> list[Finding]:
         # ``frame_wall`` only ever consults the style at an end it owns).
         authored = authored_walls.get(rw.tag)
         wall_posts = posts_for_wall.get(rw.tag, ())
-        post_cuts: dict[str, tuple] = {}
+        post_cuts: dict[str, tuple] = {"posts": wall_posts}
         if wall_posts:
             # ``max``, for the reason ``_short_wall_finding`` gives: on a raked wall the
             # low axis end is an elevation no member stands at.
             framing_h = max(_wall_top_elevations(rw)) - rw.frame_base_z_m
             top_m = _top_plates_m(plan, rw)
-            post_cuts = post_cut_bands(wall_posts, rw.axis, framing_h, top_m)
+            post_cuts |= post_cut_bands(wall_posts, rw.axis, framing_h, top_m)
             own.extend(short_post_findings(wall_posts, rw.tag, framing_h, top_m))
         kwargs = dict(
             backing=tuple(backing_by_wall.get(rw.tag, ())),

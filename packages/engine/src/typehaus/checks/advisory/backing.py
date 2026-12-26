@@ -43,9 +43,10 @@ from typehaus.resolve.framing.backing_panels import (
     BackingBand,
     backing_bands,
     band_face_height_m,
+    posts_at_band,
 )
 from typehaus.resolve.framing.carriers import backing_wall
-from typehaus.resolve.framing.posts import post_bands, posts_by_wall
+from typehaus.resolve.framing.posts import posts_by_wall
 from typehaus.resolve.framing.profiles import cross_section
 from typehaus.resolve.model import ResolvedWall
 
@@ -418,8 +419,8 @@ def floating_band_ends(
     """Band ends on this wall that land in open bay, as ``(tag, station_m, gap_m)``.
 
     A board is nailed at its ends. An end that stops mid-bay has nothing behind it, so the
-    block hangs off one nail and a bracket screwed near it pulls out. A post standing in the
-    wall (``posts``) takes nails as a stud does.
+    block hangs off one nail and a bracket screwed near it pulls out. A post in the wall takes
+    nails where it stands behind the whole board (``posts_at_band``).
 
     **An end at the wall's own end is exempt**: the plates and the corner pack close it.
     The authored tag is recovered by re-sorting the bands with the emitter's own key,
@@ -437,8 +438,7 @@ def floating_band_ends(
     def station(point) -> float:
         return (point[0] - x0) * dx + (point[1] - y0) * dy
 
-    faces = [at + side * half for at, half in post_bands(posts, (x0, y0), (dx, dy))
-             for side in (-1, 1)]
+    faces: list[float] = []
     for member in wall.members:
         if member.category not in STUD_CATEGORIES:
             continue
@@ -446,8 +446,6 @@ def floating_band_ends(
         half = cross_section(member.profile).width_m / 2.0
         faces.append(centre - half)
         faces.append(centre + half)
-    if not faces:
-        return []
     ordered = sorted(bands, key=lambda b: (b.elevation_m, b.tag))
     ends: dict[int, list[float]] = {}
     for member in runs:
@@ -457,13 +455,15 @@ def floating_band_ends(
     for member in sorted(runs, key=lambda m: m.child_key):
         index = int(member.child_key.split("-")[1])
         tag = ordered[index].tag if index < len(ordered) else member.child_key
+        carried = (posts_at_band(wall, ordered[index], posts, member.z0_m, member.z1_m, (dx, dy),
+                                 (x0, y0))[1] if index < len(ordered) else [])
+        held = [*faces, *(face for run in carried for face in run)]
         for end in (station(member.p0), station(member.p1)):
             if end <= _BEARING_REACH_M or end >= axis_len - _BEARING_REACH_M:
                 continue
             if sum(abs(e - end) < 1e-4 for e in ends[index]) > 1:
                 continue  # it butts a sibling at a box notch
-            gap = min(abs(end - face) for face in faces)
-            if gap > _BEARING_REACH_M:
+            if held and (gap := min(abs(end - face) for face in held)) > _BEARING_REACH_M:
                 out.append((tag, end, gap))
     return out
 
