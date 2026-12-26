@@ -197,8 +197,9 @@ def route(
         raise typer.Exit(2)
     if any(box.z0 is not None for box in boxes(avoids)) and mode not in (
             "run", "fixture", "unconnected"):
-        console.print(f"[red]--avoid: a box states elevations from its run's own storey, and "
-                      f"--{mode} has no one run; give it without them[/red]")
+        console.print("[red]--avoid: a box's elevations are read for one pipe, duct or raceway "
+                      f"at a time, and --{mode} does not work that way; give the box as "
+                      "X0,Y0,X1,Y1[/red]")
         raise typer.Exit(2)
     directory, model = _load(house)
     validate_output_directory(out_dir, directory)
@@ -211,6 +212,9 @@ def route(
         raise typer.Exit(2)
     if not 1 <= alternatives <= len(_LETTERS):
         console.print(f"[red]--alternatives wants 1..{len(_LETTERS)}[/red]")
+        raise typer.Exit(2)
+    if hold_upstream < 0 or sweep < 0:
+        console.print("[red]--hold-upstream and --sweep take a positive number[/red]")
         raise typer.Exit(2)
     if hold_upstream and not run:
         console.print("[red]--hold-upstream holds an authored run's legs; it needs --run[/red]")

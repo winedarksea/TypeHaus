@@ -74,6 +74,11 @@ class Endpoints:
     wet_candidates: tuple[str, ...] = ()
     #: ``--via``: points the route passes, in order from ``origin``, elevations absolute.
     via: tuple[WayPoint, ...] = ()
+    #: A duct's way out of its first end and into its last where a register fixes it ("+z").
+    headings: tuple[str, str] = ("", "")
+    #: Where branches and side grilles (``joined_by``) meet a re-routed duct between its ends.
+    pins: tuple[WayPoint, ...] = ()
+    joined_by: tuple[str, ...] = ()
     #: ``--avoid``, for the lattices built inside a search (a fixture's vent).
     avoid: frozenset[Any] = frozenset()
 

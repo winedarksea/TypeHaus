@@ -160,6 +160,25 @@ and one head budget is spent across every point.
 - A `--fixture`'s points steer its drain, not the vent found with it. With `--hold-upstream` the
   points apply to the part that is searched.
 
+## What a `--run` holds to
+
+One run re-routed alone is compared with the line it has. A campaign's runs are not.
+
+- Its drawn vertices are lattice lines, so the drawn lane is always among the answers; the same
+  search prices it, and a note says it is the best found, what it costs beside a better one, or
+  which rule keeps the search off it (`routing/drive/route_drawn.py`). A drawn line with a slanted leg
+  is seeded but not priced. Seeds that would pass the lattice cap are dropped, and the notice says so.
+- An end that stands on a run it truly joins (an end on the other, systems that meet) may leave
+  it: the joint alone is cut out of that run's solid (`route_joined.py`). A run merely touched stays shut.
+- A duct keeps the way it meets each register and passes where branches and side grilles join it
+  (`route_duct_ties.py`); `--via` steers it instead, and the notice names what no longer meets.
+- A duct stays out of a finished room's open air, as `mep.run_in_finished_volume` reads it: walls,
+  floors, soffits, mechanical and `exposed_services` rooms are open (`route_open_air.py`). With no lane in
+  cover it is refused for that. A sloped-ceiling room is not judged.
+- A 3 1/4 x 10 duct authored narrow side first is a stack laid flat in its stud bay, and a riser's
+  hub must fit the stud plane but may stand off centre, which a note says (`routing/risers.py`).
+  A floor hole framed for the run is open to it, and an end's pardon is one step, not its column.
+
 ## Plumber's rules
 
 Weights are inches of equivalent travel in `[mep.routing]`; cheapest first: ride a corridor,

@@ -65,6 +65,7 @@ _KIND_MOBILITY = {
     "beam": Mobility.FIXED,
     "can": Mobility.FIXED,  # a recessed light's housing: the layout does not move for a run
     "gate": Mobility.FIXED,  # a supply tree's own floor bands (``supply_tree.gate_prisms``)
+    "air": Mobility.FIXED,  # a finished room's open air, for a duct (``route_open_air``)
     "run": Mobility.MOVABLE,
     "avoid": Mobility.UNKNOWN,
 }

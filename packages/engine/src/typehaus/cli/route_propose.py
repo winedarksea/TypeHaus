@@ -7,6 +7,7 @@ from __future__ import annotations
 
 from collections.abc import Sequence
 from dataclasses import dataclass, replace
+from functools import partial
 from typing import TYPE_CHECKING, Any
 
 from typehaus.cli.route_support import _endpoints
@@ -20,12 +21,16 @@ from typehaus.routing.drive.lattice_nodes import (
 from typehaus.routing.drive.model_reads import storey_datum
 from typehaus.routing.drive.route_duct_search import search_for as _search_for
 from typehaus.routing.drive.route_duct_search import z_radius_m
+from typehaus.routing.drive.route_duct_ties import with_duct_ties
 from typehaus.routing.drive.route_fixture_wet import wet_terminals
+from typehaus.routing.drive.route_joined import open_joints
 from typehaus.routing.drive.route_miss import Miss, MissLog
+from typehaus.routing.drive.route_open_air import AIR, close_rooms, refusal_cause
 from typehaus.routing.drive.route_ports import terminal_refusal
 from typehaus.routing.drive.route_proposal import one_proposal as _one_proposal
 from typehaus.routing.drive.route_roots import hold_upstream, reroot_supply
 from typehaus.routing.grid import GRID_M
+from typehaus.routing.risers import open_own_holes, stack_half_m
 
 if TYPE_CHECKING:  # pragma: no cover - typing only
     from typehaus.resolve.model import ResolvedModel
@@ -130,7 +135,7 @@ def _propose(model: ResolvedModel, targets: list[str], *, mode: str,
         return cheaper_tie(tied, model, targets)
     from typehaus.routing import avoid as avoid_boxes
     from typehaus.routing.alternatives import alternative_routes
-    from typehaus.routing.drive import route_ways
+    from typehaus.routing.drive import route_drawn, route_ways
     from typehaus.routing.graph import build_graph
     from typehaus.routing.space import RoutingSpaceTooLarge, build_space
     from typehaus.routing.timing import Timer
@@ -169,6 +174,15 @@ def _propose(model: ResolvedModel, targets: list[str], *, mode: str,
         datum = storey_datum(model, ends.storey)
         here = avoid_boxes.placed(avoid, 0.0 if ends.kind == "conduit" else datum)
         ends = replace(route_ways.place(ends, tuple(via), datum), avoid=here)
+        # One run re-routed alone is held against the line it has: a campaign's are not.
+        alone = mode == "run" and extra_prisms is None and not lifted
+        if ends.kind == "duct":
+            ends = with_duct_ties(model, ends, target, takeoffs=alone)
+            if ends.via and ends.joined_by:
+                notices.append(f"{target}: --via steers it, so where {', '.join(ends.joined_by)} "
+                               "join it is not kept: move those with it")
+        elif alone and cost.max_search_seconds is not None:
+            notices.append(f"{target}: --max-seconds is not used: only a duct's search is timed")
         lost = route_ways.height_refusal(ends)
         if lost is not None:
             refusals.append(_way_refusal(target, ends, None, lost, ("no search",)))
@@ -187,6 +201,8 @@ def _propose(model: ResolvedModel, targets: list[str], *, mode: str,
         terminals.extend(wet_terminals(model, ends))
         reach = [*terminals, *((w.x, w.y, ends.root[2] if w.z is None else w.z)
                                for w in ends.via)]
+        drawn_line = route_drawn.drawn_line(model, ends, target) if alone else []
+        reach.extend(_outside(drawn_line, reach, margin_ft))
         clock = Timer(target, enabled=timing is not None)
         space_band = band
         if band is None and ends.kind == "pipe" and ends.system == "vent":
@@ -207,6 +223,14 @@ def _propose(model: ResolvedModel, targets: list[str], *, mode: str,
                                         z_radius_m=z_radius_m(ends),
                                         laid=_holes(model, ends, target, lifted, laid))
                     space.bend_radius_m = ends.bend_radius_m
+                    if mode == "run":
+                        open_joints(model, space, ends, target)
+                        open_own_holes(model, space, target, ends.radius_m)
+                        # An end's pardon is one step, not its whole column through others.
+                        space.runs_solid = True
+                    if ends.kind == "duct":
+                        close_rooms(model, space)
+                        space.members.stack_m = stack_half_m(ends)
                     if ends.kind == "pipe" and not ends.falls and space.members is not None:
                         from typehaus.resolve.riser_cover import riser_cover
 
@@ -252,7 +276,17 @@ def _propose(model: ResolvedModel, targets: list[str], *, mode: str,
                 # the line caps do not bound the node count, so this is the guard that
                 # actually holds on a duct, whose search is genuinely three-dimensional.
                 with clock.stage("build-graph"):
-                    graph = build_graph(space, terminals, levels, via=ends.via)
+                    pins, seeds = route_drawn.seeds(ends, drawn_line, terminals)
+                    ends = replace(ends, pins=pins)
+                    ways = (*ends.via, *pins)
+                    try:
+                        graph = build_graph(space, terminals, levels, via=(*ways, *seeds))
+                    except RoutingSpaceTooLarge:
+                        if not seeds:
+                            raise
+                        notices.append(f"{target}: the drawn route's own lines would make the "
+                                       "search too large, so it is searched without them")
+                        graph = build_graph(space, terminals, levels, via=ways)
             except RoutingSpaceTooLarge as exc:
                 problems.append(f"{target}: {exc}")
                 continue
@@ -284,9 +318,11 @@ def _propose(model: ResolvedModel, targets: list[str], *, mode: str,
                     "there is inside a hard obstacle, which is a statement about the model "
                     "rather than about the search")
                 continue
-            if graph.blocked_terminals:
+            rooms = {p.tag for p in space.hard if p.kind == AIR}  # an end may open into one
+            inside = [tag for tag in graph.blocked_terminals if tag not in rooms]
+            if inside:
                 problems.append(
-                    f"{target}: a terminal stands inside {', '.join(graph.blocked_terminals)} "
+                    f"{target}: a terminal stands inside {', '.join(inside)} "
                     "— routed anyway, because a route must reach where it is told, but the "
                     "tie itself is a detail somebody has to draw")
             notices.extend(f"{target}: {box.tag} lies outside the space searched, so it "
@@ -309,9 +345,16 @@ def _propose(model: ResolvedModel, targets: list[str], *, mode: str,
                 from typehaus.routing.tidy import tidy_all
 
                 with clock.stage("tidy"):
+                    kept = [(w.x, w.y, w.z) for w in ends.via or ends.pins]
                     found_all = tidy_all(
-                        graph, space, found_all, keep=[(w.x, w.y, w.z) for w in ends.via],
+                        graph, space, found_all, keep=kept,
                         duct=fitting_problem(model, ends) if ends.kind == "duct" else None)
+            with clock.stage("search"):
+                drawn = None if lost is not None else route_drawn.drawn_route(
+                    graph, space, ends, start, goals, drawn_line,
+                    partial(_search_for, model, graph, ends, slope))
+                found_all = route_drawn.with_drawn(found_all, drawn, alternatives,
+                                                   whole_price=not ends.falls)
             for found in found_all:
                 clock.route(found)
             if not found_all:
@@ -326,6 +369,13 @@ def _propose(model: ResolvedModel, targets: list[str], *, mode: str,
                     refused = refuse(space, graph, start, goals, target=target, ends=ends,
                                      report=report, alternatives=alternatives,
                                      margin_ft=margin_ft, band=band)
+                    if ends.kind == "duct":
+                        refused = _in_the_open(refused, refusal_cause(
+                            space, drawn_line, partial(
+                                _search_again, model, ends, slope, terminals, ways)))
+                        if ends.pins and lost is None:
+                            notices.append(f"{target}: the search had to pass where "
+                                           f"{', '.join(ends.joined_by)} join it")
                 refusals.append(refused)
                 problems.append(refused.render())
                 if counterfactual and refused.movable():
@@ -342,9 +392,11 @@ def _propose(model: ResolvedModel, targets: list[str], *, mode: str,
 
             ranked = []
             for index, found in enumerate(found_all):
-                suffix = f"-{_LETTERS[index]}" if len(found_all) > 1 else ""
+                suffix = f"-{_LETTERS[index]}" if min(len(found_all), alternatives) > 1 else ""
+                # The drawn lane beside another is a rival; what keeps it out is no problem.
                 made = _one_proposal(model, ends, found, target, suffix, slope, explain,
-                                     problems, space=space)
+                                     [] if found is drawn and len(found_all) > 1 else problems,
+                                     space=space)
                 if made is None:
                     continue
                 if made.system == "drain":
@@ -355,9 +407,17 @@ def _propose(model: ResolvedModel, targets: list[str], *, mode: str,
 
                     vent = vent_proposal(found, made, ends, target, suffix)
                     pair += [vent] if vent is not None else []
-                ranked.append(pair)
+                ranked.append((pair, drawn is not None and found.nodes == drawn.nodes))
             # Ranked on the whole price — cleanout access panels included — not the search's.
-            for pair in sorted(ranked, key=lambda p: p[0].cost):
+            ranked.sort(key=lambda p: p[0][0].cost - route_drawn.SAME_IN * p[1])
+            if drawn_line and ranked:
+                price = next((p[0].cost for p, own in ranked if own),
+                             None if drawn is None else drawn.cost)
+                reason = route_drawn.off_limits(space, drawn_line) if drawn is None else ""
+                for pair, own in ranked:
+                    pair[0].notes.extend(filter(None, [
+                        route_drawn.note(pair[0].cost, price, own, reason)]))
+            for pair, _own in ranked[:alternatives]:
                 proposals.extend((made, ends.storey) for made in pair)
         finally:
             # Measurements survive a refusal. A target that could not be routed is
@@ -365,6 +425,44 @@ def _propose(model: ResolvedModel, targets: list[str], *, mode: str,
             if timing is not None:
                 timing.extend(clock.lines())
     return proposals, problems, notices, refusals
+
+
+def _in_the_open(refused: Refusal, cause: str) -> Refusal:
+    """The refusal of a duct whose only lane is through a room, or ``refused`` as it is."""
+    if not cause:
+        return refused
+    return EndpointRefusal(
+        target=refused.target, service=refused.service, end=refused.end,
+        reachable_nodes=refused.reachable_nodes, total_nodes=refused.total_nodes,
+        blockers=refused.blockers, attempts=refused.attempts, cause=cause,
+        element=refused.target, before_search=cause)  # what --summary prints as the reason
+
+
+def _search_again(model: Any, ends: Any, slope: float | None, terminals: list,
+                  ways: tuple, space: Any) -> Any:
+    """A duct's search from the start on another ``space``, or None."""
+    from typehaus.routing.drive.route_ports import forbid_port_reversal
+    from typehaus.routing.graph import build_graph
+    from typehaus.routing.space import RoutingSpaceTooLarge
+
+    try:
+        graph = build_graph(space, terminals, None, via=ways)
+    except RoutingSpaceTooLarge:
+        return None
+    forbid_port_reversal(graph, ends)
+    start, goals = nearest_node(graph, ends.origin), root_nodes(graph, ends.root, with_z=True)
+    if start is None or not goals:
+        return None
+    return _search_for(model, graph, ends, slope)[0](graph, space, start, goals)
+
+
+def _outside(line: Sequence[tuple], reach: Sequence[tuple], margin_ft: float) -> list[tuple]:
+    """The drawn vertices the space round ``reach`` would leave out."""
+    room = margin_ft * 0.3048
+    spans = [(min(p[k] for p in reach) - room, max(p[k] for p in reach) + room)
+             for k in (0, 1)]
+    return [v for v in line if not all(lo <= v[k] <= hi
+                                       for k, (lo, hi) in enumerate(spans))]
 
 
 def _with_cleanouts(model, space, made):

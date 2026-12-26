@@ -43,8 +43,9 @@ def one_proposal(model: ResolvedModel, ends: Endpoints, found: Any, target: str,
     # vent merge is about: PR-S-BATH1-VENT's origin sits 0.9" from PR-S-SUITEBATH-VENT's
     # north leg. But "paste this" is the wrong thing to say about it, and printing a 1-tuple
     # of points emits dialect that will not even parse. So it is reported, never proposed.
-    # A supply end under its host is a plumb tee stub (a lav 5" below a branch), not that finding.
-    plumb = ends.tie_is_the_goal and len({round(z, 3) for _x, _y, z in points}) > 1
+    # A plumb run (a stack duct, a lav's stub 5" below its branch) is a run, not that finding.
+    plumb = (not ends.falls and len({round(z, 3) for _x, _y, z in points}) > 1
+             and (ends.tie_is_the_goal or not _on_the_root(ends)))
     if len({(round(x, 6), round(y, 6)) for x, y, _z in points}) < 2 and not plumb:
         problems.append(
             f"{target + suffix}: its origin already stands on what it is being routed to, "
@@ -102,12 +103,17 @@ def one_proposal(model: ResolvedModel, ends: Endpoints, found: Any, target: str,
 
     routing, floor_ref, soffit_ref = (None, None, None)
     if ends.kind == "duct":
-        routing, floor_ref, soffit_ref = concealment(model, found.corridor_tags)
+        routing, floor_ref, soffit_ref = concealment(
+            model, found.corridor_tags, points, ends.depth_m or ends.diameter_m)
         note = bay_note(model, found.corridor_tags, ends.radius_m)
         if note:
             notes.append(note)
     if ends.kind == "pipe":
+        from typehaus.routing.risers import hub_notes
         from typehaus.routing.trades.pipe import coupling_disclosure
+
+        if space is not None and space.members is not None:
+            notes.extend(hub_notes(space.members, points))
 
         couplings = coupling_disclosure(line(points),ends.echo.get("material"))
         if couplings:
@@ -175,3 +181,14 @@ def _diagonals_clear(model: Any, space: Any, points: list) -> bool:
     return all(segment_clear(space, model, a, b)
                for a, b in zip(points, points[1:], strict=False)
                if abs(b[0] - a[0]) > 1e-6 and abs(b[1] - a[1]) > 1e-6)
+
+
+def _on_the_root(ends: Endpoints) -> bool:
+    """Whether the origin is already joined to the line it ties to: within a fitting of it."""
+    from typehaus.planmath import nearest_on_segment
+    from typehaus.resolve.mep_envelopes import joint_tolerance_m
+
+    near = joint_tolerance_m() * 2.0 ** 0.5
+    return any(nearest_on_segment(ends.origin, a, b)[0] <= near
+               for path in ends.root_paths for a, b in zip(path, path[1:], strict=False)
+               if len(a) > 2 and len(b) > 2)

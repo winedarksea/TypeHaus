@@ -19,7 +19,8 @@ _KINDS = {"opening": "a door or window opening", "clear_zone": "space kept clear
           "rail": "a floor member", "flange": "an I-joist flange",
           "exterior": "an exterior insulated wall", "outside": "outside the house",
           "stair": "a stair", "beam": "a beam", "can": "a recessed light",
-          "run": "an existing run", "avoid": "your own --avoid"}
+          "air": "a finished room's open air", "run": "an existing run",
+          "avoid": "your own --avoid"}
 _MOST = 4
 
 
@@ -111,7 +112,7 @@ def _from_to(ends: Endpoints) -> str:
 
 def end_names(ends: Endpoints) -> tuple[str, str]:
     if ends.tie_is_the_goal:
-        return "its fixture end", "what feeds it"
+        return "its fixture end" if ends.serves else "its free end", "what feeds it"
     if ends.falls:
         return "its upstream end", "the drain it ties into"
     if ends.kind == "pipe" and ends.system == "vent":
@@ -190,6 +191,10 @@ def lost_way(space: Any, graph: Any, ends: Endpoints, start: int, goals: set[int
     here = end_names(ends)[0] if furthest == 0 else _name(ends, furthest - 1)
     there = end_names(ends)[1] if furthest == copied.last else _name(ends, furthest)
     if open_lane:
+        if (stopped := getattr(report, "stopped", None)) is not None:
+            what = "time" if stopped == "seconds" else "steps"
+            return LostWay(f"the search ran out of {what} on the way from {here} to {there}: "
+                           "that is where it stopped, not a sign that no way exists")
         rule = ("its fall and its fittings' straights" if ends.falls else "its fittings' straights")
         return LostWay(f"no way on from {here} to {there} was found that keeps {rule} and "
                        f"stays off the lane it has already laid{shortage}. That is this "

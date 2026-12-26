@@ -77,7 +77,7 @@ def counterfactual_lines(model: ResolvedModel, ends: Any, refused: Any, *,
 
     def search_one(space) -> float | None:
         levels = [ends.root[2]] if ends.falls else None
-        graph = build_graph(space, terminals, levels, via=ends.via)
+        graph = build_graph(space, terminals, levels, via=(*ends.via, *ends.pins))
         start = nearest_node(graph, ends.origin)
         goals = root_nodes(graph, ends.root, with_z=not ends.falls,
                            exact=ends.tie_is_the_goal)

@@ -39,7 +39,7 @@ def duct_search(model: Any, graph: Any, ends: Any, slope: float | None):
                             refusal=report)
 
     square = partial(search, problem=replace(problem, offsets=()))
-    return passing(search, ends.via, square if problem.offsets else None), report
+    return passing(search, ends.via or ends.pins, square if problem.offsets else None), report
 
 
 def z_radius_m(ends: Any) -> float | None:
@@ -68,7 +68,8 @@ def fitting_problem(model: Any, ends: Any):
     return DuctFittingProblem(
         takeoff_m=made.takeoff_m(90.0), offsets=tuple(offsets),
         fabricated=made.fabricated,
-        start_axis=_heading(ends.origin_lead), goal_axis=_heading(ends.root_lead, True))
+        start_axis=_heading(ends.origin_lead) or ends.headings[0],
+        goal_axis=_heading(ends.root_lead, True) or ends.headings[1])
 
 
 def _heading(lead: Any, arriving: bool = False) -> str:
