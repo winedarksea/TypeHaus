@@ -16,6 +16,17 @@ stand apart from it, each across a gap:
   on the north, or a lot in a city that allows a front garage. No redesign either way. (St Paul
   63.501(b)(2) keeps a garage from standing nearer the front lot line than the house.) The
   parcel in `plan/site.py` is a placeholder until then.
+- **Lot go/no-go** (before buying):
+  1. Street south and alley north, or a city that allows a front garage.
+  2. Public sewer deeper than the building drain (about 8 ft below house grade) plus the fall of
+     the run, or a sewage ejector priced. Get the upstream manhole rim elevation too.
+  3. Width: the drawn lot is 50 ft. About 4 ft more on each side lets the dig slope at 1:1 without
+     shoring; about 3.7 ft more on the west also gives the ERV intake its 10 ft.
+  4. The soil report as a purchase condition (`tasks.toml` `site/soils-report`).
+  5. Water: record the source and hardness. St Paul water is about 6 grains per gallon (SPRWS,
+     August 2026) and needs no softener; a well or a hard-water suburb does.
+  - Preference, not a test: room to spread about 600 bank cy of spoil as low fill (needs a grading
+    permit) saves most of the haul-off.
 - **Spatial program:** walkout basement (sauna opening onto the sunken garden, gym,
   playroom/theater, workshop, bath, furnace room, battery closet); open living, dining and
   kitchen on the main floor with a main-floor bedroom suite, powder room, laundry, mudroom
