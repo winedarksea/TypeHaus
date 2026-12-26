@@ -172,7 +172,8 @@ def _stud_breaks(members: list[FramedMember], parent_uid: str, band_bottom: floa
 def append_backing_members(members: list[FramedMember], rw: ResolvedWall,
                            bands: list[BackingBand], direction, wall_start,
                            sill_datum: float, axis_len: float, top_at,
-                           openings: list[WallOpening]) -> None:
+                           openings: list[WallOpening],
+                           post_bands: tuple[tuple[float, float], ...] = ()) -> None:
     """Emit one member per surviving run of each band on this wall.
 
     Three things clip a band, and each of them is a real carpentry limit rather than a
@@ -182,8 +183,9 @@ def append_backing_members(members: list[FramedMember], rw: ResolvedWall,
     * **An opening it passes through.** Split, never bridged — a band across a window is a
       board the framer cannot install. An opening it passes *under* or *over* does not
       interrupt it.
-    * **Every stud it crosses** (not a furred nailer, which runs over them). Blocks fit
-      between studs; a flush run through them is a dado.
+    * **Every stud it crosses, and every post standing in the wall** (``post_bands``; not a
+      furred nailer, which runs over them). Blocks fit between studs; a flush run through
+      them is a dado.
     * **A raking stud top.** ``top_at`` is the same callable the corner, opening, tee and
       blocking framing already take. Under a ``ToRoof`` top the studs rake, and a band
       authored at 6'-0" on a wall that is 4'-0" tall at its low end has nothing to fasten
@@ -207,7 +209,8 @@ def append_backing_members(members: list[FramedMember], rw: ResolvedWall,
                                  openings, sill_datum)
         if not band.furred:
             breaks = sorted(breaks + _stud_breaks(members, rw.uid, bottom, top, direction,
-                                                  wall_start, centre - half, centre + half))
+                                                  wall_start, centre - half, centre + half)
+                            + [(at - reach, at + reach) for at, reach in post_bands])
         for ordinal, (s0, s1) in enumerate(subtract(start, end, breaks, _MIN_RUN_M)):
             # The conservative end of a raking run: if the LOWER of the two stud tops cannot
             # reach the band's top, the run has bays with nothing behind it.

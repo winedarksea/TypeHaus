@@ -567,6 +567,7 @@ class Post(Element):
     # own part and is still graded for its uplift link (the breezeway canopy columns stand in
     # W-BW-SCREEN *and* on ABU66SS over cast piers). Consumers key that exemption on the
     # joint — ``tags_covered_by`` — never on this field alone.
+    # ``supported_by`` naming the same wall: studs ADDED to it, standing on its uncut sole.
     within_wall: str | None = None
     # Tag of the Equipment this post is a stand leg under (a heat pump's stand), and the
     # ``Product`` the stand is, whose ``rated_load_lb`` is held against the type's ``weight_lb``.

@@ -22,7 +22,9 @@ arithmetic. The authored ``height`` is read instead, and a within-wall post reac
 two tops: the top of the framing (every plate course is cut, the breezeway screen's 6x6s)
 or the underside of the top plates (only the sole plate is cut and the double top plate
 runs over it continuous, catlin's tudor timbers in a bearing wall) — ``cuts_top_plates``.
-Anything shorter is a named gap (``short_post_findings``), not a silent cut.
+Anything shorter is a named gap (``short_post_findings``), not a silent cut. A post whose
+``supported_by`` is the wall it stands in is studs added to that wall: it stands on the sole
+plate, which runs on uncut (``stands_on_sole``).
 
 A leaf: it imports ``model``/``quantities``/``resolve`` primitives and is imported by
 ``framing/solver.py``, never the other way round.
@@ -36,9 +38,10 @@ from typehaus.model.structure import Post
 from typehaus.planmath import distance_point_to_segment
 from typehaus.quantities import M_PER_IN
 from typehaus.resolve.framing.profiles import cross_section, post_outline
+from typehaus.resolve.geometry import sub, unit
 
-__all__ = ["cuts_top_plates", "post_bands", "post_keepouts", "posts_by_wall",
-           "short_post_findings"]
+__all__ = ["cuts_top_plates", "post_bands", "post_cut_bands", "post_keepouts",
+           "posts_by_wall", "short_post_findings", "sole_top_m", "stands_on_sole"]
 
 # How far past the post face a module stud's *centreline* has to stay: half a stud face,
 # so the stud's near edge lands on the column face rather than inside it. ``in_exclusion``
@@ -50,6 +53,18 @@ _CENTRELINE_ALLOWANCE = 0.5
 # on the subfloor through the cut sole plate, so its base sits up to a sheet above the
 # framing base.
 _SEAT_TOLERANCE_M = 1.0 * M_PER_IN
+_SOLE_M = 1.5 * M_PER_IN
+
+
+def stands_on_sole(post: Post) -> bool:
+    """Whether ``post`` is studs added to its wall, standing on the sole plate with the rest."""
+    return post.within_wall is not None and post.supported_by == post.within_wall
+
+
+def sole_top_m(members) -> float | None:
+    """The top of a framed wall's sole plate, or None where it has none."""
+    return max((m.z1_m for m in members if m.category == "plate"
+                and m.child_key.startswith("plate-bottom")), default=None)
 
 
 def posts_by_wall(plan: PlanModel) -> dict[str, tuple[Post, ...]]:
@@ -126,6 +141,11 @@ def post_keepouts(bands: tuple[tuple[float, float], ...],
             for centre, half in bands]
 
 
+def _reach_m(post: Post) -> float:
+    """How far above the wall's framing base the post tops out."""
+    return post.height.meters + (_SOLE_M if stands_on_sole(post) else 0.0)
+
+
 def cuts_top_plates(post: Post, framing_height_m: float, top_plates_m: float) -> bool:
     """Whether ``post`` rises through the top plates, so every course is cut around it.
 
@@ -136,7 +156,23 @@ def cuts_top_plates(post: Post, framing_height_m: float, top_plates_m: float) ->
     """
     if post.height is None:
         return True
-    return post.height.meters > framing_height_m - top_plates_m + _SEAT_TOLERANCE_M
+    return _reach_m(post) > framing_height_m - top_plates_m + _SEAT_TOLERANCE_M
+
+
+def post_cut_bands(posts: tuple[Post, ...], axis, framing_height_m: float,
+                   top_plates_m: float) -> dict[str, tuple[tuple[float, float], ...]]:
+    """``frame_wall``'s three post keywords: every post, those that cut the sole plate, and
+    those that cut the top courses. Projected on the wall's own axis (→ ``post_bands``)."""
+    direction = unit(sub(axis[1], axis[0]))
+
+    def bands(cuts) -> tuple[tuple[float, float], ...]:
+        return post_bands(tuple(p for p in posts if cuts(p)), axis[0], direction)
+
+    return {
+        "post_bands": bands(lambda p: True),
+        "post_sole_bands": bands(lambda p: not stands_on_sole(p)),
+        "post_top_bands": bands(lambda p: cuts_top_plates(p, framing_height_m, top_plates_m)),
+    }
 
 
 def short_post_findings(posts: tuple[Post, ...], wall_tag: str,
@@ -156,9 +192,9 @@ def short_post_findings(posts: tuple[Post, ...], wall_tag: str,
     for post in posts:
         if post.height is None:
             continue
-        if post.height.meters >= framing_height_m - 1e-6:
+        if _reach_m(post) >= framing_height_m - 1e-6:
             continue
-        if (top_plates_m and post.height.meters >= stud_height_m - 1e-6
+        if (top_plates_m and _reach_m(post) >= stud_height_m - 1e-6
                 and not cuts_top_plates(post, framing_height_m, top_plates_m)):
             continue
         findings.append(Finding(

@@ -22,6 +22,7 @@ from typehaus.resolve.ceiling_over import (
 )
 from typehaus.resolve.column_top import apply_column_top
 from typehaus.resolve.drain_tile import clear_of_pours, drain_tile_solids, resolved_spec
+from typehaus.resolve.framing.posts import sole_top_m, stands_on_sole
 from typehaus.resolve.framing.profiles import CrossSection, cross_section, post_outline
 from typehaus.resolve.framing.solver import band_axis
 from typehaus.resolve.geometry import polygon_area, rect_between
@@ -641,16 +642,14 @@ def _bearing_stack_drops(model: ResolvedModel) -> tuple[dict[str, float], dict[s
 
 def resolve_columns_and_beams(model: ResolvedModel) -> list[Finding]:
     findings: list[Finding] = []
-    # A post bears on a wall top as readily as on a pad: the balcony pillars stand on the
-    # masonry porch railing, whose CMU cores are grouted to receive their bases. Walls are
-    # not solids, so merge their tops in first and let a same-tag solid win.
+    # A post bears on a wall top as readily as on a pad. Walls are not solids, so merge
+    # their tops in first and let a same-tag solid win.
     # A framed wall bears at its plate, not its body top (which rises through the band).
     solid_top = {w.tag: (w.plate_top_z_m if w.plate_top_z_m is not None else w.z1_m)
                  for w in model.walls}
     # A joisted deck is a bearing top too. The storey datum is top-of-joist, so its walking
     # surface is that datum plus whatever sheet is laid on it — which is where a post
-    # standing on the deck starts. (The porch's rear-centre balcony pillar is the case: its
-    # north edge has no masonry railing to be grouted into, so it stands on the decking.)
+    # standing on the deck starts.
     solid_top.update({
         e.tag: ((e.top_elevation.meters if e.top_elevation is not None else s.elevation.meters)
                 + (e.subfloor.thickness.meters if e.subfloor is not None else 0.0))
@@ -671,6 +670,7 @@ def resolve_columns_and_beams(model: ResolvedModel) -> list[Finding]:
                 ridge_soffit[ref] = min(ridge_soffit.get(ref, m.z0_m), m.z0_m)
     joist_drop, post_drop = _bearing_stack_drops(model)
     post_insets = _post_connector_insets(model)
+    soles = {w.tag: z for w in model.walls if (z := sole_top_m(w.members)) is not None}
     # Tops are published before anything reads them: every beam, then each post after the
     # post it stands on. ``model.solids`` still takes them in the plan's own order.
     placed: dict[str, list[ResolvedSolid]] = {}
@@ -690,7 +690,8 @@ def resolve_columns_and_beams(model: ResolvedModel) -> list[Finding]:
                     placed[element.uid] = [solid]
                     solid_top[solid.tag] = solid.z1_m  # a post can stand on a beam
     for storey, post in posts_by_bearing(model.plan):
-        solid = _resolve_post(post, storey.tag, storey.elevation.meters, solid_top, storey,
+        bases = solid_top | soles if stands_on_sole(post) else solid_top
+        solid = _resolve_post(post, storey.tag, storey.elevation.meters, bases, storey,
                               post_drop, post_insets, ridge_soffit.get(post.tag))
         bead = None
         if post.top is not None:  # a turned round top (resolve/column_top.py)
