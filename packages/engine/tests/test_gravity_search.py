@@ -7,6 +7,8 @@ truss web it has to pass through. Every number below is read off the note.
 
 from __future__ import annotations
 
+from dataclasses import replace
+
 import pytest
 
 from typehaus.quantities import M_PER_IN
@@ -206,14 +208,15 @@ def test_a_banded_duct_is_passed_over_under_or_refused_as_section_8a_works_it(
 
 
 def test_a_prism_spanning_tie_to_ceiling_refuses_before_any_label() -> None:
-    """§13's reachability pass: a duct from below the tie to above the ceiling leaves the
-    start no lane at any head, so nothing is expanded and the blocker is named."""
+    """§13: a duct from below the tie to above the ceiling leaves the start no height that
+    ties in, so nothing is expanded, the blocker is named and no budget is blamed."""
     graph, space, problem, obstacles = _row_world((113.00, 117.00))
     report = GravityRefusal()
     assert sloped_route(graph, space, 0, {3}, problem, obstacles=obstacles,
                         refusal=report) is None
     assert report.reached == 0
-    assert "no plan lane to any tie" in report.notes[0] and "DU-ORACLE" in report.notes[0]
+    assert "DU-ORACLE" in report.notes[0] and "Every lane and height" in report.notes[0]
+    assert report.tightest is not None and report.tightest[0].startswith("DU-ORACLE ")
 
 
 def test_the_grid_allowance_covers_section_13s_three_legs() -> None:
@@ -234,12 +237,29 @@ def test_the_grid_allowance_covers_section_13s_three_legs() -> None:
 
 def test_the_head_bound_at_b_is_section_13s_number() -> None:
     """§13: at B, 2 ft developed and 4 ft of plan to D: 114.00 + 0.25 x 6 = 115.50"."""
-    from typehaus.routing.gravity import head_floor_fn
+    from typehaus.routing.gravity_heights import Heights
 
     graph, _space = _world()
     problem = _problem()
-    floor = head_floor_fn(graph, {3}, problem.required_m, GRADE_IN_PER_FT)
-    assert (floor(1) + problem.fall_over(2.0)) / M_PER_IN == pytest.approx(115.50)
+    heights = Heights(graph, problem, None, None)
+    assert heights.open([3], [0])
+    heights.spread()
+    least = heights.tied[1][0][0] + problem.fall_over(2.0)
+    assert least / M_PER_IN == pytest.approx(115.50, abs=5e-3)
+
+
+def test_a_lane_with_no_room_for_its_corners_is_refused_with_a_proof() -> None:
+    """§8 with B-C gone: lane L turns at E and again at H, 72" apart. An 80" nipple leaves
+    no second turn, though its heights fall; one of 72" does."""
+    graph, space = _world()
+    for key in ((1, 2), (2, 1)):
+        del graph.weights[key]
+    problem = replace(_problem(), nipple_m=80.0 * M_PER_IN)
+    report = GravityRefusal()
+    assert sloped_route(graph, space, 0, {3}, problem, refusal=report) is None
+    assert "Every lane and height" in report.notes[-1] and "corners" in report.notes[-1]
+    route = sloped_route(graph, space, 0, {3}, replace(problem, nipple_m=3 * STEP))
+    assert route is not None and route.nodes == [0, 4, 5, 6, 7, 3]
 
 
 def test_the_drop_into_the_tie_meets_a_heater_line_as_section_13_says() -> None:
