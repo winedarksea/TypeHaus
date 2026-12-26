@@ -151,9 +151,10 @@ def _or(value: float | None, default: float) -> float:
 
 
 def _lever(member: FramedMember, at, end, length: float) -> float:
-    """The share of a load at ``at`` that reaches ``end`` of a simple span."""
+    """The share of a load at ``at`` that reaches ``end`` of a simple span; past it, over 1."""
     axis = run_axis(member)
-    return max(0.0, 1.0 - abs(at[axis] - end[axis]) / max(length, 1e-9))
+    inward = 1.0 if sum((member.p0[axis], member.p1[axis])) > 2 * end[axis] else -1.0
+    return max(0.0, 1.0 - inward * (at[axis] - end[axis]) / max(length, 1e-9))
 
 
 def _lands_on(rim: FramedMember, foot) -> bool:
