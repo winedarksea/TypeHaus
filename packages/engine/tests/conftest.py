@@ -184,8 +184,8 @@ def _catlin_resolved(catlin_plan) -> ResolvedCopies:
 def catlin_hung_model(tmp_path_factory):
     """Catlin with the documented swap-back applied: joists hung on a 16" LVL ridge.
 
-    The house bears on a beveled plate, and the hung branch stays live for other houses and
-    for ``notes/ridge_beam_detail.md``'s revert. Read-only.
+    The house bears on a beveled plate; the hung branch stays live for other houses and for
+    ``notes/ridge_beam_detail.md``'s revert. Read-only.
     """
     from typehaus.resolve import resolve
     from typehaus.source import load_plan
@@ -202,6 +202,7 @@ def catlin_hung_model(tmp_path_factory):
     loaded = load_plan(house)
     assert loaded.plan is not None, [f.message for f in loaded.findings]
     model, _findings = resolve(loaded.plan)
+    watch("catlin_hung_model", model)
     return model
 
 
