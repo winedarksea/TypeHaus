@@ -127,12 +127,14 @@ def test_landing_conflicts_are_measured():
 
 
 def test_foam_bed_nose_drips_onto_the_rim_slab(catlin_model_ro):
-    """LP court face (default): no beam, so the tread's nose drips onto SL-SG-FLOOR, clear of its
-    edge. The brick switch keeps the isolation-joint drain (``joint_drain_*``)."""
+    """LP court face (default): no beam, so the tread's nose drips onto SL-SG-FLOOR, all but its
+    last 4.9", which is over TB-SG-E1's bare top: the pour stops at the board's x 282. That is a
+    FAIL until the board is covered. The brick switch keeps the joint drain (``joint_drain_*``)."""
     doorway = _door(catlin_model_ro, "D-B-SUNKEN").doorway
     report = doorway.exterior_placement.installation_report
     assert report["drain_slab"] == "SL-SG-FLOOR"
-    assert report["drain_slab_nose_clear_in"] == pytest.approx(0.77, abs=0.02)
+    assert report["drain_slab_nose_off_in"] == pytest.approx(4.9, abs=0.05)
+    assert any("onto TB-SG-E1 (xps)" in conflict for conflict in doorway.conflicts)
     assert report["drain_slab_drop_in"] > 3
     assert report["sheet_lap_under_pan_in"] == pytest.approx(2.0)
     # The bed's open front face is coated, drawn and billed (``bed_face_coating_material_ref``).

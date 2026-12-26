@@ -212,8 +212,8 @@ only above -40" as if buried. Now (`Wall.skin_overrun`, engine):
 - **Still open.** Beyond the toes' ends the board's top is the court's surface: bare foam 2" wide
   and 36" long at each corner, MJ-SG-CURB lying 1/2" deep in the back 3/4" of it. It wants a cap.
   D-B-SUNKEN's tread is over it at the east corner: the nose (y -5.52, x 225.1 to 286.9) drips
-  its last 4.9" onto TB-SG-E1, not onto concrete. `integrity.doorway_assembly` passes because
-  it reads the outline; with the outline cut back to the boards it FAILs.
+  its last 4.9" onto TB-SG-E1, not onto concrete, and `integrity.doorway_assembly` FAILs on it:
+  it reads the slab less its voids. A cover on the board has to be drawn before that can pass.
 
 ## 3. Base and clearances (AI 2024, confirmed for panel)
 
