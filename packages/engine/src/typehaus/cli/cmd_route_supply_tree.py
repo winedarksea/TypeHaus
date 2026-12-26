@@ -127,6 +127,11 @@ def propose_supply_tree(model: ResolvedModel, tree: str, topology: str | None,
     if not is_supply_main(model, tree):
         return [], [f"{tree}: not a supply run in this model, so there is no tree to build "
                     "round it"], [], []
+    if opts.level is not None:
+        notices.append(f"{tree}: --level {opts.level} bounds the branches; the trunk stays in "
+                       "its own floor's gate")
+    if opts.slope is not None:
+        notices.append(f"{tree}: --slope is not used: a supply run holds no grade")
     net = _network(model, tree, problems)
     if net is None or not net.ends:
         return [], problems, notices, []

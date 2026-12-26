@@ -83,6 +83,9 @@ routing exit codes.
 `--summary` supports all proposal selectors, including campaigns, and rejects `--space`
 and fixture sweeps. Space views and sweeps keep their separate diagnostic output.
 
+An option the chosen mode would not read is refused with the modes that do (exit 2, before the
+house loads): `cli/route_options.READ_BY`. A new option needs its row there.
+
 ## Steering a route by hand
 
 `--via` is the hand-routing tool. Points go **from the end the search starts at**: a pipe's fixture

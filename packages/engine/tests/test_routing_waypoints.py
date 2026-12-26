@@ -173,3 +173,27 @@ def test_a_box_is_kept_out_of_at_the_heights_it_states(house) -> None:
     assert _one(_go(house, "DU-R", avoid=["9,99,11,101,-2,0"])).points != plain.points
     *_rest, notices, _refusals = _go(house, "DU-R", avoid=["90,90,95,95"])
     assert any("--avoid 90,90,95,95 lies outside" in line for line in notices)
+
+
+def test_an_option_a_mode_does_not_read_is_refused_there(monkeypatch) -> None:
+    from typer.testing import CliRunner
+
+    from typehaus.cli import cmd_route
+    from typehaus.cli.app import app
+
+    def loaded(_house):
+        raise AssertionError("refused before the house is loaded")
+
+    monkeypatch.setattr(cmd_route, "_load", loaded)
+    for mode, option in ((["--tree", "T"], ["--via", "1,2"]), (["--house"], ["--via", "1,2"]),
+                         (["--group", "G"], ["--via", "1,2"]),
+                         (["--unconnected"], ["--via", "1,2"]),
+                         (["--scorecard"], ["--avoid", "W-1"]),
+                         (["--group", "G"], ["--alternatives", "2"]),
+                         (["--run", "R"], ["--storey", "main"]),
+                         (["--tree", "T"], ["--avoid", "0,0,1,1,0,1"])):
+        result = CliRunner().invoke(app, ["route", ".", *mode, *option])
+        assert result.exit_code == 2, (mode, option, result.output)
+        assert option[0] in result.output
+    for bad in (["--via", "1"], ["--via", "1,nan"], ["--avoid", "1,2,3"]):
+        assert CliRunner().invoke(app, ["route", ".", "--run", "R", *bad]).exit_code == 2

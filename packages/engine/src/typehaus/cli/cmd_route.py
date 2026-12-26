@@ -12,7 +12,7 @@ from typing import TYPE_CHECKING
 import typer
 
 from typehaus.cli._shared import app, console
-from typehaus.cli.route_options import RouteOptions
+from typehaus.cli.route_options import RouteOptions, refuse_unread
 from typehaus.cli.route_propose import _LETTERS, _propose, _with_cleanouts  # noqa: F401
 from typehaus.cli.route_support import _avoids, _load, _points
 from typehaus.model.spatial import Fixture
@@ -173,13 +173,21 @@ def route(
         console.print("[red]choose exactly one of --run, --fixture, --tree, --unconnected, "
                       "--house, --manifold, --group, --space, --scorecard[/red]")
         raise typer.Exit(2)
-    if via and (sweep > 0 or not (run or fixture)):
-        console.print("[red]--via steers one route; it goes with --run or --fixture[/red]")
-        raise typer.Exit(2)
-    if any(box.z0 is not None for box in boxes(avoids)) and (
-            sweep > 0 or not (run or fixture or unconnected)):
-        console.print("[red]--avoid: a box states elevations from its run's own storey; "
-                      "without --run, --fixture or --unconnected give it without them[/red]")
+    mode = ("sweep" if fixture and sweep > 0 else next(name for name, on in zip(
+        ("run", "fixture", "tree", "unconnected", "house", "space", "scorecard", "manifold",
+         "group"), selectors, strict=True) if on))
+    refuse_unread(mode, {
+        "--via": via, "--counterfactual": counterfactual, "--level": level,
+        "--alternatives": alternatives != 1, "--avoid": avoid, "--margin": margin_ft != 8.0,
+        "--slope": slope is not None, "--max-seconds": max_seconds is not None,
+        "--sweep": sweep > 0, "--storey": storey, "--locked": locked, "--orders": orders != 1,
+        "--rip-up": rip_up_budget != 4, "--trades": trades, "--timing": timing,
+        "--evaluate": evaluate, "--explain": explain, "--json": as_json,
+        "--out": out_dir is not None})
+    if any(box.z0 is not None for box in boxes(avoids)) and mode not in (
+            "run", "fixture", "unconnected"):
+        console.print(f"[red]--avoid: a box states elevations from its run's own storey, and "
+                      f"--{mode} has no one run; give it without them[/red]")
         raise typer.Exit(2)
     directory, model = _load(house)
     validate_output_directory(out_dir, directory)
@@ -275,11 +283,7 @@ def route(
     else:
         targets = [t for t in (run, fixture) if t]
 
-    if sweep > 0:
-        if not fixture:
-            console.print("[red]--sweep moves a fixture's drain point, so it needs "
-                          "--fixture[/red]")
-            raise typer.Exit(2)
+    if mode == "sweep":
         from typehaus.cli.route_diagnose import run_sweep
 
         run_sweep(model, fixture, margin_ft=margin_ft, band=band,
@@ -291,7 +295,12 @@ def route(
         from typehaus.cli.cmd_route_supply_tree import is_supply_main, propose_supply_tree
         from typehaus.cli.route_tree_lift import propose_tree_lifted
 
-        if topology or is_supply_main(model, tree):
+        supply = is_supply_main(model, tree)
+        if supply and lift:
+            console.print(f"[red]--lift is not used by the supply main {tree}; it goes with a "
+                          "drain main[/red]")
+            raise typer.Exit(2)
+        if topology or supply:
             proposals, problems, route_notices, refusals = propose_supply_tree(
                 model, tree, topology, options())
         elif lift:

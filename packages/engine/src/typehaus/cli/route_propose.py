@@ -144,6 +144,8 @@ def _propose(model: ResolvedModel, targets: list[str], *, mode: str,
                 notices.append(f"{target}: already vented ({vented}); no vent to search")
         if explain:
             notices.extend(ends.advice)
+        if slope is not None and not ends.falls:
+            notices.append(f"{target}: --slope is not used: this run holds no grade")
         datum = storey_datum(model, ends.storey)
         here = avoid_boxes.placed(avoid, 0.0 if ends.kind == "conduit" else datum)
         ends = replace(route_ways.place(ends, tuple(via), datum), avoid=here)

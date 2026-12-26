@@ -62,6 +62,9 @@ def propose_tree_lifted(model: ResolvedModel, tree: str, lift: tuple[str, ...],
                          and run.system == "drain" and served & set(run.serves))
     order = sorted(known, key=lambda tag: (-_outside_m(runs[tag]), tag))
     out["lifted"] = list(order)
+    if opts.level is not None:
+        notices.append(f"{tree}: --level {opts.level} chooses the tree's fixtures; the lifted "
+                       "runs are re-laid at any height")
     notices.append(f"{tree}: lifted {', '.join(order)} out of the tree's way; re-laid "
                    "below as runs, larger outside first, against the finished tree")
     occupancy = [prism for proposal, _s in made
