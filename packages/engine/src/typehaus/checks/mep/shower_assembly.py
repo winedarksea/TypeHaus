@@ -51,8 +51,14 @@ def shower_assembly_alignment(ctx):
                         for i, j in ((0, 1), (-1, -2))]
             aligned = next((tag for tag, end, neighbor in arrivals
                             if endpoint_meets_hub(end, neighbor, hub, direction, tolerance)), None)
+            other = next(p for p in spec.inlet_ports() if p.service != port.service)
+            x, y, z = placed_port_point(ctx.model, fixture.tag, other)
+            wrong = (x, y, z + storeys[fixture.tag].elevation.meters)
+            near = min(tolerance, dist(hub, wrong) / 2)  # never matches both inlets
             if aligned:
                 result, alignment = passed, "aligned by " + aligned
+            elif any(dist(end, wrong) < near for _tag, end, _next in arrivals):
+                result, alignment = failed, "arrives at the other inlet"
             elif not arrivals:
                 result, alignment = unknown, "no supply run drawn to it"
             elif spec.valve_product_ref is None:  # a nominal station: nothing to miss yet

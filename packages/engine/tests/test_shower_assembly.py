@@ -4,7 +4,7 @@ import pytest
 from pydantic import ValidationError
 
 from typehaus.checks.mep.shower_assembly import endpoint_meets_hub
-from typehaus.model import ShowerAssemblySpec, ShowerComponent, inch
+from typehaus.model import Service, ShowerAssemblySpec, ShowerComponent, inch
 from typehaus.model.placeable_symbols._shower_hardware import shower_hardware_parts
 
 
@@ -50,7 +50,9 @@ def test_component_graph_rejects_missing_connections():
 
 def test_layer_pocket_preserves_remaining_geometry_and_material_volume():
     from types import SimpleNamespace
+
     from shapely.geometry import Polygon
+
     from typehaus.resolve.layer_pockets import subtract_layer_region
     from typehaus.resolve.model import ResolvedLayer
 
@@ -62,7 +64,8 @@ def test_layer_pocket_preserves_remaining_geometry_and_material_volume():
     assert sum(Polygon(region.polygon).area * (region.band(wall)[1]-region.band(wall)[0])
                for region in regions) == pytest.approx(200-6)
     assert sum((region.run_span_m[1]-region.run_span_m[0]) * region.thickness_m
-               * (region.band(wall)[1]-region.band(wall)[0]) for region in regions) == pytest.approx(200-6)
+               * (region.band(wall)[1]-region.band(wall)[0])
+               for region in regions) == pytest.approx(200-6)
     assert all(Polygon(region.polygon).intersection(cutter).area < 1e-10
                for region in regions if region.band(wall)[0] < 7 and region.band(wall)[1] > 4)
 
@@ -88,7 +91,7 @@ def test_docked_handheld_follows_configurable_head_mount():
 def test_a_valve_pocket_cuts_the_strapping_of_the_layers_it_names():
     from types import SimpleNamespace
 
-    from typehaus.model import ShowerValvePocket, pt
+    from typehaus.model import ShowerValvePocket
     from typehaus.resolve.model import FramedMember, ResolvedLayer, ResolvedWall
     from typehaus.resolve.shower_pockets import resolve_shower_pockets
 
@@ -145,3 +148,13 @@ def test_an_inlet_fails_only_when_a_chosen_valve_is_missed(monkeypatch, drawn, v
             fixture_port_exact_tolerance_in=1.0)))
     found = [f.result.value for f in module.shower_assembly_alignment(ctx) if "VALVE" in f.message]
     assert found == [expected, expected]
+    if not drawn:
+        return
+    # Hot and cold swapped fails with or without a valve.
+    stations = {Service.WATER_HOT: (0.0, 0.0, 0.0), Service.WATER_COLD: (0.1, 0.0, 0.0)}
+    monkeypatch.setattr(module, "placed_port_point", lambda _m, _t, p: stations[p.service])
+    for run, other in zip(runs, (Service.WATER_COLD, Service.WATER_HOT), strict=True):
+        run.path = (stations[other][:2], (6.0, 5.0))
+    swapped = [f for f in module.shower_assembly_alignment(ctx) if "VALVE" in f.message]
+    assert [f.result.value for f in swapped] == ["fail", "fail"]
+    assert all("arrives at the other inlet" in f.message for f in swapped)
