@@ -34,8 +34,8 @@ B&B heads keep 58114XX (58720XX does not fit the window-first outie).
   `structural.subfloor_oversail`, 8" tolerance).
 - **Four 12" round cast columns**, fixed at the base, doweled into `W-SG-W1`/`E1`: the balcony's entire
   lateral system. 2" cover on a #5 cage.
-- **The cage is a part**: 8" out to out, (4) #5, #3 rings @ 10", 2" cover, ten identical house-wide
-  (four here, six north entry), tied not welded; **not** the stock #4 cage (under the ACI minimum).
+- **The cage is a part**: 8" out to out, (4) #5, #3 rings @ 10", 2" cover, six identical house-wide
+  (four here, two north entry; the four 14" entry piers take a 10" (6) #5 cage), tied not welded; **not** the stock #4 cage (under the ACI minimum).
   Quote by name (Rebarfab, New Brighton MN, or Bolsinger).
 - **Durability (owner):** ACI 318 F3+C2 baseline (w/cm <= 0.40, 5,000 psi, 6±1.5% air, 2" cover);
   galvanized bar is margin. Either ASTM A767 (after fabrication; welded cage A123) or A1094, fabricator's
