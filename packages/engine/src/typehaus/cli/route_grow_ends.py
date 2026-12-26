@@ -18,6 +18,8 @@ if TYPE_CHECKING:  # pragma: no cover - typing only
 
 #: Drawn drains a fixture is tried on, nearest first.
 _DRAINS_TRIED = 3
+#: A trunk's legs a wall stack is tried on by themselves, nearest first.
+_LEGS_TRIED = 3
 #: A collar's flange past its duct (``mep.takeoff_collar_fit``).
 _FLANGE_M = 0.5 * 0.0254
 
@@ -32,7 +34,7 @@ def drain_ends(work: ResolvedModel, want: Want, log: MissLog) -> Tries:
     ends = _fixture_ends(work, want.element, log, tied=False)
     if ends is None:
         return
-    wet = tuple(t for t in ends.wet_candidates if not t.endswith("-PROPOSED"))
+    wet = tuple(t for t in ends.wet_candidates if t in want.seeds)  # drawn, not grown
     ends = replace(ends, wet_candidates=wet, touch=frozenset(wet))
     of = {r.tag: r.material for r in work.pipe_runs if r.tag in want.seeds and r.material}
     tried = [replace(rung, echo={"material": of[tag]} if (
@@ -52,7 +54,7 @@ def duct_ends(work: ResolvedModel, want: Want, log: MissLog) -> Tries:
 
     if want.tag != want.element:  # a stack a person drew in a wall: the same duct, onward
         stack = next(d for d in work.ducts if d.tag == want.element)
-        yield "", _onward(work, want, stack)
+        yield from (("", ends) for ends in _onward(work, want, stack))
         return
     face = register_face(work, want)
     if face is None:
@@ -78,22 +80,43 @@ def in_wall(work: ResolvedModel, want: Want) -> bool:
     return want.trade == "duct" and getattr(kind, "value", kind) == "wall"
 
 
-def _onward(work: ResolvedModel, want: Want, stack: Any) -> Endpoints:
-    """From the end of a stack a person drew in a wall, the same duct on to its trunk."""
+def _onward(work: ResolvedModel, want: Want, stack: Any) -> Iterator[Endpoints]:
+    """From a stack a person drew in a wall, the same duct on to its trunk: from the stack's
+    end, level into the trunk's side; then from where the stack passes the trunk's height;
+    then on past its end. Never back up inside the stack."""
+    from typehaus.routing.drive.route_ports import PortLead
     from typehaus.routing.trades import duct as duct_trade
 
     size = ({"diameter_m": stack.diameter_m} if stack.diameter_m
             else {"width_m": max(stack.width_m, stack.depth_m),
                   "depth_m": min(stack.width_m, stack.depth_m)})
-    radius = duct_trade.radius_m(**size)
+    radius, foot = duct_trade.radius_m(**size), want.point
     paths = _collar_lines(work, want.seeds, radius)
     echo = {"material": stack.material, "design_cfm": stack.design_cfm}
-    return Endpoints(
-        origin=want.point, root=_nearest_point(paths, want.point), kind="duct",
+    ends = Endpoints(
+        origin=foot, root=_nearest_point(paths, foot), kind="duct",
         radius_m=radius, **size, storey=want.storey, system=want.system,
         touch=want.seeds | {stack.tag}, root_paths=paths,
         tie_is_the_goal=want.system == "supply",
         echo={k: v for k, v in echo.items() if v is not None})
+    # A trunk deeper than the branch takes it anywhere up its side, not on its centreline only.
+    deep = max((d.diameter_m or d.depth_m for d in work.ducts if d.tag in want.seeds), default=0.0)
+    spare = max(0.0, (deep - (size.get("diameter_m") or size["depth_m"])) / 2.0) + 1e-6
+    if level := tuple(tuple((*p[:2], foot[2]) for p in line) for line in paths
+                      if all(abs(p[2] - foot[2]) <= spare for p in line)):
+        yield replace(ends, root_paths=level, root=_nearest_point(level, foot))
+        if len(level) > 1:  # the cheapest leg may have no room for the collar: each by itself
+            for line in sorted(level, key=lambda line: math.dist(_nearest_point((line,), foot),
+                                                                 foot))[:_LEGS_TRIED]:
+                yield replace(ends, root_paths=(line,), root=_nearest_point((line,), foot))
+    low, high = min(stack.z_m), max(stack.z_m)
+    for z in sorted({p[2] for line in paths for p in line}, key=lambda z: abs(z - foot[2])):
+        at = (*foot[:2], z)
+        if low <= z <= high:
+            yield replace(ends, origin=at, root=_nearest_point(paths, at))
+        elif (z < low) == (foot[2] == low):  # on past this end, not back through the stack
+            yield replace(ends, origin=at, origin_lead=PortLead(
+                want.tag, foot, at, "-z" if z < low else "+z"))
 
 
 def _nearest_point(paths: tuple, at: tuple) -> tuple:
@@ -170,9 +193,22 @@ def supply_ends(work: ResolvedModel, want: Want, log: MissLog) -> Tries:
                                   for p, z in zip(r.path, r.z_m, strict=True)))
     root = min((p for line in paths for p in line), key=lambda p: math.dist(p, want.point))
     echo = {"material": trunk.material} if trunk.material else {}
-    yield "", Endpoints(
+    ends = Endpoints(
         origin=want.point, root=root, kind="pipe", system=want.system, storey=want.storey,
         radius_m=pipe_trade.radius_m(size, trunk.material, None), diameter_m=size,
         bend_radius_m=pipe_trade.bend_radius_m(size, want.system, trunk.material),
         serves=(want.element,), touch=want.seeds, root_paths=paths, tie_is_the_goal=True,
         echo=echo)
+    yield "", ends
+    level = min((p[2] for line in paths for p in line), key=lambda z: abs(z - want.point[2]))
+    if abs(level - want.point[2]) > 1e-6:
+        yield "", _plumb_first(want, ends, level)
+
+
+def _plumb_first(want: Want, ends: Endpoints, z_m: float) -> Endpoints:
+    """``ends`` leaving its point plumb to ``z_m``, out of the floor it stands on."""
+    from typehaus.routing.drive.route_ports import PortLead
+
+    tip = (*want.point[:2], z_m)
+    return replace(ends, origin=tip, origin_lead=PortLead(
+        want.tag, want.point, tip, "+z" if z_m > want.point[2] else "-z"))

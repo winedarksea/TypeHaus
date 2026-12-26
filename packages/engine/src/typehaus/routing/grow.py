@@ -10,6 +10,7 @@ from __future__ import annotations
 import math
 from collections.abc import Iterator
 from dataclasses import dataclass
+from functools import partial
 from typing import TYPE_CHECKING, Any
 
 from typehaus.model.enums import Service
@@ -20,10 +21,12 @@ if TYPE_CHECKING:  # pragma: no cover - typing only
 Point3 = tuple[float, float, float]
 
 _IN = 0.0254
-#: A run that names a fixture drains it from within this of its drain point
-#: (``mep_trap_arm.START_TOL_M``); one that names nothing has to start on
-#: it, or a stack in the wall behind a fixture would read as its drain.
+#: A run that names a fixture and starts over its floor may start this far from its drain
+#: point (``mep_trap_arm.START_TOL_M``). Any other has to start on it, or a stack in the wall
+#: behind a fixture, or a collector under it, would read as its arm.
 _NAMED_M, _UNNAMED_M = 12.0 * _IN, 3.0 * _IN
+#: A water run that names a fixture ends over its floor, no higher than a shower head.
+_HEAD_M = 84.0 * _IN
 #: A water run that names a fixture whose type states no port ends within this of it.
 _BESIDE_M = 36.0 * _IN
 WATER = {"water_cold": Service.WATER_COLD, "water_hot": Service.WATER_HOT}
@@ -95,6 +98,7 @@ def undrained(model: ResolvedModel, seeded: frozenset[str]) -> tuple[list[Want],
     from typehaus.model.fixture_class import FixtureClass
     from typehaus.model.placeable_symbols.symbol_classes import fixture_class
     from typehaus.resolve.mep_sleeves import _expected_drain_point, expected_port_point
+    from typehaus.resolve.mep_trap_arm import arm_is_vented
 
     drains = [r for r in model.pipe_runs if r.system == "drain" and r.z_m]
     out: list[Want] = []
@@ -116,19 +120,26 @@ def undrained(model: ResolvedModel, seeded: frozenset[str]) -> tuple[list[Want],
             continue
         port = expected_port_point(model, el.tag, Service.DRAIN)
         at = (point[0], point[1], datum + (port[2] if port is not None else 0.0))
-        if not any(_drains(run, el.tag, at, datum) for run in drains):
+        arm = next((run for run in drains if _drains(run, el.tag, at, datum)), None)
+        if arm is None:
             out.append(Want(el.tag, el.tag, "drain", "drain", storey, seeded, at))
+        elif _wants(kind, Service.VENT) and el.tag in arm.serves and not arm_is_vented(
+                model, el.tag, point)[0]:
+            missing.append(Missing(el.tag, "drain", f"{arm.tag} is its trap arm, and no vent "
+                                   "reaches it in time: draw one"))
     return out, missing
 
 
 def _drains(run: Any, tag: str, at: Point3, datum: float) -> bool:
-    """Whether ``run`` starts at this drain point, on its floor."""
+    """Whether ``run`` is this drain point's own arm: it starts there, on its floor."""
     if run.serves and tag not in run.serves:
         return False
     if not run.serves:
         return math.dist((*run.path[0], run.z_m[0]), at) <= _UNNAMED_M
-    low, high = min(at[2], datum) - 24.0 * _IN, max(at[2], datum) + 6.0 * _IN
-    return low <= run.z_m[0] <= high and math.dist(run.path[0], at[:2]) <= _NAMED_M
+    low, high = min(at[2], datum) - 24.0 * _IN, max(at[2], datum) + _HEAD_M
+    off = math.dist(run.path[0], at[:2])
+    return low <= run.z_m[0] <= high and off <= (
+        _NAMED_M if run.z_m[0] >= datum - 1.0 * _IN else _UNNAMED_M)
 
 
 def unsupplied(model: ResolvedModel, seeded: frozenset[str]
@@ -147,7 +158,7 @@ def unsupplied(model: ResolvedModel, seeded: frozenset[str]
                 continue
             port = expected_port_point(model, el.tag, service)
             if port is None:
-                if not any(_beside(run, el.tag, placed.get(el.tag)) for run in runs):
+                if not any(_beside(run, el.tag, placed.get(el.tag), datum) for run in runs):
                     lacking.setdefault((el.tag, str(kind.tag)), []).append(system)
                 continue
             at = (port[0], port[1], datum + port[2])
@@ -155,19 +166,43 @@ def unsupplied(model: ResolvedModel, seeded: frozenset[str]
                    for p, z in ((run.path[0], run.z_m[0]), (run.path[-1], run.z_m[-1]))):
                 continue
             out.append(Want(el.tag + SUFFIX[system], el.tag, "supply", system, storey, mine, at))
-    return out, [Missing(tag, "supply", f"its type {ref} states no port for "
+    return out, _machines(model) + [Missing(tag, "supply", f"its type {ref} states no port for "
                          f"{' or '.join(systems)}", ref, tuple(systems))
                  for (tag, ref), systems in lacking.items()]
 
 
-def _beside(run: Any, tag: str, at: Any) -> bool:
+def _beside(run: Any, tag: str, at: Any, datum: float) -> bool:
+    """Whether a run naming the fixture ends beside it, over its own floor."""
     return tag in run.serves and at is not None and any(
-        math.dist(p, at[:2]) <= _BESIDE_M for p in (run.path[0], run.path[-1]))
+        math.dist(p, at[:2]) <= _BESIDE_M and datum - 1.0 * _IN <= z <= datum + _HEAD_M
+        for p, z in ((run.path[0], run.z_m[0]), (run.path[-1], run.z_m[-1])))
 
 
-def unducted(model: ResolvedModel, seeded: frozenset[str]) -> tuple[list[Want], list[Missing]]:
-    """Every register no duct reaches, with the drawn ducts that may feed it: the ones joined
-    to the run its ``duct_ref`` names, else the only network of its system."""
+def _machines(model: ResolvedModel) -> list[Missing]:
+    """Each machine none of whose cold, or hot, connections a run ends at: a water heater's
+    are where the trunks start, so a person draws them. A manifold's spare ports are its own."""
+    from typehaus.resolve.mep_ports import placed_ports
+
+    ports: dict[tuple[str, str], list[Point3]] = {}
+    for port in placed_ports(model):
+        system = next((s for s, service in WATER.items() if service.value == port.service), None)
+        if system is not None:
+            ports.setdefault((port.equipment_tag, system), []).append(port.point)
+    out = []
+    for (tag, system), points in ports.items():
+        ends = [(*p, z) for r in model.pipe_runs if r.system == system and r.z_m
+                for p, z in ((r.path[0], r.z_m[0]), (r.path[-1], r.z_m[-1]))]
+        if not any(math.dist(end, at) <= _UNNAMED_M for end in ends for at in points):
+            out.append(Missing(tag, "supply", f"no run ends at its {system.replace('_', ' ')} "
+                               f"connection: draw one there (PipeRun, {system.upper()})"))
+    return out
+
+
+def unducted(model: ResolvedModel, seeded: frozenset[str], *, named: bool = False
+             ) -> tuple[list[Want], list[Missing]]:
+    """Every register no duct reaches, onto the ducts joined to the one its ``duct_ref``
+    names. Which air it carries is stated there or not at all: a house may hold two supplies.
+    ``named``: a person chose the seeds, and a register on another drawn duct is not asked."""
     from typehaus.model.enums import DuctSystem
     from typehaus.resolve.mep_envelopes import systems_join
     from typehaus.resolve.terminal_joints import UNREACHED, terminal_joints
@@ -181,7 +216,7 @@ def unducted(model: ResolvedModel, seeded: frozenset[str]) -> tuple[list[Want], 
         networks = [n for n in networks if n not in stacks]
     else:
         stacks = []
-    out, missing = _stack_wants(model, stacks, networks)
+    out, missing = _stack_wants(model, stacks, networks, named)
     for storey in model.plan.storeys:
         for el in model.plan.storey_elements(storey.tag):
             if el.element_kind != "Register" or el.kind is DuctSystem.TRANSFER:
@@ -189,28 +224,46 @@ def unducted(model: ResolvedModel, seeded: frozenset[str]) -> tuple[list[Want], 
             joint = joints.get(el.tag)
             if joint is not None and joint.kind != UNREACHED:
                 continue
-            system = el.kind.value
-            mine = [n for n in networks if any(
-                systems_join(("duct", system), ("duct", ducts[t].system)) for t in n)]
-            if el.duct_ref in ducts:
-                mine = [n for n in networks if el.duct_ref in n]
-            if not mine:
-                named = f" joined to {el.duct_ref}" if el.duct_ref in ducts else ""
-                missing.append(Missing(el.tag, "duct", f"no {system} duct{named} to grow from: "
-                                       f"draw its trunk (DuctRun, system {system.upper()})"))
-            elif len(mine) > 1:
-                names = "; ".join(min(n) for n in mine)
-                missing.append(Missing(el.tag, "duct", f"{len(mine)} separate {system} ducts are "
-                                       f"drawn ({names}): set its duct_ref to the one it is on"))
+            system, ref = el.kind.value, el.duct_ref
+            if ref in ducts and named and ref not in seeded:
+                continue
+            mine = next((n for n in networks if ref in n), None)
+            fed = frozenset(t for t in mine or () if systems_join(
+                ("duct", system), ("duct", ducts[t].system)))
+            if not ref:
+                why = _unstated(system, networks, ducts)
+            elif ref not in ducts:
+                why = (f"its duct_ref names {ref}, which is not drawn: draw {ref}, or change "
+                       "duct_ref")
+            elif any(ref in n for n in stacks):
+                why = (f"its duct_ref names the stack {ref}, which does not reach it: move one "
+                       "to the other")
+            elif mine is None:
+                why = f"its duct_ref names {ref}, which has no height at each point: give it them"
+            elif not fed or not systems_join(("duct", system), ("duct", ducts[ref].system)):
+                why = (f"its duct_ref names {ref}, which carries {_air(ducts[ref])} air, and it is "
+                       f"a {system} register: change one")
             elif (obj := placed.get(el.tag)) is None or obj.body_z0_m is None:
-                missing.append(Missing(el.tag, "duct", "it is not placed: it has no type, or no "
-                                       "wall or ceiling to stand in"))
+                why = "it is not placed: it has no type, or no wall or ceiling to stand in"
             else:
-                out.append(Want(el.tag, el.tag, "duct", system, str(storey.tag), frozenset(
-                    t for t in mine[0] if systems_join(("duct", system),
-                                                       ("duct", ducts[t].system))),
-                    (*obj.position, obj.body_z0_m), el.design_cfm or 0.0))
+                out.append(Want(el.tag, el.tag, "duct", system, str(storey.tag), fed,
+                                (*obj.position, obj.body_z0_m), el.design_cfm or 0.0))
+                continue
+            missing.append(Missing(el.tag, "duct", why))
     return out, missing
+
+
+def _air(duct: Any) -> str:
+    return str(getattr(duct.system, "value", duct.system))
+
+
+def _unstated(system: str, networks: list[frozenset[str]], ducts: dict[str, Any]) -> str:
+    """What to do for a register that names no duct: only ducts of its very system are offered,
+    never a return to an exhaust."""
+    same = sorted(t for n in networks for t in n if _air(ducts[t]) == system)
+    return ("it states no duct_ref, so which air system it is on is not known: " + (
+        f"set it to the {system} duct it is on ({', '.join(same)})" if same else
+        f"draw its trunk (DuctRun, system {system.upper()}) and name that in duct_ref"))
 
 
 def _plumb(duct: Any) -> bool:
@@ -218,20 +271,22 @@ def _plumb(duct: Any) -> bool:
 
 
 def _stack_wants(model: ResolvedModel, stacks: list[frozenset[str]],
-                 trunks: list[frozenset[str]]) -> tuple[list[Want], list[Missing]]:
-    """A branch from each stack drawn in a wall to the trunk of its air, from its nearer end."""
-    from typehaus.resolve.mep_envelopes import systems_join
-
+                 trunks: list[frozenset[str]], named: bool) -> tuple[list[Want], list[Missing]]:
+    """A branch from each stack drawn in a wall to the trunk named beside it. A stack has no
+    field for its trunk, so ``--grow`` naming the two is where its air system is stated."""
     ducts = {d.tag: d for d in model.ducts}
     out: list[Want] = []
     missing: list[Missing] = []
     for tag in sorted(min(n) for n in stacks):
-        duct, system = ducts[tag], str(getattr(ducts[tag].system, "value", ducts[tag].system))
-        mine = [n for n in trunks if any(
-            systems_join(("duct", system), ("duct", ducts[t].system)) for t in n)]
-        if len(mine) != 1:
-            missing.append(Missing(tag, "duct", f"this stack joins no trunk and {len(mine)} "
-                                   f"{system} trunks are drawn: draw its branch"))
+        duct, system = ducts[tag], _air(ducts[tag])
+        mine = [n for n in trunks if any(_air(ducts[t]) == system for t in n)]
+        if not named or len(mine) != 1:
+            trunk = " --grow ".join(sorted(mine[0])) if len(mine) == 1 else "<its trunk>"
+            which = f" ({', '.join(min(n) for n in mine)})" if len(mine) > 1 else ""
+            missing.append(Missing(tag, "duct", "this stack joins no trunk, and nothing says "
+                                   "which it is on: " + (
+                                       f"--grow {tag} --grow {trunk} joins them{which}" if mine else
+                                       f"draw its {system} trunk")))
             continue
         ends = [(*duct.path[i], duct.z_m[i]) for i in (0, -1)]
         line = lines(model, mine[0])
@@ -252,12 +307,13 @@ def duct_networks(model: ResolvedModel, seeded: frozenset[str]) -> list[frozense
     return sorted((frozenset(g) for g in groups), key=min)
 
 
-def wants(model: ResolvedModel, seeded: dict[str, frozenset[str]], trades: tuple[str, ...]
-          ) -> tuple[list[Want], list[Missing]]:
+def wants(model: ResolvedModel, seeded: dict[str, frozenset[str]], trades: tuple[str, ...],
+          *, named: bool = False) -> tuple[list[Want], list[Missing]]:
     """Every branch to lay in the order they are laid, and everything that has none."""
     out: list[Want] = []
     missing: list[Missing] = []
-    for trade, read in (("drain", undrained), ("duct", unducted), ("supply", unsupplied)):
+    for trade, read in (("drain", undrained), ("duct", partial(unducted, named=named)),
+                        ("supply", unsupplied)):
         if trade in trades:
             found, lacking = read(model, seeded[trade])
             out += sorted(found, key=lambda w: _order(model, w))
