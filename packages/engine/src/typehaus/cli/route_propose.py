@@ -7,6 +7,7 @@ from __future__ import annotations
 
 from collections.abc import Sequence
 from dataclasses import dataclass, replace
+from functools import partial
 from typing import TYPE_CHECKING, Any
 
 from typehaus.cli.route_support import _endpoints
@@ -110,7 +111,7 @@ def _propose(model: ResolvedModel, targets: list[str], *, mode: str,
     Every target refusal is reported; it never becomes an approximate route."""
     from typehaus.routing import avoid as avoid_boxes
     from typehaus.routing.alternatives import alternative_routes
-    from typehaus.routing.drive import route_ways
+    from typehaus.routing.drive import route_drawn, route_ways
     from typehaus.routing.graph import build_graph
     from typehaus.routing.space import RoutingSpaceTooLarge, build_space
     from typehaus.routing.timing import Timer
@@ -167,6 +168,10 @@ def _propose(model: ResolvedModel, targets: list[str], *, mode: str,
         terminals.extend(wet_terminals(model, ends))
         reach = [*terminals, *((w.x, w.y, ends.root[2] if w.z is None else w.z)
                                for w in ends.via)]
+        # One run re-routed alone is held against the line it has: a campaign's are not.
+        drawn_line = (route_drawn.drawn_line(model, ends, target)
+                      if mode == "run" and extra_prisms is None and not lifted else [])
+        reach.extend(_outside(drawn_line, reach, margin_ft))
         clock = Timer(target, enabled=timing is not None)
         space_band = band
         if band is None and ends.kind == "pipe" and ends.system == "vent":
@@ -231,7 +236,15 @@ def _propose(model: ResolvedModel, targets: list[str], *, mode: str,
                 # the line caps do not bound the node count, so this is the guard that
                 # actually holds on a duct, whose search is genuinely three-dimensional.
                 with clock.stage("build-graph"):
-                    graph = build_graph(space, terminals, levels, via=ends.via)
+                    seeds = route_drawn.seeds(ends, drawn_line, terminals)
+                    try:
+                        graph = build_graph(space, terminals, levels, via=(*ends.via, *seeds))
+                    except RoutingSpaceTooLarge:
+                        if not seeds:
+                            raise
+                        notices.append(f"{target}: the drawn route's own lines would make the "
+                                       "search too large, so it is searched without them")
+                        graph = build_graph(space, terminals, levels, via=ends.via)
             except RoutingSpaceTooLarge as exc:
                 problems.append(f"{target}: {exc}")
                 continue
@@ -283,6 +296,11 @@ def _propose(model: ResolvedModel, targets: list[str], *, mode: str,
                 else:
                     one = search(graph, space, start, goals)
                     found_all = [] if one is None else [one]
+                drawn = None if lost is not None else route_drawn.drawn_route(
+                    graph, space, ends, start, goals, drawn_line,
+                    partial(_search_for, model, graph, ends, slope))
+                found_all = route_drawn.with_drawn(found_all, drawn, alternatives,
+                                                   whole_price=not ends.falls)
             for found in found_all:
                 clock.route(found)
             if not found_all:
@@ -313,9 +331,11 @@ def _propose(model: ResolvedModel, targets: list[str], *, mode: str,
 
             ranked = []
             for index, found in enumerate(found_all):
-                suffix = f"-{_LETTERS[index]}" if len(found_all) > 1 else ""
+                suffix = f"-{_LETTERS[index]}" if min(len(found_all), alternatives) > 1 else ""
+                # The drawn lane beside another is a rival; what keeps it out is no problem.
                 made = _one_proposal(model, ends, found, target, suffix, slope, explain,
-                                     problems, space=space)
+                                     [] if found is drawn and len(found_all) > 1 else problems,
+                                     space=space)
                 if made is None:
                     continue
                 if made.system == "drain":
@@ -326,9 +346,17 @@ def _propose(model: ResolvedModel, targets: list[str], *, mode: str,
 
                     vent = vent_proposal(found, made, ends, target, suffix)
                     pair += [vent] if vent is not None else []
-                ranked.append(pair)
+                ranked.append((pair, drawn is not None and found.nodes == drawn.nodes))
             # Ranked on the whole price — cleanout access panels included — not the search's.
-            for pair in sorted(ranked, key=lambda p: p[0].cost):
+            ranked.sort(key=lambda p: p[0][0].cost - route_drawn.SAME_IN * p[1])
+            if drawn_line and ranked:
+                price = next((p[0].cost for p, own in ranked if own),
+                             None if drawn is None else drawn.cost)
+                reason = route_drawn.off_limits(space, drawn_line) if drawn is None else ""
+                for pair, own in ranked:
+                    pair[0].notes.extend(filter(None, [
+                        route_drawn.note(pair[0].cost, price, own, reason)]))
+            for pair, _own in ranked[:alternatives]:
                 proposals.extend((made, ends.storey) for made in pair)
         finally:
             # Measurements survive a refusal. A target that could not be routed is
@@ -336,6 +364,15 @@ def _propose(model: ResolvedModel, targets: list[str], *, mode: str,
             if timing is not None:
                 timing.extend(clock.lines())
     return proposals, problems, notices, refusals
+
+
+def _outside(line: Sequence[tuple], reach: Sequence[tuple], margin_ft: float) -> list[tuple]:
+    """The drawn vertices the space round ``reach`` would leave out."""
+    room = margin_ft * 0.3048
+    spans = [(min(p[k] for p in reach) - room, max(p[k] for p in reach) + room)
+             for k in (0, 1)]
+    return [v for v in line if not all(lo <= v[k] <= hi
+                                       for k, (lo, hi) in enumerate(spans))]
 
 
 def _with_cleanouts(model, space, made):

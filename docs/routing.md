@@ -114,6 +114,15 @@ and one head budget is spent across every point.
 - A `--fixture`'s points steer its drain, not the vent found with it. With `--hold-upstream` the
   points apply to the part that is searched.
 
+## What a `--run` holds to
+
+One run re-routed alone is compared with the line it has. A campaign's runs are not.
+
+- Its drawn vertices are lattice lines, so the drawn lane is always among the answers; the same
+  search prices it, and a note says it is the best found, what it costs beside a better one, or
+  which rule keeps the search off it (`routing/drive/route_drawn.py`). A drawn line with a slanted leg
+  is seeded but not priced. Seeds that would pass the lattice cap are dropped, and the notice says so.
+
 ## Plumber's rules
 
 Weights are inches of equivalent travel in `[mep.routing]`; cheapest first: ride a corridor,
