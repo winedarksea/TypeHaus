@@ -203,12 +203,18 @@ def _kit_reader(model: Any, ends: Endpoints):
 def terminal_refusal(space: Any, ends: Endpoints,
                      band: tuple[float, float] | None) -> str | None:
     """Why the terminals cannot be searched, or None: outside the ``--level`` band, or a
-    port lead running into something other than its own machine."""
+    port lead running into something other than its own machine, or an end in a space kept
+    clear."""
     if band is not None and not any(band[0] - 1e-9 <= p[2] <= band[1] + 1e-9
                                     for p in (ends.origin, ends.root)):
         return ("neither of its ends stands inside the --level band, so restricting the "
                 "search to that storey asks for a route that cannot reach where it is told")
-    return _lead_overshoot(ends) or _lead_blocked(space, ends)
+    from typehaus.routing.terminal_block import kept_clear
+
+    # A falling run's start height is its grade's to give, and a line is tied to anywhere.
+    fixed = [*(() if ends.falls else (ends.origin,)), *(() if ends.root_paths else (ends.root,))]
+    return (next(filter(None, (kept_clear(space, p) for p in fixed)), None)
+            or _lead_overshoot(ends) or _lead_blocked(space, ends))
 
 
 def _lead_overshoot(ends: Endpoints) -> str | None:

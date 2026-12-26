@@ -176,6 +176,11 @@ def band_obstacles(space: RoutingSpace, graph: Graph,
     bounds = [p.footprint.bounds for p in prisms]
     world = (*(min((b[k] for b in bounds), default=0.0) - 1.0 for k in (0, 1)),
              *(max((b[k] for b in bounds), default=0.0) + 1.0 for k in (2, 3)))
+    solid = len(prisms)
+    # What a pardon never covers (``HardPrism.core``), kept behind the prisms the tree reads.
+    cores = {i: solid + n for n, i in enumerate(
+        i for i, p in enumerate(prisms) if p.core is not None)}
+    prisms += [prisms[i].core for i in cores]
     eroded: dict[int, object] = {}
     excused = pardon or {}
     cache: dict[tuple[int, int], tuple[list[Obstacle], list, bool]] = {}
@@ -199,7 +204,7 @@ def band_obstacles(space: RoutingSpace, graph: Graph,
         return eroded[index]
 
     def line_spans(along_x: bool, across: float) -> list[tuple]:
-        """``(from, to, z0, z1, tag, is a run, widest an approach)`` along one line."""
+        """``(from, to, z0, z1, tag, is a run, widest an approach, is a core)`` on one line."""
         key = (along_x, round(across / _ERODE_M))
         if key not in lines:
             out = lines[key] = []
@@ -211,10 +216,12 @@ def band_obstacles(space: RoutingSpace, graph: Graph,
                 if prism.applies is not None and ("x" if along_x else "y") not in prism.applies:
                     continue
                 x0, y0, x1, y1 = prism.footprint.bounds
-                width = min(x1 - x0, y1 - y0) + _ERODE_M
-                out.extend((s0, s1, prism.z0_m, prism.z1_m, prism.tag, prism.kind == "run",
-                            width) for s0, s1 in _spans(whole.intersection(shape(index)),
-                                                        along_x))
+                # A cored prism is never an approach.
+                width = -1.0 if index in cores else min(x1 - x0, y1 - y0) + _ERODE_M
+                for i in (index, *([cores[index]] if index in cores else ())):
+                    out.extend((s0, s1, prisms[i].z0_m, prisms[i].z1_m, prism.tag,
+                                prism.kind == "run", width, i >= solid) for s0, s1 in
+                               _spans(whole.intersection(shape(i)), along_x))
         return lines[key]
 
     def obstacles(a: int, b: int) -> list[Obstacle]:
@@ -234,19 +241,24 @@ def band_obstacles(space: RoutingSpace, graph: Graph,
                 along_x = abs(first.x - second.x) > abs(first.y - second.y)
                 if riser:
                     probe = Point(first.plan)
-                    for index in tree.query(probe):
-                        prism = prisms[int(index)]
-                        if (prism.applies is None or "z" in prism.applies) \
-                                and prism.tag not in skip \
-                                and shape(int(index)).intersects(probe):
+                    for index in map(int, tree.query(probe)):
+                        prism = prisms[index]
+                        if prism.applies is not None and "z" not in prism.applies:
+                            continue
+                        if prism.tag in skip:
+                            if index not in cores:
+                                continue
+                            index = cores[index]
+                            prism = prisms[index]
+                        if shape(index).intersects(probe):
                             found.append((0.0, 1.0, prism.z0_m, prism.z1_m, prism.tag))
                 else:
                     begin, end, across = ((first.x, second.x, first.y) if along_x
                                           else (first.y, second.y, first.x))
                     low, high, run = min(begin, end), max(begin, end), end - begin
-                    for s0, s1, z0, z1, tag, is_run, width in line_spans(along_x, across):
+                    for s0, s1, z0, z1, tag, is_run, width, core in line_spans(along_x, across):
                         lo, hi = max(low, s0), min(high, s1)
-                        if hi <= lo or tag in skip:
+                        if hi <= lo or (tag in skip) != core:
                             continue
                         t0, t1 = sorted(((lo - begin) / run, (hi - begin) / run))
                         found.append((t0, t1, z0, z1, tag))

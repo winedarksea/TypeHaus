@@ -6,6 +6,7 @@ Workflow and module map: docs/routing.md."""
 from __future__ import annotations
 
 import math
+from dataclasses import replace
 from pathlib import Path
 from typing import TYPE_CHECKING, Any
 
@@ -85,7 +86,11 @@ def _endpoints(model: ResolvedModel, target: str, mode: str,
     from typehaus.routing.drive.route_ports import with_port_leads
 
     ends = with_port_leads(model, _target_endpoints(model, target, mode, problems))
-    return with_inlet_lead(model, ends)
+    ends = with_inlet_lead(model, ends)
+    if ends is not None and mode == "run":  # a zone that excepts this run is no obstacle to it
+        ends = replace(ends, touch=ends.touch | {
+            z.tag for z in model.clear_zones if z.admits(target)})
+    return ends
 
 
 def _target_endpoints(model: ResolvedModel, target: str, mode: str,
