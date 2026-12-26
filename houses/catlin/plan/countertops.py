@@ -121,10 +121,16 @@ MAIN_COUNTERTOPS = [
     ),
 ]
 
-# Two sink fixtures share one fabricated slab; ORRSJÖN and Chulton include their tops.
+# The alcove's two sink fixtures share one fabricated slab; ORRSJÖN includes its top.
 SECOND_COUNTERTOPS = [
     Countertop(uid="1F694EGPAW", tag="CT-S-VANITY", hosts=("FX-S-VANITY-LAV1", "FX-S-VANITY-LAV2"),
                cutouts=("FX-S-VANITY-LAV1", "FX-S-VANITY-LAV2"),
+               material_ref="solid-surface-fabricated", thickness=inch(0.472),
+               length=inch(61), depth=inch(18), overhang=inch(0), profile="built-up eased",
+               corner_radius=inch(1)),
+    # From W-S-SN3 south over the end panel, 1/2" past it.
+    Countertop(uid="6G5DHQAK61", tag="CT-S-SUITEBATH-VANITY", hosts=("FX-S-SUITEBATH-LAV",),
+               cutouts=("FX-S-SUITEBATH-LAV",),
                material_ref="solid-surface-fabricated", thickness=inch(0.472),
                length=inch(61), depth=inch(18), overhang=inch(0), profile="built-up eased",
                corner_radius=inch(1)),

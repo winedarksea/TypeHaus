@@ -1,7 +1,8 @@
 # Suite-bath extract connection
 
 `REG-S-EXH3` is a high sidewall intake on the bathroom face of `W-S-DC2`,
-not a floor intake in front of the lavatory. Its tag, UID, branch identity and
+not a floor intake in front of the lavatory. Since 2026-12-26 it is over the south end of the
+tub-shower, whose back is on this wall. Its tag, UID, branch identity and
 20 cfm continuous extract are retained. The valve is the existing removable
 100 mm white steel disc-valve family.
 
@@ -10,8 +11,7 @@ not a floor intake in front of the lavatory. Its tag, UID, branch identity and
 The valve station is global y=196 in., 5 in. north of the wall's start.
 Its face bottom is 95 3/4 in. above the finished tile; its centre is
 98 9/32 in. above it. This is below the double top plate, above the door
-leaf, and south of the robe-peg backing. The original proposed y=203 in.
-station put the riser through that backing.
+leaf, and above the tub's flange nailer.
 
 `DU-M-ERV-R-SUITEBATH` leaves the flat 8x4 extract trunk at
 (27, 196) in., rides the lower tier at second-relative -8 3/8 in.,

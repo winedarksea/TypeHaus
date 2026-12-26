@@ -46,10 +46,10 @@ def test_the_derived_drain_points_are_what_the_note_says(catlin_model_ro) -> Non
     """
     from typehaus.resolve.mep import _expected_drain_point
 
-    # Since 2026-11-28 (option R): the lav's stub on W-S-C2C, the right-drain tub's w-and-o.
-    current_terminals = {**_TERMINALS, "FX-S-SUITEBATH-LAV": (212.75, 219.0),
-                         "FX-S-SUITEBATH-WC": (134.81, 251.906),  # the rough-in flange
-                         "FX-S-SUITEBATH-TUBSH": (204.365, 250.0)}  # 8 1/4" off the end
+    # Since 2026-12-26: the 60" vanity on W-S-C2C, the WC on the north wall, the tub west.
+    current_terminals = {"FX-S-SUITEBATH-LAV": (212.75, 234.5),
+                         "FX-S-SUITEBATH-WC": (164.25, 251.906),  # the rough-in flange
+                         "FX-S-SUITEBATH-TUBSH": (133.5, 245.125)}  # 8 1/4" off the end
     for tag, expected in current_terminals.items():
         point = _expected_drain_point(catlin_model_ro, tag)
         assert point is not None, tag
@@ -71,7 +71,7 @@ def test_the_gaps_reproduce_what_fixture_drain_reach_measured() -> None:
 # --- §2 the head budget ----------------------------------------------------------------
 
 def test_the_collector_profile_is_the_note_s_arithmetic(catlin_model_ro) -> None:
-    """§2's table: six legs, their lengths, their falls and their slopes.
+    """§2's table: seven legs, their lengths, their falls and their slopes.
 
     An invert is `start - slope x developed plan length` and nothing else, which is what
     `GravityProfile.invert_at` has to reproduce. Read off the authored run so the note and
@@ -82,30 +82,30 @@ def test_the_collector_profile_is_the_note_s_arithmetic(catlin_model_ro) -> None
     path = [(_in(p[0]), _in(p[1])) for p in run.path]
 
     assert z[0] == pytest.approx(120.75, abs=0.001)   # the finished floor
-    assert z[1] == pytest.approx(115.4, abs=0.001)    # the drop bottom, D10's height
+    assert z[1] == pytest.approx(115.7, abs=0.001)    # the drop bottom
     assert z[-1] == pytest.approx(111.0, abs=0.001)   # on the stack barrel
 
-    legs = [math.dist(path[i], path[i + 1]) for i in range(1, 6)]
-    # north (the loop under W-S-SN3, off the flange's own x), east, south, south, east
-    assert legs == pytest.approx([14.344, 9.19, 20.25, 30.0, 6.0], abs=0.001)
-    slopes = [(z[i] - z[i + 1]) / (leg / 12.0) for i, leg in zip(range(1, 6), legs, strict=True)]
-    assert slopes == pytest.approx([0.251, 0.326, 0.267, 0.720, 3.2], abs=0.001)
+    legs = [math.dist(path[i], path[i + 1]) for i in range(1, 7)]
+    # west off the flange, north under W-S-SN3, west, south, south, east
+    assert legs == pytest.approx([8.5, 14.344, 11.75, 20.25, 30.0, 6.0], abs=0.001)
+    slopes = [(z[i] - z[i + 1]) / (leg / 12.0) for i, leg in zip(range(1, 7), legs, strict=True)]
+    assert slopes == pytest.approx([0.282, 0.293, 0.306, 0.267, 0.720, 3.2], abs=0.001)
 
     developed_ft = sum(legs) / 12.0
-    assert developed_ft == pytest.approx(6.649, abs=0.001)
-    assert 0.25 * developed_ft == pytest.approx(1.662, abs=0.001)
+    assert developed_ft == pytest.approx(7.570, abs=0.001)
+    assert 0.25 * developed_ft == pytest.approx(1.893, abs=0.001)
 
 
 def test_the_two_arms_arrive_above_the_collector_they_tie_into(catlin_model_ro) -> None:
     """§2's closing paragraph. The parent's centreline is interpolated at each tie station
     and each arm arrives above it — a side entry into the upper half, inside
     `_TIE_IN_INVERT_TOL_M` so `drain_tie_ins` still links the load. Both tie onto the
-    collector's x=12'-0" leg: the tub at y=19'-0", the lav's branch at y=19'-3 3/4"
-    (2026-11-28), inside the 3" collector's 1 1/2" upper half."""
+    collector's x=12'-0" leg: the tub at y=21'-10 1/4", the lav's branch at y=19'-0"
+    (2026-12-26), inside the 3" collector's 1 1/2" upper half."""
     runs = {r.tag: r for r in catlin_model_ro.pipe_runs}
     for tag, parent_at, expected, upper in (
-            ("PR-M-S-SUITE-TUB-DRAIN", 114.4 - 1.8 * (18 / 30), 113.32, 1.0),
-            ("PR-M-S-SUITE-LAV-BRANCH", 112.6 + 1.8 * (3.75 / 30), 112.825, 1.5)):
+            ("PR-M-S-SUITE-TUB-DRAIN", 114.85 - 0.45 * (4 / 20.25), 114.761, 1.0),
+            ("PR-M-S-SUITE-LAV-BRANCH", 114.4 - 1.8 * (18 / 30), 113.32, 1.5)):
         assert parent_at == pytest.approx(expected, abs=0.001)
         arrival = _in(runs[tag].z_m[-1])
         assert arrival > parent_at

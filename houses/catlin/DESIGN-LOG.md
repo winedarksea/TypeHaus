@@ -13624,12 +13624,11 @@ What each file holds and the traps in it. The short list is in `../CLAUDE.md`.
   (RM-M-BATH2's floating SEKTION vanity under a Corian or equal top, `plan/bath2_vanity_types.py`), plus
   the selected lavatory assemblies in `plan/lav_types.py`: HAVBÄCK 36 / ORRSJÖN 37
   in the kids bath, two SEKTION 30 halves below one 61 in. Corian top in
-  RM-S-VANITY, Chulton 30 in the suite, and SEKTION 24 / Corian in the attic guest bath and the basement bath.
+  RM-S-VANITY, SEKTION 15 + 30 + 15 in the suite, and SEKTION 24 / Corian in the attic guest bath and the basement bath.
   SUNNERSTA's own bar sink has its own type. Each declares basin, faucet and trap identity
   through its primary Product and role-tagged parts, and drain/hot/cold connection ports.
   `plan/bath_finish.py` selects chrome or brushed nickel Genta LX with `finish.bath_theme`;
   utility Indy faucets stay stainless and the powder room keeps B.2 chrome.
-  Kohler's white Chulton drawing states one faucet hole, so it also takes 6702.
   **Selected 2026-10-24.** Setout, remaining product uncertainties, backing and plumbing:
   `notes/bathroom_lavatories_spec.md`. The 21 in. lavatory front zone is advisory;
   water-closet envelopes remain governed by Minnesota's adopted UPC.
@@ -13678,3 +13677,19 @@ besides its own weight, with no lower limit, so they and the 13 second- and main
 - **Rejected:** labeling only the six gables (each then stands on a wall labeled nonbearing, six R502.4 FAILs), and
   leaving the flat headers for the building official to accept.
 - `notes/header_spans_r602_7.md` §6, `notes/roof_wall_rake_detail.md`.
+
+## Suite bath turned round a 60 in. vanity (2026-12-26, owner)
+
+The suite's sink was a 31" vanity against the tub. The room is now the tub on the west wall, the water closet on the
+north, and `FX-S-SUITEBATH-LAV` (`FX-VANITY-60-SEKTION`, 15 + 30 + 15) under one 61" top along W-S-C2C.
+
+- **Why this layout:** four were drawn. Today's holds 41", the south wall 42", the old one 33", this one 60".
+- **Door:** `D-S-SUITEBATH` moved 24" east, clear of the tub's end. It opens onto the water closet.
+- **Tub:** the same right-drain Sterling, valve end north on a 4 1/2" `W-S-STE`. The 6 3/4" left behind that wall is
+  `FURN-S-SUITEBATH-SHELF`, plywood with locust fronts; its closed base covers the tub's two supplies, so its front unscrews.
+- **Extract:** `REG-S-EXH3` stayed on W-S-DC2. The tub came to it, and the north wall holds the vents.
+- **Drains:** the tub and the water closet share a 3" branch; the lavatory joins in the y=228" bay. The study's supply
+  duct climbs 5" later to pass the closet bend. The tub's trap is over RM-M-LAUNDRY.
+- **Paper holder:** no wall is in reach of the bowl's front, so it is a loose floor stand. `FurnitureType.hand_movable`
+  keeps such a piece out of clear floor space.
+- **Cost of it:** the shower backs onto the suite's bed wall, and the riser ball valves are behind the tank.

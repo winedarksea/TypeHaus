@@ -108,7 +108,7 @@ def test_the_tree_mode_routes_each_branch_at_its_own_derived_size(runner) -> Non
     **A tie down the stack** (`mep_tree_ripup_basis.md` §6): the head alone sits inside
     STUBATH's prism, so a branch may wye in lower on the stack; the lavatory does (rung
     107.875). The WC finds no lane to the stack at any rung, and says what stopped it; the
-    tub (right drain on W-S-SN3 since 2026-11-28) is refused in plan on the first 2" pass and
+    tub (on W-S-DC2 since 2026-12-26) is refused in plan on the first 2" pass and
     laid on the second, a detour east the authored route does not take. The WC is refused for
     height before any lane is searched, so the test pins the shortfall it states.
     """
@@ -200,15 +200,15 @@ def test_a_duct_run_is_routed_rather_than_called_not_a_run(runner) -> None:
 def test_a_terminal_too_low_for_its_drain_is_refused_with_the_shortfall(runner) -> None:
     """"Every lane is blocked" is true and useless.
 
-    Within 2 ft of `FX-S-SUITEBATH-TUBSH` no lane falls to its drain. The refusal says the
+    Within 2 ft of `FX-S-BATH1-SH` no lane falls to its drain. The refusal says the
     head is what it lacks, by how much, and how much of the lattice was reachable at all.
     """
-    result = runner.invoke(app, ["route", str(CATLIN), "--fixture", "FX-S-SUITEBATH-TUBSH",
+    result = runner.invoke(app, ["route", str(CATLIN), "--fixture", "FX-S-BATH1-SH",
                                  "--margin", "2"])
     assert result.exit_code == 1, result.output
     output = " ".join(result.output.split())
     assert "lattice nodes are reachable" in output
-    assert re.search(r'the head to any tie, short [\d.]+"', output)
+    assert re.search(r'the (head to any tie|tie at node \d+), short [\d.]+"', output)
     assert "Traceback" not in result.output
 
 

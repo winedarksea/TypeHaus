@@ -168,7 +168,7 @@ SECOND_ELEMENTS = [
           position=pt(inch(10.4), inch(295.2))),
     Alarm(uid="4BE63CZDY4", tag="AL-S-SUITEBATH-LEAK", kind=AlarmKind.LEAK,
           type_ref="ED-T-LEAK-SNZB05P", room="RM-S-SUITEBATH",
-          position=pt(inch(147.5), inch(240.5))),
+          position=pt(inch(152.5), inch(246))),
     Alarm(uid="GBAGDPRYSN", tag="AL-S-PLANT-LEAK", kind=AlarmKind.LEAK,
           type_ref="ED-T-LEAK-SNZB05P", room="RM-S-PLANT",
           position=pt(inch(166), inch(28))),

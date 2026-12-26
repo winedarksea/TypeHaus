@@ -213,6 +213,7 @@ FURN-S-SUITEBATH-AP on 2026-11-28 (option R): the trap is "reached from RM-M-STU
 ceiling" (`notes/suite_tub_placement_options.md`). Without a door, that means cutting gypsum
 under the hung lounge drivers. A flush 12x12 or 14x14 door (the R-2 SKU) on the trap point keeps
 the decision and avoids a patch.
+**Changed 2026-12-26:** the tub moved, so its trap is over RM-M-LAUNDRY at (11'-1 1/2", 20'-5").
 
 **C-4. Retire the Z-Wave stick.** One device uses it: the ZEN32 scene keypad
 (ED-M-LIVING-KEYPAD). A Zigbee or Matter scene keypad would let HA drop a protocol and a radio

@@ -59,6 +59,19 @@ SECOND_VANITY_SHELVES = [
         procurement=ShelfProcurement.INCLUDED_IN_HOST,
         bays=(ShelfBay(width=inch(28.5), clear_height=inch(28.5), shelf_count=2),),
     ),
+    ShelfBank(
+        uid="N3FPK32NZA", tag="SB-S-SUITEBATH-VAN",
+        # The suite's 15 + 30 + 15 in. wall cabinets (2026-12-26); stock 14 in. shelves.
+        host="FX-S-SUITEBATH-LAV",
+        material_ref="cabinet-plywood",
+        thickness=inch(0.75),
+        depth=inch(14),
+        profile="S4S",
+        procurement=ShelfProcurement.INCLUDED_IN_HOST,
+        bays=(ShelfBay(width=inch(13.5), clear_height=inch(28.5), shelf_count=2),
+              ShelfBay(width=inch(28.5), clear_height=inch(28.5), shelf_count=2),
+              ShelfBay(width=inch(13.5), clear_height=inch(28.5), shelf_count=2)),
+    ),
 ]
 
 ATTIC_VANITY_SHELVES = [

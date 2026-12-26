@@ -120,9 +120,11 @@ DCODE_WALL_BASIN = FixtureType(
 # RM-S-SUITEBATH's tub (2026-11-28): the right-drain twin of FX-TUBSHOWER-60-DIVERTED, same
 # wall set and trim. Plumbing end at local +x; drain 8 1/4" off the end, 14 5/8" off the back
 # (local +y), 1/4" drain bottom to floor (Sterling spec sheet 71370126, Kohler techcomm,
-# 11-24-2026 p.2). Back on W-S-SN3, valve end on W-S-C2C.
+# 11-24-2026 p.2). Back on W-S-DC2, valve end on W-S-STE
+# (2026-12-26).
 TUBSHOWER_60_DIVERTED_RH = TUBSHOWER_60_DIVERTED.model_copy(update={
     "tag": "FX-TUBSHOWER-60-DIVERTED-RH",
+    "plan_symbol": "tub-shower-right",
     "name": 'Alcove tub-shower, 60", right drain, complete trim with diverter and handshower',
     "shower_assembly": TUB_SHOWER_ASSEMBLY_RH,
     "ports": (floor_drain_port(21.75, 0.375, size_in=1.5, note="Waste-and-overflow 8 1/4\" off "

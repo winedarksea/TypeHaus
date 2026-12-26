@@ -1,4 +1,4 @@
-"""Six usable holders, real fixing targets, and a furnishing handoff to the trades."""
+"""Five wall holders and one floor stand, real fixing targets, and a furnishing handoff to the trades."""
 
 
 import pytest
@@ -18,8 +18,7 @@ from typehaus.source.ops import PatchOp, RawExpr
 from typehaus.source.writeback import apply_ops_to_source
 from typehaus.takeoff.placeables import placeables_takeoff
 
-ROOMS = ("RM-B-BATH", "RM-M-BATH1", "RM-M-BATH2", "RM-S-BATH1",
-         "RM-S-SUITEBATH", "RM-A-STUBATH")
+ROOMS = ("RM-B-BATH", "RM-M-BATH1", "RM-M-BATH2", "RM-S-BATH1", "RM-A-STUBATH")
 
 
 def _holders(model):
@@ -37,10 +36,13 @@ def _envelope(holder, depth=6):
 @pytest.mark.catlin
 def test_every_toilet_has_one_selected_holder_at_26_aff(catlin_plan, catlin_model_ro):
     holders = _holders(catlin_model_ro)
-    assert len(holders) == 6
+    assert len(holders) == 5
     assert {obj.room for obj in holders} == set(ROOMS)
     wc_rooms = [obj.room for obj in catlin_model_ro.canvas_objects if obj.tag.endswith("-WC")]
-    assert sorted(wc_rooms) == sorted(obj.room for obj in holders)
+    # The suite bath has no wall in reach of the bowl: a loose floor stand (2026-12-26).
+    stand, = (obj for obj in catlin_model_ro.canvas_objects
+              if obj.type_ref == "FT-MOEN-SAGE-TP-FLOOR")
+    assert sorted(wc_rooms) == sorted([stand.room, *(obj.room for obj in holders)])
     product = next(t for t in catlin_plan.library.furniture_types if t.tag == holders[0].type_ref)
     assert [length.inches for length in product.footprint] == pytest.approx([8.11, 3.34])
     assert product.height.inches == pytest.approx(1.34)
@@ -80,20 +82,19 @@ def test_mounting_positions_are_referenced_to_actual_supports(catlin_model_ro):
         assert holder.position[1] / IN == pytest.approx(y)
         assert Polygon(holder.footprint).bounds[sides[0]] == pytest.approx(
             Polygon(vanity.footprint).bounds[sides[1]])
-    # The suite's is on W-S-STE's WC face since 2026-11-28 (the lav moved to W-S-C2C): back on
-    # the stub's 150.115" face, its centre 3.03" behind the bowl's front.
-    holder = objects["FURN-S-SUITEBATH-TP"]
-    assert holder.attachment_wall == "W-S-STE" and holder.host_fixture_ref is None
-    assert Polygon(holder.footprint).bounds[2] / IN == pytest.approx(150.115)
-    bowl = Polygon(objects["FX-S-SUITEBATH-WC"].footprint).bounds
-    assert holder.position[1] / IN - bowl[1] / IN == pytest.approx(3.0262, abs=1e-3)
+    # The suite's floor stand (2026-12-26) fits between the tub's apron and the bowl's front.
+    stand = Polygon(objects["FURN-S-SUITEBATH-TP"].footprint)
+    bowl = Polygon(objects["FX-S-SUITEBATH-WC"].footprint)
+    assert stand.disjoint(bowl) and stand.disjoint(
+        Polygon(objects["FX-S-SUITEBATH-TUBSH"].footprint))
+    assert stand.bounds[1] < bowl.bounds[1] < stand.bounds[3]
 
 
 @pytest.mark.catlin
 def test_both_posts_have_exact_support_and_blocks_fill_stud_bays(catlin_ctx):
     findings = [f for f in wall_fixing_support(catlin_ctx)
                 if any(tag.endswith("-TP") for tag in f.element_tags)]
-    assert len(findings) == 8  # two posts on each of the four wall-mounted holders
+    assert len(findings) == 6  # two posts on each of the three wall-mounted holders
     assert all(f.result.value == "pass" for f in findings)
     bands = backing_bands(catlin_ctx.plan)
     count = 0
@@ -108,7 +109,7 @@ def test_both_posts_have_exact_support_and_blocks_fill_stud_bays(catlin_ctx):
             assert band.profile == "2x6" and band.material_ref == "spf"
             centre = wall.base_ref_z_m + band.elevation_m + band.height_m / 2
             assert centre == pytest.approx(holder.z_m + 0.67 * IN)
-    assert count == 5
+    assert count == 4
 
 
 @pytest.mark.catlin
@@ -173,7 +174,7 @@ def test_new_blocks_do_not_intersect_routed_services(catlin_model_ro):
         indices = {index for index, band in enumerate(ordered) if "-TP" in band.tag}
         blocks.extend(member for member in wall.members if any(
             member.child_key.startswith(f"backing-{index}-") for index in indices))
-    assert len(blocks) == 5
+    assert len(blocks) == 4
     sections = run_sections(model)
     for member in blocks:
         outline, bottom, top = member_footprint(member)
@@ -199,11 +200,11 @@ def test_new_blocks_do_not_intersect_routed_services(catlin_model_ro):
 @pytest.mark.catlin
 def test_holders_and_pads_are_counted_and_keep_host_in_model_json(catlin_model_ro):
     rows = placeables_takeoff(catlin_model_ro)
-    assert sum(row["count"] for row in rows if row["type"] in {"FT-MOEN-ALIGN-TP", "FT-MOEN-ALIGN-TP-CH"}) == 6
+    assert sum(row["count"] for row in rows if row["type"] in {"FT-MOEN-ALIGN-TP", "FT-MOEN-ALIGN-TP-CH"}) == 5
     assert sum(row["count"] for row in rows if row["type"] == "FT-TP-CABINET-BACKING-12") == 2
     payload = model_to_dict(catlin_model_ro)
     holders = [obj for obj in payload["canvas_objects"] if obj["type"] in {"FT-MOEN-ALIGN-TP", "FT-MOEN-ALIGN-TP-CH"}]
-    assert len(holders) == 6
+    assert len(holders) == 5
     assert next(obj for obj in holders if obj["tag"] == "FURN-A-STUBATH-TP")[
         "host_fixture_ref"] == "FX-A-STUBATH-LAV"
 
@@ -218,7 +219,7 @@ def test_host_reference_survives_source_writeback():
 
 
 @pytest.mark.catlin
-def test_ifc_keeps_six_furnishing_occurrences_and_cabinet_support(catlin_ifc_path):
+def test_ifc_keeps_furnishing_occurrences_and_cabinet_support(catlin_ifc_path):
     import ifcopenshell
     from ifcopenshell.util.element import get_psets
 
@@ -226,7 +227,7 @@ def test_ifc_keeps_six_furnishing_occurrences_and_cabinet_support(catlin_ifc_pat
     holders = [obj for obj in model.by_type("IfcFurniture")
                if get_psets(obj).get("TypeHaus_Identity", {}).get("source_type")
                in {"FT-MOEN-ALIGN-TP", "FT-MOEN-ALIGN-TP-CH"}]
-    assert len(holders) == 6
+    assert len(holders) == 5
     assert all(obj.Representation.Representations[0].RepresentationType == "Tessellation"
                for obj in holders)
     assert all(len(item.CoordIndex) >= 100 for obj in holders

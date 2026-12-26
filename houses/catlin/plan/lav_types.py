@@ -81,6 +81,15 @@ def sektion_vanity(width_in, product_ref, *, utility=False):
     )
 
 SEKTION_30 = sektion_vanity(30, "PROD-IKEA-SEKTION-WALL-30-AXSTAD")
+# RM-S-SUITEBATH (owner, 2026-12-26): 15 + 30 + 15 in. cabinets, the bowl centred in the 30.
+SEKTION_60 = sektion_vanity(60, "PROD-IKEA-SEKTION-WALL-30-AXSTAD")
+SEKTION_60 = SEKTION_60.model_copy(update={
+    "name": "60 in. floating SEKTION / AXSTAD, 15 + 30 + 15 in. cabinets, one bonded Corian bowl",
+    "model_representation": ModelRepresentation(
+        symbol="sektion-vanity-15-30-15", material_refs=THEME_MATERIAL_REFS),
+    "parts": (*SEKTION_60.parts, ProductPart(
+        role="frame", product_ref="PROD-IKEA-SEKTION-WALL-15-AXSTAD", quantity=2)),
+})
 SEKTION_24_SS = sektion_vanity(24, "PROD-IKEA-SEKTION-WALL-24-AXSTAD", utility=True)
 CHULTON_30 = FixtureType(
     tag="FX-CHULTON-30", name='Kohler Chulton 30, white quartz and undermount basin',
@@ -154,5 +163,5 @@ UTILITY_TUB = LAUNDRY_TUB.model_copy(update={
                        ("supply-hot", Service.WATER_HOT, 8.5, 10, 20, 0.5, (0, 1, 0)),
                        ("supply-cold", Service.WATER_COLD, -5, 10, 20, 0.5, (0, 1, 0)))),
 })
-LAV_TYPES = (HAVBACK_36, HAVBACK_36_SS, SEKTION_30, SEKTION_24_SS, CHULTON_30,
+LAV_TYPES = (HAVBACK_36, HAVBACK_36_SS, SEKTION_30, SEKTION_60, SEKTION_24_SS, CHULTON_30,
              SUNNERSTA_BAR_SINK, LAUNDRY_TUB, UTILITY_TUB)

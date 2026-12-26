@@ -1,5 +1,8 @@
 # Suite bath tub placement: options (2026-11-28)
 
+> **Superseded 2026-12-26 (owner).** The tub is on the west wall, its valve end north at a 4 1/2" `W-S-STE`, and a 60"
+> vanity has W-S-C2C. See DESIGN-LOG, "Suite bath turned round a 60 in. vanity". The Sterling 71370126 facts below still hold.
+
 ## Built: option R (owner, 2026-11-28)
 
 The owner chose R to lose the furring and the tiny shelf. What went into `plan/`:

@@ -216,9 +216,9 @@ MAIN_BACKING = [
                 start=inch(48.75), length=inch(14.5),
                 elevation=inch(52), height=inch(7.25), profile="2x8",
                 material_ref="spf", purpose="ED-M-BED-SCONCE-E backplate"),
-    # RM-S-SUITEBATH's robe pegs (plan/placeables.py), on W-S-DC2's bath face at y 16'-9"..18'-9".
-    WallBacking(uid="7ZWH2X1FEM", tag="BK-S-DC2-PEGS", wall_ref="W-S-DC2", face="right",
-                start=inch(8), length=inch(32),
+    # RM-S-SUITEBATH's robe pegs (plan/placeables.py), on W-S-SBS's bath face by the vanity.
+    WallBacking(uid="7ZWH2X1FEM", tag="BK-S-SBS-PEGS", wall_ref="W-S-SBS", face="left",
+                start=inch(80.75), length=inch(15.5),
                 elevation=inch(62), height=inch(7.25), profile="2x8",
                 material_ref="spf", purpose="suite bath robe peg rail (64 in.)"),
     WallBacking(uid="ZRCH8QVDBK", tag="BK-M-C2-MIRROR-LO", wall_ref="W-M-C2", face="left",

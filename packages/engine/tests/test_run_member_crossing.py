@@ -96,8 +96,9 @@ def test_per_crossing_beats_the_envelope_on_the_bld05_run(
     assert finding.result is Result.PASS
     # 0.178" until its north leg moved into J12 pocket D9 (2026-11-06, decision #117); 0.078"
     # until the collector dropped 1.35" to pass the 256" truss inside D10 (2026-11-08);
-    # 1.428" until the flange moved 1/2" south (2026-12-24).
-    assert _crown_in(finding.message) == pytest.approx(1.436, abs=0.001)
+    # 1.428" until the flange moved 1/2" south (2026-12-24), 1.436" until the WC moved to the
+    # north wall (2026-12-26).
+    assert _crown_in(finding.message) == pytest.approx(1.35, abs=0.001)
     assert "joist-0-016-0" in finding.message
 
 

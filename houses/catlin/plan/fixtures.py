@@ -231,9 +231,8 @@ SECOND_FIXTURES = (
     Fixture(uid="CSQ803AAAA", tag="FX-S-BATH1-SH", type_ref="FX-TUBSHOWER-60-DIVERTED", room="RM-S-BATH1",
             position=pt(inch(70.25), inch(409.5)), wall_ref="W-S-BD-N",
             drain_position=pt(inch(48.5), inch(409.5))),
-    # The suite's own bath (source: 46.01sf). Since 2026-11-28 (owner, option R in
-    # notes/suite_tub_placement_options.md): WC and tub on the north wall W-S-SN3, the tub's
-    # plumbing end on W-S-C2C, the lav on C2C south of the tub. No furred end wall.
+    # The suite's own bath (source: 46.01sf), relaid 2026-12-26 (owner): the tub on the west wall,
+    # the WC on the north wall between it and a 60" vanity on W-S-C2C.
     #
     # `wall_ref` is W-S-SN3 — no `rotation` is authored, and this house's own convention is
     # that an un-rotated FX-TOILET-STD backs a HORIZONTAL wall (FX-M-BATH2-WC on W-M-HS1,
@@ -241,29 +240,27 @@ SECOND_FIXTURES = (
     # FX-A-STUBATH-WC on W-A-STU-W). W-S-SN3 is horizontal — this WC physically backs it.
     #
     # Tank 1 1/4" off that wall (SS-02072's 3/4" and 1/2" more, 2026-12-24): y=249.375" stands
-    # the flange centre 2.34" off the truss chord at 254 1/4". 15.3" from its centre to W-S-STE, the tub's west end.
+    # the flange centre 2.34" off the truss chord at 254 1/4". 15.4" from its centre
+    # to the tub's apron and the shelf's front.
     #
     # **W-S-DC2 still MUST stay a full-depth wet wall**, though not for anything in THIS
     # room: `PR-A-STUBATH-DRAIN` drops 10'-0" inside it and `PR-A-CW/HW-STUBATH` rise through
     # it into W-A-STU-W. Retyping DC2 to a 2x4 assembly would leave those nowhere to run.
     Fixture(uid="CSQ804AAAA", tag="FX-S-SUITEBATH-WC", type_ref="FX-TOTO-AQUIA-IV",
-            room="RM-S-SUITEBATH", position=pt(inch(134.81), inch(249.375)),
+            room="RM-S-SUITEBATH", position=pt(inch(164.25), inch(249.375)),
             wall_ref="W-S-SN3"),
-    # Chulton 30: maker top measures 30 15/16 x 22 7/16 in. Back on W-S-C2C (2026-11-28),
-    # its north side against the tub apron's end; 10.3" to W-S-SBS for the hand towel.
-    # Maker white-model image specifies a single faucet hole; Genta LX 6702 fits.
-    Fixture(uid="CSQ805AAAA", tag="FX-S-SUITEBATH-LAV", type_ref="FX-CHULTON-30",
-            room="RM-S-SUITEBATH", position=pt(inch(201.53125), inch(219)), rotation=deg(-90),
+    # 60" of SEKTION on W-S-C2C (owner, 2026-12-26), north end 1/8" off W-S-SN3's tile plane;
+    # end panel, counter and 10" for the robe pegs south of it. 45 5/8" of floor to the tub.
+    Fixture(uid="CSQ805AAAA", tag="FX-S-SUITEBATH-LAV", type_ref="FX-VANITY-60-SEKTION",
+            room="RM-S-SUITEBATH", position=pt(inch(203.75), inch(234.5)), rotation=deg(-90),
             wall_ref="W-S-C2C"),
     # The tub-shower: right-drain Sterling 71370126 (FX-TUBSHOWER-60-DIVERTED-RH), back on
-    # W-S-SN3's face (y=264.625"), valve end on W-S-C2C's (x=212.615"), west end on W-S-STE.
-    # The w-and-o is 8 1/4" off the east end and 14 5/8" off the back, (204.365", 250.0"), in
-    # the 241.75"..254.25" truss bay: 3.06" / 4.25" clear, no furring
-    # (framing_bore_limits.md §12). The arm runs west in the bay and the vent rises in SN3.
-    # The open (south) side is the apron; curtain rod between W-S-STE and C2C.
+    # W-S-DC2's face, open end on W-S-SBS, valve end on W-S-STE (y=253.375"). The w-and-o is
+    # 8 1/4" off the north end and 14 5/8" off the back, (133.5", 245.125"), in the
+    # 241.75"..254.25" truss bay. The arm crosses to W-S-SN3, where the vent rises.
     Fixture(uid="CSQ809AAAA", tag="FX-S-SUITEBATH-TUBSH", type_ref="FX-TUBSHOWER-60-DIVERTED-RH",
-            room="RM-S-SUITEBATH", position=pt(inch(182.615), inch(249.625)),
-            wall_ref="W-S-SN3", drain_position=pt(inch(204.365), inch(250.0))),
+            room="RM-S-SUITEBATH", position=pt(inch(133.875), inch(223.375)), rotation=deg(90),
+            wall_ref="W-S-DC2", drain_position=pt(inch(133.5), inch(245.125))),
     # The double-vanity alcove off the landing (source: 18.23 sf, two lavatories), backed
     # onto W-S-BD-N — the same 2x6 wet wall the hall bath drains into.
     #

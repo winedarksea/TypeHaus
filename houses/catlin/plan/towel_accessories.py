@@ -189,39 +189,34 @@ SECOND_TOWEL_ACCESSORIES = [
             )
         ),
     ),
-    # Back end of the vanity's south side (2026-11-28), in the 10" to W-S-SBS.
+    # A gathered hand towel over the counter's north end, on W-S-SN3's stud at x=208" (2026-12-26).
     Furniture(
         uid="TWSSHAND01",
         tag="FURN-S-SUITEBATH-HAND-TOWEL",
-        type_ref="FT-MOEN-ALIGN-HAND-TOWEL",
+        type_ref="FT-MOEN-ALIGN-TOWEL-HOOK",
         room="RM-S-SUITEBATH",
-        host_fixture_ref="FX-S-SUITEBATH-LAV",
-        position=pt(inch(206.495), inch(202.335)),
-        rotation=deg(0),
-        mount=Mount(kind=MountKind.WALL, elevation=inch(31.83)),
+        mount=Mount(kind=MountKind.WALL, elevation=inch(63.33)),
+        location=Location(
+            attachment=WallAttachment(
+                wall_ref="W-S-SN3",
+                face="right",
+                distance_from_start=inch(92.5),
+                rotation_offset=deg(0),
+            )
+        ),
     ),
-    Furniture(
-        uid="TWSSPAD001",
-        tag="FURN-S-SUITEBATH-HAND-TOWEL-PAD",
-        type_ref="FT-TOWEL-CABINET-BACKING-12",
-        room="RM-S-SUITEBATH",
-        host_fixture_ref="FX-S-SUITEBATH-LAV",
-        position=pt(inch(205.62), inch(205.125)),
-        rotation=deg(0),
-        mount=Mount(kind=MountKind.WALL, elevation=inch(31), recessed_into_host_surface=True),
-    ),
-    # North of the existing robe pegs; a separate towel has its full hanging drop.
+    # Between the WC and the vanity, one step from the tub (2026-12-26).
     Furniture(
         uid="TWSSBATH01",
         tag="FURN-S-SUITEBATH-BATH-TOWEL",
-        type_ref="FT-MOEN-ALIGN-BATH-TOWEL",
+        type_ref="FT-MOEN-ALIGN-TOWEL-HOOK",
         room="RM-S-SUITEBATH",
-        mount=Mount(kind=MountKind.WALL, elevation=inch(53.33)),
+        mount=Mount(kind=MountKind.WALL, elevation=inch(63.33)),
         location=Location(
             attachment=WallAttachment(
-                wall_ref="W-S-DC2",
+                wall_ref="W-S-SN3",
                 face="right",
-                distance_from_start=inch(52),
+                distance_from_start=inch(68.5),
                 rotation_offset=deg(0),
             )
         ),

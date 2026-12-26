@@ -35,7 +35,7 @@ nVent CADDY TSGB/TB brackets are made for steel boxes, and plastic-box fit is un
 - **Faults fixed:**
   - A-POCKET-SW lowered 2" below the raked king's top.
   - M-STUDY-RC3 raised to 21" on stud-000.
-  - S-SUITEBATH-RC1 to 18" (review of #149) on stud-002: seated east of stud-004 it stood 2'-9" from the tub, inside the 3 ft zone; the bay between holds the WC vent.
+  - S-SUITEBATH-RC1 to 18" (review of #149) on stud-002: seated east of stud-004 it stood 2'-9" from the tub, inside the 3 ft zone; the bay between holds the WC vent. **Superseded 2026-12-26:** nail-on at the stud y=208", over the 60" vanity's south wing.
   - GYM-RC3, LIVING-RC2 and BED1-RC2 on the stud faces that keep the 6' rule.
 - **Ceiling fixtures moved into a bay their bar spans:** WORKSHOP-LT6, FURNACE-STRIP2, PLANT-LT, PLANT-TUBE1/2 and GDO-RC.
 - **Considered and left:**

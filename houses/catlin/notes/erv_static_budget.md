@@ -1227,7 +1227,8 @@ cfm 29.3 Pa). HP-FEED's own path reads 0.3379 (riser 29.3 + feed at 115 cfm 19.3
 **STUDY at 10 cfm** (§10.16's run, flow only): Re 3,930 is under the turbulent floor, so f is
 read at 4,000: f = 0.04081, VP = 0.0008187 in.;
 24.863 x 0.04081 / 0.3333 x 0.0008187 + 1.8551 x 0.0008187 = 0.002492 + 0.001519 = **0.004011
-in.** Engine: 0.004011.
+in.** Engine: 0.004011. (0.004008 since 2026-12-26: it climbs 5" further east,
+past the suite WC's closet bend.)
 
 **Next lever** (not in scope): extract SUITEBATH. Its terminal (11.5 Pa) and the level-2 neck
 (8.1) and trunk (8.7) are the radial-side terms. §9's pass-through bullet is closed by §10.21.
@@ -1709,7 +1710,7 @@ only where it is simple and cheap and never lengthens a run.
 |---|---|---|---|---|
 | RM-M-BATH2 | REG-M-EXH2, ceiling (52", 186") | shower glass at x 58 5/8" | ~8" outside the glass | already at the source |
 | RM-S-BATH1 | REG-S-EXH1, ceiling (67 1/2", 392") | tub/shower, front ~y 394" | ~2" outside the tub front | already at the source |
-| RM-S-SUITEBATH | REG-S-EXH3, W-S-DC2 at 95 3/4" | tub/shower, nearest corner ~(182", 200") | ~5 1/2 ft, opposite wall | every closer station is longer or no shorter; owner: leave it |
+| RM-S-SUITEBATH | REG-S-EXH3, W-S-DC2 at 95 3/4" | tub/shower, on this wall since 2026-12-26 | above its south end | at the source; the duct did not change |
 | RM-A-STUBATH | REG-A-STUBATH-EXH, W-A-STU-W at 3'-0" | 36" shower, west edge ~x 176 1/2" | ~4 3/4 ft | the drains and vents picked the station; no ceiling bay under the hot roof; closer is ~6 ft longer |
 | RM-B-BATH (2026-12-21) | REG-B-EXH1, ceiling (184", 145") | 36" neo-angle pan, diagonal door | ~12" outside the door | already at the source |
 | RM-M-BATH1 | | none (WC and lav only) | | not applicable |

@@ -165,14 +165,42 @@ BATH1_SHELF_1630 = FurnitureType(
 )
 
 
-# RM-S-SUITEBATH's robe pegs, on W-S-DC2 north of the door leaf (2026-10-03). The closet
-# rail's build at 24", four knobs.
-SUITEBATH_PEGS_24 = FurnitureType(
-    tag="FT-SUITEBATH-PEGS-24", name='Solid oak wall-mounted peg rail, 24", four knobs',
-    footprint=(inch(24), inch(4)), height=inch(3.5),
+# RM-S-SUITEBATH's alcove shelf (2026-12-26): FT-BATH1-SHELF-1630's build in the 6 3/4" between
+# the tub's valve wall and W-S-SN3. Its south side is the valve wall's shelf-side skin. Closed
+# to 35 1/4" behind the WC, on screws: that panel is the way in to the tub valve and supplies.
+SUITEBATH_SHELF_0730 = FurnitureType(
+    tag="FT-SUITEBATH-SHELF-0730", name='Suite bath alcove shelf, 6 3/4" x 30"',
+    footprint=(inch(6.75), inch(30)), height=inch(84),
+    storage=True, work_surface=False,
+    built_in_bookcase=BuiltInBookcaseSpec(
+        bays=(BuiltInBookcaseBay(clear_width=inch(5.25), height=inch(84),
+                                 horizontal_board_count=5, closed_base_height=inch(35.25)),),
+        shelf_depth=inch(29.25), horizontal_board_thickness=inch(0.75),
+        divider_thickness=inch(0.75), back_thickness=inch(0.75),
+        panel_material_ref="maple-ply-prefin-34",
+        shelf_nosing_depth=inch(0.75), shelf_nosing_height=inch(1.5),
+        face_strip_width=inch(1.5),
+    ),
+    wood_material_ref="locust-shelf-4q",
+    cut_list=(FurnitureCut(part="shelf nosing", count=5, thickness=inch(0.75),
+                           width=inch(1.5), length=inch(5.25)),
+              FurnitureCut(part="face strip", count=2, thickness=inch(0.75),
+                           width=inch(1.5), length=inch(84))),
+    source="Site-built millwork: a 3/4\" plywood carcass scribed between the tub's valve wall and "
+           "the north wall of RM-S-SUITEBATH, open to the east over a closed 35 1/4\" base whose "
+           "front is screwed on for access to the tub valve. Shelves are prefinished maple plywood "
+           "(SB-S-SUITEBATH); locust heartwood nosings and face strips, film-finished on all six "
+           "faces; stainless pins and fasteners only.",
+)
+
+# RM-S-SUITEBATH's robe pegs, on W-S-SBS between the door and the vanity (2026-12-26). The
+# closet rail's build at 12", two knobs.
+SUITEBATH_PEGS_12 = FurnitureType(
+    tag="FT-SUITEBATH-PEGS-12", name='Solid oak wall-mounted peg rail, 12", two knobs',
+    footprint=(inch(12), inch(4)), height=inch(3.5),
     plan_symbol="peg-rail", mount=Mount(kind=MountKind.WALL),
     wood_material_ref="oak-shelf-4q",
-    source="Solid-oak 24 in backplate with four rounded, projecting oak knobs; the "
+    source="Solid-oak 12 in backplate with two rounded, projecting oak knobs; the "
            "FURN-M-CLOSET-PEGS rail at a shorter length.",
 )
 
@@ -425,7 +453,7 @@ FURNITURE_TYPES = (STUDY_BUILT_IN_BOOKCASE,
                    TUB_ACCESS_PANEL_1414, TUB_ACCESS_PANEL_2015,
                    BATH1_SHELF_1630,
                    MEDIA_SECTIONAL_U,
-                   SUITEBATH_PEGS_24, SUITEBATH_MIRROR_ESTERO,
+                   SUITEBATH_SHELF_0730, SUITEBATH_PEGS_12, SUITEBATH_MIRROR_ESTERO,
                    *PANTRY_SHELF_TYPES,
                    STUDY_BENCH, STUDY_DESK, FOLD_LEAF, STUDY_FOOTREST,
                    CLOSET_SHELF_ROD_60, CLOSET_SHELF_ROD_84, CLOSET_SHELF_ROD_96,

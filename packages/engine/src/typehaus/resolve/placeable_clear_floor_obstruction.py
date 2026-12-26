@@ -83,6 +83,10 @@ class ClearFloorSpaceObstruction:
     reason: str
 
 
+#: The standards measure to what is built in; a ``FurnitureType.hand_movable`` piece is not.
+HAND_MOVABLE = ClearFloorSpaceObstruction(False, "it is loose and moved with one hand")
+
+
 def clear_floor_space_obstruction(
     body: PlaceableBodyProfile,
     thresholds: ClearFloorSpaceObstructionThresholds = CLEAR_FLOOR_SPACE_OBSTRUCTION_THRESHOLDS,

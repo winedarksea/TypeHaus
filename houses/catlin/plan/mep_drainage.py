@@ -488,58 +488,44 @@ SECOND_BRANCH_DRAINS = [
     # (x=15'-9", 115.5") under the 118.5" box rail at x=14'-9" and PR-A-HW-STUBATH at
     # x=14'-0 3/4"; the margins left were 0.1". Each fixture has its own vent in W-S-SN3.
     #
-    # The 3" collector. Flange at (134.81", 251.906") in the 241.75..254.25 bay; east to the
-    # 137 1/2"..150 1/2" opening, NORTH across the 256" truss under W-S-SN3, where
-    # PR-S-SUITEBATH-WC-VENT rises plumb off its crown, then south at x=12'-0" across three
-    # trusses (crown 117.7" at 256", 1/2" over DU-M-ERV-R-STUDY) to the stack at 9'-3". The
-    # two legs share the opening 1" apart. PR-A-STUBATH-DRAIN lands at y=19'-7"; the tub
-    # branch at y=19'-0", downstream of the closet; the lav at y=19'-3 3/4".
+    # The 3" collector (2026-12-26). Flange at (164 1/4", 251.906") in the 241.75..254.25 bay;
+    # west over DU-M-ERV-R-STUDY's low leg, north through the 256" truss under W-S-SN3, west
+    # past PR-S-SUITEBATH-WC-VENT, then south at x=12'-0" across three trusses to the stack at
+    # 9'-3". The tub wyes in at y=262 1/4", PR-A-STUBATH-DRAIN at 19'-7", the lav at 19'-0".
     PipeRun(uid="885X4850FE", tag="PR-M-S-SUITE-WC-DRAIN", system=PipeSystem.DRAIN,
-            # TrimJoist pockets (2026-11-06): the north leg leaves the flange at its own x (D9).
-            # OPEN: the south leg (x=12'-0") still lands in D10 above the 115.2" a 3.5" pipe may
-            # cross at, and cannot drop (DU-M-ERV-R-STUDY's bay leg at y=20'-6" is 10" south).
-            path=(pt(inch(134.81), inch(251.906)), pt(inch(134.81), inch(251.906)),
-                  pt(inch(134.81), inch(266.25)),
-                  pt(ft(12), inch(266.25)), pt(ft(12), inch(246)), pt(ft(12), ft(18)),
-                  pt(ft(12, 6), ft(18))),
+            path=(pt(inch(164.25), inch(251.906)), pt(inch(164.25), inch(251.906)), pt(inch(155.75), inch(251.906)),
+                  pt(inch(155.75), inch(266.25)), pt(inch(144), inch(266.25)), pt(inch(144), inch(246)),
+                  pt(inch(144), inch(216)), pt(inch(150), inch(216))),
             diameter=inch(3), material="pvc",
-            elevations=(ft(10, 0.75), inch(115.4), inch(115.1), inch(114.85),
-                        inch(114.4), inch(112.6), ft(9, 3)),
+            elevations=(inch(120.75), inch(115.7), inch(115.5), inch(115.15), inch(114.85), inch(114.4),
+                        inch(112.6), inch(111)),
             serves=("FX-S-SUITEBATH-WC",)),
-    # The 30" vanity on W-S-C2C (2026-11-28): a 3" arm into C2C to
-    # PR-S-SUITEBATH-LAV-VENT's tee (2D), down the cavity to 3" over the plate, out through the
-    # board into the vanity's base and down through the subfloor inside it (the squash
-    # blocks under C2C leave no way down in the wall). Two runs, so the drop in the base
-    # reads as the trap's (`fixture_trim`): PR-M-S-SUITE-LAV-BRANCH carries on west in the
-    # 209.75"..222.25" truss bay on y=19'-3 3/4", over PR-B-HW-SUITE and past
-    # DU-M-ERV-R-LAUNDRY's drop (0.8" in plan), onto the WC collector's x=12'-0" leg.
+    # The 60" vanity on W-S-C2C (2026-12-26): a 3" arm into C2C to PR-S-SUITEBATH-LAV-VENT's
+    # tee, down the cavity on a 2 1/2" offset to y=232", the gap between the squash blocks
+    # (y 229.8..234.2), and through the plate into the 225.75..238.25 truss bay. Two runs, so the
+    # drop reads as the trap's (`fixture_trim`): PR-M-S-SUITE-LAV-BRANCH carries on west on
+    # y=19'-0", over the suite risers, onto the WC collector's x=12'-0" leg.
     PipeRun(uid="CHAPCM68N9", tag="PR-M-S-SUITE-LAV-DRAIN", system=PipeSystem.DRAIN,
-            path=(pt(inch(212.75), inch(219)), pt(inch(215.75), inch(219)),
-                  pt(inch(215.75), inch(219)), pt(inch(210.5), inch(219.75)),
-                  pt(inch(210.5), inch(219.75)),),
+            path=(pt(inch(212.75), inch(234.5)), pt(inch(215.75), inch(234.5)), pt(inch(215.75), inch(234.5)),
+                  pt(inch(215.75), inch(232)), pt(inch(215.75), inch(232))),
             diameter=inch(1.5), material="pvc",
-            elevations=(inch(141.5), inch(141.4375), inch(124), inch(123.875), inch(117.5),),
+            elevations=(inch(141.5), inch(141.4375), inch(137), inch(134.5), inch(117.6)),
             serves=("FX-S-SUITEBATH-LAV",)),
     PipeRun(uid="W26S8YE3RR", tag="PR-M-S-SUITE-LAV-BRANCH", system=PipeSystem.DRAIN,
-            path=(pt(inch(210.5), inch(219.75)), pt(inch(144), inch(219.75)),),
+            path=(pt(inch(215.75), inch(232)), pt(inch(212), inch(232)), pt(inch(208), inch(228)),
+                  pt(inch(144), inch(228))),
             diameter=inch(1.5), material="pvc",
-            elevations=(inch(117.5), inch(114.3),),
+            elevations=(inch(117.6), inch(117.45), inch(117.25), inch(114.4)),
             serves=("FX-S-SUITEBATH-LAV",)),
-    # The tub-shower (2026-11-28, option R), from the right-drain w-and-o at (204.365", 250.0")
-    # in the 241.75"..254.25" truss bay: the trap hangs under the deck (weir 116.94"), its arm
-    # runs west in the bay to x=15'-5 1/2" and north through the y=256" truss's pocket D13
-    # under W-S-SN3, where PR-S-SUITEBATH-TUB-VENT takes off at y=266.25", then west on
-    # y=266.25" over CD-M-DATA-KITCH and under PR-A-HW-STUBATH, south at x=12'-11 3/4"
-    # (pocket D11) and west on y=19'-0" to the collector. 1/4"/ft or more on every leg.
-    # 2" (3 DFU, UPC Table 703.2).
+    # The tub-shower (2026-12-26), from the right-drain w-and-o at (133 1/2", 245 1/8") in the
+    # 241.75"..254.25" truss bay: the arm runs north through the y=256" truss under W-S-SN3,
+    # where PR-S-SUITEBATH-TUB-VENT takes off, and wyes into the WC collector's south leg.
+    # 1/4"/ft or more on every leg. 2" (3 DFU, UPC Table 703.2).
     PipeRun(uid="WVNA8G8ZHX", tag="PR-M-S-SUITE-TUB-DRAIN", system=PipeSystem.DRAIN,
-            path=(pt(inch(204.365), inch(250.0)), pt(inch(204.365), inch(250.0)),
-                  pt(inch(204.365), inch(249.25)), pt(inch(185.5), inch(249.25)),
-                  pt(inch(185.5), inch(266.25)), pt(inch(171), inch(266.25)),
-                  pt(inch(155.75), inch(266.25)), pt(inch(155.75), ft(19)), pt(ft(12), ft(19))),
+            path=(pt(inch(133.5), inch(245.125)), pt(inch(133.5), inch(245.125)), pt(inch(134.81), inch(246.435)),
+                  pt(inch(134.81), inch(266.25)), pt(inch(140), inch(266.25)), pt(inch(144), inch(262.25))),
             diameter=inch(2), material="pvc",
-            elevations=(ft(10, 0.75), inch(116.9375), inch(116.875), inch(116.47),
-                        inch(116.1), inch(115.6), inch(115.25), inch(114.45), inch(114.2)),
+            elevations=(inch(120.75), inch(116.9375), inch(116.89), inch(116.45), inch(116.3), inch(114.8)),
             serves=("FX-S-SUITEBATH-TUBSH",)),
 ]
 

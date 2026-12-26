@@ -22,7 +22,7 @@ bowls, two drains and two lavatory loads. The attic's separate Corian top is 24 
 | `FX-M-BATH1-LAV` | Duravit 07054500002 | 17.75 × 13.375 | 34 | B21010001U10, chrome | 707BN-1 | `BK-M-HS1-BASIN` |
 | `FX-M-BATH2-SINK` | IKEA SEKTION 36x15x30 wall, 2 AXSTAD matte white doors + solid-surface undermount lavatory, 16 3/8 x 13 x 5 | 51 × 18 | 36 | Genta LX 6702, chrome | 707BN-1 | `BK-M-W3-VANITY-*` |
 | `FX-S-BATH1-LAV` | IKEA HAVBÄCK 36 matte beige + ORRSJÖN 37 | 37 × 21.75 | 36 | Genta LX 6702, chrome | RÄNNILEN 1-bowl | `BK-S-BA-E1B-VANITY-*` |
-| `FX-S-SUITEBATH-LAV` | Kohler Chulton K-REC39579-ASB-0 | 30.9375 × 22.4375 | 35 5/16 (top) | Genta LX 6702, chrome | 707BN-1 | `floor-standing` |
+| `FX-S-SUITEBATH-LAV` | IKEA SEKTION 15 + 30 + 15 x15x30 AXSTAD (since 2026-12-26) + solid-surface undermount lavatory, 16 3/8 x 13 x 5 | 60 × 18 | 36 | Genta LX 6702, chrome | 707BN-1 | `BK-S-C2C-*` |
 | `FX-S-VANITY-LAV1` | IKEA SEKTION 30x15x30 AXSTAD + solid-surface undermount lavatory, 16 3/8 x 13 x 5 | 30 × 18 | 36 | Genta LX 6702, chrome | 707BN-1 | `BK-S-BD-N-VANITY-*` |
 | `FX-S-VANITY-LAV2` | IKEA SEKTION 30x15x30 AXSTAD + solid-surface undermount lavatory, 16 3/8 x 13 x 5 | 30 × 18 | 36 | Genta LX 6702, chrome | 707BN-1 | `BK-S-BD-N-VANITY-*` |
 | `FX-A-STUBATH-LAV` | IKEA SEKTION 24x15x30 AXSTAD + solid-surface undermount lavatory, 16 3/8 x 13 x 5 | 24 × 18 | 36 | Indy KBF-1401SFS, stainless | 707BN-1 | `BK-A-HALL-S-VANITY-*` |
@@ -42,7 +42,7 @@ five Genta LX 6702 faucets to 6702BN, including the two occurrences of the SEKTI
 The three utility Indy KBF-1401SFS faucets remain stainless; B.2 remains chrome. The declared
 `brushed-nickel` variant demonstrates the switch. Invalid values raise `KeyError` at import.
 
-**Chulton drilling gate:** Kohler's spec sheet K-REC39579-ASB (US-CA, 10-09-2026; read
+**Chulton drilling gate** (the suite's until 2026-12-26; not used now)**:** Kohler's spec sheet K-REC39579-ASB (US-CA, 10-09-2026; read
 2026-11-07, [PDF](https://techcomm.kohler.com/techcomm/pdf/K-REC39579-ASB_spec_US-CA_Kohler_en.pdf)) gives a top of **31 × 22 7/16 in.** and
 **39 5/16 in. overall including the 4 in. backsplash**, so the top surface (the flood rim)
 is at **35 5/16 in. AFF**. p.1 says "single pre-drilled hole" and the p.3 drawing shows one
@@ -78,7 +78,7 @@ from those meshes.
 | `FX-M-BATH1-LAV` | (53.500, 268.000; 20.000) | (50.500, 271.385; 24.000) | (60.000, 271.385; 24.000) | EXACT setout |
 | `FX-M-BATH2-SINK` | (6.510, 183.750; 20.000) | (6.510, 180.750; 24.000) | (6.510, 186.750; 24.000) | EXACT setout |
 | `FX-S-BATH1-LAV` | (116.745, 374.500; 20.000) | (116.745, 377.500; 24.000) | (116.745, 371.500; 24.000) | EXACT setout |
-| `FX-S-SUITEBATH-LAV` | (165.500, 264.755; 20.000) | (162.500, 264.755; 24.000) | (168.500, 264.755; 24.000) | EXACT setout |
+| `FX-S-SUITEBATH-LAV` | (212.750, 234.500; 20.000) | (212.750, 237.500; 24.000) | (212.750, 231.500; 24.000) | EXACT setout |
 | `FX-S-VANITY-LAV1` | (22.375, 316.245; 20.000) | (19.375, 316.245; 24.000) | (25.375, 316.245; 24.000) | EXACT setout |
 | `FX-S-VANITY-LAV2` | (52.375, 316.245; 20.000) | (49.375, 316.245; 24.000) | (55.375, 316.245; 24.000) | EXACT setout |
 | `FX-A-STUBATH-LAV` | (164.625, 265.625; 20.000) | (161.625, 265.625; 24.000) | (167.625, 265.625; 24.000) | EXACT setout |
@@ -109,7 +109,8 @@ RÄNNILEN is accepted for ORRSJÖN under the owner's IKEA-US compatibility polic
   cable polygon retains 2 in. cabinet clearance and its purchased 338 W cable.
 - Alcove: both drain stubs are at real trap-arm height; the shared arm drops at its existing
   connection to the stack. The 30 in. bowl spacing and existing receptacle are retained.
-- Suite: the larger Chulton footprint remains clear of the WC/front zone and south wall.
+- Suite (2026-12-26): 60 in. of cabinet on W-S-C2C from the north wall, one 61 in. Corian top, bowl centred.
+  The top ends 10 1/4 in. short of the south wall. Plumbing is in the 30 in. cabinet; the 15 in. ones are storage.
 - Attic: the existing floor drop is retained to avoid FO-A-HALL's trimmer and BM-S-BATH-E.
   A drawn 1½ in. upper branch reaches the new basin, with a revent at the north wall beside
   it, then joins the existing 2 in. branch. The 49 in. undrawn connection is removed.
@@ -158,8 +159,7 @@ Manufacturer dimensions and missing facts remain distinguished in `Product.sourc
 
 Generated assemblies show HAVBÄCK's matte beige frame, two flat drawers with black
 BAGGANÄS pulls and 2½ in. ORRSJÖN ceramic top, AXSTAD's matte white recessed-panel
-doors and Corian bowls, and Chulton's
-raised panels, chrome pulls, feet and 3 5/16 in. backsplash. ORRSJÖN and Chulton bowl
+doors and Corian bowls. The ORRSJÖN bowl
 mouths are approximate photo-based silhouettes; they do not establish fabrication cutouts.
 The SUNNERSTA has an open white frame, steel work surface and stainless basin rather
 than a closed cabinet and porcelain lavatory. Its sink rests on the floor-supported frame;

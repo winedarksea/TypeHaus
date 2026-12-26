@@ -78,6 +78,7 @@ These matter more than the product names, because each was passing every check.
    fronts. On top is a Corian Glacier White top with a bonded solid-surface bowl, from the tub deck's
    lot; the Calacatta quartz and the Kohler Caxton left Bath2. GODMORGON, once the fallback,
    was not found on IKEA US 2026-12-26; HAVBÄCK (21" deep) and Swanstone one-piece tops (22", centred bowl) were rejected.
+   The suite bath took the same build at 60" the same day (`FX-VANITY-60-SEKTION`).
 3. **Countertops were unpriced scope.** No element, no material, no `prices.toml` row — the
    entire record was one docstring line in `library/placeables/casework.py`. This is why the
    estimate total *rises* on this pass, and the rise is honest: it is scope the house always

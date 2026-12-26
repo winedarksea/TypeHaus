@@ -63,6 +63,7 @@ def cabinet_box(depth: float, height: float, faucet: str = "genta"
 
 def solid_surface_vanity(width: float, depth: float, height: float, *,
                          fronts: tuple[float, ...] = (15 / 51, 18 / 51, 18 / 51),
+                         joints: tuple[float, ...] | None = None,
                          bowl_count: int = 1, faucet: str = "genta",
                          basin_size_in: tuple[float, float, float] | None = None,
                          top_thickness_in: float = TOP_THICKNESS_IN,
@@ -131,9 +132,10 @@ def solid_surface_vanity(width: float, depth: float, height: float, *,
     wall = min(DOOR_THICKNESS_IN * .0254, width * .06)
     parts.append(box(0, cabinet_y, cabinet_bottom, cabinet_bottom + wall,
                      width, cabinet_depth, "appliance-white"))
-    # The storage cabinet's joint with the sink cabinet, where there is one.
-    divider = -width / 2 + width * fronts[0] if len(fronts) > 2 else -width / 4
-    for x in (-width / 2 + wall / 2, divider, width / 2 - wall / 2):
+    # Cabinet joints: authored, or the storage cabinet's with the sink cabinet.
+    if joints is None:
+        joints = (fronts[0] if len(fronts) > 2 else 0.25,)
+    for x in (-width / 2 + wall / 2, *(width * (j - 0.5) for j in joints), width / 2 - wall / 2):
         parts.append(box(x, cabinet_y, cabinet_bottom, cabinet_top,
                          wall, cabinet_depth, "appliance-white"))
     reveal = min(DOOR_REVEAL_IN * .0254, width * .01)
@@ -178,6 +180,9 @@ _VANITY = {"fixture_class": FixtureClass.LAVATORY, "cuts_own_counter": True, "if
 register_symbols({
     "solid-surface-vanity": solid_surface_vanity,
     "sektion-vanity": lambda w, d, h: solid_surface_vanity(w, d, h, fronts=(0.5, 0.5)),
+    # A one-door cabinet each side of a two-door sink cabinet.
+    "sektion-vanity-15-30-15": lambda w, d, h: solid_surface_vanity(
+        w, d, h, fronts=(0.25,) * 4, joints=(0.25, 0.75)),
 }, **_VANITY, counter_deck=deck_height, cabinet=cabinet_box)
 register_symbols({
     "sektion-vanity-indy": lambda w, d, h: solid_surface_vanity(
