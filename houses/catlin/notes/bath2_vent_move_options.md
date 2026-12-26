@@ -70,6 +70,7 @@ check it against the finished deck). What it costs, in the order they appeared:
 - **The vanity.** The 15" side clearance to the 48" vanity (ends y 206.25) needs y >= 221.25. At 221.0 the engine
   FAILs `placeable_required_clearance_conflict` and `fixture_overlap`. The two meet with a **1/4" offset closet
   flange** (stock part): margin 0.0" against the vanity and 0.09" against the flange. Zero slack.
+  **Closed 2026-12-26:** the vanity's top now ends at y 210.25, so this move no longer fits.
 - **The sauna duct.** `DU-B-ERV-R-SAUNA-SUP` runs N-S at x 19 (z 86.5, top 88.5): the drain must stay above it
   (z centre >= 90.3 there); at 88.4 it is a FAIL (1.83" inside). Authored at 90.5.
 - **Floor heat.** `FH-M-BATH2`'s zone is sized to one cable SKU (16.0 ft2); it needs a new bite west and the old

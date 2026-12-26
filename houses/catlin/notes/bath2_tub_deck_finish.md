@@ -130,7 +130,7 @@ top out at 96" against the 106" ceiling, so `bath2_shower.md` §5 confirm 3 stay
   to the `deck_ref` solid's finished top, so both faces run 0.75"→22.75".
 - Prices are ESTIMATES in three rows under one tag, each cross-referencing the others:
   `[envelope_layers]` the top, `[wood_surfaces]` the faces and splash, `[countertops]` the
-  vanity top and stool. The bonded bowl is in `FX-VANITY-48-SEKTION`'s row.
+  vanity top and stool. The bonded bowl is in `FX-VANITY-51-SEKTION`'s row.
 - `LR-M-BATH2-TUBDECK` (deck nosing) is retired: no LEDs near the floor. `LR-M-BATH2-TUB-CLG`
   is a damp-rated E3 run in the ceiling 2" off BA2E, y 196"-262", on the same PSU and dimmer.
 

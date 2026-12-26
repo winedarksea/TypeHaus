@@ -2,9 +2,8 @@
 
 Three changes landed together and each is silently breakable from somewhere else:
 
-  * the sink is a 48" x 18" ONE-BASIN VANITY, not the double-bowl kitchen sink that stood
-    in for it (51" x 21" until 2026-09-09, when the owner traded three inches of cabinet
-    and three of depth for a real aisle at the basin);
+  * the sink is a 51" x 18" ONE-BASIN VANITY, not the double-bowl kitchen sink that stood
+    in for it (48" until 2026-12-26; the 18" depth keeps a real aisle at the basin);
   * the radiant mat is the room's ONLY heat source and is sized to a real purchasable
     cable, so `watts` is a nameplate rather than `area x 12`;
   * the bath's floor is answered with blocking and a sister ply, and the four blocks have
@@ -79,13 +78,13 @@ def test_the_vanity_is_one_basin_and_no_longer_a_kitchen_sink():
     kitchen sink; it drew two bowls on a bathroom plan and billed as a kitchen sink."""
     plan = _plan()
     sink = _element(plan, "main", "FX-M-BATH2-SINK")
-    assert sink.type_ref == "FX-VANITY-48-SEKTION"
+    assert sink.type_ref == "FX-VANITY-51-SEKTION"
 
-    vanity = {t.tag: t for t in plan.library.fixture_types}["FX-VANITY-48-SEKTION"]
+    vanity = {t.tag: t for t in plan.library.fixture_types}["FX-VANITY-51-SEKTION"]
     assert vanity.plan_symbol == "vanity"
     assert vanity.model_representation.symbol == "solid-surface-vanity"
     width, depth = (v.meters / M_PER_IN for v in vanity.footprint)
-    assert (round(width, 4), round(depth, 4)) == (48.0, 18.0)
+    assert (round(width, 4), round(depth, 4)) == (51.0, 18.0)
     assert _element(plan, "main", "FX-M-KITCH-SINK").type_ref == "FX-KITCHEN-SINK-32-SINGLE"
 
 
@@ -106,7 +105,7 @@ def test_the_counter_lands_at_thirty_six_inches():
 
     from typehaus.library.symbols.solid_surface_vanity import deck_height
 
-    vanity = {t.tag: t for t in _plan().library.fixture_types}["FX-VANITY-48-SEKTION"]
+    vanity = {t.tag: t for t in _plan().library.fixture_types}["FX-VANITY-51-SEKTION"]
     assert deck_height(vanity.height.meters) / M_PER_IN == pytest.approx(36)
 
 
@@ -130,18 +129,22 @@ def test_the_vanity_fits_the_west_wall_without_entering_the_toilets_clearance():
 
     vanity = Polygon(_canvas(model, "FX-M-BATH2-SINK").footprint)
     vx0, vy0, vx1, vy1 = (v / M_PER_IN for v in vanity.bounds)
-    assert round(vy1 - vy0, 2) == 48.0        # the 48" runs north/south, so rotation applied
+    assert round(vy1 - vy0, 2) == 51.0        # the 51" runs north/south, so rotation applied
     assert round(vx1 - vx0, 2) == 18.0
     assert abs(vy0 - south_face) < 0.05       # hard into the room's south-west corner
 
     # The bowl faces south (rotation 0), so UPC 402.5's 24" reaches south off its front edge.
     wc = Polygon(_canvas(model, "FX-M-BATH2-WC").footprint)
     envelope_starts = min(p[1] for p in wc.exterior.coords) / M_PER_IN - 24.0
-    assert vy1 < envelope_starts, "the cabinet stands in the water closet's code envelope"
-    # ...and the slack is a real margin now rather than a rounding error: 4 15/16" at 48"
-    # with the 28 5/16" Carlyle II and its tank 1 1/4" off the wall (SS-01809 draws 3/4"), where the 54"
-    # cabinet left 0.24".
-    assert 4.5 < envelope_starts - vy1 < 5.5
+    # The counter runs past the cabinet, over the end panel, and no check grades it: 52" of top
+    # leaves 15/16".
+    top = next(c for c in model.countertops if c.tag == "CT-M-BATH2-VANITY")
+    panel = _canvas(model, "FURN-M-BATH2-VANITY-END")
+    panel_north = max(p[1] for p in panel.footprint) / M_PER_IN
+    top_north = max(p[1] for p in top.outline) / M_PER_IN
+    assert vy1 < panel_north < top_north
+    assert round(top_north - vy0, 2) == 52.0
+    assert 0.75 < envelope_starts - top_north < 1.25
 
 
 @pytest.mark.catlin
@@ -195,8 +198,7 @@ def test_the_vanity_clears_the_window_over_it():
 
     vanity_north = max(p[1] for p in _canvas(model, "FX-M-BATH2-SINK").footprint)
     assert lo > vanity_north
-    # 20 1/8" since the cabinet narrowed to 48" on 2026-09-09; it was 17 1/8" at 51".
-    assert 18.0 < (lo - vanity_north) / M_PER_IN < 22.0
+    assert 16.0 < (lo - vanity_north) / M_PER_IN < 18.0
 
 
 @pytest.mark.catlin

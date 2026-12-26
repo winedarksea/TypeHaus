@@ -47,7 +47,7 @@ The separate 5000 K Karlie remains the daytime task light.
 |---|---|---|
 | every can | y = 15'-4" bay (176"-192") or the tub at 19'-4" | CAN1 sat on the y=192" truss chord at 16'-0"; the bay centre clears both chords |
 | shower cans | CAN-SH 5'-3", CAN-SH-EVE 6'-0", both at y 15'-4" | inside the glass, clear of the truss chords; dryer nozzle removed 2026-11-02 |
-| P4 halo mirror | `W-M-W3`, 42" x 36", 3'-6" to 6'-6", centred on the vanity at y=15'-2 3/8" | centred on the 48" vanity since 2026-10-22, not the basin |
+| P4 halo mirror | `W-M-W3`, 42" x 36", 3'-6" to 6'-6", centred on the vanity and its bowl at y=15'-3 3/4" | moved 1 3/8" with the 51" cabinets, 2026-12-26 |
 | P3 Karlie task light | 80" body bottom, 87 1/2" top, 2" over mirror head | same uid, 54623CM + three 80795-SU bulbs |
 | `ED-M-BATH2-RC1` | moved 85" -> 74" along `W-M-W3`, now y=16'-2", 44" | the mirror's glass would have buried it (the BATH1 lesson) |
 | mirror backing | `BK-M-W3-MID` (44") and `-HIGH` (72"), plan/backing_wet.py | whole bays; a free end FAILs `advisory.wall_backing_bearing` |
