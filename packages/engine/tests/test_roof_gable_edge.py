@@ -294,6 +294,19 @@ def test_the_wall_under_a_gable_carries_its_strip(below) -> None:
     assert door.result in (Result.PASS, Result.FAIL) and "Roof and ceiling" in door.message
 
 
+def test_strips_end_to_end_are_not_one_load_and_stacked_ones_are(below) -> None:
+    """Two roofs' gables over one long wall: a foot of it is under one of them, or under both."""
+    index, wall = LoadIndex.of(below.plan, below.model), below.model.wall("W-4")
+    whole = (0.0, ft(14).meters)
+    [one] = index.condition(wall, *whole).edges
+    other = replace(one, roof="RF-2")
+    [filed] = [load for load in index.on["W-U-4b"] if load.edge is not None]
+    index.on["W-U-4b"] = [replace(filed, edge=other)]
+    assert len(index.condition(wall, *whole).edges) == 1
+    index.on["W-U-4b"] = [filed, replace(filed, edge=other)]
+    assert set(index.condition(wall, *whole).edges) == {one, other}
+
+
 def test_a_gable_wall_under_another_wall_is_not_below_the_gable(below) -> None:
     index, wall = LoadIndex.of(below.plan, below.model), below.model.wall("W-4")
     strip = strip_on(below.plan, index.condition(wall, 1.5, 3.0))
