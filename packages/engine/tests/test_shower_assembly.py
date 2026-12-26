@@ -116,3 +116,32 @@ def test_a_valve_pocket_cuts_the_strapping_of_the_layers_it_names():
     findings, members = resolve("W-GONE")
     assert [f.check_id for f in findings] == ["integrity.shower_pocket_wall"]
     assert len(members) == 1
+
+
+@pytest.mark.parametrize(("drawn", "valve", "expected"), [
+    (False, None, "unknown"), (False, "PROD-V", "unknown"),  # a gap, not a defect
+    (True, None, "unknown"), (True, "PROD-V", "fail")])  # off the axis
+def test_an_inlet_fails_only_when_a_chosen_valve_is_missed(monkeypatch, drawn, valve, expected):
+    from types import SimpleNamespace
+
+    from typehaus.checks.mep import shower_assembly as module
+
+    monkeypatch.setattr(module, "placed_port_point", lambda *_: (0.0, 0.0, 0.0))
+    monkeypatch.setattr(module, "CeilingIndex", lambda _model: None)
+    spec = ShowerAssemblySpec(valve_face=(inch(0), inch(0), inch(48)), wall_direction=(0, 1),
+                              components=(), valve_product_ref=valve)
+    fixture = SimpleNamespace(tag="FX", type_ref="T", kind="Fixture", rotation_degrees=0.0)
+    runs = [SimpleNamespace(tag=system, system=system, serves=("FX",),
+                            path=((5.0, 5.0), (6.0, 5.0)), z_m=(0.0, 0.0))
+            for system in ("water_hot", "water_cold") if drawn]
+    plan = SimpleNamespace(
+        library=SimpleNamespace(fixture_types=(
+            SimpleNamespace(tag="T", shower_assembly=spec, ports=spec.inlet_ports()),)),
+        storeys=(SimpleNamespace(tag="s", elevation=inch(0)),),
+        storey_elements=lambda _tag: (fixture,), elements_of_kind=lambda _kind: (fixture,))
+    ctx = SimpleNamespace(
+        plan=plan, model=SimpleNamespace(canvas_objects=[fixture], pipe_runs=runs),
+        preferences=SimpleNamespace(plumbing=SimpleNamespace(
+            fixture_port_exact_tolerance_in=1.0)))
+    found = [f.result.value for f in module.shower_assembly_alignment(ctx) if "VALVE" in f.message]
+    assert found == [expected, expected]

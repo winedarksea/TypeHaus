@@ -96,7 +96,9 @@ Routes: `plan/plumbing.py` (DWV), `plan/mep.py` (radon), `plan/supply.py`, `plan
 - **Hoods:** the range hood vents out a main-floor wall through a `plan/exhaust.py` hood. The dryer
   is a ventless heat pump (`APPL-DRYER-HP`): no duct, cap or makeup path.
 - **Open UNKNOWNs a template keeps:** no Manual J/D per-register `design_cfm`, schematic lineset
-  ports, and the primary's transfer grilles (UNKNOWN is attention, not a red).
+  ports, the primary's transfer grilles, and the six shower valve inlets until a valve is chosen
+  (UNKNOWN is attention, not a red). The other water stubs are this house's setout, exact
+  (`plan/mep_types.py`); move a drawn end with its port.
 
 ## The kitchen
 

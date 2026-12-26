@@ -102,8 +102,13 @@ branch overlaps, ERV trunk/flex/ERV-R-BATH refusals, wall-hung port stub, WC arm
 Next steps for the routing tools (the first is approved, the rest are ranked):
 
 - [ ] Starter water ports are nominal, so each drawn stub reads UNKNOWN until its product is read.
-  The dishwasher's hot port is at the machine's centre, 17" from its stub (its hose connects it).
-  `APPL-WASHER` states no drain port: draw its standpipe.
+  The dishwasher's hot port is at the machine's centre, 19.3" from its stub (its hose connects
+  it). `APPL-WASHER` states no drain port: draw its standpipe.
+- [ ] No water side or ports: `FX-TUB-60` (no maker valve height), `FX-LAUNDRY-SINK-24` and
+  `FX-LAV-COMPACT` (no drain port either); `APPL-WASHER-DRYER-STACKED` states hot and cold at
+  one point.
+- [ ] `--grow` refuses the starter's washer cold (hangs in the room) and tub hot (rail blocking
+  in W-131).
 - [ ] Repair by nudging: offer the smallest set of leg moves that clears every finding on one run, keeping
   its shape, where one move (`checks/mep/run_moves`) is not enough.
 - [ ] Follow the fixture: moving one drags its drain, supply and vent ends (`edit/macros_followers.py`
