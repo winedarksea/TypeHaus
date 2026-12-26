@@ -19,7 +19,8 @@ _KINDS = {"opening": "a door or window opening", "clear_zone": "space kept clear
           "rail": "a floor member", "flange": "an I-joist flange",
           "exterior": "an exterior insulated wall", "outside": "outside the house",
           "stair": "a stair", "beam": "a beam", "can": "a recessed light",
-          "run": "an existing run", "avoid": "your own --avoid"}
+          "air": "a finished room's open air", "run": "an existing run",
+          "avoid": "your own --avoid"}
 _MOST = 4
 
 

@@ -44,21 +44,27 @@ def drawn_line(model: Any, ends: Endpoints, target: str) -> list[Point3]:
 
 
 def seeds(ends: Endpoints, line: Sequence[Point3], terminals: Sequence[Any]
-          ) -> tuple[WayPoint, ...]:
-    """The line's interior vertices as lattice lines. A coordinate beside a terminal's is that
-    terminal's: a second line there would merge with it and move it."""
+          ) -> tuple[tuple[WayPoint, ...], tuple[WayPoint, ...]]:
+    """``(ends.pins, the line's interior vertices)`` as lattice lines. A coordinate beside a
+    terminal's is that terminal's: a second line there would merge with it and move it."""
     fixed: tuple[list[float], ...] = tuple(
-        [t[k] for t in terminals if len(t) > k] for k in range(3))
+        [*(t[k] for t in terminals if len(t) > k),
+         *(v for w in ends.via if (v := (w.x, w.y, w.z)[k]) is not None)] for k in range(3))
 
-    def at(value: float, k: int) -> float:
+    def at(value: float | None, k: int) -> float | None:
+        if value is None:
+            return None
         near = min(fixed[k], key=lambda v: abs(v - value), default=value)
         if abs(near - value) <= _AT_M:
             return near
         fixed[k].append(value)
         return value
 
-    return tuple(WayPoint(at(p[0], 0), at(p[1], 1), None if ends.falls else at(p[2], 2))
-                 for p in line[1:-1])
+    def way(p: Sequence[float | None]) -> WayPoint:
+        return WayPoint(at(p[0], 0), at(p[1], 1), at(p[2], 2))  # type: ignore[arg-type]
+
+    pins = tuple(way((w.x, w.y, w.z)) for w in ends.pins)
+    return pins, tuple(way((*p[:2], None if ends.falls else p[2])) for p in line[1:-1])
 
 
 class _Lane:
@@ -156,6 +162,11 @@ def note(made_in: float, drawn_in: float | None, is_drawn: bool, reason: str) ->
 def off_limits(space: Any, line: Sequence[Point3]) -> str:
     """What on the drawn line this search's rules refuse, or "": the first in line order. The
     end legs' own step is pardoned, as the lattice pardons it."""
+    from typehaus.routing.drive.route_open_air import AIR, rooms_met
+
+    if rooms := rooms_met(space, line):
+        return f"it hangs in the open air of {', '.join(rooms)}"
+    air = frozenset(p.tag for p in space.hard if p.kind == AIR)
     legs = [(a, b) for a, b in zip(line, line[1:], strict=False) if math.dist(a, b) > _AT_M]
     for i, (a, b) in enumerate(legs):
         gap = [abs(q - p) for p, q in zip(a, b, strict=True)]
@@ -167,7 +178,7 @@ def off_limits(space: Any, line: Sequence[Point3]) -> str:
             ends_here = (i == 0 and n == 0) or (i == len(legs) - 1 and n == pieces - 1)
             if ends_here:
                 continue
-            tag = space.edge_blocked(p[:2], q[:2], p[2], q[2])
+            tag = space.edge_blocked(p[:2], q[:2], p[2], q[2], ignore=air)
             if tag is not None:
                 return f"{tag} stands in it, or nearer than the room this search keeps clear"
             if (sum(g > _AT_M for g in gap) == 1 and space.members is not None

@@ -30,7 +30,7 @@ from typehaus.routing.waypoints import WayPoint
 #: Two coordinates closer than this are one line. A sixteenth of an inch: finer than any
 #: dimension this engine authors and coarser than any float noise it produces.
 _LINE_TOL_M = GRID_M
-_NO_TURN = ("flange", "outside", "exterior", "can")  # nominate no lines; a can is tested exactly
+_NO_TURN = ("flange", "outside", "exterior", "can", "air")  # nominate no lines; a can is exact
 
 
 @dataclass(frozen=True)

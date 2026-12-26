@@ -92,7 +92,8 @@ def one_proposal(model: ResolvedModel, ends: Endpoints, found: Any, target: str,
 
     routing, floor_ref, soffit_ref = (None, None, None)
     if ends.kind == "duct":
-        routing, floor_ref, soffit_ref = concealment(model, found.corridor_tags)
+        routing, floor_ref, soffit_ref = concealment(
+            model, found.corridor_tags, points, ends.depth_m or ends.diameter_m)
         note = bay_note(model, found.corridor_tags, ends.radius_m)
         if note:
             notes.append(note)

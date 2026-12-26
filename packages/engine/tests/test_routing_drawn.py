@@ -64,3 +64,32 @@ def test_a_vent_leaves_the_drain_it_stands_on_and_not_a_pipe_it_touches(build) -
     assert _go(build(stack, vent, across(PipeSystem.DRAIN)), "PR-VENT")[0]
     made, problems, _n, _r = _go(build(stack, vent, across(PipeSystem.GAS)), "PR-VENT")
     assert any("a terminal stands inside PR-FOOT" in p for p in problems)
+
+
+def test_a_trunk_still_passes_where_its_branch_joins(build) -> None:
+    trunk = _duct("DU-T", [(0, 0), (0, 6), (20, 6), (20, 0)], (-1, -1, -1, -1))
+    branch = _duct("DU-B", [(10, 6), (10, 12)], (-1, -1))
+    assert (0.0, 6.0) not in {p[:2] for p in _feet(_one(_go(build(trunk), "DU-T")))}
+    points = _feet(_one(_go(build(trunk, branch), "DU-T")))
+    assert any(a[1] == b[1] == 6.0 and min(a[0], b[0]) <= 10 <= max(a[0], b[0])
+               for a, b in zip(points, points[1:], strict=False)), points
+
+
+def test_a_duct_with_no_lane_in_cover_is_refused_for_that(build, monkeypatch) -> None:
+    from shapely.geometry import box
+
+    from typehaus.resolve import riser_cover
+
+    def rooms(_model, _bbox=None, *_a, **_k):
+        cover = riser_cover.RiserCover()
+        cover.zones.append(riser_cover._Zone(
+            box(5 * FT, -99, 15 * FT, 99), 0.0, 99.0, "RM-DEN"))
+        return cover
+
+    house = build(_duct("DU-R", [(0, 0), (20, 0)], (-1, -1)))
+    assert _go(house, "DU-R")[0]
+    monkeypatch.setattr(riser_cover, "riser_cover", rooms)
+    made, _problems, _notices, (refused,) = _go(house, "DU-R")
+    assert not made
+    assert "no lane in cover" in refused.render() and "itself stands in the open in RM-DEN" in (
+        refused.render())

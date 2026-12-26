@@ -85,8 +85,9 @@ def _blocks(space: Any, prism: Any) -> bool:
 
 
 def strict_block(space: Any, x: float, y: float, z: float) -> bool:
-    """Whether a door swing/buck or a duct covers ``(x, y, z)``: not pardoned off its own level."""
-    return any(_blocks(space, p) for p in _covering(space, x, y, z))
+    """Whether a door swing/buck, a duct or a room's open air covers ``(x, y, z)``: not
+    pardoned off its own level."""
+    return any(p.kind == "air" or _blocks(space, p) for p in _covering(space, x, y, z))
 
 
 def _walls(space: Any, x: float, y: float) -> list[Any]:
