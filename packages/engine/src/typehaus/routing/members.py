@@ -273,11 +273,17 @@ class Penetrations:
                 legal = half - r - _EDGE_M
                 spans = ([(centre - half - r, centre - legal), (centre + legal, centre + half + r)]
                          if legal > 0 else [(centre - half - r, centre + half + r)])
+                # A bearing wall's skin runs on past its top plate to the deck; its studs do not.
+                top = min(wall.z1, max([s[3] for s in wall.studs]
+                                       + [z1 for _z0, z1, _p, _w in wall.plates]))
                 for lo, hi in spans:
-                    out.append(HardPrism(tag=wall.tag, kind="member",
-                                         footprint=_strip(wall, lo, hi, box),
-                                         z0_m=wall.z0, z1_m=wall.z1,
+                    strip = _strip(wall, lo, hi, box)
+                    out.append(HardPrism(tag=wall.tag, kind="member", footprint=strip,
+                                         z0_m=wall.z0, z1_m=top,
                                          applies=frozenset({wall.axis, "z"})))
+                    if top < wall.z1 - 1e-6:  # a line to turn on, in nobody's way
+                        out.append(HardPrism(tag=wall.tag, kind="member", footprint=strip,
+                                             z0_m=top, z1_m=wall.z1, applies=frozenset()))
                 for z0, z1, _profile, _width in wall.plates:
                     # A riser cuts a plate (priced); a level lane through one severs it.
                     out.append(HardPrism(tag=wall.tag, kind="member",

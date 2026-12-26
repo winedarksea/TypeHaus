@@ -52,6 +52,18 @@ def test_a_two_inch_drain_cannot_bore_a_bearing_two_by_four() -> None:
     assert cuts.cuts(_p(8, 1.75, 48), _p(56, 1.75, 48), "x") is None
 
 
+def test_a_falling_run_over_a_bearing_walls_top_plate_is_clear_of_its_studs() -> None:
+    """Studs to 96", the wall's skin on to the deck at 108": a drain in that 12" of floor
+    depth meets no stud, and still has the wall's faces as lines to turn on."""
+    wall = _partition(bearing=True)
+    wall.z1 = 108 * M_PER_IN
+    prisms = _cuts(1.1875, walls=[wall]).wall_prisms()
+    stops = [p for p in prisms if p.applies]
+    assert stops and max(p.z1_m for p in stops) == pytest.approx(96 * M_PER_IN)
+    lines = [p for p in prisms if not p.applies]
+    assert lines and all(p.z1_m == pytest.approx(108 * M_PER_IN) for p in lines)
+
+
 def _floor() -> _Floor:
     floor = _Floor(tag="FS-ORACLE", across="y", kind="solid_sawn",
                    window=(2 * M_PER_IN, 7.25 * M_PER_IN))
