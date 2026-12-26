@@ -132,6 +132,12 @@ class RoutingSpace:
         plan radius."""
         return self.radius_m if self.z_radius_m is None else self.z_radius_m
 
+    def laid(self, prisms: Any) -> list[HardPrism]:
+        """Runs laid in this pass (``campaign.proposal_prisms``, grown by their clearance) as
+        this run's CENTRELINE meets them: its own reach more, less a sixteenth, because a
+        rack lane lies on that edge and an edge is blocked."""
+        return [p.grown(self.radius_m - GRID_M, self.z_r - GRID_M) for p in prisms]
+
     def admits(self, corridor: Corridor) -> bool:
         """Whether this run fits ``corridor`` — at its hub, when the corridor is a cavity."""
         if corridor.kind == "wall" and self.cavity_radius_m is not None:
@@ -204,7 +210,8 @@ class RoutingSpace:
         exact for a RISER, whose midpoint misses a thin prism anywhere else on its rise, nor
         for an OBLIQUE or round footprint, which a step can clip at a corner. Those two are
         tested against the segment itself. ``ignore`` names what the step's own terminal
-        stands in — see ``graph.build_graph`` — and nothing else is pardoned.
+        stands in — see ``graph.build_graph`` — and nothing else is pardoned, nor any
+        prism's ``core``.
         """
         from shapely.geometry import LineString, Point
 
@@ -221,6 +228,12 @@ class RoutingSpace:
         for index in self._index("hard").query(probe):
             prism = self.hard[int(index)]
             if prism.tag in ignore:
+                if (core := prism.core) is None:
+                    continue
+                if (core.z0_m < high and core.z1_m > low if riser
+                        else core.z0_m <= (za + zb) / 2.0 <= core.z1_m) and \
+                        core.footprint.intersects(probe):
+                    return prism.tag
                 continue
             if riser:
                 # Open on both ends: a riser standing ON a prism's top is not inside it.

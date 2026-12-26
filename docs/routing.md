@@ -128,18 +128,22 @@ What comes back, for you to paste, move or leave:
 - The edits your own elements need: each register's `duct_ref`, and `serves` on each water trunk (a
   drain's load is read from where its branches tie in, so a drain needs none).
 - By name, everything not laid: refused with the reason, or what is missing. A water point needs a
-  `ServicePort` on the fixture's type; a register needs `design_cfm`; a washer's standpipe and a
-  dishwasher's hose have no drain point; two separate supply ducts need `duct_ref` to choose between.
-- `--evaluate` grades the whole grown network with your runs as they stand. Stops, wrap, cleanouts on
-  your own lines and the machines' connections stay yours, and show as findings.
+  `ServicePort` on the fixture's type; a register needs `design_cfm`, and a `duct_ref` naming a drawn
+  duct of its air system (it is never guessed); a washer's standpipe and a dishwasher's hose have no
+  drain point.
+- A branch is offered only when it passes the checks on where it runs, what it cuts and what it
+  carries; one that fails is refused as "does not stand", with the fault. `--evaluate` grades the whole
+  network with your runs as they stand. Stops, wrap, cleanouts on your own lines and the machines'
+  connections stay yours, and show as findings.
 
 A grown duct never crosses the open air of a finished room. So for a register in an upper wall, draw
-its stack too: a `DuctRun` at one plan point in the cavity, two heights, the lower one level with the
-trunk, named in the register's `duct_ref`. `--grow` then joins the stack to the trunk. A register in a
-wall takes a duct the size of its own neck, whose air nothing has checked; elsewhere the duct is
-sized from its `design_cfm`.
+its stack too: a `DuctRun` at one plan point in the cavity, two heights, the lower one about level with
+the trunk, named in the register's `duct_ref`. `--grow <trunk> --grow <stack>` joins the two; name every
+run of the trunk. A register in a wall takes a duct the size of its own neck, whose air nothing has
+checked; elsewhere the duct is sized from its `design_cfm`.
 
-A drain arm that lays without a vent is still offered, and says so: draw that vent.
+A drain arm with no vent is still offered, and says so: draw that vent. A vent that reaches no
+`VentRun` is not offered.
 
 ## Steering a route by hand
 
@@ -211,6 +215,7 @@ exterior wall. Every rule has a hand-worked note (`routing/oracle.py`).
 | A branch tees only onto a run that can carry its WSFU, up the whole host chain | `cli/route_supply_group` | `mep_supply_trunk_basis.md` §2 |
 | A pipe riser stands in wall cover or a soffit, never a finished flat-ceiling room's open air, except at the route's own ends, or inside a served fixture's body holding one and under its top (the check's `fixture_trim`), in the room they stand in, or behind floor-standing casework a countertop sits on, under its top (`casework_cover`, #94a); a supply branch with no such lane is laid last with cover off and noted | `resolve/riser_cover`, `routing/members.cuts` | `mep.run_in_finished_volume`, `mep_supply_trunk_basis.md` §5a |
 | A fixture end inside a door swing or a duct moves to the nearest legal point on its own wall, or (its riser column crossing one) is refused with a typed `TerminalBlock`; a swing or duct is pardoned at the terminal's own level only | `routing/terminal_block`, `graph.build_graph` | — |
+| A clear zone is a hard obstacle to every run its `except_tags` do not name, the reading `integrity.clear_zone_intrusion` grades. Into a `required` one no pardon reaches: an end standing in it is refused by the zone's name, an owner's choice that neither `--lift` nor `--counterfactual` moves. A `recommended` one is an obstacle a run may still end in | `resolve/clear_zones`, `obstacles.HardPrism.core`, `terminal_block.kept_clear` | — |
 | `--lift` keeps a supply's tees: only branches derived to tee on it count, their legs are held as authored, and a lifted branch tees onto its feeder's re-laid line | `cli/route_tree_lift`, `routing/drive/route_supply_roots` | `mep_tree_ripup_basis.md` §3 L6-L9 |
 | A buried outdoor run is left as authored | `cli/cmd_route_supply_tree` | `mep_supply_trunk_basis.md` §3 |
 | Tree rip-up: most recent branch first, at most two trials per refused terminal, exact rollback of a failed trial | `routing/tree_ripup` | `mep_tree_ripup_basis.md` §1 |

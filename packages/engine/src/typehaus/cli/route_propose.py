@@ -29,7 +29,6 @@ from typehaus.routing.drive.route_open_air import AIR, close_rooms, refusal_caus
 from typehaus.routing.drive.route_ports import terminal_refusal
 from typehaus.routing.drive.route_proposal import one_proposal as _one_proposal
 from typehaus.routing.drive.route_roots import hold_upstream, reroot_supply
-from typehaus.routing.grid import GRID_M
 from typehaus.routing.risers import open_own_holes, stack_half_m
 
 if TYPE_CHECKING:  # pragma: no cover - typing only
@@ -245,11 +244,7 @@ def _propose(model: ResolvedModel, targets: list[str], *, mode: str,
                             spacing_m=space.cost.rack_spacing_in * 0.0254))
                         space._corridor_index = None
                     if extra_prisms:
-                        # Grown by the clearance the campaign chose; what is left is this
-                        # run's own reach, because the search tests a centreline. A sixteenth
-                        # less: a rack lane lies on that edge, and an edge is blocked.
-                        space.hard.extend(p.grown(space.radius_m - GRID_M, space.z_r - GRID_M)
-                                          for p in extra_prisms)
+                        space.hard.extend(space.laid(extra_prisms))
                         space._hard_index = None
                     if ends.falls:
                         from typehaus.routing.gravity_band import prepare_falling

@@ -15,6 +15,8 @@ if TYPE_CHECKING:
     from typehaus.resolve.model import ResolvedModel
 
 FLOOR_PLANE_TOLERANCE_M = 1e-6
+#: Standing against a zone is not standing in it.
+CONTACT_TOLERANCE_M = 1e-9
 
 
 @dataclass(frozen=True)
@@ -28,6 +30,19 @@ class ResolvedClearZone:
     purpose: str
     policy: Literal["required", "recommended"]
     except_tags: tuple[str, ...] = ()
+
+    def admits(self, tag: str) -> bool:
+        """Whether the element ``tag`` may stand here: ``integrity.clear_zone_intrusion`` and
+        the router's obstacles both ask this."""
+        return tag in self.except_tags
+
+    @property
+    def required(self) -> bool:
+        """An intrusion FAILs; into a recommended zone it is only advised against."""
+        return self.policy == "required"
+
+    def shares_height(self, z0_m: float, z1_m: float) -> bool:
+        return min(self.z1_m, z1_m) - max(self.z0_m, z0_m) > CONTACT_TOLERANCE_M
 
 
 def resolve_clear_zones(model: ResolvedModel) -> list[Finding]:
