@@ -174,9 +174,11 @@ def _diagonals_clear(model: Any, space: Any, points: list) -> bool:
 
 
 def _on_the_root(ends: Endpoints) -> bool:
-    """Whether the origin stands on the line it ties to, height included."""
+    """Whether the origin is already joined to the line it ties to: within a fitting of it."""
     from typehaus.planmath import nearest_on_segment
+    from typehaus.resolve.mep_envelopes import joint_tolerance_m
 
-    return any(nearest_on_segment(ends.origin, a, b)[0] <= 0.05
+    near = joint_tolerance_m() * 2.0 ** 0.5
+    return any(nearest_on_segment(ends.origin, a, b)[0] <= near
                for path in ends.root_paths for a, b in zip(path, path[1:], strict=False)
                if len(a) > 2 and len(b) > 2)
