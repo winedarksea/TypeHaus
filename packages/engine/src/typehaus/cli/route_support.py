@@ -213,8 +213,7 @@ def _pipe_run_endpoints(model: ResolvedModel, run: Any,
             serves=run.serves, storey=run.storey, system=run.system, falls=False,
             touch=frozenset({run.tag, *chain, *children}), root_paths=paths,
             tie_is_the_goal=True, after_paste=after,
-            echo=_run_metadata(model, run.tag, ("material", "finish", "insulation",
-                                                "sanitary", "freeze_protection")))
+            echo=_run_metadata(model, run.tag))
     if run.system == "sump_discharge":
         # A pumped line is pressure: no grade; the pit outlet is fixed and the wye lands
         # on the receiver's riser at the authored elevation (``sump_endpoints``).
@@ -240,8 +239,7 @@ def _pipe_run_endpoints(model: ResolvedModel, run: Any,
             serves=run.serves, storey=run.storey, system=run.system, falls=False,
             touch=frozenset({run.tag}),
             advice=(f"{run.tag}: roots on {riser}, the receiver's derived riser", note),
-            echo=_run_metadata(model, run.tag, ("material", "finish", "insulation",
-                                                "sanitary", "freeze_protection")))
+            echo=_run_metadata(model, run.tag))
     if run.system == "refrigerant":
         return _lineset_endpoints(model, run)
     found = _discharge(model, run, problems if falls else [])
@@ -269,8 +267,7 @@ def _pipe_run_endpoints(model: ResolvedModel, run: Any,
         falls=falls, touch=frozenset({run.tag, *chain}),
         root_paths=() if falls else tuple(p for p in paths if p),
         advice=(_slope_basis(run),) if falls and getattr(run, "sanitary", True) is False else (),
-        echo=_run_metadata(model, run.tag, ("material", "finish", "insulation",
-                                            "sanitary", "freeze_protection")))
+        echo=_run_metadata(model, run.tag))
 
 
 def _lineset_endpoints(model: ResolvedModel, run: Any) -> Endpoints:
@@ -293,8 +290,7 @@ def _lineset_endpoints(model: ResolvedModel, run: Any) -> Endpoints:
         touch=frozenset({run.tag}),
         advice=(f"{run.tag}: roots on {head}'s port pair" if len(pair) == 2
                 else f"{run.tag}: {head} declares no port pair; roots on the authored end",),
-        echo=_run_metadata(model, run.tag, ("material", "insulation", "liquid_diameter",
-                                            "outdoor_port")))
+        echo=_run_metadata(model, run.tag))
 
 
 def _slope_basis(run: Any) -> str:

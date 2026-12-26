@@ -7,6 +7,7 @@ from typing import TYPE_CHECKING, Any
 
 from typehaus.routing.drive.endpoints import Endpoints
 from typehaus.routing.drive.route_fall import _fall
+from typehaus.routing.drive.route_metadata import placed
 from typehaus.routing.drive.route_ports import attach_priced
 
 if TYPE_CHECKING:  # pragma: no cover - typing only
@@ -142,6 +143,7 @@ def one_proposal(model: ResolvedModel, ends: Endpoints, found: Any, target: str,
         floor_ref=floor_ref, soffit_ref=soffit_ref, echo=dict(ends.echo),
         after=after, wet_vent=wet_vent, duct_standard=_duct_standard(model, ends)).snapped()
     # After snapping: the indices must be the pasted run's own.
+    proposal = placed(model, target, proposal)
     return proposal.with_pull_points(ends.pull_boxes) if ends.kind == "conduit" else proposal
 
 

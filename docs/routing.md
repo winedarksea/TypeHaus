@@ -175,6 +175,9 @@ One run re-routed alone is compared with the line it has. A campaign's runs are 
 - A pipe passes where branches end on it too (`route_pipe_ties.py`). A point it cannot pass is dropped
   and the proposal's AFTER PASTING line names each branch no longer on it. A long trunk with many
   branches is searched without them, which a notice says.
+- What the run states goes with it, read off the model's fields (`route_metadata.py`). What it says of
+  places on its line (dampers, drain taps, adjustable elbows, walls) is found again on the new line, or
+  the AFTER PASTING line names it.
 - A duct stays out of a finished room's open air, as `mep.run_in_finished_volume` reads it: walls,
   floors, soffits, mechanical and `exposed_services` rooms are open (`route_open_air.py`). With no lane in
   cover it is refused for that. A sloped-ceiling room is not judged.
