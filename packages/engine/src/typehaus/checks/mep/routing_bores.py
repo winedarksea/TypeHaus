@@ -257,7 +257,7 @@ def run_through_plate(ctx: CheckContext) -> list[Finding]:
             out.append(_fail(
                 _PLATE, f"{where}: {cut.member_key} — {verdict.basis}", (tag, wall.tag),
                 fix=(f"{verdict.remedy}: PlateTie(uid=\"\", tag=\"PTIE-{wall.tag}\", "
-                     f"wall=\"{wall.tag}\", product=\"Simpson PSPN58\") — or take the run "
+                     f"wall=\"{wall.tag}\", product=\"Simpson PSPN516Z\") — or take the run "
                      "to a bay where the plate is not cut past half its width")))
         elif unsure:
             cut, verdict = unsure[0]
