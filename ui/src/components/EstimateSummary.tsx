@@ -50,6 +50,21 @@ function PerSf({ per, areas }: {
   );
 }
 
+/** Where the bid total probably lands. The range above adds every low, then every high. */
+function LikelyCard({ estimate }: { estimate: EngineEstimate }) {
+  const likely = estimate.likely?.bid;
+  if (!likely || likely.high <= likely.low) return null;
+  return (
+    <div className="estimate-total-card">
+      <span className="muted">Likely bid total (p25 to p90)</span>
+      <Money value={likely} className="estimate-total-figure" />
+      <span className="muted">
+        middle {formatRange({ low: likely.mid, high: likely.mid })}
+      </span>
+    </div>
+  );
+}
+
 /** Construction total, furnishings beside it, grand total, each with its own $/sf. */
 export function TotalsBlock({ estimate }: { estimate: EngineEstimate }) {
   const perSf = estimate.per_sf;
@@ -76,6 +91,7 @@ export function TotalsBlock({ estimate }: { estimate: EngineEstimate }) {
             <PerSf per={perSf?.bid_total} areas={areas} />
           </div>
         )}
+        <LikelyCard estimate={estimate} />
         {excluded && excluded.high > 0 && (
           <div className="estimate-total-card">
             <span className="muted">+ furnishings (beside the total)</span>
@@ -195,6 +211,12 @@ export function SummaryStrip({ estimate }: { estimate: EngineEstimate }) {
           <span className="muted">{estimate.bid ? "Bid total" : "Construction total"}</span>
           <Money value={estimate.bid?.total ?? estimate.total} className="estimate-total-figure" />
         </div>
+        {estimate.likely && estimate.likely.bid.high > estimate.likely.bid.low && (
+          <div className="estimate-strip-item">
+            <span className="muted">Likely (p25 to p90)</span>
+            <Money value={estimate.likely.bid} />
+          </div>
+        )}
         {perSf && (
           <div className="estimate-strip-item">
             <span className="muted">Per gross sf</span>

@@ -110,6 +110,19 @@ def test_halves_in_different_units_and_dropped_labour_are_errors(tmp_path) -> No
     assert load_prices(house).framing["2x4:kdat"].low == 2
 
 
+def test_a_shops_labour_is_a_guess_and_any_source_beats_any_guess(tmp_path) -> None:
+    house = _house(
+        tmp_path,
+        house_a=_sheet("retail", "2026-06-01", '"2x6" = { material = 1, labour = 5 }\n'
+                       '"2x8" = { material = 1, labour = 5, labour_kind = "quote" }'),
+        shared_b=_sheet("guide", "2026-01-01", '"2x6" = { material = 2, labour = 4 }\n'
+                        '"2x8" = { material = 2, labour = 4 }'))
+    framing = load_prices(house).framing
+    # the house's shelf price stands, and its guessed labour gives way to a shared source
+    assert (framing["2x6"].material.low, framing["2x6"].labour.low) == (1, 4)
+    assert framing["2x8"].labour.low == 5
+
+
 def test_buys_divides_the_price_as_sold(tmp_path) -> None:
     head = '[sheet]\nkind = "retail"\ndate = 2026-01-01\n[hardware]\n'
     house = _house(tmp_path, house_a=head + 'SCREW = { material = 50, buys = "250 ea" }\n')
@@ -187,8 +200,7 @@ def test_the_public_bundle_leaves_every_price_file_out(tmp_path) -> None:
 
 
 def test_starter_is_priced_from_the_shared_sheets_alone(tmp_path, starter_dir) -> None:
-    """The sheets carry over: Starter ships unpriced, and three lines of policy price it."""
-    assert not (starter_dir / "prices.toml").exists()
+    """The sheets carry over: three lines of policy price a house with none of its own."""
     model, _ = resolve(load_plan(starter_dir).plan)
     house = tmp_path / "houses" / "h"
     house.mkdir(parents=True)

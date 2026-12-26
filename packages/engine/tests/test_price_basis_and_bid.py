@@ -548,3 +548,20 @@ def test_nothing_changes_when_no_house_declares_tax_inclusiveness(tmp_path) -> N
     bid = estimate_costs(_BOM, prices)["bid"]
     assert bid["material_tax_already_paid"] == {"low": 0.0, "high": 0.0}
     assert bid["taxable_material"] == {"low": 100.0, "high": 100.0}
+
+
+def test_the_likely_range_moves_one_trade_together_and_two_only_partly() -> None:
+    from typehaus.pricing.likely_range import likely_range
+
+    def likely(*trades: str) -> dict[str, float]:
+        rows = [{"cost": {"low": 100.0, "high": 200.0}, "trade": trade} for trade in trades]
+        whole = {"low": 100.0 * len(rows), "high": 200.0 * len(rows)}
+        return likely_range({"s": {"in_total": True, "rows": rows}}, whole, whole)["net"]
+
+    # One trade's rows add straight up; sigma is 100 / 1.9561 a row and two trades add as
+    # sqrt(2 + 2 x 0.3) = 1.612 sigmas, not 2.
+    same, apart = likely("framing", "framing"), likely("framing", "roofing")
+    assert (same["low"], same["high"]) == (pytest.approx(200.0), pytest.approx(400.0))
+    assert apart["mid"] == pytest.approx(same["mid"]) == pytest.approx(268.96, abs=0.02)
+    assert apart["low"] == pytest.approx(268.96 - 0.6745 * 1.6125 * 51.122, abs=0.05)
+    assert apart["high"] == pytest.approx(268.96 + 1.2816 * 1.6125 * 51.122, abs=0.05)

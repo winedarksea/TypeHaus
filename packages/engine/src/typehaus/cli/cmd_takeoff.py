@@ -16,6 +16,7 @@ from typehaus.cli.takeoff_report import (
     _print_bid_ladder,
     _print_driver_overlaps,
     _print_floor_areas,
+    _print_likely,
     _print_per_sf,
     _print_provenance,
     _print_run_schedule,
@@ -392,6 +393,7 @@ def _takeoff(house: Path | None, as_json: bool, summary: bool, csv: Path | None,
         _print_basis(estimate)
         _print_provenance(estimate, console)
         _print_bid_ladder(estimate)
+        _print_likely(estimate)
         _print_per_sf(estimate)
         if estimate.get("excluded_sections"):
             console.print(f"  {'+'.join(estimate['excluded_sections'])}: "

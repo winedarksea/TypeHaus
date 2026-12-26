@@ -10,7 +10,8 @@ from whatever keys happen to be present, so adding a field to the estimate paylo
 silently widen a file that somebody's import mapping is pinned to.
 
 The price's own date, seller, kind and place come last (blank for a house with no price
-sheets). A house with no prices at all gets every row with its money blank
+sheets). A row no price reached is listed with its money blank and ``price_kind``
+``unpriced``. A house with no prices at all gets every row with its money blank
 (:func:`without_money`). Actual-vs-estimated rides in ``actual_cost`` and ``paid``, read from
 ``costs.toml`` through the same ``(section, key)`` join everything else uses, qualified by
 trade where two trades bill one key — which is what lets the file round-trip: export, edit
@@ -38,6 +39,8 @@ _SOURCE_COLUMNS = {"price_date": "date", "price_seller": "seller", "price_kind":
                    "price_place": "place"}
 
 
+#: ``price_kind`` of a row the house's sheets do not price.
+UNPRICED = "unpriced"
 #: Columns summed when two estimate rows share one ``(section, key, trade)``.
 _ADDITIVE = ("quantity", "order_quantity", "total_low", "total_high",
              "material_low", "material_high", "labour_low", "labour_high")
@@ -126,7 +129,32 @@ def estimate_rows(estimate: dict[str, Any],
     for slot, row in merged.items():
         names = descriptions.get(slot, [])
         row["description"] = "; ".join(names[:4]) + (" …" if len(names) > 4 else "")
-    return [merged[slot] for slot in sorted(merged)]
+    out = [(slot, row) for slot, row in merged.items()]
+    out += [((row["section"], str(row["key"]), row["trade"] or "", row["unit"]), row)
+            for row in _unpriced(estimate, entries)]
+    return [row for _slot, row in sorted(out, key=lambda pair: pair[0])]
+
+
+def _unpriced(estimate: dict[str, Any], entries: Any) -> list[dict[str, Any]]:
+    """The quantities no price reached, money blank: a half-priced bill must not read short."""
+    from typehaus.takeoff.cost_codes import SECTION_CODES, cost_code
+    from typehaus.takeoff.solid_sections import SOLID_SECTIONS
+
+    out = []
+    for row in estimate.get("unpriced", []):
+        section, key = row["section"], str(row["key"])
+        coded = section in SECTION_CODES or section in SOLID_SECTIONS
+        code = cost_code(section, key).as_dict() if coded else {}
+        entry = entries.get(section, {}).get(key)
+        out.append({
+            **dict.fromkeys(ESTIMATE_COLUMNS), **{name: code.get(name) for name in (
+                "nahb_code", "csi_code", "trade")},
+            "section": section, "key": key, "description": key,
+            "quantity": row["quantity"], "unit": row["unit"], "waste_pct": 0.0,
+            "order_quantity": row["quantity"], "price_kind": UNPRICED,
+            "actual_cost": getattr(entry, "actual_cost", None),
+            "paid": getattr(entry, "paid", False)})
+    return out
 
 
 def without_money(rows: list[dict[str, Any]]) -> list[dict[str, Any]]:

@@ -195,6 +195,15 @@ def _print_provenance(estimate: dict, console: Console) -> None:
                       f"{escape(', '.join(row['files']))} (the last is used)[/yellow]")
 
 
+def _print_likely(estimate: dict) -> None:
+    """Where the total probably lands: the plain low and high need every row to go one way."""
+    likely = estimate["likely"]["bid"]
+    if likely["high"] > likely["low"]:
+        console.print(f"  [bold]likely total[/bold] ${likely['low']:,.0f} – "
+                      f"${likely['high']:,.0f}, middle ${likely['mid']:,.0f}  "
+                      "[dim](p25 to p90; the total above adds every low, then every high)[/dim]")
+
+
 def _print_bid_ladder(estimate: dict) -> None:
     """The five stages, each on its own line — never folded into a section subtotal."""
     stages = [row for row in estimate["bid"]["stages"]

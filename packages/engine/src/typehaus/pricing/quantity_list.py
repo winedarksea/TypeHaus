@@ -15,21 +15,18 @@ from typehaus.pricing.prices import (
     ALLOWANCES,
     ALTERNATE_UNITS,
     ESTIMATE_PLANS,
-    UNPRICED_VIEWS,
     _describe,
-    _unread_table_rows,
     candidate_keys,
     qualifier_fields,
     row_key,
 )
+from typehaus.pricing.unpriced import UNPRICED_VIEWS, unread_table_rows
 from typehaus.takeoff.labels import EMPTY_LABELS, LabelIndex
 from typehaus.takeoff.solid_sections import SOLID_SECTIONS, row_section, row_trade_material
 
 #: Read by a plan but listed elsewhere: [placeables] lists every row [furnishings] could, and an
 #: allowance comes out of a price file.
 _LISTED_ELSEWHERE = frozenset({"furnishings", ALLOWANCES})
-#: Read by no plan and no view, yet every piece is already in ``framing_by_size``.
-_VIEWS = frozenset(UNPRICED_VIEWS) | {"fabricated_members"}
 #: What a priced house pays by an allowance off a view: ``(table, key field, quantity field,
 #: unit, words, the flag a row must carry)``. No other table holds these quantities.
 _BY_ALLOWANCE = (
@@ -81,10 +78,10 @@ def _entries(bom: Mapping[str, Any], labels: LabelIndex) -> Iterator[tuple[str, 
                 yield table, row, {
                     "key": str(row[key_field]), "quantity": float(row.get(field) or 0.0),
                     "unit": unit, "description": f"{row.get('use') or row[key_field]}: {words}"}
-    read = {table for _, table, *_ in ESTIMATE_PLANS} | _VIEWS
+    read = {table for _, table, *_ in ESTIMATE_PLANS} | set(UNPRICED_VIEWS)
     for table, rows in bom.items():
         if table not in read and isinstance(rows, list):
-            for row in _unread_table_rows(table, rows):
+            for row in unread_table_rows(table, rows):
                 yield table, row, {**row, "description": row["key"]}
 
 
