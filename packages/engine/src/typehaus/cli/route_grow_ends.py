@@ -170,9 +170,21 @@ def supply_ends(work: ResolvedModel, want: Want, log: MissLog) -> Tries:
                                   for p, z in zip(r.path, r.z_m, strict=True)))
     root = min((p for line in paths for p in line), key=lambda p: math.dist(p, want.point))
     echo = {"material": trunk.material} if trunk.material else {}
-    yield "", Endpoints(
+    ends = Endpoints(
         origin=want.point, root=root, kind="pipe", system=want.system, storey=want.storey,
         radius_m=pipe_trade.radius_m(size, trunk.material, None), diameter_m=size,
         bend_radius_m=pipe_trade.bend_radius_m(size, want.system, trunk.material),
         serves=(want.element,), touch=want.seeds, root_paths=paths, tie_is_the_goal=True,
         echo=echo)
+    yield "", ends
+    if abs(root[2] - want.point[2]) > 1e-6:
+        yield "", _plumb_first(want, ends, root[2])
+
+
+def _plumb_first(want: Want, ends: Endpoints, z_m: float) -> Endpoints:
+    """``ends`` leaving its point plumb to ``z_m``, out of the floor it stands on."""
+    from typehaus.routing.drive.route_ports import PortLead
+
+    tip = (*want.point[:2], z_m)
+    return replace(ends, origin=tip, origin_lead=PortLead(
+        want.tag, want.point, tip, "+z" if z_m > want.point[2] else "-z"))

@@ -5,6 +5,7 @@ the inside of the stack it ties to. ``--evaluate`` still grades everything. docs
 
 from __future__ import annotations
 
+import math
 from collections.abc import Iterable
 from dataclasses import dataclass, replace
 from types import SimpleNamespace
@@ -69,6 +70,12 @@ _ALONE = ("mep.duct_direction_hint", "mep.run_in_finished_volume", "mep.riser_th
 _TOGETHER = ("mep.run_interference", "mep.drain_tie_in", "mep.duct_joist_bay",
              "mep.takeoff_collar_fit", "mep.trap_arm_length")
 _SIZE = ("mep.pipe_sizing",)
+#: A longer level stretch than this in the floor's own thickness is no stub.
+_IN_FLOOR_M = 6.0 * 0.0254
+#: Over the floor: its finish, and the bottom plate of the walls on it.
+_PLATE_M = 1.5 * 0.0254
+#: A floor's sheet is found this near its storey's datum; touching it is not lying in it.
+_DECK_M, _GRAZE_M = 4.0 * 0.0254, 0.25 * 0.0254
 
 
 @dataclass(frozen=True)
@@ -106,7 +113,8 @@ class Grader:
                  if (not f.element_tags or own & set(f.element_tags))
                  and not (f.check_id == "mep.riser_through_deck" and self._only_wide(alone, f))]
         found += [f for f in self._fails(_SIZE, after) if not small & set(f.element_tags)]
-        return [f.message.split(". ")[0] for f in found]
+        return [*(f.message.split(". ")[0] for f in found),
+                *(said for r in runs if (said := in_the_floor(after, r)))]
 
     def _only_wide(self, alone: ResolvedModel, finding: Any) -> bool:
         return finding.element_tags[0] in {tag for tag, _deck in self.wide_holes(alone)}
@@ -122,6 +130,26 @@ class Grader:
                 for through in (list(field.through(tag, path, z)),)
                 if all(t.member(field.radius(tag)) is None for t in through)
                 for t in through if not t.in_cavity and 2 * field.radius(tag) >= field.limit_m]
+
+
+def in_the_floor(model: ResolvedModel, run: Any) -> str | None:
+    """Said of a pipe whose level legs lie in a floor's sheet or finish, or in the bottom
+    plate of the walls on it: no crew can put it there."""
+    if not hasattr(run, "serves") or not run.z_m:
+        return None
+    radius = run.diameter_m / 2.0
+    for storey in model.plan.storeys:
+        decks = [f for f in model.floors if f.deck_outline
+                 and abs(f.deck_z0_m - storey.elevation.meters) < _DECK_M]
+        low = min((f.deck_z0_m for f in decks), default=storey.elevation.meters) + _GRAZE_M
+        high = max((f.deck_z1_m for f in decks), default=storey.elevation.meters) + _PLATE_M
+        within = sum(math.dist(a, b) for a, b, za, zb in zip(
+            run.path, run.path[1:], run.z_m, run.z_m[1:], strict=False)
+            if low - radius < (za + zb) / 2.0 < high + radius and abs(za - zb) < math.dist(a, b))
+        if within > _IN_FLOOR_M:
+            return (f"{run.tag} lies in the thickness of the {storey.tag} floor and its walls' "
+                    f"bottom plates for {within / 0.3048:.1f} ft")
+    return None
 
 
 def vent_goes_nowhere(model: ResolvedModel, vent: Any) -> bool:
