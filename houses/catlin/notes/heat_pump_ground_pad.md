@@ -655,7 +655,7 @@ cable fits the crotch, whose largest circle is r = 1/(1/r1 + 1/r2 - 1/(r1+r2)) =
   - East at y 418.6 in the 406-420 bay, 2.3" over `PR-B-CW-TRUNK`. The bay north of it is
     closed at x 120: the joist end and `FO-M-STAIR`'s trimmer leave 2.4" for a 2.75" bundle.
   - Over `W-B-STR` in a 2x6 box, out of the stair well's west lining, then a 45 to y 422.6.
-    The lagging is 0.9" off the LVL pack, clamped to it, 6" above `PR-B-KITCH-DRAIN`, which is
+    The lagging is 0.9" off the LVL pack, clamped to it, 6" or more above `PR-B-KITCH-DRAIN`, which is
     already exposed on that strip (owner). About a foot shows, then it turns up and slants
     into `W-M-N2`'s 128-144 bay at about z 7, above the bottom plate, and rises to the head.
 

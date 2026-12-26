@@ -2034,7 +2034,7 @@ SLABS = [
 # concrete face (y=35'-4"), less the start (26'-0 3/8"), the 60" lower flight and half the
 # far 2x8, which stands flush on the pour and hangs from it (bearing.py). At ft(3) the
 # landings stopped 15 5/8" short (until 2026-09-24). CD-B-GARAGE, PR-B-CW-TRUNK and
-# PR-B-KITCH-DRAIN cross that strip 32"-36" over the upper landing; it is depth past the
+# PR-B-KITCH-DRAIN cross that strip 30 1/2"-36" over the upper landing; it is depth past the
 # required 36", which `code.R311_7_2_stair_headroom` grades as advisory only.
 STAIRS = [
     Stair(uid="CST701AAAA", tag="ST-B2M", floor_opening="FO-M-STAIR",

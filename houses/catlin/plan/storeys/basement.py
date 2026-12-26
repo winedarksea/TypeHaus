@@ -856,8 +856,8 @@ WALLS = [
     # the resolved layers; the concrete north and the Type X W-B-STR leaf close the box.
     #
     # W-B-ESS-W carries D-B-ESS (it swings INTO the closet, the wall's left normal) and
-    # PR-B-KITCH-DRAIN's 2" crossing at y=35'-0", 95"-97 1/2" AFF: no 3 1/2" stud takes a
-    # 2 3/8" bore (R602.6 caps it at 60%), so this one is a nonbearing 2x6. PA-B-ESS-SEAL-W/-E
+    # PR-B-KITCH-DRAIN's 2" crossing at y=34'-8", 89 1/2"-92" AFF, over the door header, where
+    # it bores no stud. A nonbearing 2x6 from the earlier crossing, which did. PA-B-ESS-SEAL-W/-E
     # firestop that drain where it passes both closet walls (mep_supply_devices.py).
     Wall(uid="CBW124AAAA", tag="W-B-ESS-W", start_node="N-B-ESS-N",
          end_node="N-B-ESS-SW", assembly="INT_2X6_BRG", top=ft(8),
@@ -1196,9 +1196,9 @@ ROOMS = [
          occupancy=Occupancy.LIVING, floor_finish="catlin-rubber-stall-mat",
          exposed_services="owner accepts exposed services in the basement: the gym's painted gypsum ceiling stays, and the condensate line crossing it below the board is part of how the room looks"),
     # ESS closet: MECHANICAL like the room it's carved from, so it is not habitable space
-    # (R327.3). The LID is two 5/8" Type X layers on 2x4 furring: furred down 3 1/2" so
-    # PR-B-KITCH-DRAIN (95"-97 1/2" AFF along y=35'-0") runs above the lid, outside the box,
-    # rather than as plastic pipe inside it. Face at 7'-8 13/16".
+    # (R327.3). The LID is two 5/8" Type X layers on 2x4 furring, face at 7'-8 13/16".
+    # The furring once kept PR-B-KITCH-DRAIN above the lid. Since 2026-12-25 that pipe passes
+    # under W-B-STR's plate and so hangs just below the lid, inside the box.
     Room(uid="CBR408AAAA", tag="RM-B-ESS", name="Battery closet", seed=pt(ft(8), ft(33, 6)),
          occupancy=Occupancy.MECHANICAL, floor_finish="sealed-concrete", unpainted=True,
          ceiling_lining=(

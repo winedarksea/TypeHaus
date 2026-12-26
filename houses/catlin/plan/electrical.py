@@ -1285,9 +1285,9 @@ CONDUIT_TRUNKS = [
     # leg crosses rather than against the ceiling: PR-B-CW-TRUNK's x=5'-0" leg at -1'-2.8"
     # (1 1/16" on centre) and CD-B-DATA-STUDY's x=2'-0" leg at -1'-0.5" (1 1/4"), which is
     # how two raceways rack together. y moved 35'-0" -> 35'-3" for the same reason:
-    # PR-B-KITCH-DRAIN owns y=35'-0" west of x=9'-8", and its crown is above this band.
+    # PR-B-KITCH-DRAIN then owned y=35'-0" west of x=9'-8" (y=34'-8" since 2026-12-25).
     # 35'-3" puts the conduit's face 3/8" off W-B-N2's inside face (35'-4"), strapped there.
-    # East of x=9'-8" the drain hugs that same face (2026-09-23), so the conduit dips to
+    # East of x=12'-5" the drain hugs that same face (2026-09-23), so the conduit dips to
     # -1'-3 5/8" at x=9'-6" and rises back to -1'-1 3/4" at x=16'-0", tracking 3/8" under
     # the drain's falling invert, and turns into its sleeve beneath it.
     ConduitRun(uid="CDT002AAAA", tag="CD-B-GARAGE", trade_size=inch(1.25),

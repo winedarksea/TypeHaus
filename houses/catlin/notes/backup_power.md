@@ -107,12 +107,15 @@ build is also the cheap one.
 | Lid | `RM-B-ESS.ceiling_lining` | two 5/8" Type X on 3 1/2" furring, face 7'-8 13/16" |
 
 No new tag: the library partitions with `layer_materials` (decision #72). `W-B-ESS-W` is a
-2x6 because `PR-B-KITCH-DRAIN` crosses it at y=35'-0", 95"-97 1/2" AFF, and a 2 3/8" bore
-is 68% of a 3 1/2" stud against R602.6's 60%; in a 2x6 it is 43%. The two steel assemblies
+2x6 because `PR-B-KITCH-DRAIN` used to bore a stud there, and a 2 3/8" bore is 68% of a
+3 1/2" stud against R602.6's 60%. Since 2026-12-25 the drain passes at y=34'-8", 89 1/2"-92"
+AFF, over the door header, and bores no stud; the 2x6 stays. The two steel assemblies
 left the house catalog; the library keeps them.
 
-**The lid is furred down** so the PVC kitchen drain runs above it, outside the box, rather
-than as plastic pipe inside it. `PA-B-ESS-SEAL-W` and `-E` firestop that drain where it
+**The PVC kitchen drain is inside the box** since 2026-12-25: it passes under `W-B-STR`'s top
+plate, so it hangs 1/16" to 1" below the lid's face for the closet's 3 1/2 ft, over the
+battery. The lid was furred down to keep it above, outside the box; the furring stays, now
+only as the lid's framing. `PA-B-ESS-SEAL-W` and `-E` firestop that drain where it
 passes `W-B-ESS-W` and `W-B-STR` (intumescent sealant, Hilti FS-ONE MAX or equal). The
 conduits that enter the closet — the battery's DC run through `W-B-ESS-W` and
 `CD-B-GARAGE`, which crosses the closet under the lid — get the same sealant at each wall;

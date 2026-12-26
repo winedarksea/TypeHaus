@@ -81,24 +81,25 @@ DRAINS = [
     # (233.5".."246.5") into bay 35'-36', mid-bay y=35'-3 1/4" (the one bay with no full block
     # on the x=18' line, only the 2x6 box this run frames), and it leaves over the x=18' plate.
     # 0.43"/ft in the field; 100.3" at the plate keeps its invert on the box's plate rail
-    # (99 1/16"). The west legs fall 0.5"/ft from there to the stair-well profile they always
-    # had; a 45 pair offsets it 2 1/4" south onto the pack face just west of the plate. No
+    # (99 1/16"). It falls 0.5"/ft from there along the stair well's north edge. No
     # cleanout in the field: 90 degrees of turn at most, CO-B-KITCH-HEAD and -TURN bracket it.
     #
     # ** WEST OF x=18' IT IS EXPOSED, AND THAT IS THE OWNER'S CALL. ** It hugs the stair well's
     # north edge, clamped along its face (below), where a stair is somewhere a pipe may show
-    # (`RM-B-STAIR.exposed_services`). It then bores W-B-STR and W-B-ESS-W (both framed: a
-    # hole on the day) and crosses RM-B-ESS. ** THAT IS A BATTERY CLOSET BEHIND A TYPE X
-    # MEMBRANE ** — the owner accepted the crossing on 2026-09-07, and both penetrations
-    # need a listed firestop to keep the membrane's rating. Nothing in this engine grades
-    # that; this comment is the record.
+    # (`RM-B-STAIR.exposed_services`). It then passes W-B-STR and W-B-ESS-W and crosses
+    # RM-B-ESS. ** THAT IS A BATTERY CLOSET BEHIND A TYPE X MEMBRANE ** — the owner accepted
+    # the crossing on 2026-09-07, when it ran above the lid. Both penetrations need a listed
+    # firestop to keep the membrane's rating. Nothing in this engine grades that; this
+    # comment is the record.
     #
-    # ** y=35'-0" WEST OF THE PLATE, NOT 35'-6". ** The north foundation walls W-B-N1..N4 are
-    # 12 3/16" on the y=36' axis, so their inner face is y=35'-5 7/8" and a 2" pipe at 35'-6"
-    # is INSIDE the pour.
+    # ** y=34'-8", UNDER BOTH WALLS' PLATES (2026-12-25). ** At 35'-0" it cut 1" into W-B-STR's
+    # top plate. Two 45s on the stair side (x 12'-5" to 11'-8") now drop it 5 1/2" and bring it
+    # 7 1/4" south, and it passes square through one stud bay of W-B-STR (studs at y 34'-0" and
+    # 35'-3 1/4") and over D-B-ESS's header in W-B-ESS-W, boring no stud or plate. In RM-B-ESS
+    # it hangs just BELOW the Type X lid, inside the box.
     # ** THE NW CORNER IS THE ERV RISER CHASE, SO THE KITCHEN COMES IN UNDER IT (2026-11-05). **
-    # West along the north wall at the ceiling to x=5'-6 1/2" (east of DU-ERV-EA's leg, west
-    # of W-B-ESS-W), south at the ceiling to y=33'-7", then straight down to 6'-3 5/8" and
+    # West under the ceiling to x=5'-6 1/2" (east of DU-ERV-EA's leg, west
+    # of W-B-ESS-W), south to y=33'-7", then straight down to 6'-3 5/8" and
     # west at 0.25"/ft — under DU-ERV-EA's north leg (1/4" clear; it dropped from 7'-2 1/2"
     # when EA's fall was reversed, 2026-11-21) and DU-ERV-OA, above the dry-fire lane's 6'-0"
     # and EQ-B-ESS-INV — and down at x=3'-2" through SP-B-SLAB-KITCH, 4" east
@@ -107,30 +108,29 @@ DRAINS = [
     # is 1.3" off the dry-fire lane and SM-B-RADON both. Seal the slab sleeve to the radon layer.
     # ** OVER THE STAIR WELL IT HUGS THE NORTH WALL, EXPOSED. ** At y=35'-3 1/4" it stands
     # 11/16" off the trimmer pack's face (35'-4 7/8", FO-M-STAIR's edge, on W-B-N2's sill) and
-    # 5/16" off truss 022's chord, the one lane that clears both, so it never leaves that line
-    # across the plate; it comes back to y=35'-0" at x=9'-8" past W-B-STR on one 45 pair.
-    # Clamped to the pack: `mep.run_over_void` counts it. West of x=9'-10 3/4" it hangs clear
-    # of FS-M-MECH's joists.
+    # 5/16" off truss 022's chord, the one lane that clears both, so it holds that line
+    # to x=12'-5", clamped to the pack: `mep.run_over_void` counts it. West of W-B-STR it hangs
+    # clear of FS-M-MECH's joists.
     PipeRun(uid="S0Y00EZNNG", tag="PR-B-KITCH-DRAIN", system=PipeSystem.DRAIN,
             path=(pt(inch(352), inch(416.99)), pt(inch(352), inch(416.99)),
                   pt(inch(349), inch(416.99)), pt(inch(243.13), inch(416.99)),
                   pt(inch(236.87), inch(423.25)),
                   pt(ft(18), inch(423.25)), pt(ft(17, 9.25), inch(423.25)),
-                  pt(inch(119.25), inch(423.25)), pt(ft(9, 8), ft(35)),
-                  pt(ft(6), ft(35)), pt(inch(66.5), ft(35)), pt(inch(66.5), inch(403)),
+                  pt(inch(149), inch(423.25)), pt(inch(140), inch(416)),
+                  pt(ft(6), inch(416)), pt(inch(66.5), inch(416)), pt(inch(66.5), inch(403)),
                   pt(inch(66.5), inch(403)), pt(inch(38), inch(403)),
                   pt(inch(38), inch(403)), pt(inch(42), inch(403))),
             diameter=inch(2), material="pvc",
             # Starts 5 1/2" AFF at the local sink waste return and drops through the deck
             # into the truss window.
             #
-            # The truss field holds 0.26"/ft; the final ceiling legs hold
-            # 0.3"/ft, as does the short buried wye leg. Its -19.25" arrival is
+            # The truss field and the level legs west of the 45s hold 0.26"/ft;
+            # 0.3"/ft for the short buried wye leg. Its -19.25" arrival is
             # 3/32" above the main's -19.34375" centreline at y406.5".
             elevations=(ft(9, 7.875), inch(106.25), inch(105.15), inch(101.37),
                         inch(101.05), inch(100.31), inch(100.2),
-                        ft(8, 0.3125), inch(96.2),
-                        ft(7, 11.25), inch(95.1125), inch(94.6875), inch(75.6), inch(75.0),
+                        inch(97.54), inch(92.05),
+                        inch(90.57), inch(90.45), inch(90.17), inch(75.6), inch(75.0),
                         inch(-19.0), inch(-19.1)),
             serves=("FX-M-KITCH-SINK",)),
     # BATH2's WC, at its flange on the wet wall (→ SP-M-WC2): x 2'-6", y 21'-0 1/4", the

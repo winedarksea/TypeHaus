@@ -301,6 +301,8 @@ whole width by its share is this engine's reading. Newly named, both on `W-B-STR
 | `PR-B-KITCH-DRAIN` | 0.81" to 0.99" | 3.14" | FAIL |
 | `PR-B-CW-TRUNK` | 0.825", square across: 5.50 x 0.825 / 1.50 | 3.02" | FAIL |
 
+The drain has since moved below the plate (y 416, centre -17.9" at the wall) and cuts nothing.
+
 **Catlin's thirteen, split by that guard** (it was fifteen when §3 was written; D3 moved two
 ducts):
 

@@ -4,6 +4,13 @@
 - **The tomato at the escape ladder is out.** `PB-TER-E` keeps 24" south of the ladder unplanted, where a climber steps off; four plants there, not five (`notes/court_escape_ladder.md`).
 - **Two notes print**, both shortened: the joint covers on the basement plan, the porch ledger anchors on the main floor plan. No other court note does (`guide/court.md`).
 
+## Kitchen drain passes under the stair wall's plate (2026-12-25)
+
+`PR-B-KITCH-DRAIN` ran at y = 35'-0" through `W-B-STR`'s top plate and cut 1" into its upper ply; its two 45s turned inside the wall, which hid the cut from `mep.run_through_plate`. The same two 45s now stand on the stair side (x 12'-5" to 11'-8"), drop the pipe 5 1/2" and bring it to y = 34'-8". It passes square through one stud bay, under the plate, and bores no stud in either closet wall. No fitting was added and the flattest leg still falls 1/4" per foot.
+
+- **Cost of it.** The pipe is 4 3/4" lower across the back of the upper stair landing, past the 36" the landing needs, and it hangs just below the battery closet's Type X lid instead of above it (`notes/backup_power.md`).
+- **Not taken.** Crossing between the joists above the plate: from the kitchen's fall only 0.19" per foot would be left, and the water trunk and the heat pump lines hold that bay.
+
 ## House roof: the gable walls carry the edge (2026-12-25, owner)
 
 The four end I-joists of `RF-HOUSE` stood inside the flush gable walls. They are out: 36 joists remain, and each gable's double raked plate takes the deck edge, nailed at 4" o.c. (`resolve/framing/roof_gable_edge.py`; decision 240).
