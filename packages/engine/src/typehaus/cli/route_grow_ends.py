@@ -34,7 +34,7 @@ def drain_ends(work: ResolvedModel, want: Want, log: MissLog) -> Tries:
     ends = _fixture_ends(work, want.element, log, tied=False)
     if ends is None:
         return
-    wet = tuple(t for t in ends.wet_candidates if not t.endswith("-PROPOSED"))
+    wet = tuple(t for t in ends.wet_candidates if t in want.seeds)  # drawn, not grown
     ends = replace(ends, wet_candidates=wet, touch=frozenset(wet))
     of = {r.tag: r.material for r in work.pipe_runs if r.tag in want.seeds and r.material}
     tried = [replace(rung, echo={"material": of[tag]} if (
