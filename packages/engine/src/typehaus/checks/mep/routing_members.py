@@ -35,22 +35,26 @@ regardless of severity, so the weight is the same where it matters.
 
 from __future__ import annotations
 
-import math
-
 from typehaus.checks._authoring import failed as _fail
 from typehaus.checks._authoring import not_applicable as _na
 from typehaus.checks._authoring import passed as _pass
 from typehaus.checks._authoring import unknown as _unknown
-from typehaus.checks.mep._format import feet_inches
-from typehaus.checks.mep.rim_hole_spacing import RimHole, rim_spacing_findings
-from typehaus.checks.mep.routing_geometry import run_polylines, run_radii
+from typehaus.checks.mep._format import feet_inches, plan_point
+from typehaus.checks.mep.member_field import FloorField, Met, floor_fields
+from typehaus.checks.mep.routing_geometry import run_polylines
+from typehaus.checks.mep.run_moves import (
+    Track,
+    clear_by,
+    elevation,
+    leg_name,
+    moves_text,
+    with_moves,
+)
 from typehaus.checks.registry import CheckContext, Tier, check
-from typehaus.findings import Finding
+from typehaus.findings import Finding, Result
 from typehaus.quantities import M_PER_IN
-from typehaus.resolve.mep_crossings import CrossingWindow, member_window
-from typehaus.resolve.mep_envelopes import insulation_thickness_m, run_sections
-from typehaus.resolve.model import EDGE_RIM_PREFIX
-from typehaus.resolve.rim_loads import RimLoad, rim_header_spans, rim_point_loads
+from typehaus.resolve.mep_crossings import CrossingWindow
+from typehaus.resolve.rim_loads import RimLoad
 
 _CID = "mep.run_member_crossing"
 
@@ -75,137 +79,53 @@ def run_member_crossing(ctx: CheckContext) -> list[Finding]:
     of any of them meets a member line — rather than assumed. With no floors at all there is
     nothing to have a window, and that is an honest UNKNOWN.
     """
-    from typehaus.resolve.mep_crossings import floor_supports, leg_crossings, web_grade
-
     floors = list(ctx.model.floors)
     if not floors:
         return [_unknown(_CID, "this model resolves no floors, so no run crosses a framed "
                                "member anywhere in it")]
 
-
     runs = run_polylines(ctx)
-    radii = run_radii(ctx)
-    # A rectangular duct is its width across the member and its depth in the window.
-    sections = run_sections(ctx.model)
     out: list[Finding] = []
     graded = 0
-    for floor in floors:
-        chart = _ijoist_chart(ctx, floor)
-        window = member_window(floor, chart=chart)
-        if window is None:
-            continue
-        supports = (floor_supports(ctx.model, floor)
-                    if chart is not None and window.kind == "i_joist" else ())
-        # An open-web deck that quotes the maker's openings narrows the window ALONG the
-        # member as well as across it: a run lands in an opening it fits, or it lands on a
-        # web. Unquoted, no member carries a shape and the reading is unchanged —
-        # ``mep.open_web_panel`` is the one that says so, once, naming the floor.
-        webbed = {m.child_key: m for m in floor.members if m.web is not None}
-        rims = {m.child_key: m for m in floor.members if m.child_key.startswith(EDGE_RIM_PREFIX)}
-        rim_windows = {key: member_window(floor, m) for key, m in rims.items()}
-        rim_loads = {key: rim_point_loads(ctx.model, floor, m) for key, m in rims.items()}
-        rim_spans = {key: rim_header_spans(ctx.model, floor, m) for key, m in rims.items()}
-        # Every crossing on this floor first, keyed by member, because R502.8.1's spacing
-        # rule is a question about the OTHER holes in the same joist and no per-run pass can
-        # see them. Two 2" drains 1 1/2" apart each fit the window and each clear D/3; the
-        # pair is what the section forbids.
-        by_member: dict[str, list[tuple[str, float, float]]] = {}
-        rim_holes: dict[str, list[RimHole]] = {}
-        spaced: set = set()
-        per_run: dict[str, list] = {}
-        oblique: dict[tuple[str, str, float], float] = {}
-        for _kind, tag, path, z in runs:
-            if len(path) < 2 or len(z) != len(path):
-                continue
-            radius = radii.get(tag, 0.0)
-            for index in range(len(path) - 1):
-                for crossing in leg_crossings(floor, path[index], path[index + 1],
-                                              z[index], z[index + 1]):
-                    per_run.setdefault(tag, []).append(crossing)
-                    oblique[(tag, crossing.member_key, crossing.station_m)] = _stretch(
-                        path[index], path[index + 1], floor.direction == "x")
-                    by_member.setdefault(crossing.member_key, []).append(
-                        (tag, crossing.station_m, radius))
-                    if crossing.member_key in rims:
-                        hw, hd, is_round = _rim_hole_dims(sections, tag, radius)
-                        holes = rim_holes.setdefault(crossing.member_key, [])
-                        if not any(h.tag == tag and abs(h.station_m - crossing.station_m) < 1e-6
-                                   for h in holes):
-                            holes.append(RimHole(
-                                _kind, tag, crossing.station_m,
-                                2 * hw * oblique[(tag, crossing.member_key, crossing.station_m)],
-                                is_round, crossing.z_m - hd, crossing.z_m + hd))
-
-        for kind, tag, _path, _z in runs:
-            crossings = per_run.get(tag)
-            if not crossings:
-                continue
-            radius = radii.get(tag, 0.0)
-            _half_w, half_d, lagging = sections.get(tag, (radius, radius, None))
-            # The window must hold the envelope, lagging included, not the bare pipe.
-            half_d += insulation_thickness_m(lagging) or 0.0
-            tightest: tuple | None = None
-            on_web: tuple[float, str, float, str] | None = None
-            rim_short: Finding | None = None
-            rim_loaded: Finding | None = None
-            rim_spanned: Finding | None = None
-            hw, hd, is_round = _rim_hole_dims(sections, tag, radius)
-            for crossing in crossings:
-                if crossing.member_key in rims:
-                    hole_m = 2 * hw * oblique[(tag, crossing.member_key, crossing.station_m)]
-                    rim_short = rim_short or _rim_end_finding(
-                        kind, tag, floor, rims[crossing.member_key], crossing.station_m,
-                        hole_m, is_round)
-                    rim_loaded = rim_loaded or _rim_load_finding(
-                        kind, tag, floor, crossing.member_key, crossing.station_m, hole_m,
-                        rim_loads[crossing.member_key])
-                    rim_spanned = rim_spanned or _rim_load_finding(
-                        kind, tag, floor, crossing.member_key, crossing.station_m, hole_m,
-                        rim_spans[crossing.member_key], _RIM_HEADER_RULE)
-                # An edge rim (``JoistSpec.edge_rims``) is a rim board, not the field member.
-                here = rim_windows.get(crossing.member_key, window)
-                crown_gap = here.z1_m - (crossing.z_m + half_d)
-                invert_gap = (crossing.z_m - half_d) - here.z0_m
-                worst = min(crown_gap, invert_gap)
-                if tightest is None or worst < tightest[0]:
-                    tightest = (worst, crown_gap, invert_gap,
-                                crossing.member_key, crossing.station_m, here)
-                member = webbed.get(crossing.member_key)
-                grade = (web_grade(
-                    floor, member, crossing.station_m, crossing.z_m,
-                    2 * hw * oblique[(tag, crossing.member_key, crossing.station_m)],
-                    2 * hd, is_round) if member is not None else None)
-                if grade is not None and not grade.ok:
-                    # The first miss is named; later ones add only the count.
-                    count = on_web[0] + 1 if on_web is not None else 1.0
-                    if on_web is None:
-                        on_web = (count, crossing.member_key, crossing.station_m, grade.why)
-                    else:
-                        on_web = (count, *on_web[1:])
-            if tightest is None:
+    for field in floor_fields(ctx):
+        for kind, tag, path, z in runs:
+            if tag not in field.met:
                 continue
             graded += 1
-            out.append(_finding(kind, tag, floor.tag, half_d, tightest))
-            if on_web is not None:
-                out.append(_web_finding(kind, tag, floor.tag, on_web))
-            out.extend(f for f in (rim_short, rim_loaded, rim_spanned) if f is not None)
-            for rim_key in dict.fromkeys(c.member_key for c in crossings if c.member_key in rims):
-                k = 0 if floor.direction == "x" else 1
-                ends = sorted((rims[rim_key].p0[k], rims[rim_key].p1[k]))
-                out.extend(rim_spacing_findings(_CID, floor, rim_key, rim_holes[rim_key],
-                                                rim_windows[rim_key], spaced, tuple(ends)))
-            bore = (_ijoist_finding(floor, chart, tag, radius, crossings, by_member,
-                                    supports)
-                    if chart is not None and window.kind == "i_joist" else
-                    _bore_finding(ctx, floor, window, tag, radius, crossings, by_member))
-            if bore is not None:
-                out.append(bore)
+            track = Track(kind, tag, tuple(path), tuple(z))
+            moves: dict[int, str] = {}
+            for finding, at in field.graded(kind, tag):
+                if finding.result is Result.FAIL:
+                    if at.leg not in moves:
+                        moves[at.leg] = _clearing(ctx, field, track, at.leg)
+                    finding = _placed(ctx, field, track, at, finding, moves[at.leg])
+                out.append(finding)
 
     if graded == 0:
         return [_na(_CID, f"{len(floors)} resolved floor(s) and {len(runs)} routed run(s), "
                           "and no leg of any run crosses a framed member line in any of "
                           "them — every run travels along its bays or outside the floors")]
     return out
+
+
+def _placed(ctx: CheckContext, field: FloorField, track: Track, at: Met, finding: Finding,
+            moves: str) -> Finding:
+    """``finding`` with the leg, the point and the height it is at, and the moves first."""
+    a, b, t = track.path[at.leg], track.path[at.leg + 1], at.crossing.t
+    point = (a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t)
+    others = sorted(field.missed(track.kind, track.tag, track.path, track.z) - {at.leg})
+    more = (f" Leg(s) {', '.join(str(i + 1) for i in others)} of it do not pass {field.floor.tag} "
+            "either." if others else "")
+    return finding.model_copy(update={
+        "message": f"{finding.message}. That is {leg_name(ctx, track.tag, at.leg)}, at "
+                   f"{plan_point(point)}, centreline at "
+                   f"{elevation(ctx, track.tag, at.crossing.z_m)}.{more}",
+        "fix_hint": with_moves(moves, finding.fix_hint or "")})
+
+
+def _clearing(ctx: CheckContext, field: FloorField, track: Track, leg: int) -> str:
+    moves = clear_by(ctx, track, leg, lambda t: leg not in field.missed(t.kind, t.tag, t.path, t.z))
+    return moves_text(ctx, moves, f"take that leg clear of {field.floor.tag}'s members", (track,))
 
 
 def _finding(kind: str, tag: str, floor_tag: str, radius_m: float,
@@ -237,14 +157,6 @@ def _finding(kind: str, tag: str, floor_tag: str, radius_m: float,
         f"{where}: crown {crown_gap / M_PER_IN:+.3f}\", invert "
         f"{invert_gap / M_PER_IN:+.3f}\" ({sizes}) — {window.basis}",
         (tag, floor_tag))
-
-
-def _rim_hole_dims(sections: dict, tag: str, radius: float) -> tuple[float, float, bool]:
-    """(half width, half depth, round?) of the rim hole a run needs: the hole passes the
-    lagged bundle, so lagging adds to both; roundness is the bare section's."""
-    hw, hd, lagging = sections.get(tag, (radius, radius, None))
-    ins = insulation_thickness_m(lagging) or 0.0
-    return hw + ins, hd + ins, abs(hw - hd) < 1e-9
 
 
 def _rim_end_finding(kind: str, tag: str, floor, rim, station_m: float, hole_m: float,
@@ -293,14 +205,6 @@ def _rim_load_finding(kind: str, tag: str, floor, rim_key: str, station_m: float
         fix=f"move the crossing along the rim, {rule[1]}")
 
 
-def _stretch(a, b, along_x: bool) -> float:
-    """``1 / sin`` of the angle a leg makes with the member lines: a round run crossing
-    obliquely occupies that much more of the member's length."""
-    dx, dy = b[0] - a[0], b[1] - a[1]
-    across = abs(dy) if along_x else abs(dx)
-    return math.hypot(dx, dy) / across if across > 1e-9 else 1.0
-
-
 def _web_finding(kind: str, tag: str, floor_tag: str,
                  on_web: tuple[float, str, float, str]) -> Finding:
     """A crossing that does not fit the opening it lands in (or lands in none).
@@ -322,7 +226,7 @@ def _web_finding(kind: str, tag: str, floor_tag: str,
 
 
 def _bore_finding(ctx, floor, window: CrossingWindow, tag: str, radius_m: float,
-                  crossings: list, by_member: dict) -> Finding | None:
+                  crossings: list, by_member: dict) -> tuple[Finding, int] | None:
     """R502.8.1's other two limits: the hole's DIAMETER, and its distance to the next cut.
 
     The z window says a run fits between the chords. It does not say the hole is legal, and
@@ -347,14 +251,15 @@ def _bore_finding(ctx, floor, window: CrossingWindow, tag: str, radius_m: float,
     # The nearest OTHER cut in any member this run crosses — clear distance between the two
     # holes' edges, not between their centres.
     nearest_in: float | None = None
-    for crossing in crossings:
+    at = 0
+    for index, crossing in enumerate(crossings):
         for other_tag, station_m, other_radius in by_member.get(crossing.member_key, ()):
             if other_tag == tag:
                 continue
             clear = (abs(station_m - crossing.station_m) - radius_m - other_radius)
             clear_in = clear / M_PER_IN
             if nearest_in is None or clear_in < nearest_in:
-                nearest_in = clear_in
+                nearest_in, at = clear_in, index
 
     verdict = joist_bore(member.profile, diameter_in, nearest_cut_in=nearest_in)
     if verdict.ok is not False:
@@ -365,7 +270,7 @@ def _bore_finding(ctx, floor, window: CrossingWindow, tag: str, radius_m: float,
         _CID, f"{tag} bores {floor.tag}: {verdict.basis}{spacing}", (tag, floor.tag),
         fix="take the leg along a bay instead of across the members, or split the run "
             "into two smaller ones if its load allows. Never a notch, and never a "
-            "reinforcement this engine added on its own")
+            "reinforcement this engine added on its own"), at
 
 
 def _ijoist_chart(ctx, floor):
@@ -379,7 +284,7 @@ def _ijoist_chart(ctx, floor):
 
 
 def _ijoist_finding(floor, chart, tag: str, radius_m: float, crossings: list,
-                    by_member: dict, supports: tuple = ()) -> Finding | None:
+                    by_member: dict, supports: tuple = ()) -> tuple[Finding, int] | None:
     """Every hole this run drills in an I-joist, against the maker's published ladder.
 
     One finding per (run, floor): the first hole out of zone or too close to a neighbour
@@ -392,8 +297,8 @@ def _ijoist_finding(floor, chart, tag: str, radius_m: float, crossings: list,
 
     members = {m.child_key: m for m in floor.members}
     half = DRILLED_HOLE_CLEARANCE_IN * M_PER_IN / 2.0
-    graded: list[tuple[int, float, object, str, float]] = []
-    for crossing in crossings:
+    graded: list[tuple[int, float, object, str, float, int]] = []
+    for index, crossing in enumerate(crossings):
         member = members.get(crossing.member_key)
         if member is None or member.category != "joist":
             continue
@@ -413,18 +318,18 @@ def _ijoist_finding(floor, chart, tag: str, radius_m: float, crossings: list,
                              nearest_diameter_in=nearest_d)
         rank = {False: 0, None: 1, True: 2}[verdict.ok]
         graded.append((rank, centre if centre is not None else 0.0, verdict,
-                       crossing.member_key, s))
+                       crossing.member_key, s, index))
     if not graded:
         return None
     graded.sort(key=lambda g: (g[0], g[1]))
-    rank, _c, verdict, key, station = graded[0]
+    rank, _c, verdict, key, station, at = graded[0]
     more = sum(1 for g in graded if g[0] == rank) - 1
     where = (f"{tag} bores {floor.tag} at {key}, {feet_inches(station)} along it"
              + (f" (and {more} more like it)" if more and rank != 2 else "")
              + (f", {len(graded)} hole(s) in all" if rank == 2 else ""))
     if rank == 2:
-        return _pass(_CID, f"{where}: {verdict.basis}", (tag, floor.tag))
+        return _pass(_CID, f"{where}: {verdict.basis}", (tag, floor.tag)), at
     if rank == 1:
-        return _unknown(_CID, f"{where}: {verdict.basis}", (tag, floor.tag))
+        return _unknown(_CID, f"{where}: {verdict.basis}", (tag, floor.tag)), at
     return _fail(_CID, f"{where}: {verdict.basis}", (tag, floor.tag),
-                 fix=verdict.remedy or "move the crossing into the chart's zone")
+                 fix=verdict.remedy or "move the crossing into the chart's zone"), at

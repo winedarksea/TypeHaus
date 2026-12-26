@@ -277,6 +277,14 @@ Pipe/duct elevations are relative to that storey; conduit elevations are project
 absolute. Let `haus fmt` mint uids. Record a `haus trial --record` baseline before editing,
 then run `haus fmt`, `haus trial`, inspect the drawing, and run repository verification.
 
+**A finding says which way to move.** The run findings (interference, finished volume, member,
+stud, plate, deck, slope, drain reach, ports, duct ends, cleanouts) name the leg by its path
+points (from 1), the point and the centreline as the plan states them, and the smallest plan
+and vertical move that clears that one finding (`checks/mep/run_moves.clear_by`, `slope_moves`,
+`run_ends.reach_text`). A move is tried with the check's own measure, then against the other
+runs, the framing and the finished rooms (`run_surroundings`), and says what it meets; beams,
+openings and equipment are not tried. It is one way out of that contact, never "the fix".
+
 ## Minor systems
 
 - **Condensate** (`sanitary=False`) falls at the engine's drain grade, 1/4"/ft; Rheem's 1/8" is

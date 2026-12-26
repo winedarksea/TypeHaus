@@ -5,6 +5,9 @@ from __future__ import annotations
 from math import dist, hypot
 
 from typehaus.checks._authoring import failed, not_applicable, passed, unknown
+from typehaus.checks.mep._format import plan_point
+from typehaus.checks.mep.run_ends import delta_words, end_name, end_place, reach_text
+from typehaus.checks.mep.run_moves import height_from
 from typehaus.checks.registry import CheckContext, Tier, check
 from typehaus.findings import Finding
 from typehaus.model import Service
@@ -49,8 +52,11 @@ def fixture_port_connection(ctx: CheckContext) -> list[Finding]:
             if port is first_drain and fixture.drain_position is not None:
                 drift = dist(fixture.drain_position.xy_m, point[:2])
                 if drift > preferences.fixture_port_exact_tolerance_in * M_PER_IN:
-                    out.append(failed(CHECK_ID, f"{fixture.tag} authored drain_position drifts "
-                                      f'{drift / M_PER_IN:.2f}" from DRAIN port {port.tag}', tags))
+                    out.append(failed(
+                        CHECK_ID, f"{fixture.tag} authored drain_position drifts "
+                        f'{drift / M_PER_IN:.2f}" from DRAIN port {port.tag}: the port is '
+                        f"{delta_words(fixture.drain_position.xy_m, point)} of it", tags,
+                        fix=f"set drain_position to {plan_point(point)}, where the type puts it"))
             # The rough-in for a hose is the open receptor. The trap arm starts
             # downstream and its endpoint is not a hose connection.
             receptor_ref = getattr(fixture, "drain_receptor_ref", None)
@@ -66,30 +72,40 @@ def fixture_port_connection(ctx: CheckContext) -> list[Finding]:
                 continue
             # Runs can be authored on another storey; compare absolute project elevations.
             point = (*point[:2], point[2] + storeys[fixture.tag].elevation.meters)
-            endpoints = [(run.tag, (*run.path[index], run.z_m[index]))
+            storey = storeys[fixture.tag].tag
+            endpoints = [(run, index, (*run.path[index], run.z_m[index]))
                          for run in runs if len(run.path) >= 2 and len(run.z_m) == len(run.path)
                          for index in (0, len(run.path) - 1)]
-            nearest = min(endpoints, key=lambda end: dist(end[1], point), default=None)
-            detail = (f'nearest endpoint {nearest[0]} at {nearest[1]}, '
-                      f'{dist(nearest[1], point) / M_PER_IN:.2f}" away'
+            nearest = min(endpoints, key=lambda end: dist(end[2], point), default=None)
+            detail = (f"nearest endpoint is {end_name(ctx, *nearest[:2])} at "
+                      f"{end_place(ctx, *nearest[:2])}, "
+                      f'{dist(nearest[2], point) / M_PER_IN:.2f}" away'
                       if nearest is not None else "no serving endpoint has a resolved elevation")
-            message = f"{fixture.tag} {port.service.value} port {port.tag} at {point}: {detail}"
+            message = (f"{fixture.tag} {port.service.value} port {port.tag} at "
+                       f"{plan_point(point)}, {height_from(ctx, storey, point[2])}: {detail}")
             if port.hose_length is not None:
                 reach = port.hose_length.meters
-                matching = next((tag for tag, end in endpoints if dist(end, point) <= reach), None)
+                matching = next((run.tag for run, _i, end in endpoints
+                                 if dist(end, point) <= reach), None)
                 message += f'; {port.hose_length.meters / M_PER_IN:.1f}" connector'
             else:
                 tolerance = (preferences.fixture_port_exact_tolerance_in if port.is_exact()
                              else preferences.fixture_port_approximate_tolerance_in) * M_PER_IN
-                matching = next((tag for tag, end in endpoints
+                matching = next((run.tag for run, _i, end in endpoints
                                  if hypot(end[0] - point[0], end[1] - point[1]) <= tolerance
                                  and abs(end[2] - point[2]) <= tolerance), None)
             if not port.is_exact():
                 out.append(unknown(CHECK_ID, message + "; approximate station", tags))
             elif matching is not None:
                 out.append(passed(CHECK_ID, message + f"; connected by {matching}", tags))
-            else:
+            elif nearest is None or port.hose_length is not None:
                 out.append(failed(CHECK_ID, message, tags))
+            else:
+                run, index, end = nearest
+                out.append(failed(
+                    CHECK_ID, f"{message}. The port is {delta_words(end, point)} of that end",
+                    tags, fix=reach_text(ctx, "pipe", run, index, point,
+                                         f"{fixture.tag}'s port {port.tag}") or None))
     return out or [not_applicable(CHECK_ID, "no served fixture plumbing ports", ())]
 
 
