@@ -301,9 +301,9 @@ whole width by its share is this engine's reading. Newly named, both on `W-B-STR
 | `PR-B-KITCH-DRAIN` | 0.81" to 0.99" | 3.14" | FAIL |
 | `PR-B-CW-TRUNK` | 0.825", square across: 5.50 x 0.825 / 1.50 | 3.02" | FAIL |
 
-The drain has since moved below the plate (y 416, centre -17.9" at the wall) and cuts nothing.
-`W-B-STR`'s plates then rose 1 9/16" to the joists: the trunk is in the lower ply only, 0.76"
-deep, a 2.80" hole against 2.75". Still a FAIL.
+Both have since moved below the plates, which rose 1 9/16" to the joists (underside -14 7/8"): the
+drain at y 415, centre -16.3" at the wall, and the trunk at y 418, centre -15.81". Each clears the
+plate by 1/4" in the stud bay between y 408 and 423 1/4, so neither needs a tie.
 
 **Catlin's thirteen, split by that guard** (it was fifteen when §3 was written; D3 moved two
 ducts):

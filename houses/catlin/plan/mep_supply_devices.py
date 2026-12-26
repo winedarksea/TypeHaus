@@ -49,15 +49,15 @@ SUPPLY_DEVICES_BASEMENT = [
                   model='3/4" dual-check backflow preventer, testable',
                   serves=("FX-B-UTIL-SINK",)),
     # ESS closet firestop (owner standard, not a rated assembly): PR-B-KITCH-DRAIN passes
-    # both closet walls just below the lid (y=34'-8"). Intumescent sealant at each annulus; the
+    # both closet walls just above the hung lid (y=34'-7"). Intumescent sealant at each annulus; the
     # conduits that enter the closet (CD-B-GARAGE through W-B-ESS-W, the battery's DC run)
     # get the same sealant at their sleeves, unbilled here — a ConduitRun takes no accessory.
     PipeAccessory(uid="5BA8B4S73T", tag="PA-B-ESS-SEAL-W", kind=PipeAccessoryKind.PENETRATION_SEAL,
-                  pipe_ref="PR-B-KITCH-DRAIN", position=pt(inch(72), inch(416)),
+                  pipe_ref="PR-B-KITCH-DRAIN", position=pt(inch(72), inch(415)),
                   room="RM-B-ESS", wall_ref="W-B-ESS-W",
                   model="intumescent firestop sealant at a 2 in. PVC annulus (Hilti FS-ONE MAX or equal)"),
     PipeAccessory(uid="75Z157906Q", tag="PA-B-ESS-SEAL-E", kind=PipeAccessoryKind.PENETRATION_SEAL,
-                  pipe_ref="PR-B-KITCH-DRAIN", position=pt(inch(117), inch(416)),
+                  pipe_ref="PR-B-KITCH-DRAIN", position=pt(inch(117), inch(415)),
                   room="RM-B-ESS", wall_ref="W-B-STR",
                   model="intumescent firestop sealant at a 2 in. PVC annulus (Hilti FS-ONE MAX or equal)"),
     PipeAccessory(uid="Q8RJ1ZFN6V", tag="PA-B-BFP-SAUNA",

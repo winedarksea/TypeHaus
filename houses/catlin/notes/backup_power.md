@@ -104,22 +104,27 @@ build is also the cheap one.
 | East | `W-B-STR` | 2x6 with a 5/8" Type X leaf on the closet face |
 | South | `W-B-ESS-S` | `INT_2X4_PARTITION`, both gwb layers swapped to `gwb-x` |
 | West | `W-B-ESS-W` | `INT_2X6_BRG`, both gwb layers to `gwb-x`, `NONBEARING` |
-| Lid | `RM-B-ESS.ceiling_lining` | two 5/8" Type X on 3 1/2" furring, face 7'-8 13/16" |
+| Lid | `RM-B-ESS.ceiling_lining` | two 5/8" Type X on 2x4s on edge, hung 3 1/2" below the joists, face 7'-5 5/16" |
 
 No new tag: the library partitions with `layer_materials` (decision #72). `W-B-ESS-W` is a
 2x6 because `PR-B-KITCH-DRAIN` used to bore a stud there, and a 2 3/8" bore is 68% of a
-3 1/2" stud against R602.6's 60%. Since 2026-12-25 the drain passes at y=34'-8", 89 1/2"-92"
+3 1/2" stud against R602.6's 60%. Since 2026-12-25 the drain passes at y=34'-7", 91"-94 1/4"
 AFF, over the door header, and bores no stud; the 2x6 stays. The two steel assemblies
 left the house catalog; the library keeps them.
 
-**The PVC kitchen drain is inside the box** since 2026-12-25: it passes under `W-B-STR`'s top
-plate, so it hangs 1/16" to 1" below the lid's face for the closet's 3 1/2 ft, over the
-battery. The lid was furred down to keep it above, outside the box; the furring stays, now
-only as the lid's framing. `PA-B-ESS-SEAL-W` and `-E` firestop that drain where it
+**The lid is hung low** so the PVC kitchen drain runs above it, outside the box, rather than as
+plastic pipe inside it. The drain passes under `W-B-STR`'s top plate (2026-12-25), so the lid came
+down 3 1/2", from 7'-8 13/16". Joists: 2x4s on edge, 42" east to west, underside 90 9/16" AFF, at
+y 31'-3", 32'-7", 33'-11" and 35'-0 1/2", clear of the drain (y 34'-7"), the cold trunk (34'-10",
+at the east wall only) and `CD-B-GARAGE` (35'-3"), all of which run the same way. They land on a 2x4 ledger
+screwed through the walls' Type X into the studs of `W-B-ESS-W` and `W-B-STR`, left out where
+those three pass. Board the walls to the plates first. Least gap, pipe to the back of the board:
+5/16". The lampholder and both alarms come down with the lid; the battery top is 35" below it.
+`PA-B-ESS-SEAL-W` and `-E` firestop that drain where it
 passes `W-B-ESS-W` and `W-B-STR` (intumescent sealant, Hilti FS-ONE MAX or equal). The
 conduits that enter the closet — the battery's DC run through `W-B-ESS-W` and
-`CD-B-GARAGE`, which crosses the closet under the lid — get the same sealant at each wall;
-a `ConduitRun` takes no accessory, so those two are prose, not BOM rows.
+`CD-B-V2H-SPARE`, which crosses 1 11/16" under the lid — get the same sealant at each wall;
+so does `CD-B-GARAGE`, above the lid now. A `ConduitRun` takes no accessory, so these are prose, not BOM rows.
 
 `advisory.ess_enclosure` grades all of it off the **resolved** wall layers (so the swap
 counts) and the room's resolved ceiling; take the swap off `W-B-ESS-S`, or the lid off the

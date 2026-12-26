@@ -314,7 +314,7 @@ BASEMENT_LIGHTING = [
                      position=pt(inch(96), inch(398)), type_ref="ED-T-LT-KEYLESS",
                      circuit="CKT-LT-BSMT", room="RM-B-ESS",
                      controlled_by=("ED-B-ESS-SW",),
-                     mount=Mount(kind=MountKind.CEILING, elevation=inch(87.3125))),
+                     mount=Mount(kind=MountKind.CEILING, elevation=inch(83.8125))),
     ElectricalDevice(uid="ZKRPWY85MT", tag="ED-B-ESS-SW", kind=DeviceKind.SWITCH,
                      type_ref="ED-T-LEV-SW1",
                      circuit="CKT-LT-BSMT", room="RM-B-ESS",

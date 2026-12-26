@@ -30,9 +30,10 @@ the 60" bay (five oak boards, was twelve) and its pocket now ends at x=304 3/4".
 
 ## Kitchen drain passes under the stair wall's plate (2026-12-25)
 
-`PR-B-KITCH-DRAIN` ran at y = 35'-0" through `W-B-STR`'s top plate and cut 1" into its upper ply; its two 45s turned inside the wall, which hid the cut from `mep.run_through_plate`. The same two 45s now stand on the stair side (x 12'-5" to 11'-8"), drop the pipe 5 1/2" and bring it to y = 34'-8". It passes square through one stud bay, under the plate, and bores no stud in either closet wall. No fitting was added and the flattest leg still falls 1/4" per foot.
+`PR-B-KITCH-DRAIN` ran at y = 35'-0" through `W-B-STR`'s top plate and cut 1" into its upper ply; its two 45s turned inside the wall, which hid the cut from `mep.run_through_plate`. The same two 45s now stand on the stair side (x 12'-5" to 11'-8"), drop the pipe 4" and bring it to y = 34'-7". It passes square through one stud bay, under the plate, and bores no stud in either closet wall. No fitting was added and the flattest leg still falls 1/4" per foot.
 
-- **Cost of it.** The pipe is 4 3/4" lower across the back of the upper stair landing, past the 36" the landing needs, and it hangs just below the battery closet's Type X lid instead of above it (`notes/backup_power.md`).
+- **Cost of it.** The pipe is about 3 1/4" lower across the back of the upper stair landing, past the 36" the landing needs. The battery closet's Type X lid comes down 3 1/2", to 7'-5 5/16", so the pipe stays above it (`notes/backup_power.md`).
+- **Water trunk.** `PR-B-CW-TRUNK` cut the same plate. Its 22" leg through the wall is 1" lower, in the same stud bay, under the plate.
 - **Not taken.** Crossing between the joists above the plate: from the kitchen's fall only 0.19" per foot would be left, and the water trunk and the heat pump lines hold that bay.
 
 ## House roof: the gable walls carry the edge (2026-12-25, owner)

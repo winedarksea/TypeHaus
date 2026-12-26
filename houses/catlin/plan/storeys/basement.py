@@ -856,7 +856,7 @@ WALLS = [
     # the resolved layers; the concrete north and the Type X W-B-STR leaf close the box.
     #
     # W-B-ESS-W carries D-B-ESS (it swings INTO the closet, the wall's left normal) and
-    # PR-B-KITCH-DRAIN's 2" crossing at y=34'-8", 89 1/2"-92" AFF, over the door header, where
+    # PR-B-KITCH-DRAIN's 2" crossing at y=34'-7", 91"-94 1/4" AFF, over the door header, where
     # it bores no stud. A nonbearing 2x6 from the earlier crossing, which did. PA-B-ESS-SEAL-W/-E
     # firestop that drain where it passes both closet walls (mep_supply_devices.py).
     Wall(uid="CBW124AAAA", tag="W-B-ESS-W", start_node="N-B-ESS-N",
@@ -1196,9 +1196,11 @@ ROOMS = [
          occupancy=Occupancy.LIVING, floor_finish="catlin-rubber-stall-mat",
          exposed_services="owner accepts exposed services in the basement: the gym's painted gypsum ceiling stays, and the condensate line crossing it below the board is part of how the room looks"),
     # ESS closet: MECHANICAL like the room it's carved from, so it is not habitable space
-    # (R327.3). The LID is two 5/8" Type X layers on 2x4 furring, face at 7'-8 13/16".
-    # The furring once kept PR-B-KITCH-DRAIN above the lid. Since 2026-12-25 that pipe passes
-    # under W-B-STR's plate and so hangs just below the lid, inside the box.
+    # (R327.3). The LID is two 5/8" Type X layers on 2x4s on edge, hung 3 1/2" below
+    # the joists so PR-B-KITCH-DRAIN (y=34'-7") and CD-B-GARAGE run above it, outside the box.
+    # Face at 7'-5 5/16". The 2x4s span 42" east-west, beside the pipes, between ledgers on the
+    # two framed walls; the walls' Type X runs up behind the ledgers to the plates. Keep
+    # y=413 1/2"..419" and 422"..424" clear of sticks and ledger.
     Room(uid="CBR408AAAA", tag="RM-B-ESS", name="Battery closet", seed=pt(ft(8), ft(33, 6)),
          occupancy=Occupancy.MECHANICAL, floor_finish="sealed-concrete", unpainted=True,
          ceiling_lining=(
@@ -1206,9 +1208,9 @@ ROOMS = [
                    function=LayerFunction.FINISH),
              Layer(name="gwb-x-lid-b", material_ref="gwb-x", thickness=inch(0.625),
                    function=LayerFunction.FINISH),
-             Layer(name="lid-furring", material_ref="spf", thickness=inch(3.5),
+             Layer(name="lid-furring", material_ref="spf", thickness=inch(7),
                    function=LayerFunction.FURRING,
-                   framing=FramingSpec(member="2x4", direction="horizontal",
+                   framing=FramingSpec(member="2x4", direction="horizontal", laid="edge",
                                        spacing=inch(16))),
          )),
 ]

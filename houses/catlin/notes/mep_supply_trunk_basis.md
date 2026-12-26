@@ -27,10 +27,10 @@ the two south hydrants, and `FX-G-HYDRANT`).
 | leg | from (x, y, z) | to | developed (in) | what it is |
 |---|---|---|---|---|
 | 0-1 | (136, 420, -107.44) | (136, 420, -61.44) | 46.000 | riser, lateral to 4'-0" over slab |
-| 1-2 | | (136, 420, -14.80) | 46.638 | riser to the old 7'-10 5/8" band |
-| 2-3 | | (136, 418, -14.80) | 2.000 | jog south, y 35'-0" to 34'-10" |
-| 3-4 | | (114, 418, -14.80) | 22.000 | west |
-| 4-5 | | (114, 418, -8.80) | 6.000 | step up at x=9'-6" to the cold band |
+| 1-2 | | (136, 420, -15.81) | 45.625 | riser to the low 7'-9 5/8" band |
+| 2-3 | | (136, 418, -15.81) | 2.000 | jog south, y 35'-0" to 34'-10" |
+| 3-4 | | (114, 418, -15.81) | 22.000 | west |
+| 4-5 | | (114, 418, -8.80) | 7.013 | step up at x=9'-6" to the cold band |
 | 5-6 | | (57, 418, -8.80) | 57.000 | west |
 | 6-7 | | (57, 418, -16.00) | 7.198 | dip under FO-M-ERV-OA's packs |
 | 7-8 | | (57, 386.5, -16.00) | 31.500 | south under the packs |
@@ -140,7 +140,7 @@ Three bands appear in the authored trunk (project z, inches; basement-relative i
 | band | z | where | why |
 |---|---|---|---|
 | cold band | **-8.80** [100 5/8"] | legs 4-5, 9-17: the whole ceiling run | inside the floor members' depth |
-| old band | -14.80 [94 5/8"] | legs 1-4 | below the joists; only where no joist/blocking is crossed |
+| low band | -15.81 [93 5/8"] | legs 1-4 | below the joists and `W-B-STR`'s plates (-14.80 until 2026-12-25) |
 | dip | -16.00 [93.44"] | legs 6-9 | under FO-M-ERV-OA's LVL packs (a 2" bore max, `mep_supply.py`) |
 
 **Cold band, as a window.** 1 1/4" PEX is 1.375" OD (`pipe_sections.TUBE_OD_IN`), radius 0.6875".

@@ -443,14 +443,13 @@ def test_catlin_s_real_plate_cuts_fail_for_want_of_a_tie(catlin_model_ro) -> Non
 
     None since 2026-11-01: W-M-STOS is a 2x6 wet wall, so the stack bores its plates.
 
-    Two FAILs since 2026-12-25, when a run laid across a plate began to be read over its whole
-    crossing (``test_run_through_plate_legs``). An owner question; no other may join them.
+    A run laid across a plate is read over its whole crossing (``test_run_through_plate_legs``);
+    the kitchen drain and the cold trunk moved under W-B-STR's plates for it (2026-12-25).
     """
     from typehaus.checks.mep.routing_bores import run_through_plate
 
     findings = run_through_plate(_ctx(catlin_model_ro))
     results = [f.result.value for f in findings]
-    assert {f.element_tags for f in findings if f.result.value == "fail"} <= {
-        ("PR-B-KITCH-DRAIN", "W-B-STR"), ("PR-B-CW-TRUNK", "W-B-STR")}
+    assert not [f.element_tags for f in findings if f.result.value == "fail"]
     assert results.count("unknown") == 0, [f.element_tags for f in findings
                                             if f.result.value == "unknown"]

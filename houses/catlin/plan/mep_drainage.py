@@ -88,15 +88,15 @@ DRAINS = [
     # north edge, clamped along its face (below), where a stair is somewhere a pipe may show
     # (`RM-B-STAIR.exposed_services`). It then passes W-B-STR and W-B-ESS-W and crosses
     # RM-B-ESS. ** THAT IS A BATTERY CLOSET BEHIND A TYPE X MEMBRANE ** — the owner accepted
-    # the crossing on 2026-09-07, when it ran above the lid. Both penetrations need a listed
+    # the crossing on 2026-09-07 ABOVE the lid, and it stays above. Both penetrations need a listed
     # firestop to keep the membrane's rating. Nothing in this engine grades that; this
     # comment is the record.
     #
-    # ** y=34'-8", UNDER BOTH WALLS' PLATES (2026-12-25). ** At 35'-0" it cut 1" into W-B-STR's
-    # top plate. Two 45s on the stair side (x 12'-5" to 11'-8") now drop it 5 1/2" and bring it
-    # 7 1/4" south, and it passes square through one stud bay of W-B-STR (studs at y 34'-0" and
-    # 35'-3 1/4") and over D-B-ESS's header in W-B-ESS-W, boring no stud or plate. In RM-B-ESS
-    # it hangs just BELOW the Type X lid, inside the box.
+    # ** y=34'-7", UNDER BOTH WALLS' PLATES (2026-12-25). ** At 35'-0" it cut 1" into W-B-STR's
+    # top plate. Two 45s on the stair side (x 12'-5" to 11'-8") now drop it 4" and bring it
+    # 8 1/4" south, and it passes square through one stud bay of W-B-STR (studs at y 34'-0" and
+    # 35'-3 1/4") and over D-B-ESS's header in W-B-ESS-W, boring no stud or plate. Its crown is 1/4"
+    # under the plate there. RM-B-ESS's lid is hung lower to stay under it, 5/16" at least.
     # ** THE NW CORNER IS THE ERV RISER CHASE, SO THE KITCHEN COMES IN UNDER IT (2026-11-05). **
     # West under the ceiling to x=5'-6 1/2" (east of DU-ERV-EA's leg, west
     # of W-B-ESS-W), south to y=33'-7", then straight down to 6'-3 5/8" and
@@ -116,8 +116,8 @@ DRAINS = [
                   pt(inch(349), inch(416.99)), pt(inch(243.13), inch(416.99)),
                   pt(inch(236.87), inch(423.25)),
                   pt(ft(18), inch(423.25)), pt(ft(17, 9.25), inch(423.25)),
-                  pt(inch(149), inch(423.25)), pt(inch(140), inch(416)),
-                  pt(ft(6), inch(416)), pt(inch(66.5), inch(416)), pt(inch(66.5), inch(403)),
+                  pt(inch(149), inch(423.25)), pt(inch(140), inch(415)),
+                  pt(ft(6), inch(415)), pt(inch(66.5), inch(415)), pt(inch(66.5), inch(403)),
                   pt(inch(66.5), inch(403)), pt(inch(38), inch(403)),
                   pt(inch(38), inch(403)), pt(inch(42), inch(403))),
             diameter=inch(2), material="pvc",
@@ -129,8 +129,8 @@ DRAINS = [
             # 3/32" above the main's -19.34375" centreline at y406.5".
             elevations=(ft(9, 7.875), inch(106.25), inch(105.15), inch(101.37),
                         inch(101.05), inch(100.31), inch(100.2),
-                        inch(97.54), inch(92.05),
-                        inch(90.57), inch(90.45), inch(90.17), inch(75.6), inch(75.0),
+                        inch(97.54), inch(93.5),
+                        inch(92.03), inch(91.91), inch(91.65), inch(75.6), inch(75.0),
                         inch(-19.0), inch(-19.1)),
             serves=("FX-M-KITCH-SINK",)),
     # BATH2's WC, at its flange on the wet wall (→ SP-M-WC2): x 2'-6", y 21'-0 1/4", the

@@ -188,8 +188,8 @@ SUPPLY = [
     # — the 7.8" gap between bearing-block-1-013 and -016 — only moves the crossing into
     # FS-M-STAIR's bearing-block-0-006, because the line is continuous. Dropping the whole
     # cold band to +2" clears it and gives back 14 of the 41 pairs. So the run does what a
-    # plumber does: it stays in the OLD band, 7'-10 5/8", from the riser west past the
-    # bearing line, and steps up to 8'-4 5/8" at x=9'-6" — the closest clear station, since
+    # plumber does: it stays low, 7'-9 5/8" (1/4" under W-B-STR's plates, in the stud bay
+    # y 34'-0" to 35'-3 1/4"; 7'-10 5/8" until 2026-12-25), from the riser west past the bearing line, and steps up to 8'-4 5/8" at x=9'-6" — the closest clear station, since
     # x=9'-9" is still inside the blocking. Two elbows, four inches west of the wall, and
     # the other 36 feet of the trunk is on the convention.
     #
@@ -226,7 +226,7 @@ SUPPLY = [
                   pt(ft(29, 9.6), inch(424.2)), pt(ft(29, 9.6), inch(424.2)),
                   pt(ft(29, 9.6), inch(421.5)), pt(ft(29, 9.6), inch(421.5))),
             diameter=inch(1.25), material="pex",
-            elevations=(inch(2), ft(4), ft(7, 10.6375), ft(7, 10.6375), ft(7, 10.6375),
+            elevations=(inch(2), ft(4), inch(93.625), inch(93.625), inch(93.625),
                         ft(8, 4.6375), ft(8, 4.6375), inch(93.44), inch(93.44),
                         ft(8, 4.6375), ft(8, 4.6375), ft(8, 4.6375),
                         ft(8, 4.6375), ft(8, 4.6375),
