@@ -191,7 +191,7 @@ _WALL_EXH = "REG-T-ERV-EXH-WALL-3-STACK"
 ERV_REGISTERS_MAIN = [
     # R602.6.1: Bath 3's 3" stack takes 3" of W-140E's 3 1/2" top plates.
     PlateTie(uid="3CQR7C8GPN", tag="PTIE-W-140E", wall="W-140E", covers=("DU-B-ERV-RET-BATH3",),
-             product="Simpson PSPN58"),
+             product="Simpson PSPN516Z"),
     Register(uid="M0QVNA9V5D", kind=_SUP, tag="REG-M-ERV-FLEX", room="RM-Flex", position=pt(inch(56), inch(290)),
              rotation=deg(90), duct_ref="DU-B-ERV-FLEX", design_cfm=26.0, type_ref=_DIFFUSER, mount=_FLOOR),
     Register(uid="KWHDZ58C81", kind=_EXH, tag="REG-M-ERV-BATH1", room="RM-Bath1",

@@ -3210,10 +3210,6 @@ SEQUENCE_NOTES = [
     Annotation(
         uid="5N3QKZFZ9Y", tag="AN-SG-HETA-TRIM", position=pt(ft(_cx), ft(-35)),
         text="HOLD POINT, HETA20Z SEAT TIES (CN-SG-SEAT-*): the four corner columns are cast 3/4in under the balcony glulam soffits so the SS316 pack is a real 3/4in; set each pair's spoons from a template of the beam faces. After the glulam is set, WRAP each 16in strap over the beam top and nail it there (do not trim it): the strap rises the beam's 11-7/8in face and the 3/4in pack and lies 3-3/8in across the top, the two straps overlapping at the centre line; the pair is graded on FL11473 Table 3's 1-ply columns, single glulam. Nail the 10 0.148x1-1/2in nails of the row, the LOWEST FOUR holes of each strap first (Table 2 note 2), on the glulam face above the pack. No confirmation from Simpson is owed."),
-    # Minted 2026-11-23 with typehaus.model.ids.new_uid(). Review B-05.
-    Annotation(
-        uid="SJXPPQJKRE", tag="AN-SG-LEDGER-DOWELS", position=pt(ft(_cx), ft(-38)),
-        text="PORCH LEDGER ANCHORS AT THE CORNER COLUMNS (W-SG-W1/E1): the four corner columns are doweled 48in into the stem with #5 bars 3.3in to 4.1in off the court face. SKIP OR RELOCATE any ledger anchor within 8in of a column centre line, or locate the dowels with a scanner before drilling. CN-SG-DAYLDG-4 (6 3/4in off PT-SG-BR1's centre line) and CN-SG-LDGW-7 (5 1/4in) carry the daybed's hanger and cannot be skipped: SCAN BEFORE DRILLING BOTH. A 1/2in x 6in Titen HD drilled from the court face reaches the dowel zone and will strike a #5."),
     # Minted 2026-11-23 with typehaus.model.ids.new_uid(). Free body §15h (G1/G2, owner).
     Annotation(
         uid="WATAHVD68H", tag="AN-SG-SOIL", position=pt(ft(_cx), ft(-38)),
@@ -3302,11 +3298,21 @@ PORCH_SLOT_CLOSURE = Flashing(
     # carrying the lip rather than the fastener line.
     back_side="left")
 
+# Printed on the main floor plan (owner, 2026-12-25), on the porch the ledgers carry. Why, and
+# the two that cannot be skipped: notes/balcony_moment_columns.md §21, notes/court_daybed_anchor.md.
+# Minted 2026-11-23 with typehaus.model.ids.new_uid(). Review B-05.
+LEDGER_DOWEL_NOTE = Annotation(
+    uid="SJXPPQJKRE", tag="AN-SG-LEDGER-DOWELS", on_plan=True,
+    position=pt(inch(120), inch(-66)), leader_to=pt(inch(114.75), inch(-36)),
+    text="PORCH LEDGER ANCHORS: skip or move any within 8 in of a column's center line; its "
+         "rebar is in the wall. Keep the 2 at the daybed hanger, 5 1/4 in and 6 3/4 in south of "
+         "this column's center line: scan before drilling both.")
+
 # Every remaining connector is porch hardware at the deck (post bases, hangers, the column
 # ties and the four corner beam-seat ties), so main takes them whole. With the knee
 # braces retired there is no second-storey hardware at all.
 MAIN_ELEMENTS = [*MAIN_NODES, *LEDGERS, *LEDGER_ANCHORS, *LEDGER_HANGERS, PORCH_JOISTS,
-                 PORCH_SLOT_CLOSURE,
+                 PORCH_SLOT_CLOSURE, LEDGER_DOWEL_NOTE,
                  *CONNECTORS,
                  HP_PAD, *HP_STAND_LEGS, *HP_STAND_ANCHORS,
                  STAIR_PAD, PORCH_STAIR, *PORCH_STAIR_RAILS]

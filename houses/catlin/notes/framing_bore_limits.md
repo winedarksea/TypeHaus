@@ -299,9 +299,9 @@ ducts):
 Four is the number this house has to answer, and it answers it by authoring four ties:
 
 ```python
-PlateTie(uid="", tag="PTIE-W-B-ESS-W", wall="W-B-ESS-W", product="Simpson PSPN58")
-PlateTie(uid="", tag="PTIE-W-B-ESS-S", wall="W-B-ESS-S", product="Simpson PSPN58")
-PlateTie(uid="", tag="PTIE-W-B-SA-N2", wall="W-B-SA-N2", product="Simpson PSPN58")
+PlateTie(uid="", tag="PTIE-W-B-ESS-W", wall="W-B-ESS-W", product="Simpson PSPN516Z")
+PlateTie(uid="", tag="PTIE-W-B-ESS-S", wall="W-B-ESS-S", product="Simpson PSPN516Z")
+PlateTie(uid="", tag="PTIE-W-B-SA-N2", wall="W-B-SA-N2", product="Simpson PSPN516Z")
 ```
 
 (Three, not four: `W-B-ESS-W` carries two of the four cuts and one tie with an empty `covers`

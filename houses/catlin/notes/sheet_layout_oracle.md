@@ -46,9 +46,9 @@ ripping a sheet at the split.
 
 ## Open framing gaps the layout surfaced (UNKNOWN, not FAIL)
 
-- **W-M-S1 / W-M-S2 over the framed walkout.** W-B-S2-FR and W-B-S3-FR top out at -13 7/16"
-  but FS-M-WEST's rim starts at -11 7/8": a 1 9/16" band with no sill modelled under the
-  sheathing (the concrete walls have their sill plate solid there).
+- **W-M-S1 / W-M-S2 over the framed walkout: closed.** W-B-S2-FR and W-B-S3-FR stopped 1 9/16"
+  short of FS-M-WEST's rim, with nothing behind the sheathing there; their top plates land on the
+  joists now (-11 7/8").
 - **W-M-N2 / W-M-N3B under FO-S-STAIR.** The second floor's stair opening reaches the north
   wall and its edge member is a trimmer set 1 7/8" inboard of the sheathing, so 11 7/8" of
   every joint over the floor band (108 1/8" to 120") has no rim behind it.

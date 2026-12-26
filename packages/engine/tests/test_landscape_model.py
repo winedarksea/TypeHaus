@@ -4,12 +4,13 @@ from __future__ import annotations
 
 import dataclasses
 
+import pytest
 from _helpers import check_context
 
 from typehaus.checks.integrity.catalog_tags import CATALOGS
 from typehaus.checks.integrity.plant_refs import plant_type_ref
 from typehaus.findings import Result
-from typehaus.model import FloorOpeningPurpose, Plant, PlantingBed, PocketLayout
+from typehaus.model import FloorOpeningPurpose, GridLayout, Plant, PlantingBed, PocketLayout
 from typehaus.model.registry import constructor_names, element_kinds
 from typehaus.quantities import ft, pt
 
@@ -41,6 +42,28 @@ def test_an_unknown_plant_type_is_an_error(catlin_model_ro) -> None:
     failures = [f for f in plant_type_ref(ctx) if f.result is Result.FAIL]
     assert failures and failures[0].severity.value == "error"
     assert "PT-NOPE" in failures[0].message
+
+
+def _square(x: float, y: float, side: float = 2.0):
+    return tuple(pt(ft(a), ft(b)) for a, b in
+                 ((x, y), (x + side, y), (x + side, y + side), (x, y + side)))
+
+
+@pytest.mark.parametrize("rings, layout, said", [
+    ((_square(1, -41),), "grid", None),
+    ((_square(8, -41, 4.0),), "grid", None),               # over the bed's edge
+    ((_square(1, -41)[:2],), "grid", "encloses no area"),
+    ((_square(30, -41),), "grid", "lies off the bed"),
+    ((_square(1, -41),), "pockets", "no grid"),
+])
+def test_a_keep_clear_ring_clears_something_or_is_refused(catlin_model_ro, rings, layout,
+                                                          said) -> None:
+    how = ({"grid": GridLayout(spacing=ft(1))} if layout == "grid"
+           else {"pockets": PocketLayout(slab_refs=())})
+    bed = PlantingBed(uid="TSTP000004", tag="PB-TEST-2", type_ref="PT-SCH-JAZZ",
+                      outline=_square(0, -42, 10.0), keep_clear=rings, **how)
+    messages = [f.message for f in plant_type_ref(_ctx(catlin_model_ro, bed))]
+    assert messages == [] if said is None else len(messages) == 1 and said in messages[0]
 
 
 def test_a_bed_needs_exactly_one_layout_and_real_slabs(catlin_model_ro) -> None:

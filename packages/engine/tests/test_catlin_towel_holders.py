@@ -14,6 +14,7 @@ from typehaus.model.placeable_symbols.symbol_classes import fixture_class
 from typehaus.quantities import M_PER_IN as IN
 from typehaus.resolve.framing.backing_panels import backing_bands
 from typehaus.resolve.framing.footprint import member_footprint
+from typehaus.resolve.framing.posts import posts_by_wall
 from typehaus.resolve.mep_envelopes import envelopes
 from typehaus.resolve.room_floor import room_finished_floor_elevation
 from typehaus.takeoff.placeables import placeables_takeoff
@@ -173,12 +174,13 @@ def test_all_wall_posts_have_support_and_new_courses_fill_their_bays(catlin_ctx)
     assert len(general_findings) == 19  # 16 hardware items and 3 internal pads.
     assert all(f.result.value not in ("fail", "advisory") for f in general_findings)
     bands = backing_bands(catlin_ctx.plan)
+    posts = posts_by_wall(catlin_ctx.plan)
     emitted = []
     for wall in catlin_ctx.model.walls:
         ordered = sorted(bands.get(wall.tag, ()), key=lambda b: (b.elevation_m, b.tag))
         indices = {i for i, b in enumerate(ordered) if "TOWEL" in b.tag}
         towel_bands = [ordered[i] for i in indices]
-        assert not floating_band_ends(wall, towel_bands)
+        assert not floating_band_ends(wall, ordered, posts.get(wall.tag, ()))
         for band in towel_bands:
             assert band.profile == "2x6" and band.material_ref == "spf"
             holder = next(o for o in _hardware(catlin_ctx.model) if o.tag in band.purpose)

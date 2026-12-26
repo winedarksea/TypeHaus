@@ -80,12 +80,14 @@ the rim under-reads it, because joist 001 lands 3 1/2" off the post. The check t
 52 x 0.703 x 3.458 / 2 = 63.2 lb. The lower flight's heads bear on it at x 172.5 / 191.5 / 212":
 129.4, 217.5 and 119.2 lb.
 - SS end (x 169.75): levers 0.934, 0.476, 0: 120.8 + 103.5 + 63.2 = **288 lb** vs 1,800: 0.16.
-- Wall end (x 211.25): 0.066, 0.524, 0.982: 8.6 + 114.0 + 117.0 + 63.2 = **303 lb**. The stringer at
-  212" is held along W-B-CN; its head is counted here all the same.
+- Wall end (x 211.25): 0.066, 0.524, 1.018: 8.6 + 114.0 + 121.3 + 63.2 = **307 lb**. The stringer at
+  212" stands 3/4" past the joist's end, so its lever is over 1. It is held along W-B-CN; its head
+  is counted here all the same.
 
 **joist-upper-000 (2x8).** Tributary 15.25"/2 + 3/4" = 8.375": uniform 62.7 lb. Feet at x 165 /
 144.5 / 124": 122.4, 228.1, 119.2 lb. SS end 118.7 + 108.5 + 62.7 = **290 lb** vs 610: 0.48. Wall end
-3.7 + 119.6 + 117.0 + 62.7 = **303 lb**: **0.50** (governs the LUC26Z).
+(x 124.75, the foot at 124" past it, 1.018) 3.7 + 119.6 + 121.3 + 62.7 = **307 lb**: **0.50** (governs
+the LUC26Z).
 
 Uplift: none (no net upward load on a stair landing). Per post, at 52 psf: SS carries 288 + 290 +
 26 + 26 = 630 lb, S carries 26 + 26 + 181 + 181 = 414 lb. `stairwell_post_pad.md` §2 keeps the
@@ -154,8 +156,8 @@ The HUCQ or the slotted post at its other end keeps the LVL from rolling.
 | Worst end | Load | Part | Ratio |
 |---|---|---|---|
 | ST-B2M interior joist 001: 15.56" x 3.542' | 119 lb | LUC26Z, 610 | 0.20 |
-| ST-B2M upper-000, wall end (§4) | 303 lb | LUC26Z, 610 | 0.50 |
-| ST-B2M LVL, wall end (§4) | 303 lb | L70Z, 415 | **0.73** |
+| ST-B2M upper-000, wall end (§4) | 307 lb | LUC26Z, 610 | 0.50 |
+| ST-B2M LVL, wall end (§4) | 307 lb | L70Z, 415 | **0.74** |
 | ST-M2S upper-000, wall end | 340 lb | LUC26Z, 610 | 0.56 |
 | ST-M2S LVL, wall end | 351 lb | L70Z, 415 | **0.85** |
 

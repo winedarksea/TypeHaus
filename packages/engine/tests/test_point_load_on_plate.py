@@ -24,13 +24,15 @@ from _helpers import check_context
 from typehaus.checks.structural.point_load_on_plate import CID, grade, point_load_on_plate
 from typehaus.findings import Result
 from typehaus.library import ALL_DOOR_TYPES
-from typehaus.model import Beam, Door, JoistSpec, Node, from_node, ft, inch, pt
+from typehaus.model import Beam, Door, JoistSpec, Node, Post, from_node, ft, inch, pt
 from typehaus.model.enums import StructuralRole
+from typehaus.quantities import m
 from typehaus.resolve.framing.load_studs import place_load_studs
 
 
-def _stacked(door_at):
-    """``check_context`` of two stacked boxes; ``D-U`` sits ``door_at`` along the upper wall."""
+def _stacked(door_at, added=(), height=None):
+    """``check_context`` of two stacked boxes; ``D-U`` sits ``door_at`` along the upper wall and
+    each member of ``added`` is an authored stud on ``W-1``'s sole (``height`` tall, else full)."""
     bearing = {"structural_role": StructuralRole.BEARING}
     library = box_library(door_types=ALL_DOOR_TYPES)
     plan = box_plan(library=library, each={"W-1": bearing, "W-3": bearing})
@@ -44,6 +46,11 @@ def _stacked(door_at):
     deck = box_floor(tag="FS-U",
                      joists=JoistSpec(direction="y", bearing_refs=("W-1", "W-3")))
     roof = box_roof(bearing_refs=("W-U1", "W-U3"))
+    studs = tuple(Post(uid=f"P00000000{i}", tag=f"P-{i}", position=pt(m(s.p0[0]), m(s.p0[1])),
+                       size="1.5x5.5", height=height or m(s.z1_m - s.z0_m), within_wall="W-1",
+                       supported_by="W-1") for i, s in enumerate(added))
+    storey = plan.storeys[0].tag
+    plan = plan.with_elements(storey, (*plan.storey_elements(storey), *studs))
     return check_context(plan.with_elements("upper", (*nodes, *walls, door, deck, roof)))
 
 
@@ -71,6 +78,18 @@ def test_without_the_derived_stud_the_same_pack_is_unknown():
     [unknown] = [f for f in findings if f.result is Result.UNKNOWN]
     assert '8.0" from W-1' in unknown.message
     assert unknown.element_tags == ("D-U", "W-U1", "W-1")
+
+
+def test_a_stud_added_on_the_sole_carries_the_pack():
+    (derived,) = _load_studs(_stacked(inch(33)))
+    [finding] = point_load_on_plate(_without_load_studs(_stacked(inch(33), (derived,))))
+    assert finding.result is Result.PASS and "2 point load(s)" in finding.message
+
+
+def test_a_short_stud_on_the_sole_carries_nothing():
+    (derived,) = _load_studs(_stacked(inch(33)))
+    ctx = _without_load_studs(_stacked(inch(33), (derived,), height=inch(12)))
+    assert Result.UNKNOWN in {f.result for f in point_load_on_plate(ctx)}
 
 
 def test_a_pack_within_five_inches_needs_no_stud():

@@ -232,7 +232,11 @@ def _resolve_bed(model, bed: PlantingBed, storey: str, types, grade: GroundSurfa
     _resolve_bed_earth(model, bed, storey, ground)
     if bed.grid is not None:
         basin = _basin_under(bed, basins)
+        # Integrity reports a ring too short to enclose anything.
+        clear = [Polygon([p.xy_m for p in ring]) for ring in bed.keep_clear if len(ring) >= 3]
         for i, j, x, y in grid_cells(bed.outline, bed.grid):
+            if any(ring.covers(Point(x, y)) for ring in clear):
+                continue
             accent = accent_type(bed.accents, i, j)
             ptype = types.get(accent or field_ref(bed, i, j))
             if ptype is None:

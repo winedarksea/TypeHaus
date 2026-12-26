@@ -283,16 +283,19 @@ applies_to = ["column_support"]
 subject = "how the porch walls and their ledgers are built"
 statement = """W-SG-W1 and W-SG-E1 are backfilled together and only with the porch framed \
   (`AN-SG-BACKFILL` (b)). The column forms are set from the stems' own face lines \
-  (`AN-SG-PLACEMENTS`). The ledgers' Titen HD anchors are kept off the dowels \
-  (`AN-SG-LEDGER-DOWELS`) and carry the gravity shear of Simpson letter L-A-THDSSLDGR23; the \
-  joists hang in LUS210SS, the daybed's two 3-ply lines in LUS210-3Z."""
+  (`AN-SG-PLACEMENTS`). The ledgers' Titen HD anchors within 8 in of a column's centre line are \
+  skipped or moved, clear of its dowels, but for the two at the daybed's hanger, which stay and \
+  are drilled only after a scan (`AN-SG-LEDGER-DOWELS`); the anchors carry the gravity shear of \
+  Simpson letter L-A-THDSSLDGR23; the joists hang in LUS210SS, the daybed's two 3-ply lines in \
+  LUS210-3Z."""
 reopens_if = "any of the three drawing notes changing"
 reference = "drawing notes AN-SG-BACKFILL, AN-SG-PLACEMENTS, AN-SG-LEDGER-DOWELS"
 
 [[stated_basis]]
 applies_to = ["column_head_joint"]
 subject = "head strap nailing"
-statement = "The balcony heads' HETA20Z straps are trimmed and nailed to `AN-SG-HETA-TRIM`."
+statement = """The balcony heads' HETA20Z straps are wrapped over the beam top and nailed there, not \
+  trimmed (`AN-SG-HETA-TRIM`)."""
 reference = "drawing note AN-SG-HETA-TRIM"
 
 [[stated_basis]]
@@ -682,7 +685,7 @@ suppress = [
   "structural.door_framing_module:D-G-OVERHEAD",
 
   # D-M-LAUN's 2026-10-01 module suppression is retired: the 2026-11-07 move (strike pack
-  # under BM-S-BATH-E's hanger) left nothing for structural.door_framing_module to report.
+  # under BM-S-BATH-E's end, which bears on W-S-SN3) left nothing for structural.door_framing_module to report.
   # Owner 2026-10-26: retain the sunken-garden/study centerlines with nominal 60x80 catalog
   # pairs. Their wider ROs interrupt one additional stud; headers/jamb packs still grade.
   "structural.door_framing_module:D-B-SUNKEN",

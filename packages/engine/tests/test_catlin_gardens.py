@@ -205,10 +205,10 @@ def test_planting_counts(catlin_model_ro) -> None:
         "PT-PAN-NORTHWIND": 20, "PT-IRI-VERS": 6, "PT-ASC-INCA": 4,
         "PT-CAL-NEPETA": 4, "PT-ALL-MILLENIUM": 5, "PT-SPO-TARA": 5, "PT-SAL-PURP": 4,
         "PT-MAL-HONEYCRISP": 1, "PT-MAL-ZESTAR": 1, "PT-MAL-HARALSON": 1,
-        "PT-MAL-SNOWSWEET": 1, "PT-SOL-TOMATO": 18,
+        "PT-MAL-SNOWSWEET": 1, "PT-SOL-TOMATO": 17,
         "trellis-post:4x4:kdat": 6, "trellis-wire:12.5 ga high-tensile galvanized": 104.0,
     }
-    assert len(catlin_model_ro.plants) == 458
+    assert len(catlin_model_ro.plants) == 457
 
 
 @pytest.mark.catlin
@@ -254,4 +254,8 @@ def test_the_terrace_is_filled_and_planted(catlin_model_ro) -> None:
     assert unary_union(soil).intersection(walls).area * _SF < 0.01
     terrace = Counter(p.type_ref for p in catlin_model_ro.plants
                       if p.source_ref.startswith("PB-TER-"))
-    assert terrace == {"PT-SOL-TOMATO": 18}
+    assert terrace == {"PT-SOL-TOMATO": 17}
+    # The 24" the escape ladder is climbed off onto stays bare (y -13.378' to -15.378').
+    ys = sorted(p.position[1] / 0.3048 for p in catlin_model_ro.plants
+                if p.source_ref == "PB-TER-E")
+    assert len(ys) == 4 and ys[-1] + 1.0 < -15.378

@@ -27,9 +27,10 @@ from typehaus.checks._authoring import failed, not_applicable, passed, unknown
 from typehaus.checks.registry import CheckContext, Tier, check
 from typehaus.findings import Finding
 from typehaus.model.floors import FloorSystem
+from typehaus.model.structure import Footing
 from typehaus.quantities import M_PER_IN as _IN
 from typehaus.resolve.framing.footprint import member_footprint
-from typehaus.resolve.framing.posts import post_bands, posts_by_wall
+from typehaus.resolve.framing.posts import post_bands, posts_by_wall, stands_on_sole
 from typehaus.resolve.framing.profiles import cross_section, post_outline
 from typehaus.resolve.layout_lines import collinear_overlap
 
@@ -190,6 +191,12 @@ def _studs_inside(post, walls) -> list[str]:
             and outline.contains(Point(m.p0))]
 
 
+def _footing_under(ctx: CheckContext, wall_tag: str):
+    """What carries added studs through their wall's sole: the wall's own footing."""
+    return next((e for e in ctx.plan.all_elements()
+                 if isinstance(e, Footing) and e.under == wall_tag), None)
+
+
 @check(Tier.STRUCTURAL, _BEAR_CID)
 def wall_post_bearing(ctx: CheckContext) -> list[Finding]:
     """A within-wall post over a lower framed wall lands on one of its vertical members."""
@@ -210,7 +217,8 @@ def wall_post_bearing(ctx: CheckContext) -> list[Finding]:
         cross = _walls_crossing(ctx, post, wall, lower)
         lower = [*lower, *cross]
         if not lower:
-            support = ctx.plan.by_tag(post.supported_by) if post.supported_by else None
+            support = (_footing_under(ctx, wall.tag) if stands_on_sole(post) else
+                       ctx.plan.by_tag(post.supported_by) if post.supported_by else None)
             if support is None or isinstance(support, FloorSystem):
                 out.append(unknown(
                     _BEAR_CID, f"{post.tag} stands in {wall.tag}, which stacks on no wall; "

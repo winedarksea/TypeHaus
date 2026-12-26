@@ -104,7 +104,6 @@
   "column|drain_column": [5, 0.265649],
   "column|earth": [6, 0.026467],
   "column|floor": [2, 0.000466],
-  "column|framing": [1, 0.000406],
   "column|railing": [12, 3.8e-05],
   "column|slab": [6, 0.029811],
   "column|wall": [9, 0.227919],

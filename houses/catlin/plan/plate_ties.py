@@ -13,12 +13,12 @@ from typehaus import PlateTie
 SECOND_PLATE_TIES = [
     PlateTie(uid="GDQ6HTC2BX", tag="PTIE-W-S-DC2", wall="W-S-DC2",
              covers=("PR-A-STUBATH-DRAIN",),
-             product="Simpson PSPN58"),
+             product="Simpson PSPN516Z"),
 ]
 
 # DU-M-ERV-R-LAUNDRY takes 4.00" of W-M-CLN2's 5.50" 2x6 top plate.
 MAIN_PLATE_TIES = [
     PlateTie(uid="GFR1FS0F4W", tag="PTIE-W-M-CLN2", wall="W-M-CLN2",
              covers=("DU-M-ERV-R-LAUNDRY",),
-             product="Simpson PSPN58"),
+             product="Simpson PSPN516Z"),
 ]

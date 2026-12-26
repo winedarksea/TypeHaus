@@ -29,6 +29,11 @@ from __future__ import annotations
 from collections.abc import Iterator
 
 from typehaus.checks._authoring import advisory, defect, not_applicable, passed, recommendation
+from typehaus.checks.advisory.backing_framed import (
+    band_framed_at,
+    blocking_course_behind,
+    what_stops,
+)
 from typehaus.checks.advisory.backing_hung import STUD_CATEGORIES, cabinet_over, rail_support
 from typehaus.checks.registry import CheckContext, Tier, check
 from typehaus.findings import Finding, Result, failed
@@ -36,14 +41,17 @@ from typehaus.model.enums import DeviceKind, EquipmentKind
 from typehaus.model.mep import ElectricalDevice, Equipment
 from typehaus.model.placeables import Mount, MountKind
 from typehaus.model.spatial import Appliance, Fixture, Furniture
+from typehaus.model.structure import Post
 from typehaus.quantities import M_PER_IN
 from typehaus.resolve.backing_datum import band_datum_offset_m, face_room
 from typehaus.resolve.framing.backing_panels import (
     BackingBand,
     backing_bands,
     band_face_height_m,
+    posts_at_band,
 )
 from typehaus.resolve.framing.carriers import backing_wall
+from typehaus.resolve.framing.posts import posts_by_wall
 from typehaus.resolve.framing.profiles import cross_section
 from typehaus.resolve.model import ResolvedWall
 
@@ -213,10 +221,12 @@ def wall_backing_present(ctx: CheckContext) -> list[Finding]:
             continue
         low = _band_datum_low(ctx, body, wall, mount)
         face = _body_face(ctx, body, wall)
-        covering = [b for b in bands.get(wall.tag, ())
+        authored = [b for b in bands.get(wall.tag, ())
                     if "both" in (face, b.face) or b.face == face
                     if _band_spans(ctx, wall, b, low) and _covers_station(b, station, wall)]
-        if not covering and _blocking_course_behind(wall, low, station):
+        covering = [b for b in authored
+                    if band_framed_at(ctx, wall, b, bands[wall.tag], station)]
+        if not covering and blocking_course_behind(wall, low, station):
             out.append(passed(
                 "advisory.wall_backing_present",
                 f"{body.tag} hangs at {low / M_PER_IN:.0f}\" on {wall.tag}, backed by the "
@@ -239,6 +249,15 @@ def wall_backing_present(ctx: CheckContext) -> list[Finding]:
                 (*tags, cabinet)))
         else:
             grade = defect if isinstance(body, (Equipment, ElectricalDevice)) else recommendation
+            if authored:
+                band = authored[0]
+                stop, at = what_stops(ctx, wall, band, station)
+                out.append(grade(
+                    "advisory.wall_backing_present",
+                    f"{body.tag} hangs at {low / M_PER_IN:.0f}\" on {wall.tag}, and {band.tag} is "
+                    f"authored behind it but not framed: {stop}", (*tags, band.tag, *at),
+                    fix=f"move {band.tag} or {body.tag} clear of it"))
+                continue
             out.append(grade(
                 "advisory.wall_backing_present",
                 f"{body.tag} hangs at {low / M_PER_IN:.0f}\" on {wall.tag} with no backing "
@@ -309,28 +328,6 @@ def _opening_holding(ctx: CheckContext, wall: ResolvedWall, station: float,
                 and placed.body_z1_m <= sill + opening.height_m + _REACH_M):
             return opening.tag
     return None
-
-
-def _blocking_course_behind(wall: ResolvedWall, low: float, station: float) -> bool:
-    """Whether a ``FramingSpec.blocking_heights`` course stands at ``low`` behind ``station``.
-
-    A course is a row of blocks fitted between the studs, so it is read as one run: its
-    stations span from its first block's end to its last's.
-    """
-    (x0, y0), (x1, y1) = wall.axis
-    axis_len = float(((x1 - x0) ** 2 + (y1 - y0) ** 2) ** 0.5) or 1.0
-    ux, uy = (x1 - x0) / axis_len, (y1 - y0) / axis_len
-    base = wall.base_ref_z_m
-    courses: dict[str, list[float]] = {}
-    for member in wall.members:
-        if member.category != "blocking" or not member.child_key.startswith("blocking-"):
-            continue
-        if not (member.z0_m - base - _REACH_M <= low <= member.z1_m - base + _REACH_M):
-            continue
-        course = courses.setdefault(member.child_key.split("-")[1], [])
-        course.extend((p[0] - x0) * ux + (p[1] - y0) * uy for p in (member.p0, member.p1))
-    return any(min(run) - _REACH_M <= station <= max(run) + _REACH_M
-               for run in courses.values())
 
 
 def _covers_station(band: BackingBand, station: float, wall: ResolvedWall) -> bool:
@@ -411,20 +408,17 @@ _BEARING_REACH_M = 1.0 * M_PER_IN
 def floating_band_ends(
         wall: ResolvedWall,
         bands: tuple[BackingBand, ...] | list[BackingBand],
+        posts: tuple[Post, ...] = (),
 ) -> list[tuple[str, float, float]]:
     """Band ends on this wall that land in open bay, as ``(tag, station_m, gap_m)``.
 
-    A band is a board laid across the studs, and a board is nailed at its ends. An end that
-    stops mid-bay has nothing behind it, so the block hangs off one nail and a bracket
-    screwed near it pulls out — which is a carpentry fact about this wall, not a cost
-    weighting, so it belongs in ``checks/`` (#32's line).
+    A board is nailed at its ends. An end that stops mid-bay has nothing behind it, so the
+    block hangs off one nail and a bracket screwed near it pulls out. A post in the wall takes
+    nails where it stands behind the whole board (``posts_at_band``).
 
-    **An end at the wall's own end is exempt.** The plates and the corner pack close it, and
-    without the exemption every full-run band — most of them — false-positives.
-
-    The authored tag is recovered by re-sorting the wall's bands with the emitter's own key,
-    ``(elevation_m, tag)``, so a finding names something an author can edit rather than the
-    ``backing-<i>-<n>`` member key.
+    **An end at the wall's own end is exempt**: the plates and the corner pack close it.
+    The authored tag is recovered by re-sorting the bands with the emitter's own key,
+    ``(elevation_m, tag)``, so a finding names something an author can edit.
     """
     runs = [m for m in wall.members if m.child_key.startswith("backing-")]
     if not runs:
@@ -446,10 +440,7 @@ def floating_band_ends(
         half = cross_section(member.profile).width_m / 2.0
         faces.append(centre - half)
         faces.append(centre + half)
-    if not faces:
-        return []
     ordered = sorted(bands, key=lambda b: (b.elevation_m, b.tag))
-    # A box notch splits a band into pieces that butt: an end meeting a sibling is joined.
     ends: dict[int, list[float]] = {}
     for member in runs:
         ends.setdefault(int(member.child_key.split("-")[1]), []).extend(
@@ -458,13 +449,15 @@ def floating_band_ends(
     for member in sorted(runs, key=lambda m: m.child_key):
         index = int(member.child_key.split("-")[1])
         tag = ordered[index].tag if index < len(ordered) else member.child_key
+        carried = (posts_at_band(wall, ordered[index], posts, member.z0_m, member.z1_m, (dx, dy),
+                                 (x0, y0))[1] if index < len(ordered) else [])
+        held = [*faces, *(face for run in carried for face in run)]
         for end in (station(member.p0), station(member.p1)):
             if end <= _BEARING_REACH_M or end >= axis_len - _BEARING_REACH_M:
                 continue
             if sum(abs(e - end) < 1e-4 for e in ends[index]) > 1:
-                continue
-            gap = min(abs(end - face) for face in faces)
-            if gap > _BEARING_REACH_M:
+                continue  # it butts a sibling at a box notch
+            if held and (gap := min(abs(end - face) for face in held)) > _BEARING_REACH_M:
                 out.append((tag, end, gap))
     return out
 
@@ -479,9 +472,10 @@ def wall_backing_bearing(ctx: CheckContext) -> list[Finding]:
         return [not_applicable(
             "advisory.wall_backing_bearing",
             "no wall in this model resolved a backing member, so no band has an end to land")]
+    posts = posts_by_wall(ctx.plan)
     out: list[Finding] = []
     for wall in sorted(walls, key=lambda w: w.tag):
-        floating = floating_band_ends(wall, bands.get(wall.tag, ()))
+        floating = floating_band_ends(wall, bands.get(wall.tag, ()), posts.get(wall.tag, ()))
         if not floating:
             out.append(passed(
                 "advisory.wall_backing_bearing",

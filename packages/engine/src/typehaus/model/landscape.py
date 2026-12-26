@@ -103,11 +103,15 @@ class PlantingBed(Element):
     ``soil_depth``/``fill_depth`` build the bed itself (a raised terrace): planting soil
     straight under ``ground_elevation``, fill under that, both over ``outline``. Unset = the
     bed is planted into ground that is already there, as ``RainGarden`` media is not.
+    ``keep_clear`` rings stay unplanted (the way off a ladder): the grid skips a cell in one,
+    the others keep their places, and the soil runs under it. A grid's only, and on the bed
+    (``checks/integrity/plant_refs``): a pocket is where its opening is.
     """
 
     type_ref: str  # the field plant
     outline: tuple[Point2D, ...] = ()  # required for a grid; ignored for pockets
     grid: GridLayout | None = None
+    keep_clear: tuple[tuple[Point2D, ...], ...] = ()
     pockets: PocketLayout | None = None
     accents: AccentRule | None = None
     ground_elevation: Length | None = None  # None = site grade (pockets: the slab top)

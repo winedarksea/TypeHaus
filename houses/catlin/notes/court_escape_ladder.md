@@ -39,9 +39,9 @@ text.** No cover, grille or gate stands on this route, so R310.4 has nothing to 
 - **South** (y -13.378' to -15.347'): W-SG-E2's top and `PB-TER-E`, no wall, post, guard or
   equipment: the side step the check credits. Plants are not graded. `PB-TER-E` is staked
   tomatoes (`PT-SOL-TOMATO`, 42" mature, 24" spread) at 36" o.c. on x 29.0'.
-  **Nothing tall or thorny goes in the first 24" south of the ladder** (y -13.378' to -15.378').
-  The model's row still draws a tomato at y -13.42', 18" past the wall's back face, its spread
-  reaching x 28.0': leave that station unplanted.
+  **Nothing is planted in the first 24" south of the ladder** (y -13.378' to -15.378', the bed's
+  `keep_clear`; owner, 2026-12-25). The row's north station (y -13.42') is left out: four
+  plants, the nearest at y -16.43', its spread stopping at -15.43'. Soil and fill run on.
 - **North** (y -11.622' to -9.654'): the E1/E2 joint (y -11'-0") is 7-1/2" past the rail, both
   wall tops at 0'-0", so it is no step. `PT-SG-BF3` (on E1, y -10.333'..-9.333') stands
   **15-1/2" past the north rail**, inside the strip, so the check counts that side blocked.

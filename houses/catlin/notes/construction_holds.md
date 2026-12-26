@@ -241,6 +241,11 @@ Questions for the inspector (2026 NEC residue). An answer that changes the model
   over (drive a second rod 6 ft off or add a plate). It is staged (non-blocking) at the permit
   print but holds the rough electrical inspection.
 
+- **Daybed ledger anchors, before drilling:** scan for the corner column's #5 dowels at
+  `CN-SG-DAYLDG-4` and `CN-SG-LDGW-7` (6 3/4" and 5 1/4" off the column's centre line, west porch
+  ledger). Neither can be skipped or moved without rechecking the daybed's hanger
+  (`court_daybed_anchor.md` §5). **Undecided:** what the crew does if the scan finds a bar there.
+
 ## Commissioning
 
 - **Gym echo:** clap-test after move-in, before buying absorbers (`gym_acoustics.md`).

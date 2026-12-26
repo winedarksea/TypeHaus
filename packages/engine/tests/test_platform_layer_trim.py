@@ -25,12 +25,12 @@ from typehaus.quantities import inch
 from typehaus.resolve.layer_bands import has_weather_skin, reband_for_platform
 
 #: A liner band the AUTHOR wrote, and the plate above it — the whole story in two numbers.
-#: ``W-B-CS`` is the sauna's north partition: its top plate is 13 7/16" below 0'-0", and the
-#: sauna's own ceiling is a further 6" down at 7'-6" over the slab. The trim is a ``min``, so
+#: ``W-B-CS`` is the sauna's north partition: its top plate is 11 7/8" below 0'-0", and the
+#: sauna's own ceiling is a further 7 9/16" down at 7'-6" over the slab. The trim is a ``min``, so
 #: the authored band wins on the liner and the plate governs the gypsum on the cold side.
 _SAUNA_WALL = "W-B-CS"
 _SAUNA_CEILING_IN = -19.4375
-_SAUNA_PLATE_IN = -13.4375
+_SAUNA_PLATE_IN = -11.875
 
 
 def _lifted(model):
@@ -101,8 +101,8 @@ def test_a_weather_layer_still_laps_the_rim(catlin_model_ro):
 
 def test_the_trim_is_a_min_so_an_authored_band_still_wins(catlin_model_ro):
     """``W-B-CS`` carries both answers at once. Its ``shiplap-liner`` is banded to the
-    sauna's 7'-6" ceiling, 6" BELOW the plate, and stays there — removing it would buy
-    basswood, strapping and foil-faced polyiso for that 6". Its cold-side ``gwb-b`` has no
+    sauna's 7'-6" ceiling, 7 9/16" BELOW the plate, and stays there — removing it would buy
+    basswood, strapping and foil-faced polyiso for it. Its cold-side ``gwb-b`` has no
     band of its own and is stopped at the plate.
     """
     wall = catlin_model_ro.wall(_SAUNA_WALL)

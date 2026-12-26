@@ -11,6 +11,7 @@ from __future__ import annotations
 import pytest
 from _helpers import check_context
 
+from typehaus.checks.advisory.backing import wall_backing_bearing
 from typehaus.checks.structural.wall_posts import wall_post_bearing, wall_post_opening_clearance
 from typehaus.findings import Result
 from typehaus.model import (
@@ -20,6 +21,7 @@ from typehaus.model import (
     Post,
     Storey,
     Wall,
+    WallBacking,
     Window,
     WindowType,
     ft,
@@ -31,7 +33,8 @@ from typehaus.model.refs import centered
 _IN = 0.0254
 
 
-def _plan(project, wall_assembly, posts: dict[str, float], height=None) -> PlanModel:
+def _plan(project, wall_assembly, posts: dict[str, float], height=None, supported_by=None,
+          backing=(), size="6x6") -> PlanModel:
     """``posts`` maps a tag to its station in inches along the upper wall."""
     materials, asm = wall_assembly
     library = Library(materials=materials, assemblies=(asm,),
@@ -55,8 +58,9 @@ def _plan(project, wall_assembly, posts: dict[str, float], height=None) -> PlanM
                                    type_ref="WT-3", position=centered(), sill_height=ft(3)))
             elements.extend(
                 Post(uid=f"P0000WP{i}", tag=tag, position=pt(inch(station), inch(0)),
-                     size="6x6", height=height, within_wall="W-S")
+                     size=size, height=height, within_wall="W-S", supported_by=supported_by)
                 for i, (tag, station) in enumerate(posts.items()))
+            elements.extend(backing)
         plan = plan.with_elements(storey, tuple(elements))
     return plan
 
@@ -110,6 +114,56 @@ def test_a_stud_height_post_cuts_the_sole_plate_only(project, wall_assembly):
                                    "plate-top-0", "plate-top-1"]
     assert not [f for f in ctx.resolve_findings
                 if f.check_id == "integrity.post_within_wall_short"]
+
+
+def _band(**over):
+    return WallBacking(**{
+        "uid": "BK0000WP1", "tag": "BK-S", "wall_ref": "W-S", "face": "left",
+        "start": inch(16.75), "length": inch(30.5), "elevation": ft(4), "height": inch(5.5),
+        "profile": "2x6", "material_ref": "spf", "purpose": "rail", **over})
+
+
+def _runs(ctx):
+    wall = next(w for w in ctx.model.walls if w.tag == "W-S")
+    return [(round(m.p0[0] / _IN, 2), round(m.p1[0] / _IN, 2)) for m in wall.members
+            if m.child_key.startswith("backing-")]
+
+
+def test_studs_added_on_the_sole_leave_it_whole_and_stop_the_backing(project, wall_assembly):
+    """``supported_by`` naming the post's own wall: 9' less three 1 1/2" plates is 103 1/2".
+    The band's cut ends are nailed to the post."""
+    ctx = check_context(_plan(project, wall_assembly, {"P-ADDED": 39.0}, height=inch(103.5),
+                              supported_by="W-S", backing=(_band(),)))
+    assert _plates(ctx, "W-S") == ["plate-bottom", "plate-top-0", "plate-top-1"]
+    post = next(s for s in ctx.model.solids if s.tag == "P-ADDED")
+    wall = next(w for w in ctx.model.walls if w.tag == "W-S")
+    plates = {m.child_key: m for m in wall.members if m.category == "plate"}
+    assert (post.z0_m, post.z1_m) == pytest.approx(
+        (plates["plate-bottom"].z1_m, plates["plate-top-1"].z0_m))
+    assert not [f for f in ctx.resolve_findings
+                if f.check_id == "integrity.post_within_wall_short"]
+    assert _runs(ctx) == [(16.75, 31.25), (32.75, 36.25), (41.75, 47.25)]
+    assert [f.result for f in wall_backing_bearing(ctx)] == [Result.PASS]
+
+
+@pytest.mark.parametrize("over, runs, ends", [
+    # Shorter than the band is high: the board runs on over it.
+    ({"height": inch(12)}, [(16.75, 31.25), (32.75, 47.25)], [Result.PASS]),
+    # Clear of the board, on the other half of the stud's depth.
+    ({"height": inch(103.5), "size": "5.5x1.5"}, [(16.75, 31.25), (32.75, 47.25)],
+     [Result.PASS]),
+    # In the board's way, but too shallow to reach the nails at its face.
+    ({"height": inch(103.5), "size": "5.5x3.5"},
+     [(16.75, 31.25), (32.75, 36.25), (41.75, 47.25)], [Result.FAIL] * 2),
+    # Topping out half way up the board.
+    ({"height": inch(49.5)}, [(16.75, 31.25), (32.75, 36.25), (41.75, 47.25)],
+     [Result.FAIL] * 2)])
+def test_a_post_stops_a_band_in_its_way_and_holds_it_only_where_it_backs_it(
+        project, wall_assembly, over, runs, ends):
+    ctx = check_context(_plan(project, wall_assembly, {"P-ADDED": 39.0}, supported_by="W-S",
+                              backing=(_band(),), **over))
+    assert _runs(ctx) == runs
+    assert [f.result for f in wall_backing_bearing(ctx)] == ends
 
 
 @pytest.mark.parametrize("height", [None, ft(9)])

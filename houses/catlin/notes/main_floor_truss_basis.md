@@ -396,7 +396,8 @@ L = 95.25" = **7.9375'** (the pack's length, simply supported at its two ends).
 
 ## 5. The framed centreline (W-B-CS2 / -CN2 / -CN)
 
-2x6 SPF studs at 16" o.c., 8'-0" plate top at the -13 7/16" seat, on the existing strip
+2x6 SPF studs at 16" o.c., 97 9/16" to a plate top at -11 7/8", on the joists and trusses (the
+pours stop at the -13 7/16" seat and their sill makes up the 1 9/16"), on the existing strip
 footings (`FT-B-CS2`/`-CN`/`-CN2`). They are re-centred on the stud axis by
 `params/foundations._FRAMED_WALLS`, projecting 9 3/4" a side on the 25" x 10" strips (2026-11-05), within R403.1.1's
 2" <= P <= T = 10".
@@ -414,9 +415,9 @@ half of each 18' rafter.
 | **total** | **1,225** | **1,980 L + 630 S** |
 
 - **D + L = 1,225 + 1,980 = 3,205 plf.** D + 0.75L + 0.75S = 1,225 + 0.75 x 2,610 = 3,183.
-- **Stud buckling.** le = 91.5", le/d = 16.6. Fc* = 1,150 x 1.1 = 1,265 psi.
-  FcE = 0.822 x 510,000 / 16.6^2 = 1,521. Cp = 0.750, so Fc' = 949 psi.
-  - Per stud: 7,830 lb, so 5,870 plf at 16". 3,205 / 5,870 = **d/c 0.55.**
+- **Stud buckling.** le = 97 9/16" - 4 1/2" = 93.06", le/d = 16.92. Fc* = 1,150 x 1.1 = 1,265 psi.
+  FcE = 0.822 x 510,000 / 16.92^2 = 1,464. Cp = 0.739, so Fc' = 935 psi.
+  - Per stud: 7,712 lb, so 5,784 plf at 16". 3,205 / 5,784 = **d/c 0.55.**
 - **Plate bearing** (SPF Fc⊥ 425 psi, Cb = (1.5 + 0.375) / 1.5 = 1.25):
   - Per stud: 4,383 lb, so 3,287 plf at 16". 3,205 / 3,287 = **d/c 0.98** in SPF, with
     no margin (it was 1.03 at the old 60 psf east bay). `W-B-CS`/`-CS3` carry the same

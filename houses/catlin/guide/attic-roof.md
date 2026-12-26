@@ -33,6 +33,9 @@ hemmed round the eave lip, downspout. Rakes are stock Residential Rake 52126XX.
 
 - Hot-roofed cathedral attic: rafter plates E/W (not knee walls), gables N/S, ridge N-S, 6:12, zero
   overhang.
+- **A flush gable wall carries the roof's edge; no I-joist stands in or beside it** (owner, 2026-12-25;
+  decision 240). Each gable's double raked plate takes the deck edge, nailed 4" o.c.; 36 joists. Do not
+  author end joists back. Only past an eave or rake overhang does one stay, against the gable's inner face.
 - **Eave blocking is a 2x6 on edge on the plate, tight to the sheathing** (`eave_blocking="2x6"`), lower
   bay only; ccSPF fills over it and solidly to the plate's inside face. The gutter girt screws into it
   (`roof_wall_eave_detail.md` K3).

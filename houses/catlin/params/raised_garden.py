@@ -420,13 +420,19 @@ def _ter_rect(x0: float, y0: float, x1: float, y1: float):
     return (pt(ft(x0), ft(y0)), pt(ft(x1), ft(y0)), pt(ft(x1), ft(y1)), pt(ft(x0), ft(y1)))
 
 
+# The court escape ladder is climbed off south, over W-SG-E2 (LAD-SG-ESCAPE, its south rail at
+# y -13.378'): 24" of the bed stays unplanted there (owner, 2026-12-25). Four tomatoes, not five.
+_LADDER_S_RAIL_Y = -12.5 - 21.0625 / 24.0
+_LADDER_STEP_OFF = _ter_rect(_TER_E_IN, _LADDER_S_RAIL_Y - 2.0, _TER_E_OUT, _LADDER_S_RAIL_Y)
+
 TERRACE_BEDS = [
     PlantingBed(uid="6D8VCS0XXS", tag="PB-TER-S",
                 outline=_ter_rect(_TER_W_OUT, _TER_S_OUT, _TER_E_OUT, _TER_S_IN), **_TER_BED),
     PlantingBed(uid="2FGDVK0Y6Y", tag="PB-TER-W",
                 outline=_ter_rect(_TER_W_OUT, _TER_S_IN, _TER_W_IN, _TER_N), **_TER_BED),
     PlantingBed(uid="QETBCAY7CV", tag="PB-TER-E",
-                outline=_ter_rect(_TER_E_IN, _TER_S_IN, _TER_E_OUT, _TER_N), **_TER_BED),
+                outline=_ter_rect(_TER_E_IN, _TER_S_IN, _TER_E_OUT, _TER_N),
+                keep_clear=(_LADDER_STEP_OFF,), **_TER_BED),
 ]
 
 if SUNKEN_GARDEN_OPTION.planting_layout == "yard-grade":

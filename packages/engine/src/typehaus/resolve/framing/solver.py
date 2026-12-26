@@ -14,6 +14,7 @@ from typehaus.findings import Finding, Result, Severity
 from typehaus.model.elements import Door, RoughOpening, Wall, Window
 from typehaus.model.enums import LayerFunction, PartitionLayout
 from typehaus.model.plan import PlanModel
+from typehaus.model.structure import Post
 from typehaus.quantities import M_PER_IN
 from typehaus.resolve.framing.backing import append_blocking_rows, append_tee_backing
 from typehaus.resolve.framing.backing_panels import (
@@ -62,8 +63,7 @@ from typehaus.resolve.framing.openings import (
 )
 from typehaus.resolve.framing.pockets import pocket_keepouts
 from typehaus.resolve.framing.posts import (
-    cuts_top_plates,
-    post_bands,
+    post_cut_bands,
     post_keepouts,
     posts_by_wall,
     short_post_findings,
@@ -126,7 +126,9 @@ def frame_wall(plan: PlanModel, rw: ResolvedWall, openings: list[WallOpening],
                neighbour_insets_end: tuple[float, float] | None = None,
                stud_keepouts: tuple[tuple[float, float], ...] = (),
                carrier_bays: tuple[tuple[float, float], ...] = (),
+               posts: tuple[Post, ...] = (),
                post_bands: tuple[tuple[float, float], ...] = (),
+               post_sole_bands: tuple[tuple[float, float], ...] | None = None,
                post_top_bands: tuple[tuple[float, float], ...] | None = None,
                backing: tuple[BackingBand, ...] = (),
                continuation_start: str | None = None,
@@ -156,14 +158,12 @@ def frame_wall(plan: PlanModel, rw: ResolvedWall, openings: list[WallOpening],
     here for ``append_carrier_framing`` to put its flanking studs and blocking in.
 
     ``post_bands`` are the (centre, half-width) footprints of any post the plan declares
-    standing *inside* this wall (``Post.within_wall``, via ``framing/posts.py``). They do
-    two things here: the module studs part around them (widened to a stud centreline by
-    ``post_keepouts``, which is why the widening happens in this function — the stud face
-    dimension is known here and nowhere above), and the sole plate is cut at the post
-    faces. ``post_top_bands`` is the subset that also cuts the top courses (``None``: all of
-    them); a post that stops under the top plates leaves them continuous. They are NOT
-    framed like a carrier bay: a post standing in the wall *is* the
-    member on that line.
+    standing *inside* this wall (``Post.within_wall``, via ``framing/posts.py``): the module
+    studs part around them (widened to a stud centreline by ``post_keepouts``, here because
+    only this function knows the stud face). ``posts`` stop backing. ``post_sole_bands``
+    and ``post_top_bands`` are the subsets that cut the sole plate and the top courses
+    (``None``: all of them). They are NOT framed like a carrier bay: a post standing in the
+    wall *is* the member on that line.
 
     ``continuation_start``/``continuation_end`` mark an end where this wall simply *carries
     on* into a collinear neighbour that shares its grid — the two halves of one real wall,
@@ -238,6 +238,7 @@ def frame_wall(plan: PlanModel, rw: ResolvedWall, openings: list[WallOpening],
     members: list[FramedMember] = []
 
     # --- plates ---------------------------------------------------------------
+    sole_bands = post_bands if post_sole_bands is None else post_sole_bands
     top_start, top_end = _wall_top_elevations(rw)
     if spec.wall_frame == "plate":
         # Flat courses and nothing else: one, or two for a doubled plate. They go through the
@@ -253,14 +254,15 @@ def frame_wall(plan: PlanModel, rw: ResolvedWall, openings: list[WallOpening],
         _append_plates(plate_only, rw, plate_member, p0, d, axis_len, z0, course_h, extra_courses,
                        top_start, top_end, structure_polygon, start_role, end_role,
                        thickness, neighbour_insets_start, neighbour_insets_end,
-                       openings=openings, post_bands=post_bands,
+                       openings=openings, post_bands=sole_bands,
                        sole_material=spec.sole_plate_material_ref)
         return tuple(plate_only)
     top_plates = _top_plate_count(spec)
     _append_plates(members, rw, plate_member, p0, d, axis_len, z0, plate_h, top_plates,
                    top_start, top_end, structure_polygon, start_role, end_role, thickness,
                    neighbour_insets_start, neighbour_insets_end, openings=openings,
-                   post_bands=post_bands, post_top_bands=post_top_bands,
+                   post_bands=sole_bands,
+                   post_top_bands=post_bands if post_top_bands is None else post_top_bands,
                    laps=(lap_start, lap_end), sole_material=spec.sole_plate_material_ref,
                    top_material=spec.top_plate_material_ref)
     widen_sole_plate(members, rw, spec, structure_polygon)
@@ -437,7 +439,7 @@ def frame_wall(plan: PlanModel, rw: ResolvedWall, openings: list[WallOpening],
     # plate, because ``WallBacking.elevation`` is authored on the datum an opening's
     # ``sill_m`` uses.
     append_backing_members(members, rw, list(backing), d, p0, rw.base_ref_z_m, axis_len,
-                           top_at, openings)
+                           top_at, openings, posts)
     # The ONE choke point for the stud-line minimum. Every vertical that frames into this
     # wall is already in ``members`` — module studs, corner studs, the opening king/jack/
     # cripple pack, tee packs, carrier studs, pocket-split and flank studs — so one filter
@@ -575,11 +577,11 @@ def _append_plates(members: list[FramedMember], rw: ResolvedWall, member: str, p
     ``"plate-bottom"``, which is every wall in every house but the garage's door wall.
 
     ``post_bands`` are the ``(centre, half)`` footprints of any post standing *inside* this
-    wall (``framing/posts.py``). They cut the sole plate; ``post_top_bands`` (``None``: the
-    same bands) cut the top courses too — a 6x6 column rising through the stack interrupts
-    it, while a stud-height post under a bearing wall's double top plate does not. The two
-    producers merge into one break list before either course is cut, so an opening break
-    and a post band that overlap make one cut and not two.
+    wall and not on its sole (``framing/posts.py``). They cut the sole plate;
+    ``post_top_bands`` (``None``: the same bands) cut the top courses too — a 6x6 column
+    rising through the stack interrupts it, while a stud-height post under a bearing wall's
+    double top plate does not. The two producers merge into one break list before either
+    course is cut, so an opening break and a post band that overlap make one cut and not two.
 
     **The single-segment key convention is load-bearing.** A course that survives in one
     piece keeps its historical key — ``plate-bottom`` / ``plate-top-{i}`` — and only a
@@ -1021,21 +1023,13 @@ def frame_model(plan: PlanModel, model: ResolvedModel) -> list[Finding]:
         # ``frame_wall`` only ever consults the style at an end it owns).
         authored = authored_walls.get(rw.tag)
         wall_posts = posts_for_wall.get(rw.tag, ())
-        wall_post_bands: tuple[tuple[float, float], ...] = ()
-        wall_top_bands: tuple[tuple[float, float], ...] | None = None
+        post_cuts: dict[str, tuple] = {"posts": wall_posts}
         if wall_posts:
-            # Projected on ``rw.axis``, not the framing axis: ``band_axis`` only translates
-            # perpendicular to the direction, so the station is the same either way and
-            # ``framing/posts.py`` stays free of the solver's privates.
-            axis_dir = unit(sub(rw.axis[1], rw.axis[0]))
             # ``max``, for the reason ``_short_wall_finding`` gives: on a raked wall the
             # low axis end is an elevation no member stands at.
             framing_h = max(_wall_top_elevations(rw)) - rw.frame_base_z_m
             top_m = _top_plates_m(plan, rw)
-            wall_post_bands = post_bands(wall_posts, rw.axis[0], axis_dir)
-            wall_top_bands = post_bands(
-                tuple(p for p in wall_posts if cuts_top_plates(p, framing_h, top_m)),
-                rw.axis[0], axis_dir)
+            post_cuts |= post_cut_bands(wall_posts, rw.axis, framing_h, top_m)
             own.extend(short_post_findings(wall_posts, rw.tag, framing_h, top_m))
         kwargs = dict(
             backing=tuple(backing_by_wall.get(rw.tag, ())),
@@ -1062,8 +1056,7 @@ def frame_model(plan: PlanModel, model: ResolvedModel) -> list[Finding]:
                 framing_len),
             stud_keepouts=tuple(keepouts.get(rw.tag, ())),
             carrier_bays=tuple(bays_by_wall.get(rw.tag, ())),
-            post_bands=wall_post_bands,
-            post_top_bands=wall_top_bands,
+            **post_cuts,
             continuation_start=continuations.get((rw.tag, "start")),
             continuation_end=continuations.get((rw.tag, "end")),
             line=lines_for_wall.get(rw.tag))

@@ -48,7 +48,7 @@ REGISTERS_BASEMENT = [
     #
     # W-B-CN2's theater face at y=20'-6", in the 240"..256" stud bay. The face centre sits
     # 5/16" under DU-B-ERV-R-PLAY's 90 3/4" (the 4" duct stays inside the 5" increaser) so
-    # the increaser clears the plates (93"). It
+    # the increaser clears the plates (94 9/16"). It
     # throws east across the room, away from nothing: FURN-B-PLAY-TV is on the east wall.
     # Mount elevations here are off the finished floor, 3/4" over the slab datum.
     Register(uid="CBRV02AAAA", tag="REG-B-SUP2", kind=DuctSystem.SUPPLY, room="RM-B-PLAY-N",

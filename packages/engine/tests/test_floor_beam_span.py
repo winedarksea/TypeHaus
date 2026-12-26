@@ -71,9 +71,11 @@ def test_catlin_beams_match_the_hand_takedown(catlin_ctx):
         assert [f.result for f in _grade(catlin_ctx, lines[tag], takedown)][0] is Result.PASS, tag
 
 
+@pytest.mark.catlin
 def test_the_hall_beams_load_has_wood_all_the_way_down(catlin_ctx):
     """notes/center_beams.md §6: no check reads a wall's point load through a floor, so the
-    block's seat, its stock and the studs under it are held here."""
+    block's seat, its stock and the studs under it are held here. The plate the block stands on
+    is the one the floor stands on, and the added studs stand on the wall's one sole plate."""
     model, inch_ = catlin_ctx.model, 0.0254
     solid = {s.tag: s for s in model.solids}
     block, pack = solid["P-M-C3-SQUASH"], solid["P-B-CN-C3"]
@@ -83,7 +85,9 @@ def test_the_hall_beams_load_has_wood_all_the_way_down(catlin_ctx):
     assert block.z1_m == pytest.approx(sole[0].z0_m)
     tops = [m for m in below.members if m.child_key.startswith("plate-top")]
     assert block.z0_m == pytest.approx(max(m.z1_m for m in tops))
-    assert pack.z1_m == pytest.approx(min(m.z0_m for m in tops))
+    assert block.z0_m / inch_ == pytest.approx(-11.875)
+    (floor_sole,) = [m for m in below.members if m.child_key.startswith("plate-bottom")]
+    assert (pack.z0_m, pack.z1_m) == pytest.approx((floor_sole.z1_m, min(m.z0_m for m in tops)))
     lo, hi = (f(y for _, y in block.outline) / inch_ for f in (min, max))
     ends = [m.p0[1] / inch_ for m in above.members if m.child_key in ("corner-end", "stud-000")]
     assert len(ends) == 2 and all(lo < y - 0.75 and y + 0.75 < hi for y in ends)

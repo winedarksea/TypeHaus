@@ -122,9 +122,9 @@ def test_the_corner_angle_needs_wood_as_thick_as_its_screws(width, result):
 
 @pytest.mark.catlin
 def test_catlins_landing_edges_match_the_hand_note(catlin_ctx):
-    """Note section 8: the LVL's wall end on an L70Z, 303 and 351 lb; 2x8 ends on LUC26Z."""
+    """Note section 8: the LVL's wall end on an L70Z, 307 and 351 lb; 2x8 ends on LUC26Z."""
     got = {(m[1], m[2]): (int(m[3]), int(m[4])) for f in _joist_findings(catlin_ctx.model)
            if (m := re.search(r"(ST-\w+):\S+ on landing-rim\S+ \((\w+)\): (\d+) lb .* vs (\d+)",
                               f.message))}
-    assert got == {("ST-B2M", "L70Z"): (303, 415), ("ST-B2M", "LUC26Z"): (303, 610),
+    assert got == {("ST-B2M", "L70Z"): (307, 415), ("ST-B2M", "LUC26Z"): (307, 610),
                    ("ST-M2S", "L70Z"): (351, 415), ("ST-M2S", "LUC26Z"): (340, 610)}

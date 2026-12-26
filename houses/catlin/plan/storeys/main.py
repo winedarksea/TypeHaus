@@ -2470,7 +2470,7 @@ POSTS = [
     # end from W-B-CN's top plate up through the subfloor to the sole plate, where the 268"
     # truss line stood (moved to 263 1/2", params/main_deck.py). notes/center_beams.md §6.
     Post(uid="YSWQXV2638", tag="P-M-C3-SQUASH", position=pt(inch(217), inch(269.5)), size="4x8",
-         height=inch(14.1875), assembly="POST_CONCEALED_SPF", supported_by="W-B-CN"),
+         height=inch(12.625), assembly="POST_CONCEALED_SPF", supported_by="W-B-CN"),
     # P-M-STRLAND-SE retired 2026-11-09: landing-rim-lower-1's ledger now runs through the
     # W-M-C5 / W-M-C5B split (`resolve/stairs/bearing.py`), so that rim end needs no post.
 ]
