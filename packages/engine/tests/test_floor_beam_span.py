@@ -14,7 +14,8 @@ from typehaus.checks.structural.floor_beam_span import _grade
 from typehaus.findings import Result
 from typehaus.model.refs import PublishedSpan
 from typehaus.quantities import ft
-from typehaus.resolve.beam_bearings import BeamBearing, BeamSpan, beam_lines
+from typehaus.resolve.beam_bearings import BeamBearing, BeamLine, BeamSpan, beam_lines
+from typehaus.resolve.beam_stack import lies_on_walls
 from typehaus.resolve.beam_takedown import (
     BeamTakedown,
     Load,
@@ -34,7 +35,7 @@ def _row(**over):
 
 
 def _hall(ctx, row):
-    """Catlin's BM-M-HALL: 3.51' c-c under 18' of deck, so 900 plf total, 720 live."""
+    """Catlin's BM-M-HALL: 3.55' c-c under 18' of deck, so 900 plf total, 720 live."""
     lines = {line.beam.tag: line for line in beam_lines(ctx.plan, ctx.model)}
     line = lines["BM-M-HALL"]
     line.beam = line.beam.model_copy(update={"published_span": row})
@@ -56,7 +57,7 @@ def test_a_row_passes_fails_and_is_missed(catlin_ctx):
 def test_catlin_beams_match_the_hand_takedown(catlin_ctx):
     lines = {line.beam.tag: line for line in beam_lines(catlin_ctx.plan, catlin_ctx.model)}
     takedown = BeamTakedown(catlin_ctx, lines)
-    hand = {"BM-M-HALL": (3.51, 900, 720, 1580), "BM-S-HALL": (8.27, 1168, 742, 4829),
+    hand = {"BM-M-HALL": (3.55, 900, 720, 1598), "BM-S-HALL": (8.27, 1168, 742, 4829),
             "BM-S-BATH-E": (4.06, 282, 200, 572), "BM-S-GALLERY": (8.375, 79, 63, 389),
             "BM-S-NOOK-E": (2.92, 70, 56, 105)}
     for tag, (feet, total, live, shear) in hand.items():
@@ -68,16 +69,56 @@ def test_catlin_beams_match_the_hand_takedown(catlin_ctx):
         assert [f.result for f in _grade(catlin_ctx, lines[tag], takedown)][0] is Result.PASS, tag
 
 
-def test_a_ridge_that_spans_is_never_read_as_a_plate(catlin_ctx):
-    """RB-HOUSE hands the roof down only where one unbroken line of walls is under it: spanning
-    to a support over BM-S-HALL and past it, it is a load this does not size."""
+def _hall_from(ctx, node):
+    """BM-M-HALL's own findings, its south end at ``node``."""
+    plan = ctx.plan
+    lines = {line.beam.tag: line for line in beam_lines(plan, ctx.model)}
+    old = lines["BM-M-HALL"]
+    beam = old.beam.model_copy(update={"start_node": node})
+    lines["BM-M-HALL"] = line = BeamLine(plan, ctx.model, beam, old.top_z)
+    return _grade(ctx, line, BeamTakedown(ctx, lines))
+
+
+def test_a_beam_standing_over_another_loads_its_plate_and_studs(catlin_ctx):
+    """center_beams.md section 5. From the wall corner, a 2 3/4" lap: BM-S-HALL's 4,962 lb and
+    this beam's 1,683 are 6,309 lb together (437 psi), and the plate fails. 1" more takes it."""
+    row, south, north = _hall_from(catlin_ctx, "N-M-C2")
+    assert south.result is Result.FAIL and "BM-S-HALL standing over it: 6,309 lb" in south.message
+    assert (row.result, north.result) == (Result.PASS, Result.PASS)
+    assert "end shear 1,580" in row.message  # over the lap, so not in the span
+    _, south, _ = _hall_from(catlin_ctx, "N-M-C2-BM-S")
+    assert south.result is Result.PASS and "6,486 lb needs 2.9\"" in south.message
+    assert "2 stud(s) under it, 393 psi" in south.message
+
+
+def test_a_ridge_off_its_walls_is_never_read_as_a_plate(catlin_ctx):
+    """RB-HOUSE hands the roof down as a plate only because walls are under it from end to end,
+    the gables included. Spanning to a second support, or running past the wall it names onto
+    nothing, its reaction is a point this does not size."""
     lines = {line.beam.tag: line for line in beam_lines(catlin_ctx.plan, catlin_ctx.model)}
-    ridge = lines["RB-HOUSE"]
+    ridge, hall = lines["RB-HOUSE"], lines["BM-S-HALL"]
+    assert lies_on_walls(catlin_ctx.model, ridge)
     (on,) = ridge.bearings
     ridge.bearings = (BeamBearing(on.refs, on.lo, on.lo + 0.1, "wall"),
                       BeamBearing(on.refs, 25 * _FT, 25 * _FT + 0.1, "wall"))
-    loads = BeamTakedown(catlin_ctx, lines).loads(lines["BM-S-HALL"])
+    loads = BeamTakedown(catlin_ctx, lines).loads(hall)
     assert isinstance(loads, str) and "RB-HOUSE" in loads
+
+    ridge.bearings = (on,)
+    (x0, y0), (x1, y1) = ridge.axis
+    ridge.axis, ridge.length_m = ((x0, y0), (x1, y1 + 4 * _FT)), ridge.length_m + 4 * _FT
+    assert not lies_on_walls(catlin_ctx.model, ridge)
+    loads = BeamTakedown(catlin_ctx, lines).loads(hall)
+    assert isinstance(loads, str) and "RB-HOUSE" in loads
+
+
+def test_an_end_hung_in_trimmers_needs_its_hanger(catlin_ctx):
+    lines = {line.beam.tag: line for line in beam_lines(catlin_ctx.plan, catlin_ctx.model)}
+    line, takedown = lines["BM-S-GALLERY"], BeamTakedown(catlin_ctx, lines)
+    assert _grade(catlin_ctx, line, takedown)[0].result is Result.PASS
+    line.beam = line.beam.model_copy(update={"tag": "BM-UNHUNG"})  # no hanger names it
+    (bare,) = _grade(catlin_ctx, line, takedown)
+    assert bare.result is Result.UNKNOWN and "no joist hanger is authored" in bare.message
 
 
 def test_a_tail_past_its_only_bearing_is_not_lying_throughout(catlin_ctx):
@@ -106,7 +147,7 @@ def test_a_beam_off_both_plan_axes_says_it_cannot_be_walked(catlin_ctx):
 
 def test_a_point_load_reads_as_its_equivalent_uniform_load():
     end = BeamBearing(("W",), 0.0, 0.0, "wall")
-    span = BeamSpan(end, end, 0.0, 10 * _FT)
+    span = BeamSpan(end, BeamBearing(("W",), 10 * _FT, 10 * _FT, "wall"), 0.0, 10 * _FT)
     dead = (1.0, 0.0, 0.0)
     uniform = Load(0.0, 10 * _FT, 100.0, 0.0, 0.0, "w")
     middle = Load(5 * _FT, 5 * _FT, 1000.0, 0.0, 0.0, "p")
@@ -135,6 +176,10 @@ def test_starter_beams_match_the_hand_takedown(starter_dir):
         assert span.length_m / _FT == pytest.approx(feet, abs=0.01)
         assert (demand.total_plf, demand.live_plf, demand.shear_lb) == pytest.approx(
             (total, live, shear), rel=0.005)
+    # BM-FLUSH's end stands on W-102 over BM-MAIN-E's end: the sill takes 3,823 + 3,266 lb.
+    main_e = takedown.demand(lines["BM-MAIN-E"])
+    assert main_e.over[1] == ("BM-FLUSH",) or main_e.over[0] == ("BM-FLUSH",)
+    assert min(main_e.reactions_lb) == pytest.approx(7089, rel=0.005)
     # Three studs under every beam end on a stud wall (decision #178).
     half = 5.5 / 2 * 0.0254
     for tag, wall_tag in (("BM-MAIN-W", "W-B-STR-S"), ("BM-MAIN-E", "W-B-STR-S"),

@@ -97,7 +97,7 @@ def test_catlin_oracle_conditions(catlin_plan, catlin_model_ro):
     sauna = _condition(index, catlin_model_ro, "D-B-SAUNA")
     assert not sauna.exterior and sauna.roofs == ("RF-HOUSE",) and len(sauna.floors) == 3
     # FO-A-HALL's trimmer lies on W-S-SN3 over W-M-HS3: a strip of FS-ATTIC, plus BM-S-BATH-E
-    # hung in it at x=10'-0" — on D-M-LAUN's strike pack since 2026-11-07, not in its span.
+    # on its plate at x=10'-0" — on D-M-LAUN's strike pack since 2026-11-07, not in its span.
     laundry = _condition(index, catlin_model_ro, "D-M-LAUN")
     assert laundry.floors == (("FS-ATTIC", "center"),) and laundry.point_loads == ()
     # FS-S-WEST's trusses run along the line and a truss deck gets no blocks: the squash block

@@ -28,10 +28,11 @@ storey down), a sister where an opening blocks the spot; graded by `point_load_o
 
 **A floor beam's load is walked down its own axis** (decision #178): `resolve/beam_bearings.py`
 reads its supports and spans off `bearing_refs`, `resolve/beam_takedown.py` its strips and
-points (a plate lying on its walls throughout hands its load down; an opening's edge along the
+points (a plate on walls from end to end hands its load down; a beam whose own wall stands on this one
+adds its end, over the lap too, `resolve/beam_stack.py`; an opening's edge along the
 whole beam means no deck on that side); a beam hung in an opening's trimmers names the
-`FloorOpening`. `structural.floor_beam_span` grades them against the `PublishedSpan` row (total, live,
-`shear_lb`) and each end across the plate. A beam end on a stud wall takes a derived pack
+`FloorOpening`, and its hanger names both. `structural.floor_beam_span` grades them against the `PublishedSpan` row (total, live,
+`shear_lb`) and each end across the plate and on the studs under it. A beam end on a stud wall takes a derived pack
 (`load_studs.beam_landings`). No row is UNKNOWN.
 
 ## Cast-in straps (STHD)

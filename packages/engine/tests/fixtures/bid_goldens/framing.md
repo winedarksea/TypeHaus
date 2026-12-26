@@ -3,7 +3,7 @@
 **House:** Catlin House  
 **Trade:** Framing  
 **Engine:** 0.1.2  
-**Model hash:** 5c5e8d9d612213b2  
+**Model hash:** 81a2a6fdb6010533  
 **Lines:** 290
 
 Sticks by size with piece counts, sheet goods by the sheet, the structural hardware, any decks and their boards, and the tape on every member top. Trusses and engineered wood are called out by the profile. Set the windows and exterior doors (supplied under Windows and doors).
@@ -287,7 +287,7 @@ Sticks by size with piece counts, sheet goods by the sheet, the structural hardw
 | Beam — BEAM_GLULAM_TREATED (beam:BEAM_GLULAM_TREATED) | 67.2 | bf | 2 placed, 5.6 SF plan; 0.21 cy in the takeoff | second |
 | Beam — BEAM_GLULAM_TREATED_DF (beam:BEAM_GLULAM_TREATED_DF) | 58.8 | bf | 2 placed, 5.0 SF plan; 0.18 cy in the takeoff | main |
 | Beam — BEAM_KDAT (beam:BEAM_KDAT) | 57.6 | bf | 6 placed, 6.8 SF plan; 0.18 cy in the takeoff | main |
-| Beam — BEAM_LVL (beam:BEAM_LVL) | 158.4 | bf | 7 placed, 13.3 SF plan; 0.49 cy in the takeoff | main, second |
+| Beam — BEAM_LVL (beam:BEAM_LVL) | 158.4 | bf | 7 placed, 13.4 SF plan; 0.49 cy in the takeoff | main, second |
 | Column — POST_KDAT (column:POST_KDAT) | 68.4 | bf | 4 placed, 0.8 SF plan; 0.21 cy in the takeoff | main |
 
 ## Member protection tape

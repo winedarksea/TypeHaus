@@ -258,7 +258,7 @@ WALLS = [
     # ** THIS DOES LOAD W-S-SN3 AS A LINE (decision 22, 2026-11-22; it read "not a line load" from
     # 2026-08-30 until then, which contradicted main.py's BEARING W-M-HS3/HS4). ** It stands on the
     # opening's doubled south trimmer pair, which spans the 8'-0" from x=10' to x=18' and lies on
-    # W-S-SN3's plate; BM-S-BATH-E's hung end (~570 lb) rides it to x=10'. SN3 is a BEARING wall of
+    # W-S-SN3's plate; BM-S-BATH-E's end (605 lb) bears beside it at x=10'. SN3 is a BEARING wall of
     # continuous 2x6 studs, and the line (~240 plf, notes/header_spans_r602_7.md §4) goes to
     # W-M-HS3/HS4 through P-S-SN3-SQUASH (the point) and a 1 1/4" LSL strip in FS-S-WEST (the rest).
     #

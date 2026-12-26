@@ -5,9 +5,10 @@
   Its joists are cut on their bearing lines, so each side is a simple span.
 * A wall standing on the beam brings its own weight and, recursively, what bears on it and
   the walls above it. A stair bringing a ledger is a strip, half its width.
-* A beam landing on the line is a point at its landing's centre, from its own takedown.
-
-* A beam lying on its bearings throughout (a ridge plate) hands down what bears on it.
+* A beam landing on the line is a point at its landing's centre, from its own takedown. So is
+  one whose end stands over it through a wall (``beam_stack``). A point over the line's own
+  lap is all that support's: it loads the plate and studs there, not the span.
+* A beam lying on walls from end to end (a ridge plate) hands down what bears on it.
 * An opening that names the beam, its edge along the beam from support to support, has no
   deck on its side: the joists it cuts bring the other side's half, and its trimmers land
   past the span.
@@ -36,6 +37,7 @@ from typehaus.model.structure import Post
 from typehaus.quantities import M_PER_FT
 from typehaus.resolve.assembly_weight import wall_line_plf
 from typehaus.resolve.beam_bearings import BeamLine, BeamSpan
+from typehaus.resolve.beam_stack import beams_over, lies_on_walls
 from typehaus.resolve.floor_shape import storey_points
 from typehaus.resolve.header_line_load import _roof_tributary
 from typehaus.resolve.header_loads import LoadIndex
@@ -85,6 +87,8 @@ class SpanDemand:
     shear_lb: float
     reactions_lb: tuple[float, float]
     points: tuple[str, ...]
+    #: The beams standing over each end's lap, in ``reactions_lb``.
+    over: tuple[tuple[str, ...], tuple[str, ...]] = ((), ())
 
 
 class BeamTakedown:
@@ -116,9 +120,21 @@ class BeamTakedown:
                         or not _STAND_M[0] <= wall.frame_base_z_m - line.top_z <= _STAND_M[1]):
                     continue
                 self._wall(line, wall, run, out, set())
+            self._stacked(line, out)
         except _Underivable as why:
             return str(why)
         return tuple(out)
+
+    def _stacked(self, line, out) -> None:
+        """The ends standing over the line that no wall's axis brought down."""
+        for other, i, end, s in beams_over(self.model, line, self.lines.values()):
+            tag = other.beam.tag
+            if any(x.point and x.what == tag and abs(x.lo - s) <= _EDGE_M for x in out):
+                continue
+            parts = self.reaction_parts(other, i)
+            if isinstance(parts, str):
+                raise _Underivable(f"{tag} stands over the line and {parts}")
+            out.append(Load(s, s, *parts[end], tag))
 
     def _posts(self, tag: str) -> None:
         for e in self.plan.all_elements():
@@ -183,17 +199,14 @@ class BeamTakedown:
                     out.append(self._roof(line, tag, run))
 
     def _lies_along(self, line, tag, run) -> tuple[float, float] | None:
-        """Where beam ``tag`` runs along ``run`` on one unbroken line of walls: a plate."""
+        """Where beam ``tag`` runs along ``run``, a plate on walls from end to end."""
         other = self.lines.get(tag)
         if (other is None or len(other.bearings) != 1
                 or not all(ref in self.index.walls for ref in other.bearings[0].refs)):
             return None
         both = collinear_overlap(line.axis, other.axis, _LINE_M)
         over = _clip(both, run) if both is not None else None
-        if over is None:
-            return None
-        on, ends = other.bearings[0], sorted(other.station(line.point(s)) for s in over)
-        return over if on.lo - _MIN_M <= ends[0] and ends[1] <= on.hi + _MIN_M else None
+        return over if over is not None and lies_on_walls(self.model, other) else None
 
     def _ledger(self, line, stair) -> tuple:
         """The stair's ledger along this line: it names one wall and may run on past it."""
@@ -321,13 +334,15 @@ class BeamTakedown:
         span, loads = line.spans()[index], self.loads(line)
         total = max(_equivalent_plf(loads, f, span) for f in TOTAL_COMBOS)
         live = max(_equivalent_plf(loads, f, span) for f in LIVE_COMBOS)
-        inside = [x for x in loads if x.point and span.lo < x.lo < span.hi]
+        inside = [x for x in loads if x.point and span.left.hi < x.lo < span.right.lo]
+        over = tuple(tuple(x.what for x in loads if x.point and (
+            x.lo >= span.right.lo if right else x.lo <= span.left.hi)) for right in (False, True))
         shears = [abs(v) for f in TOTAL_COMBOS for v in _end_shears(loads, f, span)]
         reactions = tuple(max(sum(p * f for p, f in zip(end, combo, strict=True))
                               for combo in TOTAL_COMBOS) for end in ends)
         return SpanDemand(total, live, max(shears), reactions,
                           tuple(f"{x.what} {max(x.of(f) for f in TOTAL_COMBOS):,.0f} lb at "
-                                f"{(x.lo - span.lo) / M_PER_FT:.1f}'" for x in inside))
+                                f"{(x.lo - span.lo) / M_PER_FT:.1f}'" for x in inside), over)
 
 
 class _Underivable(Exception):
@@ -366,8 +381,10 @@ def _clip(a, b) -> tuple[float, float] | None:
 
 def _reaction(load: Load, w: float, span: BeamSpan, right: bool) -> float:
     """One support's share of a load of intensity ``w``, by moments about the other; a load
-    beyond a support's centre is all that support's."""
+    beyond a support's centre, or a point over its lap, is all that support's."""
     def share(s: float) -> float:
+        if load.point and not span.left.hi < s < span.right.lo:
+            return float((s >= span.right.lo) == right)
         f = min(1.0, max(0.0, (s - span.lo) / span.length_m))
         return f if right else 1.0 - f
 
@@ -382,7 +399,7 @@ def _inside(loads, span: BeamSpan):
     """``loads`` on the span alone, stations from its left centre in feet."""
     for x in loads:
         lo, hi = max(x.lo, span.lo), min(x.hi, span.hi)
-        if x.point and not span.lo < x.lo < span.hi or hi < lo:
+        if x.point and not span.left.hi < x.lo < span.right.lo or hi < lo:
             continue
         yield (lo - span.lo) / M_PER_FT, (hi - span.lo) / M_PER_FT, x
 

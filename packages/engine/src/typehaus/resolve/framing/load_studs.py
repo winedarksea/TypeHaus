@@ -27,7 +27,8 @@ from typehaus.resolve.framing.profiles import cross_section, post_outline
 from typehaus.resolve.overlay import union_all
 
 __all__ = ["CENTRED_IN", "DOUBLE_PLATE_IN", "FULL_HEIGHT", "SEAT_M", "allowed_gap_in",
-           "beam_landings", "jack_landings", "place_load_studs", "post_landings", "posts_above"]
+           "beam_landings", "jack_landings", "place_load_studs", "post_landings", "posts_above",
+           "studs_under"]
 
 CENTRED_IN = 1.0  # R602.3.2 exception item 2
 DOUBLE_PLATE_IN = 5.0  # R602.3.3
@@ -148,39 +149,52 @@ def post_landings(posts, lower, p0, d) -> tuple[tuple[float, float], ...]:
     return tuple(sorted(stations))
 
 
+def _beam_pack(line, lower, lo, hi, p0, d):
+    """(centre, reach, studs wanted, the full-depth studs there) under ``lo``..``hi`` of a beam
+    on ``lower``'s plate; None where it does not lie on it, or a header takes it."""
+    tops = [m for m in lower.members
+            if m.category == "plate" and m.child_key.startswith("plate-top")]
+    if not tops or abs(line.soffit_z - max(m.z1_m for m in tops)) > SEAT_M:
+        return None
+    land = Polygon(line.ring(lo, hi)).intersection(
+        union_all([Polygon(member_footprint(m)[0]) for m in tops]))
+    if land.is_empty or land.area < _MIN_AREA_M2:
+        return None
+    a, b = _span(list(land.convex_hull.exterior.coords), p0, d)
+    mid, half = (a + b) / 2, (b - a) / 2
+    if any(h0 <= mid <= h1 for h0, h1 in (_span(member_footprint(m)[0], p0, d)
+                                          for m in lower.members if m.category == "header")):
+        return None
+    wanted = math.ceil(line.section.width_m / _STUD_M - 1e-6)
+    if abs(line.direction[0] * d[0] + line.direction[1] * d[1]) > 0.7:
+        wanted = min(wanted, max(1, int((b - a) / _STUD_M + 1e-6)))
+    reach = half + _STUD_M / 2 - _LAP_M
+    under_z = min(m.z0_m for m in tops)
+    depth = max(cross_section(m.profile).depth_m for m in tops)
+    studs = [m for m in lower.members
+             if m.category in FULL_HEIGHT and m.p0 == m.p1 and m.z1_m >= under_z - 0.5 * _IN
+             and cross_section(m.profile).depth_m >= depth - 1e-4
+             and abs(_station(m.p0, p0, d) - mid) <= reach + 1e-6]
+    return mid, reach, wanted, studs
+
+
+def studs_under(line, lower, lo, hi) -> list:
+    """The full-height, full-depth studs under ``lo``..``hi`` of a beam on ``lower``'s plate."""
+    pack = _beam_pack(line, lower, lo, hi, *_axis_frame(lower))
+    return pack[3] if pack is not None else []
+
+
 def beam_landings(lines, lower, p0, d) -> tuple[tuple[float, float], ...]:
     """(station, reach) on ``lower``'s axis per stud missing from the pack under each beam
     landing: as wide as the beam, or what fits the lap where the beam runs along the wall."""
-    tops = [m for m in lower.members
-            if m.category == "plate" and m.child_key.startswith("plate-top")]
-    if not tops:
-        return ()
-    top_z, under_z = max(m.z1_m for m in tops), min(m.z0_m for m in tops)
-    depth = max(cross_section(m.profile).depth_m for m in tops)
-    supports = [_station(m.p0, p0, d) for m in lower.members
-                if m.category in FULL_HEIGHT and m.p0 == m.p1 and m.z1_m >= under_z - 0.5 * _IN
-                and cross_section(m.profile).depth_m >= depth - 1e-4]
-    headers = [_span(member_footprint(m)[0], p0, d) for m in lower.members
-               if m.category == "header"]
-    shape = union_all([Polygon(member_footprint(m)[0]) for m in tops])
     out: list[tuple[float, float]] = []
     for line in lines:
-        if lower.tag not in line.beam.bearing_refs or abs(line.soffit_z - top_z) > SEAT_M:
+        if lower.tag not in line.beam.bearing_refs:
             continue
         for _bearing, lo, hi in line.landings():
-            land = Polygon(line.ring(lo, hi)).intersection(shape)
-            if land.is_empty or land.area < _MIN_AREA_M2:
-                continue
-            a, b = _span(list(land.convex_hull.exterior.coords), p0, d)
-            mid, half = (a + b) / 2, (b - a) / 2
-            if any(h0 <= mid <= h1 for h0, h1 in headers):
-                continue  # that header's load
-            wanted = math.ceil(line.section.width_m / _STUD_M - 1e-6)
-            if abs(line.direction[0] * d[0] + line.direction[1] * d[1]) > 0.7:
-                wanted = min(wanted, max(1, int((b - a) / _STUD_M + 1e-6)))
-            reach = half + _STUD_M / 2 - _LAP_M
-            have = sum(1 for t in supports if abs(t - mid) <= reach + 1e-6)
-            out.extend([(mid, reach)] * max(0, wanted - have))
+            if (pack := _beam_pack(line, lower, lo, hi, p0, d)) is not None:
+                mid, reach, wanted, studs = pack
+                out.extend([(mid, reach)] * max(0, wanted - len(studs)))
     return tuple(out)
 
 
