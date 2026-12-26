@@ -429,14 +429,14 @@ def test_module_studs_clear_the_flat_backers_face_not_its_centre():
 def test_a_blocking_course_backs_a_body_hung_at_its_height():
     from dataclasses import replace
 
-    from typehaus.checks.advisory.backing import _blocking_course_behind
+    from typehaus.checks.advisory.backing_framed import blocking_course_behind
 
     plan, rw = _wall_and_plan_with_blocking((inch(13.5),))
     wall = replace(rw, members=frame_wall(plan, rw, openings=[]))
     # Course 15"..16 1/2" off the datum; a bench seated on it, at mid-wall.
-    assert _blocking_course_behind(wall, inch(15.5).meters, 2.0)
-    assert not _blocking_course_behind(wall, inch(30).meters, 2.0)
-    assert not _blocking_course_behind(wall, inch(15.5).meters, 4.5)
+    assert blocking_course_behind(wall, inch(15.5).meters, 2.0)
+    assert not blocking_course_behind(wall, inch(30).meters, 2.0)
+    assert not blocking_course_behind(wall, inch(15.5).meters, 4.5)
 
 
 class _SeatedWall(ResolvedWall):
