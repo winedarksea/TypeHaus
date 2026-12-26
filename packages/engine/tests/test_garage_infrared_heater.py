@@ -41,17 +41,16 @@ def test_installed_heater_clears_ceiling_and_workbench(catlin_model_ro):
     objects = {obj.tag: obj for obj in model.canvas_objects}
     heater = objects[HEATER_TAG]
     bench = objects["FURN-G-WORKBENCH"]
-    wall = next(wall for wall in model.walls if wall.tag == heater.attachment_wall)
     product = next(row for row in model.plan.library.equipment_types
                    if row.tag == heater.type_ref)
-    assert heater.mount.elevation.meters / INCH_M == pytest.approx(96)
-    # 96" AFF where it hangs: the floor falls 1/8"/ft to the door (decision #138), so the
-    # body stands that much nearer the plate than the 18" it had over the door-line floor.
+    # The manual's minimums: 94.5" to the floor, 15.8" to the ceiling. The floor rises 1/8"/ft
+    # away from the door (decision #138), so both are read where the heater hangs.
     slab = next(s for s in model.solids if s.tag == "SL-G-FLOOR")
-    rise = slab.top_at(*heater.position) - slab.z1_m
-    assert (wall.z1_m - heater.body_z1_m) / INCH_M == pytest.approx(18 - rise / INCH_M)
+    ceiling = next(s for s in model.solids if s.tag == "CEIL-RM-GARAGE")
+    assert heater.body_z0_m - slab.top_at(*heater.position) >= 94.5 * INCH_M
+    assert ceiling.z0_m - heater.body_z1_m >= 15.8 * INCH_M
     assert heater.body_z0_m - bench.body_z1_m >= 39.4 * INCH_M
-    assert heater.position[1] == pytest.approx(bench.position[1], abs=1e-5)
+    assert heater.position[0] == pytest.approx(bench.position[0], abs=1e-5)
     assert product.resistance_heating_btuh == 5118
     assert product.supplemental_heat
     circuit = next(row for row in model.plan.library.circuits if row.tag == heater.circuit)

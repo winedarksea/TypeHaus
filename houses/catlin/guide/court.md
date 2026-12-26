@@ -189,7 +189,8 @@ only the retired east side patio.
   `test_masonry_finish.py::test_court_wash_faces_the_court` guards it.
 - The pour does not move: the wash is a coating with no depth, so only the five walls carry
   `_COURT_AXIS_SHIFT` (half the 5/16" dimpleboard). **Change the board and change the offset**, or
-  `SP-SG-W1-CD-SPA` and the corner columns move.
+  the corner columns move. `CD-B-SPA` is cast in the middle of `W-SG-W1` with a movement joint at
+  the foam gap to the house.
 - Outboard is DIMPLEBOARD (`dimple-board`): full height on W2/E2/S (`SUNKEN_GARDEN_WALL_DRAINED`),
   below grade only on W1/E1 (`SUNKEN_GARDEN_WALL`, keep the `retained-face` slot), so the face above
   the yard is bare for `ED-M-HP2-DISC` / `ED-M-STAIR-LT`. No membrane.

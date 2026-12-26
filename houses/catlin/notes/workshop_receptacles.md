@@ -121,14 +121,15 @@ neutral.
 ## Garage (NEC 210.52(G)(1), simplified 2026-10-30)
 
 The 16' door makes two vehicle bays; each needs a receptacle no higher than 5'-6"
-(`code.NEC_210_52_G_garage_receptacles` grades it). The bench group moved to the south end of
-`W-G-W` near `ST-G-SERVICE`, 4'-2" north of the stair foot; everything else is on `W-G-S`,
-near the feeder's stub-up at x 16'-0".
+(`code.NEC_210_52_G_garage_receptacles` grades it). The bench group moved to `W-G-S` on
+2026-12-26 so two ordinary cars fit: 44" from a 196" car to the bench. Only `ED-G-RC-W` stays on
+`W-G-W`.
 
-- **Bench group, `W-G-W`** (bench centre y 54'-2 5/8"): `EQ-G-HEATER` over the bench centre
-  (156" from the NW corner), `ED-G-RC-W` (20 A duplex, 48" AFF, 142") and `ED-G-RC-240`
-  (single 6-20R, 48" AFF, 170"), 14" either side of it.
-- **West bay: `ED-G-RC-W`**, **east bay: `ED-G-RC-E`** (`W-G-S`, x 25'-0", 48" AFF). Both are on
+- **Bench group, `W-G-S`** (bench x 22'-6" to 27'-6"): `EQ-G-HEATER` over the bench centre at
+  x 25'-0", its outlet `ED-G-HEATER-RC` at x 22'-2" (90" AFF), and `ED-G-RC-240` (single 6-20R,
+  48" AFF) at x 27'-10", just off the bench's east end.
+- **West bay: `ED-G-RC-W`** (`W-G-W`, 48" AFF), **east bay: `ED-G-RC-E`** (`W-G-S`, x 25'-10",
+  over the bench, 48" AFF). Both are on
   `CKT-RC-GARAGE`, the 120 V 20 A GFCI circuit 210.11(C)(4) asks for, and nothing else is: "no
   other outlets". Lights and the heater are elsewhere (`CKT-LT-GARAGE`, `CKT-GAR-HEAT`). Since
   2026-11-14 every garage circuit is in the subpanel `ED-G-PANEL` (plan/circuits_garage.py).

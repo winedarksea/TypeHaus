@@ -187,7 +187,7 @@ built to `ED-B-SPA-DISC` on `W-SG-W1` through `CD-B-SPA` and carries `rough_in_o
   switches 5 ft; data and signal outlets 10 ft by cord path.
 - **680.26:** equipotential bonding of the shell, the perimeter surface 3 ft out, and fixed metal
   within 5 ft horizontally or 12 ft above the water (`W-SG-W1` rebar, door frames, railings,
-  `CD-B-SPA`, the disconnect enclosure), 8 AWG solid Cu. **680.42(B)** waives the perimeter only
+  the disconnect enclosure), 8 AWG solid Cu. **680.42(B)** waives the perimeter only
   for a listed self-contained aboveground tub, not indoor-only, on or above grade, rim at least
   28 in. over every perimeter surface within 30 in.
 - **680.11, 722.135(B):** wiring within 5 ft of the inside wall is RMC, IMC, rigid PVC, RTRC,

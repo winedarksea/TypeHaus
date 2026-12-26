@@ -159,6 +159,11 @@ DEVICE_TYPES = (
         model_representation=ModelRepresentation(symbol="reolink-d340p-doorbell"),
         product_ref=REOLINK_DOORBELL.tag, poe_watts=12.95, source=REOLINK_DOORBELL.source,
         **_CAMERA, kind=DeviceKind.DATA_OUTLET),
+    # The porch door's spare cable end: a stock box until a doorbell replaces its cover.
+    ElectricalDeviceType(
+        tag="ED-T-DATA-BOX-WP", name="Weatherproof single-gang box, gasketed blank cover, Cat 6A coiled",
+        footprint=(inch(2.8125), inch(2)), height=inch(4.5625), ports=_DATA,
+        kind=DeviceKind.DATA_OUTLET),
     # Product photo orientation: 202 mm high, 151 mm wide, 125 mm deep.
     # PoE+: the only port on ED-B-NET-PATCH's switch that needs 802.3at.
     ElectricalDeviceType(

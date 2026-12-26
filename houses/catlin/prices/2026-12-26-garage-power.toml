@@ -1,0 +1,20 @@
+# The hot tub's cast-in conduit (1 in. Schedule 40 PVC) and the porch door's spare data box.
+# Format: docs/prices-toml-format.md.
+[sheet]
+kind = "guess"
+date = 2026-12-26
+place = "US"
+
+[conduit]
+"PVC 1" = { material = { low = 0.9, high = 2 }, labour = { low = 5, high = 10 }, note = "1 in. Schedule 40 PVC conduit per LF, tied to the wall steel before the pour. Labour as for 1 in. EMT; fittings billed separately." }
+
+[conduit_fittings]
+"connector PVC 1" = { material = { low = 1.08, high = 1.5 }, note = "1 in. PVC terminal adapter with locknut, material only. Low is a Home Depot listing seen in a search, high allows for the locknut." }
+"elbow PVC 1" = { material = { low = 4, high = 18.06 }, note = "1 in. PVC factory 90 elbow, material only. High is a Walmart listing for Schedule 80 seen in a search." }
+"strap PVC 1" = { material = { low = 1, high = 3.5 }, note = "Tie or clamp for 1 in. PVC conduit, material only." }
+
+[allowances]
+"electrical-hot-tub-conduit-movement-fitting" = { material = { low = 35.24, high = 200 }, labour = { low = 20, high = 60 }, note = "One 1 in. expansion-deflection fitting where the conduit crosses the foam gap between house and court. Low is SupplyHouse's Carlon E945F, which takes lengthwise movement only; high is a fitting that also bends." }
+
+[placeables]
+"ED-T-DATA-BOX-WP" = { material = { low = 10, high = 25 }, labour = { low = 15, high = 40 }, note = "Weatherproof single-gang box with a gasketed blank cover, set at the porch door. The cable pull is in the data drops row." }

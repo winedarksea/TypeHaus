@@ -788,7 +788,7 @@ WALLS = [
     # the added depth goes to the cold/workshop side and preserves the sauna's clear face.
     Wall(uid="CBW117AAAA", tag="W-B-SA-W", start_node="N-B-S1",
          end_node="N-B-SA-NW", assembly="SAUNA_2X6", top=ft(7, 6),
-         # 1/8" west of centre keeps the stud plane (and CD-B-SPA in its cavity) where it was
+         # 1/8" west of centre keeps the stud plane where it was
          # before the liner went 1" -> 3/4" (2026-10-16).
          alignment=face("center", offset=inch(-0.125)),
          interior_room="RM-B-SAUNA"),

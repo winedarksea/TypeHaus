@@ -38,7 +38,7 @@ numbers, never FAIL, and never a permit gate.
 |---|---|---|---|---|
 | `CD-B-GAP-EV` (now 1 1/4" Sch 80 PVC) and `CD-B-V2H-GAP`, at -4'-5 1/4" | 18.4 / 18.1 in. at the drip strip; 19.4 / 19.1 in. under `SL-WK-C` | 18 in. | "all locations", Col. 3 | PASS (both) |
 | both, last 1.5 ft under the garage slab | under a building, in a raceway | 0 | "under a building", Col. 3 | PASS |
-| `CD-B-SPA` 1" EMT | inside concrete wall `W-SG-W1` (1/8 in. in from the court face), -4'-0" | n/a | cast into a retaining wall, not buried | UNKNOWN: reviewer's call whether the table reaches it |
+| `CD-B-SPA` 1" Sch 40 PVC | mid-thickness of concrete wall `W-SG-W1`, -4'-0" | n/a | cast into a retaining wall, not buried | UNKNOWN: reviewer's call whether the table reaches it |
 | `CD-B-SPARE-CHASE` 2" EMT | indoors and in basement walls | n/a | not underground | not graded |
 
 **Why the walk row is not used.** The "under a 4 in. concrete exterior slab" row (4 in. for
@@ -57,8 +57,8 @@ to "all locations" and 18 in., which both now meet. The EV run's circuit is 240 
   the V2H legs are PVC Sch 80.
 - 300.7(G) PASS: `CD-B-GAP-EV`, `CD-B-V2H-GAP` and `CD-B-SPA` are sealed at the house end with
   Polywater FST.
-- 300.8(A)(3): `CD-B-SPA` (EMT cast in `W-SG-W1`) stays UNKNOWN under 300.7(A)(3)/burial (AHJ,
-  owner question 4); Note 6 sends buried EMT to 358.10(B)(1) (read, `nec-2026-paraphrase-followup.md`).
+- 300.8(A)(3): `CD-B-SPA` (PVC cast in `W-SG-W1` since 2026-12-26) needs no corrosion protection; its cover
+  row stays UNKNOWN (AHJ, question 4). Note 6 sends buried EMT to 358.10(B)(1) (read, `nec-2026-paraphrase-followup.md`).
 - 300.9(A) PASS: the power raceways crossing house to garage or court (`CD-B-GAP-EV`,
   `CD-B-V2H-GAP`, `CD-B-SPA`) are sealed at the house end. Data conduits are outside Article 300
   (300.1(B)).
@@ -156,7 +156,7 @@ fitting with an integral bushed opening ends a raceway underground where direct-
 emerges; a seal that also protects like a bushing may replace it.
 **Engine:** `mep.conduit_burial` (A), (C). `electrical.underground_raceway` grades (B) from
 `Circuit.conductor_insulation` / `ConduitRun.cables`, (G) from `sealed_ends` + `sealant`, and
-(D)(4) from `pvc_schedule`. Only buried EMT still reads (A)(3) UNKNOWN (`CD-B-SPA`). (D)(2)-(3),
+(D)(4) from `pvc_schedule`. Only buried EMT reads (A)(3) UNKNOWN (none since 2026-12-26). (D)(2)-(3),
 (E), (F), (H) not graded (no direct-buried conductor, ribbon or backfill data).
 
 **(I) Same circuit in a trench.** *(summary kept local)*
@@ -309,8 +309,7 @@ applied.
 2. (Closed: the runs are buried to -4'-5 1/4", so the 18 in. row is met.)
 3. (Closed: the conductor type is authored (THHN/THWN-2) and the V2H pipe is Sch 80; buried-EMT
    corrosion protection is question 4.)
-4. Is a retaining-wall-embedded EMT (`CD-B-SPA`) acceptable to the inspector, or should it
-   go in a PVC sleeve across the wall?
+4. Does any Table 300.7(A) row reach PVC cast into a retaining wall (`CD-B-SPA`)?
 5. Fill: one power run, `CD-B-INV-BACKUP` (inverter load output), names no circuit or cable;
    its conductors are the electrician's to size. And is the model's ENT outside diameter right
    (IPS 0.840 at 1/2 in. against a 0.602 in. ID)? Say which ENT product Catlin buys.

@@ -501,12 +501,10 @@ MAIN_PLACEABLES = [
     # RM-M-CLOSET's fit-out is plan/closet.py.
 ]
 GARAGE_PLACEABLES = [
-    # The 60"-wide work surface runs along the west wall directly below the infrared
-    # heater lamp. Rotation 90° turns the 30" depth into the wall-to-room dimension. Its back is
-    # 1/8" off W-GF-W's stem face, west of the door's opening; centre y 54'-2 5/8", one stud bay
-    # north of its 2026-10-30 place so the hydrant keeps its 24".
+    # South wall, at the head of the east bay (owner, 2026-12-26), so two ordinary cars fit: 44"
+    # clear ahead of a 196" car. Under the infrared heater, back 1/4" off W-GF-S's stem face.
     Furniture(uid="CGF601AAAA", tag="FURN-G-WORKBENCH", type_ref="FURN-G-WORKBENCH",
-              room="RM-GARAGE", position=pt(inch(98.75), m(16.52588)), rotation=deg(90)),
+              room="RM-GARAGE", position=pt(ft(25), inch(545.375)), rotation=deg(180)),
     # City carts in the NE corner, east of D-G-OVERHEAD's jamb (x 26'-2"): backs on W-GF-E's
     # face, handles west, so each rolls straight out the door.
     Furniture(uid="ENQ35VXAD1", tag="FURN-G-CART-TRASH", type_ref="FURN-G-CART-64", room="RM-GARAGE",

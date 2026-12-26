@@ -418,7 +418,7 @@ def test_catlin_conduit_trunks(catlin_model):
     # -4'-0" from the panel it crossed RM-B-STAIR 5 ft off the slab and
     # `mep.run_in_finished_volume` FAILed on it. The last three are the workshop, study and
     # media-room drops — and one of them, CD-B-DATA-SHOP, is the answer to "can it share
-    # the spa conduit": it runs 6" east of CD-B-SPA and parallel to it the whole way,
+    # the spa conduit": it runs 6" east of CD-B-SPA-IN and parallel to it the whole way,
     # because NEC 800.133/725 forbids comms sharing a RACEWAY with power and
     # `ConduitRun.service` is one value, never a set.
     # 2026-10-29: + the workshop trunk and its two drops, the theater spare and its drop.
@@ -428,7 +428,9 @@ def test_catlin_conduit_trunks(catlin_model):
     # 2026-11-10: + CD-M-DATA-ENTRY, the grounding entry's data run from its own outlet.
     # 2026-11-13: + CD-M-RSD-INIT, the rapid-shutdown initiator's stub into the stud bay.
     authored = [run for run in catlin_model.conduits if run.derived is None]
-    assert len(authored) == 30  # the RSD initiator stub (the laundry's Class 2 feed went 2026-11-21)
+    # 2026-12-26: + CD-B-SPA-IN, the hot tub feed's EMT leg; CD-B-SPA is the PVC cast in the court.
+    # 2026-12-26: + CD-M-DATA-PORCH-SPARE, the porch door's spare Cat 6A.
+    assert len(authored) == 32  # the RSD initiator stub (the laundry's Class 2 feed went 2026-11-21)
     # Not all from the panel: the three microgrid runs start at the PV junction box and at
     # the inverter, and every data run starts at the patch enclosure — except the two camera
     # extensions, which continue from the AP whose raceway carries their Cat 6A.

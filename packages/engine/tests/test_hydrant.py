@@ -110,8 +110,8 @@ def test_the_hydrant_stands_clear_of_everything_else_in_the_garage(catlin_model)
     needs is plan clearance in both axes: room to swing a hose onto the spout and to get a
     hand on the handle, from whatever else the corner is asked to hold.
 
-    12" is the number. The bench went one stud bay north when it cleared the stem wall, so
-    ED-G-LT1, the shop tube 8' up, is the nearest peer; both stay over 24 inches clear.
+    12" is the number. ED-G-LT1, the shop tube 8' up, is the nearest peer; the bench is on the
+    far side of the garage since 2026-12-26.
     """
     from shapely.geometry import Polygon
 
@@ -220,9 +220,9 @@ def test_the_whole_garage_stands_on_its_floor_not_on_the_stem_top(catlin_model):
     # tread, 27.2" over the slab this datum measures from (80" over the interior landing,
     # 2026-09-11 to 2026-10-13). 76" over the floor is 48.8" over the tread. The contract
     # under test is unchanged: whatever is authored resolves that far above the FLOOR, never
-    # the stem top. EQ-G-HEATER is authored at 8' since the DR-238 infrared unit (762d64646).
+    # the stem top. EQ-G-HEATER hangs 94 5/8" up, between the DR-238 manual's two minimums.
     for tag, above_floor_ft in (("ED-G-RC-240", 4.0), ("ED-G-EV-1450", 4.0),
-                                ("EQ-G-HEATER", 8.0), ("ED-G-SW", 76 / 12),
+                                ("EQ-G-HEATER", 94.625 / 12), ("ED-G-SW", 76 / 12),
                                 ("ED-G-LT1", 8.0)):
         # 0.006 ft: ED-G-SW's toggle face is centred on its 3-gang plate beside a taller GFCI.
         assert (by_tag[tag].z_m - floor(tag)) * _M_TO_FT == pytest.approx(

@@ -399,7 +399,7 @@ EQUIPMENT_TYPES = (
                          "v250108: body 34.6 x 7.69 x 3.33in, modelled 45 degrees down "
                          "in a 34.6 x 14 x 8in installed envelope with 6in rear allowance. "
                          "Bracket inner hole spacing 10.8in plus 1.1in outward on each side; "
-                         "four holes at +/-5.4/6.5in and 100in AFF. Use supplied brackets, "
+                         "four holes at +/-5.4/6.5in, 4in above the envelope bottom. Use supplied brackets, "
                          "confirm delivered template. Cord-and-plug ONLY into ED-G-HEATER-RC "
                          "on dedicated GFCI CKT-GAR-HEAT; no extension cord. "
                          "Manual minimums: bottom 94.5in AFF, ceiling 15.8in, adjacent "
