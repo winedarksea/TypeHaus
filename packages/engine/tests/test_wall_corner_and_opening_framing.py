@@ -118,8 +118,9 @@ def test_a_rakes_toe_too_low_for_a_stud_gets_no_corner_stud():
 
 @pytest.mark.parametrize(("toe_in", "style", "built"), [
     # The rake rises 0.61 in/in: at the stud, 2 1/4" in, its plates' underside is 1.36" + the
-    # toe - 3", against a sole 1 1/2" high. The second of a 4-stud pair stands 1 1/2" further in.
-    (3.0, "3-stud", 0), (3.3, "3-stud", 1), (2.5, "4-stud", 1), (2.0, "4-stud", 0)])
+    # toe - 3", against a sole 1 1/2" high, and a piece under 3" cannot be nailed. The second of
+    # a 4-stud pair stands 1 1/2" further in.
+    (6.0, "3-stud", 0), (6.3, "3-stud", 1), (5.4, "4-stud", 1), (5.0, "4-stud", 0)])
 def test_the_corner_check_expects_the_studs_a_rakes_toe_has_room_for(toe_in, style, built):
     """The check once read the plates' TOP against the sole, and called a bare toe a FAIL."""
     plan = _plan_double(style)
@@ -129,6 +130,7 @@ def test_the_corner_check_expects_the_studs_a_rakes_toe_has_room_for(toe_in, sty
     members = frame_wall(plan, bare, openings=[], corner_start=True)
     corner = [m for m in members if m.category == "corner"]
     assert len(corner) == built
+    assert all(m.length_m >= inch(3).meters - 1e-9 for m in corner)
 
     def said(members):
         rw = replace(bare, members=tuple(members))

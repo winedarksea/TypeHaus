@@ -19,6 +19,7 @@ from __future__ import annotations
 import math
 from dataclasses import dataclass
 
+from typehaus.resolve.framing.short_members import MIN_STUD_LINE_M
 from typehaus.resolve.model import ResolvedModel, Ring
 
 #: This wall's framing runs through the shared corner square (the junction's framing owner).
@@ -214,8 +215,9 @@ def corner_stud_stations(end: WallEndFraming, at_start: bool, stud_thickness_m: 
 
 
 def corner_stud_stands(stud: CornerStud, underside_at, sole_top_m: float) -> bool:
-    """Is there room for ``stud`` between the sole and the top plates? Not at a low rake's toe."""
-    return underside_at(stud.station_m) > sole_top_m
+    """Is there room for a piece that can be nailed between the sole and the top plates? Not at
+    a low rake's toe."""
+    return underside_at(stud.station_m) - sole_top_m >= MIN_STUD_LINE_M - 1e-9
 
 
 def corner_studs_lost_at_toe(plan, rw, endpoint: str, style: str) -> int:
