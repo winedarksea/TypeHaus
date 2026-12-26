@@ -45,7 +45,6 @@ _PRINTED = _SEARCHES | {"space"}
 #: Option -> the modes that read it. One missing here is refused there, never ignored.
 READ_BY: dict[str, frozenset[str]] = {
     "--via": frozenset({"run", "fixture"}),
-    "--hold-upstream": frozenset({"run"}),
     "--counterfactual": _ONE_BY_ONE,
     "--alternatives": _ONE_BY_ONE | {"tree", "house", "manifold"},  # a tree says why not
     "--level": _PRINTED | {"sweep"},

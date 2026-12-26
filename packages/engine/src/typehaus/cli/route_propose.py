@@ -161,6 +161,8 @@ def _propose(model: ResolvedModel, targets: list[str], *, mode: str,
             if ends.via and ends.joined_by:
                 notices.append(f"{target}: --via steers it, so where {', '.join(ends.joined_by)} "
                                "join it is not kept: move those with it")
+        elif alone and cost.max_search_seconds is not None:
+            notices.append(f"{target}: --max-seconds is not used: only a duct's search is timed")
         lost = route_ways.height_refusal(ends)
         if lost is not None:
             refusals.append(_way_refusal(target, ends, None, lost, ("no search",)))
