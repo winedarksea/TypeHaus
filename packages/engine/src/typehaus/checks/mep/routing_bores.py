@@ -83,6 +83,7 @@ def _iter_crossings(ctx: CheckContext):
 
     from typehaus.resolve.mep_bore_geometry import leg_crossings
     from typehaus.resolve.mep_envelopes import run_polylines, run_sections
+    from typehaus.resolve.mep_plate_loss import with_plate_loss
 
     walls = [wall for wall in ctx.model.walls if wall.members]
     if not walls:
@@ -100,17 +101,18 @@ def _iter_crossings(ctx: CheckContext):
         extra = lagging.get(tag, (0.0, ""))[0]
         radius, half_z = radius + extra, half_z + extra
         found: dict[str, list] = {}
-        for i in range(len(path) - 1):
-            a, b = path[i], path[i + 1]
+        legs = list(zip(path, path[1:], z, z[1:], strict=False))
+        for i, (a, b, _za, _zb) in enumerate(legs):
             probe = (Point(a) if a == b else LineString([a, b])).buffer(max(radius, half_z))
             for position in index.query(probe):
                 wall = walls[int(position)]
                 cuts = leg_crossings(wall, a, b, z[i], z[i + 1], radius, half_z)
                 if cuts:
-                    found.setdefault(wall.tag, []).extend(cuts)
+                    found.setdefault(wall.tag, []).extend((i, cut) for cut in cuts)
         for wall in walls:
             if wall.tag in found:
-                yield (tag, wall, found[wall.tag])
+                yield (tag, wall,
+                       with_plate_loss(wall, found[wall.tag], legs, radius, half_z))
 
 
 @check(Tier.STRUCTURAL, _STUD)
@@ -222,6 +224,7 @@ def run_through_plate(ctx: CheckContext) -> list[Finding]:
     plate, which is a framed opening with a header over it. Those are UNKNOWN here and are
     graded, as far as anything grades them, by ``mep.run_through_header``. So is a run laid
     across the plate through its whole thickness: the plate is severed whatever the width.
+    The cut is each ply's whole crossing, not one leg's (``resolve/mep_plate_loss``).
     """
     from typehaus.resolve.mep_bores import top_plate_cut
 
@@ -246,8 +249,7 @@ def run_through_plate(ctx: CheckContext) -> list[Finding]:
         # R602.6.1's own scope: exterior walls and interior BEARING walls.
         governed = wall.tag in roles
         verdicts = [(cut, top_plate_cut(cut.profile, cut.diameter_in, tie=tied,
-                                        through_in=cut.through_in,
-                                        spans_width=cut.spans_width, governed=governed))
+                                        lost_in=cut.lost_in, governed=governed))
                     for cut in plates]
         bad = [(cut, v) for cut, v in verdicts if v.ok is False]
         unsure = [(cut, v) for cut, v in verdicts if v.ok is None]

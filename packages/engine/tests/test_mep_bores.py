@@ -161,13 +161,14 @@ def test_a_small_supply_through_either_plate_needs_nothing() -> None:
 
 def test_a_run_across_the_plate_through_its_whole_thickness_severs_it() -> None:
     """PR-B-SAUNA-VENT x W-B-ESS-W: 2.38" is 43% of a 2x6's width, which alone reads PASS,
-    but laid across the plate it takes all 1.50" of thickness. Both halves are needed."""
-    severed = top_plate_cut("2x6", VENT_IN, through_in=1.5, spans_width=True)
+    but laid across the plate it takes all 1.50" of thickness. Short of that, what it takes
+    is read as the hole that would take as much."""
+    severed = top_plate_cut("2x6", VENT_IN, lost_in=5.5)
     assert severed.unknown
     assert "severed" in severed.basis and "framed opening" in severed.basis
     assert "header" in severed.remedy
-    assert top_plate_cut("2x6", VENT_IN, through_in=1.30, spans_width=True).ok is True
-    assert top_plate_cut("2x6", VENT_IN, through_in=1.5, spans_width=False).ok is True
+    assert top_plate_cut("2x6", VENT_IN, lost_in=5.5 * 1.30 / 1.5, tie=False).ok is False
+    assert top_plate_cut("2x6", VENT_IN, lost_in=5.5 * 0.70 / 1.5, tie=False).ok is True
 
 
 # --- §4 joists -------------------------------------------------------------------------

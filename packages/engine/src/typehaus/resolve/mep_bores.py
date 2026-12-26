@@ -286,8 +286,7 @@ def stud_notch(profile: str, depth_of_notch_in: float, *,
 
 
 def top_plate_cut(profile: str, cut_in: float, *, tie: bool | None = None,
-                  through_in: float | None = None,
-                  spans_width: bool = False, governed: bool = True) -> BoreVerdict:
+                  lost_in: float | None = None, governed: bool = True) -> BoreVerdict:
     """IRC R602.6.1 on a cut or notched top plate.
 
     **Over 50% is not illegal, it is conditional**, and that distinction is the whole value
@@ -304,9 +303,10 @@ def top_plate_cut(profile: str, cut_in: float, *, tie: bool | None = None,
     case, reported as "18.00\" out of a 3.50\" plate", which is arithmetic about a notch
     nobody would cut. ``header_bore`` is the question those actually ask.
 
-    **Nor is a run that takes the plate's whole thickness across its whole width**
-    (``through_in``, ``spans_width`` → ``MemberCut``): a 2.38" vent laid through a 1.50"
-    plate leaves nothing of it at that station, whatever fraction of the width it measures.
+    **Nor is a run that takes the plate's whole thickness across its whole width**: a 2.38"
+    vent laid through a 1.50" plate leaves nothing of it there, whatever its diameter is of
+    the width. ``lost_in`` (→ ``MemberCut``) is the full-thickness width the crossing takes:
+    all of it severs the plate, and over half needs the tie as a bore that wide would.
 
     **R602.6.1 reaches "an exterior wall or interior load-bearing wall" and no other.**
     ``governed=False`` is the caller saying the plate is an interior non-bearing
@@ -330,7 +330,7 @@ def top_plate_cut(profile: str, cut_in: float, *, tie: bool | None = None,
             remedy="draw the opening and its header — `mep.run_through_header` grades what "
                    "the run then passes")
     thickness_in = min(section.depth_m, section.width_m) / M_PER_IN
-    if spans_width and through_in is not None and through_in >= thickness_in - 1e-6:
+    if lost_in is not None and lost_in >= width_in - 1e-6:
         return BoreVerdict(
             None, "plate_cut", cut_in, None,
             f'a {cut_in:.2f}" run crosses the full {width_in:.2f}" width of a {profile} top '
@@ -344,16 +344,21 @@ def top_plate_cut(profile: str, cut_in: float, *, tie: bool | None = None,
                            f'IRC R602.6.1 governs the top plates of exterior and interior '
                            f'load-bearing walls; this is an interior non-bearing partition, '
                            f'so {cut_in:.2f}" out of its {profile} plate needs no tie')
+    what = f'{cut_in:.2f}" out of a {profile} top plate'
+    if lost_in is not None and lost_in > max(cut_in, limit) + 1e-6:
+        what = (f'a {cut_in:.2f}" run laid across a {profile} top plate takes as much of it as '
+                f'a {lost_in:.2f}" hole and')
+        cut_in = lost_in
     if cut_in <= limit + 1e-9:
         return BoreVerdict(True, "plate_cut", cut_in, limit,
-                           f'IRC R602.6.1: {cut_in:.2f}" out of a {profile} top plate, '
-                           f'under the {limit:.2f}" (50%) line that triggers a tie')
+                           f'IRC R602.6.1: {what}, under the {limit:.2f}" (50%) line '
+                           "that triggers a tie")
     detail = (f"a galvanized metal tie {PLATE_TIE_GAUGE_IN:.3f}\" (16 ga) x "
               f"{PLATE_TIE_WIDTH_IN:g}\" across the cut, lapping {PLATE_TIE_LAP_IN:g}\" "
               f"past the opening each way, with {PLATE_TIE_NAILS_EACH_SIDE} 10d nails "
               "each side")
-    over = (f'IRC R602.6.1: {cut_in:.2f}" out of a {profile} top plate is more than 50% of '
-            f'its {width_in:.2f}" width, which is permitted WITH a tie and not without one')
+    over = (f'IRC R602.6.1: {what} is more than 50% of its {width_in:.2f}" width, '
+            "which is permitted WITH a tie and not without one")
     if tie is True:
         return BoreVerdict(True, "plate_cut", cut_in, limit,
                            f"{over} — and this model authors the tie")

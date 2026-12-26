@@ -66,6 +66,9 @@ class MemberCut:
     #: A HORIZONTAL member whose both long faces the run's envelope meets: it crosses the
     #: plate's whole width, so full thickness there severs it (``top_plate_cut``).
     spans_width: bool = False
+    #: A plate's: the full-thickness width the whole crossing takes, every leg together
+    #: (``mep_plate_loss``). ``None`` where only one leg was read.
+    lost_in: float | None = None
 
 
 def leg_crossings(wall: ResolvedWall, a: tuple[float, float], b: tuple[float, float],

@@ -288,6 +288,19 @@ with the header remedy. A vertical bore through a plate meets neither face and s
 R602.6.1 cut. On catlin it moves that one PASS to UNKNOWN and nothing else; the existing
 `mep.run_through_plate:PR-B-SAUNA-VENT` suppression already covers it.
 
+**The whole crossing, not one leg (2026-12-25).** `PR-B-KITCH-DRAIN` turns 45 degrees inside
+`W-B-STR`'s plate line, so no one leg met both long faces and the drain read PASS. The legs are
+measured as one cut now: at each point across the ply, how deep the run goes (`resolve/mep_plate_loss.py`).
+Summed over the width and divided by the 1.50" thickness that is the hole that would take as much
+wood. All 5.50" severs the ply; over 2.75" wants the tie; a riser is its own diameter, as before.
+The code says "50 percent of its width" and nothing of depth, so counting a shallow cut across the
+whole width by its share is this engine's reading. Newly named, both on `W-B-STR`'s upper ply:
+
+| run | depth into the 1.50" ply | as a hole | |
+|---|---|---|---|
+| `PR-B-KITCH-DRAIN` | 0.81" to 0.99" | 3.14" | FAIL |
+| `PR-B-CW-TRUNK` | 0.825", square across: 5.50 x 0.825 / 1.50 | 3.02" | FAIL |
+
 **Catlin's thirteen, split by that guard** (it was fifteen when §3 was written; D3 moved two
 ducts):
 
