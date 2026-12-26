@@ -308,6 +308,7 @@ review's working files. The approved work is done; these are left.
 - A bearing header under a gable is sized before the gable's strip is known, so a house must author the bigger one. `resolve/framing/header_choice.py`. S
 - A rafter roof with no framed gable overlaps its last two rafters when its length is under one flange over a multiple of the spacing (30'-2" at 24"). `resolve/framing/roof_lines.py`. S
 - Nothing grades a wall's point load where it crosses a floor (squash blocks). Catlin's one case, 6,486 lb under W-M-C3, is worked by hand in `houses/catlin/notes/center_beams.md` §6. M
+- **The basement stair walls (W-B-STR, STR3, STR3B) stop 1 9/16" under the joists they carry, and the kitchen drain runs in that gap and 1" into the top plate; PR-B-CW-TRUNK cuts it too.** `mep.run_through_plate` on main misses both cuts. The fix is built and checked on branch `lane-11B` (raise the walls, lower the drain and trunk, lower the battery closet's lid 3 1/2" so the drain stays above it); it waits on the owner's yes. S
 - FO-A-HALL's trimmers overlap the south ends of BM-S-BATH-E and BM-S-HALL (y 268 to 270.4). S
 - The bolts and nails that join a multi-ply beam appear only in the published row's conditions; check that the takeoff bills them. S
 - Three court ledger anchors (LDGW-8, LDGE-7, LDGE-8) are drawn within 8" of a column's centre line, among its bars; the reinforcing scan decides each. `houses/catlin/notes/construction_holds.md`. S
