@@ -7,9 +7,11 @@ import re
 
 import pytest
 from _helpers import check_context
+from _uplift_house import uplift_house
 
 from typehaus.checks.code.residential.foundation_wall_top import foundation_wall_top
 from typehaus.findings import Result
+from typehaus.model import ft
 
 
 def test_catlin_wall_tops_match_the_basis_note(catlin_model_ro) -> None:
@@ -95,3 +97,26 @@ def test_a_released_partition_seats_no_pack() -> None:
     pack = (-0.04, 0.04)
     assert not _on_wall_top(model(StructuralRole.NONBEARING), 0.0, True, pack, 0.5, 2.0)
     assert _on_wall_top(model(StructuralRole.BEARING), 0.0, True, pack, 0.5, 2.0)
+
+
+@pytest.mark.parametrize(("native", "backfill", "plf"), [
+    ("SC", "SW", 340),  # the stated fill's 30 psf/ft row, not the native soil's 60
+    ("SC", None, 680),  # none stated: the native soil's, though the profile's class is lighter
+    ("GW", "SC", 680),  # a worse fill is not excused by good ground
+    ("CH", "GP", 340),  # the table has no CH row; the fill has one
+    ("CH", None, None)])
+def test_the_wall_top_row_is_the_stated_backfills(native, backfill, plf) -> None:
+    """8.04' walls under 7.5' of fill read Table R404.1(1)'s 9'/8.5' row: 340 plf at 30 psf/ft,
+    680 at 60."""
+    model = uplift_house()
+    site = model.plan.project.site.model_copy(update={
+        "grade": ft(-1.5), "soil_class": native, "backfill_class": backfill})
+    plan = model.plan.model_copy(update={
+        "project": model.plan.project.model_copy(update={"site": site})})
+    findings = foundation_wall_top(check_context(plan=plan, model=model))
+    if plf is None:
+        assert [f.result for f in findings] == [Result.UNKNOWN]
+        return
+    said = f"{backfill} stated backfill" if backfill else native
+    assert findings and all(
+        f"row 9'/8.5' gives {plf} plf" in f.message and said in f.message for f in findings)
