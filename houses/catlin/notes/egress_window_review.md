@@ -53,7 +53,9 @@ R310's 20".
 
 ### Supplier gate (a construction hold)
 
-Ask Słowińscy for a **written** net clear opening, W × H, for the turn sash at the three unit
+**Before the framing order**, get the net clear opening, W × H, for the turn sash: Słowińscy's
+written figure, a published dimensioned section with the opening angle, or a measured sample
+sash. Needed at the three unit
 sizes (26.21×46.805, 26.21×52.805, 28.71×46.805), and the hinge's maximum opening angle. Confirm
 also:
 
@@ -64,7 +66,7 @@ also:
 
 ### If the figure holds, and if it does not
 
-If the written figure is ≥ 20" W / 24" H / 5.7 sf at 27½", write it into the type as
+If the figure is ≥ 20" W / 24" H / 5.7 sf at 27½", write it into the type as
 `net_clear_width`/`net_clear_height` and cite the document. If it falls short at 27½":
 
 - The two Juliets are in gable-end walls, bearing since 2026-12-26: 30" is over the

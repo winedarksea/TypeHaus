@@ -278,7 +278,8 @@ than ±20% without it.
     RAL and gloss match to the Drutex caps; a dimensioned sill section with the adaptor (or
     under-sill trim) that lifts the stool over a 1 1/2" pan back dam, its height and the
     lowest inward sash edge (the model assumes 30 mm, §6). Item 12 adds the escape-unit gate.
-12. **Egress gate (a construction hold).** Ask Słowińscy for a **written** net clear opening,
+12. **Egress gate (a construction hold, before the framing order).** Get the net clear opening
+    (Słowińscy's written figure, a dimensioned drawing, or a measured sample sash),
     W × H, for the turn sash at 26.21×46.805, 26.21×52.805 and 28.71×46.805, and the hinge's
     maximum opening angle (none is published; the model's 154 mm / 100 mm deductions are an
     estimate, 0.15" over R310's 20"). Confirm also the NAFS DP ≥ 20 with a nail fin, the 1201
