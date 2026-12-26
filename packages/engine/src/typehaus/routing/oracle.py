@@ -189,6 +189,8 @@ NOT_A_CALCULATION = frozenset({
     "drive/route_takeoff_table",  # a refusal's printed rows, off the search's own numbers
     "drive/route_proposal",  # assembles a proposal from the modules above
     "drive/route_tree_group",  # the loop over ``tree``, ``tree_ripup`` and the gravity search
+    "drive/drain_line",  # points along a drawn drain at its own resolved invert: ``gravity``'s fall
+    "grow",  # what no run reaches yet, and which drawn run may feed it: a selection
     "drive/route_tree_ledger",  # laid lines kept so a trial can be rolled back
     "drive/route_cleanouts",  # ``resolve/cleanout_rules``' requirements, stationed and priced
     "drive/route_ways",  # which nodes stand for a ``--via`` point, and why one is out of reach
