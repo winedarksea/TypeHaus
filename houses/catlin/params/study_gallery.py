@@ -20,7 +20,8 @@ from params.second_deck import SPIRAL_CENTER, TJI_230_FLOOR_SPAN
 from library import MYLEN_CONDOR_60_CLEAR_WIDTH, MYLEN_CONDOR_60_TREAD_THICKNESS, mylen_condor_60
 from plan.framing_standards import SUBFLOOR_FASTENING
 from typehaus import (Beam, Connector, ConnectorKind, DeckLayer, FloorSystem, JoistSpec, Layer,
-                      LayerFunction, Node, Post, Railing, RailingKind, Stair, ft, inch, pt)
+                      LayerFunction, Node, Post, PublishedSpan, Railing, RailingKind, Stair, ft, inch,
+                      pt)
 from typehaus.geometry import rect
 from typehaus.model.surface_mount import SurfacePostMount
 
@@ -57,11 +58,24 @@ _NODES = [
 ]
 
 _BEAMS = [
-    # Hung in FO-A-STAIR's two trimmer packs.
+    # Hung in FO-A-STAIR's two trimmer packs, which bearing_refs names by the opening.
     Beam(uid="YJCGHJ3CH3", tag="BM-S-GALLERY", start_node="N-S-GAL-S", end_node="N-S-GAL-N",
-         size=_LVL, assembly="BEAM_LVL", top_elevation=_ATTIC),
+         size=_LVL, bearing_refs=("FO-A-STAIR",), assembly="BEAM_LVL", top_elevation=_ATTIC,
+         published_span=PublishedSpan(
+             source="Weyerhaeuser TJ-9000 (July 2026), Beam, Header and Column Specifier's Guide, p.8, Floor Load Tables (100% load duration), 2.0E Microllam LVL",
+             table="3-1/2\" (2-ply) x 11-7/8\", 9'-6\" span: Total Load 1,569 plf, Live Load L/360 1,446 plf",
+             member="3.5x11.875 LVL", span=ft(9, 6), capacity_plf=1569.0, live_capacity_plf=1446.0,
+             shear_lb=7900.0, deflection_limit="L/360",
+             condition="span centre to centre of bearing, read at the next tabulated span; total load at L/240, net of the beam's weight; shear is p.4's 3,950 lb a ply; both ends hang in HHUS410 hangers; dry use; two 1-3/4 in plies nailed 2 rows 10d (0.131 x 3) at 12 in o.c. (p.28: 370 plf either outside member); notes/center_beams.md")),
     Beam(uid="46PA2QDFQJ", tag="BM-S-NOOK-E", start_node="N-S-NOOK-S", end_node="N-S-NOOK-N",
-         size=_LVL, bearing_refs=("P-S-NOOK",), assembly="BEAM_LVL", top_elevation=_ATTIC),
+         size=_LVL, bearing_refs=("FO-A-STAIR", "P-S-NOOK"), assembly="BEAM_LVL",
+         top_elevation=_ATTIC,
+         published_span=PublishedSpan(
+             source="Weyerhaeuser TJ-9000 (July 2026), Beam, Header and Column Specifier's Guide, p.8, Floor Load Tables (100% load duration), 2.0E Microllam LVL",
+             table="3-1/2\" (2-ply) x 11-7/8\", 6' span: Total Load 2,848 plf, which controls (Live Load L/360 starred)",
+             member="3.5x11.875 LVL", span=ft(6), capacity_plf=2848.0, live_capacity_plf=2848.0,
+             shear_lb=7900.0, min_bearing_in=1.5, deflection_limit="L/360",
+             condition="span centre to centre of bearing, read at the next tabulated span; total load at L/240, net of the beam's weight; shear is p.4's 3,950 lb a ply; the south end hangs in an HHUS410; end bearing on the post is p.26's 1-1/2 in at 2,000 lb or less; dry use; two 1-3/4 in plies nailed 2 rows 10d (0.131 x 3) at 12 in o.c. (p.28: 370 plf either outside member); notes/center_beams.md")),
     # Spans nothing: it lies on W-S-E1's plate and stands in for the cut joist ends.
     Beam(uid="0HRSMMPQ36", tag="BM-S-VOID-E", start_node="N-S-VOID-SE", end_node="N-S-VOID-NE",
          size="2-1.75x11.875 LVL", bearing_refs=("W-S-E1",), assembly="BEAM_LVL",

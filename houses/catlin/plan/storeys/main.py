@@ -197,6 +197,9 @@ NODES = [
     # Center bearing line ties
     Node(uid="CMN012AAAA", tag="N-M-C1", position=pt(ft(18), ft(13))),
     Node(uid="CMN013AAAA", tag="N-M-C2", position=pt(ft(18), ft(22, 4))),
+    # BM-M-HALL runs 1" south of that corner: BM-S-HALL's end stands over this one, and the
+    # plate needs 2.8" of lap for both (notes/center_beams.md section 5).
+    Node(uid="F1CV39Q6A5", tag="N-M-C2-BM-S", position=pt(ft(18), ft(22, 3))),
     # N-M-C3 moved south to the stair wall's line: with W-M-C4/C4B gone, it's
     # now BM-M-HALL's north bearing and W-M-C5's south end. `open_end` is honest here since
     # BM-M-HALL, not another wall, carries the centre line south of it.
@@ -548,6 +551,7 @@ WALLS = [
     Wall(uid="CMW114AAAA", tag="W-M-C3", start_node="N-M-E4", end_node="N-M-C2",
          layer_materials=(LayerMaterial(layer="stud", material="lsl"), LayerMaterial(layer="gwb-b", material="gwb-ar", extent=AR_LOWER_BAND),),
          assembly="INT_2X6_BRG_HALF", top=ft(9),
+         sole_plate_material_ref="df-l-no2",  # notes/center_beams.md §6
          structural_role=StructuralRole.BEARING, stacks_on="W-B-CS2"),
     # y 21'-8" .. 25'-10" IS NOT A WALL — it is the BM-M-HALL flitch of LVL, the main-storey
     # twin of BM-S-HALL directly above it. W-M-C4 / W-M-C4B used to stand here; the whole
@@ -1191,10 +1195,9 @@ OPENINGS = [
     # corner. Nothing over the pocket takes a fastener longer than 1"
     # (`tables.POCKET_MAX_FASTENER`) or it reaches the leaf.
     #
-    # ** 11 1/2" EAST SINCE 2026-11-07 (owner), SO ITS STRIKE PACK STANDS UNDER A HANGER. **
-    # BM-S-BATH-E's south end (~570 lb) hangs in FO-A-HALL's trimmer at x=10'-0", and that
-    # trimmer bears on W-S-SN3 over this wall. RO x=10'-1 1/2"..13'-1 1/2": the strike pack
-    # (two jacks x 118 1/2..121 1/2", king west of them) stands under the hanger, so the header
+    # ** 11 1/2" EAST SINCE 2026-11-07 (owner), SO ITS STRIKE PACK STANDS UNDER A BEAM END. **
+    # BM-S-BATH-E's south end (605 lb) bears on W-S-SN3's plate at x=10'-0", over this wall. RO x=10'-1 1/2"..13'-1 1/2": the strike pack
+    # (two jacks x 118 1/2..121 1/2", king west of them) stands under it, so the header
     # carries uniform load only and reads Boise's p.9 36' cell on two trimmers (2026-11-28,
     # notes/header_spans_r602_7.md §4). The cavity runs to
     # x=16'-4" (Eclisse RO 196"), still clear of N-M-C2. The east jamb meets W-M-LS's
@@ -1212,7 +1215,7 @@ OPENINGS = [
              structure_width_ft=36.0,
              page="9",
              min_bearing_in=3.0,
-             condition="a literal cell at the house's 36' width (p.4's header columns stop at 32'); the row is a floor beam carrying half the structure width of 40+12 psf floor, ~936 plf; this header carries FO-A-HALL's trimmer strip of FS-ATTIC, W-A-HALL-S on it, W-S-SN3 and FS-S-WEST's subfloor strip, ~240 plf, because neither floor frames onto this line; BM-S-BATH-E's hung reaction lands on the strike pack through squash block P-S-SN3-SQUASH, not in the span; clear span 74 1/2\" (36\" RO + 38 1/2\" cavity) against the row's 96\"; two trimmer studs each end (header_jacks=2); roof framing on exterior walls only; lateral support at each support and along the compression edge (plates and head cripples); dry use; uniform load only; see notes/header_spans_r602_7.md §4")),
+             condition="a literal cell at the house's 36' width (p.4's header columns stop at 32'); the row is a floor beam carrying half the structure width of 40+12 psf floor, ~936 plf; this header carries FO-A-HALL's trimmer strip of FS-ATTIC, W-A-HALL-S on it, W-S-SN3 and FS-S-WEST's subfloor strip, ~240 plf, because neither floor frames onto this line; BM-S-BATH-E's reaction, off W-S-SN3, lands on the strike pack through squash block P-S-SN3-SQUASH, not in the span; clear span 74 1/2\" (36\" RO + 38 1/2\" cavity) against the row's 96\"; two trimmer studs each end (header_jacks=2); roof framing on exterior walls only; lateral support at each support and along the compression edge (plates and head cripples); dry use; uniform load only; see notes/header_spans_r602_7.md §4")),
     # Offset 6 11/16" off N-M-E4, not the 1'-2 11/16" it was: N-M-E4 moved north 8" with the
     # closet line, and this offset moved the same 8" so the door itself did not
     # move. 6 11/16" clears the corner stud pack (the D-M-MECH margin); the wall is only
@@ -2094,24 +2097,26 @@ STAIR_HANDRAILS = [
 # — twin of BM-S-HALL one storey up. Per guide/floors.md, x=18' is a bearing line
 # footings-to-ridge; this LVL *is* that bearing line for its 4'-2" span, not a break in it.
 #
-# Load: the second floor's 18' tributary (~990 plf, FS-S-WEST/FS-S-EAST since 2026-08-21,
-# unchanged: both still span 18' either side of this line at the same depth) plus a point
-# load — BM-S-HALL above has no
-# centre wall either, so everything above (attic floor, RB-HOUSE, second-storey plate)
-# arrives as that beam's end reaction (~8.1 k) landing 8" north of this beam's own south
-# bearing. Over the 4'-2" clear span: M = 5.7 ft-k, V = 8.9 k. Three plies of 1.75x11.875
-# LVL give Sx = 123 in^3 (26.7 ft-k) and 62 in^2 shear area (11.8 k) — shear, not moment,
-# governs. Same section/ply count as BM-S-HALL and RB-HOUSE (one LVL depth on the job).
+# Load: the second floor's 18' tributary, 900 plf (0.21 of its row). BM-S-HALL's end
+# stands over this beam's lap on W-M-C3, not in its span: the plate takes both, 6,486 lb on
+# a 3 3/4" lap (notes/center_beams.md section 5).
+# Same section and ply count as BM-S-HALL (one LVL depth on the job).
 #
-# Bears on W-M-C3 at the south and overlaps W-M-C5 by 3" at the north, each stacking onto
+# Laps W-M-C3 by 3 3/4" at the south, clear of CD-M-DATA-KITCH, and overlaps W-M-C5 by 3" at the north, each stacking onto
 # W-B-CN and the footings. The north bearing overlap is along the beam axis into the wall's
 # top plate; N-M-C3 remains the wall junction. Framed FLUSH (`top_elevation` at the joist datum) so FS-S-WEST and
 # FS-S-EAST both hang off it and the 9' ceiling stays unbroken — a dropped beam would hang
 # its full 11-7/8" into it.
 BEAMS = [
-    Beam(uid="CMBM01AAAA", tag="BM-M-HALL", start_node="N-M-C2", end_node="N-M-C3-BM-N",
+    Beam(uid="CMBM01AAAA", tag="BM-M-HALL", start_node="N-M-C2-BM-S", end_node="N-M-C3-BM-N",
          size="3-1.75x11.875 LVL", bearing_refs=("W-M-C3", "W-M-C5"),
-         assembly="BEAM_LVL", top_elevation=ft(10)),
+         assembly="BEAM_LVL", top_elevation=ft(10),
+         published_span=PublishedSpan(
+             source="Weyerhaeuser TJ-9000 (July 2026), Beam, Header and Column Specifier's Guide, p.9, Floor Load Tables (100% load duration), 2.0E Microllam LVL",
+             table="5-1/4\" (3-ply) x 11-7/8\", 6' span: Total Load 4,272 plf, which controls (Live Load L/360 starred)",
+             member="3-1.75x11.875 LVL", span=ft(6), capacity_plf=4272.0, live_capacity_plf=4272.0,
+             shear_lb=11850.0, min_bearing_in=1.5, deflection_limit="L/360",
+             condition="span centre to centre of bearing, read at the next tabulated span; total load at L/240, net of the beam's weight; shear is p.4's 3,950 lb a ply; end bearing is p.26's 1-1/2 in at 4,000 lb or less; dry use; plies fastened with two rows of 5 in SDW22 screws at 19.2 in o.c. (p.28: 565 plf either outside member); notes/center_beams.md")),
     # IUS2.37/11.88 at every hung end of FS-S-EAST in this beam: a level I-joist face-mount
     # for the TJI 230's 2-5/16" flange (not the roof's sloped LSSR). One spec, count derived.
     Connector(uid="F7KNJ3E7XT", tag="CN-M-HGR-HALL-E", kind=ConnectorKind.JOIST_HANGER,
@@ -2461,6 +2466,11 @@ POSTS = [
     # the post at the corner and derives no 4x4 of its own (2026-11-16).
     Post(uid="H8TV2XS6B2", tag="P-M-STRWELL-SS", position=pt(inch(168), ft(31, 2.125)), size="4x4",
          height=ft(9, 1.4375), assembly="POST_CONCEALED_SPF", supported_by="PD-B-WELL"),
+    # The squash block under W-M-C3's end studs (6,486 lb, BM-M-HALL and BM-S-HALL): a 4x8 on
+    # end from W-B-CN's top plate up through the subfloor to the sole plate, where the 268"
+    # truss line stood (moved to 263 1/2", params/main_deck.py). notes/center_beams.md §6.
+    Post(uid="YSWQXV2638", tag="P-M-C3-SQUASH", position=pt(inch(217), inch(269.5)), size="4x8",
+         height=inch(14.1875), assembly="POST_CONCEALED_SPF", supported_by="W-B-CN"),
     # P-M-STRLAND-SE retired 2026-11-09: landing-rim-lower-1's ledger now runs through the
     # W-M-C5 / W-M-C5B split (`resolve/stairs/bearing.py`), so that rim end needs no post.
 ]

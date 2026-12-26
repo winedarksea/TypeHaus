@@ -386,6 +386,10 @@ def test_the_net_rim_laps_no_footing(catlin_model) -> None:
         assert lap_sf == pytest.approx(0.0, abs=1e-6), (
             f"the net rim laps {tag} by {lap_sf:.3f} sf — that concrete bills twice, once "
             f"in the slab section and once in the footing one, and no check grades it")
+    # No slab is poured over the footing-level boards either (owner, 2026-12-25).
+    for tag in ("TB-SG-W1", "TB-SG-E1"):
+        board = Polygon(list(solids[tag].outline))
+        assert net.intersection(board).area == pytest.approx(0.0, abs=1e-9)
 
 
 def test_the_strut_is_in_the_footing_plane_and_the_rim_is_cut_off_it(catlin_model) -> None:

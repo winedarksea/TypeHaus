@@ -9,7 +9,7 @@ bottom plates remain continuous. `resolve/framing/pockets.py` finds the full tra
 The opening is x=10'-1 1/2"..13'-1 1/2" on the y=22'-4" datum (11 1/2" east of its old
 9'-2"..12'-2" since 2026-11-07, owner); the 2x4 wall and leaf sit 1" north of that axis so
 their hall-side gypsum is flush with `W-M-HS2`. The move puts the strike king and jack
-(x 118 1/2..121 1/2") under `BM-S-BATH-E`'s hung south end at x=10'-0", so the header carries
+(x 118 1/2..121 1/2") under `BM-S-BATH-E`'s south end, on `W-S-SN3`'s plate, at x=10'-0", so the header carries
 uniform load only (`header_spans_r602_7.md` §4). The east jamb meets `W-M-LS`'s laundry face,
 which takes that casing leg.
 

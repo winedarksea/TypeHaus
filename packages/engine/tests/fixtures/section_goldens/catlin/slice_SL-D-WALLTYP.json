@@ -4005,6 +4005,63 @@
       "node": "polyline",
       "points": [
         [
+          -8.3125,
+          -109.43749999999999
+        ],
+        [
+          -4.3125,
+          -109.43749999999999
+        ],
+        [
+          -4.3125,
+          -109.1875
+        ],
+        [
+          -8.3125,
+          -109.1875
+        ]
+      ],
+      "layer": "S-FNDN",
+      "lineweight": 0.18,
+      "linetype": "CONTINUOUS",
+      "closed": true,
+      "uid": "HQJVKR3N8M-00",
+      "tag": "FL-SG-W1-COVER-1"
+    },
+    {
+      "space": "model",
+      "node": "hatch",
+      "boundary": [
+        [
+          -8.3125,
+          -109.43749999999999
+        ],
+        [
+          -4.3125,
+          -109.43749999999999
+        ],
+        [
+          -4.3125,
+          -109.1875
+        ],
+        [
+          -8.3125,
+          -109.1875
+        ]
+      ],
+      "pattern": "rigid",
+      "scale": 1.0,
+      "angle": 0.0,
+      "layer": "A-WALL-PATT",
+      "uid": null,
+      "material": "frp-joint-cover",
+      "fill": "#6f7a6a"
+    },
+    {
+      "space": "model",
+      "node": "polyline",
+      "points": [
+        [
           -6.000000000000001,
           -117.4375
         ],

@@ -13,11 +13,14 @@ from typehaus.resolve.exterior_door_sections import DoorSectionBuilder
 from typehaus.resolve.geometry import opening_center, wall_frame
 from typehaus.resolve.geometry_slice import CutPlane, slice_solid
 from typehaus.resolve.geometry_walls import layer_solids
+from typehaus.resolve.overlay import union_all
+from typehaus.resolve.solid_categories import is_pour_category
 
 _IN = 0.0254
 _TOL = _IN / 32
 #: A drain board's foot this close to a stone bed, in plan and in elevation, lets go into it.
 _BED_REACH = 0.5 * _IN
+_FLUSH = 0.125 * _IN  # two tops this close are one surface
 
 
 def foam_bed_water_path(model, wall, opening, placement, layout):
@@ -121,25 +124,60 @@ def _slab_drain(model, wall, opening, spec, layout, builder, conflicts, report):
     half = layout.width / 2
     # Layout depth is outward-positive: local = sign * layout.
     nose = LineString([to_plan(builder.outward_sign * layout.outlet, a) for a in (-half, half)])
-    _grade_slab_drain(slab, nose, spec, layout, conflicts, report)
+    _grade_slab_drain(model.solids, slab, nose, spec, layout, conflicts, report)
 
 
-def _grade_slab_drain(slab, nose, spec, layout, conflicts, report):
-    # The outline, not its voids: a court rim's voids are the flush footings it stops at.
-    net = Polygon(slab.outline)
-    clear = nose.distance(net.boundary)
+def _grade_slab_drain(solids, slab, nose, spec, layout, conflicts, report):
     mid = nose.interpolate(0.5, normalized=True)
-    drop = (layout.approach_front - layout.thickness - spec.bearing_plate_thickness.meters
-            - slab.top_at(mid.x, mid.y))
+    top = slab.top_at(mid.x, mid.y)
+    others = [s for s in solids if s is not slab and s.sweep is None and len(s.outline) >= 3]
+    # What is poured there: the slab less its voids, and any concrete flush with it.
+    net = union_all([_net(s) for s in (slab, *(
+        s for s in others if is_pour_category(s.category)
+        and abs(s.top_at(mid.x, mid.y) - top) <= _FLUSH))])
+    cover = _drain_cover(solids, spec.drain_cover_ref, top, conflicts)
+    if cover and nose.intersects(laid := union_all([_net(s) for s in cover])):
+        net = union_all([net, laid])
+        top = max(s.z1_m for s in cover)
+        report.update(drain_cover=spec.drain_cover_ref,
+                      drain_cover_nose_in=nose.intersection(laid).length / _IN)
+    clear = nose.distance(net.boundary)
+    drop = layout.approach_front - layout.thickness - spec.bearing_plate_thickness.meters - top
+    off = nose.difference(net)
     report.update(drain_slab=slab.tag, drain_slab_nose_clear_in=clear / _IN,
-                  drain_slab_drop_in=drop / _IN)
-    if not net.contains(nose):
-        conflicts.append(f"the tread's nose does not drip onto {slab.tag}")
+                  drain_slab_drop_in=drop / _IN, drain_slab_nose_off_in=off.length / _IN)
+    if off.length > _TOL:
+        below = [s for s in others if s.z1_m <= top + _FLUSH and _net(s).intersects(off)]
+        onto = max(below, key=lambda s: s.z1_m, default=None)
+        what = "nothing drawn" if onto is None else (
+            f"{onto.tag} ({onto.material or onto.category.replace('_', ' ')})")
+        conflicts.append(f"{off.length / _IN:.1f}\" of the tread's {nose.length / _IN:.1f}\" "
+                         f"nose drips past {slab.tag}'s concrete onto {what}")
     elif clear < spec.drain_slab_clearance.meters - _TOL:
         conflicts.append(f"the tread's nose drips {clear / _IN:.3f}\" from {slab.tag}'s edge, "
                          f"under the {spec.drain_slab_clearance.meters / _IN:.2f}\" clearance")
     if drop <= 0:
         conflicts.append(f"{slab.tag} is not below the tread's nose")
+
+
+def _drain_cover(solids, ref, top, conflicts):
+    """The named joint cover's solids, where it has a material and lies on the slab's top."""
+    if ref is None:
+        return []
+    cover = [s for s in solids if s.category == "joint_cover" and s.tag.rpartition("-")[0] == ref]
+    if not cover:
+        conflicts.append(f"tread drain cover {ref} does not resolve")
+    elif not all(s.material for s in cover):
+        conflicts.append(f"tread drain cover {ref} names no material")
+    elif any(abs(s.z0_m - top) > _FLUSH for s in cover):
+        conflicts.append(f"tread drain cover {ref} does not lie on the drain slab's top")
+    else:
+        return cover
+    return []
+
+
+def _net(solid):
+    return Polygon(solid.outline, [v for v in solid.voids if len(v) >= 3])
 
 
 def _clear_span(model, to_local, sign, depths, heights, half):

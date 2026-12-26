@@ -204,11 +204,21 @@ only above -40" as if buried. Now (`Wall.skin_overrun`, engine):
   coated curb; its open front face (3/4" x 61 13/16") takes the curb's Tuff II coat over mesh,
   1/8", held behind the tread's drip nose (the bed course is cut back 1/8"), drawn and billed from `bed_face_coating_material_ref`
   (`plan/french_door_installations.py`), 5.15 LF.
-- **Still open (owner).** TB-SG-W1/E1 (the footing-level
-  boards, y -6 to -4) top out flush with the rim slab, which runs over 1 1/4" of them at x 114
-  to 150 and 282 to 318: the model has slab and board in one volume (it draws as a pink sliver
-  at each corner). Either the board stops under the slab there (its bearing area feeds the
-  court sliding free body) or the slab stops on the board.
+- **The rim slab stops at the footing boards (owner, 2026-12-25).** TB-SG-W1/E1 (y -6 to -4)
+  keep their size, and no slab is poured over them. `FO-SG-TOE-N-W`/`-N-E` cut the rim out of
+  x 114 to 150 and 282 to 318 up to its own north edge at -4 3/4", so the net pour (110.1 sf,
+  1.19 cy, plain) ends at x 150 and 282; only `SL-SG-FLOOR`'s outline, which some checks read
+  without its voids, still spans the boards. `test_the_net_rim_laps_no_footing` pins it.
+- **The board tops are covered (owner, 2026-12-25).** Beyond the toes' ends the board's top is
+  the court's surface: foam 2" wide and 36" long at each corner. FL-SG-W1/E1-COVER, a gritted
+  FRP strip 4" x 1/4" x 36" (`frp-joint-cover`, D-M-PORCH's), lies flush on it, y -8 5/16 to
+  -4 5/16. It is fixed along its court edge only, to FT-SG-W1/E1's concrete (2 5/16" of it), and
+  stops 1/4" short of the curb's coat and of the stem's sealant, so the house and the court still
+  move apart or together under it. It stands 1/4" proud of the slab. 6.0 LF, ESTIMATE $120-276.
+  At D-B-SUNKEN the nose (y -5.52, x 225.1 to 286.9) drips its last 5.4" onto the east cover,
+  whose end laps the slab 1/2" (x 281.5); the door names it (`drain_cover_ref`), and
+  `integrity.doorway_assembly` credits it by its material and extent. The bed's underside, the
+  door's lowest part, is 4.23" above the cover; the tread's nose is 5.0".
 
 ## 3. Base and clearances (AI 2024, confirmed for panel)
 

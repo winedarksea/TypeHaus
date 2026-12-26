@@ -4,7 +4,8 @@
 **Structure:** `FO-A-STAIR` (x 246–425.5, y 5.25–105.75), `BM-S-GALLERY`, `BM-S-NOOK-E`,
 `P-S-NOOK`, `BM-M-NOOK-BLK`, `BM-S-VOID-E`, `FS-A-NOOK`, the guards; `params/study_gallery.py`
 **Written:** 2026-12-21, by hand.
-**Oracle for:** nothing in the engine; the joists read their published row, the beams are here.
+**Oracle for:** nothing in the engine; the joists and the two beams read their published rows
+(`center_beams.md`), the rest is here.
 **Companions:** `spiral_column_load.md`, `attic_hook.md`, `spiral_stair_basis.md`.
 **What is asked of the reviewer:** section 4, wind on the south wall with no floor behind it.
 

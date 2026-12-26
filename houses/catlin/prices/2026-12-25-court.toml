@@ -1,0 +1,7 @@
+# The sunken court's board covers. Format: docs/prices-toml-format.md.
+[sheet]
+kind = "guess"
+place = "US"
+
+[edge_trim]
+"joint_cover" = { material = { low = 12, high = 30 }, labour = { low = 8, high = 16 }, date = 2026-12-25, note = "Gritted FRP strip 4 in. x 1/4 in. over a walking joint or bare board, screwed along one side, per LF, at the door joint cover's rate. Product not selected." }

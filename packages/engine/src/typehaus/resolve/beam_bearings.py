@@ -13,12 +13,14 @@ from dataclasses import dataclass
 
 from shapely.geometry import Polygon
 
+from typehaus.model.floors import FloorOpening, FloorSystem
 from typehaus.model.structure import Beam, Post
 from typehaus.resolve.framing.profiles import cross_section, post_outline
 
 _IN = 0.0254
 _JOIN_M = 1.0 * _IN  # bearings this close are one support
 _TOUCH_M = 0.25 * _IN
+_PLY_M = 1.5 * _IN  # the least a trimmer ply is thick
 _MIN_SPAN_M = 12.0 * _IN  # shorter is a gap between two walls, not a span
 
 
@@ -29,7 +31,7 @@ class BeamBearing:
     refs: tuple[str, ...]
     lo: float
     hi: float
-    kind: str  # "wall" | "post" | "beam"
+    kind: str  # "wall" | "post" | "beam" | "trimmer" (hung in an opening's trimmer pack)
 
     @property
     def length_m(self) -> float:
@@ -91,23 +93,26 @@ class BeamLine:
         for ref in self.beam.bearing_refs:
             wall, element = walls.get(ref), plan.by_tag(ref)
             if wall is not None:
-                kind, ring = "wall", structure_ring(wall)
+                kind, rings = "wall", [structure_ring(wall)]
             elif isinstance(element, Post):
                 kind = "post"
-                ring = post_outline(element.position.xy_m, cross_section(element.size))
+                rings = [post_outline(element.position.xy_m, cross_section(element.size))]
             elif isinstance(element, Beam) and element.tag != self.beam.tag:
-                kind, ring = "beam", _beam_ring(plan, element)
+                kind, rings = "beam", [_beam_ring(plan, element)]
+            elif isinstance(element, FloorOpening):
+                kind, rings = "trimmer", _trimmer_rings(plan, element)
             else:
                 continue
-            if len(ring) < 3:
-                continue
-            land = body.buffer(_TOUCH_M).intersection(Polygon(ring))
-            for part in getattr(land, "geoms", [land]):
-                if part.is_empty or part.area <= 0.0:
+            for ring in rings:
+                if len(ring) < 3:
                     continue
-                s = [self.station(p) for p in part.exterior.coords]
-                found.append(BeamBearing((ref,), max(0.0, min(s)),
-                                         min(self.length_m, max(s)), kind))
+                land = body.buffer(_TOUCH_M).intersection(Polygon(ring))
+                for part in getattr(land, "geoms", [land]):
+                    if part.is_empty or part.area <= 0.0:
+                        continue
+                    s = [self.station(p) for p in part.exterior.coords]
+                    found.append(BeamBearing((ref,), max(0.0, min(s)),
+                                             min(self.length_m, max(s)), kind))
         merged: list[BeamBearing] = []
         for item in sorted(found, key=lambda b: b.lo):
             if merged and item.lo - merged[-1].hi <= _JOIN_M:
@@ -156,6 +161,23 @@ def _beam_ring(plan, beam: Beam) -> tuple:
     half = cross_section(beam.size).width_m / 2
     nx, ny = -(y1 - y0) / run * half, (x1 - x0) / run * half
     return ((x0 + nx, y0 + ny), (x1 + nx, y1 + ny), (x1 - nx, y1 - ny), (x0 - nx, y0 - ny))
+
+
+def _trimmer_rings(plan, opening: FloorOpening) -> list[tuple]:
+    """The first ply outside each edge along the joists: the pack is framed after this runs."""
+    floor = next((e for e in plan.all_elements() if isinstance(e, FloorSystem)
+                  and e.joists is not None and opening.tag in e.openings), None)
+    if floor is None:
+        return []
+    along = 0 if floor.joists.direction == "x" else 1
+    points = [p.xy_m for p in opening.outline]
+    (a0, a1), (b0, b1) = ((min(p[i] for p in points), max(p[i] for p in points))
+                          for i in (along, 1 - along))
+    rings = []
+    for lo, hi in ((b0 - _PLY_M, b0), (b1, b1 + _PLY_M)):
+        ring = ((a0, lo), (a1, lo), (a1, hi), (a0, hi))
+        rings.append(ring if along == 0 else tuple((y, x) for x, y in ring))
+    return rings
 
 
 def beam_lines(plan, model) -> tuple[BeamLine, ...]:

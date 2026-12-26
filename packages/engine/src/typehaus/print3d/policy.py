@@ -53,7 +53,7 @@ KIND_POLICY: dict[str, Treatment] = {
     # Structure detail.
     **dict.fromkeys(("framing", "connector", "connector_embedded", "connector_hanger",
                      "panel_strap", "beam_cap", "rebar", "dowel", "sill_plate", "sill_gasket",
-                     "equipment_hanger"), _X),
+                     "equipment_hanger", "joint_cover"), _X),
     # MEP runs, boxes and devices.
     **dict.fromkeys(("pipe_drain", "pipe_vent", "pipe_water_cold", "pipe_water_hot",
                      "pipe_radon", "pipe_sump_discharge", "pipe_refrigerant", "pipe_gas",

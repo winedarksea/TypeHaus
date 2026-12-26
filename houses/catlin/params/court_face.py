@@ -3,7 +3,8 @@
 Built only under ``sunken_garden.cladding`` = brick / fiber-cement (variant ``court-face-brick``;
 the fiber-cement variants swap the wythe's assembly and keep its geometry). The default face
 is LP SmartSide panel on W-B-S2-FR/S3-FR (notes/court_face_lp_panel.md), which needs none of
-this, only its sealant joints at the court walls (``_LP_JOINTS``, below). The beam-side half
+this, only its sealant joints and board covers at the court walls (``_LP_JOINTS``,
+``_LP_COVERS``, below). The beam-side half
 (W-SG-BRKBM, its bed, board and slab void) is gated in place in params/sunken_garden.py.
 Not ``# haus: editable``: the switch is the point, and the elements keep the uids and tags
 they had in plan/storeys/basement.py, masonry_joints.py and transitions.py. The oracles stay
@@ -13,7 +14,7 @@ live: notes/sunken_garden_veneer_beam.md, notes/veneer_opening_detail.md.
 from __future__ import annotations
 
 from params.sunken_garden_options import OPTION
-from typehaus import (Beam, Flashing, FormedFlashingSection, FoundationWall, MovementJoint, Node,
+from typehaus import (Annotation, Beam, Flashing, FormedFlashingSection, FoundationWall, MovementJoint, Node,
                       RoughOpening, Slice, SliceKind, Transition, TrimKind, VeneerTieStandard, face,
                       from_node, ft, inch, pt)
 
@@ -208,7 +209,28 @@ _LP_JOINTS = [
                   compression_pct=25.0, backer=_LP_BACKER, source=_LP_SEAL_SOURCE),
 ]
 
+# A gritted FRP strip over each footing board's bare top (TB-SG-W1/E1, 2" x 36"), owner
+# 2026-12-25: 4" x 1/4", lying flush on the board and fixed along its court edge only, to
+# FT-SG-W1/E1's concrete, so the house slides under it. 1/4" clear of the curb's coat and of the
+# stem cap. D-B-SUNKEN's tread nose drips its last inches onto the east one (`drain_cover_ref`).
+# Minted 2026-12-25 with typehaus.model.ids.new_uid().
+_LP_COVERS = [
+    Flashing(uid="HQJVKR3N8M", tag="FL-SG-W1-COVER", kind=TrimKind.JOINT_COVER, host_ref="TB-SG-W1",
+             path=(pt(inch(114.5), inch(-6.3125)), pt(inch(150.5), inch(-6.3125))),
+             top_elevation=inch(-109.1875), depth=inch(0.25), thickness=inch(4),
+             material="frp-joint-cover"),
+    Flashing(uid="V0FB2AHP5B", tag="FL-SG-E1-COVER", kind=TrimKind.JOINT_COVER, host_ref="TB-SG-E1",
+             path=(pt(inch(281.5), inch(-6.3125)), pt(inch(317.5), inch(-6.3125))),
+             top_elevation=inch(-109.1875), depth=inch(0.25), thickness=inch(4),
+             material="frp-joint-cover"),
+    Annotation(uid="P34MZZEAAX", tag="AN-SG-COVERS", on_plan=True,
+               position=pt(inch(124), inch(-94)), leader_to=pt(inch(124), inch(-8.25)),
+               text="JOINT COVER, both court corners: gritted FRP 4 in x 1/4 in x 36 in over the "
+                    "footing board's bare top. Fix along the court edge only, to the footing's "
+                    "concrete. Leave 1/4 in open at the curb and at the stem's sealant."),
+]
+
 BASEMENT_ELEMENTS = ([*_NODES, *_WALLS, *_OPENINGS, *_BEAMS, *_FLASHINGS, *_JOINTS, *_TIES] if IS_BRICK
-                     else [*_LP_JOINTS])
+                     else [*_LP_JOINTS, *_LP_COVERS])
 MAIN_ELEMENTS = [*_SLICES] if IS_BRICK else []
 TRANSITIONS = _TRANSITIONS if IS_BRICK else ()

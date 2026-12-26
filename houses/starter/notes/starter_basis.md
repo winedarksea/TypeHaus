@@ -255,10 +255,12 @@ slab. `structural.floor_beam_span` is this table's check; the rows are Weyerhaeu
   |---|---|---|
   | BM-MAIN-W, either end | 8,155 lb | 3.7" / 5.0" |
   | BM-MAIN-E on W-B-STR-S | 7,717 lb | 5.2" / 5.5" |
-  | BM-MAIN-E on W-B-E | 3,823 lb | 2.6" / 5.0" |
+  | BM-MAIN-E on W-B-E, BM-FLUSH's end over it | 3,823 + 3,266 = 7,089 lb | 4.8" / 5.0" |
   | BM-FLUSH on W-113, W-102 | 3,387, 3,266 lb | 2.3" / 6.4", 2.2" / 3.5" |
 
-- **Studs.** Three under each end that lands on a stud wall (`stud-load-*`).
+  BM-FLUSH stands on W-102, whose studs stand on BM-MAIN-E's lap on the sill: the sill takes both.
+- **Studs.** Three under each end that lands on a stud wall (`stud-load-*`): 24.75 in² of stud
+  end under the plate, 8,147 lb = 329 psi at worst.
 - **Ply nailing (TJ-9000 p. 28).** Each face hangs 6 1/2' x 50 = 325 plf. A 3-ply beam's 2-row
   pattern of 10d (0.131 x 3") at 12" allows 280, so BM-MAIN-W takes **3 rows from both faces**
   (420). Two plies at 2 rows allow 370. A hanger's 3" nails stop in the second ply; the ply

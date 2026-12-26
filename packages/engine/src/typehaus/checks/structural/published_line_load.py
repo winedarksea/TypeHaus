@@ -17,12 +17,12 @@ from .published import drift_reason
 
 def graded_against_published_line_load(
     cid: str, subject: str, tags: tuple[str, ...], span_ft: float, published: PublishedSpan,
-    member: str | None, demand_plf: float | str, *, bearing_in: float,
+    member: str | None, demand_plf: float | str, *, bearing_in: float | None,
     load_basis: str = "", bearing_on: str = "the jacks", deflection_limit: str | None = None,
     live_plf: float | None = None, shear_lb: float | None = None, points: bool = False,
 ) -> Finding:
     """``demand_plf`` is the derived load, or the reason there is none. ``points``: the load
-    is not uniform, so the row must also state the member's shear."""
+    is not uniform, so the row must also state the member's shear. ``bearing_in`` None: hung."""
     code = published.source
     if isinstance(demand_plf, str):
         return structural_advisory(
@@ -63,9 +63,11 @@ def graded_against_published_line_load(
                      f"{row:,.0f} {unit} ({published.table}; {published.source})", tags,
                 Result.FAIL, code=code, fix_hint="shorten the span or read a heavier member")
         more += f", {name} {demand:,.0f} <= {row:,.0f} {unit}"
+    bearing = ("both ends hung" if bearing_in is None
+               else f'bearing {bearing_in:.1f}" on {bearing_on}')
     return structural_advisory(
         cid, f"{subject} spans {span_ft:.2f}' c-c — a prescriptive read of a published load "
              f"table: {published.table}; {demand_plf:,.0f} plf <= {capacity:,.0f} plf "
-             f"(d/c {demand_plf / capacity:.2f}{more}; {load_basis}); bearing {bearing_in:.1f}\" "
-             f"on {bearing_on}; conditions the engine does not check: {published.condition} "
+             f"(d/c {demand_plf / capacity:.2f}{more}; {load_basis}); {bearing}; "
+             f"conditions the engine does not check: {published.condition} "
              f"({published.source})", tags, Result.PASS, code=code)

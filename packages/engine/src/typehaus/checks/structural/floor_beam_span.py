@@ -5,16 +5,20 @@ beam with everything they carry, stair ledgers, and beams landing on it. A maker
 UNIFORM load at a span, so the demand is read as the uniform load giving the same moment or
 deflection, total and live, and the end shear is read separately against the maker's shear
 (``PublishedSpan.shear_lb``), which a point near a support governs. The span is centre to
-centre of bearing. Each end's reaction, the load over the lap included, is then read across
-the grain of the plate or sill under it at the softest common species' Fc-perp.
+centre of bearing. Each end's reaction is then read across the grain of the plate or sill
+under it, and of the plate on the studs under that, at the softest common species' Fc-perp.
+What stands over the lap counts: a beam above it on its own wall (``resolve/beam_stack``).
 
 A beam lying on its bearings throughout has no span. No row, or a load the takedown cannot
-walk, is UNKNOWN. Deck beams, ledgers and ridge beams keep their own checks. Posts, beam
-hangers and the studs under an end are not graded here. Oracle:
-houses/starter/notes/starter_basis.md section 5.
+walk, is UNKNOWN; so is an end in an opening's trimmers with no hanger authored. Deck beams,
+ledgers and ridge beams keep their own checks. Not graded here: posts, a hanger's own capacity,
+the studs as columns, and the floor under them.
+Oracles: houses/starter/notes/starter_basis.md section 5, houses/catlin/notes/center_beams.md.
 """
 
 from __future__ import annotations
+
+import math
 
 from typehaus.checks._authoring import (
     failed,
@@ -26,13 +30,16 @@ from typehaus.checks._authoring import (
 from typehaus.checks.registry import CheckContext, Tier, check
 from typehaus.engineering.post_bearing import SAWN_FC_PERP_PSI
 from typehaus.findings import Finding, Result
+from typehaus.model.enums import ConnectorKind
 from typehaus.model.floors import FloorSystem
-from typehaus.model.structure import Beam
+from typehaus.model.structure import Beam, Connector
 from typehaus.quantities import M_PER_FT as _FT
 from typehaus.quantities import M_PER_IN as _IN
 from typehaus.resolve.assembly_material import is_cast_beam
 from typehaus.resolve.beam_bearings import BeamLine, beam_lines
 from typehaus.resolve.beam_takedown import BeamTakedown
+from typehaus.resolve.framing.load_studs import studs_under
+from typehaus.resolve.framing.profiles import cross_section
 
 from .published_line_load import graded_against_published_line_load
 
@@ -41,14 +48,17 @@ _CODE = "AWC NDS 2018 §3.10.2"
 _DEFLECTION = "L/360"  # IRC Table R301.7, floors
 _SEAT_IN = 0.125
 _SILL_IN = 1.5
+_HANGER_M = 6.0 * _IN  # a hanger this near the end of the beam is that end's
 _TAIL_M = 6.0 * _IN  # past its last support by more is a cantilever, not "throughout"
 
 
 def floor_beams(plan) -> list[Beam]:
-    """Beams an interior floor's joists name as a bearing line."""
-    refs = {ref for e in plan.all_elements()
-            if isinstance(e, FloorSystem) and e.joists is not None and e.service != "deck"
-            for ref in e.joists.bearing_refs}
+    """Beams an interior floor's joists bear on: a bearing line, or an opening's edge."""
+    floors = [e for e in plan.all_elements()
+              if isinstance(e, FloorSystem) and e.joists is not None and e.service != "deck"]
+    refs = {ref for e in floors for ref in e.joists.bearing_refs}
+    refs.update(ref for e in floors for tag in e.openings
+                if (opening := plan.by_tag(tag)) is not None for ref in opening.bearing_refs)
     return [e for e in plan.all_elements()
             if isinstance(e, Beam) and e.tag in refs and e.ledger_on is None
             and not is_cast_beam(plan, e)]
@@ -88,6 +98,13 @@ def _grade(ctx: CheckContext, line: BeamLine, takedown: BeamTakedown) -> list[Fi
     out: list[Finding] = []
     for i, span in enumerate(spans):
         what = f"{beam.tag} ({beam.size}), {_refs(span.left)} to {_refs(span.right)}"
+        if loose := [_refs(b) for b in (span.left, span.right)
+                     if b.kind == "trimmer" and not _hung(ctx, line, b)]:
+            out.append(unknown(
+                CID, f"{what}: no joist hanger is authored between it and {' or '.join(loose)}, "
+                     "so nothing shown holds that end", tags,
+                fix="author a JOIST_HANGER Connector at the end, naming the beam and the opening"))
+            continue
         demand = takedown.demand(line, i)
         feet = span.length_m / _FT
         if beam.published_span is None:
@@ -104,31 +121,43 @@ def _grade(ctx: CheckContext, line: BeamLine, takedown: BeamTakedown) -> list[Fi
                 CID, what, tags, feet, beam.published_span, beam.size, demand, bearing_in=0.0))
         else:
             points = f"; with {', '.join(demand.points)}" if demand.points else ""
+            seats = [b.length_m / _IN for b in (span.left, span.right) if b.kind != "trimmer"]
             out.append(graded_against_published_line_load(
                 CID, what, tags, feet, beam.published_span, beam.size, demand.total_plf,
-                bearing_in=min(span.left.length_m, span.right.length_m) / _IN,
-                bearing_on="its supports", deflection_limit=_DEFLECTION,
+                bearing_in=min(seats, default=None),
+                bearing_on="its supports" if len(seats) == 2 else "the end not hung",
+                deflection_limit=_DEFLECTION,
                 live_plf=demand.live_plf, shear_lb=demand.shear_lb,
                 points=bool(demand.points),
                 load_basis=f"the uniform load of equal moment or deflection{points}"))
         if not isinstance(demand, str):
-            for bearing, reaction in zip((span.left, span.right), demand.reactions_lb,
-                                         strict=True):
-                if (finding := _end(ctx, line, bearing, reaction)) is not None:
+            for bearing, reaction, over in zip((span.left, span.right), demand.reactions_lb,
+                                               demand.over, strict=True):
+                if (finding := _end(ctx, line, bearing, reaction, over)) is not None:
                     out.append(finding)
     return out
 
 
 def _refs(bearing) -> str:
-    return "/".join(bearing.refs)
+    return "/".join(bearing.refs) + ("'s trimmers" if bearing.kind == "trimmer" else "")
 
 
-def _end(ctx: CheckContext, line: BeamLine, bearing, reaction_lb: float) -> Finding | None:
-    """The reaction across the grain of the plate (or sill) under one end."""
+def _hung(ctx: CheckContext, line: BeamLine, bearing) -> bool:
+    """A joist hanger naming the beam and the opening stands at that end."""
+    at = line.point((bearing.lo + bearing.hi) / 2)
+    return any(isinstance(c, Connector) and c.kind is ConnectorKind.JOIST_HANGER
+               and line.beam.tag in c.connects and set(bearing.refs) & set(c.connects)
+               and math.dist(c.position.xy_m, at) <= _HANGER_M for c in ctx.plan.all_elements())
+
+
+def _end(ctx: CheckContext, line: BeamLine, bearing, reaction_lb: float,
+         over: tuple[str, ...]) -> Finding | None:
+    """The reaction across the grain of the plate (or sill) under one end, and of that plate
+    on its studs."""
     if bearing.kind != "wall":
         return None
     beam, on = line.beam, _refs(bearing)
-    tags = (beam.tag, *bearing.refs)
+    tags = (beam.tag, *bearing.refs, *over)
     walls = [w for w in ctx.model.walls if w.tag in bearing.refs]
     gaps = []
     for wall in walls:
@@ -145,10 +174,21 @@ def _end(ctx: CheckContext, line: BeamLine, bearing, reaction_lb: float) -> Find
     width_in = line.section.width_m / _IN
     need = reaction_lb / (SAWN_FC_PERP_PSI * width_in)
     have = bearing.length_m / _IN
-    text = (f"{beam.tag} on {on}: {reaction_lb:,.0f} lb needs {need:.1f}\" of its {have:.1f}\" "
-            f"lap across the plate's grain ({width_in:.2f}\" wide, Fc-perp "
+    stacked = f" with {' and '.join(over)} standing over it" if over else ""
+    text = (f"{beam.tag} on {on}{stacked}: {reaction_lb:,.0f} lb needs {need:.1f}\" of its "
+            f"{have:.1f}\" lap across the plate's grain ({width_in:.2f}\" wide, Fc-perp "
             f"{SAWN_FC_PERP_PSI:.0f} psi)")
+    # One depth of the lap nearest the span, as the framer reads it (``BeamLine.landings``).
+    lo, hi = next(((lo, hi) for b, lo, hi in line.landings() if b == bearing),
+                  (bearing.lo, bearing.hi))
+    # Whole stud ends: the plate courses spread the beam's width over the inch each side of it.
+    studs = [cross_section(m.profile) for wall in walls for m in studs_under(line, wall, lo, hi)]
+    area = sum(s.width_m * s.depth_m for s in studs) / _IN ** 2
+    if studs:
+        text += f"; {len(studs)} stud(s) under it, {reaction_lb / area:,.0f} psi on their ends"
     if need > have + 1e-6:
         return failed(CID, text, tags, _CODE,
                       "lengthen the lap, add a ply, or bear on a denser plate")
+    if studs and reaction_lb > SAWN_FC_PERP_PSI * area + 1e-6:
+        return failed(CID, text, tags, _CODE, "lengthen the lap or widen the pack of studs")
     return passed(CID, text, tags, _CODE)

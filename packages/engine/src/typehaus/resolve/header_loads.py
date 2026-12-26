@@ -20,7 +20,7 @@ plan's ``bearing_refs`` — and the checks call the same walk on the finished mo
   floor along the opening's extent, plus a point at each corner where something hangs in
   the trimmer — a header (the corner's cross edge names no bearer), or a named beam whose
   end there rests on none of its own ``bearing_refs`` (a hung beam rides the trimmer down
-  to the trimmer's bearing, BM-S-BATH-E on W-S-SN3).
+  to the trimmer's bearing).
 * Then the walls above: on the next storey up of the same building that carries a wall on
   this line, every wall whose collinear run covers the span, recursively. Read off the
   line, not one stack edge, so an upper wall spanning two lower segments is found. Role-

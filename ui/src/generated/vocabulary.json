@@ -260,6 +260,7 @@
     "insulation": 15580508,
     "insulation_wrap": 2697771,
     "jack": 11699540,
+    "joint_cover": 7371371,
     "joist": 12094556,
     "king": 11699540,
     "landing": 12094556,
@@ -609,6 +610,7 @@
     "insulation": 15580508,
     "insulation_wrap": 2697771,
     "jack": 11699540,
+    "joint_cover": 7371371,
     "joist": 12094556,
     "king": 11699540,
     "landing": 12094556,
@@ -905,6 +907,9 @@
     ],
     "insulation_wrap": [
       "mechanical"
+    ],
+    "joint_cover": [
+      "siding"
     ],
     "leader_extension": [
       "drainage"
@@ -1209,6 +1214,7 @@
     "gutter": "gutters",
     "insulation": "insulation",
     "insulation_wrap": "mechanical",
+    "joint_cover": "siding",
     "leader_extension": "drainage",
     "lineset_cover": "mechanical",
     "lineset_inlet": "mechanical",

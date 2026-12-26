@@ -131,7 +131,8 @@ def beam_supports(model: ResolvedModel, beam, marks: dict) -> str:
         return f"{support_words(model, beam.ledger_on, marks)}, anchored"
     if ends := end_bearings(model, beam, marks):
         return ends
-    words = [support_words(model, ref, marks) for ref in beam.bearing_refs]
+    # An opening's trimmers have no word of their own: the hanger on them is the support.
+    words = [w for ref in beam.bearing_refs if (w := support_words(model, ref, marks))]
     hung = len(end_hangers(model, beam)) if len(words) < 2 else 0
     if hung:
         words.append("a hanger at each end" if hung > 1 else "a hanger")

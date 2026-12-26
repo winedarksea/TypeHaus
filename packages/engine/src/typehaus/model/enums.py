@@ -662,6 +662,8 @@ class TrimKind(Enum):
     # A sealant-over-compressible-filler joint where a masonry wythe ends against something
     # it must not push on (BIA TN 18A). Authored as ``MovementJoint``; the mason's order.
     MOVEMENT_JOINT = "movement_joint"
+    # A flat strip over a walking joint or a bare board, fixed along one side only.
+    JOINT_COVER = "joint_cover"
 
 
 class UtilityKind(Enum):

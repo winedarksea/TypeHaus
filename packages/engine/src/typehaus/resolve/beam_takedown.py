@@ -5,13 +5,20 @@
   Its joists are cut on their bearing lines, so each side is a simple span.
 * A wall standing on the beam brings its own weight and, recursively, what bears on it and
   the walls above it. A stair bringing a ledger is a strip, half its width.
-* A beam landing on the line is a point at its landing's centre, from its own takedown.
+* A beam landing on the line is a point at its landing's centre, from its own takedown. So is
+  one whose end stands over it through a wall (``beam_stack``). A point over the line's own
+  lap is all that support's: it loads the plate and studs there, not the span.
+* A beam lying on walls from end to end (a ridge plate) hands down what bears on it.
+* An opening that names the beam, its edge along the beam from support to support, has no
+  deck on its side: the joists it cuts bring the other side's half, and its trimmers land
+  past the span.
 
-A floor opening, and an opening in a wall above, is read as if it were filled. Trimmers and
-jacks move that strip's load to the opening's edges, and the influence lines of a simple
-span's shear and moment are concave, so the strip bounds the points. Partitions crossing
-the beam are not counted: they stand on the joists. What this cannot walk (a post, a stair
-point, a cantilevered deck, joists along the line) returns the reason as a string.
+Any other floor opening, and an opening in a wall above, is read as if it were filled.
+Trimmers and jacks move that strip's load to the opening's edges, and the influence lines of
+a simple span's shear and moment are concave, so the strip bounds the points. Partitions
+crossing the beam are not counted: they stand on the joists. What this cannot walk (a post, a
+stair point, a cantilevered deck, joists along the line) returns the reason as a string.
+Oracle: ``houses/catlin/notes/center_beams.md``.
 """
 
 from __future__ import annotations
@@ -30,6 +37,7 @@ from typehaus.model.structure import Post
 from typehaus.quantities import M_PER_FT
 from typehaus.resolve.assembly_weight import wall_line_plf
 from typehaus.resolve.beam_bearings import BeamLine, BeamSpan
+from typehaus.resolve.beam_stack import beams_over, lies_on_walls
 from typehaus.resolve.floor_shape import storey_points
 from typehaus.resolve.header_line_load import _roof_tributary
 from typehaus.resolve.header_loads import LoadIndex
@@ -79,6 +87,8 @@ class SpanDemand:
     shear_lb: float
     reactions_lb: tuple[float, float]
     points: tuple[str, ...]
+    #: The beams standing over each end's lap, in ``reactions_lb``.
+    over: tuple[tuple[str, ...], tuple[str, ...]] = ((), ())
 
 
 class BeamTakedown:
@@ -110,9 +120,21 @@ class BeamTakedown:
                         or not _STAND_M[0] <= wall.frame_base_z_m - line.top_z <= _STAND_M[1]):
                     continue
                 self._wall(line, wall, run, out, set())
+            self._stacked(line, out)
         except _Underivable as why:
             return str(why)
         return tuple(out)
+
+    def _stacked(self, line, out) -> None:
+        """The ends standing over the line that no wall's axis brought down."""
+        for other, i, end, s in beams_over(self.model, line, self.lines.values()):
+            tag = other.beam.tag
+            if any(x.point and x.what == tag and abs(x.lo - s) <= _EDGE_M for x in out):
+                continue
+            parts = self.reaction_parts(other, i)
+            if isinstance(parts, str):
+                raise _Underivable(f"{tag} stands over the line and {parts}")
+            out.append(Load(s, s, *parts[end], tag))
 
     def _posts(self, tag: str) -> None:
         for e in self.plan.all_elements():
@@ -138,12 +160,27 @@ class BeamTakedown:
 
     def _bearers(self, line, loads, axis, run, out) -> None:
         floors = {tag for load in loads if not load.point for tag in load.floors}
+        holes: dict[str, int] = {}
+        if axis is line.axis:
+            for load in loads:
+                if side := _hole_side(line, self.plan.by_tag(load.source)):
+                    holes[load.floor] = side
         for load in loads:
             element = self.plan.by_tag(load.source)
             if load.source in self.lines or load.source in self.index.beams:
-                self._landing(line, load.source, axis, run, out)
+                if (over := self._lies_along(line, load.source, run)) is not None:
+                    on_it = [*self.index.on_beams.get(load.source, ()),
+                             *self.index.on.get(load.source, ())]
+                    self._posts(load.source)
+                    self._bearers(line, on_it, self.lines[load.source].axis, over, out)
+                else:
+                    self._landing(line, load.source, axis, run, out)
             elif isinstance(element, FloorOpening):
-                if load.floor not in floors:
+                if load.floor in holes and load.floor not in floors:
+                    floors.add(load.floor)
+                    out.extend(self._floor(line, self.plan.by_tag(load.floor), run,
+                                           holes[load.floor]))
+                elif load.floor not in floors:
                     raise _Underivable(f"{load.source} hangs a trimmer on the line")
             elif isinstance(element, Stair):
                 ledger = load.footprint if load.strip else self._ledger(line, element)
@@ -157,9 +194,19 @@ class BeamTakedown:
                                     FLOOR_LIVE_LOAD_PSF * half, 0.0, load.source))
             else:
                 for tag in load.floors:
-                    out.extend(self._floor(line, self.plan.by_tag(tag), run))
+                    out.extend(self._floor(line, self.plan.by_tag(tag), run, holes.get(tag, 0)))
                 for tag in load.roofs:
                     out.append(self._roof(line, tag, run))
+
+    def _lies_along(self, line, tag, run) -> tuple[float, float] | None:
+        """Where beam ``tag`` runs along ``run``, a plate on walls from end to end."""
+        other = self.lines.get(tag)
+        if (other is None or len(other.bearings) != 1
+                or not all(ref in self.index.walls for ref in other.bearings[0].refs)):
+            return None
+        both = collinear_overlap(line.axis, other.axis, _LINE_M)
+        over = _clip(both, run) if both is not None else None
+        return over if over is not None and lies_on_walls(self.model, other) else None
 
     def _ledger(self, line, stair) -> tuple:
         """The stair's ledger along this line: it names one wall and may run on past it."""
@@ -183,7 +230,8 @@ class BeamTakedown:
         feet = trib / M_PER_FT
         return Load(*run, ROOF_DEAD_PSF * feet, 0.0, load.variable_psf * feet, tag)
 
-    def _floor(self, line, floor: FloorSystem, run) -> list[Load]:
+    def _floor(self, line, floor: FloorSystem, run, hole: int = 0) -> list[Load]:
+        """``hole``: the side (+/-1) of the line that an opening leaves without deck."""
         across = 0 if floor.joists.direction == "x" else 1
         if _across(line, floor.tag) != across:
             raise _Underivable(f"{floor.tag}'s joists run along the line")
@@ -210,6 +258,8 @@ class BeamTakedown:
             mid = (lo + hi) / 2
             feet = 0.0
             for sign, reach in ((-1, -min(deck)), (1, max(deck))):
+                if sign == hole:
+                    continue
                 near = [abs(o) for o, a, b in bearers if o * sign > 0 and a <= mid <= b]
                 if near:
                     feet += min(near) / 2 / M_PER_FT
@@ -284,17 +334,36 @@ class BeamTakedown:
         span, loads = line.spans()[index], self.loads(line)
         total = max(_equivalent_plf(loads, f, span) for f in TOTAL_COMBOS)
         live = max(_equivalent_plf(loads, f, span) for f in LIVE_COMBOS)
-        inside = [x for x in loads if x.point and span.lo < x.lo < span.hi]
+        inside = [x for x in loads if x.point and span.left.hi < x.lo < span.right.lo]
+        over = tuple(tuple(x.what for x in loads if x.point and (
+            x.lo >= span.right.lo if right else x.lo <= span.left.hi)) for right in (False, True))
         shears = [abs(v) for f in TOTAL_COMBOS for v in _end_shears(loads, f, span)]
         reactions = tuple(max(sum(p * f for p, f in zip(end, combo, strict=True))
                               for combo in TOTAL_COMBOS) for end in ends)
         return SpanDemand(total, live, max(shears), reactions,
                           tuple(f"{x.what} {max(x.of(f) for f in TOTAL_COMBOS):,.0f} lb at "
-                                f"{(x.lo - span.lo) / M_PER_FT:.1f}'" for x in inside))
+                                f"{(x.lo - span.lo) / M_PER_FT:.1f}'" for x in inside), over)
 
 
 class _Underivable(Exception):
     pass
+
+
+def _hole_side(line, opening) -> int:
+    """+/-1, the side of the line across the joists where ``opening`` leaves no deck beside
+    any of the beam's spans; 0 where its edge is not along them all."""
+    if not isinstance(opening, FloorOpening) or not line.spans():
+        return 0
+    across = _across(line, opening.tag)
+    offsets = [p.xy_m[across] - line.axis[0][across] for p in opening.outline]
+    side = 1 if sum(offsets) > 0 else -1
+    edge = [p.xy_m for p, off in zip(opening.outline, offsets, strict=True)
+            if abs(off) <= line.section.width_m / 2 + _LINE_M]
+    if len(edge) != 2 or min(o * side for o in offsets) < -_LINE_M:
+        return 0
+    lo, hi = sorted(line.station(p) for p in edge)
+    clear = all(lo <= s.left.hi + _MIN_M and hi >= s.right.lo - _MIN_M for s in line.spans())
+    return side if clear else 0
 
 
 def _across(line, tag: str) -> int:
@@ -312,8 +381,10 @@ def _clip(a, b) -> tuple[float, float] | None:
 
 def _reaction(load: Load, w: float, span: BeamSpan, right: bool) -> float:
     """One support's share of a load of intensity ``w``, by moments about the other; a load
-    beyond a support's centre is all that support's."""
+    beyond a support's centre, or a point over its lap, is all that support's."""
     def share(s: float) -> float:
+        if load.point and not span.left.hi < s < span.right.lo:
+            return float((s >= span.right.lo) == right)
         f = min(1.0, max(0.0, (s - span.lo) / span.length_m))
         return f if right else 1.0 - f
 
@@ -328,7 +399,7 @@ def _inside(loads, span: BeamSpan):
     """``loads`` on the span alone, stations from its left centre in feet."""
     for x in loads:
         lo, hi = max(x.lo, span.lo), min(x.hi, span.hi)
-        if x.point and not span.lo < x.lo < span.hi or hi < lo:
+        if x.point and not span.left.hi < x.lo < span.right.lo or hi < lo:
             continue
         yield (lo - span.lo) / M_PER_FT, (hi - span.lo) / M_PER_FT, x
 

@@ -81,17 +81,17 @@ x, parallel to it. What comes down is `FO-A-HALL`'s south trimmer, a 2-ply 1 3/4
   <= 7.7' x 8.4 psf = 65; `W-S-SN3` 9.0' x 10 psf = 90; `FS-S-WEST`'s subfloor strip
   (40+12) x 0.67' = 35; cripples and board over the header ~10; the header 6 → **w ≈ 234,
   taken as 240 plf** (ASCE 7-16 Table C3.1-1a: 2x4 studs 4 psf, 1/2" gypsum 2.2 psf a face).
-- **The point** is `BM-S-BATH-E`'s south end, hung in the trimmer's west end at x = 120"
+- **The point** is `BM-S-BATH-E`'s south end, on `W-S-SN3`'s plate beside the trimmer at x = 120"
   (`attic_studio.py`): 51.5" span (y 268..319.5"), `FS-ATTIC` cut ends at x = 120" (~4.9'
   tributary), 30 psf live + 12 dead, `W-A-BA-E` ~42 plf, 3 plies 18 plf:
-  w = 42 x 4.9 + 42 + 18 = 266 plf x 4.29' = 1,141 lb → **P ≈ 570 lb** (680 lb at 40 psf).
-  The trimmer bears on `W-S-SN3` there, so P comes straight down onto this wall at x = 120".
+  w = 42 x 4.9 + 42 + 18 = 266 plf x 4.29' = 1,141 lb → **P ≈ 570 lb** (605 lb at 40 + 10 psf,
+  `center_beams.md`). It bears on `W-S-SN3`, so P comes straight down onto this wall at x = 120".
 
 ### 4b. Where it lands now
 
 RO x = 121 1/2"..157 1/2" (`from_node("N-M-D1", 23 1/2")`), cavity 38 1/2" to x = 196".
 Strike end, from the model: king x 117..118 1/2", jacks 118 1/2..121 1/2" (two since
-2026-11-28, §4c), header bearing on the jacks. **The hanger's x = 120" is the seam between the
+2026-11-28, §4c), header bearing on the jacks. **The beam's x = 120" is the seam between the
 jacks: the pack is under it** (and inside the 3-ply beam's 117 3/8..122 5/8" bearing above). P goes down the pack to
 the floor; the header's clear span is 121 1/2..196", **L = 74.5" = 6.21'**, uniform only.
 
@@ -124,7 +124,7 @@ Pack in bearing on the bottom plate: (570 + header end 745) / (3 x 1.5 x 3.5) = 
 against SPF Fc⊥ 425 psi — 0.20 (king and two jacks since 2026-11-28; 125 psi, 0.29, on one).
 
 The engine reads the same: `resolve/header_loads.py` puts the trimmer's strip on this wall as
-`FS-ATTIC` and routes `BM-S-BATH-E`'s hung end through the trimmer's bearing to x = 120",
+`FS-ATTIC` and puts `BM-S-BATH-E`'s end, which bears on `W-S-SN3`, at x = 120",
 outside the span (`tests/test_header_spans.py`).
 
 ### 4c. The rows

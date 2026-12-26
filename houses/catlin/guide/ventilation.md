@@ -254,11 +254,11 @@ its 1/2"), `D-M-BED2` (through `D-M-BATH2`, keep its undercut), `D-B-SAUNA` (bal
   13'-1 1/2" and 16'-4" on the y=22'-4" datum. `D-M-LAUN`'s 3'-0" leaf parks there
   (`mep.pocket_occupancy`). The switch is in the strike jamb; the washer box and standpipe are on
   `W-M-CLN`.
-- The pocket's strike king and jack (x 118 1/2..121 1/2") stand under `BM-S-BATH-E`'s hung south end;
+- The pocket's strike king and jack (x 118 1/2..121 1/2") stand under `BM-S-BATH-E`'s south end, which bears on `W-S-SN3`;
   the header reads Boise's Floor - 1 Story row (`notes/header_spans_r602_7.md` §4). `W-S-SN3` above is
   bearing, through a 1 1/4" LSL rim sistered to the y=272 truss (§4b, `params/second_deck.py`).
 - A split stud must never reach the top plate (it destroys the `W-M-LS` tie).
-- The closing pack must clear `N-M-C2`, where `W-M-C3` corners in and `BM-M-HALL` starts; 1" fastener
+- The closing pack must clear `N-M-C2`, where `W-M-C3` corners in and `BM-M-HALL` starts 1" south of it; 1" fastener
   limit (`notes/pocket_door_at_laundry.md`).
 - **Pockets are Eclisse steel cassettes** (`pocket_frame="eclisse"`, RO 74 1/2"):
   `notes/pocket_frame_eclisse.md`.

@@ -26,6 +26,7 @@ from typehaus import (
     Occupancy,
     Pad,
     PanelingSpan,
+    Post,
     PublishedSpan,
     ReinforcementSpec,
     Room,
@@ -1268,6 +1269,14 @@ PADS = [
         cast_with=("SL-B-FLOOR",)),
 ]
 
+# Two more studs in W-B-CN under P-M-C3-SQUASH (6,486 lb off W-M-C3's end studs), south of the
+# sconce box; stud-000 takes the block's north end. Treated: they stand on the footing, through
+# the sole plate. notes/center_beams.md §6.
+POSTS = [
+    Post(uid="9HP4S2G61D", tag="P-B-CN-C3", position=pt(inch(216), inch(267.25)), size="5.5x3",
+         height=inch(93), assembly="POST_KDAT", supported_by="FT-B-CN", within_wall="W-B-CN"),
+]
+
 FLOOR_OPENINGS = [
     # Shower recess is a finish-zone concern; the stair arrives via the slab above.
 ]
@@ -1348,5 +1357,5 @@ SOFFITS = [
 # The brick option's lintels and flashings (BM-B-BRICK-LINTEL-*, FL-B-BRICK-*) are in
 # params/court_face.py.
 
-ELEMENTS = [*NODES, *WALLS, *OPENINGS, *ROOMS, *ALARMS, *SLABS, *PADS, *FLOOR_OPENINGS,
-            *PANELING, *SOFFITS]
+ELEMENTS = [*NODES, *WALLS, *OPENINGS, *ROOMS, *ALARMS, *SLABS, *PADS, *POSTS,
+            *FLOOR_OPENINGS, *PANELING, *SOFFITS]
