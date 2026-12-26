@@ -26,6 +26,7 @@ from typehaus.emit.draw.section_labels import DrawnBand
 from typehaus.emit.draw.section_rim import outside_floors
 from typehaus.model.enums import LayerFunction
 from typehaus.quantities import M_PER_IN
+from typehaus.resolve.framing.roof_gable_edge import gable_edges
 from typehaus.resolve.geometry_slice import CutPlane, ring_intervals
 from typehaus.resolve.geometry_walls import cuts_layer
 from typehaus.resolve.intervals import subtract
@@ -142,20 +143,26 @@ def emit_wall_coatings(b, model, wall, plane: CutPlane, crop, wall_top) -> None:
                                material=layer.material_ref))
 
 
-def _rafter_plan_span(roof, direction: str) -> tuple[float, float] | None:
+def _rafter_plan_span(model, roof, plane: CutPlane) -> tuple[float, float] | None:
     """The rafters' in-section (u) extent — where the framed structure actually ends.
 
     A zero-overhang roof's structure layer stops at the rafters' plumb-cut tails (the
     bearing wall's stud face), well inboard of a footprint edge that laps the wall
-    cladding. ``None`` when the roof has no rafter members (a truss roof's structure
+    cladding. A gable whose raked plates reach the deck bounds its end bay where no joist
+    stands beside it. ``None`` when the roof has no rafter members (a truss roof's structure
     band keeps the footprint; its fill is ``_truss_attic``'s).
     """
-    axis = 0 if direction == "x" else 1
+    axis = 0 if plane.axis == "x" else 1
     coords = [point[axis] for member in roof.members if member.category == "rafter"
               for point in (member.p0, member.p1)]
     if not coords:
         return None
-    return min(coords), max(coords)
+    lo, hi = min(coords), max(coords)
+    if plane.axis == roof.ridge_direction:
+        for gable in gable_edges(model, roof):
+            if gable.carries(plane.station_m):
+                lo, hi = (min(lo, gable.hi), hi) if gable.end < lo else (lo, max(hi, gable.lo))
+    return lo, hi
 
 def _truss_attic(roof, plane: CutPlane):
     """``(u_lo, u_hi, ceiling_z, chord_drop)`` for a truss roof's attic; ``None`` for rafters.
@@ -257,7 +264,7 @@ def roof_structure_band(asm, library):
             if layer.function is LayerFunction.STRUCTURE]
 
 
-def emit_roof_cavity(b, roof, asm, plane: CutPlane, crop, library,
+def emit_roof_cavity(b, model, roof, asm, plane: CutPlane, crop, library,
                      empty=()) -> list[DrawnBand]:
     """The bay fill, as a sloped band under the structure datum, clipped to the rafters.
 
@@ -282,7 +289,7 @@ def emit_roof_cavity(b, roof, asm, plane: CutPlane, crop, library,
         (roof.ridge_direction == "y" and plane.axis == "x")
         or (roof.ridge_direction == "x" and plane.axis == "y")
     )
-    structure_span = _rafter_plan_span(roof, plane.axis)
+    structure_span = _rafter_plan_span(model, roof, plane)
     attic = _truss_attic(roof, plane) if any(fill for (_band, fill) in bands) else None
     fill_base = max((d1 for ((_layer, _d0, d1), fill) in bands if fill), default=0.0)
     slope = roof_slope_factor(roof)

@@ -248,6 +248,7 @@ branch overlaps, ERV trunk/flex/ERV-R-BATH refusals, wall-hung port stub, WC arm
 - Over ST-M2S's landing post the partition rim, the LVL and one joist overlap in the model.
 - **LED drivers (13 HLG-100H, and TRADFRI):** find a UL listing that says Listed Class 2, or swap them; until then `electrical.limited_energy_source` stays UNKNOWN.
 - The takeoff files the attic air handler under plumbing, not mechanical.
+- **Six attic gable walls carry 88 plf of roof edge** and are authored nonbearing; IRC R202 calls any wall with a vertical load load-bearing. Their window headers pass the bearing table. Marking them BEARING gives six R502.4 FAILs (joists doubled under a parallel bearing wall, though each stands over the wall below), because the walls under them are nonbearing too, and marking those adds 23 UNKNOWNs. The roof strip also has to join the load takedown first (`resolve/` `LoadIndex`). M
 - About 220 sf of gypsum is billed through the joist band at storey lines (`notes/partition_top_deflection.md` §4).
 - The theater ceiling's first reflection (y about 29'-4", bare gypsum) is untreated.
 - For the sealing engineer: how `column_support` takes the bearing block. The other reading puts the dowels near 0.93, over the accepted 0.92 (`notes/engineering_review_2026-11-22.md`).
@@ -304,6 +305,10 @@ review's working files. The approved work is done; these are left.
 - The veneer beam and its joint still use Vc = 2√f'c without stirrups. Neither house has one. `engineering/veneer_beam_joint.py`, `retaining_court/veneer_beam.py`, `resolve/exterior_door_support.py`. S
 - The court corner's in-plane shear is a hand sum; ACI 318-19 11.5.4 has not been read. S
 - A retaining wall's own sheet puts no snow on the heel, though the court calculation does. By hand 1.4D still governs. S, low
+- An I-joist roof's rake overhang gets no ladder and nothing says so. `resolve/framing/roof_rakes.py`. S
+- A rafter roof with no framed gable overlaps its last two rafters when its length is under one flange over a multiple of the spacing (30'-2" at 24"). `resolve/framing/roof_lines.py`. S
+- Nothing grades a wall's point load where it crosses a floor (squash blocks). M
+- The angles that hold a gable against wind out of plane (LS30) are placed, not graded. S
 - A sound batt in a deck's `ceiling_below` is ordered as 4x8 sheets. `takeoff/sheet_goods.py`. S
 - The foam-plastic check reads a roof assembly as authored, not with its emptied rafter bays. S, low
 - A double header in a truss is sized for 2x4 whatever the band. `resolve/framing/truss_frame.py`. S

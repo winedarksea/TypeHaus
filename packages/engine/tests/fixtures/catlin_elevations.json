@@ -16107,42 +16107,6 @@
 20,
 "e7efa67514ec"
 ],
-"geometry/CARF01AAAA::framing/member:rafter-000": [
-6.1595,
-9.233577,
-12,
-"ba65505e9c16"
-],
-"geometry/CARF01AAAA::framing/member:rafter-000-eave-stiffener": [
-6.1949976,
-6.5402297,
-8,
-"49b14877ab6c"
-],
-"geometry/CARF01AAAA::framing/member:rafter-000-ridge-stiffener": [
-8.8492976,
-9.1945297,
-8,
-"336912997c5c"
-],
-"geometry/CARF01AAAA::framing/member:rafter-001": [
-6.1595,
-9.233577,
-12,
-"ba65505e9c16"
-],
-"geometry/CARF01AAAA::framing/member:rafter-001-eave-stiffener": [
-6.1949976,
-6.5402297,
-8,
-"49b14877ab6c"
-],
-"geometry/CARF01AAAA::framing/member:rafter-001-ridge-stiffener": [
-8.8492976,
-9.1945297,
-8,
-"336912997c5c"
-],
 "geometry/CARF01AAAA::framing/member:rafter-002": [
 6.1595,
 9.233577,
@@ -16750,42 +16714,6 @@
 "49b14877ab6c"
 ],
 "geometry/CARF01AAAA::framing/member:rafter-035-ridge-stiffener": [
-8.8492976,
-9.1945297,
-8,
-"336912997c5c"
-],
-"geometry/CARF01AAAA::framing/member:rafter-036": [
-6.1595,
-9.233577,
-12,
-"ba65505e9c16"
-],
-"geometry/CARF01AAAA::framing/member:rafter-036-eave-stiffener": [
-6.1949976,
-6.5402297,
-8,
-"49b14877ab6c"
-],
-"geometry/CARF01AAAA::framing/member:rafter-036-ridge-stiffener": [
-8.8492976,
-9.1945297,
-8,
-"336912997c5c"
-],
-"geometry/CARF01AAAA::framing/member:rafter-037": [
-6.1595,
-9.233577,
-12,
-"ba65505e9c16"
-],
-"geometry/CARF01AAAA::framing/member:rafter-037-eave-stiffener": [
-6.1949976,
-6.5402297,
-8,
-"49b14877ab6c"
-],
-"geometry/CARF01AAAA::framing/member:rafter-037-ridge-stiffener": [
 8.8492976,
 9.1945297,
 8,
@@ -19257,6 +19185,12 @@
 8,
 "d29e2727e971"
 ],
+"geometry/CAW103AAAA::framing/member:corner-toe-hi": [
+6.19125,
+6.430052,
+8,
+"b6fb3b9711b3"
+],
 "geometry/CAW103AAAA::framing/member:cripple-head-1-01": [
 8.4201,
 8.824002,
@@ -19330,16 +19264,16 @@
 "8a5317cb78c0"
 ],
 "geometry/CAW103AAAA::framing/member:plate-raked-0": [
-6.528477,
+6.458627,
 9.233577,
 8,
-"525a9f17c0af"
+"5d5405d118f7"
 ],
 "geometry/CAW103AAAA::framing/member:plate-raked-1": [
-6.490377,
+6.420527,
 9.195477,
 8,
-"1f68366fd1df"
+"ef9a407b569c"
 ],
 "geometry/CAW103AAAA::framing/member:roughhead-0": [
 7.5184,
@@ -20259,6 +20193,12 @@
 8,
 "79cb95da8634"
 ],
+"geometry/CAW105AAAA::framing/member:corner-toe-lo": [
+6.19125,
+6.430052,
+8,
+"b6fb3b9711b3"
+],
 "geometry/CAW105AAAA::framing/member:plate-bottom": [
 6.11505,
 6.15315,
@@ -20266,16 +20206,16 @@
 "8a5317cb78c0"
 ],
 "geometry/CAW105AAAA::framing/member:plate-raked-0": [
-6.528477,
+6.458627,
 8.014377,
 8,
-"cf84c0c9cb9f"
+"dee585ddb5d2"
 ],
 "geometry/CAW105AAAA::framing/member:plate-raked-1": [
-6.490377,
+6.420527,
 7.976277,
 8,
-"08fee055bf32"
+"d5a5f22b5563"
 ],
 "geometry/CAW105AAAA::framing/member:strapping-outer-girt-000": [
 6.096,
@@ -28839,6 +28779,12 @@
 48,
 "1db879147abe"
 ],
+"geometry/CM-04b44460f62a/body": [
+7.788952,
+7.846102,
+16,
+"ff4a12dd2ad0"
+],
 "geometry/CM-054bef63e920/body": [
 6.042025,
 6.149975,
@@ -28880,12 +28826,6 @@
 3.101975,
 56,
 "ba5194e2061f"
-],
-"geometry/CM-076c2045b0d4/body": [
-7.7115379,
-7.769902,
-32,
-"c993a936354f"
 ],
 "geometry/CM-0796edf10d5e/body": [
 2.994025,
@@ -28941,12 +28881,6 @@
 56,
 "bd318eb82dc1"
 ],
-"geometry/CM-0b6c98e4945a/body": [
-6.1875379,
-6.245902,
-32,
-"f2c5756123a5"
-],
 "geometry/CM-0bc35107b8cd/body": [
 6.08965,
 6.29285,
@@ -28983,12 +28917,6 @@
 56,
 "ba5194e2061f"
 ],
-"geometry/CM-11a447342dd4/body": [
-6.08965,
-6.29285,
-2,
-"3ed819e58eeb"
-],
 "geometry/CM-11df580dddf4/body": [
 2.1796375,
 2.3320375,
@@ -29006,6 +28934,12 @@
 -0.0885317,
 44,
 "079edee2aaa9"
+],
+"geometry/CM-13583a5a7cc8/body": [
+8.554127,
+8.611277,
+16,
+"d18fe9004dd5"
 ],
 "geometry/CM-13fbbdabe55f/body": [
 8.7772875,
@@ -29103,12 +29037,6 @@
 16,
 "af33c5b21fa6"
 ],
-"geometry/CM-18e9484489bb/body": [
-7.5083379,
-7.566702,
-32,
-"bc2ed326fc86"
-],
 "geometry/CM-193455895a25/body": [
 6.042025,
 6.149975,
@@ -29169,12 +29097,6 @@
 68,
 "99f9817ef9ba"
 ],
-"geometry/CM-1be11b11df93/body": [
-9.131344,
-9.2343926,
-16,
-"1cdb468e7b34"
-],
 "geometry/CM-1be85a1cb315/body": [
 -0.301625,
 -0.244475,
@@ -29192,12 +29114,6 @@
 6.149975,
 56,
 "bd318eb82dc1"
-],
-"geometry/CM-1dc663f7db0c/body": [
-6.1875379,
-6.245902,
-32,
-"f2c5756123a5"
 ],
 "geometry/CM-1de42ff6795e/body": [
 -0.4270375,
@@ -29277,12 +29193,6 @@
 56,
 "bd318eb82dc1"
 ],
-"geometry/CM-214cccfdb5bd/body": [
-8.2449379,
-8.303302,
-32,
-"3a98b2c501b7"
-],
 "geometry/CM-222b40e87c09/body": [
 6.042025,
 6.149975,
@@ -29354,6 +29264,12 @@
 6.149975,
 56,
 "bd318eb82dc1"
+],
+"geometry/CM-26797f6eeb9c/body": [
+6.382427,
+6.439577,
+16,
+"fc9bc443fe2d"
 ],
 "geometry/CM-26a1c2a61922/body": [
 -0.053975,
@@ -29480,6 +29396,12 @@
 6.29285,
 2,
 "3ed819e58eeb"
+],
+"geometry/CM-2e0e3be77f55/body": [
+7.741327,
+7.798477,
+16,
+"a29822e301d6"
 ],
 "geometry/CM-2e33a77bebc7/body": [
 2.994025,
@@ -29673,12 +29595,6 @@
 16,
 "af33c5b21fa6"
 ],
-"geometry/CM-38a6f17438ed/body": [
-8.7772875,
-8.9804875,
-2,
-"b9f1f7dab632"
-],
 "geometry/CM-38be1d8ef9ac/body": [
 -0.3028442,
 -0.0012192,
@@ -29739,12 +29655,6 @@
 48,
 "1db879147abe"
 ],
-"geometry/CM-3c18c6e767fb/body": [
-8.7772875,
-8.9804875,
-2,
-"b9f1f7dab632"
-],
 "geometry/CM-3e5d20ec831a/body": [
 -0.4270375,
 -0.3016936,
@@ -29786,6 +29696,12 @@
 6.0947808,
 68,
 "99f9817ef9ba"
+],
+"geometry/CM-403529fdd1fe/body": [
+9.008152,
+9.065302,
+16,
+"d138a6f4caae"
 ],
 "geometry/CM-404514d7d266/body": [
 -2.8654375,
@@ -29889,12 +29805,6 @@
 56,
 "ba5194e2061f"
 ],
-"geometry/CM-46107a6a115c/body": [
-6.9495379,
-7.007902,
-32,
-"fb9dd95ee602"
-],
 "geometry/CM-4624cd9d96e6/body": [
 9.131344,
 9.2343926,
@@ -29919,12 +29829,6 @@
 44,
 "56895def1e59"
 ],
-"geometry/CM-46d7a87b1764/body": [
-9.1434629,
-9.201827,
-32,
-"72046f452b60"
-],
 "geometry/CM-46fb32d6a16e/body": [
 5.7931558,
 6.0947808,
@@ -29936,6 +29840,12 @@
 3.101975,
 56,
 "ba5194e2061f"
+],
+"geometry/CM-47da8e9ca328/body": [
+6.420527,
+6.477677,
+16,
+"bb70209e030e"
 ],
 "geometry/CM-485adf5cc81f/body": [
 6.08965,
@@ -29973,12 +29883,6 @@
 44,
 "079edee2aaa9"
 ],
-"geometry/CM-4a2ebb71e148/body": [
-8.7772875,
-8.9804875,
-2,
-"b9f1f7dab632"
-],
 "geometry/CM-4a4fc1d9e682/body": [
 -0.301625,
 -0.244475,
@@ -30015,6 +29919,12 @@
 2,
 "b9f1f7dab632"
 ],
+"geometry/CM-4d3df9a1ec60/body": [
+8.398552,
+8.455702,
+16,
+"26b1577307f9"
+],
 "geometry/CM-4de01cd09b8a/body": [
 -1.6874759,
 -1.5668259,
@@ -30032,12 +29942,6 @@
 2.3320375,
 24,
 "527867f33533"
-],
-"geometry/CM-4fdcfcc62e91/body": [
-9.131344,
-9.2343926,
-16,
-"1cdb468e7b34"
 ],
 "geometry/CM-4ff9f873d493/body": [
 -2.8654375,
@@ -30074,6 +29978,12 @@
 3.101975,
 56,
 "ba5194e2061f"
+],
+"geometry/CM-53b3543ed48f/body": [
+7.741327,
+7.798477,
+16,
+"a29822e301d6"
 ],
 "geometry/CM-53d66cd4d25f/body": [
 6.08965,
@@ -30164,12 +30074,6 @@
 -1.728737,
 32,
 "e728c59cd9d9"
-],
-"geometry/CM-58eab9201e33/body": [
-7.7115379,
-7.769902,
-32,
-"c993a936354f"
 ],
 "geometry/CM-590169b7962d/body": [
 6.042025,
@@ -30405,12 +30309,6 @@
 16,
 "af33c5b21fa6"
 ],
-"geometry/CM-65afae196354/body": [
-7.5591379,
-7.617502,
-32,
-"1135e20569f9"
-],
 "geometry/CM-666a886fec10/body": [
 -1.500425,
 -1.379775,
@@ -30597,12 +30495,6 @@
 56,
 "fa73a082d0a3"
 ],
-"geometry/CM-734d45a08f2a/body": [
-6.08965,
-6.29285,
-2,
-"3ed819e58eeb"
-],
 "geometry/CM-736b800406dd/body": [
 -0.301625,
 -0.244475,
@@ -30663,6 +30555,12 @@
 44,
 "079edee2aaa9"
 ],
+"geometry/CM-7776d7d9610f/body": [
+7.131727,
+7.188877,
+16,
+"c05de98f3c42"
+],
 "geometry/CM-7784b9a308fe/body": [
 -0.2869692,
 -0.0885317,
@@ -30698,6 +30596,12 @@
 2.3320375,
 24,
 "527867f33533"
+],
+"geometry/CM-7a15ea8c09d0/body": [
+6.976152,
+7.033302,
+16,
+"f6509bae53fd"
 ],
 "geometry/CM-7ac0e3f13142/body": [
 -1.500425,
@@ -30771,6 +30675,12 @@
 48,
 "1db879147abe"
 ],
+"geometry/CM-7eb46cf43d63/body": [
+7.944527,
+8.001677,
+16,
+"87f10654ad8b"
+],
 "geometry/CM-7ee8d5befa23/body": [
 -0.301625,
 -0.244475,
@@ -30825,6 +30735,12 @@
 16,
 "1cdb468e7b34"
 ],
+"geometry/CM-80f89892d28c/body": [
+6.976152,
+7.033302,
+16,
+"f6509bae53fd"
+],
 "geometry/CM-81644e965d06/body": [
 -0.053975,
 0.053975,
@@ -30854,12 +30770,6 @@
 -0.2873375,
 56,
 "35b5654af816"
-],
-"geometry/CM-82888e81e93d/body": [
-6.8479379,
-6.906302,
-32,
-"cdfe4aebe584"
 ],
 "geometry/CM-82e9ef60baec/body": [
 2.1796375,
@@ -30903,17 +30813,17 @@
 2,
 "b9f1f7dab632"
 ],
-"geometry/CM-86088dcfd76a/body": [
-8.2195379,
-8.277902,
-32,
-"fd917dd7e9ff"
-],
 "geometry/CM-8649e5ba05d8/body": [
 2.994025,
 3.101975,
 56,
 "ba5194e2061f"
+],
+"geometry/CM-867786702c4e/body": [
+9.008152,
+9.065302,
+16,
+"d138a6f4caae"
 ],
 "geometry/CM-8697ccda931b/body": [
 -0.4299307,
@@ -31017,23 +30927,11 @@
 92,
 "3db2721e7385"
 ],
-"geometry/CM-8da5bda58a8e/body": [
-9.1434629,
-9.201827,
-32,
-"72046f452b60"
-],
 "geometry/CM-8dcc48228ffd/body": [
 2.994025,
 3.101975,
 56,
 "ba5194e2061f"
-],
-"geometry/CM-8ede26de3957/body": [
-6.08965,
-6.29285,
-2,
-"3ed819e58eeb"
 ],
 "geometry/CM-910abec25584/body": [
 6.08965,
@@ -31119,12 +31017,6 @@
 56,
 "ba5194e2061f"
 ],
-"geometry/CM-94198d5c0d73/body": [
-8.2449379,
-8.303302,
-32,
-"3a98b2c501b7"
-],
 "geometry/CM-94d1f8294361/body": [
 -0.2869692,
 -0.0885317,
@@ -31172,12 +31064,6 @@
 -0.244475,
 16,
 "af33c5b21fa6"
-],
-"geometry/CM-978caea9b9ab/body": [
-6.1875379,
-6.245902,
-32,
-"f2c5756123a5"
 ],
 "geometry/CM-97c21b271698/body": [
 2.994025,
@@ -31280,12 +31166,6 @@
 6.29285,
 2,
 "3ed819e58eeb"
-],
-"geometry/CM-9d697bb8a08c/body": [
-6.1875379,
-6.245902,
-32,
-"f2c5756123a5"
 ],
 "geometry/CM-9d8a2c3c7557/body": [
 3.032125,
@@ -31419,12 +31299,6 @@
 48,
 "c5a44126e669"
 ],
-"geometry/CM-a5310c35abc4/body": [
-6.8733379,
-6.931702,
-32,
-"35c72db518a1"
-],
 "geometry/CM-a555714dedb9/body": [
 -0.301625,
 -0.244475,
@@ -31509,12 +31383,6 @@
 16,
 "af33c5b21fa6"
 ],
-"geometry/CM-aa125cbd0edf/body": [
-9.1434629,
-9.201827,
-32,
-"72046f452b60"
-],
 "geometry/CM-aa2efa6e9472/body": [
 2.994025,
 3.101975,
@@ -31527,11 +31395,11 @@
 44,
 "56895def1e59"
 ],
-"geometry/CM-aaeebf9f5a8f/body": [
-9.1434629,
-9.201827,
-32,
-"72046f452b60"
+"geometry/CM-ab859470108a/body": [
+7.741327,
+7.798477,
+16,
+"a29822e301d6"
 ],
 "geometry/CM-abca368afcc6/body": [
 -0.2635885,
@@ -31640,6 +31508,12 @@
 6.0947808,
 68,
 "99f9817ef9ba"
+],
+"geometry/CM-b1357dbb2d8c/body": [
+9.008152,
+9.065302,
+16,
+"d138a6f4caae"
 ],
 "geometry/CM-b1e986656a35/body": [
 -0.4270375,
@@ -31809,12 +31683,6 @@
 16,
 "af33c5b21fa6"
 ],
-"geometry/CM-bb1f5188f75b/body": [
-7.5083379,
-7.566702,
-32,
-"bc2ed326fc86"
-],
 "geometry/CM-bb8d6e9db6d9/body": [
 -2.6812875,
 -2.5559436,
@@ -31832,6 +31700,12 @@
 6.149975,
 56,
 "bd318eb82dc1"
+],
+"geometry/CM-bc1f7988252b/body": [
+6.382427,
+6.439577,
+16,
+"fc9bc443fe2d"
 ],
 "geometry/CM-bc9effc53a76/body": [
 2.994025,
@@ -31959,23 +31833,29 @@
 48,
 "1db879147abe"
 ],
+"geometry/CM-c8f72d14d869/body": [
+6.420527,
+6.477677,
+16,
+"bb70209e030e"
+],
 "geometry/CM-c9f52e592ca4/body": [
 2.994025,
 3.101975,
 56,
 "ba5194e2061f"
 ],
-"geometry/CM-cab2cf0b5167/body": [
-7.5591379,
-7.617502,
-32,
-"1135e20569f9"
-],
 "geometry/CM-cb1fbf784071/body": [
 1.0832188,
 1.29686,
 32,
 "fa828b8ab2d3"
+],
+"geometry/CM-cb602353531c/body": [
+6.976152,
+7.033302,
+16,
+"f6509bae53fd"
 ],
 "geometry/CM-cb893e32f28f/body": [
 6.042025,
@@ -32030,6 +31910,12 @@
 -0.3016936,
 48,
 "1db879147abe"
+],
+"geometry/CM-ce81686cbd82/body": [
+8.398552,
+8.455702,
+16,
+"26b1577307f9"
 ],
 "geometry/CM-cf0fecf498e8/body": [
 8.7772875,
@@ -32223,12 +32109,6 @@
 56,
 "ba5194e2061f"
 ],
-"geometry/CM-d7af89aeb9ec/body": [
-8.3211379,
-8.379502,
-32,
-"aa3eae291c8e"
-],
 "geometry/CM-d811afb814e4/body": [
 -0.4299307,
 -0.2497513,
@@ -32313,17 +32193,17 @@
 16,
 "af33c5b21fa6"
 ],
+"geometry/CM-deb508bb55dc/body": [
+8.398552,
+8.455702,
+16,
+"26b1577307f9"
+],
 "geometry/CM-df235cb29829/body": [
 -0.6969125,
 0.6651625,
 24,
 "0b3dc019bb69"
-],
-"geometry/CM-dfa782a9492a/body": [
-6.08965,
-6.29285,
-2,
-"3ed819e58eeb"
 ],
 "geometry/CM-e068d22a94b9/body": [
 -0.301625,
@@ -32469,12 +32349,6 @@
 2,
 "c0a0465b053c"
 ],
-"geometry/CM-eb47af206eec/body": [
-6.8733379,
-6.931702,
-32,
-"35c72db518a1"
-],
 "geometry/CM-eba27ad7ff3d/body": [
 -0.301625,
 -0.244475,
@@ -32540,12 +32414,6 @@
 -1.379775,
 44,
 "56895def1e59"
-],
-"geometry/CM-ef9d7d064679/body": [
-8.7772875,
-8.9804875,
-2,
-"b9f1f7dab632"
 ],
 "geometry/CM-efd5bda49c35/body": [
 -0.301625,
@@ -32691,6 +32559,12 @@
 2,
 "c0a0465b053c"
 ],
+"geometry/CM-f943f7653107/body": [
+9.008152,
+9.065302,
+16,
+"d138a6f4caae"
+],
 "geometry/CM-f982296a8bbb/body": [
 -0.4270375,
 -0.3016936,
@@ -32756,6 +32630,12 @@
 -0.3016936,
 48,
 "1db879147abe"
+],
+"geometry/CM-ff562d1f56e0/body": [
+7.585752,
+7.642902,
+16,
+"69f981c09398"
 ],
 "geometry/CM-ff5ae2ed28f1/body": [
 -0.301625,
@@ -92056,42 +91936,6 @@
 4,
 "b1390676aa27"
 ],
-"member/CARF01AAAA/rafter-000": [
-6.1595,
-9.233577,
-4,
-"88192094e24f"
-],
-"member/CARF01AAAA/rafter-000-eave-stiffener": [
-6.1949976,
-6.5402297,
-4,
-"825bce3ab7c0"
-],
-"member/CARF01AAAA/rafter-000-ridge-stiffener": [
-8.8492976,
-9.1945297,
-4,
-"0bc22098959e"
-],
-"member/CARF01AAAA/rafter-001": [
-6.1595,
-9.233577,
-4,
-"88192094e24f"
-],
-"member/CARF01AAAA/rafter-001-eave-stiffener": [
-6.1949976,
-6.5402297,
-4,
-"825bce3ab7c0"
-],
-"member/CARF01AAAA/rafter-001-ridge-stiffener": [
-8.8492976,
-9.1945297,
-4,
-"0bc22098959e"
-],
 "member/CARF01AAAA/rafter-002": [
 6.1595,
 9.233577,
@@ -92699,42 +92543,6 @@
 "825bce3ab7c0"
 ],
 "member/CARF01AAAA/rafter-035-ridge-stiffener": [
-8.8492976,
-9.1945297,
-4,
-"0bc22098959e"
-],
-"member/CARF01AAAA/rafter-036": [
-6.1595,
-9.233577,
-4,
-"88192094e24f"
-],
-"member/CARF01AAAA/rafter-036-eave-stiffener": [
-6.1949976,
-6.5402297,
-4,
-"825bce3ab7c0"
-],
-"member/CARF01AAAA/rafter-036-ridge-stiffener": [
-8.8492976,
-9.1945297,
-4,
-"0bc22098959e"
-],
-"member/CARF01AAAA/rafter-037": [
-6.1595,
-9.233577,
-4,
-"88192094e24f"
-],
-"member/CARF01AAAA/rafter-037-eave-stiffener": [
-6.1949976,
-6.5402297,
-4,
-"825bce3ab7c0"
-],
-"member/CARF01AAAA/rafter-037-ridge-stiffener": [
 8.8492976,
 9.1945297,
 4,
@@ -95008,6 +94816,12 @@
 2,
 "502319bc57be"
 ],
+"member/CAW103AAAA/corner-toe-hi": [
+6.19125,
+6.430052,
+2,
+"84d2f200c3fe"
+],
 "member/CAW103AAAA/cripple-head-1-01": [
 8.4201,
 8.824002,
@@ -95081,16 +94895,16 @@
 "d5a76636d650"
 ],
 "member/CAW103AAAA/plate-raked-0": [
-6.528477,
+6.458627,
 9.233577,
 4,
-"9d3d27a7ab8a"
+"d50255fd3ec8"
 ],
 "member/CAW103AAAA/plate-raked-1": [
-6.490377,
+6.420527,
 9.195477,
 4,
-"f26e44f76405"
+"1714241c6b68"
 ],
 "member/CAW103AAAA/roughhead-0": [
 7.5184,
@@ -95878,6 +95692,12 @@
 2,
 "c504dbe73226"
 ],
+"member/CAW105AAAA/corner-toe-lo": [
+6.19125,
+6.430052,
+2,
+"84d2f200c3fe"
+],
 "member/CAW105AAAA/plate-bottom": [
 6.11505,
 6.15315,
@@ -95885,16 +95705,16 @@
 "d5a76636d650"
 ],
 "member/CAW105AAAA/plate-raked-0": [
-6.528477,
+6.458627,
 8.014377,
 4,
-"9d7df1cebe65"
+"f0ebf34b98e1"
 ],
 "member/CAW105AAAA/plate-raked-1": [
-6.490377,
+6.420527,
 7.976277,
 4,
-"60a77e9a46e1"
+"7c3e1fbeca62"
 ],
 "member/CAW105AAAA/strapping-outer-girt-000": [
 6.096,
@@ -129483,26 +129303,26 @@
 "solids/CN~H8~CABM01AAAA:ridge-beam~35/z1_m": 8.9804875,
 "solids/CN~H8~CABM01AAAA:ridge-beam~36/z0_m": 8.7772875,
 "solids/CN~H8~CABM01AAAA:ridge-beam~36/z1_m": 8.9804875,
-"solids/CN~H8~CABM01AAAA:ridge-beam~37/z0_m": 8.7772875,
-"solids/CN~H8~CABM01AAAA:ridge-beam~37/z1_m": 8.9804875,
-"solids/CN~H8~CABM01AAAA:ridge-beam~38/z0_m": 8.7772875,
-"solids/CN~H8~CABM01AAAA:ridge-beam~38/z1_m": 8.9804875,
-"solids/CN~H8~CABM01AAAA:ridge-beam~39/z0_m": 8.7772875,
-"solids/CN~H8~CABM01AAAA:ridge-beam~39/z1_m": 8.9804875,
-"solids/CN~H8~CABM01AAAA:ridge-beam~40/z0_m": 8.7772875,
-"solids/CN~H8~CABM01AAAA:ridge-beam~40/z1_m": 8.9804875,
+"solids/CN~H8~W-A-E1~37/z0_m": 6.08965,
+"solids/CN~H8~W-A-E1~37/z1_m": 6.29285,
+"solids/CN~H8~W-A-E1~38/z0_m": 6.08965,
+"solids/CN~H8~W-A-E1~38/z1_m": 6.29285,
+"solids/CN~H8~W-A-E1~39/z0_m": 6.08965,
+"solids/CN~H8~W-A-E1~39/z1_m": 6.29285,
+"solids/CN~H8~W-A-E1~40/z0_m": 6.08965,
+"solids/CN~H8~W-A-E1~40/z1_m": 6.29285,
 "solids/CN~H8~W-A-E1~41/z0_m": 6.08965,
 "solids/CN~H8~W-A-E1~41/z1_m": 6.29285,
-"solids/CN~H8~W-A-E1~42/z0_m": 6.08965,
-"solids/CN~H8~W-A-E1~42/z1_m": 6.29285,
-"solids/CN~H8~W-A-E1~43/z0_m": 6.08965,
-"solids/CN~H8~W-A-E1~43/z1_m": 6.29285,
-"solids/CN~H8~W-A-E1~44/z0_m": 6.08965,
-"solids/CN~H8~W-A-E1~44/z1_m": 6.29285,
-"solids/CN~H8~W-A-E1~45/z0_m": 6.08965,
-"solids/CN~H8~W-A-E1~45/z1_m": 6.29285,
-"solids/CN~H8~W-A-E1~46/z0_m": 6.08965,
-"solids/CN~H8~W-A-E1~46/z1_m": 6.29285,
+"solids/CN~H8~W-A-E2~42/z0_m": 6.08965,
+"solids/CN~H8~W-A-E2~42/z1_m": 6.29285,
+"solids/CN~H8~W-A-E2~43/z0_m": 6.08965,
+"solids/CN~H8~W-A-E2~43/z1_m": 6.29285,
+"solids/CN~H8~W-A-E2~44/z0_m": 6.08965,
+"solids/CN~H8~W-A-E2~44/z1_m": 6.29285,
+"solids/CN~H8~W-A-E2~45/z0_m": 6.08965,
+"solids/CN~H8~W-A-E2~45/z1_m": 6.29285,
+"solids/CN~H8~W-A-E2~46/z0_m": 6.08965,
+"solids/CN~H8~W-A-E2~46/z1_m": 6.29285,
 "solids/CN~H8~W-A-E2~47/z0_m": 6.08965,
 "solids/CN~H8~W-A-E2~47/z1_m": 6.29285,
 "solids/CN~H8~W-A-E2~48/z0_m": 6.08965,
@@ -129519,18 +129339,18 @@
 "solids/CN~H8~W-A-E2~53/z1_m": 6.29285,
 "solids/CN~H8~W-A-E2~54/z0_m": 6.08965,
 "solids/CN~H8~W-A-E2~54/z1_m": 6.29285,
-"solids/CN~H8~W-A-E2~55/z0_m": 6.08965,
-"solids/CN~H8~W-A-E2~55/z1_m": 6.29285,
-"solids/CN~H8~W-A-E2~56/z0_m": 6.08965,
-"solids/CN~H8~W-A-E2~56/z1_m": 6.29285,
-"solids/CN~H8~W-A-E2~57/z0_m": 6.08965,
-"solids/CN~H8~W-A-E2~57/z1_m": 6.29285,
-"solids/CN~H8~W-A-E2~58/z0_m": 6.08965,
-"solids/CN~H8~W-A-E2~58/z1_m": 6.29285,
-"solids/CN~H8~W-A-E2~59/z0_m": 6.08965,
-"solids/CN~H8~W-A-E2~59/z1_m": 6.29285,
-"solids/CN~H8~W-A-E2~60/z0_m": 6.08965,
-"solids/CN~H8~W-A-E2~60/z1_m": 6.29285,
+"solids/CN~H8~W-A-W1B~55/z0_m": 6.08965,
+"solids/CN~H8~W-A-W1B~55/z1_m": 6.29285,
+"solids/CN~H8~W-A-W1B~56/z0_m": 6.08965,
+"solids/CN~H8~W-A-W1B~56/z1_m": 6.29285,
+"solids/CN~H8~W-A-W1B~57/z0_m": 6.08965,
+"solids/CN~H8~W-A-W1B~57/z1_m": 6.29285,
+"solids/CN~H8~W-A-W1B~58/z0_m": 6.08965,
+"solids/CN~H8~W-A-W1B~58/z1_m": 6.29285,
+"solids/CN~H8~W-A-W1B~59/z0_m": 6.08965,
+"solids/CN~H8~W-A-W1B~59/z1_m": 6.29285,
+"solids/CN~H8~W-A-W1B~60/z0_m": 6.08965,
+"solids/CN~H8~W-A-W1B~60/z1_m": 6.29285,
 "solids/CN~H8~W-A-W1B~61/z0_m": 6.08965,
 "solids/CN~H8~W-A-W1B~61/z1_m": 6.29285,
 "solids/CN~H8~W-A-W1B~62/z0_m": 6.08965,
@@ -129541,36 +129361,20 @@
 "solids/CN~H8~W-A-W1B~64/z1_m": 6.29285,
 "solids/CN~H8~W-A-W1B~65/z0_m": 6.08965,
 "solids/CN~H8~W-A-W1B~65/z1_m": 6.29285,
-"solids/CN~H8~W-A-W1B~66/z0_m": 6.08965,
-"solids/CN~H8~W-A-W1B~66/z1_m": 6.29285,
-"solids/CN~H8~W-A-W1B~67/z0_m": 6.08965,
-"solids/CN~H8~W-A-W1B~67/z1_m": 6.29285,
-"solids/CN~H8~W-A-W1B~68/z0_m": 6.08965,
-"solids/CN~H8~W-A-W1B~68/z1_m": 6.29285,
-"solids/CN~H8~W-A-W1B~69/z0_m": 6.08965,
-"solids/CN~H8~W-A-W1B~69/z1_m": 6.29285,
-"solids/CN~H8~W-A-W1B~70/z0_m": 6.08965,
-"solids/CN~H8~W-A-W1B~70/z1_m": 6.29285,
-"solids/CN~H8~W-A-W1B~71/z0_m": 6.08965,
-"solids/CN~H8~W-A-W1B~71/z1_m": 6.29285,
-"solids/CN~H8~W-A-W1B~72/z0_m": 6.08965,
-"solids/CN~H8~W-A-W1B~72/z1_m": 6.29285,
-"solids/CN~H8~W-A-W1~73/z0_m": 6.08965,
-"solids/CN~H8~W-A-W1~73/z1_m": 6.29285,
-"solids/CN~H8~W-A-W1~74/z0_m": 6.08965,
-"solids/CN~H8~W-A-W1~74/z1_m": 6.29285,
-"solids/CN~H8~W-A-W1~75/z0_m": 6.08965,
-"solids/CN~H8~W-A-W1~75/z1_m": 6.29285,
-"solids/CN~H8~W-A-W1~76/z0_m": 6.08965,
-"solids/CN~H8~W-A-W1~76/z1_m": 6.29285,
-"solids/CN~H8~W-A-W1~77/z0_m": 6.08965,
-"solids/CN~H8~W-A-W1~77/z1_m": 6.29285,
-"solids/CN~H8~W-A-W1~78/z0_m": 6.08965,
-"solids/CN~H8~W-A-W1~78/z1_m": 6.29285,
-"solids/CN~H8~W-A-W1~79/z0_m": 6.08965,
-"solids/CN~H8~W-A-W1~79/z1_m": 6.29285,
-"solids/CN~H8~W-A-W1~80/z0_m": 6.08965,
-"solids/CN~H8~W-A-W1~80/z1_m": 6.29285,
+"solids/CN~H8~W-A-W1~66/z0_m": 6.08965,
+"solids/CN~H8~W-A-W1~66/z1_m": 6.29285,
+"solids/CN~H8~W-A-W1~67/z0_m": 6.08965,
+"solids/CN~H8~W-A-W1~67/z1_m": 6.29285,
+"solids/CN~H8~W-A-W1~68/z0_m": 6.08965,
+"solids/CN~H8~W-A-W1~68/z1_m": 6.29285,
+"solids/CN~H8~W-A-W1~69/z0_m": 6.08965,
+"solids/CN~H8~W-A-W1~69/z1_m": 6.29285,
+"solids/CN~H8~W-A-W1~70/z0_m": 6.08965,
+"solids/CN~H8~W-A-W1~70/z1_m": 6.29285,
+"solids/CN~H8~W-A-W1~71/z0_m": 6.08965,
+"solids/CN~H8~W-A-W1~71/z1_m": 6.29285,
+"solids/CN~H8~W-A-W1~72/z0_m": 6.08965,
+"solids/CN~H8~W-A-W1~72/z1_m": 6.29285,
 "solids/CN~HHUS410~1JXQ975X9E:trimmer-FO-S-ERV-CHASE-0-0~01/z0_m": 2.74447,
 "solids/CN~HHUS410~1JXQ975X9E:trimmer-FO-S-ERV-CHASE-0-0~01/z1_m": 2.97307,
 "solids/CN~HHUS410~1JXQ975X9E:trimmer-FO-S-ERV-CHASE-1-0~02/z0_m": 2.74447,
@@ -129657,50 +129461,50 @@
 "solids/CN~L70Z~CST701AAAA:landing-rim-lower-1~01/z1_m": -1.5052817,
 "solids/CN~L70Z~CST702AAAA:landing-rim-lower-1~02/z0_m": 1.337,
 "solids/CN~L70Z~CST702AAAA:landing-rim-lower-1~02/z1_m": 1.5148,
-"solids/CN~LS30~W-A-N1~01/z0_m": 9.1434629,
-"solids/CN~LS30~W-A-N1~01/z1_m": 9.201827,
-"solids/CN~LS30~W-A-N1~02/z0_m": 8.2449379,
-"solids/CN~LS30~W-A-N1~02/z1_m": 8.303302,
-"solids/CN~LS30~W-A-N1~03/z0_m": 7.5591379,
-"solids/CN~LS30~W-A-N1~03/z1_m": 7.617502,
-"solids/CN~LS30~W-A-N1~04/z0_m": 6.8733379,
-"solids/CN~LS30~W-A-N1~04/z1_m": 6.931702,
-"solids/CN~LS30~W-A-N1~05/z0_m": 6.1875379,
-"solids/CN~LS30~W-A-N1~05/z1_m": 6.245902,
-"solids/CN~LS30~W-A-N2B~06/z0_m": 7.7115379,
-"solids/CN~LS30~W-A-N2B~06/z1_m": 7.769902,
-"solids/CN~LS30~W-A-N2B~07/z0_m": 8.3211379,
-"solids/CN~LS30~W-A-N2B~07/z1_m": 8.379502,
-"solids/CN~LS30~W-A-N2B~08/z0_m": 9.1434629,
-"solids/CN~LS30~W-A-N2B~08/z1_m": 9.201827,
-"solids/CN~LS30~W-A-N2~09/z0_m": 6.1875379,
-"solids/CN~LS30~W-A-N2~09/z1_m": 6.245902,
-"solids/CN~LS30~W-A-N2~10/z0_m": 6.9495379,
-"solids/CN~LS30~W-A-N2~10/z1_m": 7.007902,
-"solids/CN~LS30~W-A-N2~11/z0_m": 7.7115379,
-"solids/CN~LS30~W-A-N2~11/z1_m": 7.769902,
-"solids/CN~LS30~W-A-S1~12/z0_m": 6.1875379,
-"solids/CN~LS30~W-A-S1~12/z1_m": 6.245902,
-"solids/CN~LS30~W-A-S1~13/z0_m": 7.5083379,
-"solids/CN~LS30~W-A-S1~13/z1_m": 7.566702,
-"solids/CN~LS30~W-A-S1~14/z0_m": 6.8479379,
-"solids/CN~LS30~W-A-S1~14/z1_m": 6.906302,
-"solids/CN~LS30~W-A-S2~15/z0_m": 7.5083379,
-"solids/CN~LS30~W-A-S2~15/z1_m": 7.566702,
-"solids/CN~LS30~W-A-S2~16/z0_m": 8.2195379,
-"solids/CN~LS30~W-A-S2~16/z1_m": 8.277902,
-"solids/CN~LS30~W-A-S2~17/z0_m": 9.1434629,
-"solids/CN~LS30~W-A-S2~17/z1_m": 9.201827,
-"solids/CN~LS30~W-A-S3~18/z0_m": 9.1434629,
-"solids/CN~LS30~W-A-S3~18/z1_m": 9.201827,
-"solids/CN~LS30~W-A-S3~19/z0_m": 8.2449379,
-"solids/CN~LS30~W-A-S3~19/z1_m": 8.303302,
-"solids/CN~LS30~W-A-S3~20/z0_m": 7.5591379,
-"solids/CN~LS30~W-A-S3~20/z1_m": 7.617502,
-"solids/CN~LS30~W-A-S3~21/z0_m": 6.8733379,
-"solids/CN~LS30~W-A-S3~21/z1_m": 6.931702,
-"solids/CN~LS30~W-A-S3~22/z0_m": 6.1875379,
-"solids/CN~LS30~W-A-S3~22/z1_m": 6.245902,
+"solids/CN~LS30~W-A-N1~01/z0_m": 9.008152,
+"solids/CN~LS30~W-A-N1~01/z1_m": 9.065302,
+"solids/CN~LS30~W-A-N1~02/z0_m": 8.398552,
+"solids/CN~LS30~W-A-N1~02/z1_m": 8.455702,
+"solids/CN~LS30~W-A-N1~03/z0_m": 7.741327,
+"solids/CN~LS30~W-A-N1~03/z1_m": 7.798477,
+"solids/CN~LS30~W-A-N1~04/z0_m": 6.976152,
+"solids/CN~LS30~W-A-N1~04/z1_m": 7.033302,
+"solids/CN~LS30~W-A-N1~05/z0_m": 6.420527,
+"solids/CN~LS30~W-A-N1~05/z1_m": 6.477677,
+"solids/CN~LS30~W-A-N2B~06/z0_m": 7.944527,
+"solids/CN~LS30~W-A-N2B~06/z1_m": 8.001677,
+"solids/CN~LS30~W-A-N2B~07/z0_m": 8.554127,
+"solids/CN~LS30~W-A-N2B~07/z1_m": 8.611277,
+"solids/CN~LS30~W-A-N2B~08/z0_m": 9.008152,
+"solids/CN~LS30~W-A-N2B~08/z1_m": 9.065302,
+"solids/CN~LS30~W-A-N2~09/z0_m": 6.382427,
+"solids/CN~LS30~W-A-N2~09/z1_m": 6.439577,
+"solids/CN~LS30~W-A-N2~10/z0_m": 7.131727,
+"solids/CN~LS30~W-A-N2~10/z1_m": 7.188877,
+"solids/CN~LS30~W-A-N2~11/z0_m": 7.788952,
+"solids/CN~LS30~W-A-N2~11/z1_m": 7.846102,
+"solids/CN~LS30~W-A-S1~12/z0_m": 7.585752,
+"solids/CN~LS30~W-A-S1~12/z1_m": 7.642902,
+"solids/CN~LS30~W-A-S1~13/z0_m": 6.420527,
+"solids/CN~LS30~W-A-S1~13/z1_m": 6.477677,
+"solids/CN~LS30~W-A-S1~14/z0_m": 6.976152,
+"solids/CN~LS30~W-A-S1~14/z1_m": 7.033302,
+"solids/CN~LS30~W-A-S2~15/z0_m": 7.741327,
+"solids/CN~LS30~W-A-S2~15/z1_m": 7.798477,
+"solids/CN~LS30~W-A-S2~16/z0_m": 8.398552,
+"solids/CN~LS30~W-A-S2~16/z1_m": 8.455702,
+"solids/CN~LS30~W-A-S2~17/z0_m": 9.008152,
+"solids/CN~LS30~W-A-S2~17/z1_m": 9.065302,
+"solids/CN~LS30~W-A-S3~18/z0_m": 9.008152,
+"solids/CN~LS30~W-A-S3~18/z1_m": 9.065302,
+"solids/CN~LS30~W-A-S3~19/z0_m": 8.398552,
+"solids/CN~LS30~W-A-S3~19/z1_m": 8.455702,
+"solids/CN~LS30~W-A-S3~20/z0_m": 7.741327,
+"solids/CN~LS30~W-A-S3~20/z1_m": 7.798477,
+"solids/CN~LS30~W-A-S3~21/z0_m": 6.976152,
+"solids/CN~LS30~W-A-S3~21/z1_m": 7.033302,
+"solids/CN~LS30~W-A-S3~22/z0_m": 6.382427,
+"solids/CN~LS30~W-A-S3~22/z1_m": 6.439577,
 "solids/CN~LSCZ~CMFS04AAAA:trimmer-FO-M-STAIR-0-0~01/z0_m": -0.4328251,
 "solids/CN~LSCZ~CMFS04AAAA:trimmer-FO-M-STAIR-0-0~01/z1_m": -0.2206396,
 "solids/CN~LSCZ~CMFS04AAAA:trimmer-FO-M-STAIR-0-0~02/z0_m": -0.4328251,
@@ -129765,10 +129569,6 @@
 "solids/CN~LSTA18~CABM01AAAA:ridge-beam~17/z1_m": 9.2343926,
 "solids/CN~LSTA18~CABM01AAAA:ridge-beam~18/z0_m": 9.131344,
 "solids/CN~LSTA18~CABM01AAAA:ridge-beam~18/z1_m": 9.2343926,
-"solids/CN~LSTA18~CABM01AAAA:ridge-beam~19/z0_m": 9.131344,
-"solids/CN~LSTA18~CABM01AAAA:ridge-beam~19/z1_m": 9.2343926,
-"solids/CN~LSTA18~CABM01AAAA:ridge-beam~20/z0_m": 9.131344,
-"solids/CN~LSTA18~CABM01AAAA:ridge-beam~20/z1_m": 9.2343926,
 "solids/CN~LTP4~W-A-BA-E~03/z0_m": 6.042025,
 "solids/CN~LTP4~W-A-BA-E~03/z1_m": 6.149975,
 "solids/CN~LTP4~W-A-BA-E~04/z0_m": 6.042025,

@@ -191,6 +191,9 @@ def test_a_gable_tie_stands_on_the_plate_it_ties() -> None:
     assert {end.wall_tag for end in ends} == {"W-20", "W-21", "W-40", "W-41"}
     for end in ends:  # the apex plate is at 149.70", the deck at 162.28"
         assert max(end.station_z_m) == pytest.approx(inch(149.703).meters, abs=1e-4)
+    rows = bill_of_materials(model)["hardware"]
+    located = sum(len(end.stations_m) for end in ends)
+    assert sum(r["count"] for r in rows if r["role"] == "gable_end_tie") == located
 
 
 def test_a_shed_is_tied_down_at_both_bearing_walls() -> None:

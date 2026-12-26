@@ -1498,11 +1498,11 @@
           303.9364836726556
         ],
         [
-          430.84375000000006,
+          426.00000000000006,
           303.9364836726556
         ],
         [
-          430.84375000000006,
+          426.00000000000006,
           296.25000000000006
         ],
         [
@@ -1527,11 +1527,11 @@
           309.52665361640504
         ],
         [
-          430.84375000000006,
+          426.00000000000006,
           309.52665361640504
         ],
         [
-          430.84375000000006,
+          426.00000000000006,
           303.9364836726556
         ],
         [
@@ -1827,134 +1827,6 @@
       "uid": null,
       "material": "board-batten-24",
       "fill": "#2f2f2f"
-    },
-    {
-      "space": "model",
-      "node": "polyline",
-      "points": [
-        [
-          432.00000000000006,
-          302.90372895856956
-        ],
-        [
-          432.00000000000006,
-          309.52665361640504
-        ],
-        [
-          430.84643271461726,
-          309.52665361640504
-        ],
-        [
-          429.6875000000001,
-          309.52665361640504
-        ],
-        [
-          429.6875000000001,
-          302.9037289585696
-        ],
-        [
-          429.6875000000001,
-          296.25000000000006
-        ],
-        [
-          430.82746478873247,
-          296.25000000000006
-        ],
-        [
-          432.00000000000006,
-          296.25000000000006
-        ]
-      ],
-      "layer": "S-FRAM",
-      "lineweight": 0.35,
-      "linetype": "CONTINUOUS",
-      "closed": true,
-      "uid": "CARF01AAAA",
-      "tag": "rafter-037"
-    },
-    {
-      "space": "model",
-      "node": "hatch",
-      "boundary": [
-        [
-          432.00000000000006,
-          302.90372895856956
-        ],
-        [
-          432.00000000000006,
-          309.52665361640504
-        ],
-        [
-          430.84643271461726,
-          309.52665361640504
-        ],
-        [
-          429.6875000000001,
-          309.52665361640504
-        ],
-        [
-          429.6875000000001,
-          302.9037289585696
-        ],
-        [
-          429.6875000000001,
-          296.25000000000006
-        ],
-        [
-          430.82746478873247,
-          296.25000000000006
-        ],
-        [
-          432.00000000000006,
-          296.25000000000006
-        ]
-      ],
-      "pattern": "lumber",
-      "scale": 1.0,
-      "angle": 0.0,
-      "layer": "A-WALL-PATT",
-      "uid": "CARF01AAAA",
-      "material": "spf"
-    },
-    {
-      "space": "model",
-      "node": "polyline",
-      "points": [
-        [
-          429.6875,
-          297.50000000000006
-        ],
-        [
-          432.0,
-          297.50000000000006
-        ]
-      ],
-      "layer": "S-FRAM",
-      "lineweight": 0.13,
-      "linetype": "CONTINUOUS",
-      "closed": false,
-      "uid": "CARF01AAAA",
-      "tag": "rafter-037/flange"
-    },
-    {
-      "space": "model",
-      "node": "polyline",
-      "points": [
-        [
-          429.6875,
-          308.27665361640504
-        ],
-        [
-          432.0,
-          308.27665361640504
-        ]
-      ],
-      "layer": "S-FRAM",
-      "lineweight": 0.13,
-      "linetype": "CONTINUOUS",
-      "closed": false,
-      "uid": "CARF01AAAA",
-      "tag": "rafter-037/flange"
     },
     {
       "space": "model",
@@ -3579,6 +3451,8 @@
     "• Roof: 11-7/8\" TJI 230 at 24\" o.c., parallel to the gable. 6:12, zero overhang.",
     "• Bay: 5\" ccSPF on deck, R-30C batt. Foam is the air and vapor barrier.",
     "• Deck: 19/32\" CDX, 40/20, oversailing the gable to the girt face.",
+    "• No joist in the gable. Deck nails RSRS-01 at 4\" into the raked plate.",
+    "• SP6 over both raked plates at each stud. Foam the eave-corner pocket before sheathing.",
     "• Butyl membrane 240 F, full field to the deck edge. 24 ga Image II, nail flange.",
     "• Wall: 2x6, 1/2\" ply, 4\" ccSPF, 1/2\" gap, KDAT girts, 3/4\" BBD75. No WRB.",
     "• Rake: stock Residential Rake 52126XX over the membrane at the deck edge.",

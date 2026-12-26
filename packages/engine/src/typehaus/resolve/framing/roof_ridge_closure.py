@@ -9,6 +9,7 @@ unsupported, and full-depth rows would trap a void the foam cannot reach.
 from __future__ import annotations
 
 from typehaus.resolve.framing.profiles import cross_section
+from typehaus.resolve.framing.roof_gable_edge import GableEdge, bay_faces
 from typehaus.resolve.model import FramedMember, ResolvedRoof
 
 RIDGE_PLATE_CONNECTION = "ridge:beveled-plate"
@@ -24,12 +25,14 @@ def plate_ring(width_m: float, depth_m: float, pitch: float) -> tuple[tuple[floa
 
 def ridge_closures(
     roof: ResolvedRoof, rafters: tuple[FramedMember, ...], plate: FramedMember,
-    plumb_m: float, pitch: float, stock: str,
+    plumb_m: float, pitch: float, stock: str, gables: tuple[GableEdge, ...] = (),
 ) -> tuple[FramedMember, ...]:
-    """One closure per bay between adjacent rafter stations along the ridge, cut from ``stock``."""
+    """One closure per bay along the ridge, between rafters or from a gable that carries the
+    deck edge, cut from ``stock``."""
     ridge_ax = 0 if roof.ridge_direction == "x" else 1
     line = plate.p0[1 - ridge_ax]
-    stations = sorted({round(r.p1[ridge_ax], 6): r for r in rafters}.items())
+    faces = bay_faces(list({round(r.p1[ridge_ax], 6): r for r in rafters}.values()), ridge_ax,
+                      [g for g in gables if g.carries(line)])
     block = cross_section(stock)
     half = block.width_m / 2.0
     notch = half * pitch
@@ -38,10 +41,7 @@ def ridge_closures(
     ring = ((-half, 0.0), (0.0, notch), (half, 0.0), (half, plumb_m),
             (0.0, plumb_m + notch), (-half, plumb_m))
     members: list[FramedMember] = []
-    for index, ((a, rafter_a), (b, rafter_b)) in enumerate(
-            zip(stations, stations[1:], strict=False)):
-        start = a + cross_section(rafter_a.profile).width_m / 2.0
-        end = b - cross_section(rafter_b.profile).width_m / 2.0
+    for index, ((_, start), (end, _)) in enumerate(zip(faces, faces[1:], strict=False)):
         if end - start <= 1e-6:
             continue
         q0, q1 = [0.0, 0.0], [0.0, 0.0]

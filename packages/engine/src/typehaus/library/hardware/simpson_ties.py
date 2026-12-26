@@ -191,6 +191,17 @@ DTT2Z_FLOOR_TIE = StructuralHardware(
     ),
 )
 
+#: The side (eccentric) column: the plate is loaded on one face. The centre column is twice it.
+_SP_ALLOWABLE = AllowableLoads(
+    uplift_lb=355.0,
+    load_duration_factor=1.6,
+    species="SPF/HF",
+    fasteners="(6) 0.148 x 1-1/2 into the stud, none into the plate",
+    citation="Simpson Strong-Tie C-C-2026 p.304, Stud Plate Ties, SP4 and SP6 rows, SPF/HF (160): "
+             "355 lb side (note 9), 710 lb center (note 10). Read 2026-12-25. The page states no "
+             "plate slope",
+)
+
 SP4_STUD_PLATE_TIE = StructuralHardware(
     tag="simpson-sp4-stud-plate-tie",
     name="SP4 stud plate tie (2x4)",
@@ -201,6 +212,7 @@ SP4_STUD_PLATE_TIE = StructuralHardware(
     exposure=EXPOSURE_DRY,
     source="Simpson Strong-Tie SP stud plate tie family (strongtie.com/sp) — SP4 is the "
            "published size for a 2x4 stud-to-plate connection",
+    allowable=_SP_ALLOWABLE,
 )
 
 #: A 2x4 stud of treated wood (catlin's KDAT W-BW-SCREEN) takes the ZMAX tie, R317.3.1.
@@ -225,6 +237,7 @@ SP6_STUD_PLATE_TIE = StructuralHardware(
     fits_nominal=("2x6",),
     source="Simpson Strong-Tie SP stud plate tie family (strongtie.com/sp) — SP6 is the "
            "published size for a 2x6 stud-to-plate connection",
+    allowable=_SP_ALLOWABLE,
 )
 
 CS16_COIL_STRAP = StructuralHardware(

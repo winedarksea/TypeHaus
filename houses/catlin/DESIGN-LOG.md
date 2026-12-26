@@ -1,3 +1,7 @@
+## House roof: the gable walls carry the edge (2026-12-25, owner)
+
+The four end I-joists of `RF-HOUSE` stood inside the flush gable walls. They are out: 36 joists remain, and each gable's double raked plate takes the deck edge, nailed at 4" o.c. (`resolve/framing/roof_gable_edge.py`; decision 240).
+
 ## Kitchen pantries: one rack, one basket cabinet (2026-12-05, owner)
 
 A reviewer proposed one Rev-A-Shelf 5374-24FL instead of two; the owner kept it in PANTRY-S2 and gave S1 hinged doors, three UTRUSTA wire baskets and two shelves, saving about $300–975 (the rack cabinet also stops billing five hinges and a knob).

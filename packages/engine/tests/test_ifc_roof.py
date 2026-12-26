@@ -134,7 +134,7 @@ def test_a_birdsmouthed_rafter_exports_its_notch(ifc_file):
     bounding section on a sloped axis. The profile stands in a vertical plane — which is why
     the extrusion axis is horizontal here and not up the roof's pitch.
     """
-    rafter = _children(ifc_file, _roof_product(ifc_file))["rafter-000"]
+    rafter = _children(ifc_file, _roof_product(ifc_file))["rafter-002"]
     solid = rafter.Representation.Representations[0].Items[0]
     assert solid.is_a("IfcExtrudedAreaSolid")
     assert solid.SweptArea.is_a("IfcArbitraryClosedProfileDef")
@@ -157,7 +157,7 @@ def test_a_birdsmouthed_rafter_exports_its_notch(ifc_file):
 def test_members_land_in_the_ifc_class_their_trade_calls_for(ifc_file):
     """Sticks are IfcMember, the skin and trim they carry are IfcCovering finishes."""
     children = _children(ifc_file, _roof_product(ifc_file))
-    rafter = children["rafter-000"]
+    rafter = children["rafter-002"]
     assert (rafter.is_a(), rafter.PredefinedType) == ("IfcMember", "RAFTER")
     # The house eave has no fascia (continuous standing-seam skin + corner trim), so the
     # garage roof carries the derived fascia boards now.

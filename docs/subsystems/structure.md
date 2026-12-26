@@ -137,6 +137,13 @@ over the toe counts only where the model shows cover (decision #220, `engineerin
 Read `engineering.md` too. A trussed roof is the supplier's design: a `rafter/*` item deferred to them,
 with `structural.truss_reactions` and `Roof.published_reactions` for the reactions.
 
+Where a gable's raked plates reach an I-joist roof's deck (`resolve/framing/roof_gable_edge.py`), a
+flush corner frames no end joist: the deck is nailed into the plate, which laps the eave wall. Past an
+eave or rake overhang the end joist stands against the gable framing's inner face. A line that would
+stand in the studs is dropped, and no bay outgrows the spacing (`roof_lines.clear_gables`). The gable
+ties go stud to plate (`ROLE_GABLE_PLATE_TIE`), and the wall carries a strip of deck, so a NONBEARING role
+prints an advisory (`checks/structural/_gable_strip.py`, IRC R202). No I-joist rake has a ladder.
+
 ## Stated engineering keys
 
 Beside `deck_snow_excluded`, `[structural]` takes `retaining_perched_snow_excluded`,

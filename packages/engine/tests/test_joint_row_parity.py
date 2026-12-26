@@ -63,6 +63,9 @@ _WITNESSED_ELSEWHERE = {
     # The house's ridge bears since 2026-11-10; these two are the hung seat's.
     "sloped_joist_hanger":
         "test_hardware_takeoff.py::test_the_hung_swap_back_hangs_every_rafter_off_the_ridge_beam",
+    # Catlin's gables carry their deck edge, so its ties are ``gable_plate_tie``.
+    "gable_end_tie":
+        "test_dormant_features.py::test_a_gable_tie_stands_on_the_plate_it_ties",
     "ridge_tie_strap":
         "test_hardware_takeoff.py::test_the_hung_swap_back_hangs_every_rafter_off_the_ridge_beam",
 }

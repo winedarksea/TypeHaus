@@ -1,6 +1,7 @@
 """Solid eave blocking between rafters at a plumb-cut eave (``Roof.eave_blocking``).
 
-One block per rafter bay, on each side that has a plumb cut: it stands on the plate, its outer
+One block per rafter bay (an end bay may start at the gable wall that carries the deck edge),
+on each side that has a plumb cut: it stands on the plate, its outer
 face on the cut plane (tight to the sheathing) and its thickness inboard, and it runs between
 the two rafters' flange faces. It is laid on edge and only as deep as its profile, so on a deep
 I-joist it fills the lower part of the bay and the foam fills over it.
@@ -9,6 +10,7 @@ I-joist it fills the lower part of the bay and the foam fills over it.
 from __future__ import annotations
 
 from typehaus.resolve.framing.profiles import cross_section
+from typehaus.resolve.framing.roof_gable_edge import GableEdge, bay_faces
 from typehaus.resolve.model import FramedMember, ResolvedRoof
 
 EAVE_BLOCKING_CONNECTION = "eave:blocking"
@@ -19,6 +21,7 @@ def eave_blocking(
     roof: ResolvedRoof,
     profile: str | None,
     rafters: tuple[FramedMember, ...],
+    gables: tuple[GableEdge, ...],
     cuts: tuple[float | None, float | None],
     plate_top_z_m: float | None,
 ) -> tuple[FramedMember, ...]:
@@ -32,12 +35,10 @@ def eave_blocking(
     for side, cut, inboard in (("lo", cuts[0], 1.0), ("hi", cuts[1], -1.0)):
         if cut is None:
             continue
-        on_cut = sorted((r for r in rafters if abs(r.p0[span_ax] - cut) < _ON_CUT_TOL_M),
-                        key=lambda r: r.p0[ridge_ax])
+        faces = bay_faces([r for r in rafters if abs(r.p0[span_ax] - cut) < _ON_CUT_TOL_M],
+                          ridge_ax, [g for g in gables if g.carries(cut)])
         centre = cut + inboard * block.width_m / 2.0
-        for index, (a, b) in enumerate(zip(on_cut, on_cut[1:], strict=False)):
-            start = a.p0[ridge_ax] + cross_section(a.profile).width_m / 2.0
-            end = b.p0[ridge_ax] - cross_section(b.profile).width_m / 2.0
+        for index, ((_, start), (end, _)) in enumerate(zip(faces, faces[1:], strict=False)):
             if end - start <= 1e-6:
                 continue
             q0 = [0.0, 0.0]

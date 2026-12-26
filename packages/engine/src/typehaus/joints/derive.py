@@ -23,6 +23,7 @@ from typehaus.hardware.catalog import (
     ROLE_FACE_MOUNT_JOIST_HANGER,
     ROLE_FLOOR_TRUSS_HANGER,
     ROLE_GABLE_END_TIE,
+    ROLE_GABLE_PLATE_TIE,
     ROLE_GABLE_TRUSS_ANCHOR,
     ROLE_HURRICANE_TIE,
     ROLE_IJOIST_FACE_MOUNT_HANGER,
@@ -73,6 +74,7 @@ from typehaus.quantities import M_PER_IN
 #: Every role :func:`derived_joints` accounts for. See the module docstring.
 COVERED_ROLES = frozenset({
     ROLE_GABLE_END_TIE,
+    ROLE_GABLE_PLATE_TIE,
     ROLE_GABLE_TRUSS_ANCHOR,
     ROLE_HURRICANE_TIE,
     ROLE_IJOIST_ROOF_TIE,
@@ -231,12 +233,16 @@ def _gable_tie_joints(model, config: HardwareTakeoffConfig, grid_m: float) -> li
         # ``z1_m`` is the bounding prism's ridge height rather than the plate the tie is
         # nailed to. Zipped strict — the two tuples are built together and a length
         # mismatch would silently drop or mislocate ties.
-        for station_m, station_z in zip(end.stations_m, end.station_z_m, strict=True):
+        way = ((end.p1[0] - end.p0[0]) / end.length_m, (end.p1[1] - end.p0[1]) / end.length_m)
+        seats = end.plate_seats or ((None, 0.0),) * len(end.stations_m)
+        for station_m, station_z, (seat, side) in zip(
+                end.stations_m, end.station_z_m, seats, strict=True):
             out.append(_joint(
                 end.role, item.model, end.storey,
                 point_along(end.p0, end.p1, station_m), station_z, end.axis, embedded=False,
-                members=(end.wall_tag, end.roof_tag), anchor_tag=end.wall_tag,
-                grid_m=grid_m))
+                members=(end.wall_tag, end.roof_tag), anchor_tag=end.wall_tag, grid_m=grid_m,
+                seat_z_m=seat,
+                outward_xy=None if seat is None else (way[0] * side, way[1] * side)))
     return out
 
 

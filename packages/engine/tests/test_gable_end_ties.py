@@ -22,7 +22,7 @@ from __future__ import annotations
 
 import pytest
 
-from typehaus.hardware.catalog import ROLE_GABLE_END_TIE, ROLE_GABLE_TRUSS_ANCHOR
+from typehaus.hardware.catalog import ROLE_GABLE_PLATE_TIE, ROLE_GABLE_TRUSS_ANCHOR
 from typehaus.hardware.config import DEFAULT_HARDWARE_TAKEOFF_CONFIG
 from typehaus.joints.derive import derived_joints
 from typehaus.joints.gable import gable_end_ties
@@ -72,7 +72,7 @@ def test_a_raked_gable_climbs_and_a_flat_one_does_not(catlin_model_ro, ends) -> 
 def test_no_derived_gable_tie_floats_above_its_wall(catlin_model_ro) -> None:
     """The defect as a reader would see it: a marker drawn over the roof instead of on it."""
     joints = [j for j in derived_joints(catlin_model_ro, DEFAULT_HARDWARE_TAKEOFF_CONFIG)
-              if j.role == ROLE_GABLE_END_TIE]
+              if j.role == ROLE_GABLE_PLATE_TIE]
     assert joints
     for joint in joints:
         # ``members`` is (wall_tag, roof_tag) for this role — the wall is the anchor.
@@ -91,4 +91,4 @@ def test_a_trussed_gable_holds_its_truss_down_and_takes_no_stud_ties(ends) -> No
         assert len(end.stations_m) == per_truss, end.wall_tag
     for end in ends:
         if not end.gable_truss:
-            assert end.role == ROLE_GABLE_END_TIE, end.wall_tag
+            assert end.role == ROLE_GABLE_PLATE_TIE, end.wall_tag
