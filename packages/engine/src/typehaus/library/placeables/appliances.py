@@ -110,10 +110,10 @@ WASHER = ApplianceType(
     quick_closing=True,  # solenoid fill valves on both supplies — P2903.5
     needs=frozenset({Service.WATER_HOT, Service.WATER_COLD, Service.DRAIN, Service.POWER_240}),
     ports=water_stubs(17.65625, 42, x_in=3, note=(
-        'Nominal outlet-box valves: 42" AFF, within Oatey 37351 guide\'s 36"-42" to the box '
-        'bottom, https://res.cloudinary.com/consolidated-supply/resource/raw/'
-        'oatey_37351_manual.pdf. 3" each side and 1" behind the machine are setout, not '
-        'published.')),
+        'Nominal outlet-box valves at 42" AFF, 3" each side and 1" behind the machine: this '
+        'catalog\'s setout, no published valve station. Oatey 37351 guide puts the box\'s '
+        'bottom 36"-42" up, https://res.cloudinary.com/consolidated-supply/resource/raw/'
+        'oatey_37351_manual.pdf.')),
 )
 
 # One object, two machines. A stack is not a washer with a dryer placed on top of it — it is

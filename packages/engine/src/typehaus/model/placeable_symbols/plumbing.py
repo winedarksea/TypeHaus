@@ -282,8 +282,9 @@ def shower(*, corner_cut_fraction: float | None = None, enclosure=None,
 
     ``enclosure`` (a ``ShowerEnclosure``) puts glass and curb on its entry and fixed-glass
     edges, the walls on the rest, and draws a hinged/pivot door's swing. Without one the
-    glass stands on the -y leg and the ``glass_end`` x leg; the others are walls. ``drain`` is the drain's station as
-    fractions of width and depth from centre; the pan's diagonals run to it.
+    glass stands on the -y leg and the ``glass_end`` x leg; the others are walls.
+    ``drain`` is the drain's station as fractions of width and depth from centre; the pan's
+    diagonals run to it.
     """
 
     def build(width: float, depth: float, height: float) -> Geometry:

@@ -10,11 +10,17 @@ the deck plane lands where the counter is, and the faucet occupies the band abov
 from __future__ import annotations
 
 from typehaus.library.placeables._zones import front_zone
-from typehaus.library.placeables.ports import water_stubs
+from typehaus.library.placeables.ports import (
+    LAV_STUB_AFF_IN,
+    LAV_STUB_NOTE,
+    WC_STUB_NOTE,
+    water_stubs,
+)
 from typehaus.library.placeables.shower_valves import (
     SHOWER_36_VALVE,
     SHOWER_60X32_VALVE,
     TUB_SHOWER_RIGHT_VALVE,
+    TUB_SHOWER_VALVE,
 )
 from typehaus.library.symbols.yard_hydrant_config import Y34SS
 from typehaus.model import (
@@ -115,18 +121,6 @@ def _tub_drain(right: bool = False) -> tuple[ServicePort, ...]:
                   "Confirm on the tub bought.")
 
 
-#: Supply stubs. Stated as nominal: the types name no product.
-_WC_STUB = ('Nominal supply stub as Kohler Highline K-3999 spec sheet p.3 (watermarked '
-            'discontinued): 4 1/2" left of centre, 5" above the finished floor, '
-            'https://techcomm.kohler.com/techcomm/pdf/K-3999_spec_US-CA_Kohler_en.pdf. '
-            'Confirm on the toilet bought.')
-LAV_STUB_AFF_IN = 20.0
-LAV_STUB_NOTE = ('Nominal stubs, no maker rough-in for this unit: hot left, cold right, 4" each '
-                 'side, 14" below a 34" rim (20" AFF), as Kohler Caxton K-2210 spec sheet p.3, '
-                 'https://techcomm.kohler.com/techcomm/pdf/K-2210_spec_US-CA_Kohler_en.pdf. '
-                 'Confirm on the unit bought.')
-
-
 # The tank stands against the finished wall, so 12" rough is 12" from the back of the footprint.
 TOILET = FixtureType(
     tag="FX-TOILET-STD", name="Water closet", footprint=(ft(1, 8), ft(2, 4)), height=ft(2, 6),
@@ -137,20 +131,20 @@ TOILET = FixtureType(
                  "(as Kohler Highline K-3999 spec sheet, 6-8-2024).", PortCertainty.EXACT) + (
         ServicePort(tag="STUB-WATER_COLD", service=Service.WATER_COLD,
                     position=(inch(-4.5), inch(14), inch(5)), connection_size=inch(0.5),
-                    direction=(0, 1, 0), notes=_WC_STUB),),
+                    direction=(0, 1, 0), notes=WC_STUB_NOTE),),
     clearances=(water_closet_required_clearance(ft(2, 4)),),
 )
 LAVATORY = FixtureType(
     tag="FX-LAV-24", name="Lavatory", footprint=(ft(2), ft(1, 8)), height=ft(3, 4),
     plan_symbol="lavatory", source=REFERENCE, basin=True,
     needs=frozenset({Service.WATER_HOT, Service.WATER_COLD, Service.DRAIN, Service.VENT}),
-    ports=lav_drain(20.0),
+    ports=(*lav_drain(20.0), *water_stubs(10, LAV_STUB_AFF_IN, note=LAV_STUB_NOTE)),
 )
 VANITY = FixtureType(
     tag="FX-VANITY-36", name="Vanity with sink", footprint=(ft(3), ft(1, 9)), height=ft(3, 6),
     plan_symbol="vanity", source=REFERENCE, basin=True,
     needs=frozenset({Service.WATER_HOT, Service.WATER_COLD, Service.DRAIN, Service.VENT}),
-    ports=lav_drain(21.0),
+    ports=(*lav_drain(21.0), *water_stubs(10.5, LAV_STUB_AFF_IN, note=LAV_STUB_NOTE)),
     clearances=(front_zone(ft(3), ft(1, 9), ft(1, 9), "lavatory front clearance"),),
 )
 TUB = FixtureType(
@@ -167,7 +161,8 @@ TUB_SHOWER = FixtureType(
     tag="FX-TUBSHOWER-60", name="Alcove tub-shower", footprint=(ft(5), ft(2, 6)), height=ft(7),
     plan_symbol="tub-shower", source=REFERENCE, basin=False,
     needs=frozenset({Service.WATER_HOT, Service.WATER_COLD, Service.DRAIN, Service.VENT}),
-    ports=_tub_drain(),
+    shower_assembly=TUB_SHOWER_VALVE,
+    ports=(*_tub_drain(), *TUB_SHOWER_VALVE.inlet_ports()),
 )
 # The same alcove with its plumbing wall on the right, facing it; opt-in.
 TUB_SHOWER_RIGHT = TUB_SHOWER.model_copy(update={
@@ -227,6 +222,8 @@ KITCHEN_SINK = FixtureType(
     height=ft(1, 6), plan_symbol="kitchen-sink", source=REFERENCE, basin=False, kitchen_outlet=True,
     mount=Mount(kind=MountKind.WALL, elevation=inch(27)),
     needs=frozenset({Service.WATER_HOT, Service.WATER_COLD, Service.DRAIN, Service.VENT}),
+    ports=water_stubs(11, -9, note="Nominal wall stubs at 18 in. AFF, a setout: no sink "
+                                   "sheet read gives a supply height."),
 )
 
 # A floor drain is a fixture in the schedule's sense — it traps, it drains, it vents, it has

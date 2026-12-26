@@ -26,6 +26,18 @@ def lav_ports(depth_in: float, *, trap_aff_in: float, supply_aff_in: float,
     ))
 
 
+#: Supply stubs. Stated as nominal: the types name no product.
+WC_STUB_NOTE = ('Nominal supply stub as Kohler Highline K-3999 spec sheet p.3 (watermarked '
+            'discontinued): 4 1/2" left of centre, 5" above the finished floor, '
+            'https://techcomm.kohler.com/techcomm/pdf/K-3999_spec_US-CA_Kohler_en.pdf. '
+            'Confirm on the toilet bought.')
+LAV_STUB_AFF_IN = 20.0
+LAV_STUB_NOTE = ('Nominal stubs, no maker rough-in for this unit: hot left, cold right, 4" each '
+                 'side, 14" below a 34" rim (20" AFF), as Kohler Caxton K-2210 spec sheet p.3, '
+                 'https://techcomm.kohler.com/techcomm/pdf/K-2210_spec_US-CA_Kohler_en.pdf. '
+                 'Confirm on the unit bought.')
+
+
 def water_stubs(y_in: float, z_in: float, *, note: str, x_in: float = 4.0,
                 direction: tuple[float, float, float] = (0, 1, 0),
                 certainty: PortCertainty = PortCertainty.APPROXIMATE,

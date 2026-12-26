@@ -40,8 +40,7 @@ from typehaus.library.placeables import (
                       VANITY_60_SINGLE,
                       front_zone,
 )
-from typehaus.library.placeables.fixtures import LAV_STUB_NOTE
-from typehaus.library.placeables.ports import water_stubs
+from typehaus.library.placeables.ports import LAV_STUB_NOTE, water_stubs
 from typehaus.library.hvac import ALL_VENTILATION_EQUIPMENT_TYPES
 from typehaus.library.hvac_gas import (
                       GAS_EQUIPMENT_TYPES,

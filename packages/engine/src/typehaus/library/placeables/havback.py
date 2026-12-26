@@ -8,12 +8,8 @@ with ``model_copy``. Each hangs on its rail with the rim at 36 in. AFF.
 from __future__ import annotations
 
 from typehaus.library.placeables._zones import front_zone
-from typehaus.library.placeables.fixtures import (
-    LAV_STUB_AFF_IN,
-    LAV_STUB_NOTE,
-    lav_drain,
-)
-from typehaus.library.placeables.ports import water_stubs
+from typehaus.library.placeables.fixtures import lav_drain
+from typehaus.library.placeables.ports import LAV_STUB_AFF_IN, LAV_STUB_NOTE, water_stubs
 from typehaus.model import (
     FixtureType,
     Footprint2D,
@@ -104,8 +100,7 @@ def havback(width_in: int, top_in: int, cabinet: Product, top: Product, source: 
         mount=Mount(elevation=inch(8.375)),
         plan_symbol="drawer-vanity", basin=True, needs=NEEDS,
         ports=(*lav_drain(21.75, mount=8.375),
-               *(water_stubs(21.75 / 2, LAV_STUB_AFF_IN - 8.375, note=LAV_STUB_NOTE)
-                 if width_in == 30 else ())),
+               *water_stubs(21.75 / 2, LAV_STUB_AFF_IN - 8.375, note=LAV_STUB_NOTE)),
         product_ref=cabinet.tag,
         parts=(ProductPart(role="basin", product_ref=top.tag),
                ProductPart(role="trap", product_ref=RANNILEN.tag)),
