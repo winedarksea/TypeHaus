@@ -64,7 +64,8 @@ TOWEL_HOOK = FurnitureType(
     plan_symbol="towel-hook",
     wall_fixing_points=((inch(0), inch(0.67)),),
     source="Mounting centre 64 in. AFF. Allow a gathered towel 12 in. wide, "
-    "55 in. down and 6 in. projecting, rather than assuming the bare hook is clear. "
+    "55 in. down and 6 in. projecting, rather than assuming the bare hook is clear "
+    "(a hand towel: 5 in., 15 in. down, 4.5 in.). "
     "Both factory plate screws into stud or backing; template governs drilling.",
 )
 TOWEL_CABINET_PAD = FurnitureType(

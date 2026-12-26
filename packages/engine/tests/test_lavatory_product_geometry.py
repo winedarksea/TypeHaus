@@ -8,10 +8,11 @@ import pytest
 from typehaus.emit.gltf.canvas_objects import _add_canvas_parts
 from typehaus.emit.ifc.placeable_parts import draws_ifc_parts, parts_representation
 from typehaus.library.symbols.lav_faucets import lav_faucet
-from typehaus.model import FixtureType, Material, ModelRepresentation, inch
+from typehaus.model import FixtureType, Footprint2D, Material, ModelRepresentation, inch, pt
 from typehaus.model.canvas import _symbol_geometry
 from typehaus.model.placeable_symbols import model_parts
 from typehaus.model.placeable_symbols.registry import symbol_row
+from typehaus.model.type_parts import type_strokes
 
 IN = .0254
 
@@ -127,3 +128,17 @@ def test_faucet_material_color_reaches_viewer_glb_and_ifc(finish, color):
                                      "door-drawer-vanity", "sunnersta-sink"])
 def test_selected_vanities_export_their_geometry_in_ifc(symbol):
     assert symbol_row(symbol).ifc_parts
+
+
+def test_a_generic_vanitys_bowl_keeps_its_size_as_the_cabinet_widens():
+    def bowl(width_in, points=None):
+        product = FixtureType(
+            tag="V", name="V", footprint=(inch(width_in), inch(21)), height=inch(40),
+            plan_symbol="vanity", countertop_cutout=points and Footprint2D(points=points))
+        xs, ys = zip(*type_strokes(product)[1]["points"], strict=True)
+        return [v / IN for v in (min(xs), max(xs), min(ys), max(ys))]
+
+    assert bowl(30) == pytest.approx(bowl(60))
+    # An authored hole gives both size and position, off-centre included.
+    hole = [pt(inch(x), inch(y)) for x, y in ((-20, -7), (-4, -7), (-4, 5), (-20, 5))]
+    assert bowl(60, hole) == pytest.approx([-20, -4, -7, 5])

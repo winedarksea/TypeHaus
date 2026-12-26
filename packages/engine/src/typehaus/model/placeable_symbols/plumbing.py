@@ -12,6 +12,7 @@ attachment convention the resolver already uses.
 from __future__ import annotations
 
 import math
+from collections.abc import Sequence
 
 from typehaus.model.fixture_class import FixtureClass
 from typehaus.model.placeable_symbols._basin import rectangular_basin
@@ -145,27 +146,42 @@ def lavatory(*, pedestal: bool = False, faucet_height_m: float | None = None) ->
     return build
 
 
-def vanity() -> Builder:
-    """A sink base: counter slab, cabinet under, oval basin dropped in."""
+# A common oval lavatory bowl, for a vanity whose type authors no cutout.
+VANITY_BOWL_M = (17.0 * 0.0254, 14.0 * 0.0254)
+
+
+def vanity(cutout: Sequence[Point] | None = None) -> Builder:
+    """A sink base: counter slab, cabinet under, oval basin dropped in.
+
+    The bowl fills ``cutout`` (the type's countertop hole) or is ``VANITY_BOWL_M``. It never
+    scales with the cabinet: a wider vanity gains counter, not bowl.
+    """
 
     def build(width: float, depth: float, height: float) -> Geometry:
+        if cutout:
+            xs, ys = zip(*cutout, strict=True)
+            basin_w, basin_d = max(xs) - min(xs), max(ys) - min(ys)
+            basin_cx, basin_cy = (max(xs) + min(xs)) / 2, (max(ys) + min(ys)) / 2
+        else:
+            basin_w = min(VANITY_BOWL_M[0], width * 0.8)
+            basin_d = min(VANITY_BOWL_M[1], depth * 0.7)
+            basin_cx, basin_cy = 0.0, -depth * 0.04
         deck_z, faucet = _deck_height(height)
         top_t = min(0.04, deck_z * 0.2)
         kick = min(0.09, deck_z * 0.12)
-        basin_ry = depth * 0.3
-        basin_cy = -depth * 0.04
+        faucet_w = basin_w * 0.24
         strokes = [rect(0, 0, width, depth, fill="counter"),
-                   ellipse(0, basin_cy, width * 0.24, basin_ry, weight=DETAIL_WEIGHT),
-                   circle(0, basin_cy, min(width, depth) * 0.03, weight=DETAIL_WEIGHT),
+                   ellipse(basin_cx, basin_cy, basin_w / 2, basin_d / 2, weight=DETAIL_WEIGHT),
+                   circle(basin_cx, basin_cy, min(width, depth) * 0.03, weight=DETAIL_WEIGHT),
                    line((-width / 2, -depth / 2 + 0.02), (width / 2, -depth / 2 + 0.02)),
-                   line((-width * 0.06, depth / 2 - depth * 0.1),
-                        (width * 0.06, depth / 2 - depth * 0.1))]
+                   line((basin_cx - faucet_w / 2, depth / 2 - depth * 0.1),
+                        (basin_cx + faucet_w / 2, depth / 2 - depth * 0.1))]
         parts = [box(0, 0, deck_z - top_t, deck_z, width, depth, "counter"),
                  box(0, 0.01, kick, deck_z - top_t, width, depth - 0.02, "wood"),
                  box(0, 0.03, 0.0, kick, width * 0.98, depth - 0.06, "wood-dark"),
-                 *rectangular_basin(0, basin_cy, width * 0.5, basin_ry * 2,
+                 *rectangular_basin(basin_cx, basin_cy, basin_w, basin_d,
                          max(kick, deck_z - top_t - 0.16), deck_z - top_t, 0.02, "porcelain"),
-                 box(0, depth / 2 - depth * 0.08, deck_z, deck_z + faucet, width * 0.08,
+                 box(basin_cx, depth / 2 - depth * 0.08, deck_z, deck_z + faucet, faucet_w,
                      depth * 0.1, "metal")]
         return tuple(strokes), tuple(parts)
 

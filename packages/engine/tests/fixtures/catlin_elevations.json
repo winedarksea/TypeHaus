@@ -1691,12 +1691,9 @@
 "canvas_objects/FURN-M-BATH2-GRAB/body_z0_m": 0.835025,
 "canvas_objects/FURN-M-BATH2-GRAB/body_z1_m": 1.527175,
 "canvas_objects/FURN-M-BATH2-GRAB/z_m": 0.835025,
-"canvas_objects/FURN-M-BATH2-HAND-TOWEL-PAD/body_z0_m": 0.762,
-"canvas_objects/FURN-M-BATH2-HAND-TOWEL-PAD/body_z1_m": 0.8382,
-"canvas_objects/FURN-M-BATH2-HAND-TOWEL-PAD/z_m": 0.762,
-"canvas_objects/FURN-M-BATH2-HAND-TOWEL/body_z0_m": 0.783082,
-"canvas_objects/FURN-M-BATH2-HAND-TOWEL/body_z1_m": 0.817118,
-"canvas_objects/FURN-M-BATH2-HAND-TOWEL/z_m": 0.783082,
+"canvas_objects/FURN-M-BATH2-HAND-TOWEL/body_z0_m": 1.646682,
+"canvas_objects/FURN-M-BATH2-HAND-TOWEL/body_z1_m": 1.680718,
+"canvas_objects/FURN-M-BATH2-HAND-TOWEL/z_m": 1.646682,
 "canvas_objects/FURN-M-BATH2-TP/body_z0_m": 0.681482,
 "canvas_objects/FURN-M-BATH2-TP/body_z1_m": 0.715518,
 "canvas_objects/FURN-M-BATH2-TP/z_m": 0.681482,
@@ -1712,6 +1709,9 @@
 "canvas_objects/FURN-M-BATH2-TUBDK-AP/body_z0_m": 0.1143,
 "canvas_objects/FURN-M-BATH2-TUBDK-AP/body_z1_m": 0.4699,
 "canvas_objects/FURN-M-BATH2-TUBDK-AP/z_m": 0.1143,
+"canvas_objects/FURN-M-BATH2-VANITY-END/body_z0_m": 0.1778,
+"canvas_objects/FURN-M-BATH2-VANITY-END/body_z1_m": 0.9398,
+"canvas_objects/FURN-M-BATH2-VANITY-END/z_m": 0.1778,
 "canvas_objects/FURN-M-BED-ARMCHAIR/body_z0_m": 0.04445,
 "canvas_objects/FURN-M-BED-ARMCHAIR/body_z1_m": 1.0541,
 "canvas_objects/FURN-M-BED-ARMCHAIR/z_m": 0.04445,
@@ -72638,9 +72638,9 @@
 ],
 "geometry/GZRCE5HPW4-run/body": [
 0.0,
-0.5651455,
+0.5651454,
 48,
-"582a2a6aa79c"
+"9132b89a9b4f"
 ],
 "geometry/GZYFKR7053-box-support/body": [
 5.172075,
@@ -73000,7 +73000,7 @@
 0.5327799,
 2.2926029,
 96,
-"ec80316a34d1"
+"b1533ed55dce"
 ],
 "geometry/JPFD6JQM44/body": [
 0.2193925,
@@ -127347,7 +127347,7 @@
 0.0,
 0.5461,
 3,
-"3d590f484bee"
+"8982cb80fdb9"
 ],
 "pipe_runs/PR-M-BATH2-LAV-ARM/z_start_m": 0.5461,
 "pipe_runs/PR-M-BATH2-LAV-CW/z_end_m": 0.6477,
@@ -134742,7 +134742,7 @@
 "solids/PR-M-BATH1-WC-VENT-RUN/z0_m": 0.02413,
 "solids/PR-M-BATH1-WC-VENT-RUN/z1_m": 2.2643592,
 "solids/PR-M-BATH2-LAV-ARM-RUN/z0_m": 0.0,
-"solids/PR-M-BATH2-LAV-ARM-RUN/z1_m": 0.5651455,
+"solids/PR-M-BATH2-LAV-ARM-RUN/z1_m": 0.5651454,
 "solids/PR-M-BATH2-LAV-CW-RUN/z0_m": 0.60325,
 "solids/PR-M-BATH2-LAV-CW-RUN/z1_m": 0.91821,
 "solids/PR-M-BATH2-LAV-HW-RUN/z0_m": 0.6420092,

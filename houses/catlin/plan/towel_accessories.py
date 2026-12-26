@@ -71,24 +71,22 @@ MAIN_TOWEL_ACCESSORIES = [
             )
         ),
     ),
+    # Over the counter's north end, into the stud at 60": a bar on the vanity's side would stand in
+    # the water closet's 24" (UPC 402.5). A gathered hand towel hangs clear above ED-M-BATH2-RC1.
     Furniture(
         uid="TWMBHAND02",
         tag="FURN-M-BATH2-HAND-TOWEL",
-        type_ref="FT-MOEN-ALIGN-HAND-TOWEL-CH",
+        type_ref="FT-MOEN-ALIGN-TOWEL-HOOK-CH",
         room="RM-M-BATH2",
-        host_fixture_ref="FX-M-BATH2-SINK",
-        position=pt(inch(18.25), inch(207.915)),
-        rotation=deg(180),
-        mount=Mount(kind=MountKind.WALL, elevation=inch(29.33)),
-    ),
-    Furniture(
-        uid="TWMBPAD001",
-        tag="FURN-M-BATH2-HAND-TOWEL-PAD",
-        type_ref="FT-TOWEL-CABINET-BACKING-12",
-        room="RM-M-BATH2",
-        host_fixture_ref="FX-M-BATH2-SINK",
-        position=pt(inch(17.5), inch(205.25)),
-        mount=Mount(kind=MountKind.WALL, elevation=inch(28.5), recessed_into_host_surface=True),
+        mount=Mount(kind=MountKind.WALL, elevation=inch(63.33)),
+        location=Location(
+            attachment=WallAttachment(
+                wall_ref="W-M-W3",
+                face="left",
+                distance_from_start=inch(60),
+                rotation_offset=deg(-180),
+            )
+        ),
     ),
     # The gap between vanity and window is too short for an 18 in. bar plus its posts.
     Furniture(
@@ -101,7 +99,7 @@ MAIN_TOWEL_ACCESSORIES = [
             attachment=WallAttachment(
                 wall_ref="W-M-W3",
                 face="left",
-                distance_from_start=inch(52.5),
+                distance_from_start=inch(51.375),
                 rotation_offset=deg(-180),
             )
         ),

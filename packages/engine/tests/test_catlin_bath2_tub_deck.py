@@ -363,7 +363,7 @@ def test_align_filler_is_centred_and_its_mounts_and_outlet_clear_the_rim(catlin_
     # The vanity's faucet is the 2026-10-24 lavatory selection (Delta 15840LF before).
     assert products["PROD-MOEN-6702"].model == "Genta LX 6702"
     assert "Genta LX 6702" in next(
-        t.source for t in catlin_plan.library.fixture_types if t.tag == "FX-VANITY-48-SEKTION")
+        t.source for t in catlin_plan.library.fixture_types if t.tag == "FX-VANITY-51-SEKTION")
 
 
 def test_align_filler_exports_its_detailed_geometry(catlin_ifc_path):

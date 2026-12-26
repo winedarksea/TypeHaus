@@ -72,12 +72,12 @@ These matter more than the product names, because each was passing every check.
    envelope actually drawn and enforced is **UPC 402.5's 24"**, against which 54" cleared by
    **0.24"**. Every real skirted one-piece toilet is 28½"–30" deep, so the first real product
    put the cabinet inside a code envelope. The vanity went to 51" here, then 48 x 18 on
-   2026-09-09. **Since 2026-10-22 it is a floating SEKTION** (`FX-VANITY-48-SEKTION`,
-   `plan/bath2_vanity_types.py`): 15"-deep wall frames 30x15x30 + 18x15x30 on the suspension
+   2026-09-09. **Since 2026-10-22 it is a floating SEKTION** (`FX-VANITY-51-SEKTION`,
+   `plan/bath2_vanity_types.py`): 15"-deep wall frames 36x15x30 + 15x15x30 (51" since 2026-12-26) on the suspension
    rail, 2 1/4" off W-M-W3 on a ledger chase, matching the bed desk's AXSTAD matte white
    fronts. On top is a Corian Glacier White top with a bonded solid-surface bowl, from the tub deck's
-   lot; the Calacatta quartz and the Kohler Caxton left Bath2. GODMORGON is the fallback;
-   HAVBÄCK (21" deep) and Swanstone one-piece tops (22", centred bowl) were rejected.
+   lot; the Calacatta quartz and the Kohler Caxton left Bath2. GODMORGON, once the fallback,
+   was not found on IKEA US 2026-12-26; HAVBÄCK (21" deep) and Swanstone one-piece tops (22", centred bowl) were rejected.
 3. **Countertops were unpriced scope.** No element, no material, no `prices.toml` row — the
    entire record was one docstring line in `library/placeables/casework.py`. This is why the
    estimate total *rises* on this pass, and the rise is honest: it is scope the house always

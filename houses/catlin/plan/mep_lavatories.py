@@ -70,9 +70,10 @@ BASEMENT_LAV_CONNECTIONS = [
 MAIN_LAV_CONNECTIONS = [
     # Terminal arms are separate from the under-floor branches they join.
     PipeRun(uid="GZRCE5HPW4", tag="PR-M-BATH2-LAV-ARM", system=PipeSystem.DRAIN,
-            path=(pt(inch(6.51), inch(182.25)), pt(inch(12), inch(182.375)),
+            # The drop stays 1 3/8" south of the bowl: at the bowl's own line it cuts a joist flange.
+            path=(pt(inch(6.51), inch(183.75)), pt(inch(12), inch(182.375)),
                   pt(inch(12), inch(182.375))),
-            elevations=(inch(21.5), inch(21.38), inch(0.0),),
+            elevations=(inch(21.5), inch(21.375), inch(0.0),),
             diameter=inch(1.5), material="pvc", serves=("FX-M-BATH2-SINK",)),
     # The tee is the top of a 1 1/2" drop in the wall (y=267.2"), so the arm develops 3 1/16"
     # from the drain point (>= 2 x 1 1/2", MN 1002.2) and the trap weir stands 1.47" over it.
@@ -86,22 +87,22 @@ MAIN_LAV_CONNECTIONS = [
             diameter=inch(1.5), material="pvc", serves=("FX-A-STUBATH-LAV",)),
 
     PipeRun(uid="5DWWZMQPJQ", tag="PR-M-BATH2-LAV-HW", system=PipeSystem.WATER_HOT,
-            path=(pt(inch(9), inch(201.6)), pt(inch(5.5), inch(201.6)), pt(inch(5.5), inch(179.25)), pt(inch(6.51), inch(179.25)),),
+            path=(pt(inch(9), inch(201.6)), pt(inch(5.5), inch(201.6)), pt(inch(5.5), inch(180.75)), pt(inch(6.51), inch(180.75)),),
             elevations=(inch(36.0), inch(26.0), inch(26.0), inch(25.5),),
             diameter=inch(0.5), material="pex",
             serves=("FX-M-BATH2-SINK",)),
     PipeAccessory(uid="3YXPF80Z0M", tag="PA-M-BATH2-LAV-HW", kind=PipeAccessoryKind.SHUTOFF,
-                  pipe_ref="PR-M-BATH2-LAV-HW", position=pt(inch(6.51), inch(179.25)), elevation=inch(25.50000000),
+                  pipe_ref="PR-M-BATH2-LAV-HW", position=pt(inch(6.51), inch(180.75)), elevation=inch(25.50000000),
                   accessible=True, room="RM-M-BATH2", model='1/2 in. quarter-turn fixture angle stop',
                   serves=("FX-M-BATH2-SINK",)),
     PipeRun(uid="GFRR5SN23K", tag="PR-M-BATH2-LAV-CW", system=PipeSystem.WATER_COLD,
             # Off PR-B-CW-BATH2's riser, x=1'-1" since ESR-1153 moved it off 1'-0".
-            path=(pt(inch(13), inch(268)), pt(inch(4), inch(268)), pt(inch(4), inch(185.25)), pt(inch(6.51), inch(185.25)),),
+            path=(pt(inch(13), inch(268)), pt(inch(4), inch(268)), pt(inch(4), inch(186.75)), pt(inch(6.51), inch(186.75)),),
             elevations=(inch(36.0), inch(24.0), inch(24.0), inch(25.5),),
             diameter=inch(0.5), material="pex",
             serves=("FX-M-BATH2-SINK",)),
     PipeAccessory(uid="2DZRZ5Y47V", tag="PA-M-BATH2-LAV-CW", kind=PipeAccessoryKind.SHUTOFF,
-                  pipe_ref="PR-M-BATH2-LAV-CW", position=pt(inch(6.51), inch(185.25)), elevation=inch(25.50000000),
+                  pipe_ref="PR-M-BATH2-LAV-CW", position=pt(inch(6.51), inch(186.75)), elevation=inch(25.50000000),
                   accessible=True, room="RM-M-BATH2", model='1/2 in. quarter-turn fixture angle stop',
                   serves=("FX-M-BATH2-SINK",)),
     PipeRun(uid="YVK6VB9F7Z", tag="PR-S-BATH1-LAV-HW", system=PipeSystem.WATER_HOT,
@@ -241,7 +242,7 @@ MAIN_LAV_CONNECTIONS = [
             serves=("FX-A-STUBATH-LAV",)),
     # Leaves the stub-out on a 45 (UPC 905.2), between the two stops, then plumb in W-M-W3.
     PipeRun(uid="JF3FFPAR08", tag="PR-M-BATH2-LAV-VENT", system=PipeSystem.VENT,
-            path=(pt(inch(6.51), inch(182.25)), pt(inch(2.5), inch(182.25)), pt(inch(2.5), inch(182.25)), pt(inch(2.5), inch(268)), pt(inch(58), inch(268)),),
+            path=(pt(inch(6.51), inch(183.75)), pt(inch(2.5), inch(183.75)), pt(inch(2.5), inch(183.75)), pt(inch(2.5), inch(268)), pt(inch(58), inch(268)),),
             elevations=(inch(21.5), inch(25.6), inch(88), inch(88.91), inch(89.51),),
             diameter=inch(1.5), material="pvc",
             serves=("FX-M-BATH2-SINK",)),

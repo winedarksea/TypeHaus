@@ -1,4 +1,4 @@
-"""Floating 48-inch SEKTION vanity with a seam-bonded white lavatory bowl.
+"""Floating 51-inch SEKTION vanity with a seam-bonded white lavatory bowl.
 
 Dimensions follow Bath2's cabinet and bowl envelope; the basin curvature is illustrative.
 The rectangular mouth matches the declared countertop cutout exactly.
@@ -62,7 +62,7 @@ def cabinet_box(depth: float, height: float, faucet: str = "genta"
 
 
 def solid_surface_vanity(width: float, depth: float, height: float, *,
-                         fronts: tuple[float, ...] = (0.25, 0.375, 0.375),
+                         fronts: tuple[float, ...] = (15 / 51, 18 / 51, 18 / 51),
                          bowl_count: int = 1, faucet: str = "genta",
                          basin_size_in: tuple[float, float, float] | None = None,
                          top_thickness_in: float = TOP_THICKNESS_IN,
@@ -131,7 +131,9 @@ def solid_surface_vanity(width: float, depth: float, height: float, *,
     wall = min(DOOR_THICKNESS_IN * .0254, width * .06)
     parts.append(box(0, cabinet_y, cabinet_bottom, cabinet_bottom + wall,
                      width, cabinet_depth, "appliance-white"))
-    for x in (-width / 2 + wall / 2, -width / 4, width / 2 - wall / 2):
+    # The storage cabinet's joint with the sink cabinet, where there is one.
+    divider = -width / 2 + width * fronts[0] if len(fronts) > 2 else -width / 4
+    for x in (-width / 2 + wall / 2, divider, width / 2 - wall / 2):
         parts.append(box(x, cabinet_y, cabinet_bottom, cabinet_top,
                          wall, cabinet_depth, "appliance-white"))
     reveal = min(DOOR_REVEAL_IN * .0254, width * .01)

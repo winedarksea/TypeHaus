@@ -81,7 +81,7 @@ MAIN_FIXTURES = (
     # deck narrowing).
     # y=249.33375" is the bowl centre with its tank 1 1/4" off the wall face: SS-01809's 3/4" and
     # 1/2" more (2026-12-24), so the flange centre stands 2.6" off joist 016's face. The
-    # 21" front clearance clears FX-M-BATH2-SINK's south end by about 1 11/16" — the room's tightest dimension; re-check it if that sink moves north.
+    # 24" front clearance (UPC 402.5) starts 15/16" past CT-M-BATH2-VANITY's north end — the room's tightest dimension; nothing on the vanity may grow north.
     #
     # No `drain_position`: the convention (under the bowl) is correct, and PR-B-WC2-DRAIN
     # follows the bowl to its new flange rather than the reverse.
@@ -144,10 +144,10 @@ MAIN_FIXTURES = (
             host_fixture_ref="FX-M-BATH2-TUB",
             position=pt(inch(78.49), inch(203.800625)), rotation=deg(180),
             mount=Mount(kind=MountKind.FLOOR, elevation=inch(21.25))),
-    # Floating 48 in. SEKTION: 12 in. storage + 36 in. sink cabinet, AXSTAD fronts,
+    # Floating 51 in. SEKTION: 15 in. storage + 36 in. sink cabinet, AXSTAD fronts,
     # Corian bonded bowl. Wall ports, dedicated stops and vent: mep_lavatories.py.
-    Fixture(uid="CMQ807AAAA", tag="FX-M-BATH2-SINK", type_ref="FX-VANITY-48-SEKTION",
-            room="RM-M-BATH2", position=pt(inch(15.51), inch(182.25)), rotation=deg(90),
+    Fixture(uid="CMQ807AAAA", tag="FX-M-BATH2-SINK", type_ref="FX-VANITY-51-SEKTION",
+            room="RM-M-BATH2", position=pt(inch(15.51), inch(183.75)), rotation=deg(90),
             wall_ref="W-M-W3"),
     # --- RM-M-LAUNDRY -------------------------------------------------------------------
     # 56 1/4"x47 1/4" clear alcove behind D-M-LAUN's 36" pocket door — a

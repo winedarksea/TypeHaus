@@ -3,40 +3,50 @@ fronts (the bed desk's), under a Corian Glacier White (or HI-MACS/Staron equal) 
 bowl from the deck's fabricator and lot (owner, 2026-10-22; notes/bath2_tub_deck_finish.md).
 
 NOT ``# haus: editable``: ``FixtureType.needs`` is a ``frozenset``. The instance is
-``FX-M-BATH2-SINK`` in plan/fixtures.py. Prices live in prices.toml.
+``FX-M-BATH2-SINK`` in plan/fixtures.py. Prices live in prices/.
 """
 
 from __future__ import annotations
 
 from library.placeables import front_zone
 from plan.bath_finish import THEME_FAUCET_PART, THEME_MATERIAL_REFS
+from plan.ikea_shared_products import FORBATTRA_MATTE_WHITE_30
 from plan.lav_ports import lav_ports
 
 from typehaus.library.placeables import sektion_ikea as stock
-from typehaus.model import FixtureType, Footprint2D, ModelRepresentation, Product, ProductPart, Service, inch, pt
+from typehaus.model import (
+    FixtureType,
+    Footprint2D,
+    FurnitureType,
+    ModelRepresentation,
+    Product,
+    ProductPart,
+    Service,
+    inch,
+    pt,
+)
 
-# IKEA parts. The 36" listing (2 AXSTAD matte white doors) was read 2026-10-22; article numbers
-# are read off the listing URL and marked to confirm at order. The 12" storage cabinet's
-# AXSTAD matte white front is NOT yet read: the only 12x15x30 AXSTAD listing found is matte blue.
+# IKEA parts, all read on IKEA US 2026-12-26.
 SEKTION_WALL_36_CAB = Product(
     tag="PROD-IKEA-SEKTION-WALL-36-2AXSTAD", brand="IKEA",
     model="SEKTION 36x15x30 wall, 2 AXSTAD matte white doors",
     name='SEKTION white wall cabinet, 36 x 14 3/4 x 30", two AXSTAD matte white doors',
     url="https://www.ikea.com/us/en/p/sektion-wall-cabinet-with-2-doors-white-axstad-matte-white-s89454945/",
-    source="IKEA US listing, read 2026-10-22: $338; article 894.549.45 read off the listing URL, "
-           "confirm at order. Suspension rail sold separately; hinges and shelves included.",
+    sku="894.549.45",
+    source="IKEA US listing, read 2026-12-26: $338. Suspension rail sold separately; "
+           "hinges and shelves included.",
 )
-SEKTION_WALL_12_CAB = Product(
-    tag="PROD-IKEA-SEKTION-WALL-12-AXSTAD", brand="IKEA",
-    model="SEKTION 12x15x30 wall, AXSTAD matte white door",
-    name='SEKTION white wall cabinet, 12 x 14 3/4 x 30", AXSTAD matte white door',
-    sku="194.551.80",
-    url="https://www.ikea.com/us/en/p/sektion-wall-cabinet-white-axstad-matte-white-s19455180/",
-    source="IKEA US s19455180, read 2026-10-30 from search-result data: $132; AXSTAD door "
-           "104.260.45 on frame 102.654.72, hinges included. Suspension rail separate.",
+SEKTION_WALL_15_CAB = Product(
+    tag="PROD-IKEA-SEKTION-WALL-15-AXSTAD", brand="IKEA",
+    model="SEKTION 15x15x30 wall, AXSTAD matte white door",
+    name='SEKTION white wall cabinet, 15 x 14 3/4 x 30", AXSTAD matte white door',
+    sku="594.670.63",
+    url="https://www.ikea.com/us/en/p/sektion-wall-cabinet-white-axstad-matte-white-s59467063/",
+    source="IKEA US listing, read 2026-12-26: $162; AXSTAD door 304.260.49 on frame "
+           "902.654.54, hinges and shelves included. Suspension rail separate.",
 )
 SEKTION_SUSPENSION_RAIL = stock.SUSPENSION_RAIL.model_copy(update={
-    "source": ("IKEA US listing, read 2026-10-22: $20; cut to the 48\" run.")})
+    "source": ("IKEA US listing, read 2026-10-22: $20; cut to the 51\" run.")})
 SOLID_SURFACE_LAV_BOWL = Product(
     tag="PROD-SS-LAV-16X13", brand="Generic", model="solid-surface undermount lavatory, 16 3/8 x 13 x 5",
     name="Solid-surface undermount lavatory bowl, 16 3/8 x 13 x 5 in., integral front overflow, seam-bonded to the top",
@@ -47,34 +57,33 @@ SOLID_SURFACE_LAV_BOWL = Product(
             "Bonded by the deck's fabricator in the same white lot. "
             "https://www.tools.corian.com/IMG/pdf/corian_lav_810p_new.pdf"),
 )
-BATH2_VANITY_PRODUCTS = (SEKTION_WALL_36_CAB, SEKTION_WALL_12_CAB, SEKTION_SUSPENSION_RAIL,
+BATH2_VANITY_PRODUCTS = (SEKTION_WALL_36_CAB, SEKTION_WALL_15_CAB, SEKTION_SUSPENSION_RAIL,
                          SOLID_SURFACE_LAV_BOWL)
 
-# ** 48 x 18 IS FIXED BY THE ROOM. ** 18" holds the 33 11/16" shower aisle, the 27 1/16" to
-# the tub access panel and the water closet's UPC 402.5 envelope 4 1/4" off the north end
-# (the 54"/51"/48" history is in DESIGN-LOG.md). The cabinets stand 2 1/4" off W-M-W3 on a
-# ledger chase (trap and supplies behind the box), so the 14 3/4" carcass plus 3/4" front
-# lands at 17 3/4", under the 18" footprint.
+# ** 51 x 18 IS FIXED BY THE ROOM. ** The run grows north only, toward the water closet's 24" of
+# clear floor (UPC 402.5), which starts 52 15/16" from the south wall. 51" of cabinet, the 1/2" end
+# panel and 1/2" of counter past it make 52". The 18" depth holds the shower aisle. The cabinets
+# stand 2 1/4" off W-M-W3 on a ledger chase (trap and supplies behind the box), so the 14 3/4"
+# carcass plus 3/4" front lands at 17 3/4", under the 18" footprint.
 #
-# 12" storage cabinet at the SOUTH end, 36" sink cabinet at the NORTH end (2026-10-22 revision,
-# which replaced the 30" sink + 18" drawer split).
+# 15" storage cabinet at the SOUTH end, 36" sink cabinet at the NORTH end.
 #
 # The bowl hole, in the type's local frame (x along the run, -x south, +y toward the wall):
-# the bowl's 16 3/8 x 13 CENTRED on the vanity (x=0), i.e. on the room's centreline y=15'-2 3/8",
-# which is where FX-M-BATH2-SINK's drain sits. It lies inside the 36" sink cabinet (x -12..+24),
-# clear of its south side by 3 13/16", with 3" behind it for the faucet.
+# the bowl's 16 3/8 x 13 CENTRED on the cabinets (x=0), where FX-M-BATH2-SINK's drain sits. It lies
+# inside the 36" sink cabinet (x -10 1/2..+25 1/2), clear of its south side by 2 5/16", with 3"
+# behind it for the faucet.
 #
 # Overall height includes the Genta raised-handle envelope above the 36 in. deck.
-BATH2_VANITY_48 = FixtureType(
-    tag="FX-VANITY-48-SEKTION",
-    name='Vanity, 48" floating SEKTION, single basin, 12" storage + 36" sink cabinet',
-    footprint=(inch(48), inch(18)),
+BATH2_VANITY_51 = FixtureType(
+    tag="FX-VANITY-51-SEKTION",
+    name='Vanity, 51" floating SEKTION, single basin, 15" storage + 36" sink cabinet',
+    footprint=(inch(51), inch(18)),
     height=inch(36 + 8.4375),
     plan_symbol="vanity",
     model_representation=ModelRepresentation(symbol="solid-surface-vanity", material_refs=THEME_MATERIAL_REFS),
     basin=True,
     needs=frozenset({Service.WATER_HOT, Service.WATER_COLD, Service.DRAIN, Service.VENT}),
-    clearances=(front_zone(inch(48), inch(18), inch(21), "lavatory front clearance"),),
+    clearances=(front_zone(inch(51), inch(18), inch(21), "lavatory front clearance"),),
     countertop_cutout=Footprint2D(points=(
         pt(inch(-8.1875), inch(-7.625)), pt(inch(8.1875), inch(-7.625)),
         pt(inch(8.1875), inch(5.375)), pt(inch(-8.1875), inch(5.375)),
@@ -84,18 +93,26 @@ BATH2_VANITY_48 = FixtureType(
     parts=(THEME_FAUCET_PART, ProductPart(role="trap", product_ref="PROD-DEARBORN-707BN-1"),
            ProductPart(role="basin", product_ref="PROD-SS-LAV-16X13"),
            ProductPart(role="top", product_ref="PROD-CORIAN-GLACIER-WHITE"),
-           ProductPart(role="frame", product_ref=SEKTION_WALL_12_CAB.tag),
-           ProductPart(role="rail", product_ref=SEKTION_SUSPENSION_RAIL.tag, length=inch(48))),
-    source="RM-M-BATH2 vanity, owner selection 2026-10-22, revised: SEKTION 36x15x30 sink cabinet "
-           "with two AXSTAD matte white doors (894.549.45, to confirm) at the north end and a "
-           "12x15x30 storage cabinet with an AXSTAD matte white door at the south end, both on a "
+           ProductPart(role="frame", product_ref=SEKTION_WALL_15_CAB.tag),
+           ProductPart(role="rail", product_ref=SEKTION_SUSPENSION_RAIL.tag, length=inch(51))),
+    source="RM-M-BATH2 vanity, owner selection 2026-10-22, widened 2026-12-26: SEKTION 36x15x30 "
+           "sink cabinet with two AXSTAD matte white doors (894.549.45) at the north end and a "
+           "15x15x30 storage cabinet with an AXSTAD matte white door at the south end, both on a "
            "suspension rail (602.615.27) over a 2 1/4 in. ledger chase on W-M-W3, bottoms 5 1/2 in. "
            "AFF; both carry AXSTAD matte white shelving (door-and-shelf storage, no drawers). "
            "Corian Glacier White (or HI-MACS/Staron equal) top CT-M-BATH2-VANITY with a bonded "
-           "16 3/8 x 13 in. solid-surface bowl (PROD-SS-LAV-16X13), centred on the vanity. "
-           "Bath2 faucet: Moen Genta LX 6702 (theme finish); single hole. Fallback "
-           "if the SEKTION parts cannot be bought as specified: IKEA GODMORGON, about "
-           "18 1/2 in. deep, wall-hung, 31 1/2 in. sink + 15 3/4 in. drawer cabinet = "
-           "47 1/4 in. Rejected: US HAVBACK (21 in. deep), Swanstone one-piece tops "
+           "16 3/8 x 13 in. solid-surface bowl (PROD-SS-LAV-16X13), centred on the cabinets; its south "
+           "edge is about 1 9/16 in. off the cabinet side, so check the mounting flange. "
+           "Bath2 faucet: Moen Genta LX 6702 (theme finish); single hole. Rejected: US HAVBACK (21 in. deep), Swanstone one-piece tops "
            "(22 in. deep, centred bowl).",
+)
+
+# The exposed north end. Cut from the 25x30 sheet to reach the wall, so it also closes the 2 1/4"
+# chase; the cut edge goes to the wall and the front edge lines up with the doors.
+BATH2_VANITY_END_PANEL = FurnitureType(
+    tag="FT-M-BATH2-VANITY-END-30", name='FÖRBÄTTRA matte white end panel, 1/2 x 17 3/4 x 30"',
+    footprint=(inch(0.5), inch(17.75)), height=inch(30), plan_symbol="sektion-cover-panel",
+    product_ref=FORBATTRA_MATTE_WHITE_30.tag,
+    source="North end of FX-M-BATH2-SINK, screwed from inside the sink cabinet. IKEA has no AXSTAD "
+           "matte white cover panel (read 2026-12-26): compare the sheen side by side.",
 )
