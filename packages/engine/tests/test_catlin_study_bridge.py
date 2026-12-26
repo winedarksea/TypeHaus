@@ -193,7 +193,7 @@ def test_the_infill_is_counted_and_its_owner_stock_allowance_is_priced(catlin_mo
     assert (rate.material.low, rate.material.high) == (0, 20)
     assert (rate.labour.low, rate.labour.high) == (60, 140)
     shelves = next(bank for bank in catlin_model_ro.shelf_banks if bank.tag == "SB-A-STUDY")
-    assert sum(shelf.count for shelf in shelves.shelves) == 12
+    assert sum(shelf.count for shelf in shelves.shelves) == 5
 
 
 @pytest.mark.catlin

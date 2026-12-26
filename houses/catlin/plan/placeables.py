@@ -728,7 +728,7 @@ ATTIC_PLACEABLES = [
     Furniture(uid="P8A4CASE01", tag="FURN-A-STUDY-BUILTIN", type_ref="FT-A-STUDY-BUILTIN",
               room="RM-A-STUDY",
               location=Location(attachment=WallAttachment(
-                  wall_ref="W-A-SN-REAR", face="right", distance_from_start=inch(52.0625)))),
+                  wall_ref="W-A-SN-REAR", face="right", distance_from_start=inch(20.0625)))),
     # Under WIN-A-S-JUL-E. The chair is in the gallery's south end: the nook is only 30" deep.
     Furniture(uid="DAK701AAAA", tag="FURN-A-STUDY-DESK", type_ref="FURN-DESK-48",
               room="RM-A-STUDY", position=pt(inch(248.5), inch(18.75)), rotation=deg(180)),

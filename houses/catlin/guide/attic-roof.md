@@ -110,7 +110,7 @@ hemmed round the eave lip, downspout. Rakes are stock Residential Rake 52126XX.
   `u_stair_split_landing.md`). Move ST-M2S and both move.
 - **The study edge is a stepped partition plus casework**: `W-A-SN` keeps the door on the y=9'-0" segment;
   only its wall geometry satisfies `FO-A-STAIR`'s north guard edge (furniture never does).
-- `FURN-A-STUDY-BUILTIN`: fixed run x=22'-8"..30'-8¾", front y=8'-9¾"; `SB-A-STUDY` keeps the 9⅞" oak shelf.
+- `FURN-A-STUDY-BUILTIN`: one 60" bay, x=22'-5⅜"..25'-4¾", front y=8'-9¾"; `SB-A-STUDY` keeps the 9⅞" oak shelf.
 - **`D-A-STUDY`** is a Murphy flush-mount bookcase door (owner; `DT-INT-BOOKCASE30`, sold by RO inch):
   30x80, RO 32x82, x=18'-6¼"..21'-2¼", west-hinged in-swing, flat 2x4 head. **Do not widen or move it
   east** (header clears W-A-SN's raked plate by ⅛"). Red-oak casing on the study face only, lapping ½";

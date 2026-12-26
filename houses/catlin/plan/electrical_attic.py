@@ -55,7 +55,7 @@ NEC_FILL_ATTIC = [
                      circuit="CKT-RC-ATTIC",
                      mount=Mount(kind=MountKind.WALL, elevation=inch(16)),
                      location=Location(attachment=WallAttachment(
-                         wall_ref="W-A-SN-REAR", face="left", distance_from_start=inch(51.375),
+                         wall_ref="W-A-SN-REAR", face="left", distance_from_start=inch(20),
                          normal_gap=inch(0), rotation_offset=deg(180)))),
     # RC1 shifts east to x=30' so the south gable stays covered without an eave box.
     # RC1 (NEC056AAAA) retired 2026-12-21: its wall now stands over the study void.

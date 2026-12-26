@@ -73,8 +73,8 @@ NODES = [
     Node(uid="CAN012AAAA", tag="N-A-C2", position=pt(ft(18), ft(9))),
     Node(uid="P8A4WSTF01", tag="N-A-SN-WF", position=pt(ft(22, 3), ft(9))),
     Node(uid="P8A4WSTB02", tag="N-A-SN-WB", position=pt(ft(22, 3), ft(9, 10.625))),
-    Node(uid="P8A4ESTB03", tag="N-A-SN-EB", position=pt(ft(30, 11.125), ft(9, 10.625))),
-    Node(uid="P8A4ESTF04", tag="N-A-SN-EF", position=pt(ft(30, 11.125), ft(9))),
+    Node(uid="P8A4ESTB03", tag="N-A-SN-EB", position=pt(ft(25, 7.125), ft(9, 10.625))),
+    Node(uid="P8A4ESTF04", tag="N-A-SN-EF", position=pt(ft(25, 7.125), ft(9))),
     # N-A-V2 (CAN013AAAA) and N-A-V3 (CAN014AAAA) DELETED 2026-08-29 with W-A-VE/W-A-VN.
 ]
 
@@ -744,12 +744,12 @@ FLOOR_OPENINGS = [
                  bearing_refs=("W-S-E1", "BM-S-GALLERY")),
     FloorOpeningPocketClosure(
         uid="P8A4POCK01", tag="PC-A-STAIR-BOOKCASE", opening_ref="FO-A-STAIR",
-        edge_interval=FloorOpeningEdgeInterval(edge="north", start=inch(22.625), end=inch(122.875)),
+        edge_interval=FloorOpeningEdgeInterval(edge="north", start=inch(22.625), end=inch(58.875)),
         wall_refs=("W-A-SN-WR", "W-A-SN-REAR", "W-A-SN-ER"),
         pocket_outline=(
             pt(ft(22, 4.625), ft(8, 9.75)),
-            pt(ft(30, 8.75), ft(8, 9.75)),
-            pt(ft(30, 8.75), ft(9, 8.25)),
+            pt(ft(25, 4.75), ft(8, 9.75)),
+            pt(ft(25, 4.75), ft(9, 8.25)),
             pt(ft(22, 4.625), ft(9, 8.25)),
         ),
         source="The west return, rear partition, and east return form the connected non-walkable stair-edge pocket behind the fixed study bookcase. Only these walls, never the furniture, provide enclosure. Verify floor blocking beneath the rear and return plates; the former bookshelf-wall axis was not a supporting-joist datum.",

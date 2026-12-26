@@ -1,3 +1,8 @@
+## Attic study bookcase: one bay (2026-12-25, owner)
+
+The 42" and 30" bays stood over the study void, out of anyone's reach. `FURN-A-STUDY-BUILTIN` keeps
+the 60" bay (five oak boards, was twelve) and its pocket now ends at x=304 3/4".
+
 ## House roof: the gable walls carry the edge (2026-12-25, owner)
 
 The four end I-joists of `RF-HOUSE` stood inside the flush gable walls. They are out: 36 joists remain, and each gable's double raked plate takes the deck edge, nailed at 4" o.c. (`resolve/framing/roof_gable_edge.py`; decision 240).

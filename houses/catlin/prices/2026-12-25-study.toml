@@ -1,0 +1,6 @@
+[sheet]
+kind = "guess"
+place = "US"
+
+[placeables]
+"FT-A-STUDY-BUILTIN" = { material = { low = 220, high = 480 }, labour = { low = 400, high = 850 }, note = "Estimate. One 31 1/4 x 60 in. bay since 2026-12-25: plywood back, two dividers and the west filler, dados, finish, delivery and install. The three-bay row's figures scaled by back area, with about a tenth added for the set-up that does not shrink. Oak boards and the door infill bill elsewhere." }

@@ -44,24 +44,22 @@ from .tub_access_panel_types import TUB_ACCESS_PANEL_1414, TUB_ACCESS_PANEL_2015
 _WALL_MOUNT = Mount(kind=MountKind.WALL)
 
 # One fabricated run, separate from the conventional partition behind it. Dimensions are
-# the joiner's clear openings and board stock; every output derives the same twelve boards,
-# four shared/end dividers, and three stepped backs from this record.
+# the joiner's clear openings and board stock; every output derives the same five boards, two end
+# dividers and one back from this record. One bay since 2026-12-25: the two low ones were out of reach.
 STUDY_BUILT_IN_BOOKCASE = FurnitureType(
-    tag="FT-A-STUDY-BUILTIN", name="Attic study stepped built-in bookcase",
-    footprint=(inch(99.375), inch(10.625)), height=inch(60),
+    tag="FT-A-STUDY-BUILTIN", name="Attic study built-in bookcase",
+    footprint=(inch(35.375), inch(10.625)), height=inch(60),
     placement=PlacementStrategy.WALL_ATTACHED,
     built_in_bookcase=BuiltInBookcaseSpec(
         bays=(
             BuiltInBookcaseBay(clear_width=inch(31.25), height=inch(60), horizontal_board_count=5),
-            BuiltInBookcaseBay(clear_width=inch(31.25), height=inch(42), horizontal_board_count=4),
-            BuiltInBookcaseBay(clear_width=inch(31.25), height=inch(30), horizontal_board_count=3),
         ),
         shelf_depth=inch(9.875), horizontal_board_thickness=inch(1),
         divider_thickness=inch(0.75), back_thickness=inch(0.75),
         west_filler_width=inch(2.625),
     ),
     wood_material_ref="oak-shelf-5q",
-    source="Catlin study fixed casework: front y=105 3/4 in.; x=272..368 3/4 in.; three 31 1/4 in. clear bays with 60/42/30 in. tops and 5/4/3 horizontal boards; 2 5/8 in. west filler closes to W-A-SN-WR.",
+    source="Catlin study fixed casework: front y=105 3/4 in.; x=269 3/8..304 3/4 in.; one 31 1/4 in. clear bay, 60 in. top, 5 horizontal boards; 2 5/8 in. west filler closes to W-A-SN-WR.",
 )
 
 # 48" is the standard rod length for main-storey windows that use curtains — the widest RO
