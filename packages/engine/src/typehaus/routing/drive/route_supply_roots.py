@@ -34,7 +34,7 @@ def _supply_trunk(model: ResolvedModel, run: Any, problems: list[str]
             return port.point, [], ()
         miss(problems, run.tag, f"it leaves {record.port}, an equipment port that could "
              "not be placed, so there is no point to root it on", record.port,
-             "Route it with --via")
+             "Give that port a place on its machine")
         return None
     if record is None or record.parent is None:
         log(problems, _supply_refusal(run, record))
@@ -99,8 +99,7 @@ def _supply_refusal(run: Any, record: Any) -> Miss:
             tag, f"the run standing at its first vertex is {record.nearest}, which is "
             f"a {'different' if record.nearest else 'cross-system'} system", record.nearest or "",
             "Its source is a machine rather than a pipe — a water heater, a softener, a mixing "
-            "valve — and this derivation names runs. Route it with --via, or route the "
-            "run it leaves")
+            "valve — and this derivation names runs. Route the run it leaves instead")
     if record.reason == "elevation":
         return Miss(
             tag, f"{record.nearest} passes under its first vertex but {abs(inches):.1f}\" "
@@ -110,4 +109,4 @@ def _supply_refusal(run: Any, record: Any) -> Miss:
     return Miss(
         tag, "no run of any system passes under its first vertex, so the thing that "
         "feeds it is not a run in this model — a service lateral, or a riser nobody drew",
-        "", "Author it, or name a --via")
+        "", "Author it")

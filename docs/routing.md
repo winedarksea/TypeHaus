@@ -58,7 +58,7 @@ routing exit codes.
 
 | Selector / option | Question |
 | --- | --- |
-| `--run TAG` | Same authored terminals, a better route; a duct uses the fitted search (take-off C2F·tan(θ/2), a 12" flex `PortKit` lead) |
+| `--run TAG` | Same authored terminals, a better route; a duct uses the fitted search (take-off C2F·tan(θ/2), a 12" flex `PortKit` lead). Repeatable: one load of the house, each run searched on its own |
 | `--fixture TAG` | A drain branch from the fixture to its nearest main |
 | `--tree MAIN` | All fixtures served by this drain main, coordinated together |
 | `--tree MAIN --lift TAG...` | Tree rip-up: the named authored runs are lifted and re-laid after the tree, each laid or refused with a reason |
@@ -70,6 +70,8 @@ routing exit codes.
 | `--alternatives N` | Distinct lanes for a target; incompatible with trees |
 | `--orders N` | Try up to three campaign conflict orders; fewest refusals ranks first |
 | `--locked TAG` / `--rip-up N` | Preserve an authored run / bound campaign rip-up |
+| `--via "X,Y[,Z]"` | With one `--run` or `--fixture`: the route must pass this point, in the order given (below) |
+| `--avoid TAG` / `--avoid "X0,Y0,X1,Y1[,Z0,Z1]"` | Keep off an element, or out of a box in feet; a box with heights needs `--run`, `--fixture` or `--unconnected` |
 | `--level STOREY` | Restrict the search's elevation band; distinct from target `--storey` |
 | `--hold-upstream N` | Keep N authored legs at the search origin: the first N of a drain or vent `--run`, the last N (fixture end) of a supply |
 | `--counterfactual` | Diagnose whether lifting one movable blocker opens a route |
@@ -80,6 +82,28 @@ routing exit codes.
 
 `--summary` supports all proposal selectors, including campaigns, and rejects `--space`
 and fixture sweeps. Space views and sweeps keep their separate diagnostic output.
+
+An option the chosen mode would not read is refused with the modes that do (exit 2, before the
+house loads): `cli/route_options.READ_BY`. A new option needs its row there.
+
+## Steering a route by hand
+
+`--via` is the hand-routing tool. Points go **from the end the search starts at**: a pipe's fixture
+end towards the main, stack or trunk it ties into (against the flow of a supply), a duct's or
+conduit's first authored end. Feet; Z is in the run's own frame (storey-relative for pipe and duct,
+absolute for conduit), any height without it. A drain takes no Z: its height follows from its fall,
+and one head budget is spent across every point.
+
+- A point is a place to pass, not a fitting. One the route runs straight through costs nothing; at a
+  turn, the bend is priced once and keeps its straight and take-offs. A route may not double back
+  over its own legs to reach the next point.
+- The search runs on the lattice copied once per point still to pass (`routing/waypoints.Through`),
+  so heading, straight, duct slack and drain length cross a point inside the search's own label.
+  Chaining one search per leg would restart all of them at each point.
+- A point inside something is refused by name with what holds it, one that cannot be reached with the
+  point that stopped it. The latter is this search's answer, not a proof: widen `--margin` or move it.
+- A `--fixture`'s points steer its drain, not the vent found with it. With `--hold-upstream` the
+  points apply to the part that is searched.
 
 ## Plumber's rules
 

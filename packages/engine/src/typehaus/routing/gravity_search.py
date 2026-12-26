@@ -64,6 +64,7 @@ from typehaus.routing.gravity_grid import grid_start
 from typehaus.routing.grid import GRID_M
 from typehaus.routing.search import _AXIS_ORDER, Route, _heuristic, price_route, turn_price
 from typehaus.routing.space import RoutingSpace
+from typehaus.routing.waypoints import trail_of
 
 #: A sixteenth of slop on every elevation comparison: the repo's authoring grid, not noise.
 _TOL_M = GRID_M / 16.0
@@ -197,7 +198,8 @@ def sloped_route(graph: Graph, space: RoutingSpace, start: int, goals: set[int],
     # Per state: ``(cost, developed, lo, hi, nipple ok, label id)``. Dominance (cheaper,
     # shorter, a band of legal starts holding the other's; none implies the others) is written
     # out below: it runs ~10^8 times on a refused tree branch.
-    frontier: dict[tuple[int, str], list[tuple[float, float, float, float, bool, int]]] = {}
+    trail = trail_of(graph, space)
+    frontier: dict[tuple, list[tuple[float, float, float, float, bool, int]]] = {}
     alive: dict[int, tuple[int, str, _Label]] = {}
     came: dict[int, int] = {}
     node_of: dict[int, int] = {}  # every label ever pushed, never pruned: for the rebuild
@@ -211,7 +213,7 @@ def sloped_route(graph: Graph, space: RoutingSpace, start: int, goals: set[int],
 
     def push(node: int, axis: str, label: _Label, parent: int | None) -> None:
         nonlocal counter
-        key = (node, axis)
+        key = (node, axis) if trail is None else (node, axis, trail.side(parent, node))
         kept = frontier.setdefault(key, [])
         pruned = False  # one pass: a Pareto-clean frontier cannot both dominate and lose
         cost, dev, lo, hi = label.cost, label.developed_ft, label.lo_m, label.hi_m
@@ -232,6 +234,8 @@ def sloped_route(graph: Graph, space: RoutingSpace, start: int, goals: set[int],
         node_of[counter] = node
         if parent is not None:
             came[counter] = parent
+        if trail is not None:
+            trail.record(counter, parent, node)
         heapq.heappush(open_heap, (label.cost + heuristic(node), node,
                                    _AXIS_ORDER[axis], label.developed_ft, counter, axis,
                                    label.cost, counter))
@@ -301,7 +305,8 @@ def sloped_route(graph: Graph, space: RoutingSpace, start: int, goals: set[int],
 
         for other, axis in graph.neighbours(index):
             step = graph.weights.get((index, other))
-            if step is None or other not in reach:
+            if step is None or other not in reach or (
+                    trail is not None and trail.crosses(lid, other)):
                 continue
             node, target = graph.nodes[index], graph.nodes[other]
             rise = target.z - node.z

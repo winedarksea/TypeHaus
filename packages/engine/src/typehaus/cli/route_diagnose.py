@@ -49,8 +49,7 @@ def refuse(space: Any, graph: Any, start: int, goals: set[int], *, target: str, 
 def counterfactual_lines(model: ResolvedModel, ends: Any, refused: Any, *,
                          margin_ft: float, band: tuple[float, float] | None,
                          avoid: frozenset[str], cost: RouteCost,
-                         via: list[tuple[float, float]], slope: float | None,
-                         search_for) -> list[str]:
+                         slope: float | None, search_for) -> list[str]:
     """``--counterfactual``: relax one movable blocker at a time and price what opens.
 
     The relaxation rides the ``touch`` channel the re-route already uses for the run it
@@ -63,13 +62,14 @@ def counterfactual_lines(model: ResolvedModel, ends: Any, refused: Any, *,
     from typehaus.routing.graph import build_graph
     from typehaus.routing.space import build_space
 
-    terminals = [ends.origin, ends.root, *[(p[0], p[1], ends.root[2]) for p in via]]
+    terminals = [ends.origin, ends.root]
+    reach = [*terminals, *((w.x, w.y) for w in ends.via)]
     lifted: list[frozenset[str]] = [frozenset()]
 
     def build(extra: frozenset[str]):
         # The vent lattice is built inside the search: the lifted tag reaches it via touch.
         lifted[0] = extra
-        return build_space(model, radius_m=ends.radius_m, terminals=terminals,
+        return build_space(model, radius_m=ends.radius_m, terminals=reach,
                            margin_ft=margin_ft, avoid=avoid,
                            touch=ends.touch | extra, cost=cost, z_band=band,
                            cavity_radius_m=ends.cavity_radius_m or None,
@@ -77,7 +77,7 @@ def counterfactual_lines(model: ResolvedModel, ends: Any, refused: Any, *,
 
     def search_one(space) -> float | None:
         levels = [ends.root[2]] if ends.falls else None
-        graph = build_graph(space, terminals, levels)
+        graph = build_graph(space, terminals, levels, via=ends.via)
         start = nearest_node(graph, ends.origin)
         goals = root_nodes(graph, ends.root, with_z=not ends.falls,
                            exact=ends.tie_is_the_goal)

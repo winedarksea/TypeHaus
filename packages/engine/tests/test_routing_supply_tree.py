@@ -166,7 +166,7 @@ def test_catlin_cold_trunk_lays_inside_the_gate_with_no_refusal(request) -> None
     opts = RouteOptions(
         directory=CATLIN, cost=_route_cost(CATLIN), out_dir=None, as_json=False,
         summary=False, explain=False, details=False, evaluate=False, margin_ft=8.0,
-        level=None, band=None, avoid=frozenset(), via=(), slope=None, alternatives=1,
+        level=None, band=None, avoid=frozenset(), slope=None, alternatives=1,
         timing=None)
     made, problems, _notices, refusals = propose_supply_tree(
         model, "PR-B-CW-TRUNK", "trunk", opts)
