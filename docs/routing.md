@@ -58,7 +58,7 @@ routing exit codes.
 
 | Selector / option | Question |
 | --- | --- |
-| `--run TAG` | Same authored terminals, a better route; a duct uses the fitted search (take-off C2F·tan(θ/2), a 12" flex `PortKit` lead) |
+| `--run TAG` | Same authored terminals, a better route; a duct uses the fitted search (take-off C2F·tan(θ/2), a 12" flex `PortKit` lead). Repeatable: one load of the house, each run searched on its own |
 | `--fixture TAG` | A drain branch from the fixture to its nearest main |
 | `--tree MAIN` | All fixtures served by this drain main, coordinated together |
 | `--tree MAIN --lift TAG...` | Tree rip-up: the named authored runs are lifted and re-laid after the tree, each laid or refused with a reason |
@@ -70,7 +70,7 @@ routing exit codes.
 | `--alternatives N` | Distinct lanes for a target; incompatible with trees |
 | `--orders N` | Try up to three campaign conflict orders; fewest refusals ranks first |
 | `--locked TAG` / `--rip-up N` | Preserve an authored run / bound campaign rip-up |
-| `--via "X,Y[,Z]"` | With a `--run` or `--fixture`: the route must pass this point, in the order given (below) |
+| `--via "X,Y[,Z]"` | With one `--run` or `--fixture`: the route must pass this point, in the order given (below) |
 | `--avoid TAG` / `--avoid "X0,Y0,X1,Y1[,Z0,Z1]"` | Keep off an element, or out of a box in feet; a box with heights needs `--run`, `--fixture` or `--unconnected` |
 | `--level STOREY` | Restrict the search's elevation band; distinct from target `--storey` |
 | `--hold-upstream N` | Keep N authored legs at the search origin: the first N of a drain or vent `--run`, the last N (fixture end) of a supply |

@@ -60,9 +60,10 @@ _CAMPAIGN_TRADES = ("drain", "vent", "duct", "supply", "conduit")
 @app.command()
 def route(
     house: Path | None = typer.Argument(None, help="House directory (default: cwd)"),
-    run: str | None = typer.Option(
-        None, "--run", help="Re-route one authored run (pipe, duct or conduit), "
-                            "keeping its terminals."),
+    run: list[str] = typer.Option(
+        [], "--run", help="Re-route one authored run (pipe, duct or conduit), "
+                          "keeping its terminals. Repeatable: several runs share one load "
+                          "of the house, each searched on its own."),
     fixture: str | None = typer.Option(
         None, "--fixture", help="Propose a branch from one fixture to its nearest main."),
     tree: str | None = typer.Option(
@@ -184,6 +185,9 @@ def route(
         "--rip-up": rip_up_budget != 4, "--trades": trades, "--timing": timing,
         "--evaluate": evaluate, "--explain": explain, "--json": as_json,
         "--out": out_dir is not None})
+    if via and len(set(run)) > 1:
+        console.print("[red]--via steers one route; give it with one --run[/red]")
+        raise typer.Exit(2)
     if any(box.z0 is not None for box in boxes(avoids)) and mode not in (
             "run", "fixture", "unconnected"):
         console.print(f"[red]--avoid: a box states elevations from its run's own storey, and "
@@ -281,7 +285,10 @@ def route(
                        if targets else "mep.fixture_drain_reach reports no FAIL — every "
                        "drained fixture is reached by a run that names it. Nothing to propose.")
     else:
-        targets = [t for t in (run, fixture) if t]
+        targets = [fixture] if fixture else list(dict.fromkeys(run))
+        if len(targets) > 1:
+            notices.append(f"{len(targets)} runs, each searched against the house as authored "
+                           "and not against each other's new line; --house lays runs together")
 
     if mode == "sweep":
         from typehaus.cli.route_diagnose import run_sweep

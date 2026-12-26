@@ -188,6 +188,7 @@ def test_an_option_a_mode_does_not_read_is_refused_there(monkeypatch) -> None:
     for mode, option in ((["--tree", "T"], ["--via", "1,2"]), (["--house"], ["--via", "1,2"]),
                          (["--group", "G"], ["--via", "1,2"]),
                          (["--unconnected"], ["--via", "1,2"]),
+                         (["--run", "R", "--run", "S"], ["--via", "1,2"]),
                          (["--scorecard"], ["--avoid", "W-1"]),
                          (["--group", "G"], ["--alternatives", "2"]),
                          (["--run", "R"], ["--storey", "main"]),
