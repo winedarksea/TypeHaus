@@ -20,6 +20,8 @@ source:
 - Roof: 11-7/8" TJI 230 at 24" o.c., parallel to the gable. 6:12, zero overhang.
 - Bay: 5" ccSPF on deck, R-30C batt. Foam is the air and vapor barrier.
 - Deck: 19/32" CDX, 40/20, oversailing the gable to the girt face.
+- No joist in the gable. Deck nails RSRS-01 at 4" into the raked plate.
+- SP6 over both raked plates at each stud. Foam the eave-corner pocket before sheathing.
 - Butyl membrane 240 F, full field to the deck edge. 24 ga Image II, nail flange.
 - Wall: 2x6, 1/2" ply, 4" ccSPF, 1/2" gap, KDAT girts, 3/4" BBD75. No WRB.
 
@@ -57,10 +59,22 @@ and printed the eave's gutter-flange continuity, which does not exist here (C7-E
     6.00" = 24.00 - 1.16 - 6.00 = 16.84" clear, under the field bay's 24.00 - 2.31 = 21.69".
   - Nails: RSRS-01 at 4" o.c. into the plate, as at every support (`fortified_roof_cert.md`).
     2.375" less the 19/32" deck = 1.78" into 3.00" of plate.
-  - Load on the wall: half the end bay, 16.84 / 2 = 8.4", plus the plate and the deck past it.
-    The end joist put the same strip on the same studs, so the wall's load does not rise.
+  - Nail uplift: NDS 2018 eq. 12.2-5 (AWC STD120 slides 45, 46, 51), 1800 x 0.42^2 x 0.113 =
+    35.9 lb/in. The ring is the last 1.5" of the nail; 1.22" of it is in the upper plate.
+    35.9 x 1.22 x C_D 1.6 = 70 lb, 210 plf at 4". Head pull-through (12.2-6a) at the table's
+    smallest head, 0.234", and SG 0.42: 85 lb, so withdrawal governs.
+  - Stud ties: SP6 at each stud, 355 lb in SPF/HF loaded on one side (C-C-2026 p.304). It wraps
+    both raked plates, so their face nails are not in the uplift path. The page states no plate
+    slope; this rake is 6:12. The LS30s are the lateral tie only.
+  - Load on the wall: half the end bay 8.42" + 6.00" to the axis + 6.75" of deck past it =
+    21.17", 1.76'. At 0.7 x 50 + 15 = 50 psf: 88 plf, all of it on the wall.
+  - IRC R202 (2018, not amended by MN 1309.0202) calls a wall load-bearing if it supports any
+    vertical load besides its own weight, so these six gables, authored NONBEARING, print an
+    advisory. Their window headers are 2-2x6 on edge, not R602.7.4 flat ones: 88 plf over 30.5"
+    is 71 lb-ft, 56 psi on 15.1 in3. Table R602.7(1)'s narrowest roof row covers them.
   - Eave corner: where the eave wall runs through, the raked plates run 5-1/2" on over it to its
-    outer face and stand on a 2x6 there, 243.75" to 253.15".
+    outer face and stand on a 2x6 there, 243.75" to 253.15". The pocket between that stud and
+    the gable's end stud, about 4 x 5-1/2 x 9", is outside the roof bay: foam it before the deck.
   - LS30 ties: stud face to the raked plate's underside, in place of the joist's flange.
 - Rake nailer and its blocks: `catlin_truss_engineering.md` (gable framing).
 - Roof stack, membrane and foam: as `roof_wall_eave_detail.md`, which carries the

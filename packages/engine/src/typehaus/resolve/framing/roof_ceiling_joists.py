@@ -13,6 +13,7 @@ from typehaus.model.enums import LayerFunction
 from typehaus.model.refs import FollowRoof
 from typehaus.model.structure import Post
 from typehaus.resolve.framing.profiles import cross_section, post_outline
+from typehaus.resolve.framing.roof_gable_edge import gable_edges
 from typehaus.resolve.model import FramedMember, ResolvedModel, ResolvedRoof
 from typehaus.resolve.roof_geometry import roof_height_at
 
@@ -54,9 +55,17 @@ def ceiling_joists(model: ResolvedModel, roof: ResolvedRoof,
     posts = [Polygon(post_outline(post.position.xy_m, cross_section(post.size)))
              for post in model.plan.storey_elements(roof.storey) if isinstance(post, Post)]
     stations = sorted({round(r.p0[along], 6) for r in rafters if r.category == "rafter"})
+    lines = [station + offset for station in stations]
+    gables, half = gable_edges(model, roof), cross_section(profile).width_m / 2
+    if gables and stations:  # beside the end rafter, or against a gable no rafter stands at
+        bands = [(g.lo, g.hi) for g in gables]
+        lines = [s - offset if any(lo < v + half and v - half < hi for lo, hi in bands) else v
+                 for s, v in zip(stations, lines, strict=True)]
+        faces = [g.hi + half if g.end < stations[0] else g.lo - half for g in gables]
+        lines = sorted(lines + [f for f in faces
+                                if min(abs(f - s) for s in stations) > 2 * offset])
     out: list[FramedMember] = []
-    for station in stations:
-        value = station + offset
+    for value in lines:
         ends = _ends(roof, along, value, z0 + depth)
         if ends is None:
             continue

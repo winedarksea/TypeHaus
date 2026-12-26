@@ -93,13 +93,15 @@ class GableEnd:
     #: Where the wall carries the deck edge: each tie's (raked plates' underside z, the way its
     #: flat leaf runs along the axis), parallel to ``stations_m``, which are then stud faces.
     plate_seats: tuple[tuple[float, float], ...] = ()
+    #: The deck is nailed into this wall's raked plates (``framing/roof_gable_edge``).
+    carries_deck: bool = False
 
     @property
     def role(self) -> str:
         """The hardware role at these stations: a truss anchor, or a stud tie."""
         if self.gable_truss:
             return ROLE_GABLE_TRUSS_ANCHOR
-        return ROLE_GABLE_PLATE_TIE if self.plate_seats else ROLE_GABLE_END_TIE
+        return ROLE_GABLE_PLATE_TIE if self.carries_deck else ROLE_GABLE_END_TIE
 
 
 def _is_exterior_framed_wall(wall) -> bool:
@@ -165,8 +167,10 @@ def _stud_seats(wall, along, stations) -> tuple[tuple[float, ...], tuple]:
                     and not any(min(face, tip) < c + h - 1e-6 and max(face, tip) > c - h + 1e-6
                                 for c, h, _z in uprights if c != centre):
                 faces.append((face, min(seat), way))
-    chosen = {min(faces, key=lambda f, s=station: abs(f[0] - s)) for station in stations} \
-        if faces else set()
+    chosen = []
+    for station in stations[:len(faces)]:  # a face each, so two stations never share a tie
+        chosen.append(min(faces, key=lambda f, s=station: abs(f[0] - s)))
+        faces.remove(chosen[-1])
     return (tuple(f[0] for f in sorted(chosen)), tuple((f[1], f[2]) for f in sorted(chosen)))
 
 
@@ -237,5 +241,6 @@ def gable_end_ties(model: ResolvedModel, rules: GableEndTieRules) -> list[GableE
                 z_m=wall.plate_top_z_m if wall.plate_top_z_m is not None else wall.z1_m,
                 station_z_m=station_z,
                 axis=axis_of(wall.axis[0], wall.axis[1]), length_m=length_m,
-                gable_truss=truss, plate_seats=seats))
+                gable_truss=truss, plate_seats=seats,
+                carries_deck=wall.tag in deck_carriers))
     return found

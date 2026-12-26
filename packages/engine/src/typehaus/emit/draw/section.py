@@ -458,7 +458,7 @@ def _emit_roof_cut(b, model, roof, plane: CutPlane, crop, joints=None,
         return
     empty = [span for part in polygons(unfilled_rafter_plan(model, roof))
              for span in ring_intervals(tuple(part.exterior.coords), plane)]
-    bands += emit_roof_cavity(b, roof, asm, plane, crop, model.plan.library, empty)
+    bands += emit_roof_cavity(b, model, roof, asm, plane, crop, model.plan.library, empty)
     # No band of this roof reached the sheet: naming its layers would point at nothing.
     # Half the derived details are cut at a wall a long way from any roof.
     if detail and bands:

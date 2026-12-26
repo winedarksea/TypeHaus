@@ -8,10 +8,8 @@ from dataclasses import dataclass
 from typehaus.hardware.catalog import ROLE_HURRICANE_TIE, ROLE_IJOIST_ROOF_TIE
 from typehaus.hardware.config import UpliftTieRules
 from typehaus.resolve.framing.profiles import cross_section
-from typehaus.resolve.framing.roof_ridge_closure import (
-    RIDGE_CLOSURE_CONNECTION,
-    RIDGE_PLATE_CONNECTION,
-)
+from typehaus.resolve.framing.roof_gable_edge import bay_faces, gable_edges
+from typehaus.resolve.framing.roof_ridge_closure import RIDGE_PLATE_CONNECTION
 from typehaus.resolve.model import FramedMember, ResolvedModel, ResolvedRoof
 from typehaus.resolve.roof_geometry import roof_slope_factor
 
@@ -49,7 +47,7 @@ def ridge_plate_of(roof: ResolvedRoof) -> FramedMember | None:
 
 @dataclass(frozen=True)
 class RidgePlateScrews:
-    """The screws holding one ridge plate down, counted by its bays: a closure block fills each."""
+    """The screws holding one ridge plate down, counted by the bays along it."""
 
     profile: str
     bays: int
@@ -62,6 +60,10 @@ def ridge_plate_screws(model: ResolvedModel, rules: UpliftTieRules) -> list[Ridg
         plate = ridge_plate_of(roof)
         if plate is None:
             continue
-        bays = sum(m.connection == RIDGE_CLOSURE_CONNECTION for m in roof.members)
+        axis = 0 if roof.ridge_direction == "x" else 1
+        lines = {round(m.p1[axis], 3): m for m in roof.members if m.category == "rafter"}
+        faces = bay_faces(lines.values(), axis, [
+            g for g in gable_edges(model, roof) if g.carries(plate.p0[1 - axis])])
+        bays = sum(b[0] - a[1] > 1e-6 for a, b in zip(faces, faces[1:], strict=False))
         found.append(RidgePlateScrews(plate.profile, bays, bays * rules.ridge_plate_screws_per_bay))
     return found

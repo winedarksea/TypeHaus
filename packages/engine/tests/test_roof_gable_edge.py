@@ -2,18 +2,26 @@
 
 from __future__ import annotations
 
+from types import SimpleNamespace
+
 import pytest
 from _box_plan import resolved
 from _girt_shell_house import INT, girt_shell_plan
 from _helpers import failed_findings
 
+from typehaus.checks.structural._gable_joint import nail_uplift_lb
 from typehaus.checks.structural.girt_block_backing import girt_block_backing
+from typehaus.checks.structural.header_spans import flat_2x4_nonbearing_header, wall_role_load
 from typehaus.checks.structural.interference import member_interference
+from typehaus.findings import Result, Severity
 from typehaus.hardware.catalog import ROLE_GABLE_PLATE_TIE
 from typehaus.hardware.config import DEFAULT_HARDWARE_TAKEOFF_CONFIG
 from typehaus.joints.gable import gable_end_ties
 from typehaus.model import ft, inch
+from typehaus.model.enums import StructuralRole
 from typehaus.quantities import M_PER_IN
+from typehaus.resolve import resolve
+from typehaus.resolve.framing.roof_gable_edge import gable_edges
 from typehaus.resolve.roof_geometry import roof_height_at
 
 _EAST_M = ft(20).meters
@@ -80,16 +88,70 @@ def test_its_ties_reach_the_raked_plate_from_a_stud(flush) -> None:
             assert min(abs(abs(station - s) - inch(0.75).meters) for s in studs) < 1e-6
 
 
-@pytest.mark.parametrize("change", ["rake overhang", "no gable wall"])
-def test_without_such_a_gable_the_end_joist_stays(change) -> None:
-    plan = girt_shell_plan()
-    if change == "rake overhang":
-        plan = _roof_of(plan, edge_overhangs=(("east", ft(1)), ("west", ft(1))))
-    else:  # gable walls that stop level at the plate
-        plan = _roof_of(plan)
-        plan = plan.with_elements("upper", tuple(
-            e.model_copy(update={"top": ft(8)}) if e.tag.startswith(("W-U-2", "W-U-4")) else e
-            for e in plan.elements["upper"]))
+@pytest.mark.parametrize("sides", [("south", "north"), ("east", "west")])
+def test_past_the_wall_the_end_joist_stands_against_the_gables_inner_face(sides) -> None:
+    """An eave overhang over a flush rake, and a rake overhang past 6"."""
+    plan = _roof_of(girt_shell_plan(), edge_overhangs=tuple((side, ft(1)) for side in sides))
+    model, findings = resolve(plan)
+    assert not [f for f in findings if f.severity is Severity.ERROR]
+    roof, stations = _stations(model)
+    lo, hi = gable_edges(model, roof)
+    half = 2.3125 / 2
+    assert stations[0] == pytest.approx(lo.hi / M_PER_IN + half, abs=0.01)
+    assert stations[-1] == pytest.approx(hi.lo / M_PER_IN - half, abs=0.01)
+    assert not failed_findings(member_interference(_ctx(model)))
+    # Both slopes stand at every line, so each ridge pair is whole.
+    assert sum(m.category == "rafter" for m in roof.members) == 2 * len(stations)
+
+
+def test_an_end_joist_with_no_room_beside_the_gable_is_refused() -> None:
+    plan = _roof_of(girt_shell_plan(), edge_overhangs=(("south", ft(1)), ("north", ft(1))))
+    assemblies = tuple(a if a.tag != "RAFTERS" else a.model_copy(update={"layers": (
+        a.layers[0].model_copy(update={"framing": a.layers[0].framing.model_copy(
+            update={"spacing": inch(6)})}),)}) for a in plan.library.assemblies)
+    plan = plan.model_copy(update={"library": plan.library.model_copy(
+        update={"assemblies": assemblies})})
+    said = [f for f in resolve(plan)[1] if f.check_id == "integrity.roof_end_line"]
+    assert len(said) == 2 and "no place to stand" in said[0].message
+
+
+def test_the_strip_a_gable_carries_is_said_against_its_role() -> None:
+    plan = _roof_of(girt_shell_plan())
+    plan = plan.with_elements("upper", tuple(
+        e.model_copy(update={"structural_role": StructuralRole.NONBEARING})
+        if e.tag.startswith(("W-U-2", "W-U-4")) else
+        e.model_copy(update={"header_spec": "flat 2x6 nonbearing", "sill_height": ft(7, 4)})
+        if e.tag == "WIN-G" else e
+        for e in plan.elements["upper"]))
+    site = plan.project.site.model_copy(update={"ground_snow_load_psf": 50.0})
+    plan = plan.model_copy(update={"project": plan.project.model_copy(update={"site": site})})
+    model = resolved(plan)
+    ctx = SimpleNamespace(plan=plan, model=model)
+    [found] = [f for f in wall_role_load(ctx) if f.result is Result.ADVISORY]
+    assert set(found.element_tags) == {"W-U-2a", "W-U-2b", "W-U-4a", "W-U-4b"}
+    roof, stations = _stations(model)
+    face = gable_edges(model, roof)[0].hi / M_PER_IN
+    edge = min(p[0] for p in roof.footprint) / M_PER_IN
+    plf = ((face + stations[0] - 2.3125 / 2) / 2 - edge) / 12 * (0.7 * 50 + 15)
+    assert f"{plf:.0f} plf" in found.message
+    [header] = [f for f in flat_2x4_nonbearing_header(ctx) if f.result is Result.ADVISORY]
+    assert header.element_tags == ("WIN-G",) and f"{plf:.0f} plf over" in header.message
+
+
+def test_a_deck_nails_uplift_is_the_nds_value() -> None:
+    """1800 x 0.42^2 x 0.113 = 35.9 lb/in; ring 0.875" to 2.094" down is in the 1 1/2" ply."""
+    assert nail_uplift_lb("RSRS-01 0.113x2.375", 0.42, 0.59375, 1.5)[0] == pytest.approx(
+        35.88 * 1.219 * 1.6, abs=0.1)
+    # AWC's own table: an 8d common through 19/32" into SG 0.42 is 63 lb.
+    assert nail_uplift_lb("8d common 0.131x2.5", 0.42, 0.59375, 3.0)[0] == pytest.approx(63, abs=1)
+    assert isinstance(nail_uplift_lb("S8ACN", 0.42, 0.59375, 1.5), str)
+
+
+def test_under_no_gable_the_end_joist_stays_at_the_bearings_end() -> None:
+    plan = _roof_of(girt_shell_plan())  # gable walls that stop level at the plate
+    plan = plan.with_elements("upper", tuple(
+        e.model_copy(update={"top": ft(8)}) if e.tag.startswith(("W-U-2", "W-U-4")) else e
+        for e in plan.elements["upper"]))
     _roof, stations = _stations(resolved(plan))
     half = inch(2.3125 / 2).inches
     assert stations[0] == pytest.approx(half, abs=0.01)
@@ -97,7 +159,5 @@ def test_without_such_a_gable_the_end_joist_stays(change) -> None:
 
 
 def _ctx(model):
-    from types import SimpleNamespace
-
     prefs = SimpleNamespace(framing=SimpleNamespace(interference_tolerance_in=0.25))
     return SimpleNamespace(model=model, plan=model.plan, preferences=prefs)

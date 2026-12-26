@@ -1,9 +1,9 @@
-"""Where a gable wall, not an end rafter, carries an I-joist roof's deck edge.
+"""An I-joist roof's end line, where a framed gable's raked plates run up to the deck.
 
-At a flush rake over a framed gable whose raked plates run up to the deck, an I-joist in the
-end line would stand in the studs' own space. None is framed there: the deck is nailed into
-the wall's double raked plate and spans from it to the next joist. A joist whose tail runs on
-past the eave wall is kept: no plate reaches out there.
+A joist in that line would stand in the studs' own space. At a flush corner none is framed:
+the deck is nailed into the wall's double raked plate and spans from it to the next joist.
+Where the rake or an eave runs on past the wall no plate reaches out, so the end joist stands
+against the inner face of the gable's framing.
 """
 
 from __future__ import annotations
@@ -11,8 +11,11 @@ from __future__ import annotations
 from dataclasses import replace
 from typing import NamedTuple
 
+from typehaus.findings import Finding, Result, Severity
 from typehaus.model.spatial import Roof
+from typehaus.quantities import M_PER_IN
 from typehaus.resolve.framing.profiles import cross_section
+from typehaus.resolve.framing.rafter_runs import rafter_runs
 from typehaus.resolve.framing.roof_gable import _FLUSH_RAKE_TOLERANCE_M
 from typehaus.resolve.model import FramedMember, ResolvedModel, ResolvedRoof, ResolvedWall
 from typehaus.resolve.roof_geometry import (
@@ -35,6 +38,7 @@ class GableEdge(NamedTuple):
     hi: float
     runs: tuple[tuple[float, float], ...]  # across the ridge, one per unbroken stretch of plate
     walls: tuple[str, ...]
+    flush: bool  # the rake does not run on past the wall
 
     def carries(self, *across: float) -> bool:
         """Does one unbroken stretch of the gable reach every one of these points?"""
@@ -42,24 +46,44 @@ class GableEdge(NamedTuple):
                    for a, b in self.runs)
 
 
-def on_gable(gables, roof: ResolvedRoof, foot, head, half_width_m: float) -> bool:
-    """Would a rafter from ``foot`` to ``head`` stand inside a gable that carries its deck?"""
-    along = 0 if roof.ridge_direction == "x" else 1
-    return any(min(g.hi, foot[along] + half_width_m) - max(g.lo, foot[along] - half_width_m) > 1e-6
-               and g.carries(foot[1 - along], head[1 - along]) for g in gables)
+def set_end_lines(gables, roof: ResolvedRoof, positions: list[float], half_width_m: float,
+                  cuts) -> tuple[frozenset[int], list[Finding]]:
+    """Move or drop the end lines in ``positions``; returns the dropped indexes. Both slopes
+    go together, so the ridge pairs stay pairs."""
+    across = 1 if roof.ridge_direction == "x" else 0
+    dropped, findings = set(), []
+    for gable in gables:
+        low = abs(gable.end - positions[0]) < abs(gable.end - positions[-1])
+        index = 0 if low else len(positions) - 1
+        runs = rafter_runs(roof, [positions[index]], cuts)
+        if gable.flush and all(gable.carries(r.foot[across], r.head[across]) for r in runs):
+            dropped.add(index)
+            continue
+        positions[index] = gable.hi + half_width_m if low else gable.lo - half_width_m
+        beside = positions[1 if low else -2]
+        if abs(beside - positions[index]) < 2 * half_width_m or (beside > positions[index]) != low:
+            findings.append(Finding(
+                severity=Severity.ERROR, check_id="integrity.roof_end_line", result=Result.FAIL,
+                message=f"roof {roof.tag}: its end I-joist has no place to stand at gable "
+                        f"{', '.join(gable.walls)}. The studs and raked plates run up to the "
+                        "deck there, so the joist goes against their inner face, and the joist "
+                        f"line at {beside / M_PER_IN:.1f}\" is already there. Widen the roof's "
+                        "joist spacing, or set the rake and eave overhangs to 0 so the wall "
+                        "carries the edge", element_tags=(roof.tag, *gable.walls)))
+    return frozenset(dropped), findings
 
 
 def gable_edges(model: ResolvedModel, roof: ResolvedRoof) -> tuple[GableEdge, ...]:
-    """The rake ends of an I-joist roof whose gable wall carries the deck edge."""
+    """The rake ends of an I-joist roof whose gable's raked plates reach the deck."""
     across = 1 if roof.ridge_direction == "x" else 0
     edges: list[GableEdge] = []
-    for end, walls in _rake_gables(model, roof):
+    for end, walls, flush in _rake_gables(model, roof):
         runs = [tuple(sorted((m.p0[across], m.p1[across]))) for wall in walls
                 for m in wall.members if m.category == "raked_plate" and _on_deck(roof, m)]
         bands = [_band(wall, 1 - across) for wall in walls]
         if runs:
             edges.append(GableEdge(end, min(b[0] for b in bands), max(b[1] for b in bands),
-                                   _joined(runs), tuple(wall.tag for wall in walls)))
+                                   _joined(runs), tuple(wall.tag for wall in walls), flush))
     return tuple(edges)
 
 
@@ -73,7 +97,7 @@ def lap_rake_toes(model: ResolvedModel) -> None:
     for roof in model.roofs:
         across = 1 if roof.ridge_direction == "x" else 0
         bearings = [b.wall for b in roof_bearing_walls(model, roof) if b.wall is not None]
-        for end, walls in _rake_gables(model, roof):
+        for end, walls, _flush in _rake_gables(model, roof):
             eaves = [b for b in bearings
                      if any(abs(p[1 - across] - end) < _TOUCH_M for p in b.axis)]
             for wall in walls:
@@ -124,7 +148,7 @@ def _lapped(wall: ResolvedWall, members, eave: ResolvedWall, across: int):
 
 
 def _rake_gables(model: ResolvedModel, roof: ResolvedRoof) -> list:
-    """(bearing end, framed gable walls on it) at each flush rake of an I-joist roof."""
+    """(bearing end, framed gable walls on it, is the rake flush) at an I-joist roof's ends."""
     from typehaus.resolve.framing.solver import frames_as_members, structure_layer
 
     spec, element = roof_structure_framing(model, roof), model.plan.by_tag(roof.tag)
@@ -137,8 +161,6 @@ def _rake_gables(model: ResolvedModel, roof: ResolvedRoof) -> list:
     out = []
     for name, pick in zip(("west", "east") if along == 0 else ("south", "north"), (min, max),
                           strict=True):
-        if edge_overhang_m(element, name) > _FLUSH_RAKE_TOLERANCE_M:
-            continue
         end = pick(p[along] for p in bearing)
         walls = [w for w in model.walls
                  if all(abs(p[along] - end) < _TOUCH_M for p in w.axis)
@@ -147,7 +169,7 @@ def _rake_gables(model: ResolvedModel, roof: ResolvedRoof) -> list:
                  and abs(w.top_z1_m - roof_height_at(roof, w.axis[1])) < _ON_DECK_M
                  and frames_as_members(structure_layer(model.plan, w.assembly))]
         if walls:
-            out.append((end, walls))
+            out.append((end, walls, edge_overhang_m(element, name) <= _FLUSH_RAKE_TOLERANCE_M))
     return out
 
 
@@ -170,6 +192,21 @@ def bay_faces(rafters, ridge_ax: int, gables) -> list[tuple[float, float]]:
         half = cross_section(rafter.profile).width_m / 2.0
         faces.append((rafter.p0[ridge_ax] - half, rafter.p0[ridge_ax] + half))
     return sorted(faces)
+
+
+def edge_strips_m(model: ResolvedModel, roof: ResolvedRoof) -> dict[str, float]:
+    """Gable wall -> the width of deck it carries: half the end bay, and all past it."""
+    along = 0 if roof.ridge_direction == "x" else 1
+    edge = [p[along] for p in roof.footprint]
+    rafters = [m for m in roof.members if m.category == "rafter"]
+    out: dict[str, float] = {}
+    for gable in gable_edges(model, roof) if rafters else ():
+        faces = bay_faces(rafters, along, ())
+        width = ((gable.hi + faces[0][0]) / 2 - min(edge)
+                 if abs(gable.end - faces[0][0]) < abs(gable.end - faces[-1][1])
+                 else max(edge) - (gable.lo + faces[-1][1]) / 2)
+        out.update(dict.fromkeys(gable.walls, width))
+    return out
 
 
 def edge_overhang_m(element: Roof, edge: str) -> float:

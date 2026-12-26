@@ -46,7 +46,7 @@ from typehaus.resolve.framing.roof_gable import (
     roof_framing_stock,
     truss_member,
 )
-from typehaus.resolve.framing.roof_gable_edge import edge_overhang_m, gable_edges, on_gable
+from typehaus.resolve.framing.roof_gable_edge import edge_overhang_m, gable_edges, set_end_lines
 from typehaus.resolve.framing.roof_lines import EXTRA_RAFTER_KEY, extra_rafter_lines
 from typehaus.resolve.framing.roof_opening import frame_roof_openings
 from typehaus.resolve.framing.roof_rakes import rafter_rakes
@@ -189,25 +189,26 @@ def _roof_rafters(model: ResolvedModel, roof: ResolvedRoof, gables
     # Stations repeat along the ridge over the *bearing walls'* extent, not the footprint,
     # whose rake edges lap the cladding: no rafter is centred out on the rake.
     along_low, along_high = _bearing_along_extent(model, roof)
-    # Rafters repeat along the ridge and span perpendicular to it.
     count = int(round((along_high - along_low) / spacing))
     positions = [min(along_high, along_low + index * spacing) for index in range(count + 1)]
     if positions[-1] < along_high - 1e-9:
         positions.append(along_high)
-    # End rafters sit fully inside the bearing extent: inset by half the member's width.
+    # End rafters sit fully inside the bearing extent, and clear of an I-joist roof's gable.
     half_width = cross_section(profile).width_m / 2.0
     if len(positions) >= 2 and along_high - along_low > 2.0 * half_width:
         positions[0] = along_low + half_width
         positions[-1] = along_high - half_width
-    regular = runs_per_station(roof) * len(positions)
+    cuts, each = _eave_plumb_cuts(model, roof), runs_per_station(roof)
+    dropped, clashes = set_end_lines(gables, roof, positions, half_width, cuts)
+    regular = each * len(positions)
     extra, findings = extra_rafter_lines(_roof_element(model, roof), positions)
     positions = positions + extra  # last, so every regular line keeps its child key
     members: list[FramedMember] = []
     # The IR's vertical extent is the TRUE plumb depth, so every solid has the joist's real
     # perpendicular depth and the birdsmouth notch is real (decision #109).
     plumb = depth * roof_slope_factor(roof)
-    for index, run in enumerate(rafter_runs(roof, positions, _eave_plumb_cuts(model, roof))):
-        if index < regular and on_gable(gables, roof, run.foot, run.head, half_width):
+    for index, run in enumerate(rafter_runs(roof, positions, cuts)):
+        if index // each in dropped:
             continue
         length = math.hypot(run.head[0] - run.foot[0], run.head[1] - run.foot[1],
                             run.head_z_m - run.foot_z_m)
@@ -217,7 +218,7 @@ def _roof_rafters(model: ResolvedModel, roof: ResolvedRoof, gables
             run.foot_z_m - plumb, run.foot_z_m, length,
             z0_end_m=run.head_z_m - plumb, z1_end_m=run.head_z_m,
         ))
-    return tuple(members), findings
+    return tuple(members), findings + clashes
 
 
 def _eave_plumb_cuts(model: ResolvedModel, roof: ResolvedRoof) -> tuple[float | None, float | None]:
@@ -253,11 +254,7 @@ def _eave_plumb_cuts(model: ResolvedModel, roof: ResolvedRoof) -> tuple[float | 
 
 
 def _bearing_along_extent(model: ResolvedModel, roof: ResolvedRoof) -> tuple[float, float]:
-    """The bearing walls' extent along the ridge axis (footprint extremes fallback).
-
-    The same technique ``_frame_trusses`` uses: rafter stations come from the walls that
-    carry them, not from a footprint that laps the cladding at the rakes.
-    """
+    """The bearing walls' extent along the ridge axis (footprint extremes fallback)."""
     xs = [point[0] for point in roof.footprint]
     ys = [point[1] for point in roof.footprint]
     fallback = ((min(xs), max(xs)) if roof.ridge_direction == "x" else (min(ys), max(ys)))

@@ -155,6 +155,7 @@ def test_a_nonbearing_wall_carrying_a_stair_fails(catlin_plan, catlin_model_ro):
 def test_a_loaded_wall_with_no_stated_role_is_unknown(catlin_plan, catlin_model_ro):
     """W-M-N2 hosts no header, so only what bears on it asks for a role."""
     plan = _Unauthored(catlin_plan, StructuralRole.UNKNOWN)
-    [found] = wall_role_load(SimpleNamespace(plan=plan, model=catlin_model_ro))
-    assert (found.result, found.element_tags) == (Result.UNKNOWN, ("W-M-N2",))
+    [found] = [f for f in wall_role_load(SimpleNamespace(plan=plan, model=catlin_model_ro))
+               if f.result is Result.UNKNOWN]
+    assert found.element_tags == ("W-M-N2",)
     assert "ST-M2S" in found.message
