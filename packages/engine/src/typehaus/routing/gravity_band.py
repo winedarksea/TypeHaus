@@ -16,6 +16,7 @@ prism covering the whole band stays a plan obstacle: no start passes it.
 
 from __future__ import annotations
 
+from bisect import bisect_left, bisect_right
 from collections.abc import Callable
 from typing import TYPE_CHECKING, Any
 
@@ -172,6 +173,9 @@ def band_obstacles(space: RoutingSpace, graph: Graph,
     spacing = spacing_obstacles(space, graph, laid)
     prisms = list(space.banded)
     tree = STRtree([p.footprint for p in prisms]) if prisms else None
+    bounds = [p.footprint.bounds for p in prisms]
+    world = (*(min((b[k] for b in bounds), default=0.0) - 1.0 for k in (0, 1)),
+             *(max((b[k] for b in bounds), default=0.0) + 1.0 for k in (2, 3)))
     solid = len(prisms)
     # What a pardon never covers (``HardPrism.core``), kept behind the prisms the tree reads.
     cores = {i: solid + n for n, i in enumerate(
@@ -191,29 +195,41 @@ def band_obstacles(space: RoutingSpace, graph: Graph,
         ties_on.setdefault((False, round(node.x / _ERODE_M)), []).append((node.y, tags))
     origin = graph.nodes[start] if start is not None else None
     leaving = excused.get(start, frozenset()) if start is not None else frozenset()
-    # Every edge on one lattice line meets a prism in the same spans: clip the line once.
-    spans: dict[tuple[int, bool, int], list[tuple[float, float]]] = {}
+    # Every edge on one lattice line meets the same prisms in the same spans: clip it once.
+    lines: dict[tuple[bool, int], list[tuple]] = {}
 
     def shape(index: int):
         if index not in eroded:
             eroded[index] = prisms[index].footprint.buffer(-_ERODE_M)
         return eroded[index]
 
-    def line_spans(index: int, along_x: bool, across: float) -> list[tuple[float, float]]:
-        key = (index, along_x, round(across / _ERODE_M))
-        if key not in spans:
-            x0, y0, x1, y1 = prisms[index].footprint.bounds
-            ends = ([(x0 - 1.0, across), (x1 + 1.0, across)] if along_x
-                    else [(across, y0 - 1.0), (across, y1 + 1.0)])
-            spans[key] = _spans(LineString(ends).intersection(shape(index)), along_x)
-        return spans[key]
+    def line_spans(along_x: bool, across: float) -> list[tuple]:
+        """``(from, to, z0, z1, tag, is a run, widest an approach, is a core)`` on one line."""
+        key = (along_x, round(across / _ERODE_M))
+        if key not in lines:
+            out = lines[key] = []
+            x0, y0, x1, y1 = world
+            whole = LineString([(x0, across), (x1, across)] if along_x
+                               else [(across, y0), (across, y1)])
+            for index in sorted(int(i) for i in tree.query(whole)):
+                prism = prisms[index]
+                if prism.applies is not None and ("x" if along_x else "y") not in prism.applies:
+                    continue
+                x0, y0, x1, y1 = prism.footprint.bounds
+                # A cored prism is never an approach.
+                width = -1.0 if index in cores else min(x1 - x0, y1 - y0) + _ERODE_M
+                for i in (index, *([cores[index]] if index in cores else ())):
+                    out.extend((s0, s1, prisms[i].z0_m, prisms[i].z1_m, prism.tag,
+                                prism.kind == "run", width, i >= solid) for s0, s1 in
+                               _spans(whole.intersection(shape(i)), along_x))
+        return lines[key]
 
     def obstacles(a: int, b: int) -> list[Obstacle]:
         key = (a, b) if a < b else (b, a)
         cached = cache.get(key)
         if cached is None:
             found: list[Obstacle] = []
-            approach: list[tuple[int, tuple[float, ...]]] = []
+            approach: list[tuple[int, tuple[float, ...], tuple[float, ...]]] = []
             along_x = False
             if tree is not None:
                 first, second = graph.nodes[key[0]], graph.nodes[key[1]]
@@ -223,47 +239,42 @@ def band_obstacles(space: RoutingSpace, graph: Graph,
                 # nodes rides inside the very thing they stand in, so it excuses nothing.
                 skip = (ex0 | ex1) if riser else (ex0 ^ ex1)
                 along_x = abs(first.x - second.x) > abs(first.y - second.y)
-                axis = "z" if riser else "x" if along_x else "y"
-                line = (Point(first.plan) if riser
-                        else LineString([first.plan, second.plan]))
-                lo_end, hi_end, across = ((first.x, second.x, first.y) if along_x
-                                          else (first.y, second.y, first.x))
-                for index in tree.query(line):
-                    prism = prisms[int(index)]
-                    if prism.applies is not None and axis not in prism.applies:
-                        continue
-                    if prism.tag in skip:
-                        if int(index) not in cores:
-                            continue
-                        index = cores[int(index)]
+                if riser:
+                    probe = Point(first.plan)
+                    for index in map(int, tree.query(probe)):
                         prism = prisms[index]
-                    if riser:
-                        if shape(int(index)).intersects(line):
+                        if prism.applies is not None and "z" not in prism.applies:
+                            continue
+                        if prism.tag in skip:
+                            if index not in cores:
+                                continue
+                            index = cores[index]
+                            prism = prisms[index]
+                        if shape(index).intersects(probe):
                             found.append((0.0, 1.0, prism.z0_m, prism.z1_m, prism.tag))
-                        continue
-                    run = hi_end - lo_end
-                    x0, y0, x1, y1 = prism.footprint.bounds
-                    width = min(x1 - x0, y1 - y0) + _ERODE_M
-                    for s0, s1 in line_spans(int(index), along_x, across):
-                        start = max(min(lo_end, hi_end), s0)
-                        end = min(max(lo_end, hi_end), s1)
-                        if end > start:
-                            t0, t1 = sorted(((start - lo_end) / run, (end - lo_end) / run))
-                            found.append((t0, t1, prism.z0_m, prism.z1_m, prism.tag))
-                            if s1 - s0 > width or index in cores or index >= solid:
-                                continue  # riding along is never an approach; a core has none
-                            at = tuple(c for c, tags in ties_on.get(
-                                (along_x, round(across / _ERODE_M)), ())
-                                if prism.kind == "run" and prism.tag in tags
-                                and s0 <= c <= s1)
-                            away: tuple[float, ...] = ()
-                            if prism.tag in leaving and origin is not None:
-                                c, off = ((origin.x, origin.y) if along_x
-                                          else (origin.y, origin.x))
-                                if abs(off - across) < _ERODE_M and s0 <= c <= s1:
-                                    away = (c,)
-                            if at or away:
-                                approach.append((len(found) - 1, at, away))
+                else:
+                    begin, end, across = ((first.x, second.x, first.y) if along_x
+                                          else (first.y, second.y, first.x))
+                    low, high, run = min(begin, end), max(begin, end), end - begin
+                    for s0, s1, z0, z1, tag, is_run, width, core in line_spans(along_x, across):
+                        lo, hi = max(low, s0), min(high, s1)
+                        if hi <= lo or (tag in skip) != core:
+                            continue
+                        t0, t1 = sorted(((lo - begin) / run, (hi - begin) / run))
+                        found.append((t0, t1, z0, z1, tag))
+                        if s1 - s0 > width:
+                            continue  # riding along a prism is never an approach
+                        at = tuple(c for c, tags in ties_on.get(
+                            (along_x, round(across / _ERODE_M)), ())
+                            if tag in tags and s0 <= c <= s1) if is_run else ()
+                        away: tuple[float, ...] = ()
+                        if tag in leaving and origin is not None:
+                            c, off = ((origin.x, origin.y) if along_x
+                                      else (origin.y, origin.x))
+                            if abs(off - across) < _ERODE_M and s0 <= c <= s1:
+                                away = (c,)
+                        if at or away:
+                            approach.append((len(found) - 1, at, away))
             cached = cache[key] = (found, approach, along_x)
         found, approach, along_x = cached
         if approach:  # into a tie, or out of the start; never the other way
@@ -363,31 +374,45 @@ def member_constraints(model, graph: Graph,
     the developed length at it differs by half the edge. Getting that backwards would test
     the invert at the wrong station.
     """
-    from typehaus.resolve.mep_crossings import leg_crossings, member_window
+    from typehaus.resolve.mep_crossings import is_member_line, member_window
 
-    floors = [(floor, member_window(floor)) for floor in model.floors]
-    floors = [(floor, window) for floor, window in floors
-              if window is not None
-              and (band is None
-                   or (window.z0_m <= band[1] and window.z1_m >= band[0]))]
+    floors = []
+    for floor in model.floors:
+        window = member_window(floor)
+        if window is None or (band is not None and not (
+                window.z0_m <= band[1] and window.z1_m >= band[0])):
+            continue
+        # ``leg_crossings``, its member lines sorted once: a member running with the floor,
+        # met inside its own extent, probed at the window's middle. That also asks whether
+        # the run is INSIDE the floor rather than over or under it, and its real z is
+        # exactly what is not yet known: "would a run in this floor meet this member".
+        middle, across = (window.z0_m + window.z1_m) / 2.0, 1 if floor.direction == "x" else 0
+        lines = sorted(
+            (m.p0[across], min(m.p0[1 - across], m.p1[1 - across]) - 1e-6,
+             max(m.p0[1 - across], m.p1[1 - across]) + 1e-6)
+            for m in floor.members
+            if m.z0_m is not None and abs(m.p1[across] - m.p0[across]) <= 1e-6
+            and is_member_line(m)
+            and m.z0_m <= middle <= (getattr(m, "z1_m", None) or floor.deck_z0_m))
+        floors.append((across, [line[0] for line in lines], lines, window))
     cache: dict[tuple[int, int], list[Window]] = {}
 
     def constraints(a: int, b: int) -> list[Window]:
         key = (a, b) if a < b else (b, a)
         found = cache.get(key)
         if found is None:
-            first, second = graph.nodes[key[0]], graph.nodes[key[1]]
+            p, q = graph.nodes[key[0]].plan, graph.nodes[key[1]].plan
             found = []
-            for floor, window in floors:
-                # The z handed to `leg_crossings` is the window's own middle: the function
-                # also tests that the run is INSIDE the floor's depth rather than passing
-                # over or under it, and at search time the run's real z is exactly what is
-                # not yet known. The middle is the honest probe — it asks "would a run in
-                # this floor meet this member", which is the question.
-                middle = (window.z0_m + window.z1_m) / 2.0
-                for crossing in leg_crossings(floor, (first.x, first.y),
-                                              (second.x, second.y), middle, middle):
-                    found.append((crossing.t, window.z0_m, window.z1_m))
+            for across, stations, lines, window in floors:
+                begin, end = p[across], q[across]
+                if abs(end - begin) < 1e-9:
+                    continue
+                for i in range(bisect_right(stations, min(begin, end)),
+                               bisect_left(stations, max(begin, end))):
+                    t = (stations[i] - begin) / (end - begin)
+                    along = p[1 - across] + t * (q[1 - across] - p[1 - across])
+                    if lines[i][1] <= along <= lines[i][2]:
+                        found.append((t, window.z0_m, window.z1_m))
             cache[key] = found
         if a < b:
             return found

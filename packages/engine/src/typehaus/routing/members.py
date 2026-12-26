@@ -220,8 +220,7 @@ class Penetrations:
         from typehaus.routing.obstacles import HardPrism
 
         r = self.radius_m
-        out = []
-        seen: set[int] = set()
+        out, seen = [], set()
         for walls in self.walls.values():
             for wall in walls:
                 if id(wall) in seen or not wall.studs:
@@ -232,11 +231,14 @@ class Penetrations:
                 legal = half - r - _EDGE_M
                 spans = ([(centre - half - r, centre - legal), (centre + legal, centre + half + r)]
                          if legal > 0 else [(centre - half - r, centre + half + r)])
-                for lo, hi in spans:
-                    out.append(HardPrism(tag=wall.tag, kind="member",
-                                         footprint=_strip(wall, lo, hi, box),
-                                         z0_m=wall.z0, z1_m=wall.z1,
-                                         applies=frozenset({wall.axis, "z"})))
+                # Past the top plate a bearing wall is skin: lines to turn on, no stud in the way.
+                top = min(wall.z1, max([s[3] for s in wall.studs] + [p[1] for p in wall.plates]
+                                       + [wall.over]))
+                for strip in (_strip(wall, lo, hi, box) for lo, hi in spans):
+                    for z0, z1, on in ((wall.z0, top, {wall.axis, "z"}), (top, wall.z1, ())):
+                        if z1 > z0 + 1e-6:
+                            out.append(HardPrism(wall.tag, "member", strip, z0, z1,
+                                                 applies=frozenset(on)))
                 for z0, z1, _profile, _width in wall.plates:
                     # A riser cuts a plate (priced); a level lane through one severs it.
                     out.append(HardPrism(tag=wall.tag, kind="member",

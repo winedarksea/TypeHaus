@@ -9,7 +9,7 @@
 [[target]]
 name = "tree:basement"
 mode = "tree"
-tag = "PR-B-BATH-DRAIN"
+tag = "PR-B-SAUNA-DRAIN"
 
 [[target]]
 name = "tree:main"
