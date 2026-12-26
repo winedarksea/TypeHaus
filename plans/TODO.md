@@ -270,7 +270,6 @@ Next steps for the routing tools (the first two need the owner's word, the rest 
 - Over ST-M2S's landing post the partition rim, the LVL and one joist overlap in the model.
 - **LED drivers (13 HLG-100H, and TRADFRI):** find a UL listing that says Listed Class 2, or swap them; until then `electrical.limited_energy_source` stays UNKNOWN.
 - The takeoff files the attic air handler under plumbing, not mechanical.
-- **Six attic gable walls carry 88 plf of roof edge** and are authored nonbearing; IRC R202 calls any wall with a vertical load load-bearing. Their window headers pass the bearing table. Marking them BEARING gives six R502.4 FAILs (joists doubled under a parallel bearing wall, though each stands over the wall below), because the walls under them are nonbearing too, and marking those adds 23 UNKNOWNs. M
 - About 220 sf of gypsum is billed through the joist band at storey lines (`notes/partition_top_deflection.md` §4).
 - The theater ceiling's first reflection (y about 29'-4", bare gypsum) is untreated.
 - For the sealing engineer: how `column_support` takes the bearing block. The other reading puts the dowels near 0.93, over the accepted 0.92 (`notes/engineering_review_2026-11-22.md`).
