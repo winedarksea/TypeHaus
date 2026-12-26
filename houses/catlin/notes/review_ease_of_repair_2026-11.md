@@ -62,7 +62,7 @@ The fix uses no new SKU family:
   R10000-UNBX, for every shower. It is the same body and accepts the same T17T and T14459 trims.
   The stops are reached through the trim opening. Verify trim compatibility at order.
 - For the 4794 filler, add a pair of 1/2" PEX quarter-turn stops inside the tub-deck foot bay,
-  reached through FURN-M-BATH2-TUBDK-AP.
+  reached through FURN-M-BATH2-TUBDK-AP (in the closet wall since 2026-12-26).
 
 What it addresses: a cartridge change, a T17T thermostatic rebuild (every 5 to 10 years on hard
 water), or a dripping spout currently drains the whole house. Cost: about $15 a valve.

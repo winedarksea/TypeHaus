@@ -285,7 +285,7 @@ PLANT_INT_2X4_HUMID = Assembly(
 # ** THE MINERAL WOOL IN THIS CAVITY IS NOT INTERCHANGEABLE WITH FIBERGLASS. ** It is the
 # one cavity in the house whose insulation choice is a MOISTURE decision rather than a
 # thermal one: it sits under the rim of an 81-gallon bath, permanently inside a sealed box
-# that can only be reached through two apron panels, in the wettest room in the house. Mineral
+# that can only be reached through two panels in the walls behind it, in the wettest room in the house. Mineral
 # wool is hydrophobic, non-capillary and dimensionally stable when it does get wet;
 # fiberglass in this box would slump into the bottom of the bay and stay damp. If the
 # reinsulation pass ever sweeps `mineral-wool` -> `fiberglass` across the house, THIS
@@ -316,8 +316,8 @@ PLANT_INT_2X4_HUMID = Assembly(
 # `TubEnclosureSpec.batt_thickness`.
 #
 # 24" o.c. under ONE top plate since 2026-10-22 (IRC R602.5, interior nonbearing 2x3): the
-# 21 3/4" x 16 1/4" bays are what give the K-1130-W1's 20" x 15" heater-end access panel a
-# clear opening with no stud cut and no header.
+# rim carries nothing and the apron has no openings (service is from behind, 2026-12-26).
+
 # RM-S-SUITEBATH's tub valve end (2026-12-26): board on the tub side only; the alcove shelf's
 # plywood side screws to the bare studs. 24 in. o.c. leaves the valve bay clear.
 INT_2X4_TUB_END_HALF = Assembly(

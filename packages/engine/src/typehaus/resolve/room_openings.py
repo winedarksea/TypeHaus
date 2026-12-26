@@ -114,6 +114,23 @@ def room_passages(model: Any, room) -> list:
     return _openings_on_boundary(model, room, doors=False, exterior_only=False, passages=True)
 
 
+def closed_by_access_panel(model: Any, opening: Any) -> bool:
+    """A bare hole with an access panel (``FurnitureType.access_opening``) set in it: reached
+    through, but shut, so it joins no rooms."""
+    from shapely.geometry import Point, Polygon
+
+    wall = model.wall(opening.host_wall)
+    point = opening_center(wall, opening) if wall is not None else None
+    if point is None:
+        return False
+    z = wall.base_ref_z_m + opening.sill_m + opening.height_m / 2
+    panels = {t.tag for t in model.plan.library.furniture_types if t.access_opening}
+    return any(obj.type_ref in panels and obj.attachment_wall == wall.tag
+               and obj.body_z0_m is not None and obj.body_z0_m <= z <= obj.body_z1_m
+               and Polygon(obj.footprint).distance(Point(*point)) <= wall.thickness_m
+               for obj in model.canvas_objects)
+
+
 def _openings_on_boundary(model: Any, room, *, doors: bool, exterior_only: bool,
                           passages: bool = False) -> list:
     """The openings of one kind whose centre falls in this room's boundary band."""

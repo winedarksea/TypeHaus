@@ -1,0 +1,8 @@
+# The tub's access panel in the hall. Format: docs/prices-toml-format.md.
+[sheet]
+kind = "guess"
+date = 2026-12-26
+place = "US"
+
+[placeables]
+"FT-ACCESS-PANEL-2015" = { material = { low = 45, high = 120 }, labour = { low = 45, high = 110 }, note = "Standard metal access panel, 20 x 15 in. clear, between the 14 x 14 and 14 x 29 in. sizes." }

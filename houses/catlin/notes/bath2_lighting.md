@@ -30,7 +30,7 @@ coloured or tunable type records its white channel or warm end in `cct_k` and it
 
 | layer | control | fixtures | CCT | CRI |
 |---|---|---|---|---|
-| **day** | `ED-M-BATH2-SW-DAY`, plain toggle, no dimmer | B1 x3: CAN1 (2'-6", 15'-4"), CAN2 over the tub (6'-6 1/2", 19'-4"), CAN-SH inside the glass (5'-3", 15'-4"); P3 Karlie 54623CM over the mirror head | 5000 K (P3 may be up to 6000 K) | 90 (cans), **>= 95 with R9 published** (P3) |
+| **day** | `ED-M-BATH2-SW-DAY`, plain toggle, no dimmer | B1 x3: CAN1 (2'-10", 15'-0 1/2"), CAN2 over the tub (6'-6 1/2", 19'-4"), CAN-SH inside the glass (5'-3", 15'-4"); P3 Karlie 54623CM over the mirror head | 5000 K (P3 may be up to 6000 K) | 90 (cans), **>= 95 with R9 published** (P3) |
 | **evening** | `ED-M-BATH2-SW-EVE`, plain toggle | B2 CAN-SH-EVE (6'-0", 15'-4"); E3 tub cove off `ED-M-BATH2-PSU` | 2700 K | 90 |
 | **night** | none: dusk sensor | `ED-M-BATH2-RC1`'s guide light (GFNL2-W, about 1 W) | - | - |
 
@@ -47,9 +47,9 @@ The separate 5000 K Karlie remains the daytime task light.
 |---|---|---|
 | every can | y = 15'-4" bay (176"-192") or the tub at 19'-4" | CAN1 sat on the y=192" truss chord at 16'-0"; the bay centre clears both chords |
 | shower cans | CAN-SH 5'-3", CAN-SH-EVE 6'-0", both at y 15'-4" | inside the glass, clear of the truss chords; dryer nozzle removed 2026-11-02 |
-| P4 halo mirror | `W-M-W3`, 42" x 36", 3'-6" to 6'-6", centred on the vanity and its bowl at y=15'-3 3/4" | moved 1 3/8" with the 51" cabinets, 2026-12-26 |
+| P4 halo mirror | `W-M-W3`, 42" x 36", 3'-6" to 6'-6", centred on the vanity and its bowl at y=15'-8 1/4" | moved 4 1/2" with the 60" cabinets, 2026-12-26 |
 | P3 Karlie task light | 80" body bottom, 87 1/2" top, 2" over mirror head | same uid, 54623CM + three 80795-SU bulbs |
-| `ED-M-BATH2-RC1` | moved 85" -> 74" along `W-M-W3`, now y=16'-2", 44" | the mirror's glass would have buried it (the BATH1 lesson) |
+| `ED-M-BATH2-RC1` | on `W-M-W3` at y=17'-8", 44", bracketed off the stud (2026-12-26) | the mirror's glass would bury it (the BATH1 lesson) |
 | mirror backing | `BK-M-W3-MID` (44") and `-HIGH` (72"), plan/backing_wet.py | whole bays; a free end FAILs `advisory.wall_backing_bearing` |
 | E3 run | the ceiling over the tub, 2" off `W-M-BA2E` (66") | 5.5 ft x 3 W/ft = 16.5 W on the 60 W OMNIDRIVE X, which has no minimum load |
 | `ED-M-BATH2-PSU` | ceiling at (2'-6", 16'-8"), in the 192"-208" bay | outside the shower zone, off the extract trunk |

@@ -20,7 +20,7 @@ bowls, two drains and two lavatory loads. The attic's separate Corian top is 24 
 |---|---|---|---|---|---|---|
 | `FX-B-BATH-LAV` | IKEA HAVBÄCK 36 matte beige + ORRSJÖN 37 | 37 × 21.75 | 36 | Indy KBF-1401SFS, stainless | RÄNNILEN 1-bowl | `BK-B-CW2-VANITY-*` |
 | `FX-M-BATH1-LAV` | Duravit 07054500002 | 17.75 × 13.375 | 34 | B21010001U10, chrome | 707BN-1 | `BK-M-HS1-BASIN` |
-| `FX-M-BATH2-SINK` | IKEA SEKTION 36x15x30 wall, 2 AXSTAD matte white doors + solid-surface undermount lavatory, 16 3/8 x 13 x 5 | 51 × 18 | 36 | Genta LX 6702, chrome | 707BN-1 | `BK-M-W3-VANITY-*` |
+| `FX-M-BATH2-SINK` | IKEA SEKTION 15 + 30 + 15 x15x30 AXSTAD (since 2026-12-26) + solid-surface undermount lavatory, 16 3/8 x 13 x 5 | 60 × 18 | 36 | Genta LX 6702, chrome | 707BN-1 | `BK-M-W3-VANITY-*` |
 | `FX-S-BATH1-LAV` | IKEA HAVBÄCK 36 matte beige + ORRSJÖN 37 | 37 × 21.75 | 36 | Genta LX 6702, chrome | RÄNNILEN 1-bowl | `BK-S-BA-E1B-VANITY-*` |
 | `FX-S-SUITEBATH-LAV` | IKEA SEKTION 15 + 30 + 15 x15x30 AXSTAD (since 2026-12-26) + solid-surface undermount lavatory, 16 3/8 x 13 x 5 | 60 × 18 | 36 | Genta LX 6702, chrome | 707BN-1 | `BK-S-C2C-*` |
 | `FX-S-VANITY-LAV1` | IKEA SEKTION 30x15x30 AXSTAD + solid-surface undermount lavatory, 16 3/8 x 13 x 5 | 30 × 18 | 36 | Genta LX 6702, chrome | 707BN-1 | `BK-S-BD-N-VANITY-*` |
@@ -76,7 +76,7 @@ from those meshes.
 |---|---|---|---|---|
 | `FX-B-BATH-LAV` | (144.000, 218.250; 20.000) | (147.000, 218.250; 24.000) | (141.000, 218.250; 24.000) | EXACT setout |
 | `FX-M-BATH1-LAV` | (53.500, 268.000; 20.000) | (50.500, 271.385; 24.000) | (60.000, 271.385; 24.000) | EXACT setout |
-| `FX-M-BATH2-SINK` | (6.510, 183.750; 20.000) | (6.510, 180.750; 24.000) | (6.510, 186.750; 24.000) | EXACT setout |
+| `FX-M-BATH2-SINK` | (6.510, 188.250; 20.000) | (6.510, 185.250; 24.000) | (6.510, 191.250; 24.000) | EXACT setout |
 | `FX-S-BATH1-LAV` | (116.745, 374.500; 20.000) | (116.745, 377.500; 24.000) | (116.745, 371.500; 24.000) | EXACT setout |
 | `FX-S-SUITEBATH-LAV` | (212.750, 234.500; 20.000) | (212.750, 237.500; 24.000) | (212.750, 231.500; 24.000) | EXACT setout |
 | `FX-S-VANITY-LAV1` | (22.375, 316.245; 20.000) | (19.375, 316.245; 24.000) | (25.375, 316.245; 24.000) | EXACT setout |

@@ -10,12 +10,17 @@ from typehaus.findings import Finding, Result, Severity
 from typehaus.model.placeable_symbols import place_local
 from typehaus.model.placeable_symbols.registry import BathShell, symbol_row
 from typehaus.model.symbol_lookup import model_symbol_for
+from typehaus.quantities import inch
 from typehaus.resolve.geometry import wall_frame
 from typehaus.resolve.geometry_members import member_box
 from typehaus.resolve.model import ResolvedSolid
 from typehaus.resolve.overlay import polygons, union_all
 
 GEOMETRY_TOLERANCE_M = 1e-7
+#: How far off a room wall a deck may stop and still be served through it.
+DECK_WALL_GAP_M = inch(0.5).meters
+#: How far such a panel's end may stand behind the side wall's board in the corner.
+PANEL_END_LAP_M = inch(1).meters
 ENCLOSURE_CATEGORIES = frozenset({"tub_batt", "tub_insulation_return", "tub_mortar_bed"})
 
 
@@ -131,6 +136,22 @@ def _wall_batts(model, fixture, wall, panels, spec, enclosure_walls):
                   footprint, bottom, top, spec.insulation_material_ref, True)
 
 
+def _house_wall_reach(ref, wall, local, stations, deck, tub):
+    """Depths a panel in a room wall must keep clear: that wall to the tub's centre.
+
+    The deck dies into the wall, so the panel can open from the room behind it.
+    """
+    depths = [local(point)[1] for layer in wall.depth_layers() for point in layer.polygon]
+    outline = [local(point) for point in deck.outline]
+    along, across = [p[0] for p in outline], [p[1] for p in outline]
+    gap = max(min(across)-max(depths), min(depths)-max(across))
+    if (gap > DECK_WALL_GAP_M or min(stations) < min(along)-PANEL_END_LAP_M
+            or max(stations) > max(along)+PANEL_END_LAP_M):
+        raise ValueError(f"Access panel {ref} does not open into the tub enclosure")
+    near = min(across) if min(across) > min(depths) else max(across)
+    return near, local(tub.position)[1]
+
+
 def _fit_enclosure(model, fixture, spec):
     canvas = {item.tag: item for item in model.canvas_objects}
     tub = canvas[fixture.tag]
@@ -182,13 +203,14 @@ def _fit_enclosure(model, fixture, spec):
     for ref, panel in zip(spec.access_panel_refs, panels, strict=True):
         location = getattr(model.plan.by_tag(ref), "location", None)
         attachment = getattr(location, "attachment", None)
-        panel_wall = next((wall for wall in walls
-                           if getattr(attachment, "wall_ref", None) == wall.tag), None)
+        panel_wall = model.wall(getattr(attachment, "wall_ref", None) or "")
         if panel_wall is None:
-            raise ValueError(f"Access panel {ref} must be attached to an enclosure knee wall")
+            raise ValueError(f"Access panel {ref} must be attached to a wall")
         local, world, _run = _frame(panel_wall)
         stations = [local(point)[0] for point in panel.footprint]
         offsets = [local(point)[1] for point in deck.outline]
+        if panel_wall not in walls:
+            offsets = _house_wall_reach(ref, panel_wall, local, stations, deck, tub)
         corridors.append(Polygon([world(s, d) for s, d in (
             (min(stations)-margin, min(offsets)), (max(stations)+margin, min(offsets)),
             (max(stations)+margin, max(offsets)), (min(stations)-margin, max(offsets)))]))

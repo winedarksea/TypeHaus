@@ -90,11 +90,11 @@ it fits.
 **Flagged: soft close not confirmed.**
 - **Corner wall door (`SEKT-CORNER-W26-30`).** Its hinges come with frame 102.655.04, so check that they are damped.
 - **UTRUSTA wire baskets (PANTRY-S1).** A pull-out stop and no damper; accept, or add a damped runner.
-- **Vanity combinations** (bath2 36 in. and 15 in., RM-S-VANITY 30 in., suite bath 30 in. and two 15 in., attic 24 in.). Each IKEA "s" combination includes its own hinges, so check that they are UTRUSTA with a damper.
+- **Vanity combinations** (bath2 30 in. and two 15 in., RM-S-VANITY 30 in., suite bath 30 in. and two 15 in., attic 24 in.). Each IKEA "s" combination includes its own hinges, so check that they are UTRUSTA with a damper. The suite's 30 in. (694.614.71) and 15 in. (594.670.63) list UTRUSTA 805.248.82 with damper (IKEA US, read 2026-12-26).
 
 ## Known over-orders and open items
 
 - **Scribes are shop stock.** The site-cut scribes (`FT-KIT-COLD-SCRIBE-20` at 3/4 in. thick, and `FT-S-SEKTION-SCRIBE-90` at 24 7/8 in. deep) do not fit any FÖRBÄTTRA size, so they carry no IKEA product.
 - **The carousel corner** is ordered as frame 705.967.56 plus the UTRUSTA carousel and the bifold hinges. The AXSTAD bifold pair stands in for s79582533's VALLSTENA fronts. Its article number has not been read.
-- **Articles not yet read** (they show as unresolved in `haus order`): the AXSTAD 24x50 door, the AXSTAD 24x15 lift front, the AXSTAD corner pair, and bath2's 36 in. combination (894.549.45 was read off a URL and not confirmed).
+- **Articles not yet read** (they show as unresolved in `haus order`): the AXSTAD 24x50 door, the AXSTAD 24x15 lift front and the AXSTAD corner pair.
 - **Not in this list.** Hardware for the vanity doors has not been selected, so no knob is counted for them. The hall bath uses VOXTORP fronts, which have no separate hardware.

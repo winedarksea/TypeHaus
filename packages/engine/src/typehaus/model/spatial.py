@@ -325,7 +325,8 @@ class Furniture(PlaceableElement):
     position: Point2D | None = None  # None when location.attachment hosts it
     rotation: object | None = None  # Angle | None
     room: str | None = None
-    # Fastening support, not a placement transform: e.g. a holder on a vanity side.
+    # Fastening support, not a placement transform: a holder on a vanity side, or on the
+    # vanity's end panel (a Furniture fixed to a wall).
     host_fixture_ref: str | None = None
     location: Location | None = None
     mount: Mount = Mount()

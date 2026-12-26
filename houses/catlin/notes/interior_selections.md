@@ -72,13 +72,14 @@ These matter more than the product names, because each was passing every check.
    envelope actually drawn and enforced is **UPC 402.5's 24"**, against which 54" cleared by
    **0.24"**. Every real skirted one-piece toilet is 28½"–30" deep, so the first real product
    put the cabinet inside a code envelope. The vanity went to 51" here, then 48 x 18 on
-   2026-09-09. **Since 2026-10-22 it is a floating SEKTION** (`FX-VANITY-51-SEKTION`,
-   `plan/bath2_vanity_types.py`): 15"-deep wall frames 36x15x30 + 15x15x30 (51" since 2026-12-26) on the suspension
+   2026-09-09. **Since 2026-10-22 it is a floating SEKTION**, and since
+   2026-12-26 the 60" `FX-VANITY-60-SEKTION`: 15"-deep wall frames 15 + 30 + 15 on the suspension
    rail, 2 1/4" off W-M-W3 on a ledger chase, matching the bed desk's AXSTAD matte white
    fronts. On top is a Corian Glacier White top with a bonded solid-surface bowl, from the tub deck's
    lot; the Calacatta quartz and the Kohler Caxton left Bath2. GODMORGON, once the fallback,
    was not found on IKEA US 2026-12-26; HAVBÄCK (21" deep) and Swanstone one-piece tops (22", centred bowl) were rejected.
-   The suite bath took the same build at 60" the same day (`FX-VANITY-60-SEKTION`).
+   The toilet moved 12" east to stand beside it, not in front, so the counter no longer meets that 24".
+   The suite bath took the same build the same day.
 3. **Countertops were unpriced scope.** No element, no material, no `prices.toml` row — the
    entire record was one docstring line in `library/placeables/casework.py`. This is why the
    estimate total *rises* on this pass, and the rise is honest: it is scope the house always
@@ -303,8 +304,8 @@ This is the part of the pass with a deadline on it.
   own touch controls operate light and defogger. No second defogger switch leg and no
   connection through the evening wall dimmer. See `mirror_selections.md`.
 - **Keep the tub's plumbing and Bask components serviceable.** The K-1130-W1 sheet calls
-  for a 20 x 15 in. minimum panel at the heater (north) end: `FURN-M-BATH2-TUBDK-AP-N`, with
-  the Bask outlet on HS1 behind the head. The 14 x 14 in. south leaf serves the end drain,
+  for a 20 x 15 in. minimum panel at the heater (north) end: `FURN-M-BATH2-TUBDK-AP-N`, in
+  the hall wall since 2026-12-26, with the Bask outlet on HS1 behind the head. The 14 x 14 in. closet panel serves the end drain,
   overflow and filler rough. Fit-check the delivered parts through both before closing the
   enclosure. Moen 4794 permits 2 3/4 in. rough deck plus up to 1 1/4 in. finish; the modeled
   2 1/4 in. rough stack plus 1/2 in. finish fits. See [Bath2 tub hardware](bath2_tub_hardware.md).

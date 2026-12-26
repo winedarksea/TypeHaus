@@ -140,7 +140,8 @@ def best_host(model: ResolvedModel, obj: ResolvedCanvasObject,
     body = Polygon(obj.footprint)
     if obj.kind == "Furniture" and obj.host_fixture_ref is not None:
         host = next((item for item in model.canvas_objects
-                     if item.tag == obj.host_fixture_ref and item.kind == "Fixture"
+                     if item.tag == obj.host_fixture_ref
+                     and item.kind in ("Fixture", "Furniture")
                      and item.storey == obj.storey and item.room == obj.room), None)
         if (host is None or host.body_z0_m is None or host.body_z1_m is None
                 or host.body_z0_m > z + _EPS

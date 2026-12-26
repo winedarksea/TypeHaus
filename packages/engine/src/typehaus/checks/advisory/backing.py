@@ -138,13 +138,13 @@ def wall_backing_present(ctx: CheckContext) -> list[Finding]:
             if host is not None and host.gap_m <= 1e-6:
                 out.append(not_applicable(
                     "advisory.wall_backing_present",
-                    f"{body.tag} fastens to fixture {host.tag}; cabinet support replaces "
+                    f"{body.tag} fastens to {host.tag}; cabinet support replaces "
                     "in-wall backing (coverage is not a fastening-capacity calculation)",
                     (body.tag, host.tag)))
             else:
                 out.append(defect(
                     "advisory.wall_backing_present",
-                    f"{body.tag} does not bear on its declared fixture support",
+                    f"{body.tag} does not bear on its declared support",
                     (body.tag, body.host_fixture_ref)))
             continue
         found = backing_wall(ctx.plan, ctx.model, body, body_type)

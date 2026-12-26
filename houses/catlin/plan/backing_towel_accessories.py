@@ -76,7 +76,7 @@ MAIN_TOWEL_BACKING = [
     # Main full-bath floor +1.5 in. above framing.
     WallBacking(
         uid="TWMBLOCK01",
-        tag="BK-M-BATH2-BATH-TOWEL",
+        tag="BK-M-BATH2-HAND-TOWEL",
         wall_ref="W-M-W3",
         face="left",
         start=inch(44.75),
@@ -85,7 +85,7 @@ MAIN_TOWEL_BACKING = [
         height=inch(5.5),
         profile="2x6",
         material_ref="spf",
-        purpose="FURN-M-BATH2-BATH-TOWEL hook, south of window king",
+        purpose="FURN-M-BATH2-HAND-TOWEL hook, south of window king",
     ),
     # Three bathroom-face bays support four posts; the middle block serves both bars.
     WallBacking(
@@ -101,7 +101,7 @@ MAIN_TOWEL_BACKING = [
     ),
     WallBacking(
         uid="PP7AAAM7TJ", tag="BK-M-BATH2-TUB-TOWEL-S", wall_ref="W-M-BA2E2", face="right",
-        start=inch(8.75), length=inch(14.5), elevation=inch(52.75), height=inch(5.5),
+        start=inch(3.25), length=inch(14.25), elevation=inch(52.75), height=inch(5.5),
         profile="2x6", material_ref="spf", purpose="FURN-M-BATH2-TUB-TOWEL-S south post",
     ),
 ]

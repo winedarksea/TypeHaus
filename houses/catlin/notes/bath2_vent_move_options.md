@@ -5,6 +5,8 @@ throwaway sandbox (branches at the end) with `haus route`, `haus check --only al
 (`model.json`). Inches, project frame, main datum 0, basement-relative elevations marked "bsmt". Baseline:
 `haus check houses/catlin` = 3553 pass, **0 fail**, 200 not evaluable, 23 advisory.
 
+**Overtaken 2026-12-26:** the WC now stands at x 42 and the vanity is 60"; the measurements below are for the old layout.
+
 BATH2 (`RM-M-BATH2`): x 0..98, y 156..268. WC against W-M-HS1 (x 30, flange y 252.74), 48" vanity on W-M-W3
 (y 158..206), shower SE, Bask tub E (fixed), door D-M-BATH2 in W-M-BDN1 (x 25..58).
 

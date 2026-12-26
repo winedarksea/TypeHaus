@@ -116,16 +116,16 @@ VENT_TEES = [
             elevations=(inch(0.95), inch(89.148)),
             serves=("FX-M-BATH1-WC",)),
     # RM-M-BATH2's WC: a 45 wye on the closet drop 16" under the flange (2 1/2" over
-    # CO-B-WC2-HEAD's fitting), NNE under joists 16/17 and the seam joist at -13 1/2" — between
-    # the ceiling plane and PR-B-WC1-DRAIN's crown — then up W-M-HS1 at x=3'-1 9/16", east of
+    # CO-B-WC2-HEAD's fitting), north under joists 16/17 and the seam joist at -13 1/2" — between
+    # the ceiling plane and PR-B-WC1-DRAIN's crown — then up W-M-HS1 at x=3'-7", east of
     # BATH1's DuoFit carrier, onto PR-M-BATH2-LAV-VENT's header. 1 1/2" (half the 3" drain)
     # because that 2" band has no room for a 2". MN 905.3 is NOT met: no 45-degree path from
     # the bend clears three joists, so the level leg sits below the rim (DESIGN-LOG).
     PipeRun(uid="TE1ZQ3VJ98", tag="PR-M-BATH2-WC-VENT", system=PipeSystem.VENT,
-            path=(pt(inch(30), inch(252.24)), pt(inch(30.7), inch(252.94)),
-                  pt(inch(37.5625), inch(268)), pt(inch(37.5625), inch(268))),
+            path=(pt(inch(42), inch(252.24)), pt(inch(42), inch(253.22)),
+                  pt(inch(43), inch(268)), pt(inch(43), inch(268))),
             diameter=inch(1.5), material="pvc",
-            elevations=(inch(-14.5), inch(-13.5), inch(-13.45), inch(89.29)),
+            elevations=(inch(-14.5), inch(-13.5), inch(-13.45), inch(89.348)),
             serves=("FX-M-BATH2-WC",)),
     # RM-M-BATH2's shower: a sanitary tee at the top of PR-B-SH2-DRAIN's drop under W-M-BA2E2
     # (8'-2", 15'-0 1/2"), 1/2" under the 3" under-floor weir; plumb in the cavity between the
@@ -139,13 +139,15 @@ VENT_TEES = [
             elevations=(inch(-3.5), inch(115.4), inch(115.45), inch(115.5)),
             serves=("FX-M-BATH2-SH",)),
     # RM-M-BATH2's tub: a sanitary tee at the top of PR-B-TUB2-DRAIN's drop, under W-M-BA2E2
-    # at (8'-2", 17'-0") in the 16'-1 1/4"..17'-2 3/4" bay, which has no partition block (the
-    # next bay's x=8'-1" block shuts every station there). Plumb in the cavity between
-    # stud-002/-001 and the face backings onto PR-M-BATH2-VENT's first leg. Arm 27".
+    # at (8'-2", 16'-4") in the 16'-1 1/4"..17'-2 3/4" bay, which has no partition block (the
+    # next bay's x=8'-1" block shuts every station there). Plumb in the cavity south of the
+    # closet's service opening, then a 45 offset 8" north above it (bored through its south king,
+    # clear of DU-M-ERV-R-SUITEBATH at y=16'-4") and up onto PR-M-BATH2-VENT's first leg.
     PipeRun(uid="R0C3TZ3120", tag="PR-M-BATH2-TUB-VENT", system=PipeSystem.VENT,
-            path=(pt(inch(98), inch(204)), pt(inch(98), inch(204))),
+            path=(pt(inch(98), inch(196)), pt(inch(98), inch(196)), pt(inch(98), inch(204)),
+                  pt(inch(98), inch(204))),
             diameter=inch(1.5), material="pvc",
-            elevations=(inch(-3.5), inch(115.9)),
+            elevations=(inch(-3.5), inch(60), inch(68), inch(112.5)),
             serves=("FX-M-BATH2-TUB",)),
     # RM-M-LAUNDRY's sink: a sanitary tee at the TOP of its drop, where the waste crosses the
     # floor (the trap is the cabinet's). The vent leaves at 46 degrees into W-M-CLN's bay

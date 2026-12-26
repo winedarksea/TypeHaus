@@ -61,6 +61,7 @@ from typehaus.resolve.geometry import opening_center, wall_frame
 from typehaus.resolve.geometry_bypass_doors import sliding_door_dimensions
 from typehaus.resolve.model import ResolvedModel
 from typehaus.resolve.roof_intersection import deck_walls
+from typehaus.resolve.room_openings import closed_by_access_panel
 from typehaus.resolve.solid_categories import in_slab_family
 
 #: The placeable domains an ARCHITECTURAL plan draws. Electrical (``E-POWR``) and mechanical
@@ -191,6 +192,8 @@ def _emit_openings(b: SceneBuilder, model: ResolvedModel, wall_tags: set[str],
         cx, cy = opening_center(wall, op) or (sx, sy)
         angle = wall_angle(sx, sy, ex, ey)
         mark = marks.get(op.tag)
+        if closed_by_access_panel(model, op):
+            continue  # shut, and below the plan cut: never a glazing bar
         if op.is_door:
             b.add(door_symbol(model, op, (cx, cy), (ex - sx, ey - sy), length, angle,
                               wall.thickness_m / M_PER_IN))

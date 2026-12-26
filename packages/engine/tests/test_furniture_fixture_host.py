@@ -9,7 +9,17 @@ from shapely.geometry import box
 from typehaus.checks.advisory.backing_fixings import fixing_support
 from typehaus.checks.integrity.furniture_host import furniture_fixture_host
 from typehaus.checks.integrity.wall_mounts import best_host
-from typehaus.model import Fixture, Furniture, Mount, MountKind, ft, inch, pt
+from typehaus.model import (
+    Fixture,
+    Furniture,
+    Location,
+    Mount,
+    MountKind,
+    WallAttachment,
+    ft,
+    inch,
+    pt,
+)
 from typehaus.model.placeable_symbols import model_parts
 from typehaus.quantities import M_PER_IN as IN
 from typehaus.resolve.model import ResolvedCanvasObject
@@ -33,13 +43,16 @@ def test_host_must_be_a_fixture_in_same_room_and_storey(host_ref, host_room, hos
     assert [finding.result.value for finding in findings] == ["pass" if valid else "fail"]
 
 
-def test_fixture_reference_to_furniture_is_rejected():
+@pytest.mark.parametrize("on_wall,result", [(False, "fail"), (True, "pass")])
+def test_only_a_furnishing_fixed_to_a_wall_may_hold_another(on_wall, result):
+    location = Location(attachment=WallAttachment(
+        wall_ref="W", face="left", distance_from_start=ft(2))) if on_wall else None
     items = [Furniture(uid="HOLDER0001", tag="HOLDER", type_ref="TP", room="BATH",
-                       position=pt(ft(1), ft(1)), host_fixture_ref="CHAIR"),
-             Furniture(uid="CHAIR00001", tag="CHAIR", type_ref="CHAIR", room="BATH",
-                       position=pt(ft(2), ft(1)))]
+                       position=pt(ft(1), ft(1)), host_fixture_ref="PANEL"),
+             Furniture(uid="PANEL00001", tag="PANEL", type_ref="PANEL", room="BATH",
+                       position=None if on_wall else pt(ft(2), ft(1)), location=location)]
     plan = SimpleNamespace(storeys=[SimpleNamespace(tag="main")], storey_elements=lambda _: items)
-    assert furniture_fixture_host(SimpleNamespace(plan=plan))[0].result.value == "fail"
+    assert furniture_fixture_host(SimpleNamespace(plan=plan))[0].result.value == result
 
 
 def test_named_fixture_must_physically_support_the_whole_body_height():

@@ -23,6 +23,7 @@ from typehaus.resolve.door_product_spec import house_trim_standard
 from typehaus.resolve.door_undercut import realized_undercut
 from typehaus.resolve.placeables import placed_xy
 from typehaus.resolve.room_lookup import axis_polygon, axis_ring, opening_rooms
+from typehaus.resolve.room_openings import closed_by_access_panel
 
 _CID = "mep.door_transfer_air"
 #: cfm per in^2 of slot per sqrt(Pa): the sharp-edged orifice the hand note uses.
@@ -52,6 +53,8 @@ class _Zones:
             a, b = (r.tag if r is not None else None for r in opening_rooms(model, opening))
             door_type = types.get(opening.type_ref or "")
             if a is None or b is None or a == b or (door_type is not None and door_type.exterior):
+                continue
+            if door_type is None and closed_by_access_panel(model, opening):
                 continue
             if not opening.is_door or door_type is None:
                 self.parent[self.find(a)] = self.find(b)

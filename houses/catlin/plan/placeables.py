@@ -353,48 +353,49 @@ MAIN_PLACEABLES = [
               location=Location(attachment=WallAttachment(
                   wall_ref="W-M-HS1", face="left", distance_from_start=inch(24.5),
                   normal_gap=inch(-1), rotation_offset=deg(-180)))),
-    # FX-M-BATH2-TUB's two service leaves in the W apron (both removable Corian, 1/8" reveal).
-    # Foot (south): the end drain, K-7272 waste-and-overflow and the Moen 4794 rough.
-    # Head (north): the Bask heater pad's power supply and ED-M-BATH2-TUB-RC. Kohler K-1130-W1
-    # wants 20"L x 15"H minimum at the heater end: this one is centred y=252 1/4", 1"-16" up,
-    # inside the knee wall's first 21 3/4" x 16 1/4" bay. The foot leaf is in the last bay.
-    # Leaf sizes exclude the 1/8" perimeter reveals; flush 1/2" stock matches the apron.
-    # Concealed retention/removal detail: notes/bath2_tub_deck_finish.md, not metal doors.
-    Furniture(uid="958QHB20S6", tag="FURN-M-BATH2-TUBDK-AP-N", type_ref="FT-CATLIN-TUB-ACCESS-2015",
-              room="RM-M-BATH2", mount=Mount(kind=MountKind.WALL, elevation=inch(1)),
+    # FX-M-BATH2-TUB's two service panels, in the walls behind it (2026-12-26; Corian leaves in the
+    # apron before). Each closes a framed opening, AO-M-TUB-HEAD / -FOOT (plan/storeys/main.py).
+    # Head, from the hall: the Bask power supply and ED-M-BATH2-TUB-RC. Kohler K-1130-W1 draws its
+    # 20"L x 15"H minimum behind this end, facing the supply. It starts above the 3 1/2" base.
+    Furniture(uid="958QHB20S6", tag="FURN-M-BATH2-TUBDK-AP-N", type_ref="FT-ACCESS-PANEL-2015",
+              room="RM-M-LIVING", mount=Mount(kind=MountKind.WALL, elevation=inch(3.75),
+                                              recessed_into_host_surface=True),
               location=Location(attachment=WallAttachment(
-                  wall_ref="W-M-TUBDK-W", face="right", distance_from_start=inch(12.375),
-                  normal_gap=inch(0), rotation_offset=deg(0)))),
-    Furniture(uid="1AQVMB4JJD", tag="FURN-M-BATH2-TUBDK-AP", type_ref="FT-CATLIN-TUB-ACCESS-1414",
-              room="RM-M-BATH2", mount=Mount(kind=MountKind.WALL, elevation=inch(3)),
+                  wall_ref="W-M-HS2", face="left", distance_from_start=inch(13.125),
+                  normal_gap=inch(-1), rotation_offset=deg(-180)))),
+    # Foot, from the closet, behind the low rod's clothes: the end drain, K-7272
+    # waste-and-overflow and the Moen 4794 rough.
+    Furniture(uid="1AQVMB4JJD", tag="FURN-M-BATH2-TUBDK-AP", type_ref="FT-ACCESS-PANEL-1414",
+              room="RM-M-CLOSET", mount=Mount(kind=MountKind.WALL, elevation=inch(3.75),
+                                              recessed_into_host_surface=True),
               location=Location(attachment=WallAttachment(
-                  wall_ref="W-M-TUBDK-W", face="right", distance_from_start=inch(57.25),
-                  normal_gap=inch(0), rotation_offset=deg(0)))),
+                  wall_ref="W-M-BA2E2", face="left", distance_from_start=inch(10.375),
+                  normal_gap=inch(-1), rotation_offset=deg(-180)))),
 
     # FX-M-BATH2-SINK's north end panel, tight to the cabinet, under the counter.
     Furniture(uid="T7ABSJ9M1T", tag="FURN-M-BATH2-VANITY-END", type_ref="FT-M-BATH2-VANITY-END-30",
               room="RM-M-BATH2", mount=Mount(kind=MountKind.FLOOR, elevation=inch(5.5)),
               location=Location(attachment=WallAttachment(
-                  wall_ref="W-M-W3", face="left", distance_from_start=inch(58.5),
+                  wall_ref="W-M-W3", face="left", distance_from_start=inch(49.5),
                   normal_gap=inch(0), rotation_offset=deg(-180)))),
 
     # --- RM-M-BATH2 over-toilet cabinets --------------------------
     # A pair of IKEA TÄNNFORSEN wall cabinets (2026-10-22), replacing the site-built 45"
     # box, on W-M-HS1's bathroom face. Butted as one 36" unit centred on FX-M-BATH2-WC
-    # (x = 30"): x 12" to 48". Doors opposed, hinged outboard. `Mount.elevation` is the
+    # (x = 42"): x 24" to 60". Doors opposed, hinged outboard. `Mount.elevation` is the
     # body BOTTOM: 48" keeps 18" over the 30" tank (notes/bath2_over_toilet_cabinet.md),
     # top at 85".
     Furniture(uid="N688X4AYJ4", tag="FURN-M-BATH2-CAB-W", type_ref="FT-IKEA-TANNFORSEN-1806",
               room="RM-M-BATH2",
               mount=Mount(kind=MountKind.WALL, elevation=inch(48)),
               location=Location(attachment=WallAttachment(
-                  wall_ref="W-M-HS1", face="right", distance_from_start=inch(21),
+                  wall_ref="W-M-HS1", face="right", distance_from_start=inch(33),
                   normal_gap=inch(0), rotation_offset=deg(0)))),
     Furniture(uid="ED95QYWF6A", tag="FURN-M-BATH2-CAB-E", type_ref="FT-IKEA-TANNFORSEN-1806",
               room="RM-M-BATH2",
               mount=Mount(kind=MountKind.WALL, elevation=inch(48)),
               location=Location(attachment=WallAttachment(
-                  wall_ref="W-M-HS1", face="right", distance_from_start=inch(39),
+                  wall_ref="W-M-HS1", face="right", distance_from_start=inch(51),
                   normal_gap=inch(0), rotation_offset=deg(0)))),
 
     # --- porch enclosure track ------------------------------------

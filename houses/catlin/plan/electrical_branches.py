@@ -94,8 +94,8 @@ BRANCH_RACEWAYS = [
     #
     # (2026-11-27) The first leg south runs on x=1'-9 5/8", not 3'-4": DU-ERV-OA's drop to its
     # basement leg passes at x=3'-8 3/8" and needs air beside it. West of x=2'-0" the line clears
-    # CO-B-WC2-HEAD's cap (x 2'-2 1/2"), PR-M-BATH2-WC-VENT's elbow (x 2'-6"..3'-1 1/2") and
-    # PR-B-WC1-DRAIN's drop (x=2'-0 1/2"), each of which a line at 2'-3 5/8" or 2'-10" met; it
+    # CO-B-WC2-HEAD's cap, PR-M-BATH2-WC-VENT's elbow (both east of x=3'-0" since the WC moved,
+    # 2026-12-26) and PR-B-WC1-DRAIN's drop (x=2'-0 1/2"), each of which a line at 2'-3 5/8" or 2'-10" met; it
     # stays 1 1/2" off CD-B-DATA-STUDY's x=1'-8" leg (2 1/8" under it, one EMT OD apart).
     ConduitRun(uid="FD1J045HS6", tag="CD-B-PLAY-SPARE", trade_size=inch(0.75),
                service=None,

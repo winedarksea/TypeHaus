@@ -186,17 +186,16 @@ confirmed: the sheet's 7" and 17 1/2" dimensions both end on the top-of-rim line
 2026-12-06). Sterling publishes no load rating for the 80001018, only ASTM F446.
 
 **BATH2 shared vertical bar.** `FURN-M-BATH2-GRAB`, a Moen Align YG0424CH (24", chrome, to
-match the TP holder), vertical on W-M-HS1's south face in bay B (studs x 40/56), centre x 51".
+match the TP holder), vertical on W-M-HS1's south face in bay C (studs x 56/72), centre x 63"
+(2026-12-26; x 51" before the toilet moved).
 Flanges at 33" and 57" AFF: the lower on `BK-M-HS1-GRAB-S` (32"–39 1/4"), the upper on
 `BK-M-HS1-GRAB-S-V` (53 1/2"–60 3/4", above MID-S's 51 3/4" top). It clears the WC's 15"
-side line (x 45) and the cabinets (x 48) and stands short of the tub deck face (x 58.6).
+side line (x 57) and the cabinets (x 60) and stands over the deck's west edge (x 58.6).
 It is a pull for rising off the WC and a steady over the deck at the tub head. **It is not
 ADA side-wall geometry and cannot be:** the tub side is open deck and the west wall holds
 WIN-M-BATH2. 24" is the mounting centres (Moen names its bars by centres: the Iso sheet
 spc14389 gives 24" nominal = 24" centres, 27 1/4" overall, as Align's listings do); rated 500 lb
 pull into studs or blocking.
-`PR-B-HW-BATH1`'s stub at (50.5, 266.25) tops at 25" above the main datum, 7 1/2" under the
-GRAB-S block, so the lower flange's screws meet no pipe.
 
 ## 5. Not done, and why
 

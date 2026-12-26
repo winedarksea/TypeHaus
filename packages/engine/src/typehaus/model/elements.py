@@ -261,9 +261,10 @@ class RoughOpening(Element):
     #: A floor-level through hole is a leafless doorway: this names its floor transition,
     #: as ``Door.doorway`` does (``resolve/doorway.resolve_doorways``).
     doorway: DoorwayTreatment | None = None
-    #: The header override, its jacks and the row that sizes it, as on ``Door``.
+    #: The header override, its jacks and the row that sizes it, as on ``Door``. ``0`` jacks is
+    #: a nonbearing wall's small opening: the head is end-nailed between the kings.
     header_spec: str | None = None
-    header_jacks: int | None = Field(default=None, ge=1)
+    header_jacks: int | None = Field(default=None, ge=0)
     published_span: PublishedSpan | None = None
 
     @model_validator(mode="after")

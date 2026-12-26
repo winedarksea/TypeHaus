@@ -2,8 +2,8 @@
 
 Three changes landed together and each is silently breakable from somewhere else:
 
-  * the sink is a 51" x 18" ONE-BASIN VANITY, not the double-bowl kitchen sink that stood
-    in for it (48" until 2026-12-26; the 18" depth keeps a real aisle at the basin);
+  * the sink is a 60" x 18" ONE-BASIN VANITY, not the double-bowl kitchen sink that stood
+    in for it (48", then 51", until 2026-12-26; the 18" depth keeps a real aisle at the basin);
   * the radiant mat is the room's ONLY heat source and is sized to a real purchasable
     cable, so `watts` is a nameplate rather than `area x 12`;
   * the bath's floor is answered with blocking and a sister ply, and the four blocks have
@@ -59,13 +59,11 @@ def _finish_face(model, wall_tag, axis, side):
     return max(values) if side == "max" else min(values)
 
 
-# The basin: a 20" x 15 1/2" undermount over the 30" sink base, at the vanity's SOUTH end
-# since 2026-09-09 — the ends were swapped so the basin stands in the wide half of the room
-# (see the type's `source`), and the drain moved with it.
+# The basin: a 20" x 15 1/2" envelope centred on the 60" cabinets (2026-12-26).
 def _basin(model):
     vanity = Polygon(_canvas(model, "FX-M-BATH2-SINK").footprint)
     vx0, vy0, vx1, vy1 = (v / M_PER_IN for v in vanity.bounds)
-    cx, cy = (vx0 + vx1) / 2, vy0 + 15.0
+    cx, cy = (vx0 + vx1) / 2, (vy0 + vy1) / 2
     return box((cx - 7.75) * M_PER_IN, (cy - 10) * M_PER_IN,
                (cx + 7.75) * M_PER_IN, (cy + 10) * M_PER_IN)
 
@@ -78,13 +76,13 @@ def test_the_vanity_is_one_basin_and_no_longer_a_kitchen_sink():
     kitchen sink; it drew two bowls on a bathroom plan and billed as a kitchen sink."""
     plan = _plan()
     sink = _element(plan, "main", "FX-M-BATH2-SINK")
-    assert sink.type_ref == "FX-VANITY-51-SEKTION"
+    assert sink.type_ref == "FX-VANITY-60-SEKTION"
 
-    vanity = {t.tag: t for t in plan.library.fixture_types}["FX-VANITY-51-SEKTION"]
+    vanity = {t.tag: t for t in plan.library.fixture_types}["FX-VANITY-60-SEKTION"]
     assert vanity.plan_symbol == "vanity"
-    assert vanity.model_representation.symbol == "solid-surface-vanity"
+    assert vanity.model_representation.symbol == "sektion-vanity-15-30-15"
     width, depth = (v.meters / M_PER_IN for v in vanity.footprint)
-    assert (round(width, 4), round(depth, 4)) == (51.0, 18.0)
+    assert (round(width, 4), round(depth, 4)) == (60.0, 18.0)
     assert _element(plan, "main", "FX-M-KITCH-SINK").type_ref == "FX-KITCHEN-SINK-32-SINGLE"
 
 
@@ -105,46 +103,42 @@ def test_the_counter_lands_at_thirty_six_inches():
 
     from typehaus.library.symbols.solid_surface_vanity import deck_height
 
-    vanity = {t.tag: t for t in _plan().library.fixture_types}["FX-VANITY-51-SEKTION"]
+    vanity = {t.tag: t for t in _plan().library.fixture_types}["FX-VANITY-60-SEKTION"]
     assert deck_height(vanity.height.meters) / M_PER_IN == pytest.approx(36)
 
 
 @pytest.mark.catlin
 @pytest.mark.slow
-def test_the_vanity_fits_the_west_wall_without_entering_the_toilets_clearance():
-    """The cabinet's length is set by this, and the number it is set against was WRONG until 2026-09-06.
-
-    A cabinet may not stand in a code envelope, and the envelope this room is graded on is
-    ** UPC 402.5's 24" **, not IRC P2705.1's 21": Minn. R. 1309.0010 subp. 3.D deletes IRC
-    chapters 25-33 and 1309.0307 sends fixtures to Minn. R. ch. 4714, which adopts the 2018
-    UPC. This test used to measure against the 21" and assert 3 1/4" of slack, which was
-    true and irrelevant -- against the 24" the old 54" cabinet cleared by 0.24", so the
-    first REAL water closet (every TOTO one-piece skirted bowl is 28 1/2"-30" deep against
-    the allowance's 28") put the cabinet inside the envelope and `haus check` failed.
-
-    Measured the right way now. If the water closet ever moves west or south, or grows
-    deeper again, this is what breaks."""
+def test_the_vanity_stands_beside_the_toilet_and_out_of_its_clearances():
+    """UPC 402.5: 24" ahead of the bowl and 15" each side of its centreline. No check grades the
+    COUNTER, which overhangs the cabinet over the end panel, so this does (2026-12-26: the
+    toilet moved 12" east to stand beside the 60" vanity rather than ahead of it)."""
     model = _model()
     south_face = _finish_face(model, "W-M-BDN1", "y", "max")
 
     vanity = Polygon(_canvas(model, "FX-M-BATH2-SINK").footprint)
     vx0, vy0, vx1, vy1 = (v / M_PER_IN for v in vanity.bounds)
-    assert round(vy1 - vy0, 2) == 51.0        # the 51" runs north/south, so rotation applied
+    assert round(vy1 - vy0, 2) == 60.0        # the 60" runs north/south, so rotation applied
     assert round(vx1 - vx0, 2) == 18.0
     assert abs(vy0 - south_face) < 0.05       # hard into the room's south-west corner
 
-    # The bowl faces south (rotation 0), so UPC 402.5's 24" reaches south off its front edge.
-    wc = Polygon(_canvas(model, "FX-M-BATH2-WC").footprint)
-    envelope_starts = min(p[1] for p in wc.exterior.coords) / M_PER_IN - 24.0
-    # The counter runs past the cabinet, over the end panel, and no check grades it: 52" of top
-    # leaves 15/16".
+    wc = _canvas(model, "FX-M-BATH2-WC")
+    centre = wc.position[0] / M_PER_IN
     top = next(c for c in model.countertops if c.tag == "CT-M-BATH2-VANITY")
     panel = _canvas(model, "FURN-M-BATH2-VANITY-END")
     panel_north = max(p[1] for p in panel.footprint) / M_PER_IN
     top_north = max(p[1] for p in top.outline) / M_PER_IN
+    top_east = max(p[0] for p in top.outline) / M_PER_IN
     assert vy1 < panel_north < top_north
-    assert round(top_north - vy0, 2) == 52.0
-    assert 0.75 < envelope_starts - top_north < 1.25
+    assert round(top_north - vy0, 2) == 62.0
+    apron = min(p[0] for band in model.panelings if band.wall_tag == "W-M-TUBDK-W"
+                for p in band.outline) / M_PER_IN
+    assert 1.25 < (centre - 15.0) - top_east < 1.75
+    assert 1.25 < apron - (centre + 15.0) < 1.75
+    # The 24" ahead of the bowl runs down the aisle, clear of the shower's threshold.
+    front = min(p[1] for p in wc.footprint) / M_PER_IN - 24.0
+    shower = Polygon(_canvas(model, "FX-M-BATH2-SH").footprint).bounds
+    assert front > shower[3] / M_PER_IN
 
 
 @pytest.mark.catlin
@@ -198,7 +192,7 @@ def test_the_vanity_clears_the_window_over_it():
 
     vanity_north = max(p[1] for p in _canvas(model, "FX-M-BATH2-SINK").footprint)
     assert lo > vanity_north
-    assert 16.0 < (lo - vanity_north) / M_PER_IN < 18.0
+    assert 7.0 < (lo - vanity_north) / M_PER_IN < 9.0
 
 
 @pytest.mark.catlin
@@ -346,9 +340,9 @@ def test_the_zone_holds_every_manufacturer_keepout():
         assert zone.distance(footprint) / M_PER_IN >= 1.99, tag
     # The deck box, which is walls and a slab rather than a fixture and so is invisible to
     # `advisory.floor_heat_fixture_keepout` — the cable may not run under it either.
-    deck = box(52.0 * M_PER_IN, 194.375 * M_PER_IN, 95.37 * M_PER_IN, 267.37 * M_PER_IN)
+    deck = box(58.615 * M_PER_IN, 194.375 * M_PER_IN, 95.37 * M_PER_IN, 267.37 * M_PER_IN)
     assert zone.distance(deck) / M_PER_IN >= 1.99
-    wc_drain = Point(30 * M_PER_IN, 250.615 * M_PER_IN).buffer(7 * M_PER_IN)
+    wc_drain = Point(42 * M_PER_IN, 252.24 * M_PER_IN).buffer(7 * M_PER_IN)
     assert not zone.intersects(wc_drain)
 
 
