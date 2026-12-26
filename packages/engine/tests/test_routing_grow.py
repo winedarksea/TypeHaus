@@ -133,6 +133,8 @@ def test_a_pipe_along_the_floor_does_not_stand() -> None:
     run = next(r for r in model.pipe_runs if r.tag == "PR-CW")
     assert in_the_floor(model, run) is None
     assert "main floor" in in_the_floor(model, replace(run, z_m=(0.02, 0.02)))
+    away = tuple((x + 100.0, y) for x, y in run.path)  # over no floor at all
+    assert in_the_floor(model, replace(run, path=away, z_m=(0.02, 0.02))) is None
 
 
 @pytest.mark.parametrize("foot", [-30, -33, -20])

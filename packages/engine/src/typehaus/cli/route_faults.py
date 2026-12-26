@@ -11,6 +11,8 @@ from dataclasses import dataclass, replace
 from types import SimpleNamespace
 from typing import TYPE_CHECKING, Any
 
+from typehaus.planmath import distance_point_to_segment
+
 if TYPE_CHECKING:  # pragma: no cover - typing only
     from pathlib import Path
 
@@ -119,6 +121,9 @@ class Grader:
                  # A crash names nothing; and a hole to be framed is drawn beside the run.
                  if (not f.element_tags or own & set(f.element_tags))
                  and not (f.check_id == "mep.riser_through_deck" and self._only_wide(alone, f))]
+        if any(f.check_id in _TOGETHER for f in found):  # a fixture's older fault is not theirs
+            old = {(f.check_id, f.element_tags) for f in self._fails(_TOGETHER, before)}
+            found = [f for f in found if (f.check_id, f.element_tags) not in old]
         found += [f for f in self._fails(_SIZE, after) if not small & set(f.element_tags)]
         return [*(f.message.split(". ")[0] for f in found),
                 *(said for r in runs for said in (in_the_floor(after, r), too_tight(r)) if said)]
@@ -152,6 +157,10 @@ def _with_collars(model: ResolvedModel) -> ResolvedModel:
 def in_the_floor(model: ResolvedModel, run: Any) -> str | None:
     """Said of a pipe whose level legs lie in a floor's sheet or finish, or in the bottom
     plate of the walls on it: no crew can put it there."""
+    from shapely.geometry import LineString, MultiPoint, Polygon
+
+    from typehaus.resolve.overlay import union_all
+
     if not hasattr(run, "serves") or not run.z_m:
         return None
     radius = run.diameter_m / 2.0
@@ -160,7 +169,9 @@ def in_the_floor(model: ResolvedModel, run: Any) -> str | None:
                  and abs(f.deck_z0_m - storey.elevation.meters) < _DECK_M]
         low = min((f.deck_z0_m for f in decks), default=storey.elevation.meters) + _GRAZE_M
         high = max((f.deck_z1_m for f in decks), default=storey.elevation.meters) + _PLATE_M
-        within = sum(math.dist(a, b) for a, b, za, zb in zip(
+        over = (union_all([Polygon(f.deck_outline) for f in decks]) if decks else MultiPoint(
+            [p for w in model.walls if w.storey == storey.tag for p in w.axis]).convex_hull)
+        within = sum(over.intersection(LineString([a, b])).length for a, b, za, zb in zip(
             run.path, run.path[1:], run.z_m, run.z_m[1:], strict=False)
             if low - radius < (za + zb) / 2.0 < high + radius and abs(za - zb) < math.dist(a, b))
         if within > _IN_FLOOR_M:
@@ -174,7 +185,13 @@ def too_tight(run: Any) -> str | None:
     stand there. ``mep.fitting_pattern`` answers this for ducts, and UNKNOWN for a pipe."""
     if not hasattr(run, "serves"):
         return None
-    plan = [p for i, p in enumerate(run.path) if i == 0 or math.dist(p, run.path[i - 1]) > 1e-6]
+    plan: list[tuple[float, float]] = []
+    for p in run.path:
+        if plan and math.dist(p, plan[-1]) < 1e-6:
+            continue
+        if len(plan) > 1 and distance_point_to_segment(plan[-1], plan[-2], p) < 1e-6:
+            plan.pop()  # straight on, no turn
+        plan.append(p)
     short = min((math.dist(a, b) for a, b in zip(plan[1:-1], plan[2:-1], strict=False)),
                 default=math.inf)
     return None if short >= run.diameter_m else (
