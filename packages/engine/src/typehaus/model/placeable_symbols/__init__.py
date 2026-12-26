@@ -64,7 +64,7 @@ from typehaus.model.placeable_symbols._gfci_in_use_cover import (
 from typehaus.model.placeable_symbols._infrared_heater import infrared_heater
 from typehaus.model.placeable_symbols._sheet_metal_plenum import plenum_parts, sheet_metal_plenum
 from typehaus.model.placeable_symbols._thermostat import thermostat
-from typehaus.model.placeable_symbols.plumbing import NEO_ANGLE_CUT_FRACTION, shower
+from typehaus.model.placeable_symbols.plumbing import NEO_ANGLE_CUT_FRACTION, shower, vanity
 from typehaus.model.placeable_symbols.registry import (
     register_symbols,
     symbol_names,
@@ -99,12 +99,15 @@ _NOMINAL_HEIGHT = 1.0
 
 def symbol_geometry(symbol: str | None, width_m: float, depth_m: float, height_m: float,
                     *, shower_enclosure: ShowerEnclosure | None = None,
+                    countertop_cutout: Sequence[Point] | None = None,
                     ) -> tuple[tuple[Stroke, ...], tuple[Part, ...]]:
     """Both halves of a symbol at a concrete size. ``()``/``()`` when it has no builder."""
     row = symbol_row(symbol)
     builder = row.builder if row is not None else None
     if shower_enclosure is not None and symbol in _GENERIC_SHOWERS:
         builder = shower(corner_cut_fraction=_GENERIC_SHOWERS[symbol], enclosure=shower_enclosure)
+    if countertop_cutout and symbol == "vanity":
+        builder = vanity(countertop_cutout)
     if builder is None or width_m <= 0 or depth_m <= 0 or height_m <= 0:
         return (), ()
     return builder(float(width_m), float(depth_m), float(height_m))
@@ -114,10 +117,12 @@ def plan_symbol_strokes(symbol: str | None, width_m: float,
                         depth_m: float, *,
                         air_handler_installation: AirHandlerInstallation | None = None,
                         shower_enclosure: ShowerEnclosure | None = None,
+                        countertop_cutout: Sequence[Point] | None = None,
                         ) -> tuple[Stroke, ...]:
     """The drawn plan glyph for ``symbol`` at a W×D footprint, in the local frame."""
     strokes = symbol_geometry(symbol, width_m, depth_m, _NOMINAL_HEIGHT,
-                              shower_enclosure=shower_enclosure)[0]
+                              shower_enclosure=shower_enclosure,
+                              countertop_cutout=countertop_cutout)[0]
     if air_handler_installation is not None:
         strokes += installation_strokes(air_handler_installation, width_m, depth_m)
     return strokes
@@ -130,13 +135,15 @@ def model_parts(symbol: str | None, width_m: float, depth_m: float,
                 ports: Sequence[ServicePort] = (),
                 air_handler_installation: AirHandlerInstallation | None = None,
                 drain_trap: DrainTrapSetout | None = None,
+                countertop_cutout: Sequence[Point] | None = None,
                 ) -> tuple[Part, ...]:
     """The generated 3D parts for ``symbol`` at a W×D×H size, in the local frame."""
     row = symbol_row(symbol)
     parts = (row.ported_parts(width_m, depth_m, height_m, ports)
              if row is not None and row.ported_parts
              else symbol_geometry(symbol, width_m, depth_m, height_m,
-                                  shower_enclosure=shower_enclosure)[1])
+                                  shower_enclosure=shower_enclosure,
+                                  countertop_cutout=countertop_cutout)[1])
     if air_handler_installation is not None:
         parts = installed_parts(parts, air_handler_installation, width_m, depth_m, height_m)
     if drain_trap is not None and row is not None and row.trapped_parts:

@@ -28,6 +28,12 @@ def _size_m(item: Any) -> tuple[float, float, float] | None:
     return (*(side.meters for side in footprint), height.meters if height is not None else 0.0)
 
 
+def _cutout_m(item: Any) -> tuple[tuple[float, float], ...] | None:
+    """The type's countertop hole in local metres, ``None`` when it authors none."""
+    cutout = getattr(item, "countertop_cutout", None)
+    return tuple(p.xy_m for p in cutout.points) if cutout is not None else None
+
+
 def type_parts(item: Any, *, slab_hosted: bool = False) -> tuple[Part, ...]:
     """The type's 3D parts, ``()`` when nothing draws it.
 
@@ -65,6 +71,7 @@ def type_parts(item: Any, *, slab_hosted: bool = False) -> tuple[Part, ...]:
         parts = model_parts(
             model_symbol_for(item), *size,
             air_handler_installation=getattr(item, "air_handler_installation", None),
+            countertop_cutout=_cutout_m(item),
             drain_trap=getattr(item, "drain_trap", None),
             shower_assembly=getattr(item, "shower_assembly", None),
             shower_enclosure=getattr(item, "shower_enclosure", None),
@@ -102,7 +109,8 @@ def type_strokes(item: Any) -> tuple[Stroke, ...]:
     return plan_symbol_strokes(
         getattr(item, "plan_symbol", None), *size[:2],
         air_handler_installation=getattr(item, "air_handler_installation", None),
-        shower_enclosure=getattr(item, "shower_enclosure", None))
+        shower_enclosure=getattr(item, "shower_enclosure", None),
+        countertop_cutout=_cutout_m(item))
 
 
 def is_horizontal_air_handler(item: EquipmentType) -> bool:
