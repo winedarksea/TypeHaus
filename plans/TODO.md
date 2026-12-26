@@ -101,10 +101,9 @@ branch overlaps, ERV trunk/flex/ERV-R-BATH refusals, wall-hung port stub, WC arm
 
 Next steps for the routing tools (the first is approved, the rest are ranked):
 
-- [ ] **Water ports on eight catalog fixtures**: `FX-TOILET-STD` (cold); `FX-HAVBACK-30`,
-  `FX-VANITY-60-SINGLE`, `FX-SHOWER-36`, `FX-SHOWER-60X32`, `FX-TUBSHOWER-60-RIGHT`,
-  `FX-KITCHEN-SINK-33-DROPIN`, `APPL-WASHER` (cold and hot), each off its rough-in sheet. Without them
-  `--grow` reaches 3 of the starter's 14 water points.
+- [ ] Starter water ports are nominal, so each drawn stub reads UNKNOWN until its product is read.
+  The dishwasher's hot port is at the machine's centre, 17" from its stub (its hose connects it).
+  `APPL-WASHER` states no drain port: draw its standpipe.
 - [ ] Repair by nudging: offer the smallest set of leg moves that clears every finding on one run, keeping
   its shape, where one move (`checks/mep/run_moves`) is not enough.
 - [ ] Follow the fixture: moving one drags its drain, supply and vent ends (`edit/macros_followers.py`
