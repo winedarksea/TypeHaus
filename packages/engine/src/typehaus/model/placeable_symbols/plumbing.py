@@ -214,8 +214,8 @@ def tub_shower(plumbing_end: int = -1) -> Builder:
 
     The type's height is the surround (about 7'), not the tub rim, so the massing splits
     the two: a tub basin at the bottom of the box and three tiled walls carried the rest of
-    the way up. The open side is ``-y``, the side facing the room, exactly like ``shower``. ``plumbing_end`` is the
-    drain and head's side in local x: -1 a left drain, +1 a right.
+    the way up. The open side is ``-y``, the side facing the room, exactly like ``shower``.
+    ``plumbing_end`` is the drain and head's side in local x: -1 a left drain, +1 a right.
     """
 
     def build(width: float, depth: float, height: float) -> Geometry:
@@ -439,7 +439,8 @@ register_symbols({"vanity": vanity()},
                  fixture_class=FixtureClass.LAVATORY, cuts_own_counter=True,
                  counter_deck=lambda height: _deck_height(height)[0])
 register_symbols({"tub": tub()}, fixture_class=FixtureClass.BATHTUB)
-register_symbols({"tub-shower": tub_shower(), "tub-shower-right": tub_shower(1)}, fixture_class=FixtureClass.TUB_SHOWER)
+register_symbols({"tub-shower": tub_shower(), "tub-shower-right": tub_shower(1)},
+                 fixture_class=FixtureClass.TUB_SHOWER)
 # A neo-angle pan's cut corner is a plan outline, not a drainage fact.
 register_symbols({"shower": shower(),
                   "shower-neo-angle": shower(corner_cut_fraction=NEO_ANGLE_CUT_FRACTION)},
