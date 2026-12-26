@@ -212,6 +212,8 @@ def drop_close_edges(graph: Any, space: Any, lines: Iterable[Line]) -> int:
     """Remove the level lattice edges an I-joist hole of ``lines`` (a branch just laid) now
     closes, the way ``members.cuts`` refuses one at build; the count of edges dropped. The
     graph is one supply group's, so a later sibling's search never sees them."""
+    from typehaus.routing.edge_prices import edge_keys
+
     members = getattr(space, "members", None)
     lines = list(lines)
     if members is None or not lines:
@@ -221,7 +223,7 @@ def drop_close_edges(graph: Any, space: Any, lines: Iterable[Line]) -> int:
         return 0
     size = 2.0 * members.radius_m
     dropped = 0
-    for a, b in list(graph.weights):
+    for a, b in edge_keys(graph):
         if a > b:
             continue
         p, q = graph.nodes[a], graph.nodes[b]
@@ -233,7 +235,7 @@ def drop_close_edges(graph: Any, space: Any, lines: Iterable[Line]) -> int:
         if any(floor.across == axis and any(
                 extra[i] and not ijoist_bores_ok(floor, [i], along, size, extra)
                 for i in member_lines_crossed(floor, along, lo, hi, (p.z, p.z)))
-               for floor, extra in live):
+               for floor, extra in live) and (a, b) in graph.weights:
             graph.weights.pop((a, b), None)
             graph.weights.pop((b, a), None)
             dropped += 1

@@ -16,7 +16,8 @@ from shapely.geometry import box
 
 from typehaus.quantities import M_PER_IN
 from typehaus.routing.cost import RouteCost
-from typehaus.routing.graph import Graph, Node, _finish
+from typehaus.routing.edge_prices import price_edge
+from typehaus.routing.graph import Graph, Node
 from typehaus.routing.obstacles import HardPrism, SoftPrism
 from typehaus.routing.search import bend_price, price_route, shortest_route
 from typehaus.routing.space import RoutingSpace
@@ -95,7 +96,7 @@ def test_an_exterior_bay_pays_by_the_side_it_runs_on_and_a_vent_is_exempt() -> N
                          z0_m=-1.0, z1_m=1.0, occupancy="exterior", bay=reading)
         y = depth_in * M_PER_IN
         a, b = Node(index=0, x=0.0, y=y, z=0.0), Node(index=1, x=2 * FT, y=y, z=0.0)
-        priced[name] = _finish(_space(soft=[wall]), a, b, "x", [wall])[1]
+        priced[name] = price_edge(_space(soft=[wall]), a, b, "x", [wall])[1]
     assert abs(priced["warm"]["exterior_warm_in"] - 48.0) < 1e-9
     for name in ("cold", "bare", "unread"):
         assert abs(priced[name]["exterior_cold_in"] - 672.0) < 1e-9, name
@@ -123,7 +124,7 @@ def test_a_laid_supply_leg_offers_a_rack_lane_either_side_and_a_drain_offers_non
     space.radius_m = 0.3125 * M_PER_IN
     a = Node(index=0, x=0.0, y=1.625 * M_PER_IN, z=0.0)
     b = Node(index=1, x=2 * FT, y=1.625 * M_PER_IN, z=0.0)
-    priced = _finish(space, a, b, "x", [])
+    priced = price_edge(space, a, b, "x", [])
     # 24" of travel less 2 ft x 4"/ft of rack discount.
     assert priced is not None and abs(priced[0] - 16.0) < 1e-9
     assert abs(priced[1]["rack_in"] + 8.0) < 1e-9
@@ -141,7 +142,7 @@ def test_a_room_charges_the_length_inside_it_and_rooms_sum() -> None:
     for rooms, billed in (([half], cost.room_penalty("living")),
                           ([half, whole], cost.room_penalty("living")
                            + 2 * cost.room_penalty("bedroom"))):
-        priced = _finish(_space(soft=rooms), a, b, "x", rooms)
+        priced = price_edge(_space(soft=rooms), a, b, "x", rooms)
         assert priced is not None and abs(priced[1]["room_in"] - billed) < 1e-9
         assert abs(priced[0] - (24.0 + billed)) < 1e-9
 

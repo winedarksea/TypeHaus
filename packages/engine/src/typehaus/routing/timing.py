@@ -18,6 +18,8 @@ from contextlib import contextmanager
 from dataclasses import dataclass, field
 from typing import TYPE_CHECKING
 
+from typehaus.routing.edge_prices import EdgePrices
+
 if TYPE_CHECKING:  # pragma: no cover - typing only
     from typehaus.routing.graph import Graph
     from typehaus.routing.search import Route
@@ -31,6 +33,7 @@ class Timer:
     enabled: bool = True
     stages: list[tuple[str, float]] = field(default_factory=list)
     counts: dict[str, int] = field(default_factory=dict)
+    _prices: object = field(default=None, repr=False)
 
     @contextmanager
     def stage(self, name: str) -> Iterator[None]:
@@ -47,9 +50,12 @@ class Timer:
         if not self.enabled:
             return
         self.counts["nodes"] = len(graph.nodes)
-        # Halved: every edge is stored in both directions so the search can relax it from
-        # either end. Reporting the stored count would double a number people compare.
-        self.counts["edges"] = len(graph.weights) // 2
+        self._prices = graph.weights
+        if isinstance(self._prices, EdgePrices):
+            # Every edge clear of obstacles; ``priced`` is how many the search went on to read.
+            self.counts["edges"] = len(self._prices.pending)
+        else:  # stored in both directions, so halved
+            self.counts["edges"] = len(graph.weights) // 2
 
     def route(self, found: Route | None) -> None:
         if not self.enabled or found is None:
@@ -60,6 +66,8 @@ class Timer:
         """One line per stage plus one for the counts, or nothing when disabled."""
         if not self.enabled or not (self.stages or self.counts):
             return []
+        if isinstance(self._prices, EdgePrices):
+            self.counts["priced"] = self._prices.priced
         out = [f"{self.label}: "
                + ", ".join(f"{name} {ms:.1f} ms" for name, ms in self.stages)]
         if self.counts:

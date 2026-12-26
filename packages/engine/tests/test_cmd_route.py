@@ -302,28 +302,14 @@ def test_json_emits_the_proposal_and_its_evaluation_together(runner) -> None:
 
 # --- Phase 6: the whole-house campaign ---------------------------------------------------
 
-def test_a_campaign_lays_many_runs_against_one_occupancy_and_writes_no_plan(runner) -> None:
-    """The deliverable: a coordinated set, and the plan still untouched.
-
-    Scoped to one storey and one trade so the test is minutes rather than an hour; the
-    property being asserted is the same at any scope. Catlin's basement drainage does NOT
-    come back fully served, and it is not meant to — the roadmap's decision is that the
-    reference house need not be forced green while its fixed design holds unresolved
-    conflicts, and what a campaign owes is an accurate account of which ones.
-    """
-    before = _plan_digest()
-    result = runner.invoke(app, ["route", str(CATLIN), "--house",
-                                 "--trades", "drain", "--storey", "basement"])
-    # Exit 1 is the honest code here: something was refused, and a script should find out.
-    assert result.exit_code in (0, 1), result.output
-    assert "target(s)" in result.output
-    assert "targets laid" in result.output
-    assert _plan_digest() == before
-
-
 def test_a_campaign_writes_its_report_and_its_source_only_where_it_is_told(
         runner, tmp_path) -> None:
-    """``--out`` is two files for two readers, and neither of them is under ``plan/``."""
+    """A coordinated set, two files for two readers, and the plan still untouched.
+
+    Scoped to one storey and one trade so the test is minutes rather than an hour. Catlin's
+    basement drainage does NOT come back fully served, and it is not meant to: what a campaign
+    owes is an accurate account of which runs it could not lay, so exit 1 is honest here.
+    """
     import json
 
     before = _plan_digest()
@@ -332,6 +318,7 @@ def test_a_campaign_writes_its_report_and_its_source_only_where_it_is_told(
                                  "--trades", "drain", "--storey", "basement",
                                  "--out", str(out)])
     assert result.exit_code in (0, 1), result.output
+    assert "target(s)" in result.output and "targets laid" in result.output
     report = json.loads((out / "report.json").read_text())
     assert report["settings"]["trade_order"] == [
         "drain", "vent", "duct", "supply", "conduit"]

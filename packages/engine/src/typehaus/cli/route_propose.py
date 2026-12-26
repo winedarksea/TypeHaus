@@ -20,6 +20,7 @@ from typehaus.routing.drive.route_miss import Miss, MissLog
 from typehaus.routing.drive.route_ports import terminal_refusal
 from typehaus.routing.drive.route_proposal import one_proposal as _one_proposal
 from typehaus.routing.drive.route_roots import hold_upstream, reroot_supply
+from typehaus.routing.grid import GRID_M
 
 if TYPE_CHECKING:  # pragma: no cover - typing only
     from typehaus.resolve.model import ResolvedModel
@@ -101,8 +102,8 @@ def _propose(model: ResolvedModel, targets: list[str], *, mode: str,
              ) -> tuple[list[tuple[RouteProposal, str]], list[str], list[str], list]:
     """Return (proposal/storey pairs, problems, notices, structured refusals).
 
-    ``extra_prisms`` are already-inflated campaign occupancy, appended without further
-    inflation; ``racks`` the laid proposals whose level legs offer rack lanes
+    ``extra_prisms`` are campaign occupancy grown by its clearance, to which this run's own
+    radius is added; ``racks`` the laid proposals whose level legs offer rack lanes
     (``routing/rack.py``); ``lifted`` authored runs a campaign re-lays, never obstacles;
     ``root_lines`` a re-laid feeder's new line by tag, which a supply tees onto instead;
     ``laid`` (``holes.laid_lines``) the campaign's runs whose holes a crossing keeps clear of.
@@ -201,10 +202,11 @@ def _propose(model: ResolvedModel, targets: list[str], *, mode: str,
                             spacing_m=space.cost.rack_spacing_in * 0.0254))
                         space._corridor_index = None
                     if extra_prisms:
-                        # Appended after the build so the space's own inflation is not
-                        # applied twice: a campaign's prisms are already grown by the
-                        # clearance the campaign chose.
-                        space.hard.extend(extra_prisms)
+                        # Grown by the clearance the campaign chose; what is left is this
+                        # run's own reach, because the search tests a centreline. A sixteenth
+                        # less: a rack lane lies on that edge, and an edge is blocked.
+                        space.hard.extend(p.grown(space.radius_m - GRID_M, space.z_r - GRID_M)
+                                          for p in extra_prisms)
                         space._hard_index = None
                     if ends.falls:
                         from typehaus.routing.gravity_band import prepare_falling
@@ -283,6 +285,14 @@ def _propose(model: ResolvedModel, targets: list[str], *, mode: str,
                 else:
                     one = search(graph, space, start, goals)
                     found_all = [] if one is None else [one]
+            if found_all and not ends.falls:
+                from typehaus.routing.drive.route_duct_search import fitting_problem
+                from typehaus.routing.tidy import tidy_all
+
+                with clock.stage("tidy"):
+                    found_all = tidy_all(
+                        graph, space, found_all, keep=[(w.x, w.y, w.z) for w in ends.via],
+                        duct=fitting_problem(model, ends) if ends.kind == "duct" else None)
             for found in found_all:
                 clock.route(found)
             if not found_all:

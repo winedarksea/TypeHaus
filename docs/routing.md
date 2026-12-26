@@ -124,6 +124,7 @@ exterior wall. Every rule has a hand-worked note (`routing/oracle.py`).
 | Members: a bore, plate cut or joist hole priced per cut; an illegal cut is no edge; a riser through a joist or proud of the stud plane is refused | `routing/members.py` | `framing_bore_limits.md` §10 |
 | A fitting's room: nipple at least a hub OD, heel clear for the joining tool | `routing/fitting_room.py` | drain basis §10 |
 | Short level jogs as a pair of 1/8 bends, re-checked against obstacles | `routing/compaction.py` | drain basis §10 |
+| A run that does not fall is straightened after its search: up to five legs become the straight way between their ends where that has fewer bends, is clear, cuts nothing illegal and costs no more. Ends, `--via` points and a duct's take-offs stay; a route with a slanted offset is left alone | `routing/tidy` | — |
 | Trap arm within Table 1002.2, no S-trap, vent taken off inside the arm and plumb to 6" over the rim | `routing/trap_vent.py`, `routing/drive/route_fixture_vent.py` | drain basis §9 |
 | Branch ties on a level main keep the catalogued inlet pitch | `routing/drive/route_roots._spaced_goals`, `resolve/mep_inlet_spacing` | drain basis §10 |
 | Cleanouts (UPC 707.4) placed with 707.9 clearance on the plug axis; priced `cleanout_in` each, + `cleanout_concealed_in` behind a panel, + `cleanout_floor_finished_in` for a floor cap in a priced room; a buried station may rise in a partition cavity instead; cheapest station wins. `--tree`/`--lift` place them once the whole tree is laid (`place_tree_cleanouts`): requirements read off the network as the check reads it, one on an authored run only noted; a floor cap hidden only by the served fixture's own cabinet is a `cabinet` cleanout (cap 12" up, priced concealed) | `routing/drive/route_cleanouts.py`, `resolve/cleanout_rules.py` | `mep.drain_cleanouts` |
@@ -133,6 +134,8 @@ exterior wall. Every rule has a hand-worked note (`routing/oracle.py`).
 | NEC 110.26(E)(1) dedicated space is hard for pipe and duct | `resolve/panel_space.py`, `routing/obstacles` | drain basis §11 |
 | A campaign's laid level legs offer rack lanes to the same trade | `routing/rack.py` | drain basis §12 |
 | A 3-D lattice adds a corridor's plane only where no kept plane lies inside its window | `graph._merged_levels` | duct basis §5 |
+| A riser joins a plan point to the next plane up that has it, past planes that do not | `graph.build_graph` | duct basis §5 |
+| An obstacle's lattice lines run 0.1 mm outside its inflated edge, which itself is blocked | `obstacles.HardPrism.lane_m` | drain basis §4 |
 | A falling run's start with no lane to any tie (rises, too-shallow windows, prisms spanning tie to ceiling) is refused before the search | `gravity.tie_reach` | drain basis §13 |
 | Couplings per stock length are disclosed, not counted (no stock length on record) | `trades/pipe.coupling_disclosure` | — |
 | A falling run's arrival holds the 1/16" snap's head; a band that cannot reach any tie by plan distance is dropped | `gravity.grid_allowance`, `gravity.head_floor_fn` | drain basis §13 |
@@ -260,8 +263,11 @@ outranks a refusal. `orders_tried` rows carry `grade` (`class`, `refused`, `fail
 use the same selection.
 
 Campaigns normally lay drains deepest first, then vents, ducts largest first, supply, and
-conduit. Accepted proposals occupy space for later searches. Rip-up only lifts proposals
-accepted by that campaign; authored geometry remains an obstacle.
+conduit. Accepted proposals occupy space for later searches. The runs a campaign replaces are out
+of the way while it works; every other authored run is an obstacle, and rip-up lifts only what the
+campaign laid. A target with no route keeps its authored run, and what was laid across that run is
+laid again clear of it, at most once per target in the campaign; past that it is refused and says
+so. The report lists both (`kept`, `relaid`).
 
 A conduit proposal keeps its raceway's pull boxes (`ConduitRun.pull_points`). Authored boxes
 the new path still passes within 6" are kept (a vertex is inserted beside a straight stretch);
@@ -413,7 +419,8 @@ and a supply end on a shower-assembly inlet leaves on a straight stub along the 
 `[mep.routing] max_candidate_lines` (450) bounds the lines on a plan axis and `max_lattice_nodes`
 (650,000) the whole lattice, which is the guard that holds: 400 x 400 x 60 passes the line cap and
 is nine million nodes. Past either the search refuses rather than coarsening the world. Raise a key
-having measured why (`--timing`). The defaults were raised for catlin:
+having measured why (`--timing`: `edges` are the steps clear of every obstacle, `priced` those the
+search read). The defaults were raised for catlin:
 
 | Date | Cap | Why (measured) |
 |---|---|---|
@@ -440,10 +447,10 @@ grading and the modes that still read a house's preferences for their ends.
 | Bathroom group (908.2) | `cli/cmd_route_group`, `routing/drive/group_ties`, `routing/group_order` | `test_routing_group` |
 | Supply trunk and tree | `cli/cmd_route_supply_tree`, `cli/route_supply_group`, `routing/supply_tree`, `resolve/riser_cover`, `routing/terminal_block` | `test_routing_supply_tree`, `test_routing_riser_terminal` |
 | Fitted duct search | `routing/drive/route_duct_search` (the one entry), `routing/duct_search`, `routing/duct_fittings`, `routing/drive/route_ports` | `test_routing_duct_fittings` |
-| Space and graph | `routing/space`, `routing/obstacles`, `routing/graph` | `test_routing_graph`, `test_routing_perf_guard` |
+| Space and graph | `routing/space`, `routing/obstacles`, `routing/graph`, `routing/edge_prices` (an edge is priced, and its member cuts judged, when it is first read) | `test_routing_graph`, `test_routing_perf_guard` |
 | Search and gravity | `routing/search`, `routing/gravity*` (incl. `gravity_grid`), `routing/tree` | `test_routing_oracle`, `test_gravity_search`, `test_routing_vent`, `test_routing_hole_spacing` |
 | Minor systems | `routing/drive/route_roots` (sump and condensate ends), `routing/campaign` (trades) | `test_routing_minor_systems` |
-| Plumber's rules | `routing/members`, `holes`, `bearing_bays`, `rails`, `fitting_room`, `compaction`, `trap_vent`, `rack` | `test_routing_members`, `test_routing_hole_spacing`, `test_routing_compaction`, `test_routing_trap_vent`, `test_routing_supply` |
+| Plumber's rules | `routing/members`, `member_lines`, `holes`, `bearing_bays`, `rails`, `fitting_room`, `compaction`, `tidy`, `trap_vent`, `rack` | `test_routing_members`, `test_routing_hole_spacing`, `test_routing_compaction`, `test_routing_tidy`, `test_routing_trap_vent`, `test_routing_supply` |
 | Fixture vent, cleanouts | `routing/drive/route_fixture_vent`, `routing/drive/route_cleanouts`, `resolve/cleanout_rules` | `test_drain_cleanouts` |
 | Scorecard | `cli/route_scorecard`, `route_scorecard_targets` (reads the house's `route_scorecard.toml`), `route_scorecard_modes` (how each mode is proposed) | `test_route_scorecard` (`-m autorouter`) |
 | Campaign policy | `routing/campaign` | `test_routing_campaign`, `test_routing_campaign_cli` |

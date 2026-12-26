@@ -2,14 +2,14 @@
 
 Each function answers exactly what the scalar ``RoutingSpace`` method does, point for point
 (same GEOS predicates, same float ops), so a graph built from them is bit-identical to the
-scalar build. Only the call overhead goes: one STRtree query per level rather than per node
+scalar build. Only the call overhead goes: one tree query per elevation rather than per node
 or edge. Which prism a lone terminal stands in stays on the scalar path. The scalar edge
 query (``soft_along``) and the per-room length pricing (``room_lengths``) live here too:
 a room bills the metres of an edge inside it, summed over rooms."""
 
 from __future__ import annotations
 
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Any
 
 import numpy as np
 import shapely
@@ -27,71 +27,105 @@ _FT = 0.3048
 _MIN_PIECE_M = 0.003175  # the check's 1/8": less is a vertex clipping the ring
 
 
-def _flags(tree: STRtree, geoms: np.ndarray, z: np.ndarray, z0: np.ndarray,
-           z1: np.ndarray) -> np.ndarray:
-    """True where a geometry meets a prism whose z range holds ``z``."""
-    out = np.zeros(len(geoms), dtype=bool)
-    if len(geoms) == 0:
-        return out
-    qi, pi = tree.query(geoms, predicate="intersects")
-    keep = (z0[pi] <= z[qi]) & (z[qi] <= z1[pi])
-    out[qi[keep]] = True
-    return out
+def _meets(shapes: list[Any], z0: np.ndarray, z1: np.ndarray, geoms: np.ndarray,
+           low: np.ndarray, high: np.ndarray, *, open_ends: bool = False
+           ) -> tuple[np.ndarray, np.ndarray]:
+    """``(geometry, shape)`` index pairs that meet in plan and in elevation.
+
+    One query per elevation, of the shapes in it against a tree of the geometries: GEOS
+    prepares the shape it asks with, and a lattice has many points to each obstacle.
+    ``open_ends`` is a riser's reading: one standing on a shape's top is not in it."""
+    gi, si = [], []
+    footprints = np.array(shapes, dtype=object)
+    spans, group = np.unique(np.column_stack((low, high)), axis=0, return_inverse=True)
+    group = np.asarray(group).ravel()
+    for k, (lo, hi) in enumerate(spans):
+        here = ((z0 < hi - _GRID_M) & (z1 > lo + _GRID_M) if open_ends
+                else (z0 <= hi) & (lo <= z1))
+        chosen = np.flatnonzero(here)
+        if not len(chosen):
+            continue
+        rows = np.flatnonzero(group == k)
+        s, g = STRtree(geoms[rows]).query(footprints[chosen], predicate="intersects")
+        gi.append(rows[g])
+        si.append(chosen[s])
+    if not gi:
+        return np.zeros(0, dtype=int), np.zeros(0, dtype=int)
+    return np.concatenate(gi), np.concatenate(si)
+
+
+def _spans(prisms: list[Any]) -> tuple[list[Any], np.ndarray, np.ndarray]:
+    return ([p.footprint for p in prisms], np.array([p.z0_m for p in prisms]),
+            np.array([p.z1_m for p in prisms]))
 
 
 def points_blocked(space: RoutingSpace, xs: np.ndarray, ys: np.ndarray,
                    z: np.ndarray) -> np.ndarray:
     """``space.blocked(point, z) is not None`` for many points."""
-    if not space.hard:
-        return np.zeros(len(xs), dtype=bool)
-    z0 = np.array([p.z0_m for p in space.hard])
-    z1 = np.array([p.z1_m for p in space.hard])
-    return _flags(space._index("hard"), shapely.points(np.column_stack((xs, ys))), z, z0, z1)
+    out = np.zeros(len(xs), dtype=bool)
+    if space.hard and len(xs):
+        out[_meets(*_spans(space.hard), shapely.points(np.column_stack((xs, ys))), z, z)[0]] = True
+    return out
 
 
-def edges_state(space: RoutingSpace, a: np.ndarray, b: np.ndarray, axis: np.ndarray):
-    """``(blocked, soft)`` for level steps. ``a``/``b`` are (N, 3) x, y, z endpoints and
-    ``axis`` is 0 for x, 1 for y. ``blocked`` mirrors ``edge_blocked(...) is not None`` with
-    no ``ignore``; ``soft[i]`` is ``soft_along`` (soft prisms the edge meets)."""
-    n = len(a)
-    mx, my = (a[:, 0] + b[:, 0]) / 2.0, (a[:, 1] + b[:, 1]) / 2.0
-    mz = (a[:, 2] + b[:, 2]) / 2.0
-    blocked = np.zeros(n, dtype=bool)
-    lines = shapely.linestrings(np.stack((a[:, :2], b[:, :2]), axis=1))
+def edges_state(space: RoutingSpace, a: np.ndarray, b: np.ndarray,
+                axis: np.ndarray) -> np.ndarray:
+    """``edge_blocked(...) is not None`` with no ``ignore``, for many edges. ``a``/``b`` are
+    (N, 3) x, y, z endpoints and ``axis`` is 0 for x, 1 for y, 2 for a riser."""
+    blocked = np.zeros(len(a), dtype=bool)
+    if not len(a):
+        return blocked
+    mid = (a + b) / 2.0
     if space.hard:
-        z0 = np.array([p.z0_m for p in space.hard])
-        z1 = np.array([p.z1_m for p in space.hard])
-        blocked = _flags(space._index("hard"), shapely.points(np.column_stack((mx, my))),
-                         mz, z0, z1)
-        live = np.flatnonzero(~blocked)
+        # An edge's middle; for a riser its whole height too.
+        blocked = points_blocked(space, mid[:, 0], mid[:, 1], mid[:, 2])
+        risers = np.flatnonzero((axis == 2) & ~blocked)
+        if len(risers):
+            low = np.minimum(a[risers, 2], b[risers, 2])
+            high = np.maximum(a[risers, 2], b[risers, 2])
+            hit, _ = _meets(*_spans(space.hard), shapely.points(a[risers, :2]), low, high,
+                            open_ends=True)
+            blocked[risers[hit]] = True
+    level = np.flatnonzero((axis < 2) & ~blocked)
+    if not len(level):
+        return blocked
+    lines = shapely.linestrings(np.stack((a[level, :2], b[level, :2]), axis=1))
+    if space.hard:
         # Oblique or round footprints can be clipped between nodes: test the segment.
-        shapes = [(k, s.context) for k, s in enumerate(space._exact_footprints())
-                  if s is not None]
-        if shapes and len(live):
-            ids = np.array([k for k, _ in shapes])
-            tree = STRtree([g for _, g in shapes])
-            qi, pi = tree.query(lines[live], predicate="intersects")
-            k = ids[pi]
-            keep = (z0[k] <= mz[live][qi]) & (mz[live][qi] <= z1[k])
-            blocked[live[qi[keep]]] = True
+        exact = [(p, s.context) for p, s in zip(space.hard, space._exact_footprints(),
+                                                strict=True) if s is not None]
+        if exact:
+            z0, z1 = (np.array([getattr(p, end) for p, _ in exact]) for end in ("z0_m", "z1_m"))
+            hit, _ = _meets([g for _, g in exact], z0, z1, lines, mid[level, 2], mid[level, 2])
+            blocked[level[hit]] = True
     # Rails are not hard prisms: checked even when ``hard`` is empty.
-    live = np.flatnonzero(~blocked)
+    live = np.flatnonzero(~blocked[level])
     if space.rails and len(live):
-        blocked[live[_rail_hits(space, lines[live], a[live], b[live], axis[live])]] = True
+        rows = level[live]
+        blocked[rows[_rail_hits(space, lines[live], a[rows], b[rows], axis[rows])]] = True
+    return blocked
 
-    soft: list = [[]] * n
-    if space.soft:
-        szero = np.array([p.z0_m for p in space.soft])
-        sone = np.array([p.z1_m for p in space.soft])
-        # Level edges: every soft prism the segment meets at its z; _finish prices the length.
-        qi, pi = space._index("soft").query(lines, predicate="intersects")
-        keep = (szero[pi] <= mz[qi]) & (mz[qi] <= sone[pi])
-        found: dict[int, list[int]] = {}
-        for q, p in zip(qi[keep].tolist(), pi[keep].tolist(), strict=True):
-            found.setdefault(q, []).append(p)
-        for q, members in found.items():
-            soft[q] = [space.soft[p] for p in sorted(members)]
-    return blocked, soft
+
+class SoftRows:
+    """``soft_along`` for many edges, from one pass: ``at(i)`` is edge ``i``'s soft prisms."""
+
+    def __init__(self, space: RoutingSpace, a: np.ndarray, b: np.ndarray,
+                 axis: np.ndarray) -> None:
+        self.prisms = space.soft
+        self.start = np.zeros(len(a) + 1, dtype=int)
+        self.index = np.zeros(0, dtype=int)
+        if not space.soft or not len(a):
+            return
+        shapes = shapely.linestrings(np.stack((a[:, :2], b[:, :2]), axis=1))
+        risers = axis == 2
+        shapes[risers] = shapely.points(a[risers][:, :2])
+        gi, si = _meets(*_spans(space.soft), shapes, np.minimum(a[:, 2], b[:, 2]),
+                        np.maximum(a[:, 2], b[:, 2]))
+        self.index = si[np.lexsort((si, gi))]
+        self.start = np.concatenate(([0], np.cumsum(np.bincount(gi, minlength=len(a)))))
+
+    def at(self, row: int) -> list[SoftPrism]:
+        return [self.prisms[k] for k in self.index[self.start[row]:self.start[row + 1]]]
 
 
 def _rail_hits(space: RoutingSpace, lines: np.ndarray, a: np.ndarray, b: np.ndarray,
@@ -122,19 +156,11 @@ def soft_along(space: RoutingSpace, a: tuple[float, float, float],
     """Soft prisms whose footprint meets the edge ``a``-``b`` and whose band overlaps its z span."""
     if not space.soft:
         return []
-    key = None
-    if space.reuse:
-        key = (space._grid_key(a[:2], a[2]), space._grid_key(b[:2], b[2]))
-        hit = space._soft_edge_memo.get(key)
-        if hit is not None:
-            return hit
     probe = Point(a[:2]) if a[:2] == b[:2] else LineString([a[:2], b[:2]])
     lo, hi = min(a[2], b[2]), max(a[2], b[2])
     found = [space.soft[i] for i in sorted(int(i) for i in space._index("soft").query(
         probe, predicate="intersects")) if space.soft[i].z0_m <= hi
         and lo <= space.soft[i].z1_m]
-    if key is not None:
-        space._soft_edge_memo[key] = found
     return found
 
 

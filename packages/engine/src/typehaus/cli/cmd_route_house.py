@@ -27,7 +27,8 @@ def manifold_branches(model: Any, equipment_tag: str) -> frozenset[str]:
 
 
 def _port_leads(model: Any, tags: frozenset[str], *, inflate_m: float) -> dict[str, list]:
-    """Each target's port lead (``routing/drive/route_ports``) as hard prisms, by target tag."""
+    """Each target's port leads (``routing/drive/route_ports``) as hard prisms, by target tag;
+    a target whose ends nothing places has no entry."""
     from typehaus.cli.route_support import _endpoints
     from typehaus.resolve.mep_envelopes import run_envelope
     from typehaus.routing.obstacles import HardPrism
@@ -37,6 +38,7 @@ def _port_leads(model: Any, tags: frozenset[str], *, inflate_m: float) -> dict[s
         ends = _endpoints(model, tag, "run", [])
         if ends is None:
             continue
+        prisms = out.setdefault(tag, [])
         for lead in (ends.origin_lead, ends.root_lead):
             if lead is None:
                 continue
@@ -44,10 +46,38 @@ def _port_leads(model: Any, tags: frozenset[str], *, inflate_m: float) -> dict[s
             envelope = run_envelope("pipe", f"{tag}-LEAD", [p[:2] for p in lead.points()],
                                     [p[2] for p in lead.points()], (half, half, None),
                                     inflate_m=inflate_m)
-            out.setdefault(tag, []).extend(
+            prisms.extend(
                 HardPrism(tag=envelope.tag, kind="run", footprint=prism.footprint,
                           z0_m=prism.z0_m, z1_m=prism.z1_m) for prism in envelope.prisms)
     return out
+
+
+def _crosses(model: Any, gap_m: float) -> Callable[[str, Any], bool]:
+    """``(authored run, proposal) -> whether they come closer than two runs may``. A run the
+    proposal's target joins is no crossing: the search was allowed onto it too."""
+    from typehaus.cli.route_support import _endpoints
+    from typehaus.resolve.mep_envelopes import envelopes
+    from typehaus.routing.campaign import proposal_prisms
+    from typehaus.routing.grid import GRID_M
+
+    authored: dict[str, Any] = {}
+    joined: dict[str, frozenset[str]] = {}
+
+    def crosses(tag: str, proposal: Any) -> bool:
+        if not authored:
+            authored.update((e.tag, e.prisms) for e in envelopes(model))
+        target = _target_of(proposal.tag)
+        if target not in joined:
+            ends = _endpoints(model, target, "run", [])
+            joined[target] = ends.touch if ends is not None else frozenset()
+        if tag in joined[target]:
+            return False
+        # A snapped vertex may sit 1/16" nearer than the search left it.
+        near = proposal_prisms(proposal, inflate_m=gap_m - GRID_M)
+        return any(p.z0_m < q.z1_m and q.z0_m < p.z1_m and p.footprint.intersects(q.footprint)
+                   for p in near for q in authored.get(tag, ()))
+
+    return crosses
 
 
 @dataclass
@@ -86,6 +116,7 @@ def campaign_result(model: Any, *, trades: list[str] | None, storey: str | None,
         run_campaign,
         select,
     )
+    from typehaus.routing.grid import GRID_M
     from typehaus.routing.obstacles import CLEARANCE_M
 
     targets = order_targets(model, trades=trades, storey=storey, locked=locked)
@@ -96,7 +127,15 @@ def campaign_result(model: Any, *, trades: list[str] | None, storey: str | None,
     if announce is not None:
         announce(targets, unassigned)
 
-    leads = _port_leads(model, only, inflate_m=CLEARANCE_M) if only is not None else {}
+    # Every target that can be laid again is out of the others' way: only what the campaign has
+    # laid is an obstacle, the straight lead off each one's port, and the runs it has to keep.
+    tags = frozenset(t.tag for t in targets)
+    # Tubes leave a manifold at its own pitch, closer than two runs otherwise keep.
+    gap_m = CLEARANCE_M if only is None else GRID_M
+    leads = _port_leads(model, tags, inflate_m=gap_m)
+    unplaced = tags - leads.keys()
+    kept: set[str] = set()
+    crosses = _crosses(model, gap_m)
     diagnostics: dict[str, tuple[list[str], list[str], list]] = {}
     made: dict[str, Any] = {}  # every proposal laid so far; occupancy says which still are
 
@@ -114,9 +153,7 @@ def campaign_result(model: Any, *, trades: list[str] | None, storey: str | None,
                                         if tag != target.tag for prism in prisms)],
             racks=[p for tag, p in made.items() if tag in laid],
             laid=laid_lines(p for tag, p in made.items() if tag in laid),
-            # A manifold's branches are re-laid together: none of their authored lines is a
-            # fact the others must route round (only the campaign's own occupancy is).
-            lifted=only or frozenset())
+            lifted=tags - kept)
         diagnostics[target.tag] = (problems, notices, refusals)
         if proposals:
             made[proposals[0][0].tag] = proposals[0][0]
@@ -132,8 +169,11 @@ def campaign_result(model: Any, *, trades: list[str] | None, storey: str | None,
     diagnostics_by_strategy = {}
     for name in strategies:
         diagnostics = {}
-        results.append(run_campaign(reorder(targets, name), propose, inflate_m=CLEARANCE_M,
-                                    rip_up_budget=rip_up_budget, strategy=name))
+        kept.clear()
+        kept.update(unplaced)
+        results.append(run_campaign(reorder(targets, name), propose, inflate_m=gap_m,
+                                    rip_up_budget=rip_up_budget, strategy=name, kept=kept,
+                                    crosses=crosses))
         diagnostics_by_strategy[name] = diagnostics
     ranked, grades = select(results, grade, limit=orders)
     result = ranked[0]
@@ -292,6 +332,10 @@ def _print(result: Any, *, explain: bool) -> None:
     for lifted, for_whom in result.lifts:
         console.print(f"[cyan]lifted[/cyan] {lifted} to make room for {for_whom}, and "
                       "re-queued it")
+    for tag in result.kept:
+        again = [other for other, crossed in result.relaid if crossed == tag]
+        console.print(f"[cyan]kept[/cyan] {tag} as authored: it has no route"
+                      + (f"; laid again clear of it: {', '.join(again)}" if again else ""))
     for tag, reason in result.refused:
         console.print(f"[red]refused[/red] {tag}: {reason}")
     for tag, reason in result.skipped:

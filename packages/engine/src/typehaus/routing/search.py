@@ -77,6 +77,8 @@ class Route:
     #: ``floor_ref=``/``soffit_ref=`` from these, so what the run claims about where it is
     #: concealed is what the search actually priced it at rather than a later guess.
     corridor_tags: tuple[str, ...] = ()
+    #: Bends ``tidy`` took out after the search.
+    tidied: int = 0
     #: A falling run's chosen start elevation (``gravity_search``): the lowest its legal
     #: band allows. None for every other search, and for a drain the profile may build
     #: from the arrival upward.
