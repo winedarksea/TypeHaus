@@ -23,6 +23,8 @@ from __future__ import annotations
 
 import math
 import re
+from collections.abc import Iterable
+from typing import Any
 
 from typehaus.checks._authoring import failed as _fail
 from typehaus.checks._authoring import not_applicable as _na
@@ -30,6 +32,7 @@ from typehaus.checks._authoring import passed as _pass
 from typehaus.checks._authoring import unknown as _unknown
 from typehaus.checks.mep.framing_envelope import (
     TOLERANCE_M,
+    Leg,
     at,
     band_over,
     bite,
@@ -39,8 +42,8 @@ from typehaus.checks.mep.framing_envelope import (
     relation,
     z_overlap,
 )
-from typehaus.checks.registry import CheckContext, Tier, check
-from typehaus.findings import Finding
+from typehaus.checks.registry import CheckContext, Tier, check, shared
+from typehaus.findings import Finding, Result
 from typehaus.quantities import M_PER_IN
 from typehaus.resolve.mep_crossings import is_member_line, is_solid_floor_member
 
@@ -110,22 +113,21 @@ def _bore(member, diameter_in: float, chart=None, station: dict | None = None):
     return joist_bore(member.profile, diameter_in)
 
 
-@check(Tier.STRUCTURAL, _CID)
-def run_through_floor_member(ctx: CheckContext) -> list[Finding]:
-    """One finding per (run, floor) whose envelope meets a solid floor member."""
-    from shapely import STRtree
+class SolidField:
+    """Every floor's solid members, indexed; :meth:`hits` meets any legs with them."""
 
-    floors = [(floor, solid_members(floor)) for floor in ctx.model.floors]
-    floors = [(floor, solids) for floor, solids in floors if solids]
-    if not floors:
-        return [_na(_CID, "no resolved floor carries a solid (non-I-joist) member")]
-    all_legs = legs(ctx.model)
-    charts = _opening_charts(ctx)
-    out: list[Finding] = []
-    for floor, solids in floors:
-        index = STRtree([footprint for _m, footprint, _z0, _z1 in solids])
+    def __init__(self, ctx: CheckContext) -> None:
+        from shapely import STRtree
+
+        self.floors = [(floor, solids, STRtree([footprint for _m, footprint, _a, _b in solids]))
+                       for floor in ctx.model.floors if (solids := solid_members(floor))]
+        self.charts = _opening_charts(ctx)
+
+    @staticmethod
+    def hits(solids: list, index: Any, of: Iterable[Leg]) -> dict[str, list[tuple]]:
+        """``{run: [(how, member, leg, depth)]}`` on one floor."""
         hits: dict[str, list[tuple]] = {}
-        for leg in all_legs:
+        for leg in of:
             for position in index.query(leg.footprint):
                 member, footprint, z0, z1 = solids[int(position)]
                 band = band_over(leg, footprint)
@@ -142,7 +144,36 @@ def run_through_floor_member(ctx: CheckContext) -> list[Finding]:
                 depth = bite(leg, footprint, normal)
                 if depth > TOLERANCE_M:
                     hits.setdefault(leg.tag, []).append((how, member, leg, depth))
-        out.extend(_grade(tag, floor, found, charts) for tag, found in hits.items())
+        return hits
+
+    def faults(self, of: Iterable[Leg]) -> set[tuple[str, int]]:
+        """``(floor, leg)`` for each FAIL one run's ``of`` would draw."""
+        of, out = list(of), set()
+        for floor, solids, index in self.floors:
+            for tag, found in self.hits(solids, index, of).items():
+                for leg in {hit[2].index for hit in found}:
+                    mine = [hit for hit in found if hit[2].index == leg]
+                    if _grade(tag, floor, mine, self.charts).result is Result.FAIL:
+                        out.add((floor.tag, leg))
+        return out
+
+
+def solid_field(ctx: CheckContext) -> SolidField:
+    """The model's one field for this check run (``registry.shared``)."""
+    return shared(ctx, "floor_members.field", lambda: SolidField(ctx))
+
+
+@check(Tier.STRUCTURAL, _CID)
+def run_through_floor_member(ctx: CheckContext) -> list[Finding]:
+    """One finding per (run, floor) whose envelope meets a solid floor member."""
+    field = solid_field(ctx)
+    if not field.floors:
+        return [_na(_CID, "no resolved floor carries a solid (non-I-joist) member")]
+    all_legs = legs(ctx.model)
+    out: list[Finding] = []
+    for floor, solids, index in field.floors:
+        hits = field.hits(solids, index, all_legs)
+        out.extend(_grade(tag, floor, found, field.charts) for tag, found in hits.items())
         if not hits:
             out.append(_pass(_CID, f"{floor.tag}: no run's envelope meets any of its "
                                    f"{len(solids)} solid member(s)", (floor.tag,)))

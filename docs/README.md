@@ -45,6 +45,7 @@ commands as `.venv/bin/haus <cmd> houses/catlin`. House-specific material is in
 | [engineering-toml-format.md](engineering-toml-format.md) | The seal register (`engineering.toml`) |
 | [handoff-bundle-format.md](handoff-bundle-format.md) | `haus handoff`: the bundle a PE receives |
 | [routing.md](routing.md) | `haus route`: MEP proposals, diagnostics, acceptance |
+| [routing-limits.md](routing-limits.md) | What the router cannot do, and its size caps |
 
 ## Geometry references
 

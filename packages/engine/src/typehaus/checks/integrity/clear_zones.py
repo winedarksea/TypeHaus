@@ -8,6 +8,7 @@ from shapely.geometry import LineString, MultiPoint, Point, Polygon, box
 
 from typehaus.checks.registry import CheckContext, Tier, check
 from typehaus.findings import Finding, Result, Severity, passed, unknown
+from typehaus.resolve.clear_zones import CONTACT_TOLERANCE_M
 from typehaus.resolve.geometry_ir import GBox, GPrism
 from typehaus.resolve.geometry_millwork import base_run_prisms
 from typehaus.resolve.geometry_openings import opening_parts
@@ -18,7 +19,6 @@ from typehaus.resolve.placeable_bodies import body_prism
 from typehaus.resolve.sweep import sweep_legs
 
 CHECK_ID = "integrity.clear_zone_intrusion"
-CONTACT_TOLERANCE_M = 1e-9
 MIN_INTERSECTION_AREA_M2 = CONTACT_TOLERANCE_M ** 2
 
 
@@ -73,8 +73,7 @@ def _bodies(model: ResolvedModel, run_tags: set[str]) -> Iterator[Prism]:
 
 
 def _overlaps(zone, footprint, prism: Prism) -> bool:
-    overlap = min(zone.z1_m, prism.z1_m) - max(zone.z0_m, prism.z0_m)
-    return (overlap > CONTACT_TOLERANCE_M
+    return (zone.shares_height(prism.z0_m, prism.z1_m)
             and prism.footprint.is_valid
             and footprint.intersection(prism.footprint).area > MIN_INTERSECTION_AREA_M2)
 
@@ -120,11 +119,10 @@ def clear_zone_intrusion(ctx: CheckContext) -> list[Finding]:
         intrusions: dict[str, Prism] = {}
         invalid_tags = set()
         for prism in candidates:
-            if prism.tag in zone.except_tags:
+            if zone.admits(prism.tag):
                 continue
             if not prism.footprint.is_valid:
-                overlap = min(zone.z1_m, prism.z1_m) - max(zone.z0_m, prism.z0_m)
-                if (overlap > CONTACT_TOLERANCE_M and not prism.footprint.is_empty
+                if (zone.shares_height(prism.z0_m, prism.z1_m) and not prism.footprint.is_empty
                         and footprint.intersects(box(*prism.footprint.bounds))):
                     invalid_tags.add(prism.tag)
                 continue
@@ -133,8 +131,8 @@ def clear_zone_intrusion(ctx: CheckContext) -> list[Finding]:
         for tag, prism in sorted(intrusions.items()):
             findings.append(Finding(
                 check_id=CHECK_ID,
-                severity=Severity.ERROR if zone.policy == "required" else Severity.WARN,
-                result=Result.FAIL if zone.policy == "required" else Result.ADVISORY,
+                severity=Severity.ERROR if zone.required else Severity.WARN,
+                result=Result.FAIL if zone.required else Result.ADVISORY,
                 message=f"{tag} ({prism.kind}) intrudes into {zone.tag}: {zone.purpose}",
                 element_tags=(zone.tag, tag),
                 fix_hint="Move the element outside the zone's outline and finite height band."))
@@ -143,7 +141,7 @@ def clear_zone_intrusion(ctx: CheckContext) -> list[Finding]:
             f"{tag} has an invalid physical footprint intersecting the zone's bounds",
             (zone.tag, tag)) for tag in sorted(invalid_tags))
         for envelope in run_envelopes:
-            if not envelope.gaps or envelope.tag in zone.except_tags:
+            if not envelope.gaps or zone.admits(envelope.tag):
                 continue
             if envelope.prisms:
                 relevant = any(_overlaps(zone, footprint, prism) for prism in envelope.prisms)
@@ -153,7 +151,7 @@ def clear_zone_intrusion(ctx: CheckContext) -> list[Finding]:
             if relevant:
                 gaps.extend(envelope.gaps)
         for item in ctx.model.canvas_objects:
-            if (item.tag not in zone.except_tags and len(item.footprint) >= 3
+            if (not zone.admits(item.tag) and len(item.footprint) >= 3
                     and body_prism(item) is None
                     and (item.body_z0_m is None or item.body_z0_m < zone.z1_m)
                     and (item.body_z1_m is None or item.body_z1_m > zone.z0_m)

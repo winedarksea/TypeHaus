@@ -63,6 +63,7 @@ from typehaus.checks.mep import (  # noqa: F401 - register
     electrical_spacing,
     electrical_stair_lighting,
     electrical_working_space,
+    equipment_pipe_ports,
     erv_interlock,
     erv_manifold_ports,
     erv_static,

@@ -72,6 +72,9 @@ class RoutingSpace:
     z_band: tuple[float, float] | None = None
     #: ``run`` tags that block a terminal bay (``terminal_block``); the CLI's ducts.
     blocking_runs: frozenset[str] = frozenset()
+    #: Whether an end standing in another run is pardoned at its own level only, not up its
+    #: column (``terminal_block.strict_block``).
+    runs_solid: bool = False
     #: Plan indices over ``hard`` and ``soft``, built lazily on first query. A lattice asks
     #: "what is here" once per node and twice per edge, so a linear scan over a hundred
     #: prisms is the whole cost of building a graph. Measured on the catlin suite-bath
@@ -97,9 +100,6 @@ class RoutingSpace:
     _blocked_memo: dict[tuple[int, int, int], str | None] = field(
         default_factory=dict, repr=False, compare=False)
     _soft_memo: dict[tuple[int, int, int], list[SoftPrism]] = field(
-        default_factory=dict, repr=False, compare=False)
-    #: Same memo for the soft prisms along an edge (``edge_soft.soft_along``), keyed by ends.
-    _soft_edge_memo: dict[tuple, list[SoftPrism]] = field(
         default_factory=dict, repr=False, compare=False)
     #: Floor members a run may CROSS but not ride: ``(axis, station, lo, hi, half breadth,
     #: z0, z1, tag)`` per level joist, rim, trimmer or header in the window — see
@@ -131,6 +131,12 @@ class RoutingSpace:
         """The mover's reach in elevation: corridor z windows and levels read this, not the
         plan radius."""
         return self.radius_m if self.z_radius_m is None else self.z_radius_m
+
+    def laid(self, prisms: Any) -> list[HardPrism]:
+        """Runs laid in this pass (``campaign.proposal_prisms``, grown by their clearance) as
+        this run's CENTRELINE meets them: its own reach more, less a sixteenth, because a
+        rack lane lies on that edge and an edge is blocked."""
+        return [p.grown(self.radius_m - GRID_M, self.z_r - GRID_M) for p in prisms]
 
     def admits(self, corridor: Corridor) -> bool:
         """Whether this run fits ``corridor`` — at its hub, when the corridor is a cavity."""
@@ -204,7 +210,8 @@ class RoutingSpace:
         exact for a RISER, whose midpoint misses a thin prism anywhere else on its rise, nor
         for an OBLIQUE or round footprint, which a step can clip at a corner. Those two are
         tested against the segment itself. ``ignore`` names what the step's own terminal
-        stands in — see ``graph.build_graph`` — and nothing else is pardoned.
+        stands in — see ``graph.build_graph`` — and nothing else is pardoned, nor any
+        prism's ``core``.
         """
         from shapely.geometry import LineString, Point
 
@@ -221,6 +228,12 @@ class RoutingSpace:
         for index in self._index("hard").query(probe):
             prism = self.hard[int(index)]
             if prism.tag in ignore:
+                if (core := prism.core) is None:
+                    continue
+                if (core.z0_m < high and core.z1_m > low if riser
+                        else core.z0_m <= (za + zb) / 2.0 <= core.z1_m) and \
+                        core.footprint.intersects(probe):
+                    return prism.tag
                 continue
             if riser:
                 # Open on both ends: a riser standing ON a prism's top is not inside it.

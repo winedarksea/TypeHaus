@@ -7,6 +7,7 @@ docs/routing.md; ``mep_duct_routing_basis.md`` §7-§8."""
 from __future__ import annotations
 
 from dataclasses import replace
+from functools import partial
 from typing import Any
 
 from typehaus.quantities import M_PER_IN
@@ -24,19 +25,21 @@ def duct_search(model: Any, graph: Any, ends: Any, slope: float | None):
     """``(graph, space, start, goals) -> Route | None`` holding every elbow's take-off, and
     its refusal report. ``graph`` and ``slope`` are unused: a duct has no grade."""
     del graph, slope
+    from typehaus.routing.drive.route_ways import passing
     from typehaus.routing.duct_search import DuctRefusal, fitted_route
 
     problem = fitting_problem(model, ends)
     report = DuctRefusal()
 
-    def search(a_graph, a_space, start, goals):
+    def search(a_graph, a_space, start, goals, problem=problem):
         jog = a_space.cost.offset_jog_max_in * M_PER_IN if problem.offsets else 0.0
         return fitted_route(a_graph, a_space, start, goals,
                             replace(problem, offset_jog_max_m=jog,
                                     max_seconds=a_space.cost.max_search_seconds),
                             refusal=report)
 
-    return search, report
+    square = partial(search, problem=replace(problem, offsets=()))
+    return passing(search, ends.via or ends.pins, square if problem.offsets else None), report
 
 
 def z_radius_m(ends: Any) -> float | None:
@@ -65,7 +68,8 @@ def fitting_problem(model: Any, ends: Any):
     return DuctFittingProblem(
         takeoff_m=made.takeoff_m(90.0), offsets=tuple(offsets),
         fabricated=made.fabricated,
-        start_axis=_heading(ends.origin_lead), goal_axis=_heading(ends.root_lead, True))
+        start_axis=_heading(ends.origin_lead) or ends.headings[0],
+        goal_axis=_heading(ends.root_lead, True) or ends.headings[1])
 
 
 def _heading(lead: Any, arriving: bool = False) -> str:

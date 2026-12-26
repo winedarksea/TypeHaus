@@ -47,11 +47,16 @@ not a code section.
 
 from __future__ import annotations
 
+from collections.abc import Iterator
+from dataclasses import dataclass
+from typing import Any
+
 from typehaus.checks._authoring import advisory as _advisory
 from typehaus.checks._authoring import not_applicable as _na
 from typehaus.checks._authoring import passed as _pass
-from typehaus.checks.mep._format import feet_inches
-from typehaus.checks.registry import CheckContext, Tier, check
+from typehaus.checks.mep._format import feet_inches, plan_point
+from typehaus.checks.mep.run_moves import Track, clear_by, leg_name, moves_text, with_moves
+from typehaus.checks.registry import CheckContext, Tier, check, shared
 from typehaus.findings import Finding, Result
 from typehaus.quantities import M_PER_IN
 
@@ -71,40 +76,63 @@ _FALLBACK_BREADTH_M = 0.0381
 _MIN_SLOPE_DZ_M = 0.5 * M_PER_IN
 
 
-@check(Tier.STRUCTURAL, _CID)
-def riser_through_deck(ctx: CheckContext) -> list[Finding]:
-    """Every vertical segment against every deck band it passes through."""
-    from shapely.geometry import Point, Polygon
+@dataclass(frozen=True)
+class _Through:
+    """One leg going through one deck, with no drawn hole around it."""
 
-    from typehaus.resolve.mep_envelopes import (
-        insulation_thickness_m,
-        run_polylines,
-        run_sections,
-    )
+    deck: Any
+    leg: int
+    station: Any
+    footprint: Any
+    below: bool  # the leg reaches the members under the sheet
+    in_cavity: bool
+    rects: list  # (member, its plan footprint) for the deck
 
-    decks = [floor for floor in ctx.model.floors if floor.deck_outline]
-    if not decks:
-        return [_na(_CID, "no floor in this model resolves a deck, so no riser can pass "
-                          "through one", ())]
+    def hole(self, radius: float) -> Any:
+        point = self.footprint.geom_type == "Point"
+        return self.station.buffer(radius) if point else self.footprint
 
-    sections = run_sections(ctx.model)
-    rules = ctx.preferences.mep
-    limit_m = rules.max_undrawn_deck_hole_in * M_PER_IN
-    out: list[Finding] = []
-    seen: set[tuple[str, str]] = set()
+    def member(self, radius: float) -> Any:
+        """The first member of the deck the hole is cut into, or None."""
+        hole = self.hole(radius)
+        return next((m for m, rect in (self.rects if self.below else ())
+                     if rect.intersects(hole)), None)
 
-    for _kind, tag, path, z in run_polylines(ctx.model):
+
+class DeckField:
+    """Every deck, and what a run laid along any path does to them. Read-only."""
+
+    def __init__(self, ctx: CheckContext) -> None:
+        from typehaus.resolve.mep_envelopes import run_sections
+
+        self.decks = [floor for floor in ctx.model.floors if floor.deck_outline]
+        self._sections = run_sections(ctx.model)
+        self._rects = {deck.tag: [(m, rect) for m in deck.members
+                                  if (rect := _member_rect(m)) is not None]
+                       for deck in self.decks}
+        self.limit_m = ctx.preferences.mep.max_undrawn_deck_hole_in * M_PER_IN
+
+    def radius(self, tag: str) -> float:
+        from typehaus.resolve.mep_envelopes import insulation_thickness_m
+
+        half_w, _half_d, insulation = self._sections.get(tag, (0.0, 0.0, None))
+        return half_w + (insulation_thickness_m(insulation) or 0.0)
+
+    def through(self, tag: str, path: Any, z: Any) -> Iterator[_Through]:
+        """Each deck the path goes through where no drawn hole contains it, first leg first."""
+        from shapely.geometry import Point, Polygon
+
         if len(path) < 2 or len(z) != len(path):
-            continue
-        half_w, _half_d, insulation = sections.get(tag, (0.0, 0.0, None))
-        radius = half_w + (insulation_thickness_m(insulation) or 0.0)
+            return
+        radius = self.radius(tag)
+        seen: set[str] = set()
         for leg in range(len(path) - 1):
             low, high = sorted((z[leg], z[leg + 1]))
             vertical = path[leg] == path[leg + 1]
             if not vertical and high - low < _MIN_SLOPE_DZ_M:
                 continue  # level: run_member_crossing's
-            for deck in decks:
-                if (tag, deck.tag) in seen:
+            for deck in self.decks:
+                if deck.tag in seen:
                     continue
                 if vertical:
                     station = Point(path[leg])
@@ -131,15 +159,39 @@ def riser_through_deck(ctx: CheckContext) -> list[Finding]:
                     continue
                 if _is_authorised(deck, tag, footprint, Polygon):
                     continue
-                seen.add((tag, deck.tag))
+                seen.add(deck.tag)
                 # A leg that starts at the sheet's underside has nothing below it to cut.
-                below = vertical or min(z[leg], z[leg + 1]) < deck.deck_bottom_at(
-                    *station.coords[0])
-                out.append(_verdict(rules, deck, tag, station, footprint, below, radius,
-                                    limit_m, in_cavity))
+                below = vertical or low < deck.deck_bottom_at(*station.coords[0])
+                yield _Through(deck, leg, station, footprint, below, in_cavity,
+                               self._rects[deck.tag])
 
+    def faults(self, tag: str, path: Any, z: Any) -> frozenset[tuple[str, int]]:
+        """``(deck, leg)`` for each deck the path would FAIL at."""
+        radius = self.radius(tag)
+        return frozenset(
+            (t.deck.tag, t.leg) for t in self.through(tag, path, z)
+            if (not t.in_cavity and 2 * radius >= self.limit_m) or t.member(radius) is not None)
+
+
+def deck_field(ctx: CheckContext) -> DeckField:
+    """The model's one field for this check run (``registry.shared``)."""
+    return shared(ctx, "riser_through_deck.field", lambda: DeckField(ctx))
+
+
+@check(Tier.STRUCTURAL, _CID)
+def riser_through_deck(ctx: CheckContext) -> list[Finding]:
+    """Every vertical segment against every deck band it passes through."""
+    from typehaus.resolve.mep_envelopes import run_polylines
+
+    field = deck_field(ctx)
+    if not field.decks:
+        return [_na(_CID, "no floor in this model resolves a deck, so no riser can pass "
+                          "through one", ())]
+    out = [_verdict(ctx, field, Track(kind, tag, tuple(path), tuple(z)), through)
+           for kind, tag, path, z in run_polylines(ctx.model)
+           for through in field.through(tag, path, z)]
     if not out:
-        out.append(_pass(_CID, f"every riser through the {len(decks)} decks in this model "
+        out.append(_pass(_CID, f"every riser through the {len(field.decks)} decks in this model "
                                "stands in a void, a chase or a hole framed for it", ()))
     return out
 
@@ -200,27 +252,36 @@ def _is_authorised(deck, tag: str, station, Polygon) -> bool:
     return False
 
 
-def _verdict(rules, deck, tag: str, station, footprint, below: bool, radius: float,
-             limit_m: float, in_cavity: bool = False) -> Finding:
+def _verdict(ctx: CheckContext, field: DeckField, track: Track, through: _Through) -> Finding:
     """One riser, one deck: on a member, too big to drill, or a hole saw through the sheet.
 
     ``in_cavity``: the riser rises from below and stops under the sheet, so clear of the
     members it cuts the ceiling, not the deck."""
-    hole = station.buffer(radius) if footprint.geom_type == "Point" else footprint
-    for member in deck.members if below else ():
-        rect = _member_rect(member)
-        if rect is None or not rect.intersects(hole):
-            continue
+    tag, deck, station, below = track.tag, through.deck, through.station, through.below
+    rules, limit_m = ctx.preferences.mep, field.limit_m
+    radius, in_cavity = field.radius(tag), through.in_cavity
+    hole = through.hole(radius)
+    centre = plan_point((station.x, station.y))
+    around = (f"author a FloorOpening on {deck.tag} around {centre} whose penetration_for "
+              f"names {tag}")
+    member = through.member(radius)
+    if member is not None:
+        moves = ""
+        if in_cavity or 2 * radius < limit_m:  # a wider one wants a drawn hole wherever it is
+            moves = moves_text(ctx, clear_by(
+                ctx, track, through.leg,
+                lambda t: (deck.tag, through.leg) not in field.faults(t.tag, t.path, t.z),
+                axes=(0, 1)), f"stand clear of {deck.tag}'s members", [track], axes=(0, 1))
         return _advisory(
             _CID,
             f"{tag} stands through {deck.tag} on {member.category} {member.child_key} at "
             f"({feet_inches(station.x)}, {feet_inches(station.y)}): a "
             f"{2 * radius / M_PER_IN:.2f}\" riser lands on the member, and no floor opening, "
-            "chase or deck void contains it — so the member is cut and nothing headed it",
+            "chase or deck void contains it — so the member is cut and nothing headed it. "
+            f"That is {leg_name(ctx, tag, through.leg)}, at {centre}",
             (tag, deck.tag), Result.FAIL,
-            fix=f"author a FloorOpening on {deck.tag} whose penetration_for names {tag} "
-                "(the trimmers and header then resolve with it), or move the riser into a "
-                "clear bay")
+            fix=with_moves(moves, f"{around} (the trimmers and header then resolve with it), "
+                                  "or move the riser into a clear bay"))
 
     if in_cavity:
         return _pass(
@@ -237,10 +298,10 @@ def _verdict(rules, deck, tag: str, station, footprint, below: bool, radius: flo
             f"is {rules.max_undrawn_deck_hole_in:.3g}\". A hole that size is FRAMED, "
             "NOT DRILLED: it wants a drawing, not an installer's decision on the day",
             (tag, deck.tag), Result.FAIL,
-            fix=f"author a FloorOpening on {deck.tag} whose penetration_for names {tag}, or "
+            fix=f"{around}, or "
                 "raise [mep] max_undrawn_deck_hole_in with the trade argument beside it")
 
-    rects = [r for m in (deck.members if below else ()) if (r := _member_rect(m)) is not None]
+    rects = [rect for _member, rect in through.rects] if below else []
     clear = (f"{min(r.distance(hole) for r in rects) / M_PER_IN:.2f}\" clear of the nearest "
              "member" if rects else "clear of every member")
     return _pass(

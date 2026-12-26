@@ -5,6 +5,7 @@ branches target feeder segments with their own elevations. See docs/routing.md."
 
 from __future__ import annotations
 
+import math
 from dataclasses import replace
 from functools import partial
 from typing import TYPE_CHECKING, Any
@@ -100,7 +101,7 @@ def _vent_siblings(model: ResolvedModel, run: Any, problems: list[str]
     if not siblings:
         miss(problems, run.tag, "nothing downstream of it is derivable and no other "
              f"{run.system} run lands where it does, so there is nowhere to tie into",
-             fix="Name a --via, or route the parent first")
+             fix="End it on a vent or stack, or route that one first")
         return None
     return root, siblings, tuple(paths)
 
@@ -161,7 +162,7 @@ def _discharge(model: ResolvedModel, run: Any, problems: list[str]
     parent = ties.get(run.tag)
     if parent is None:
         miss(problems, run.tag, "nothing downstream of it is derivable, so there is "
-             "no root to route to", fix="Name a --via, or route the parent first")
+             "no root to route to", fix="End it on the run it drains into, or route that run first")
         return None
     chain: list[str] = []
     cursor: str | None = parent
@@ -174,35 +175,47 @@ def _discharge(model: ResolvedModel, run: Any, problems: list[str]
         miss(problems, run.tag, f"its discharge {parent} carries no resolved "
              "elevations, so there is no invert to tie into", parent)
         return None
-    if getattr(run, "sanitary", True) is False:
-        # Indirect waste lands where it was authored to, not at the chain's lowest vertex:
-        # PR-M-COND-HEADS' parent ends in an air gap 78" lower, a second line to build.
+    if run.system == "drain" and (getattr(run, "sanitary", True) is False
+                                  or _lands_on(run, other)):
+        # Where it was authored to tie, not at the parent's lowest vertex: that can be the
+        # far end of the house, or (indirect waste) an air gap on a second line.
         point = _landing(run, other, z)
         return (point, chain, tuple((p[0], p[1]) for p in other.path))
     index = min(range(len(other.path)), key=lambda i: z[i])
-    # The min-z vertex is the root a FALLING run needs: a drain arrives at an invert, and
-    # that is one elevation at one point. It is also all a vent used to get, which is why a
+    # A drain with no end on its parent roots at the parent's lowest vertex: it arrives at an
+    # invert, one elevation at one point. That is also all a vent used to get, which is why a
     # branch vent could never be proposed into the middle of a sibling — the parent's whole
     # line comes back beside it and the caller picks by ``falls``.
     return ((other.path[index][0], other.path[index][1], z[index]), chain,
             tuple((p[0], p[1]) for p in other.path))
 
 
+def _lands_on(run: Any, parent: Any) -> bool:
+    """True where ``run``'s last vertex stands on ``parent``'s line in plan."""
+    end = (run.path[-1][0], run.path[-1][1])
+    return min((distance_point_to_segment(end, a, b) for a, b in zip(
+        parent.path, parent.path[1:], strict=False)), default=math.inf) <= _CHASE_TOLERANCE_M
+
+
 def _landing(run: Any, parent: Any, z: Any) -> tuple[float, float, float]:
     """The point on ``parent``'s polyline nearest ``run``'s last vertex, at its invert there.
 
     Invert is linear in plan length between the parent's vertices, the reading
-    ``resolve/mep_slope`` gives an authored grade (condensate basis §3)."""
+    ``resolve/mep_slope`` gives an authored grade (condensate basis §3). A plumb leg holds
+    every height between its ends, so there it is the run's own."""
     from typehaus.planmath import nearest_on_segment
 
-    end = (run.path[-1][0], run.path[-1][1])
+    end, end_z = (run.path[-1][0], run.path[-1][1]), run.z_m[-1]
     best = None
     for i in range(len(parent.path) - 1):
         a, b = parent.path[i], parent.path[i + 1]
         distance, t = nearest_on_segment(end, a, b)
-        if best is None or distance < best[0]:
-            best = (distance, (a[0] + t * (b[0] - a[0]), a[1] + t * (b[1] - a[1]),
-                               z[i] + t * (z[i + 1] - z[i])))
+        plumb = math.dist(a[:2], b[:2]) < 1e-6
+        at = (min(max(end_z, min(z[i], z[i + 1])), max(z[i], z[i + 1])) if plumb
+              else z[i] + t * (z[i + 1] - z[i]))
+        key = (round(distance, 4), abs(at - end_z))
+        if best is None or key < best[0]:
+            best = (key, (a[0] + t * (b[0] - a[0]), a[1] + t * (b[1] - a[1]), at))
     return best[1] if best is not None else (end[0], end[1], z[0])
 
 
@@ -230,7 +243,7 @@ def sump_endpoints(model: ResolvedModel, run: Any, problems: list[str]
         miss(problems, run.tag, f"its pump {sump.tag} discharges to {receiver!r}, which has "
              f"no modelled vertical ({receiver}-EXT-RISER) to tie onto, so no root is "
              f"derivable", f"{receiver}-EXT-RISER",
-             "Give the receiver a buried extension (Downspout.extension) or route with --via")
+             "Give the receiver a buried extension (Downspout.extension)")
         return None
     xs = [p[0] for p in riser.outline]
     ys = [p[1] for p in riser.outline]
@@ -246,9 +259,9 @@ def sleeve_hold(model: ResolvedModel, run: Any
 
     Found by geometry: a horizontal sleeve whose centre lies within its own bore of a leg of
     the authored polyline, at that leg's elevation (a vertical leg has no plan extent and
-    passes none). The legs up to and through it are held, as ``hold_upstream`` holds legs: a
-    lattice via only seeds nodes and cannot force a crossing. The tail starts at the first
-    vertex past the sleeve, which must stand outside the wall that hosts it."""
+    passes none). The legs up to and through it are held, as ``hold_upstream`` holds legs.
+    The tail starts at the first vertex past the sleeve, which must stand outside the wall
+    that hosts it."""
     from typehaus.planmath import nearest_on_segment
 
     best = None
@@ -265,37 +278,41 @@ def sleeve_hold(model: ResolvedModel, run: Any
     return best
 
 
-def _nearest_main(model: ResolvedModel, point: tuple[float, float], floor_m: float,
-                  problems: list[str], target: str, *, exclude: str | None = None
+def _nearest_main(model: ResolvedModel, point: tuple[float, float], station_m: float,
+                  problems: list[str], target: str, *, exclude: str | None = None,
+                  datum_m: float | None = None
                   ) -> tuple[tuple[float, float, float], str] | None:
     """The nearest drain run's vertex on this fixture's own floor.
 
-    The vertical gate is ``mep.fixture_drain_reach``'s: a run counts only where it passes
-    within two feet below and six inches above the fixture's storey datum. Without it the
-    nearest main is whatever happens to lie beneath, two storeys down.
+    The vertical gate is ``mep.fixture_drain_reach``'s, read at the drain port: two feet
+    below to six inches above ``station_m``. Without it the nearest main is whatever happens
+    to lie beneath, two storeys down. **A port up a wall reads past the floor**: a lavatory's
+    is 20" up, so its band stops short of a collector in the joists, which its arm drops to in
+    the wall. With nothing at the port, the same band is read at the floor (``datum_m``).
 
     **A run that already serves this fixture is excluded**, and that is not a nicety: asking
     for a branch to a fixture that has one means asking for a REPLACEMENT, and routing to
     the run being replaced finds its own start and reports a negative feasible slope — a
     true statement about a question nobody asked.
     """
-    best = None
-    for run in model.pipe_runs:
-        if run.system != "drain" or not run.z_m:
-            continue
-        if exclude is not None and exclude in run.serves:
-            continue
-        for (x, y), z in zip(run.path, run.z_m, strict=False):
-            if not (floor_m - 2.0 * 0.3048 <= z <= floor_m + 0.5 * 0.3048):
+    for level in dict.fromkeys((station_m, station_m if datum_m is None else datum_m)):
+        best = None
+        for run in model.pipe_runs:
+            if run.system != "drain" or not run.z_m:
                 continue
-            distance = ((x - point[0]) ** 2 + (y - point[1]) ** 2) ** 0.5
-            if best is None or distance < best[0]:
-                best = (distance, (x, y, z), run.tag)
-    if best is None:
-        miss(problems, target, "no drain run passes on this fixture's own floor, so "
-             "there is nothing to route it to")
-        return None
-    return (best[1], best[2])
+            if exclude is not None and exclude in run.serves:
+                continue
+            for (x, y), z in zip(run.path, run.z_m, strict=False):
+                if not (level - 2.0 * 0.3048 <= z <= level + 0.5 * 0.3048):
+                    continue
+                distance = ((x - point[0]) ** 2 + (y - point[1]) ** 2) ** 0.5
+                if best is None or distance < best[0]:
+                    best = (distance, (x, y, z), run.tag)
+        if best is not None:
+            return (best[1], best[2])
+    miss(problems, target, "no drain run passes on this fixture's own floor, so "
+         "there is nothing to route it to")
+    return None
 
 
 def hold_upstream(model: ResolvedModel, ends: Any, target: str, count: int,
@@ -304,8 +321,8 @@ def hold_upstream(model: ResolvedModel, ends: Any, target: str, count: int,
     started where they end — ``--hold-upstream``. None, with a reason, when it cannot.
 
     A vent is pinned at its fixture end by the wet-wall legs it ``serves`` through, and a
-    search from the fixture is free to drop them (one ``PR-M-WC-VENT`` alternative did);
-    ``--via`` only adds lattice lines at the root's elevation. A supply searches from its
+    search from the fixture is free to drop them (one ``PR-M-WC-VENT`` alternative did).
+    A supply searches from its
     fixture too, so its last ``count`` legs are held: the tail a branch tees on (``--lift``,
     PR-M-DW-HW on PR-B-HW-KITCH's riser). ``one_proposal`` appends them after the reversal.
     """
@@ -331,7 +348,9 @@ def search_for(model: ResolvedModel, graph: Any, ends: Any, slope: float | None)
     Drains carry developed length and legal start-elevation bands in gravity_search's labels,
     so constraints steer the lane at their crossing station (drain oracle §8). Pressurised
     runs use plain A*; vent/radon searches use rising=True and may never lose elevation."""
+    from typehaus.routing.drive.drain_line import arrival_m
     from typehaus.routing.drive.route_fixture_vent import arm_problem
+    from typehaus.routing.drive.route_ways import Progress, passing, sloped
     from typehaus.routing.fitting_room import fitting_terms
     from typehaus.routing.gravity import CONDENSATE_LADDER, graded_route, minimum_slope
     from typehaus.routing.gravity_band import (
@@ -339,20 +358,20 @@ def search_for(model: ResolvedModel, graph: Any, ends: Any, slope: float | None)
         member_constraints,
         terminal_pardons,
     )
-    from typehaus.routing.gravity_search import GravityProblem, GravityRefusal, sloped_route
+    from typehaus.routing.gravity_search import GravityProblem, GravityRefusal
     from typehaus.routing.search import shortest_route
     from typehaus.routing.trades.pipe import rises
 
     if not ends.falls:
         if ends.kind == "pipe" and rises(str(ends.system)):
-            return partial(shortest_route, rising=True), None
-        return shortest_route, None
+            return passing(partial(shortest_route, rising=True), ends.via or ends.pins), None
+        return passing(shortest_route, ends.via or ends.pins), None
 
-    report = GravityRefusal()
+    report, progress = GravityRefusal(), Progress()
     # The band this run can possibly occupy: its tie at the bottom, its start ceiling at the
     # top. Without it every floor in the model constrains every run — see
     # ``member_constraints`` — and a second-floor branch is refused against a basement joist.
-    band = (min(ends.weir, ends.root[2]), max(ends.origin[2], ends.root[2]))
+    band = (min(ends.weir, ends.lowest_tie), max(ends.origin[2], ends.root[2]))
     constraints = member_constraints(model, graph, band)
     grade = slope if slope is not None else minimum_slope(
         ends.diameter_m, sanitary=bool(ends.echo.get("sanitary", True)))
@@ -362,13 +381,14 @@ def search_for(model: ResolvedModel, graph: Any, ends: Any, slope: float | None)
     def search(a_graph, a_space, start, goals):
         tied = len(goals)
         goals = _spaced_goals(model, a_graph, goals, ends, report)
+        inverts = {g: arrival_m(ends, a_graph.nodes[g].plan, None, 0.0) for g in goals}
         nipple, heel = fitting_terms(a_space.cost, "drain", ends.diameter_m,
                                      ends.echo.get("material"), ends.radius_m)
         problem = GravityProblem(
             ceiling_m=ends.weir, grade_in_per_ft=grade,
             diameter_m=2.0 * ends.radius_m,
-            required_m=dict.fromkeys(goals, ends.root[2]), nipple_m=nipple, heel_m=heel)
-        heights = {**dict.fromkeys(goals, ends.root[2]), start: ends.weir}
+            required_m=inverts, nipple_m=nipple, heel_m=heel)
+        heights = {**inverts, start: ends.weir}
         obstacles = band_obstacles(a_space, a_graph,
                                    terminal_pardons(a_space, a_graph, heights, start),
                                    start)
@@ -385,14 +405,18 @@ def search_for(model: ResolvedModel, graph: Any, ends: Any, slope: float | None)
             return None
         if arm:
             problem = replace(problem, **arm)
+        if ends.max_labels:
+            problem = replace(problem, max_labels=ends.max_labels)
         found = graded_route(
-            lambda p: sloped_route(a_graph, a_space, start, goals, p, constraints=constraints,
-                                   refusal=report, obstacles=obstacles),
+            lambda p: sloped(a_graph, a_space, start, goals, p, ways=ends.via or ends.pins,
+                             progress=progress, constraints=constraints, refusal=report,
+                             obstacles=obstacles),
             problem, ladder, a_space.cost)
         if found is not None and found.takeoff is not None:
             found.vent, found.wet = vent, wet.get(found.takeoff)
         return found
 
+    search.progress = progress  # type: ignore[attr-defined]
     return search, report
 
 

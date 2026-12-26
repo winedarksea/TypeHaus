@@ -54,26 +54,38 @@ class Leg:
 
 def legs(model: ResolvedModel) -> list[Leg]:
     """Every placed segment of every run, read off ``mep_envelopes.envelopes``."""
-    from typehaus.resolve.mep_envelopes import (
-        envelopes,
-        insulation_thickness_m,
-        run_polylines,
-        run_sections,
-    )
+    from typehaus.resolve.mep_envelopes import envelopes, run_polylines, run_sections
 
     sections = run_sections(model)
     out: list[Leg] = []
     for (kind, tag, path, z), envelope in zip(run_polylines(model), envelopes(model),
                                               strict=True):
-        half_w, half_d, insulation = sections.get(tag, (0.0, 0.0, None))
-        # The prism's own growth: the same sums ``run_envelope`` buffers by.
-        lagging = insulation_thickness_m(insulation) or 0.0
-        for prism in envelope.prisms:
-            i = prism.segment
-            a, b = tuple(path[i]), tuple(path[i + 1])
-            out.append(Leg(kind, tag, i, a, b, z[i], z[i + 1], half_w + lagging,
-                           _flat_capped(prism.footprint, a, b, half_w + lagging),
-                           half_d + lagging))
+        out += _legs_of(kind, tag, path, z, sections.get(tag, (0.0, 0.0, None)), envelope)
+    return out
+
+
+def track_legs(kind: str, tag: str, path: Any, z: Any,
+               section: tuple[float, float, str | None]) -> list[Leg]:
+    """:func:`legs` for one run laid along any path, not only the one the model draws."""
+    from typehaus.resolve.mep_envelopes import run_envelope
+
+    return _legs_of(kind, tag, path, z, section, run_envelope(kind, tag, path, z, section))
+
+
+def _legs_of(kind: str, tag: str, path: Any, z: Any,
+             section: tuple[float, float, str | None], envelope: Any) -> list[Leg]:
+    from typehaus.resolve.mep_envelopes import insulation_thickness_m
+
+    half_w, half_d, insulation = section
+    # The prism's own growth: the same sums ``run_envelope`` buffers by.
+    lagging = insulation_thickness_m(insulation) or 0.0
+    out: list[Leg] = []
+    for prism in envelope.prisms:
+        i = prism.segment
+        a, b = tuple(path[i]), tuple(path[i + 1])
+        out.append(Leg(kind, tag, i, a, b, z[i], z[i + 1], half_w + lagging,
+                       _flat_capped(prism.footprint, a, b, half_w + lagging),
+                       half_d + lagging))
     return out
 
 

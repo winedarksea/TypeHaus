@@ -39,6 +39,7 @@ Quantities are the product; dollars are opt-in and live in each house's `prices.
 - [docs/handoff-bundle-format.md](docs/handoff-bundle-format.md): `haus handoff`
 - [docs/engineering-toml-format.md](docs/engineering-toml-format.md): the seal register
 - [docs/routing.md](docs/routing.md): `haus route` MEP proposals
+- [docs/routing-limits.md](docs/routing-limits.md): what the router cannot do
 
 ## Design docs
 

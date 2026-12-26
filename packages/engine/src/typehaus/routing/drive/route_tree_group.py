@@ -35,8 +35,7 @@ def _route_group(model: ResolvedModel, target: str, group: list[str], *,
                  origins: dict[str, float],
                  storeys: dict[str, str], size: float, root_z: float,
                  accepted: list[tuple[list[tuple[float, float]], list[float]]],
-                 branches: Any, via: list[tuple[float, float]], slope: float | None,
-                 margin_ft: float,
+                 branches: Any, slope: float | None, margin_ft: float,
                  level: str | None, avoid: frozenset[str], touch: frozenset[str],
                  explain: bool, cost: Any, clock: Any, stats: dict | None = None,
                  spaces: list | None = None
@@ -69,7 +68,6 @@ def _route_group(model: ResolvedModel, target: str, group: list[str], *,
     terminals_xyz = [(*points[tag], root_z) for tag in group]
     for path, _z in accepted:
         terminals_xyz.extend((x, y, root_z) for x, y in path)
-    terminals_xyz.extend((p[0], p[1], root_z) for p in via)
     try:
         with clock.stage(f"build-space {size / 0.0254:.3g}in"):
             space = build_space(model, radius_m=pipe_trade.radius_m(size),
@@ -88,7 +86,7 @@ def _route_group(model: ResolvedModel, target: str, group: list[str], *,
     # Searched once per terminal: the memo pays here (space.py), and so does a shared heel
     # memo, since both read hard prisms only and those are fixed within one size group.
     space.reuse = True
-    heels: dict[tuple[int, int, int], bool] = {}
+    heels: dict[tuple[int, int], bool] = {}
 
     goals: set[int] = set()
     for path, _z in accepted:  # on the line, not near it: its vertices are lattice lines (§13)
@@ -96,7 +94,7 @@ def _route_group(model: ResolvedModel, target: str, group: list[str], *,
     if not goals:
         return [], [f"{label}: no lattice node lies on the reachable part of the main or "
                     "on any branch already accepted, so there is nowhere to tie into. "
-                    "Narrow --margin or name a --via on it"], []
+                    "Narrow --margin, or move the main"], []
 
     terminals = []
     for tag in group:

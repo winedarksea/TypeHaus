@@ -66,6 +66,30 @@ def test_candidate_and_printed_duct_keep_identical_airflow_material_and_wrap(mon
     assert candidate.insulation == '2" R-8 wrap, vapour-sealed'
 
 
+def test_a_pasted_run_loses_nothing_that_was_stated():
+    from typehaus.model.mep import DuctDrain
+    from typehaus.routing.drive.route_metadata import placed, run_metadata
+
+    model = _duct_model()
+    (duct,) = model.plan.all_elements()
+    said = duct.model_copy(update={
+        "end_terminal_ref": "REG-1", "lining": '1" liner', "slope_in_per_ft": 0.25,
+        "inline_dampers": (inch(12),), "adjustable_elbows": (0,),
+        "drains": (DuctDrain(at=pt(ft(1), ft(1)), product_ref="TEE"),)})
+    model.plan.all_elements = lambda: (said,)
+    echo = run_metadata(model, "DU-TEST")
+    assert (echo["end_terminal_ref"], echo["lining"], echo["slope_in_per_ft"]) == (
+        "REG-1", '1" liner', 0.25)
+    z = ft(-2).meters
+    line = [(ft(1).meters, ft(1).meters, z), (ft(3).meters, ft(1).meters, z),
+            (ft(3).meters, ft(5).meters, z)]
+    made = placed(model, "DU-TEST", RouteProposal(
+        tag="DU-TEST-PROPOSED", kind="duct", points=line, diameter_m=0.2, echo=echo))
+    assert made.echo["inline_dampers"] == (inch(12),)  # still on the leg it was on
+    assert made.echo["drains"] == said.drains
+    assert "adjustable_elbows" not in made.echo and "adjustable_elbows" in made.after[0]
+
+
 def test_trial_reports_advisories_without_counting_them_as_failures(monkeypatch, tmp_path):
     finding = {"check_id": "integrity.clear_zone_intrusion", "result": "advisory",
                "element_tags": ["CZ-TEST", "DU-TEST"], "message": "intrudes"}

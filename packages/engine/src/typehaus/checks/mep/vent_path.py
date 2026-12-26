@@ -56,7 +56,7 @@ def evaluate_vent_path(model: ResolvedModel, fixture_tag: str, wall: ResolvedWal
         return VentPath(None, None, False)
     best = VentPath(runs[0].tag, None, False)
     for run in runs:
-        candidate = VentPath(run.tag, _chase_through(model, run),
+        candidate = VentPath(run.tag, chase_through(model, run),
                              _touches_wall_axis(run.path, wall.axis))
         if candidate.is_connected:
             return candidate
@@ -75,7 +75,7 @@ def _connectedness(path: VentPath) -> int:
 COMMON_VENT_TOLERANCE_M = inch(3).meters
 
 
-def _chase_through(model: ResolvedModel, run, seen: frozenset[str] = frozenset()) -> str | None:
+def chase_through(model: ResolvedModel, run, seen: frozenset[str] = frozenset()) -> str | None:
     """The chase this run reaches, directly or through a vent it ties into.
 
     A branch vent tied into a larger vent that reaches the stack is a common vent, which
@@ -94,7 +94,7 @@ def _chase_through(model: ResolvedModel, run, seen: frozenset[str] = frozenset()
         if not any(distance_point_to_segment(end, a, b) <= COMMON_VENT_TOLERANCE_M
                    for end in ends for a, b in zip(other.path, other.path[1:], strict=False)):
             continue
-        found = _chase_through(model, other, seen)
+        found = chase_through(model, other, seen)
         if found is not None:
             return found
     return None

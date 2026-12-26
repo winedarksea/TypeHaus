@@ -7,11 +7,15 @@ import math
 from shapely.geometry import Point, Polygon
 
 from typehaus.checks._authoring import failed, not_applicable, passed, unknown
+from typehaus.checks.mep._format import plan_inches, plan_point
+from typehaus.checks.mep.run_ends import delta_words
+from typehaus.checks.mep.run_moves import elevation
 from typehaus.checks.registry import CheckContext, Tier, check
 from typehaus.jurisdictions.books import UPC
 from typehaus.quantities import M_PER_IN
 from typehaus.resolve.cleanout_rules import (  # noqa: F401 - re-exported for the tests
     _INSIDE_WALL_REACH_M,
+    _LEVEL_TOLERANCE_M,
     _LOCATION_TOLERANCE_M,
     _TERMINAL_TOLERANCE_M,
     CleanoutRequirement,
@@ -35,6 +39,22 @@ def _at_sewer_connection(cleanout, building) -> bool:
     if cleanout.access == "grade":
         return distance <= _LOCATION_TOLERANCE_M + 1e-6
     return cleanout.access in {"floor", "wall"} and distance <= _INSIDE_WALL_REACH_M + 1e-6
+
+
+def _off_host(ctx: CheckContext, cleanout, host) -> str:
+    """Which way the host pipe is from the fitting; empty where no such pipe has elevations."""
+    from typehaus.planmath import nearest_on_segment
+
+    if host is None or not host.z_m or len(host.z_m) != len(host.path):
+        return ""
+    at = (*cleanout.position, cleanout.fitting_z_m)
+    points = [(*p, z) for p, z in zip(host.path, host.z_m, strict=True)]
+    _gap, t, a, b = min(((*nearest_on_segment(at, a, b), a, b)
+                         for a, b in zip(points, points[1:], strict=False)),
+                        key=lambda row: row[0])
+    near = tuple(p + (q - p) * t for p, q in zip(a, b, strict=True))
+    return (f": the pipe is {delta_words(at, near)} of it, at {plan_point(near)}, "
+            f"{elevation(ctx, host.tag, near[2])}")
 
 
 @check(Tier.CODE, "mep.drain_cleanouts", requires=UPC)
@@ -66,7 +86,7 @@ def drain_cleanouts(ctx: CheckContext):
         direct = [c for c in cleanouts if c.pipe_ref == requirement.pipe_ref
                   and math.dist(c.position, requirement.point) <= tolerance + 1e-6
                   and (requirement.z_m is None
-                       or abs(c.fitting_z_m - requirement.z_m) <= 6 * M_PER_IN)]
+                       or abs(c.fitting_z_m - requirement.z_m) <= _LEVEL_TOLERANCE_M)]
         substitute = [c for c in cleanouts if requirement.pipe_ref in building
                       and requirement.reason == "upper terminal"
                       and c.pipe_ref == requirement.pipe_ref and c.direction == "two_way"
@@ -79,11 +99,15 @@ def drain_cleanouts(ctx: CheckContext):
                                    (requirement.pipe_ref, matched[0].tag),
                                    code=_CODE_LOCATION))
         else:
+            height = ("" if requirement.z_m is None else
+                      f", {elevation(ctx, requirement.pipe_ref, requirement.z_m)}")
             findings.append(failed("mep.drain_cleanouts",
                                    f"{requirement.pipe_ref} missing {requirement.reason} "
-                                   f"cleanout at ({requirement.point[0] / M_PER_IN / 12:.2f}', "
-                                   f"{requirement.point[1] / M_PER_IN / 12:.2f}')",
-                                   (requirement.pipe_ref,), code=_CODE_LOCATION))
+                                   f"cleanout at {plan_point(requirement.point)}{height}",
+                                   (requirement.pipe_ref,), code=_CODE_LOCATION,
+                                   fix=f"author a DrainCleanout with pipe_ref="
+                                       f"\"{requirement.pipe_ref}\" and its fitting there, or "
+                                       f"on that pipe within {plan_inches(tolerance)} of it"))
     for cleanout in cleanouts:
         host = next((r for r in ctx.model.pipe_runs if r.tag == cleanout.pipe_ref), None)
         if (host is None or host.system != "drain" or not host.sanitary
@@ -91,8 +115,8 @@ def drain_cleanouts(ctx: CheckContext):
                        for z in pipe_elevations_at(host, cleanout.position))):
             findings.append(failed("mep.drain_cleanouts",
                                    f"{cleanout.tag} fitting is not connected to its sanitary "
-                                   f"host {cleanout.pipe_ref}", (cleanout.tag,),
-                                   code=_CODE_LOCATION))
+                                   f"host {cleanout.pipe_ref}{_off_host(ctx, cleanout, host)}",
+                                   (cleanout.tag,), code=_CODE_LOCATION))
         if hasattr(ctx.model, "solids"):
             parts = {s.category for s in ctx.model.solids if s.tag == cleanout.tag
                      or s.tag in {cleanout.tag + "-EXT", cleanout.tag + "-CAP"}}
@@ -117,7 +141,8 @@ def drain_cleanouts(ctx: CheckContext):
             for item in getattr(ctx.model, "canvas_objects", ()):
                 if (item.storey != cleanout.storey
                     or item.domain not in {"plumbing", "appliance", "furniture"}
-                    or not item.footprint or item.body_z1_m < cleanout.cap_z_m):
+                    or not item.footprint or item.body_z1_m is None
+                    or item.body_z1_m < cleanout.cap_z_m):
                     continue
                 if Polygon(item.footprint).covers(Point(cleanout.cap_position)):
                     findings.append(failed("mep.drain_cleanouts",

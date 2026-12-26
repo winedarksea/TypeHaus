@@ -78,6 +78,8 @@ ORACLES: dict[str, tuple[Oracle, ...]] = {
                     test="tests/test_routing_supply.py"),),
     "members": (Oracle(note="framing_bore_limits.md", section="§10",
                        test="tests/test_routing_members.py"),),
+    "risers": (Oracle(note="framing_bore_limits.md", section="§10",
+                      test="tests/test_routing_members.py"),),
     "holes": (Oracle(note="framing_bore_limits.md", section="§10, §11, §14",
                      test="tests/test_routing_hole_spacing.py"),),
     "floor_bars": (Oracle(note="framing_bore_limits.md", section="§15",
@@ -91,6 +93,15 @@ ORACLES: dict[str, tuple[Oracle, ...]] = {
     # -- E1 --
     "tree_ripup": (Oracle(note="mep_tree_ripup_basis.md", section="§1, §2",
                           test="tests/test_routing_tree_ripup.py"),),
+    "gravity_heights": (Oracle(note="mep_drain_routing_basis.md", section="§13",
+                               test="tests/test_gravity_search.py"),),
+    # §8's world with nipples, and the cheapest lane it must still pick.
+    "gravity_corners": (Oracle(note="mep_drain_routing_basis.md", section="§8",
+                               test="tests/test_gravity_search.py"),),
+    "gravity_lane": (Oracle(note="mep_drain_routing_basis.md", section="§13",
+                            test="tests/test_gravity_search.py"),),
+    "gravity_togo": (Oracle(note="mep_drain_routing_basis.md", section="§8",
+                            test="tests/test_gravity_search.py"),),
     "gravity_grid": (Oracle(note="mep_drain_routing_basis.md", section="§13",
                             test="tests/test_gravity_search.py"),),
     # -- /E1 --
@@ -166,6 +177,11 @@ NOT_A_CALCULATION = frozenset({
     "__init__", "space", "obstacles", "cost", "proposal", "oracle", "timing",
     "diagnostics", "counterfactual", "campaign", "space_view",
     "graph_batch",  # vectorised queries for graph: same answers, oracled through it
+    "edge_prices",  # when an edge of graph is priced: the same prices, oracled through it
+    "member_lines",  # ``members``' sorted reading of the resolved framing, split out of it
+    "tidy",  # tries straighter legs at the price ``graph`` and ``search`` already set
+    "avoid",  # boxes a person marks off, as obstacles
+    "waypoints",  # the lattice copied per point to pass: the searches' own prices
     "grid",  # one constant
     "obstacles_floor",  # ``obstacles``' floor prisms, split out of it
     "rails",  # floor members as rails: geometry the model carries, like ``space``
@@ -178,14 +194,22 @@ NOT_A_CALCULATION = frozenset({
     # ``drive``'s readings: records, tag lookups and node sets, no arithmetic to work by hand.
     "drive/__init__", "drive/endpoints", "drive/lattice_nodes", "drive/model_reads",
     "drive/replaced", "drive/route_metadata", "drive/route_miss",
+    "drive/route_drawn",  # the authored line, put to the search its rival came from
+    "drive/route_joined",  # ``mep_soffit.duct_joint_index``'s joint, cut out of a prism
+    "drive/route_pipe_ties",  # the same joint, on a pipe
+    "drive/route_duct_ties",  # ``terminal_joints``' boots and that joint, as points to pass
+    "drive/route_open_air",  # ``resolve/riser_cover``'s zones as prisms
     "drive/route_supply_roots",  # the feeder ``resolve/mep_tie_ins`` derives, as goal lines
     "drive/route_fixture_inlet",  # ``route_ports``' stub at a shower inlet
     "drive/route_fixture_wet",  # joins graded by ``resolve/mep_wet_tie``, the check's own walk
     "drive/route_takeoff_table",  # a refusal's printed rows, off the search's own numbers
     "drive/route_proposal",  # assembles a proposal from the modules above
     "drive/route_tree_group",  # the loop over ``tree``, ``tree_ripup`` and the gravity search
+    "drive/drain_line",  # points along a drawn drain at its own resolved invert: ``gravity``'s fall
+    "grow",  # what no run reaches yet, and which drawn run may feed it: a selection
     "drive/route_tree_ledger",  # laid lines kept so a trial can be rolled back
     "drive/route_cleanouts",  # ``resolve/cleanout_rules``' requirements, stationed and priced
+    "drive/route_ways",  # which nodes stand for a ``--via`` point, and why one is out of reach
     "drive/route_sweep",  # one oracled search per 2" station along a wall
     "drive/group_ties",  # which stations a group is offered: a bounded policy
     # -- E0 --

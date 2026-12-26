@@ -5,6 +5,8 @@ Workflow and module map: docs/routing.md."""
 
 from __future__ import annotations
 
+import math
+from dataclasses import replace
 from pathlib import Path
 from typing import TYPE_CHECKING, Any
 
@@ -12,10 +14,12 @@ import typer
 
 from typehaus.cli._shared import _resolve_house, load_model
 from typehaus.cli.route_endpoints_duct import _conduit_endpoints, _duct_endpoints
+from typehaus.routing.avoid import AvoidBox
 from typehaus.routing.drive.endpoints import Endpoints
 from typehaus.routing.drive.model_reads import branch_diameter_m, storey_datum, storey_of
 from typehaus.routing.drive.route_metadata import run_metadata as _run_metadata
 from typehaus.routing.drive.route_miss import miss
+from typehaus.routing.drive.route_pipe_ties import moved
 from typehaus.routing.drive.route_roots import (
     _discharge,
     _nearest_main,
@@ -26,6 +30,7 @@ from typehaus.routing.drive.route_roots import (
     sump_endpoints,
 )
 from typehaus.routing.trades import pipe as pipe_trade
+from typehaus.routing.waypoints import WayPoint
 
 if TYPE_CHECKING:  # pragma: no cover - typing only
     from typehaus.resolve.model import ResolvedModel
@@ -38,15 +43,41 @@ def _load(house: Path | None) -> tuple[Path, Any]:
     return directory, model
 
 
-def _points(via: list[str]) -> list[tuple[float, float]]:
+def _numbers(item: str) -> list[float] | None:
+    try:
+        values = [float(v) for v in item.split(",")]
+    except ValueError:
+        return None
+    return values if all(math.isfinite(v) for v in values) else None
+
+
+def _points(via: list[str]) -> tuple[WayPoint, ...]:
+    """``--via`` in the order typed; elevations still storey-relative."""
     out = []
     for item in via:
-        try:
-            x, y = (float(v) for v in item.split(","))
-        except ValueError as exc:  # noqa: PERF203 - one message per bad argument
-            raise typer.BadParameter(f'--via wants "X,Y" in feet, got {item!r}') from exc
-        out.append((x * 0.3048, y * 0.3048))
-    return out
+        feet = _numbers(item)
+        if feet is None or len(feet) not in (2, 3):
+            raise typer.BadParameter(f'--via wants "X,Y" or "X,Y,Z" in feet, got {item!r}')
+        out.append(WayPoint(*(v * 0.3048 for v in feet), text=item.replace(" ", "")))
+    return tuple(out)
+
+
+def _avoids(avoid: list[str]) -> frozenset[Any]:
+    """``--avoid``: element tags as they are, a row of numbers as a box in metres."""
+    out: set[Any] = set()
+    for item in avoid:
+        feet = _numbers(item)
+        if feet is None:
+            out.add(item)
+            continue
+        if len(feet) not in (4, 6):
+            raise typer.BadParameter('--avoid wants an element tag, or a box "X0,Y0,X1,Y1" '
+                                     f'or "X0,Y0,X1,Y1,Z0,Z1" in feet, got {item!r}')
+        x0, y0, x1, y1, *z = (v * 0.3048 for v in feet)
+        low, high = sorted(z) if z else (None, None)
+        out.add(AvoidBox(min(x0, x1), min(y0, y1), max(x0, x1), max(y0, y1), low, high,
+                         text=item.replace(" ", "")))
+    return frozenset(out)
 
 
 def _endpoints(model: ResolvedModel, target: str, mode: str,
@@ -56,7 +87,11 @@ def _endpoints(model: ResolvedModel, target: str, mode: str,
     from typehaus.routing.drive.route_ports import with_port_leads
 
     ends = with_port_leads(model, _target_endpoints(model, target, mode, problems))
-    return with_inlet_lead(model, ends)
+    ends = with_inlet_lead(model, ends)
+    if ends is not None and mode == "run":  # a zone that excepts this run is no obstacle to it
+        ends = replace(ends, touch=ends.touch | {
+            z.tag for z in model.clear_zones if z.admits(target)})
+    return ends
 
 
 def _target_endpoints(model: ResolvedModel, target: str, mode: str,
@@ -71,11 +106,6 @@ def _target_endpoints(model: ResolvedModel, target: str, mode: str,
     reading of "where does this discharge", and is the same derivation ``drain_tie_ins``
     uses to link the load.
     """
-    # Imported from the module that OWNS the derivation rather than re-derived: the same
-    # point `mep.trap_arm_length` and `mep.fixture_drain_reach` measure from, so a router
-    # aimed at a different point from the checks that judge it is impossible by construction.
-    from typehaus.resolve.mep import _expected_drain_point  # type: ignore[attr-defined]
-
     if mode == "run":
         runs = {r.tag: r for r in model.pipe_runs}
         if target in runs:
@@ -88,48 +118,71 @@ def _target_endpoints(model: ResolvedModel, target: str, mode: str,
             return _conduit_endpoints(model, raceway, problems)
 
     if mode in ("fixture", "unconnected"):
-        point = _expected_drain_point(model, target)
-        if point is None:
-            miss(problems, target, "no resolvable drain point — the same wording "
-                 "mep.trap_arm_length uses, and the same cause")
-            return None
-        storey = storey_of(model, target)
-        from typehaus.model.enums import Service
-        from typehaus.resolve.mep_sleeves import expected_port_point
-
-        port = expected_port_point(model, target, Service.DRAIN)
-        datum_m = storey_datum(model, storey)
-        floor_m = datum_m + (port[2] if port is not None else 0.0)
-        near = _nearest_main(model, point, floor_m, problems, target, exclude=target)
-        if near is None:
-            return None
-        root, parent = near
-        diameter_m = branch_diameter_m(model, (target,), problems, target)
-        if diameter_m is None:
-            return None
-        # The runs that already serve this fixture are what the proposal REPLACES, so they
-        # are not obstacles to it — and one of them is usually the run the tie point sits
-        # on, which is why leaving them hard reports "no lattice node at the root" for a
-        # root that is perfectly reachable.
-        # Drains only: the hot and cold runs to the same basin are not replaced, and
-        # touching them let the branch through its own supply lines.
-        replaced = {run.tag for run in model.pipe_runs
-                    if target in run.serves and run.system == "drain"}
-        from typehaus.resolve.mep_trap_arm import under_floor_weir_m
-        from typehaus.routing.drive.route_fixture_wet import wet_candidates
-
-        wet = wet_candidates(model, target, point, floor_m)
-        return Endpoints(
-            origin=(point[0], point[1], floor_m), root=root, kind="pipe",
-            radius_m=pipe_trade.radius_m(diameter_m),
-            cavity_radius_m=pipe_trade.cavity_radius_m(diameter_m, "drain"),
-            diameter_m=diameter_m, serves=(target,),
-            storey=storey, system="drain", falls=True,
-            touch=frozenset({parent, *replaced, *wet}), fixture=target,
-            weir_m=under_floor_weir_m(model, target, datum_m, port), wet_candidates=wet)
+        return _fixture_ends(model, target, problems)
 
     miss(problems, target, "not a run in this model")
     return None
+
+
+def fixture_line_ends(model: ResolvedModel, target: str) -> list[Endpoints]:
+    """``--fixture``'s terminals tied anywhere along the nearest drain on its floor, one per
+    height tried up a plumb leg; empty where no drain passes there."""
+    from typehaus.routing.drive.drain_line import along_lines
+
+    ends = _fixture_ends(model, target, [], tied=False)
+    lines = [] if ends is None else along_lines(model, ends)
+    return lines[0] if lines else []
+
+
+def _fixture_ends(model: ResolvedModel, target: str, problems: list[str], *,
+                  tied: bool = True) -> Endpoints | None:
+    """A drained fixture's own end, size and trap, rooted on the nearest drain vertex; with
+    ``tied`` off on nothing yet (``drain_line.along_lines`` roots it)."""
+    # Imported from the module that OWNS the derivation rather than re-derived: the same
+    # point `mep.trap_arm_length` and `mep.fixture_drain_reach` measure from, so a router
+    # aimed at a different point from the checks that judge it is impossible by construction.
+    from typehaus.model.enums import Service
+    from typehaus.resolve.mep import _expected_drain_point  # type: ignore[attr-defined]
+    from typehaus.resolve.mep_sleeves import expected_port_point
+    from typehaus.resolve.mep_trap_arm import under_floor_weir_m
+    from typehaus.routing.drive.route_fixture_wet import wet_candidates
+
+    point = _expected_drain_point(model, target)
+    if point is None:
+        miss(problems, target, "no resolvable drain point — the same wording "
+             "mep.trap_arm_length uses, and the same cause")
+        return None
+    storey = storey_of(model, target)
+    port = expected_port_point(model, target, Service.DRAIN)
+    datum_m = storey_datum(model, storey)
+    floor_m = datum_m + (port[2] if port is not None else 0.0)
+    root, parents = (point[0], point[1], floor_m), frozenset()
+    if tied:
+        near = _nearest_main(model, point, floor_m, problems, target, exclude=target,
+                             datum_m=datum_m)
+        if near is None:
+            return None
+        root, parents = near[0], frozenset({near[1]})
+    diameter_m = branch_diameter_m(model, (target,), problems, target)
+    if diameter_m is None:
+        return None
+    # The runs that already serve this fixture are what the proposal REPLACES, so they
+    # are not obstacles to it — and one of them is usually the run the tie point sits
+    # on, which is why leaving them hard reports "no lattice node at the root" for a
+    # root that is perfectly reachable.
+    # Drains only: the hot and cold runs to the same basin are not replaced, and
+    # touching them let the branch through its own supply lines.
+    replaced = {run.tag for run in model.pipe_runs
+                if target in run.serves and run.system == "drain"}
+    wet = wet_candidates(model, target, point, floor_m)
+    return Endpoints(
+        origin=(point[0], point[1], floor_m), root=root, kind="pipe",
+        radius_m=pipe_trade.radius_m(diameter_m),
+        cavity_radius_m=pipe_trade.cavity_radius_m(diameter_m, "drain"),
+        diameter_m=diameter_m, serves=(target,),
+        storey=storey, system="drain", falls=True,
+        touch=parents | {*replaced, *wet}, fixture=target,
+        weir_m=under_floor_weir_m(model, target, datum_m, port), wet_candidates=wet)
 
 
 #: The pressurised piping systems, which tee onto a trunk rather than discharging to one.
@@ -153,8 +206,7 @@ def _pipe_run_endpoints(model: ResolvedModel, run: Any,
         root, chain, paths = supply
         # Children tee ON this run, so they may be touched — and their tees move with it.
         children = _supply_children(model, run)
-        after = (f"{', '.join(children)} tee on {run.tag} and their tees move with it: "
-                 "re-route each with `haus route --run <tag>`",) if children else ()
+        after = moved(children, run.tag)
         return Endpoints(
             origin=(run.path[-1][0], run.path[-1][1], run.z_m[-1]), root=root, kind="pipe",
             radius_m=pipe_trade.radius_m(run.diameter_m, run.material, run.insulation),
@@ -166,8 +218,7 @@ def _pipe_run_endpoints(model: ResolvedModel, run: Any,
             serves=run.serves, storey=run.storey, system=run.system, falls=False,
             touch=frozenset({run.tag, *chain, *children}), root_paths=paths,
             tie_is_the_goal=True, after_paste=after,
-            echo=_run_metadata(model, run.tag, ("material", "finish", "insulation",
-                                                "sanitary", "freeze_protection")))
+            echo=_run_metadata(model, run.tag))
     if run.system == "sump_discharge":
         # A pumped line is pressure: no grade; the pit outlet is fixed and the wye lands
         # on the receiver's riser at the authored elevation (``sump_endpoints``).
@@ -193,8 +244,7 @@ def _pipe_run_endpoints(model: ResolvedModel, run: Any,
             serves=run.serves, storey=run.storey, system=run.system, falls=False,
             touch=frozenset({run.tag}),
             advice=(f"{run.tag}: roots on {riser}, the receiver's derived riser", note),
-            echo=_run_metadata(model, run.tag, ("material", "finish", "insulation",
-                                                "sanitary", "freeze_protection")))
+            echo=_run_metadata(model, run.tag))
     if run.system == "refrigerant":
         return _lineset_endpoints(model, run)
     found = _discharge(model, run, problems if falls else [])
@@ -222,8 +272,7 @@ def _pipe_run_endpoints(model: ResolvedModel, run: Any,
         falls=falls, touch=frozenset({run.tag, *chain}),
         root_paths=() if falls else tuple(p for p in paths if p),
         advice=(_slope_basis(run),) if falls and getattr(run, "sanitary", True) is False else (),
-        echo=_run_metadata(model, run.tag, ("material", "finish", "insulation",
-                                            "sanitary", "freeze_protection")))
+        echo=_run_metadata(model, run.tag))
 
 
 def _lineset_endpoints(model: ResolvedModel, run: Any) -> Endpoints:
@@ -246,8 +295,7 @@ def _lineset_endpoints(model: ResolvedModel, run: Any) -> Endpoints:
         touch=frozenset({run.tag}),
         advice=(f"{run.tag}: roots on {head}'s port pair" if len(pair) == 2
                 else f"{run.tag}: {head} declares no port pair; roots on the authored end",),
-        echo=_run_metadata(model, run.tag, ("material", "insulation", "liquid_diameter",
-                                            "outdoor_port")))
+        echo=_run_metadata(model, run.tag))
 
 
 def _slope_basis(run: Any) -> str:

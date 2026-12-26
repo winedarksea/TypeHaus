@@ -58,6 +58,17 @@ def test_around_one_square_obstacle_is_two_bends_not_four() -> None:
         assert not (3.0 < x < 6.0 and 3.0 < y < 6.0)
 
 
+def test_the_lane_beside_an_obstacle_is_open() -> None:
+    """Its own edge is blocked, so the line it gives runs just outside: here the only way by."""
+    from shapely.geometry import box
+
+    post = HardPrism(tag="POST", kind="void", footprint=box(3.0, 3.0, 6.0, 6.0),
+                     z0_m=-1.0, z1_m=1.0)
+    _graph, route = _route(_space(hard=[post]), [(5.0, 0.0, 0.0), (5.0, 9.0, 0.0)], [0.0])
+    assert route is not None and route.bends == 2
+    assert max(x for x, _y, _z in route.polyline()) == pytest.approx(6.0, abs=1e-3)
+
+
 def test_a_corridor_discount_pulls_the_route_into_the_bay() -> None:
     """A discount on a line the graph never built is worth nothing, so a corridor has to
     seed a candidate line as well as a price. Two runs of the same problem, one with the
@@ -125,6 +136,23 @@ def test_a_terminal_inside_an_obstacle_is_kept_and_reported() -> None:
     assert any(abs(n.x - 9.0) < 1e-9 and abs(n.y - 9.0) < 1e-9 for n in graph.nodes)
 
 
+def test_a_blocked_terminal_keeps_its_node_when_another_line_stands_for_its_own() -> None:
+    """CD-B-KITCHEN's end lay 0.046" from an obstacle's line, so its node was dropped and the
+    search began 10" away, through a wall."""
+    from shapely.geometry import box
+
+    from typehaus.routing.drive.lattice_nodes import nearest_node
+
+    end = (1.0, 1.0, 0.0)
+    around = HardPrism(tag="AROUND", kind="run", footprint=box(0.5, 0.5, 1.5, 1.5),
+                       z0_m=-1.0, z1_m=1.0)
+    beside = HardPrism(tag="BESIDE", kind="run", footprint=box(0.0, 0.999, 0.1, 3.0),
+                       z0_m=-1.0, z1_m=1.0)  # its lower lane is 1.1 mm under the end
+    graph = build_graph(_space(hard=[around, beside]), [end, (3.0, 3.0, 0.0)], [0.0])
+    at = graph.nodes[nearest_node(graph, end)]
+    assert (at.x, at.y) == pytest.approx(end[:2], abs=0.0016)
+
+
 def test_a_terminal_is_reported_only_at_its_own_level() -> None:
     """The whole column is pardoned, but a terminal stands in what is at ITS z, not in what
     shares its plan point on another plane."""
@@ -136,6 +164,28 @@ def test_a_terminal_is_reported_only_at_its_own_level() -> None:
     graph = build_graph(_space(hard=[here, above]), [(9.0, 9.0, 0.0), (0.0, 0.0, 3.0)])
     assert graph.blocked_terminals == ["HERE"]
     assert any(abs(n.z - 3.0) < 1e-9 and abs(n.x - 9.0) < 1e-9 for n in graph.nodes)
+
+
+def test_a_riser_passes_a_plane_that_has_no_line_there() -> None:
+    """Two bays share a line the plane between them never nominated: one riser joins them,
+    unless something stands in its way at the height between."""
+    from shapely.geometry import box
+
+    bays = [Corridor(tag=tag, kind="bay", axis="y", station=4.0, z0_m=z - 0.1, z1_m=z + 0.1,
+                     clear_width_m=1.0, lo_m=-10.0, hi_m=20.0)
+            for tag, z in (("LOW", 0.0), ("HIGH", 2.0))]
+    graph = build_graph(_space(corridors=bays), [(0.0, 0.0, 0.0), (9.0, 9.0, 2.0),
+                                                 (2.0, 2.0, 1.0)])
+    at = {(n.x, n.y, n.z): n.index for n in graph.nodes}
+    assert (4.0, 2.0, 1.0) not in at
+    assert at[(4.0, 2.0, 2.0)] in dict(graph.neighbours(at[(4.0, 2.0, 0.0)]))
+
+    slab = HardPrism(tag="SLAB", kind="slab", footprint=box(3.0, 1.0, 5.0, 3.0),
+                     z0_m=0.9, z1_m=1.1)
+    graph = build_graph(_space(corridors=bays, hard=[slab]), [
+        (0.0, 0.0, 0.0), (9.0, 9.0, 2.0), (2.0, 2.0, 1.0)])
+    at = {(n.x, n.y, n.z): n.index for n in graph.nodes}
+    assert at[(4.0, 2.0, 2.0)] not in dict(graph.neighbours(at[(4.0, 2.0, 0.0)]))
 
 
 def test_a_vertical_leg_is_cheaper_per_foot_than_a_horizontal_one() -> None:
@@ -172,8 +222,32 @@ def test_rail_blocks_with_no_hard_prisms():
     assert space.edge_blocked((2.0, 7.0), (3.0, 7.0), 0.1, 0.1) is None
     a = np.array([[2.0, 5.0, 0.1], [2.0, 7.0, 0.1]])
     b = np.array([[3.0, 5.0, 0.1], [3.0, 7.0, 0.1]])
-    blocked, _ = edges_state(space, a, b, np.array([0, 0]))
+    blocked = edges_state(space, a, b, np.array([0, 0]))
     assert blocked.tolist() == [True, False]
+
+
+def test_an_edge_is_priced_when_read_and_an_illegal_cut_is_never_counted_reachable():
+    """The price is lazy; what a refusal reports and what a whole-list reader sees are not."""
+    from types import SimpleNamespace
+
+    from typehaus.routing.diagnostics import reachable
+    from typehaus.routing.edge_prices import edge_keys
+
+    def walled():
+        space = _space()  # a joist line at x = 4.5 no bore may cross
+        space.members = SimpleNamespace(cuts=lambda a, b, axis, band=None: (
+            None if axis == "x" and min(a[0], b[0]) < 4.5 < max(a[0], b[0]) else {}))
+        return space, build_graph(space, [(0.0, 0.0, 0.0), (3.0, 3.0, 0.0), (9.0, 9.0, 0.0)],
+                                  [0.0])
+
+    space, graph = walled()
+    assert graph.weights.priced == 0 and len(edge_keys(graph)) == 24
+    start = next(n.index for n in graph.nodes if n.plan == (0.0, 0.0))
+    side = {n.index for n in graph.nodes if n.x < 4.5}
+    assert reachable(graph, start) == side
+    whole = walled()[1]
+    assert len(whole.weights) == len(dict(whole.weights)) == 18  # 3 of 12 edges cross it
+    assert all(whole.terms[key]["travel_in"] == cost for key, cost in whole.weights.items())
 
 
 def test_a_recessed_can_housing_is_a_hard_prism_over_its_body(catlin_model_ro):
@@ -191,4 +265,14 @@ def test_a_recessed_can_housing_is_a_hard_prism_over_its_body(catlin_model_ro):
 
 def test_a_house_raises_the_lattice_caps_in_mep_routing() -> None:
     cost = cost_from_preferences({"max_lattice_nodes": 800_000})
-    assert (cost.max_lattice_nodes, cost.max_candidate_lines) == (800_000, 450)
+    assert (cost.max_lattice_nodes, cost.max_candidate_lines) == (800_000, 500)
+
+
+def test_a_riser_between_nearly_equal_lines_keeps_its_corners() -> None:
+    """The lattice joins two levels to 1e-6 m. Read as a step in x, such a riser lost its foot
+    and CD-B-KITCHEN was printed slanting 9 ft across a room."""
+    from typehaus.routing.search import Route
+
+    points = [(0.0, 0.0, 0.0), (1.0, 0.0, 0.0), (1.0 + 4e-7, 0.0, 2.0), (3.0, 0.0, 2.0)]
+    route = Route(nodes=[0, 1, 2, 3], points=points, cost=0.0)
+    assert route.polyline() == points

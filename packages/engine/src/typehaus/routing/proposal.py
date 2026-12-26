@@ -387,24 +387,40 @@ def render(proposals: Sequence[RouteProposal], *, storey_datum_m: float = 0.0,
 # in ``cli/cmd_route`` and are routing knowledge: what a ``<floor>:bay@<station>`` tag means
 # is this package's own spelling, and a second reader of it in the CLI is a second place for
 # it to drift.
-def concealment(model: ResolvedModel, corridor_tags: tuple[str, ...]
-                 ) -> tuple[str | None, str | None, str | None]:
+def concealment(model: ResolvedModel, corridor_tags: tuple[str, ...],
+                points: Sequence[tuple[float, float, float]] = (), depth_m: float = 0.0
+                ) -> tuple[str | None, str | None, str | None]:
     """``(routing, floor_ref, soffit_ref)`` from the lanes the winning legs actually rode.
 
     A bay corridor is tagged ``<floor>:bay@<station>`` and a soffit corridor is the
     soffit's own tag, so the claim a proposal makes about where it is concealed is read
     back out of the search rather than asserted. A route that rode neither says
     ``EXPOSED``, which is what it is; claiming ``JOIST_BAY`` with no bay under it is the
-    one proposal that reads well and fails ``mep.duct_bay_occupancy``.
+    one proposal that reads well and fails ``mep.duct_bay_occupancy``. ``points`` that leave
+    the bay's own direction claim no bay either, unless ``depth_m`` passes an open web
+    (``mep.duct_direction_hint``).
     """
     soffits = {s.tag for s in model.soffits}
     bay = next((t for t in corridor_tags if ":bay@" in t), None)
-    if bay is not None:
+    if bay is not None and _keeps_the_bay(model, bay.split(":", 1)[0], points, depth_m):
         return ("joist_bay", bay.split(":", 1)[0], None)
     soffit = next((t for t in corridor_tags if t in soffits), None)
     if soffit is not None:
         return ("soffit", None, soffit)
     return ("exposed", None, None)
+
+
+def _keeps_the_bay(model: ResolvedModel, floor_ref: str, points: Sequence, depth_m: float
+                   ) -> bool:
+    from typehaus.resolve.framing.profiles import cross_section, open_web_opening_m
+    from typehaus.resolve.mep_queries import is_parallel_to_floor
+
+    floor = next((f for f in model.floors if f.tag == floor_ref), None)
+    if floor is None or is_parallel_to_floor([p[:2] for p in points], floor):
+        return True
+    joist = next((m for m in floor.members if m.category == "joist"), None)
+    web = open_web_opening_m(cross_section(joist.profile)) if joist is not None else None
+    return web is not None and depth_m <= web + 1e-9
 
 
 def bay_note(model: ResolvedModel, corridor_tags: tuple[str, ...],

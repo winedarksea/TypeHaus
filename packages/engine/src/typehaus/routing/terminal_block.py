@@ -17,6 +17,7 @@ from typing import Any
 from shapely.geometry import Point
 
 from typehaus.quantities import M_PER_IN
+from typehaus.routing.grid import GRID_M
 
 #: A route end may not stand in an ``opening`` prism (a door buck OR its swing sector) or in a
 #: ``run`` prism whose tag is in ``space.blocking_runs`` (the caller's ducts: a cold stop beside
@@ -55,6 +56,8 @@ class TerminalBlock:
 
     def render(self) -> str:
         what = f"{', '.join(self.prisms)} ({self.cause})"
+        if "clear_zone" in self.kinds and not self.column:
+            return _kept(self.point, self.prisms)
         at = f"({self.point[0] / 0.0254:.1f}\", {self.point[1] / 0.0254:.1f}\")"
         if self.column:
             return (f"its riser column at {at} passes through {what} and no lane around it "
@@ -74,6 +77,26 @@ class TerminalBlock:
                 "shift_in": round(self.shift_m / 0.0254, 3)}
 
 
+def kept_clear(space: Any, point: tuple[float, float, float]) -> str | None:
+    """Why no run may end at ``point``: it stands in a space kept clear (``HardPrism.core``),
+    where any line fails the check. The owner's to settle, so never lifted or moved."""
+    x, y, z = point
+    tags = sorted({p.tag for p in (*space.hard, *space.banded) if _in_core(p, x, y, z)})
+    return _kept(point, tags) if tags else None
+
+
+def _kept(point: tuple[float, float, float], tags: Any) -> str:
+    x, y, z = (v / M_PER_IN for v in point)
+    return (f"its end ({x:.1f}\", {y:.1f}\", z {z:.1f}\") stands inside {', '.join(tags)}, a "
+            "space the house keeps clear, where every line FAILs "
+            "integrity.clear_zone_intrusion. That is the owner's choice: move the end, or name "
+            "the run in the zone's except_tags")
+
+
+def _in_core(prism: Any, x: float, y: float, z: float) -> bool:
+    return prism.core is not None and prism.core.blocks((x, y), z)
+
+
 def _covering(space: Any, x: float, y: float, z: float) -> list[Any]:
     probe = Point(x, y)
     return [p for p in space.hard if p.z0_m <= z <= p.z1_m and p.footprint.covers(probe)]
@@ -84,9 +107,25 @@ def _blocks(space: Any, prism: Any) -> bool:
         prism.kind == "run" and prism.tag in space.blocking_runs)
 
 
+def _strict(space: Any, x: float, y: float, z: float) -> list[Any]:
+    return [p for p in _covering(space, x, y, z)
+            if _blocks(space, p) or _in_core(p, x, y, z)]
+
+
 def strict_block(space: Any, x: float, y: float, z: float) -> bool:
-    """Whether a door swing/buck or a duct covers ``(x, y, z)``: not pardoned off its own level."""
-    return any(_blocks(space, p) for p in _covering(space, x, y, z))
+    """Whether a door swing/buck, a duct, a clear zone, a room's open air or
+    (``space.runs_solid``) another run's own body covers ``(x, y, z)``: not pardoned off its
+    own level."""
+    return bool(_strict(space, x, y, z)) or any(
+        p.kind == "air" or (space.runs_solid and p.kind == "run" and _in_body(space, p, x, y, z))
+        for p in _covering(space, x, y, z))
+
+
+def _in_body(space: Any, prism: Any, x: float, y: float, z: float) -> bool:
+    """Inside ``prism`` less the clearance it was grown by: the two runs would touch."""
+    slack = space.clearance_m + GRID_M
+    return (prism.z0_m + slack < z < prism.z1_m - slack
+            and prism.footprint.buffer(-slack).covers(Point(x, y)))
 
 
 def _walls(space: Any, x: float, y: float) -> list[Any]:
@@ -107,19 +146,20 @@ def _walls(space: Any, x: float, y: float) -> list[Any]:
 def resolve_ends(space: Any, ends: Any) -> tuple[dict[tuple[float, float, float], tuple],
                                                   list[TerminalBlock]]:
     """``({end: point to build the lattice at}, blocks)`` for every end in ``ends`` that
-    stands in a door prism or a duct. An end with no legal point keeps its own."""
+    stands in a door prism, a duct or a clear zone. An end with no legal point keeps its own."""
     moved: dict[tuple[float, float, float], tuple] = {}
     blocks: list[TerminalBlock] = []
     for end in ends:
         x, y, z = end
-        found = [p for p in _covering(space, x, y, z) if _blocks(space, p)]
+        found = _strict(space, x, y, z)
         if not found:
             continue
         tags = tuple(sorted({p.tag for p in found}))
         kinds = tuple(sorted({p.kind for p in found}))
         best: tuple[float, float, float, str] | None = None
         walls = _walls(space, x, y)
-        for wall in walls:
+        # A space kept clear is not stepped out of: the leg back to the end would cross it.
+        for wall in () if any(p.core is not None for p in found) else walls:
             along = x if wall.axis == "x" else y
             k = 1
             while best is None or k * STEP_M < best[0]:
@@ -143,11 +183,12 @@ def resolve_ends(space: Any, ends: Any) -> tuple[dict[tuple[float, float, float]
 
 
 def column_block(space: Any, end: tuple[float, float, float]) -> TerminalBlock | None:
-    """The door swings and ducts BELOW ``end`` in its plan column, as a block, else None. For
-    an end the search could not leave: the pardon no longer lets a riser cross them."""
+    """The door swings, ducts and clear zones BELOW ``end`` in its plan column, as a block,
+    else None. For an end the search could not leave: no pardon lets a riser cross them."""
     x, y, z = end
-    found = [p for p in space.hard if _blocks(space, p) and p.z0_m < z
-             and p.footprint.covers(Point(x, y))]
+    found = [p for p in space.hard for q in [p.core or p]
+             if (_blocks(space, p) or p.core is not None) and q.z0_m < z
+             and q.footprint.covers(Point(x, y))]
     if not found:
         return None
     return TerminalBlock(end, tuple(sorted({p.tag for p in found})),

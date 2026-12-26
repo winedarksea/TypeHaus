@@ -9,7 +9,7 @@ from types import SimpleNamespace
 import pytest
 from typer.testing import CliRunner
 
-from typehaus.cli import cmd_route, route_eval
+from typehaus.cli import cmd_route, cmd_route_house, route_eval
 from typehaus.cli.app import app
 from typehaus.findings import Finding, Result, Severity
 from typehaus.quantities import ft
@@ -53,6 +53,8 @@ def routing_cli(monkeypatch, tmp_path):
         return state.evaluations
 
     monkeypatch.setattr(cmd_route, "_load", lambda _house: (state.directory, model))
+    monkeypatch.setattr(cmd_route, "start_lines", lambda *_args: [])  # reads a whole model
+    monkeypatch.setattr("typehaus.cli.route_start.nothing_to_lay_again", lambda *_args: [])
     monkeypatch.setattr(cmd_route, "_route_cost", lambda _directory: RouteCost())
     monkeypatch.setattr(cmd_route, "_propose", propose)
     monkeypatch.setattr(cmd_route, "_propose_tree", propose)
@@ -84,6 +86,27 @@ def test_json_keeps_warning_timing_and_evaluation_without_console_prose(routing_
     assert report["proposals"][0]["storey"] == "main"
     assert report["evaluations"][0]["introduced"][0]["result"] == "unknown"
     assert report["evaluations"][0]["coverage"]
+
+
+def test_several_runs_share_one_load_and_one_run_reads_as_before(routing_cli, monkeypatch):
+    loads = []
+    load = cmd_route._load
+    monkeypatch.setattr(cmd_route, "_load", lambda house: loads.append(house) or load(house))
+    asked = []
+    propose = cmd_route._propose
+    monkeypatch.setattr(cmd_route, "_propose", lambda model, targets, **kw: (
+        asked.append(list(targets)) or propose(model, targets, **kw)))
+
+    one = json.loads(routing_cli.invoke("--run", "R", "--json").stdout)
+    assert (asked, len(loads)) == ([["R"]], 1)
+    assert not any("--house" in notice for notice in one["notices"])
+
+    many = routing_cli.invoke("--run", "R", "--run", "S", "--run", "R", "--json")
+    assert many.exit_code == 0 and (asked[1:], len(loads)) == ([["R", "S"]], 2)
+    assert any("--house" in notice for notice in json.loads(many.stdout)["notices"])
+
+    steered = routing_cli.invoke("--run", "R", "--run", "S", "--via", "1,2")
+    assert steered.exit_code == 2 and len(loads) == 2
 
 
 @pytest.mark.parametrize("geometric_refusal", [False, True])
@@ -254,6 +277,8 @@ def test_campaign_json_and_artifacts_include_network_evaluation(
     if scope == "partial":
         targets.append(CampaignTarget("BLOCKED", "supply", "pipe", "main", 0.0254))
     monkeypatch.setattr(campaign, "order_targets", lambda *_args, **_kwargs: targets)
+    monkeypatch.setattr(cmd_route_house, "_port_leads",
+                        lambda _model, tags, **_kwargs: {tag: [] for tag in tags})
 
     def propose(_model, tags, **kwargs):
         if tags == ["BLOCKED"]:

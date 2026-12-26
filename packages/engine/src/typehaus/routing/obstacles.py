@@ -8,12 +8,13 @@ Workflow and module map: docs/routing.md."""
 
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from typing import TYPE_CHECKING, Any
 
 from typehaus.model.nec import NEC, cite
 from typehaus.quantities import M_PER_IN
 from typehaus.resolve.solid_categories import is_pour_slab
+from typehaus.routing.avoid import boxes
 
 if TYPE_CHECKING:  # pragma: no cover - typing only
     from typehaus.resolve.model import ResolvedModel
@@ -38,12 +39,22 @@ class HardPrism:
     #: stud plane's face strip binds a lane running ALONG the wall and a riser, never one
     #: crossing the face into the cavity (``routing/members.wall_prisms``).
     applies: frozenset[str] | None = None
+    #: How far outside the footprint its lattice lines run (0.1 mm): on its edge they are
+    #: blocked, and the lane beside an obstacle is the one its lines are there to offer.
+    lane_m: float = 1e-4
+    #: The part no terminal is pardoned: a run here FAILs its check wherever it starts. A
+    #: required clear zone's, without the clearance; None where a run may leave what it is in.
+    core: HardPrism | None = None
 
     def blocks(self, point: tuple[float, float], z: float) -> bool:
         from shapely.geometry import Point
 
         return (self.z0_m <= z <= self.z1_m
                 and self.footprint.covers(Point(point)))
+
+    def grown(self, plan_m: float, z_m: float) -> HardPrism:
+        return replace(self, footprint=self.footprint.buffer(plan_m), z0_m=self.z0_m - z_m,
+                       z1_m=self.z1_m + z_m)
 
 
 @dataclass(frozen=True)
@@ -90,13 +101,16 @@ def hard_prisms(model: ResolvedModel, radius_m: float, *, avoid: frozenset[str] 
                 panel_space: bool = True, z_radius_m: float | None = None) -> list[HardPrism]:
     """Forbidden prisms, inflated by radius + clearance.
 
-    ``avoid`` adds hard element tags. ``touch`` exempts runs being replaced or joined so a
-    branch can reach its parent. ``panel_space`` closes each panel's NEC 110.26(E)(1) space;
-    a raceway, which is the electrical installation, passes False. ``z_radius_m`` is the
-    mover's half-height where it is not ``radius_m`` (a flat rectangular duct): it grows
-    every prism's elevation but a chord's."""
+    ``avoid`` adds hard element tags and boxes (``routing/avoid``). ``touch`` exempts runs
+    being replaced or joined so a branch can reach its parent, and a zone that excepts the
+    run. ``panel_space`` closes each panel's NEC 110.26(E)(1) space; a raceway, which is the
+    electrical installation, passes False. ``z_radius_m`` is the mover's half-height
+    where it is not ``radius_m`` (a flat rectangular duct): it grows every prism's elevation
+    but a chord's."""
     from typehaus.resolve.mep_envelopes import opening_prisms
 
+    marked = boxes(avoid)
+    avoid = avoid - frozenset(marked)
     inflate = radius_m + clearance_m
     zi = inflate if z_radius_m is None else z_radius_m + clearance_m  # elevation growth
     out: list[HardPrism] = []
@@ -247,10 +261,13 @@ def hard_prisms(model: ResolvedModel, radius_m: float, *, avoid: frozenset[str] 
     zone_tags = {zone.tag for zone in model.clear_zones}
     for zone in model.clear_zones:
         poly = _polygon(zone.outline)
-        if poly is not None:
-            out.append(HardPrism(tag=zone.tag, kind="clear_zone",
-                                 footprint=poly.buffer(inflate),
-                                 z0_m=zone.z0_m - zi, z1_m=zone.z1_m + zi))
+        if poly is not None and (zone.tag not in touch or zone.tag in avoid):
+            shut = HardPrism(tag=zone.tag, kind="clear_zone", footprint=poly.buffer(inflate),
+                             z0_m=zone.z0_m - zi, z1_m=zone.z1_m + zi)
+            less = clearance_m + _TOUCHING_M  # what the check reads: contact is no intrusion
+            core = replace(shut, footprint=poly.buffer(inflate - less),
+                           z0_m=shut.z0_m + less, z1_m=shut.z1_m - less)
+            out.append(replace(shut, core=core) if zone.required else shut)
 
     for tag in sorted(avoid - zone_tags):
         element = model.plan.by_tag(tag)
@@ -258,10 +275,11 @@ def hard_prisms(model: ResolvedModel, radius_m: float, *, avoid: frozenset[str] 
         if poly is not None:
             out.append(HardPrism(tag=tag, kind="avoid", footprint=poly.buffer(inflate),
                                  z0_m=float("-inf"), z1_m=float("inf")))
-    return out
+    return out + [box.prism(inflate, zi) for box in marked]
 
 
 _GOINGS_PER_PRISM = 2
+_TOUCHING_M = 1e-5
 
 
 def _going_footprint(goings: list[Any], inflate: float) -> Any:

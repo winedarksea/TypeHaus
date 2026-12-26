@@ -56,6 +56,7 @@ from typehaus.routing.graph import Graph
 from typehaus.routing.grid import GRID_M
 from typehaus.routing.search import _AXIS_ORDER, _INDEX, Route, _heuristic, bend_price, price_route
 from typehaus.routing.space import RoutingSpace
+from typehaus.routing.waypoints import trail_of
 
 #: The proposal's 1/16" grid: a snapped vertex may move a straight by this much.
 _TOL_M = GRID_M
@@ -175,13 +176,15 @@ def fitted_route(graph: Graph, space: RoutingSpace, start: int, goals: set[int],
     slid: dict[int, tuple[int, int, Point3, float]] = {}  # id -> offset geometry
     open_heap: list[tuple[float, int, int, int]] = []
     clear: dict[tuple, bool] = {}  # an offset leg's clearance, per corner pair and slide
+    trail = trail_of(graph, space)
     counter = 0
 
     def push(node: int, label: _Label, parent: int | None,
              offset: tuple[int, int, Point3, float] | None = None) -> None:
         nonlocal counter
         label = _closed(label, take)
-        kept = frontier.setdefault((node, label.heading, label.corner, label.before), [])
+        side = trail.side(parent, node) if trail is not None else ""
+        kept = frontier.setdefault((node, label.heading, label.corner, label.before, side), [])
         pruned = False
         for other, lid in kept:
             if _dominates(other, label):
@@ -197,6 +200,8 @@ def fitted_route(graph: Graph, space: RoutingSpace, start: int, goals: set[int],
         node_of[counter] = node
         if parent is not None:
             came[counter] = parent
+        if trail is not None:
+            trail.record(counter, parent, node)
         if offset is not None:
             slid[counter] = offset
         heapq.heappush(open_heap, (label.cost + heuristic(node, label.heading), node,
@@ -229,7 +234,7 @@ def fitted_route(graph: Graph, space: RoutingSpace, start: int, goals: set[int],
             if label.slack < -_TOL_M:
                 _tight(report, "the last straight into the run's end", -label.slack)
             elif problem.goal_axis and label.heading != problem.goal_axis:
-                _tight(report, "the arrival across a port lead", 0.0)
+                _tight(report, "the arrival across a port lead or a register's boot", 0.0)
             else:
                 return _rebuild(graph, space, came, node_of, slid, lid, problem,
                                 expanded)
@@ -245,6 +250,9 @@ def fitted_route(graph: Graph, space: RoutingSpace, start: int, goals: set[int],
             leg = abs(delta)
             if incoming[-1:] == axis and heading != incoming:
                 continue  # a reversal: no fitting turns 180 degrees in place
+            if trail is not None and trail.crosses(lid, other):
+                report.loops += 1
+                continue
             here, there = (a.x, a.y, a.z), (b.x, b.y, b.z)
             if not incoming or axis == incoming[-1]:
                 if label.provisional and label.slack + take + leg > jog_max + _TOL_M:

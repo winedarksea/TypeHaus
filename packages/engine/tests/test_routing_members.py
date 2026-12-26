@@ -52,6 +52,18 @@ def test_a_two_inch_drain_cannot_bore_a_bearing_two_by_four() -> None:
     assert cuts.cuts(_p(8, 1.75, 48), _p(56, 1.75, 48), "x") is None
 
 
+def test_a_falling_run_over_a_bearing_walls_top_plate_is_clear_of_its_studs() -> None:
+    """Studs to 96", the wall's skin on to the deck at 108": a drain in that 12" of floor
+    depth meets no stud, and still has the wall's faces as lines to turn on."""
+    wall = _partition(bearing=True)
+    wall.z1 = 108 * M_PER_IN
+    prisms = _cuts(1.1875, walls=[wall]).wall_prisms()
+    stops = [p for p in prisms if p.applies]
+    assert stops and max(p.z1_m for p in stops) == pytest.approx(96 * M_PER_IN)
+    lines = [p for p in prisms if not p.applies]
+    assert lines and all(p.z1_m == pytest.approx(108 * M_PER_IN) for p in lines)
+
+
 def _floor() -> _Floor:
     floor = _Floor(tag="FS-ORACLE", across="y", kind="solid_sawn",
                    window=(2 * M_PER_IN, 7.25 * M_PER_IN))
@@ -73,6 +85,25 @@ def test_a_riser_in_a_wall_sits_wholly_in_its_cavity_or_clear_of_it(y_in, legal)
     envelope stands 0.33" into the stud plane's face; at 4.4" it is 0.07" clear of it."""
     cuts = _cuts(0.83, walls=[_partition()]).cuts(_p(8, y_in, 24), _p(8, y_in, 72), "z")
     assert (cuts is not None) is legal
+
+
+@pytest.mark.parametrize(("hub_in", "legal"), [(1.5, True), (1.9, False)])
+def test_a_hub_has_to_fit_the_cavity_but_not_on_its_centre(hub_in, legal) -> None:
+    """A 2" pipe 0.4" off centre in 3 1/2": a 3" hub fits the wall, a 3.8" one does not."""
+    cuts = _cuts(1.1875, walls=[_partition()])
+    cuts.cavity_radius_m = hub_in * M_PER_IN
+    assert (cuts.cuts(_p(8, 2.15, 24), _p(8, 2.15, 72), "z") is not None) is legal
+
+
+@pytest.mark.parametrize(("x_in", "legal"), [(8.0, True), (4.0, False)])
+def test_a_flat_stack_lies_along_its_wall_between_studs(x_in, legal) -> None:
+    """3 1/4 x 10 in a 14 1/2" bay: 5" either side of 8" clears the studs, of 4" does not.
+    Read as a 10" round it had no place in any wall."""
+    cuts = _cuts(5.0, walls=[_partition()])
+    ends = _p(x_in, 1.75, 24), _p(x_in, 1.75, 72), "z"
+    assert cuts.cuts(*ends) is None
+    cuts.stack_m = 1.625 * M_PER_IN
+    assert (cuts.cuts(*ends) is not None) is legal
 
 
 @pytest.mark.parametrize(("y_in", "legal"), [(16.0, False), (17.5, False), (24.0, True)])
@@ -135,6 +166,10 @@ def test_a_lane_over_a_strongback_or_a_riser_through_it() -> None:
     assert _cuts(1.1875, floors=[floor]).cuts(_p(60, 54, 9), _p(140, 54, 9), "x") == {}
     assert _cuts(0.83, floors=[floor]).cuts(_p(101.5, 54, -4), _p(101.5, 54, 12), "z") is None
     assert _cuts(0.83, floors=[floor]).cuts(_p(102, 54, -4), _p(102, 54, 12), "z") == {}
+    # A 3 1/4 x 10 stack 4" off it: its long side reaches the bar, its short side does not.
+    at = (104 * M_PER_IN, 54 * M_PER_IN, -1.0, 1.0)
+    long, short = 5 * M_PER_IN, 1.625 * M_PER_IN
+    assert floor.bars.riser_on(*at, (long, short)) and not floor.bars.riser_on(*at, (short, long))
 
 
 def test_a_falling_run_passes_over_an_illegal_strongback_in_its_band() -> None:

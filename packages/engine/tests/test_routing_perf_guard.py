@@ -56,10 +56,12 @@ def test_a_level_only_nominates_the_obstacles_it_actually_cuts_through() -> None
         corridors=[], bbox=(0.0, 0.0, 10.0, 10.0), storeys=("basement",))
     terminals = [(0.5, 0.5, 0.25), (9.5, 9.5, 3.25)]
 
-    at_low = candidate_lines_at(space, terminals, 0.25)
-    at_high = candidate_lines_at(space, terminals, 3.25)
-    assert 2.0 in at_low[0] and 2.0 not in at_high[0], "the low prism reaches the high plane"
-    assert 6.0 in at_high[0] and 6.0 not in at_low[0], "the high prism reaches the low plane"
+    def xs(z):  # each prism's lines run 0.1 mm outside it
+        return [round(x, 3) for x in candidate_lines_at(space, terminals, z)[0]]
+
+    at_low, at_high = xs(0.25), xs(3.25)
+    assert 2.0 in at_low and 2.0 not in at_high, "the low prism reaches the high plane"
+    assert 6.0 in at_high and 6.0 not in at_low, "the high prism reaches the low plane"
 
 
 @pytest.mark.slow

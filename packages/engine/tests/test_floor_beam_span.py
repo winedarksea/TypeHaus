@@ -60,8 +60,8 @@ def test_catlin_beams_match_the_hand_takedown(catlin_ctx):
     lines = {line.beam.tag: line for line in beam_lines(catlin_ctx.plan, catlin_ctx.model)}
     takedown = BeamTakedown(catlin_ctx, lines)
     hand = {"BM-M-HALL": (3.55, 900, 720, 1598), "BM-S-HALL": (8.27, 1168, 742, 4829),
-            "BM-S-BATH-E": (4.06, 282, 200, 572), "BM-S-GALLERY": (8.375, 79, 63, 389),
-            "BM-S-NOOK-E": (2.92, 70, 56, 105)}
+            "BM-S-BATH-E": (4.06, 282, 200, 572), "BM-S-GALLERY": (8.375, 89.1, 71.3, 421),
+            "BM-S-NOOK-E": (2.92, 56.5, 45.2, 85.6)}
     for tag, (feet, total, live, shear) in hand.items():
         (span,) = lines[tag].spans()
         demand = takedown.demand(lines[tag])

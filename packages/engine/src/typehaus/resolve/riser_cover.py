@@ -3,7 +3,7 @@
 ``mep.run_in_finished_volume`` grades a riser (a leg with no plan length) by whether its
 plan point is in wall cover or a soffit and its z band reaches into the room's air. The
 router reads the SAME functions through :class:`RiserCover`, so it cannot lay a riser the
-check then fails. Pipes only; ducts and raceways are not attached (``routing/graph``).
+check then fails; a duct search closes the same zones whole (``drive/route_open_air``).
 
 Flat ceilings only: a ``FollowRoof`` room, a mechanical room and a room declared
 ``exposed_services`` (graded against a headroom line, a preference) are not zones here.
@@ -93,6 +93,7 @@ class _Zone:
     open_air: Any  # the room's ceiling outline less wall cover and soffits, prepared
     floor: float
     ceiling_z: float
+    room: str = ""
 
 
 @dataclass
@@ -173,5 +174,6 @@ def riser_cover(model: ResolvedModel, bbox: tuple[float, float, float, float] | 
         if open_air.is_empty:
             continue
         prepare(open_air)
-        out.zones.append(_Zone(open_air, storey_z.get(ceiling.storey, 0.0), ceiling.z0_m))
+        out.zones.append(_Zone(open_air, storey_z.get(ceiling.storey, 0.0), ceiling.z0_m,
+                               ceiling.room_ref))
     return out

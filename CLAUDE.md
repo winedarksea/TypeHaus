@@ -107,6 +107,8 @@ will hit: `docs/authoring-traps.md`.
 .venv/bin/haus doctor                     # environment sanity: venv, install, ui/dist, gitignore
 .venv/bin/haus check houses/catlin        # failures only; --only all restores every finding
 .venv/bin/haus check houses/catlin --no-suppress   # lift [checks] suppress: the open-campaign score
+.venv/bin/haus check houses/catlin --about PR-X --watch   # while editing runs: new and cleared findings per save
+.venv/bin/haus route houses/starter --grow all  # from a few drawn pipes and ducts, propose the branches
 .venv/bin/haus fmt houses/catlin          # mints uids, formats plan source
 .venv/bin/haus serve houses/catlin        # the app: rebuilds ui/dist if stale, prints HAUS_READY; does NOT reload engine code
 .venv/bin/haus serve houses/catlin --dev  # the same plus Vite hot reload, for editing ui/src

@@ -109,9 +109,8 @@ def test_the_tree_mode_routes_each_branch_at_its_own_derived_size(runner) -> Non
     STUBATH's prism, so a branch may wye in lower on the stack; the lavatory does (rung
     107.875). The WC finds no lane to the stack at any rung, and says what stopped it; the
     tub (right drain on W-S-SN3 since 2026-11-28) is refused in plan on the first 2" pass and
-    laid on the second, a 28.7 ft detour east the authored route does not take. Which refusal is "tightest" flips with unrelated framing (D14 held by
-    PR-B-CW-SUITE, then a member window, then D14 again after the 2026-11-18 LSL rims),
-    so the test pins only that one is named.
+    laid on the second, a detour east the authored route does not take. The WC is refused for
+    height before any lane is searched, so the test pins the shortfall it states.
     """
     before = _plan_digest()
     result = runner.invoke(app, ["route", str(CATLIN),
@@ -119,7 +118,7 @@ def test_the_tree_mode_routes_each_branch_at_its_own_derived_size(runner) -> Non
     assert result.exit_code == 0, result.output  # the lavatory is proposed
     assert '3 branch sizes (3", 2", 1.25")' in result.output
     output = " ".join(result.output.split())
-    assert re.search(r"FX-S-SUITEBATH-WC: no route to [^#]*?the tightest refusal was",
+    assert re.search(r"FX-S-SUITEBATH-WC: no route to [^#]*?the head to any tie, short [\d.]+\"",
                      output)
     for said in ("FX-S-SUITEBATH-TUBSH: no route in plan",
                  "FX-S-SUITEBATH-WC: no route", "stack ties tried: 115.50, 107.88, 96.00",
@@ -198,19 +197,18 @@ def test_a_duct_run_is_routed_rather_than_called_not_a_run(runner) -> None:
     assert "width=" in result.output and "depth=" in result.output
 
 
-def test_a_congested_terminal_is_refused_with_the_tags_that_block_it(runner) -> None:
+def test_a_terminal_too_low_for_its_drain_is_refused_with_the_shortfall(runner) -> None:
     """"Every lane is blocked" is true and useless.
 
-    `FX-S-BATH1-WC`'s drain leaves its flange into `PR-S-BATH1-SH-VENT`'s riser. The refusal
-    names it and says how much of the lattice was reachable at all, which is the difference
-    between "move something" and "give up". (`CD-B-PV-INV` was the example until 2026-09-23,
-    `CD-M-DATA-PORCH` until 2026-11-03, `FX-S-SUITEBATH-LAV` until 2026-11-05.)
+    Within 2 ft of `FX-S-SUITEBATH-TUBSH` no lane falls to its drain. The refusal says the
+    head is what it lacks, by how much, and how much of the lattice was reachable at all.
     """
-    result = runner.invoke(app, ["route", str(CATLIN), "--fixture", "FX-S-BATH1-WC",
+    result = runner.invoke(app, ["route", str(CATLIN), "--fixture", "FX-S-SUITEBATH-TUBSH",
                                  "--margin", "2"])
     assert result.exit_code == 1, result.output
-    assert "lattice nodes are reachable" in result.output
-    assert "PR-S-BATH1-SH-VENT" in result.output
+    output = " ".join(result.output.split())
+    assert "lattice nodes are reachable" in output
+    assert re.search(r'the head to any tie, short [\d.]+"', output)
     assert "Traceback" not in result.output
 
 
@@ -302,28 +300,14 @@ def test_json_emits_the_proposal_and_its_evaluation_together(runner) -> None:
 
 # --- Phase 6: the whole-house campaign ---------------------------------------------------
 
-def test_a_campaign_lays_many_runs_against_one_occupancy_and_writes_no_plan(runner) -> None:
-    """The deliverable: a coordinated set, and the plan still untouched.
-
-    Scoped to one storey and one trade so the test is minutes rather than an hour; the
-    property being asserted is the same at any scope. Catlin's basement drainage does NOT
-    come back fully served, and it is not meant to — the roadmap's decision is that the
-    reference house need not be forced green while its fixed design holds unresolved
-    conflicts, and what a campaign owes is an accurate account of which ones.
-    """
-    before = _plan_digest()
-    result = runner.invoke(app, ["route", str(CATLIN), "--house",
-                                 "--trades", "drain", "--storey", "basement"])
-    # Exit 1 is the honest code here: something was refused, and a script should find out.
-    assert result.exit_code in (0, 1), result.output
-    assert "target(s)" in result.output
-    assert "targets laid" in result.output
-    assert _plan_digest() == before
-
-
 def test_a_campaign_writes_its_report_and_its_source_only_where_it_is_told(
         runner, tmp_path) -> None:
-    """``--out`` is two files for two readers, and neither of them is under ``plan/``."""
+    """A coordinated set, two files for two readers, and the plan still untouched.
+
+    Scoped to one storey and one trade so the test is minutes rather than an hour. Catlin's
+    basement drainage does NOT come back fully served, and it is not meant to: what a campaign
+    owes is an accurate account of which runs it could not lay, so exit 1 is honest here.
+    """
     import json
 
     before = _plan_digest()
@@ -332,6 +316,7 @@ def test_a_campaign_writes_its_report_and_its_source_only_where_it_is_told(
                                  "--trades", "drain", "--storey", "basement",
                                  "--out", str(out)])
     assert result.exit_code in (0, 1), result.output
+    assert "target(s)" in result.output and "targets laid" in result.output
     report = json.loads((out / "report.json").read_text())
     assert report["settings"]["trade_order"] == [
         "drain", "vent", "duct", "supply", "conduit"]

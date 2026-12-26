@@ -7,7 +7,7 @@ Sourcing quotes, construction todo doesn't belong in this document, this is just
 - [construction_holds.md](../houses/catlin/notes/construction_holds.md): Catlin's quotes, suppliers, officials, site work.
 - [permit-print-questions.md](permit-print-questions.md): what the permit sheets of both houses need from outside.
 - [TODO-nec-2026.md](TODO-nec-2026.md): the 2026 electrical code. **Due now:** Class C SPGFCI on `CKT-HP1-3` (the Standards Council met 2026-12-15/16).
-- `docs/routing.md`, Limitations: the autorouter.
+- `docs/routing-limits.md`: the autorouter.
 
 We generally want exact products specified (or standard/commodity sizes) so we can verify everything works together correctly.
 Our general goals are decent longevity and quality at a reasonable price, avoiding premium items unless clearly a major improvement for our needs.
@@ -89,18 +89,43 @@ finished area drops out.
   `PipeAccessoryKind.PRV` ahead of the meter set if static pressure is over 80 psi (UPC 608.2),
   and re-check the tank row (`notes/water_service.md` §4).
 
-**Autorouter.** `docs/routing.md` Limitations covers the rest (trunk `-END` riser in W-M-E1's bay,
+**Autorouter.** `docs/routing-limits.md` covers the rest (trunk `-END` riser in W-M-E1's bay,
 branch overlaps, ERV trunk/flex/ERV-R-BATH refusals, wall-hung port stub, WC arm, search U-turns,
 `--lift` on a first-leg tee). Open holds:
 
-- [ ] The scorecard's reference (`tests/data/route_scorecard.json`, blessed 2026-11-14) is behind
-  Catlin, so `test_route_scorecard.py --autorouter` fails. Now refused: `run:KITCH-DRAIN`,
-  `tree:basement`, all of `tree:CW-TRUNK` and half of `tree:main`; `house:basement-duct` is longer.
-  `tree:CW-TRUNK` and `run:KITCH-DRAIN` stop at their time limits. Read each row, then bless.
-- [ ] `--tree PR-M-S-SUITE-DRAIN` refuses TUBSH and WC at every rung: real holds (trusses y=224/240
-  leave only D13, held by PR-B-CW-SUITE; D14 likewise; the WC's D12 is PR-A-HW-STUBATH's).
-- [ ] `--group BATH2` refuses TUB (held to its own vent) and WC (the wye inlets at y 262/271 on
-  PR-B-MAIN-DRAIN block y 254-279). The authored three-vent design stands; 908.2 is an AHJ question.
+- [ ] The whole cold-water system laid at once (`--trunk`, `--tree PR-B-CW-TRUNK`) lays 28 branches but
+  brings 15-16 check FAILs, against 3-5 on 2026-11-14. They came before the December routing work (13-17 without it);
+  find the change. Until then lay supply branches one at a time.
+- [ ] `--tree PR-M-S-SUITE-DRAIN` refuses the WC (6.3" short of head) and lays the tub 22 ft the long way.
+- [ ] `--group BATH2` and `--group SUITEBATH` lay nothing. The authored three-vent design stands; 908.2 is an AHJ question.
+
+Next steps for the routing tools (the first two need the owner's word, the rest are ranked):
+
+- [ ] **What a hole with no published row in an I-joist web costs a route** (`bore_unpublished_in`, 96" of
+  pipe today). At 36" the starter's pipes come out as long as the drawn ones (8.0 ft against 8.4; 8.9 at 96")
+  with 30 such holes instead of 15; the drawn house has 78. Catlin's lanes do not change.
+- [ ] **Water ports on eight catalog fixtures**: `FX-TOILET-STD` (cold); `FX-HAVBACK-30`,
+  `FX-VANITY-60-SINGLE`, `FX-SHOWER-36`, `FX-SHOWER-60X32`, `FX-TUBSHOWER-60-RIGHT`,
+  `FX-KITCHEN-SINK-33-DROPIN`, `APPL-WASHER` (cold and hot), each off its rough-in sheet. Without them
+  `--grow` reaches 3 of the starter's 14 water points.
+- [ ] Repair by nudging: offer the smallest set of leg moves that clears every finding on one run, keeping
+  its shape, where one move (`checks/mep/run_moves`) is not enough.
+- [ ] Follow the fixture: moving one drags its drain, supply and vent ends (`edit/macros_followers.py`
+  does part), also from the command line.
+- [ ] Runs in the 2D plan view with their elevations, then a vertex to drag; and "finish this run" from the
+  viewer, on a server that keeps the house loaded.
+- [ ] A price for pipe hanging in unfinished rooms. A grown hose-bib line dips to 2 ft off the floor for
+  want of it, and drains drawn under a floor (`PR-M-S-BATH1-DRAIN`, the starter's `PR-M-WASH-DRAIN`)
+  cannot be re-routed until it exists: the search asks for a joist bore at any height.
+- [ ] `--grow` tries a vent refused for rising above the roof no lower on its stack.
+- [ ] Lanes beside a drawn run of the same trade, offered to `--run` and `--grow` as campaigns get them.
+- [ ] Rectangular ducts in `--grow` (round only today), and a hot supply tree.
+- [ ] A campaign branch still aims at the authored line of a main that was itself laid elsewhere.
+- [ ] Trap arms and cleanouts are not tried when a move is suggested; nor are openings, fixtures or equipment.
+- [ ] `haus check --watch` resolves the whole house again on each save (7.9 s of 16 on Catlin).
+- [ ] Negotiated congestion (runs share lanes at a rising price, then settle) only if order still causes
+  refusals: in the basement duct campaign none did.
+- [ ] Catlin's `APPL-M-DISP` states a drain port no run reaches (4.16" off).
 
 ### Performance / energy follow-ups
 
@@ -220,7 +245,6 @@ branch overlaps, ERV trunk/flex/ERV-R-BATH refusals, wall-hung port stub, WC arm
 - [ ] Roof N Mini wind-clamp design: check applicable product revision/design basis, corner-zone uplift demand and panel/fastener load path using the published Image II 24 ga test data. Test-data lookup is complete; clamp count and omission at the ColorGard corner still need wind justification.
 - Interior selections: Remaining checks include the Aquia IV height suffix, SP bowl projection, Delta stainless-stock availability, the neo-angle shower’s door opening, and whether the studio wet bar needs a stainless bowl. Bath 2’s selected surface colors still need physical-chip checks. [Interior selections](../houses/catlin/notes/interior_selections.md)
 - Titanium fittings: measure delivered parts against the tube; the fit is per `notes/titanium_handrail_backsplash.md` §2.
-- `RL-A-FLIGHT-GUARD`'s newel (x=27'-1 1/2"): its fascia bracket screws into stringer-0 under the study ceiling; the skirt-to-newel fixing is undrawn.
 - Attic suite simplified to unfinished space. Done 2026-11-11: the bedroom count (RM-A-STUDIO is `Occupancy.HOBBY`, a craft room, so R403.5 drops 15 cfm) and a finished-area report that already leaves out RM-A-EAST-UNFIN and RM-A-POCKET (4,021 sf finished vs 4,898 CFA). Still open, if wanted: take the suite itself out of the finished area (leaving just the small attic study), although likely still keeping an ERV terminal of some sort in the attic suite, and likely still basic rough in stubs for plumbing so we can realize this design later. We would still want to keep the current products used for it in the library, and a clear set of notes so we could swap these items into the design easily.
 - Try to keep most interior doors as 1/2" factory undercut or privacy doors where decided
 - Door residue: the steel and sauna slabs are modelled cut down 1/8" (the steel may need ordering to size).
@@ -272,6 +296,7 @@ review's working files. The approved work is done; these are left.
 - A header's roof load stops at the wall and leaves out the eave tail (one eighth of it on a 7 ft roof with a 1 ft tail). `resolve/header_line_load.py`. S
 - A wall layer with no weight falls back to 10 psf without a word. `resolve/header_line_load.py`. S
 - A roof ledger's fasteners have no check, so a porch roof on a ledger leaves "Deck ledgers" open. A rafter's bearing length on a beam is not graded. M
+- A beam's load takedown leaves out the stairs hung on it: `BM-S-GALLERY` reads 89 plf without `ST-A-STEPS` (by hand 0.08 with it, `houses/catlin/notes/study_void.md` §2). `resolve/beam_takedown.py`. S
 - A cut-in dormer whose front wall stands mid-slope gets no lower header. `resolve/framing/roof_opening.py`. M
 - A sloped 2x rafter on a single 2x ledger gets a hanger that the seat check then fails. S
 - Thermal-break joint row: friction "mobilised" leaves out the graded snow, wind and retained-water cases. `engineering/retaining_system_cases.py`. S
