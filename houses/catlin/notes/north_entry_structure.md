@@ -169,6 +169,9 @@ east to the front of its own tread, so every tier above the first is fully bedde
 here spans. EXPOSED_MIX (ACI 318-19 F3 + C2), broom finish, 1/4" per foot of cross-fall east. `ST-BW-ENTRY` carries
 the flight's *code* geometry (rise, going, width, the guard it serves) and frames nothing (`carriage="cast"`).
 
+**Base (`ENTRY_STEP_TIER_BEDDED`, under `SL-BW-TIER1` only):** 6" of washed #57 on geotextile, plate
+compacted, continuous with `SL-WK-C`'s base so it drains. Compact the over-dig backfill below it in 8" lifts.
+
 > ⚠ **These are NOT frost-founded and that is a decision, not an oversight.** Minn. R. 1303.1600 puts Zone II at
 > 42"; these bear about 6" down on compacted washed rock. The tiers will move with the ground. A monolithic pour
 > moves **as one piece**, so what a winter costs is the joints at the two ends, not the risers in between, and
