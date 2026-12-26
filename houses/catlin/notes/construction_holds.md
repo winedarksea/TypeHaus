@@ -241,10 +241,14 @@ Questions for the inspector (2026 NEC residue). An answer that changes the model
   over (drive a second rod 6 ft off or add a plate). It is staged (non-blocking) at the permit
   print but holds the rough electrical inspection.
 
-- **Daybed ledger anchors, before drilling:** scan for the corner column's #5 dowels at
-  `CN-SG-DAYLDG-4` and `CN-SG-LDGW-7` (6 3/4" and 5 1/4" off the column's centre line, west porch
-  ledger). Neither can be skipped or moved without rechecking the daybed's hanger
-  (`court_daybed_anchor.md` §5). **Undecided:** what the crew does if the scan finds a bar there.
+- **Porch ledger anchors, at the pour and before drilling (owner, 2026-12-26).** At the pour, the
+  walls' top court-side bar is tied 6" below the wall top and kept 1" clear of the anchor spots marked
+  on the form (`AN-SG-TOP-BAR`, basement plan). Before drilling, scan every hole; if a bar is in the
+  way, stop and ask, never cut it or move the anchor (`AN-SG-LEDGER-DOWELS`, main floor plan). As
+  drawn every hole is clear: 1.6" to the top bar, 1.9" to a column dowel, 1.4" with the cage turned to
+  its worst (`rebar_layout_basis.md`, 2026-12-26). The daybed's `CN-SG-DAYLDG-4` and `CN-SG-LDGW-7` carry its
+  hanger, so an answer there rechecks `court_daybed_anchor.md` §5. Neither printed note covers the
+  porch stair's ledger on W-SG-E1's outside face, where `CN-SG-STLDG-3` is drawn 0.9" from a vertical.
 
 ## Commissioning
 

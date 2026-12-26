@@ -174,6 +174,34 @@ foot on FT-SG-S's #5 mat since 2026-10-10). 23 × 122.311 = 2,813.15" = 234.43' 
 (was 32, 340.19). Anchorage unchanged, 7.875 ≥ 7.115. W-SG-W2/E2: 29 → 21 verticals each,
 223.41 lb. Horizontals unchanged.
 
+## Addendum 2026-12-26 — the court stems' top bar 6" down
+
+§3's horizontals were `#4 @ 16"`, laid from cover to cover: the top row's centre stood 3.25" below the
+wall top, and the porch ledgers' upper anchors are drilled 3.125" down. Ten holes met it: LDGW and LDGE
+2, 4, 6 and 8, and the daybed's DAYLDG-1 and -4. Now `count=8`, 6" from the top to 6" from the foot, on
+all five walls (one schedule, one height, 109.4375"):
+
+```
+pitch     (109.4375 - 12) / 7          = 13.92"   (was (109.4375 - 6.5) / 7 = 14.71"; 16" authored)
+rows      6.00  19.92  33.84  47.76  61.68  75.60  89.52  103.44   below the top
+steel     2 x 0.20 x 12 / 13.92        = 0.345 in2/ft  against 0.0020 x 12 x 12 = 0.288:  0.835
+          (as laid at 14.71", 0.326: 0.88; at the authored 16", 0.300: 0.96)
+bars      8 rows a face, 8 before: every length, lap, piece and pound above stands
+```
+
+Clear distance, edge of the 1/2" hole to edge of the bar. The hole is 5" deep in the wall: the 6" anchor
+through a 1 1/2" ledger, drilled 1/2" past its tip.
+
+| hole | down | to the top bar, was | now | to a lap or corner bar (5.5" down) |
+|---|---|---|---|---|
+| upper row | 3.125" | -0.37" (hit) | 6 - 3.125 - 0.25 - 0.25 = **2.38"** | 3.9" |
+| lower row | 8.125" | 4.38" | 8.125 - 6 - 0.25 - 0.25 = **1.63"** | 2.1" |
+
+The nearest vertical is 3.1" off a ledger hole and the nearest column dowel 1.9" (LDGE-7), or 1.4" with
+the column's cage turned to its worst. The stair ledger's three on W-SG-E1's outside face meet the
+verticals there instead: 3.6", 3.1" and **0.9"** (`CN-SG-STLDG-3`), unchanged by this.
+`structural.anchor_hole_clear_of_bars` reads the same holes against the same bars.
+
 ## §5. SL-M-DECK rib ends — 180° hooks in a 6" bearing (2026-10-31)
 
 Since decision #107 the deck bears 6" at each end: `W-B-CS2`/`-CN` (face x 222") and

@@ -4,8 +4,11 @@ from __future__ import annotations
 
 import copy
 
+import pytest
+
 from typehaus import Annotation, pt
 from typehaus.emit.draw.floorplan import build_floorplan
+from typehaus.emit.draw.plan_annotations import plan_notes
 from typehaus.quantities import ft
 
 
@@ -35,3 +38,12 @@ def test_a_note_prints_neither_a_private_remark_nor_a_model_tag(catlin_model_ro)
     said = " ".join(_words(model, room.storey))
     assert "see " in said
     assert room.tag not in said and "ask the owner" not in said
+
+
+@pytest.mark.catlin
+def test_three_court_notes_print(catlin_model_ro):
+    """The owner's limit (2026-12-26): two for the basement crew, one for the porch crew."""
+    printed = {storey: [note[0] for note in plan_notes(catlin_model_ro, storey)]
+               for storey in ("basement", "main")}
+    assert printed == {"basement": ["AN-SG-COVERS", "AN-SG-TOP-BAR"],
+                       "main": ["AN-SG-LEDGER-DOWELS"]}

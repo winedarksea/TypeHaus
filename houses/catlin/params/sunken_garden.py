@@ -683,7 +683,7 @@ _MOMENT_COLUMN_CAGE = ReinforcementSpec(
 # ** W-SG-W1/E1 TAKE W2'S STEM STEEL (2026-11-24, free body §15n). ** They carried `#6 @ 38"`
 # (IRC Table R404.1.2(8), braced), laid from 3" above the base: no bar crossed the cold joint
 # into FT-SG-W1/E1, yet `column_support`'s E-W cantilever row credited one there. Now
-# `_RET_STEM_STEEL` (#5 @ 10" hooked into the footing mat, #4 @ 16" each face), one schedule
+# `_RET_STEM_STEEL` (#5 @ 10" hooked into the footing mat, 8 rows of #4 each face), one schedule
 # for the whole side pour; the braced R404.1.2(8) read and the porch prop stand unchanged.
 
 # W-SG-BRKBM's steel (2026-10-10, notes/sunken_garden_veneer_beam.md §6j), KEPT AS NOMINAL
@@ -714,9 +714,11 @@ _RET_STEM_STEEL = ReinforcementSpec(
         # the joint. No lap at the base, where the moment is greatest.
         BarSpec(role="vertical", bar=5, spacing=inch(10.0), face="exterior", hooks=("start",),
                 note="RETAINED face, continuous from the footing mat with a 90° foot"),
-        # #4 @ 16" each face is the same steel as the #4 @ 8" this was, and puts it where the
-        # note always said: on both faces (decision #75 D11).
-        BarSpec(role="horizontal", bar=4, spacing=inch(16.0), layers=2,
+        # Eight rows a face, laid from 6" below the wall top to 6" above its foot (13.92" apart,
+        # under the 16" the T&S steel was sized at). `count`, not `spacing`, because a spacing
+        # puts the top row at cover, 3 1/4" down, in the porch ledgers' upper anchor holes
+        # (`_LEDGER_ANCHOR_ROWS_IN`; owner, 2026-12-26; notes/rebar_layout_basis.md).
+        BarSpec(role="horizontal", bar=4, count=8, layers=2,
                 note="ACI 318-19 §11.6.1 temperature and shrinkage, both faces"),
     ),
     # ** 3", AND IT IS BOUGHT WITH SECTION RATHER THAN FOUND LYING AROUND. **
@@ -823,7 +825,7 @@ WALLS = [
     # ledger on the joist ends, and the joists carry it across as struts, in COMPRESSION, by
     # direct bearing; the ledger anchors and hanger fasteners take none of it. No balcony column
     # props on this head (E-W wind has no prop). `AN-SG-LEDGER-DOWELS` keeps the drill off the
-    # dowels, and the porch must be framed before the two sides are backfilled together.
+    # bars, and the porch must be framed before the two sides are backfilled together.
     # That is a continuous load path in both directions at both ends, which is what R404.1.2(8)
     # presumes and what the free retaining walls south of here (W2/E2/S) do not have.
     #
@@ -851,7 +853,7 @@ WALLS = [
     # placement 2 (`AN-SG-PLACEMENTS`). Each is split into two elements at `N-SG-MW` /
     # `N-SG-ME` only because the restraint condition changes there — braced top-and-bottom
     # north of it, base-restrained and R404.4 engineered south of it. The steel no longer
-    # changes there: #5 @ 10" hooked verticals and #4 @ 16" each face, end to end.
+    # changes there: #5 @ 10" hooked verticals and 8 rows of #4 each face, end to end.
     FoundationWall(uid="SGW103AAAA", tag="W-SG-W1", start_node="N-SG-NW",
                    end_node="N-SG-MW", assembly="SUNKEN_GARDEN_WALL", alignment=_COURT_AXIS_SHIFT,
                    top_elevation=_porch_top, bottom_elevation=_wall_bottom,
@@ -3177,7 +3179,7 @@ def _court_face_text(text: str, *edits: tuple[str, str]) -> str:
 
 
 _PLACEMENTS_TEXT = _court_face_text(
-    "THREE PLACEMENTS, NOT FOUR — AND THE ORDER IS THE DESIGN. (1) FOOTINGS AND STRUT: the five strip footings FT-SG-W1/E1/W2/E2/S and the 12in x 12in strut W-SG-ARCH in one placement, all on one bed plane — the court loop is closed before any wall is formed. FT-SG-W2/E2's 6 #4 longitudinals are spliced across both of their joints, into FT-SG-W1/E1 and into FT-SG-S (a 50in #4 splice bar beside each, class B each side). The court has no column pads since 2026-09-22 — the porch spans wall to wall on two ledgers — so nothing in this court is dug below the wall beds. (2) WALLS AND VENEER BEAM: all five court walls and W-SG-BRKBM, one form height (every wall top is the porch datum 0ft 0in), one strip-and-set. W-SG-BRKBM IS CAST MONOLITHIC WITH THE TWO SIDE WALLS, NOT DOWELLED INTO THEM (settled 2026-09-14): it is a blockout inside this same form between -8ft 6-7/16in and -10ft 0-3/16in, cast on the drained stone of FB-SG-BRKBM (a soil-supported veneer footing; its ends run into FT-SG-W1/E1's toes) with its 2in board flush on the house strips' south face; its 2 #4 hangers run straight into the walls, its 2 #5 bottom bars lap (contact, beside them) the 2 #5 dowels cast in each toe, and its #3 cage ties stop at the toe faces. It was named in NO placement until now, while notes/sunken_garden_veneer_beam.md called it cast in one section and chipped-and-dowelled in another - and there is no existing pour to chip, because this placement is where those side walls are themselves cast. W-SG-W1/E1 CARRY W2/E2's STEM STEEL: #5 at 10in hooked into the footing mat and #4 at 16in each face; the horizontals lap across N-SG-MW/-ME with 66in splice bars, and the vertical spacing does not change along the side pour. THE HOUSE BASEMENT WALL MUST BE POURED, CURED AND SURVEYED FIRST — every thermal-break blockout is set against its face (AN-SG-BLOCKOUTS; the dowels that once needed it are deleted). (3) RIM SLAB AND COLUMNS: SL-SG-FLOOR with all four 12in cast rounds in the same placement, the four balcony corners braced off the court floor and the wall tops rather than off porch framing that does not exist yet. EVERY COURT PLACEMENT NEEDS THE BOOM PUMP and the pumping allowance is already recorded as probably short. This saves one mobilisation and one below-minimum load against the four-pour sequence it replaces. THE ISOLATION BOARDS AND THE VENEER TIES GO IN AFTER THE THREE RETAINED SIDES ARE BACKFILLED (AN-SG-BACKFILL, AN-SG-BLOCKOUTS), each board cut to its as-built slot. CORNER STEEL IS LAID AS MODELLED: at both south corners the stem horizontals (#4 at 16in, each face) turn round the corner as L-bars with 2ft 9in legs each way (a class B lap of a #4 at 5,000 psi is 22in), and the footing edge bars run through the corner (W2/E2's 3 #5 edge bundles lap class B into FT-SG-S, whose E-W bottom bars run out to out)",
+    "THREE PLACEMENTS, NOT FOUR — AND THE ORDER IS THE DESIGN. (1) FOOTINGS AND STRUT: the five strip footings FT-SG-W1/E1/W2/E2/S and the 12in x 12in strut W-SG-ARCH in one placement, all on one bed plane — the court loop is closed before any wall is formed. FT-SG-W2/E2's 6 #4 longitudinals are spliced across both of their joints, into FT-SG-W1/E1 and into FT-SG-S (a 50in #4 splice bar beside each, class B each side). The court has no column pads since 2026-09-22 — the porch spans wall to wall on two ledgers — so nothing in this court is dug below the wall beds. (2) WALLS AND VENEER BEAM: all five court walls and W-SG-BRKBM, one form height (every wall top is the porch datum 0ft 0in), one strip-and-set. W-SG-BRKBM IS CAST MONOLITHIC WITH THE TWO SIDE WALLS, NOT DOWELLED INTO THEM (settled 2026-09-14): it is a blockout inside this same form between -8ft 6-7/16in and -10ft 0-3/16in, cast on the drained stone of FB-SG-BRKBM (a soil-supported veneer footing; its ends run into FT-SG-W1/E1's toes) with its 2in board flush on the house strips' south face; its 2 #4 hangers run straight into the walls, its 2 #5 bottom bars lap (contact, beside them) the 2 #5 dowels cast in each toe, and its #3 cage ties stop at the toe faces. It was named in NO placement until now, while notes/sunken_garden_veneer_beam.md called it cast in one section and chipped-and-dowelled in another - and there is no existing pour to chip, because this placement is where those side walls are themselves cast. W-SG-W1/E1 CARRY W2/E2's STEM STEEL: #5 at 10in hooked into the footing mat and 8 rows of #4 each face, the top row 6in below the wall top (AN-SG-TOP-BAR); the horizontals lap across N-SG-MW/-ME with 66in splice bars, and the vertical spacing does not change along the side pour. THE HOUSE BASEMENT WALL MUST BE POURED, CURED AND SURVEYED FIRST — every thermal-break blockout is set against its face (AN-SG-BLOCKOUTS; the dowels that once needed it are deleted). (3) RIM SLAB AND COLUMNS: SL-SG-FLOOR with all four 12in cast rounds in the same placement, the four balcony corners braced off the court floor and the wall tops rather than off porch framing that does not exist yet. EVERY COURT PLACEMENT NEEDS THE BOOM PUMP and the pumping allowance is already recorded as probably short. This saves one mobilisation and one below-minimum load against the four-pour sequence it replaces. THE ISOLATION BOARDS AND THE VENEER TIES GO IN AFTER THE THREE RETAINED SIDES ARE BACKFILLED (AN-SG-BACKFILL, AN-SG-BLOCKOUTS), each board cut to its as-built slot. CORNER STEEL IS LAID AS MODELLED: at both south corners the stem horizontals (8 rows of #4, each face) turn round the corner as L-bars with 2ft 9in legs each way (a class B lap of a #4 at 5,000 psi is 22in), and the footing edge bars run through the corner (W2/E2's 3 #5 edge bundles lap class B into FT-SG-S, whose E-W bottom bars run out to out)",
     ("(2) WALLS AND VENEER BEAM: all five court walls and W-SG-BRKBM, one form height (every wall top is the porch datum 0ft 0in), one strip-and-set. W-SG-BRKBM IS CAST MONOLITHIC WITH THE TWO SIDE WALLS, NOT DOWELLED INTO THEM (settled 2026-09-14): it is a blockout inside this same form between -8ft 6-7/16in and -10ft 0-3/16in, cast on the drained stone of FB-SG-BRKBM (a soil-supported veneer footing; its ends run into FT-SG-W1/E1's toes) with its 2in board flush on the house strips' south face; its 2 #4 hangers run straight into the walls, its 2 #5 bottom bars lap (contact, beside them) the 2 #5 dowels cast in each toe, and its #3 cage ties stop at the toe faces. It was named in NO placement until now, while notes/sunken_garden_veneer_beam.md called it cast in one section and chipped-and-dowelled in another - and there is no existing pour to chip, because this placement is where those side walls are themselves cast.",
      '(2) WALLS: all five court walls, one form height (every wall top is the porch datum 0ft 0in), one strip-and-set.'),
     ('SL-SG-FLOOR with all four',
@@ -3192,6 +3194,13 @@ _BLOCKOUTS_TEXT = _court_face_text(
      ';'),
     (" — the beam's alone was 41,162 lb —",
      ''))
+# Printed on the basement plan, for the pour (owner, 2026-12-26). Minted 2026-12-26 with
+# typehaus.model.ids.new_uid().
+TOP_BAR_NOTE = Annotation(
+    uid="SZEHSY3FXR", tag="AN-SG-TOP-BAR", on_plan=True,
+    position=pt(inch(124), inch(-160)), leader_to=pt(inch(112), inch(-120)),
+    text="COURT WALL TOP BAR: on the court face, tie it 6 in below the wall top. Mark the porch "
+         "ledger anchor spots on the form; keep bars 1 in clear of them.")
 SEQUENCE_NOTES = [
     Annotation(
         uid="SGAN01AAAA", tag="AN-SG-PLACEMENTS", position=pt(ft(_cx), ft(-20)),
@@ -3249,7 +3258,7 @@ BRKBM_OPENINGS = [
                  framing_required=False),
 ] if OPTION.has_brick_face else []
 BASEMENT_ELEMENTS = [*NODES, *WALLS, *GRADE_BEAMS, *FOOTINGS, *BRKBM_OPENINGS,
-                     *FOOTING_BEDDING, *SEQUENCE_NOTES,
+                     *FOOTING_BEDDING, *SEQUENCE_NOTES, TOP_BAR_NOTE,
                      *GARDEN_FLOOR_OPENINGS, GARDEN_SLAB,
                      GARDEN_FIELD, *FROST_WINGS, *ISOLATION_BOARDS]
 # --- the porch enclosure's north deck-slot closure (2026-09-03) -----------------------
@@ -3298,15 +3307,15 @@ PORCH_SLOT_CLOSURE = Flashing(
     # carrying the lip rather than the fastener line.
     back_side="left")
 
-# Printed on the main floor plan (owner, 2026-12-25), on the porch the ledgers carry. Why, and
-# the two that cannot be skipped: notes/balcony_moment_columns.md §21, notes/court_daybed_anchor.md.
+# Printed on the main floor plan, on the porch the ledgers carry (owner, 2026-12-26: scan every
+# hole; a bar in the way stops the work). Why: notes/balcony_moment_columns.md §21. What keeps the
+# drawn steel clear of the holes: `_RET_STEM_STEEL`, graded by `structural.anchor_hole_clear_of_bars`.
 # Minted 2026-11-23 with typehaus.model.ids.new_uid(). Review B-05.
 LEDGER_DOWEL_NOTE = Annotation(
     uid="SJXPPQJKRE", tag="AN-SG-LEDGER-DOWELS", on_plan=True,
     position=pt(inch(120), inch(-66)), leader_to=pt(inch(114.75), inch(-36)),
-    text="PORCH LEDGER ANCHORS: skip or move any within 8 in of a column's center line; its "
-         "rebar is in the wall. Keep the 2 at the daybed hanger, 5 1/4 in and 6 3/4 in south of "
-         "this column's center line: scan before drilling both.")
+    text="PORCH LEDGER ANCHORS: scan the wall before drilling. If a bar is in the way, stop and "
+         "ask. Do not cut the bar or move the anchor.")
 
 # Every remaining connector is porch hardware at the deck (post bases, hangers, the column
 # ties and the four corner beam-seat ties), so main takes them whole. With the knee

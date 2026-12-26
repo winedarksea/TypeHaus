@@ -335,7 +335,7 @@ review's working files. The approved work is done; these are left.
 - Nothing grades a wall's point load where it crosses a floor (squash blocks). Catlin's one case, 6,486 lb under W-M-C3, is worked by hand in `houses/catlin/notes/center_beams.md` §6. M
 - FO-A-HALL's trimmers overlap the south ends of BM-S-BATH-E and BM-S-HALL (y 268 to 270.4). S
 - The bolts and nails that join a multi-ply beam appear only in the published row's conditions; check that the takeoff bills them. S
-- Three court ledger anchors (LDGW-8, LDGE-7, LDGE-8) are drawn within 8" of a column's centre line, among its bars; the reinforcing scan decides each. `houses/catlin/notes/construction_holds.md`. S
+- A screw anchor whose ledger is a stair's head board (CN-SG-STLDG-1 to -3) is drawn pointing away from the wall. `resolve/connector_geometry/placement.py`. S
 - `integrity.sheet_note_legibility` does not read plan annotations. S
 - The angles that hold a gable against wind out of plane (LS30) are placed, not graded. S
 - A sound batt in a deck's `ceiling_below` is ordered as 4x8 sheets. `takeoff/sheet_goods.py`. S

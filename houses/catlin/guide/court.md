@@ -41,10 +41,11 @@ only the retired east side patio.
 
 ## Walls and pours
 
-- **Two court notes print, and no other `Annotation` does** (owner, 2026-12-25): `AN-SG-COVERS` on the
-  basement plan and `AN-SG-LEDGER-DOWELS` on the main floor plan, both cut to what the crew does at the
-  spot. The rest are records (`on_plan` unset); the reasons behind the two are in
-  `notes/court_face_lp_panel.md` and `notes/balcony_moment_columns.md` §21.
+- **Three court notes print, and no other `Annotation` does** (owner, 2026-12-26): `AN-SG-COVERS` and
+  `AN-SG-TOP-BAR` on the basement plan, `AN-SG-LEDGER-DOWELS` on the main floor plan, each cut to what
+  the crew does at the spot. The rest are records (`on_plan` unset); the reasons behind the three are in
+  `notes/court_face_lp_panel.md`, `notes/rebar_layout_basis.md` (2026-12-26) and
+  `notes/balcony_moment_columns.md` §21.
 - **Three placements, in the order the note sets** (`AN-SG-PLACEMENTS`): footings and the
   `W-SG-ARCH` strut (the loop closes here); all five walls and `W-SG-BRKBM` at one form height, after
   the house basement wall is poured, cured and surveyed (every break blockout sets against it); the
@@ -55,8 +56,10 @@ only the retired east side patio.
   vary `lateral_support`, fill or steel along one wall. Merging would mis-state the engineering.
 - **The court cannot be made prescriptive as a basement**: nothing braces the tops of W2, E2 and S
   (the porch beams brace only W1/E1). That would need new top struts across the open court.
-- Stem steel: `#5 @ 10"` hooked into the footing mat on all four side halves, `#4 @ 16"` each face
-  (`_RET_STEM_STEEL`). `#5`, not `#6`: only 7.875" of hook development is available. Two-way plate
+- Stem steel: `#5 @ 10"` hooked into the footing mat on all four side halves, 8 rows of `#4` each
+  face (`_RET_STEM_STEEL`). **The top row stays 6" below the wall top**: at cover it lands in the porch
+  ledgers' upper anchor holes, so author it by `count`, never `spacing`
+  (`structural.anchor_hole_clear_of_bars`). `#5`, not `#6`: only 7.875" of hook development is available. Two-way plate
   action would allow `#5 @ 18"`; not adopted (`plans/TODO.md`).
 - `W-SG-W1`/`E1` bottom on `_wall_bottom` like every other wall; IRC Table R404.1.2(8)'s 10' row
   passes them.
