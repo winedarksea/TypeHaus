@@ -178,7 +178,8 @@ moved; the numbers are superseded by the table above.
 day, for -1,164 lb.** `FT-SG-W1`/`E1` were 84" and plain, and the engine grades a footing's
 own flexure only on the retaining set, so their 3'-0" plain cantilever — under the two walls
 carrying the balcony's four moment-fixed columns — had never been run at all. Run, it does
-not pass: the HEEL alone is Mu 8,303 against a plain 12" strip's 3,536, **d/c 2.35**, and
+not pass: the HEEL alone is Mu 7,265 against a plain 12" strip's 3,536, **d/c 2.05**
+(`sunken_garden_court_free_body.md` §7h; 8,303 and 2.35 until 2026-12-25), and
 that row needs no assumption about the bracing credit because §7c's convention drops the
 upward pressure under the heel. **The mat is still owed.** What changed is the bar: all five
 strips narrowed 96" → 84" centred, which took 22% off the toe moment and brought `#5 @ 12"`
