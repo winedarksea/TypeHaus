@@ -17,6 +17,7 @@ def one_proposal(model: ResolvedModel, ends: Endpoints, found: Any, target: str,
                  suffix: str, slope: float | None, explain: bool,
                  problems: list[str], *, space: Any = None) -> RouteProposal | None:
     """One found route, given its elevations and its concealment, or None with a reason."""
+    from typehaus.routing.drive.drain_line import arrival_m
     from typehaus.routing.gravity import HeadBudget, minimum_slope
     from typehaus.routing.proposal import RouteProposal, bay_note, concealment
     from typehaus.routing.trades import conduit as conduit_trade
@@ -61,12 +62,14 @@ def one_proposal(model: ResolvedModel, ends: Endpoints, found: Any, target: str,
         def fall(plan: list) -> tuple[list, str] | None:
             developed_ft = sum(((b[0] - a[0]) ** 2 + (b[1] - a[1]) ** 2) ** 0.5
                                for a, b in zip(plan, plan[1:], strict=False)) / 0.3048
-            wet = getattr(found, "wet", None)
+            wet, start_m = getattr(found, "wet", None), getattr(found, "start_m", None)
+            fall_m = grade * developed_ft * 0.0254
             budget = HeadBudget(ceiling_m=ends.weir,
-                                required_m=ends.root[2] if wet is None else wet.join[2],
+                                required_m=(wet.join[2] if wet is not None else
+                                            arrival_m(ends, plan[-1], start_m, fall_m)),
                                 developed_ft=developed_ft, diameter_m=ends.diameter_m)
             return _fall(plan, ends.origin, budget, grade, target + suffix, problems,
-                         start_m=getattr(found, "start_m", None),
+                         start_m=start_m,
                          takeoff_xy=getattr(found, "takeoff_xy", None))
 
         fallen, compacted = None, _compacted(model, space, points)

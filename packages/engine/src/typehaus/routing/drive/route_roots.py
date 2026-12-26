@@ -335,6 +335,7 @@ def search_for(model: ResolvedModel, graph: Any, ends: Any, slope: float | None)
     Drains carry developed length and legal start-elevation bands in gravity_search's labels,
     so constraints steer the lane at their crossing station (drain oracle §8). Pressurised
     runs use plain A*; vent/radon searches use rising=True and may never lose elevation."""
+    from typehaus.routing.drive.drain_line import arrival_m
     from typehaus.routing.drive.route_fixture_vent import arm_problem
     from typehaus.routing.fitting_room import fitting_terms
     from typehaus.routing.gravity import CONDENSATE_LADDER, graded_route, minimum_slope
@@ -356,7 +357,7 @@ def search_for(model: ResolvedModel, graph: Any, ends: Any, slope: float | None)
     # The band this run can possibly occupy: its tie at the bottom, its start ceiling at the
     # top. Without it every floor in the model constrains every run — see
     # ``member_constraints`` — and a second-floor branch is refused against a basement joist.
-    band = (min(ends.weir, ends.root[2]), max(ends.origin[2], ends.root[2]))
+    band = (min(ends.weir, ends.lowest_tie), max(ends.origin[2], ends.root[2]))
     constraints = member_constraints(model, graph, band)
     grade = slope if slope is not None else minimum_slope(
         ends.diameter_m, sanitary=bool(ends.echo.get("sanitary", True)))
@@ -366,13 +367,14 @@ def search_for(model: ResolvedModel, graph: Any, ends: Any, slope: float | None)
     def search(a_graph, a_space, start, goals):
         tied = len(goals)
         goals = _spaced_goals(model, a_graph, goals, ends, report)
+        inverts = {g: arrival_m(ends, a_graph.nodes[g].plan, None, 0.0) for g in goals}
         nipple, heel = fitting_terms(a_space.cost, "drain", ends.diameter_m,
                                      ends.echo.get("material"), ends.radius_m)
         problem = GravityProblem(
             ceiling_m=ends.weir, grade_in_per_ft=grade,
             diameter_m=2.0 * ends.radius_m,
-            required_m=dict.fromkeys(goals, ends.root[2]), nipple_m=nipple, heel_m=heel)
-        heights = {**dict.fromkeys(goals, ends.root[2]), start: ends.weir}
+            required_m=inverts, nipple_m=nipple, heel_m=heel)
+        heights = {**inverts, start: ends.weir}
         obstacles = band_obstacles(a_space, a_graph,
                                    terminal_pardons(a_space, a_graph, heights, start),
                                    start)
@@ -389,6 +391,8 @@ def search_for(model: ResolvedModel, graph: Any, ends: Any, slope: float | None)
             return None
         if arm:
             problem = replace(problem, **arm)
+        if ends.max_labels:
+            problem = replace(problem, max_labels=ends.max_labels)
         found = graded_route(
             lambda p: sloped_route(a_graph, a_space, start, goals, p, constraints=constraints,
                                    refusal=report, obstacles=obstacles),
