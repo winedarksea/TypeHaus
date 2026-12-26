@@ -168,6 +168,8 @@ NOT_A_CALCULATION = frozenset({
     "graph_batch",  # vectorised queries for graph: same answers, oracled through it
     "edge_prices",  # when an edge of graph is priced: the same prices, oracled through it
     "member_lines",  # ``members``' sorted reading of the resolved framing, split out of it
+    "avoid",  # boxes a person marks off, as obstacles
+    "waypoints",  # the lattice copied per point to pass: the searches' own prices
     "grid",  # one constant
     "obstacles_floor",  # ``obstacles``' floor prisms, split out of it
     "rails",  # floor members as rails: geometry the model carries, like ``space``
@@ -188,6 +190,7 @@ NOT_A_CALCULATION = frozenset({
     "drive/route_tree_group",  # the loop over ``tree``, ``tree_ripup`` and the gravity search
     "drive/route_tree_ledger",  # laid lines kept so a trial can be rolled back
     "drive/route_cleanouts",  # ``resolve/cleanout_rules``' requirements, stationed and priced
+    "drive/route_ways",  # which nodes stand for a ``--via`` point, and why one is out of reach
     "drive/route_sweep",  # one oracled search per 2" station along a wall
     "drive/group_ties",  # which stations a group is offered: a bounded policy
     # -- E0 --

@@ -52,14 +52,13 @@ def _port_leads(model: Any, tags: frozenset[str], *, inflate_m: float) -> dict[s
     return out
 
 
-def _crosses(model: Any) -> Callable[[str, Any], bool]:
+def _crosses(model: Any, gap_m: float) -> Callable[[str, Any], bool]:
     """``(authored run, proposal) -> whether they come closer than two runs may``. A run the
     proposal's target joins is no crossing: the search was allowed onto it too."""
     from typehaus.cli.route_support import _endpoints
     from typehaus.resolve.mep_envelopes import envelopes
     from typehaus.routing.campaign import proposal_prisms
     from typehaus.routing.grid import GRID_M
-    from typehaus.routing.obstacles import CLEARANCE_M
 
     authored: dict[str, Any] = {}
     joined: dict[str, frozenset[str]] = {}
@@ -74,7 +73,7 @@ def _crosses(model: Any) -> Callable[[str, Any], bool]:
         if tag in joined[target]:
             return False
         # A snapped vertex may sit 1/16" nearer than the search left it.
-        near = proposal_prisms(proposal, inflate_m=CLEARANCE_M - GRID_M)
+        near = proposal_prisms(proposal, inflate_m=gap_m - GRID_M)
         return any(p.z0_m < q.z1_m and q.z0_m < p.z1_m and p.footprint.intersects(q.footprint)
                    for p in near for q in authored.get(tag, ()))
 
@@ -117,6 +116,7 @@ def campaign_result(model: Any, *, trades: list[str] | None, storey: str | None,
         run_campaign,
         select,
     )
+    from typehaus.routing.grid import GRID_M
     from typehaus.routing.obstacles import CLEARANCE_M
 
     targets = order_targets(model, trades=trades, storey=storey, locked=locked)
@@ -130,10 +130,12 @@ def campaign_result(model: Any, *, trades: list[str] | None, storey: str | None,
     # Every target that can be laid again is out of the others' way: only what the campaign has
     # laid is an obstacle, the straight lead off each one's port, and the runs it has to keep.
     tags = frozenset(t.tag for t in targets)
-    leads = _port_leads(model, tags, inflate_m=CLEARANCE_M)
+    # Tubes leave a manifold at its own pitch, closer than two runs otherwise keep.
+    gap_m = CLEARANCE_M if only is None else GRID_M
+    leads = _port_leads(model, tags, inflate_m=gap_m)
     unplaced = tags - leads.keys()
     kept: set[str] = set()
-    crosses = _crosses(model)
+    crosses = _crosses(model, gap_m)
     diagnostics: dict[str, tuple[list[str], list[str], list]] = {}
     made: dict[str, Any] = {}  # every proposal laid so far; occupancy says which still are
 
@@ -169,7 +171,7 @@ def campaign_result(model: Any, *, trades: list[str] | None, storey: str | None,
         diagnostics = {}
         kept.clear()
         kept.update(unplaced)
-        results.append(run_campaign(reorder(targets, name), propose, inflate_m=CLEARANCE_M,
+        results.append(run_campaign(reorder(targets, name), propose, inflate_m=gap_m,
                                     rip_up_budget=rip_up_budget, strategy=name, kept=kept,
                                     crosses=crosses))
         diagnostics_by_strategy[name] = diagnostics
