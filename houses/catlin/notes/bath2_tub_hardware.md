@@ -97,12 +97,12 @@ blocking and sister in `params/main_deck.py` stand; the engineer of record confi
 
 ## Orderable finishes and costs
 
-Bath2-only chrome variants: YB0486CH hand-towel bar, YB0403CH shower-side hook, YB0408CH paper
+Bath2-only chrome variants: two YB0403CH hooks (shower side, and the hand towel over the
+vanity since 2026-12-26), YB0408CH paper
 holder, Delta Arvo 15840LF lavatory faucet, and Kohler K-7272-CP drain/overflow. The shower
 retains its previously selected chrome head and Delta thermostatic trim.
 
-Chrome describes a finish. Moen specifies zinc for the bath towel bars and hook, and zinc
-posts with a stainless steel bar for the hand-towel holder. These are not solid-stainless
+Chrome describes a finish. Moen specifies zinc for the bath towel bars and hooks. These are not solid-stainless
 assemblies. Product identity lives in the catalogs; material and installation allowances
 live in `prices.toml`. The tub drain remains included in the tub allowance; the Arvo remains
 in the plumbing faucet allowance, so neither is billed twice.

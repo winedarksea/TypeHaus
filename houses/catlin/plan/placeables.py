@@ -371,6 +371,13 @@ MAIN_PLACEABLES = [
                   wall_ref="W-M-TUBDK-W", face="right", distance_from_start=inch(57.25),
                   normal_gap=inch(0), rotation_offset=deg(0)))),
 
+    # FX-M-BATH2-SINK's north end panel, tight to the cabinet, under the counter.
+    Furniture(uid="T7ABSJ9M1T", tag="FURN-M-BATH2-VANITY-END", type_ref="FT-M-BATH2-VANITY-END-30",
+              room="RM-M-BATH2", mount=Mount(kind=MountKind.FLOOR, elevation=inch(5.5)),
+              location=Location(attachment=WallAttachment(
+                  wall_ref="W-M-W3", face="left", distance_from_start=inch(58.5),
+                  normal_gap=inch(0), rotation_offset=deg(-180)))),
+
     # --- RM-M-BATH2 over-toilet cabinets --------------------------
     # A pair of IKEA TÄNNFORSEN wall cabinets (2026-10-22), replacing the site-built 45"
     # box, on W-M-HS1's bathroom face. Butted as one 36" unit centred on FX-M-BATH2-WC

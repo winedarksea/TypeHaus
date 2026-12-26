@@ -1,0 +1,10 @@
+# The master bath vanity at 51 in. (was 48). Format: docs/prices-toml-format.md.
+[sheet]
+kind = "list"
+date = 2026-12-26
+place = "US"
+
+[placeables]
+"FX-VANITY-51-SEKTION" = { material = { low = 398, high = 478 }, labour = { low = 300, high = 720 }, seller = "IKEA", note = "IKEA SEKTION 36 in. combination vanity with its ledger; the 36 in. listing is still $338. The 15 in. cabinet and rail are itemised separately. Labour is setting it, carried over from the 48 in. row." }
+"PROD-IKEA-SEKTION-WALL-15-AXSTAD" = { material = 162, labour = 0, seller = "IKEA", url = "https://www.ikea.com/us/en/p/sektion-wall-cabinet-white-axstad-matte-white-s59467063/", note = "IKEA SEKTION 15-inch wall combination with an AXSTAD matte white front, per unit. Labour is on the frame row." }
+"FT-M-BATH2-VANITY-END-30" = { material = 53, labour = { low = 20, high = 60 }, seller = "IKEA", note = "IKEA FÖRBÄTTRA 25x30 matte panel, cut to 17 3/4 in. for the vanity's end, at its list price. Labour is the install, as for the bed desk's cover." }

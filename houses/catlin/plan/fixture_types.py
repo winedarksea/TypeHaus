@@ -17,7 +17,7 @@ from __future__ import annotations
 
 from library.placeables import front_zone
 from library.placeables.ports import floor_drain_port
-from plan.bath2_vanity_types import BATH2_VANITY_48
+from plan.bath2_vanity_types import BATH2_VANITY_51
 from plan.fixture_types_wc import TUBSHOWER_60_DIVERTED, WC_AND_SHOWER_TYPES
 from plan.shower_assemblies import TUB_SHOWER_ASSEMBLY_RH
 from plan.kitchen_sink_types import KITCHEN_SINK_32_SINGLE
@@ -138,6 +138,6 @@ TUBSHOWER_60_DIVERTED_RH = TUBSHOWER_60_DIVERTED.model_copy(update={
               "handshower, entry bar and the backer-only rule as FX-TUBSHOWER-60-DIVERTED.",
 })
 
-FIXTURE_TYPES = (KOHLER_UNDERSCORE_6032, MOEN_ALIGN_ROMAN, BATH2_VANITY_48, DCODE_WALL_BASIN,
+FIXTURE_TYPES = (KOHLER_UNDERSCORE_6032, MOEN_ALIGN_ROMAN, BATH2_VANITY_51, DCODE_WALL_BASIN,
                  KITCHEN_SINK_32_SINGLE,
                  TUBSHOWER_60_DIVERTED_RH, *WC_AND_SHOWER_TYPES)

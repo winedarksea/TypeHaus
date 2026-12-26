@@ -13598,7 +13598,7 @@ What each file holds and the traps in it. The short list is in `../CLAUDE.md`.
   ledge, pardoned against the rim by `host_fixture_ref`; the deck narrowed to 2x3 knee walls
   the rim laps, 2026-10-21; centered Align filler and twin chrome bars, 2026-10-22,
   documented in `notes/bath2_tub_hardware.md`; one-piece Corian deck, faces and splash,
-  2026-10-22, `notes/bath2_tub_deck_finish.md`) and `FX-VANITY-48-SEKTION`
+  2026-10-22, `notes/bath2_tub_deck_finish.md`) and `FX-VANITY-51-SEKTION`
   (RM-M-BATH2's floating SEKTION vanity under a Corian or equal top, `plan/bath2_vanity_types.py`), plus
   the selected lavatory assemblies in `plan/lav_types.py`: HAVBÄCK 36 / ORRSJÖN 37
   in the kids bath, two SEKTION 30 halves below one 61 in. Corian top in
@@ -13626,3 +13626,17 @@ What each file holds and the traps in it. The short list is in `../CLAUDE.md`.
   `plan/storeys/garage.py`, because a roof belongs to a storey.
 
 - `notes/*.md` — construction detail notes migrated from the original repo.
+
+## Master bath vanity 48" to 52" (2026-12-26, owner)
+
+`FX-M-BATH2-SINK` takes a 15" storage cabinet in place of the 12", so the cabinets run 51"; a 1/2" end panel and
+1/2" of counter past it make `CT-M-BATH2-VANITY` 52".
+
+- **The limit:** the water closet's 24" of clear floor (UPC 402.5) starts 15/16" past the counter. Nothing there may
+  grow north, and no check grades the counter, so `test_catlin_bath2_vanity_heat_and_joists.py` does.
+- **Hand towel:** the bar on the vanity's side would have stood 1 7/8" into that floor. It is a robe hook over the
+  counter's north end now (`FURN-M-BATH2-HAND-TOWEL`), into the stud at 60"; the bath towel's hook moved 1 1/8" north.
+- **Bowl, faucet, mirrors and light** moved about 1 1/2" north and stay centred on the cabinets. The drain's floor drop did not
+  move: at the bowl's new line it cuts a joist flange.
+- **End panel:** FÖRBÄTTRA 25x30 cut to 17 3/4", back to the wall, which also closes the ledger chase.
+- **Rejected:** a 60" run (7" short in front of the bowl unless the water closet moves 12" east).
