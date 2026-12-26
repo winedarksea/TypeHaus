@@ -271,10 +271,6 @@ Next steps for the routing tools (the first is approved, the rest are ranked):
 
 ## Starter
 
-- **RF-GARAGE's west end truss** (x=434.2") is drawn as a gable frame, which needs a wall under it, but only the 1/2"
-  gypsum W-1G-W/-WS is there: W-102's framing is behind it. It carries 57 plf plus step drift. Make it a clear-span
-  truss on W-1G-S/-N (the end drops off the gypsum) or give it a ledger or studs; the `wall_role_load` advisory stays until then.
-- **WIN-202/205** are 30" in walls that are now bearing; the house's preference is 27 1/2". WT-2748 still clears R310 (6.17 sf).
 - Vinyl siding: lineal depth against the 3 1/2" stick, the coil line and the chip colours (`houses/starter/notes/vinyl_siding.md`).
 - ORRSJÖN tops and sink pages are unread, and the lavatory's 20" outlet has no source (`houses/starter/plan/mep_types.py`).
 - The court stair's anchors into concrete are unconfirmed (`houses/starter/notes/starter_basis.md`).

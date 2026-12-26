@@ -40,7 +40,7 @@ joins the text findings. After assembly edits, `haus explain <ASM> --card`.
 `haus check .` exits 0: no FAIL. `haus check . --no-suppress` shows exactly one,
 `code.site_parcel_is_surveyed`. It is suppressed in `preferences.toml` because the template
 ships a placeholder parcel; a house made from it replaces the ring with its certified survey
-and deletes that line. Suppress nothing else. A new red is a real finding: fix the plan or the
+and deletes that line. The only other entries accept two 30" windows over the house's own cap. Suppress nothing else. A new red is a real finding: fix the plan or the
 check, never silence it.
 
 - **Transitions.** The manifest imports `library/transitions/generic.py`'s
