@@ -90,6 +90,7 @@ buried 4" PVC through cast sleeves that are not modelled. PR-B-SUMP-DISCH wyes i
 extension, and that line freezes at 6-10" (`plan/mep_drainage.py` SM-B-RADON comment). An
 above-grade capped wye on each riser lets you rod the buried run or clear ice without digging.
 Cost: about $20 each.
+*Done 2026-12-26: `CO-M-LEADER-W` and `-E` (`plan/mep_cleanouts.py`), capped 24-30" over grade.*
 
 ### 2.2 HVAC
 

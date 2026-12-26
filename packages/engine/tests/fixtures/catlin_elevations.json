@@ -3663,6 +3663,10 @@
 "drain_cleanouts/CO-M-BATH1/fitting_z_m": -0.5588,
 "drain_cleanouts/CO-M-KITCH-ARM/cap_z_m": 0.4328583,
 "drain_cleanouts/CO-M-KITCH-ARM/fitting_z_m": 0.4328583,
+"drain_cleanouts/CO-M-LEADER-E/cap_z_m": -0.1016,
+"drain_cleanouts/CO-M-LEADER-E/fitting_z_m": -0.254,
+"drain_cleanouts/CO-M-LEADER-W/cap_z_m": -0.1016,
+"drain_cleanouts/CO-M-LEADER-W/fitting_z_m": -0.254,
 "drain_cleanouts/CO-M-SH2-HEAD/cap_z_m": 0.3048,
 "drain_cleanouts/CO-M-SH2-HEAD/fitting_z_m": -0.0877122,
 "drain_cleanouts/CO-M-SUITE/cap_z_m": 0.6096,
@@ -6647,6 +6651,24 @@
 2.2643592,
 24,
 "504932825a6d"
+],
+"geometry/2B2Z62Z4NE-CAP/body": [
+-0.111125,
+-0.092075,
+24,
+"0952780f75b6"
+],
+"geometry/2B2Z62Z4NE-EXT/body": [
+-0.19485,
+-0.05915,
+24,
+"e45edbad89e1"
+],
+"geometry/2B2Z62Z4NE/body": [
+-0.3048,
+-0.1524,
+24,
+"7fdd1de15665"
 ],
 "geometry/2BGWCYHP73/body": [
 2.181225,
@@ -82626,6 +82648,24 @@
 56,
 "e51000cca446"
 ],
+"geometry/T4QV1WS0SN-CAP/body": [
+-0.111125,
+-0.092075,
+24,
+"0952780f75b6"
+],
+"geometry/T4QV1WS0SN-EXT/body": [
+-0.19485,
+-0.05915,
+24,
+"e45edbad89e1"
+],
+"geometry/T4QV1WS0SN/body": [
+-0.3048,
+-0.1524,
+24,
+"7fdd1de15665"
+],
 "geometry/T84MSZYSVQ-RETURN-0-head/body": [
 5.0579782,
 5.069967,
@@ -130793,6 +130833,18 @@
 "solids/CO-M-KITCH-ARM-EXT/z1_m": 0.5475543,
 "solids/CO-M-KITCH-ARM/z0_m": 0.3820583,
 "solids/CO-M-KITCH-ARM/z1_m": 0.5344583,
+"solids/CO-M-LEADER-E-CAP/z0_m": -0.111125,
+"solids/CO-M-LEADER-E-CAP/z1_m": -0.092075,
+"solids/CO-M-LEADER-E-EXT/z0_m": -0.19485,
+"solids/CO-M-LEADER-E-EXT/z1_m": -0.05915,
+"solids/CO-M-LEADER-E/z0_m": -0.3048,
+"solids/CO-M-LEADER-E/z1_m": -0.1524,
+"solids/CO-M-LEADER-W-CAP/z0_m": -0.111125,
+"solids/CO-M-LEADER-W-CAP/z1_m": -0.092075,
+"solids/CO-M-LEADER-W-EXT/z0_m": -0.19485,
+"solids/CO-M-LEADER-W-EXT/z1_m": -0.05915,
+"solids/CO-M-LEADER-W/z0_m": -0.3048,
+"solids/CO-M-LEADER-W/z1_m": -0.1524,
 "solids/CO-M-SH2-HEAD-CAP/z0_m": 0.275336,
 "solids/CO-M-SH2-HEAD-CAP/z1_m": 0.334264,
 "solids/CO-M-SH2-HEAD-EXT/z0_m": 0.0138878,

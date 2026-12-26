@@ -220,7 +220,7 @@ def test_catlin_cleanouts_have_plan_schedule_and_three_solids(catlin_model_ro):
     model = catlin_model_ro
     # No turn cleanouts on the slab branches since 2026-11-10 (BATH-TURN, SAUNA-TURN, STACK-BASE);
     # the 2026-11-25 replan's one 3" bath/sauna branch has CO-B-SAUNA-HEAD alone (CO-B-BATH left).
-    assert len(model.drain_cleanouts) == 13
+    assert len(model.drain_cleanouts) == 15  # two on the leader risers (2026-12-26)
     washer_cleanout = next(item for item in model.drain_cleanouts if item.tag == "CO-M-WASH")
     assert washer_cleanout.pipe_ref == "PR-B-WASH-DRAIN"
     wc2_cleanouts = {item.tag: item for item in model.drain_cleanouts
@@ -273,13 +273,16 @@ def test_catlin_ifc_cleanout_components_are_sanitary_and_represented(catlin_ifc_
                                                                       catlin_model_ro):
     ifcopenshell = pytest.importorskip("ifcopenshell")
     f = ifcopenshell.open(str(catlin_ifc_path))
-    sanitary = next(s for s in f.by_type("IfcDistributionSystem") if s.Name == "Sanitary")
-    members = {member.Name for rel in f.by_type("IfcRelAssignsToGroup")
-               if rel.RelatingGroup == sanitary for member in rel.RelatedObjects}
+    def members_of(name):
+        system = next(s for s in f.by_type("IfcDistributionSystem") if s.Name == name)
+        return {member.Name for rel in f.by_type("IfcRelAssignsToGroup")
+                if rel.RelatingGroup == system for member in rel.RelatedObjects}
+
+    members = {"drain": members_of("Sanitary"), "storm": members_of("Stormwater")}
     fittings = {e.Name: e for e in f.by_type("IfcPipeFitting")}
     for cleanout in catlin_model_ro.drain_cleanouts:
         for tag in (cleanout.tag, cleanout.tag + "-EXT", cleanout.tag + "-CAP"):
-            assert tag in members
+            assert tag in members[cleanout.system]
             assert fittings[tag].Representation is not None
 
 pytestmark = pytest.mark.slow

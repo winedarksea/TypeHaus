@@ -46,7 +46,7 @@ def plumbing_specialties_takeoff(model: ResolvedModel) -> list[dict[str, object]
         tags.append(acc.tag)
     for cleanout in model.drain_cleanouts:
         size = round(cleanout.diameter_m / M_PER_IN, 2)
-        key = (f"cleanout_{cleanout.direction}", cleanout.access, "drain", size)
+        key = (f"cleanout_{cleanout.direction}", cleanout.access, cleanout.system, size)
         entry = rows.setdefault(key, {"count": 0, "tags": []})
         entry["count"] = int(entry["count"]) + 1
         tags = entry["tags"]

@@ -9,3 +9,4 @@ place = "US"
 
 [plumbing_specialties]
 "union" = { material = { low = 4, high = 12 }, labour = { low = 25, high = 70 }, note = "Estimate: PVC Sch 40 union, 1-1/2 in.; labour as the shutoff row of 2026-08-08-plumbing.toml." }
+"cleanout_one_way:4.0" = { material = { low = 15, high = 40 }, labour = { low = 40, high = 90 }, note = "Estimate: 4 in. PVC wye and threaded cap on a leader riser, installed." }
