@@ -12,6 +12,7 @@ from typing import TYPE_CHECKING, Any
 
 from typehaus.planmath import nearest_on_segment
 from typehaus.routing.drive.lattice_nodes import TIE_TOLERANCE_M
+from typehaus.routing.gravity import minimum_slope
 
 if TYPE_CHECKING:  # pragma: no cover - typing only
     from typehaus.resolve.model import ResolvedModel
@@ -107,7 +108,10 @@ def _rungs(ends: Endpoints, tag: str, legs: tuple[Leg, ...]) -> list[Endpoints]:
     cuts = [ends.weir]
     if plumb:
         foot = min(low for low, _top in plumb)
-        cuts = [min(ends.weir, max(top for _low, top in plumb))]
+        # The highest a straight arm to it can arrive, with the 1/16" grid's rounding.
+        straight_ft = min(_foot(leg, ends.origin)[0] for leg in legs if _plumb(leg)) / 0.3048
+        fall_m = minimum_slope(ends.diameter_m) * straight_ft * 0.0254 + 2.0 * _GRID_M
+        cuts = [min(ends.weir - fall_m, max(top for _low, top in plumb))]
         while cuts[-1] - _RUNG_M > foot:
             cuts.append(cuts[-1] - _RUNG_M)
         if cuts[-1] > foot + _EPS_M:
