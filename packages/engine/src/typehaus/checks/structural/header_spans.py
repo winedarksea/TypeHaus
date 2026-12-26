@@ -121,7 +121,7 @@ def header_span(ctx: CheckContext) -> list[Finding]:
         strip = strip_on(ctx.plan, index.condition(wall, lo, hi))
         if strip is not None:
             what += f", under {strip.describe()}{strip.above}"
-        if role is StructuralRole.NONBEARING and (strip is None or strip.via):
+        if role is StructuralRole.NONBEARING and (strip is None or strip.below):
             why = ("gives R602.7 nothing to carry" if strip is None else
                    f"is not read off R602.7 below the gable; {_ROLE_CID} names it")
             out.append(_advisory(_SPAN_CID, f"N/A — {what}: a NONBEARING host {why}", tags,

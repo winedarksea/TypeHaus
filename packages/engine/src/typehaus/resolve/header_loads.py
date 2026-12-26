@@ -82,6 +82,8 @@ class HeaderCondition:
     strips: tuple[str, ...] = ()
     #: The deck edges of the gables on or over this wall; ``roofs`` never holds them.
     edges: tuple[RoofEdge, ...] = ()
+    #: One of ``edges`` is on this wall's own raked plates, not on a wall above.
+    gable: bool = False
 
     @property
     def bears_framing(self) -> bool:
@@ -363,7 +365,8 @@ class LoadIndex:
                 self.floor_kind.get(tag) == "center" for tag in tags) else "clear")
                 for tags in levels.values()),
             point_loads=tuple(points), building_width_m=max(widths) if widths else None,
-            via=tuple(via), ladders=tuple(ladders), strips=tuple(strips), edges=tuple(edges))
+            via=tuple(via), ladders=tuple(ladders), strips=tuple(strips), edges=tuple(edges),
+            gable=any(load.edge is not None for load in self.on.get(wall.tag, ())))
 
     def _walk(self, wall, lo: float, hi: float, seen: set[str], root):
         roofs: dict[str, None] = {}

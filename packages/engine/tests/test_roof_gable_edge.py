@@ -14,6 +14,7 @@ from _helpers import failed_findings
 
 from typehaus.checks.structural import _gable_joint
 from typehaus.checks.structural._gable_joint import nail_uplift_lb
+from typehaus.checks.structural._gable_strip import strip_on
 from typehaus.checks.structural.girt_block_backing import girt_block_backing
 from typehaus.checks.structural.header_spans import (
     flat_2x4_nonbearing_header,
@@ -291,6 +292,15 @@ def test_the_wall_under_a_gable_carries_its_strip(below) -> None:
     assert not [f for f in wall_role_load(below) if "W-2" in f.element_tags]
     [door] = [f for f in header_span(below) if "D-RAISED" in f.element_tags]
     assert door.result in (Result.PASS, Result.FAIL) and "Roof and ceiling" in door.message
+
+
+def test_a_gable_wall_under_another_wall_is_not_below_the_gable(below) -> None:
+    index, wall = LoadIndex.of(below.plan, below.model), below.model.wall("W-4")
+    strip = strip_on(below.plan, index.condition(wall, 1.5, 3.0))
+    assert strip.below and strip.via
+    index.on["W-4"] = [load for load in index.on["W-U-4a"] if load.edge is not None]
+    strip = strip_on(below.plan, index.condition(wall, 1.5, 3.0))
+    assert strip.via and not strip.below
 
 
 def test_a_strip_is_no_building_width_beside_a_roof_of_unknown_width(below) -> None:

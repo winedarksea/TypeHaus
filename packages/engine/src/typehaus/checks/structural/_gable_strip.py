@@ -26,6 +26,8 @@ class Strip:
     load: RoofLoad | str
     #: The walls it comes down through, their own weight not in ``plf``.
     via: tuple[str, ...] = ()
+    #: It comes from a gable above, not from this wall's own raked plates.
+    below: bool = False
 
     @property
     def plf(self) -> float | None:
@@ -54,7 +56,7 @@ def strip_on(plan, condition) -> Strip | None:
     widths = [edge.width_m for edge in edges]
     return Strip(" and ".join(dict.fromkeys(edge.roof for edge in edges)),
                  None if None in widths else sum(widths) / M_PER_FT, roof_load(plan),
-                 condition.via)
+                 condition.via, not condition.gable)
 
 
 def role_findings(cid: str, strips: dict[str, Strip]) -> list[Finding]:
@@ -62,7 +64,7 @@ def role_findings(cid: str, strips: dict[str, Strip]) -> list[Finding]:
     walls below them."""
     groups: dict[tuple[bool, str], list[str]] = {}
     for wall, strip in sorted(strips.items()):
-        groups.setdefault((bool(strip.via), strip.describe()), []).append(wall)
+        groups.setdefault((strip.below, strip.describe()), []).append(wall)
     return [_advisory(cid, f"NONBEARING {', '.join(walls)} "
                       f"{'under a gable wall' if below else 'on the raked plates'}: {what}. IRC "
                       "R202 calls a wall that supports any vertical load besides its own weight "
