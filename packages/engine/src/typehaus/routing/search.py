@@ -42,6 +42,7 @@ import numpy as np
 from typehaus.routing.graph import Graph
 from typehaus.routing.grid import GRID_M
 from typehaus.routing.space import RoutingSpace
+from typehaus.routing.waypoints import Through, trail_of
 from typehaus.vec import ZERO3, direction3
 
 #: Axis ordering for the tie-break, lowest first. Stated as data so the note and the code
@@ -134,7 +135,8 @@ def shortest_route(graph: Graph, space: RoutingSpace, start: int,
     if not goals:  # nothing to reach: the heuristic is a min over goals
         return None
     heuristic = _heuristic(graph, space, goals)
-    if space.bend_radius_m > 0.0:
+    if space.bend_radius_m > 0.0 or isinstance(graph, Through):
+        # Points to pass need the signed heading and the lane behind, which labels carry.
         return _bent_route(graph, space, start, goals, heuristic, rising)
     # The heap entry carries ``g`` as its LAST element, after the unique ``counter``, so it
     # takes no part in the ordering and the tie-break stays exactly ``(f, node id, axis)``
@@ -194,13 +196,15 @@ class _Label(NamedTuple):
 
 def _bent_route(graph: Graph, space: RoutingSpace, start: int, goals: set[int],
                 heuristic: Callable[[int], float], rising: bool) -> Route | None:
-    """``shortest_route`` for a bendable tube: every bend's tangent fits its straights."""
+    """``shortest_route`` by labels: a bendable tube, whose every bend's tangent fits its
+    straights, or a run of any kind with points to pass (``routing/waypoints``)."""
     tangent = space.bend_radius_m  # every lattice turn is 90 degrees
     cap = 2.0 * tangent
     # Straight a leg begun by kind 0/1/2 must hold before a bend, a fitting, the goal.
     bend_need, fit_need, goal_need = (tangent, cap, cap), (0.0, 0.0, cap), (0.0, 0.0, tangent)
     fitting, bent = space.cost.bend_in, space.cost.pex_bend_in
-    frontier: dict[tuple[int, str], list[tuple[_Label, int]]] = {}
+    trail = trail_of(graph, space)
+    frontier: dict[tuple[int, str, str], list[tuple[_Label, int]]] = {}
     alive: dict[int, tuple[int, _Label]] = {}
     came: dict[int, int] = {}
     node_of: dict[int, int] = {}
@@ -210,7 +214,8 @@ def _bent_route(graph: Graph, space: RoutingSpace, start: int, goals: set[int],
 
     def push(node: int, label: _Label, parent: int | None) -> None:
         nonlocal counter
-        kept = frontier.setdefault((node, label.heading), [])
+        side = trail.side(parent, node) if trail is not None else ""
+        kept = frontier.setdefault((node, label.heading, side), [])
         pruned = False
         for other, lid in kept:
             if _dominates(other, label):
@@ -226,6 +231,8 @@ def _bent_route(graph: Graph, space: RoutingSpace, start: int, goals: set[int],
         node_of[counter] = node
         if parent is not None:
             came[counter] = parent
+        if trail is not None:
+            trail.record(counter, parent, node)
         heapq.heappush(open_heap, (label.cost + heuristic(node), node,
                                    _AXIS_ORDER.get(label.heading[-1:], 0), counter))
 
@@ -249,7 +256,7 @@ def _bent_route(graph: Graph, space: RoutingSpace, start: int, goals: set[int],
         incoming, a = label.heading, graph.nodes[index]
         for other, axis in graph.neighbours(index):
             step = graph.weights.get((index, other))
-            if step is None:
+            if step is None or (trail is not None and trail.crosses(lid, other)):
                 continue
             b = graph.nodes[other]
             if rising and b.z < a.z - _RISE_TOL_M:
@@ -269,7 +276,8 @@ def _bent_route(graph: Graph, space: RoutingSpace, start: int, goals: set[int],
             if have >= bend_need[label.kind] - _EPS_M and bent < fitting:
                 made = _Label(cost + bent, leg, heading, 2)
                 if any(_dominates(kept, made) for kept, _lid
-                       in frontier.get((other, heading), ())):
+                       in frontier.get((other, heading, trail.side(lid, other)
+                                        if trail is not None else ""), ())):
                     continue  # the arc test is the search's dearest call: skip it
                 turn = (index, other, incoming)
                 clears = arcs.get(turn)
@@ -294,6 +302,8 @@ def _heuristic(graph: Graph, space: RoutingSpace,
     Over a set of goals it is the minimum over them, which is still admissible: the true
     remaining cost is at least the cheapest way to the nearest goal.
     """
+    if isinstance(graph, Through):
+        return graph.estimate(space, goals, _heuristic)
     floor = space.cost.heuristic_floor(rack=any(c.kind == "rack" for c in space.corridors))
     riser = space.cost.riser_per_ft
     # Vectorised over the goals and memoised per node: same IEEE operations in the same

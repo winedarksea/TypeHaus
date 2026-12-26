@@ -127,8 +127,6 @@ def propose_supply_tree(model: ResolvedModel, tree: str, topology: str | None,
     if not is_supply_main(model, tree):
         return [], [f"{tree}: not a supply run in this model, so there is no tree to build "
                     "round it"], [], []
-    if opts.via:
-        notices.append(f"{tree}: --via is not used by a supply tree")
     net = _network(model, tree, problems)
     if net is None or not net.ends:
         return [], problems, notices, []

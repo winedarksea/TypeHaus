@@ -25,6 +25,7 @@ from typehaus.routing.space import (
     RoutingSpace,
     RoutingSpaceTooLarge,
 )
+from typehaus.routing.waypoints import WayPoint
 
 #: Two coordinates closer than this are one line. A sixteenth of an inch: finer than any
 #: dimension this engine authors and coarser than any float noise it produces.
@@ -84,6 +85,10 @@ class Graph:
         return [(other, axis)
                 for axis, others in self.edges.get(index, {}).items()
                 for other in others]
+
+    def predecessors(self, index: int) -> list[tuple[int, str]]:
+        """The same here, where every step has its way back; not on ``waypoints.Through``."""
+        return self.neighbours(index)
 
 
 def candidate_levels(space: RoutingSpace,
@@ -273,7 +278,8 @@ def candidate_lines_at(space: RoutingSpace,
 def build_graph(space: RoutingSpace,
                 terminals: list[tuple[float, float, float]],
                 levels: list[float] | None = None, *,
-                ends: tuple[tuple[float, float, float], ...] = ()) -> Graph:
+                ends: tuple[tuple[float, float, float], ...] = (),
+                via: Iterable[WayPoint] = ()) -> Graph:
     """The lattice, with every node priced against the world once.
 
     A node is dropped when it stands inside a hard prism; an edge is dropped when either
@@ -286,6 +292,8 @@ def build_graph(space: RoutingSpace,
     ``levels`` is passed through to :func:`candidate_levels`; a gravity run passes one level
     and searches in plan. ``ends`` are the route's own fixture ends: one inside a door or an
     unrelated run is built at the nearest legal point on its wall (``terminal_blocks``).
+    ``via`` are points to pass: each gets its own lines, and its own plane where it states
+    an elevation, but unlike a terminal is never kept inside an obstacle.
     """
     from typehaus.routing.terminal_block import resolve_ends, strict_block
 
@@ -293,9 +301,10 @@ def build_graph(space: RoutingSpace,
     if ends:
         moved, blocks = resolve_ends(space, ends)
         terminals = [moved.get(tuple(t[:3]), t) for t in terminals]
-    zs = candidate_levels(space, terminals, levels)
+    lines = [*terminals, *((w.x, w.y, w.z) for w in via)]
+    zs = candidate_levels(space, [t for t in lines if len(t) < 3 or t[2] is not None], levels)
     # Pinned levels mean a plan search (a gravity run: its elevation is derived, not chosen).
-    per_level = [candidate_lines_at(space, terminals, z, plan_search=levels is not None)
+    per_level = [candidate_lines_at(space, lines, z, plan_search=levels is not None)
                  for z in zs]
     total = sum(len(level_xs) * len(level_ys) for level_xs, level_ys in per_level)
     cap = space.cost.max_lattice_nodes

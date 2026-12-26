@@ -28,6 +28,7 @@ from typehaus.routing.drive.route_roots import (
     sump_endpoints,
 )
 from typehaus.routing.trades import pipe as pipe_trade
+from typehaus.routing.waypoints import WayPoint
 
 if TYPE_CHECKING:  # pragma: no cover - typing only
     from typehaus.resolve.model import ResolvedModel
@@ -48,15 +49,15 @@ def _numbers(item: str) -> list[float] | None:
     return values if all(math.isfinite(v) for v in values) else None
 
 
-def _points(via: list[str]) -> list[tuple[float, float]]:
+def _points(via: list[str]) -> tuple[WayPoint, ...]:
+    """``--via`` in the order typed; elevations still storey-relative."""
     out = []
     for item in via:
-        try:
-            x, y = (float(v) for v in item.split(","))
-        except ValueError as exc:  # noqa: PERF203 - one message per bad argument
-            raise typer.BadParameter(f'--via wants "X,Y" in feet, got {item!r}') from exc
-        out.append((x * 0.3048, y * 0.3048))
-    return out
+        feet = _numbers(item)
+        if feet is None or len(feet) not in (2, 3):
+            raise typer.BadParameter(f'--via wants "X,Y" or "X,Y,Z" in feet, got {item!r}')
+        out.append(WayPoint(*(v * 0.3048 for v in feet), text=item.replace(" ", "")))
+    return tuple(out)
 
 
 def _avoids(avoid: list[str]) -> frozenset[Any]:

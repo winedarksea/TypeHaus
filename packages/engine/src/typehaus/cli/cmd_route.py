@@ -117,7 +117,11 @@ def route(
                             "authored, so only with --run, --fixture or --unconnected). "
                             "Repeatable."),
     via: list[str] = typer.Option(
-        [], "--via", help='Force the route through "X,Y" (feet), repeatable.'),
+        [], "--via", help='With one --run or --fixture: pass through "X,Y" or "X,Y,Z" (feet; '
+                          "Z as the run's own elevations are authored, any height without it, "
+                          "never for a drain). Repeatable, in order from the end the search "
+                          "starts at: a pipe's fixture end towards the main, stack or trunk "
+                          "it ties into; a duct's or conduit's first authored end."),
     alternatives: int = typer.Option(
         1, "--alternatives", help="How many distinct routes to offer. A is the "
                                   "unpenalised answer; paste exactly ONE."),
@@ -162,12 +166,15 @@ def route(
     if summary and (not as_json or out_dir is None or space_of or sweep > 0):
         raise typer.BadParameter("--summary requires --json --out DIR and a proposal mode; "
                                  "it cannot be used with --space or --sweep")
-    avoids = _avoids(avoid)
+    ways, avoids = _points(via), _avoids(avoid)
     selectors = [bool(run), bool(fixture), bool(tree), unconnected, whole_house,
                  bool(space_of), scorecard, bool(manifold), bool(group)]
     if sum(selectors) != 1:
         console.print("[red]choose exactly one of --run, --fixture, --tree, --unconnected, "
                       "--house, --manifold, --group, --space, --scorecard[/red]")
+        raise typer.Exit(2)
+    if via and (sweep > 0 or not (run or fixture)):
+        console.print("[red]--via steers one route; it goes with --run or --fixture[/red]")
         raise typer.Exit(2)
     if any(box.z0 is not None for box in boxes(avoids)) and (
             sweep > 0 or not (run or fixture or unconnected)):
@@ -224,13 +231,12 @@ def route(
     clock: list[str] = [] if timing else None  # type: ignore[assignment]
     collect_details = explain or as_json or out_dir is not None
 
-    def options() -> RouteOptions:  # built where a mode needs it: --via parses here, not before
+    def options() -> RouteOptions:
         return RouteOptions(
             directory=directory, cost=cost, out_dir=out_dir, as_json=as_json,
             summary=summary, explain=explain, details=collect_details,
             evaluate=evaluate or as_json, margin_ft=margin_ft, level=level, band=band,
-            avoid=avoids, via=tuple(_points(via)), slope=slope,
-            alternatives=alternatives, timing=clock)
+            avoid=avoids, slope=slope, alternatives=alternatives, timing=clock)
 
     if group:
         from typehaus.cli.cmd_route_group import route_group
@@ -294,14 +300,14 @@ def route(
         else:
             proposals, problems, route_notices, refusals = _propose_tree(
                 model, tree, slope=slope, margin_ft=margin_ft, level=level,
-                avoid=avoids, via=_points(via), explain=collect_details,
+                avoid=avoids, explain=collect_details,
                 cost=cost, timing=clock)
     else:
         proposals, problems, route_notices, refusals = _propose(
             model, targets, mode=("run" if run else "fixture" if fixture
                                   else "unconnected"),
             slope=slope, margin_ft=margin_ft, band=band,
-            avoid=avoids, via=_points(via), explain=collect_details, cost=cost,
+            avoid=avoids, via=ways, explain=collect_details, cost=cost,
             alternatives=alternatives, timing=clock,
             counterfactual=counterfactual, hold=hold_upstream)
 

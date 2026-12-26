@@ -33,7 +33,6 @@ class RouteOptions:
     level: str | None  #: --level name
     band: tuple[float, float] | None  #: that storey's z band
     avoid: frozenset[Any]  #: element tags and ``routing/avoid.AvoidBox``es
-    via: tuple[tuple[float, float], ...]  #: --via points in metres
     slope: float | None  #: in/ft; None = code minimum
     alternatives: int
     timing: list[str] | None  #: --timing sink (append lines); None when off

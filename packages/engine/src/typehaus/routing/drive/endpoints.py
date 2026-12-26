@@ -9,6 +9,7 @@ from typing import TYPE_CHECKING, Any
 
 if TYPE_CHECKING:  # pragma: no cover - typing only
     from typehaus.routing.drive.route_ports import PortLead
+    from typehaus.routing.waypoints import WayPoint
 
 
 @dataclass(frozen=True)
@@ -69,6 +70,8 @@ class Endpoints:
     weir_m: float | None = None
     #: ``--fixture``: bathroom-group drains the arm may end on as a 908.2 wet vent.
     wet_candidates: tuple[str, ...] = ()
+    #: ``--via``: points the route passes, in order from ``origin``, elevations absolute.
+    via: tuple[WayPoint, ...] = ()
     #: ``--avoid``, for the lattices built inside a search (a fixture's vent).
     avoid: frozenset[Any] = frozenset()
 

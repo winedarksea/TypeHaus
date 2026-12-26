@@ -52,7 +52,7 @@ def propose_tree_lifted(model: ResolvedModel, tree: str, lift: tuple[str, ...],
     out.update(lifted=[], relaid=[], refused=[], trials=[])
     made, tree_problems, notices, refusals = _propose_tree(
         model, tree, slope=opts.slope, margin_ft=opts.margin_ft, level=opts.level,
-        avoid=opts.avoid, via=list(opts.via), explain=opts.details, cost=opts.cost,
+        avoid=opts.avoid, explain=opts.details, cost=opts.cost,
         timing=opts.timing, lift=frozenset(known), stats=out)
     problems.extend(tree_problems)
     # The tree's drains stand in for the authored ones they replace: those are no obstacle

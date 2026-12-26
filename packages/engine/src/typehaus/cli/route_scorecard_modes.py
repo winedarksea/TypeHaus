@@ -91,7 +91,7 @@ def _opts(directory: Path, model: ResolvedModel, target: ScoreTarget, cost: Rout
     return RouteOptions(
         directory=directory, cost=cost, out_dir=None, as_json=False, summary=False,
         explain=False, details=False, evaluate=False, margin_ft=_MARGIN_FT,
-        level=target.level, band=band, avoid=frozenset(), via=(), slope=_SLOPE_UNSET,
+        level=target.level, band=band, avoid=frozenset(), slope=_SLOPE_UNSET,
         alternatives=1, timing=None)
 
 
@@ -166,7 +166,7 @@ def _tree(directory, model, target, cost) -> Found:
     else:
         made, problems, _n, _r = _propose_tree(
             model, target.tag, slope=None, margin_ft=_MARGIN_FT, level=target.level,
-            avoid=frozenset(), via=[], explain=False, cost=cost)
+            avoid=frozenset(), explain=False, cost=cost)
     return _pairs(model, target, made, problems)
 
 
