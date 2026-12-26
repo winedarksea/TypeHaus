@@ -6,6 +6,7 @@ vertical member of the stud line — studs, kings, jacks, cripples, corner and t
 Plates, headers, sills and blocking keep ``material=None`` and bill as ordinary lumber —
 except a raised exterior door's rough sill (``stamp_exterior_door_sills``).
 A wall with no such override is returned unchanged, so no other BOM row moves.
+``Wall.sole_plate_material_ref`` does the same for one wall's sole plate.
 """
 
 from __future__ import annotations
@@ -29,6 +30,15 @@ def stamp_stud_stock(members: tuple[FramedMember, ...], rw: ResolvedWall,
         return members
     return tuple(replace(m, material=stock)
                  if m.category in _STOCKED and m.material is None else m
+                 for m in members)
+
+
+def stamp_sole_stock(members: tuple[FramedMember, ...],
+                     authored: object | None) -> tuple[FramedMember, ...]:
+    stock = getattr(authored, "sole_plate_material_ref", None)
+    if stock is None:
+        return members
+    return tuple(replace(m, material=stock) if m.child_key.startswith("plate-bottom") else m
                  for m in members)
 
 

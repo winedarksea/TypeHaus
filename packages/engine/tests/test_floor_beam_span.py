@@ -69,6 +69,26 @@ def test_catlin_beams_match_the_hand_takedown(catlin_ctx):
         assert [f.result for f in _grade(catlin_ctx, lines[tag], takedown)][0] is Result.PASS, tag
 
 
+def test_the_hall_beams_load_has_wood_all_the_way_down(catlin_ctx):
+    """notes/center_beams.md §6: no check reads a wall's point load through a floor, so the
+    block's seat, its stock and the studs under it are held here."""
+    model, inch_ = catlin_ctx.model, 0.0254
+    solid = {s.tag: s for s in model.solids}
+    block, pack = solid["P-M-C3-SQUASH"], solid["P-B-CN-C3"]
+    above, below = model.wall("W-M-C3"), model.wall("W-B-CN")
+    sole = [m for m in above.members if m.child_key.startswith("plate-bottom")]
+    assert {m.material for m in sole} == {"df-l-no2"}
+    assert block.z1_m == pytest.approx(sole[0].z0_m)
+    tops = [m for m in below.members if m.child_key.startswith("plate-top")]
+    assert block.z0_m == pytest.approx(max(m.z1_m for m in tops))
+    assert pack.z1_m == pytest.approx(min(m.z0_m for m in tops))
+    lo, hi = (f(y for _, y in block.outline) / inch_ for f in (min, max))
+    ends = [m.p0[1] / inch_ for m in above.members if m.child_key in ("corner-end", "stud-000")]
+    assert len(ends) == 2 and all(lo < y - 0.75 and y + 0.75 < hi for y in ends)
+    stud, = (m for m in below.members if m.child_key == "stud-000")
+    assert lo < min(y for _, y in pack.outline) / inch_ + 0.25 and stud.p0[1] / inch_ + 0.75 < hi
+
+
 def _hall_from(ctx, node):
     """BM-M-HALL's own findings, its south end at ``node``."""
     plan = ctx.plan

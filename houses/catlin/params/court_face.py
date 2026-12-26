@@ -224,7 +224,7 @@ _LP_COVERS = [
              top_elevation=inch(-109.1875), depth=inch(0.25), thickness=inch(4),
              material="frp-joint-cover"),
     Annotation(uid="P34MZZEAAX", tag="AN-SG-COVERS", on_plan=True,
-               position=pt(inch(124), inch(-82)), leader_to=pt(inch(124), inch(-8.25)),
+               position=pt(inch(124), inch(-94)), leader_to=pt(inch(124), inch(-8.25)),
                text="JOINT COVER, both court corners: gritted FRP 4 in x 1/4 in x 36 in over the "
                     "footing board's bare top. Fix along the court edge only, to the footing's "
                     "concrete. Leave 1/4 in open at the curb and at the stem's sealant."),

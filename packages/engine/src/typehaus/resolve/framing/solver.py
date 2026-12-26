@@ -72,7 +72,11 @@ from typehaus.resolve.framing.short_members import (
     short_member_findings,
 )
 from typehaus.resolve.framing.sill_plate import widen_sole_plate
-from typehaus.resolve.framing.stud_stock import stamp_exterior_door_sills, stamp_stud_stock
+from typehaus.resolve.framing.stud_stock import (
+    stamp_exterior_door_sills,
+    stamp_sole_stock,
+    stamp_stud_stock,
+)
 from typehaus.resolve.framing.tables import (
     DEFAULT_SPACING,
     member_actual,
@@ -1091,7 +1095,7 @@ def frame_model(plan: PlanModel, model: ResolvedModel) -> list[Finding]:
             members, by_host.get(rw.tag, []),
             getattr(getattr(sill_layer, "framing", None),
                     "exterior_door_sill_material_ref", None))
-        members = stamp_stud_stock(members, rw, authored)
+        members = stamp_sole_stock(stamp_stud_stock(members, rw, authored), authored)
         # ``replace`` rather than a field-by-field rebuild: this pass only adds members,
         # and respelling the constructor here silently drops any field added later.
         own.extend(short_member_findings(rw.tag, members))

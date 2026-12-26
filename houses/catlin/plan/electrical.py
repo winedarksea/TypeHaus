@@ -1369,7 +1369,7 @@ CONDUIT_TRUNKS = [
     # FS-M-WEST's bay and crosses the x=18' plate OVER it, not through the framed W-B-CN (a
     # bearing 2x6 bores 2.20" at most, R602.6, and the old under-plate lane now lies in its
     # double top plate). East of the wall it rides FS-M-NE's truss bay y=23'-4" (between the
-    # 284" and 268" lines, 16" o.c., clear of both chords and FS-M-STAIR's joists) at -3 1/2", the top of the web window: over
+    # 284" and 263 1/2" lines, clear of both chords and FS-M-STAIR's joists) at -3 1/2", the top of the web window: over
     # PR-B-CW-TRUNK (x=29'-9.6") and PR-B-HW-KITCH, which it must cross to reach the kitchen.
     # It turns north at x=28'-10 1/2" (web pocket D10, clear of PR-B-CW-TRUNK in D11) through
     # each truss to y=29'-6", east in that bay, and rises through the deck 4 3/4" south of

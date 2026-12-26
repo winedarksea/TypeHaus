@@ -471,6 +471,8 @@ EAST_FLOOR = FloorSystem(
 # 428 -> 420) so the three bays at W-B-N1 stay 12" — the N1 blocking, the CN-WT-N1 ties,
 # the kitchen drain and risers and ``W-M-PAN-S`` (1" off 396) all keep their bays, and the
 # north sink run's base cabinets get trusses at 408 and 420. 18 trusses; 432 is an LSL rim.
+# 268 -> 263 1/2 leaves W-M-C3's end studs a solid block to stand on (P-M-C3-SQUASH); the bay
+# north of it is 20 1/2", inside the panel's 24" rating (notes/main_floor_truss_basis.md §2).
 #
 # ** POINT LOADS FOR THE FABRICATOR. ** The peninsula's cabinet boxes (y 319.4"..343.4")
 # carry the cantilevered quartz and its stool users: the 332" line under the box centre is
@@ -480,7 +482,7 @@ EAST_FLOOR = FloorSystem(
 # seat), so they get no sister; they and the partitions this field carries (below) still go
 # on the truss drawing. ``notes/main_floor_truss_basis.md`` lists them.
 _TRUSS_OC = inch(16)
-_TRUSS_LINE_MOVES = ((inch(412), inch(408)), (inch(428), inch(420)))
+_TRUSS_LINE_MOVES = ((inch(268), inch(263.5)), (inch(412), inch(408)), (inch(428), inch(420)))
 _PENINSULA_TRUSS = JoistReinforcement(
     at=pt(ft(27), inch(331.4)), plies=2, blocking=False,
     source="peninsula cabinet boxes (y 319.4\"..343.4\"): stone, brackets and three stool "

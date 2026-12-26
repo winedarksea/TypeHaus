@@ -15,7 +15,8 @@ bounce, not 60 psf: the 12" o.c. / 60 psf order had no published row.
   lines), then 408, 420, and the north gable edge at 432 laid as a 1 1/4" x 11 7/8" LSL rim
   flush with the stud face, inner face 430 1/4" (`edge_rims`, owner 2026-11-18)
   (`line_overrides` 412 -> 408, 428 -> 420, so the three bays at W-B-N1 stay 12" and a 0.5"
-  slit at 428-432 is avoided). Webs: TRIFORCE publishes one 7 1/4" round
+  slit at 428-432 is avoided; 268 -> 263 1/2, 2026-12-25, for the block under `W-M-C3`,
+  `center_beams.md` §6). Webs: TRIFORCE publishes one 7 1/4" round
   opening (`TRIFORCE_OJ_WEB_OPENINGS`); the 24" Warren pitch, symmetric about mid-span, is assumed
   until the shop drawing (`notes/open_web_truss_geometry.md` §4).
 - Count: (396 - 156)/16 + 1 = 16, plus 408 and 420 = **18** (432 is the rim), plus two sisters: 332 at 328.5" and 316 at 319.5" (section 3a).
@@ -41,6 +42,9 @@ row's own dead column is 25 psf, so 15 sits inside it.
 - M = 73.33 x 17.333^2 / 8 = 73.33 x 300.4 / 8 = **2,754 ft-lb**.
 - Published row's own demand, for scale: (40 + 25) x 16/12 = 86.7 plf, 18'-0": R = 780 lb,
   M = 86.7 x 18^2 / 8 = 3,510 ft-lb. The field is under it on both.
+- **The 284" line carries more** since the 268" one moved to 263 1/2": (20 1/2 + 16) / 2 = 18 1/4".
+  55 x 18.25/12 = 83.6 plf, still under the row's own 86.7; live 60.8 plf, 0.238 x 60.8/53.3 =
+  0.272" against L/720's 0.289". R = 725 lb. The published row is read at 16" o.c.
 - Live limit L/480 = 208/480 = 0.433". The order asks **L/720** live: 208/720 = **0.289"**.
 
 **Deflection, scaled from the maker's rows (no truss properties are published).** Flexure

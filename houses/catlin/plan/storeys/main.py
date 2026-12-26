@@ -551,6 +551,7 @@ WALLS = [
     Wall(uid="CMW114AAAA", tag="W-M-C3", start_node="N-M-E4", end_node="N-M-C2",
          layer_materials=(LayerMaterial(layer="stud", material="lsl"), LayerMaterial(layer="gwb-b", material="gwb-ar", extent=AR_LOWER_BAND),),
          assembly="INT_2X6_BRG_HALF", top=ft(9),
+         sole_plate_material_ref="df-l-no2",  # notes/center_beams.md §6
          structural_role=StructuralRole.BEARING, stacks_on="W-B-CS2"),
     # y 21'-8" .. 25'-10" IS NOT A WALL — it is the BM-M-HALL flitch of LVL, the main-storey
     # twin of BM-S-HALL directly above it. W-M-C4 / W-M-C4B used to stand here; the whole
@@ -2465,6 +2466,11 @@ POSTS = [
     # the post at the corner and derives no 4x4 of its own (2026-11-16).
     Post(uid="H8TV2XS6B2", tag="P-M-STRWELL-SS", position=pt(inch(168), ft(31, 2.125)), size="4x4",
          height=ft(9, 1.4375), assembly="POST_CONCEALED_SPF", supported_by="PD-B-WELL"),
+    # The squash block under W-M-C3's end studs (6,486 lb, BM-M-HALL and BM-S-HALL): a 4x8 on
+    # end from W-B-CN's top plate up through the subfloor to the sole plate, where the 268"
+    # truss line stood (moved to 263 1/2", params/main_deck.py). notes/center_beams.md §6.
+    Post(uid="YSWQXV2638", tag="P-M-C3-SQUASH", position=pt(inch(217), inch(269.5)), size="4x8",
+         height=inch(14.1875), assembly="POST_CONCEALED_SPF", supported_by="W-B-CN"),
     # P-M-STRLAND-SE retired 2026-11-09: landing-rim-lower-1's ledger now runs through the
     # W-M-C5 / W-M-C5B split (`resolve/stairs/bearing.py`), so that rim end needs no post.
 ]

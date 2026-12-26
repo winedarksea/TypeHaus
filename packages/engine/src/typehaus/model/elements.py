@@ -106,6 +106,9 @@ class Wall(Element):
     # a whole Assembly to restate one `material_ref` (see LayerMaterial in model/refs.py).
     # A tuple rather than a mapping because the editable dialect has no mapping literal.
     layer_materials: tuple[LayerMaterial, ...] = ()
+    # Stock for this wall's sole plate alone, where a point load would crush the assembly's
+    # (``FramingSpec.sole_plate_material_ref``). None keeps the assembly's.
+    sole_plate_material_ref: str | None = None
     # The rainscreen carried past an axis end (SkinOverrun in model/layer_extent.py).
     skin_overrun: SkinOverrun | None = None
     # The published table row that answers a question about this wall, where one does.
