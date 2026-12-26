@@ -1,4 +1,4 @@
-"""Which checks read a pipe, duct, raceway or fixture: derived from each check's own source.
+"""Which checks read a pipe, duct, raceway or fixture: derived from each check's own code.
 
 ``haus check --about`` runs that subset. Nothing lists the checks by hand, so a new one that
 reads a run is in it. ``INDIRECT`` holds those that see a run only through framing resolve
@@ -7,10 +7,10 @@ built round it; ``test_check_about`` finds a missing one by taking the runs out.
 
 from __future__ import annotations
 
-import ast
 from functools import cache
-from importlib.util import find_spec
-from pathlib import Path
+from importlib import import_module
+from inspect import unwrap
+from types import CodeType, FunctionType, ModuleType
 
 #: A collection or class named in a check's code, and the kind of thing it reads.
 _KINDS = {
@@ -42,73 +42,66 @@ INDIRECT: dict[str, frozenset[str]] = {
                     frozenset({"duct", "fixture"})),
 }
 
-#: Followed into: rules and the resolve helpers they call. Not the model's or the registry's
-#: own definitions, which name every collection there is.
+#: Followed into: rules and the helpers they call. Not the model's or the registry's own
+#: definitions, which name every collection there is.
 _FOLLOW = ("typehaus.checks", "typehaus.resolve", "typehaus.engineering")
 _SKIP = ("typehaus.resolve.model", "typehaus.resolve.pipeline", "typehaus.checks.registry",
          "typehaus.checks._authoring", "typehaus.checks.reads")
 
 
-@cache
-def _module(name: str) -> tuple[dict[str, ast.AST], dict[str, tuple[str, str]]]:
-    """``(top-level definitions, typehaus imports)`` of a module; empty where unreadable."""
-    spec = find_spec(name)
-    if spec is None or not spec.origin or not spec.origin.endswith(".py"):
-        return {}, {}
-    tree = ast.parse(Path(spec.origin).read_text(encoding="utf-8"))
-    defs: dict[str, ast.AST] = {}
-    for node in tree.body:
-        if isinstance(node, ast.FunctionDef | ast.ClassDef):
-            defs[node.name] = node
-        elif isinstance(node, ast.Assign | ast.AnnAssign):
-            targets = node.targets if isinstance(node, ast.Assign) else [node.target]
-            defs.update({t.id: node for t in targets if isinstance(t, ast.Name)})
-    imports = {alias.asname or alias.name: (node.module, alias.name)
-               for node in ast.walk(tree)
-               if isinstance(node, ast.ImportFrom) and (node.module or "").startswith("typehaus")
-               for alias in node.names}
-    return defs, imports
+def _followed(obj: object) -> bool:
+    module = getattr(obj, "__module__", None)
+    return isinstance(module, str) and module.startswith(_FOLLOW) and module not in _SKIP
+
+
+def _names(code: CodeType) -> set[str]:
+    """Every global, attribute and imported name in ``code`` and the code nested in it."""
+    names = set(code.co_names)
+    for const in code.co_consts:
+        if isinstance(const, CodeType):
+            names |= _names(const)
+        elif isinstance(const, str) and const in _KINDS:
+            names.add(const)  # getattr(model, "linesets", [])
+    return names
 
 
 @cache
-def _direct(module: str, name: str) -> tuple[frozenset[str], tuple[tuple[str, str], ...]]:
-    """One definition's own kinds, and the definitions it names."""
-    defs, imports = _module(module)
-    if name not in defs:
-        return frozenset(), ((imports[name],) if name in imports else ())
+def _direct(fn: FunctionType) -> tuple[frozenset[str], tuple[FunctionType, ...]]:
+    """One function's own kinds, and the functions it names. Read off the compiled code: the
+    modules are already imported, so this costs a few milliseconds where parsing cost seconds."""
+    names = _names(fn.__code__)
+    modules = [m for n, v in fn.__globals__.items() if n in names and isinstance(v, ModuleType)
+               and (m := v).__name__.startswith(_FOLLOW)]
+    modules += [import_module(n) for n in names if n.startswith(_FOLLOW)]  # local imports
+    found = [fn.__globals__.get(n) for n in names]
+    found += [getattr(m, n, None) for m in modules for n in names]
+    refs: list[FunctionType] = []
+    while found:
+        obj = found.pop()
+        if isinstance(obj, dict):
+            found += obj.values()
+        elif isinstance(obj, tuple | list | set | frozenset):
+            found += obj
+        elif isinstance(obj, type) and _followed(obj):
+            found += [getattr(v, "__func__", getattr(v, "fget", v)) for v in vars(obj).values()
+                      if not isinstance(v, type)]
+        elif callable(obj) and isinstance(plain := unwrap(obj), FunctionType) and _followed(plain):
+            refs.append(plain)
+    return frozenset(_KINDS[n] for n in names if n in _KINDS), tuple(refs)
+
+
+@cache
+def kinds_read(fn: FunctionType) -> frozenset[str]:
+    """Every kind ``fn`` or anything it calls reads."""
     kinds: set[str] = set()
-    refs: list[tuple[str, str]] = []
-    stack = [defs[name]]
-    while stack:
-        node = stack.pop()
-        word = node.attr if isinstance(node, ast.Attribute) else (
-            node.id if isinstance(node, ast.Name) else None)
-        if word in _KINDS:
-            kinds.add(_KINDS[word])
-        if isinstance(node, ast.Name):
-            if node.id in defs:
-                refs.append((module, node.id))
-            elif node.id in imports and imports[node.id][0].startswith(_FOLLOW):
-                refs.append(imports[node.id])
-        for field, value in ast.iter_fields(node):
-            if field not in ("annotation", "returns", "decorator_list"):
-                stack.extend(v for v in (value if isinstance(value, list) else [value])
-                             if isinstance(v, ast.AST))
-    return frozenset(kinds), tuple(refs)
-
-
-@cache
-def kinds_read(module: str, name: str) -> frozenset[str]:
-    """Every kind ``module.name`` or anything it calls reads."""
-    kinds: set[str] = set()
-    seen: set[tuple[str, str]] = set()
-    stack = [(module, name)]
+    seen: set[FunctionType] = set()
+    stack = [unwrap(fn)]
     while stack:
         at = stack.pop()
-        if at in seen or at[0] in _SKIP:
+        if at in seen:
             continue
         seen.add(at)
-        own, refs = _direct(*at)
+        own, refs = _direct(at)
         kinds |= own
         stack.extend(refs)
     return frozenset(kinds)
@@ -118,4 +111,4 @@ def checks_about(checks: list, kinds: frozenset[str]) -> tuple[str, ...]:
     """The ids, of ``registered()`` pairs, that can speak about any of ``kinds``."""
     return tuple(
         check_id for check_id, fn in checks
-        if kinds & (kinds_read(fn.__module__, fn.__name__) | INDIRECT.get(check_id, frozenset())))
+        if kinds & (kinds_read(fn) | INDIRECT.get(check_id, frozenset())))

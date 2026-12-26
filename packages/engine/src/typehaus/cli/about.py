@@ -81,7 +81,7 @@ def head_shapes(house: Path) -> dict[str, Any] | str:
         if tar.returncode != 0:
             return tar.stderr.decode(errors="replace").strip() or "git archive failed"
         subprocess.run(["tar", "-x", "-C", str(root)], input=tar.stdout, check=True)
-        cache = house / "out" / ".scan-cache.json"  # keyed by content: unchanged files skip the lint
+        cache = house / "out" / ".scan-cache.json"  # by content: saves a lint
         if cache.is_file():
             (root / "out").mkdir(exist_ok=True)
             shutil.copy(cache, root / "out" / cache.name)
