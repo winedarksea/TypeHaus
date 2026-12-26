@@ -7,8 +7,8 @@ or a supply-fed luminaire names. One row per rule, each naming the types that de
   of listed parts. The luminaires' and fittings' listing is not modelled, so a PASS speaks
   for the supplies only.
 * **411.6(A)** concealed secondary wiring is a Chapter 3 method or from a listed Class 2
-  source: ``class_2`` True passes; False needs a Chapter 3 method the model does not hold
-  (UNKNOWN); unset is UNKNOWN.
+  source: ``limited_energy_class`` "2" passes; "3" needs a Chapter 3 method the model does
+  not hold (UNKNOWN); unset is UNKNOWN.
 * **411.7(B)** the secondary is isolated from the branch circuit (``isolating_secondary``):
   True passes, False fails (advisory), unset is UNKNOWN.
 """
@@ -57,14 +57,14 @@ def listing_rows(cid: str, ctx, devices: dict, types: dict) -> list[Finding]:
         out.append(passed(cid, f"411.2: every supply states its listing ({stated}); the "
                                "luminaires' and fittings' listing is not modelled", tags,
                           code=code))
-    class_2 = _by_type(supplies, types, "class_2")
+    stated = _by_type(supplies, types, "limited_energy_class")
     code = cite(NEC.LOW_VOLTAGE_LIGHTING_CONCEALED)
     gaps = []
-    if False in class_2:
-        gaps.append(f"{_names(class_2[False])} are not Class 2, so their concealed secondary "
-                    "needs a Chapter 3 wiring method the model does not hold")
-    if None in class_2:
-        gaps.append(f"{_names(class_2[None])} state no Class 2 listing")
+    if "3" in stated:
+        gaps.append(f"{_names(stated['3'])} are Class 3, not Class 2, so their concealed "
+                    "secondary needs a Chapter 3 wiring method the model does not hold")
+    if None in stated:
+        gaps.append(f"{_names(stated[None])} state no Class 2 listing")
     if gaps:
         out.append(unknown(cid, "411.6(A): " + "; ".join(gaps), tags, code=code))
     else:

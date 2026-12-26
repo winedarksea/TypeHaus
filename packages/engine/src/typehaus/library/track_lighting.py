@@ -144,7 +144,7 @@ PUREEDGE_SUPPLY = ElectricalDeviceType(
     load_va=40, output_voltage=24, ports=POWER_120,
     # PureEdge TS24M spec, Uni TRIM supply page: "CLASSIFICATION CLASS 2", "Isolated output
     # power", "UL & ETL recognized/ listed, meets UL 8750, 1310 requirements".
-    supply_listing="UL & ETL recognized/listed, UL 8750, UL 1310", class_2=True,
+    supply_listing="UL & ETL recognized/listed, UL 8750, UL 1310", limited_energy_class="2",
     isolating_secondary=True,
     product_ref="PROD-PUREEDGE-PSB-40W-UNI-24VDC-T", source=PUREEDGE_RAIL_SOURCE)
 

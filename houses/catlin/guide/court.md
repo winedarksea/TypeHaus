@@ -32,12 +32,12 @@ only the retired east side patio.
 ## Way out
 
 - The way out is a ladder over `W-SG-E2` onto the terrace (`plan/court_ladder.py`,
-  `notes/court_escape_ladder.md`): `LAD-SG-ESCAPE`, 9 rungs at 12", `exit="top"`, ending on
-  `PB-TER-E`'s ground as a yard (decision #158). `code.R310_1_storey_egress` follows it.
+  `notes/court_escape_ladder.md`): `LAD-SG-ESCAPE`, 10 rungs at 12", `exit="side_step"`
+  (step off rung 9, rung 10 is the hand hold), ending on `PB-TER-E`'s ground as a yard (decision #158). `code.R310_1_storey_egress` follows it.
 - The terrace takes no guard and there is no gate or hatch: `RL-SG-PORCH` is whole. (The gate's and
   hatch's uids are spent.)
-- Do not move the ladder out of the terrace's 0.6 m reach (the check FAILs). North of the E1/E2 joint
-  `BF3` blocks the climb-over, though no check sees it. Climbing holds alone do not meet R310.3.2.1.
+- Do not move the ladder out of the terrace's 0.6 m reach (the check FAILs). The south side step is
+  the clear one; `PT-SG-BF3` stands 15 1/2" past the north rail. Climbing holds alone do not meet R310.3.2.1.
 
 ## Walls and pours
 

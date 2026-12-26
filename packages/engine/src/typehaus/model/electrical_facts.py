@@ -108,8 +108,8 @@ class DeviceElectricalFacts(HausModel):
     # --- Art. 411: low-voltage lighting supplies ---
     # The supply's listing as the sheet states it, e.g. "UL 8750, UL 1310" (411.2(B)).
     supply_listing: str | None = None
-    # Listed Class 2 output (411.6(A): concealed wiring needs no Chapter 3 method).
-    class_2: bool | None = None
+    # The listed limited-energy class of its output (721.30(A); 411.6(A) wants Class 2).
+    limited_energy_class: Literal["2", "3"] | None = None
     # Output isolated from the branch circuit, as the sheet states it (411.7(B)).
     isolating_secondary: bool | None = None
 
