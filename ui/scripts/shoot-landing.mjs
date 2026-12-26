@@ -282,7 +282,7 @@ async function shoot(shot, port) {
     });
     await navigate(session, `${URLS[shot.house]}/${shot.query}`);
     await waitFor(session, "return !!window.__haus?.store?.getState().model;", 180_000, "model");
-    await waitFor(session, "return !window.__haus.store.getState().checksPending;", 180_000, "checks");
+    await waitFor(session, "return !window.__haus.store.getState().model.checksPending;", 180_000, "checks");
     await sleep(1000);
     if (shot.ready3d) await awaitScene(session);
     if (shot.hide) await evaluate(session, shot.hide);
