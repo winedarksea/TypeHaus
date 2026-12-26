@@ -59,11 +59,9 @@ Note that many of the pinned decisions in the code base here aren't as fixed as 
 ### Lighting Residuals
 
 - **Lighting confirms left after 2026-11-07** (`houses/catlin/notes/smart_home.md`): the Omvi 3i
-  is not on HA's `reolink` list (RTSP works, ONVIF unlisted); the garage GL-C-208M's Wi-Fi/Matter
+  is not on HA's `reolink` list (RTSP works, ONVIF unlisted); the GL-C-208Ms' Wi-Fi/Matter
   VLAN is unplanned. E4 coves
   stay ~102 lm/ft per white channel (no 12 mm RGB+CCT tape reaches 250; owner accepts).
-- **Owner: move the indoor cove controllers to the Matter GL-C-208M too?** The coves are the
-  only Zigbee devices; doing it retires the second ZBT-2.
 
 ### MEP residuals
 
@@ -238,7 +236,7 @@ Next steps for the routing tools (the first two need the owner's word, the rest 
 - `ED-B-PLAY-N-RC2`..`RC5` (theater, 2026-11-13) were placed to close the 210.52(A) gaps
   between the sconces and tapestries; confirm against the AV and seating layout.
 - Reverse osmosis sink?
-- Reduce the number of LED strip controllers, ideally one or two for the soffits, not six (Zigbee vs Matter: see the cove-controller item above).
+- Reduce the number of LED strip controllers, ideally one or two for the soffits, not six.
 - Robot training (light switches correspond, doors open)
 - Camera in ESS Room and Plant Room (for keeping an eye on them while on vacation). Something cheap, effective, and works well with the rest of the camera system
 - [ ] Canopy ColorGard: clamps graded (3,182 lbf drift wedge vs 4 x 863, d/c 0.922, `structural.snow_retention_capacity`, ideal sharing). Open: ColorGard 2.0 rail bending/end reactions and the Image II panel attachment drag (need S-5! rail allowables and Metal Sales clip/fastener values).

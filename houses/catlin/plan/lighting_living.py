@@ -53,7 +53,7 @@ LIVING_LIGHTING = [
              mount=Mount(kind=MountKind.CEILING, elevation=ft(8, 11))),
     # ** ONE CLASS 2 DRIVER PER COVE HALF (owner, 2026-10-31). ** The tape carries no
     # listing, so the listed part is the supply, and each segment gets a <=100 VA Class 2
-    # HLG-100H-24A (non-dimming) with its own GL-C-001P beside it, which dims and mixes; HA
+    # HLG-100H-24A (non-dimming) with its own GL-C-208M beside it, which dims and mixes; HA
     # groups each zone's pair. All channels on (20 W/m, 2026-11-07): lounge halves 12' x 6.1
     # W/ft = 73 W, x1.25 = 92 W; dining 8.5' = 52 W, x1.25 = 65 W; all on 96 W.
     # ** A VISIBLE BANK ON THE STUDY CEILING (owner, 2026-11-17). ** It was hidden above the
@@ -68,39 +68,39 @@ LIVING_LIGHTING = [
                      mount=Mount(kind=MountKind.CEILING, drop=inch(4))),
     ElectricalDevice(uid="KADE9WHCBJ", tag="ED-M-LIVING-LT-CTRL", kind=DeviceKind.LED_CONTROLLER,
                      position=pt(inch(212.5), inch(253.25)), rotation=deg(90),
-                     type_ref="ED-T-LT-CTRL-5IN1", psu_ref="ED-M-LIVING-LT-PSU", room="RM-M-STUDY-CLOSET",
-                     mount=Mount(kind=MountKind.CEILING, drop=mm(37))),
+                     type_ref="ED-T-LT-CTRL-MATTER-IN", psu_ref="ED-M-LIVING-LT-PSU", room="RM-M-STUDY-CLOSET",
+                     mount=Mount(kind=MountKind.CEILING, drop=mm(45))),
     ElectricalDevice(uid="AMDV43NTPM", tag="ED-M-DINING-LT-PSU", kind=DeviceKind.LED_DRIVER,
                      position=pt(inch(208.5), inch(243)), rotation=deg(90),
                      type_ref="ED-T-LT-PSU-96-WE", circuit="CKT-LT-MAIN", room="RM-M-STUDY-CLOSET",
                      mount=Mount(kind=MountKind.CEILING, drop=inch(4))),
     ElectricalDevice(uid="WEY30PQ1C8", tag="ED-M-DINING-LT-CTRL", kind=DeviceKind.LED_CONTROLLER,
                      position=pt(inch(208.5), inch(253.25)), rotation=deg(90),
-                     type_ref="ED-T-LT-CTRL-5IN1", psu_ref="ED-M-DINING-LT-PSU", room="RM-M-STUDY-CLOSET",
-                     mount=Mount(kind=MountKind.CEILING, drop=mm(37))),
+                     type_ref="ED-T-LT-CTRL-MATTER-IN", psu_ref="ED-M-DINING-LT-PSU", room="RM-M-STUDY-CLOSET",
+                     mount=Mount(kind=MountKind.CEILING, drop=mm(45))),
     ElectricalDevice(uid="BT4Y3QPQYX", tag="ED-M-LIVING-LT-PSU-E", kind=DeviceKind.LED_DRIVER,
                      position=pt(inch(204.5), inch(243)), rotation=deg(90),
                      type_ref="ED-T-LT-PSU-96-WE", circuit="CKT-LT-MAIN", room="RM-M-STUDY-CLOSET",
                      mount=Mount(kind=MountKind.CEILING, drop=inch(4))),
     ElectricalDevice(uid="A4G60525S8", tag="ED-M-LIVING-LT-CTRL-E", kind=DeviceKind.LED_CONTROLLER,
                      position=pt(inch(204.5), inch(253.25)), rotation=deg(90),
-                     type_ref="ED-T-LT-CTRL-5IN1", psu_ref="ED-M-LIVING-LT-PSU-E", room="RM-M-STUDY-CLOSET",
-                     mount=Mount(kind=MountKind.CEILING, drop=mm(37))),
+                     type_ref="ED-T-LT-CTRL-MATTER-IN", psu_ref="ED-M-LIVING-LT-PSU-E", room="RM-M-STUDY-CLOSET",
+                     mount=Mount(kind=MountKind.CEILING, drop=mm(45))),
     ElectricalDevice(uid="M9S69APGYK", tag="ED-M-DINING-LT-PSU-E", kind=DeviceKind.LED_DRIVER,
                      position=pt(inch(200.5), inch(243)), rotation=deg(90),
                      type_ref="ED-T-LT-PSU-96-WE", circuit="CKT-LT-MAIN", room="RM-M-STUDY-CLOSET",
                      mount=Mount(kind=MountKind.CEILING, drop=inch(4))),
     ElectricalDevice(uid="4KSC9M1MHX", tag="ED-M-DINING-LT-CTRL-E", kind=DeviceKind.LED_CONTROLLER,
                      position=pt(inch(200.5), inch(253.25)), rotation=deg(90),
-                     type_ref="ED-T-LT-CTRL-5IN1", psu_ref="ED-M-DINING-LT-PSU-E", room="RM-M-STUDY-CLOSET",
-                     mount=Mount(kind=MountKind.CEILING, drop=mm(37))),
+                     type_ref="ED-T-LT-CTRL-MATTER-IN", psu_ref="ED-M-DINING-LT-PSU-E", room="RM-M-STUDY-CLOSET",
+                     mount=Mount(kind=MountKind.CEILING, drop=mm(45))),
     # The lounge: one 3'-8" lattice, x 25'-6" / 29'-2" / 32'-10", rows y=3'-4" and 11'-4" (joist
     # mid-bays, clear of the ERV returns at y=10'-0"/12'-8"), symmetric about the fire axis
     # y=7'-4". South row CAN3/CAN4/CAN7: gimbals 33" off the glazing, washing the curtains.
     # CAN2: the fire-axis gimbal, 31" off the fireplace wall, aimed at the mantel. North row
     # CAN5/CAN6/CAN8: warm A2 general light. ACCENT switches all seven.
     # Scene groups: A accents + north row on -SW-ACCENT, C day CAND1/2 on -SW-DAY, both D315S
-    # relays; D coves via their Zigbee controllers.
+    # relays; D coves via their Matter controllers.
     ElectricalDevice(uid="QTM0002AAA", tag="ED-M-LIVING-CAN2", kind=DeviceKind.LIGHT,
                      position=pt(ft(32, 10), ft(7, 4)), type_ref="ED-T-LT-CAN4-PREM-GIMBAL",
                      circuit="CKT-LT-MAIN", room="RM-M-LIVING",

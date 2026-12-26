@@ -41,7 +41,7 @@ the model goes back to `plans/TODO.md` as a design item.
 
 - **Sconce J/J1 (WAC Sprig BL-23210-BK):** confirm it can be hardwired. Output drops from
   623 lm to 287 lm compared with the Stretch it replaced.
-- The garage GL-C-208M's electrical and temperature figures come from a manual mirror
+- The GL-C-208M's (all twelve tape controllers) electrical and temperature figures come from a manual mirror
   (unconfirmed) (`notes/smart_home.md`).
 - WIN-B-SAUNA: the 93 mm Alucover fixed unit stands 0.16" proud of the garden wall's 4.06" foam
   buck (0.56" back dam); A-602 flags it. DAKAM/installer: confirm the proud set or a 3/8" dam

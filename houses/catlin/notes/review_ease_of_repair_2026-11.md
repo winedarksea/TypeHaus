@@ -132,7 +132,7 @@ change); for those, the whole fixture is the spare, and the colour bin drifts be
 Buy one spare each of:
 - H (WAC Roland, 13 placed), J/J1 (WAC Sprig, 9), K (Bantam, 4).
 - Each driver SKU: HLG-100H-24A, Diode OMNIDRIVE X 60 -J, IKEA TRADFRI 30 W.
-- Each controller: GL-C-001P, GL-C-208M.
+- The tape controller: GL-C-208M.
 - The pendant M's captive driver, which the record already says to budget
   (`plan/lighting_types_decor.py`).
 
@@ -217,10 +217,9 @@ the decision and avoids a patch.
 from the host (`notes/smart_home.md`). Tradeoff: the ZEN32 is a good, local device, and the
 radio already exists.
 
-**C-5. One tape controller SKU.** Six indoor GL-C-001P (Zigbee) and six garage GL-C-208M
-(Matter over Wi-Fi) do the same job. Standardising on the 208M, which the house's Matter
-preference favours, leaves one spare to stock. Tradeoff: indoor scenes would then depend on
-Wi-Fi rather than the Zigbee mesh.
+**C-5. One tape controller SKU.** *Done 2026-12-26 (owner): all twelve are the GL-C-208M,
+six bare indoors (`ED-T-LT-CTRL-MATTER-IN`), six boxed in the garage. The second ZBT-2
+stays for the 16 leak sensors.*
 
 **C-6. A filter-loading sensor for System 1.** A cheap differential-pressure sensor on the R-5
 ports, read by ESPHome or HA, would turn the manometer rule into an alert. The Broan's

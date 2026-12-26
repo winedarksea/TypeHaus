@@ -14,7 +14,7 @@ session at setup is allowed. Instances: `plan/smart_home.py`; types and products
    monitor in local Modbus mode.
 2. **Radios.**
    - The HA Connect ZBT-2 runs **Thread** (Sense Pro lock, SmartWings shades). It cannot run Thread and Zigbee at once (Nabu Casa FAQ), so Zigbee
-     (wanted since 2026-10-31: the six indoor GL-C-001P cove controllers) runs on a **second
+     (wanted since 2026-11-08: the 16 SNZB-05P leak sensors) runs on a **second
      HA Connect ZBT-2 in Zigbee mode**, on ZHA (owner, 2026-11-07). HA "strongly recommends"
      one device per protocol (home-assistant.io/connect/zbt-2, read 2026-11-07).
    - A Z-Wave 800 LR stick serves the ZEN32 scene keypad.
@@ -83,7 +83,7 @@ session at setup is allowed. Instances: `plan/smart_home.py`; types and products
 | Plant heater plug | `EQ-S-PLANT-HEATER`'s cord, in always-on `ED-S-PLANT-HEAT-RC` (2026-11-14) | Eve Energy (US), plug-in | Matter over Thread via ZBT-2 | Eve app optional | the plug's button; the heater's own thermostat and cutoffs | 12.5 A continuous on a 15 A / 1800 W plug: low setting or confirm duty |
 | Plant T/RH sensor | room sensor, not modelled | any Matter/Thread or Zigbee T/RH sensor | Matter or ZHA | none | none: alerts need HA | placement away from the heater's jet and the glass |
 | Scene keypad | `ED-M-LIVING-KEYPAD` | Zooz ZEN32 | Z-Wave JS on the 800 LR stick (local push) | none | does nothing | set scene-only (relay unwired) |
-| Indoor tape controllers (6) | `ED-M-LIVING-LT-CTRL`/`-E`, `ED-M-DINING-LT-CTRL`/`-E`, `ED-S-HALL-LT-CTRL`/`-CTRL2` | Gledopto GL-C-001P | Zigbee, ZHA on the second ZBT-2 (local push) | none | its power-on state (lit by default) | set power-on to "previous" |
+| Indoor tape controllers (6) | `ED-M-LIVING-LT-CTRL`/`-E`, `ED-M-DINING-LT-CTRL`/`-E`, `ED-S-HALL-LT-CTRL`/`-CTRL2` | Gledopto GL-C-208M, bare (owner, 2026-12-26: one controller model; was the Zigbee GL-C-001P) | Matter over Wi-Fi, HA Matter server on the IoT VLAN (local push) | none | its power-on state | set power-on to "previous"; Wi-Fi reach in `RM-M-STUDY-CLOSET` and `RM-S-NCLOSET`; electrical ratings unconfirmed (below) |
 | Garage tape controllers (6) | `ED-G-EAVE-W/-W2/-E/-E2-CTRL`, `ED-G-GABLE-N/-N2-CTRL` | Gledopto GL-C-208M (Matter 1.3, CSA256C5MAT46615-24), each in a gasketed PVC NEMA 4X box with a breather vent plug in its bottom wall (owner, 2026-11-07: moisture, Matter preferred) | Matter over Wi-Fi, HA Matter server on the IoT VLAN (local push); color_temp pinned at the warmest kelvin (the tape's W on the warm terminal, C unused) | none | its power-on state | set power-on to "previous"; garage Wi-Fi coverage at 96" on three walls; electrical and temperature ratings unconfirmed (below) |
 | Closet and kitchen tape | `ED-M-CLOSET-LT-PSU`, `ED-M-KITCH-LT-PSU`/`-PSU2` (MITTLED, two drivers since 2026-11-08) | IKEA TRADFRI 30 W, unpaired; a plain paddle is the hard off | none (no scene uses them) | none | powers on lit | bench-test power-on unpaired; DUBBELKISEL (Matter over Thread, no DIRIGERA) is the drop-in once IKEA US stocks it (FCC-filed 2026-06, no US listing 2026-09) |
 | HA host | `ED-B-UTIL-RC1` / `CKT-HA` | mini PC + ZBT-2 (Thread) + a second ZBT-2 (Zigbee) + Z-Wave 800 LR stick, **owner-furnished and not in the estimate** (2026-11-04) | wired LAN | none | none | UPS: the backup-battery TODO |
@@ -185,7 +185,8 @@ ZAC36 and YoLink remain retired. See [plant_reservoir.md](plant_reservoir.md).
 `CKT-HA` (ALWAYS_ON); a small UPS for them is the separate backup-battery TODO. On battery the
 doorbell, cameras and two APs are shed (rule 6).
 
-**Garage tape controllers (GL-C-208M, 2026-11-07).**
+**Garage tape controllers (GL-C-208M, 2026-11-07).** The indoor six are the same controller,
+bare; the current and input figures below apply to them too.
 - Cold: rated -20 °C (one copy of the Gledopto manual, below), against the site's -15 °F
   (-26 °C) design. The owner accepts it: "cold is fine, moisture is the concern" (2026-11-07).
   The HLG drivers are rated to -40 °C.
@@ -206,7 +207,7 @@ doorbell, cameras and two APs are shed (rule 6).
 
 RM-M-LIVING's lights (2026-10-31, re-laid 2026-11-23 and -24, `plan/lighting_living.py`). The engine models
 no scenes; this table is the HA configuration. Groups A/C and the kitchen peninsula are Leviton D315S relays
-(on/off); the coves dim and colour at their Gledopto GL-C-001P controllers (RGBCCT mode). The
+(on/off); the coves dim and colour at their Gledopto GL-C-208M controllers (RGB+CCT). The
 SLL RGB+CCT COB stays (owner, 2026-11-07): about 102 lm/ft per white channel as measured, and
 no 12 mm RGB+CCT tape publishes 250 lm/ft per white channel. The
 pendant, kitchen perimeter and under-cabinet are plain paddles, outside the scenes (2026-11-03).
@@ -233,8 +234,8 @@ pendant, kitchen perimeter and under-cabinet are plain paddles, outside the scen
   Social, Day/work; a double-tap on Fireplace is Party, on Day/work Night path. Cooking is
   the kitchen paddles. It joins the existing Z-Wave 800 LR stick (Z-Wave JS, local); its
   relay is unwired, so set it to scene-only.
-- **The coves need Zigbee.** The GL-C-001P is a Zigbee controller, so the coves take the second
-  dongle rule 2 allows, on ZHA. MITTLED's TRADFRI driver stays unpaired.
+- **The coves are Matter over Wi-Fi.** All twelve tape controllers are one GL-C-208M, so the
+  indoor scenes depend on Wi-Fi. MITTLED's TRADFRI driver stays unpaired.
 - **Leave `ED-M-LIVING-SW-COVE` on.** The controllers do on/off, so a scene has no boot lag;
   the paddle is the hard off. Set all four controllers' power-on state to "previous".
 - **One HA light group per zone.** Each cove half has its own Class 2 driver and controller
@@ -265,7 +266,7 @@ receptacles. Nothing battery-only, nothing for HA to run.
 
 ## Other lighting automations
 
-- **Second-floor hall cove** (`LR-S-HALL-GAP`, E6 tunable): after dark HA recalls a low 2700 K night preset on both halves' controllers (`ED-S-HALL-LT-CTRL`, `-CTRL2`, one HA group). The plain 3-ways `ED-S-HALL-SW`/`-SW2` stay on as the drivers' hard off, so set both controllers' power-on state to "previous".
+- **Second-floor hall cove** (`LR-S-HALL-GAP`, E6 tunable): after dark HA recalls a low 2700 K night preset on both halves' controllers (`ED-S-HALL-LT-CTRL`, `-CTRL2`, one HA group; the E6 tape's cool lead on C, warm on W, RGB unused). The plain 3-ways `ED-S-HALL-SW`/`-SW2` stay on as the drivers' hard off, so set both controllers' power-on state to "previous".
 - **Garage linear** (W, RGBW): HA turns the six garage Matter controllers on at dusk and off at a curfew (owner sets the time); `ED-G-SOFFIT-SW` is a plain paddle left on as the hard off. The W channel at 3000 K is the default (the warm end of the GL-C-208M's colour-temperature slider, the tape's W on its W terminal); a holiday colour is a scene on the same controllers. **Pin color_temp at the warmest kelvin** in every white scene: the RGBW tape's W lead is on the 208M's warm terminal and its C terminal is unused, so any cooler setting dims the W channel and mixes nothing. The Govee outdoor neon rope (H61A8/H61A9, Matter) was weighed and rejected: RGBIC with no published white channel, so no 3000 K line, and uncuttable 10 m rolls (us.govee.com, read 2026-11-07).
 - **Entry and garage door lights**: `ED-M-ENTRY-SW` and `ED-G-EXT-SW` come on at dusk and on arrival (the entry lock, the opener), then time out.
 - **Porch and garden flood**: `ED-M-PORCH-SW` (fan-light + landing sconce) at dusk, off at the curfew; leave the fan off at its own control so a dusk "on" lights only the lamp. `ED-M-PORCH-FLOOD-SW` on arrival from the garden side and by hand, timing out.

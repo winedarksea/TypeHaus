@@ -70,7 +70,7 @@ steel box, raised cover and Matter-switch prices are estimates (`prices.toml`).
   `ED-M-LIVING-SW`, `ED-M-KITCH-SW-PEN`. Every load is well under 360 W. Scenes:
   [smart_home.md](smart_home.md).
 - **Everything else is a plain paddle.** A controller-fed run (E4, E6, W) dims and colours at
-  its GL-C-001P, so its paddle is a hard off left on: `ED-M-LIVING-SW-COVE`, `ED-G-SOFFIT-SW`,
+  its GL-C-208M, so its paddle is a hard off left on: `ED-M-LIVING-SW-COVE`, `ED-G-SOFFIT-SW`,
   the hall 3-ways `ED-S-HALL-SW`/`-SW2`. The IKEA drivers need no relay: `ED-M-KITCH-SW-UC`
   and `ED-M-CLOSET-SW` are plain hard offs. Also plain: `ED-M-DINING-SW`, `ED-M-KITCH-SW`,
   `ED-M-LAUNDRY-SW`, `ED-M-BATH2-SW-EVE`, and the stair 3-ways `ED-B-STAIR-SW`/`ED-M-STAIR-SW`.

@@ -1,6 +1,7 @@
 """LED controllers and a plug-in driver, back at +y; size from the caller.
 
-Appearance: Gledopto GL-C-001P manual (125 x 37 x 24 mm, screw terminals both ends); IKEA
+Appearance: Gledopto GL-C-208M listed envelope (108 x 45 x 18 mm; screw terminals both ends,
+layout drawn, not measured); IKEA
 603.426.61 TRADFRI 30 W driver (285 x 55 x 18 mm, clip-on end cover over the outputs); and
 the gasketed PVC NEMA 4X box the GL-C-208M rides in (6 x 6 x 4 in, two cord grips and an M12
 breather on the bottom face, which stand below the can inside the same envelope).
@@ -13,12 +14,12 @@ from typehaus.model.placeable_symbols._frame import rect
 from typehaus.model.placeable_symbols.registry import register_symbol
 
 
-@register_symbol("gledopto-gl-c-001p")
-def gledopto_gl_c_001p(width, depth, height):
-    length, thick, wide, block = 125.0, 24.0, 37.0, 15.0
+@register_symbol("gledopto-gl-c-208m")
+def gledopto_gl_c_208m(width, depth, height):
+    length, thick, wide, block = 108.0, 18.0, 45.0, 14.0
     f = ProductFrame(length, thick, wide, width, depth, height)
     parts = [f.slab(block, length - block, 0, thick, 0, wide, "plastic-white")]
-    # Input V+/V- at one end, the six outputs at the other.
+    # Input V+/V- at one end, V+ R G B C W at the other.
     for u0, screws in ((0, 2), (length - block, 6)):
         parts.append(f.slab(u0, u0 + block, 0, thick * .75, 3, wide - 3, "plastic-gray"))
         pitch = (wide - 10) / max(screws - 1, 1)
