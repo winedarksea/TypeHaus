@@ -361,15 +361,17 @@ def build_graph(space: RoutingSpace,
             other = lookup.get(key)
             if other is not None:
                 steps.append((index, other, axis))
-    # Vertical edges between consecutive levels, at every plan point BOTH levels hold. The
-    # two levels no longer nominate the same lines, so a riser lands where the work actually
-    # puts one: a terminal's own station, or a corridor both levels reach.
-    for kz in range(len(zs) - 1):
-        upper = by_plan[kz + 1]
-        for plan, index in by_plan[kz].items():
-            other = upper.get(plan)
-            if other is not None:
-                steps.append((index, other, "z"))
+    # A riser joins each plan point to the next level up that HOLDS it. Levels do not share
+    # lines, so one a level between never nominated is passed, not a missing riser. A blocked
+    # terminal's pardon reaches one level only.
+    below: dict[tuple[float, float], tuple[int, int]] = {}
+    for kz, plan_index in enumerate(by_plan):
+        for plan, index in plan_index.items():
+            under = below.get(plan)
+            if under is not None and (under[1] == kz - 1 or not (
+                    under[0] in lenient or index in lenient)):
+                steps.append((under[0], index, "z"))
+            below[plan] = (index, kz)
     _connect(space, graph, steps, lenient)
     return graph
 

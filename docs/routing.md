@@ -102,6 +102,7 @@ exterior wall. Every rule has a hand-worked note (`routing/oracle.py`).
 | NEC 110.26(E)(1) dedicated space is hard for pipe and duct | `resolve/panel_space.py`, `routing/obstacles` | drain basis §11 |
 | A campaign's laid level legs offer rack lanes to the same trade | `routing/rack.py` | drain basis §12 |
 | A 3-D lattice adds a corridor's plane only where no kept plane lies inside its window | `graph._merged_levels` | duct basis §5 |
+| A riser joins a plan point to the next plane up that has it, past planes that do not | `graph.build_graph` | duct basis §5 |
 | A falling run's start with no lane to any tie (rises, too-shallow windows, prisms spanning tie to ceiling) is refused before the search | `gravity.tie_reach` | drain basis §13 |
 | Couplings per stock length are disclosed, not counted (no stock length on record) | `trades/pipe.coupling_disclosure` | — |
 | A falling run's arrival holds the 1/16" snap's head; a band that cannot reach any tie by plan distance is dropped | `gravity.grid_allowance`, `gravity.head_floor_fn` | drain basis §13 |

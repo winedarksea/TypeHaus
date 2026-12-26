@@ -138,6 +138,28 @@ def test_a_terminal_is_reported_only_at_its_own_level() -> None:
     assert any(abs(n.z - 3.0) < 1e-9 and abs(n.x - 9.0) < 1e-9 for n in graph.nodes)
 
 
+def test_a_riser_passes_a_plane_that_has_no_line_there() -> None:
+    """Two bays share a line the plane between them never nominated: one riser joins them,
+    unless something stands in its way at the height between."""
+    from shapely.geometry import box
+
+    bays = [Corridor(tag=tag, kind="bay", axis="y", station=4.0, z0_m=z - 0.1, z1_m=z + 0.1,
+                     clear_width_m=1.0, lo_m=-10.0, hi_m=20.0)
+            for tag, z in (("LOW", 0.0), ("HIGH", 2.0))]
+    graph = build_graph(_space(corridors=bays), [(0.0, 0.0, 0.0), (9.0, 9.0, 2.0),
+                                                 (2.0, 2.0, 1.0)])
+    at = {(n.x, n.y, n.z): n.index for n in graph.nodes}
+    assert (4.0, 2.0, 1.0) not in at
+    assert at[(4.0, 2.0, 2.0)] in dict(graph.neighbours(at[(4.0, 2.0, 0.0)]))
+
+    slab = HardPrism(tag="SLAB", kind="slab", footprint=box(3.0, 1.0, 5.0, 3.0),
+                     z0_m=0.9, z1_m=1.1)
+    graph = build_graph(_space(corridors=bays, hard=[slab]), [
+        (0.0, 0.0, 0.0), (9.0, 9.0, 2.0), (2.0, 2.0, 1.0)])
+    at = {(n.x, n.y, n.z): n.index for n in graph.nodes}
+    assert at[(4.0, 2.0, 2.0)] not in dict(graph.neighbours(at[(4.0, 2.0, 0.0)]))
+
+
 def test_a_vertical_leg_is_cheaper_per_foot_than_a_horizontal_one() -> None:
     """``riser_per_ft`` under 1.0 is what makes a drop the cheap way to change level — it
     is pipe in a wall or a bay rather than pipe across a room. Not free, because it still
