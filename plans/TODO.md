@@ -7,7 +7,7 @@ Sourcing quotes, construction todo doesn't belong in this document, this is just
 - [construction_holds.md](../houses/catlin/notes/construction_holds.md): Catlin's quotes, suppliers, officials, site work.
 - [permit-print-questions.md](permit-print-questions.md): what the permit sheets of both houses need from outside.
 - [TODO-nec-2026.md](TODO-nec-2026.md): the 2026 electrical code. **Due now:** Class C SPGFCI on `CKT-HP1-3` (the Standards Council met 2026-12-15/16).
-- `docs/routing.md`, Limitations: the autorouter.
+- `docs/routing-limits.md`: the autorouter.
 
 We generally want exact products specified (or standard/commodity sizes) so we can verify everything works together correctly.
 Our general goals are decent longevity and quality at a reasonable price, avoiding premium items unless clearly a major improvement for our needs.
@@ -89,7 +89,7 @@ finished area drops out.
   `PipeAccessoryKind.PRV` ahead of the meter set if static pressure is over 80 psi (UPC 608.2),
   and re-check the tank row (`notes/water_service.md` §4).
 
-**Autorouter.** `docs/routing.md` Limitations covers the rest (trunk `-END` riser in W-M-E1's bay,
+**Autorouter.** `docs/routing-limits.md` covers the rest (trunk `-END` riser in W-M-E1's bay,
 branch overlaps, ERV trunk/flex/ERV-R-BATH refusals, wall-hung port stub, WC arm, search U-turns,
 `--lift` on a first-leg tee). Open holds:
 
@@ -113,7 +113,10 @@ Next steps for the routing tools (the first two need the owner's word, the rest 
   does part), also from the command line.
 - [ ] Runs in the 2D plan view with their elevations, then a vertex to drag; and "finish this run" from the
   viewer, on a server that keeps the house loaded.
-- [ ] A price for pipe hanging low in unfinished rooms: a grown hose-bib line dips to 2 ft off the floor.
+- [ ] A price for pipe hanging in unfinished rooms. A grown hose-bib line dips to 2 ft off the floor for
+  want of it, and drains drawn under a floor (`PR-M-S-BATH1-DRAIN`, the starter's `PR-M-WASH-DRAIN`)
+  cannot be re-routed until it exists: the search asks for a joist bore at any height.
+- [ ] `--grow` tries a vent refused for rising above the roof no lower on its stack.
 - [ ] Lanes beside a drawn run of the same trade, offered to `--run` and `--grow` as campaigns get them.
 - [ ] Rectangular ducts in `--grow` (round only today), and a hot supply tree.
 - [ ] A campaign branch still aims at the authored line of a main that was itself laid elsewhere.

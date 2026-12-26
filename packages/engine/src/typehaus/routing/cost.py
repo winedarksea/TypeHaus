@@ -30,7 +30,7 @@ _ROOM_PENALTY_PER_FT: dict[str, float] = {
 }
 
 
-#: Lattice caps, raised as the house grew (history: docs/routing.md). Past either the search
+#: Lattice caps, raised as the house grew (history: docs/routing-limits.md). Past either the search
 #: refuses rather than coarsening; ``[mep.routing]`` overrides them.
 MAX_CANDIDATE_LINES = 450
 MAX_LATTICE_NODES = 650_000
