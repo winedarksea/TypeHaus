@@ -77,9 +77,10 @@ class Ground:
                     *([f"{want.tag}: {note}"] if note else []), *_gap(want, made[0])]
             faults = self.grader.faults(work, runs, sum(solids, []))
             vented = want.trade != "drain" or _vented(with_runs(work, runs), want)
-            if len(runs) > 1 and (why := faults[0] if faults else None if vented and not
-                                  vent_goes_nowhere(with_runs(work, runs), runs[1])
-                                  else "the vent it would join reaches no vent stack (VentRun)"):
+            if len(runs) > 1 and (why := faults[0] if faults else (
+                    "the vent it would join reaches no vent stack (VentRun)"
+                    if vent_goes_nowhere(with_runs(work, runs), runs[1]) else
+                    None if vented else "the only one found does not vent it")):
                 # The arm may stand where only its vent does not, and no such vent is offered.
                 made, runs, vented = made[:1], runs[:1], False
                 faults = self.grader.faults(work, runs, solids[0])
