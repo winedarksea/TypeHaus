@@ -108,6 +108,10 @@ def test_a_built_up_line_takes_the_houses_own_part_for_its_ply_count() -> None:
     ({"trim_profiles": {"SHOP": TrimProfile(name="Shop")}}, "states no maker"),
     ({"trim_profiles": {"SHOP": TrimProfile(name="Shop", maker="A shop", closure="foam")}},
      "names foam"),
+    *(({"trim_profiles": {"SHOP": replace(PROFILES["BBD_TRANSITION"], maker="A shop",
+                                          **{field: value})}}, field) for field, value in (
+        ("fastener_role", "glue"), ("fastener_spacing_in", 0.0), ("stock_lengths_in", ()),
+        ("stock_lengths_in", (0.0,)), ("min_lap_in", 500.0))),
 ])
 def test_a_house_part_that_cannot_be_read_one_way_is_refused(fields, message) -> None:
     with pytest.raises(ValueError, match=message):
@@ -120,11 +124,13 @@ def test_a_kit_may_name_the_houses_own_profile() -> None:
                      panel_joint_elevations=(ft(5),))
     assert not [s for s in resolve(plan)[0].solids if "-BAND-" in s.tag]  # nothing defines it
     own = replace(PROFILES["BBD_TRANSITION"], name="Shop joint flashing", maker="A metal shop",
-                  part_numbers=((24, "24 ga", 122.0, "SHOP-1"),))
+                  part_numbers=((26, "painted", 122.0, "SHOP-1"), (24, "PVDF", 122.0, "SHOP-2")))
     model, _ = resolve(plan.model_copy(update={"library": plan.library.model_copy(
         update={"trim_profiles": {"SHOP_JOINT": own}})}))
     assert {s.product for s in model.solids if "-BAND-" in s.tag} == {"SHOP_JOINT"}
-    assert [r for r in cladding_trim_takeoff(model) if "SHOP" in str(r)]
+    rows = [r for r in cladding_trim_takeoff(model) if r["profile"] == own.name]
+    assert {r["part"] for r in rows} == {"SHOP-1"}
+    assert all("SHOP-2" in r["note"] for r in rows)
 
 
 def test_every_lookup_is_told_the_house() -> None:

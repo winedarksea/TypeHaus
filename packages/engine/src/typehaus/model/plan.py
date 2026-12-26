@@ -132,6 +132,19 @@ class Library(HausModel):
                 if unknown := sorted(parts - set(supplies)):
                     raise ValueError(f"Library.trim_profiles[{key!r}] names {', '.join(unknown)}, "
                                      "which no shared trim supply is")
+                where = f"Library.trim_profiles[{key!r}]."
+                if own.fastener_role.replace("_", "-") not in supplies:
+                    raise ValueError(f"{where}fastener_role {own.fastener_role!r} is no shared "
+                                     "trim supply")
+                if own.fastener_spacing_in <= 0:
+                    raise ValueError(f"{where}fastener_spacing_in must be above 0")
+                if not own.stock_lengths_in or min(own.stock_lengths_in) <= 0:
+                    raise ValueError(f"{where}stock_lengths_in must list lengths above 0")
+                for name, lap in (("min_lap_in", own.min_lap_in),
+                                  ("hem_notch_in", own.hem_notch_in)):
+                    if not 0 <= lap < min(own.stock_lengths_in):
+                        raise ValueError(f"{where}{name} must be 0 or more and shorter than "
+                                         "every stock length")
         return self
 
     def assembly(self, tag: str) -> Assembly | None:
