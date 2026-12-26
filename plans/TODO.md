@@ -242,9 +242,7 @@ branch overlaps, ERV trunk/flex/ERV-R-BATH refusals, wall-hung port stub, WC arm
 
 ## Catlin: found with no list (2026-12-25)
 
-- **Beams without a published row** (`structural.floor_beam_span` UNKNOWN): BM-M-HALL (3.51 ft, 900 plf), BM-S-HALL (8.27 ft; its load is not derived because RB-HOUSE names it as a bearing), and BM-S-GALLERY and BM-S-NOOK-E, whose `bearing_refs` give no two supports. BM-S-BATH-E names only its north support, so its south end is not graded.
 - **Two ERV sleeves** (AO-M-ERV-OA, AO-S-ERV-EA): the girt screw misses their boards by 1/4". Turning the boards on edge fixes it but takes away the framing DU-ERV-OA's hanger is credited to. Give that hanger something real first. The sill cripples of W-M-S2 and W-S-S2 miss by the same 1/4".
-- **TB-SG-W1/E1 and the court's rim slab** share 1 1/4" at each corner: stop the board under the slab (its bearing feeds the sliding check) or the slab on the board.
 - Over ST-M2S's landing post the partition rim, the LVL and one joist overlap in the model.
 - **LED drivers (13 HLG-100H, and TRADFRI):** find a UL listing that says Listed Class 2, or swap them; until then `electrical.limited_energy_source` stays UNKNOWN.
 - The takeoff files the attic air handler under plumbing, not mechanical.
@@ -307,7 +305,10 @@ review's working files. The approved work is done; these are left.
 - A retaining wall's own sheet puts no snow on the heel, though the court calculation does. By hand 1.4D still governs. S, low
 - An I-joist roof's rake overhang gets no ladder and nothing says so. `resolve/framing/roof_rakes.py`. S
 - A rafter roof with no framed gable overlaps its last two rafters when its length is under one flange over a multiple of the spacing (30'-2" at 24"). `resolve/framing/roof_lines.py`. S
-- Nothing grades a wall's point load where it crosses a floor (squash blocks). M
+- Nothing grades a wall's point load where it crosses a floor (squash blocks). Catlin's one case, 6,486 lb under W-M-C3, is worked by hand in `houses/catlin/notes/center_beams.md` §6. M
+- **The x=18 ft basement plates stand 1 9/16" below the floor they carry** (W-B-CN, -CN2, -CS2, -CS3), with nothing drawn between. W-B-S2-FR and W-B-S3-FR had the same gap and were raised. S
+- FO-A-HALL's trimmers overlap the south ends of BM-S-BATH-E and BM-S-HALL (y 268 to 270.4). S
+- The bolts and nails that join a multi-ply beam appear only in the published row's conditions; check that the takeoff bills them. S
 - The angles that hold a gable against wind out of plane (LS30) are placed, not graded. S
 - A sound batt in a deck's `ceiling_below` is ordered as 4x8 sheets. `takeoff/sheet_goods.py`. S
 - The foam-plastic check reads a roof assembly as authored, not with its emptied rafter bays. S, low

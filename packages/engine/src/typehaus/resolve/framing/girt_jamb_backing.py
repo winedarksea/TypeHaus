@@ -35,6 +35,12 @@ def _rail(frame: BandFrame, opening: ResolvedOpening, category: str,
     return None
 
 
+def _stock(frame: BandFrame, rail: FramedMember) -> str | None:
+    """An upright is cut from the wall's stud stock; with none authored, as its rail is."""
+    return next((m.material for m in frame.wall.members
+                 if m.category == "stud" and m.material), rail.material)
+
+
 def _on_upright(frame: BandFrame, block: FramedMember, verticals: _Uprights) -> bool:
     """Whether ``block`` covers the centreline of an upright at its height."""
     return any(z0 < block.z1_m - _TOL and block.z0_m < z1 - _TOL
@@ -81,7 +87,7 @@ def jamb_backing(frame: BandFrame, opening: ResolvedOpening, index: int,
         out.append(FramedMember(
             frame.wall.uid, f"cripple-side-{index:03d}-{side}", "cripple", sill.profile,
             point, point, z_sill, z_head, z_head - z_sill, orient=frame.direction,
-            material=sill.material))
+            material=_stock(frame, sill)))
     return out
 
 
@@ -122,6 +128,6 @@ def head_backing(frame: BandFrame, pieces: list[FramedMember], verticals: _Uprig
         key = f"cripple-girt-{header.child_key.removeprefix('header-')}-{len(out):02d}"
         out.append(FramedMember(
             frame.wall.uid, key, "cripple", header.profile, point, point, base, top, top - base,
-            orient=frame.direction, material=header.material, opening_tag=header.opening_tag))
+            orient=frame.direction, material=_stock(frame, header), opening_tag=header.opening_tag))
         uprights.append((station, base, top))
     return out
