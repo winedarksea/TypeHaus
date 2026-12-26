@@ -33,10 +33,16 @@ def test_a_condensate_run_lands_where_it_was_authored_not_at_the_chains_end() ->
     parent = SimpleNamespace(path=[(inch(216).meters, inch(108).meters),
                                    (inch(162).meters, inch(108).meters)])
     run = SimpleNamespace(path=[(inch(210).meters, inch(12).meters),
-                                (inch(210).meters, inch(108).meters)])
+                                (inch(210).meters, inch(108).meters)], z_m=_in(-15.0, -20.4))
     x, y, z = _landing(run, parent, _in(-20.276, -21.446))
     assert (x, y) == pytest.approx((inch(210).meters, inch(108).meters))
     assert z == pytest.approx(inch(-20.406).meters, abs=inch(0.001).meters)
+
+
+def test_a_drain_that_ends_on_a_stack_keeps_its_height_there() -> None:
+    stack = SimpleNamespace(path=[(0.0, 0.0), (0.0, 0.0)])
+    run = SimpleNamespace(path=[(1.0, 0.0), (0.0, 0.0)], z_m=_in(-6.0, -8.0))
+    assert _landing(run, stack, _in(20.0, -90.0)) == pytest.approx((0.0, 0.0, *_in(-8.0)))
 
 
 def test_condensate_is_a_quarter_inch_target_over_an_eighth_inch_code_floor() -> None:

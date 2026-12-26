@@ -5,6 +5,7 @@ branches target feeder segments with their own elevations. See docs/routing.md."
 
 from __future__ import annotations
 
+import math
 from dataclasses import replace
 from functools import partial
 from typing import TYPE_CHECKING, Any
@@ -174,35 +175,47 @@ def _discharge(model: ResolvedModel, run: Any, problems: list[str]
         miss(problems, run.tag, f"its discharge {parent} carries no resolved "
              "elevations, so there is no invert to tie into", parent)
         return None
-    if getattr(run, "sanitary", True) is False:
-        # Indirect waste lands where it was authored to, not at the chain's lowest vertex:
-        # PR-M-COND-HEADS' parent ends in an air gap 78" lower, a second line to build.
+    if run.system == "drain" and (getattr(run, "sanitary", True) is False
+                                  or _lands_on(run, other)):
+        # Where it was authored to tie, not at the parent's lowest vertex: that can be the
+        # far end of the house, or (indirect waste) an air gap on a second line.
         point = _landing(run, other, z)
         return (point, chain, tuple((p[0], p[1]) for p in other.path))
     index = min(range(len(other.path)), key=lambda i: z[i])
-    # The min-z vertex is the root a FALLING run needs: a drain arrives at an invert, and
-    # that is one elevation at one point. It is also all a vent used to get, which is why a
+    # A drain with no end on its parent roots at the parent's lowest vertex: it arrives at an
+    # invert, one elevation at one point. That is also all a vent used to get, which is why a
     # branch vent could never be proposed into the middle of a sibling — the parent's whole
     # line comes back beside it and the caller picks by ``falls``.
     return ((other.path[index][0], other.path[index][1], z[index]), chain,
             tuple((p[0], p[1]) for p in other.path))
 
 
+def _lands_on(run: Any, parent: Any) -> bool:
+    """True where ``run``'s last vertex stands on ``parent``'s line in plan."""
+    end = (run.path[-1][0], run.path[-1][1])
+    return min((distance_point_to_segment(end, a, b) for a, b in zip(
+        parent.path, parent.path[1:], strict=False)), default=math.inf) <= _CHASE_TOLERANCE_M
+
+
 def _landing(run: Any, parent: Any, z: Any) -> tuple[float, float, float]:
     """The point on ``parent``'s polyline nearest ``run``'s last vertex, at its invert there.
 
     Invert is linear in plan length between the parent's vertices, the reading
-    ``resolve/mep_slope`` gives an authored grade (condensate basis §3)."""
+    ``resolve/mep_slope`` gives an authored grade (condensate basis §3). A plumb leg holds
+    every height between its ends, so there it is the run's own."""
     from typehaus.planmath import nearest_on_segment
 
-    end = (run.path[-1][0], run.path[-1][1])
+    end, end_z = (run.path[-1][0], run.path[-1][1]), run.z_m[-1]
     best = None
     for i in range(len(parent.path) - 1):
         a, b = parent.path[i], parent.path[i + 1]
         distance, t = nearest_on_segment(end, a, b)
-        if best is None or distance < best[0]:
-            best = (distance, (a[0] + t * (b[0] - a[0]), a[1] + t * (b[1] - a[1]),
-                               z[i] + t * (z[i + 1] - z[i])))
+        plumb = math.dist(a[:2], b[:2]) < 1e-6
+        at = (min(max(end_z, min(z[i], z[i + 1])), max(z[i], z[i + 1])) if plumb
+              else z[i] + t * (z[i + 1] - z[i]))
+        key = (round(distance, 4), abs(at - end_z))
+        if best is None or key < best[0]:
+            best = (key, (a[0] + t * (b[0] - a[0]), a[1] + t * (b[1] - a[1]), at))
     return best[1] if best is not None else (end[0], end[1], z[0])
 
 

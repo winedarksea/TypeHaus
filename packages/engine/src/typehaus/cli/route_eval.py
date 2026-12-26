@@ -226,7 +226,9 @@ def candidate_plan_for_all(model: ResolvedModel,
             if e is not None:
                 keep.append(e)
         added = by_storey.get(storey.tag, [])
-        if added or len(keep) != len(current):
+        # A re-pointed ref (``_follow``) is a new element in the same slot, on any storey.
+        if added or len(keep) != len(current) or any(
+                a is not b for a, b in zip(keep, current, strict=True)):
             plan = plan.with_elements(storey.tag, (*keep, *added))
     return plan
 
