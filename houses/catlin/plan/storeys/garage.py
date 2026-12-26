@@ -379,7 +379,7 @@ OPENINGS = [
     # WIN-G-N1's mirror at the south end: 21'-0" off N-G-NW is the exact mirror of N1's
     # 3'-0" about the wall's 12'-0" midpoint, and also a bay centre (12" + 24"x10 on
     # W-G-W's grid), so the pair stays symmetric and both keep the unbroken stud bay a 14" RO
-    # exists to get. Same 3'-6" sill (above a workbench).
+    # exists to get. Same 3'-6" sill.
     Window(uid="CGX302AAAA", tag="WIN-G-S1", host="W-G-W", type_ref="WT-1424-FIX",
            position=from_node("N-G-NW", ft(20, 5)), sill_height=ft(3, 6)),
 ]

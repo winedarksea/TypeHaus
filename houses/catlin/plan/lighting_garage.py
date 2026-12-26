@@ -26,8 +26,7 @@ from typehaus.model import Location, WallAttachment
 # so a tripped tool leaves the lights on). Tubes hung at 8', lampholders on their ceiling
 # boxes; nothing above to recess into.
 # Layout (2026-11-24): the tubes in two N-S rows beside the bays at x 9'/27' (LT1/LT2,
-# LT4/LT5), on truss mid-bays clear of the opener rail and the open door panel, where a
-# bench may stand. The cheap porcelain holders take the centre aisle (LT6) and the stair (LT3).
+# LT4/LT5), on truss mid-bays clear of the opener rail and the open door panel. The cheap porcelain holders take the centre aisle (LT6) and the stair (LT3).
 GARAGE_LIGHTING = [
     ElectricalDevice(uid="QTG0001AAA", tag="ED-G-LT1", kind=DeviceKind.LIGHT,
                      position=pt(ft(9), ft(52, 2.5)), rotation=deg(90), type_ref="ED-T-LT-SHOP4",

@@ -52,8 +52,8 @@ dedicated space: **don't move it**.
   `lav_types.py`, finishes in `bath_finish.py`; `notes/bathroom_lavatories_spec.md`,
   `bath2_tub_hardware.md`, `bath2_tub_deck_finish.md`). The 21" lav front zone is advisory.
   `typehaus/library/placeables/*.py` is the shared catalog, not editable.
-- `EQ-G-HEATER`: owner-selected DR-238 (1500 W, 120 V) on GFCI `CKT-GAR-HEAT`, backing
-  `BK-G-W-HEATER`; spot heat only, the garage stays unheated (`notes/garage_infrared_heater.md`).
+- `EQ-G-HEATER`: owner-selected DR-238 (1500 W, 120 V) on GFCI `CKT-GAR-HEAT`, over the bench at the head of the
+  east bay, backing `BK-G-S-HEATER`; spot heat only, the garage stays unheated (`notes/garage_infrared_heater.md`).
 - `params/solar.py`: rooftop PV (R324.6.2 setback, 36" pathway at the north rake).
 - `params/sunken_garden.py` + `_drainage.py` (court); `params/foundations.py` (footings, garage ICF);
   `params/north_entry_frame.py` (structure, publishes constants) and `params/breezeway.py` (landing,

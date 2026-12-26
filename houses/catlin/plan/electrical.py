@@ -1005,16 +1005,15 @@ SECOND_DEVICES = [
 # (EQUIPMENT_HVAC_ATTIC): SF-S-HP1 had no room for Gree's 24" front service space.
 SECOND_EQUIPMENT = []
 
-# --- Garage: south-wall EV feed, west-wall bench group, east-bay outlet ----------
+# --- Garage: south-wall EV feed and bench group, west-bay outlet ------------------
 # Offsets are from each wall's start node (W-G-W: NW corner, y = 67'-2 5/8" - d; W-G-S: SW
 # corner, x = 6'-0" - d/12 + ...). Studs are 24" o.c., so a device at 12 + 24n sits mid-bay.
 # Interior faces are not on the node line: W-G-S's is -1/2" off the sheathing plane (3/8" node
 # move less the 7/8" wall depth), W-G-W's 7/8".
 #
-# ** OWNER, 2026-10-30: SIMPLER AND CHEAPER. ** The bench, its heater and the 6-20R moved from
-# the north end of W-G-W to the south end, near ST-G-SERVICE and the feeder's stub-up at
-# x 16'-0" (one stud bay further north since the bench cleared the stem wall). Everything else
-# sits on the south wall.
+# ** TWO CARS FIT (owner, 2026-12-26). ** The bench, its heater and the 6-20R left W-G-W, where
+# they took the west car's door swing, for the head of the east bay on W-G-S: 44" clear in
+# front of a 196" car. Only the west bay's own outlet stays on W-G-W.
 #
 # ** EVSE HARDWIRED. ** The Grizzl-E Smart's manual documents removing the 14-50P for a
 # hardwired install. With no receptacle, NEC 210.8(A)(2) and 625.54 do not reach it and the
@@ -1022,26 +1021,27 @@ SECOND_EQUIPMENT = []
 # is the surface box behind the unit, not an outlet, fed from ED-G-PANEL beside it.
 #
 # ** NEC 210.52(G)(1) / 210.11(C)(4). ** One counting receptacle per bay (door width 16' =
-# two): ED-G-RC-W on the bench (west bay), ED-G-RC-E on the south wall (east bay), both on
+# two): ED-G-RC-W on the west wall (west bay), ED-G-RC-E over the bench (east bay), both on
 # CKT-RC-GARAGE (120 V, 20 A, GFCI, receptacle outlets only: these two).
 # The 6-20R is alone on the 2-pole CKT-GAR-240: no neutral, no 120 V device, not counted.
 #
 # ** ONE FEEDER, ONE SUBPANEL (owner, 2026-11-14). ** Every garage circuit, the EV's too, is
 # in ED-G-PANEL (plan/circuits_garage.py), fed by CKT-GAR-FEEDER up through the slab beside it.
 GARAGE_DEVICES = [
-    # Bench group, W-G-W, 48" AFF over the 34" bench, 14" either side of the heater's centre.
+    # The west bay's 210.52(G) outlet.
     ElectricalDevice(uid="RKGTAV787W", tag="ED-G-RC-W", kind=DeviceKind.RECEPTACLE,
                      type_ref="ED-T-LEV-DUPLEX-20", circuit="CKT-RC-GARAGE",
                      mount=Mount(kind=MountKind.WALL, elevation=inch(48)), room="RM-GARAGE",
                      location=Location(attachment=WallAttachment(
                          wall_ref="W-G-W", face="left", distance_from_start=inch(142),
                          normal_gap=inch(0), rotation_offset=deg(-180)))),
+    # Just off the bench's east end, in reach from the floor (backup EV charging, tools).
     ElectricalDevice(uid="CEE008AAAA", tag="ED-G-RC-240", kind=DeviceKind.RECEPTACLE_240,
                      type_ref="ED-T-LEV-620", circuit="CKT-GAR-240",
                      mount=Mount(kind=MountKind.WALL, elevation=inch(48)), room="RM-GARAGE",
                      location=Location(attachment=WallAttachment(
-                         wall_ref="W-G-W", face="left", distance_from_start=inch(170),
-                         normal_gap=inch(0), rotation_offset=deg(-180)))),
+                         wall_ref="W-G-S", face="left", distance_from_start=inch(262),
+                         normal_gap=inch(0), rotation_offset=deg(180)))),
     ElectricalDevice(uid="CEE009AAAA", tag="ED-G-EV-1450", kind=DeviceKind.JUNCTION_BOX,
                      type_ref="ED-T-EVSE-JB", circuit="CKT-EV-1450",
                      mount=Mount(kind=MountKind.WALL, elevation=inch(48)), room="RM-GARAGE",
@@ -1061,7 +1061,7 @@ GARAGE_DEVICES = [
                      location=Location(attachment=WallAttachment(
                          wall_ref="W-G-S", face="left", distance_from_start=inch(108),
                          normal_gap=inch(0.75), rotation_offset=deg(180)))),
-    # East bay, mid-bay of the stud bay at x 25'-0".
+    # East bay, over the bench, on the stud at x 26'-0".
     ElectricalDevice(uid="D8QHKRB3HB", tag="ED-G-RC-E", kind=DeviceKind.RECEPTACLE,
                      type_ref="ED-T-LEV-DUPLEX-20", circuit="CKT-RC-GARAGE",
                      mount=Mount(kind=MountKind.WALL, elevation=inch(48)), room="RM-GARAGE",
@@ -1073,23 +1073,24 @@ GARAGE_DEVICES = [
                      type_ref="ED-T-LEV-DUPLEX-20", circuit="CKT-GAR-HEAT", room="RM-GARAGE",
                      mount=Mount(kind=MountKind.WALL, elevation=inch(90)),
                      location=Location(attachment=WallAttachment(
-                         wall_ref="W-G-W", face="left", distance_from_start=inch(132),
-                         normal_gap=inch(0), rotation_offset=deg(-180)))),
+                         wall_ref="W-G-S", face="left", distance_from_start=inch(194),
+                         normal_gap=inch(0), rotation_offset=deg(180)))),
 ]
 
 GARAGE_EQUIPMENT = [
-    # West wall, centred over the bench. The radiant bar aims 45deg down into the work
-    # area. Installed envelope starts 96in AFF and tops at 104in; ceiling is 122in AFF.
-    # BK-G-W-HEATER fills one stud bay behind the DR-238 brackets (100in AFF).
+    # South wall, centred over the bench at x 25'-0". The radiant bar aims 45deg down into the work
+    # area. The floor is at its high end here, so the ceiling is only 118 1/2in AFF: 94 5/8in is
+    # the one height that keeps both manual minimums (94.5in floor, 15.8in ceiling).
+    # BK-G-S-HEATER fills one stud bay behind the DR-238 brackets (98 5/8in AFF).
     # Cord-and-plug on dedicated GFCI CKT-GAR-HEAT; retain its factory cord and plug.
     # FX-G-HYDRANT left this corner for the SW stair foot on 2026-09-16.
     Equipment(uid="CEE023AAAA", tag="EQ-G-HEATER", kind=EquipmentKind.SPACE_HEATER,
               footprint=(inch(34.6), inch(14)),
               room="RM-GARAGE", type_ref="EQ-T-GARAGE-HEATER", circuit="CKT-GAR-HEAT",
-              mount=Mount(kind=MountKind.WALL, elevation=ft(8)),
+              mount=Mount(kind=MountKind.WALL, elevation=inch(94.625)),
               location=Location(attachment=WallAttachment(
-                  wall_ref="W-G-W", face="left", distance_from_start=inch(156),
-                  normal_gap=inch(0), rotation_offset=deg(-180)))),
+                  wall_ref="W-G-S", face="left", distance_from_start=inch(228),
+                  normal_gap=inch(0), rotation_offset=deg(180)))),
 ]
 
 # --- Attic: PV junction box beside the radon riser -----------------------------------
