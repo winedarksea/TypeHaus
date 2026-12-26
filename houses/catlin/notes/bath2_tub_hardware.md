@@ -47,6 +47,10 @@ Supplies (2026-10-31): `PR-B-FILLER-CW`/`-HW`, 1/2" PEX off the cold and hot tru
 foot, rise inside the trim's footprint between `W-M-TUBDK-S` and the shell to the 4794's two
 inlets (hot on the bather's left, `FX-MOEN-ALIGN-ROMAN`'s ports; their depth is an allowance,
 the 4794 sheet gives none). Both name the tub, whose fixture-unit row is the filler's demand.
+Each riser carries a quarter-turn stop 10 in. above the framing datum
+(`PA-M-BATH2-FILLER-STOP-CW`/`-HW`), so a cartridge change does not shut off the house. Through the closet
+panel the hot one is 15 in. from the wall face and the cold one 27 in., about the reach to the
+4794's cold inlet. Turn their levers toward the panel, and try both by hand before the walls close.
 
 ## Supports and service handoff
 

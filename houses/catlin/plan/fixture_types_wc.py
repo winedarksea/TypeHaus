@@ -215,7 +215,7 @@ TOTO_DRAKE = FixtureType(
 # SHOWERING
 # ---------------------------------------------------------------------------
 #
-# ** ONE ROUGH-IN PART IN ALL FIVE WET WALLS. ** Delta's MultiChoice R10000-UNBX accepts a
+# ** ONE ROUGH-IN PART IN ALL FIVE WET WALLS. ** Delta's MultiChoice R10000-UNWS accepts a
 # single, dual, or dual THERMOSTATIC cartridge — the cartridge lives in the trim — so the
 # pressure-balance-versus-thermostatic choice stays reversible from outside the tile in 2041.
 # Moen makes you commit at rough-in across three different bodies; Kohler's Rite-Temp is
@@ -281,7 +281,7 @@ SHOWER_36_THERMO_COMBO = SHOWER.model_copy(update={
                                "verify delivered base before cutting"),
               *BATH2_SHOWER_ASSEMBLY.inlet_ports()),
     "source": 'RM-M-BATH2, owner selection 2026-10-12, replacing FX-SHOWER-36-DIVERTED. '
-              'Delta MultiChoice R10000-UNBX rough (ASSE 1016) under a Trinsic T17T059 17T '
+              'Delta MultiChoice R10000-UNWS rough (ASSE 1016) under a Trinsic T17T059 17T '
               'thermostatic trim (PROD-DELTA-T17T): separate temperature and volume, no '
               'diverter. Head: Moen Attract Magnetix 26008 rainshower combo, 1.75 gpm, ONE '
               'outlet. Base: a Swanstone SS-3636 36x36 centre-drain solid-surface base '
@@ -334,7 +334,7 @@ SHOWER_36_COMBO = SHOWER.model_copy(update={
     "ports": (floor_drain_port(0, 0, 2, note="Curbed liner pan, no base SKU; centre drain"),
               *BASEMENT_SHOWER.inlet_ports()),
     "source": 'RM-B-BATH (the sauna rinse until 2026-11-25), owner selection 2026-09-06. Delta MultiChoice '
-              'R10000-UNBX rough (ASSE 1016), single-function trim, and a Moen Engage '
+              'R10000-UNWS rough (ASSE 1016), single-function trim, and a Moen Engage '
               'Magnetix 26010SRN two-in-one head — ONE outlet, so no diverter and no second '
               'riser. ** RM-A-STUBATH IS THE HIGHEST-CONSEQUENCE ROUGH-IN IN THE HOUSE: ** '
               'every supply line and this valve must stay inside the thermal envelope on an '
@@ -398,7 +398,7 @@ SHOWER_36_NEO_COMBO = SHOWER_36_COMBO.model_copy(update={
             _NEO_SIZE[0].meters, _NEO_SIZE[1].meters,
             _NEO_SIZE[0].meters * NEO_ANGLE_CUT_FRACTION))),
     "source": 'RM-A-STUBATH, owner selection 2026-09-09, replacing the 36" square pan. Same '
-              'Delta MultiChoice R10000-UNBX rough (ASSE 1016), same single-function trim, '
+              'Delta MultiChoice R10000-UNWS rough (ASSE 1016), same single-function trim, '
               'same Moen Engage Magnetix 26010SRN two-in-one head; what changes is the base '
               'and the enclosure. BASE AND WALLS (owner 2026-11-05): DreamLine DL-6040C-01, '
               'a SlimLine 36" x 36" neo-angle acrylic base with QWALL-2 two-piece white '
@@ -469,7 +469,7 @@ TUBSHOWER_60_DIVERTED = TUB_SHOWER.model_copy(update={
               '1214192-4-A p.1-2: 60 x 30 1/8 x 73 in. finished, 60 1/4 x 31 1/4 x 74 1/4 in. '
               'rough-in including the flange, 16 in. to the threshold, 4-piece modular. '
               'Delta MultiChoice '
-              'R10000-UNBX rough (ASSE 1016) under a Delta T14459-SS COMPLETE trim — valve '
+              'R10000-UNWS rough (ASSE 1016) under a Delta T14459-SS COMPLETE trim — valve '
               'trim, H2Okinetic showerhead and tub spout in one box, which removes the '
               'spout-matching problem — plus a diverter rough and a second riser for the '
               'handshower. HEAD: the boxed head is swapped for a Delta 52535-SS 5-setting '
