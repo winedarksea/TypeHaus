@@ -429,7 +429,8 @@ def test_catlin_conduit_trunks(catlin_model):
     # 2026-11-13: + CD-M-RSD-INIT, the rapid-shutdown initiator's stub into the stud bay.
     authored = [run for run in catlin_model.conduits if run.derived is None]
     # 2026-12-26: + CD-B-SPA-IN, the hot tub feed's EMT leg; CD-B-SPA is the PVC cast in the court.
-    assert len(authored) == 31  # the RSD initiator stub (the laundry's Class 2 feed went 2026-11-21)
+    # 2026-12-26: + CD-M-DATA-PORCH-SPARE, the porch door's spare Cat 6A.
+    assert len(authored) == 32  # the RSD initiator stub (the laundry's Class 2 feed went 2026-11-21)
     # Not all from the panel: the three microgrid runs start at the PV junction box and at
     # the inverter, and every data run starts at the patch enclosure — except the two camera
     # extensions, which continue from the AP whose raceway carries their Cat 6A.

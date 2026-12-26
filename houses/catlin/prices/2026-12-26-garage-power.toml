@@ -1,4 +1,5 @@
-# The hot tub's cast-in conduit, 1 in. Schedule 40 PVC. Format: docs/prices-toml-format.md.
+# The hot tub's cast-in conduit (1 in. Schedule 40 PVC) and the porch door's spare data box.
+# Format: docs/prices-toml-format.md.
 [sheet]
 kind = "guess"
 date = 2026-12-26
@@ -14,3 +15,6 @@ place = "US"
 
 [allowances]
 "electrical-hot-tub-conduit-movement-fitting" = { material = { low = 35.24, high = 200 }, labour = { low = 20, high = 60 }, note = "One 1 in. expansion-deflection fitting where the conduit crosses the foam gap between house and court. Low is SupplyHouse's Carlon E945F, which takes lengthwise movement only; high is a fitting that also bends." }
+
+[placeables]
+"ED-T-DATA-BOX-WP" = { material = { low = 10, high = 25 }, labour = { low = 15, high = 40 }, note = "Weatherproof single-gang box with a gasketed blank cover, set at the porch door. The cable pull is in the data drops row." }

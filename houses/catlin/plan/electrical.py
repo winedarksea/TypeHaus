@@ -1455,7 +1455,7 @@ DATA_TRUNKS = [
     # The spine riser: workshop to the attic floor, 6" east of the
     # radon/vent bundle. Every upstairs pull goes through this one pipe.
     ConduitRun(uid="CDT008AAAA", tag="CD-B-DATA-CHASE", cables=(RacewayCable(count=3, outside_diameter=inch(0.287), cable_type="CMR", role="indoor Cat 6A: kitchen AP, doorbell, studio AP", source="trueCABLE Cat6A Riser U/UTP 23AWG CMR spec sheet rev 3: OD 7.30 mm"),
-                       RacewayCable(count=3, outside_diameter=inch(0.26), cable_type="CMP", wet_location=True, role="outdoor Cat 6A: porch AP, backyard camera, canopy camera", source="Prysmian GenSPEED 10 UTP Indoor/Outdoor Plenum Cat 6A 7141007, REV 09/25: OD 0.260 in, CMP, Wet Location rated per UL 83, SUN RES")),
+                       RacewayCable(count=4, outside_diameter=inch(0.26), cable_type="CMP", wet_location=True, role="outdoor Cat 6A: porch AP, backyard camera, canopy camera, spare to the porch door", source="Prysmian GenSPEED 10 UTP Indoor/Outdoor Plenum Cat 6A 7141007, REV 09/25: OD 0.260 in, CMP, Wet Location rated per UL 83, SUN RES")),
                trade_size=inch(1.25),
                service=Service.DATA,
                # Out of the patch's north side at 85" AFF, north on the wall strip over
@@ -1566,7 +1566,7 @@ MAIN_DATA_TRUNKS = [
     # the trunk's own error, and invisible for the same reason. The fourth point at y=-2"
     # holds the elevation through the rim and turns down OUTSIDE the deck, which is also how
     # it gets built.
-    ConduitRun(uid="CDT011AAAA", tag="CD-M-DATA-PORCH", cables=(RacewayCable(count=2, outside_diameter=inch(0.26), cable_type="CMP", wet_location=True, role="outdoor Cat 6A: porch AP, backyard camera", source="Prysmian GenSPEED 10 UTP Indoor/Outdoor Plenum Cat 6A 7141007, REV 09/25: OD 0.260 in, CMP, Wet Location rated per UL 83, SUN RES"),),
+    ConduitRun(uid="CDT011AAAA", tag="CD-M-DATA-PORCH", cables=(RacewayCable(count=3, outside_diameter=inch(0.26), cable_type="CMP", wet_location=True, role="outdoor Cat 6A: porch AP, backyard camera, spare to the porch door", source="Prysmian GenSPEED 10 UTP Indoor/Outdoor Plenum Cat 6A 7141007, REV 09/25: OD 0.260 in, CMP, Wet Location rated per UL 83, SUN RES"),),
                trade_size=inch(0.75),
                service=Service.DATA,
                # Out of the chase along its south trimmer and south in the 1'-4 1/2" truss
@@ -1598,6 +1598,16 @@ MAIN_DATA_TRUNKS = [
                # it if the head is re-laid again.
                pull_points=(5, 8),
                from_ref="ED-B-NET-PATCH", to_ref="ED-M-PORCH-AP"),
+    # The spare Cat 6A for a doorbell on the street side, wherever the lot puts the street: it
+    # rides CD-M-DATA-PORCH to its pull box at 8 (8'-4", 1'-0"), then east in the same truss
+    # bay and down W-M-S1's last bay to ED-M-PORCH-DATA beside D-M-PORCH.
+    ConduitRun(uid="8VR7PGZWGT", tag="CD-M-DATA-PORCH-SPARE", cables=(RacewayCable(count=1, outside_diameter=inch(0.26), cable_type="CMP", wet_location=True, role="outdoor Cat 6A: spare to the porch door", source="Prysmian GenSPEED 10 UTP Indoor/Outdoor Plenum Cat 6A 7141007, REV 09/25: OD 0.260 in, CMP, Wet Location rated per UL 83, SUN RES"),),
+               trade_size=inch(0.75), service=Service.DATA,
+               path=(pt(inch(100), ft(1)), pt(inch(100), inch(10)), pt(inch(212), inch(10)),
+                     pt(inch(212), inch(3.25)), pt(inch(212), inch(3.25))),
+               start_elevation=inch(118), end_elevation=inch(49),
+               elevations=(inch(118), inch(118), inch(118), inch(118), inch(49)),
+               from_ref="ED-B-NET-PATCH", to_ref="ED-M-PORCH-DATA"),
 ]
 
 ATTIC_DATA_TRUNKS = [
@@ -1637,6 +1647,14 @@ MAIN_DATA_DEVICES = [
                      position=pt(ft(17), ft(-4.833)), type_ref="ED-T-AP-OUTDOOR",
                      # Mount elevation is the body base; its back meets the 8'-6" soffit.
                      mount=PORCH_ACCESS_POINT_MOUNT),
+    # Latch side of D-M-PORCH at doorbell height, between the batten at x 17'-6" and the door
+    # trim. A blank cover until the lot decides which door faces the street.
+    ElectricalDevice(uid="HMMYGRSS1H", tag="ED-M-PORCH-DATA", kind=DeviceKind.DATA_OUTLET,
+                     type_ref="ED-T-DATA-BOX-WP",
+                     mount=Mount(kind=MountKind.WALL, elevation=inch(47)),
+                     location=Location(attachment=WallAttachment(
+                         wall_ref="W-M-S1", face="right", distance_from_start=inch(214.5),
+                         normal_gap=inch(0), rotation_offset=deg(0)))),
 ]
 
 # --- The three hardwired drops (owner) ----------------------------------------------------
@@ -1648,7 +1666,7 @@ MAIN_DATA_DEVICES = [
 # runs off it.
 #
 # ** WHY NOT THE SPA CONDUIT. ** The brief said the workshop drop could "likely share the spa
-# conduit", and the route is right — CD-B-SPA runs 1" EMT south down x=2'-0" at -4'-0", a
+# conduit", and the route is right — CD-B-SPA-IN runs 1" EMT south down x=1'-5", a
 # foot clear of the workshop's west wall. The PIPE is not shareable: NEC 800.133(A)(1)(c) and
 # 725.136 forbid communications and Class 2 circuits sharing a raceway with power conductors,
 # and the model already encodes it — ``ConduitRun.service`` is one value, never a set. So
