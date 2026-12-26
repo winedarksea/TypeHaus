@@ -17,6 +17,8 @@ from types import SimpleNamespace
 import pytest
 from _box_plan import box_plan
 
+from typehaus.checks.structural.checks import corner_style_matches_preference
+from typehaus.findings import Result
 from typehaus.model import (
     Assembly, Building, Library, Material, Node, PlanModel, Project, Site, Storey, Wall,
     degF, ft, pt,
@@ -112,6 +114,36 @@ def test_a_rakes_toe_too_low_for_a_stud_gets_no_corner_stud():
     members = frame_wall(_plan_double(), rw, openings=[], corner_start=True)
     assert not [m for m in members if m.category == "corner"]
     assert all(m.length_m > 0 for m in members)
+
+
+@pytest.mark.parametrize(("toe_in", "style", "built"), [
+    # The rake rises 0.61 in/in: at the stud, 2 1/4" in, its plates' underside is 1.36" + the
+    # toe - 3", against a sole 1 1/2" high. The second of a 4-stud pair stands 1 1/2" further in.
+    (3.0, "3-stud", 0), (3.3, "3-stud", 1), (2.5, "4-stud", 1), (2.0, "4-stud", 0)])
+def test_the_corner_check_expects_the_studs_a_rakes_toe_has_room_for(toe_in, style, built):
+    """The check once read the plates' TOP against the sole, and called a bare toe a FAIL."""
+    plan = _plan_double(style)
+    plan.by_tag = lambda tag: SimpleNamespace(tag=tag)
+    bare = replace(_mitred_wall(4.0, inch(5.5).meters, at_start=True),
+                   top_z0_m=inch(toe_in).meters, top_z1_m=2.5)
+    members = frame_wall(plan, bare, openings=[], corner_start=True)
+    corner = [m for m in members if m.category == "corner"]
+    assert len(corner) == built
+
+    def said(members):
+        rw = replace(bare, members=tuple(members))
+        ends = [SimpleNamespace(wall_tag=t, endpoint="start") for t in ("W-TEST", "W-X")]
+        model = SimpleNamespace(
+            walls=[rw], wall=lambda tag: rw if tag == rw.tag else None,
+            junctions=[SimpleNamespace(kind="l", framing_owner="W-TEST", incidents=ends)])
+        return corner_style_matches_preference(SimpleNamespace(
+            plan=plan, model=model,
+            preferences=SimpleNamespace(framing=SimpleNamespace(corner=style))))
+
+    assert Result.FAIL not in [f.result for f in said(members)]
+    if built:  # one that has room and was not built is still a FAIL
+        [short] = said(m for m in members if m is not corner[0])
+        assert short.result is Result.FAIL and f"{built} expected" in short.message
 
 
 # -------------------------------------------------------- sole-plate break unit tests
