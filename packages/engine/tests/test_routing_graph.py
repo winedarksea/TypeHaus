@@ -266,3 +266,13 @@ def test_a_recessed_can_housing_is_a_hard_prism_over_its_body(catlin_model_ro):
 def test_a_house_raises_the_lattice_caps_in_mep_routing() -> None:
     cost = cost_from_preferences({"max_lattice_nodes": 800_000})
     assert (cost.max_lattice_nodes, cost.max_candidate_lines) == (800_000, 450)
+
+
+def test_a_riser_between_nearly_equal_lines_keeps_its_corners() -> None:
+    """The lattice joins two levels to 1e-6 m. Read as a step in x, such a riser lost its foot
+    and CD-B-KITCHEN was printed slanting 9 ft across a room."""
+    from typehaus.routing.search import Route
+
+    points = [(0.0, 0.0, 0.0), (1.0, 0.0, 0.0), (1.0 + 4e-7, 0.0, 2.0), (3.0, 0.0, 2.0)]
+    route = Route(nodes=[0, 1, 2, 3], points=points, cost=0.0)
+    assert route.polyline() == points
