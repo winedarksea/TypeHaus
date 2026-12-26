@@ -62,6 +62,10 @@ from `stud-002` at y 304: UNKNOWN until `P-B-CN-TRIM`, a stud added at y 310 on 
 Until 2026-12-25 the plate was drawn 1 9/16" below the pack, so the check did not see it.
 `center_beams.md` §6 has the load.
 
+**`FO-M-ERV-OA`'s south pack** (y 398 to 401 1/2, centre 399 3/4") lands on `W-B-STR`'s plate 7 3/4"
+from its nearest stud. The same 1 9/16" gap hid it; `P-B-STR-TRIM`, a stud at y 399 3/4, stands
+under it (gap 0).
+
 ## 4. The three header jack packs that landed off a stud (derived studs since 2026-11-28)
 
 | load | on | support | gap |

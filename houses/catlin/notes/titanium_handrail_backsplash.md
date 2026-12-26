@@ -87,7 +87,7 @@ and no load rating is chased (owner rule, `product-selection-preferences`).
   backing block is needed. Re-pinned 1 1/2" north on 2026-10-21, to the corner studs as the
   wall now stands; it was at 26'-5 3/4" before.
 - **W rail foot return** (y = 31'-1 5/8", ~6" below the main floor) lands in the floor
-  band, behind the stair plywood. W-B-STR's studs stop 13 7/16" below the floor, and
+  band, behind the stair plywood. W-B-STR's plates stop at the joists' underside, 11 7/8" below the floor, and
   FS-M-MECH's joist end is 2 5/8" behind the face. **Field item:** block solid between the
   joist end and the plywood there before the plywood goes on. A `WallBacking` cannot sit
   above its wall's framing.

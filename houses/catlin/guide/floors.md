@@ -16,8 +16,9 @@ House facts that must stay true. Reasons and rejected options: `DESIGN-LOG.md`, 
 - **The x=18' line is framed end to end** (`W-B-CS2`/`-CN2`/`-CN`, 2x6 bearing on strip footings), top
   plates **DF-L No. 2** on all five segments (SPF has no margin). **Its plates land on the joists and trusses at -11 7/8"**
   (`top=97 9/16"`, 93 1/16" studs), not on the 8'-0" seat the pours and partitions are authored to.
+  The stair line at x=10' (`W-B-STR`/`STR3`/`STR3B`) is framed to the same height.
   Studs added under a point load are `Post`s with `supported_by` = `within_wall` = the wall
-  (`P-B-CN-C3`, `P-B-CN-TRIM`; `notes/center_beams.md` §6). `FO-M-STAIR`'s east edge, `ST-B2M`'s east
+  (`P-B-CN-C3`, `P-B-CN-TRIM`, `P-B-STR-TRIM`; `notes/center_beams.md` §6). `FO-M-STAIR`'s east edge, `ST-B2M`'s east
   lane and `RL-M-HANDRAIL-E` are struck off `W-B-CN`'s face (x=17'-8¾").
 - Floor finish: the whole main floor is Cotton Oak LVP (7 mm floating) on the subfloor, cabinets on the
   subfloor (`Material.floating` cuts base boxes out of the plank). `coated-concrete`,

@@ -674,8 +674,8 @@ WALLS = [
     # off the 2x6 walls, 3 5/8" a side off the 2x4 and steel ones.
     #
     # Tops are 8'-0" — **the bearing seat**: the concrete tops there, the mudsill sits there, and
-    # a framed partition is authored to it (the x=18' BEARING line above goes 1 9/16" higher, to
-    # the joists it carries), so the gypsum runs continuously over a partition. A
+    # a framed partition is authored to it (the x=18' and x=10' BEARING lines go 1 9/16" higher,
+    # to the joists they carry), so the gypsum runs continuously over a partition. A
     # stud wall that reaches the floor datum instead stands *inside* the joists, which is
     # what `structural.member_interference` reported on W-B-STR2 the moment it was framed.
     # Where a wall above stacks on one of these, `resolve/platform.py` grows the wall solid
@@ -739,7 +739,7 @@ WALLS = [
     # a 5/8" Type X leaf on the closet face. W-B-N3 (the closet's north side) is still
     # concrete and still passes on mass.
     Wall(uid="CBW116AAAA", tag="W-B-STR", start_node="N-B-N2",
-         end_node="N-B-ESS-SE", assembly="STAIRWALL_INT_2X6_BRG_TYPEX", top=ft(8),
+         end_node="N-B-ESS-SE", assembly="STAIRWALL_INT_2X6_BRG_TYPEX", top=inch(97.5625),
          alignment=face("stud-ext", offset=inch(-2.625)),
          layer_materials=(LayerMaterial(layer="ply-stair", material="gwb-ar"),),
          interior_room="RM-B-ESS",
@@ -756,7 +756,7 @@ WALLS = [
     # The closet stopped being its own `Room` later the same day (ROOMS) and the check went
     # quiet with the label; the wall does NOT go back to plywood — see ROOMS for why.
     Wall(uid="1H4KR79N9M", tag="W-B-STR3", start_node="N-B-ESS-SE",
-         end_node="N-B-BA-NW", assembly="STAIRWALL_INT_2X6_BRG_UNDERSTAIR", top=ft(8),
+         end_node="N-B-BA-NW", assembly="STAIRWALL_INT_2X6_BRG_UNDERSTAIR", top=inch(97.5625),
          alignment=face("stud-ext", offset=inch(-2.625)),
          interior_room="RM-B-WORKSHOP",
          structural_role=StructuralRole.BEARING),
@@ -765,7 +765,7 @@ WALLS = [
     # bathroom's north partition and N-B-BA-W. The plywood face lands on the bathroom over
     # this stretch, which is what W-B-STR2's note below already says about its own run.
     Wall(uid="VZPMT59XVQ", tag="W-B-STR3B", start_node="N-B-BA-NW",
-         end_node="N-B-BA-W", assembly="INT_2X6_BRG_EXPOSED_PLY", top=ft(8),
+         end_node="N-B-BA-W", assembly="INT_2X6_BRG_EXPOSED_PLY", top=inch(97.5625),
          alignment=face("stud-ext", offset=inch(-2.625)),
          layer_materials=(LayerMaterial(layer="ply-stair", material="gwb-mr"),),
          interior_room="RM-B-WORKSHOP",
@@ -1279,6 +1279,10 @@ POSTS = [
     # the nearest stud; R602.3.3 allows 5". notes/center_beams.md §6.
     Post(uid="A46HT45JZS", tag="P-B-CN-TRIM", position=pt(inch(216), inch(310)), size="5.5x1.5",
          height=inch(93.0625), assembly="POST_CONCEALED_SPF", supported_by="W-B-CN", within_wall="W-B-CN"),
+    # Under FO-M-ERV-OA's south trimmer pack (y 398..401 1/2), 7 3/4" off the
+    # nearest stud. notes/point_load_on_plate.md §3.
+    Post(uid="SWM087E95C", tag="P-B-STR-TRIM", position=pt(inch(119.875), inch(399.75)), size="5.5x1.5",
+         height=inch(93.0625), assembly="POST_CONCEALED_SPF", supported_by="W-B-STR", within_wall="W-B-STR"),
 ]
 
 FLOOR_OPENINGS = [

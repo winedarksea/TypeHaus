@@ -1,6 +1,7 @@
 ## Basement centre walls taller, one tomato fewer, two court notes printed (2026-12-25, owner)
 
 - **Walls at x = 18 ft.** `W-B-CS`, `CS2`, `CS3`, `CN` and `CN2` stopped 1 9/16" under the joists and trusses they carry. Their studs are 93 1/16" now, plates tight to the framing at -11 7/8", like `W-B-S2-FR`/`S3-FR`. The added studs under the hall beam stand on the uncut sole plate, and with the gap closed the stair opening's trimmer pack was seen to land between studs: one stud (`P-B-CN-TRIM`) went in under it (`notes/center_beams.md` §6, `notes/point_load_on_plate.md`).
+- **Stair walls at x = 10 ft**, the same day: `W-B-STR`, `STR3` and `STR3B` had the same gap and got the same height (owner). One stud, `P-B-STR-TRIM`, went in under the ERV opening's south trimmer pack.
 - **The tomato at the escape ladder is out.** `PB-TER-E` keeps 24" south of the ladder unplanted, where a climber steps off; four plants there, not five (`notes/court_escape_ladder.md`).
 - **Two notes print**, both shortened: the joint covers on the basement plan, the porch ledger anchors on the main floor plan. No other court note does (`guide/court.md`).
 
