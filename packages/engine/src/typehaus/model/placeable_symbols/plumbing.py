@@ -272,7 +272,7 @@ def _edge_band(p0: Point, p1: Point, inward: Point, thickness: float) -> tuple[P
 
 
 def shower(*, corner_cut_fraction: float | None = None, enclosure=None,
-           drain: Point = (0.0, 0.0)) -> Builder:
+           drain: Point = (0.0, 0.0), glass_end: int = -1) -> Builder:
     """A shower enclosure: the square-with-diagonals convention, plus a pan, curb and glass.
 
     ``corner_cut_fraction`` turns it neo-angle: the room-facing corner comes off at 45 deg,
@@ -282,7 +282,7 @@ def shower(*, corner_cut_fraction: float | None = None, enclosure=None,
 
     ``enclosure`` (a ``ShowerEnclosure``) puts glass and curb on its entry and fixed-glass
     edges, the walls on the rest, and draws a hinged/pivot door's swing. Without one the
-    glass stands on the -x/-y legs and +x/+y are walls. ``drain`` is the drain's station as
+    glass stands on the -y leg and the ``glass_end`` x leg; the others are walls. ``drain`` is the drain's station as
     fractions of width and depth from centre; the pan's diagonals run to it.
     """
 
@@ -310,6 +310,8 @@ def shower(*, corner_cut_fraction: float | None = None, enclosure=None,
         if cut:
             open_edges.append((ring[2], ring[3], (SQRT_HALF, SQRT_HALF)))
         open_edges.append((ring[3], ring[4], (0.0, 1.0)))
+        if glass_end > 0:  # square pans only: the valve is on the -x wall
+            open_edges[0] = (ring[4], ring[0], (-1.0, 0.0))
         if enclosure is not None:
             open_edges, door = [], None
             for name in (enclosure.entry_edge, *enclosure.fixed_glass_edges):
@@ -338,7 +340,7 @@ GENERIC_SHOWERS: dict[str, dict] = {
     "shower": {},
     "shower-neo-angle": {"corner_cut_fraction": NEO_ANGLE_CUT_FRACTION},
     # The 60 x 32 alcove pan's left-end drain (its type's port).
-    "shower-left-drain": {"drain": (-18.75 / 60, 0.75 / 32)},
+    "shower-left-drain": {"drain": (-18.75 / 60, 0.75 / 32), "glass_end": 1},
 }
 
 

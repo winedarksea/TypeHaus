@@ -173,6 +173,7 @@ def _duct_section(work: ResolvedModel, want: Want, face: Any) -> tuple[Endpoints
 def supply_ends(work: ResolvedModel, want: Want, log: MissLog) -> Tries:
     """From the fixture's water point to anywhere along the drawn runs of its system."""
     from typehaus.resolve.fixture_units import fixture_units
+    from typehaus.routing.drive.route_fixture_inlet import with_inlet_lead
     from typehaus.routing.trades import pipe as pipe_trade
     from typehaus.takeoff.plumbing_calc import branch_load, required_supply_size_in
 
@@ -199,6 +200,7 @@ def supply_ends(work: ResolvedModel, want: Want, log: MissLog) -> Tries:
         bend_radius_m=pipe_trade.bend_radius_m(size, want.system, trunk.material),
         serves=(want.element,), touch=want.seeds, root_paths=paths, tie_is_the_goal=True,
         echo=echo)
+    ends = with_inlet_lead(work, ends)  # a shower inlet is entered along its axis
     yield "", ends
     level = min((p[2] for line in paths for p in line), key=lambda z: abs(z - want.point[2]))
     if abs(level - want.point[2]) > 1e-6:
@@ -209,6 +211,12 @@ def _plumb_first(want: Want, ends: Endpoints, z_m: float) -> Endpoints:
     """``ends`` leaving its point plumb to ``z_m``, out of the floor it stands on."""
     from typehaus.routing.drive.route_ports import PortLead
 
-    tip = (*want.point[:2], z_m)
-    return replace(ends, origin=tip, origin_lead=PortLead(
-        want.tag, want.point, tip, "+z" if z_m > want.point[2] else "-z"))
+    turn = "+z" if z_m > want.point[2] else "-z"
+    inlet = ends.origin_lead
+    if inlet is None:
+        tip = (*want.point[:2], z_m)
+        lead = PortLead(want.tag, want.point, tip, turn)
+    else:  # out of the inlet along its axis first, then plumb
+        tip = (*inlet.tip[:2], z_m)
+        lead = PortLead(inlet.label, inlet.port, tip, inlet.direction, inlet.tip, turn)
+    return replace(ends, origin=tip, origin_lead=lead)

@@ -51,8 +51,14 @@ def shower_assembly_alignment(ctx):
                         for i, j in ((0, 1), (-1, -2))]
             aligned = next((tag for tag, end, neighbor in arrivals
                             if endpoint_meets_hub(end, neighbor, hub, direction, tolerance)), None)
-            result = passed if aligned else failed
-            alignment = "aligned by " + aligned if aligned else "endpoint/axis mismatch"
+            if aligned:
+                result, alignment = passed, "aligned by " + aligned
+            elif not arrivals:
+                result, alignment = unknown, "no supply run drawn to it"
+            elif spec.valve_product_ref is None:  # a nominal station: nothing to miss yet
+                result, alignment = unknown, "endpoint/axis mismatch, no valve chosen"
+            else:
+                result, alignment = failed, "endpoint/axis mismatch"
             findings.append(result(CHECK_ID,
                 f"{fixture.tag} {port.tag}: {alignment}; "
                 f"manufacturer station remains {port.certainty.value}", (fixture.tag, port.tag)))

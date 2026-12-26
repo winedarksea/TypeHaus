@@ -138,6 +138,8 @@ def _rough_in(model, obj, kind, floor: float, drained: Drain | None) -> str:
         parts = [f"Valve {_in(base + shower.valve_face[2].meters)}"]
         if shower.head_mount_height is not None:
             parts.append(f"head {_in(base + shower.head_mount_height.meters)}")
+        if shower.valve_product_ref is None:  # no valve chosen: the heights are a setout
+            parts = [f"{part} (nominal)" for part in parts]
     else:
         parts = []
     drain, supplies = None, []
