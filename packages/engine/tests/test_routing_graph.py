@@ -136,6 +136,23 @@ def test_a_terminal_inside_an_obstacle_is_kept_and_reported() -> None:
     assert any(abs(n.x - 9.0) < 1e-9 and abs(n.y - 9.0) < 1e-9 for n in graph.nodes)
 
 
+def test_a_blocked_terminal_keeps_its_node_when_another_line_stands_for_its_own() -> None:
+    """CD-B-KITCHEN's end lay 0.046" from an obstacle's line, so its node was dropped and the
+    search began 10" away, through a wall."""
+    from shapely.geometry import box
+
+    from typehaus.routing.drive.lattice_nodes import nearest_node
+
+    end = (1.0, 1.0, 0.0)
+    around = HardPrism(tag="AROUND", kind="run", footprint=box(0.5, 0.5, 1.5, 1.5),
+                       z0_m=-1.0, z1_m=1.0)
+    beside = HardPrism(tag="BESIDE", kind="run", footprint=box(0.0, 0.999, 0.1, 3.0),
+                       z0_m=-1.0, z1_m=1.0)  # its lower lane is 1.1 mm under the end
+    graph = build_graph(_space(hard=[around, beside]), [end, (3.0, 3.0, 0.0)], [0.0])
+    at = graph.nodes[nearest_node(graph, end)]
+    assert (at.x, at.y) == pytest.approx(end[:2], abs=0.0016)
+
+
 def test_a_terminal_is_reported_only_at_its_own_level() -> None:
     """The whole column is pardoned, but a terminal stands in what is at ITS z, not in what
     shares its plan point on another plane."""
@@ -249,3 +266,13 @@ def test_a_recessed_can_housing_is_a_hard_prism_over_its_body(catlin_model_ro):
 def test_a_house_raises_the_lattice_caps_in_mep_routing() -> None:
     cost = cost_from_preferences({"max_lattice_nodes": 800_000})
     assert (cost.max_lattice_nodes, cost.max_candidate_lines) == (800_000, 450)
+
+
+def test_a_riser_between_nearly_equal_lines_keeps_its_corners() -> None:
+    """The lattice joins two levels to 1e-6 m. Read as a step in x, such a riser lost its foot
+    and CD-B-KITCHEN was printed slanting 9 ft across a room."""
+    from typehaus.routing.search import Route
+
+    points = [(0.0, 0.0, 0.0), (1.0, 0.0, 0.0), (1.0 + 4e-7, 0.0, 2.0), (3.0, 0.0, 2.0)]
+    route = Route(nodes=[0, 1, 2, 3], points=points, cost=0.0)
+    assert route.polyline() == points

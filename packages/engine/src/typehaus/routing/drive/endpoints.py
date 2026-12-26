@@ -79,6 +79,8 @@ class Endpoints:
     #: Where branches and side grilles (``joined_by``) meet a re-routed duct between its ends.
     pins: tuple[WayPoint, ...] = ()
     joined_by: tuple[str, ...] = ()
+    #: The runs that end on a re-routed pipe and where; None for a tee found some other way.
+    joins: tuple[tuple[str, tuple[float, float, float] | None], ...] = ()
     #: ``--avoid``, for the lattices built inside a search (a fixture's vent).
     avoid: frozenset[Any] = frozenset()
 

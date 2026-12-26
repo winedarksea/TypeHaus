@@ -35,8 +35,8 @@ def _duct(tag, path, z, **more):
     return _run(DuctRun, tag, path, z, system=DuctSystem.SUPPLY, diameter=inch(6), **more)
 
 
-def _pipe(tag, path, z, system, size=2):
-    return _run(PipeRun, tag, path, z, system=system, diameter=inch(size), material="pvc")
+def _pipe(tag, path, z, system, size=2, **more):
+    return _run(PipeRun, tag, path, z, system=system, diameter=inch(size), material="pvc", **more)
 
 
 def _feet(proposal):
@@ -52,6 +52,15 @@ def test_the_drawn_lane_is_offered_where_nothing_beats_it(build) -> None:
     drawn = build(_duct("DU-R", [(0, 0), (20, 0)], (-1, -1)))
     same = _one(_go(drawn, "DU-R"))
     assert any(n.startswith("the drawn route is already the best") for n in same.notes)
+
+
+def test_an_oblique_offset_is_not_called_the_drawn_lane(build) -> None:
+    square = build(_duct("DU-R", [(0, 0), (10, 0), (10, 0), (20, 0)], (-2, -2, -1.5, -1.5)))
+    made = _one(_go(square, "DU-R"))
+    points = made.points
+    slanted = any(sum(abs(p - q) > 0.02 for p, q in zip(a, b, strict=True)) > 1
+                  for a, b in zip(points, points[1:], strict=False))
+    assert slanted and not any("this is its lane" in n for n in made.notes), made.notes
 
 
 def test_a_vent_leaves_the_drain_it_stands_on_and_not_a_pipe_it_touches(build) -> None:
@@ -73,6 +82,39 @@ def test_a_trunk_still_passes_where_its_branch_joins(build) -> None:
     points = _feet(_one(_go(build(trunk, branch), "DU-T")))
     assert any(a[1] == b[1] == 6.0 and min(a[0], b[0]) <= 10 <= max(a[0], b[0])
                for a, b in zip(points, points[1:], strict=False)), points
+
+
+def test_a_pipe_still_passes_where_its_branch_joins_or_names_it(build) -> None:
+    main = _pipe("PR-MAIN", [(0, 0), (0, 6), (20, 6), (20, 0)], (-1, -1, -1, -1),
+                 PipeSystem.VENT)
+    stack = _pipe("PR-STACK", [(20, 0), (20, 0), (20, -9)], (-1, 3, 3), PipeSystem.VENT)
+    branch = _pipe("PR-BRANCH", [(10, 12), (10, 6)], (-1, -1), PipeSystem.VENT)
+    alone = _one(_go(build(main, stack), "PR-MAIN"))
+    assert not any(p[1] == 6.0 for p in _feet(alone)) and not alone.after
+    kept = _one(_go(build(main, stack, branch), "PR-MAIN"))
+    assert any(a[1] == b[1] == 6.0 and min(a[0], b[0]) <= 10 <= max(a[0], b[0])
+               for a, b in zip(_feet(kept), _feet(kept)[1:], strict=False)), _feet(kept)
+    assert not kept.after
+    # A gas line across the drawn lane at the join: laid without it, and said.
+    gas = _pipe("PR-GAS", [(9, 5), (9, 6), (11, 6)], (-1, -1, -1), PipeSystem.GAS, 4)
+    left = _one(_go(build(main, stack, branch, gas), "PR-MAIN"))
+    assert "PR-BRANCH tee on PR-MAIN" in " ".join(left.after)
+
+
+def test_a_drain_drops_below_the_vent_on_it_and_not_before(build) -> None:
+    arm = _pipe("PR-ARM", [(0, 0), (8, 0), (8, 0)], (-1, -1.2, -2.5), PipeSystem.DRAIN,
+                serves=("FX-1",))
+    main = _pipe("PR-MAIN", [(8, 0), (8, -20)], (-2.5, -3), PipeSystem.DRAIN, 3)
+    vent = _pipe("PR-VENT", [(4, 0), (4, 0)], (-1.1, 6), PipeSystem.VENT)
+
+    def height_at_vent(*runs):
+        points = _one(_go(build(arm, main, *runs), "PR-ARM")).points
+        a, b = next((a, b) for a, b in zip(points, points[1:], strict=False)
+                    if a[0] <= 4 * FT - 0.01 and b[0] >= 4 * FT - 0.01)
+        return (a[2] + (4 * FT - a[0]) / (b[0] - a[0]) * (b[2] - a[2])) / FT - 10
+
+    assert height_at_vent() < -1.0 - 2 / 12  # nothing asks for less
+    assert height_at_vent(vent) > -1.0 - 2 / 12
 
 
 def test_a_duct_with_no_lane_in_cover_is_refused_for_that(build, monkeypatch) -> None:

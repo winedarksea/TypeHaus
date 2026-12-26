@@ -128,18 +128,22 @@ What comes back, for you to paste, move or leave:
 - The edits your own elements need: each register's `duct_ref`, and `serves` on each water trunk (a
   drain's load is read from where its branches tie in, so a drain needs none).
 - By name, everything not laid: refused with the reason, or what is missing. A water point needs a
-  `ServicePort` on the fixture's type; a register needs `design_cfm`; a washer's standpipe and a
-  dishwasher's hose have no drain point; two separate supply ducts need `duct_ref` to choose between.
-- `--evaluate` grades the whole grown network with your runs as they stand. Stops, wrap, cleanouts on
-  your own lines and the machines' connections stay yours, and show as findings.
+  `ServicePort` on the fixture's type; a register needs `design_cfm`, and a `duct_ref` naming a drawn
+  duct of its air system (it is never guessed); a washer's standpipe and a dishwasher's hose have no
+  drain point.
+- A branch is offered only when it passes the checks on where it runs, what it cuts and what it
+  carries; one that fails is refused as "does not stand", with the fault. `--evaluate` grades the whole
+  network with your runs as they stand. Stops, wrap, cleanouts on your own lines and the machines'
+  connections stay yours, and show as findings.
 
 A grown duct never crosses the open air of a finished room. So for a register in an upper wall, draw
-its stack too: a `DuctRun` at one plan point in the cavity, two heights, the lower one level with the
-trunk, named in the register's `duct_ref`. `--grow` then joins the stack to the trunk. A register in a
-wall takes a duct the size of its own neck, whose air nothing has checked; elsewhere the duct is
-sized from its `design_cfm`.
+its stack too: a `DuctRun` at one plan point in the cavity, two heights, the lower one about level with
+the trunk, named in the register's `duct_ref`. `--grow <trunk> --grow <stack>` joins the two; name every
+run of the trunk. A register in a wall takes a duct the size of its own neck, whose air nothing has
+checked; elsewhere the duct is sized from its `design_cfm`.
 
-A drain arm that lays without a vent is still offered, and says so: draw that vent.
+A drain arm with no vent is still offered, and says so: draw that vent. A vent that reaches no
+`VentRun` is not offered.
 
 ## Steering a route by hand
 
@@ -172,6 +176,14 @@ One run re-routed alone is compared with the line it has. A campaign's runs are 
   it: the joint alone is cut out of that run's solid (`route_joined.py`). A run merely touched stays shut.
 - A duct keeps the way it meets each register and passes where branches and side grilles join it
   (`route_duct_ties.py`); `--via` steers it instead, and the notice names what no longer meets.
+- A pipe passes where branches end on it too (`route_pipe_ties.py`). A point it cannot pass is dropped
+  and the proposal's AFTER PASTING line names each branch no longer on it. A long trunk with many
+  branches is searched without them, which a notice says.
+- A fixture's drain with a vent on it drops below that vent, not before, where the drop is more than
+  the pipe's own diameter (`mep.trap_arm_length`'s limit).
+- What the run states goes with it, read off the model's fields (`route_metadata.py`). What it says of
+  places on its line (dampers, drain taps, adjustable elbows, walls) is found again on the new line, or
+  the AFTER PASTING line names it.
 - A duct stays out of a finished room's open air, as `mep.run_in_finished_volume` reads it: walls,
   floors, soffits, mechanical and `exposed_services` rooms are open (`route_open_air.py`). With no lane in
   cover it is refused for that. A sloped-ceiling room is not judged.
@@ -201,16 +213,19 @@ exterior wall. Every rule has a hand-worked note (`routing/oracle.py`).
 | NEC 110.26(E)(1) dedicated space is hard for pipe and duct | `resolve/panel_space.py`, `routing/obstacles` | drain basis §11 |
 | A campaign's laid level legs offer rack lanes to the same trade | `routing/rack.py` | drain basis §12 |
 | A 3-D lattice adds a corridor's plane only where no kept plane lies inside its window | `graph._merged_levels` | duct basis §5 |
+| A falling run's start with no height that falls to any tie is refused before a label, naming what stops it where the two come closest; past 3,000 labels a second read adds each corner's nipple and heel room, and a start with none is refused the same way. Both say "Every lane and height in this space was tried"; a label budget still says it is a budget | `routing/gravity_heights`, `gravity_corners` | drain basis §13, §8 |
 | A riser joins a plan point to the next plane up that has it, past planes that do not | `graph.build_graph` | duct basis §5 |
 | An obstacle's lattice lines run 0.1 mm outside its inflated edge, which itself is blocked | `obstacles.HardPrism.lane_m` | drain basis §4 |
-| A falling run's start with no lane to any tie (rises, too-shallow windows, prisms spanning tie to ceiling) is refused before the search | `gravity.tie_reach` | drain basis §13 |
 | Couplings per stock length are disclosed, not counted (no stock length on record) | `trades/pipe.coupling_disclosure` | — |
-| A falling run's arrival holds the 1/16" snap's head; a band that cannot reach any tie by plan distance is dropped | `gravity.grid_allowance`, `gravity.head_floor_fn` | drain basis §13 |
+| A falling run's arrival holds the 1/16" snap's head; a band that cannot reach any tie by plan distance is dropped | `gravity.grid_allowance`, `gravity_heights` | drain basis §13 |
+| A falling run never comes back on its own line, a node twice or within its own outside, in plan; past such a step the route found may not be the cheapest, and a search that ends on none says it is no proof | `routing/gravity_lane` | drain basis §13 |
+| A falling run over a bearing wall's top plate is clear of its studs: the wall's skin goes on to the deck, its framing does not | `members.wall_prisms` | `framing_bore_limits.md` §10 |
 | A falling run crosses rims and joists, never rides them, and never a blocking flange; foundation walls, exterior insulated cavities (at their own height) and the outside of the decks are hard; a tie is pardoned only its own run; the drop into a tie is tested | `gravity_band.rail_prisms`, `obstacles`, `gravity_band.terminal_pardons` | drain basis §13 |
 | A trunk's level legs stay inside the floor system's z gate; a riser only in a 24" hole at each end | `routing/supply_tree`, `cli/cmd_route_supply_tree` | `mep_supply_trunk_basis.md` §5 |
 | A branch tees only onto a run that can carry its WSFU, up the whole host chain | `cli/route_supply_group` | `mep_supply_trunk_basis.md` §2 |
 | A pipe riser stands in wall cover or a soffit, never a finished flat-ceiling room's open air, except at the route's own ends, or inside a served fixture's body holding one and under its top (the check's `fixture_trim`), in the room they stand in, or behind floor-standing casework a countertop sits on, under its top (`casework_cover`, #94a); a supply branch with no such lane is laid last with cover off and noted | `resolve/riser_cover`, `routing/members.cuts` | `mep.run_in_finished_volume`, `mep_supply_trunk_basis.md` §5a |
 | A fixture end inside a door swing or a duct moves to the nearest legal point on its own wall, or (its riser column crossing one) is refused with a typed `TerminalBlock`; a swing or duct is pardoned at the terminal's own level only | `routing/terminal_block`, `graph.build_graph` | — |
+| A clear zone is a hard obstacle to every run its `except_tags` do not name, the reading `integrity.clear_zone_intrusion` grades. Into a `required` one no pardon reaches: an end standing in it is refused by the zone's name, an owner's choice that neither `--lift` nor `--counterfactual` moves. A `recommended` one is an obstacle a run may still end in | `resolve/clear_zones`, `obstacles.HardPrism.core`, `terminal_block.kept_clear` | — |
 | `--lift` keeps a supply's tees: only branches derived to tee on it count, their legs are held as authored, and a lifted branch tees onto its feeder's re-laid line | `cli/route_tree_lift`, `routing/drive/route_supply_roots` | `mep_tree_ripup_basis.md` §3 L6-L9 |
 | A buried outdoor run is left as authored | `cli/cmd_route_supply_tree` | `mep_supply_trunk_basis.md` §3 |
 | Tree rip-up: most recent branch first, at most two trials per refused terminal, exact rollback of a failed trial | `routing/tree_ripup` | `mep_tree_ripup_basis.md` §1 |
@@ -473,7 +488,11 @@ and a supply end on a shower-assembly inlet leaves on a straight stub along the 
   `gravity_webs.spacing_obstacles` (D pockets likewise, `web_obstacles`) and a supply lattice's
   `holes.drop_close_edges` (framing_bore_limits.md §14); the P8 re-lay searches through the same.
 - A stack rung is a goal at ONE height (a lattice node holds one invert), so a still-refused group
-  is searched once per rung: `--tree PR-M-S-SUITE-DRAIN` takes ~3x longer to refuse its tub and WC.
+  is searched once per rung, each refusal a second or two of `gravity_heights`.
+- A drain never runs UNDER a floor its band spans: `members.cuts` drops an I-joist line it cannot bore whatever
+  the height, and `gravity_band.member_constraints` asks every floor's bore window at once, so a
+  stack that ends below the next floor down (`PR-M-S-BATH1-DRAIN`) refuses though it is drawn.
+- `--tree PR-M-S-SUITE-DRAIN`: the tub and WC refuse.
   Both refusals are real holds (framing_bore_limits.md §13: D13/D14 held by PR-B-CW-SUITE, D12 by
   PR-A-HW-STUBATH); the authored tub lane stands.
 - The scorecard records `eval_refused` and `eval_coverage_gaps` per row; a row with proposals

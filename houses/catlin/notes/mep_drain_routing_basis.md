@@ -696,8 +696,8 @@ round-up of the tie's own snap). §8's lane L, 2 + 6 + 2 ft, falls 0.5 + 1.5 + 0
 on the grid — so it still arrives at its tie with nothing to spare. Before this, the main
 tree's `FX-M-KITCH-SINK` was found, then refused after the search, "0.125" more head than
 its start allows", and the three branches tying onto it were refused for want of its invert.
-The allowance only rejects arrivals, so A*'s heuristic is untouched. `gravity_search.py`
-`_grid_allowance`.
+The allowance only rejects arrivals, so A*'s heuristic is untouched.
+`gravity_search._Search._arrive`, `gravity_grid.grid_start`, `gravity.grid_allowance`.
 
 **Which banded prisms nominate lattice lines.** A falling run's plan search takes lines from
 every banded prism so it can pass beside one at its real height (§8a). An existing run's
@@ -707,15 +707,14 @@ main` at 1.5" the 557 banded prisms (221 run segments) gave 360 x 455 lines, pas
 `MAX_CANDIDATE_LINES`; without the run segments' lines it is 177 x 267 and the group routes.
 `graph.py` `candidate_lines_at`.
 
-**The head bound.** A label at node n, developed D, can only arrive at a goal g if its
-band reaches `required_g + slope x (D + |dx| + |dy|) + drop`: the plan distance to g is a
-floor on what is left to develop, and drops only add. The search drops a band whose top is
-under the least of that over every goal. On the §8 world at node B (24" from A, 48" of
-plan to D), D = 2 ft: 114.00 + 0.25 x (2 + 4) = **115.50"**, under the 116.50" ceiling, so B
-stays; raise the tie to 117.00" and every band at B is under 118.50" and goes. It removes
-labels, never edges or costs, so A* stays admissible. tree:second's LAV branch walked its
-1.5M-label budget for 177 s; with the bound it refuses in 7,390 labels and 0.4 s.
-`gravity.head_floor_fn`.
+**The head bound.** From a node at height h a step at grade is legal for a fixed set of h, so the
+heights that still reach a tie spread backwards from the ties. On the §8 world at node B (48" of
+plan to D) the least height that still ties in is 114.00 + 0.25 x 4 = 115.00"; a label there with
+2 ft developed therefore needs a start of 115.00 + 0.25 x 2 = **115.50"**, under the 116.50"
+ceiling. A label keeps only the heights that tie in, and labels at one node and heading are
+compared on cost, those heights and the straight behind them, not on developed length. So a lane
+is refused a second visit to any of its own nodes: a loop would lose head and cross itself.
+`gravity_heights`, `gravity_search`, `gravity_lane`.
 
 **Rims and foundation walls, at their real height.** `RoutingSpace.rails` tested a level
 step against a floor member at the nominal plane, which a falling drain never shares with
@@ -795,22 +794,15 @@ at x = 6.5" stands inside W-M-W3 grown to 7.4", and with the first step alone ex
 refused in 7 labels; it now leaves east and ties onto FX-M-LAUNDRY-SINK.
 `gravity_band.exterior_prisms`, `band_obstacles(..., start)`.
 
-**The head floor over legal edges, before any label (2026-11-04).** `head_floor_fn` reads
-plan distance as Manhattan, through walls. `gravity.tie_reach` instead runs one reverse
-Dijkstra from the live ties over the lattice, seeded at each tie's required invert and adding
-grade x plan length per edge, and skips an edge only for what no start fixes: a rise, a
-member window shallower than the pipe, or a banded prism from the downstream node's floor up
-to the ceiling (the invert falls monotonically onto a tie, so it can be nowhere else there).
-Every route is at least as long as that path, so the floor is admissible and only tighter
-than Manhattan; a node it never reaches is pruned, and a start it never reaches is refused at
-once ("no plan lane to any tie", naming the prisms that stop the start's own region). Worked
-case, §8a's row with a duct from 113" to 117" over B-C: the tie needs 114.00", the ceiling is
-116.50", the duct spans both, so A has no lane and zero labels are expanded
-(`test_a_prism_spanning_tie_to_ceiling_refuses_before_any_label`). On FX-M-BATH2-SH it prunes
-nothing: every node keeps a head-feasible band and the 1.5M labels are the frontier's band
-fragments, not dead ends. The same tree's searches now share the heel memo and the space's
-`reuse` memo (one size group, one set of hard prisms), and the label frontier compares
-unrolled; routes and refusals are byte-identical before and after.
+**The heights before any label.** `gravity_heights` spreads each tie's arrival band backwards over
+the lattice, adding grade x plan length per edge and reading every member window and banded prism
+as the search does. A start holding none is refused with no label expanded, naming what stands
+between and by how much. Worked case, §8a's row with a duct from 113" to 117" over B-C: the tie
+needs 114.00", the ceiling is 116.50", the duct spans both, so the refusal names the duct
+(`test_a_prism_spanning_tie_to_ceiling_refuses_before_any_label`). After 3,000 labels
+`gravity_corners` repeats the read with each corner's straight and heel room, and refuses the same
+way. Both say every lane and height was tried; a label budget says it is a budget. The search is
+steered by the cost to go, turns included (`gravity_togo`).
 
 ---
 

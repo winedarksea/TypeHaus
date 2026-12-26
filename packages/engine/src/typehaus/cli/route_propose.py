@@ -26,10 +26,15 @@ from typehaus.routing.drive.route_fixture_wet import wet_terminals
 from typehaus.routing.drive.route_joined import open_joints
 from typehaus.routing.drive.route_miss import Miss, MissLog
 from typehaus.routing.drive.route_open_air import AIR, close_rooms, refusal_cause
+from typehaus.routing.drive.route_pipe_ties import (
+    left_behind,
+    reachable_pins,
+    with_pipe_ties,
+    without_next,
+)
 from typehaus.routing.drive.route_ports import terminal_refusal
 from typehaus.routing.drive.route_proposal import one_proposal as _one_proposal
 from typehaus.routing.drive.route_roots import hold_upstream, reroot_supply
-from typehaus.routing.grid import GRID_M
 from typehaus.routing.risers import open_own_holes, stack_half_m
 
 if TYPE_CHECKING:  # pragma: no cover - typing only
@@ -134,7 +139,6 @@ def _propose(model: ResolvedModel, targets: list[str], *, mode: str,
 
         return cheaper_tie(tied, model, targets)
     from typehaus.routing import avoid as avoid_boxes
-    from typehaus.routing.alternatives import alternative_routes
     from typehaus.routing.drive import route_drawn, route_ways
     from typehaus.routing.graph import build_graph
     from typehaus.routing.space import RoutingSpaceTooLarge, build_space
@@ -202,6 +206,8 @@ def _propose(model: ResolvedModel, targets: list[str], *, mode: str,
         reach = [*terminals, *((w.x, w.y, ends.root[2] if w.z is None else w.z)
                                for w in ends.via)]
         drawn_line = route_drawn.drawn_line(model, ends, target) if alone else []
+        if alone and ends.kind == "pipe":
+            ends = with_pipe_ties(model, ends, target, drawn_line)
         reach.extend(_outside(drawn_line, reach, margin_ft))
         clock = Timer(target, enabled=timing is not None)
         space_band = band
@@ -245,11 +251,7 @@ def _propose(model: ResolvedModel, targets: list[str], *, mode: str,
                             spacing_m=space.cost.rack_spacing_in * 0.0254))
                         space._corridor_index = None
                     if extra_prisms:
-                        # Grown by the clearance the campaign chose; what is left is this
-                        # run's own reach, because the search tests a centreline. A sixteenth
-                        # less: a rack lane lies on that edge, and an edge is blocked.
-                        space.hard.extend(p.grown(space.radius_m - GRID_M, space.z_r - GRID_M)
-                                          for p in extra_prisms)
+                        space.hard.extend(space.laid(extra_prisms))
                         space._hard_index = None
                     if ends.falls:
                         from typehaus.routing.gravity_band import prepare_falling
@@ -328,18 +330,16 @@ def _propose(model: ResolvedModel, targets: list[str], *, mode: str,
             notices.extend(f"{target}: {box.tag} lies outside the space searched, so it "
                            "changes nothing" for box in avoid_boxes.boxes(here)
                            if not box.meets(space.bbox))
+            ends = reachable_pins(graph, ends, target, notices)
             lost = route_ways.blocked_way(space, graph, ends, goals)
             search, report = _search_for(model, graph, ends, slope)
             with clock.stage("search"):
-                if lost is not None:
-                    found_all = []
-                elif alternatives > 1:
-                    found_all = alternative_routes(
-                        search, graph, space, start, goals, alternatives,
-                        service="drain" if ends.falls else "")
-                else:
-                    one = search(graph, space, start, goals)
-                    found_all = [] if one is None else [one]
+                found_all = [] if lost is not None else _routes(
+                    search, graph, space, start, goals, alternatives, ends)
+                while not found_all and lost is None and ends.kind == "pipe" and ends.pins:
+                    ends = without_next(ends, search)  # laid all the same, and says so
+                    search, report = _search_for(model, graph, ends, slope)
+                    found_all = _routes(search, graph, space, start, goals, alternatives, ends)
             if found_all and not ends.falls:
                 from typehaus.routing.drive.route_duct_search import fitting_problem
                 from typehaus.routing.tidy import tidy_all
@@ -352,7 +352,7 @@ def _propose(model: ResolvedModel, targets: list[str], *, mode: str,
             with clock.stage("search"):
                 drawn = None if lost is not None else route_drawn.drawn_route(
                     graph, space, ends, start, goals, drawn_line,
-                    partial(_search_for, model, graph, ends, slope))
+                    partial(_search_for, model, graph, slope=slope))
                 found_all = route_drawn.with_drawn(found_all, drawn, alternatives,
                                                    whole_price=not ends.falls)
             for found in found_all:
@@ -401,13 +401,14 @@ def _propose(model: ResolvedModel, targets: list[str], *, mode: str,
                     continue
                 if made.system == "drain":
                     made = _with_cleanouts(model, space, made)
+                made = replace(made, after=made.after + left_behind(ends, target, made.points))
                 pair = [made]
                 if found.vent is not None:
                     from typehaus.routing.drive.route_fixture_vent import vent_proposal
 
                     vent = vent_proposal(found, made, ends, target, suffix)
                     pair += [vent] if vent is not None else []
-                ranked.append((pair, drawn is not None and found.nodes == drawn.nodes))
+                ranked.append((pair, route_drawn.same_line(found, drawn)))
             # Ranked on the whole price — cleanout access panels included — not the search's.
             ranked.sort(key=lambda p: p[0][0].cost - route_drawn.SAME_IN * p[1])
             if drawn_line and ranked:
@@ -425,6 +426,17 @@ def _propose(model: ResolvedModel, targets: list[str], *, mode: str,
             if timing is not None:
                 timing.extend(clock.lines())
     return proposals, problems, notices, refusals
+
+
+def _routes(search: Any, graph: Any, space: Any, start: int, goals: set[int],
+            alternatives: int, ends: Any) -> list:
+    if alternatives > 1:
+        from typehaus.routing.alternatives import alternative_routes
+
+        return alternative_routes(search, graph, space, start, goals, alternatives,
+                                  service="drain" if ends.falls else "")
+    one = search(graph, space, start, goals)
+    return [] if one is None else [one]
 
 
 def _in_the_open(refused: Refusal, cause: str) -> Refusal:

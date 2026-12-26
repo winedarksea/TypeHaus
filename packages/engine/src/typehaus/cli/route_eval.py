@@ -205,7 +205,10 @@ def candidate_plan_for_all(model: ResolvedModel,
     replaced: set[str] = set()
     for proposal in proposals:
         storey, element = candidate_element(model, proposal)
-        by_storey.setdefault(storey, []).append(element)
+        # Without a uid no check can tell whose body a swept solid is, and an excepted run's
+        # own would be found in the zone that excepts the run. In memory only.
+        by_storey.setdefault(storey, []).append(
+            element.model_copy(update={"uid": proposal.tag}))
         by_storey[storey].extend(_cleanout_elements(model, storey, proposal))
         replaced |= replaced_tags(model, proposal)
 
@@ -245,14 +248,22 @@ def _follow(e: Any, replaced: set[str], proposals: list[RouteProposal]) -> Any:
 
     proposed = {p.tag for p in proposals}
     ref = getattr(e, "pipe_ref", None)
+    if any(t in replaced for t in getattr(e, "except_tags", ())):  # a zone's excepted runs
+        stand = {t: f"{t}-PROPOSED" for t in e.except_tags if f"{t}-PROPOSED" in proposed}
+        return e.model_copy(update={"except_tags": (*e.except_tags, *stand.values())})
     if ref in replaced:
         if not isinstance(e, PipeAccessory):
             return None
         host = _host_proposal(e, ref, proposals) or (
             f"{ref}-PROPOSED" if f"{ref}-PROPOSED" in proposed else None)
         return None if host is None else e.model_copy(update={"pipe_ref": host})
-    named = {k: f"{getattr(e, k)}-PROPOSED" for k in _RUN_REFS
-             if getattr(e, k, None) in replaced and f"{getattr(e, k)}-PROPOSED" in proposed}
+    named = {}
+    for k in _RUN_REFS:  # one alternative of several is tagged -PROPOSED-A
+        if (run := getattr(e, k, None)) in replaced:
+            tag = next((t for t in sorted(proposed) if t == f"{run}-PROPOSED"
+                        or t.startswith(f"{run}-PROPOSED-")), None)
+            if tag is not None:
+                named[k] = tag
     return e.model_copy(update=named) if named else e
 
 

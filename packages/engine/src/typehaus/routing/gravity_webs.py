@@ -6,7 +6,7 @@ a pocket another run already held, and through a web at the top of R1. A pocket 
 so the legal height depends on the station, and Warren pockets can stack into two disjoint
 bands split by one diagonal. A ``Window`` intersects one interval; an ``Obstacle`` can split.
 So each crossing emits the complement of its free bands inside the chord window, and a
-station with no free opening an all-z block, which ``gravity.tie_reach`` reads as a dead edge
+station with no free opening an all-z block, which ``gravity_heights`` reads as a dead edge
 and names. ``houses/catlin/notes/framing_bore_limits.md`` §13 is the hand-worked oracle.
 """
 

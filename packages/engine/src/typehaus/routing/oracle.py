@@ -93,6 +93,15 @@ ORACLES: dict[str, tuple[Oracle, ...]] = {
     # -- E1 --
     "tree_ripup": (Oracle(note="mep_tree_ripup_basis.md", section="§1, §2",
                           test="tests/test_routing_tree_ripup.py"),),
+    "gravity_heights": (Oracle(note="mep_drain_routing_basis.md", section="§13",
+                               test="tests/test_gravity_search.py"),),
+    # §8's world with nipples, and the cheapest lane it must still pick.
+    "gravity_corners": (Oracle(note="mep_drain_routing_basis.md", section="§8",
+                               test="tests/test_gravity_search.py"),),
+    "gravity_lane": (Oracle(note="mep_drain_routing_basis.md", section="§13",
+                            test="tests/test_gravity_search.py"),),
+    "gravity_togo": (Oracle(note="mep_drain_routing_basis.md", section="§8",
+                            test="tests/test_gravity_search.py"),),
     "gravity_grid": (Oracle(note="mep_drain_routing_basis.md", section="§13",
                             test="tests/test_gravity_search.py"),),
     # -- /E1 --
@@ -187,6 +196,7 @@ NOT_A_CALCULATION = frozenset({
     "drive/replaced", "drive/route_metadata", "drive/route_miss",
     "drive/route_drawn",  # the authored line, put to the search its rival came from
     "drive/route_joined",  # ``mep_soffit.duct_joint_index``'s joint, cut out of a prism
+    "drive/route_pipe_ties",  # the same joint, on a pipe
     "drive/route_duct_ties",  # ``terminal_joints``' boots and that joint, as points to pass
     "drive/route_open_air",  # ``resolve/riser_cover``'s zones as prisms
     "drive/route_supply_roots",  # the feeder ``resolve/mep_tie_ins`` derives, as goal lines

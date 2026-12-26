@@ -48,19 +48,18 @@ def _duct_endpoints(model: ResolvedModel, duct: Any,
         diameter_m=duct.diameter_m or 0.0, width_m=width, depth_m=depth,
         storey=duct.storey, system=duct.system, falls=False,
         touch=frozenset({duct.tag, *joined}),
-        echo=_run_metadata(model, duct.tag, ("material", "insulation", "design_cfm")))
+        echo=_run_metadata(model, duct.tag))
 
 
 def _conduit_endpoints(model: ResolvedModel, raceway: Any,
                        problems: list[str]) -> Endpoints | None:
-    """A raceway keeps its ends too, and carries ``from_ref``/``to_ref`` through.
+    """A raceway keeps its ends too.
 
     Its elevations are **project-frame absolute**, so the proposal is printed at a datum of
     zero — see :func:`~typehaus.cli.cmd_route.route`. A run whose profile the model cannot
     reconstruct is refused rather than flattened: ``conduit_vertical_profile`` is the one
     reading of that, and a run it declines is a run whose z nobody authored.
     """
-    from typehaus.model.enums import RacewayMaterial
     from typehaus.resolve.mep_queries import conduit_vertical_profile
     from typehaus.resolve.pipe_sections import raceway_outside_diameter_m
     from typehaus.routing.drive.endpoints import Endpoints
@@ -71,10 +70,6 @@ def _conduit_endpoints(model: ResolvedModel, raceway: Any,
              "no elevation to route at", fix="Author start/end elevations on it")
         return None
     path, z = profile
-    echo = {key: getattr(raceway, key) for key in ("from_ref", "to_ref", "circuits")
-            if getattr(raceway, key, None)}
-    if raceway.material != "emt":
-        echo["material"] = RacewayMaterial(raceway.material)
     boxes = _pull_boxes(raceway)
     return Endpoints(
         origin=(path[0][0], path[0][1], z[0]), root=(path[-1][0], path[-1][1], z[-1]),
@@ -82,7 +77,8 @@ def _conduit_endpoints(model: ResolvedModel, raceway: Any,
         radius_m=raceway_outside_diameter_m(raceway.trade_size_m or 0.0,
                                             raceway.material) / 2.0,
         diameter_m=raceway.trade_size_m or 0.0, storey=raceway.storey,
-        system=raceway.service or "", falls=False, echo=echo,  # "" is a capped spare
+        system=raceway.service or "", falls=False,  # "" is a capped spare
+        echo=_run_metadata(model, raceway.tag),
         touch=frozenset({raceway.tag}), pull_boxes=boxes)
 
 

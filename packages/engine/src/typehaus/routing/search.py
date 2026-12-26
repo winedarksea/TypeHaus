@@ -469,8 +469,9 @@ def _reverses(a: tuple[float, float, float], b: tuple[float, float, float],
 
 
 def _axis_of(a: tuple[float, float, float], b: tuple[float, float, float]) -> str:
-    if abs(b[0] - a[0]) > 1e-9:
+    # ``build_graph`` joins a riser's two ends on a plan point rounded to 1e-6.
+    if abs(b[0] - a[0]) > 1e-6:
         return "x"
-    if abs(b[1] - a[1]) > 1e-9:
+    if abs(b[1] - a[1]) > 1e-6:
         return "y"
     return "z"

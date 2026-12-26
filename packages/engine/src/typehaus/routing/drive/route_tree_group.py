@@ -86,7 +86,7 @@ def _route_group(model: ResolvedModel, target: str, group: list[str], *,
     # Searched once per terminal: the memo pays here (space.py), and so does a shared heel
     # memo, since both read hard prisms only and those are fixed within one size group.
     space.reuse = True
-    heels: dict[tuple[int, int, int], bool] = {}
+    heels: dict[tuple[int, int], bool] = {}
 
     goals: set[int] = set()
     for path, _z in accepted:  # on the line, not near it: its vertices are lattice lines (§13)

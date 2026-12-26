@@ -202,6 +202,36 @@ def test_routing_prism_has_a_finite_band_and_counts_radius_and_clearance(model, 
     assert not prism.blocks((1, 2), 2.13)
 
 
+def test_a_run_ending_over_a_required_zone_does_not_drop_through_it(model):
+    """The end's pardon covers its own level: DU-B-ERV-R-SAUNA-EXH once fell through a lane."""
+    from typehaus.routing.graph import build_graph
+    from typehaus.routing.search import shortest_route
+    from typehaus.routing.space import build_space
+
+    ends = [(1.0, 5.0, 2.5), (4.0, 5.0, 0.5)]
+    space = build_space(model, radius_m=0.1, terminals=ends)
+    graph = build_graph(space, ends)
+    start, goal = (next(n.index for n in graph.nodes if (n.x, n.y, n.z) == e) for e in ends)
+    route = shortest_route(graph, space, start, {goal})
+    model.ducts = [_duct("D", [p[:2] for p in route.points], [p[2] for p in route.points])]
+    assert [f.result for f in _findings(model)] == [Result.PASS]
+
+
+def test_an_end_in_a_required_zone_is_refused_by_the_zone_s_name(model):
+    from typehaus.routing.space import build_space
+    from typehaus.routing.terminal_block import kept_clear
+
+    def why(z, **kw):
+        return kept_clear(build_space(model, radius_m=0.1, terminals=[(1, 5, z)], **kw), (1, 5, z))
+
+    # Exactly where the check starts to fail: the clearance beyond it is no intrusion.
+    assert "CZ" in why(1.0) and "except_tags" in why(2.099)
+    assert why(2.101) is None
+    assert why(1.0, touch=frozenset({"CZ"})) is None  # what an excepted run is handed
+    model.clear_zones = [replace(model.clear_zones[0], policy="recommended")]
+    assert why(1.0) is None  # only advised against: an obstacle still, but no refusal
+
+
 def test_floor_reference_is_the_actual_slab_not_the_storey_datum(model):
     model.clear_zones.clear()
     model.walls.append(_wall())
@@ -236,3 +266,12 @@ def test_catlin_full_lane_is_required_and_clear(catlin_model_ro):
     # The lane and every NEC 110.26 panel space (plan/panel_working_space.py) pass.
     assert any(f.element_tags[0] == zone.tag for f in findings)
     assert {f.result for f in findings} == {Result.PASS}
+
+
+def test_a_zone_that_excepts_a_run_excepts_the_proposal_standing_in_for_it():
+    from typehaus.cli.route_eval import _follow
+
+    zone = ClearZone(uid="Z", tag="CZ", outline=(pt(m(0), m(0)), pt(m(2), m(0)), pt(m(2), m(2))),
+                     bottom=m(0), top=m(2), purpose="working space", except_tags=("CD-A", "CD-B"))
+    kept = _follow(zone, {"CD-A"}, [SimpleNamespace(tag="CD-A-PROPOSED")])
+    assert set(kept.except_tags) == {"CD-A", "CD-B", "CD-A-PROPOSED"}
