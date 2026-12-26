@@ -3,13 +3,13 @@
 A 20' x 14' box, ridge along x, trusses at 24" from the west wall's line. Each end frame is a 2x4
 set inside that line, so its centre is 3/4" in. 50 psf ground snow: 0.7 x 50 = 35, + 15 dead.
 
-* West, 16" rake: the next truss is at 24", so the bay's middle is at (0.75 + 24) / 2 = 12.375";
-  12.375 + 16 = 28.375" = 2.365' x 50 = 118 plf.
+* West, a 16" rake ladder: the next truss is at 24", so L = 23.25" and a = 16.75". The outlookers
+  lever the end frame up to (16.75 + 23.25)^2 / (2 x 23.25) = 34.41" = 2.867' x 50 = 143 plf.
 * East, flush, where a porch roof in the same plane runs on: the last truss is at 216", the frame
-  at 239.25", the deck's edge on the wall's outer face at 243", the porch's first truss at 264".
-  Own: 243 - (216 + 239.25) / 2 = 15.375". Porch: (264 + 239.25) / 2 - 243 = 8.625", its
-  3" lap over the box's own deck counted once. Together 24.0", half of the 48" from truss to
-  truss: 2.0' x 50 = 100 plf.
+  at 239.25", the deck's edge on the wall's outer face at 243", the porch's first truss inside
+  its own wall line at 264.75". Own: 243 - (216 + 239.25) / 2 = 15.375". Porch:
+  (264.75 + 239.25) / 2 - 243 = 9.0", its 3" lap over the box's own deck counted once. Together
+  24.375", half of the 48.75" from truss to truss: 2.031' x 50 = 102 plf.
 """
 
 from __future__ import annotations
@@ -91,19 +91,19 @@ def _line(ctx, tag):
 
 
 def test_each_gable_wall_takes_its_strip_and_the_roof_that_runs_on(box) -> None:
-    assert _strips(box) == {("W-4", "RF"): pytest.approx(28.375),
+    assert _strips(box) == {("W-4", "RF"): pytest.approx(34.409, abs=0.001),
                             ("W-2", "RF"): pytest.approx(15.375),
-                            ("W-2", "RF-PORCH"): pytest.approx(8.625)}
+                            ("W-2", "RF-PORCH"): pytest.approx(9.0)}
     west, east = _line(box, "W-4"), _line(box, "W-2")
-    assert (west.dead_plf, west.snow_plf) == pytest.approx((35.47, 82.76), abs=0.01)
-    assert (east.dead_plf, east.snow_plf) == pytest.approx((30.0, 70.0), abs=0.01)
+    assert (west.dead_plf, west.snow_plf) == pytest.approx((43.01, 100.36), abs=0.01)
+    assert (east.dead_plf, east.snow_plf) == pytest.approx((30.47, 71.09), abs=0.01)
 
 
 def test_three_2x4s_read_the_two_ply_row_under_both_strips(box) -> None:
     assert not [f for f in wall_role_load(box) if {"W-2", "W-4"} & set(f.element_tags)]
     [door] = [f for f in header_span(box) if "D-1" in f.element_tags]
     # R602.7(1), "Roof and ceiling", 50 psf, 12': 2-2x4 at 3'-5" on one jack.
-    assert door.result is Result.PASS and "3'-5\"" in door.message and "100 plf" in door.message
+    assert door.result is Result.PASS and "3'-5\"" in door.message and "102 plf" in door.message
 
 
 def test_a_nonbearing_gable_under_a_truss_is_said() -> None:
@@ -111,7 +111,7 @@ def test_a_nonbearing_gable_under_a_truss_is_said() -> None:
             if f.result is Result.ADVISORY]
     assert {tag for f in said for tag in f.element_tags} == {"W-2", "W-4"}
     assert all("under a gable-end truss" in f.message for f in said)
-    assert any("118 plf" in f.message for f in said)
+    assert any("143 plf" in f.message for f in said)
 
 
 def test_a_roof_in_another_plane_hands_the_frame_nothing() -> None:
@@ -132,6 +132,12 @@ def test_a_truss_that_may_span_clear_leaves_the_wall_unknown() -> None:
     assert _strips(sealed)["W-2", "RF"] is None and "Shop drawing 1" in _line(sealed, "W-2")
     [door] = [f for f in header_span(sealed) if "D-1" in f.element_tags]
     assert door.result is Result.UNKNOWN
+    # The role is not known either, where the wall is authored NONBEARING.
+    unsized = _box(StructuralRole.NONBEARING, published_reactions=(PublishedReaction(
+        source="Shop drawing 1", table="T1", member="truss-010", uplift_lb=100.0,
+        gravity_lb=900.0, condition="spans clear"),))
+    [role] = [f for f in wall_role_load(unsized) if "W-2" in f.element_tags]
+    assert role.result is Result.UNKNOWN and "Shop drawing 1" in role.message
 
 
 def test_a_wall_that_runs_up_past_the_truss_is_not_said_to_carry_it() -> None:

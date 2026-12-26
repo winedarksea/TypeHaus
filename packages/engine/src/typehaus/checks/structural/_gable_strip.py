@@ -60,16 +60,17 @@ def strip_on(plan, condition) -> Strip | None:
 
 def role_findings(cid: str, strips: dict[str, Strip]) -> list[Finding]:
     """The nonbearing walls under a strip, said once per roof and load: the gables, and the
-    walls below them."""
-    groups: dict[tuple[str, str], list[str]] = {}
+    walls below them. UNKNOWN where the strip's width is."""
+    groups: dict[tuple[str, str, bool], list[str]] = {}
     for wall, strip in sorted(strips.items()):
-        groups.setdefault((strip.where, strip.describe()), []).append(wall)
+        groups.setdefault((strip.where, strip.describe(), strip.width_ft is None), []).append(wall)
     return [_advisory(cid, f"NONBEARING {', '.join(walls)} "
                       f"{where}: {what}. IRC "
                       "R202 calls a wall that supports any vertical load besides its own weight "
                       "load-bearing",
-                      tuple(walls), Result.ADVISORY, _ASK, code="IRC R202 / R602.7.4")
-            for (where, what), walls in sorted(groups.items())]
+                      tuple(walls), Result.UNKNOWN if unsized else Result.ADVISORY, _ASK,
+                      code="IRC R202 / R602.7.4")
+            for (where, what, unsized), walls in sorted(groups.items())]
 
 
 def flat_header_findings(cid: str, headers) -> list[Finding]:

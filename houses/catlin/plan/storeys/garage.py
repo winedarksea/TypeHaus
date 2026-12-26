@@ -117,7 +117,7 @@ WALLS = [
     # ** THE TRUSS REACTIONS LAND ON E/W SINCE 2026-09-07. ** The ridge turned with the overhead
     # door, so the trusses span east-west onto W-G-E/W-G-W. W-G-S and W-G-N are the gable ends,
     # and BEARING too (owner, 2026-12-26): each gable-end truss stands on its wall and hands it a
-    # strip of roof, 97 plf south and 118 north, and IRC R202 sets no lower limit
+    # strip of roof, 97 plf south and 143 north, and IRC R202 sets no lower limit
     # (notes/header_spans_r602_7.md §7). All four keep `top=ft(8, 4)` — the two gable triangles are closed by
     # resolve/roof_edge.py's wall→roof closure, whichever pair they fall on.
     Wall(uid="CGW101AAAA", tag="W-G-S", start_node="N-G-SW", end_node="N-G-SE",
@@ -305,7 +305,7 @@ OPENINGS = [
     # supplier's own header table answers a 16' rough opening under this roof load, and a
     # reviewer opens the document and closes the question — see notes/garage_door_header.md.
     # The row is read for an eave wall under half the roof and this is a gable end under a strip
-    # of it (118 plf); the condition names it, because a conservative read is still a read of a
+    # of it (143 plf); the condition names it, because a conservative read is still a read of a
     # row that assumes something else.
     Door(uid="CGD201AAAA", tag="D-G-OVERHEAD", host="W-G-N",
          type_ref="DT-EXT-OVERHEAD192", position=from_node("N-G-NE", OVERHEAD_DOOR_OFFSET), swing="south",
@@ -316,7 +316,7 @@ OPENINGS = [
              member='2-ply 14" LVL',
              span=ft(16, 3),
              load_psf=55.0,
-             condition="the row is for an EAVE wall under half the roof and W-G-N is a GABLE END under a 2.4 ft strip of it, so the real tributary is smaller; Ps 35 psf is read at the table's 40 psf column; three jacks each end are framed against the row's two trimmers; deflection L/240 live and L/180 total; the jamb pack and the door operator's own loads are not in the row")),
+             condition="the row is for an EAVE wall under half the roof and W-G-N is a GABLE END under a 2.9 ft strip of it, so the real tributary is smaller; Ps 35 psf is read at the table's 40 psf column; three jacks each end are framed against the row's two trimmers; deflection L/240 live and L/180 total; the jamb pack and the door operator's own loads are not in the row")),
     # **This door reaches up to the breezeway, not down to the slab.** The deck is the
     # landing outside this door (code.R311_3_exterior_landing, and the house rule that both
     # breezeway doors open onto it at one level), so the threshold has to stay at 0'-0"

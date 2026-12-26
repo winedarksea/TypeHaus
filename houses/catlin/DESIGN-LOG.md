@@ -13697,7 +13697,7 @@ north, and `FX-S-SUITEBATH-LAV` (`FX-VANITY-60-SEKTION`, 15 + 30 + 15) under one
 ## The garage's gable walls are bearing too (2026-12-26, owner)
 
 `W-G-S` and `W-G-N` are the garage's gable ends. The trusses' reactions land on the east and west walls, but each
-gable-end truss stands on its own wall: 97 plf on the south with the canopy deck's last bay, 118 on the north. IRC R202
+gable-end truss stands on its own wall: 97 plf on the south with the canopy deck's last bay, 143 on the north under its rake ladder. IRC R202
 has no lower limit, so both are BEARING, as the house's gables are.
 
 - **`D-G-SERVICE`:** the flat 2x6 is for nonbearing walls (R602.7.4). Three 2x4s on edge fill the 3 1/2" between the

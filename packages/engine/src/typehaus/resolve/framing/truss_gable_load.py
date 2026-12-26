@@ -1,10 +1,12 @@
 """The strip of roof a gable-end truss hands the wall it stands on.
 
 A gable-end truss is verticals at stud spacing under a top chord, with no engineered web: its
-bottom chord bears on the wall from end to end and it does not span (``roof_gable``). So half the
-bay to the next truss and the whole rake past it come straight down on that wall. Where another
-roof's deck runs on past its own last truss and lands on the same frame, half that bay does too,
-filed under that roof, whose own snow it carries.
+bottom chord bears on the wall from end to end and it does not span (``roof_gable``). Under a
+flush rake half the bay to the next truss comes straight down on that wall. Under a rake ladder
+the outlookers reach from the next truss, over the frame, to the barge rafter, so by statics the
+frame takes (a + L)^2 / 2L: L the bay to the next truss, a the frame to the deck's edge. Where
+another roof's deck runs on past its own last truss and lands on the same frame, half that bay
+does too, filed under that roof, whose own snow it carries.
 
 A field truss at an end station spans clear, and hands the wall nothing that is known here. So
 does a gable-end truss whose published design states a gravity reaction at its bearings: its
@@ -24,6 +26,7 @@ from typehaus.resolve.framing.roof_gable import (
     TrussLayout,
     build_truss_layout,
     gable_frame_line,
+    has_rake_ladder,
     is_gable_end_position,
     walls_under_station,
 )
@@ -82,7 +85,8 @@ def _layout(model: ResolvedModel, roof: ResolvedRoof) -> TrussLayout | None:
 
 
 def _own_strip(model, roof, layout: TrussLayout, index: int):
-    """From the middle of the bay behind the frame to the deck's own edge."""
+    """The width of deck the frame takes: half the bay behind it and what lies past it, or a
+    rake ladder's reaction, which the overhang levers up."""
     at = gable_frame_line(layout, index)
     run = (layout.plan_pt(at, layout.bear_lo), layout.plan_pt(at, layout.bear_hi))
     inward = 1 if index == 0 else -1
@@ -92,9 +96,10 @@ def _own_strip(model, roof, layout: TrussLayout, index: int):
     if len(layout.positions) < 2:
         return RoofEdge(roof.tag, None, truss=True,
                         unknown="no second truss is framed to measure its bay to"), run
-    middle = (at + layout.positions[index + inward]) / 2.0
-    edge = layout.rake_lo if index == 0 else layout.rake_hi
-    return RoofEdge(roof.tag, abs(middle - edge), truss=True), run
+    bay = abs(layout.positions[index + inward] - at)
+    past = abs((layout.rake_lo if index == 0 else layout.rake_hi) - at)
+    width = (past + bay) ** 2 / (2 * bay) if has_rake_ladder(layout, index) else bay / 2 + past
+    return RoofEdge(roof.tag, width, truss=True), run
 
 
 def _spans_clear(element, layout: TrussLayout, key: str) -> str | None:
@@ -113,9 +118,13 @@ def _abutting_strips(model, roof, layout: TrussLayout, index: int):
     along = 0 if layout.ridge_direction == "x" else 1
     rake = layout.rake_lo if low else layout.rake_hi
     # The sheets land on the frame's top chord, or past a rake ladder on its barge rafter.
-    flush = abs(rake - layout.positions[index]) <= _FLUSH_RAKE_TOLERANCE_M
-    bearer = (gable_frame_line(layout, index) if flush else rake + (1.0 if low else -1.0)
-              * cross_section(layout.stock.barge_member).width_m / 2.0)
+    frame = gable_frame_line(layout, index)
+    ladder = has_rake_ladder(layout, index)
+    bearer = (rake + (1.0 if low else -1.0) * cross_section(layout.stock.barge_member).width_m / 2.0
+              if ladder else frame)
+    lever = 1.0  # a load on the barge rafter is on the ladder's cantilevered end
+    if ladder and len(layout.positions) > 1:
+        lever += abs(bearer - frame) / abs(layout.positions[1 if low else -2] - frame)
     for other in model.roofs:
         if other.tag == roof.tag or other.ridge_direction != roof.ridge_direction:
             continue
@@ -134,7 +143,8 @@ def _abutting_strips(model, roof, layout: TrussLayout, index: int):
                            unknown="its last rafter is not framed yet"), run
         elif abs(near - last) > _FLUSH_RAKE_TOLERANCE_M:  # else its deck carries its own edge
             joint = min(near, rake) if low else max(near, rake)  # a lap is counted once
-            yield RoofEdge(other.tag, abs(joint - (last + bearer) / 2.0), truss=True), run
+            yield RoofEdge(other.tag, lever * abs(joint - (last + bearer) / 2.0),
+                           truss=True), run
 
 
 def _last_line(model, roof: ResolvedRoof, along: int, high: bool) -> float | None:

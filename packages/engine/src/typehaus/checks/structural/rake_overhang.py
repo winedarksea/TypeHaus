@@ -48,8 +48,8 @@ def _rake_members(ctx: CheckContext) -> list[tuple[str, float, object]]:
     the barge rafter, so both its plan length and its ``length_m`` are backspan PLUS
     overhang. Subtracting them gives zero. The backspan is one truss bay by construction —
     the outlooker bears on the first interior truss and passes OVER the dropped gable
-    truss — so the bay is read off the roof assembly's own ``FramingSpec``, which is the
-    same number the layout positions the trusses on.
+    truss — so it is measured to that truss, whose key the outlooker's begins with. A rafter
+    roof has none, and its bay is read off the assembly's own ``FramingSpec``.
     """
     from typehaus.resolve.roof_geometry import roof_structure_framing
 
@@ -59,9 +59,15 @@ def _rake_members(ctx: CheckContext) -> list[tuple[str, float, object]]:
         spacing = getattr(getattr(spec, "spacing", None), "meters", None)
         if not spacing:
             continue
-        for member in getattr(roof, "members", ()):
-            if member.category == "outlooker":
-                out.append((roof.tag, float(spacing), member))
+        frames = {member.child_key: member for member in roof.members}
+        for member in roof.members:
+            if member.category != "outlooker":
+                continue
+            frame = frames.get(member.child_key.partition("-outlooker")[0])
+            along = 0 if roof.ridge_direction == "x" else 1
+            bay = (float(spacing) if frame is None
+                   else abs(frame.p0[along] - member.p0[along]))
+            out.append((roof.tag, bay, member))
     return out
 
 
