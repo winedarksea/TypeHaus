@@ -15,6 +15,7 @@ steps (`ST-A-STEPS`) go on west (`params/study_landing.py`, `notes/study_landing
   bookcase entry below stands either way.
 - Engine: decision 242. Two guard rules read a deck's outline without its stair well, so a flight or a
   deck standing in a well passed with no guard. Both now see the hole.
+  A deck inside a well also takes its room's floor finish now: the oak order was short the nook and the landing.
 
 ## Attic study bookcase: one bay (2026-12-25, owner)
 

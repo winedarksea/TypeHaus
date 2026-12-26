@@ -32,14 +32,14 @@ D + 0.75(L+S) (ASCE 7-16 §2.4.1). Spans are centre to centre of bearing.
 | `BM-M-HALL` | 18' of floor | 180 | 720 | 0 | D+L **900** |
 | `BM-S-HALL` | 9' of floor; wall 65; 18' of roof | 90 + 65 + 270 = 425 | 360 | 630 | 425 + 0.75 x 990 = **1,168** |
 | `BM-S-BATH-E` | joists from the west wall, half of 10'; `W-A-BA-E` 32 | 50 + 32 = 82 | 200 | 0 | **282** |
-| `BM-S-GALLERY` | joists from x 216: 28 1/4" / 2 = 1.18' | 12 | 47 | 0 | 59 |
-| … and the nook, y 12 to 40.8 | 36" / 2 = 1.5' | 15 | 60 | 0 | + 75 on 2.4' |
-| `BM-S-NOOK-E` | the nook's other half, 1.5' | 15 | 60 | 0 | 75 on 2.4' |
+| `BM-S-GALLERY` | joists from x 216: 35" / 2 = 1.46' | 15 | 58 | 0 | 73 |
+| … and the nook, y 12 to 40.8 | 29 1/4" / 2 = 1.22' | 12 | 49 | 0 | + 61 on 2.4' |
+| `BM-S-NOOK-E` | the nook's other half, 1.22' | 12 | 49 | 0 | 61 on 2.4' |
 
-The gallery beam: R_south = 59 x 4.19 + 75 x 2.40 x 6.61/8.375 = 247 + 142 = 389 lb. Shear is zero
-at (389 + 75 x 0.56) / (59 + 75) = 3.21' if that is under the nook, which ends at 2.97', so it is
-past it: (389 - 180) / 59 = 3.54'. M = 389 x 3.54 - 59 x 3.54²/2 - 180 x 1.78 = 687 lb-ft, or
-8M/L² = 78 plf uniform (the engine reads deflection, 79).
+The gallery beam: R_south = 72.9 x 4.19 + 60.9 x 2.40 x 6.61/8.375 = 306 + 115 = 421 lb. Shear is zero
+past the nook, which ends at 2.97': (421 - 146) / 72.9 = 3.77'. M = 421 x 3.77 - 72.9 x 3.77²/2 -
+146 x 2.00 = 777 lb-ft, or 8M/L² = 89 plf uniform. The engine leaves out `ST-A-STEPS`, whose three
+stringers hang on this beam too; `study_void.md` §2 adds them and still finds 0.08.
 
 ## 2. The rows
 
@@ -52,8 +52,8 @@ of the beam's weight. A star in the live row means the total load controls.
 | `BM-M-HALL`, 3-ply | `W-M-C3`, `W-M-C5` | 3.55' | p.9, 6': 4,272 / * | 900 | **0.21** | 1,598 / 11,850 |
 | `BM-S-HALL`, 3-ply | `W-S-C2C`, `W-S-C4B` | 8.27' | p.9, 9'-6": 2,354 / 2,170 | 1,168 / 742 | **0.50** | 4,829 / 11,850 |
 | `BM-S-BATH-E`, 3-ply | `W-S-SN3`, `W-S-BA-E1B` | 4.06' | p.9, 6': 4,272 / * | 282 | **0.07** | 572 / 11,850 |
-| `BM-S-GALLERY`, 3 1/2" | `FO-A-STAIR`'s two trimmer packs | 8.38' | p.8, 9'-6": 1,569 / 1,446 | 79 / 63 | **0.05** | 389 / 7,900 |
-| `BM-S-NOOK-E`, 3 1/2" | south pack, `P-S-NOOK` | 2.92' | p.8, 6': 2,848 / * | 70 | **0.02** | 105 / 7,900 |
+| `BM-S-GALLERY`, 3 1/2" | `FO-A-STAIR`'s two trimmer packs | 8.38' | p.8, 9'-6": 1,569 / 1,446 | 89 / 71 | **0.06** | 421 / 7,900 |
+| `BM-S-NOOK-E`, 3 1/2" | south pack, `P-S-NOOK` | 2.92' | p.8, 6': 2,848 / * | 56 | **0.02** | 86 / 7,900 |
 
 The tables' own bearing lengths are for the full row load. P.26 gives the length for a reaction
 (750 psi): 1 1/2" to 4,000 lb and 1 3/4" at 6,000 lb on a 5 1/4" beam. The plate governs (section 3).
@@ -71,7 +71,7 @@ Reaction with the load over the lap, on a plate at 425 psi: 425 x 5.25 = 2,231 l
 
 `BM-S-BATH-E`'s south end rests on the north half of `W-S-SN3`'s plate, over a pack of studs, and
 `FO-A-HALL`'s trimmer butts its side. The gallery and nook ends hang in HHUS410s, 4,845 lb against
-389 (`study_void.md` §2).
+694 with the steps and a person on them (`study_void.md` §2).
 
 ## 4. Plies
 

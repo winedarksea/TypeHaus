@@ -435,7 +435,7 @@ def test_catlin_seats_every_rafter_on_the_ridge_plate(catlin_model) -> None:
     # 2026-09; the balcony joists bear on its two outer beams and hang in nothing. The porch
     # ledgers took its place in this list.
     flush_beams = ("BM-S-HALL", "BM-M-HALL", "BM-S-BATH-E", "BM-SG-LDGW", "BM-SG-LDGE",
-                   "BM-S-GALLERY", "BM-S-NOOK-E")
+                   "BM-S-GALLERY", "BM-S-NOOK-E", "BM-S-LAND-N", "BM-S-LAND-S")
     flush_beam_keys = {item.member_key for item in connections
                        if item.carrier_tag in flush_beams}
     for beam in flush_beams:

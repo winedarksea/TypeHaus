@@ -220,7 +220,6 @@ branch overlaps, ERV trunk/flex/ERV-R-BATH refusals, wall-hung port stub, WC arm
 - [ ] Roof N Mini wind-clamp design: check applicable product revision/design basis, corner-zone uplift demand and panel/fastener load path using the published Image II 24 ga test data. Test-data lookup is complete; clamp count and omission at the ColorGard corner still need wind justification.
 - Interior selections: Remaining checks include the Aquia IV height suffix, SP bowl projection, Delta stainless-stock availability, the neo-angle shower’s door opening, and whether the studio wet bar needs a stainless bowl. Bath 2’s selected surface colors still need physical-chip checks. [Interior selections](../houses/catlin/notes/interior_selections.md)
 - Titanium fittings: measure delivered parts against the tube; the fit is per `notes/titanium_handrail_backsplash.md` §2.
-- `RL-A-FLIGHT-GUARD`'s newel (x=27'-1 1/2"): its fascia bracket screws into stringer-0 under the study ceiling; the skirt-to-newel fixing is undrawn.
 - Attic suite simplified to unfinished space. Done 2026-11-11: the bedroom count (RM-A-STUDIO is `Occupancy.HOBBY`, a craft room, so R403.5 drops 15 cfm) and a finished-area report that already leaves out RM-A-EAST-UNFIN and RM-A-POCKET (4,021 sf finished vs 4,898 CFA). Still open, if wanted: take the suite itself out of the finished area (leaving just the small attic study), although likely still keeping an ERV terminal of some sort in the attic suite, and likely still basic rough in stubs for plumbing so we can realize this design later. We would still want to keep the current products used for it in the library, and a clear set of notes so we could swap these items into the design easily.
 - Try to keep most interior doors as 1/2" factory undercut or privacy doors where decided
 - Door residue: the steel and sauna slabs are modelled cut down 1/8" (the steel may need ordering to size).
@@ -272,6 +271,7 @@ review's working files. The approved work is done; these are left.
 - A header's roof load stops at the wall and leaves out the eave tail (one eighth of it on a 7 ft roof with a 1 ft tail). `resolve/header_line_load.py`. S
 - A wall layer with no weight falls back to 10 psf without a word. `resolve/header_line_load.py`. S
 - A roof ledger's fasteners have no check, so a porch roof on a ledger leaves "Deck ledgers" open. A rafter's bearing length on a beam is not graded. M
+- A beam's load takedown leaves out the stairs hung on it: `BM-S-GALLERY` reads 89 plf without `ST-A-STEPS` (by hand 0.08 with it, `houses/catlin/notes/study_void.md` §2). `resolve/beam_takedown.py`. S
 - A cut-in dormer whose front wall stands mid-slope gets no lower header. `resolve/framing/roof_opening.py`. M
 - A sloped 2x rafter on a single 2x ledger gets a hanger that the seat check then fails. S
 - Thermal-break joint row: friction "mobilised" leaves out the graded snow, wind and retained-water cases. `engineering/retaining_system_cases.py`. S
