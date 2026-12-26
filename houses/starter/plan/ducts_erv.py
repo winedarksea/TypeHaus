@@ -114,7 +114,7 @@ ERV_DUCTS = [
 ]
 
 # Every ERV hole is fireblocked: plywood over mineral wool packed round the round duct.
-_FIREBLOCK = (Layer(name="fireblock", material_ref="plywood-subfloor", thickness=inch(0.75),
+_FIREBLOCK = (Layer(name="fireblock", material_ref="osb-subfloor", thickness=inch(0.75),
                     function=LayerFunction.SHEATHING),
               Layer(name="wool", material_ref="mineral-wool", thickness=inch(3.5),
                     function=LayerFunction.INSULATION))

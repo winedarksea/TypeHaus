@@ -245,6 +245,9 @@ class Material(HausModel):
     # False — R316 does not reach them, and marking them would demand a thermal barrier
     # over every batt in the house.
     foam_plastic: bool = False
+    # Foam the factory bonds to its sheathing panel (ZIP-R). The two go up as one nailed
+    # sheet, so nothing outboard is screwed through it (``takeoff/fasteners.py``).
+    bonded_to_sheathing: bool = False
     # The R316.6 specific approval that lets THIS foam product stand without the R316.4
     # thermal barrier: report number, section and its limits, quoted (e.g. "Intertek
     # CCRR-0435 §5.5 ... max 4 in."). ``code.R316_4`` passes the layer and prints it. A

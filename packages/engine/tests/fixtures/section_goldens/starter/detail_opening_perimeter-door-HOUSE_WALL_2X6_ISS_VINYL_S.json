@@ -2036,7 +2036,7 @@
       "angle": 0.0,
       "layer": "A-WALL-PATT",
       "uid": null,
-      "material": "plywood-subfloor"
+      "material": "osb-subfloor"
     },
     {
       "space": "model",
@@ -3969,7 +3969,7 @@
         -11.530019685039372,
         -38.96653543307087
       ],
-      "content": "CASING 3/4\" x 3 1/2\" poplar-trim-paint, 3/16\" REVEAL TO JAMB",
+      "content": "CASING 3/4\" x 3 1/2\" pine-trim-primed, 3/16\" REVEAL TO JAMB",
       "height": 3.0,
       "height_pt": 6.5,
       "rotation": 0.0,

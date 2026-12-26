@@ -37,13 +37,13 @@ place = "US-MN"
 
 [sheet_goods]
 "mineral-wool:fireblock" = { material = { low = 10, high = 22 }, labour = { low = 10, high = 20.7 }, note = "One 4x8-equivalent of 3-1/2in mineral wool (part pack of Rockwool Safe n Sound), 0.2 h to cut and stuff the fireblocks." }
-"plywood-subfloor:subfloor" = { material = { low = 42, high = 50 }, labour = { low = 20.8, high = 38.52 }, kind = "retail", seller = "Chelsea Lumber (Michigan)", url = "https://chelsealumber.com/sheathinglumber.html", note = "3/4 T&G Sturd-I-Floor 4x8 sheet (Chelsea $41.89) plus about $1-4 glue and nails over the low price; 0.32 h/sheet glued and nailed." }
+"osb-subfloor:fireblock" = { material = { low = 20, high = 27 }, labour = { low = 20, high = 32 }, kind = "retail", seller = "Chelsea Lumber (Michigan)", url = "https://chelsealumber.com/sheathinglumber.html", note = "One 3/4 T&G OSB sheet ($19.96-21.35 at Chelsea) cut into fireblocks." }
+"osb-subfloor:subfloor" = { material = { low = 21, high = 30 }, labour = { low = 20.8, high = 38.52 }, kind = "retail", seller = "Chelsea Lumber (Michigan)", url = "https://chelsealumber.com/sheathinglumber.html", note = "3/4 T&G OSB 4x8 sheet ($19.96-21.35 at Chelsea; high is an edge-sealed grade) plus about $1-4 glue and nails; 0.32 h/sheet glued and nailed. Keep it dry in framing." }
 
 [construction_returns]
 "rim-spray-foam" = { material = { low = 1.2, high = 2.4 }, labour = { low = 1.8, high = 3.6 }, note = "2 in closed-cell foam in the rim, about 500 bd ft: sprayer minimum or kit foam, $3-6/LF. Batt is its own row." }
 
 [hardware]
-"SDWS22300DB:exterior wall furring" = { material = 0, labour = 0, note = "Not bought: ZIP-R is one panel nailed through (framing nails and rate); takeoff reads its foam and OSB layers as screwed furring. No furring screws on this house." }
 "siding-nail-0120-2:concealed panel screws, vinyl-lap-siding" = { material = { low = 0.03, high = 0.05 }, labour = 0, note = "Per nail. HDG .120 x 2 in. siding nail at about $4-6/lb and 130-150 per lb, box price. Driving is in siding rate." }
 "siding-nail-0120-3:concealed panel screws, vinyl-lap-siding-over-foam" = { material = { low = 0.045, high = 0.065 }, labour = 0, kind = "retail", seller = "AFT Fasteners", url = "https://www.aftfasteners.com/hot-dip-galvanized-ring-shank-box-nails-for-wood-hardboard-siding-3-106-nails-lb-50-lb-box", note = "Per nail. Proxy: Maze 3 in. HDG ring box nail (.113), 50 lb $308.19 at 106/lb = $0.058; low allows bulk/collated buying. Driving is in siding rate." }
 "IUS:hung framing" = { material = { low = 5, high = 7 }, labour = 0, note = "IUS2.37/11.88 face-mount I-joist hanger; retailer listings seen only in search ran about $5-7. Nails billed on nail rows." }

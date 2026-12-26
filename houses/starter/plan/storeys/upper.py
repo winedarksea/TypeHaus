@@ -301,7 +301,7 @@ FLOOR = [
                                                "W-111", "W-112", "W-113", "BM-FLUSH"),
                                  # Bath 2's tub drain at x=238 would land on this line.
                                  line_overrides=((inch(240), inch(242)),)),
-                subfloor=DeckLayer(material_ref="plywood-subfloor", thickness=inch(0.75)),
+                subfloor=DeckLayer(material_ref="osb-subfloor", thickness=inch(0.75)),
                 ceiling_below=(Layer(name="gwb-ceil", material_ref="gwb",
                                      thickness=inch(0.5), function=LayerFunction.FINISH),),
                 openings=("FO-UP-STAIR", "FO-UP-STUDY-RET", "FO-UP-CHS-RET", "FO-UP-CHS-SUP",

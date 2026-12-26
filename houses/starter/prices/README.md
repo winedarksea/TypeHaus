@@ -30,7 +30,6 @@ suburb with subcontractors: as cheap as it can be while still decent. No row is 
 
 | Swap | Saves about | Why it is your call |
 |---|---|---|
-| T&G OSB subfloor for plywood | $1,250 | edges swell if the deck is rained on |
 | Value sheet vinyl for the 16 mil | $1,100 | thinner wear layer |
 | Goodman GLZS4 heat pump for the GLZS5 | $600 | less efficient; check cold capacity and coil |
 | Plain strip lights for the 8 basement vaportights | $500 | not cold or damp rated |

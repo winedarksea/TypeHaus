@@ -2,8 +2,7 @@
 
 Walls and the roof are billed as two separate line items on purpose: they share the same
 16 in x 24 in fastener grid, but a roof carries far more exterior foam, so its screws are a
-different (longer) part. Both counts are derived from the resolved assembly stack — a wall
-type is never named here, so adding a second furred-and-foamed wall type bills itself.
+different (longer) part. Both counts come from the resolved assembly stack, never a wall type.
 """
 
 from __future__ import annotations
@@ -145,10 +144,13 @@ def fastener_grid_count(run_m: float, rise_m: float, strip_spacing_m: float,
     return strips * per_strip
 
 
-def _wall_layer_stack(wall) -> list:
-    """Interior→exterior ``(function, thickness_m, name)`` for a resolved wall's real
-    depth layers (cavity fill shares its host layer's depth and is not a band)."""
-    return [(layer.function, layer.thickness_m, layer.name) for layer in wall.depth_layers()]
+def _wall_layer_stack(wall, library) -> list:
+    """Interior→exterior ``(function, thickness_m, name)`` of a wall's real depth layers
+    (no cavity fill). Foam bonded to its panel at the factory counts as sheathing."""
+    def bonded(ref: str) -> bool:
+        return getattr(library.material(ref), "bonded_to_sheathing", False)
+    return [("sheathing" if bonded(ly.material_ref) else ly.function, ly.thickness_m, ly.name)
+            for ly in wall.depth_layers()]
 
 
 def _wall_height_m(wall) -> float:
@@ -205,7 +207,8 @@ def exterior_insulation_screw_rows(model: ResolvedModel,
         # billed off the blocks themselves, below.
         if truss_layer_name(model.plan, wall.assembly) is not None:
             continue
-        fastening = exterior_insulation_fastening(_wall_layer_stack(wall), rules)
+        stack = _wall_layer_stack(wall, model.plan.library)
+        fastening = exterior_insulation_fastening(stack, rules)
         if fastening is None:
             continue
         add("exterior wall furring", wall.storey, fastening,

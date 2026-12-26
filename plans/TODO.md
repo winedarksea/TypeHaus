@@ -338,7 +338,6 @@ review's working files. The approved work is done; these are left.
 - Three court ledger anchors (LDGW-8, LDGE-7, LDGE-8) are drawn within 8" of a column's centre line, among its bars; the reinforcing scan decides each. `houses/catlin/notes/construction_holds.md`. S
 - `integrity.sheet_note_legibility` does not read plan annotations. S
 - The angles that hold a gable against wind out of plane (LS30) are placed, not graded. S
-- ZIP-R sheathing bills structural furring screws (1,290 on the starter, priced at $0 there): its own foam and OSB read as furring over foam. `takeoff/fasteners.exterior_insulation_fastening`. S
 - A sound batt in a deck's `ceiling_below` is ordered as 4x8 sheets. `takeoff/sheet_goods.py`. S
 - The foam-plastic check reads a roof assembly as authored, not with its emptied rafter bays. S, low
 - A double header in a truss is sized for 2x4 whatever the band. `resolve/framing/truss_frame.py`. S

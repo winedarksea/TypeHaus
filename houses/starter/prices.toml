@@ -60,7 +60,6 @@ wall_structure = false
 "framing:2x8" = "2026-12-26-framing"
 "framing:2-1.75x11.875 LVL" = "2026-12-26-framing"
 "framing:deck 11x1.5" = "2026-12-26-framing"
-"hardware:SDWS22300DB:exterior wall furring" = "2026-12-26-framing"
 "construction_returns:rim-spray-foam" = "2026-12-26-framing"
 "placeables:FX-HYDRANT-SD34" = "2026-12-26-fixtures"
 "placeables:FX-TOILET-STD" = "2026-12-26-fixtures"

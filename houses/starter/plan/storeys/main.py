@@ -246,7 +246,7 @@ FLOOR = [
                                  sill_tie="A35Z", station_ties=5,
                                  # Bath 1's shower drain at x=224 3/4" would land on this line.
                                  line_overrides=((inch(224), inch(222)),)),
-                subfloor=DeckLayer(material_ref="plywood-subfloor", thickness=inch(0.75)),
+                subfloor=DeckLayer(material_ref="osb-subfloor", thickness=inch(0.75)),
                 ceiling_below=(Layer(name="gwb-ceil", material_ref="gwb",
                                      thickness=inch(0.5), function=LayerFunction.FINISH),),
                 openings=("FO-BSMT-STAIR", "FO-M-STUDY-RET", "FO-M-CHS-RET", "FO-M-CHS-SUP",

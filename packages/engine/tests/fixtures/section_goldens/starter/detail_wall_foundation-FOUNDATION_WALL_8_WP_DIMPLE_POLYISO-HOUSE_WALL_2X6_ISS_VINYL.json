@@ -1694,7 +1694,7 @@
       "angle": 0.0,
       "layer": "A-WALL-PATT",
       "uid": null,
-      "material": "plywood-subfloor"
+      "material": "osb-subfloor"
     },
     {
       "space": "model",

@@ -71,6 +71,7 @@ DETAIL_FILL: dict[str, str] = {
     "osb": "#d9c8a0",
     "struct-1-plywood": "#d9c8a0",
     "plywood-subfloor": "#d9c8a0",
+    "osb-subfloor": "#d9c8a0",
     # A shade paler than the subfloor sheet above it, deliberately: catlin's attic deck is
     # the sanded-face underlayment grade because two rooms walk on it bare, and a cut detail
     # that draws it identically to the covered decks below hides the one fact the tag exists
@@ -172,6 +173,7 @@ DETAIL_HATCH: dict[str, str] = {
     "osb": "osb",
     "struct-1-plywood": "osb",
     "plywood-subfloor": "osb",
+    "osb-subfloor": "osb",
     "plywood-underlayment-sanded": "osb",
     "zip-r": "osb",
     "zip-sheathing": "osb",

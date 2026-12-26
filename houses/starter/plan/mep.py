@@ -71,7 +71,7 @@ FAN_BOX = [
 ]
 
 # R302.11 item 4: the annular space at each floor is fireblocked, plywood and sealant.
-_FIREBLOCK = (Layer(name="fireblock", material_ref="plywood-subfloor", thickness=inch(0.75),
+_FIREBLOCK = (Layer(name="fireblock", material_ref="osb-subfloor", thickness=inch(0.75),
                     function=LayerFunction.SHEATHING),)
 
 # The riser's framed holes (7" square, a 1 3/4" fireblock ring, in the 240-256 joist bay):
