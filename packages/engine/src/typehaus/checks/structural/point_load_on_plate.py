@@ -24,6 +24,7 @@ from __future__ import annotations
 
 import math
 import re
+from types import SimpleNamespace
 
 from shapely.geometry import Polygon
 
@@ -36,6 +37,7 @@ from typehaus.resolve.beam_bearings import beam_lines
 from typehaus.resolve.framing.footprint import member_footprint
 from typehaus.resolve.framing.load_studs import CENTRED_IN, DOUBLE_PLATE_IN
 from typehaus.resolve.framing.load_studs import FULL_HEIGHT as _FULL
+from typehaus.resolve.framing.posts import post_bands, posts_by_wall, stands_on_sole
 from typehaus.resolve.header_loads import LoadIndex
 from typehaus.resolve.overlay import union_all
 from typehaus.resolve.stacked_ladder import walls_over
@@ -87,7 +89,7 @@ def _along(plate, member, point) -> float:
 class _Plate:
     """A framed wall's top plate: footprint, layers, underside, and what stands under it."""
 
-    def __init__(self, wall):
+    def __init__(self, wall, posts=()):
         self.wall = wall
         self.origin, self.direction = _frame(wall)
         tops = [m for m in wall.members
@@ -103,6 +105,11 @@ class _Plate:
             (m, *_span(member_footprint(m)[0], self.origin, self.direction))
             for m in wall.members
             if m.category in _FULL and m.p0 == m.p1 and m.z1_m >= self.under_z - 0.5 * _IN]
+        # Studs added on the sole (``framing/posts``) carry a load as the wall's own do.
+        for post in filter(stands_on_sole, posts):
+            (s, half), = post_bands((post,), self.origin, self.direction)
+            stud = SimpleNamespace(p0=post.position.xy_m, child_key=post.tag)
+            self.supports.append((stud, s - half, s + half))
         self.headers = [_span(member_footprint(m)[0], self.origin, self.direction)
                         for m in wall.members if m.category == "header"]
 
@@ -194,7 +201,8 @@ def point_load_on_plate(ctx: CheckContext) -> list[Finding]:
     """Each trimmer pack, header-jack pack or beam landing on a top plate has a stud under it."""
     if ctx.plan is None:
         return []
-    plates = {w.tag: p for w in ctx.model.walls if (p := _Plate(w)).ok}
+    posts = posts_by_wall(ctx.plan)
+    plates = {w.tag: p for w in ctx.model.walls if (p := _Plate(w, posts.get(w.tag, ()))).ok}
     index = LoadIndex.of(ctx.plan, ctx.model)
     loads = list(_trimmer_loads(ctx, plates)) + list(_jack_loads(ctx, plates, index))
     loads += _beam_loads(ctx, plates)

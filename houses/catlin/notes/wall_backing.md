@@ -103,7 +103,7 @@ Until 2026-09-12 every wet wall carried **one continuous 3/4" Structural 1 plywo
 stands proud of the finish plane or is let into them; §5 of this note used to claim the
 second, which for a 48"-tall band means routing a 3/4" × 48" dado across roughly 65 studs.
 Nothing draws that and nothing prices it. The three courses below are laid flat and **fitted
-between the studs**, which is what the kitchen rails have always meant by "2x8 flat": nothing
+between the studs** (and butt a post standing in the wall), which is what the kitchen rails have always meant by "2x8 flat": nothing
 stands proud, nothing is dadoed, and the framer cuts to the bay.
 
 ### The three bath courses

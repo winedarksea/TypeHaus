@@ -36,6 +36,7 @@ from typehaus.model.enums import DeviceKind, EquipmentKind
 from typehaus.model.mep import ElectricalDevice, Equipment
 from typehaus.model.placeables import Mount, MountKind
 from typehaus.model.spatial import Appliance, Fixture, Furniture
+from typehaus.model.structure import Post
 from typehaus.quantities import M_PER_IN
 from typehaus.resolve.backing_datum import band_datum_offset_m, face_room
 from typehaus.resolve.framing.backing_panels import (
@@ -44,6 +45,7 @@ from typehaus.resolve.framing.backing_panels import (
     band_face_height_m,
 )
 from typehaus.resolve.framing.carriers import backing_wall
+from typehaus.resolve.framing.posts import post_bands, posts_by_wall
 from typehaus.resolve.framing.profiles import cross_section
 from typehaus.resolve.model import ResolvedWall
 
@@ -411,20 +413,17 @@ _BEARING_REACH_M = 1.0 * M_PER_IN
 def floating_band_ends(
         wall: ResolvedWall,
         bands: tuple[BackingBand, ...] | list[BackingBand],
+        posts: tuple[Post, ...] = (),
 ) -> list[tuple[str, float, float]]:
     """Band ends on this wall that land in open bay, as ``(tag, station_m, gap_m)``.
 
-    A band is a board laid across the studs, and a board is nailed at its ends. An end that
-    stops mid-bay has nothing behind it, so the block hangs off one nail and a bracket
-    screwed near it pulls out — which is a carpentry fact about this wall, not a cost
-    weighting, so it belongs in ``checks/`` (#32's line).
+    A board is nailed at its ends. An end that stops mid-bay has nothing behind it, so the
+    block hangs off one nail and a bracket screwed near it pulls out. A post standing in the
+    wall (``posts``) takes nails as a stud does.
 
-    **An end at the wall's own end is exempt.** The plates and the corner pack close it, and
-    without the exemption every full-run band — most of them — false-positives.
-
-    The authored tag is recovered by re-sorting the wall's bands with the emitter's own key,
-    ``(elevation_m, tag)``, so a finding names something an author can edit rather than the
-    ``backing-<i>-<n>`` member key.
+    **An end at the wall's own end is exempt**: the plates and the corner pack close it.
+    The authored tag is recovered by re-sorting the bands with the emitter's own key,
+    ``(elevation_m, tag)``, so a finding names something an author can edit.
     """
     runs = [m for m in wall.members if m.child_key.startswith("backing-")]
     if not runs:
@@ -438,7 +437,8 @@ def floating_band_ends(
     def station(point) -> float:
         return (point[0] - x0) * dx + (point[1] - y0) * dy
 
-    faces: list[float] = []
+    faces = [at + side * half for at, half in post_bands(posts, (x0, y0), (dx, dy))
+             for side in (-1, 1)]
     for member in wall.members:
         if member.category not in STUD_CATEGORIES:
             continue
@@ -449,7 +449,6 @@ def floating_band_ends(
     if not faces:
         return []
     ordered = sorted(bands, key=lambda b: (b.elevation_m, b.tag))
-    # A box notch splits a band into pieces that butt: an end meeting a sibling is joined.
     ends: dict[int, list[float]] = {}
     for member in runs:
         ends.setdefault(int(member.child_key.split("-")[1]), []).extend(
@@ -462,7 +461,7 @@ def floating_band_ends(
             if end <= _BEARING_REACH_M or end >= axis_len - _BEARING_REACH_M:
                 continue
             if sum(abs(e - end) < 1e-4 for e in ends[index]) > 1:
-                continue
+                continue  # it butts a sibling at a box notch
             gap = min(abs(end - face) for face in faces)
             if gap > _BEARING_REACH_M:
                 out.append((tag, end, gap))
@@ -479,9 +478,10 @@ def wall_backing_bearing(ctx: CheckContext) -> list[Finding]:
         return [not_applicable(
             "advisory.wall_backing_bearing",
             "no wall in this model resolved a backing member, so no band has an end to land")]
+    posts = posts_by_wall(ctx.plan)
     out: list[Finding] = []
     for wall in sorted(walls, key=lambda w: w.tag):
-        floating = floating_band_ends(wall, bands.get(wall.tag, ()))
+        floating = floating_band_ends(wall, bands.get(wall.tag, ()), posts.get(wall.tag, ()))
         if not floating:
             out.append(passed(
                 "advisory.wall_backing_bearing",

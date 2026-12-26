@@ -604,7 +604,7 @@ WALLS = [
     # describes a joint this model does not have. **Nothing bears on anything at N-B-C1.**
     #
     # W-B-CS3 (the framed segment at the node since the rotation) and W-B-CS2 both span
-    # -109 7/16" to -13 7/16" — side by side over their whole height, each carrying its own
+    # -109 7/16" to -11 7/8" — side by side over their whole height, each carrying its own
     # load straight down to its own footing. No beam or post lands at the node. What spans
     # onto the line lands on TOP of both: FS-M-WEST and FS-M-EAST run their joists in x and
     # name W-B-CS3 and W-B-CS2 alike in `bearing_refs`, and their deck is the diaphragm
@@ -621,7 +621,7 @@ WALLS = [
     # `resolve/topology._independent_bearing` is where that reasoning lives, guarded so that
     # a wall bearing on its neighbour still reports UNKNOWN.
     Wall(uid="CBW111AAAA", tag="W-B-CS", start_node="N-B-SA-NE",
-         end_node="N-B-S2", assembly="SAUNA_LINER_INT_2X6_BRG", top=ft(8),
+         end_node="N-B-S2", assembly="SAUNA_LINER_INT_2X6_BRG", top=inch(97.5625),
          alignment=face("stud-ext", offset=inch(-2.75)),
          interior_room="RM-B-SAUNA",
          structural_role=StructuralRole.BEARING),
@@ -630,30 +630,32 @@ WALLS = [
     Wall(uid="NJ21M7MF6R", tag="W-B-CS3", start_node="N-B-C1",
          end_node="N-B-SA-NE", assembly="INT_2X6_BRG_HALF_DFL",
          # Glass-mat on the bath face: the shower's east wall (2026-12-21).
-         layer_materials=(LayerMaterial(layer="gwb-b", material="gwb-glass-mat"),), top=ft(8),
+         layer_materials=(LayerMaterial(layer="gwb-b", material="gwb-glass-mat"),), top=inch(97.5625),
          alignment=face("stud-ext", offset=inch(-2.75)),
          structural_role=StructuralRole.BEARING),
     # ** THE REST OF THE x=18' LINE IS FRAMED TOO (2026-11-01, decision #112). ** W-B-CS2,
     # W-B-CN2 and W-B-CN were 12" pours because SL-M-DECK's cast band bore on them; that deck
     # is FS-M-NE's open-web trusses now, so they are the same 2x6 bearing wall as W-B-CS3 on
-    # their existing footings (params/foundations.py `_FRAMED_WALLS`). Tags and uids kept
+    # their existing footings (params/foundations.py `_FRAMED_WALLS`). top=97 9/16" on all five
+    # segments lands the double top plate on the joists and trusses at -11 7/8", as on
+    # W-B-S2-FR: 93 1/16" studs, where the partitions' 92 5/16" stop under the board. Tags and uids kept
     # (decision #16). They still carry FS-M-WEST/-STAIR from the west and FS-M-NE from the
     # east (3 1/2" / 2" plate split, params/main_deck.py), W-M-C2/C3/C5/C5B and through them
     # RB-HOUSE, BM-M-HALL and FO-M-STAIR's east edge.
     Wall(uid="CBW112AAAA", tag="W-B-CS2", start_node="N-B-C1",
-         end_node="N-B-C", assembly="INT_2X6_BRG_HALF_DFL", top=ft(8),
+         end_node="N-B-C", assembly="INT_2X6_BRG_HALF_DFL", top=inch(97.5625),
          alignment=face("stud-ext", offset=inch(-2.75)),
          structural_role=StructuralRole.BEARING),
     # Split at N-B-BA-E so the bathroom's north partition tees onto a shared
     # node — else `integrity.wall_loop_open` reads it as a free end. W-B-CN keeps the tag,
     # uid, and the north 14'-2 5/8" that W-M-C5 stacks on, so the bearing stack is untouched.
     Wall(uid="CBW113AAAA", tag="W-B-CN", start_node="N-B-BA-E",
-         end_node="N-B-N1", assembly="INT_2X6_BRG_HALF_DFL", top=ft(8),
+         end_node="N-B-N1", assembly="INT_2X6_BRG_HALF_DFL", top=inch(97.5625),
          layer_materials=(LayerMaterial(layer="gwb-a", material="gwb-ar", extent=AR_LOWER_BAND_ON_SLAB),),
          alignment=face("stud-ext", offset=inch(-2.75)),
          structural_role=StructuralRole.BEARING),
     Wall(uid="CBW121AAAA", tag="W-B-CN2", start_node="N-B-C",
-         end_node="N-B-BA-E", assembly="INT_2X6_BRG_HALF_DFL", top=ft(8),
+         end_node="N-B-BA-E", assembly="INT_2X6_BRG_HALF_DFL", top=inch(97.5625),
          alignment=face("stud-ext", offset=inch(-2.75)),
          structural_role=StructuralRole.BEARING),
     # **The y=18' cross line is framed now**, and since 2026-12-21 its west 14' (W-B-CW,
@@ -671,11 +673,9 @@ WALLS = [
     # Centrelines stay on the node lines, so each room gains symmetrically — 2 5/8" a side
     # off the 2x6 walls, 3 5/8" a side off the 2x4 and steel ones.
     #
-    # Tops are 8'-0" — **the bearing seat**. Everything in this basement
-    # stops on one plane now: the concrete tops there, the deck's soffit lands there, the
-    # mudsill sits there, and a framed partition's double top plate reaches it and no
-    # further. It is the lower of the two ceiling planes, so a partition under a joisted bay
-    # stops 1 9/16" short of the joist soffit and the gypsum runs continuously over it. A
+    # Tops are 8'-0" — **the bearing seat**: the concrete tops there, the mudsill sits there, and
+    # a framed partition is authored to it (the x=18' BEARING line above goes 1 9/16" higher, to
+    # the joists it carries), so the gypsum runs continuously over a partition. A
     # stud wall that reaches the floor datum instead stands *inside* the joists, which is
     # what `structural.member_interference` reported on W-B-STR2 the moment it was framed.
     # Where a wall above stacks on one of these, `resolve/platform.py` grows the wall solid
@@ -1270,11 +1270,15 @@ PADS = [
 ]
 
 # Two more studs in W-B-CN under P-M-C3-SQUASH (6,486 lb off W-M-C3's end studs), south of the
-# sconce box; stud-000 takes the block's north end. Treated: they stand on the footing, through
-# the sole plate. notes/center_beams.md §6.
+# sconce box; stud-000 takes the block's north end. They stand on the sole plate like the rest
+# (`supported_by` is the wall itself). notes/center_beams.md §6.
 POSTS = [
     Post(uid="9HP4S2G61D", tag="P-B-CN-C3", position=pt(inch(216), inch(267.25)), size="5.5x3",
-         height=inch(93), assembly="POST_KDAT", supported_by="FT-B-CN", within_wall="W-B-CN"),
+         height=inch(93.0625), assembly="POST_CONCEALED_SPF", supported_by="W-B-CN", within_wall="W-B-CN"),
+    # One more, under FO-M-STAIR's south trimmer pack (y 308 1/4..311 3/4), which lands 6" off
+    # the nearest stud; R602.3.3 allows 5". notes/center_beams.md §6.
+    Post(uid="A46HT45JZS", tag="P-B-CN-TRIM", position=pt(inch(216), inch(310)), size="5.5x1.5",
+         height=inch(93.0625), assembly="POST_CONCEALED_SPF", supported_by="W-B-CN", within_wall="W-B-CN"),
 ]
 
 FLOOR_OPENINGS = [

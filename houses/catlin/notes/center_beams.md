@@ -113,14 +113,14 @@ west 2") and a floor truss end (the east 3 1/2"), and no solid wood. No engine c
 
 - `FS-M-NE`'s 268" truss moves to 263 1/2" (`main_floor_truss_basis.md` §2). Nothing runs in that bay
   but two pipes square to the trusses, which still cross their webs, and `CD-B-KITCHEN` at y 280.
-- `P-M-C3-SQUASH`: a 4x8 on end where the truss was, x 215 1/4 to 218 3/4, y 265 7/8 to 273 1/8, from
-  `W-B-CN`'s top plate up **through the subfloor** to the sole plate. Cut the subfloor out round it:
+- `P-M-C3-SQUASH`: a 4x8 on end where the truss was, x 215 1/4 to 218 3/4, y 265 7/8 to 273 1/8,
+  12 5/8" tall from `W-B-CN`'s top plate (-11 7/8") up **through the subfloor** to the sole plate. Cut the subfloor out round it:
   no plywood is left in the load's path.
 - `W-M-C3`'s sole plate is DF-L No. 2 (`sole_plate_material_ref`); SPF would crush at 425.
-- `P-B-CN-C3`: two treated 2x6 studs side by side in `W-B-CN`, y 265 3/4 to 268 3/4, on the footing.
+- `P-B-CN-C3`: two 2x6 studs side by side in `W-B-CN`, y 265 3/4 to 268 3/4, 93 1/16" long, on the
+  wall's own sole plate, which runs on uncut under them and keeps its anchors.
   `stud-000` (y 271 1/4 to 272 3/4) was already there. The sconce box between them stays.
   `BK-B-PLAY-TAPESTRY-ROD`'s first block is cut to butt the two studs.
-  The 4 3/8" of sole plate left south of them is nailed to them: no anchor falls in it.
 
 The TJI ends get no credit: the block takes all 6,486 lb. The studs' load is centred at y 269 1/4.
 It shifts 1" east, x 216 to 217: 6,486 x 1 / 103 = 63 lb of thrust, into the two floors.
@@ -129,7 +129,7 @@ It shifts 1" east, x 216 to 217: 6,486 x 1 / 103 = 63 lb of thrust, into the two
 |---|---|---|---|
 | studs on the DF-L sole plate, over the block only | 3 x 3.5 = 10.5 in² | 618 / 625 psi | **0.99** |
 | sole plate on the block's end, y 265.88 to 270.75 | 4.88 x 3.5 = 17.1 in² | 380 / 625 | 0.61 |
-| block, as a post (14.2 / 3.5 = 4, no buckling) | 10.5 in² at the least | 618 / 1,150 | 0.54 |
+| block, as a post (12.6 / 3.5 = 3.6, no buckling) | 10.5 in² at the least | 618 / 1,150 | 0.54 |
 
 *The first row is a bound: any load the joist ends do take comes off it.* The studs bend 6,486 x 1 =
 6,486 lb-in on S = 3 x 5.5² / 6 = 15.1 in³: 429 psi.
@@ -141,9 +141,17 @@ It shifts 1" east, x 216 to 217: 6,486 x 1 / 103 = 63 lb of thrust, into the two
 - The floor's own line there, 9' of truss and 4' of joist: 9 x 55 + 4 x 52 = 703 plf. Over
   (272 - 267.25) / 2 + 8 = 10.4" it adds 609 lb to `stud-000`: 3,340 lb.
 - **`stud-000` is the support that carries it hardest.** On the DF-L plate 3,340 / 8.25 = 405 psi,
-  0.65; on the treated SYP sole 405 / 565 = **0.72**; as a column 3,340 / 7,830
+  0.65; on the treated SYP sole 405 / 565 = **0.72**; as a column 3,340 / 7,712
   (`main_floor_truss_basis.md` §5) = 0.43.
-- `P-B-CN-C3`: 3,755 + 703 x 8/12 = 4,224 lb, 256 psi on 16.5 in²; the same column stress, 949: 0.27.
+- `P-B-CN-C3`: 3,755 + 703 x 8/12 = 4,224 lb, 256 psi on 16.5 in²: 0.41 on the DF-L plate, **0.45** on the
+  treated sole; the same column stress, 935: 0.27.
+
+**One more stud, `P-B-CN-TRIM`**, under `FO-M-STAIR`'s south trimmer pack: two LVL plies, y 308 1/4 to
+311 3/4, 2" onto the plate, 6" from the stud at y 304 where R602.3.3 allows 5" on a double plate.
+The stud stands at y 310, under the pack. A bound on its load: a foot of floor, 52 plf x 7.94' / 2 =
+206 lb, and the half of both stair flights that lands on this trimmer (`stair_stringer_ends.md`), all
+taken to this end, 2 x 2.57' x 3.54' x 52 = 946 lb: 1,152 lb, 165 psi on the 7 in² of plate (0.26) and
+0.15 of the column.
 
 **The footing**, `FT-B-CN`, 25" x 10" on 2,000 psf: the load spreads at 45° from the 7" of studs to 27",
 4.69 ft²: 1,383 psf, and the floor line, wall and footing 337 + 38 + 125: **1,883 psf, 0.94**. The pack under
@@ -153,8 +161,6 @@ out: the whole line is 3,205 plf / 2.083 + 163 = 1,702 psf, 0.85.
 ## 7. What is NOT graded here
 
 - The engine reads none of section 6: nothing grades a wall's point load where it crosses a floor.
-- `W-B-CN`'s top plate is drawn 1 9/16" below the joists (-13 7/16" against -11 7/8") with nothing between.
-  The block fills that band; the joists and trusses on either side do not.
 - The hangers' capacity, the post and the trimmer packs: `study_void.md`.
 
 ## Sources

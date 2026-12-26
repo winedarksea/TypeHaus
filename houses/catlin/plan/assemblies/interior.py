@@ -200,8 +200,8 @@ ACCENT_GWB_LINING = (
 #
 # Not WALL_TOP either, and the reason is that the wall top is a STOREY datum, not this
 # room's. ``layer_bands.clamp_to_plates`` now stops an unbanded layer at the top plate, so
-# a band hung off the top would run the liner to the plate — which on W-B-CS is -13 7/16",
-# a full 6" above the sauna's own 7'-6" ceiling at -19 7/16". Six inches of basswood,
+# a band hung off the top would run the liner to the plate — which on W-B-CS is -11 7/8",
+# 7 9/16" above the sauna's own 7'-6" ceiling at -19 7/16": that much more basswood,
 # strapping and foil-faced polyiso bought for the space over a ceiling. A band is clamped
 # to its host wall (``layer_bands.py``), so the curb — whose top is below the band's —
 # simply stays fully lined, and SAUNA_2X4's partitions, which top out at the ceiling, band
@@ -427,7 +427,7 @@ _STUD_DFL_PLATES = Layer(name="stud", material_ref="spf", thickness=inch(5.5),
                                              top_plate_material_ref="df-l-no2"))
 
 # W-B-CS3 / -CS2 / -CN2: the base bearing wall with DF-L No. 2 top plates, the cure for the
-# x=18' line's plate crushing (SPF Fc-perp 425 psi, d/c 1.03; DF-L 625 psi, d/c 0.70,
+# x=18' line's plate crushing (SPF Fc-perp 425 psi, d/c 1.03; DF-L 625 psi, d/c 0.66,
 # notes/main_floor_truss_basis.md §5). The sole plate is the PT SYP sill already.
 INT_2X6_BRG_HALF_DFL = Assembly(
     tag="INT_2X6_BRG_HALF_DFL",

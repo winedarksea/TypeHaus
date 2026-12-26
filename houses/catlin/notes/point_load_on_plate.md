@@ -57,6 +57,11 @@ The pack stands beside the king, not on it: 1/8" of its face overlaps the king's
 the code simply gives no number. North pack (y 105.75..109.25", straddling `W-S-E1`/`W-S-E2` and
 `W-S-C1`/`W-S-C2`): 4.5" to the nearest stud on the far wall, PASS but 1/2" under the limit.
 
+**`FO-M-STAIR`'s south pack** (y 308 1/4 to 311 3/4, centre 310") lands 2" onto `W-B-CN`'s plate, 6"
+from `stud-002` at y 304: UNKNOWN until `P-B-CN-TRIM`, a stud added at y 310 on the wall's sole (gap 0).
+Until 2026-12-25 the plate was drawn 1 9/16" below the pack, so the check did not see it.
+`center_beams.md` §6 has the load.
+
 ## 4. The three header jack packs that landed off a stud (derived studs since 2026-11-28)
 
 | load | on | support | gap |

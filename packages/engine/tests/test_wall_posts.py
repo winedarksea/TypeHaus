@@ -11,6 +11,7 @@ from __future__ import annotations
 import pytest
 from _helpers import check_context
 
+from typehaus.checks.advisory.backing import wall_backing_bearing
 from typehaus.checks.structural.wall_posts import wall_post_bearing, wall_post_opening_clearance
 from typehaus.findings import Result
 from typehaus.model import (
@@ -116,9 +117,10 @@ def test_a_stud_height_post_cuts_the_sole_plate_only(project, wall_assembly):
 
 
 def test_studs_added_on_the_sole_leave_it_whole_and_stop_the_backing(project, wall_assembly):
-    """``supported_by`` naming the post's own wall: 9' less three 1 1/2" plates is 103 1/2"."""
-    band = WallBacking(uid="BK0000WP1", tag="BK-S", wall_ref="W-S", face="left", start=inch(20),
-                       length=inch(24), elevation=ft(4), height=inch(5.5), profile="2x6",
+    """``supported_by`` naming the post's own wall: 9' less three 1 1/2" plates is 103 1/2".
+    The band's cut ends are nailed to the post."""
+    band = WallBacking(uid="BK0000WP1", tag="BK-S", wall_ref="W-S", face="left", start=inch(16.75),
+                       length=inch(30.5), elevation=ft(4), height=inch(5.5), profile="2x6",
                        material_ref="spf", purpose="rail")
     ctx = check_context(_plan(project, wall_assembly, {"P-ADDED": 39.0}, height=inch(103.5),
                               supported_by="W-S", backing=(band,)))
@@ -132,7 +134,8 @@ def test_studs_added_on_the_sole_leave_it_whole_and_stop_the_backing(project, wa
                 if f.check_id == "integrity.post_within_wall_short"]
     runs = [(round(m.p0[0] / _IN, 2), round(m.p1[0] / _IN, 2)) for m in wall.members
             if m.child_key.startswith("backing-")]
-    assert runs == [(20.0, 31.25), (32.75, 36.25), (41.75, 44.0)]
+    assert runs == [(16.75, 31.25), (32.75, 36.25), (41.75, 47.25)]
+    assert [f.result for f in wall_backing_bearing(ctx)] == [Result.PASS]
 
 
 @pytest.mark.parametrize("height", [None, ft(9)])
