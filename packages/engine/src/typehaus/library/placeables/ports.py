@@ -26,6 +26,17 @@ def lav_ports(depth_in: float, *, trap_aff_in: float, supply_aff_in: float,
     ))
 
 
+def water_stubs(y_in: float, z_in: float, *, note: str, x_in: float = 4.0,
+                direction: tuple[float, float, float] = (0, 1, 0),
+                ) -> tuple[ServicePort, ...]:
+    """A nominal hot/cold stub pair ``x_in`` either side of centre, hot on the left (-x)."""
+    return tuple(ServicePort(
+        tag=f"STUB-{service.value.upper()}", service=service,
+        position=(inch(x), inch(y_in), inch(z_in)), connection_size=inch(0.5),
+        direction=direction, notes=note,
+    ) for service, x in ((Service.WATER_COLD, x_in), (Service.WATER_HOT, -x_in)))
+
+
 def floor_wc_ports(depth_in: float, wall_gap_in: float, *, source: str,
                    rough_in_in: float = 12.0, stop_note: str = "",
                    wall_stop: tuple[float, float] | None = None,

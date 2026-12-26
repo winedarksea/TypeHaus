@@ -29,6 +29,7 @@ from typehaus import (
 )
 from typehaus.library import ALL_ELECTRICAL_DEVICE_TYPES
 from typehaus.library.placeables import BAGGANAS_PULL_BLACK, SEKTION_CASEWORK_TYPES, front_zone
+from typehaus.library.placeables.ports import water_stubs
 
 _LIST = "IKEA US listing, read 2026-12-22: frame, VALLSTENA fronts, hinges or drawers, shelf."
 
@@ -194,6 +195,9 @@ KITCHEN_SINK = FixtureType(
     countertop_cutout=Footprint2D(points=(pt(inch(-16), inch(-10.5)), pt(inch(16), inch(-10.5)),
                                           pt(inch(16), inch(10.5)), pt(inch(-16), inch(10.5)))),
     needs=frozenset({Service.WATER_HOT, Service.WATER_COLD, Service.DRAIN, Service.VENT}),
+    # z is from the body base, 26 in. AFF: stubs at 18 in. AFF.
+    ports=water_stubs(11, -8, note="Nominal wall stubs at 18 in. AFF, this house's setout. "
+                                   "Neither sink nor faucet sheet gives a supply height."),
     product_ref=KRAUS_SINK.tag,
     parts=(ProductPart(role="faucet", product_ref=FAUCET_KITCHEN.tag),),
     source="Kraus KHT300-33 spec sheet. The cutout is not published: 32 x 21 in. is nominal, "

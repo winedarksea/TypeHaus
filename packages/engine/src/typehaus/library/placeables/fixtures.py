@@ -10,6 +10,7 @@ the deck plane lands where the counter is, and the faucet occupies the band abov
 from __future__ import annotations
 
 from typehaus.library.placeables._zones import front_zone
+from typehaus.library.placeables.ports import water_stubs
 from typehaus.library.symbols.yard_hydrant_config import Y34SS
 from typehaus.model import (
     ClearancePolicy,
@@ -109,6 +110,34 @@ def _tub_drain(right: bool = False) -> tuple[ServicePort, ...]:
                   "Confirm on the tub bought.")
 
 
+#: Supply stubs. Stated as nominal: the types name no product.
+_WC_STUB = ('Nominal supply stub as Kohler Highline K-3999 spec sheet p.3 (watermarked '
+            'discontinued): 4 1/2" left of centre, 5" above the finished floor, '
+            'https://techcomm.kohler.com/techcomm/pdf/K-3999_spec_US-CA_Kohler_en.pdf. '
+            'Confirm on the toilet bought.')
+LAV_STUB_AFF_IN = 20.0
+LAV_STUB_NOTE = ('Nominal stubs, no maker rough-in for this unit: hot left, cold right, 4" each '
+                 'side, 14" below a 34" rim (20" AFF), as Kohler Caxton K-2210 spec sheet p.3, '
+                 'https://techcomm.kohler.com/techcomm/pdf/K-2210_spec_US-CA_Kohler_en.pdf. '
+                 'Confirm on the unit bought.')
+
+
+def _shower_stubs(x_in: float, y_in: float, z_in: float, out: int) -> tuple[ServicePort, ...]:
+    """Valve inlets 1 3/4" behind the end wall at ``x_in``; ``out`` = the end, -1 or +1."""
+    return tuple(ServicePort(
+        tag=tag, service=service, position=(inch(x_in), inch(y_in + out * side * 2), inch(z_in)),
+        connection_size=inch(0.5), direction=(0, out * side, 0), notes=_VALVE_STUB,
+    ) for tag, service, side in (("VALVE-HOT", Service.WATER_HOT, 1),
+                                 ("VALVE-COLD", Service.WATER_COLD, -1)))
+
+
+_VALVE_STUB = ('Nominal valve inlets: the end wall is a house choice, +/-2" either side and '
+               '1 3/4" into the wall (Delta R10000 envelope). Height: showers 48" (Moen '
+               'INS2150D p.4: 45"-48" above the stall floor); tub 30", the reference houses\' '
+               'setout (Moen draws 32" above the basin floor), '
+               'https://assets.moen.com/shared/docs/instruction-sheets/ins2150d.pdf.')
+
+
 # The tank stands against the finished wall, so 12" rough is 12" from the back of the footprint.
 TOILET = FixtureType(
     tag="FX-TOILET-STD", name="Water closet", footprint=(ft(1, 8), ft(2, 4)), height=ft(2, 6),
@@ -116,7 +145,10 @@ TOILET = FixtureType(
     needs=frozenset({Service.WATER_COLD, Service.DRAIN, Service.VENT}),
     ports=_drain(0.0, 2.0, 0.0, 3.0, True,
                  'The 12" rough-in this type is: flange 12" from the finished wall '
-                 "(as Kohler Highline K-3999 spec sheet, 6-8-2024).", PortCertainty.EXACT),
+                 "(as Kohler Highline K-3999 spec sheet, 6-8-2024).", PortCertainty.EXACT) + (
+        ServicePort(tag="STUB-WATER_COLD", service=Service.WATER_COLD,
+                    position=(inch(-4.5), inch(14), inch(5)), connection_size=inch(0.5),
+                    direction=(0, 1, 0), notes=_WC_STUB),),
     clearances=(water_closet_required_clearance(ft(2, 4)),),
 )
 LAVATORY = FixtureType(
@@ -151,23 +183,25 @@ TUB_SHOWER = FixtureType(
 # The same alcove with its plumbing wall on the right, facing it; opt-in.
 TUB_SHOWER_RIGHT = TUB_SHOWER.model_copy(update={
     "tag": "FX-TUBSHOWER-60-RIGHT", "name": "Alcove tub-shower, right drain",
-    "ports": _tub_drain(right=True)})
+    "ports": (*_tub_drain(right=True), *_shower_stubs(31.75, 0.375, 30, 1))})
 SHOWER = FixtureType(
     tag="FX-SHOWER-36", name="Shower", footprint=(ft(3), ft(3)), height=ft(7),
     plan_symbol="shower", source=REFERENCE, basin=False,
     needs=frozenset({Service.WATER_HOT, Service.WATER_COLD, Service.DRAIN, Service.VENT}),
-    ports=_drain(0.0, 0.0, 0.0, 2.0, True,
-                 "Nominal: center drain, as Sterling Ensemble 72161100 (3-20-2020). "
-                 "Confirm on the base bought."),
+    ports=(*_drain(0.0, 0.0, 0.0, 2.0, True,
+                   "Nominal: center drain, as Sterling Ensemble 72161100 (3-20-2020). "
+                   "Confirm on the base bought."),
+           *_shower_stubs(19.75, 0.0, 48, 1)),
 )
 # A 60 x 32 alcove pan (end drain) for a walk-in shower; opt-in, not in STARTER_FIXTURE_TYPES.
 SHOWER_60X32 = FixtureType(
     tag="FX-SHOWER-60X32", name="Alcove shower, 60 x 32", footprint=(ft(5), ft(2, 8)),
     height=ft(7), plan_symbol="shower", source=REFERENCE, basin=False,
     needs=frozenset({Service.WATER_HOT, Service.WATER_COLD, Service.DRAIN, Service.VENT}),
-    ports=_drain(-18.75, 0.75, 0.0, 2.0, True,
-                 "Nominal: Kohler Rely K-8459 spec sheet (6-10-2024), left drain 11 1/4\" from "
-                 "the end and 15 1/4\" from the back wall. Confirm on the base bought."),
+    ports=(*_drain(-18.75, 0.75, 0.0, 2.0, True,
+                   "Nominal: Kohler Rely K-8459 spec sheet (6-10-2024), left drain 11 1/4\" "
+                   "from the end and 15 1/4\" from the back wall. Confirm on the base bought."),
+           *_shower_stubs(-31.75, 0.0, 48, -1)),
 )
 
 
@@ -447,7 +481,8 @@ def _vanity(width: int, depth: int, name: str, kind: str) -> FixtureType:
         footprint=(inch(width), inch(depth)), height=inch(41.5),
         plan_symbol="vanity", basin=True,
         needs=frozenset({Service.WATER_HOT, Service.WATER_COLD, Service.DRAIN, Service.VENT}),
-        ports=lav_drain(depth),
+        ports=(*lav_drain(depth),
+               *water_stubs(depth / 2, LAV_STUB_AFF_IN, note=LAV_STUB_NOTE)),
         clearances=(front_zone(inch(width), inch(depth), inch(21), "lavatory front clearance"),),
         source=_VANITY_SOURCE,
     )

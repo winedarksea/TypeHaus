@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from typehaus.library.placeables._zones import front_zone
+from typehaus.library.placeables.ports import water_stubs
 from typehaus.library.symbols.electric_hoist import (
     ENVELOPE_IN,
 )
@@ -105,6 +106,11 @@ WASHER = ApplianceType(
     plan_symbol="washer", source=REFERENCE,
     quick_closing=True,  # solenoid fill valves on both supplies — P2903.5
     needs=frozenset({Service.WATER_HOT, Service.WATER_COLD, Service.DRAIN, Service.POWER_240}),
+    ports=water_stubs(16, 42, x_in=3, note=(
+        'Nominal outlet-box valves: 42" AFF, within Oatey 37351 guide\'s 36"-42" to the box '
+        'bottom, https://res.cloudinary.com/consolidated-supply/resource/raw/'
+        'oatey_37351_manual.pdf. 3" each side and 1" behind the machine are setout, not '
+        'published.')),
 )
 
 # One object, two machines. A stack is not a washer with a dryer placed on top of it — it is

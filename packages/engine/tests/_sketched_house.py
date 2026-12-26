@@ -36,6 +36,15 @@ LAV = LAVATORY.model_copy(update={"ports": (*LAVATORY.ports, *(
     for s, x in ((Service.WATER_COLD, 4), (Service.WATER_HOT, -4))))})
 
 
+def _dry(kind):
+    """The library type without its water stubs, so the refusal has something to refuse."""
+    return kind.model_copy(update={"ports": tuple(
+        p for p in kind.ports if p.service is Service.DRAIN)})
+
+
+WC, SH = _dry(TOILET), _dry(SHOWER)
+
+
 def crude(kind, tag, path, z, **more):
     """Inches, from the main floor's corner; heights over the basement 9 ft down."""
     return kind(uid=tag.replace("-", "").ljust(10, "0")[:10], tag=tag,
@@ -73,7 +82,7 @@ def sketched_house(*trades: str, extra=(), register_on="DU-SUP", without=()):
     main = box_storey()
     base = box_storey("basement", elevation=ft(-9))
     plan = PlanModel(project=box_project(), storeys=(base, main), library=box_library(
-        materials=(WOOD,), assemblies=(STUD_WALL,), fixture_types=(LAV, SHOWER, TOILET),
+        materials=(WOOD,), assemblies=(STUD_WALL,), fixture_types=(LAV, SH, WC),
         register_types=ALL_REGISTER_TYPES, duct_product_types=ALL_DUCT_PRODUCT_TYPES))
     floor = Mount(kind=MountKind.FLOOR)
     house = [
@@ -88,8 +97,8 @@ def sketched_house(*trades: str, extra=(), register_on="DU-SUP", without=()):
                 chase_position=pt(inch(120), inch(162)), start_elevation=ft(0),
                 exit_elevation=ft(12), exit_offset=pt(ft(0), ft(0)),
                 roof_termination_elevation=ft(14)),
-        _fixture("FX-LAV", LAV, 107.25, 40), _fixture("FX-WC", TOILET, 103.25, 84),
-        _fixture("FX-SH", SHOWER, 99.25, 125),
+        _fixture("FX-LAV", LAV, 107.25, 40), _fixture("FX-WC", WC, 103.25, 84),
+        _fixture("FX-SH", SH, 99.25, 125),
         *(Register(uid=f"REG000000{i}", tag=f"REG-{i}", kind=DuctSystem.SUPPLY, room="RM-1",
                    position=pt(inch(x), inch(20)), type_ref="REG-T-HP-SUP", mount=floor,
                    design_cfm=80.0, duct_ref=register_on) for i, x in ((1, 40), (2, 180))),

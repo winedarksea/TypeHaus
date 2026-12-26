@@ -40,6 +40,8 @@ from typehaus.library.placeables import (
                       VANITY_60_SINGLE,
                       front_zone,
 )
+from typehaus.library.placeables.fixtures import LAV_STUB_NOTE
+from typehaus.library.placeables.ports import water_stubs
 from typehaus.library.hvac import ALL_VENTILATION_EQUIPMENT_TYPES
 from typehaus.library.hvac_gas import (
                       GAS_EQUIPMENT_TYPES,
@@ -96,7 +98,10 @@ VANITY_PRIMARY = VANITY_60_SINGLE.model_copy(update={
                           position=(inch(-0.5), inch(3.375), inch(17.25)),
                           connection_size=inch(1.5), direction=(0, 0, -1),
                           notes="Nominal: the tailpiece under a centered bowl. Confirm on the "
-                                "top bought."),),
+                                "top bought."),
+              # Stubs rise inside the base beside the drain: y is this house's setout.
+              *water_stubs(2.4, 20, direction=(0, 0, -1),
+                           note=LAV_STUB_NOTE + " Floor stubs in the base.")),
 })
 VANITY_PRODUCTS = (HAVBACK_30_CABINET, ORRSJON_31, RANNILEN, BAGGANAS_PULL_BLACK, CANFIELD_60,
                    CALANOVA_61, FAUCET_8WS)
