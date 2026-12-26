@@ -145,7 +145,7 @@ def host_table(index, ground_snow_psf, wall, opening) -> TableCondition | str:
     if condition.point_loads:
         return f"point load(s) {', '.join(condition.point_loads)} bear inside the span"
     width = condition.building_width_m
-    return table_condition(condition.exterior, bool(condition.roofs),
+    return table_condition(condition.exterior, condition.has_roof,
                            tuple(kind for _tag, kind in condition.floors),
                            None if width is None else width / 0.3048, ground_snow_psf)
 

@@ -195,19 +195,22 @@ def stringer_tributaries(stair: ResolvedStair) -> dict[str, list[tuple[FramedMem
 def landing_rim_support(ctx: CheckContext) -> list[Finding]:
     """Grade every U-stair landing rim and joist end's support (IRC R502.6, the hanger's table)."""
     from typehaus.hardware.config import DEFAULT_HARDWARE_TAKEOFF_CONFIG
-    from typehaus.joints.authored import hanger_specs
+    from typehaus.joints.authored import NO_PART, hanger_part, hanger_specs
     from typehaus.joints.column_hung import column_hung_connections
     from typehaus.joints.landing_hung import landing_hung_connections
 
     stairs = [(stair, landing_rims(stair.members)) for stair in ctx.model.stairs]
-    if not any(rims for _, rims in stairs):
-        return [not_applicable(CHECK_ID, "no stair has a framed landing platform")]
     rules = DEFAULT_HARDWARE_TAKEOFF_CONFIG.hanger_detection
     hung = {}
     for connection in (*column_hung_connections(ctx.model, rules),
                        *landing_hung_connections(ctx.model)):
         hung.setdefault(connection.member_key, []).append(connection)
+    if not hung and not any(rims for _, rims in stairs):
+        return [not_applicable(CHECK_ID, "no stair has a framed landing platform")]
     specs = hanger_specs(ctx.model)
+    bare = {key: missing for key, ends in hung.items()  # ends no catalog part fits
+            if (missing := [c for c in ends
+                            if hanger_part(c, specs, ctx.model.plan)[2].startswith(NO_PART)])}
     columns = [s for s in ctx.model.solids if s.category == "column" and s.outline]
     out: list[Finding] = []
     for stair, rims in stairs:
@@ -222,10 +225,18 @@ def landing_rim_support(ctx: CheckContext) -> list[Finding]:
                                      code=_R502_6))
                 continue
             for end in (rim.p0, rim.p1):
+                if any(_hung_end(rim, c) == end
+                       for c in bare.get(f"{rim.parent_uid}:{rim.child_key}", ())):
+                    continue  # its one finding is the missing part, below
                 out.append(_end_finding(ctx, stair, rim, end, label, posts))
         on_rims: dict[str, list[tuple[float, Finding]]] = {}
         for member in sorted(stair.members, key=lambda m: m.child_key):
-            for connection in hung.get(f"{member.parent_uid}:{member.child_key}", ()):
+            key = f"{member.parent_uid}:{member.child_key}"
+            if key in bare:
+                out.append(_no_part_finding(stair, member, bare[key]))
+            for connection in hung.get(key, ()):
+                if connection in bare.get(key, ()):
+                    continue
                 ratio, part, finding = _hung_finding(ctx, stair, member, connection, specs)
                 if connection.carrier_category == "column" or finding.result is not Result.PASS:
                     out.append(finding)
@@ -238,6 +249,17 @@ def landing_rim_support(ctx: CheckContext) -> list[Finding]:
                        if len(rows) > 1 else worst)
         out += _loose_joists(stair, hung, posts)
     return out
+
+
+def _no_part_finding(stair, member, connections) -> Finding:
+    """One FAIL a member, however many of its ends hang on a part that does not exist."""
+    size = member.profile.split(":")[0].strip()
+    carriers = sorted({c.carrier_tag.split(":")[-1] for c in connections})
+    return _advisory(
+        CHECK_ID, f"{stair.tag}:{member.child_key} hangs on {', '.join(carriers)}, and no hanger "
+        f"in the catalog fits a {size}", (stair.tag,), Result.FAIL,
+        f"frame the landing in 2x6, or define a hanger in Library.hardware whose fits_nominal "
+        f"names {size} and pick it in hardware_roles")
 
 
 def _hung_finding(ctx, stair, member, connection, specs) -> tuple[float, str, Finding]:

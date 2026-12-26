@@ -398,13 +398,13 @@ depends_on = [
   "insp/foundation_backfill",
   "site/long-lead-orders",
 ]
-# Four pieces of the study void the model has no field for (notes/spiral_column_load.md §3-4,
-# notes/attic_hook.md §3). Each is hidden once the board is on.
+# Pieces of the study void the model has no field for (notes/spiral_column_load.md §3-4,
+# notes/attic_hook.md §3, notes/study_landing.md §3-4). Each is hidden once the board is on.
 constraints = [
-  { label = "spiral column pack, FS-S-EAST y=74 in.: filler blocks between all three webs, glued and nailed, 24 in. each way from x=277 in.", owner = "framer" },
-  { label = "one full-height stud at y=74 in. in W-M-C1, under the west end of that pack", owner = "framer" },
-  { label = "one cripple at y=74 in. in W-M-E1, over the fireplace niche header, under its east end", owner = "framer" },
-  { label = "two solid blocks at the hoist, x=296 in., from the y=36 in. rafter to the rafters at y=24 and y=48 in.", owner = "framer" },
+  { label = "spiral column pack, FS-S-EAST y=69 in.: filler blocks between all three webs, glued and nailed, 24 in. each way from x=311 in. and from the landing post at x=275 in.", owner = "framer" },
+  { label = "one full-height stud at y=69 in. in W-M-C1, under the west end of that pack", owner = "framer" },
+  { label = "study landing's ledger BM-S-LAND-N through-screwed to W-S-SS2's studs before the board: two SDWS22800DB a stud, clamped tight", owner = "framer" },
+  { label = "two solid blocks at the hoist, x=296 in., from the y=30 in. rafter to the rafters at y=24 and y=48 in.", owner = "framer" },
 ]
 checkpoints = [
   { id = "joists", label = "Mudsills, floor decks framed — joists and rims set, every joist and truss end on a concrete wall tied to the sill (A35Z) and the wall-top blocking stations set with their A35Zs, MASA at each (Minn. R. 1309.0404), decks open" },
@@ -459,6 +459,8 @@ constraints = [
   { label = "lead time, appointment window and reinspection fee asked for at issuance", owner = "owner", next_action = "Minn. R. 1300.0210 subp. 4 obliges DSI to state them; write them into [authorities]", follow_up = "at issuance" },
   { label = "code edition on the permit written into [permit].code_edition", owner = "owner", next_action = "2020 MN code is likely; the 2024-IRC cycle has no adopted date" },
   { label = "inspection record card received, to be posted on site", owner = "owner" },
+  # Open since 2026-12-25 (notes/study_landing.md). A "no" puts ST-S2A back at the attic floor.
+  { label = "the official's answer IN WRITING, with a sketch: ST-S2A's spiral ends at a full landing, and the three steps from it are a separate ordinary flight; the kit's square platform is one corner of that landing", owner = "owner", next_action = "ask DSI plan review before the set is filed", follow_up = "before the permit set is filed" },
 ]
 
 [visits."site/construction-management-acknowledgement"]
@@ -576,10 +578,13 @@ materials = [
   { id = "lvl-and-glulam", label = "RB-HOUSE 2-1.75x16 LVL in three 12' pieces; the three treated SYP glulams" },
   { id = "galvanized-rebar", label = "Column cages, 12 off, galvanized — A1094 stock or A767 after fabrication, route named on the order" },
   { id = "cabinets", label = "Kitchen and bath casework" },
+  { id = "spiral-kit", label = "Mylen Condor 60 spiral, 10 treads, 100.4 in. rise, nw platform, clockwise up", source = "Mylen" },
   { id = "metal-panel", label = "Board-and-batten and PBR wall panel, Metal Sales — the only verified open-girt report" },
 ]
 constraints = [
   { label = "every lead time above quoted and written in", owner = "owner", next_action = "a blank lead_days is the board asking, not the board defaulting", severity = "attention" },
+  { label = "Mylen confirms for ST-S2A: the 10-tread Condor 60 at a 100.4 in. rise, the platform's real depth (3.9 in. is scaled; over 4.15 fails headroom), and lagging the platform to wood on its north and west", owner = "owner", next_action = "ask before the kit is ordered; notes/study_landing.md", follow_up = "before the spiral is ordered" },
+  { label = "ST-S2A's finished floor to floor, and the finished ceiling at x=311 in., measured before the kit is ordered: the headroom under the platform has 1/4 in. to spare", owner = "owner", follow_up = "before the spiral is ordered" },
 ]
 
 # ---------------------------------------------------------------------------------------

@@ -11,11 +11,11 @@ straight and U flights.
 **What is asked of the reviewer:** agree with the headroom method in section 3. The code states
 the height and not how to measure it.
 
-> ⚠ Two layouts are worked here. **Layout B is built** (owner, 2026-12-21). A does not pass.
+> ⚠ Three layouts are worked here. **Layout C is built** (owner, 2026-12-25; section 3a). A does not
+> pass. B arrived at the attic floor, and was built in the model from 2026-12-21 until C replaced it.
 
 > ⚠ The drawn kit differs from section 1 in one figure: the maker's drawings scale the platform to
-> about 3.9" deep, not 2". Layout B under the platform is then 9 × 9.231 − 3.9 = 79.18, still
-> passing by 1.18. The base plate is 6" diameter (owner), and Catlin's column stands on three plies:
+> about 3.9" deep, not 2". Section 3a uses 3.9. The base plate is 6" diameter (owner), and Catlin's column stands on three plies:
 > `spiral_column_load.md` replaces section 4 for this house.
 
 ---
@@ -85,6 +85,25 @@ column's west face, on the platform's south edge.
 **Over the other treads.** The first nosing below the platform is at 210°. Its inner end is
 1.75 × cos 30° = 1.52 west of the centre. The headroom there is H plus one riser: A 77.80 + 8.57 =
 86.37; B 78.30 + 9.23 = 87.53. The treads further down gain a riser faster than the ceiling falls.
+
+## 3a. Layout C: up to a landing, then three steps
+
+The kit ends at a landing 19.6" under the attic floor. Its platform is that landing's southeast corner,
+and three ordinary risers go on west (`study_landing.md`). Column centre (311, 69), 10 treads, 11 risers.
+
+| term | working | value | limit |
+|---|---|---|---|
+| Landing | 241.5 − 19.6 | 221.9 | |
+| Kit's rise | 221.9 − 121.5 | 100.4 | the 10-tread kit's 93.5 to 104.5 |
+| Riser | 100.4 / 11 | 9.127 | 9.5 max |
+| Rail to the north wall | 105.75 − 69 − 30 | 6.75 | 1.5 min |
+| Under the platform, 3.9 deep | 9 × 9.127 − 3.9 | **78.25** | 78, passes by 0.25 |
+| Over the platform's east edge, x = 311 | 216.04 − 155.5 + 19.6 | 80.14 | 78, passes by 2.14 |
+| The landing's three risers | 19.6 / 3 | 6.53 | 7.75 max |
+
+The tread and walkline figures of section 2 do not change. **The 0.25 is the one to watch**: a platform
+4.15" deep, or a finished rise 1/4" short, uses it up. Measure the finished floor to floor and the
+platform before ordering.
 
 ## 4. The column on the floor
 

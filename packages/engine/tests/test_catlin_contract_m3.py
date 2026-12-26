@@ -1101,7 +1101,7 @@ def test_stairs_render_on_both_connected_storey_plans(catlin_floorplan, catlin_m
         # neither is cut, and both were always here — the old pre-filter simply hid them.
         "main": {"CST701AAAA", "CST702AAAA", "BWST01AAAA", "SGST01AAAA"},
         "second": {"CST702AAAA", "RJM6314QY9"},
-        "attic": {"RJM6314QY9"},
+        "attic": {"RJM6314QY9", "30YKANXTNF"},
     }
     for storey, expected in expected_uids.items():
         # Collected WITHOUT pre-filtering by ``expected`` — filtering first made the
@@ -2330,9 +2330,10 @@ def test_stairs_resolve_with_code_risers(catlin_model):
     # `top_elevation` rather than as concrete `Slab`s invisible to every stair rule.
     # ST-SG-PORCH (2026-09-03) is the second of those: the porch's only way down to grade,
     # five risers from the heat-pump pad at -2'-8" to the composite plank at +0'-1".
-    assert set(stairs) == {"ST-B2M", "ST-M2S", "ST-S2A", "ST-G-SERVICE", "ST-SG-PORCH", "ST-BW-ENTRY"}
+    assert set(stairs) == {"ST-B2M", "ST-M2S", "ST-S2A", "ST-A-STEPS", "ST-G-SERVICE",
+                           "ST-SG-PORCH", "ST-BW-ENTRY"}
     spiral = stairs.pop("ST-S2A")  # R311.7.10.1's limits, not R311.7.5's
-    assert spiral.spiral is not None and spiral.riser_count == 13
+    assert spiral.spiral is not None and spiral.riser_count == 11
     for stair in stairs.values():
         assert stair.riser_height_m <= inch(7.75).meters + 1e-9
         assert stair.tread_depth_m >= inch(10.0).meters - 1e-9
@@ -2383,7 +2384,8 @@ def test_stair_designer_contract_exposes_catlin_authored_inputs(catlin_model):
     # `top_elevation` rather than as concrete `Slab`s invisible to every stair rule.
     # ST-SG-PORCH (2026-09-03) is the second of those: the porch's only way down to grade,
     # five risers from the heat-pump pad at -2'-8" to the composite plank at +0'-1".
-    assert set(stairs) == {"ST-B2M", "ST-M2S", "ST-S2A", "ST-G-SERVICE", "ST-SG-PORCH", "ST-BW-ENTRY"}
+    assert set(stairs) == {"ST-B2M", "ST-M2S", "ST-S2A", "ST-A-STEPS", "ST-G-SERVICE",
+                           "ST-SG-PORCH", "ST-BW-ENTRY"}
     # 3'-6 1/2" flights and the 4 1/2" partition fill the 7'-5 1/2" well face to face, so
     # the partition centres between them. The west stringer follows W-B-STR/W-B-STR3's face.
     assert stairs["ST-B2M"]["width_m"] == pytest.approx(ft(3, 6.5).meters, abs=1e-9)

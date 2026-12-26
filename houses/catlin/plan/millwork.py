@@ -189,8 +189,6 @@ ATTIC_SHELVES = [
         procurement=ShelfProcurement.CUSTOM_MILLED,
         bays=(
             ShelfBay(width=inch(31.25), clear_height=inch(60), shelf_count=5),
-            ShelfBay(width=inch(31.25), clear_height=inch(42), shelf_count=4),
-            ShelfBay(width=inch(31.25), clear_height=inch(30), shelf_count=3),
         ),
     ),
 ]

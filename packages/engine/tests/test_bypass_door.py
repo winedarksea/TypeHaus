@@ -80,12 +80,12 @@ def test_plan_symbol_leaves_are_the_3d_leaves(catlin_model_ro):
                                                                 abs=2e-3)
 
 
-def test_bypass_door_fit_grades_the_track_against_the_wall(catlin_model_ro):
+def test_bypass_door_fit_grades_the_track_against_the_wall(_catlin_resolved):
     from _helpers import check_context
 
     from typehaus.checks.integrity.bypass_door_fit import bypass_door_fit
 
-    model = catlin_model_ro
+    model = _catlin_resolved.copy()  # its own: the openings are replaced
     ctx = check_context(model=model)
     assert [f.result for f in bypass_door_fit(ctx)] == [Result.PASS]
     model.openings = [replace(o, bypass_door=replace(o.bypass_door, track_width_m=5 * _IN))

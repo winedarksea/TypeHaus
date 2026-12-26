@@ -102,10 +102,13 @@ hemmed round the eave lip, downspout. Rakes are stock Residential Rake 52126XX.
 ### Study void, spiral stair and posts
 
 - **`FO-A-STAIR` is the study's opening to the roof**; `ST-S2A` is a Mylen Condor 60 spiral centred on
-  (277", 74"). **Do not move the centre** (ceiling west, way in east, rail clearance south).
-  `FURN-A-STUDY-CURB` keeps feet off the last strip. Trimmer packs: south spans the wall for wind, north
-  spans clear over `W-S-SS1`/`SS2` (nothing bears). `notes/study_void.md`, `spiral_stair_basis.md`,
-  `spiral_column_load.md`, `attic_hook.md`. Study and attic study are one volume for light/heat/vent.
+  (311", 69"), 10 treads. It ends at `FS-A-LAND`, 19.6" under the attic floor; the kit's platform is that landing's
+  southeast corner and `ST-A-STEPS`, three risers, goes on west. **Do not move the centre east**: 1/4" of
+  headroom is left under the platform. No post at the landing's east end (it would stand on the base plate).
+  Two answers are owed before permit or order (`tasks.toml`). Trimmer packs: south spans the wall for wind, north
+  spans clear over `W-S-SS1`/`SS2`; `SS2` carries the landing's ledger. `notes/study_landing.md`, `study_void.md`,
+  `spiral_stair_basis.md`, `spiral_column_load.md`, `attic_hook.md`. Study and attic study are one volume for
+  light/heat/vent.
 - **Well posts**: `P-M-STRWELL-S`/`-SS` stand under the landings with their face on the flight's last riser
   line; partition, skirts and risers stop on that plane. Concealed SPF 4x4s in `W-B-WELL` on `PD-B-WELL`
   (16x24x8" thickened slab; ungraded, `notes/stairwell_post_pad.md`). Landing edges and stairhead header
@@ -113,7 +116,7 @@ hemmed round the eave lip, downspout. Rakes are stock Residential Rake 52126XX.
   `u_stair_split_landing.md`). Move ST-M2S and both move.
 - **The study edge is a stepped partition plus casework**: `W-A-SN` keeps the door on the y=9'-0" segment;
   only its wall geometry satisfies `FO-A-STAIR`'s north guard edge (furniture never does).
-- `FURN-A-STUDY-BUILTIN`: fixed run x=22'-8"..30'-8¾", front y=8'-9¾"; `SB-A-STUDY` keeps the 9⅞" oak shelf.
+- `FURN-A-STUDY-BUILTIN`: one 60" bay, x=22'-5⅜"..25'-4¾", front y=8'-9¾"; `SB-A-STUDY` keeps the 9⅞" oak shelf.
 - **`D-A-STUDY`** is a Murphy flush-mount bookcase door (owner; `DT-INT-BOOKCASE30`, sold by RO inch):
   30x80, RO 32x82, x=18'-6¼"..21'-2¼", west-hinged in-swing, flat 2x4 head. **Do not widen or move it
   east** (header clears W-A-SN's raked plate by ⅛"). Red-oak casing on the study face only, lapping ½";

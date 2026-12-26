@@ -1,0 +1,15 @@
+[sheet]
+kind = "guess"
+place = "US"
+
+[placeables]
+"FT-A-STUDY-BUILTIN" = { material = { low = 220, high = 480 }, labour = { low = 400, high = 850 }, note = "Estimate. One 31 1/4 x 60 in. bay since 2026-12-25: plywood back, two dividers and the west filler, dados, finish, delivery and install. The three-bay row's figures scaled by back area, with about a tenth added for the set-up that does not shrink. Oak boards and the door infill bill elsewhere." }
+
+[hardware]
+"LUS26" = { material = { low = 2, high = 5 }, note = "Estimate. Plain galvanized 2x6 face hanger on the study landing's two joists, from the generic LUS band." }
+
+[solids]
+"beam" = { material = { low = 700, high = 1300 }, labour = { low = 2200, high = 4500 }, note = "Estimate, per cubic yard. The study landing's ledger (four 2x6) and its 9 1/2 in. post stub, about 0.04 cy: roughly 1 to 2 hours. A per-yard figure this high is the small size, not dear lumber." }
+
+[railings]
+"RAILING-OAK-END-BOARD" = { material = { low = 0, high = 20 }, labour = { low = 90, high = 200 }, note = "Estimate, per LF of a half-foot board: about 45 to 100 dollars of labour. Oak is owner stock." }

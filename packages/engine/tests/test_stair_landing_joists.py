@@ -98,11 +98,11 @@ def test_no_landing_depth_stretches_a_bay_or_sets_two_hangers_together(spacing):
         assert min(gaps) >= 2.0 - 1e-6, eighth / 8
 
 
-def test_a_joist_with_no_listed_hanger_is_unknown_and_a_loose_end_fails():
+def test_a_joist_no_hanger_fits_fails_once_and_so_does_a_loose_end():
     model = stair_house()
     key = "landing-joist-lower-001"
     unlisted = _joist_findings(_with_joist(model, key, profile="1.75x9.25 LVL"))
-    assert [f.result for f in unlisted if key in f.message] == [Result.UNKNOWN] * 2
+    assert [f.result for f in unlisted if key in f.message] == [Result.FAIL]
     joist = next(m for m in stair_of(model, "ST-LEVEL").members if m.child_key == key)
     short = (joist.p0[0] + M_PER_IN, joist.p0[1])
     loose = _joist_findings(_with_joist(model, key, p0=short))

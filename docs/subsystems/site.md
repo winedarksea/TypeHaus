@@ -38,7 +38,7 @@ project north; `Site.true_north` is read nowhere else (a lint), and a facade's n
 
 **A plant's 3D shape is `PlantType.habit`, else its `form`** (decision #189): builders in
 `resolve/plant_habits`, each under a triangle budget; shared types in `library/plants.py`. Draw
-them with `scripts/plant_contact_sheet.py`.
+them with `scripts/plant_contact_sheet.py`. `PlantingBed.keep_clear` lists rings the bed's planting grid skips.
 
 ## Zoning and climate on the site
 

@@ -898,7 +898,7 @@ class PlateTie(Element):
 
     wall: str  # the wall whose top plate is tied
     covers: tuple[str, ...] = ()  # run tags this tie spans; () = every cut in that wall
-    product: str = ""  # e.g. "Simpson PSPN58" / "Simpson PS720"
+    product: str = ""  # e.g. "Simpson PSPN516Z" (PSPN58Z is too short)
     gauge: float = 0.054  # sheet thickness, inches — 16 ga is R602.6.1's floor
     width: Length = inch(1.5)
     lap: Length = inch(6)  # past the opening, each way

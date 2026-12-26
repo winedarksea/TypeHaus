@@ -217,19 +217,10 @@ def test_the_attic_built_in_keeps_its_explicit_shelf_depth(catlin_model_ro):
         y for _x, y in case.footprint)
 
 
-def test_the_attic_bays_are_stepped_bays_with_their_own_counts(catlin_model_ro):
-    """A uniform spacing does not divide into a raked case; per-bay counts are the point.
-
-    The bay tops come from `5'-0" + (36' - x)/3` off a knee wall; at 6:12 off a rafter
-    plate they are `1 1/2" + (36' - x)/2`. The bays STEP, and the counts are per-bay
-    because one pitch does not divide into a rake.
-    """
+def test_the_attic_built_in_is_one_bay_of_five_boards(catlin_model_ro):
     bank = next(b for b in catlin_model_ro.shelf_banks if b.tag == "SB-A-STUDY")
-    assert len(bank.shelves) == 3
-    heights = [round(shelf.clear_height_m * M_TO_IN, 1) for shelf in bank.shelves]
-    assert heights == sorted(heights, reverse=True), "the bays step down under the rake"
-    assert len({shelf.count for shelf in bank.shelves}) > 1
-    assert sum(shelf.count for shelf in bank.shelves) == 12
+    [shelf] = bank.shelves
+    assert (shelf.count, round(shelf.clear_height_m * M_TO_IN, 1)) == (5, 60.0)
 
 
 def test_a_carcass_hosted_bank_derives_its_depth_from_the_furniture_type(catlin_model_ro):

@@ -285,10 +285,9 @@ SECOND_LIGHTING = [
                      location=Location(attachment=WallAttachment(
                          wall_ref="W-S-SS2", face="right", distance_from_start=inch(137),
                          normal_gap=inch(0), rotation_offset=deg(0)))),
-    # ST-S2A's step lights, both heads down (K1), 4" off the wall: SC1 over the foot and the
-    # passage, SC2 just past the kit rail over the treads on the northeast side. The two
-    # wafers straight over the treads are ED-A-STUDY-STAIR-LT1/2 (plan/lighting_attic.py);
-    # RC2's guide light holds the foot at night.
+    # ST-S2A's step lights, both heads down (K1), 4" off the wall: SC1 over the passage from the
+    # hall, SC2 over the first treads, which start under the landing. The two wafers above are
+    # ED-A-STUDY-STAIR-LT1/2 (plan/lighting_attic.py). At night RC3's guide light holds the foot.
     ElectricalDevice(uid="QTS000WAAA", tag="ED-S-STUDY2-STAIR-SC1", kind=DeviceKind.LIGHT,
                      type_ref="ED-T-LT-SCONCE-BANTAM-DOWN",
                      circuit="CKT-LT-UPPER", room="RM-S-STUDY2", serves_stair="ST-S2A",

@@ -1105,8 +1105,8 @@ OPENINGS = [
     # ZAI product does (2026-12-21; it was drawn outswing).
     Door(uid="CMD202AAAA", tag="D-M-PORCH", host="W-M-S2", type_ref="DT-EXT-FRENCH60",
          position=from_node("N-M-S1", inch(8.34375)), swing="north",
-         # 63" glazed pair: a 2-2x8 on edge, not the derived flat nailer (owner, #116).
-         header_spec="2-2x8"),
+         # Carries the walls above and D-S-BALCONY's sill (notes/header_spans_r602_7.md §6).
+         header_spec="3-2x8"),
     # Interior
     # D-M-STAIR was here — the 32" swing in the west lane, onto the flight ST-B2M arrives in.
     # Retired 2026-08-24 with its host wall W-M-STRS; see WALLS. The stair head is open.
@@ -1323,7 +1323,7 @@ OPENINGS = [
            sill_height=ft(2, 8)),
     Window(uid="CMX304AAAA", tag="WIN-M-BED-S2", host="W-M-S1",
            type_ref="WT-3048", position=from_node("N-M-SW", ft(13, 5)), hinge="west",
-           sill_height=ft(2, 8)),
+           sill_height=ft(2, 8), header_spec="2-2x6"),  # CD-M-DATA-PORCH bores the rim over it
     # Offset bumped 4'-5" -> 4'-11" when N-M-W2 pushed 6" north, keeping the
     # window on the same bay. Retyped WT-1424-T -> WT-2736-T and moved to 19'-8" on
     # 2026-08-15 for the west face's third column (WIN-S-SUITE2 above it): a 14" RO

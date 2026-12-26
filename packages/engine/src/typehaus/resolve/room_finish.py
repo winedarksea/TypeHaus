@@ -32,6 +32,22 @@ def level_voids(model: ResolvedModel, structural: float) -> list[Polygon]:
             for ring in floor.open_voids if len(ring) >= 3]  # a lid carries finish
 
 
+def _decks_in_voids(model: ResolvedModel, structural: float, voids: Any) -> Any:
+    """The decks another floor frames inside ``voids`` near this level: a landing in a well,
+    a corner filled back in. They carry the room's finish too."""
+    decks = []
+    for floor in model.floors:
+        if abs(floor.deck_z1_m - structural) >= SLAB_MATCH_TOLERANCE_M \
+                or len(floor.deck_outline) < 3:
+            continue
+        deck = _valid(floor.deck_outline)
+        if not deck.intersects(voids) or deck.difference(voids).area > deck.area / 2:
+            continue  # the holed deck itself, or one that only laps the hole's edge
+        own = [Polygon(ring) for ring in floor.open_voids if len(ring) >= 3]
+        decks.append(difference(deck, union_all(own)) if own else deck)
+    return union_all(decks) if decks else None
+
+
 def _ring(coords: Iterable[Sequence[float]]) -> list[tuple[float, float]]:
     return [(x, y) for x, y in list(coords)[:-1]]
 
@@ -62,9 +78,12 @@ def with_field_finish(model: ResolvedModel, room: ResolvedRoom,
     if len(room.clear_face) < 3:
         return room
     face = face if face is not None else _valid(room.clear_face)
-    voids = level_voids(model, room_floor_elevation(model, room))
+    structural = room_floor_elevation(model, room)
+    voids = level_voids(model, structural)
     cut = (union_all([void.buffer(_VOID_GROWTH_M, join_style="mitre") for void in voids])
            if voids else None)
+    if cut is not None and (decks := _decks_in_voids(model, structural, cut)) is not None:
+        cut = difference(cut, decks)
     zones = []
     for zone in room.finish_zones:
         net = _valid(zone.outline)

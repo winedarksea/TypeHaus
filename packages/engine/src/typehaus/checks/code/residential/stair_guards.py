@@ -47,6 +47,7 @@ from typehaus.checks.code.residential._stair_partition import (
     partition_solids,
 )
 from typehaus.checks.code.residential.fall_protection import _GUARD_TRIGGER_DROP
+from typehaus.checks.code.residential.inner_decks import without_voids
 from typehaus.checks.code.residential.stairless import no_stairs
 from typehaus.checks.registry import CheckContext, Tier, check
 from typehaus.findings import Finding
@@ -90,7 +91,9 @@ def _landing_below(decks: list[tuple[Any, Any]], probe: Any, surface: float,
     """
     under = [z for poly, floor in decks if poly.covers(probe)
              and (z := floor.deck_bottom_at(probe.x, probe.y)) <= surface + riser + 1e-9]
-    if base is not None:
+    # The foot's own level, unless the decks drawn here show the flight has left it behind: steps
+    # off a landing stand over the floor below.
+    if base is not None and (not under or max(under) >= base - _GUARD_TRIGGER_DROP.meters):
         under.append(base)
     return max(under) if under else None
 
@@ -131,7 +134,8 @@ def stair_open_side_guard(ctx: CheckContext) -> list[Finding]:
     cid, code = "code.R312_1_1_stair_open_side", "R312.1.1"
     if not ctx.model.stairs:
         return [no_stairs(ctx, cid, code)]
-    decks = [(Polygon(floor.deck_outline), floor) for floor in ctx.model.floors
+    decks = [(without_voids(floor.deck_outline, floor.open_voids), floor)
+             for floor in ctx.model.floors
              if floor.deck_outline and len(floor.deck_outline) >= 3]
     guards = [(LineString([p.xy_m for p in e.path]), e)
               for e in ctx.plan.all_elements()
@@ -176,7 +180,9 @@ def stair_open_side_guard(ctx: CheckContext) -> list[Finding]:
                     landing = (lane_surface(flights, key, across, z, stair.riser_height_m)
                                if bands else None)
                     if landing is None:
-                        landing = _landing_below(decks, probe, z, stair.riser_height_m,
+                        # Just past the side: the nosing end itself lies on a deck's edge.
+                        landing = _landing_below(decks, _outboard(near, far), z,
+                                                 stair.riser_height_m,
                                                  stair.base_elevation_m)
                     if landing is None:
                         unmeasured += 1

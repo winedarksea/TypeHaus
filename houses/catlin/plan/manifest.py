@@ -30,7 +30,7 @@ from library import (
 from params import (breezeway, driveway, entry_band_brace, foundations, hp1_north_pad, hp3_pad,
                     landscape_gardens, landscape_walk, main_deck, porch_guards, raised_garden,
                     roof_trim, roof_wind_clamps, second_deck, solar, court_face,
-                    study_gallery, sunken_garden, sunken_garden_drainage)
+                    study_gallery, study_landing, sunken_garden, sunken_garden_drainage)
 from plan import (air_terminal_types, appliance_types, assemblies, attic_access, bath_finish, lav_types, products_bath_lavs, backing, backing_wet, bath1_storage,
                   decking_selection, flooring_selection, plant_liner_selection, handrail_types, mirrors, mirror_types,
                   bath_accessories, bath_accessory_types, backing_bath_accessories,
@@ -449,7 +449,8 @@ PLAN = (
          *bath_accessories.MAIN_BATH_ACCESSORIES, *backing_bath_accessories.MAIN_TP_BACKING,
          *braced_walls.MAIN_BRACED_WALLS, *braced_walls.MAIN_BRACED_CONNECTORS,
          *plate_ties.MAIN_PLATE_TIES,
-         *smart_home.MAIN_ELEMENTS, *study_gallery.MAIN_ELEMENTS],
+         *smart_home.MAIN_ELEMENTS, *study_gallery.MAIN_ELEMENTS,
+         *study_landing.MAIN_ELEMENTS],
     )
     .with_elements("second", [*second.ELEMENTS, *attic_studio.SECOND_ELEMENTS,
                                 *fixtures.SECOND_FIXTURES,
@@ -465,6 +466,7 @@ PLAN = (
                                 *bath1_storage.BATH1_STORAGE,
                                 *lamps.SECOND_LAMPS,
                                 *second_deck.SECOND_ELEMENTS, *study_gallery.SECOND_ELEMENTS,
+                                *study_landing.SECOND_ELEMENTS,
                                 *millwork.SECOND_SHELVES,
                                 *millwork_vanities.SECOND_VANITY_SHELVES,
                                 *countertops.SECOND_COUNTERTOPS,
@@ -478,7 +480,7 @@ PLAN = (
                                 *backing_bath_accessories.SECOND_TP_BACKING,
                                 *braced_walls.SECOND_BRACED_WALLS,
                                 *plate_ties.SECOND_PLATE_TIES, *smart_home.SECOND_ELEMENTS])
-    .with_elements("attic", [*attic.ELEMENTS, *study_gallery.ATTIC_ELEMENTS, *attic_studio.ATTIC_ELEMENTS,
+    .with_elements("attic", [*attic.ELEMENTS, *study_gallery.ATTIC_ELEMENTS, *study_landing.ATTIC_ELEMENTS, *attic_studio.ATTIC_ELEMENTS,
                              *fixtures.ATTIC_FIXTURES, *lamps.ATTIC_LAMPS,
                              *roof_trim.ATTIC_ELEMENTS,
                              *mep.ATTIC_ELEMENTS, *electrical.ATTIC_ELEMENTS,

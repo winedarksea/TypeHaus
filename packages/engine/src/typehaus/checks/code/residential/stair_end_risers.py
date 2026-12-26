@@ -61,6 +61,7 @@ def stair_end_risers(ctx: CheckContext) -> list[Finding]:
     flight with fewer than two walking surfaces, which has no riser to measure.
     """
     from typehaus.checks.code.residential.stair_arrival import head_threshold
+    from typehaus.resolve.stairs.spiral_landing import spiral_landing
     from typehaus.resolve.walking_surface import (
         FloorSurface,
         deck_owning_opening,
@@ -112,7 +113,12 @@ def stair_end_risers(ctx: CheckContext) -> list[Finding]:
             candidates = []
             deck = (deck_owning_opening(ctx.model, storey, opening_tag)
                     if at_top and opening_tag else None)
-            if deck is not None:
+            landing = (spiral_landing(ctx.model, stair)
+                       if at_top and stair.spiral is not None else None)
+            if landing is not None:  # it arrives short of the well's deck, on a landing
+                candidates = [(s.deck_tag, s.deck_top_m, s.room_tag, s.finish_ref, s.finish_in)
+                              for s in landing.decks]
+            elif deck is not None:
                 deck_tag, deck_top = deck
                 own = own_finish(ctx.model, deck_tag)  # outranks the room's, as in surfaces_at
                 # The well's own deck is the arrival, but its FINISH belongs to the room the

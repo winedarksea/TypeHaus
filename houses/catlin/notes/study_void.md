@@ -1,12 +1,13 @@
 # The study open to the roof — hand-worked basis
 
 **House:** catlin
-**Structure:** `FO-A-STAIR` (x 246–425.5, y 5.25–105.75), `BM-S-GALLERY`, `BM-S-NOOK-E`,
+**Structure:** `FO-A-STAIR` (x 252.75–425.5, y 5.25–105.75), `BM-S-GALLERY`, `BM-S-NOOK-E`,
 `P-S-NOOK`, `BM-M-NOOK-BLK`, `BM-S-VOID-E`, `FS-A-NOOK`, the guards; `params/study_gallery.py`
-**Written:** 2026-12-21, by hand.
+**Written:** 2026-12-21, by hand; reworked 2026-12-25 when the west edge moved from 246 to 252.75.
 **Oracle for:** nothing in the engine; the joists and the two beams read their published rows
 (`center_beams.md`), the rest is here.
-**Companions:** `spiral_column_load.md`, `attic_hook.md`, `spiral_stair_basis.md`.
+**Companions:** `study_landing.md`, `spiral_column_load.md`, `attic_hook.md`,
+`spiral_stair_basis.md`.
 **What is asked of the reviewer:** section 4, wind on the south wall with no floor behind it.
 
 > ⚠ The south trimmer pack does three jobs: it edges the floor, carries two beams past the balcony
@@ -20,21 +21,20 @@
 - **The opening runs wall to wall in y**, so the solver lays its south trimmer pack (two 1 3/4 ×
   11 7/8 LVL) on `W-S-S2`'s plates. An edge a few inches inside the wall would have needed a
   separate ledge and a flat LVL tie. The north pack spans clear over `W-S-SS1`/`W-S-SS2`, which
-  carry nothing now and keep a deflection gap (section 2).
+  keep a deflection gap under it (section 2).
 - **The nook fills the southwest corner back in**, x to 282 and y to 42, for a floor to land
   hoisted loads on. It bears at both ends of every member; nothing cantilevers.
-- **The column is at (277, 74).** East is held by the ceiling: 78" needs x ≤ 276.08. West is held
-  by the only way into the study, 27 3/4" between the spiral and the west wall. North keeps the kit
-  rail 1 3/4" off the wall (1 1/2" is the code's least). 277 keeps the passage and gives up the
-  platform's last strip instead.
-- **`FURN-A-STUDY-CURB`** closes that strip, x 275–277, 8" high, screwed down, so nobody stands
-  where the ceiling is under 78". Measure the finished ceiling at x = 275 before ordering the kit.
+- **The column is at (311, 69)**, 34" east of its first place, because the spiral now stops at a
+  landing 19.6" under the attic floor (`study_landing.md`). x ≤ 311.5: past it the ceiling over the
+  platform and the platform over the treads both run out. y = 69 leaves the landing 36 3/4" to the
+  north wall and the kit's rail 6 3/4" off it.
+- **The way into the study** from the hall is x 219 to 273.5, 54", under the landing's west edge. South of
+  the spiral, 32" stays clear past `P-S-NOOK`: put no furniture west of x = 345 there.
 - **Finish of the opening's edges** (not in the model; `finish-study-void-edges` carries it). South and
   east, 5/8" board over the LVL closes the band between the wall finishes above and below. North, the
-  LVL is already flush with those finishes, and a board would cost the kit rail its clearance: sand and
-  paint it. The gallery and nook beams are painted too.
-- **Guards**, 36": the gallery line at x = 243.5 stops at y = 72.25, where two bars tie it to the
-  kit's own post; the nook line turns at y = 39.5; the hoist section lifts out.
+  LVL is already flush with those finishes, over the landing: sand and paint it. The gallery and nook beams are painted too.
+- **Guards**, 36": the gallery line at x = 250.25 runs north to y = 67.5, where `RL-A-STEPS` goes down
+  beside the three steps; the nook line turns at y = 39.5; the hoist section lifts out.
 
 ## 2. Beams
 
@@ -43,26 +43,28 @@ M allowed 17,800 lb-ft.
 
 | member | working | value | ratio |
 |---|---|---|---|
-| Gallery beam, joists cut at x 246 | 50 × 1.4 = 70 plf on 8.38' | 614 lb-ft | |
-| … plus the nook, 75 plf on its south 3' | 225 lb at 1.9': 225 × 1.9 × 6.5/8.38 | 332 lb-ft | |
-| **Gallery beam** | sum | **946 lb-ft** | **0.05** |
-| … with 500 lb of people and boxes mid-length | + 500 × 8.38/4 = 1,048 | 1,994 lb-ft | 0.11 |
-| Its south end, hung in the pack | 293 + 174 | 467, take 510 lb | |
-| Nook beam | 75 plf on 3.06', + 500 lb mid-span | 470 lb-ft | 0.03 |
-| Its south end | 115 lb, + 250 | 365, take 420 lb | |
-| Nook joists, 36" | published row 19'-10" | | tiny |
+| Gallery beam, joists cut at x 252.75 | 50 × 1.46 = 73 plf on 8.38' | 641 lb-ft | |
+| … plus the nook, 57 plf on its south 3' | 171 lb at 1.9': 171 × 1.9 × 6.5/8.38 | 252 lb-ft | |
+| … plus `ST-A-STEPS`, half its 5.1 sf and one 300 lb foot | 428 lb at 1.53' from the north: 428 × 1.53 × 6.85/8.38 | 535 lb-ft | |
+| **Gallery beam** | sum | **1,428 lb-ft** | **0.08** |
+| … with 500 lb of people and boxes mid-length | + 500 × 8.38/4 = 1,048 | 2,476 lb-ft | 0.14 |
+| Its south end, hung in the pack | 306 + 133 + 78 | 517 lb | |
+| Its north end | 306 + 38 + 350 | 694 lb | |
+| Nook beam | 57 plf on 3.06', + 500 lb mid-span | 450 lb-ft | 0.03 |
+| Its south end | 87 lb, + 250 | 337, take 420 lb | |
+| Nook joists, 27" | published row 19'-10" | | tiny |
 
-**South pack over the balcony door**, on its own, ignoring the wall under it: 510 lb at 2.5' and
-420 lb at 5.35' from `W-S-C1`, on 18'. R_w = (510 × 15.5 + 420 × 12.65)/18 = 734 lb. M at 5.35' =
-734 × 5.35 − 510 × 2.85 = **2,470 lb-ft against 17,800: 0.14.** So the door's header still carries
+**South pack over the balcony door**, on its own, ignoring the wall under it: 517 lb at 2.9' and
+420 lb at 5.35' from `W-S-C1`, on 18'. R_w = (517 × 15.1 + 420 × 12.65)/18 = 729 lb. M at 5.35' =
+729 × 5.35 − 517 × 2.45 = **2,630 lb-ft against 17,800: 0.15.** So the door's header still carries
 nothing but wall, which is what keeps it nonbearing.
 
-**North pack**, 17.8' from the centre wall to `W-S-E1`, touching nothing between: 344 lb from the gallery
-beam at 2.4', and 120 plf of `W-A-SN`, its bookcase and 8" of floor. M = 714 + 120 × 17.8²/8 =
-**5,470 lb-ft against 17,800: 0.31**; deflection 0.32" = L/670, so the wall below keeps its gap.
+**North pack**, 17.8' from the centre wall to `W-S-E1`, touching nothing between: 694 lb from the gallery
+beam at 2.9', and 120 plf of `W-A-SN`, its bookcase and 8" of floor. M = 1,685 + 120 × 17.8²/8 =
+**6,440 lb-ft against 17,800: 0.36**; deflection 0.36" = L/590, so the wall below keeps its gap.
 
 **Beam ends.** The three ends hung in the packs take **HHUS410**, (30) + (10) 0.162 × 3 1/2 nails: 4,845
-lb floor against 510, **0.11** (SPF/HF column, the house rule; the LVL packs would allow 5,635). The nook beam's north end sits on the post under a KBS1Z strap.
+lb floor against 694, **0.14** (SPF/HF column, the house rule; the LVL packs would allow 5,635). The nook beam's north end sits on the post under a KBS1Z strap.
 
 `BM-S-VOID-E` spans nothing. It lies on `W-S-E1`'s plate and fills the height the cut joist ends
 used to fill, so the rafter plate above and the wall below stay tied.
@@ -110,8 +112,8 @@ S 24.2 → 435 psi, 0.10. The roof braces its head at the same height.
 
 **North wall** (`y = 108`) is inside the house: 5 psf, nothing to check.
 
-**The partitions under the north pack.** `W-S-SS1` and `W-S-SS2` carry nothing since the winder went, so
-they stop 3/4" short of the pack like every other partition (`partition_top_deflection.md`).
+**The partitions under the north pack.** `W-S-SS1` and `W-S-SS2` carry nothing from above (the
+landing's ledger hangs on `W-S-SS2`'s studs, `study_landing.md`), so they stop 3/4" short of the pack like every other partition (`partition_top_deflection.md`).
 
 ## 5. What is NOT graded here
 

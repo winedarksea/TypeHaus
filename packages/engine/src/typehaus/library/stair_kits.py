@@ -20,17 +20,18 @@ MYLEN_CONDOR_60 = Product(
     url="https://mylenstairs.com/stair-kits/condor-60-steel-black/",
     source=f"{_MANUAL}: tread hubs 8.5 in. (bottom 5.75), column about 10 in. past the rise, "
            "3/8 x 3 in. lags at base and platform, platform rail posts 1/4 in. off the column. "
-           "Mylen code sheet: 1.5 in. round rail, 34-38 in. high. Rise 110.5-123.5 in. with 12 "
-           "treads, 119-133 in. with 13. Base plate 6 in. diameter: maker's figure given by the "
-           "owner 2026-12-21. From Mylen's Reroute 60 guide, taken as the same: 30 deg treads, "
-           "31 x 31 in. platform, 26 in. clear path. CONFIRM at order: platform depth (scaled "
-           "3.75-3.9 in. off the manual), column height over the platform, kit weight.")
+           "Mylen code sheet: 1.5 in. round rail, 34-38 in. high. Rise 93.5-104.5 in. with 10 "
+           "treads, 110.5-123.5 in. with 12, 119-133 in. with 13. Base plate 6 in. diameter: "
+           "maker's figure given by the owner 2026-12-21. From Mylen's Reroute 60 "
+           "guide, taken as the same: 30 deg treads, 31 x 31 in. platform, 26 in. clear path. "
+           "CONFIRM at order: platform depth (scaled 3.75-3.9 in. off the manual), column "
+           "height over the platform, kit weight.")
 
 STAIR_KIT_PRODUCTS = (MYLEN_CONDOR_60,)
 
 #: Tread count to the floor-to-floor rise its kit covers.
 MYLEN_CONDOR_60_RISE: dict[int, tuple[Length, Length]] = {
-    12: (inch(110.5), inch(123.5)), 13: (inch(119), inch(133))}
+    10: (inch(93.5), inch(104.5)), 12: (inch(110.5), inch(123.5)), 13: (inch(119), inch(133))}
 #: ``Stair.width`` and ``Stair.tread_thickness`` for the kit.
 MYLEN_CONDOR_60_CLEAR_WIDTH = inch(26)
 MYLEN_CONDOR_60_TREAD_THICKNESS = inch(2)

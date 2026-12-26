@@ -1,0 +1,7 @@
+[sheet]
+kind = "guide"
+date = 2026-12-25
+place = "US"
+
+[framing]
+"3-2x8" = { material = { low = 3.3, high = 4.65 }, labour = { low = 1.5, high = 3 }, note = "Three-ply 2x8 header per foot, material and labour: one and a half times the 2-2x8 row of 2026-08-07, not a new quote." }

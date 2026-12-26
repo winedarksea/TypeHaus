@@ -38,6 +38,7 @@ from typehaus.resolve.framing.corners import (
     CORNER_ROLE_OWNER,
     corner_junctions,
     corner_pack_limit,
+    corner_stud_stands,
     corner_stud_stations,
     invert_corner_role,
     neighbour_band_insets,
@@ -293,8 +294,7 @@ def frame_wall(plan: PlanModel, rw: ResolvedWall, openings: list[WallOpening],
         return top_start + (top_end - top_start) * fraction - plate_h * top_plates
 
     # A supplemental stud at each owned corner: with the neighbour's end stud butting the
-    # far side of the corner square, this is the third stud of the 3-stud pack. Placed
-    # before the module studs because the pack it forms is what they have to clear.
+    # far side of the corner square, this is the third stud. The module studs clear the pack.
     packs = [extent for opening in openings
              if (extent := jamb_pack_extent(opening, thickness, module_spacing,
                                             module_phase)) is not None]
@@ -313,13 +313,13 @@ def frame_wall(plan: PlanModel, rw: ResolvedWall, openings: list[WallOpening],
         thickness, module_spacing, module_phase)
     for endpoint, studs in corner_studs.items():
         for index, stud in enumerate(studs):
-            corner_top = top_at(stud.station_m)  # under the sole plate at the toe of a low rake
-            if in_exclusion(stud.station_m, supported_frame_zones) or corner_top <= stud_z0:
+            if (in_exclusion(stud.station_m, supported_frame_zones)
+                    or not corner_stud_stands(stud, top_at, stud_z0)):
                 continue
+            corner_top = top_at(stud.station_m)
             suffix = "" if index == 0 else f"-{index + 1}"
             point = add(p0, scale(d, stud.station_m))
-            # A california backer turns its wide face to the wall axis; every other corner
-            # stud stands on edge like the module.
+            # A california backer turns its wide face to the axis; the rest stand on edge.
             members.append(FramedMember(rw.uid, f"corner-{endpoint}{suffix}", "corner",
                                         frame_member, point, point, stud_z0, corner_top,
                                         corner_top - stud_z0,

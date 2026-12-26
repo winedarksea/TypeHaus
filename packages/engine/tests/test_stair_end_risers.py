@@ -92,7 +92,7 @@ def test_a_flight_stopping_at_the_joist_tops_fails(catlin_plan):
 # ------------------------------------------------------------- 2. the house as it stands
 @pytest.mark.catlin
 def test_every_catlin_flight_meets_its_floors(catlin_model):
-    """All six flights, both ends, measured — no UNKNOWN and no FAIL.
+    """Every flight, both ends, measured — no UNKNOWN and no FAIL.
 
     An UNKNOWN here is not a lesser pass: it means the surface at one end of a flight is not
     in the model, which is what the porch stair's deliberately unmodelled threshold board
@@ -100,7 +100,7 @@ def test_every_catlin_flight_meets_its_floors(catlin_model):
     """
     findings = stair_end_risers(check_context(model=catlin_model))
     assert {f.result for f in findings} == {Result.PASS}
-    assert len(findings) == len(catlin_model.stairs) == 6
+    assert len(findings) == len(catlin_model.stairs) == 7
 
 
 def test_the_end_risers_equal_the_design_riser_exactly(catlin_model):

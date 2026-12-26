@@ -1,3 +1,26 @@
+## Study spiral: up to a landing, then three steps (2026-12-25, owner)
+
+`ST-S2A` moves 34" east, to (311", 69"). It used to end at the attic floor, where the ceiling held it to
+x=277" and left a 27 3/4" way into Study 2. It now ends at `FS-A-LAND`, 19.6" lower, and three ordinary
+steps (`ST-A-STEPS`) go on west (`params/study_landing.py`, `notes/study_landing.md`).
+
+- **Won:** a 54" way in under the landing, the attic floor out to x=253 1/2", and the tall bookcase bay beside
+  the landing. Risers 11 at 9.13" and 3 at 6.53". Headroom 78 1/4" under the platform, 80 1/8" over it.
+- **Paid:** Study 2's clear area east of the stair is 84" wide, was 118". The chess table and its two chairs
+  give way to a 42" desk and one chair. `FURN-A-STUDY-CURB` is gone: the low strip it closed is no longer there.
+- **Moved with it:** the hoist's rafter and hook to y=30", `VOID-LT1/3` to y=39", the column's joist pack to
+  y=69" (0.75 now, was 0.56), the gallery beam to x=251".
+- **Rejected:** a two-step version (no height tolerance), and an ordinary stair (it makes Study 2 a hallway).
+- **Open:** the building official's and Mylen's answers, both in `tasks.toml`. A "no" reverts this entry; the
+  bookcase entry below stands either way.
+- Engine: decision 242. Two guard rules read a deck's outline without its stair well, so a flight or a
+  deck standing in a well passed with no guard. Both now see the hole.
+
+## Attic study bookcase: one bay (2026-12-25, owner)
+
+The 42" and 30" bays stood over the study void, out of anyone's reach. `FURN-A-STUDY-BUILTIN` keeps
+the 60" bay (five oak boards, was twelve) and its pocket now ends at x=304 3/4".
+
 ## Basement centre walls taller, one tomato fewer, two court notes printed (2026-12-25, owner)
 
 - **Walls at x = 18 ft.** `W-B-CS`, `CS2`, `CS3`, `CN` and `CN2` stopped 1 9/16" under the joists and trusses they carry. Their studs are 93 1/16" now, plates tight to the framing at -11 7/8", like `W-B-S2-FR`/`S3-FR`. The added studs under the hall beam stand on the uncut sole plate, and with the gap closed the stair opening's trimmer pack was seen to land between studs: one stud (`P-B-CN-TRIM`) went in under it (`notes/center_beams.md` §6, `notes/point_load_on_plate.md`).

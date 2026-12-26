@@ -2,6 +2,8 @@
 
 from dataclasses import replace
 
+import pytest
+
 from typehaus.checks.code.residential.egress_storey import basement_storey_egress
 from typehaus.findings import Result
 
@@ -20,6 +22,7 @@ def test_deep_court_with_no_ladder_fails(catlin_ctx):
     assert "no stair or ladder" in finding.message
 
 
+@pytest.mark.catlin
 def test_catlin_ladder_steps_off_below_its_hand_hold_rung(catlin_ctx, catlin_plan):
     spec = next(t.ladder for t in catlin_plan.library.furniture_types
                 if t.tag == "FT-COURT-LADDER-WLA6SS")

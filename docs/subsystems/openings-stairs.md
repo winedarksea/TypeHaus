@@ -50,6 +50,7 @@ A straight flight names its own: `Stair.head_ledger` / `foot_cleat` (#206, `stra
 (room for the last hanger; 2" apart back to back on a shared rim) and cuts each end to the rim's face;
 `joints/landing_hung.py` hangs it: LUC, or an L70Z in the corner where the member is deeper than the
 rim. A wall-fastened joist and an end on a post keep that. Graded in `structural.landing_rim_support`.
+A member no catalog hanger fits bills `NO PART FOR <size>` (`joints/authored.NO_PART`) and FAILs there.
 
 ## Spiral stairs
 
@@ -59,6 +60,11 @@ checks measure `ResolvedStair.spiral` (`resolve/stairs/spiral_geometry.py`), nev
 plumb from the nosing line, 6'-6", its own platform included) and
 `structural.spiral_column_bearing`; the straight-flight rules are N/A. Billed whole in
 `[stair_kits]`.
+
+**A kit may end at a landing, not a floor** (decision #242): author the landing as ordinary decks at the
+platform's level and the flight that goes on from it as an ordinary `Stair` with both elevations.
+`resolve/stairs/spiral_landing.spiral_landing` finds them by geometry. The spiral rule then grades the
+whole landing (size at each onward flight, headroom, open edges) and each flight keeps its own riser limit.
 
 ## Stair elevations
 

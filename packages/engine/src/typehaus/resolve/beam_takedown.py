@@ -3,8 +3,9 @@
 * A floor bearing on the line brings half the distance to its nearest bearing line each side,
   segment by segment, at ``typehaus.loads``' 40/10 psf (every storey, sleeping rooms too).
   Its joists are cut on their bearing lines, so each side is a simple span.
-* A wall standing on the beam brings its own weight and, recursively, what bears on it and
-  the walls above it. A stair bringing a ledger is a strip, half its width.
+* A wall standing on the beam, or on the floor whose joists are on it, brings its own weight
+  and, recursively, what bears on it and the walls above it: under a gable, the strip of roof
+  deck it carries. A stair bringing a ledger is a strip, half its width.
 * A beam landing on the line is a point at its landing's centre, from its own takedown. So is
   one whose end stands over it through a wall (``beam_stack``). A point over the line's own
   lap is all that support's: it loads the plate and studs there, not the span.
@@ -37,7 +38,7 @@ from typehaus.model.structure import Post
 from typehaus.quantities import M_PER_FT
 from typehaus.resolve.assembly_weight import wall_line_plf
 from typehaus.resolve.beam_bearings import BeamLine, BeamSpan
-from typehaus.resolve.beam_stack import beams_over, lies_on_walls
+from typehaus.resolve.beam_stack import beams_over, lies_on_walls, stands_on
 from typehaus.resolve.floor_shape import storey_points
 from typehaus.resolve.header_line_load import _roof_tributary
 from typehaus.resolve.header_loads import LoadIndex
@@ -48,6 +49,7 @@ _IN = 0.0254
 _LINE_M = 2.0 * _IN  # a wall whose axis is this near the beam's stands on it
 _EDGE_M = 6.0 * _IN  # deck past its last bearing line by less is its own rim
 _STAND_M = (-0.5 * _IN, 2.5 * _IN)  # a wall's plate above the beam top: the subfloor
+_FLOOR_M = 48.0 * _IN  # a wall further above the beam than a floor is deep is over a room
 _MIN_M = 1.0 * _IN
 _STEPS = 400
 
@@ -114,11 +116,19 @@ class BeamTakedown:
             self._bearers(line, [*self.index.on_beams.get(tag, ()), *self.index.on.get(tag, ())],
                           line.axis, whole, out)
             self._posts(tag)
-            for wall in self.model.walls:
+            for wall in sorted(self.model.walls, key=lambda w: w.frame_base_z_m):
                 run = collinear_overlap(line.axis, wall.axis, _LINE_M)
-                if (run is None or run[1] - run[0] <= _MIN_M
-                        or not _STAND_M[0] <= wall.frame_base_z_m - line.top_z <= _STAND_M[1]):
+                up = wall.frame_base_z_m - line.top_z
+                if (run is None or run[1] - run[0] <= _MIN_M or not _STAND_M[0] <= up <= _FLOOR_M
+                        # One lower on the line has already brought it down.
+                        or up > _STAND_M[1] and any(x.what == wall.tag for x in out)):
                     continue
+                on = up <= _STAND_M[1] or stands_on(self.model, line, wall)
+                if on is False:
+                    continue
+                if on is None:
+                    raise _Underivable(f"{wall.tag} stands over the line, and what carries it "
+                                       "down is not drawn")
                 self._wall(line, wall, run, out, set())
             self._stacked(line, out)
         except _Underivable as why:
@@ -127,10 +137,13 @@ class BeamTakedown:
 
     def _stacked(self, line, out) -> None:
         """The ends standing over the line that no wall's axis brought down."""
-        for other, i, end, s in beams_over(self.model, line, self.lines.values()):
+        for other, i, end, s, followed in beams_over(self.model, line, self.lines.values()):
             tag = other.beam.tag
             if any(x.point and x.what == tag and abs(x.lo - s) <= _EDGE_M for x in out):
                 continue
+            if not followed:
+                raise _Underivable(f"{tag} ends over the line, and the walls between cannot be "
+                                   "followed down to it")
             parts = self.reaction_parts(other, i)
             if isinstance(parts, str):
                 raise _Underivable(f"{tag} stands over the line and {parts}")
@@ -192,6 +205,9 @@ class BeamTakedown:
                     half = element.width.meters / M_PER_FT / 2
                     out.append(Load(*hit, FLOOR_DEAD_LOAD_PSF * half,
                                     FLOOR_LIVE_LOAD_PSF * half, 0.0, load.source))
+            elif load.edge is not None:
+                out.append(self._deck(load.source, load.edge.width_m, run,
+                                      f"{load.source}'s edge"))
             else:
                 for tag in load.floors:
                     out.extend(self._floor(line, self.plan.by_tag(tag), run, holes.get(tag, 0)))
@@ -221,14 +237,18 @@ class BeamTakedown:
 
     def _roof(self, line, tag, run) -> Load:
         axis = _across(line, tag)
-        trib = _roof_tributary(self.index, tag, axis, line.axis[0][axis])
+        return self._deck(tag, _roof_tributary(self.index, tag, axis, line.axis[0][axis]),
+                          run, tag)
+
+    def _deck(self, tag, trib, run, what) -> Load:
+        """``trib`` metres of roof ``tag`` over ``run``."""
         if trib is None:
             raise _Underivable(f"{tag} has no tributary to this line")
         load = roof_load(self.plan)
         if isinstance(load, str):
             raise _Underivable(load)
         feet = trib / M_PER_FT
-        return Load(*run, ROOF_DEAD_PSF * feet, 0.0, load.variable_psf * feet, tag)
+        return Load(*run, ROOF_DEAD_PSF * feet, 0.0, load.variable_psf * feet, what)
 
     def _floor(self, line, floor: FloorSystem, run, hole: int = 0) -> list[Load]:
         """``hole``: the side (+/-1) of the line that an opening leaves without deck."""
@@ -414,12 +434,11 @@ def _end_shears(loads, factors, span: BeamSpan) -> tuple[float, float]:
     return left, right
 
 
-def _equivalent_plf(loads, factors, span: BeamSpan) -> float:
-    """The uniform load with the same greatest moment or deflection, whichever is more."""
+def _moments(loads, factors, span: BeamSpan) -> list[float]:
+    """lb-ft at ``_STEPS`` + 1 even stations."""
     length = span.length_m / M_PER_FT
     left, _right = _end_shears(loads, factors, span)
     inside = [(a, b, x.of(factors), x.point) for a, b, x in _inside(loads, span)]
-    h = length / _STEPS
 
     def moment(s: float) -> float:
         m = left * s
@@ -428,7 +447,13 @@ def _equivalent_plf(loads, factors, span: BeamSpan) -> float:
                 m -= w * (s - a) if point else w * (min(s, b) - a) * (s - (a + min(s, b)) / 2)
         return m
 
-    ms = [moment(i * h) for i in range(_STEPS + 1)]
+    return [moment(i * length / _STEPS) for i in range(_STEPS + 1)]
+
+
+def _equivalent_plf(loads, factors, span: BeamSpan) -> float:
+    """The uniform load with the same greatest moment or deflection, whichever is more."""
+    length = span.length_m / M_PER_FT
+    ms, h = _moments(loads, factors, span), length / _STEPS
     # EI times the deflection, by integrating M twice and closing the far end on its support.
     slope = [0.0]
     for m0, m1 in zip(ms, ms[1:], strict=False):

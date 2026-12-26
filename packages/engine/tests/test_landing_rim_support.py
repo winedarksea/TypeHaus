@@ -4,11 +4,15 @@ from __future__ import annotations
 
 import re
 
+from _helpers import check_context
+from _stair_house import stair_plan
 from shapely.geometry import Polygon
 
+from typehaus.checks.structural.hanger_seat_fit import hanger_seat_fit
 from typehaus.checks.structural.landing_rim_support import landing_rim_support
 from typehaus.findings import Result
 from typehaus.hardware.connector_fastening import connector_fastening
+from typehaus.model.framing_standards import StairFramingStandard
 from typehaus.resolve.framing.footprint import member_footprint
 
 
@@ -26,6 +30,20 @@ def test_hung_ends_match_the_hand_note(catlin_ctx):
     assert demands == {"landing-joist-000": {288, 290}, "landing-rim-0-seg0": {26},
                        "landing-rim-1-seg0": {26}, "landing-rim-0-seg1": {181},
                        "landing-rim-1-seg1": {181}}
+
+
+def test_a_landing_no_hanger_fits_fails_once_a_member():
+    stock = StairFramingStandard(uid="SFSTD00001", tag="SF", landing_member="2x4")
+    ctx = check_context(stair_plan(stock))
+    findings = landing_rim_support(ctx)
+    bare = [f for f in findings if "no hanger in the catalog fits a 2x4" in f.message]
+    assert bare and all(f.result is Result.FAIL and "2x6" in f.fix_hint
+                        and "hardware_roles" in f.fix_hint for f in bare)
+    members = [f.message.split(" hangs on ")[0] for f in bare]
+    assert len(set(members)) == len(members)
+    assert not [f for f in findings if f.result is Result.UNKNOWN]
+    assert any(f.result is Result.UNKNOWN and "no hanger fits" in f.message
+               for f in hanger_seat_fit(ctx))
 
 
 def test_post_hangers_are_screwed_not_nailed():
