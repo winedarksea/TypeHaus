@@ -8,12 +8,11 @@ from __future__ import annotations
 
 from collections.abc import Iterable
 from dataclasses import replace
+from pathlib import Path
 from types import SimpleNamespace
 from typing import TYPE_CHECKING, Any
 
 if TYPE_CHECKING:  # pragma: no cover - typing only
-    from pathlib import Path
-
     from typehaus.resolve.model import ResolvedModel
 
 
@@ -73,6 +72,11 @@ def branch_faults(model: ResolvedModel, proposals: list[Any]) -> list[str]:
 
 def _failed(checks: tuple[Any, ...], model: ResolvedModel,
             tags: frozenset[str] | None = None, **more: Any) -> list[str]:
-    ctx: Any = SimpleNamespace(model=model, plan=model.plan, **more)
+    from typehaus.preferences import Preferences, load_preferences
+
+    # A failing run's message says which move clears it, by the house's own limits.
+    root = getattr(model.plan, "source_root", None)
+    settings = Preferences() if root is None else load_preferences(Path(root))
+    ctx: Any = SimpleNamespace(model=model, plan=model.plan, preferences=settings, **more)
     return [f.message.split(". ")[0] for run in checks for f in run(ctx)
             if f.result.value == "fail" and (tags is None or tags & set(f.element_tags))]
