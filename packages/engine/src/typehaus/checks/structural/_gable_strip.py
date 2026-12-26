@@ -8,13 +8,9 @@ from dataclasses import dataclass
 
 from typehaus.checks._authoring import structural_advisory as _advisory
 from typehaus.findings import Finding, Result
-from typehaus.quantities import M_PER_FT, M_PER_IN
-from typehaus.resolve.framing.profiles import cross_section
+from typehaus.quantities import M_PER_FT
 from typehaus.resolve.roof_snow import RoofLoad, roof_load
 
-#: SPF No. 2, NDS Supplement Table 4A, at C_D 1.15 for snow. The size and flat-use increases are
-#: left out.
-FB_PSI = 875.0 * 1.15
 _ASK = ("author the wall BEARING, with its headers off Table R602.7, or have the building official "
         "accept it as nonbearing")
 
@@ -24,8 +20,6 @@ class Strip:
     roof: str
     width_ft: float | None  # None: the roof's joists are not framed
     load: RoofLoad | str
-    #: The walls it comes down through, their own weight not in ``plf``.
-    via: tuple[str, ...] = ()
     #: It comes from a gable above, not from this wall's own raked plates.
     below: bool = False
 
@@ -42,11 +36,6 @@ class Strip:
             return f"{what}, load not known: {self.load}"
         return f"{what}, {self.plf:.0f} plf ({self.load.words} + dead, on the plan)"
 
-    @property
-    def above(self) -> str:
-        return f", down through {', '.join(self.via)}, whose weight is not in it" if self.via \
-            else ""
-
 
 def strip_on(plan, condition) -> Strip | None:
     """The deck edges ``condition`` (``LoadIndex.condition``) finds on a wall, as one strip."""
@@ -56,7 +45,7 @@ def strip_on(plan, condition) -> Strip | None:
     widths = [edge.width_m for edge in edges]
     return Strip(" and ".join(dict.fromkeys(edge.roof for edge in edges)),
                  None if None in widths else sum(widths) / M_PER_FT, roof_load(plan),
-                 condition.via, not condition.gable)
+                 not condition.gable)
 
 
 def role_findings(cid: str, strips: dict[str, Strip]) -> list[Finding]:
@@ -73,36 +62,23 @@ def role_findings(cid: str, strips: dict[str, Strip]) -> list[Finding]:
             for (below, what), walls in sorted(groups.items())]
 
 
-def flat_bending_psi(header, plf: float) -> float:
-    size = cross_section(header.profile)
-    modulus = (size.depth_m / M_PER_IN) * (size.width_m / M_PER_IN) ** 2 / 6
-    return plf * (header.length_m / M_PER_FT) ** 2 / 8 * 12 / modulus
-
-
 def flat_header_findings(cid: str, headers) -> list[Finding]:
-    """Each flat header under a strip, bending alone under all of it: ``headers`` holds
-    (wall, header, opening, strip). The wall over it is not counted, in a gable or below one."""
+    """Each flat header under a strip that no rim carries, by itself: ``headers`` holds
+    (wall, header, opening, ``Alone``, why the rim over it is not counted)."""
     out: list[Finding] = []
     held: list[tuple[float, str, str]] = []
-    for wall, header, op, strip in headers:
-        plf = strip.plf
-        what = f"{op.tag}'s flat {header.profile} in {wall.tag}"
-        if plf is None:
-            out.append(_advisory(cid, f"{what} is under {strip.describe()}",
-                                 (op.tag, wall.tag), Result.UNKNOWN, code="IRC R602.7.4"))
+    for wall, header, op, alone, rim in headers:
+        said = f"{op.tag}'s flat {header.profile} in {wall.tag}. {alone.describe()}"
+        if alone.result is Result.PASS:
+            held.append((alone.states[0][3], said, op.tag))
             continue
-        stress = flat_bending_psi(header, plf)
-        said = (f"{what}: {plf:.0f} plf over {header.length_m / M_PER_IN:.1f}\" bends it to "
-                f"{stress:.0f} psi")
-        if stress > FB_PSI:
-            out.append(_advisory(cid, f"{said}, over {FB_PSI:.0f} psi", (op.tag, wall.tag),
-                                 Result.FAIL, "a header off Table R602.7", code="IRC R602.7.4"))
-        else:
-            held.append((stress, said, op.tag))
+        out.append(_advisory(cid, f"{said}{f'. {rim}' if rim else ''}", (op.tag, wall.tag),
+                             alone.result, "a header on edge that carries all that stands over it",
+                             code="IRC R602.7.4"))
     if held:
         out.append(_advisory(
             cid, f"{len(held)} flat header(s) stand in or under gables that carry a strip of roof "
-            f"deck. The worst, alone under all of it: {max(held)[1]}, against {FB_PSI:.0f} psi "
-            "(SPF No. 2, C_D 1.15). The weight of the wall over a header is not in that",
-            tuple(tag for _s, _t, tag in held), Result.ADVISORY, _ASK, code="IRC R202 / R602.7.4"))
+            f"deck, and each holds what is over it. The worst, {max(held)[1]}",
+            tuple(tag for _r, _s, tag in held), Result.ADVISORY, _ASK,
+            code="IRC R202 / R602.7.4"))
     return out

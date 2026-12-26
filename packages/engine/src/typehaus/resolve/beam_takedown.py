@@ -434,12 +434,11 @@ def _end_shears(loads, factors, span: BeamSpan) -> tuple[float, float]:
     return left, right
 
 
-def _equivalent_plf(loads, factors, span: BeamSpan) -> float:
-    """The uniform load with the same greatest moment or deflection, whichever is more."""
+def _moments(loads, factors, span: BeamSpan) -> list[float]:
+    """lb-ft at ``_STEPS`` + 1 even stations."""
     length = span.length_m / M_PER_FT
     left, _right = _end_shears(loads, factors, span)
     inside = [(a, b, x.of(factors), x.point) for a, b, x in _inside(loads, span)]
-    h = length / _STEPS
 
     def moment(s: float) -> float:
         m = left * s
@@ -448,7 +447,13 @@ def _equivalent_plf(loads, factors, span: BeamSpan) -> float:
                 m -= w * (s - a) if point else w * (min(s, b) - a) * (s - (a + min(s, b)) / 2)
         return m
 
-    ms = [moment(i * h) for i in range(_STEPS + 1)]
+    return [moment(i * length / _STEPS) for i in range(_STEPS + 1)]
+
+
+def _equivalent_plf(loads, factors, span: BeamSpan) -> float:
+    """The uniform load with the same greatest moment or deflection, whichever is more."""
+    length = span.length_m / M_PER_FT
+    ms, h = _moments(loads, factors, span), length / _STEPS
     # EI times the deflection, by integrating M twice and closing the far end on its support.
     slope = [0.0]
     for m0, m1 in zip(ms, ms[1:], strict=False):

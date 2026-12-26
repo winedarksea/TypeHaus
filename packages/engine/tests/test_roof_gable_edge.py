@@ -175,7 +175,7 @@ def test_the_strip_a_gable_carries_is_said_against_its_role() -> None:
     plf = ((face + stations[0] - 2.3125 / 2) / 2 - edge) / 12 * (0.7 * 50 + 15)
     assert f"{plf:.0f} plf" in found.message
     [header] = [f for f in flat_2x4_nonbearing_header(ctx) if f.result is Result.ADVISORY]
-    assert header.element_tags == ("WIN-G",) and f"{plf:.0f} plf over" in header.message
+    assert header.element_tags == ("WIN-G",) and f"alone under {plf:.0f} plf" in header.message
 
 
 def test_a_deck_nails_uplift_is_the_nds_value() -> None:
@@ -309,11 +309,11 @@ def test_strips_end_to_end_are_not_one_load_and_stacked_ones_are(below) -> None:
 
 def test_a_gable_wall_under_another_wall_is_not_below_the_gable(below) -> None:
     index, wall = LoadIndex.of(below.plan, below.model), below.model.wall("W-4")
-    strip = strip_on(below.plan, index.condition(wall, 1.5, 3.0))
-    assert strip.below and strip.via
+    load = index.condition(wall, 1.5, 3.0)
+    assert load.via and strip_on(below.plan, load).below
     index.on["W-4"] = [load for load in index.on["W-U-4a"] if load.edge is not None]
-    strip = strip_on(below.plan, index.condition(wall, 1.5, 3.0))
-    assert strip.via and not strip.below
+    load = index.condition(wall, 1.5, 3.0)
+    assert load.via and not strip_on(below.plan, load).below
 
 
 def test_a_strip_is_no_building_width_beside_a_roof_of_unknown_width(below) -> None:

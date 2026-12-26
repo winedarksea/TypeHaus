@@ -2,8 +2,9 @@
 
 * ``structural.header_span`` — a sawn header in a BEARING wall up to 8' with no published
   row, read off Table R602.7(1)/(2) at the load ``resolve/header_loads.py`` derives: span
-  (x 0.70 where cripples bear on it, note f) and NJ against what is framed. A NONBEARING
-  wall below a gable is read there too, unless the floor's rim over the opening carries it
+  (x 0.70 where cripples bear on it, note f) and NJ against what is framed. Under a gable's
+  strip of roof the row knows none of the walls and floor edges above, so there the header must
+  carry all of it by itself as well (``_header_alone``), or the floor's rim must
   (``_rim_over_opening``).
 * ``structural.wall_role_load`` — a NONBEARING wall nothing may bear on; a header host or a
   loaded wall whose role is UNKNOWN; a BEARING host nothing derivable bears on; a NONBEARING
@@ -31,6 +32,9 @@ from typehaus.checks.structural._gable_strip import (
     role_findings,
     strip_on,
 )
+from typehaus.checks.structural._header_alone import CODE as _ALONE_CODE
+from typehaus.checks.structural._header_alone import header_alone
+from typehaus.checks.structural._opening_loads import opening_loads
 from typehaus.findings import Finding, Result, none_found, not_applicable, passed, unknown
 from typehaus.model.enums import StructuralRole
 from typehaus.model.framing_standards import built_up_size
@@ -103,6 +107,27 @@ def _pack(wall, header) -> tuple[int, bool]:
     return (min(carried) if carried else 0), cripples
 
 
+def _table_read(index, snow, wall, header, seen, span_in) -> tuple[Result, str, str | None]:
+    """The header against its Table R602.7 row: (result, what was read, the fix)."""
+    table = host_table(index, snow, wall, seen)
+    if not isinstance(table, TableCondition):
+        return Result.UNKNOWN, f"no R602.7 row — {table}", _TRIAGE
+    size = built_up_size(header.profile)
+    jacks, cripples = _pack(wall, header)
+    row = row_for(table, size, cripples) if size else None
+    if row is None:
+        return Result.UNKNOWN, f"{table.describe()} has no row for it", _TRIAGE
+    short = []
+    if row.allowable_in + 1e-6 < span_in:
+        short.append(f"allowable {row.allowable_in:.1f}\" < {span_in:.1f}\"")
+    if jacks < row.jacks:
+        short.append(f"{jacks} jack(s) framed < NJ {row.jacks}")
+    if short:
+        return (Result.FAIL, f"{row.describe()} — {'; '.join(short)}",
+                "a deeper or wider header, or more jacks")
+    return Result.PASS, f"{row.describe()} — {jacks} jack(s) framed", None
+
+
 @check(Tier.STRUCTURAL, _SPAN_CID)
 def header_span(ctx: CheckContext) -> list[Finding]:
     """Grade each sawn bearing header up to 8' against R602.7 at its derived load."""
@@ -121,47 +146,35 @@ def header_span(ctx: CheckContext) -> list[Finding]:
         tags = (op.tag, wall.tag)
         what = f"{op.tag}'s {header.profile} header in {wall.tag} ({span_in:.1f}\" clear)"
         role = _role(ctx, wall.tag)
-        strip = strip_on(ctx.plan, index.condition(wall, lo, hi))
+        condition = index.condition(wall, lo, hi)
+        strip = strip_on(ctx.plan, condition)
         if strip is not None:
-            what += f", under {strip.describe()}{strip.above}"
+            what += f", under {strip.describe()}"
         elif role is StructuralRole.NONBEARING:
             out.append(_advisory(_SPAN_CID, f"N/A — {what}: a NONBEARING host gives R602.7 "
                                  "nothing to carry", tags, Result.NOT_APPLICABLE, code=_R602_7))
             continue
-        rim = (rim_header.rim_over(ctx, index, wall, header, lo, hi)
-               if role is StructuralRole.NONBEARING else None)
-        if rim is not None:
-            what += f". {rim.describe()}"
-            if not rim.missing:
-                out.append(_advisory(_SPAN_CID, f"{what}, so the header is a nailer", tags,
-                                     Result.PASS, code=rim_header.CODE))
-                continue
         if role is StructuralRole.UNKNOWN:
             out.append(_advisory(_SPAN_CID, f"{what}: host role is UNKNOWN", tags,
                                  Result.UNKNOWN, "author Wall.structural_role", code=_R602_7))
             continue
-        table = host_table(index, snow, wall, seen)
-        if not isinstance(table, TableCondition):
-            out.append(_advisory(_SPAN_CID, f"{what}: no R602.7 row — {table}", tags,
-                                 Result.UNKNOWN, _TRIAGE, code=_R602_7))
-            continue
-        size = built_up_size(header.profile)
-        jacks, cripples = _pack(wall, header)
-        row = row_for(table, size, cripples) if size else None
-        if row is None:
-            out.append(_advisory(_SPAN_CID, f"{what}: {table.describe()} has no row for it",
-                                 tags, Result.UNKNOWN, _TRIAGE, code=_R602_7))
-            continue
-        short = []
-        if row.allowable_in + 1e-6 < span_in:
-            short.append(f"allowable {row.allowable_in:.1f}\" < {span_in:.1f}\"")
-        if jacks < row.jacks:
-            short.append(f"{jacks} jack(s) framed < NJ {row.jacks}")
-        verdict = Result.FAIL if short else Result.PASS
-        note = "; ".join(short) if short else f"{jacks} jack(s) framed"
-        out.append(_advisory(_SPAN_CID, f"{what}: {row.describe()} — {note}", tags, verdict,
-                             None if not short else "a deeper or wider header, or more jacks",
-                             code=_R602_7))
+        verdict, said, fix = _table_read(index, snow, wall, header, seen, span_in)
+        said, code = f"{what}: {said}", _R602_7
+        if strip is not None and not (condition.floors or condition.roofs):
+            over = opening_loads(ctx, index, wall, lo, hi)
+            alone = header_alone(ctx, wall, header, over, _pack(wall, header)[0], lo, hi)
+            said, code = f"{said}. {alone.describe()}", f"{_R602_7}; {_ALONE_CODE}"
+            if verdict is Result.PASS or alone.result is Result.FAIL:
+                verdict, fix = alone.result, None if alone.result is Result.PASS else _TRIAGE
+            rim = (rim_header.rim_over(ctx, wall, header, over, lo, hi)
+                   if role is StructuralRole.NONBEARING and verdict is not Result.PASS else None)
+            if rim is not None and not rim.missing:
+                verdict, fix, code = Result.PASS, None, rim_header.CODE
+                said = (f"{what}. {rim.describe()}, so the header is a nailer. "
+                        f"{rim_header.FIELD}")
+            elif rim is not None:
+                said += f". {rim.describe()}"
+        out.append(_advisory(_SPAN_CID, said, tags, verdict, fix, code=code))
     if out:
         return out
     return [none_found(_SPAN_CID, ctx.model.walls, "no wall is drawn",
@@ -240,7 +253,7 @@ def flat_2x4_nonbearing_header(ctx: CheckContext) -> list[Finding]:
         return []
     out: list[Finding] = []
     flat, index, under = 0, LoadIndex.of(ctx.plan, ctx.model), []
-    rims = []
+    held = {}
     for wall, header, op, seen in _headers(ctx):
         if not _FLAT.match(header.profile):
             continue
@@ -264,12 +277,15 @@ def flat_2x4_nonbearing_header(ctx: CheckContext) -> list[Finding]:
                 code="IRC R602.7.4",
                 fix_hint="use a table-sized header or explicitly correct the nonbearing "
                          "wall, RO, and plate clearance"))
-        elif strip := strip_on(ctx.plan, index.condition(wall, lo, hi)):
-            if rim := rim_header.rim_over(ctx, index, wall, header, lo, hi):
-                rims.append((op.tag, header, rim))
-            if rim is None or rim.missing:
-                under.append((wall, header, op, strip))
-    loaded = [*rim_header.flat_findings(_FLAT_CID, rims),
+        elif strip_on(ctx.plan, index.condition(wall, lo, hi)):
+            over = opening_loads(ctx, index, wall, lo, hi)
+            rim = rim_header.rim_over(ctx, wall, header, over, lo, hi)
+            if rim is not None and not rim.missing:
+                held[op.tag] = rim
+                continue
+            alone = header_alone(ctx, wall, header, over, _pack(wall, header)[0], lo, hi)
+            under.append((wall, header, op, alone, rim and rim.describe()))
+    loaded = [*rim_header.held_findings(_FLAT_CID, held),
               *flat_header_findings(_FLAT_CID, under)]
     if out:
         return out + loaded

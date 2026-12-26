@@ -145,9 +145,11 @@ stand in the studs is dropped, and no bay outgrows the spacing (`roof_lines.clea
 ties go stud to plate (`ROLE_GABLE_PLATE_TIE`), and the wall carries a strip of deck. `LoadIndex` takes
 that strip down to every wall, header and floor beam under the gable (`HeaderCondition.edges`), and a
 NONBEARING role on any of those walls prints an advisory (`checks/structural/_gable_strip.py`, IRC R202).
-Below the gable the floor's edge rim is read as the header where it meets each condition of the
-maker's guide (`checks/structural/_rim_over_opening.py`); otherwise the header is read off Table
-R602.7. No I-joist rake has a ladder.
+Table R602.7's roof row knows none of the walls, floor edges and jamb packs over a header there, so a
+header on edge must also carry them by itself (`checks/structural/_header_alone.py`, loads from
+`_opening_loads.py`). One that does not, and any flat nailer, passes only under a floor rim the plan
+names (`JoistSpec.edge_rim_board`) that meets each condition of its maker's table
+(`_rim_over_opening.py`). No I-joist rake has a ladder.
 
 ## Stated engineering keys
 
