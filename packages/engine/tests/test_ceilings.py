@@ -222,9 +222,10 @@ def test_a_deck_opening_is_not_ceilinged_over(catlin_model) -> None:
                                   ("RM-B-WORKSHOP", "FO-M-ERV-OA")):
         opening = catlin_model.plan.by_tag(opening_tag)
         well = Polygon([point.xy_m for point in opening.outline])
-        if opening_tag == "FO-A-STAIR":  # FS-A-NOOK floors its southwest corner back in
-            nook = catlin_model.plan.by_tag("FS-A-NOOK").subfloor_outline
-            well = well.difference(Polygon([point.xy_m for point in nook]))
+        if opening_tag == "FO-A-STAIR":  # these two decks floor its west side back in
+            for deck in ("FS-A-NOOK", "FS-A-LAND"):
+                outline = catlin_model.plan.by_tag(deck).subfloor_outline
+                well = well.difference(Polygon([point.xy_m for point in outline]))
         for ceiling in _ceilings(catlin_model, room_tag):
             assert Polygon(ceiling.outline).intersection(well).area < 1e-3
             solid = _solid(catlin_model, ceiling.tag)
