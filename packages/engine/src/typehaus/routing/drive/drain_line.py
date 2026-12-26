@@ -28,6 +28,7 @@ _RUNG_M = 6 * 0.0254
 #: search that finds none would walk ``GravityProblem``'s 1.5 million at every rung.
 MAX_LABELS = 60_000
 _EPS_M = 1e-9
+_GRID_M = 0.0254 / 16
 
 
 def legs_in_band(path: Any, z_m: Any, low: float, high: float) -> tuple[Leg, ...]:
@@ -72,6 +73,9 @@ def arrival_m(ends: Endpoints, at: Any, start_m: float | None, fall_m: float) ->
     if heights is None:
         return float(ends.root[2])
     low, top = heights
+    # Drawn to the sixteenth, and never under the line it enters.
+    low = min(top, math.ceil(low / _GRID_M - 1e-6) * _GRID_M) if top > low else (
+        math.ceil(low / _GRID_M - 1e-6) * _GRID_M)
     return low if start_m is None else min(top, max(low, start_m - fall_m))
 
 

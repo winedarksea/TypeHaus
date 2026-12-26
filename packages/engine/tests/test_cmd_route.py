@@ -201,16 +201,16 @@ def test_a_duct_run_is_routed_rather_than_called_not_a_run(runner) -> None:
 def test_a_congested_terminal_is_refused_with_the_tags_that_block_it(runner) -> None:
     """"Every lane is blocked" is true and useless.
 
-    `FX-S-BATH1-WC`'s drain leaves its flange into `PR-S-BATH1-SH-VENT`'s riser. The refusal
-    names it and says how much of the lattice was reachable at all, which is the difference
-    between "move something" and "give up". (`CD-B-PV-INV` was the example until 2026-09-23,
-    `CD-M-DATA-PORCH` until 2026-11-03, `FX-S-SUITEBATH-LAV` until 2026-11-05.)
+    `FX-S-SUITEBATH-TUBSH` has no lane to its drain past wall `W-S-C2C`. The refusal names
+    it and says how much of the lattice was reachable at all, which is the difference between
+    "move something" and "give up". (`FX-S-BATH1-WC` was the example until it could tie in
+    part way along its drain, 2026-12-26.)
     """
-    result = runner.invoke(app, ["route", str(CATLIN), "--fixture", "FX-S-BATH1-WC",
+    result = runner.invoke(app, ["route", str(CATLIN), "--fixture", "FX-S-SUITEBATH-TUBSH",
                                  "--margin", "2"])
     assert result.exit_code == 1, result.output
     assert "lattice nodes are reachable" in result.output
-    assert "PR-S-BATH1-SH-VENT" in result.output
+    assert "W-S-C2C" in result.output
     assert "Traceback" not in result.output
 
 

@@ -279,7 +279,9 @@ def _on_leg(p: tuple, a: tuple, b: tuple) -> bool:
 
 
 def _on_drain(drain: list, at: tuple) -> tuple | None:
-    """The drain's graded centreline under ``at`` — the take-off's tee, mid-leg or not."""
+    """The drain's graded centreline under ``at`` — the take-off's tee, mid-leg or not; where
+    a drop gives the point two heights, the one nearer ``at``."""
+    found: list[tuple] = []
     for a, b in zip(drain, drain[1:], strict=False):
         span = math.dist(a[:2], b[:2])
         if span < 1e-9:
@@ -287,8 +289,8 @@ def _on_drain(drain: list, at: tuple) -> tuple | None:
         t = ((at[0] - a[0]) * (b[0] - a[0]) + (at[1] - a[1]) * (b[1] - a[1])) / span ** 2
         if -1e-6 <= t <= 1 + 1e-6 and math.dist(
                 at[:2], (a[0] + t * (b[0] - a[0]), a[1] + t * (b[1] - a[1]))) < 1e-3:
-            return (at[0], at[1], a[2] + t * (b[2] - a[2]))
-    return None
+            found.append((at[0], at[1], a[2] + t * (b[2] - a[2])))
+    return min(found, key=lambda p: abs(p[2] - at[2])) if found else None
 
 
 def vent_proposal(found: Any, drain: Any, ends: Any, target: str, suffix: str) -> Any:
