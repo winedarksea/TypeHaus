@@ -1,0 +1,8 @@
+# Basement backwater valve and shower valve stops, 2026-12-26. Format: docs/prices-toml-format.md.
+[sheet]
+kind = "guess"
+date = 2026-12-26
+place = "US"
+
+[plumbing_specialties]
+"backwater_valve" = { material = { low = 190, high = 330 }, labour = { low = 120, high = 350 }, note = "Estimate: 4 in. PVC normally open valve $133 (Mainline ML-4963P, pexhouse.com, read 2026-12-26), a 4x3 bushing, and a guess of $50-190 for the PE-2013 floor box. Labour is a guess: set the valve and box before the pour." }

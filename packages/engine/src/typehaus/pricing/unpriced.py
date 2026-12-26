@@ -65,7 +65,7 @@ _SOLID_BILLED_IN: dict[str, tuple[str, ...]] = {
     **{name: _VALVES for name in (
         "cleanout_fitting", "cleanout_extension", "cleanout_cap", "main_shutoff", "shutoff",
         "backflow_preventer", "vacuum_breaker", "water_hammer_arrestor", "expansion_tank",
-        "prv", "ro_stub", "trap_primer")},
+        "prv", "ro_stub", "trap_primer", "backwater_valve")},
     **{f"duct_{name}": ("ducts",) for name in (
         "supply", "return", "exhaust", "dryer", "transfer", "outdoor_air")},
     "insulation_wrap": ("duct_insulation",),

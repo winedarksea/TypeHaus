@@ -30,14 +30,15 @@ BASEMENT_LAV_CONNECTIONS = [
                   serves=("FX-B-BATH-LAV",)),
     # FX-B-UTIL-SINK (2026-10-30). The cabinet trap's 1 1/2" arm runs 5" east into W-B-STR2
     # and tees under PR-B-BATH-VENT's riser at (10'-0", 19'-1 1/2") — the vent before the
-    # drop, so no S-trap — then drops through SP-B-SLAB-USINK and, since 2026-11-10, runs
-    # under the slab to the main: 2 DFU, so 2" (UPC Table 703.2, and Table 702.1 note 2's 2" minimum
-    # for a utility sink; 2026-11-10). Past the drop it bends 1/8 south-west
-    # and runs west on y=18'-4", tying into the main: 45° + 90° = 135°, so
+    # drop, so no S-trap — then drops through SP-B-SLAB-USINK and runs under the slab at 2"
+    # (UPC Table 703.2, and Table 702.1 note 2's minimum for a utility sink). It goes south-west
+    # to join PR-B-SAUNA-DRAIN at (3'-6", 14'-2"), upstream of PA-B-BACKWATER, so one valve
+    # protects every basement fixture. Bends 45° + 45° + the wye's 45° = 135°, 707.4's limit, so
     # CO-B-USINK on the arm is its only cleanout.
     PipeRun(uid="TV31MEHNBX", tag="PR-B-USINK-DRAIN", system=PipeSystem.DRAIN,
-            path=(pt(inch(115), inch(229.5)), pt(inch(120), inch(229.5)), pt(inch(120), inch(229.5)), pt(inch(110.5), inch(220)), pt(inch(42), inch(220)),),
-            elevations=(inch(16), inch(15.84375), inch(-11.0), inch(-11.41), inch(-13.5),),
+            path=(pt(inch(115), inch(229.5)), pt(inch(120), inch(229.5)), pt(inch(120), inch(229.5)), pt(inch(54.5), inch(164)),
+                  pt(inch(48), inch(164)), pt(inch(42), inch(170)),),
+            elevations=(inch(16), inch(15.84375), inch(-10.5), inch(-13.1), inch(-13.28), inch(-13.52),),
             diameter=inch(2), material="pvc", serves=("FX-B-UTIL-SINK",)),
     # Stubs tee off the bath branches' W-B-STR2 drop ends (the hot carries on down to 24",
     # under the lavatory's cold terminal) and drop in the cabinet: hot at 18'-8 1/2", south

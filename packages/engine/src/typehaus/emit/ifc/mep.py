@@ -136,6 +136,7 @@ _ACCESSORY_IFC_CLASS: dict[str, tuple[str, str]] = {
     "ro_stub": ("IfcValve", "DRAWOFFCOCK"),
     "prv": ("IfcValve", "PRESSUREREDUCING"),
     "union": ("IfcPipeFitting", "CONNECTOR"),
+    "backwater_valve": ("IfcValve", "CHECK"),
     "expansion_tank": ("IfcTank", "EXPANSION"),
     "water_hammer_arrestor": ("IfcPipeFitting", "USERDEFINED"),
     "penetration_seal": ("IfcPipeFitting", "USERDEFINED"),

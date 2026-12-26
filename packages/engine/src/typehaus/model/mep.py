@@ -168,7 +168,7 @@ class DrainCleanout(Element):
 
 @register_element
 class PipeAccessory(Element):
-    """One in-line device on a supply run — valve, backflow preventer, arrestor, seal.
+    """One in-line device on a pipe run — valve, backflow preventer, arrestor, seal.
 
     ``pipe_ref`` names the ``PipeRun`` it sits on, which is what gives it a system, a
     diameter and a route; ``position`` is its plan point. ``elevation`` is storey-relative

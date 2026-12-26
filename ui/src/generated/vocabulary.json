@@ -189,6 +189,7 @@
     "backfill_native": 7559488,
     "backfill_stone": 10393996,
     "backflow_preventer": 12096583,
+    "backwater_valve": 14409958,
     "barge_rafter": 9200184,
     "beam": 10384711,
     "beam_cap": 12567756,
@@ -476,6 +477,7 @@
     "backfill_cap": "Backfill cap (clay)",
     "backfill_native": "Native backfill",
     "backfill_stone": "Stone backfill",
+    "backwater_valve": "Backwater valve",
     "bug_screen": "Insect screen",
     "conduit_data": "Data conduit",
     "conduit_power": "Power conduit",
@@ -541,6 +543,7 @@
     "backfill_native": 7559488,
     "backfill_stone": 10393996,
     "backflow_preventer": 12096583,
+    "backwater_valve": 14409958,
     "barge_rafter": 9200184,
     "beam": 10384711,
     "beam_cap": 12567756,
@@ -767,6 +770,9 @@
       "earth"
     ],
     "backflow_preventer": [
+      "plumbing"
+    ],
+    "backwater_valve": [
       "plumbing"
     ],
     "beam": [
@@ -1173,6 +1179,7 @@
     "backfill_native": "earth",
     "backfill_stone": "earth",
     "backflow_preventer": "plumbing",
+    "backwater_valve": "plumbing",
     "beam": "framing",
     "beam_cap": "siding",
     "bug_screen": "siding",
