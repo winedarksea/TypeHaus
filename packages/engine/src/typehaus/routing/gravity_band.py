@@ -172,6 +172,11 @@ def band_obstacles(space: RoutingSpace, graph: Graph,
     spacing = spacing_obstacles(space, graph, laid)
     prisms = list(space.banded)
     tree = STRtree([p.footprint for p in prisms]) if prisms else None
+    solid = len(prisms)
+    # What a pardon never covers (``HardPrism.core``), kept behind the prisms the tree reads.
+    cores = {i: solid + n for n, i in enumerate(
+        i for i, p in enumerate(prisms) if p.core is not None)}
+    prisms += [prisms[i].core for i in cores]
     eroded: dict[int, object] = {}
     excused = pardon or {}
     cache: dict[tuple[int, int], tuple[list[Obstacle], list, bool]] = {}
@@ -228,7 +233,10 @@ def band_obstacles(space: RoutingSpace, graph: Graph,
                     if prism.applies is not None and axis not in prism.applies:
                         continue
                     if prism.tag in skip:
-                        continue
+                        if int(index) not in cores:
+                            continue
+                        index = cores[int(index)]
+                        prism = prisms[index]
                     if riser:
                         if shape(int(index)).intersects(line):
                             found.append((0.0, 1.0, prism.z0_m, prism.z1_m, prism.tag))
@@ -242,8 +250,8 @@ def band_obstacles(space: RoutingSpace, graph: Graph,
                         if end > start:
                             t0, t1 = sorted(((start - lo_end) / run, (end - lo_end) / run))
                             found.append((t0, t1, prism.z0_m, prism.z1_m, prism.tag))
-                            if s1 - s0 > width:
-                                continue  # riding along a prism is never an approach
+                            if s1 - s0 > width or index in cores or index >= solid:
+                                continue  # riding along is never an approach; a core has none
                             at = tuple(c for c, tags in ties_on.get(
                                 (along_x, round(across / _ERODE_M)), ())
                                 if prism.kind == "run" and prism.tag in tags
