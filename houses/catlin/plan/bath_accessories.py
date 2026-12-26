@@ -55,7 +55,7 @@ SECOND_BATH_ACCESSORIES = [
                   wall_ref="W-S-CH-S", face="left", distance_from_start=inch(6),
                   rotation_offset=deg(-180)))),
     # Loose, between the tub and the bowl's front (2026-12-26): no wall is in reach here.
-    Furniture(uid="TPSBATH201", tag="FURN-S-SUITEBATH-TP", type_ref="FT-MOEN-SAGE-TP-FLOOR",
+    Furniture(uid="TPSBATH201", tag="FURN-S-SUITEBATH-TP", type_ref="FT-TP-FLOOR-THEME",
               room="RM-S-SUITEBATH", position=pt(inch(152.7), inch(238)), rotation=deg(90)),
 ]
 

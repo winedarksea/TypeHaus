@@ -128,11 +128,11 @@ SECOND_COUNTERTOPS = [
                material_ref="solid-surface-fabricated", thickness=inch(0.472),
                length=inch(61), depth=inch(18), overhang=inch(0), profile="built-up eased",
                corner_radius=inch(1)),
-    # From W-S-SN3 south over the end panel, 1/2" past it.
+    # From W-S-SN3 south over the end panel, 1/2" past it, 1" past the doors as in Bath2.
     Countertop(uid="6G5DHQAK61", tag="CT-S-SUITEBATH-VANITY", hosts=("FX-S-SUITEBATH-LAV",),
                cutouts=("FX-S-SUITEBATH-LAV",),
                material_ref="solid-surface-fabricated", thickness=inch(0.472),
-               length=inch(61), depth=inch(18), overhang=inch(0), profile="built-up eased",
+               length=inch(61), overhang=inch(1), profile="built-up eased",
                corner_radius=inch(1)),
 ]
 ATTIC_COUNTERTOPS = [

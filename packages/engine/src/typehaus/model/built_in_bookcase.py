@@ -41,7 +41,8 @@ class BuiltInBookcasePart:
 def built_in_bookcase_dimensions(spec: BuiltInBookcaseSpec) -> tuple[float, float, float]:
     """Return overall width, depth, and highest point implied by ``spec``."""
     width = sum(bay.clear_width.meters for bay in spec.bays)
-    width += (len(spec.bays) + 1) * spec.divider_thickness.meters
+    dividers = len(spec.bays) + (0 if spec.first_end_on_wall else 1)
+    width += dividers * spec.divider_thickness.meters
     width += spec.west_filler_width.meters
     depth = spec.shelf_depth.meters + spec.back_thickness.meters
     height = max(bay.height.meters for bay in spec.bays)
@@ -72,7 +73,7 @@ def built_in_bookcase_parts(spec: BuiltInBookcaseSpec) -> tuple[BuiltInBookcaseP
                               spec.bays[0].height.meters / 2),
             (filler, shelf_depth, spec.bays[0].height.meters),
         ))
-    cursor = left + filler + divider
+    cursor = left + filler + (0 if spec.first_end_on_wall else divider)
     for index, bay in enumerate(spec.bays):
         bay_lefts.append(cursor)
         clear_width = bay.clear_width.meters
@@ -101,7 +102,7 @@ def built_in_bookcase_parts(spec: BuiltInBookcaseSpec) -> tuple[BuiltInBookcaseP
                 (clear_width, shelf_depth, board),
             ))
         cursor += clear_width + divider
-    for divider_index in range(len(spec.bays) + 1):
+    for divider_index in range(1 if spec.first_end_on_wall else 0, len(spec.bays) + 1):
         if divider_index == 0:
             height = spec.bays[0].height.meters
         elif divider_index == len(spec.bays):
@@ -114,11 +115,11 @@ def built_in_bookcase_parts(spec: BuiltInBookcaseSpec) -> tuple[BuiltInBookcaseP
         parts.append(BuiltInBookcasePart(
             "divider", None, (x, shelf_center_y, height / 2), (divider, shelf_depth, height),
         ))
-    return _apply_bookcase_fronts(spec, parts, depth)
+    return _apply_bookcase_fronts(spec, parts, width, depth)
 
 
 def _apply_bookcase_fronts(
-    spec: BuiltInBookcaseSpec, parts: list[BuiltInBookcasePart], depth: float,
+    spec: BuiltInBookcaseSpec, parts: list[BuiltInBookcasePart], width: float, depth: float,
 ) -> tuple[BuiltInBookcasePart, ...]:
     """Replace the front of sheet panels with solid nosings, within the same envelope."""
     nosing_depth = spec.shelf_nosing_depth.meters
@@ -128,15 +129,22 @@ def _apply_bookcase_fronts(
     if nosing_depth:
         for index, divider in enumerate(dividers):
             x, _, z = divider.center
-            width, _, height = divider.size
+            divider_width, _, height = divider.size
             strip_width = spec.face_strip_width.meters
-            if index == 0:
-                x += (strip_width - width) / 2
+            if index == 0 and not spec.first_end_on_wall:
+                x += (strip_width - divider_width) / 2
             elif index == len(dividers) - 1:
-                x -= (strip_width - width) / 2
+                x -= (strip_width - divider_width) / 2
             strips.append(BuiltInBookcasePart(
                 "face_strip", None, (x, -depth / 2 + nosing_depth / 2, z),
                 (strip_width, nosing_depth, height)))
+    # Each bay's open front, between its strips or from the wall.
+    lefts = [strip.center[0] + strip.size[0] / 2 for strip in strips]
+    rights = [strip.center[0] - strip.size[0] / 2 for strip in strips]
+    if spec.first_end_on_wall:
+        lefts.insert(0, -width / 2)
+    else:
+        rights = rights[1:]
     for part in parts:
         material = (spec.board_material_ref if part.role == "horizontal_board"
                     and spec.board_material_ref else spec.panel_material_ref)
@@ -144,8 +152,7 @@ def _apply_bookcase_fronts(
         if nosing_depth and part.role == "front_panel":
             index = part.bay_index
             assert index is not None
-            left = strips[index].center[0] + strips[index].size[0] / 2
-            right = strips[index + 1].center[0] - strips[index + 1].size[0] / 2
+            left, right = lefts[index], rights[index]
             panel_height = part.size[2] - (
                 spec.shelf_nosing_height.meters - spec.horizontal_board_thickness.meters)
             if panel_height <= 0:
@@ -154,16 +161,15 @@ def _apply_bookcase_fronts(
                             size=(right - left, part.size[1], panel_height))
         if nosing_depth and part.role in {"horizontal_board", "divider"}:
             x, y, z = part.center
-            width, panel_depth, height = part.size
+            part_width, panel_depth, height = part.size
             panel = replace(panel, center=(x, y + nosing_depth / 2, z),
-                            size=(width, panel_depth - nosing_depth, height))
+                            size=(part_width, panel_depth - nosing_depth, height))
             if part.role == "horizontal_board":
                 # Face strips lap the panel edges; butt the nosing between them so the
                 # solid pieces never overlap, and keep its top flush with the plywood.
                 index = part.bay_index
                 assert index is not None
-                left = strips[index].center[0] + strips[index].size[0] / 2
-                right = strips[index + 1].center[0] - strips[index + 1].size[0] / 2
+                left, right = lefts[index], rights[index]
                 # Rip the floor-level nosing rather than extending it below the case.
                 nosing_height = min(spec.shelf_nosing_height.meters, part.z1_m)
                 result.append(BuiltInBookcasePart(

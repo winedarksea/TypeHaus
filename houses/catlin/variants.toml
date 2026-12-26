@@ -125,7 +125,7 @@ assembly_swaps = { BASEMENT_BRICK_VENEER = "BASEMENT_FIBER_CEMENT_SCREEN", EXT_2
 
 [[variant]]
 name = "brushed-nickel"
-description = "Genta LX theme faucets in brushed nickel; utility Indy stays stainless."
+description = "Themed bath metal in brushed nickel: the Genta LX faucets and the suite bath's fittings; utility Indy stays stainless."
 [variant.parameters]
 "finish.bath_theme" = "brushed-nickel"
 

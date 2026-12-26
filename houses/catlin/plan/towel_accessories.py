@@ -193,7 +193,7 @@ SECOND_TOWEL_ACCESSORIES = [
     Furniture(
         uid="TWSSHAND01",
         tag="FURN-S-SUITEBATH-HAND-TOWEL",
-        type_ref="FT-MOEN-ALIGN-TOWEL-HOOK",
+        type_ref="FT-MOEN-ALIGN-TOWEL-HOOK-THEME",
         room="RM-S-SUITEBATH",
         mount=Mount(kind=MountKind.WALL, elevation=inch(63.33)),
         location=Location(
@@ -209,7 +209,7 @@ SECOND_TOWEL_ACCESSORIES = [
     Furniture(
         uid="TWSSBATH01",
         tag="FURN-S-SUITEBATH-BATH-TOWEL",
-        type_ref="FT-MOEN-ALIGN-TOWEL-HOOK",
+        type_ref="FT-MOEN-ALIGN-TOWEL-HOOK-THEME",
         room="RM-S-SUITEBATH",
         mount=Mount(kind=MountKind.WALL, elevation=inch(63.33)),
         location=Location(

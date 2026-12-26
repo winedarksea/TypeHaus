@@ -426,7 +426,7 @@ SECOND_SHELVES = [
         procurement=ShelfProcurement.PURCHASED_SEPARATELY,
         bays=(ShelfBay(width=inch(14), clear_height=inch(48.75), shelf_count=5),),
     ),
-    # The suite bath's twin (2026-12-26): the same five boards in a 5 3/4" bay.
+    # The suite bath's twin (2026-12-26): the same five boards in a 6" bay.
     ShelfBank(
         uid="2FTFVT5E16", tag="SB-S-SUITEBATH",
         host="FURN-S-SUITEBATH-SHELF",
@@ -434,7 +434,7 @@ SECOND_SHELVES = [
         thickness=inch(0.75),
         profile="S4S",
         procurement=ShelfProcurement.PURCHASED_SEPARATELY,
-        bays=(ShelfBay(width=inch(5.25), clear_height=inch(48.75), shelf_count=5),),
+        bays=(ShelfBay(width=inch(6), clear_height=inch(48.75), shelf_count=5),),
     ),
 ]
 

@@ -7,6 +7,7 @@ P3's bulbs are still in its fixture row.
 
 from library.lighting import hinkley_karlie
 
+from plan.bath_finish import themed
 from plan.ikea_lighting_types import VALLMORA_VANITY
 from typehaus import (
     FurnitureType,
@@ -140,6 +141,9 @@ _KARLIE_SELECTIONS = (
     _karlie("54623CM", 3, "chrome", "ED-T-LT-MIRROR-DAY", "P3", daylight=True),
     _karlie("54623BN", 3, "brushed nickel", "ED-T-LT-KARLIE-3-BN", "P5"),
 )
+# RM-S-SUITEBATH's bar follows finish.bath_theme; both products are in the selections above.
+_KARLIE_THEME = _karlie(*themed(("54623CM", 3, "chrome"), ("54623BN", 3, "brushed nickel")),
+                        "ED-T-LT-KARLIE-3-THEME", "P8")[1]
 _HALO_TYPE = LuminaireType(
     tag="ED-T-LT-MIRROR-HALO-2700", replaceable_lamp=False, name=_FLEURCO_PRODUCT.name,
     form=LuminaireForm.MIRROR_LIGHT, type_mark="P4",
@@ -172,5 +176,5 @@ MIRROR_PRODUCTS = (
     *(product for product, _ in _KARLIE_SELECTIONS),
 )
 MIRROR_FURNITURE_TYPES = (*(kind for _, kind in _KOHLER_SELECTIONS), _UMBRA_MIRROR)
-MIRROR_LIGHT_TYPES = (*(kind for _, kind in _KARLIE_SELECTIONS), _ATTIC_KARLIE, _HALO_TYPE,
+MIRROR_LIGHT_TYPES = (*(kind for _, kind in _KARLIE_SELECTIONS), _ATTIC_KARLIE, _KARLIE_THEME, _HALO_TYPE,
                       VALLMORA_VANITY)

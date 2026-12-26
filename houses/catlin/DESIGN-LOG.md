@@ -13707,3 +13707,15 @@ Moving the access to the rooms behind the tub freed both. This supersedes the 52
 - **Tub vent:** 8" south to clear the closet hole, back on two 45s under the suite's extract duct.
 - **Engine:** a tub enclosure takes panels in a room's wall; a rough opening may state no jacks; a hole closed by an access
   panel joins no rooms for transfer air; a furnishing may hang on another that is fixed to a wall (the end panel).
+
+## Suite and master bath follow-ups (2026-12-26, owner)
+
+- **Finishes:** the suite's metal is all chrome, and `finish.bath_theme` turns it and the vanity faucets nickel in one
+  edit. The table is in `notes/bathroom_lavatories_spec.md`.
+- **Tub valve:** the suite's alcove shelf has no side panel or face strip on the valve wall, so its screwed base front
+  opens a clear 6" onto the valve (3 3/4" before).
+- **Counter:** the suite's top runs 1" past the doors, as the master bath's does.
+- **Tub service panels:** site-built and flush, on the framing. The holes and the plumbing did not move.
+- **Kept:** the washlet outlet (no closer spot is clear), the Bask outlet's place, the paper holder on the vanity, and
+  the suite toilet's 12.8" flange, which clears a truss chord.
+- **Engine:** a bookcase end may bear on the wall (`first_end_on_wall`).

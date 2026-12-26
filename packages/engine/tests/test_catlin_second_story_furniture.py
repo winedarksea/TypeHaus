@@ -32,10 +32,13 @@ SECOND_STORY_UI_PLACEMENTS = (
 
 # FT-SUITEBATH-SHELF-0730 went 2026-11-28 and came back, narrower, 2026-12-26.
 @pytest.mark.catlin
-@pytest.mark.parametrize("type_ref,shelf_count", [
-    ("FT-BATH1-SHELF-1630", 5),
+@pytest.mark.parametrize("type_ref,shelf_count,strip_count", [
+    ("FT-BATH1-SHELF-1630", 5, 2),
+    ("FT-SUITEBATH-SHELF-0730", 5, 1),  # open on the tub's valve wall
 ])
-def test_bath_alcove_models_keep_locust_on_the_fronts(catlin_plan, type_ref, shelf_count):
+def test_bath_alcove_models_keep_locust_on_the_fronts(
+    catlin_plan, type_ref, shelf_count, strip_count,
+):
     furniture = next(item for item in catlin_plan.library.furniture_types if item.tag == type_ref)
     spec = furniture.built_in_bookcase
     parts = built_in_bookcase_parts(spec)
@@ -45,7 +48,7 @@ def test_bath_alcove_models_keep_locust_on_the_fronts(catlin_plan, type_ref, she
         assert part["material_ref"] == (
             "locust-shelf-4q" if part["role"] in fronts else "maple-ply-prefin-34")
     assert sum(part.role == "shelf_nosing" for part in parts) == shelf_count
-    assert sum(part.role == "face_strip" for part in parts) == 2
+    assert sum(part.role == "face_strip" for part in parts) == strip_count
     shelves = [part for part in parts if part.role == "horizontal_board"]
     nosings = [part for part in parts if part.role == "shelf_nosing"]
     for shelf, nosing in zip(shelves, nosings, strict=True):

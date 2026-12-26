@@ -2300,7 +2300,8 @@ NEC_FILL_MAIN = [
     # the seat's rear-left (viewed facing the fixture, i.e. the west side of both of these
     # bowls) on about 4 ft of lead. From the SP's west china edge at x=18.91" the run is
     # ~7"; from FX-M-BATH2-WC's at x=33.75" (the bowl moved 12" east, 2026-12-26) it is ~23",
-    # so confirm it on TOTO's template. Move either bowl east and re-measure
+    # so confirm it on TOTO's template. No closer spot exists: the carrier bay is x 13"..36", then
+    # 1.8" between studs, then the bowl's own vent behind a tank 1 1/4" off the wall. Move either bowl east and re-measure
     # rather than assuming — no check in this engine compares a device to the fixture it
     # feeds, and an out-of-reach outlet builds and checks clean.
     ElectricalDevice(uid="FZ7A2MC93E", tag="ED-M-BATH1-WC-RC", kind=DeviceKind.RECEPTACLE_GFCI,

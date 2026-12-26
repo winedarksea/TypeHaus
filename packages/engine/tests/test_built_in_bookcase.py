@@ -98,6 +98,26 @@ def test_closed_base_emits_a_front_panel_and_lifts_every_board_above_it() -> Non
     assert tops == pytest.approx([36, 48, 60, 72, 84])
 
 
+def test_an_end_on_the_wall_drops_its_divider_and_opens_the_base_to_that_wall() -> None:
+    spec = BuiltInBookcaseSpec(
+        bays=(BuiltInBookcaseBay(clear_width=inch(6), height=inch(84),
+                                 horizontal_board_count=5, closed_base_height=inch(35.25)),),
+        shelf_depth=inch(29.25), horizontal_board_thickness=inch(.75),
+        divider_thickness=inch(.75), back_thickness=inch(.75),
+        shelf_nosing_depth=inch(.75), shelf_nosing_height=inch(1.5),
+        face_strip_width=inch(.75), first_end_on_wall=True,
+    )
+    parts = built_in_bookcase_parts(spec)
+    to_in = 12 / .3048
+    assert built_in_bookcase_dimensions(spec)[0] * to_in == pytest.approx(6.75)
+    (divider,) = [part for part in parts if part.role == "divider"]
+    assert divider.center[0] * to_in == pytest.approx(3)
+    for part in parts:
+        if part.role in {"front_panel", "shelf_nosing", "horizontal_board", "back"}:
+            assert (part.center[0] - part.size[0] / 2) * to_in == pytest.approx(-3.375)
+            assert part.size[0] * to_in == pytest.approx(6)
+
+
 def test_a_closed_base_must_sit_inside_its_bay() -> None:
     with pytest.raises(ValueError):
         BuiltInBookcaseBay(clear_width=inch(18), height=inch(30), horizontal_board_count=2,

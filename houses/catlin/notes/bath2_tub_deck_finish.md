@@ -85,7 +85,7 @@ top out at 96" against the 106" ceiling, so `bath2_shower.md` §5 confirm 3 stay
 - **Filler.** The fabricator drills the two 1¼" handle holes and the spout hole to the Moen
   template. 12 mm sits within the 4794's 1¼" finish allowance.
 - **No access leaves (owner, 2026-12-26).** The apron is one unbroken sheet. The tub is serviced
-  from behind instead, through two gasketed drywall access panels (`bath2_tub_hardware.md`): 20 × 15"
+  from behind instead, through two flush painted access panels (`bath2_tub_hardware.md`): 20 × 15"
   in the hall at the heater end and 14 × 14" in the closet at the drain end. Nothing in the Corian
   is cut, revealed or held on retainers.
 - **Fabrication.** Corian's bulletins want a ≥ ½" (13 mm) inside radius on an L- or

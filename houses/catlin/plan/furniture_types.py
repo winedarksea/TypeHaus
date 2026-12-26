@@ -8,9 +8,7 @@ shelving this house places are library rows (``library.placeables.allowances``).
 from __future__ import annotations
 
 from library.placeables.allowances import (
-    ACCESS_PANEL_1414,
     ACCESS_PANEL_1429,
-    ACCESS_PANEL_2015,
     ACCESS_PANEL_CLG_3029,
     CELLULAR_BLIND_2748,
     CLOSET_SHELF_36,
@@ -40,7 +38,7 @@ from typehaus.model import (
 from .garage_cart_types import GARAGE_CART_TYPES
 from .pantry_shelf_types import PANTRY_SHELF_TYPES
 from .study_booth_types import FOLD_LEAF, STUDY_BENCH, STUDY_DESK, STUDY_FOOTREST
-from .tub_access_panel_types import TUB_ACCESS_PANEL_1414, TUB_ACCESS_PANEL_2015
+from .tub_access_panel_types import TUB_ACCESS_PANEL_CLOSET, TUB_ACCESS_PANEL_HALL
 
 _WALL_MOUNT = Mount(kind=MountKind.WALL)
 
@@ -167,30 +165,33 @@ BATH1_SHELF_1630 = FurnitureType(
 
 
 # RM-S-SUITEBATH's alcove shelf (2026-12-26): FT-BATH1-SHELF-1630's build in the 6 3/4" between
-# the tub's valve wall and W-S-SN3. Its south side is the valve wall's shelf-side skin. Closed
-# to 35 1/4" behind the WC, on screws: that panel is the way in to the tub valve and supplies.
+# the tub's valve wall and W-S-SN3. No side panel and no face strip on the valve wall (owner,
+# 2026-12-26): the base's screwed front takes out a clear 6", straight onto the open bay behind
+# the tub valve, about 15" in. The shelves bear on cleats on that wall.
 SUITEBATH_SHELF_0730 = FurnitureType(
     tag="FT-SUITEBATH-SHELF-0730", name='Suite bath alcove shelf, 6 3/4" x 30"',
     footprint=(inch(6.75), inch(30)), height=inch(84),
     storage=True, work_surface=False,
     built_in_bookcase=BuiltInBookcaseSpec(
-        bays=(BuiltInBookcaseBay(clear_width=inch(5.25), height=inch(84),
+        bays=(BuiltInBookcaseBay(clear_width=inch(6), height=inch(84),
                                  horizontal_board_count=5, closed_base_height=inch(35.25)),),
         shelf_depth=inch(29.25), horizontal_board_thickness=inch(0.75),
         divider_thickness=inch(0.75), back_thickness=inch(0.75),
         panel_material_ref="maple-ply-prefin-34",
         shelf_nosing_depth=inch(0.75), shelf_nosing_height=inch(1.5),
-        face_strip_width=inch(1.5),
+        face_strip_width=inch(0.75), first_end_on_wall=True,
     ),
     wood_material_ref="locust-shelf-4q",
     cut_list=(FurnitureCut(part="shelf nosing", count=5, thickness=inch(0.75),
-                           width=inch(1.5), length=inch(5.25)),
-              FurnitureCut(part="face strip", count=2, thickness=inch(0.75),
-                           width=inch(1.5), length=inch(84))),
-    source="Site-built millwork: a 3/4\" plywood carcass scribed between the tub's valve wall and "
-           "the north wall of RM-S-SUITEBATH, open to the east over a closed 35 1/4\" base whose "
-           "front is screwed on for access to the tub valve. Shelves are prefinished maple plywood "
-           "(SB-S-SUITEBATH); locust heartwood nosings and face strips, film-finished on all six "
+                           width=inch(1.5), length=inch(6)),
+              FurnitureCut(part="face strip", count=1, thickness=inch(0.75),
+                           width=inch(0.75), length=inch(84))),
+    source="Site-built millwork between the tub's valve wall and the north wall of "
+           "RM-S-SUITEBATH: one 3/4\" plywood side on the north wall, a back, and shelves on "
+           "painted cleats on the valve wall, open to the east over a closed 35 1/4\" base. The "
+           "base's front is screwed on. Leave the board off the valve wall behind it, floor to "
+           "35 1/4\", so the tub valve and supplies are reached through the 6\" opening. Shelves are prefinished maple plywood "
+           "(SB-S-SUITEBATH); locust heartwood nosings and face strip, film-finished on all six "
            "faces; stainless pins and fasteners only.",
 )
 
@@ -450,8 +451,8 @@ FURNITURE_TYPES = (STUDY_BUILT_IN_BOOKCASE,
                    CURTAIN_ROD_48, CURTAIN_ROD_84, CELLULAR_BLIND_2748, CELLULAR_BLIND_8448,
                    PORCH_TRACK_176,
                    PORCH_TRACK_102,
-                   ACCESS_PANEL_1414, ACCESS_PANEL_1429, ACCESS_PANEL_2015, ACCESS_PANEL_CLG_3029,
-                   TUB_ACCESS_PANEL_1414, TUB_ACCESS_PANEL_2015,
+                   ACCESS_PANEL_1429, ACCESS_PANEL_CLG_3029,
+                   TUB_ACCESS_PANEL_CLOSET, TUB_ACCESS_PANEL_HALL,
                    BATH1_SHELF_1630,
                    MEDIA_SECTIONAL_U,
                    SUITEBATH_SHELF_0730, SUITEBATH_PEGS_12, SUITEBATH_MIRROR_ESTERO,
