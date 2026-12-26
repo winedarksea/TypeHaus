@@ -52,6 +52,7 @@ a fact about geometry rather than about the tag.
 
 from __future__ import annotations
 
+import math
 from typing import TYPE_CHECKING
 
 from typehaus.checks._authoring import failed, not_applicable, passed
@@ -72,6 +73,9 @@ if TYPE_CHECKING:
 #: joint and the occupancy checks that *excuse* one share a single definition of it. Kept
 #: under the local name every message in this module formats.
 JOINT_TOLERANCE_M = DUCT_JOINT_TOLERANCE_M
+#: Past this, what is nearest to a loose end is not what it was meant for.
+_NEAR_M = 48 * M_PER_IN
+
 
 def point_outdoors(ctx: CheckContext, point: tuple[float, float]) -> bool:
     """Whether a plan point lands outside every resolved room's clear face."""
@@ -310,16 +314,105 @@ def duct_connectivity(ctx: CheckContext) -> list[Finding]:
                     f"duct {duct.tag} {label} terminates outdoors — a hood, not an orphan",
                     (duct.tag,)))
                 continue
+            place, near, reach = _nearest(ctx, duct, 0 if label == "start"
+                                          else len(duct.path) - 1)
             out.append(failed(
                 "mep.duct_connectivity",
-                f"duct {duct.tag} {label} at "
-                f"({point[0] / M_PER_IN / 12:.2f}', {point[1] / M_PER_IN / 12:.2f}') lands on "
+                f"duct {duct.tag} {label} at {place} lands on "
                 "nothing: no duct meets it within "
                 f"{JOINT_TOLERANCE_M / M_PER_IN:.0f}\", no equipment footprint contains it, "
                 "no register boot ends it, no side boot or branch caps its end leg, and "
-                "it is not outdoors", (duct.tag,)))
+                f"it is not outdoors. {near}", (duct.tag,), fix=reach or None))
         out.extend(_mid_run_collars(ctx, duct, graded))
     return out
+
+
+def _nearest(ctx: CheckContext, duct: ResolvedDuct, index: int) -> tuple[str, str, str]:
+    """``(where this end is, what of its system is nearest, the move onto it)``.
+
+    What it looks at: the runs it may join, the machines with a port of its system, and a
+    register naming this run that nothing reaches.
+    """
+    from typehaus.checks.mep._format import plan_inches, plan_point
+    from typehaus.checks.mep.run_contacts import run_field
+    from typehaus.checks.mep.run_ends import delta_words, end_place, reach_text
+    from typehaus.checks.mep.run_moves import elevation
+    from typehaus.planmath import nearest_on_segment
+    from typehaus.resolve.mep_ports import placed_ports
+
+    place, system = end_place(ctx, duct, index), getattr(duct.system, "value", duct.system)
+    if not duct.z_m or len(duct.z_m) != len(duct.path):
+        return place, "It has no resolved elevation, so what is nearest is not known", ""
+    here = (*duct.path[index][:2], duct.z_m[index])
+    field = run_field(ctx)
+    found = [(math.dist(here, port.point), f"{port.equipment_tag}'s port {port.port_tag}",
+              port.point) for port in placed_ports(ctx.model)
+             if port.exact and port.duct_system == system]
+    found += [(math.dist(here, at), f"{tag}'s case", at)
+              for tag, at in _cases(ctx, system, here)]
+    for other in ctx.model.ducts:
+        if (other.tag == duct.tag or not field.may_join((duct.tag, other.tag)) or not other.z_m
+                or len(other.z_m) != len(other.path)):
+            continue
+        points = [(*p[:2], z) for p, z in zip(other.path, other.z_m, strict=True)]
+        for a, b in zip(points, points[1:], strict=False):
+            away, t = nearest_on_segment(here, a, b)
+            found.append((away, other.tag,
+                          tuple(p + (q - p) * t for p, q in zip(a, b, strict=True))))
+    away, what, there = min(found, default=(math.inf, "", here))
+    if (register := _unmet_register(ctx, duct, index, here, min(away, _NEAR_M))) is not None:
+        return place, *register
+    if away > _NEAR_M:
+        return place, (f"No other duct it may join, nor a dimensioned {system} port, is within "
+                       f"{plan_inches(_NEAR_M)} of it"), ""
+    return (place, f"The nearest it may join is {what}, {delta_words(here, there)} of it, at "
+                   f"{plan_point(there)}, {elevation(ctx, duct.tag, there[2])}",
+            reach_text(ctx, "duct", duct, index, there, what))
+
+
+def _cases(ctx: CheckContext, system: str, here: tuple[float, float, float]):
+    """``(tag, its case's nearest point)`` for each machine with an undimensioned ``system``
+    port, where a run may end anywhere on the case."""
+    from typehaus.resolve.mep_ports import placed_ports
+
+    tags = {p.equipment_tag for p in placed_ports(ctx.model)
+            if not p.exact and p.duct_system == system}
+    for obj, box in shared(ctx, "duct_connectivity.case_boxes", lambda: _case_boxes(ctx)):
+        height = case_height(ctx, obj.type_ref)
+        if obj.tag in tags and height is not None:
+            bands = [(low + JOINT_TOLERANCE_M, high - JOINT_TOLERANCE_M) for low, high in box]
+            yield obj.tag, tuple(min(max(v, low), high) for v, (low, high) in zip(
+                here, (*bands, (obj.z_m, obj.z_m + height)), strict=True))
+
+
+def _unmet_register(ctx: CheckContext, duct: ResolvedDuct, index: int,
+                    here: tuple[float, float, float],
+                    within_m: float) -> tuple[str, str] | None:
+    """The nearest register within ``within_m`` that names this run and has nothing on it:
+    where it is, and the slide that sets the end square behind it, where that joins them."""
+    from dataclasses import replace
+
+    from typehaus.checks.mep._format import plan_point
+    from typehaus.checks.mep.register_reach import joints
+    from typehaus.checks.mep.run_ends import delta_words, reach_moves, reach_text
+    from typehaus.resolve.terminal_joints import END, UNREACHED, classify
+    from typehaus.vec import dot3, sub3
+
+    unmet = [(math.dist(here, j.face.centre), tag, j.face) for tag, j in joints(ctx).items()
+             if j.run == duct.tag and j.kind == UNREACHED and j.face is not None]
+    away, tag, face = min(unmet, key=lambda row: row[:2], default=(math.inf, "", None))
+    if face is None or away > within_m:
+        return None
+    off = sub3(here, face.centre)
+    across = [(axis, dot3(off, axis)) for axis in (face.width_axis, face.height_axis)]
+    square = tuple(h - sum(axis[k] * by for axis, by in across) for k, h in enumerate(here))
+    moves = reach_moves(ctx, "duct", duct, index, square)
+    after = moves[-1].after if moves else None
+    joins = after is not None and classify(
+        tag, replace(duct, path=after.path, z_m=after.z), face).kind == END
+    return (f"{tag} names this run and nothing meets it: its centre is at "
+            f"{plan_point(face.centre[:2])}, {delta_words(here, face.centre)} of this end",
+            reach_text(ctx, "duct", duct, index, square, tag) if joins else "")
 
 
 def _collar_mismatch(ctx: CheckContext, duct: ResolvedDuct, landed: str) -> str | None:
@@ -375,5 +468,9 @@ def _port_note(ctx: CheckContext, duct: ResolvedDuct, point: tuple[float, float]
               0.0 if z is None else abs(near.z_m - z))
     if off <= JOINT_TOLERANCE_M:
         return f" — on its dimensioned port {near.port_tag}, an exact connection"
-    return (f" — but {off / M_PER_IN:.1f}\" off its dimensioned port {near.port_tag}: "
+    from typehaus.checks.mep.run_ends import delta_words
+
+    here = (*point[:2], near.z_m if z is None else z)
+    return (f" — but {off / M_PER_IN:.1f}\" off its dimensioned port {near.port_tag} (the port is "
+            f"{delta_words(here, (near.x_m, near.y_m, near.z_m))} of it): "
             "connected to the machine, not to the spigot")

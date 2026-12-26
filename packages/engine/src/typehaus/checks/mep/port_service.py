@@ -57,11 +57,15 @@ reader can tell a machine that is properly connected from one that is merely fed
 
 from __future__ import annotations
 
+import math
 from collections.abc import Sequence
 from typing import TYPE_CHECKING
 
 from typehaus.checks._authoring import failed, not_applicable, passed, unknown
+from typehaus.checks.mep._format import plan_point
 from typehaus.checks.mep.duct_connectivity import JOINT_TOLERANCE_M, case_height
+from typehaus.checks.mep.run_ends import delta_words, end_name, end_place, reach_text
+from typehaus.checks.mep.run_moves import height_from
 from typehaus.checks.registry import CheckContext, Tier, check
 from typehaus.findings import Finding
 from typehaus.model.enums import AIR_SERVICE_DUCT_SYSTEM
@@ -216,22 +220,39 @@ def _exact_findings(ctx: CheckContext, element: object, obj: ResolvedCanvasObjec
         system = AIR_SERVICE_DUCT_SYSTEM[port.service].value
         point = _port_point(element, obj, port)
         tag = _lands_on(ctx, point, system)
-        where = (f"({point[0] / M_PER_IN / 12:.2f}', {point[1] / M_PER_IN / 12:.2f}', "
-                 f"{point[2] / M_PER_IN / 12:.2f}')")
+        where = f"{plan_point(point)}, {height_from(ctx, obj.storey, point[2])}"
         if tag is not None:
             out.append(passed(
                 CHECK_ID,
                 f"{element.tag} port {port.tag} ({system}) is an exact connection: "
                 f"{tag} ends on it at {where}", (element.tag, port.tag)))
         else:
+            near, reach = _nearest_end(ctx, point, system, f"{element.tag}'s port {port.tag}")
             out.append(failed(
                 CHECK_ID,
                 f"{element.tag} port {port.tag} is a DIMENSIONED {system} port at {where} "
                 f"and no {system} run ends there (within "
                 f"{JOINT_TOLERANCE_M / M_PER_IN:.2f}\"). The port states its own station, "
-                "so this is a gap in the ductwork rather than a limit of the reading",
-                (element.tag, port.tag)))
+                f"so this is a gap in the ductwork rather than a limit of the reading. {near}",
+                (element.tag, port.tag), fix=reach or None))
     return out
+
+
+def _nearest_end(ctx: CheckContext, point: tuple[float, float, float], system: str,
+                 what: str) -> tuple[str, str]:
+    """``(which end of this system is nearest and which way the port is, the move)``."""
+    ends = [(math.dist((*duct.path[i], duct.z_m[i]), point), duct.tag, i, duct)
+            for duct in ctx.model.ducts
+            if len(duct.path) >= 2 and len(duct.z_m) == len(duct.path)
+            and getattr(duct.system, "value", duct.system) == system
+            for i in (0, len(duct.path) - 1)]
+    if not ends:
+        return f"No {system} run is drawn", ""
+    _away, _tag, index, duct = min(ends, key=lambda end: end[:3])
+    here = (*duct.path[index], duct.z_m[index])
+    return (f"The nearest is {end_name(ctx, duct, index)} at {end_place(ctx, duct, index)}: "
+            f"{what} is {delta_words(here, point)} of it",
+            reach_text(ctx, "duct", duct, index, point, what))
 
 
 @check(Tier.INTEGRITY, CHECK_ID)
@@ -265,12 +286,20 @@ def equipment_port_service(ctx: CheckContext) -> list[Finding]:
         stations = _port_stations(obj, ports)
         names = ", ".join(sorted(wanted))
         if not arrived:
+            box = _case_box(obj.footprint)
+            near, reach = "", ""
+            if len(wanted) == 1:  # with more, which run belongs here is not known
+                centre = [(low + high) / 2.0 for low, high in box]
+                near, reach = _nearest_end(
+                    ctx, (*centre, obj.z_m + (height_m or 0.0) / 2.0), next(iter(wanted)),
+                    f"{element.tag}'s case")
+                near = f". {near}"
             out.append(failed(
                 CHECK_ID,
                 f"{element.tag} declares {len(ports)} air port(s) — {names} — at {stations}, "
                 "and no duct run of any system reaches its case: nothing was ever drawn to "
-                "this machine, which no rule that iterates over duct ends can notice",
-                (element.tag,)))
+                "this machine, which no rule that iterates over duct ends can notice"
+                f"{near}", (element.tag,), fix=reach or None))
             continue
         matched = sorted(wanted & set(arrived))
         if matched:

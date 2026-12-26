@@ -55,24 +55,25 @@ def solid_bands(ceiling: Any) -> list[tuple[float, float, str]]:
 
 
 def _record(found: dict, key: tuple[str, str], seg: LineString, part: Any, za: float,
-            zb: float, radius: float, band_z: tuple[float, float, str]) -> None:
+            zb: float, radius: float, band_z: tuple[float, float, str], leg: int) -> None:
     """Add the part of ``seg`` buried in the band (heights in the band's own frame)."""
-    from typehaus.checks.mep.routing_ceiling import _air_interval
+    from typehaus.checks.mep.routing_air import air_interval
 
     z0, z1, names = band_z
     ts = sorted(seg.project(Point(xy)) / seg.length for xy in part.coords)
-    band = _air_interval(za, zb, radius, z0 + BOARD_TOLERANCE_M, z1, z1, BOARD_TOLERANCE_M)
+    band = air_interval(za, zb, radius, z0 + BOARD_TOLERANCE_M, z1, z1, BOARD_TOLERANCE_M)
     if band is None:
         return
     lo, hi = max(ts[0], band[0]), min(ts[-1], band[1])
     if hi <= lo:
         return
-    depth = max(z1 - max(za + (zb - za) * t - radius, z0) for t in (lo, hi))
-    length, worst, board = found.get(key, (0.0, 0.0, ""))
+    depth, t = max((z1 - max(za + (zb - za) * t - radius, z0), t) for t in (lo, hi))
+    length, worst, board, spot, at = found.get(key, (0.0, 0.0, "", leg, (0.0, 0.0)))
     if depth / M_PER_IN > worst:
-        board = f"{(z1 - z0) / M_PER_IN:.2f}\" {names}"
+        board, spot = f"{(z1 - z0) / M_PER_IN:.2f}\" {names}", leg
+        at = seg.interpolate(t, normalized=True).coords[0]
     found[key] = (length + (hi - lo) * seg.length * M_TO_FT, max(worst, depth / M_PER_IN),
-                  board)
+                  board, spot, at)
 
 
 def _parts(piece: Any) -> list:
@@ -81,15 +82,17 @@ def _parts(piece: Any) -> list:
 
 
 def board_rows(ctx: Any, runs: list, vertical_radii: dict[str, float],
-               min_exposure_ft: float) -> dict[tuple[str, str], tuple[float, float, str]]:
-    """``{(run, room): (length ft, depth into a board in, that board's description)}``."""
+               min_exposure_ft: float, *,
+               room: str | None = None) -> dict[tuple[str, str], tuple]:
+    """``{(run, room): (length ft, depth into a board in, that board's description, the leg
+    that is deepest in it, that place)}``, for every room or for ``room`` alone."""
     from typehaus.resolve.riser_cover import soffit_cover
     from typehaus.resolve.roof_geometry import roof_slope_factor
     from typehaus.resolve.sloped_ceiling import sloped_plane
 
     boards = []  # (ceiling, outline, plane or None, band)
     for ceiling in ctx.model.ceilings:
-        if len(ceiling.outline) < 3:
+        if len(ceiling.outline) < 3 or room not in (None, ceiling.room_ref):
             continue
         outline = Polygon(ceiling.outline)
         if not outline.is_valid or outline.is_empty:
@@ -113,7 +116,7 @@ def board_rows(ctx: Any, runs: list, vertical_radii: dict[str, float],
                               if walls is None else walls.union(soffits))
         return covers[storey]
 
-    found: dict[tuple[str, str], tuple[float, float, str]] = {}
+    found: dict[tuple[str, str], tuple] = {}
     for _kind, tag, path, z in runs:
         if len(path) < 2 or len(z) != len(path):
             continue
@@ -140,5 +143,5 @@ def board_rows(ctx: Any, runs: list, vertical_radii: dict[str, float],
                     if hidden is not None:
                         piece = piece.difference(hidden)
                     for part in _parts(piece):
-                        _record(found, key, seg, part, sa, sb, radius, band)
+                        _record(found, key, seg, part, sa, sb, radius, band, index)
     return {key: row for key, row in found.items() if row[0] >= min_exposure_ft}

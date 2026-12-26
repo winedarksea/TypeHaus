@@ -17,6 +17,7 @@ from typehaus.checks._authoring import failed as _fail
 from typehaus.checks._authoring import passed as _pass
 from typehaus.checks._authoring import unknown as _unknown
 from typehaus.checks.mep.plumbing_common import _M_TO_FT, VERTICAL_PLAN_FT, no_plumbing
+from typehaus.checks.mep.slope_moves import slope_moves, slope_place
 from typehaus.checks.mep.vent_path import evaluate_vent_path
 from typehaus.checks.registry import CheckContext, Tier, check
 from typehaus.findings import Finding, defect
@@ -52,7 +53,7 @@ _SIZING_CODE = "UPC 2018 Tables 702.1, 703.2, 610.3, 610.4"
 _TERMINATION_TOLERANCE_M = 0.0254  # 1"
 
 
-def _condensate_slope(run, citation: str) -> Finding:
+def _condensate_slope(ctx: CheckContext, run, citation: str) -> Finding:
     """IMC 2018 307.2.1: FAIL below 1/8"/ft; PASS with an ADVISORY prefix below the 1/4 target."""
     cid, floor, target = "mep.drain_slope", CONDENSATE_FLOOR_IN_PER_FT, \
         CONDENSATE_PREFERRED_IN_PER_FT
@@ -67,18 +68,19 @@ def _condensate_slope(run, citation: str) -> Finding:
         if not grades:
             return _pass(cid, f"condensate run {run.tag} is all vertical drop — no horizontal "
                               "segment to hold slope", tags, code=CONDENSATE_CODE)
-        flat, seg = min(grades)
-        where = f"segment {seg} at its flattest"
+        flat, leg = min(grades)
+        where = f"leg {leg + 1} (path points {leg + 1} to {leg + 2}), its flattest,"
     elif run.z_start_m is not None and run.z_end_m is not None and run.length_m > 1e-9:
         flat = (run.z_start_m - run.z_end_m) / M_PER_IN / (run.length_m * _M_TO_FT)
-        where = "overall"
+        where, leg = "overall", None
     else:
         return _unknown(cid, f"condensate run {run.tag} has no authored inverts to check",
                         tags, code=CONDENSATE_CODE)
     if flat < floor - 1e-9:
         return _fail(cid, f"condensate run {run.tag} {where} slopes {flat:.3f}\"/ft, below "
                           f"the {floor}\"/ft minimum — {citation}", tags,
-                     code=CONDENSATE_CODE)
+                     code=CONDENSATE_CODE,
+                     fix="" if leg is None else slope_moves(ctx, run, floor))
     held = f"condensate run {run.tag} {where} slopes {flat:.3f}\"/ft, >= {floor}\"/ft"
     if flat < target - 1e-9:
         return _pass(cid, f"ADVISORY — {held} (code), under the {target}\"/ft this house "
@@ -109,7 +111,7 @@ def drain_slope(ctx: CheckContext) -> list[Finding]:
         if run.system != "drain":
             continue
         if not run.sanitary:
-            out.append(_condensate_slope(run, ctx.profile.cite(CONDENSATE_CITATION)))
+            out.append(_condensate_slope(ctx, run, ctx.profile.cite(CONDENSATE_CITATION)))
             continue
         approval = getattr(run, "reduced_slope_approval", None)
         if not reduced_slope_approval_is_valid(run.diameter_m, approval):
@@ -142,9 +144,9 @@ def drain_slope(ctx: CheckContext) -> list[Finding]:
             elif worst[0] < -1e-9:
                 out.append(_fail(
                     "mep.drain_slope",
-                    f"pipe run {run.tag} segment {worst[1]} slopes BACKWARD "
-                    f"({worst[0]:.3f}\"/ft) — water stands in it", (run.tag,),
-                    code=_UPC_CODE))
+                    f"pipe run {run.tag} slopes BACKWARD ({worst[0]:.3f}\"/ft) on "
+                    f"{slope_place(ctx, run, worst[1])} — water stands in it", (run.tag,),
+                    code=_UPC_CODE, fix=slope_moves(ctx, run, minimum)))
             elif worst[0] >= minimum - 1e-9:
                 out.append(_pass(
                     "mep.drain_slope",
@@ -154,9 +156,10 @@ def drain_slope(ctx: CheckContext) -> list[Finding]:
             else:
                 out.append(_fail(
                     "mep.drain_slope",
-                    f"pipe run {run.tag} segment {worst[1]} slopes {worst[0]:.3f}\"/ft, "
+                    f"pipe run {run.tag} slopes {worst[0]:.3f}\"/ft on "
+                    f"{slope_place(ctx, run, worst[1])}, "
                     f"below the {minimum}\"/ft minimum — {citation}", (run.tag,),
-                    code=_UPC_CODE))
+                    code=_UPC_CODE, fix=slope_moves(ctx, run, minimum)))
             continue
         if run.z_start_m is None or run.z_end_m is None or run.length_m <= 1e-9:
             out.append(_unknown(
