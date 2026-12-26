@@ -100,6 +100,7 @@ from .mixes import (
 )
 from .site import (
     ENTRY_STEP_TIER,
+    ENTRY_STEP_TIER_BEDDED,
     GARAGE_STEP_6,
     GARDEN_COURT_SLAB,
     GARDEN_PUTTING_GREEN,
@@ -202,6 +203,7 @@ __all__ = [
     "GARDEN_STOOP",
     "GARAGE_STEP_6",
     "ENTRY_STEP_TIER",
+    "ENTRY_STEP_TIER_BEDDED",
     "RETAINING_BLOCK_12_WASHED",
     "PORCH_DECK_COMPOSITE",
     "BALCONY_DECK_ALUMINUM",

@@ -2,12 +2,12 @@
 
 2026-10-21. Design reasoning, not a calc oracle. **The owner's selection (updated 2026-10-25):**
 
-- **Drutex IGLO Energy Alucover** (Polish, aluminium-capped uPVC) for the 11 tilt-turn and
+- **Drutex IGLO Energy Alucover** (Polish, aluminium-capped uPVC) for the 12 tilt-turn and
   16 fixed units.
 - **Aliplast Max Light Modern** (Polish thermally broken aluminium, tilt-turn) for the three
   operable 14x24s: `WIN-M-KITCH-N`, `WIN-M-KIT-E`, `WIN-M-BATH1-W` (2026-10-31), the 9 R310
-  escape windows (2026-11-13; one fabricator, Słowińscy, STO-M-20), and `WIN-S-BED3`
-  (2026-11-16). The clear opening is an estimate with a supplier gate: [egress_window_review.md](egress_window_review.md).
+  escape windows (2026-11-13; one fabricator, Słowińscy, STO-M-20; `WIN-S-BED3` replaced
+  `WIN-S-HALL-N` in the set 2026-12-26). The clear opening is an estimate with a supplier gate: [egress_window_review.md](egress_window_review.md).
 - **Andersen 400 retired 2026-11-13** (the documented revert for the escape windows).
 - **Therma-Tru Smooth-Star full-lite** fiberglass / composite frames / Endura hardware
   for all three French pairs; an opaque **Therma-Tru
@@ -21,8 +21,8 @@ carrying its NFRC CPD row. **Every NFRC number below was read from the CPD itsel
 (search.nfrc.org), not from a brochure or a Phius page.** What is still claimed rather than
 in hand is listed in §2.6.
 
-The schedule is 40 units: 24 tilt-turn (13 Max Light), 0 casements, 16 fixed (4 of them the
-`-HP` plant-room units); 24 operable. 11 are tempered. Suppliers: Drutex 27, Max Light 13, both
+The schedule is 40 units: 24 tilt-turn (12 Max Light), 0 casements, 16 fixed (4 of them the
+`-HP` plant-room units); 24 operable. 11 are tempered. Suppliers: Drutex 28, Max Light 12, both
 Polish.
 
 **The import risk is the code gates, more than the U-value.** Without an NFRC label, IECC
@@ -190,9 +190,9 @@ claimed.
 | WT-2736-FIX(-T), WT-2748-FIX-T | 1+1+1 | Drutex fixed | — | DRU-K-23-00001 | 0.15/0.39/0.57 | 93 mm |
 | WT-8448-FIX | 1 | Drutex fixed, 3 mulled lites | 84½x48 → 84x47½ | DRU-K-23-00001 | 0.15/0.39/0.57 | 93 mm |
 | WT-6348-FIX | 0 (revert) | Drutex fixed | 63x48 → 62½x47½ | DRU-K-23-00001 | 0.15/0.39/0.57 | 93 mm |
-| WT-2736-TT, WT-2748-TT(-T), WT-3048-TT(-T) | 4+2+1+1+3 | Drutex tilt-turn | — | DRU-K-24-00001 | 0.16/0.33/0.47 | 93 mm |
+| WT-2736-TT, WT-2748-TT(-T), WT-3048-TT(-T) | 4+3+1+1+3 | Drutex tilt-turn | — | DRU-K-24-00001 | 0.16/0.33/0.47 | 93 mm |
 | WT-2754-HP, WT-3048-HP | 1+3 | Drutex fixed, laminated | — | DRU-K-23-00010 | 0.14/0.39/0.56 | 93 mm |
-| WT-2748(-T), WT-2754, WT-3048 | 3+1+4+2 | Max Light tilt-turn (escape) | 27½x48/54, 30x48 → 26.21/28.71 × 46.805/52.805 | STO-M-20 | 0.20/0.40/0.58 | 75 mm |
+| WT-2748, WT-2754, WT-3048 | 3+4+2 | Max Light tilt-turn (escape) | 27½x48/54, 30x48 → 26.21/28.71 × 46.805/52.805 | STO-M-20 | 0.20/0.40/0.58 | 75 mm |
 
 Flange: factory nailing fin on all window lines (Max Light: quoted +15%, to confirm).
 Colour: black exterior (RAL 9017 Traffic black matt on Drutex and Max Light), white interior.
@@ -278,11 +278,12 @@ than ±20% without it.
     RAL and gloss match to the Drutex caps; a dimensioned sill section with the adaptor (or
     under-sill trim) that lifts the stool over a 1 1/2" pan back dam, its height and the
     lowest inward sash edge (the model assumes 30 mm, §6). Item 12 adds the escape-unit gate.
-12. **Egress gate (a construction hold).** Ask Słowińscy for a **written** net clear opening,
+12. **Egress gate (a construction hold, before the framing order).** Get the net clear opening
+    (Słowińscy's written figure, a dimensioned drawing, or a measured sample sash),
     W × H, for the turn sash at 26.21×46.805, 26.21×52.805 and 28.71×46.805, and the hinge's
     maximum opening angle (none is published; the model's 154 mm / 100 mm deductions are an
     estimate, 0.15" over R310's 20"). Confirm also the NAFS DP ≥ 20 with a nail fin, the 1201
-    mark on WIN-S-BED1 (-T), RAL/gloss, and an **exterior screen that releases from inside
+    RAL/gloss, and an **exterior screen that releases from inside
     without tools** on all 9 (R310.4; an inward sash cannot take an interior screen):
     retractable or push-out. Fallback and the Andersen revert: [egress_window_review.md](egress_window_review.md).
 13. **Dropped (2026-11-13).** One Max Light order for all 41 units: Max Light fixed is best U 0.17
@@ -344,11 +345,11 @@ the same as east and west.
 
 ## 4. Operation
 
-- **23 tilt-turn, all inward (0 casements)**: Drutex `WIN-M-KITCH`, `WIN-M-LIV-E1`/`E2`/`S1`/`S2`, `WIN-M-BED-W1`/`W2`,
-  `WIN-S-STUDY1`/`2`/`3`, `WIN-A-N2`; Max Light `WIN-M-KITCH-N`, `WIN-M-KIT-E`,
+- **24 tilt-turn, all inward (0 casements)**: Drutex `WIN-M-KITCH`, `WIN-M-LIV-E1`/`E2`/`S1`/`S2`, `WIN-M-BED-W1`/`W2`,
+  `WIN-S-STUDY1`/`2`/`3`, `WIN-S-HALL-N`, `WIN-A-N2`; Max Light `WIN-M-KITCH-N`, `WIN-M-KIT-E`,
   `WIN-M-BATH1-W` (the powder room's second ventilation path, still tempered).
 - **9 egress tilt-turns, Max Light** ([egress_window_review.md](egress_window_review.md)): `WIN-M-BED-S1`/`S2`, `WIN-S-BED1`, `WIN-S-BED2`,
-  `WIN-S-HALL-N`, `WIN-S-SUITE1`/`2`, `WIN-A-S-JUL-W`/`E`. Both of each pair go, so a pair
+  `WIN-S-BED3`, `WIN-S-SUITE1`/`2`, `WIN-A-S-JUL-W`/`E`. Both of each pair go, so a pair
   reads alike.
 - **No awnings.** No line surveyed builds an outward awning at 14" (§2.1); the kitchen pair
   went Drutex tilt-only → Max Light tilt-turn on 2026-10-31. Bedroom 3's two 14s stay fixed.

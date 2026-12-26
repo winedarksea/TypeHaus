@@ -29,6 +29,7 @@ from typehaus.emit.draw.structural_words import member_words
 from typehaus.emit.draw.view_index import view_index
 from typehaus.emit.draw.view_titles import roof_name, sentence
 from typehaus.hardware import roles
+from typehaus.hardware.catalog import hardware_by_model
 from typehaus.resolve.model import ResolvedModel
 
 _USUAL_MAKER = "Simpson Strong-Tie"
@@ -121,7 +122,7 @@ def hardware_tables(model: ResolvedModel) -> list[ScheduleBlock]:
         out[0] = ScheduleTable(first.title, first.columns, first.rows, notes=_table_notes())
     out += [railing_hardware_table(model), stiffener_table(model)]
     out = [table for table in out if table.rows]
-    if (gaps := open_items_table(model, _open_items(every))) is not None:
+    if (gaps := open_items_table(model, _open_items(model, every))) is not None:
         out.append(gaps)
     return out
 
@@ -304,16 +305,22 @@ def _holds(model: ResolvedModel) -> dict[str, list[tuple[str, str]]]:
         for part in (hold.part, hold.anchor) if part] for primary, _here in model.plan.levels()}
 
 
-def _open_items(items: Sequence[HardwareItem]) -> list[OpenItem]:
+def _open_items(model: ResolvedModel, items: Sequence[HardwareItem]) -> list[OpenItem]:
     """Parts named by their series only: no size has been picked."""
     bare = [item for item in items if item.family in (HANGER, BASE, TIE)
-            and item.manufacturer == _USUAL_MAKER and not re.search(r"\d", item.part)]
+            and item.manufacturer == _USUAL_MAKER and not re.search(r"\d", item.part)
+            and not _complete(model, item.part)]
     return [OpenItem(f"{item.mark} ({item.part}), {item.count} places: no size is picked. Pick the "
                      "size for the member it holds.", "Designer, before ordering")
             for item in bare] + [
         OpenItem(f"{scope_words(row['scope'].partition(', NOT BILLED')[0])}: no listed part fits. "
                  "Pick one.", "Designer, before ordering")
         for item in items if not item.count for row in item.rows]
+
+
+def _complete(model: ResolvedModel, part: str) -> bool:
+    found = hardware_by_model(part, model.plan)
+    return found is not None and found.model == part and found.complete_model
 
 
 def railing_hardware_table(model: ResolvedModel) -> ScheduleTable:

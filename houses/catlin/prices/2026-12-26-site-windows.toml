@@ -1,0 +1,11 @@
+# Entry-step base (N13). Format: docs/prices-toml-format.md.
+[sheet]
+kind = "guess"
+date = 2026-12-26
+place = "US-MN"
+
+[concrete]
+"slab:ENTRY_STEP_TIER_BEDDED" = { material = { low = 220, high = 320 }, labour = { low = 800, high = 1800 }, note = "Entry tier 1: the slab:ENTRY_STEP_TIER rate of 2026-10-11-concrete.toml; same pour." }
+
+[envelope_layers]
+"capillary-break-stone:6.0" = { material = { low = 1.22, high = 1.58 }, labour = { low = 0.6, high = 1.4 }, note = "Estimate per SF, 6 in: material is 1.5 x the 4 in Rock Hard list row of 2026-12-24-repriced.toml; labour a guess for hand placing and plate compaction." }

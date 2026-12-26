@@ -274,7 +274,7 @@ ENTRY_PIER_CAGE = ReinforcementSpec(
     # north_entry_piers.md §6).
     cover=inch(2.0),
     lap_class="B",
-    source='8" cage, (4) #5 + #3 rings @ 10", one of ten house-wide; notes/north_entry_piers.md §6 — the ACI 318-19 §10.6.1.1 1% floor, four bars per §10.7.3.1(b)',
+    source='8" cage, (4) #5 + #3 rings @ 10", one of six house-wide; notes/north_entry_piers.md §6 — the ACI 318-19 §10.6.1.1 1% floor, four bars per §10.7.3.1(b)',
 )
 
 #: The piers that are a lateral system (fixed-base moment columns, `deck_post`'s bending

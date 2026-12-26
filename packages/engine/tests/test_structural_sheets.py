@@ -79,3 +79,16 @@ def test_hardware_schedule_renders_every_derived_row(catlin_model, tmp_path: Pat
         write_tables(pdf, catlin_model, "S-602", "Connection hardware schedule",
                      hardware_tables(catlin_model))
     assert out.stat().st_size > 0
+
+
+def test_a_complete_part_number_without_digits_is_not_an_open_size():
+    from types import SimpleNamespace
+
+    from typehaus.emit.draw.hardware_marks import HANGER, HardwareItem
+    from typehaus.emit.draw.schedules.hardware_schedule import _open_items
+
+    items = [HardwareItem(part=part, name=part, manufacturer="Simpson Strong-Tie", unit="each",
+                          family=HANGER, mark=part, count=1) for part in ("LSCZ", "HUC", "LUS")]
+    text = " ".join(item.text for item in _open_items(SimpleNamespace(plan=None), items))
+    assert "(LSCZ)" not in text
+    assert "(HUC)" in text and "(LUS)" in text

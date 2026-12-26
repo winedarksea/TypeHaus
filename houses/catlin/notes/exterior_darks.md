@@ -40,7 +40,7 @@ Slate Grey is.
 | Basement XPS band coating | `foundation-coating-acrylic-tinted` | Styro Industries Tuff II, stock Concrete Grey (darkest stock) | `#8e8f8c` | library display approximation; physical sample governs |
 | Entry door paint; entry, service and French-door frames | `door-paint-exterior` | site paint matched to a 106 chip | `#2c2829` | matched |
 | French-door composite frame (`frame_material_ref`) | `composite-door-frame` | Therma-Tru composite, site-painted as above | `#2c2829` | matched |
-| 29 Drutex caps | `drutex-alucover-cap` | Alucover RAL 9017 matt powder coat | `#262625` | RAL |
+| 28 Drutex caps | `drutex-alucover-cap` | Alucover RAL 9017 matt powder coat | `#262625` | RAL |
 | 12 Max Light frames (3 14x24s, 9 escape units since 2026-11-13) | `aliplast-maxlight-powder` | Aliplast RAL 9017 matt powder coat | `#262625` | RAL |
 | Garage stem band and stem-top Z | `aluminum-flat-pvdf` | Una-Clad PVDF aluminium Matte Black (fixed; not on `METAL`) | `#2d2d2e` | Una-Clad chip |
 | French-door returns and casing | `captivate-sheet` | AZEK Captivate Midnight Black | `#222120` | AZEK swatch |

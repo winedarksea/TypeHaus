@@ -656,7 +656,7 @@ _CAST_COLUMN_CAGE = ReinforcementSpec(
     # north-entry pad dowels fail hooked development (balcony_moment_columns.md §14).
     cover=inch(2.0),
     lap_class="B",
-    source='8" cage, (4) #5 + #3 rings @ 10", one of ten house-wide; notes/sunken_garden_piers.md §4, balcony_moment_columns.md §7',
+    source='8" cage, (4) #5 + #3 rings @ 10", one of six house-wide; notes/sunken_garden_piers.md §4, balcony_moment_columns.md §7',
 )
 # The four CORNER columns are fixed at the base, so the same cage plus the dowels that fix it:
 # a STRAIGHT #5 at each vertical (no hook is credited), cast 48" into the W-SG-W1/E1 stem and

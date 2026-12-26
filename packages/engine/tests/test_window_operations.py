@@ -57,7 +57,7 @@ def test_window_operation_coerces_authored_strings_and_rejects_unmodeled_ones():
 
 # Every window a sleeping room relies on for R310 escape (notes/egress_window_review.md).
 EGRESS_WINDOWS = (
-    "WIN-M-BED-S1", "WIN-M-BED-S2", "WIN-S-BED1", "WIN-S-BED2", "WIN-S-BED3", "WIN-S-HALL-N",
+    "WIN-M-BED-S1", "WIN-M-BED-S2", "WIN-S-BED1", "WIN-S-BED2", "WIN-S-BED3",
     "WIN-S-SUITE1", "WIN-S-SUITE2", "WIN-A-S-JUL-W", "WIN-A-S-JUL-E",
 )
 

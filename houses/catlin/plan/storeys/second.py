@@ -849,7 +849,8 @@ OPENINGS = [
     # placeables.py. FURN-S-DESK3's top is 30", so it clears this 40" sill by 10" — a desk
     # under a window, the way the study table sits under WIN-S-STUDY1, and nothing in the
     # engine grades it either way.
-    Window(uid="CSX313AAAA", tag="WIN-S-HALL-N", host="W-S-N1", type_ref="WT-2748",
+    # WT-2748-TT since 2026-12-26: BED3's escape is WIN-S-BED3.
+    Window(uid="CSX313AAAA", tag="WIN-S-HALL-N", host="W-S-N1", type_ref="WT-2748-TT",
            position=from_node("N-S-NE", ft(10, 10.25)), hinge="east", sill_height=ft(3, 4), header_spec="2-2x6"),  # ctr x 24'-0"
     # Stairwell daylight (2026-07-30 facade pass): the north facade was blank from the
     # entry column to x=21'-11". W-S-N2 runs 18'-0" -> 10'-0", so the offset is measured

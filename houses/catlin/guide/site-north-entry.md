@@ -107,7 +107,7 @@ roofs are **one plane**; change either and they step apart.
 - **The `garage` storey datum (-1'-0") is not its floor**: walls bear on the ICF stem at
   `GARAGE_STEM_REVEAL` (1'-10") above grade; the slab pours at grade with absolute `top_elevation`.
   Heights come from `resolve/room_floor.py` (`test_garage_overhead_door_opens_from_the_slab_at_grade`).
-- `SL-G-FLOOR` falls 1/8"/ft north to the overhead door (#138): 3½" pour, -2'-10" at the door.
+- `SL-G-FLOOR` falls 1/8"/ft north to the overhead door (#138): 4" pour, -2'-10" at the door.
 - `D-G-OVERHEAD` has the plan's only negative `sill_height`; the stem gaps there and there is **no grade
   beam**. The open U is why every `W-GF-*` names `interior_room="RM-GARAGE"`. Its header is a 2-ply 14"
   LVL; `D-G-SERVICE`'s is three 2x4s on edge, all the 3 1/2" under the plates takes

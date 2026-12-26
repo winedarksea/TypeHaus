@@ -1,7 +1,7 @@
 # Egress window review: the nine R310 escape windows
 
 Design reasoning, not a calc oracle. The escape units are `WIN-M-BED-S1`/`S2`, `WIN-S-BED1`,
-`WIN-S-BED2`, `WIN-S-HALL-N`, `WIN-S-SUITE1`/`2`, `WIN-A-S-JUL-W`/`E`. Lines, prices and the rest
+`WIN-S-BED2`, `WIN-S-BED3`, `WIN-S-SUITE1`/`2`, `WIN-A-S-JUL-W`/`E`. Lines, prices and the rest
 of the schedule are in [window_and_door_procurement.md](window_and_door_procurement.md). The first
 section is the current basis; the Andersen 400 basis below it is history and the documented revert.
 
@@ -10,14 +10,14 @@ section is the current basis; the Andersen 400 basis below it is history and the
 Owner: as few window brands as possible, Polish wherever practical. The 9 moved from Andersen 400
 casements to **Aliplast Max Light Modern tilt-turns** (fabricator Słowińscy, NFRC STO-M-20,
 U 0.20 / SHGC 0.40 / VT 0.58). Tags WT-2748 / WT-2748-T / WT-2754 / WT-3048 are kept. The house
-is now **Drutex 29 + Max Light 12**, both Polish, one Max Light fabricator: 23 tilt-turns, 0
+was then **Drutex 29 + Max Light 12**, both Polish, one Max Light fabricator: 23 tilt-turns, 0
 casements, and the Juliets open inward.
 
 | Window | Type | Wall | Role | Unit (Max Light) | Est. clear W×H | Clear area |
 |---|---|---|---|---|---|---|
-| WIN-S-BED1 | WT-2748-T | W-S-E2 | BEARING | 26.21×46.805 | 20.15×42.87 | 6.00 sf |
+| WIN-S-BED1 | WT-2748 | W-S-E2 | BEARING | 26.21×46.805 | 20.15×42.87 | 6.00 sf |
 | WIN-S-BED2 | WT-2748 | W-S-E3 | BEARING | 26.21×46.805 | 20.15×42.87 | 6.00 sf |
-| WIN-S-HALL-N | WT-2748 | W-S-N1 | BEARING | 26.21×46.805 | 20.15×42.87 | 6.00 sf |
+| WIN-S-BED3 | WT-2748 | W-S-E4 | BEARING | 26.21×46.805 | 20.15×42.87 | 6.00 sf |
 | WIN-S-SUITE1/2 | WT-2754 | W-S-W3 | BEARING | 26.21×52.805 | 20.15×48.87 | 6.84 sf |
 | WIN-A-S-JUL-W/E | WT-2754 | W-A-S2/S3 | BEARING | 26.21×52.805 | 20.15×48.87 | 6.84 sf |
 | WIN-M-BED-S1/S2 | WT-3048 | W-M-S1 | BEARING | 28.71×46.805 | 22.65×42.87 | 6.74 sf |
@@ -53,26 +53,27 @@ R310's 20".
 
 ### Supplier gate (a construction hold)
 
-Ask Słowińscy for a **written** net clear opening, W × H, for the turn sash at the three unit
+**Before the framing order**, get the net clear opening, W × H, for the turn sash: Słowińscy's
+written figure, a published dimensioned section with the opening angle, or a measured sample
+sash. Needed at the three unit
 sizes (26.21×46.805, 26.21×52.805, 28.71×46.805), and the hinge's maximum opening angle. Confirm
 also:
 
 - NAFS DP ≥ 20 and a nail-fin option.
-- The 16 CFR 1201 mark on WIN-S-BED1 (-T).
 - RAL and gloss match to the Drutex caps.
 - An **exterior screen that releases from inside without tools** on all 9 (R310.4; an inward sash
   cannot take an interior screen): retractable or push-out.
 
 ### If the figure holds, and if it does not
 
-If the written figure is ≥ 20" W / 24" H / 5.7 sf at 27½", write it into the type as
+If the figure is ≥ 20" W / 24" H / 5.7 sf at 27½", write it into the type as
 `net_clear_width`/`net_clear_height` and cite the document. If it falls short at 27½":
 
-- HALL-N and the two Juliets are in gable-end walls, bearing since 2026-12-26: 30" is over the
-  house's 27½" cap and needs its own acceptance in `preferences.toml`. A 2-2x6 spans it. The Juliets then need a rake recheck (2¼" margin),
-  and HALL-N loses its one-width column with WIN-A-N2.
-- BED1/2 and SUITE1/2 are on bearing walls and have no fallback. Andersen 400 is the documented
-  revert on those four (the brand count then does not fall). That is an owner decision.
+- The two Juliets are in gable-end walls, bearing since 2026-12-26: 30" is over the
+  house's 27½" cap and needs its own acceptance in `preferences.toml`. A 2-2x6 spans it, and
+  the rakes need a recheck (2¼" margin).
+- BED1/2/3 and SUITE1/2 are on bearing walls and have no fallback. Andersen 400 is the documented
+  revert on those five (the brand count then does not fall). That is an owner decision.
 
 ### Furniture in the sash's swing (2026-11-19, design review §4)
 
@@ -81,6 +82,12 @@ An inward turn sash needs its swing clear, not just its opening. `WIN-S-BED1`'s 
 36" overall at most** (`FURN-BED-TWIN-36`): ~1 3/8" under the sash. Keep bedding out of the
 swing too. The suite's 30" desk overlaps `WIN-S-SUITE1`'s sash by ~7/8"; that is a usability
 note only (the suite has a second escape window): move the desk or use a 28" top.
+
+### HALL-N left the set (2026-12-26)
+
+`WIN-S-BED3` (WT-2748 since 2026-11-16) carries Bedroom 3's escape, so `WIN-S-HALL-N` is a
+Drutex `WT-2748-TT` like the rest of the north face. Still nine escape units; the house is
+Drutex 28 + Max Light 12.
 
 ## Andersen 400 basis (2026-10-23), superseded 2026-11-13 and kept as the documented revert
 
