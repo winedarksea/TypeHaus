@@ -371,6 +371,7 @@
     "tub_batt": 13091517,
     "tub_insulation_return": 13091517,
     "tub_mortar_bed": 10722959,
+    "union": 14409958,
     "vacuum_breaker": 12096583,
     "vent": 14737627,
     "wall_corner": 12567756,
@@ -519,6 +520,7 @@
     "sub_slab": "Under-slab layer",
     "sump": "Sump pit",
     "terminal_neck": "Grille boot / valve collar",
+    "union": "Pipe union",
     "water_hammer_arrestor": "Water-hammer arrestor",
     "window_well_slab": "Window well floor slab"
   },
@@ -721,6 +723,7 @@
     "tub_batt": 13091517,
     "tub_insulation_return": 13091517,
     "tub_mortar_bed": 10722959,
+    "union": 14409958,
     "vacuum_breaker": 12096583,
     "vent": 14737627,
     "wall_corner": 12567756,
@@ -1103,6 +1106,9 @@
     "tub_mortar_bed": [
       "plumbing"
     ],
+    "union": [
+      "plumbing"
+    ],
     "vacuum_breaker": [
       "plumbing"
     ],
@@ -1279,6 +1285,7 @@
     "tub_batt": "insulation",
     "tub_insulation_return": "insulation",
     "tub_mortar_bed": "plumbing",
+    "union": "plumbing",
     "vacuum_breaker": "plumbing",
     "vent": "mechanical",
     "wall_corner": "siding",

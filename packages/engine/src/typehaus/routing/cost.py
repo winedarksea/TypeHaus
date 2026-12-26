@@ -77,7 +77,7 @@ class RouteCost:
     plate_cut_in: float = 24.0
     bore_joist_in: float = 36.0
     bore_engineered_in: float = 36.0
-    bore_unpublished_in: float = 96.0
+    bore_unpublished_in: float = 64.0
     #: Per foot of supply or drain on the COLD side of an exterior insulated bay, or in one
     #: with no continuous insulation outboard (vents exempt): what ``mep.supply_freeze_exposure``
     #: fails, plus a hole in the insulation (``routing/freeze_bay``).

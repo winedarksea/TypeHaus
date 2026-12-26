@@ -1464,6 +1464,7 @@ class ResolvedDrainCleanout:
     clear_depth_m: float
     accessible: bool
     diameter_m: float
+    system: str = "drain"  # "storm" on a downspout's riser
 
 
 @dataclass(frozen=True)

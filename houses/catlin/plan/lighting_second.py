@@ -45,7 +45,7 @@ SECOND_LIGHTING = [
              soffit_ref="SF-S-DUCT", soffit_edge_offset=inch(0.3125),
              emission_side="left",
              mount=Mount(kind=MountKind.CEILING, elevation=inch(94.5))),
-    # Both Class 2 HLG-100 (96 W) drivers and their GL-C-001P controllers are in RM-S-NCLOSET,
+    # Both Class 2 HLG-100 (96 W) drivers and their GL-C-208M controllers are in RM-S-NCLOSET,
     # on the east wall (W-S-BW4's closet face), reachable from the closet floor. 12.75 ft / 17.9 ft at 3 W/ft x1.25 is 48 / 67 W. Each 24 V pair is
     # fed at its leg's NORTH end. East: straight out through the bulkhead, ~3 ft. West: 18 AWG
     # Class 2 through SF-S-DUCT along the east wall to y=22'-4", ~12 ft each way; at
@@ -61,7 +61,7 @@ SECOND_LIGHTING = [
                          wall_ref="W-S-BW4", face="left", distance_from_start=inch(16),
                          normal_gap=inch(0), rotation_offset=deg(0)))),
     ElectricalDevice(uid="RTFGRQ9WBV", tag="ED-S-HALL-LT-CTRL", kind=DeviceKind.LED_CONTROLLER,
-                     type_ref="ED-T-LT-CTRL-5IN1", psu_ref="ED-S-HALL-LT-PSU", room="RM-S-NCLOSET",
+                     type_ref="ED-T-LT-CTRL-MATTER-IN", psu_ref="ED-S-HALL-LT-PSU", room="RM-S-NCLOSET",
                      mount=Mount(kind=MountKind.WALL, elevation=inch(66)),
                      location=Location(attachment=WallAttachment(
                          wall_ref="W-S-BW4", face="left", distance_from_start=inch(32),
@@ -74,7 +74,7 @@ SECOND_LIGHTING = [
                          wall_ref="W-S-BW4", face="left", distance_from_start=inch(16),
                          normal_gap=inch(0), rotation_offset=deg(0)))),
     ElectricalDevice(uid="MW0FDQBB4F", tag="ED-S-HALL-LT-CTRL2", kind=DeviceKind.LED_CONTROLLER,
-                     type_ref="ED-T-LT-CTRL-5IN1", psu_ref="ED-S-HALL-LT-PSU2", room="RM-S-NCLOSET",
+                     type_ref="ED-T-LT-CTRL-MATTER-IN", psu_ref="ED-S-HALL-LT-PSU2", room="RM-S-NCLOSET",
                      mount=Mount(kind=MountKind.WALL, elevation=inch(52)),
                      location=Location(attachment=WallAttachment(
                          wall_ref="W-S-BW4", face="left", distance_from_start=inch(32),

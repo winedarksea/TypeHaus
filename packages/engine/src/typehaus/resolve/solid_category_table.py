@@ -84,7 +84,8 @@ ROWS: tuple[C, ...] = (
         ("ro_stub", "RO tap provision (capped)"),
         ("penetration_seal", "Envelope penetration seal"),
         ("expansion_tank", None),
-        ("prv", None))),
+        ("prv", None),
+        ("union", "Pipe union"))),
     _accessory("trap_primer", trade=None),
     # A cast-in block-out, graded by the plumbing rough-in rules.
     C("pipe_sleeve", trade="plumbing", ifc_class=_FOOTING, label="Cast-in sleeve"),

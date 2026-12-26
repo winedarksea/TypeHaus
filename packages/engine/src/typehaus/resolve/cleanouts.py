@@ -6,6 +6,7 @@ import math
 
 from typehaus.findings import Finding, Result, Severity
 from typehaus.model.mep import DrainCleanout
+from typehaus.model.trim import Downspout
 from typehaus.quantities import inch
 from typehaus.resolve.mep_queries import pipe_invert_at
 from typehaus.resolve.model import ResolvedDrainCleanout, ResolvedModel, ResolvedSolid, SolidSweep
@@ -57,6 +58,24 @@ def _in_wall(model: ResolvedModel, wall_ref: str | None, point) -> bool:
     return Polygon(structure.polygon).buffer(1e-6).covers(Point(point))
 
 
+def _leader_riser(model: ResolvedModel, tag: str):
+    """The downspout ``tag`` names, when it drops into a piped buried extension."""
+    for element in model.plan.all_elements():
+        if (element.tag == tag and isinstance(element, Downspout)
+                and element.extension is not None and element.extension.diameter is not None):
+            return element
+    return None
+
+
+def _riser_fault(leader: Downspout, element: DrainCleanout, fitting, fitting_z) -> str | None:
+    ext = leader.extension
+    assert ext is not None and ext.diameter is not None
+    if (math.dist(fitting, leader.position.xy_m) > ext.diameter.meters / 2
+            or not ext.inlet_invert.meters <= fitting_z <= leader.bottom_elevation.meters):
+        return "fitting is not on its leader's extension riser"
+    return None if element.direction == "one_way" else "on a leader riser must be one_way"
+
+
 def resolve_drain_cleanout(model: ResolvedModel, element: DrainCleanout,
                            storey) -> list[Finding]:
     host = next((run for run in model.pipe_runs if run.tag == element.pipe_ref), None)
@@ -64,14 +83,17 @@ def resolve_drain_cleanout(model: ResolvedModel, element: DrainCleanout,
     cap = element.cap_position.xy_m
     fitting_z = storey.elevation.meters + element.fitting_elevation.meters
     cap_z = storey.elevation.meters + element.cap_elevation.meters
+    leader = _leader_riser(model, element.pipe_ref) if host is None else None
     reason = None
-    if host is None or host.system != "drain" or not host.sanitary:
+    if leader is None and (host is None or host.system != "drain" or not host.sanitary):
         reason = "does not reference a sanitary drain"
     elif element.direction not in {"one_way", "two_way"}:
         reason = "must specify one_way or two_way"
-    elif element.access not in {"wall", "cabinet", "ceiling", "floor", "grade"}:
-        reason = "must specify wall, cabinet, ceiling, floor, or grade access"
-    elif ((host_z := pipe_invert_at(host, fitting)) is None
+    elif element.access not in {"wall", "cabinet", "ceiling", "floor", "grade", "exposed"}:
+        reason = "must specify wall, cabinet, ceiling, floor, grade, or exposed access"
+    elif leader is not None and (fault := _riser_fault(leader, element, fitting, fitting_z)):
+        reason = fault
+    elif leader is None and ((host_z := pipe_invert_at(host, fitting)) is None
           or abs(host_z - fitting_z) > host.diameter_m / 2):
         reason = "fitting does not meet its host run in 3D"
     elif math.dist((*fitting, fitting_z), (*cap, cap_z)) < inch(2).meters:
@@ -83,15 +105,16 @@ def resolve_drain_cleanout(model: ResolvedModel, element: DrainCleanout,
                         message=f"cleanout {element.tag} {reason}",
                         element_tags=(element.tag, element.pipe_ref), result=Result.FAIL)]
 
-    assert host is not None
-    diameter = host.diameter_m
+    diameter = (leader.extension.diameter.meters if leader is not None
+                else host.diameter_m)
     model.drain_cleanouts.append(ResolvedDrainCleanout(
-        uid=element.uid, tag=element.tag, storey=storey.tag, pipe_ref=host.tag,
+        uid=element.uid, tag=element.tag, storey=storey.tag, pipe_ref=element.pipe_ref,
         position=fitting, fitting_z_m=fitting_z, cap_position=cap, cap_z_m=cap_z,
         direction=element.direction, access=element.access, wall_ref=element.wall_ref,
         clear_width_m=element.clear_width.meters,
         clear_depth_m=element.clear_depth.meters,
         accessible=element.accessible, diameter_m=diameter,
+        system="drain" if leader is None else "storm",
     ))
     # Fitting body and removable cap have their own selectable identity. The access tube
     # is a real sweep between them, not a line or a marker.

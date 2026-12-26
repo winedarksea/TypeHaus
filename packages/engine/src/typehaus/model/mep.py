@@ -144,10 +144,13 @@ class PipeRun(Element):
 
 @register_element
 class DrainCleanout(Element):
-    """Authored sanitary fitting with an accessible cap connected to a drain run.
+    """Authored fitting with an accessible cap connected to a drain run.
 
-    Both elevations are storey-relative. The access extension joins the fitting to the
-    cap; ``access`` names the finish plane where the cap is opened.
+    ``pipe_ref`` names a sanitary ``PipeRun``, or a ``Downspout`` with a piped buried
+    extension: a storm cleanout on that leader's riser. Both elevations are storey-relative.
+    The access extension joins the fitting to the cap; ``access`` names the finish plane where
+    the cap is opened
+    (``exposed``: on a bare outdoor riser, no finish to open).
     """
 
     pipe_ref: str
@@ -156,7 +159,7 @@ class DrainCleanout(Element):
     cap_position: Point2D
     cap_elevation: Length
     direction: str = "one_way"  # one_way | two_way
-    access: str = "wall"  # wall | cabinet | ceiling | floor | grade
+    access: str = "wall"  # wall | cabinet | ceiling | floor | grade | exposed
     wall_ref: str | None = None
     clear_width: Length
     clear_depth: Length

@@ -12,8 +12,8 @@ to stop both pump circuits, plus automatic M8000-NO/RIBU1C low-water permission.
 48 x 48 x 21.6 mm, one CR2477, -10..60 C, contacts on the underside plus an optional cable
 probe. Why this one:
 
-- **Radio already in use.** The house runs Zigbee on the second ZBT-2 under ZHA (the six
-  GL-C-001P cove controllers are mains routers). No new dongle, no vendor app, no cloud;
+- **Radio already in use.** The house runs Zigbee on the second ZBT-2 under ZHA (these
+  sensors are what it is there for). No new dongle, no vendor app, no cloud;
   ZHA exposes `water_leak` and battery. Matter-leak sensors are rare and Thread is the other
   ZBT-2's.
 - Cheap enough (~$10-16) to put one at every wet point.
@@ -57,8 +57,7 @@ fixture; shift on site to the lowest point of the floor.
 2. One automation: any leak `on` -> persistent notification + phone push (companion app, local
    notify) + the Reolink chime/HA speaker; reminder every 30 min until `off`.
 3. Battery < 20% -> notification; check all 16 each spring.
-4. Zigbee reach: end devices need a mains router. The cove controllers are routers on the
-   main/second floors; the basement furnace room is beside the host's ZBT-2, but the north
-   basement (bath, sump) and attic sensors may need one **mains Zigbee plug or relay as a
-   router** (any ZHA-supported plug on an unswitched outlet). Check LQI after install before
-   adding routers.
+4. Zigbee reach: end devices need a mains router, and the house has none (the cove
+   controllers are Matter since 2026-12-26). Sensors out of direct reach of the basement ZBT-2
+   (likely main, second, attic and north basement) need **mains Zigbee plugs or relays as
+   routers** (any ZHA-supported plug on an unswitched outlet). Check LQI after install.

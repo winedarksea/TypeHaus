@@ -232,17 +232,7 @@ COB_TUNABLE_24V = Product(
     source=_REVIEW + "The second-floor hall cove (mark E6). CRI 90+ at both ends is a "
            "preference, not a gate (owner, 2026-11-07).",
 )
-GLEDOPTO_GL_C_001P = Product(
-    tag="PROD-GLEDOPTO-GL-C-001P", brand="Gledopto", model="GL-C-001P",
-    name="5-in-1 Zigbee 3.0 Pro LED controller (RGB/RGBW/RGBCCT/CCT/dim), 12-54 V",
-    url="https://www.superlightingled.com/zigbee-5in1-led-light-controller-voiceapprf-remote-control-p-4521.html",
-    source=_REVIEW + "The indoor coves (E4, E6), set to its mode once. Local in ZHA on the "
-           "second ZBT-2 (Zigbee mode). Distributor tables (SLL; gledopto.eu), read "
-           "2026-11-07, Gledopto's own pages 404: -20..+45 C, IP20, 5 A / 270 W max total; "
-           "power-on lights by default, 'previous' settable.",
-)
-# The garage's six (mark W) since 2026-11-07: owner prefers Matter, and moisture is the
-# concern, so the controller is Matter over Wi-Fi in a gasketed box beside its driver.
+# The house's one tape controller: the garage's six (mark W) boxed, the indoor coves' six bare.
 GLEDOPTO_GL_C_208M = Product(
     tag="PROD-GLEDOPTO-GL-C-208M", brand="Gledopto", model="GL-C-208M",
     name="Matter over Wi-Fi RGB+CCT LED controller, 5 x PWM (R, G, B, C, W), 12-24 V",
@@ -365,7 +355,7 @@ SELECTED_LIGHTING_PRODUCTS = (
     SCHLUTER_SNLT, BARRON_VARIUS_AG90, WAC_LINE_24, WAC_ROLAND, WAC_STRETCH, NUVO_BOWMAN_36,
     MODERN_FORMS_MYKONOS, WAC_TUBE_EXT, SLL_COB_IP67, MEANWELL_HLG_100H_24A, LIVEX_4451,
     SLL_COB_RGBCCT, SLL_COB_RGBW_IP67, COB_TUNABLE_24V,
-    GLEDOPTO_GL_C_001P, GLEDOPTO_GL_C_208M, NEMA_4X_BOX_GENERIC, ENCLOSURE_VENT_GENERIC,
+    GLEDOPTO_GL_C_208M, NEMA_4X_BOX_GENERIC, ENCLOSURE_VENT_GENERIC,
     HALCO_LED_READY_STRIP, WAVEFORM_T8_95,
     LEVITON_9880, LEVITON_9726_C, CHANNEL_45_GENERIC, WAVEFORM_A19_95, HINKLEY_SOREN_50910BK,
     WAVEFORM_MODERNVINTAGE_A19_30K,

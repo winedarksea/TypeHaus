@@ -776,12 +776,12 @@
 "canvas_objects/ED-M-DATA-ENTRY/body_z0_m": -0.2159,
 "canvas_objects/ED-M-DATA-ENTRY/body_z1_m": -0.0127,
 "canvas_objects/ED-M-DATA-ENTRY/z_m": -0.2159,
-"canvas_objects/ED-M-DINING-LT-CTRL-E/body_z0_m": 2.6935,
+"canvas_objects/ED-M-DINING-LT-CTRL-E/body_z0_m": 2.6855,
 "canvas_objects/ED-M-DINING-LT-CTRL-E/body_z1_m": 2.7305,
-"canvas_objects/ED-M-DINING-LT-CTRL-E/z_m": 2.6935,
-"canvas_objects/ED-M-DINING-LT-CTRL/body_z0_m": 2.6935,
+"canvas_objects/ED-M-DINING-LT-CTRL-E/z_m": 2.6855,
+"canvas_objects/ED-M-DINING-LT-CTRL/body_z0_m": 2.6855,
 "canvas_objects/ED-M-DINING-LT-CTRL/body_z1_m": 2.7305,
-"canvas_objects/ED-M-DINING-LT-CTRL/z_m": 2.6935,
+"canvas_objects/ED-M-DINING-LT-CTRL/z_m": 2.6855,
 "canvas_objects/ED-M-DINING-LT-PSU-E/body_z0_m": 2.6289,
 "canvas_objects/ED-M-DINING-LT-PSU-E/body_z1_m": 2.7305,
 "canvas_objects/ED-M-DINING-LT-PSU-E/z_m": 2.6289,
@@ -971,12 +971,12 @@
 "canvas_objects/ED-M-LIVING-KRG1/body_z0_m": 0.17845,
 "canvas_objects/ED-M-LIVING-KRG1/body_z1_m": 0.240172,
 "canvas_objects/ED-M-LIVING-KRG1/z_m": 0.17845,
-"canvas_objects/ED-M-LIVING-LT-CTRL-E/body_z0_m": 2.6935,
+"canvas_objects/ED-M-LIVING-LT-CTRL-E/body_z0_m": 2.6855,
 "canvas_objects/ED-M-LIVING-LT-CTRL-E/body_z1_m": 2.7305,
-"canvas_objects/ED-M-LIVING-LT-CTRL-E/z_m": 2.6935,
-"canvas_objects/ED-M-LIVING-LT-CTRL/body_z0_m": 2.6935,
+"canvas_objects/ED-M-LIVING-LT-CTRL-E/z_m": 2.6855,
+"canvas_objects/ED-M-LIVING-LT-CTRL/body_z0_m": 2.6855,
 "canvas_objects/ED-M-LIVING-LT-CTRL/body_z1_m": 2.7305,
-"canvas_objects/ED-M-LIVING-LT-CTRL/z_m": 2.6935,
+"canvas_objects/ED-M-LIVING-LT-CTRL/z_m": 2.6855,
 "canvas_objects/ED-M-LIVING-LT-PSU-E/body_z0_m": 2.6289,
 "canvas_objects/ED-M-LIVING-LT-PSU-E/body_z1_m": 2.7305,
 "canvas_objects/ED-M-LIVING-LT-PSU-E/z_m": 2.6289,
@@ -1260,10 +1260,10 @@
 "canvas_objects/ED-S-CLOSET-SW/body_z1_m": 4.320794,
 "canvas_objects/ED-S-CLOSET-SW/z_m": 4.2545,
 "canvas_objects/ED-S-HALL-LT-CTRL/body_z0_m": 4.7625,
-"canvas_objects/ED-S-HALL-LT-CTRL/body_z1_m": 4.7995,
+"canvas_objects/ED-S-HALL-LT-CTRL/body_z1_m": 4.8075,
 "canvas_objects/ED-S-HALL-LT-CTRL/z_m": 4.7625,
 "canvas_objects/ED-S-HALL-LT-CTRL2/body_z0_m": 4.4069,
-"canvas_objects/ED-S-HALL-LT-CTRL2/body_z1_m": 4.4439,
+"canvas_objects/ED-S-HALL-LT-CTRL2/body_z1_m": 4.4519,
 "canvas_objects/ED-S-HALL-LT-CTRL2/z_m": 4.4069,
 "canvas_objects/ED-S-HALL-LT-PSU/body_z0_m": 4.7625,
 "canvas_objects/ED-S-HALL-LT-PSU/body_z1_m": 4.8641,
@@ -3663,6 +3663,10 @@
 "drain_cleanouts/CO-M-BATH1/fitting_z_m": -0.5588,
 "drain_cleanouts/CO-M-KITCH-ARM/cap_z_m": 0.4328583,
 "drain_cleanouts/CO-M-KITCH-ARM/fitting_z_m": 0.4328583,
+"drain_cleanouts/CO-M-LEADER-E/cap_z_m": -0.1016,
+"drain_cleanouts/CO-M-LEADER-E/fitting_z_m": -0.254,
+"drain_cleanouts/CO-M-LEADER-W/cap_z_m": -0.1016,
+"drain_cleanouts/CO-M-LEADER-W/fitting_z_m": -0.254,
 "drain_cleanouts/CO-M-SH2-HEAD/cap_z_m": 0.3048,
 "drain_cleanouts/CO-M-SH2-HEAD/fitting_z_m": -0.0877122,
 "drain_cleanouts/CO-M-SUITE/cap_z_m": 0.6096,
@@ -6647,6 +6651,24 @@
 2.2643592,
 24,
 "504932825a6d"
+],
+"geometry/2B2Z62Z4NE-CAP/body": [
+-0.111125,
+-0.092075,
+24,
+"0952780f75b6"
+],
+"geometry/2B2Z62Z4NE-EXT/body": [
+-0.19485,
+-0.05915,
+24,
+"e45edbad89e1"
+],
+"geometry/2B2Z62Z4NE/body": [
+-0.3048,
+-0.1524,
+24,
+"7fdd1de15665"
 ],
 "geometry/2BGWCYHP73/body": [
 2.181225,
@@ -10955,6 +10977,12 @@
 3.4310066,
 24,
 "4e26631fc2b0"
+],
+"geometry/9R378SM71X/body": [
+-2.4025225,
+-2.1815425,
+914,
+"74cf3f41620f"
 ],
 "geometry/9WC345CCP1/layer:gwb-a": [
 6.096,
@@ -82620,6 +82648,24 @@
 56,
 "e51000cca446"
 ],
+"geometry/T4QV1WS0SN-CAP/body": [
+-0.111125,
+-0.092075,
+24,
+"0952780f75b6"
+],
+"geometry/T4QV1WS0SN-EXT/body": [
+-0.19485,
+-0.05915,
+24,
+"e45edbad89e1"
+],
+"geometry/T4QV1WS0SN/body": [
+-0.3048,
+-0.1524,
+24,
+"7fdd1de15665"
+],
 "geometry/T84MSZYSVQ-RETURN-0-head/body": [
 5.0579782,
 5.069967,
@@ -86351,6 +86397,12 @@
 2.9629074,
 120,
 "3caf800f9528"
+],
+"geometry/ZWNZH0BNNQ/body": [
+-2.5511125,
+-2.3987125,
+2,
+"09b40f36f6c0"
 ],
 "geometry/ZXWN35CW68-run/body": [
 -3.9116,
@@ -126601,6 +126653,8 @@
 "pipe_accessories/PA-B-LAV-TERMINAL-CW/z_m": -2.1670645,
 "pipe_accessories/PA-B-LAV-TERMINAL-HW/z_m": -2.1670645,
 "pipe_accessories/PA-B-MAIN-SHUTOFF/z_m": -1.8653125,
+"pipe_accessories/PA-B-SUMP-UNION/z_m": -2.4749125,
+"pipe_accessories/PA-B-SUMP-VALVE/z_m": -2.3225125,
 "pipe_accessories/PA-B-USINK-TERMINAL-CW/z_m": -2.2717125,
 "pipe_accessories/PA-B-USINK-TERMINAL-HW/z_m": -2.2717125,
 "pipe_accessories/PA-B-USINK-VB/z_m": -2.2717125,
@@ -130779,6 +130833,18 @@
 "solids/CO-M-KITCH-ARM-EXT/z1_m": 0.5475543,
 "solids/CO-M-KITCH-ARM/z0_m": 0.3820583,
 "solids/CO-M-KITCH-ARM/z1_m": 0.5344583,
+"solids/CO-M-LEADER-E-CAP/z0_m": -0.111125,
+"solids/CO-M-LEADER-E-CAP/z1_m": -0.092075,
+"solids/CO-M-LEADER-E-EXT/z0_m": -0.19485,
+"solids/CO-M-LEADER-E-EXT/z1_m": -0.05915,
+"solids/CO-M-LEADER-E/z0_m": -0.3048,
+"solids/CO-M-LEADER-E/z1_m": -0.1524,
+"solids/CO-M-LEADER-W-CAP/z0_m": -0.111125,
+"solids/CO-M-LEADER-W-CAP/z1_m": -0.092075,
+"solids/CO-M-LEADER-W-EXT/z0_m": -0.19485,
+"solids/CO-M-LEADER-W-EXT/z1_m": -0.05915,
+"solids/CO-M-LEADER-W/z0_m": -0.3048,
+"solids/CO-M-LEADER-W/z1_m": -0.1524,
 "solids/CO-M-SH2-HEAD-CAP/z0_m": 0.275336,
 "solids/CO-M-SH2-HEAD-CAP/z1_m": 0.334264,
 "solids/CO-M-SH2-HEAD-EXT/z0_m": 0.0138878,
@@ -133533,6 +133599,10 @@
 "solids/PA-B-LAV-TERMINAL-HW/z1_m": -2.1428075,
 "solids/PA-B-MAIN-SHUTOFF/z0_m": -1.9319875,
 "solids/PA-B-MAIN-SHUTOFF/z1_m": -1.7478375,
+"solids/PA-B-SUMP-UNION/z0_m": -2.5511125,
+"solids/PA-B-SUMP-UNION/z1_m": -2.3987125,
+"solids/PA-B-SUMP-VALVE/z0_m": -2.4025225,
+"solids/PA-B-SUMP-VALVE/z1_m": -2.1815425,
 "solids/PA-B-USINK-TERMINAL-CW/z0_m": -2.2825075,
 "solids/PA-B-USINK-TERMINAL-CW/z1_m": -2.2474555,
 "solids/PA-B-USINK-TERMINAL-HW/z0_m": -2.3187025,

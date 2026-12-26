@@ -51,6 +51,8 @@ Note that many of the pinned decisions in the code base here aren't as fixed as 
 
 ### From the 2026-09-10 notes triage
 
+- **Zigbee relays for the 16 leak sensors:** the cove controllers relayed their signal until they went to Matter
+  (2026-12-26). A few mains Zigbee plugs are needed; none is placed or priced (`houses/catlin/notes/leak_detectors.md`).
 - **Low-voltage devices still unmodelled:** the doorbell, both cameras, the leak probe and
   the lock exist (`plan/smart_home.py`); an outdoor weather station and any access reader
   do not, if wanted. Place them before drywall, on the AP rollout's pattern (type,
@@ -59,11 +61,9 @@ Note that many of the pinned decisions in the code base here aren't as fixed as 
 ### Lighting Residuals
 
 - **Lighting confirms left after 2026-11-07** (`houses/catlin/notes/smart_home.md`): the Omvi 3i
-  is not on HA's `reolink` list (RTSP works, ONVIF unlisted); the garage GL-C-208M's Wi-Fi/Matter
+  is not on HA's `reolink` list (RTSP works, ONVIF unlisted); the GL-C-208Ms' Wi-Fi/Matter
   VLAN is unplanned. E4 coves
   stay ~102 lm/ft per white channel (no 12 mm RGB+CCT tape reaches 250; owner accepts).
-- **Owner: move the indoor cove controllers to the Matter GL-C-208M too?** The coves are the
-  only Zigbee devices; doing it retires the second ZBT-2.
 
 ### MEP residuals
 
@@ -99,11 +99,8 @@ branch overlaps, ERV trunk/flex/ERV-R-BATH refusals, wall-hung port stub, WC arm
 - [ ] `--tree PR-M-S-SUITE-DRAIN` refuses the WC (6.3" short of head) and lays the tub 22 ft the long way.
 - [ ] `--group BATH2` and `--group SUITEBATH` lay nothing. The authored three-vent design stands; 908.2 is an AHJ question.
 
-Next steps for the routing tools (the first two need the owner's word, the rest are ranked):
+Next steps for the routing tools (the first is approved, the rest are ranked):
 
-- [ ] **What a hole with no published row in an I-joist web costs a route** (`bore_unpublished_in`, 96" of
-  pipe today). At 36" the starter's pipes come out as long as the drawn ones (8.0 ft against 8.4; 8.9 at 96")
-  with 30 such holes instead of 15; the drawn house has 78. Catlin's lanes do not change.
 - [ ] **Water ports on eight catalog fixtures**: `FX-TOILET-STD` (cold); `FX-HAVBACK-30`,
   `FX-VANITY-60-SINGLE`, `FX-SHOWER-36`, `FX-SHOWER-60X32`, `FX-TUBSHOWER-60-RIGHT`,
   `FX-KITCHEN-SINK-33-DROPIN`, `APPL-WASHER` (cold and hot), each off its rough-in sheet. Without them
@@ -238,7 +235,7 @@ Next steps for the routing tools (the first two need the owner's word, the rest 
 - `ED-B-PLAY-N-RC2`..`RC5` (theater, 2026-11-13) were placed to close the 210.52(A) gaps
   between the sconces and tapestries; confirm against the AV and seating layout.
 - Reverse osmosis sink?
-- Reduce the number of LED strip controllers, ideally one or two for the soffits, not six (Zigbee vs Matter: see the cove-controller item above).
+- Reduce the number of LED strip controllers, ideally one or two for the soffits, not six.
 - Robot training (light switches correspond, doors open)
 - Camera in ESS Room and Plant Room (for keeping an eye on them while on vacation). Something cheap, effective, and works well with the rest of the camera system
 - [ ] Canopy ColorGard: clamps graded (3,182 lbf drift wedge vs 4 x 863, d/c 0.922, `structural.snow_retention_capacity`, ideal sharing). Open: ColorGard 2.0 rail bending/end reactions and the Image II panel attachment drag (need S-5! rail allowables and Metal Sales clip/fastener values).
@@ -250,7 +247,6 @@ Next steps for the routing tools (the first two need the owner's word, the rest 
 - Door residue: the steel and sauna slabs are modelled cut down 1/8" (the steel may need ordering to size).
 - AD-SG-COURT connection: resolve the bottom-drop adapter/product; the named [NDS 1200](https://www.adspipe.com/nds/products/drainage/catch-basins-and-grates/square-catch-basins/1200-12-in-square-catch-basin-drain-with-2-openings) has lateral outlets. Geometry remains representative, within the authored nominal envelope.
 - ED-M-FIRE-RC: measure the delivered RACO 862 handy-box cover. It must be no wider than the pocket's 2 3/8" strip (nominal 2 5/16"; Hubbell's table reads 2.425").
-- `PR-B-SUMP-DISCH` runs unlagged outside along the foundation foam face from SP-B-N4-SUMP to the leader riser: freeze protection (lag, heat or drain-back) is undecided.
 
 - If in st paul, and if the north side is the street, then the current garage is not set back far enough. Also if north is the "street" side, then the north street façade has about 6% openings against a 15% requirement.
 - ERV intake lot line (2026-11-27): the intake moved to the mud-closet west wall (17.0 ft from the

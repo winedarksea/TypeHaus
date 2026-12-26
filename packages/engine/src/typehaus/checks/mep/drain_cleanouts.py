@@ -110,7 +110,9 @@ def drain_cleanouts(ctx: CheckContext):
                                        f"on that pipe within {plan_inches(tolerance)} of it"))
     for cleanout in cleanouts:
         host = next((r for r in ctx.model.pipe_runs if r.tag == cleanout.pipe_ref), None)
-        if (host is None or host.system != "drain" or not host.sanitary
+        # A storm cleanout sits on a leader riser, which the resolver has already met.
+        if cleanout.system != "storm" and (
+            host is None or host.system != "drain" or not host.sanitary
             or not any(abs(z - cleanout.fitting_z_m) <= host.diameter_m / 2
                        for z in pipe_elevations_at(host, cleanout.position))):
             findings.append(failed("mep.drain_cleanouts",

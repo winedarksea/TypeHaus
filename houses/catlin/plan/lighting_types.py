@@ -176,7 +176,7 @@ AMBIENT_LUMINAIRE_TYPES = (
 
     # --- E4/E6: the 2026-10-31 review's tape variants (E5 retired 2026-11-03) --------
     # E4: the lounge and dining coves in RGB+CCT. The white channels carry the room; colour
-    # is a scene. Fed by a non-dimming HLG driver through a 5-in-1 controller, which dims.
+    # is a scene. Fed by a non-dimming HLG driver through a GL-C-208M, which dims.
     # Measured values since 2026-11-07: ~102 lm/ft a white channel, not the 300 once modelled.
     # 250 lm/ft per white is unattainable at 12 mm RGB+CCT, so the owner accepted this tape.
     # cct_k/lumens are its W (warm) channel; W/ft is all channels on.
@@ -191,7 +191,7 @@ AMBIENT_LUMINAIRE_TYPES = (
                   product_ref="PROD-SLL-COB-RGBCCT-24V",
                   source="SuperLightingLED DC24V RGB+CCT COB, 12 mm: 20 W/m (spec page); W "
                          "2855 K Ra 92, ~102 lm/ft (test report, ~1 m sample inferred); "
-                         "GL-C-001P in RGBCCT mode."),
+                         "RGB+CCT on a GL-C-208M."),
     # E6: the second-floor hall cove in tunable white, with a low warm night preset.
     LuminaireType(tag="ED-T-LT-STRIP24-TUNABLE",
                   replaceable_lamp=True, color_mode="tunable", cct_range_k=(2700, 6500),
@@ -202,8 +202,8 @@ AMBIENT_LUMINAIRE_TYPES = (
                   lumens=250.0, cct_k=2700, cri=90, voltage=24, dimmable=True,
                   strip=LedStrip(tape_width=mm(10), cut_pitch=mm(19.3), max_feed_length=mm(10000), reel_length=mm(5000), source="SuperLightingLED FSLCOB-CCT-624X10M-W10 spec, read 2026-11-17: 10 mm, cut 19.3 mm, up to 10 m one feed, 5 m reel. Height not published."),
                   product_ref="PROD-SLL-COB-CCT-24V",
-                  source="SuperLightingLED DC24V tunable COB 2700-6500 K, CRI 90+; GL-C-001P "
-                         "in CCT mode. cct_k is the warm (night) end."),
+                  source="SuperLightingLED DC24V tunable COB 2700-6500 K, CRI 90+; a GL-C-208M "
+                         "on C and W. cct_k is the warm (night) end."),
 
     # --- E1: the shower niche's lit shelf ---------------------------------------------
     # ZERO INSTANCES since 2026-10-12: both niches were dropped (notes/superseded/
@@ -476,14 +476,15 @@ LIGHTING_DEVICE_TYPES = (
                                 "and DC), nothing encloses the AC side (the junction-box option "
                                 "is a Mean Well special): the splice box above is ours."),
     # The controller is on the 24V side: no branch circuit, no load of its own worth summing.
-    ElectricalDeviceType(tag="ED-T-LT-CTRL-5IN1", name="5-in-1 Zigbee LED controller, 12-54 V",
-                         footprint=(mm(125), mm(24)), height=mm(37),
-                         model_representation=ModelRepresentation(symbol="gledopto-gl-c-001p"),
-                         needs=frozenset(), led_controller=LedController(channels=5, max_current_a=5.0, source="SuperLightingLED GL-C-001P page, read 2026-11-17: total output 5 A (270 W at 54 V); five outputs in RGB+CCT mode. A retailer's 5 A per channel / 10 A total disagrees: CONFIRM."),
-                         product_ref="PROD-GLEDOPTO-GL-C-001P",
-                         source="Gledopto GL-C-001P (manual: 125 x 37 x 24 mm), set once to "
-                                "RGBCCT (E4) or CCT (E6), power-on 'previous'. Beside its driver, "
-                                "accessible, indoors."),
+    # The indoor coves' (E4, E6): the garage's GL-C-208M, bare on edge (108 x 18, 45 tall).
+    ElectricalDeviceType(tag="ED-T-LT-CTRL-MATTER-IN", name="Matter Wi-Fi LED controller, 12-24 V",
+                         footprint=(mm(108), mm(18)), height=mm(45),
+                         model_representation=ModelRepresentation(symbol="gledopto-gl-c-208m"),
+                         needs=frozenset(), led_controller=LedController(channels=5, max_current_a=20.0, max_channel_current_a=15.0, source="GL-C-208M (domadoo.fr listing; manuals.plus manual), read 2026-11-17: 15 A per channel, 20 A total; R G B C W terminals."),
+                         product_ref="PROD-GLEDOPTO-GL-C-208M",
+                         source="Gledopto GL-C-208M (manual: 108 x 45 x 18 mm; Matter 1.3, "
+                                "CSA256C5MAT46615-24). E4 on R G B W (C unused); E6 cool on C, "
+                                "warm on W. Beside its driver, accessible, indoors."),
     # The garage's (mark W) since 2026-11-07: Matter over Wi-Fi to HA's Matter server (local),
     # boxed against the unconditioned garage's damp. The 6x6x4 box (the billed part) is the
     # envelope; the 108 x 45 x 18 mm controller rides inside it.

@@ -222,9 +222,9 @@ def emit_ifc(model: ResolvedModel, out_path: Path, lod: str = "framed",
         element = _emit_solid(f, body, solid, storeys, project_uuid, model)
         element_entities.setdefault(solid.tag, element)
         if solid.category.startswith("cleanout_"):
-            cleanout_entities.append(element)
             cleanout = next(c for tag, c in cleanouts_by_tag.items()
                             if solid.tag == tag or solid.tag.startswith(tag + "-"))
+            (drainage_elements if cleanout.system == "storm" else cleanout_entities).append(element)
             ll.ensure_pset(f, element, "TypeHaus_DrainCleanout", {
                 "pipe_ref": cleanout.pipe_ref, "direction": cleanout.direction,
                 "access": cleanout.access, "component": solid.category,

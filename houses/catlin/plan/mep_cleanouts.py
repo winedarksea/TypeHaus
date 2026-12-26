@@ -84,4 +84,14 @@ MAIN_CLEANOUTS = [
                   cap_position=pt(inch(96), inch(182.4)), cap_elevation=inch(12),
                   access="wall", wall_ref="W-M-BA2E2",
                   clear_width=inch(18), clear_depth=inch(18)),
+    # R-4: a capped wye on each leader's riser, 24" over grade, to rod the buried 4" line. The
+    # cap faces outward; on the west it stands 11" above PR-B-SUMP-DISCH's wye.
+    DrainCleanout(uid="2B2Z62Z4NE", tag="CO-M-LEADER-W", pipe_ref="TR-RF-LEADER-W",
+                  position=pt(inch(-10.5), inch(426)), fitting_elevation=inch(-10),
+                  cap_position=pt(inch(-15.5), inch(426)), cap_elevation=inch(-4),
+                  access="exposed", clear_width=inch(24), clear_depth=inch(24)),
+    DrainCleanout(uid="T4QV1WS0SN", tag="CO-M-LEADER-E", pipe_ref="TR-RF-LEADER-E",
+                  position=pt(inch(442.5), inch(426)), fitting_elevation=inch(-10),
+                  cap_position=pt(inch(447.5), inch(426)), cap_elevation=inch(-4),
+                  access="exposed", clear_width=inch(24), clear_depth=inch(24)),
 ]

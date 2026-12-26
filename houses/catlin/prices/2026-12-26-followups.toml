@@ -1,0 +1,12 @@
+# Owner-approved follow-ups of 2026-12-26. Format: docs/prices-toml-format.md.
+[sheet]
+kind = "guess"
+date = 2026-12-26
+place = "US"
+
+[placeables]
+"ED-T-LT-CTRL-MATTER-IN" = { material = { low = 25, high = 40 }, labour = { low = 20, high = 45 }, note = "Estimate: Gledopto GL-C-208M, the ED-T-LT-CTRL-MATTER row of 2026-11-11-fixtures.toml (Lectronz listing). Labour is the install." }
+
+[plumbing_specialties]
+"union" = { material = { low = 4, high = 12 }, labour = { low = 25, high = 70 }, note = "Estimate: PVC Sch 40 union, 1-1/2 in.; labour as the shutoff row of 2026-08-08-plumbing.toml." }
+"cleanout_one_way:4.0" = { material = { low = 15, high = 40 }, labour = { low = 40, high = 90 }, note = "Estimate: 4 in. PVC wye and threaded cap on a leader riser, installed." }
