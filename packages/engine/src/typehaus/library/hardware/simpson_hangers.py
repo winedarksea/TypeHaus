@@ -69,6 +69,7 @@ LSCZ_STRINGER_CONNECTOR = StructuralHardware(
     role=ROLE_STAIR_STRINGER_CONNECTOR,
     manufacturer=_SIMPSON,
     model="LSCZ",
+    complete_model=True,
     source="Simpson Strong-Tie LSC adjustable stringer connector, 18 ga, field-slopeable to "
            "any common stringer pitch; LSCZ is the ZMAX finish (strongtie.com/lsc)",
     # The STANDARD row: footnote 4 puts an LSC at the end of a rim over support framing

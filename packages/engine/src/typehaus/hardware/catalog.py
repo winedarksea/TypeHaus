@@ -125,6 +125,8 @@ class StructuralHardware:
     thread_length_in_by_length_in: dict = field(default_factory=dict)
     # Nominal member sizes this part is published for (empty = size-independent).
     fits_nominal: tuple = ()
+    #: ``model`` is the whole orderable part number, digits or not: no size is left to pick.
+    complete_model: bool = False
     #: Which wood-contact condition this coating is for — :data:`EXPOSURE_DRY` or
     #: :data:`EXPOSURE_TREATED`. ``None`` is the default and means "this part answers for
     #: every exposure", which is the honest state for a role served by one product: nobody
