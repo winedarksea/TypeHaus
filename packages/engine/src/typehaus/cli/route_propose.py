@@ -24,6 +24,7 @@ from typehaus.routing.drive.route_open_air import AIR, close_rooms, refusal_caus
 from typehaus.routing.drive.route_ports import terminal_refusal
 from typehaus.routing.drive.route_proposal import one_proposal as _one_proposal
 from typehaus.routing.drive.route_roots import hold_upstream, reroot_supply
+from typehaus.routing.risers import open_own_holes, stack_half_m
 
 if TYPE_CHECKING:  # pragma: no cover - typing only
     from typehaus.resolve.model import ResolvedModel
@@ -202,8 +203,12 @@ def _propose(model: ResolvedModel, targets: list[str], *, mode: str,
                     space.bend_radius_m = ends.bend_radius_m
                     if mode == "run":
                         open_joints(model, space, ends, target)
+                        open_own_holes(model, space, target, ends.radius_m)
+                        # An end's pardon is one step, not its whole column through others.
+                        space.runs_solid = True
                     if ends.kind == "duct":
                         close_rooms(model, space)
+                        space.members.stack_m = stack_half_m(ends)
                     if ends.kind == "pipe" and not ends.falls and space.members is not None:
                         from typehaus.resolve.riser_cover import riser_cover
 

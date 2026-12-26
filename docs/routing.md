@@ -129,6 +129,9 @@ One run re-routed alone is compared with the line it has. A campaign's runs are 
 - A duct stays out of a finished room's open air, as `mep.run_in_finished_volume` reads it: walls,
   floors, soffits, mechanical and `exposed_services` rooms are open (`route_open_air.py`). With no lane in
   cover it is refused for that. A sloped-ceiling room is not judged.
+- A 3 1/4 x 10 duct authored narrow side first is a stack laid flat in its stud bay, and a riser's
+  hub must fit the stud plane but may stand off centre, which a note says (`routing/risers.py`).
+  A floor hole framed for the run is open to it, and an end's pardon is one step, not its column.
 
 ## Plumber's rules
 
