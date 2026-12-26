@@ -281,12 +281,11 @@ def _stack_wants(model: ResolvedModel, stacks: list[frozenset[str]],
         duct, system = ducts[tag], _air(ducts[tag])
         mine = [n for n in trunks if any(_air(ducts[t]) == system for t in n)]
         if not named or len(mine) != 1:
-            trunk = next(iter(sorted(t for n in mine for t in n)), "") if len(mine) == 1 else ""
+            trunk = " --grow ".join(sorted(mine[0])) if len(mine) == 1 else "<its trunk>"
             which = f" ({', '.join(min(n) for n in mine)})" if len(mine) > 1 else ""
             missing.append(Missing(tag, "duct", "this stack joins no trunk, and nothing says "
                                    "which it is on: " + (
-                                       f"--grow {tag} --grow {trunk or '<its trunk>'} joins the "
-                                       f"two{which}" if mine else
+                                       f"--grow {tag} --grow {trunk} joins them{which}" if mine else
                                        f"draw its {system} trunk")))
             continue
         ends = [(*duct.path[i], duct.z_m[i]) for i in (0, -1)]

@@ -41,7 +41,7 @@ def test_everything_grows_onto_what_was_drawn(grown) -> None:
     """Each branch starts at its fixture, register or port and ends on a drawn run."""
     model, out = grown
     assert out.counts() == ["fixture drains: 3 of 3 laid", "registers: 2 of 2 laid",
-                            "water points: 2 of 4 laid; 2 need something drawn or stated"]
+                            "water points: 2 of 4 laid; 2 still to draw or state"]
     drawn = {r.tag: r for r in (*model.pipe_runs, *model.ducts)}
     starts = {w.tag: w for w in out.wants}
     for made, _storey in out.proposals:
@@ -135,10 +135,12 @@ def test_a_pipe_along_the_floor_does_not_stand() -> None:
     assert "main floor" in in_the_floor(model, replace(run, z_m=(0.02, 0.02)))
 
 
-def test_a_stack_drawn_in_a_wall_gets_its_branch_and_is_no_second_trunk() -> None:
+@pytest.mark.parametrize("foot", [-30, -33, -20])
+def test_a_stack_drawn_in_a_wall_gets_its_branch_and_is_no_second_trunk(foot) -> None:
+    """Ending level with the trunk, running past it, or stopping short of it."""
     from typehaus.cli.cmd_route_grow import grow
 
-    stack = crude(DuctRun, "DU-STACK", [(120, 110), (120, 110)], (80, -30),
+    stack = crude(DuctRun, "DU-STACK", [(120, 110), (120, 110)], (80, foot),
                   system=DuctSystem.SUPPLY, width=inch(3.25), depth=inch(10),
                   material="galvanized")
     model = sketched_house("duct", extra=(stack,))
@@ -147,6 +149,6 @@ def test_a_stack_drawn_in_a_wall_gets_its_branch_and_is_no_second_trunk() -> Non
     made = {p.tag: p for p, _s in grow(model, ("DU-SUP", "DU-STACK"), _opts()).proposals}
     assert {"REG-1-PROPOSED", "REG-2-PROPOSED", "DU-STACK-BRANCH-PROPOSED"} == set(made)
     branch = made["DU-STACK-BRANCH-PROPOSED"]
-    assert {round(p[2] / 0.0254) for p in branch.points} == {-30}
+    assert {round(p[2] / 0.0254) for p in branch.points} <= {-30, foot}
     assert sorted((round(branch.width_m / 0.0254, 2), round(branch.depth_m / 0.0254, 2))
                   ) == [3.25, 10.0]

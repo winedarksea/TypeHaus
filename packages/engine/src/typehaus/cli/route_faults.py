@@ -71,7 +71,7 @@ def branch_faults(model: ResolvedModel, proposals: list[Any]) -> list[str]:
 _ALONE = ("mep.duct_direction_hint", "mep.run_in_finished_volume", "mep.riser_through_deck",
           "mep.run_through_beam", "mep.run_through_header", "mep.run_through_opening",
           "mep.run_through_stud", "mep.run_in_slab", "mep.run_over_void", "mep.drain_slope",
-          "integrity.element_above_roof")
+          "mep.fitting_pattern", "integrity.element_above_roof")
 #: Read off the branch among everything laid so far.
 _TOGETHER = ("mep.run_interference", "mep.drain_tie_in", "mep.duct_joist_bay",
              "mep.takeoff_collar_fit", "mep.trap_arm_length")
@@ -108,7 +108,7 @@ class Grader:
     def faults(self, before: ResolvedModel, runs: list[Any], solids: list[Any]) -> list[str]:
         """Why ``runs`` do not stand in ``before``: their own fails, and any drain or supply
         their load makes too small."""
-        after = with_runs(before, runs)
+        after = _with_collars(with_runs(before, runs))
         own = {r.tag for r in (*runs, *solids)}.union(*(getattr(r, "serves", ()) for r in runs))
         alone = replace(after, conduits=[], solids=solids,
                         pipe_runs=[r for r in runs if hasattr(r, "serves")],
@@ -137,6 +137,16 @@ class Grader:
                 for through in (list(field.through(tag, path, z)),)
                 if all(t.member(field.radius(tag)) is None for t in through)
                 for t in through if not t.in_cavity and 2 * field.radius(tag) >= field.limit_m]
+
+
+def _with_collars(model: ResolvedModel) -> ResolvedModel:
+    """``model`` with the take-off collars its ducts meet by, which the resolver derives."""
+    from typehaus.resolve.duct_branches import branch_parts
+    from typehaus.resolve.duct_parts import duct_standard
+
+    standard, _said = duct_standard(model.plan)
+    return model if standard is None else replace(
+        model, duct_parts=list(branch_parts(model, standard)))
 
 
 def in_the_floor(model: ResolvedModel, run: Any) -> str | None:

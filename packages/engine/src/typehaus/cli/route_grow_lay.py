@@ -67,7 +67,8 @@ class Ground:
             pipe = {k: v for k, v in ends.echo.items() if k == "material"}  # a vent's too
             # ``replaces`` naming no run: a branch grown stands in for nothing drawn.
             made = [replace(p, replaces=(want.tag,), echo={**pipe, **p.echo},
-                            points=_corners(p.points) if p.system == "vent" else p.points)
+                            points=_corners(p.points) if p.system == "vent"
+                            else _unjogged(p.points, ends) if p.kind == "duct" else p.points)
                     for p, _s in proposals]
             runs, solids = zip(*(drawn(self.model, p) for p in made), strict=True)
             runs = list(runs)
@@ -154,10 +155,25 @@ def _corners(points: list) -> list:
     return [*out, points[-1]]
 
 
-def _ends_on(point: tuple, line: list) -> bool:
+#: A sideways step at a duct's fixed end shorter than this is the grid's, not a turn.
+_JOG_M = 2.0 * 0.0254
+
+
+def _unjogged(points: list, ends: Endpoints) -> list:
+    """``points`` with a grid step at the fixed end taken out: the leg beside it slides over,
+    where the leg's other end still meets the trunk."""
+    line = list(points) if ends.tie_is_the_goal else list(reversed(points))
+    if len(line) == 3 and 0.0 < math.dist(line[1], line[2]) < _JOG_M:
+        start = tuple(a + c - b for a, b, c in zip(*line, strict=True))
+        if any(_ends_on(start, trunk, 1e-4) for trunk in ends.root_paths or ()):
+            line = [start, line[2]]
+    return line if ends.tie_is_the_goal else list(reversed(line))
+
+
+def _ends_on(point: tuple, line: list, within: float = 0.05) -> bool:
     from typehaus.planmath import nearest_on_segment
 
-    return any(nearest_on_segment(point, a, b)[0] < 0.05
+    return any(nearest_on_segment(point, a, b)[0] < within
                for a, b in zip(line, line[1:], strict=False))
 
 
