@@ -642,9 +642,8 @@ def _bearing_stack_drops(model: ResolvedModel) -> tuple[dict[str, float], dict[s
 
 def resolve_columns_and_beams(model: ResolvedModel) -> list[Finding]:
     findings: list[Finding] = []
-    # A post bears on a wall top as readily as on a pad. Walls are not solids, so merge
-    # their tops in first and let a same-tag solid win.
-    # A framed wall bears at its plate, not its body top (which rises through the band).
+    # A post bears on a wall top as readily as on a pad; a same-tag solid wins. A framed
+    # wall bears at its plate, not its body top (which rises through the band).
     solid_top = {w.tag: (w.plate_top_z_m if w.plate_top_z_m is not None else w.z1_m)
                  for w in model.walls}
     # A joisted deck is a bearing top too. The storey datum is top-of-joist, so its walking
