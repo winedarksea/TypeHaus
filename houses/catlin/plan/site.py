@@ -160,7 +160,7 @@ SITE = Site(
     # steel it would allow ~3.6 (§15n), and the owner kept 1.00 (2026-11-25).
     specified_soil=SoilParameters(
         bed_friction=0.43, bed_friction_max=1.00, native_phi_deg=25.0, source="AN-SG-SOIL",
-        report_scope="1-2 borings at the sunken court to ~20 ft below the terrace; groundwater observation; lab classification (ASTM D2487) of the native at the bed bottom; drained phi' and interface friction there; design friction for concrete on compacted washed #57 stone"),
+        report_scope="1-2 borings at the sunken court to ~20 ft below the terrace; groundwater observation; lab classification (ASTM D2487) of the native at the bed bottom; drained phi' and interface friction there; design friction for concrete on compacted washed #57 stone. Also: OSHA soil type through the full cut at both house side cuts; seasonal high groundwater against the slab, the -127 7/16in relief lip and the stone bottom; soluble sulfate; field infiltration at the court course (-14ft 7in) and each rain-garden floor (-4ft 1in); ASTM D2487 class of the spoil to be reused as backfill"),
     soil_basis=SoilBasis(
         provenance="presumed",
         source="Ramsey County / Des Moines-lobe till, read regionally",

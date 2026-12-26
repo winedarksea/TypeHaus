@@ -98,6 +98,8 @@ GARDEN_UNDERDRAIN = FrenchDrain(
 # reaches that the balcony does not roof; `drainage.soakaway_storage` reads it.
 _GRATE_IN = 12.0
 _AD_Y_FT = ARCH_AXIS_Y_FT + 0.5 + (1.0 + _GRATE_IN / 2.0) / 12.0   # beam face + 1" + half
+# The NDS 1200 takes the bottom outlet as stock: remove the bottom cut-out, fit a #1243-class
+# universal outlet to the 4" PVC riser, plug both side openings. Dry-fit before the pour.
 COURT_AREA_DRAIN = AreaDrain(
     uid="SGAD01AAAA", tag="AD-SG-COURT",
     position=pt(ft(FIELD_X_MID_FT + 2.0), ft(_AD_Y_FT)),

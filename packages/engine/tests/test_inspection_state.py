@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import tomllib
+
 import pytest
 
 from typehaus.schedule.inspection_state import (
@@ -191,7 +193,12 @@ def test_the_catlin_file_loads() -> None:
     # Plus (2026-11-01) the building official's acceptance of the court-face soil
     # replacement, C3-E10.
     assert sorted(x.id for x in state.extra) == [
-        "break_blockouts_stripped", "frost_soil_replacement", "girt_screws",
-        "truss_mep_review"]
+        "break_blockouts_stripped", "foam_air_water_test", "frost_soil_replacement",
+        "girt_screws", "soils_report", "truss_mep_review"]
+    # The batts wait on the foam test; the air sealing it needs does not.
+    visits = tomllib.loads((CATLIN / "tasks.toml").read_text())["visits"]
+    assert "insp/foam_air_water_test" in visits["task/insulation/building/batts"]["depends_on"]
+    assert "insp/foam_air_water_test" not in (
+        visits["task/insulation/building/air-seal"]["depends_on"])
     assert {x.id: x.authority for x in state.extra if x.authority != "owner"} == {
         "frost_soil_replacement": "building"}
