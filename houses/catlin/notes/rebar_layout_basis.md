@@ -192,10 +192,10 @@ bars      8 rows a face, 8 before: every length, lap, piece and pound above stan
 Clear distance, edge of the 1/2" hole to edge of the bar. The hole is 5" deep in the wall: the 6" anchor
 through a 1 1/2" ledger, drilled 1/2" past its tip.
 
-| hole | down | to the top bar, was | now | to a lap or corner bar (5.5" down) |
+| hole | down | to the top bar, was | now | to a lap or corner bar (5.5" down), where one is beside it |
 |---|---|---|---|---|
-| upper row | 3.125" | -0.37" (hit) | 6 - 3.125 - 0.25 - 0.25 = **2.38"** | 3.9" |
-| lower row | 8.125" | 4.38" | 8.125 - 6 - 0.25 - 0.25 = **1.63"** | 2.1" |
+| upper row | 3.125" | -0.37" (hit) | 6 - 3.125 - 0.25 - 0.25 = **2.38"** | 5.5 - 3.125 - 0.5 = 1.88" |
+| lower row | 8.125" | 4.38" | 8.125 - 6 - 0.25 - 0.25 = **1.63"** | 8.125 - 5.5 - 0.5 = 2.13" |
 
 The nearest vertical is 3.1" off a ledger hole and the nearest column dowel 1.9" (LDGE-7), or 1.4" with
 the column's cage turned to its worst. The stair ledger's three on W-SG-E1's outside face meet the
