@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from shapely.geometry import Polygon
+
 from typehaus.checks.registry import CheckContext, Tier, check
 from typehaus.findings import Finding, Result, Severity
 from typehaus.model.floors import Slab
@@ -12,6 +14,23 @@ from typehaus.resolve.plant_habits import HABIT_BUILDERS
 def _error(msg: str, tag: str) -> Finding:
     return Finding(severity=Severity.ERROR, check_id="integrity.plant_type_ref", message=msg,
                    element_tags=(tag,), result=Result.FAIL)
+
+
+def _keep_clear_problems(bed: PlantingBed) -> list[str]:
+    """Why a ``keep_clear`` ring would do nothing: no grid to skip, no area, or off the bed."""
+    if bed.keep_clear and bed.grid is None:
+        return ["has a keep_clear ring but no grid; pockets are planted wherever the slab is "
+                "open, so close the opening instead"]
+    out: list[str] = []
+    outline = Polygon([p.xy_m for p in bed.outline]) if len(bed.outline) >= 3 else None
+    for n, points in enumerate(bed.keep_clear, start=1):
+        ring = Polygon([p.xy_m for p in points]) if len(points) >= 3 else None
+        if ring is None or not ring.is_valid or ring.area <= 0.0:
+            out.append(f"keep_clear ring {n} encloses no area: give three or more points, in "
+                       f"order round the edge")
+        elif outline is not None and outline.is_valid and not ring.intersects(outline):
+            out.append(f"keep_clear ring {n} lies off the bed, so it clears nothing")
+    return out
 
 
 @check(Tier.INTEGRITY, "integrity.plant_type_ref")
@@ -45,6 +64,8 @@ def plant_type_ref(ctx: CheckContext) -> list[Finding]:
             if (element.soil_depth or element.fill_depth) and len(element.outline) < 3:
                 out.append(_error(f"bed {element.tag} builds soil or fill but has no "
                                   f"outline to build it over", element.tag))
+            out.extend(_error(f"bed {element.tag} {problem}", element.tag)
+                       for problem in _keep_clear_problems(element))
             if element.grid is not None:
                 refs.extend(element.grid.type_refs)
             if element.pockets is not None:
