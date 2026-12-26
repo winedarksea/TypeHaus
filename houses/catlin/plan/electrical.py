@@ -1280,16 +1280,10 @@ CONDUIT_TRUNKS = [
     # literally the garage feeder CKT-GAR-FEEDER to ED-G-PANEL, the EV circuit having moved
     # into the subpanel (plan/circuits_garage.py): the trench and sleeves are unchanged.
     #
-    # THE INDOOR LEG'S TWO NUMBERS. -1'-1 3/4" is 1.9" under RM-B-STAIR's -1'-0 1/2"
-    # ceiling, inside the 3" the check allows, and it is chosen against the two runs this
-    # leg crosses rather than against the ceiling: PR-B-CW-TRUNK's x=5'-0" leg at -1'-2.8"
-    # (1 1/16" on centre) and CD-B-DATA-STUDY's x=2'-0" leg at -1'-0.5" (1 1/4"), which is
-    # how two raceways rack together. y moved 35'-0" -> 35'-3" for the same reason:
-    # PR-B-KITCH-DRAIN then owned y=35'-0" west of x=9'-8" (y=34'-7" since 2026-12-25).
-    # 35'-3" puts the conduit's face 3/8" off W-B-N2's inside face (35'-4"), strapped there.
-    # East of x=12'-5" the drain hugs that same face (2026-09-23), so the conduit dips to
-    # -1'-3 5/8" at x=9'-6" and rises back to -1'-1 3/4" at x=16'-0", tracking 3/8" under
-    # the drain's falling invert, and turns into its sleeve beneath it.
+    # THE INDOOR LEG is level at -17.6" from the feeder's panel to the wall it leaves through.
+    # y=35'-3" puts its face 3/8" off W-B-N2's inside face (35'-4"), strapped there. The kitchen
+    # drain runs at y=34'-7" west of x=11'-8" (since 2026-12-25) and hugs the wall east of
+    # x=12'-5", where the conduit passes under it and turns into its sleeve.
     ConduitRun(uid="CDT002AAAA", tag="CD-B-GARAGE", trade_size=inch(1.25),
                # ** ITS OWN LANE AT x=4'-11 1/2" SINCE 2026-09-24. ** North on x=2'-0" it ran
                # through the chase foot — DU-ERV-EA's and DU-ERV-RISER-EXH's risers and the

@@ -101,8 +101,20 @@ def _clearing(ctx: CheckContext, tag: str, wall_tag: str, part: str,
                    if wall.tag == wall_tag for i, c in cuts if c == cut)
         where = (f"{leg_name(ctx, tag, leg)} at {plan_point(cut.station)}, centreline at "
                  f"{elevation(ctx, tag, cut.z_m)}")
-    moves = clear_by(ctx, track, leg, lambda t: (wall_tag, part, leg) not in field.faults(
-        t.kind, t.tag, t.path, t.z))
+
+    def failing(t: Track) -> set[int]:
+        return {i for wall, what, i in field.faults(t.kind, t.tag, t.path, t.z)
+                if (wall, what) == (wall_tag, part)}
+
+    crossing = {leg}
+    if part == "top plate":  # read whole: every leg that turns inside the plate has to clear
+        now = failing(track)
+        for step in (-1, 1):
+            beside = leg + step
+            while beside in now:
+                crossing.add(beside)
+                beside += step
+    moves = clear_by(ctx, track, leg, lambda t: not crossing & failing(t))
     return where, moves_text(ctx, moves, f"clear {wall_tag}'s {part}", [track])
 
 

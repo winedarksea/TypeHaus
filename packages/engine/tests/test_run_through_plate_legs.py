@@ -24,14 +24,18 @@ _JOGGED = ((40, -12), (40, -1), (42, 1), (42, 12))
 _IN, _FULL, _M = 107.25, 1.9, 0.0254
 
 
-def _finding(project, wall_assembly, path, z, *extra):
+def _with_run(project, wall_assembly, path, z, *extra):
     run = PipeRun(uid="PP0000PL1", tag="PR-VENT", system=PipeSystem.VENT, material="pvc",
                   diameter=inch(1.5), path=tuple(pt(inch(x), inch(y)) for x, y in path),
                   elevations=tuple(inch(v) for v in z))
     plan = _plan(project, wall_assembly, {}).with_elements("second", ())
     main = [e.model_copy(update={"structural_role": StructuralRole.BEARING}) if e.tag == "W-M"
             else e for e in plan.storey_elements("main")]
-    plan = plan.with_elements("main", (*main, run, *extra))
+    return plan.with_elements("main", (*main, run, *extra))
+
+
+def _finding(project, wall_assembly, path, z, *extra):
+    plan = _with_run(project, wall_assembly, path, z, *extra)
     (found,) = run_through_plate(check_context(plan))
     return found
 
@@ -59,6 +63,20 @@ def test_a_riser_that_turns_out_through_one_face_is_more_than_its_own_hole(
     assert out.result is Result.FAIL and "laid across" in out.message
     tie = PlateTie(uid="PT0000PL1", tag="PTIE", wall="W-M", product="strap")
     assert _finding(project, wall_assembly, path, z, tie).result is Result.PASS
+
+
+def test_no_move_off_a_crossing_ends_by_severing_the_plate(project, wall_assembly) -> None:
+    """An inch north, the riser would draw its level leg right across the ply."""
+    from test_run_moves import _typed
+
+    plan = _with_run(project, wall_assembly, ((40, -12), (40, 1), (40, 1)), (_IN, _IN, 120))
+    (found,) = run_through_plate(check_context(plan))
+    assert found.result is Result.FAIL and "To clear" in found.fix_hint
+    for offer in found.fix_hint.split(": ")[-1].split("; or "):
+        moved = _typed(plan, f"move: {offer}")
+        assert moved is not plan, offer
+        assert not {f.result for f in run_through_plate(check_context(moved))} & {
+            Result.FAIL, Result.UNKNOWN}, offer
 
 
 @pytest.mark.parametrize("path, z, takes", [

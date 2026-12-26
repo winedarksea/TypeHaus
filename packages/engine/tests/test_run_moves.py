@@ -56,19 +56,21 @@ def test_a_point_the_resolver_added_is_not_counted_as_the_plans():
 def _typed(plan, text: str):
     """The first move ``text`` offers, typed into ``plan`` as printed."""
     first = text.split(": ", 1)[1].split("; or ")[0]
-    for a, b, tag, axis, value in re.findall(
-            r'points? (\d+)(?: to (\d+))? of (\S+) [\d.]+"[^,]*, to (x|y|elevation) (-?[\d.]+)"',
-            first):
+    for a, b, tag, axis, listed in re.findall(
+            r'points? (\d+)(?: to (\d+))? of (\S+) [\d.]+"[^,]*, to (x|y|elevation) '
+            r'(-?[\d.]+"(?:, -?[\d.]+")*)', first):
         held = range(int(a) - 1, int(b or a))
+        values = [float(v) for v in re.findall(r"-?[\d.]+", listed)]
+        typed = dict(zip(held, values if len(values) > 1 else values * len(held), strict=True))
         storey, run = next((s, e) for s, group in plan.elements.items() for e in group
                            if e.tag == tag)
         if axis == "elevation":
-            update = {"elevations": tuple(inch(float(value)) if i in held else z
+            update = {"elevations": tuple(inch(typed[i]) if i in held else z
                                           for i, z in enumerate(run.elevations))}
         else:
             k = "xy".index(axis)
             update = {"path": tuple(
-                pt(*(inch(float(value) if i in held and j == k else v / M_PER_IN)
+                pt(*(inch(typed[i] if i in held and j == k else v / M_PER_IN)
                      for j, v in enumerate(p.xy_m))) for i, p in enumerate(run.path))}
         plan = plan.with_elements(storey, [
             e.model_copy(update=update) if e.tag == tag else e for e in plan.elements[storey]])

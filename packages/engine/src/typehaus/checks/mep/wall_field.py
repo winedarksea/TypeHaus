@@ -96,7 +96,8 @@ class WallField:
 
     def faults(self, kind: str, tag: str, path: Any,
                z: Any) -> frozenset[tuple[str, str, int]]:
-        """``(wall, "studs" or "top plate", leg)`` for each FAIL the path would draw."""
+        """``(wall, "studs" or "top plate", leg)`` for each FAIL the path would draw, and each
+        plate it would sever: that reads UNKNOWN, and no move may end there."""
         standing = self.standing(kind, tag, path, z)
         out = {(wall_tag, "studs", verdict.leg)
                for wall_tag, verdict in standing.items() if not verdict.ok}
@@ -107,7 +108,7 @@ class WallField:
                     if (verdict is None or verdict.ok) and self.stud(wall.tag, cut).ok is False:
                         out.add((wall.tag, "studs", leg))
                 elif is_top_plate(cut) and (verdict is None or verdict.kind != "beside") \
-                        and self.plate(tag, wall.tag, cut).ok is False:
+                        and self.plate(tag, wall.tag, cut).ok is not True:
                     out.add((wall.tag, "top plate", leg))
         return frozenset(out)
 

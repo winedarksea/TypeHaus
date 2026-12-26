@@ -64,7 +64,7 @@ class MemberCut:
     #: plan length, 0 for a stud). What tells a 5 3/4" cripple from a stud.
     member_height_m: float = 0.0
     #: A HORIZONTAL member whose both long faces the run's envelope meets: it crosses the
-    #: plate's whole width, so full thickness there severs it (``top_plate_cut``).
+    #: plate's whole width (``plate_remnant`` skips it: no edge is left to measure).
     spans_width: bool = False
     #: A plate's: the full-thickness width the whole crossing takes, every leg together
     #: (``mep_plate_loss``). ``None`` where only one leg was read.
