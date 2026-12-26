@@ -87,6 +87,10 @@ class CampaignResult:
     skipped: list[tuple[str, str]] = field(default_factory=list)
     settings: dict[str, Any] = field(default_factory=dict)
     termination: str = "complete"
+    #: Targets with no route, whose authored run is therefore still there for the others.
+    kept: list[str] = field(default_factory=list)
+    #: ``(run laid again, the kept run it crossed)``.
+    relaid: list[tuple[str, str]] = field(default_factory=list)
 
     def as_dict(self, *, storey_datum_m: float = 0.0) -> dict:
         return {
@@ -96,6 +100,8 @@ class CampaignResult:
             "accepted": [p.as_dict(storey_datum_m=storey_datum_m) for p in self.accepted],
             "refused": [{"tag": tag, "reason": reason} for tag, reason in self.refused],
             "lifts": [{"lifted": a, "for": b} for a, b in self.lifts],
+            "kept": list(self.kept),
+            "relaid": [{"tag": a, "crossed": b} for a, b in self.relaid],
             "skipped": [{"tag": tag, "reason": reason} for tag, reason in self.skipped],
         }
 
@@ -290,8 +296,15 @@ def run_campaign(targets: Sequence[CampaignTarget],
                  propose: Callable[[CampaignTarget, list], Outcome],
                  *, inflate_m: float,
                  rip_up_budget: int = DEFAULT_RIP_UP_BUDGET,
-                 strategy: str = "declared") -> CampaignResult:
+                 strategy: str = "declared", kept: set[str] | None = None,
+                 crosses: Callable[[str, RouteProposal], bool] | None = None
+                 ) -> CampaignResult:
     """Lay every target in order against one growing occupancy, ripping up within budget.
+
+    The caller lifts every target's authored run out of the way. One with no route keeps that
+    run: its tag joins ``kept`` (the caller's own set, which ``propose`` reads so that run is an
+    obstacle again), and a proposal already laid that ``crosses`` it is laid again. At most as
+    many re-lays as targets; past that a crossed proposal is refused, and says so.
 
     ``propose`` is handed the target and the prisms every accepted proposal so far
     contributes; what it does with them is the trade's business. It returns an
@@ -316,9 +329,34 @@ def run_campaign(targets: Sequence[CampaignTarget],
     queue = list(targets)
     requeued: set[str] = set()
     budget = rip_up_budget
+    kept = set() if kept is None else kept
+    by_tag = {t.tag: t for t in targets}
 
     def occupancy() -> list:
         return [prism for tag in laid for prism in prisms[tag]]
+
+    def take_up(tag: str) -> None:
+        laid.remove(tag)
+        del prisms[tag], accepted[tag]
+
+    def keep(tag: str) -> None:
+        """``tag`` has no route: its authored run stays, and what crosses it moves."""
+        stays = [tag]
+        while stays and crosses is not None:
+            tag = stays.pop(0)
+            kept.add(tag)
+            result.kept.append(tag)
+            for other in [o for o in laid if crosses(tag, accepted[o])]:
+                take_up(other)
+                if len(result.relaid) < len(targets):
+                    result.relaid.append((other, tag))
+                    queue.append(by_tag[other])
+                    continue
+                result.refused.append((other, (
+                    f"its route crosses {tag}, which has no route of its own and stays as "
+                    f"authored; not laid again, because this campaign already laid "
+                    f"{len(result.relaid)} run(s) again and stops there")))
+                stays.append(other)
 
     while queue:
         target = queue.pop(0)
@@ -335,26 +373,25 @@ def run_campaign(targets: Sequence[CampaignTarget],
             # building, which is a finding and not a scheduling problem — or the budget is
             # spent. Both are refusals with a reason, which is the deliverable.
             result.refused.append((target.tag, outcome.reason or "no route, no reason given"))
+            keep(target.tag)
             continue
 
         lifted = liftable[-1]
         budget -= 1
-        laid.remove(lifted)
-        del prisms[lifted]
-        accepted.pop(lifted)
+        take_up(lifted)
         result.lifts.append((lifted, target.tag))
         # Retry the refused target now, against the world without the lifted run; the lifted
         # one goes to the back, because it has just been shown to be the one with slack.
         queue.insert(0, target)
-        lifted_target = next((t for t in targets if t.tag == lifted), None)
-        if lifted_target is not None and lifted not in requeued:
+        if lifted in by_tag and lifted not in requeued:
             requeued.add(lifted)
-            queue.append(lifted_target)
+            queue.append(by_tag[lifted])
         else:
             result.skipped.append((
                 lifted, f"lifted for {target.tag} and not re-routed: it has already been "
                         "lifted once in this campaign, and lifting the same run twice is a "
                         "loop rather than a search"))
+            keep(lifted)
 
     result.accepted = [accepted[tag] for tag in laid]
     if result.refused or result.skipped:

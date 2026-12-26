@@ -9,7 +9,7 @@ from types import SimpleNamespace
 import pytest
 from typer.testing import CliRunner
 
-from typehaus.cli import cmd_route, route_eval
+from typehaus.cli import cmd_route, cmd_route_house, route_eval
 from typehaus.cli.app import app
 from typehaus.findings import Finding, Result, Severity
 from typehaus.quantities import ft
@@ -254,6 +254,8 @@ def test_campaign_json_and_artifacts_include_network_evaluation(
     if scope == "partial":
         targets.append(CampaignTarget("BLOCKED", "supply", "pipe", "main", 0.0254))
     monkeypatch.setattr(campaign, "order_targets", lambda *_args, **_kwargs: targets)
+    monkeypatch.setattr(cmd_route_house, "_port_leads",
+                        lambda _model, tags, **_kwargs: {tag: [] for tag in tags})
 
     def propose(_model, tags, **kwargs):
         if tags == ["BLOCKED"]:

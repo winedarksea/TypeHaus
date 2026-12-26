@@ -8,7 +8,7 @@ Workflow and module map: docs/routing.md."""
 
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from typing import TYPE_CHECKING, Any
 
 from typehaus.model.nec import NEC, cite
@@ -44,6 +44,10 @@ class HardPrism:
 
         return (self.z0_m <= z <= self.z1_m
                 and self.footprint.covers(Point(point)))
+
+    def grown(self, plan_m: float, z_m: float) -> HardPrism:
+        return replace(self, footprint=self.footprint.buffer(plan_m), z0_m=self.z0_m - z_m,
+                       z1_m=self.z1_m + z_m)
 
 
 @dataclass(frozen=True)

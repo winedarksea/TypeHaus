@@ -85,8 +85,8 @@ def _propose(model: ResolvedModel, targets: list[str], *, mode: str,
              ) -> tuple[list[tuple[RouteProposal, str]], list[str], list[str], list]:
     """Return (proposal/storey pairs, problems, notices, structured refusals).
 
-    ``extra_prisms`` are already-inflated campaign occupancy, appended without further
-    inflation; ``racks`` the laid proposals whose level legs offer rack lanes
+    ``extra_prisms`` are campaign occupancy grown by its clearance, to which this run's own
+    radius is added; ``racks`` the laid proposals whose level legs offer rack lanes
     (``routing/rack.py``); ``lifted`` authored runs a campaign re-lays, never obstacles;
     ``root_lines`` a re-laid feeder's new line by tag, which a supply tees onto instead;
     ``laid`` (``holes.laid_lines``) the campaign's runs whose holes a crossing keeps clear of.
@@ -170,10 +170,10 @@ def _propose(model: ResolvedModel, targets: list[str], *, mode: str,
                             spacing_m=space.cost.rack_spacing_in * 0.0254))
                         space._corridor_index = None
                     if extra_prisms:
-                        # Appended after the build so the space's own inflation is not
-                        # applied twice: a campaign's prisms are already grown by the
-                        # clearance the campaign chose.
-                        space.hard.extend(extra_prisms)
+                        # Grown by the clearance the campaign chose; what is left is this
+                        # run's own reach, because the search tests a centreline.
+                        space.hard.extend(p.grown(space.radius_m, space.z_r)
+                                          for p in extra_prisms)
                         space._hard_index = None
                     if ends.falls:
                         from typehaus.routing.gravity_band import prepare_falling

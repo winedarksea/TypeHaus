@@ -229,8 +229,11 @@ outranks a refusal. `orders_tried` rows carry `grade` (`class`, `refused`, `fail
 use the same selection.
 
 Campaigns normally lay drains deepest first, then vents, ducts largest first, supply, and
-conduit. Accepted proposals occupy space for later searches. Rip-up only lifts proposals
-accepted by that campaign; authored geometry remains an obstacle.
+conduit. Accepted proposals occupy space for later searches. The runs a campaign replaces are out
+of the way while it works; every other authored run is an obstacle, and rip-up lifts only what the
+campaign laid. A target with no route keeps its authored run, and what was laid across that run is
+laid again clear of it, at most once per target in the campaign; past that it is refused and says
+so. The report lists both (`kept`, `relaid`).
 
 A conduit proposal keeps its raceway's pull boxes (`ConduitRun.pull_points`). Authored boxes
 the new path still passes within 6" are kept (a vertex is inserted beside a straight stretch);
