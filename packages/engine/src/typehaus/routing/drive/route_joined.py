@@ -20,7 +20,8 @@ if TYPE_CHECKING:  # pragma: no cover - typing only
 
 
 def open_joints(model: ResolvedModel, space: Any, ends: Endpoints, target: str) -> None:
-    """Cut the joint out of each joined run's solid at the terminal standing in it."""
+    """Cut the joint out of each joined run's solid: at a terminal standing in it, and where a
+    branch ends on this run between them."""
     from typehaus.resolve.mep_envelopes import (
         insulation_thickness_m,
         run_polylines,
@@ -33,16 +34,19 @@ def open_joints(model: ResolvedModel, space: Any, ends: Endpoints, target: str) 
                 if p.kind == "run" and p.blocks(end[:2], end[2])}
     systems = run_systems(model)
     mine = systems.get(target)
-    if not standing or mine is None:
+    branches = {tag: at for tag, at in ends.joins if at is not None and tag not in ends.touch}
+    if not (standing or branches) or mine is None:
         return
     sections = run_sections(model)
     for _kind, tag, path, z in run_polylines(model):
-        if tag not in standing or tag not in systems or not systems_join(mine, systems[tag]):
+        stations = [*((ends.origin, ends.root) if tag in standing else ()),
+                    *((branches[tag],) if tag in branches else ())]
+        if not stations or tag not in systems or not systems_join(mine, systems[tag]):
             continue
         half_w, half_d, wrap = sections[tag]
         reach = (max(half_w, half_d) + (insulation_thickness_m(wrap) or 0.0)
                  + ends.radius_m + space.clearance_m + GRID_M)
-        for end in (ends.origin, ends.root):
+        for end in stations:
             off = _joint_offset(end, path, z)
             if off is not None:
                 space.hard = [part for p in space.hard for part in (

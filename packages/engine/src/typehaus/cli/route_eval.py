@@ -257,8 +257,13 @@ def _follow(e: Any, replaced: set[str], proposals: list[RouteProposal]) -> Any:
         host = _host_proposal(e, ref, proposals) or (
             f"{ref}-PROPOSED" if f"{ref}-PROPOSED" in proposed else None)
         return None if host is None else e.model_copy(update={"pipe_ref": host})
-    named = {k: f"{getattr(e, k)}-PROPOSED" for k in _RUN_REFS
-             if getattr(e, k, None) in replaced and f"{getattr(e, k)}-PROPOSED" in proposed}
+    named = {}
+    for k in _RUN_REFS:  # one alternative of several is tagged -PROPOSED-A
+        if (run := getattr(e, k, None)) in replaced:
+            tag = next((t for t in sorted(proposed) if t == f"{run}-PROPOSED"
+                        or t.startswith(f"{run}-PROPOSED-")), None)
+            if tag is not None:
+                named[k] = tag
     return e.model_copy(update=named) if named else e
 
 

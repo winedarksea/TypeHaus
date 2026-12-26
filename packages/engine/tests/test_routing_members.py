@@ -166,6 +166,10 @@ def test_a_lane_over_a_strongback_or_a_riser_through_it() -> None:
     assert _cuts(1.1875, floors=[floor]).cuts(_p(60, 54, 9), _p(140, 54, 9), "x") == {}
     assert _cuts(0.83, floors=[floor]).cuts(_p(101.5, 54, -4), _p(101.5, 54, 12), "z") is None
     assert _cuts(0.83, floors=[floor]).cuts(_p(102, 54, -4), _p(102, 54, 12), "z") == {}
+    # A 3 1/4 x 10 stack 4" off it: its long side reaches the bar, its short side does not.
+    at = (104 * M_PER_IN, 54 * M_PER_IN, -1.0, 1.0)
+    long, short = 5 * M_PER_IN, 1.625 * M_PER_IN
+    assert floor.bars.riser_on(*at, (long, short)) and not floor.bars.riser_on(*at, (short, long))
 
 
 def test_a_falling_run_passes_over_an_illegal_strongback_in_its_band() -> None:

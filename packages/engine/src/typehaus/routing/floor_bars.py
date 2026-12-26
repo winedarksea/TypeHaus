@@ -92,12 +92,15 @@ class FloorBars:
                 return None
         return out
 
-    def riser_on(self, x: float, y: float, low: float, high: float, r: float) -> bool:
-        """A vertical through a non-flat bar is its removal; through a flat one, a bore."""
+    def riser_on(self, x: float, y: float, low: float, high: float,
+                 r: float | tuple[float, float]) -> bool:
+        """A vertical through a non-flat bar is its removal; through a flat one, a bore.
+        ``r`` is its half-width, or both, along x and y."""
+        rx, ry = r if isinstance(r, tuple) else (r, r)
         for bar in self.bars:
-            across, along = (y, x) if bar.axis == "x" else (x, y)
+            across, along, r, end = ((y, x, ry, rx) if bar.axis == "x" else (x, y, rx, ry))
             if (abs(across - bar.station) < bar.half + r - _TOL_M
-                    and bar.lo - r < along < bar.hi + r
+                    and bar.lo - end < along < bar.hi + end
                     and high > bar.z0 + _TOL_M and low < bar.z1 - _TOL_M
                     and (not bar.flat or bore_ok(bar.profile, 2.0 * r) is False)):
                 return True

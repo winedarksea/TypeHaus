@@ -176,6 +176,14 @@ One run re-routed alone is compared with the line it has. A campaign's runs are 
   it: the joint alone is cut out of that run's solid (`route_joined.py`). A run merely touched stays shut.
 - A duct keeps the way it meets each register and passes where branches and side grilles join it
   (`route_duct_ties.py`); `--via` steers it instead, and the notice names what no longer meets.
+- A pipe passes where branches end on it too (`route_pipe_ties.py`). A point it cannot pass is dropped
+  and the proposal's AFTER PASTING line names each branch no longer on it. A long trunk with many
+  branches is searched without them, which a notice says.
+- A fixture's drain with a vent on it drops below that vent, not before, where the drop is more than
+  the pipe's own diameter (`mep.trap_arm_length`'s limit).
+- What the run states goes with it, read off the model's fields (`route_metadata.py`). What it says of
+  places on its line (dampers, drain taps, adjustable elbows, walls) is found again on the new line, or
+  the AFTER PASTING line names it.
 - A duct stays out of a finished room's open air, as `mep.run_in_finished_volume` reads it: walls,
   floors, soffits, mechanical and `exposed_services` rooms are open (`route_open_air.py`). With no lane in
   cover it is refused for that. A sloped-ceiling room is not judged.

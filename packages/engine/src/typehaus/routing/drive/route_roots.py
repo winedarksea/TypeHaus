@@ -364,8 +364,8 @@ def search_for(model: ResolvedModel, graph: Any, ends: Any, slope: float | None)
 
     if not ends.falls:
         if ends.kind == "pipe" and rises(str(ends.system)):
-            return passing(partial(shortest_route, rising=True), ends.via), None
-        return passing(shortest_route, ends.via), None
+            return passing(partial(shortest_route, rising=True), ends.via or ends.pins), None
+        return passing(shortest_route, ends.via or ends.pins), None
 
     report, progress = GravityRefusal(), Progress()
     # The band this run can possibly occupy: its tie at the bottom, its start ceiling at the
@@ -408,7 +408,7 @@ def search_for(model: ResolvedModel, graph: Any, ends: Any, slope: float | None)
         if ends.max_labels:
             problem = replace(problem, max_labels=ends.max_labels)
         found = graded_route(
-            lambda p: sloped(a_graph, a_space, start, goals, p, ways=ends.via,
+            lambda p: sloped(a_graph, a_space, start, goals, p, ways=ends.via or ends.pins,
                              progress=progress, constraints=constraints, refusal=report,
                              obstacles=obstacles),
             problem, ladder, a_space.cost)
