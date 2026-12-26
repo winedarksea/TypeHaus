@@ -178,7 +178,6 @@ NOT_A_CALCULATION = frozenset({
     # ``floor_blocking.bearing_bays``: a check's rule restated, no arithmetic of its own.
     "bearing_bays",
     "terminal_block",  # a search for a clear point along a wall: geometry, no calculation
-    "avoid", "waypoints", "drive/route_ways",  # boxes to miss and points to pass, as nodes
     "terminal_band",  # a vent's z band read off storey datums: a selection, no arithmetic
     "trades/__init__", "trades/pipe", "trades/conduit",
     # ``drive``'s readings: records, tag lookups and node sets, no arithmetic to work by hand.

@@ -242,11 +242,17 @@ def run_house_campaign(model: Any, *, directory: Path, trades: list[str] | None,
     """
     from typehaus.cli.route_eval import as_dict, evaluate_network, render_reports
     from typehaus.cli.route_report import emit_report, proposal_rows
+    from typehaus.cli.route_start import nothing_to_lay_again
     from typehaus.routing.corridors import skew_wall_notice
     from typehaus.routing.drive.replaced import storey_for
 
+    undrawn = nothing_to_lay_again(model, trades) if only is None else []
+
     def announce(targets: list, _unassigned: list[str]) -> None:
-        if not targets and not as_json:
+        if undrawn and not as_json:
+            for line in undrawn:
+                console.print(line, style="yellow", markup=False)
+        elif not targets and not as_json:
             console.print("[yellow]no target in scope — check --storey and --trades[/yellow]")
         if not as_json and targets:
             console.print(f"[bold]{len(targets)} target(s)[/bold] in campaign order")
@@ -291,8 +297,8 @@ def run_house_campaign(model: Any, *, directory: Path, trades: list[str] | None,
             model, [(proposal, storey_for(model, proposal)) for proposal in result.accepted])
         report["evaluations"] = [as_dict(item) for item in evaluations]
         diagnostics = run.diagnostics
-        report["problems"] = [line for problems, _, _ in diagnostics.values()
-                              for line in problems]
+        report["problems"] = undrawn + [line for problems, _, _ in diagnostics.values()
+                                        for line in problems]
         report["notices"] = unpriced + [line for _, notices, _ in diagnostics.values()
                              for line in notices]
         report["refusals"] = [item.payload() for _, _, refusals in diagnostics.values()
@@ -304,7 +310,7 @@ def run_house_campaign(model: Any, *, directory: Path, trades: list[str] | None,
                        if item.settings["order_strategy"] in run.grades else None)}
             for item in ranked]
         emit_report(report, as_json=as_json, summary=summary, out_dir=out_dir)
-    return 1 if result.refused else 0
+    return 1 if result.refused or undrawn else 0
 
 
 #: How a proposal's tag is built from its target's (→ ``cli/route_eval``, which splits it

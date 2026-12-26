@@ -37,8 +37,8 @@ class Endpoints:
     #: Existing runs this proposal may occupy — the one it replaces, the one it ties into.
     touch: frozenset[str] = frozenset()
     #: Whole plan polylines the tie may land ANYWHERE along, rather than at one nominated
-    #: vertex. Empty for a falling run: a drain's root is the invert it has to arrive at,
-    #: and that is one elevation at one point. A vent has no such constraint — two branch
+    #: vertex. A falling run's carry the line's invert at every point (``drain_line``); empty,
+    #: its root is one elevation at one point. A vent has no such constraint — two branch
     #: vents joining a common vent is ordinary IRC P3104 work — and with a single root
     #: vertex the router structurally could not propose the merge even where the two lines
     #: pass within an inch of each other.
@@ -68,6 +68,8 @@ class Endpoints:
     #: ``--fixture``: the trap's weir where it is not the port — a floor outlet's trap hangs
     #: under the floor (``resolve/mep_trap_arm.under_floor_weir_m``). None: the origin.
     weir_m: float | None = None
+    #: A drain search's label budget; 0 is ``GravityProblem``'s own.
+    max_labels: int = 0
     #: ``--fixture``: bathroom-group drains the arm may end on as a 908.2 wet vent.
     wet_candidates: tuple[str, ...] = ()
     #: ``--via``: points the route passes, in order from ``origin``, elevations absolute.
@@ -79,3 +81,8 @@ class Endpoints:
     def weir(self) -> float:
         """Where a falling run's profile starts: the trap weir, else the origin."""
         return self.origin[2] if self.weir_m is None else self.weir_m
+
+    @property
+    def lowest_tie(self) -> float:
+        """The lowest a falling run may arrive: its root, or anywhere along ``root_paths``."""
+        return min([self.root[2], *(p[2] for path in self.root_paths for p in path)])

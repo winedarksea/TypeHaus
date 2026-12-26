@@ -11,7 +11,12 @@ from typing import TYPE_CHECKING, Any
 
 from typehaus.cli.route_support import _endpoints
 from typehaus.routing.diagnostics import Refusal
-from typehaus.routing.drive.lattice_nodes import line_nodes, nearest_node, root_nodes
+from typehaus.routing.drive.lattice_nodes import (
+    TIE_TOLERANCE_M,
+    line_nodes,
+    nearest_node,
+    root_nodes,
+)
 from typehaus.routing.drive.model_reads import storey_datum
 from typehaus.routing.drive.route_duct_search import search_for as _search_for
 from typehaus.routing.drive.route_duct_search import z_radius_m
@@ -98,7 +103,8 @@ def _propose(model: ResolvedModel, targets: list[str], *, mode: str,
              cost: RouteCost, alternatives: int = 1, timing: list[str] | None = None,
              counterfactual: bool = False, extra_prisms: list | None = None,
              hold: int = 0, racks: list | None = None, lifted: frozenset[str] = frozenset(),
-             root_lines: dict | None = None, laid: list | None = None
+             root_lines: dict | None = None, laid: list | None = None,
+             given: dict[str, Any] | None = None
              ) -> tuple[list[tuple[RouteProposal, str]], list[str], list[str], list]:
     """Return (proposal/storey pairs, problems, notices, structured refusals).
 
@@ -107,8 +113,21 @@ def _propose(model: ResolvedModel, targets: list[str], *, mode: str,
     (``routing/rack.py``); ``lifted`` authored runs a campaign re-lays, never obstacles;
     ``root_lines`` a re-laid feeder's new line by tag, which a supply tees onto instead;
     ``laid`` (``holes.laid_lines``) the campaign's runs whose holes a crossing keeps clear of.
+    ``given`` holds a target's ``Endpoints`` where the caller derived them; None lets a fixture
+    tie in anywhere along its drain where that is cheaper (``route_tie_choice``).
     ``via`` are points every target's route passes, their elevations storey-relative.
     Every target refusal is reported; it never becomes an approximate route."""
+    if given is None and mode in ("fixture", "unconnected"):
+        from typehaus.cli.route_tie_choice import cheaper_tie
+
+        def tied(target: str, at: dict[str, Any]):
+            return _propose(
+                model, [target], mode=mode, slope=slope, margin_ft=margin_ft, band=band,
+                avoid=avoid, via=via, explain=explain, cost=cost, alternatives=alternatives,
+                timing=timing, counterfactual=counterfactual, extra_prisms=extra_prisms,
+                racks=racks, lifted=lifted, laid=laid, given=at)
+
+        return cheaper_tie(tied, model, targets)
     from typehaus.routing import avoid as avoid_boxes
     from typehaus.routing.alternatives import alternative_routes
     from typehaus.routing.drive import route_ways
@@ -123,7 +142,7 @@ def _propose(model: ResolvedModel, targets: list[str], *, mode: str,
 
     for target in targets:
         why = MissLog()
-        ends = _endpoints(model, target, mode, why)
+        ends = (given or {}).get(target) or _endpoints(model, target, mode, why)
         if ends is not None and root_lines:
             ends = reroot_supply(model, ends, target, root_lines)
         if ends is not None and hold:
@@ -211,7 +230,7 @@ def _propose(model: ResolvedModel, targets: list[str], *, mode: str,
                     if ends.falls:
                         from typehaus.routing.gravity_band import prepare_falling
 
-                        prepare_falling(space, (min(ends.root[2], ends.origin[2]),
+                        prepare_falling(space, (min(ends.lowest_tie, ends.origin[2]),
                                              max(ends.root[2], ends.origin[2])), model)
             except RoutingSpaceTooLarge as exc:
                 problems.append(f"{target}: {exc}")
@@ -253,8 +272,8 @@ def _propose(model: ResolvedModel, targets: list[str], *, mode: str,
                 # The z gate applies exactly where the search is 3-D and the goal line has
                 # an elevation of its own — the supply case. A vent's line carries plain
                 # 2-tuples and `line_nodes` leaves it plan-only, as it always was.
-                goals |= line_nodes(graph, path,
-                                    z_tolerance=None if ends.falls else 0.05)
+                goals |= (line_nodes(graph, path, TIE_TOLERANCE_M) if ends.falls else
+                          line_nodes(graph, path, z_tolerance=0.05))
             if not goals:
                 goals = root_nodes(graph, ends.root, with_z=not ends.falls,
                                    exact=ends.tie_is_the_goal)

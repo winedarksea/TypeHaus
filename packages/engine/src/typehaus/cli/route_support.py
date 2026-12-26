@@ -100,11 +100,6 @@ def _target_endpoints(model: ResolvedModel, target: str, mode: str,
     reading of "where does this discharge", and is the same derivation ``drain_tie_ins``
     uses to link the load.
     """
-    # Imported from the module that OWNS the derivation rather than re-derived: the same
-    # point `mep.trap_arm_length` and `mep.fixture_drain_reach` measure from, so a router
-    # aimed at a different point from the checks that judge it is impossible by construction.
-    from typehaus.resolve.mep import _expected_drain_point  # type: ignore[attr-defined]
-
     if mode == "run":
         runs = {r.tag: r for r in model.pipe_runs}
         if target in runs:
@@ -117,48 +112,71 @@ def _target_endpoints(model: ResolvedModel, target: str, mode: str,
             return _conduit_endpoints(model, raceway, problems)
 
     if mode in ("fixture", "unconnected"):
-        point = _expected_drain_point(model, target)
-        if point is None:
-            miss(problems, target, "no resolvable drain point — the same wording "
-                 "mep.trap_arm_length uses, and the same cause")
-            return None
-        storey = storey_of(model, target)
-        from typehaus.model.enums import Service
-        from typehaus.resolve.mep_sleeves import expected_port_point
-
-        port = expected_port_point(model, target, Service.DRAIN)
-        datum_m = storey_datum(model, storey)
-        floor_m = datum_m + (port[2] if port is not None else 0.0)
-        near = _nearest_main(model, point, floor_m, problems, target, exclude=target)
-        if near is None:
-            return None
-        root, parent = near
-        diameter_m = branch_diameter_m(model, (target,), problems, target)
-        if diameter_m is None:
-            return None
-        # The runs that already serve this fixture are what the proposal REPLACES, so they
-        # are not obstacles to it — and one of them is usually the run the tie point sits
-        # on, which is why leaving them hard reports "no lattice node at the root" for a
-        # root that is perfectly reachable.
-        # Drains only: the hot and cold runs to the same basin are not replaced, and
-        # touching them let the branch through its own supply lines.
-        replaced = {run.tag for run in model.pipe_runs
-                    if target in run.serves and run.system == "drain"}
-        from typehaus.resolve.mep_trap_arm import under_floor_weir_m
-        from typehaus.routing.drive.route_fixture_wet import wet_candidates
-
-        wet = wet_candidates(model, target, point, floor_m)
-        return Endpoints(
-            origin=(point[0], point[1], floor_m), root=root, kind="pipe",
-            radius_m=pipe_trade.radius_m(diameter_m),
-            cavity_radius_m=pipe_trade.cavity_radius_m(diameter_m, "drain"),
-            diameter_m=diameter_m, serves=(target,),
-            storey=storey, system="drain", falls=True,
-            touch=frozenset({parent, *replaced, *wet}), fixture=target,
-            weir_m=under_floor_weir_m(model, target, datum_m, port), wet_candidates=wet)
+        return _fixture_ends(model, target, problems)
 
     miss(problems, target, "not a run in this model")
     return None
+
+
+def fixture_line_ends(model: ResolvedModel, target: str) -> list[Endpoints]:
+    """``--fixture``'s terminals tied anywhere along the nearest drain on its floor, one per
+    height tried up a plumb leg; empty where no drain passes there."""
+    from typehaus.routing.drive.drain_line import along_lines
+
+    ends = _fixture_ends(model, target, [], tied=False)
+    lines = [] if ends is None else along_lines(model, ends)
+    return lines[0] if lines else []
+
+
+def _fixture_ends(model: ResolvedModel, target: str, problems: list[str], *,
+                  tied: bool = True) -> Endpoints | None:
+    """A drained fixture's own end, size and trap, rooted on the nearest drain vertex; with
+    ``tied`` off on nothing yet (``drain_line.along_lines`` roots it)."""
+    # Imported from the module that OWNS the derivation rather than re-derived: the same
+    # point `mep.trap_arm_length` and `mep.fixture_drain_reach` measure from, so a router
+    # aimed at a different point from the checks that judge it is impossible by construction.
+    from typehaus.model.enums import Service
+    from typehaus.resolve.mep import _expected_drain_point  # type: ignore[attr-defined]
+    from typehaus.resolve.mep_sleeves import expected_port_point
+    from typehaus.resolve.mep_trap_arm import under_floor_weir_m
+    from typehaus.routing.drive.route_fixture_wet import wet_candidates
+
+    point = _expected_drain_point(model, target)
+    if point is None:
+        miss(problems, target, "no resolvable drain point — the same wording "
+             "mep.trap_arm_length uses, and the same cause")
+        return None
+    storey = storey_of(model, target)
+    port = expected_port_point(model, target, Service.DRAIN)
+    datum_m = storey_datum(model, storey)
+    floor_m = datum_m + (port[2] if port is not None else 0.0)
+    root, parents = (point[0], point[1], floor_m), frozenset()
+    if tied:
+        near = _nearest_main(model, point, floor_m, problems, target, exclude=target,
+                             datum_m=datum_m)
+        if near is None:
+            return None
+        root, parents = near[0], frozenset({near[1]})
+    diameter_m = branch_diameter_m(model, (target,), problems, target)
+    if diameter_m is None:
+        return None
+    # The runs that already serve this fixture are what the proposal REPLACES, so they
+    # are not obstacles to it — and one of them is usually the run the tie point sits
+    # on, which is why leaving them hard reports "no lattice node at the root" for a
+    # root that is perfectly reachable.
+    # Drains only: the hot and cold runs to the same basin are not replaced, and
+    # touching them let the branch through its own supply lines.
+    replaced = {run.tag for run in model.pipe_runs
+                if target in run.serves and run.system == "drain"}
+    wet = wet_candidates(model, target, point, floor_m)
+    return Endpoints(
+        origin=(point[0], point[1], floor_m), root=root, kind="pipe",
+        radius_m=pipe_trade.radius_m(diameter_m),
+        cavity_radius_m=pipe_trade.cavity_radius_m(diameter_m, "drain"),
+        diameter_m=diameter_m, serves=(target,),
+        storey=storey, system="drain", falls=True,
+        touch=parents | {*replaced, *wet}, fixture=target,
+        weir_m=under_floor_weir_m(model, target, datum_m, port), wet_candidates=wet)
 
 
 #: The pressurised piping systems, which tee onto a trunk rather than discharging to one.

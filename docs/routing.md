@@ -66,11 +66,12 @@ routing exit codes.
 | Selector / option | Question |
 | --- | --- |
 | `--run TAG` | Same authored terminals, a better route; a duct uses the fitted search (take-off C2F·tan(θ/2), a 12" flex `PortKit` lead). Repeatable: one load of the house, each run searched on its own |
-| `--fixture TAG` | A drain branch from the fixture to its nearest main |
+| `--fixture TAG` | A drain branch, with its vent, from the fixture to its nearest main: at a vertex, or part way along where that is cheaper |
 | `--tree MAIN` | All fixtures served by this drain main, coordinated together |
 | `--tree MAIN --lift TAG...` | Tree rip-up: the named authored runs are lifted and re-laid after the tree, each laid or refused with a reason |
 | `--group ROOM` | A bathroom group in UPC 908.2 order: dry arm and its vent, 3" wet vent, water closet last |
 | `--tree COLD-MAIN [--topology trunk\|tree]` | A cold supply main as a z-gated trunk plus farthest-first branches; `trunk` tees only onto the trunk or the branch's own group, `tree` (default) onto any branch laid before it. Cold only; hot is refused |
+| `--grow TAG` / `--grow all` | From the few runs you drew, a branch to every fixture, register and water point nothing reaches ([below](#start-a-new-house)) |
 | `--unconnected` | Branches for fixtures reported by `mep.fixture_drain_reach` |
 | `--house --trades drain --storey basement` | Coordinate a scoped campaign with shared occupancy |
 | `--manifold EQ-TAG` | Every supply branch leaving that manifold's outlet ports, as one campaign |
@@ -92,6 +93,53 @@ and fixture sweeps. Space views and sweeps keep their separate diagnostic output
 
 An option the chosen mode would not read is refused with the modes that do (exit 2, before the
 house loads): `cli/route_options.READ_BY`. A new option needs its row there.
+
+## Start a new house
+
+Every other mode re-lays or joins runs that exist. A house with none starts from a sketch: you draw
+the few lines that decide the layout, `--grow` proposes a branch from everything they feed.
+
+Draw these as ordinary runs, two or three points each, with a height at each point. They can be crude;
+`--run` improves one later.
+
+| Draw | How |
+| --- | --- |
+| Building drain | `PipeRun`, `DRAIN`: from under the stack to where it leaves the house. A site fact |
+| Soil stack | `PipeRun`, `DRAIN`: one plan point, two heights |
+| One collector per wet wall or bath | `PipeRun`, `DRAIN`: two points in the floor below the fixtures, falling to the stack |
+| Vent stack | `VentRun` in the same wall |
+| Supply and return trunks | `DuctRun` from the machine's collar to the far end |
+| Cold and hot trunks and risers | `PipeRun`, `WATER_COLD` / `WATER_HOT`, and the water service |
+
+Collector placement decides more than anything else: a floor whose fixtures have no drain within 2 ft
+below to 6 in above it lays none of them. Any mode that finds nothing to route says what to draw.
+
+```sh
+.venv/bin/haus route houses/<name> --grow all --evaluate --out out/route/grow
+.venv/bin/haus route houses/<name> --grow PR-U-COLLECTOR --storey upper
+```
+
+What comes back, for you to paste, move or leave:
+
+- One branch per fixture drain with its vent, per register, and per cold and hot point, laid drains
+  first and each clear of the ones before it. `--rip-up` bounds how many may be lifted and re-laid.
+- Branches end on the runs you drew and never on each other (a vent may join a vent). What you drew is
+  never moved, however rough, and what is served is read off where pipe stands, not off `serves`.
+- The edits your own elements need: each register's `duct_ref`, and `serves` on each water trunk (a
+  drain's load is read from where its branches tie in, so a drain needs none).
+- By name, everything not laid: refused with the reason, or what is missing. A water point needs a
+  `ServicePort` on the fixture's type; a register needs `design_cfm`; a washer's standpipe and a
+  dishwasher's hose have no drain point; two separate supply ducts need `duct_ref` to choose between.
+- `--evaluate` grades the whole grown network with your runs as they stand. Stops, wrap, cleanouts on
+  your own lines and the machines' connections stay yours, and show as findings.
+
+A grown duct never crosses the open air of a finished room. So for a register in an upper wall, draw
+its stack too: a `DuctRun` at one plan point in the cavity, two heights, the lower one level with the
+trunk, named in the register's `duct_ref`. `--grow` then joins the stack to the trunk. A register in a
+wall takes a duct the size of its own neck, whose air nothing has checked; elsewhere the duct is
+sized from its `design_cfm`.
+
+A drain arm that lays without a vent is still offered, and says so: draw that vent.
 
 ## Steering a route by hand
 
@@ -451,6 +499,8 @@ grading and the modes that still read a house's preferences for their ends.
 | Search and gravity | `routing/search`, `routing/gravity*` (incl. `gravity_grid`), `routing/tree` | `test_routing_oracle`, `test_gravity_search`, `test_routing_vent`, `test_routing_hole_spacing` |
 | Minor systems | `routing/drive/route_roots` (sump and condensate ends), `routing/campaign` (trades) | `test_routing_minor_systems` |
 | Plumber's rules | `routing/members`, `member_lines`, `holes`, `bearing_bays`, `rails`, `fitting_room`, `compaction`, `tidy`, `trap_vent`, `rack` | `test_routing_members`, `test_routing_hole_spacing`, `test_routing_compaction`, `test_routing_tidy`, `test_routing_trap_vent`, `test_routing_supply` |
+| A new house | `cli/cmd_route_grow`, `cli/route_grow_lay` (the searches), `routing/grow` (what is not reached, and from which runs), `cli/route_start` (what to draw first) | `test_routing_grow`, `test_route_start` |
+| Tie along a drain | `routing/drive/drain_line`, `cli/route_tie_choice` | `test_routing_tie_along` |
 | Fixture vent, cleanouts | `routing/drive/route_fixture_vent`, `routing/drive/route_cleanouts`, `resolve/cleanout_rules` | `test_drain_cleanouts` |
 | Scorecard | `cli/route_scorecard`, `route_scorecard_targets` (reads the house's `route_scorecard.toml`), `route_scorecard_modes` (how each mode is proposed) | `test_route_scorecard` (`-m autorouter`) |
 | Campaign policy | `routing/campaign` | `test_routing_campaign`, `test_routing_campaign_cli` |

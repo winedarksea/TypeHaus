@@ -140,7 +140,8 @@ def drain_cleanouts(ctx: CheckContext):
             for item in getattr(ctx.model, "canvas_objects", ()):
                 if (item.storey != cleanout.storey
                     or item.domain not in {"plumbing", "appliance", "furniture"}
-                    or not item.footprint or item.body_z1_m < cleanout.cap_z_m):
+                    or not item.footprint or item.body_z1_m is None
+                    or item.body_z1_m < cleanout.cap_z_m):
                     continue
                 if Polygon(item.footprint).covers(Point(cleanout.cap_position)):
                     findings.append(failed("mep.drain_cleanouts",

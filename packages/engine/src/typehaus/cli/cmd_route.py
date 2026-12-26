@@ -14,6 +14,7 @@ import typer
 from typehaus.cli._shared import app, console
 from typehaus.cli.route_options import RouteOptions, refuse_unread
 from typehaus.cli.route_propose import _LETTERS, _propose, _with_cleanouts  # noqa: F401
+from typehaus.cli.route_start import start_lines
 from typehaus.cli.route_support import _avoids, _load, _points
 from typehaus.model.spatial import Fixture
 from typehaus.routing.avoid import boxes
@@ -85,14 +86,20 @@ def route(
     whole_house: bool = typer.Option(
         False, "--house", help="Lay every run in scope as one coordinated campaign: a "
                                "stated trade order, one shared occupancy, bounded rip-up."),
+    grow: list[str] = typer.Option(
+        [], "--grow", help='Start a new house: from this drain, trunk or duct you drew (or '
+                           '"all"), a branch to every fixture, register and water point '
+                           "nothing reaches yet. Repeatable."),
     storey: str | None = typer.Option(
-        None, "--storey", help="With --house: lay only the runs FILED on this storey. "
+        None, "--storey", help="With --house: lay only the runs FILED on this storey; with "
+                               "--grow, only branches to what stands on it. "
                                "Distinct from --level, which restricts the search's z "
                                "band: a basement drain is filed on the basement and hangs "
                                "below its datum, so scoping and banding are two questions."),
     trades: list[str] = typer.Option(
         [], "--trades", help="With --house: limit the campaign to these trades "
-                             "(drain, vent, duct, supply, conduit)."),
+                             "(drain, vent, duct, supply, conduit). With --grow: drain (each "
+                             "with its vent), duct, supply."),
     locked: list[str] = typer.Option(
         [], "--locked", help="With --house: these runs stay exactly where they are and "
                              "are obstacles, never targets."),
@@ -100,7 +107,7 @@ def route(
         1, "--orders", help="With --house: try up to this many conflict ORDERS (max 3) and "
                             "rank the results — fewest refusals first, then cost."),
     rip_up_budget: int = typer.Option(
-        4, "--rip-up", help="With --house: how many accepted proposals the campaign may "
+        4, "--rip-up", help="With --house or --grow: how many accepted proposals the campaign may "
                             "lift to make room for a refused one."),
     out_dir: Path | None = typer.Option(
         None, "--out", help="Write report.json and proposed.py here. With --space: "
@@ -169,14 +176,14 @@ def route(
                                  "it cannot be used with --space or --sweep")
     ways, avoids = _points(via), _avoids(avoid)
     selectors = [bool(run), bool(fixture), bool(tree), unconnected, whole_house,
-                 bool(space_of), scorecard, bool(manifold), bool(group)]
+                 bool(space_of), scorecard, bool(manifold), bool(group), bool(grow)]
     if sum(selectors) != 1:
         console.print("[red]choose exactly one of --run, --fixture, --tree, --unconnected, "
-                      "--house, --manifold, --group, --space, --scorecard[/red]")
+                      "--house, --manifold, --group, --grow, --space, --scorecard[/red]")
         raise typer.Exit(2)
     mode = ("sweep" if fixture and sweep > 0 else next(name for name, on in zip(
         ("run", "fixture", "tree", "unconnected", "house", "space", "scorecard", "manifold",
-         "group"), selectors, strict=True) if on))
+         "group", "grow"), selectors, strict=True) if on))
     refuse_unread(mode, {
         "--via": via, "--counterfactual": counterfactual, "--level": level,
         "--alternatives": alternatives != 1, "--avoid": avoid, "--margin": margin_ft != 8.0,
@@ -255,6 +262,12 @@ def route(
 
         raise typer.Exit(route_group(model, group, options()))
 
+    if grow:
+        from typehaus.cli.cmd_route_grow import route_grow
+
+        raise typer.Exit(route_grow(model, grow, options(), trades=trades, storey=storey,
+                                    rip_up_budget=rip_up_budget))
+
     if whole_house or manifold:
         from typehaus.cli.cmd_route_house import manifold_branches, run_house_campaign
 
@@ -262,6 +275,8 @@ def route(
         if only is not None and not only:
             console.print(f"[red]--manifold {manifold}: no supply run starts on an outlet "
                           "port of it (resolve/mep_tie_ins)[/red]")
+            for line in start_lines(model, mode):
+                console.print(line, style="yellow", markup=False)
             raise typer.Exit(2)
         unknown = sorted(set(trades) - set(_CAMPAIGN_TRADES))
         if unknown:
@@ -328,6 +343,8 @@ def route(
             counterfactual=counterfactual, hold=hold_upstream)
 
     notices.extend(route_notices)
+    if not proposals and not any(getattr(r, "total_nodes", 0) for r in refusals):
+        problems = [*problems, *start_lines(model, mode, fixture or "")]
     evaluations = []
     if proposals and (evaluate or as_json):
         from typehaus.cli.route_eval import evaluate_proposals
@@ -345,5 +362,5 @@ def route(
         model, directory, proposals, evaluations=evaluations, problems=problems,
         notices=notices, refusals=refusals, clock=clock, cost=cost, explain=explain,
         as_json=as_json, summary=summary, out_dir=out_dir)
-    if not proposals and (tree or targets) and (problems or refusals):
+    if not proposals and (problems or refusals):
         raise typer.Exit(1)
