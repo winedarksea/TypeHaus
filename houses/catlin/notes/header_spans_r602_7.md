@@ -281,7 +281,7 @@ C_F 1.3 / 1.2 / 1.1 for a 2x6 / 2x8 / 2x10; C_fu 1.15 for a 2x6 or 2x8 laid flat
 live, 1.15 snow. No repetitive-member factor. Span centre to centre of the jacks. The plates, cripples
 and header over the opening are 15 psf.
 
-**D-M-PORCH, 2-2x8** (S 26.28 in3, A 21.75 in2; 63.31" clear, two jacks, 66.31" = 5.526'):
+**D-M-PORCH, 3-2x8** (S 39.42 in3, A 32.63 in2; 63.31" clear, two jacks, 66.31" = 5.526'):
 
 - Walls: `W-A-S3` 111.2 + `W-S-S2` 105.8 = 217.0 plf. Floors: `FS-S-EAST` rim at y 1.12", joist at 9.5":
   4.19 + 1.12 = 5.31"; `FS-ATTIC` trimmer at 2.6": 0.75 + 1.12 = 1.87"; together 0.598' x 10 = 6.0 dead,
@@ -289,25 +289,27 @@ and header over the opening are 15 psf.
 - Points: `D-S-BALCONY`'s sill-beam seats, 325.7 lb live each (`exterior_door_sill_beam.md`), 6.47" from
   each jack's centre. That door is as wide as this one, so its own jambs land on these jacks, and the
   line is left whole.
-- D + L: 304.0 x 5.526^2 / 8 = 1,160 + 325.7 x 0.539 = 176: M 1,336 lb-ft, **610 of 1,050 psi, 0.58**.
-  V 840 + 326 = 1,166 lb: 80 of 135 psi, 0.60. Bearing (D + 0.75(L + S)) 1,239 lb on 3" x 3": 137 of 425.
-- Table: 6'-5" x 0.70 = 53.9" < 63.3", **FAIL**.
+- D + L: 304.0 x 5.526^2 / 8 = 1,160 + 325.7 x 0.539 = 176: M 1,336 lb-ft, **407 of 1,050 psi, 0.39**.
+  V 840 + 326 = 1,166 lb: 54 of 135 psi, **0.40**. Bearing (D + 0.75(L + S)) 1,239 lb on 4 1/2" x 3": 92 of
+  425, 0.22.
+- Table: 8'-1" x 0.70 = 67.9", NJ 1, against 63.3". PASS. The 2-2x8 it was reads 6'-5" x 0.70 = 53.9".
 
-**D-S-BALCONY, 2-2x8**: D 139.2, L 6.2, S 61.8, and 30.6 over it. The attic windows over it send their line to
+**D-S-BALCONY, 3-2x8**: D 139.2, L 6.2, S 61.8, and 30.6 over it. The attic windows over it send their line to
 their own jambs: `WIN-A-S-JUL-E` (27.5" RO) 137.6 dead + 61.8 snow, x 27.5/24 = **228 lb** at each jamb;
 `WIN-A-S3` **116 lb** at the one jamb over the door.
 
 - From the left jack's centre, D + S: 231.6 plf, less 199.4 from 0.284' to 2.576', 228.5 lb at 0.159' and
   2.701', 116.3 lb at 5.388'. Right end 753 lb, left 643. M at 2.701' = 1,736 - 581 - 845 + 581 = 891 lb-ft:
-  **407 of 1,208 psi, 0.34**; shear 52 of 155 psi. The table row FAILS as above.
+  **271 of 1,208 psi, 0.22**; shear 35 of 155 psi, 0.22. Table as above. PASS.
 
-**WIN-S-PLANT4, flat 2x6** (S 2.06 in3; one jack, 31.5" = 2.625'): D 145.2, L 28.5, S 61.8, and 35.2 over it;
+**WIN-S-PLANT4, 2-2x6** (S 15.13 in3, A 16.5 in2; one jack, 31.5" = 2.625'): D 145.2, L 28.5, S 61.8, and 35.2 over it;
 `WIN-A-S-JUL-W`'s jamb, **229 lb**, 16.5" from the left jack's centre. D + S: 242.2 plf less 199.8 from 18"
-to 30.75". Left end 379 lb; M at the point 521 - 229 = 292 lb-ft: 1,697 of 875 x 1.3 x 1.15 x 1.15 = 1,504 psi,
-1.13, **FAIL**.
+to 30.75". Left end 379 lb; M at the point 521 - 229 = 292 lb-ft: 232 of 875 x 1.3 x 1.15 = 1,308 psi,
+0.18; shear 34 of 155 psi, **0.22**. Table 5'-1" against 30". PASS. Laid flat (S 2.06 in3, C_fu 1.15) it bent
+to 1,697 of 1,504 psi, 1.13.
 
-**WIN-M-BED-S2, flat 2x6**: D 295.4 + 35.2, L 57.1. 387.7 x 2.625^2 / 8 = 334 lb-ft: 1,943 of 1,308 psi, 1.49,
-**FAIL**.
+**WIN-M-BED-S2, 2-2x6**: D 295.4 + 35.2, L 57.1. 387.7 x 2.625^2 / 8 = 334 lb-ft: 265 of 1,138 psi, 0.23;
+shear 509 lb, 46 of 135 psi, **0.34**. PASS. Laid flat it bent to 1,943 of 1,308 psi, 1.49.
 
 ### The edge rim as the header
 
@@ -332,7 +334,8 @@ full-height stud. The p.6 rows are 100% duration, so snow is read conservatively
   0.21. One king is the one stud half of 30" displaces at 16" o.c.
 - End: 334.3 x (1.25 + 0.25)' = 501 lb, against 675 lb on one king, 0.74.
 
-**Not counted:** D-M-PORCH (the rims of `FS-S-WEST` and `FS-S-EAST` meet 7.59" from the opening, under
+**Not counted**, so these four carry themselves (owner, 2026-12-25: either ply count, insulation first,
+then construction; 0.2 W apart, so 3-2x8 for the doors): D-M-PORCH (the rims of `FS-S-WEST` and `FS-S-EAST` meet 7.59" from the opening, under
 12", and the sill-beam seats); D-S-BALCONY (a joint 8.34" away, and the attic jambs); WIN-M-BED-S2
 (`CD-M-DATA-PORCH` bores the rim over the opening); WIN-S-PLANT4 (the attic jamb).
 
