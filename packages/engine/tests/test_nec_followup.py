@@ -2,6 +2,9 @@
 
 from __future__ import annotations
 
+import copy
+import dataclasses
+
 import pytest
 from typehaus.checks import run_from_model
 from typehaus.checks.mep.electrical_circuit_sizing import _allowed
@@ -51,9 +54,16 @@ def test_catlins_raceways_are_in_use_the_code_allows(catlin_model_ro):
 
 
 def test_buried_emt_asks_for_approved_corrosion_protection(catlin_model_ro):
-    found = _findings(catlin_model_ro, "electrical.underground_raceway")
-    emt = [f for f in found if "EMT" in f.message and "corrosion" in f.message]
-    assert emt and all("358.10(B)(1)" in f.message for f in emt)
+    def asked(model):
+        return [f for f in _findings(model, "electrical.underground_raceway")
+                if "EMT" in f.message and "corrosion" in f.message]
+
+    assert not asked(catlin_model_ro)  # the cast hot tub leg is PVC
+    model = copy.copy(catlin_model_ro)
+    model.conduits = [dataclasses.replace(run, material="emt") if run.tag == "CD-B-SPA" else run
+                      for run in catlin_model_ro.conduits]
+    found, = asked(model)
+    assert found.result.value == "unknown" and "358.10(B)(1)" in found.message
 
 
 def test_table_210_21_b_3():
