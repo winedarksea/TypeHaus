@@ -21,6 +21,9 @@ from typehaus.model.structure import Connector
 from typehaus.quantities import M_PER_IN
 from typehaus.resolve.model import ResolvedModel
 
+#: The part number of a joint no catalog part fits (``_no_part``). The checks FAIL it.
+NO_PART = "NO PART FOR "
+
 
 def authored_connectors(model: ResolvedModel) -> list:
     """Every authored ``Connector`` in the plan."""
@@ -221,7 +224,7 @@ def _no_part(role: str, nominal: str):
     what = role.replace("_", " ")
     return StructuralHardware(
         tag=f"no-{role}", name=f"No {what} in the catalog fits a {nominal}", role=role,
-        manufacturer="", model=f"NO PART FOR {nominal}", source="no catalog record")
+        manufacturer="", model=f"{NO_PART}{nominal}", source="no catalog record")
 
 
 def _refuse_pick(role: str, profile: str) -> None:
