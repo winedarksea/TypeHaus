@@ -325,12 +325,11 @@ def build_graph(space: RoutingSpace,
     # **A terminal's own plan point is never dropped**: a route has to start and end where it is
     # told, and the model usually has something there (a branch ties into the very run that
     # blocks its tie point). ``blocked_terminals`` records which; the caller says so.
-    # The pardon holds the terminal's whole column, except that a door swing or a duct is
-    # pardoned at the terminal's own level only (else a riser could pass through it).
-    fixed: dict[tuple[float, float], list[float | None]] = {}
-    for t in terminals:
-        fixed.setdefault((round(t[0], 6), round(t[1], 6)), []).append(
-            t[2] if len(t) > 2 and levels is None else None)
+    # The pardon holds the terminal's whole column, except that a door swing, a duct or a
+    # clear zone is pardoned at the terminal's own level only (else a riser could pass
+    # through it), and a zone's core not even there.
+    ends_at = [((t[0], t[1]), t[2] if len(t) > 2 and levels is None else None)
+               for t in terminals]
     blocked_terminals: list[str] = []
     #: Terminal nodes kept despite standing in a hard prism, with every prism they stand in;
     #: the edges LEAVING one may pass through THOSE (a node a route may not move off is no node).
@@ -342,6 +341,9 @@ def build_graph(space: RoutingSpace,
     by_plan: list[dict[tuple[float, float], int]] = []
     for kz, z in enumerate(zs):
         level_xs, level_ys = per_level[kz]
+        fixed: dict[tuple[float, float], list[float | None]] = {}
+        for at, height in ends_at:
+            fixed.setdefault(_on_lines(at, level_xs, level_ys), []).append(height)
         plan_index: dict[tuple[float, float], int] = {}
         grid_x, grid_y = np.meshgrid(np.array(level_xs), np.array(level_ys))
         is_blocked = points_blocked(space, grid_x.ravel(), grid_y.ravel(),
@@ -422,3 +424,12 @@ def _unique(values: Iterable[float]) -> list[float]:
         if not out or value - out[-1] > _LINE_TOL_M:
             out.append(value)
     return out
+
+
+def _on_lines(at: tuple[float, float], xs: list[float], ys: list[float]
+              ) -> tuple[float, float]:
+    """The lattice point that stands for ``at``. Lines nearer than the tolerance are one, so a
+    terminal's own may be a neighbour's: missed, its node was dropped and the search began at
+    the next nearest (CD-B-KITCHEN's 10" off, through a wall)."""
+    x, y = (min(lines, key=lambda v, t=t: abs(v - t)) for lines, t in ((xs, at[0]), (ys, at[1])))
+    return round(x, 6), round(y, 6)

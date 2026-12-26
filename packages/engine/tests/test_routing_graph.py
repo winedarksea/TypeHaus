@@ -136,6 +136,23 @@ def test_a_terminal_inside_an_obstacle_is_kept_and_reported() -> None:
     assert any(abs(n.x - 9.0) < 1e-9 and abs(n.y - 9.0) < 1e-9 for n in graph.nodes)
 
 
+def test_a_blocked_terminal_keeps_its_node_when_another_line_stands_for_its_own() -> None:
+    """CD-B-KITCHEN's end lay 0.046" from an obstacle's line, so its node was dropped and the
+    search began 10" away, through a wall."""
+    from shapely.geometry import box
+
+    from typehaus.routing.drive.lattice_nodes import nearest_node
+
+    end = (1.0, 1.0, 0.0)
+    around = HardPrism(tag="AROUND", kind="run", footprint=box(0.5, 0.5, 1.5, 1.5),
+                       z0_m=-1.0, z1_m=1.0)
+    beside = HardPrism(tag="BESIDE", kind="run", footprint=box(0.0, 0.999, 0.1, 3.0),
+                       z0_m=-1.0, z1_m=1.0)  # its lower lane is 1.1 mm under the end
+    graph = build_graph(_space(hard=[around, beside]), [end, (3.0, 3.0, 0.0)], [0.0])
+    at = graph.nodes[nearest_node(graph, end)]
+    assert (at.x, at.y) == pytest.approx(end[:2], abs=0.0016)
+
+
 def test_a_terminal_is_reported_only_at_its_own_level() -> None:
     """The whole column is pardoned, but a terminal stands in what is at ITS z, not in what
     shares its plan point on another plane."""
