@@ -124,7 +124,7 @@ def look(options: Options, tags: Sequence[str], baseline: dict[str, Any] | None,
     # resolve's findings are outside the registry
     out.findings = [f for f in resolved if f.check_id not in ctx.preferences.suppressed]
     out.findings += run_checks(ctx, options.tier).findings
-    out.near = _about(plan, ctx.model, out.findings, present)
+    out.near = _about(plan, ctx.model, out.findings, (*present, *removed))
     out.seconds = time.perf_counter() - start
     return out
 

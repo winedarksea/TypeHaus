@@ -54,7 +54,7 @@ def test_a_deleted_run_is_graded_by_what_it_leaves(monkeypatch, plan, starter_di
                  shapes(plan))
     assert seen.removed == ("PR-M-WASH-DRAIN",) and not seen.tags
     assert any(f.result is Result.FAIL and f.check_id == "integrity.drain_cleanout"
-               for f in seen.findings) and seen.failed
+               for f in seen.near) and seen.failed
 
 
 def test_an_unknown_tag_fails(starter_dir):
