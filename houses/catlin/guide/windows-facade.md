@@ -51,8 +51,7 @@ path). The kitchen pair opens; the mudroom is fixed. Bedroom windows, `WIN-S-HAL
 
 - Drutex IGLO Energy Alucover (tilt-turn and fixed units). Aliplast Max Light Modern tilt-turns for
   the operable 14x24s, the R310 escape windows (`WIN-M-BED-S1`/`S2`, `WIN-S-BED1`/`BED2`,
-  `WIN-S-HALL-N`, `WIN-S-SUITE1`/`2`, `WIN-A-S-JUL-W`/`E`) and `WIN-S-BED3`. Andersen 400 is the
-  documented revert.
+  `WIN-S-BED3`, `WIN-S-SUITE1`/`2`, `WIN-A-S-JUL-W`/`E`). Andersen 400 is the documented revert.
 - Doors: Therma-Tru Smooth-Star full-lite / Endura French pairs (laminated triple and pair label
   pending); **an opaque Smooth-Star for `D-M-ENTRY` (owner: solid insulated front door)**; MMI
   Z0364688R steel for `D-G-SERVICE`; Clopay overhead.
