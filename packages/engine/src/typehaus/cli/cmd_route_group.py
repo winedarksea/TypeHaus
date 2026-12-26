@@ -44,12 +44,15 @@ def route_group(model: ResolvedModel, group: str, opts: RouteOptions) -> int:
     Raise ``typer.Exit(2)`` for a ``group`` that names nothing; ``opts.out_dir`` is already
     validated outside the house's plan/."""
     from typehaus.cli.route_report import report_proposals
+    from typehaus.cli.route_start import start_lines
 
     if group_room(model, group) is None:
         console.print(f"[red]--group {group}: names no room (a Room tag, or the end of one "
                       "such as BATH2 for RM-M-BATH2)[/red]")
         raise typer.Exit(2)
     proposals, problems, notices, refusals = group_proposals(model, group, opts)
+    if not proposals and not any(getattr(r, "total_nodes", 0) for r in refusals):
+        problems = [*problems, *start_lines(model, "group")]
     evaluations = []
     if proposals and opts.evaluate:
         from typehaus.cli.route_eval import evaluate_network

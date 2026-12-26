@@ -14,6 +14,7 @@ import typer
 from typehaus.cli._shared import app, console
 from typehaus.cli.route_options import RouteOptions, refuse_unread
 from typehaus.cli.route_propose import _LETTERS, _propose, _with_cleanouts  # noqa: F401
+from typehaus.cli.route_start import start_lines
 from typehaus.cli.route_support import _avoids, _load, _points
 from typehaus.model.spatial import Fixture
 from typehaus.routing.avoid import boxes
@@ -262,6 +263,8 @@ def route(
         if only is not None and not only:
             console.print(f"[red]--manifold {manifold}: no supply run starts on an outlet "
                           "port of it (resolve/mep_tie_ins)[/red]")
+            for line in start_lines(model, mode):
+                console.print(line, style="yellow", markup=False)
             raise typer.Exit(2)
         unknown = sorted(set(trades) - set(_CAMPAIGN_TRADES))
         if unknown:
@@ -328,6 +331,8 @@ def route(
             counterfactual=counterfactual, hold=hold_upstream)
 
     notices.extend(route_notices)
+    if not proposals and not any(getattr(r, "total_nodes", 0) for r in refusals):
+        problems = [*problems, *start_lines(model, mode, fixture or "")]
     evaluations = []
     if proposals and (evaluate or as_json):
         from typehaus.cli.route_eval import evaluate_proposals
@@ -345,5 +350,5 @@ def route(
         model, directory, proposals, evaluations=evaluations, problems=problems,
         notices=notices, refusals=refusals, clock=clock, cost=cost, explain=explain,
         as_json=as_json, summary=summary, out_dir=out_dir)
-    if not proposals and (tree or targets) and (problems or refusals):
+    if not proposals and (problems or refusals):
         raise typer.Exit(1)

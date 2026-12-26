@@ -32,6 +32,7 @@ def print_space_view(model: Any, target: str, *, margin_ft: float,
     Exit 0 whether or not the space is congested: this reports, it does not grade. A space
     full of red is a fact about a house, and ``haus check`` is what has opinions about it.
     """
+    from typehaus.cli.route_start import start_lines
     from typehaus.cli.route_support import _endpoints
     from typehaus.routing.graph import candidate_levels
     from typehaus.routing.space import build_space
@@ -42,6 +43,8 @@ def print_space_view(model: Any, target: str, *, margin_ft: float,
     if ends is None:
         for line in problems:
             console.print(f"[red]{line}[/red]")
+        for line in start_lines(model, "space"):
+            console.print(line, style="yellow", markup=False)
         return 1
 
     terminals = [ends.origin, ends.root]
