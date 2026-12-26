@@ -249,10 +249,9 @@ DRAINS = [
     #
     # ** NO SLAB BRANCH TURNS MORE THAN 135° ON ITS WAY TO THE SEWER (2026-11-10). ** 707.4
     # sums every horizontal change of direction from a branch's upper terminal to the
-    # building drain's end, so a branch that flows south and then joins a main flowing north
-    # owes a cleanout however it gets there. Each branch below flows west (or north-west)
-    # and enters the main on one wye: no turn cleanouts, and the upper-terminal ones are
-    # wall panels (mep_cleanouts.py).
+    # building drain's end, so a branch that flows due south and then joins a main flowing north
+    # owes a cleanout however it gets there. Each branch below stays within 135°:
+    # no turn cleanouts, and the upper-terminal ones are in mep_cleanouts.py.
     #
     # ** THE BATH GROUP AND THE SAUNA DRAIN, ONE 3" BRANCH (2026-11-25; mirrored 2026-12-21). **
     # PR-B-SAUNA-DRAIN runs under W-B-SA-N's stud line (y=8'-0 3/4") from its upper terminal east of
@@ -271,6 +270,19 @@ DRAINS = [
             elevations=(inch(-9.75), None, inch(-14.75)),
             slope_in_per_ft=0.25,
             serves=("FX-B-BATH-WC", "FX-B-BATH-SH", "FX-B-BATH-LAV", "FX-B-SAUNA-FD")),
+    # ** THE BASEMENT'S BACKWATER VALVE. ** On the last leg, downstream of all five basement
+    # fixtures and upstream of the stack, so nothing from the floors above passes it (UPC 710.1).
+    # 4", the size this normally open valve is made in: a 4x3 bushing in its inlet, then
+    # 4" to the stack's wye. The body is 15 1/4" (y=177" to 192 1/4"), centred in a 20" x 12 1/2" x 16"
+    # floor box (y=174 5/8" to 194 5/8", clear of SP-B-SLAB-MAIN), lid flush. Its built-in 3/4" fall takes
+    # up the 0.43" this branch lands above the stack's invert. Label CO-B-SAUNA-HEAD and
+    # CO-B-USINK "backwater valve downstream" (710.1).
+    PipeAccessory(uid="0DVMKWD5DW", tag="PA-B-BACKWATER", kind=PipeAccessoryKind.BACKWATER_VALVE,
+                  pipe_ref="PR-B-SAUNA-DRAIN", position=pt(inch(42), inch(184.625)),
+                  elevation=inch(-12.8), accessible=True, room="RM-B-WORKSHOP",
+                  model="4 in. PVC normally open backwater valve, clear gasketed cover, with 20 x 12 1/2 x 16 in. floor access box (Mainline ML-4963P and PE-2013)",
+                  serves=("FX-B-BATH-WC", "FX-B-BATH-SH", "FX-B-BATH-LAV", "FX-B-SAUNA-FD",
+                          "FX-B-UTIL-SINK")),
     # The WC's closet bend and 3" arm south 15 1/4" to the branch; its vent tee is 2 1/4"
     # downstream (PR-B-BATH-WC-VENT).
     PipeRun(uid="0527BZ0N6K", tag="PR-B-BATH-WC-DRAIN", system=PipeSystem.DRAIN,

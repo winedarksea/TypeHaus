@@ -163,8 +163,9 @@ evidence for this parcel. (West St. Paul is a different utility.) **Ask SPRWS En
 check valve, and what is the static pressure at the (still unchosen) parcel's main.
 
 **Reading of the model.** Before 2026-11-14 it had no PRV, no meter check and no expansion device. The
-only checks drawn are dual checks on branches (`PA-B-BFP-BATH`, `-SAUNA`, 1/2";
-`PA-G-HYD-BFP`, 3/4", hydrant only since 2026-10-29), none in series with the heater. So the
+only check drawn is `PA-G-HYD-BFP` (3/4", ASSE 1024, on the hydrant branch only), not in series
+with the heater. The two on indoor branches were deleted 2026-12-26: the fixtures they served
+protect themselves, and the utility sink's hose has its own vacuum breaker. So the
 heater is on a closed system only if the meter set has a check: **still to confirm with
 SPRWS.**
 

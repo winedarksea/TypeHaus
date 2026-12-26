@@ -24,7 +24,7 @@ temperature). Disagree with one and redo the table.
 
 | Item | Before (2026-09-06) | After (2026-10-12) |
 |---|---|---|
-| Valve | R10000-UNBX rough, pressure-balance trim | **same rough**, Delta TempAssure 17T thermostatic trim |
+| Valve | R10000-UNWS rough (integral stops), pressure-balance trim | **same rough**, Delta TempAssure 17T thermostatic trim |
 | Outlets | fixed head + slide-bar handshower: diverter rough, second riser | **one**: Moen Attract Magnetix 26008 rain/handheld combo |
 | Head flow | Speakman S-2005-H, 2.5 gpm | 1.75 gpm |
 | Walls | marble-look panel to 7'-0" | solid-surface panel floor to ceiling (106"), 53.0 SF net |

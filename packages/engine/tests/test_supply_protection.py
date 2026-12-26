@@ -65,11 +65,12 @@ def stripped(catlin_plan):
     other; every one is still an authored edit carried through a real resolve.
     """
     plan = catlin_plan
-    stray = plan.by_tag("PA-B-BFP-SAUNA").model_copy(update={"serves": ("FX-B-SAUNA-NOPE",)})
+    stray = plan.by_tag("PA-G-HYD-BFP").model_copy(update={
+        "uid": "", "tag": "PA-TEST-BFP-STRAY", "serves": ("FX-TEST-NOPE",)})
     for tag in ("PA-B-MAIN-SHUTOFF", "PA-G-HYD-VB", "PA-M-WASH-WHA-HW",
-                "PA-M-DW-WHA-HW", "PA-M-PORCH-HYD-SEAL", "PA-B-BFP-SAUNA"):
+                "PA-M-DW-WHA-HW", "PA-M-PORCH-HYD-SEAL"):
         plan = _without(plan, tag)
-    plan = plan.with_elements("basement", (*plan.storey_elements("basement"), stray))
+    plan = plan.with_elements("main", (*plan.storey_elements("main"), stray))
     bare = plan.by_tag("PR-S-CW-BALCONY-HYD-CU").model_copy(update={"insulation": None})
     plan = plan.with_elements("second", (
         *(e for e in plan.storey_elements("second") if e.tag != bare.tag), bare))
@@ -201,8 +202,8 @@ def test_a_backflow_preventer_that_protects_nothing_in_the_model_fails(stripped)
     """
     failed = [f for f in failed_findings(backflow_prevention(stripped))
               if not f.element_tags[0].startswith("FX-")]
-    assert [f.element_tags[0] for f in failed] == ["PA-B-BFP-SAUNA"]
-    assert "FX-B-SAUNA-NOPE" in failed[0].message
+    assert [f.element_tags[0] for f in failed] == ["PA-TEST-BFP-STRAY"]
+    assert "FX-TEST-NOPE" in failed[0].message
 
 
 @pytest.mark.slow

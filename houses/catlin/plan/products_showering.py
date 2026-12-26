@@ -13,8 +13,8 @@ from __future__ import annotations
 from typehaus.model import Product
 
 DELTA_MULTICHOICE_ROUGH = Product(
-    tag="PROD-DELTA-R10000-UNBX", brand="Delta", model="R10000-UNBX",
-    name="MultiChoice universal shower rough-in valve body",
+    tag="PROD-DELTA-R10000-UNWS", brand="Delta", model="R10000-UNWS",
+    name="MultiChoice universal shower rough-in valve body, integral screwdriver stops",
     source="Delta Faucet product page, read 2026-09-06. ** THE DECIDING FACT IS ON DELTA'S "
            "OWN PAGE: ** the body 'accepts single, dual, or dual thermostatic cartridge' -- "
            "the cartridge lives in the TRIM, not the rough. One rough-in part in all five "
@@ -24,7 +24,9 @@ DELTA_MULTICHOICE_ROUGH = Product(
            "only. ASSE 1016 -- see notes/interior_selections.md for why that listing is "
            "not negotiable and why this part is not the one to import. 2026-10-12: the "
            "reversal was used once -- RM-M-BATH2 takes a 17T thermostatic trim on this same "
-           "rough (PROD-DELTA-T17T).",
+           "rough (PROD-DELTA-T17T). 2026-12-26: UNWS, the same body with a stop in each inlet, "
+           "so a cartridge change does not shut off the house. The stops are reached with a "
+           "screwdriver behind the trim plate.",
 )
 DELTA_T14459_TRIM = Product(
     tag="PROD-DELTA-T14459-SS", brand="Delta", model="T14459-SS",
@@ -90,7 +92,7 @@ DELTA_17T_THERMO_TRIM = Product(
     name="Trinsic TempAssure 17T Series valve-only thermostatic trim, Chrome",
     source="Delta Trinsic 17T listings, read 2026-10-22: T17T059 is the Trinsic valve-only "
            "17T trim (T17T259 shower-only, T17T459 tub/shower); trim only, on the existing "
-           "PROD-DELTA-R10000-UNBX rough. Thermostatic cartridge in the TRIM; separate "
+           "PROD-DELTA-R10000-UNWS rough. Thermostatic cartridge in the TRIM; separate "
            "temperature and volume levers; no diverter, which one outlet does not need. "
            "Trinsic (owner 2026-10-22), retained with the room's Moen Align T393 filler. "
            "Chrome, with the 26008 head. The cartridge "

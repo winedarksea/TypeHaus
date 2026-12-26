@@ -15,7 +15,7 @@ from typehaus import (
 
 # --- In-line supply devices -------------------------------------------------------------
 #
-# These fifteen `PipeAccessory` elements replace what used to be prose scattered across
+# These `PipeAccessory` elements replace what used to be prose scattered across
 # notes/garage_hydrant.md, mep.hydrant_freeze_depth (an UNKNOWN) and plans/TODO.md.
 #
 # An accessory with no `elevation` takes its host run's invert at the nearest vertex (a
@@ -38,16 +38,6 @@ SUPPLY_DEVICES_BASEMENT = [
                   room="RM-B-STAIR",
                   model='1 1/4" full-port bronze ball valve, lever handle',
                   serves=("PR-B-CW-TRUNK",)),
-    # P2902, the owner's request (plans/TODO.md §Plumbing). Two rather than one: the two
-    # basement groups tee off different trunks in different rooms, so no single point is
-    # upstream of both.
-    PipeAccessory(uid="H2VD7MCX4L", tag="PA-B-BFP-BATH",
-                  kind=PipeAccessoryKind.BACKFLOW_PREVENTER, pipe_ref="PR-B-CW-BATH",
-                  # x=7'-9" since 2026-11-21: at 7'-0" EQ-B-ERV's west trapeze rod and bridge
-                  # (14d558949) ran through it; mid-bay between the two bridges now.
-                  position=pt(inch(93), ft(26)), room="RM-B-WORKSHOP", accessible=True,
-                  model='3/4" dual-check backflow preventer, testable',
-                  serves=("FX-B-UTIL-SINK",)),
     # ESS closet firestop (owner standard, not a rated assembly): PR-B-KITCH-DRAIN passes
     # both closet walls just above the hung lid (y=34'-7"). Intumescent sealant at each annulus; the
     # conduits that enter the closet (CD-B-GARAGE through W-B-ESS-W, the battery's DC run)
@@ -60,23 +50,6 @@ SUPPLY_DEVICES_BASEMENT = [
                   pipe_ref="PR-B-KITCH-DRAIN", position=pt(inch(117), inch(415)),
                   room="RM-B-ESS", wall_ref="W-B-STR",
                   model="intumescent firestop sealant at a 2 in. PVC annulus (Hilti FS-ONE MAX or equal)"),
-    PipeAccessory(uid="Q8RJ1ZFN6V", tag="PA-B-BFP-SAUNA",
-                  kind=PipeAccessoryKind.BACKFLOW_PREVENTER, pipe_ref="PR-B-CW-SAUNA",
-                  # room= said RM-B-SAUNA until 2026-09-05 and never was: y=16'-0" is six and
-                  # a half feet north of the sauna's north wall. It is on PR-B-CW-SAUNA,
-                  # which is what `serves` records; the room is where the valve hangs.
-                  #
-                  # ** IT HANGS IN THE HALL SINCE 2026-09-07 **, not the workshop: x=17'-4"
-                  # y=16'-0" is inside RM-B-STAIR now that W-B-HALL-W runs the hall's west
-                  # side down to the sauna. Nothing about the valve moved. What changed is
-                  # that a TESTABLE device is in a circulation ceiling rather than a service
-                  # one, so `accessible=True` has to mean something a person can act on: the
-                  # ceiling under it is the hall's finished plane, and the annual test wants
-                  # an access panel in it at this station. Nothing in the model can say that
-                  # — there is no access-panel element — so it is said here.
-                  position=pt(inch(206.5), inch(180)), room="RM-B-STAIR", accessible=True,
-                  model='1/2" dual-check backflow preventer, testable',
-                  serves=("FX-B-BATH-SH", "FX-B-BATH-LAV", "FX-B-BATH-WC")),
     # P2903.5. The washer slams two solenoids shut, so it needs an arrestor on each supply —
     # cold alone would leave the hot line to hammer. Both sit in the washer box behind the
     # tower on W-M-CLN, on the machine's own branches (PR-M-WASH-CW/-HW, plan/mep_supply.py)
@@ -274,14 +247,14 @@ SUPPLY_DEVICES_GARAGE = [
     # HYDRANT BRANCH ONLY since 2026-10-29 (owner): the house trunk stays open, so this
     # device does not close the house's water system (notes/water_service.md §3-§4).
     #
-    # Dual check, matching PA-B-BFP-BATH/SAUNA, since this is low-hazard (car-wash) use. An
-    # AHJ treating the weep as a health hazard would want an RPZ instead — ask, don't build
-    # ahead of the answer.
+    # A plain ASSE 1024 dual check, no test cocks, since this is low-hazard (car-wash) use: a
+    # testable assembly would owe a certified test every year (Minn. R. 4714.0603). An AHJ
+    # treating the weep as a health hazard would want an RPZ instead — ask, don't build ahead.
     PipeAccessory(uid="R7QB4XKD2M", tag="PA-G-HYD-BFP",
                   kind=PipeAccessoryKind.BACKFLOW_PREVENTER, pipe_ref="PR-G-HYDRANT-CW",
                   position=pt(ft(11), inch(420)), elevation=inch(-73.4375),
                   room="RM-B-STAIR", accessible=True,
-                  model='3/4" dual-check backflow preventer, testable',
+                  model='3/4" dual-check backflow preventer, ASSE 1024, non-testable (Watts LF7R or equal)',
                   serves=("FX-G-HYDRANT",)),
 ]
 

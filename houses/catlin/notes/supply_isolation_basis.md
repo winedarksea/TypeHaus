@@ -127,7 +127,10 @@ only FX-B-BATH-LAV and FX-B-UTIL-SINK, both on terminal angle stops). Kept: the 
 PA-B-WH-STOP-CW (606.2); the riser-head pairs in RM-S-BATH1, RM-S-SUITEBATH and RM-A-STUBATH,
 each the only isolation for a shower or tub (no stop of its own) and a several-fixture zone;
 PA-B-HYD-ISO, the hydrants' service valve (their seats are the faucet). Every other shutoff is
-itself a fixture or appliance stop. `advisory.redundant_isolation` finds no valve in series.
+itself a fixture or appliance stop. Since 2026-12-26 every shower body carries its own screwdriver
+stops (Delta R10000-UNWS) and the BATH2 tub filler has a pair behind the closet panel
+(PA-M-BATH2-FILLER-STOP-CW/HW). The six riser-head valves stay, by the 2026-11-10 ruling: they
+shut a whole bath from a handle in the room. `advisory.redundant_isolation` finds no valve in series.
 
 ## Sources and limits
 

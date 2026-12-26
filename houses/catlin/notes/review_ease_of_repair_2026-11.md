@@ -72,8 +72,6 @@ water), or a dripping spout currently drains the whole house. Cost: about $15 a 
   face". No such panel exists. Add one: the same FT-ACCESS-PANEL-1429 as BATH1, or a stainless
   cleanout cover plate.
 - CO-B-WC2-HEAD is `access="ceiling"` in a gypsum ceiling, with no ceiling access door.
-- PA-B-BFP-SAUNA's own comment (`plan/mep_supply_devices.py`) says its annual test needs a
-  panel in the RM-B-STAIR ceiling. None is modelled.
 - Use one access-door SKU for all of these. Also specify a single stainless screw-cover plate
   for the wall cleanouts (CO-M-BATH1, CO-M-SUITE).
 
@@ -303,7 +301,8 @@ FA8-P permits.
 | HPWH inlet filter | EQ-B-WH top (ladder) | quarterly | Rheem washable |
 | HPWH anode, flush | EQ-B-WH | inspect yr 3, then every 2 yr; flush yearly | anode (C-11) |
 | Expansion tank | PA-B-WH-XTANK | check precharge yearly | — |
-| Backflow tests | PA-B-BFP-BATH, PA-B-BFP-SAUNA, PA-G-HYD-BFP | yearly (testable duals) | — |
+| Backflow device | PA-G-HYD-BFP (non-testable dual check) | no test owed | — |
+| Backwater valve | PA-B-BACKWATER, workshop floor box | yearly: open the lid, clean the flap | — |
 | Sump pump | SM-B-RADON | test each spring; replace pump at about 8-10 yr | Zoeller M53 |
 | Radon fan / manometer | VR-M-RADON | read U-tube monthly | — |
 | Leak sensors | 16 × AL-* (SNZB-05P) | battery check each spring | CR2477 |

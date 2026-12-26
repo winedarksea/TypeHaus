@@ -119,6 +119,7 @@ KEY_GLOSSARY: dict[tuple[str, str], str] = {
     ("plumbing_specialties", "expansion_tank"): "Thermal expansion tank",
     ("plumbing_specialties", "prv"): "Pressure-reducing valve",
     ("plumbing_specialties", "union"): "Pipe union",
+    ("plumbing_specialties", "backwater_valve"): "Backwater valve",
     ("plumbing_specialties", "trap_primer"): "Trap primer",
     ("edge_trim", "beam_cap"): "Beam cap", ("edge_trim", "bug_screen"): "Insect closure strip",
     ("edge_trim", "corner_trim"): "Corner trim", ("edge_trim", "drip_flashing"): "Drip flashing",

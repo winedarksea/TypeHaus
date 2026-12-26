@@ -209,8 +209,9 @@ sleeves the run crosses the heated basement exposed at the -6'-0" bury, and -6'-
 is **3'-0" above the basement floor** — head height in the mechanical room. No `elevation` is
 authored on the accessory because a check valve on a pipe sits on the pipe.
 
-A dual check, not an RPZ, because this is a low-hazard residential connection; it matches
-`PA-B-BFP-BATH` and `PA-B-BFP-SAUNA`. An AHJ that reads a below-grade weep as a *health*
+A plain ASSE 1024 dual check, not an RPZ, because this is a low-hazard residential connection. It
+has no test cocks, so no yearly certified test is owed; it is the house's only one (the two on
+indoor branches were deleted 2026-12-26). An AHJ that reads a below-grade weep as a *health*
 hazard would want an RPZ, which needs a drain and an annual test. That is a question for
 permit review, not something to build for ahead of the answer. -> `plans/permit-print-questions.md`.
 
@@ -220,7 +221,7 @@ fixture's own finding.
 
     FX-G-HYDRANT's hose thread is protected by PA-G-HYD-VB (screw-on hose-bib vacuum
     breaker, ASSE 1011), and its branch (PR-G-HYDRANT-CW) carries PA-G-HYD-BFP (3/4"
-    dual-check backflow preventer, testable)
+    dual-check backflow preventer, ASSE 1024, non-testable (Watts LF7R or equal))
 
 The two wall hydrants carry no branch device and say so by omission. Nothing in the check
 knows what a weep is, and nothing needs to — the rule stopped discarding the rest of the

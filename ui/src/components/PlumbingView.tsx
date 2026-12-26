@@ -53,6 +53,7 @@ const ACCESSORY_LABEL: Record<string, string> = {
   expansion_tank: "thermal expansion tank",
   prv: "pressure-reducing valve",
   union: "pipe union",
+  backwater_valve: "backwater valve",
 };
 
 // True isometric (30° axonometric) — the classic plumbing-riser projection. The authored

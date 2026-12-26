@@ -370,6 +370,7 @@ class PipeAccessoryKind(Enum):
     # UPC 608.2 — static pressure over 80 psi.
     PRV = "prv"
     UNION = "union"                          # the joint that lets a part out without a cut
+    BACKWATER_VALVE = "backwater_valve"      # UPC 710 — on a drain, against a sewer backup
 
 
 class DuctSystem(Enum):

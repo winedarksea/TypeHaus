@@ -5,7 +5,7 @@ from plan.bath_finish import THEME, themed
 from typehaus.model import ShowerAssemblySpec, ShowerComponent, inch
 
 # The rough valve in every shower here (``products_showering.py``).
-VALVE_ROUGH = "PROD-DELTA-R10000-UNBX"
+VALVE_ROUGH = "PROD-DELTA-R10000-UNWS"
 
 
 def combo(valve_face, wall_direction, *, thermo=False, standing=2):
