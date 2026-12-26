@@ -956,6 +956,9 @@
 "canvas_objects/ED-M-LIVING-KGF8/body_z0_m": 1.09285,
 "canvas_objects/ED-M-LIVING-KGF8/body_z1_m": 1.159144,
 "canvas_objects/ED-M-LIVING-KGF8/z_m": 1.09285,
+"canvas_objects/ED-M-LIVING-KHOOD/body_z0_m": 2.03265,
+"canvas_objects/ED-M-LIVING-KHOOD/body_z1_m": 2.098944,
+"canvas_objects/ED-M-LIVING-KHOOD/z_m": 2.03265,
 "canvas_objects/ED-M-LIVING-KMX1/body_z0_m": 1.09285,
 "canvas_objects/ED-M-LIVING-KMX1/body_z1_m": 1.159144,
 "canvas_objects/ED-M-LIVING-KMX1/z_m": 1.09285,
@@ -3295,6 +3298,8 @@
 "device_boxes/HGFDJH852Y-box/z1_m": 1.173622,
 "device_boxes/J34E2ZM4GG-box/z0_m": 1.078372,
 "device_boxes/J34E2ZM4GG-box/z1_m": 1.173622,
+"device_boxes/J87Z94QVEQ-box/z0_m": 2.018172,
+"device_boxes/J87Z94QVEQ-box/z1_m": 2.113422,
 "device_boxes/J9JPM7DWDS-box/z0_m": 4.190365,
 "device_boxes/J9JPM7DWDS-box/z1_m": 4.285615,
 "device_boxes/JBZ1PYPYF0-box/z0_m": -0.6655435,
@@ -38200,11 +38205,17 @@
 8,
 "63a7202554c5"
 ],
-"geometry/CMW103AAAA::framing/member:backing-4-003": [
+"geometry/CMW103AAAA::framing/member:backing-4-003-box-0": [
 1.8796,
 2.06375,
 8,
 "63a7202554c5"
+],
+"geometry/CMW103AAAA::framing/member:backing-4-003-box-1": [
+1.8796,
+2.014997,
+8,
+"0b64189f1a19"
 ],
 "geometry/CMW103AAAA::framing/member:backing-4-004": [
 1.8796,
@@ -72658,6 +72669,24 @@
 96,
 "9df092345bb2"
 ],
+"geometry/J87Z94QVEQ-box-support/body": [
+2.018172,
+2.113422,
+10,
+"0de0da3ddb00"
+],
+"geometry/J87Z94QVEQ-box/body": [
+2.018172,
+2.113422,
+18,
+"50363d5ff032"
+],
+"geometry/J87Z94QVEQ-plate/body": [
+2.003821,
+2.127773,
+2,
+"ad5c37d461ae"
+],
 "geometry/J9JPM7DWDS-box-support/body": [
 4.190365,
 4.285615,
@@ -101759,11 +101788,17 @@
 2,
 "d8079c5cac48"
 ],
-"member/CMW103AAAA/backing-4-003": [
+"member/CMW103AAAA/backing-4-003-box-0": [
 1.8796,
 2.06375,
 2,
 "d8079c5cac48"
+],
+"member/CMW103AAAA/backing-4-003-box-1": [
+1.8796,
+2.014997,
+2,
+"7a97aa20af2c"
 ],
 "member/CMW103AAAA/backing-4-004": [
 1.8796,
@@ -131876,6 +131911,12 @@
 "solids/ED-M-LIVING-KGF8-BOX/z1_m": 1.173622,
 "solids/ED-M-LIVING-KGF8-PLATE/z0_m": 1.064021,
 "solids/ED-M-LIVING-KGF8-PLATE/z1_m": 1.187973,
+"solids/ED-M-LIVING-KHOOD-BOX-SUPPORT/z0_m": 2.018172,
+"solids/ED-M-LIVING-KHOOD-BOX-SUPPORT/z1_m": 2.113422,
+"solids/ED-M-LIVING-KHOOD-BOX/z0_m": 2.018172,
+"solids/ED-M-LIVING-KHOOD-BOX/z1_m": 2.113422,
+"solids/ED-M-LIVING-KHOOD-PLATE/z0_m": 2.003821,
+"solids/ED-M-LIVING-KHOOD-PLATE/z1_m": 2.127773,
 "solids/ED-M-LIVING-KMX1-BOX-SUPPORT/z0_m": 1.078372,
 "solids/ED-M-LIVING-KMX1-BOX-SUPPORT/z1_m": 1.173622,
 "solids/ED-M-LIVING-KMX1-BOX/z0_m": 1.078372,
