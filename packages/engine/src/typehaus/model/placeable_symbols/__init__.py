@@ -64,7 +64,7 @@ from typehaus.model.placeable_symbols._gfci_in_use_cover import (
 from typehaus.model.placeable_symbols._infrared_heater import infrared_heater
 from typehaus.model.placeable_symbols._sheet_metal_plenum import plenum_parts, sheet_metal_plenum
 from typehaus.model.placeable_symbols._thermostat import thermostat
-from typehaus.model.placeable_symbols.plumbing import NEO_ANGLE_CUT_FRACTION, shower, vanity
+from typehaus.model.placeable_symbols.plumbing import GENERIC_SHOWERS, shower, vanity
 from typehaus.model.placeable_symbols.registry import (
     register_symbols,
     symbol_names,
@@ -75,8 +75,6 @@ __all__ = ["PART_COLORS", "Part", "Stroke", "lamp_role", "model_parts",
            "part_hex", "place_local", "plan_symbol_strokes", "symbol_geometry",
            "symbol_names"]
 
-# The two generic shower glyphs and their corner cut, redrawn off a ShowerEnclosure.
-_GENERIC_SHOWERS = {"shower": None, "shower-neo-angle": NEO_ANGLE_CUT_FRACTION}
 register_symbols({
     "receptacle-gfci-in-use-cover": gfci_in_use_cover,
     "receptacle-gfci-in-use-cover-15a": gfci_in_use_cover_15a,
@@ -104,8 +102,8 @@ def symbol_geometry(symbol: str | None, width_m: float, depth_m: float, height_m
     """Both halves of a symbol at a concrete size. ``()``/``()`` when it has no builder."""
     row = symbol_row(symbol)
     builder = row.builder if row is not None else None
-    if shower_enclosure is not None and symbol in _GENERIC_SHOWERS:
-        builder = shower(corner_cut_fraction=_GENERIC_SHOWERS[symbol], enclosure=shower_enclosure)
+    if shower_enclosure is not None and symbol in GENERIC_SHOWERS:
+        builder = shower(**GENERIC_SHOWERS[symbol], enclosure=shower_enclosure)
     if countertop_cutout and symbol == "vanity":
         builder = vanity(countertop_cutout)
     if builder is None or width_m <= 0 or depth_m <= 0 or height_m <= 0:

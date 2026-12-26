@@ -271,7 +271,8 @@ def _edge_band(p0: Point, p1: Point, inward: Point, thickness: float) -> tuple[P
     return (p0, p1, (p1[0] + dx, p1[1] + dy), (p0[0] + dx, p0[1] + dy))
 
 
-def shower(*, corner_cut_fraction: float | None = None, enclosure=None) -> Builder:
+def shower(*, corner_cut_fraction: float | None = None, enclosure=None,
+           drain: Point = (0.0, 0.0)) -> Builder:
     """A shower enclosure: the square-with-diagonals convention, plus a pan, curb and glass.
 
     ``corner_cut_fraction`` turns it neo-angle: the room-facing corner comes off at 45 deg,
@@ -281,7 +282,8 @@ def shower(*, corner_cut_fraction: float | None = None, enclosure=None) -> Build
 
     ``enclosure`` (a ``ShowerEnclosure``) puts glass and curb on its entry and fixed-glass
     edges, the walls on the rest, and draws a hinged/pivot door's swing. Without one the
-    glass stands on the -x/-y legs and +x/+y are walls.
+    glass stands on the -x/-y legs and +x/+y are walls. ``drain`` is the drain's station as
+    fractions of width and depth from centre; the pan's diagonals run to it.
     """
 
     def build(width: float, depth: float, height: float) -> Geometry:
@@ -294,11 +296,13 @@ def shower(*, corner_cut_fraction: float | None = None, enclosure=None) -> Build
         # The two square diagonals, the second of them clipped back to the cut face: a line
         # drawn to a corner that is not there reads as a pan overhanging its own enclosure.
         near = (-width / 2 + cut / 2, -depth / 2 + cut / 2)
+        at = (drain[0] * width, drain[1] * depth)
+        corners = (near, (width / 2, depth / 2), (-width / 2, depth / 2), (width / 2, -depth / 2))
+        falls = ([line(corner, at) for corner in corners] if drain != (0.0, 0.0) else
+                 [line(*corners[:2]), line(*corners[2:])])
         strokes = [polygon(ring, fill="porcelain") if cut else rect(0, 0, width, depth,
                                                                    fill="porcelain"),
-                   line(near, (width / 2, depth / 2)),
-                   line((-width / 2, depth / 2), (width / 2, -depth / 2)),
-                   circle(0, 0, min(width, depth) * 0.04, weight=DETAIL_WEIGHT)]
+                   *falls, circle(*at, min(width, depth) * 0.04, weight=DETAIL_WEIGHT)]
         # The open edges, in ring order: the -x leg, the diagonal (absent on a square pan),
         # and the -y leg. Each carries a curb below and a glass panel above it; the +x and
         # +y sides are the room's own walls.
@@ -327,6 +331,15 @@ def shower(*, corner_cut_fraction: float | None = None, enclosure=None) -> Build
         return tuple(strokes), tuple(parts)
 
     return build
+
+
+#: The generic shower glyphs, each redrawn with a ``ShowerEnclosure`` where a type names one.
+GENERIC_SHOWERS: dict[str, dict] = {
+    "shower": {},
+    "shower-neo-angle": {"corner_cut_fraction": NEO_ANGLE_CUT_FRACTION},
+    # The 60 x 32 alcove pan's left-end drain (its type's port).
+    "shower-left-drain": {"drain": (-18.75 / 60, 0.75 / 32)},
+}
 
 
 def floor_drain() -> Builder:
@@ -442,8 +455,7 @@ register_symbols({"tub": tub()}, fixture_class=FixtureClass.BATHTUB)
 register_symbols({"tub-shower": tub_shower(), "tub-shower-right": tub_shower(1)},
                  fixture_class=FixtureClass.TUB_SHOWER)
 # A neo-angle pan's cut corner is a plan outline, not a drainage fact.
-register_symbols({"shower": shower(),
-                  "shower-neo-angle": shower(corner_cut_fraction=NEO_ANGLE_CUT_FRACTION)},
+register_symbols({name: shower(**kwargs) for name, kwargs in GENERIC_SHOWERS.items()},
                  fixture_class=FixtureClass.SHOWER)
 register_symbols({"floor-drain": floor_drain()}, fixture_class=FixtureClass.FLOOR_DRAIN)
 register_symbols({"kitchen-sink": kitchen_sink(bowls=2),

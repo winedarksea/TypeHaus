@@ -196,7 +196,7 @@ SHOWER = FixtureType(
 # A 60 x 32 alcove pan (end drain) for a walk-in shower; opt-in, not in STARTER_FIXTURE_TYPES.
 SHOWER_60X32 = FixtureType(
     tag="FX-SHOWER-60X32", name="Alcove shower, 60 x 32", footprint=(ft(5), ft(2, 8)),
-    height=ft(7), plan_symbol="shower", source=REFERENCE, basin=False,
+    height=ft(7), plan_symbol="shower-left-drain", source=REFERENCE, basin=False,
     needs=frozenset({Service.WATER_HOT, Service.WATER_COLD, Service.DRAIN, Service.VENT}),
     ports=(*_drain(-18.75, 0.75, 0.0, 2.0, True,
                    "Nominal: Kohler Rely K-8459 spec sheet (6-10-2024), left drain 11 1/4\" "
