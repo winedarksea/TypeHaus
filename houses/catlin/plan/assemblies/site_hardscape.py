@@ -207,7 +207,7 @@ GARAGE_SLAB_ON_GRADE = Assembly(
         # every winter: the chloride arrives on the car, drips off it, and pools on the slab
         # in the one place in the house that is never rinsed. Grading this as an interior
         # pour because it is under a roof is the classic version of this mistake.
-        Layer(name="concrete", material_ref="concrete", thickness=inch(3.5),
+        Layer(name="concrete", material_ref="concrete", thickness=inch(4.0),
               function=LayerFunction.STRUCTURE, concrete=EXPOSED_MIX),
         Layer(name="xps-below", material_ref="xps", thickness=inch(1.0),
               function=LayerFunction.INSULATION, control={ControlLayer.THERMAL}),
