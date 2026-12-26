@@ -1,0 +1,21 @@
+# The costliest guesses judged again as p25 to p90. Sixty rows were read and these are the ones
+# that moved; the rest already fitted. Labour is a judgement of hours at Twin Cities rates.
+[sheet]
+kind = "guess"
+date = 2026-12-26
+place = "US-MN"
+
+[allowances]
+"site-protection-final-clean-and-dumpsters" = { installed = { low = 3500, high = 10500 }, note = "Site protection, final cleaning and dumpsters, lump sum; temporary power is in the electrical service row. High: about 7 pulls near $800, final clean near $0.80/SF, and about $1,000 of protection." }
+
+[envelope_layers]
+"board-batten-24" = { material = { low = 3, high = 5 }, labour = { low = 3.36, high = 5.36 }, kind = "guide", labour_kind = "guess", seller = "Western States Metal Roofing", url = "https://www.westernstatesmetalroofing.com/blog/board-and-batten-metal-siding", place = "US", note = "Concealed-fastener 24 ga PVDF board and batten, 12\" coverage, N and S walls; fixings and trim separate. Material: dealer guide $3-6/SF standard colors, no install. Labour is judgment until a maker quote." }
+"xps:2.0" = { material = { low = 1.72, high = 2 }, labour = { low = 0.75, high = 1.45 }, kind = "retail", labour_kind = "guess", seller = "Woodland Building Supply; Superarbor", url = "https://superarbor.io/products/1631292-owens-corningr-foamularr-250-25-psi-r-10-extruded-polystyrene-foam-board-insulation-2-x-4-x-8-scored-square-edge", place = "US", note = "2\" XPS, two staggered layers on foundation walls and 25 psi under slab; labour incl. wall mastic. Low: store board price; high: Foamular 250 25 psi $59.73/32 SF. No delivery or tax." }
+"pbr-panel-24" = { material = { low = 2.3, high = 3 }, labour = { low = 2.05, high = 3.4 }, kind = "guide", labour_kind = "guess", seller = "theroofingbrief.com; Western States Metal Roofing", url = "https://www.westernstatesmetalroofing.com/blog/metal-siding-cost", place = "US", note = "24 ga PVDF exposed-fastener PBR wall panel, panel only; no screws, trim, freight or tax. Low: 2026 guide $2.30-2.65; high: dealer's standard-color exposed-fastener $2.50-3.00." }
+"corrugated-panel-24" = { material = { low = 2.3, high = 3.1 }, labour = { low = 2.6, high = 4.75 }, kind = "guide", labour_kind = "guess", seller = "Western States Metal Roofing", url = "https://www.westernstatesmetalroofing.com/blog/metal-siding-cost", place = "US", note = "7/8\" corrugated 24 ga PVDF wall panel, garage and entry screen; fixings and closures separate. Material: dealer $2.50-3.00 exposed-fastener standard colors (2020); 2026 PBR guide from $2.30." }
+
+[interior_trim]
+"mdf-casing:door casing" = { material = { low = 0.88, high = 1.44 }, labour = { low = 2.5, high = 6 }, note = "MDF door casing installed per LF; paint in trim paint. Material: store sticks. Labour: 0.04-0.06 h/LF x $62-102 finish carpenter; JLC log hangs AND cases a door in 0.9 h, base 0.025 h/LF." }
+
+[stair_kits]
+"PROD-MYLEN-CONDOR-60" = { material = { low = 3250, high = 4200 }, labour = { low = 900, high = 1900 }, kind = "list", labour_kind = "guess", seller = "Mylen", url = "https://www.mylenstairs.com/stair-kits/condor-60-steel-white/", place = "US", note = "Mylen Condor 60 spiral kit with freight and 1/8 in EPDM tread covers; labour is two people, 1-1.5 days. Mylen lists the 60 in steel kit at $3,144, free shipping; EPDM covers unpriced there, so the range allows for them." }

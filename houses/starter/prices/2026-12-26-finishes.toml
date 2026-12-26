@@ -1,0 +1,30 @@
+# The starter's own prices: p25 to p90, before tax and general contractor. See README.md.
+[sheet]
+kind = "guess"
+date = 2026-12-26
+place = "US-MN"
+
+[sheet_goods]
+"gwb:ceiling" = { material = { low = 17, high = 23 }, labour = { low = 39.6, high = 74.4 }, note = "1/2in 4x8 ceiling board, mud, tape, screws; hung and finished L4, 0.66-0.80 h/sheet. No paint, no beads." }
+"gwb:stair soffit" = { material = { low = 20, high = 27 }, labour = { low = 78, high = 148.8 }, note = "5/8in 4x8 on raked stair underside: cuts, mud, tape, screws, 1.3-1.6 h/sheet (small piecework). No beads, no paint." }
+"gwb:wall end" = { material = { low = 20, high = 27 }, labour = { low = 72, high = 139.5 }, note = "5/8in board ripped into narrow wall ends, finished, 1.2-1.5 h/sheet (small piecework). No beads, no paint." }
+
+[envelope_layers]
+"gwb:0.5" = { material = { low = 0.53, high = 0.7 }, labour = { low = 1.08, high = 2.05 }, note = "1/2in wall board (0.44-0.54 board) plus mud, tape, screws; hang and L4 finish 0.018-0.022 h/SF. No beads, paint or insulation." }
+"gwb:0.625" = { material = { low = 0.6, high = 0.85 }, labour = { low = 1.14, high = 2.14 }, note = "5/8in wall board plus mud, tape, screws; hang and L4 finish 0.019-0.023 h/SF. No beads or paint." }
+"gwb-c:0.5" = { material = { low = 0.7, high = 0.95 }, labour = { low = 1.2, high = 2.33 }, note = "1/2in Type C board plus mud, tape, screws; 0.020-0.025 h/SF (small area). No firestop sealant or paint." }
+"latex-paint" = { material = { low = 0.2, high = 0.34 }, labour = { low = 0.43, high = 1.08 }, note = "PVA primer (about $15/gal seen) + 2 coats contractor flat/eggshell, sprayed and backrolled, masking; 0.010-0.012 h/SF, new empty house. No doors, trim, caulk." }
+
+[floor_finishes]
+"carpet" = { material = { low = 1, high = 2 }, labour = { low = 0.69, high = 1.61 }, kind = "guide", seller = "latestcost.com", url = "https://latestcost.com/builder-grade-carpet-cost-per-square-foot-installed-prices/", place = "US-MN", note = "Builder polyester cut pile $0.50-1.75/SF (guide) plus tack strip, seam tape; stretch-in incl. laying pad, 0.016-0.019 h/SF. Fibre weight widens range. Pad billed separately." }
+"oak" = { material = { low = 3.35, high = 5 }, labour = { low = 2.79, high = 6.8 }, kind = "retail", seller = "Floor & Decor", url = "https://www.flooranddecor.com/unfinished-white-oak-solid-hardwood-1-common-grade-100128529.html", place = "US-MN", note = "Unfinished 2-1/4in white oak $2.79 (#1 common) to $4.29 (select), plus paper, cleats, stain-free finish; nail, sand, 3 coats 0.065-0.080 h/SF, small job. No trim." }
+"sealed-concrete" = { material = { low = 0.18, high = 0.45 }, labour = { low = 0.51, high = 1.24 }, note = "Clean slab, penetrating densifier or two roll-on sealer coats, no grinding; 0.008-0.012 h/SF. Product and coats widen range. Slab billed elsewhere." }
+"vinyl-sheet" = { material = { low = 3.3, high = 4.8 }, labour = { low = 1.51, high = 3.57 }, note = "Tarkett First Class 16 mil 12ft (about $3.00-4.20/SF, search only) plus glue, patch; glue-down, 5 small rooms, 0.035-0.042 h/SF. Flash cove and underlayment excluded." }
+
+[wood_surfaces]
+"tile-wall-white" = { material = { low = 2, high = 4 }, labour = { low = 14.08, high = 24.3 }, note = "12x24 glazed white ceramic $1-3/SF plus thinset, grout, edge trim; kitchen backsplash, cuts around outlets, 0.22-0.27 h/SF with setup on 50 SF." }
+
+[drywall_trims]
+"drywall-corner-bead" = { material = { low = 0.18, high = 0.35 }, labour = { low = 1.2, high = 2.33 }, note = "8ft vinyl outside bead $1.30-2.40 each plus adhesive and extra mud; set and finish 0.020-0.025 h/LF." }
+"drywall-j-bead" = { material = { low = 0.28, high = 0.45 }, labour = { low = 1.5, high = 2.98 }, note = "Vinyl J bead about $2.40 per 8ft, set at garage edge, 0.025-0.032 h/LF. Tiny run." }
+"drywall-frame-termination-bead" = { material = { low = 0.3, high = 0.6 }, labour = { low = 1.32, high = 2.6 }, note = "Tear-away L bead at window frames, set, mud, strip, 0.022-0.028 h/LF. Sealant joint not included." }

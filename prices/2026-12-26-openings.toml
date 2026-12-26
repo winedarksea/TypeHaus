@@ -1,0 +1,14 @@
+# Read off the pages named, for the starter house (p25 to p90).
+[sheet]
+kind = "retail"
+date = 2026-12-26
+place = "US"
+
+[openings]
+"DT-INT-SWING30" = { material = { low = 125, high = 200 }, kind = "retail", seller = "McCoy's Building Supply", url = "https://www.mccoys.com/shop/p/1433608/30-in-x-80-in-6-panel-primed-textured-hollow-core-interior-prehung-door-left-hand-black-hinges", note = "Primed molded hollow-core prehung 30x80, bored, hinges (McCoys $128). 1-1.25 h hang and shim. No knob, casing, paint" }
+"DT-INT-SWING30-SC" = { material = { low = 215, high = 320 }, kind = "retail", seller = "Schillings", url = "https://schillings.com/products/windows-and-doors/interior-doors/solid-core-colonist-6-panel-prehung-door-rh-30-x-80/", note = "Primed molded solid-core prehung 30x80 (Schillings $236; dealer spread above). 1.1-1.4 h, heavier leaf. No knob, casing, paint" }
+"PR-EZ-HATCH-R80" = { material = { low = 390, high = 459 }, kind = "retail", seller = "Tamarack (Battic Door)", url = "https://www.tamtech.com/product/ez-hatch-attic-access", note = "Battic E-Z Hatch R-80, 22.5x30.5 RO, maker range $359-459, free shipping. 1.3-1.7 h set and seal; rough opening framed elsewhere. Ceiling trim not in" }
+
+[interior_trim]
+"pine-trim-primed:baseboard" = { material = { low = 0.95, high = 1.35 }, kind = "retail", seller = "Discount Moulding", url = "https://discountmoulding.com/product-category/base/", note = "Primed finger-joint pine 1x4 S4S base, butt joints; $0.89-0.95/LF in Chicago, more for full 3/4 in. 0.035-0.045 h/LF cut and nail. No caulk, paint." }
+"pine-trim-primed:door casing" = { material = { low = 0.95, high = 1.35 }, kind = "retail", seller = "Discount Moulding", url = "https://discountmoulding.com/product-category/base/", note = "Primed finger-joint pine 1x4 S4S casing, butt joints; $0.89-0.95/LF in Chicago, more for full 3/4 in. 0.04-0.05 h/LF cut and nail. No caulk, paint." }

@@ -114,6 +114,7 @@ SHAPES: dict[str, Shape] = {
     "footing_bedding": Shape("Footing bedding", _members, "cy"),
     "excavation": Shape("Excavation, backfill and drain columns", _basis,
                         unit_of=lambda row: str(row.get("unit") or "cy")),
+    "planting": Shape("Planting, by type"),
     "window_wells": Shape("Escape wells: walls, stone, fabric, cover; window bucks", _basis,
                           unit_of=lambda row: str(row.get("unit") or "ea")),
     "pipe_runs": Shape("Pipe, by system and size", _runs, "LF"),
@@ -211,7 +212,8 @@ RECIPES: dict[str, Recipe] = {
     "landscaping": Recipe("Landscaping",
         "Final grade, planting cover and any segmental retaining block, with its drain pipe and "
         "cap adhesive.",
-                          ("envelope_layers", "wall_structure", "site", "drainage")),
+                          ("envelope_layers", "wall_structure", "site", "drainage",
+                           "planting")),
     "concrete": Recipe("Concrete",
         "Every pour, by the yard: footings, foundation walls, slabs, any cast columns, the "
         "reinforcing steel, the cast-in anchors and sleeves, and the foam board set with the "

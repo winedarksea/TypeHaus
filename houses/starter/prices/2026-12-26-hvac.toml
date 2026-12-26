@@ -1,0 +1,93 @@
+# The starter's own prices: p25 to p90, before tax and general contractor. See README.md.
+[sheet]
+kind = "guess"
+date = 2026-12-26
+place = "US-MN"
+
+[solids]
+"column:HP_STAND_18" = { material = { low = 80, high = 107 }, labour = { low = 26.4, high = 55 }, unit = "ea", note = "One leg = 1/4 of one DiversiTech QSTD3000 18in stand (about $370-427 per stand in search results). 0.4-0.5 h hvac/leg to set and anchor, anchors in. Pad billed in concrete." }
+"penetration_seal" = { material = 0, labour = 0, unit = "ea", note = "Zero here: same two hose-bib wall seals as plumbing_specialties:penetration_seal:0.75 (and the foam and gasket install_parts) in packet 18. Billed there." }
+
+[placeables]
+"EQ-T-BROAN-B160E75RT" = { material = { low = 1290, high = 1450 }, labour = { low = 264, high = 550 }, kind = "retail", seller = "HVACquick", url = "https://www.hvacquick.com/products/residential/HRVs-and-ERVs/Residential-ERV/Broan-AI-Series-Energy-Recovery-Ventilators-ERV-With-Top-Ports", note = "ERV unit ($1,293 HVACquick), hung, connected and balanced on its own controls. 4-5 h hvac. Ducts, hoods, registers, circuit and condensate elsewhere; no extra wall control." }
+"EQ-T-ERV-MANIFOLD-6" = { material = { low = 90, high = 180 }, labour = { low = 82.5, high = 176 }, note = "Shop-made galvanized plenum, 8in inlet, six 4in dampered collars, hung. 1.25-1.6 h hvac. Radial pipe billed in ducts. High is 2x for shop pricing spread." }
+"EQ-T-GOODMAN-CAPTA2422B3" = { material = { low = 590, high = 780 }, labour = { low = 165, high = 352 }, kind = "retail", seller = "HVACDirect", url = "https://hvacdirect.com/2-ton-17-5-width-goodman-upflow-downflow-cased-evaporator-coil-txv-r32-capta2422b3.html", note = "Cased R-32 coil with TXV ($777 list sale; $585 seen at HD Supply), set on furnace and sealed. 2.5-3.2 h hvac. Line set, condensate, charge/start-up elsewhere." }
+"EQ-T-GOODMAN-GLZS5BA2410A" = { material = { low = 2400, high = 3040 }, labour = { low = 264, high = 550 }, kind = "retail", seller = "HVACDirect", url = "https://hvacdirect.com/2-ton-15-2-seer2-high-efficiency-goodman-heat-pump-7-8-hspf2-glzs5ba2410.html", note = "2 ton R-32 heat pump outdoor unit ($3,041 sale; others about $2,200-2,900), set on stand and connected. 4-5 h hvac. Stand, pad, line set, start-up, disconnect and wiring elsewhere." }
+"EQ-T-GOODMAN-GM9S960403AN" = { material = { low = 1350, high = 1700 }, labour = { low = 396, high = 880 }, kind = "retail", seller = "HVACDirect", url = "https://hvacdirect.com/40-000-btu-96-afue-single-stage-goodman-gas-furnace-upflow-horizontal-gm9s960403an1.html", note = "40k 96% furnace ($1,612 at HVACDirect, out of stock; $1,450 seen elsewhere), set and connected. 6-8 h hvac. PVC vents, terminals, gas pipe, ducts, thermostat, start-up elsewhere." }
+"EQ-T-HOOD-EXHAUST" = { material = { low = 28, high = 45 }, labour = { low = 39.6, high = 88 }, note = "6in galvanized wall cap with backdraft damper and screen (about $31-43 in listings), set, flashed and connected. 0.6-0.8 h hvac." }
+"EQ-T-HOOD-INTAKE" = { material = { low = 30, high = 50 }, labour = { low = 39.6, high = 88 }, note = "6in galvanized intake hood with screen, no damper (about $35-50 in listings), set, flashed and connected. 0.6-0.8 h hvac." }
+"EQ-T-PVC-TERMINAL-2" = { material = { low = 4, high = 10 }, labour = { low = 13.2, high = 27.5 }, note = "2in PVC vent end: coupling or elbow with screen, fitted outside. 0.2-0.25 h hvac. Pipe and elbows billed in packet 18." }
+"EQ-T-RETURN-BOX" = { material = { low = 80, high = 150 }, labour = { low = 99, high = 220 }, note = "Shop-made galvanized return box 16x26x22 with 1in filter rack and first filter, set and sealed. 1.5-2 h hvac. Trunk and fittings elsewhere." }
+"EQ-T-RHEEM-PROPH65" = { material = { low = 2300, high = 2920 }, labour = { low = 355, high = 864.5 }, kind = "retail", seller = "US Supply", url = "https://www.ussupply.com/65-gal-professional-prestige-proterra-hybrid-electric-heat-pump-4-5kw-amp-ef4-05-2048338.html", note = "65 gal heat pump water heater (about $2,900 online; lower through a plumber's supply), set and connected. 5-6.5 h plumbing. Pipe, valves, TPR pipe, circuit, permit elsewhere." }
+"REG-T-ERV-EXH-FLOOR-2X10" = { material = { low = 8, high = 14 }, labour = { low = 7.92, high = 16.5 }, note = "2-1/4x10 white steel floor grille, drop-in. 0.12-0.15 h hvac to set. Face only: boot/stack head bills in 16-ducts." }
+"REG-T-ERV-EXH-FLOOR-4X10" = { material = { low = 8, high = 14 }, labour = { low = 7.92, high = 16.5 }, note = "4x10 white steel floor grille, drop-in. 0.12-0.15 h hvac to set. Face only: boot/stack head bills in 16-ducts." }
+"REG-T-ERV-EXH-WALL-3-STACK" = { material = { low = 8, high = 16 }, labour = { low = 13.2, high = 27.5 }, note = "small 6x2-1/4 white steel wall grille, screwed on. 0.2-0.25 h hvac to set. Face only: boot/stack head bills in 16-ducts." }
+"REG-T-ERV-SUP-FLOOR-2X10" = { material = { low = 8, high = 14 }, labour = { low = 7.92, high = 16.5 }, note = "2-1/4x10 white steel floor register with damper. 0.12-0.15 h hvac to set. Face only: boot/stack head bills in 16-ducts." }
+"REG-T-ERV-SUP-FLOOR-4X4" = { material = { low = 8, high = 15 }, labour = { low = 7.92, high = 16.5 }, note = "4x4 white steel floor register, less common size. 0.12-0.15 h hvac to set. Face only: boot/stack head bills in 16-ducts." }
+"REG-T-ERV-SUP-WALL-3-STACK" = { material = { low = 8, high = 16 }, labour = { low = 13.2, high = 27.5 }, note = "small 6x2-1/4 white steel wall grille, screwed on. 0.2-0.25 h hvac to set. Face only: boot/stack head bills in 16-ducts." }
+"REG-T-RET-FLOOR-6X10" = { material = { low = 10, high = 20 }, labour = { low = 7.92, high = 16.5 }, note = "6x10 white/brown steel floor return grille. 0.12-0.15 h hvac to set. Face only: boot/stack head bills in 16-ducts." }
+"REG-T-RET-FLOOR-6X30" = { material = { low = 32, high = 60 }, labour = { low = 16.5, high = 33 }, note = "6x30 steel floor return grille, walk-on rated; stock is thin, so wide range. 0.25-0.3 h hvac to set. Face only: boot/stack head bills in 16-ducts." }
+"REG-T-RET-WALL-10X6-STACK" = { material = { low = 8, high = 14 }, labour = { low = 13.2, high = 27.5 }, note = "10x6 white stamped-steel wall return grille. 0.2-0.25 h hvac to set. Face only: boot/stack head bills in 16-ducts." }
+"REG-T-SUP-FLOOR-4X10" = { material = { low = 8, high = 13 }, labour = { low = 7.92, high = 16.5 }, note = "4x10 white steel floor register with damper (about $9-13 in listings seen). 0.12-0.15 h hvac to set. Face only: boot/stack head bills in 16-ducts." }
+"REG-T-SUP-WALL-10X6-STACK" = { material = { low = 9, high = 16 }, labour = { low = 13.2, high = 27.5 }, note = "10x6 white steel 2-way sidewall register (about $7-15 in listings seen). 0.2-0.25 h hvac to set. Face only: boot/stack head bills in 16-ducts." }
+"REG-T-TRANSFER-10X8" = { material = { low = 10, high = 15 }, labour = { low = 19.8, high = 41.8 }, note = "10x8 white steel return grille (about $10-15 in listings seen), incl. cutting the drywall hole. 0.3-0.38 h hvac to set. Face only: boot/stack head bills in 16-ducts." }
+
+[ducts]
+"exhaust:galvanized" = { material = { low = 4, high = 6.5 }, labour = { low = 9.9, high = 19.8 }, note = "10x3-1/4 30ga duct, per LF. 0.15-0.18 h hvac. Includes fitting and seam assembly and hanging; fittings, straps, mastic, wrap, grilles separate." }
+"exhaust:galvanized:3.0" = { material = { low = 2, high = 3.5 }, labour = { low = 7.26, high = 15.4 }, note = "3in round 30ga snap-lock, per LF. 0.11-0.14 h hvac. Includes fitting and seam assembly and hanging; fittings, straps, mastic, wrap, grilles separate." }
+"exhaust:galvanized:4.0" = { material = { low = 2.2, high = 3.8 }, labour = { low = 7.26, high = 15.4 }, note = "4in round 30ga snap-lock, per LF. 0.11-0.14 h hvac. Includes fitting and seam assembly and hanging; fittings, straps, mastic, wrap, grilles separate." }
+"exhaust:galvanized:6.0" = { material = { low = 3.3, high = 4.6 }, labour = { low = 8.58, high = 18.7 }, note = "6in round 30ga, about $3.30-4.40/LF in listings. 0.13-0.17 h hvac. Includes fitting and seam assembly and hanging; fittings, straps, mastic, wrap, grilles separate." }
+"outdoor_air:galvanized:6.0" = { material = { low = 3.3, high = 4.6 }, labour = { low = 8.58, high = 18.7 }, note = "6in round 30ga, about $3.30-4.40/LF in listings. 0.13-0.17 h hvac. Includes fitting and seam assembly and hanging; fittings, straps, mastic, wrap, grilles separate." }
+"return:galvanized" = { material = { low = 4.5, high = 7.5 }, labour = { low = 10.56, high = 22 }, note = "Rectangular, mostly 3-1/4x10 stack and 10x6, per LF. 0.16-0.2 h hvac. Includes fitting and seam assembly and hanging; fittings, straps, mastic, wrap, grilles separate." }
+"return:galvanized:4.0" = { material = { low = 2.2, high = 3.8 }, labour = { low = 7.26, high = 15.4 }, note = "4in round 30ga, per LF. 0.11-0.14 h hvac. Includes fitting and seam assembly and hanging; fittings, straps, mastic, wrap, grilles separate." }
+"return:galvanized:6.0" = { material = { low = 3.3, high = 4.6 }, labour = { low = 8.58, high = 18.7 }, note = "6in round 30ga, per LF. 0.13-0.17 h hvac. Includes fitting and seam assembly and hanging; fittings, straps, mastic, wrap, grilles separate." }
+"supply:galvanized" = { material = { low = 5, high = 8.5 }, labour = { low = 11.22, high = 24.2 }, note = "3-1/4x10 stack duct (110 LF) and 16x8 trunk (36 LF) blended, per LF. 0.17-0.22 h hvac. Includes fitting and seam assembly and hanging; fittings, straps, mastic, wrap, grilles separate." }
+"supply:galvanized:3.0" = { material = { low = 2, high = 3.5 }, labour = { low = 7.26, high = 15.4 }, note = "3in round 30ga snap-lock, per LF. 0.11-0.14 h hvac. Includes fitting and seam assembly and hanging; fittings, straps, mastic, wrap, grilles separate." }
+"supply:galvanized:4.0" = { material = { low = 2.2, high = 3.8 }, labour = { low = 7.26, high = 15.4 }, note = "4in round 30ga snap-lock, per LF. 0.11-0.14 h hvac. Includes fitting and seam assembly and hanging; fittings, straps, mastic, wrap, grilles separate." }
+"supply:galvanized:6.0" = { material = { low = 3.3, high = 4.6 }, labour = { low = 8.58, high = 18.7 }, note = "6in round 30ga, per LF. 0.13-0.17 h hvac. Includes fitting and seam assembly and hanging; fittings, straps, mastic, wrap, grilles separate." }
+
+[duct_fittings]
+"elbow-adj-90-3in" = { material = { low = 5, high = 9 }, labour = 0, note = "3in adjustable 90, galvanized. Material only; labour is in the duct per-foot rate." }
+"elbow-adj-90-4in" = { material = { low = 5, high = 9 }, labour = 0, note = "4in adjustable 90, galvanized. Material only; labour is in the duct per-foot rate." }
+"elbow-adj-90-6in" = { material = { low = 7, high = 12 }, labour = 0, note = "6in adjustable 90, galvanized (about $6-11 in listings). Material only; labour is in the duct per-foot rate." }
+"elbow-45-10x6" = { material = { low = 16, high = 30 }, labour = 0, note = "10x6 45 elbow, galvanized. Material only; labour is in the duct per-foot rate." }
+"elbow-90-10x6" = { material = { low = 18, high = 34 }, labour = 0, note = "10x6 90 elbow, galvanized. Material only; labour is in the duct per-foot rate." }
+"elbow-90-14x8" = { material = { low = 25, high = 45 }, labour = 0, note = "14x8 90 elbow, shop or stock. Material only; labour is in the duct per-foot rate." }
+"elbow-90-16x8" = { material = { low = 30, high = 52 }, labour = 0, note = "16x8 90 elbow, shop or stock. Material only; labour is in the duct per-foot rate." }
+"elbow-adj-45-6in" = { material = { low = 7, high = 12 }, labour = 0, note = "6in adjustable elbow set at 45. Material only; labour is in the duct per-foot rate." }
+"elbow-45-10x3.25" = { material = { low = 9, high = 17 }, labour = 0, note = "10x3-1/4 45 stack elbow. Material only; labour is in the duct per-foot rate." }
+"elbow-90-10x3.25" = { material = { low = 9, high = 17 }, labour = 0, note = "10x3-1/4 90 stack elbow (about $8.50-16 in listings; some higher). Material only; labour is in the duct per-foot rate." }
+
+[duct_parts]
+"boot-10x3.25-10x4" = { material = { low = 10, high = 20 }, labour = 0, note = "10x3-1/4 stack boot. Sheet-metal shop price. Material only; labour is in the duct per-foot rate." }
+"boot-10x6-10x6" = { material = { low = 18, high = 34 }, labour = 0, note = "10x6 boot. Sheet-metal shop price. Material only; labour is in the duct per-foot rate." }
+"boot-12x14-30x6" = { material = { low = 45, high = 85 }, labour = 0, note = "Large 12x14 to 30x6 floor return boot, made to order. Sheet-metal shop price. Material only; labour is in the duct per-foot rate." }
+"boot-3.25x10-10x6" = { material = { low = 12, high = 24 }, labour = 0, note = "Stack head boot to 10x6 grille. Sheet-metal shop price. Material only; labour is in the duct per-foot rate." }
+"boot-3in-6x2.25" = { material = { low = 9, high = 17 }, labour = 0, note = "3in round to 6x2-1/4 stack head. Sheet-metal shop price. Material only; labour is in the duct per-foot rate." }
+"boot-4in-10x2.25" = { material = { low = 9, high = 18 }, labour = 0, note = "4in round to 10x2-1/4 boot. Sheet-metal shop price. Material only; labour is in the duct per-foot rate." }
+"boot-4in-4x4" = { material = { low = 8, high = 15 }, labour = 0, note = "4in round to 4x4 boot. Sheet-metal shop price. Material only; labour is in the duct per-foot rate." }
+"boot-6in-10x4" = { material = { low = 10, high = 20 }, labour = 0, note = "6in round to 10x4 boot. Sheet-metal shop price. Material only; labour is in the duct per-foot rate." }
+"cap-16x8" = { material = { low = 8, high = 16 }, labour = 0, note = "16x8 end cap. Sheet-metal shop price. Material only; labour is in the duct per-foot rate." }
+"collar_damper-4in" = { material = { low = 9, high = 17 }, labour = 0, note = "4in start collar with damper. Sheet-metal shop price. Material only; labour is in the duct per-foot rate." }
+"reducer-10x6-3.25x10" = { material = { low = 22, high = 42 }, labour = 0, note = "Shop transition 10x6 to 3-1/4x10. Sheet-metal shop price. Material only; labour is in the duct per-foot rate." }
+"reducer-12x14-14x8" = { material = { low = 35, high = 70 }, labour = 0, note = "Shop transition 12x14 to 14x8. Sheet-metal shop price. Material only; labour is in the duct per-foot rate." }
+"reducer-16x8-14x8" = { material = { low = 30, high = 58 }, labour = 0, note = "Shop transition 16x8 to 14x8. Sheet-metal shop price. Material only; labour is in the duct per-foot rate." }
+"reducer-3.25x10-10x3.25" = { material = { low = 16, high = 30 }, labour = 0, note = "Shop twist transition, stack duct. Sheet-metal shop price. Material only; labour is in the duct per-foot rate." }
+"takeoff-14x8-10x6" = { material = { low = 14, high = 28 }, labour = 0, note = "Trunk takeoff 14x8 to 10x6. Sheet-metal shop price. Material only; labour is in the duct per-foot rate." }
+"takeoff-16x8-10x3.25" = { material = { low = 12, high = 22 }, labour = 0, note = "Trunk takeoff to 3-1/4x10. Sheet-metal shop price. Material only; labour is in the duct per-foot rate." }
+"takeoff-16x8-3.25x10" = { material = { low = 12, high = 22 }, labour = 0, note = "Trunk takeoff to 3-1/4x10. Sheet-metal shop price. Material only; labour is in the duct per-foot rate." }
+"takeoff-16x8-6in" = { material = { low = 9, high = 18 }, labour = 0, note = "6in takeoff off 16x8 trunk. Sheet-metal shop price. Material only; labour is in the duct per-foot rate." }
+"takeoff-6in-3in" = { material = { low = 9, high = 17 }, labour = 0, note = "6in to 3in takeoff. Sheet-metal shop price. Material only; labour is in the duct per-foot rate." }
+"takeoff-6in-4in" = { material = { low = 9, high = 17 }, labour = 0, note = "6in to 4in takeoff. Sheet-metal shop price. Material only; labour is in the duct per-foot rate." }
+"tee-10x6-10x6" = { material = { low = 32, high = 60 }, labour = 0, note = "10x6 tee, shop-made. Sheet-metal shop price. Material only; labour is in the duct per-foot rate." }
+"tee-16x8-16x8" = { material = { low = 45, high = 85 }, labour = 0, note = "16x8 trunk tee, shop-made. Sheet-metal shop price. Material only; labour is in the duct per-foot rate." }
+
+[duct_insulation]
+"1 1/8 in. R-4.2 wrap, vapour-sealed" = { material = { low = 1.8, high = 3 }, labour = { low = 5, high = 11.7 }, note = "FSK duct wrap R-4.2 on 10x3-1/4, taped, per LF of duct. 0.1-0.13 h insulation trade." }
+"2 1/4 in. R-8 wrap, vapour-sealed" = { material = { low = 3.5, high = 6 }, labour = { low = 5.5, high = 12.6 }, note = "FSK duct wrap R-8 on 6in duct, about 2.8 SF/LF at $1.25-2.15/SF, joints taped. 0.11-0.14 h insulation trade." }
+
+[duct_supports]
+"PROD-DUCT-STRAP" = { material = { low = 0.5, high = 1.5 }, labour = 0, note = "1in 22ga galvanized hanger strap cut to drop, with screws, per hanger. Labour is in the duct rate. Reuses prior retail-based figure." }
+
+[duct_sealing]
+"PROD-DUCT-MASTIC" = { material = { low = 30, high = 36 }, labour = 0, kind = "retail", seller = "Cold Air Central", url = "https://coldaircentral.com/products/carlisle-versa-grip-181-premium-grade-duct-sealant-304138", date = 2026-11-07, note = "Hardcast Versa-Grip 181 mastic, 1 gal pail. Applying it is in the duct per-foot rate." }

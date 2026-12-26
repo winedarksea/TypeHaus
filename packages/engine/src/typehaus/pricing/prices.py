@@ -44,6 +44,8 @@ __all__ = [
     "waste_in_quantity",
 ]
 
+from typehaus.pricing.likely_range import likely_range
+from typehaus.pricing.unpriced import UNPRICED_VIEWS, unpriced_rows
 from typehaus.takeoff.labels import EMPTY_LABELS, LabelIndex, describe
 from typehaus.takeoff.product_labels import specified_product
 from typehaus.takeoff.solid_sections import (
@@ -188,6 +190,8 @@ ESTIMATE_PLANS = (
     ("light_run_materials", "light_run_materials", "item", "quantity", "LF"),
     # Reads the *same* BOM rows as ``placeables`` — see ``EXCLUDED_FROM_TOTAL``.
     ("furnishings", "placeables", "type", "count", "ea"),
+    # Plants by type, trellis posts and wire; an unpriced one is the owner's to choose.
+    ("planting", "planting", "item", "quantity", "ea"),
     # Lump sums. The BOM table this names does not come from the model — see ``ALLOWANCES``
     # and ``_allowance_rows``.
     ("allowances", "allowances", "item", "count", "ls"),
@@ -273,6 +277,8 @@ QUALIFIED_KEY_FIELD: dict[str, str | tuple[str, ...]] = {
     # specifying it is invisible in the estimate, which is most of the point of specifying it.
     "reinforcement": "coating",
     "drainage": "product", "wall_structure": "material",
+    # A wrapped metal fascia and the 2x6 behind it are one category: `fascia:spf` parts them.
+    "edge_trim": "material",
     "framing": "material", "envelope_layers": "thickness_in",
     "ducts": ("material", "diameter_in"),
     # Copper Type L is not PEX: `water_hot:copper:0.75` → `water_hot:copper` → `water_hot`.
@@ -383,96 +389,6 @@ MIRRORED_ROWS = {"sheet_goods": ("also_in_envelope_layers", "envelope_layers")}
 
 #: The price table an estimate section reads: every section shares its table's name.
 _PLAN_TABLE = {name: name for name, *_ in ESTIMATE_PLANS}
-
-
-#: BOM tables no :data:`ESTIMATE_PLANS` entry reads, and why each is not a hole.
-#:
-#: The estimate's discipline is that a price with nothing to multiply cannot appear. The
-#: mirror of that — a *quantity* with no price — is what ``unpriced`` reports. A table no
-#: plan named at all must not fall through both silently: not priced, and not listed as
-#: unpriced either.
-#:
-#: The sweep at the end of :func:`estimate_costs` guarantees every BOM table is either priced
-#: by a plan, **declared here with a reason**, or listed in ``unpriced``. A new takeoff table
-#: added upstream surfaces as unpriced until somebody decides which of the three it is — loud
-#: by default, which is the point.
-#:
-#: A "view" is a table whose scope is genuinely billed somewhere else. Each value says
-#: where, and each was checked against the catlin estimate rather than assumed.
-UNPRICED_VIEWS: dict[str, str] = {
-    # Same sticks, aggregated differently — `framing_by_size` is the priced view.
-    "framing": "priced as framing_by_size",
-    # Solid categories, so they reach [solids] by qualified key (`glazing:<assembly>`)
-    # rather than through a table of their own.
-    "glazing_panels": "priced in [solids] as glazing:<assembly> (structural_solids)",
-    "glazing_trim": "priced in [solids] as glazing_trim (structural_solids)",
-    # Treads bill in [stair_treads] (finish) or [framing] (lumber); the nosings and
-    # transitions are an allowance DRIVEN off this table's ``tread_lf``, so the quantity is
-    # not unread, only unpriced by a section of its own.
-    "stair_finish": ("treads bill in [stair_treads] or [framing]; nosings drive the "
-                     "finish-transitions allowance"),
-    # The milling schedule. Everything it shares with another section says so (``also_in_*``)
-    # and bills there; what is only here — the stool and shelf boards — is deliberately
-    # unpriced: the stock is owner-milled at a rate that is not a market price, and the
-    # fabrication labour is already in the finish-window-stools and cabinet-study-bookcase
-    # allowances. Pricing it would bill that work twice (→ takeoff/hardwood.py).
-    "hardwood": ("a rough-stock VIEW; shared rows bill in their own sections, "
-                 "stools and shelves in [allowances]"),
-    # Every one of these is a schedule *view* of ElectricalDevice placeables, which price
-    # per type in [placeables] (the ED-T-* families). Pricing them again would double-count.
-    "electrical_devices": "priced in [placeables] as the ED-T-* types",
-    "data_devices": "priced in [placeables] as the ED-T-* types",
-    "luminaire_schedule": "priced in [placeables] as the ED-T-LT-* types",
-    "lighting_controls": "priced in [placeables] as the ED-T-* types",
-    "track_lighting_materials": "component order view of track placeables; vendor quote required",
-    # Schedule and engineering summaries — a panel schedule is not a thing you buy. The
-    # breakers behind it are the electrical-afci-gfci-breakers allowance.
-    "panel_schedule": ("schedule data; its row COUNT drives the electrical-afci-gfci "
-                       "allowance (2026-08-27)"),
-    "service_load": "engineering summary, not a purchase",
-    "lighting_load": "engineering summary, not a purchase",
-    "poe_budget": "engineering summary, not a purchase",
-    "light_runs": "run geometry; its materials price in [light_run_materials]",
-    # One row per refrigerant set; a house prices the kits by an allowance driven off
-    # ``kit_length_ft`` (decision #139), never per row.
-    "linesets": "kit schedule; priced by an allowance driven off kit_length_ft",
-    # Pipe bills in [pipe_runs], elbows in [pipe_fittings]; the hangers by an allowance (#179).
-    "appliance_vents": "burner vent schedule; hangers priced by an allowance driven off supports",
-    # ``solar`` is a dict of summaries (panel/watt totals, the per-string voltage check);
-    # the priced view of it is the ``solar_modules`` list beside it — see ``takeoff/bom.py``.
-    # ``conductors`` and ``data_raceways`` are priced in their own sections: the model
-    # resolves the route *and* the wire.
-    "solar": "priced as solar_modules (the by_product view of this dict)",
-    "backup_power": "priced in [placeables] as the EQ-T-* types",
-}
-
-#: Fields to read an unread table's row key from, most identifying first. A generic reader
-#: cannot know a new table's shape, and a coarse "channel / 31.4 LF" line is worth far more
-#: than the silence it replaces.
-_UNREAD_KEY_FIELDS = ("item", "part", "kind", "category", "material", "spec", "system",
-                      "type", "profile", "mark", "tag")
-
-
-def _unread_table_rows(bom_key: str, table: list[Any]) -> list[dict[str, Any]]:
-    """One ``unpriced`` entry per distinct (key, unit) in a table no price plan reads.
-
-    Summed rather than listed row by row, for the same reason the CSV aggregates on
-    ``(section, key)``: the reader wants "how much of this is unpriced", not the raw table.
-    """
-    groups: dict[tuple[str, str], float] = {}
-    for row in table:
-        if not isinstance(row, Mapping):
-            continue
-        key = next((str(row[field]) for field in _UNREAD_KEY_FIELDS
-                    if isinstance(row.get(field), str) and row[field]), bom_key)
-        unit_value = row.get("unit")
-        unit = unit_value if isinstance(unit_value, str) and unit_value else "ea"
-        quantity = row.get("quantity")
-        amount = float(quantity) if isinstance(quantity, (int, float)) else 1.0
-        groups[(key, unit)] = groups.get((key, unit), 0.0) + amount
-    return [{"section": bom_key, "key": key, "quantity": round(amount, 2), "unit": unit}
-            for (key, unit), amount in sorted(groups.items())]
-
 
 
 #: The two scalars a driver may address that are not a BOM table: the ``areas`` denominators
@@ -768,7 +684,7 @@ def estimate_costs(bom: dict[str, Any], prices: Prices,
     priced: dict[str, set[str]] = {}
     #: Price section -> the keys a BOM row actually looked up there (→ _unused_price_rows).
     visited: dict[str, set[str]] = {}
-    misses: list[tuple[str, dict[str, Any]]] = []
+    misses: list[tuple[str, Mapping[str, Any], dict[str, Any]]] = []
     section_buckets: dict[str, dict[str, PriceRange]] = {}
     priced_elsewhere: list[dict[str, Any]] = []
     section_waste: dict[str, PriceRange] = {}
@@ -822,7 +738,7 @@ def estimate_costs(bom: dict[str, Any], prices: Prices,
                     if not any(table.get(k) is not None for k in keys[:-1]):
                         quantity = float(row.get(section_quantity_field) or 0.0)
                         if quantity:
-                            misses.append((bom_key, {
+                            misses.append((bom_key, row, {
                                 "section": name, "key": keys[0],
                                 "quantity": round(quantity, 2), "unit": section_unit}))
                         continue
@@ -844,7 +760,7 @@ def estimate_costs(bom: dict[str, Any], prices: Prices,
             quantity = float(row.get(quantity_field) or 0.0)
             if price is None:
                 if quantity:
-                    misses.append((bom_key, {"section": name, "key": key,
+                    misses.append((bom_key, row, {"section": name, "key": key,
                                              "quantity": round(quantity, 2), "unit": unit}))
                 continue
             if driver and not quantity:
@@ -853,7 +769,7 @@ def estimate_costs(bom: dict[str, Any], prices: Prices,
                 # the reader and a different fix. Reported as unpriced, never at $0: an
                 # allowance for scope the model says does not exist is exactly the claim the
                 # reader has to see to disagree with.
-                misses.append((bom_key, {"section": name, "key": key, "quantity": 0.0,
+                misses.append((bom_key, row, {"section": name, "key": key, "quantity": 0.0,
                                          "unit": unit, "driver": driver}))
                 continue
             priced.setdefault(bom_key, set()).add(key)
@@ -923,15 +839,7 @@ def estimate_costs(bom: dict[str, Any], prices: Prices,
                 total = total.plus(subtotal)
             else:
                 excluded_total = excluded_total.plus(subtotal)
-    unpriced = [row for bom_key, row in misses
-                if row["key"] not in priced.get(bom_key, ())]
-    # Every BOM table is priced, declared a view, or listed here — see ``UNPRICED_VIEWS``.
-    read_tables = {bom_key for _, bom_key, *_ in ESTIMATE_PLANS}
-    for bom_key, table in bom.items():
-        if bom_key in read_tables or bom_key in UNPRICED_VIEWS:
-            continue
-        if isinstance(table, list) and table:
-            unpriced.extend(_unread_table_rows(bom_key, table))
+    unpriced = unpriced_rows(bom, misses, priced, {bom_key for _, bom_key, *_ in ESTIMATE_PLANS})
     grand_total = total.plus(excluded_total)
     bid = roll_up(section_buckets, section_waste, adjustments, EXCLUDED_FROM_TOTAL,
                   section_tax_paid)
@@ -944,6 +852,7 @@ def estimate_costs(bom: dict[str, Any], prices: Prices,
                "basis_declared": prices.basis_declared,
                "basis": dict(prices.basis), "basis_notes": dict(prices.basis_notes),
                "bid": bid,
+               "likely": likely_range(sections, total.as_dict(), bid["total"]),
                # Driven allowances measured off rows another section also priced. A finding
                # for a reader, not an error — see ``_driver_overlaps``.
                "driver_overlaps": _driver_overlaps(driver_consumed, priced),

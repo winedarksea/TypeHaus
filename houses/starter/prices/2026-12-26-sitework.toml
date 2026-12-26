@@ -1,0 +1,25 @@
+# The starter's own prices: p25 to p90, before tax and general contractor. See README.md.
+[sheet]
+kind = "guess"
+date = 2026-12-26
+place = "US-MN"
+
+[site]
+"rain_garden_media" = { material = { low = 40, high = 75 }, labour = 0, note = "Compost ($26.50/cy yard price) plus small-load delivery. Placing and tilling bill in the rain-garden basins allowance; plants elsewhere." }
+"sump" = { material = { low = 600, high = 1100 }, labour = { low = 284, high = 691.6 }, unit = "ea", note = "18in sealed radon basin and lid, 1/3 hp cast pump, check valve, battery backup pump with battery; set, patch slab, hook up, 4-5.2 h. Discharge pipe, vent, circuit, receptacle billed elsewhere." }
+
+[excavation]
+"haul-off" = { installed = { low = 9, high = 20 }, note = "Trucking surplus clean fill off the lot, per loose CY with any dump fee; high covers a long haul or paid dump, hence over 2x. Loading with the dig excavator included." }
+
+[window_wells]
+"court wall concrete" = { material = { low = 175, high = 235 }, labour = { low = 64, high = 133.9 }, unit = "cy", note = "Ready-mix 4000 psi air, same pour as basement walls (no short load), placing 1-1.3 h/cy for a small stepped wall. Forms and bar are own rows." }
+"court footing concrete" = { material = { low = 195, high = 250 }, labour = { low = 83.2, high = 175.1 }, unit = "cy", note = "Footing ready-mix with form boards, stakes, keyway, placed with the house footings, 1.3-1.7 h/cy. Bar billed separately." }
+"court slab concrete" = { material = { low = 200, high = 250 }, labour = { low = 288, high = 597.4 }, unit = "cy", note = "Exterior air-entrained ready-mix, tiny 4in slab with two openings: form, place, slope and finish 4.5-5.8 h/cy. Added to a house pour; stone bed is own row." }
+"court wall forms" = { material = { low = 0.6, high = 1.1 }, labour = { low = 3.2, high = 6.7 }, unit = "SF", note = "Per SF of form face: panel form rental share, ties, release; set and strip 0.05-0.065 h/SF. No concrete, bar or buck. High over 2x: tiny stepped, notched wall priced by crews very differently." }
+"court vertical bar" = { material = { low = 0.45, high = 0.7 }, labour = { low = 0.64, high = 1.34 }, unit = "LF", note = "#4 grade 60 black bar, about $9-14 per 20 ft stick, plus ties; cut and place 0.01-0.013 h/LF. High/low spread is the labour rate range." }
+"court horizontal bar" = { material = { low = 0.45, high = 0.7 }, labour = { low = 0.64, high = 1.34 }, unit = "LF", note = "#4 grade 60 black bar with laps already in the LF, plus ties; place 0.01-0.013 h/LF. High/low spread is the labour rate range." }
+"window opening bar" = { material = { low = 0.75, high = 1.3 }, labour = { low = 0.96, high = 2.06 }, unit = "LF", note = "Blend of 14 LF #4 and 16 LF #6 at jambs and head, per LF; cut and tie 0.015-0.02 h/LF. High/low spread is bar price plus labour rate." }
+"well bed stone" = { labour = { low = 35.7, high = 88.2 }, unit = "cy", note = "Washed rock delivered with the house stone order, placed by machine and hand-levelled 0.7-0.9 h/cy. High/low spread is the labour rate." }
+"well drain-column stone" = { labour = { low = 51, high = 127.4 }, unit = "cy", note = "Washed rock from the same load, small trench placed by hand, 1-1.3 h/cy. High/low spread is the labour rate." }
+"window buck" = { material = { low = 1.3, high = 2.4 }, labour = { low = 4.55, high = 9.63 }, unit = "LF", note = "Pressure-treated SYP 2x buck, cut, braced and set in the form, 0.07-0.09 h/LF. Screws are own row; membrane and window billed elsewhere. High/low is mostly labour rate." }
+"buck masonry screw" = { material = { low = 0.35, high = 0.7 }, labour = 0, note = "3/16 x 3-1/4in masonry screw, box price each; driving is in the buck labour." }

@@ -283,7 +283,7 @@ DUCTS_BASEMENT = [
 ]
 
 # Framed holes for the stacks (preferences: risers over 4" need a FloorOpening).
-_FIREBLOCK = (Layer(name="fireblock", material_ref="plywood-subfloor", thickness=inch(0.75),
+_FIREBLOCK = (Layer(name="fireblock", material_ref="osb-subfloor", thickness=inch(0.75),
                     function=LayerFunction.SHEATHING),)
 STACK_HOLES_MAIN = [
     FloorOpening(uid="50K234RA9Y", tag="FO-M-STUDY-RET", purpose=FloorOpeningPurpose.CHASE,

@@ -244,6 +244,7 @@ SECTION_CODES: dict[str, CostCode] = {
     # it under drainage and earth both (→ trade_rules.RECORD_FAMILY_TRADES).
     "footing_bedding": CostCode("1000", "31 23 00", "earth"),
     "excavation": CostCode("1000", "31 23 00", "earth"),
+    "planting": CostCode("1100", "32 93 00", "landscaping"),
     # An escape well is dug, stacked and backfilled by the excavator (#172).
     "window_wells": CostCode("1000", "31 23 00", "earth"),
     "pipe_runs": CostCode("3100", "22 10 00", "plumbing"),

@@ -42,7 +42,10 @@ GUESS = "guess"
 _HALVES = (MATERIAL, LABOUR, INSTALLED)
 _SOURCE_FIELDS = frozenset({"seller", "kind", "date", "place", "url", "valid_until", "ref",
                             "tax_included", "note"})
-_ROW_FIELDS = _SOURCE_FIELDS | {*_HALVES, "unit", "driver", "buys"}
+_ROW_FIELDS = _SOURCE_FIELDS | {*_HALVES, "unit", "driver", "buys", "labour_kind"}
+#: Kinds that price goods over a counter: they say nothing about the work of installing them.
+_GOODS_ONLY = frozenset({"retail", "list"})
+_SHEET_DATE = re.compile(r"^\d{4}-\d{2}-\d{2}(?=-|$)")
 _BUYS = re.compile(r"^\s*(?P<n>\d+(?:\.\d+)?)\s+(?P<unit>\S+)\s*$")
 _PLACE = re.compile(r"^[A-Z]{2}(-[A-Za-z0-9]+)*$")
 
@@ -138,6 +141,18 @@ def _buys(raw: object, unit: str, where: str) -> float:
     return float(match["n"])
 
 
+def _labour_source(raw: Mapping[str, Any], source: PriceSource, where: str) -> PriceSource:
+    """A shop's price covers goods, so the labour beside it is a guess unless the row says."""
+    if "labour_kind" in raw:
+        kind = raw["labour_kind"]
+        if kind not in KINDS:
+            raise ValueError(f"{where} labour_kind = {kind!r}; expected one of {list(KINDS)}")
+        return replace(source, kind=kind)
+    if source.kind in _GOODS_ONLY:
+        return replace(source, kind=GUESS, seller=None, url=None)
+    return source
+
+
 def _row(section: str, key: str, raw: object, path: Path, base: PriceSource,
          layer: int) -> tuple[_Candidate, ...]:
     where = f"{path}: [{section}] {key!r}"
@@ -153,6 +168,9 @@ def _row(section: str, key: str, raw: object, path: Path, base: PriceSource,
         raise ValueError(f"{where} needs `material`, `labour` or both, or one `installed`")
     source = replace(base, **_source_fields(
         {k: v for k, v in raw.items() if k in _SOURCE_FIELDS}, where))
+    if "labour_kind" in raw and LABOUR not in raw:
+        raise ValueError(f"{where} has a labour_kind but no labour")
+    labour_source = _labour_source(raw, source, where)
     driver = _driver(section, key, raw["driver"], path) if "driver" in raw else None
     unit = _unit(section, key, raw["unit"], path, driven=driver is not None) \
         if "unit" in raw else None
@@ -163,7 +181,8 @@ def _row(section: str, key: str, raw: object, path: Path, base: PriceSource,
         value = _range(section, key, raw[half], path, f" {half}")
         if count != 1.0 and half != LABOUR:
             value = value.times(1.0 / count)
-        out.append(_Candidate(half, value, unit, driver, source, layer))
+        out.append(_Candidate(half, value, unit, driver,
+                              labour_source if half == LABOUR else source, layer))
     return tuple(out)
 
 
@@ -253,10 +272,22 @@ def _nearness(sheet: str | None, house: str | None) -> int | None:
     return shared
 
 
-def _rank(item: _Candidate, place: str | None) -> tuple[int, bool, int, Date]:
+def _sort_date(source: PriceSource) -> Date:
+    """The row's own date, else its sheet's file name's. An undated row still reports undated."""
+    if source.date:
+        return source.date
+    stated = _SHEET_DATE.match(source.sheet)
+    try:
+        return Date.fromisoformat(stated.group()) if stated else Date.min
+    except ValueError:
+        return Date.min
+
+
+def _rank(item: _Candidate, place: str | None) -> tuple[int, bool, int, int, Date]:
+    """``prices.toml``, pin, then any source before any guess, and the house before shared."""
     source = item.source
-    return (item.layer, source.kind != GUESS, _nearness(source.place, place) or 0,
-            source.date or Date.min)
+    return (item.layer if item.layer >= _PINNED else _SHARED, source.kind != GUESS, item.layer,
+            _nearness(source.place, place) or 0, _sort_date(source))
 
 
 def _eligible(item: _Candidate, book: PriceBook) -> bool:

@@ -464,6 +464,13 @@ MATERIALS: tuple[Material, ...] = (
         "on site; base and casing are the same board, butt-jointed",
     ),
     Material(
+        tag="pine-trim-primed",
+        name="Primed finger-jointed pine trim, 1x4 S4S",
+        hatch="lumber", color="#f2f0ea", finish="satin-enamel", milling_profile="S4S",
+        source="stock 3/4\" x 3 1/2\" S4S finger-jointed pine (1x4), factory primed, painted on "
+        "site; paints like poplar for about half the price",
+    ),
+    Material(
         tag="mdf-trim-primed",
         name="MDF trim, 3/4\" S4S, factory primed",
         hatch="lumber", color="#f4f2ec", finish="satin-enamel", milling_profile="S4S",

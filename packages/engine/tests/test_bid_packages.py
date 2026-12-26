@@ -123,8 +123,8 @@ def test_framing_golden(request, tmp_path: Path) -> None:
     assert _strip_hash(rendered) == _strip_hash(GOLDEN.read_text(encoding="utf-8"))
 
 
-def test_priced_is_refused_without_prices(starter_dir: Path) -> None:
-    result = runner.invoke(app, ["bids", str(starter_dir), "--priced"])
+def test_priced_is_refused_without_prices() -> None:
+    result = runner.invoke(app, ["bids", str(HOUSES / "empty"), "--priced"])
     assert result.exit_code == 2
 
 pytestmark = pytest.mark.slow

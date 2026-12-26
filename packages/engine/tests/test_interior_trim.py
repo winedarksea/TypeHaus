@@ -288,7 +288,7 @@ def test_procurement_is_the_material(starter) -> None:
 
     model, _ = _resolved(starter)
     boards = [r for r in interior_trim_takeoff(model) if r["kind"] in ("baseboard", "door casing")]
-    assert {r["item"] for r in boards} == {"poplar-trim-paint"}
+    assert {r["item"] for r in boards} == {"pine-trim-primed"}
     assert not [r for r in hardwood_takeoff(model)
                 if r["use"] in ("baseboard", "door casing")]
     milled = Material(tag="t-oak", name="oak trim", species="oak", nominal_quarters=4,

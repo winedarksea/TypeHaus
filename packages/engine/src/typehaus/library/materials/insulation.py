@@ -81,6 +81,7 @@ MATERIALS: tuple[Material, ...] = (
         density=32.0,
         vapor_permeance_perms=1.0,
         foam_plastic=True,
+        bonded_to_sheathing=True,
         hatch="rigid",
         color="#e8d64f",
         source="Huber ZIP System R-sheathing install manual HUB 3021: R-3 panel = 7/16 in. "

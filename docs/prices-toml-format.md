@@ -33,6 +33,10 @@ place  = "US"                    # "US-MN", "US-MN-55112": more segments = more 
 - A row gives `material`, `labour`, both, or one `installed` price nobody can split.
 - `buys` divides `material` or `installed`. Labour is always per billed unit.
 - `labour = 0` says the labour is billed elsewhere.
+- `low` is a good price after asking widely, about one bid in four (p25), not the lowest bidder.
+  `high` is a price nine in ten would beat (p90), not the worst case.
+- A shop page states no labour, so the labour on a `retail` or `list` row counts as a guess.
+  `labour_kind = "guide"` (or any other kind) says where it did come from.
 - Prices are US dollars before sales tax. A converted price says so in its `note`; a price
   with tax already in it says `tax_included = true`.
 - A yard rate in `[concrete]` or `[wall_structure]` never includes its rebar.
@@ -52,10 +56,11 @@ place = "US-MN"
 "hardware:LUS210" = "2026-10-29-menards"   # a sheet's file name, without .toml
 ```
 
-1. A row in `prices.toml`, then a pin, then the house's sheets, then shared sheets.
-2. Within a layer: any source before a `guess`, then the nearest place, then the newest date
-   on or before `as_of`, then the last file name. Two different prices that tie down to the
-   file name are reported.
+1. A row in `prices.toml`, then a pin, then the house's own sourced price, a shared sourced
+   price, the house's guess, a shared guess. A source always beats a guess; pin a guess to keep it.
+2. Within each: the nearest place, then the newest date on or before `as_of` (a row with no date
+   takes its file name's), then the last file name. Two different prices that tie down to the file
+   name are reported.
 3. A sheet for a different place (`US-CA` for a `US-MN` house) is used only when pinned.
 
 Material and labour are chosen separately, so a new shelf price keeps the old labour. A lone
@@ -65,6 +70,10 @@ be in the same unit, and a narrow key with only material beside a broad key with
 
 A `use` folder or pinned sheet that is not there is a notice at the top of the estimate, and
 the rows it priced fall to the next price or to unpriced. A malformed sheet is an error.
+
+The low and high totals add every row's low and every row's high, which no real job does. The
+**likely range** beside them (`pricing/likely_range.py`) is the p25 and p90 of the whole: rows of
+one trade move together, and two trades only partly.
 
 `haus takeoff` and the Estimate page print what the total rests on: shares by kind and age,
 expired quotes, ties and undated rows. `haus takeoff --csv` ends with each price's date,
@@ -98,6 +107,9 @@ slab = { low = 180, high = 240 }
 
 [site]           # stormwater, planting and aggregate solids by the yard (drain_tile, drywell, ...)
 drywell = { low = 150, high = 350 }
+
+[planting]       # $ per plant (or LF of wire), keyed by the plant type's tag; inside the total
+"PT-PAN-NORTHWIND" = { material = { low = 9, high = 16 }, labour = { low = 6, high = 12 } }
 
 [solids]         # every other solid; a row with a material needs a "category:assembly" key
 "glazing:GLAZED_WALL_MULTIWALL_16MM" = { low = 7200, high = 12000 }

@@ -32,7 +32,7 @@ SECTION_LABELS: dict[str, str] = {
     "shelving": "Purchased shelving", "stair_treads": "Stair treads and landings",
     "stair_kits": "Spiral stair kits",
     "openings": "Windows and doors", "footing_bedding": "Footing bedding",
-    "excavation": "Excavation and backfill",
+    "excavation": "Excavation and backfill", "planting": "Planting",
     "window_wells": "Escape wells and window bucks",
     "pipe_runs": "Pipe", "pipe_fittings": "Pipe fittings", "ducts": "Ducts",
     "duct_fittings": "Duct fittings", "duct_insulation": "Duct insulation",

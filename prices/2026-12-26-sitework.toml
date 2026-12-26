@@ -1,0 +1,12 @@
+# Read off the pages named, for the starter house (p25 to p90).
+[sheet]
+kind = "retail"
+date = 2026-12-26
+place = "US"
+
+[excavation]
+"backfill-stone" = { material = { low = 50, high = 75 }, labour = 0, kind = "list", seller = "Rock Hard Landscape Supply", url = "https://www.rockhardlandscapesupply.com/sites/default/files/2026-04/2026-price-list-2.pdf", place = "US-MN", note = "#57-class washed rock delivered in full loads; yard list $65.80/cy for 3/4in limestone before delivery, contractor bulk lower. Placing is in the backfill row." }
+
+[window_wells]
+"well bed stone" = { material = { low = 50, high = 75 }, unit = "cy", kind = "list", seller = "Rock Hard Landscape Supply", url = "https://www.rockhardlandscapesupply.com/sites/default/files/2026-04/2026-price-list-2.pdf", place = "US-MN", note = "Washed rock delivered with the house stone order, placed by machine and hand-levelled 0.7-0.9 h/cy. High/low spread is the labour rate." }
+"well drain-column stone" = { material = { low = 50, high = 75 }, unit = "cy", kind = "list", seller = "Rock Hard Landscape Supply", url = "https://www.rockhardlandscapesupply.com/sites/default/files/2026-04/2026-price-list-2.pdf", place = "US-MN", note = "Washed rock from the same load, small trench placed by hand, 1-1.3 h/cy. High/low spread is the labour rate." }

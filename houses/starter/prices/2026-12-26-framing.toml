@@ -1,0 +1,51 @@
+# The starter's own prices: p25 to p90, before tax and general contractor. See README.md.
+[sheet]
+kind = "guess"
+date = 2026-12-26
+place = "US-MN"
+
+[framing]
+"0.750x5.842" = { material = { low = 1, high = 1.9 }, labour = { low = 3.1, high = 5.61 }, note = "Painted pine or plywood riser stock 3/4 x 5-7/8 per LF ordered; 0.05 h/LF cutting and fixing on the site-built stair. No finish paint." }
+"0.750x6.089" = { material = { low = 1, high = 1.9 }, labour = { low = 3.1, high = 5.61 }, note = "Painted pine or plywood riser stock 3/4 x 6-1/8 per LF ordered; 0.05 h/LF cutting and fixing on the site-built stair. No finish paint." }
+"0.75x26.0:struct-1-plywood" = { material = { low = 3.8, high = 5.5 }, labour = { low = 3.9, high = 7.49 }, note = "26in strip of 3/4 Struct 1 ply, about $55-80 a 4x8 sheet, 2.2 SF per LF; 0.06 h/LF ripping and nailing. Nails in." }
+"0.75x32.0:struct-1-plywood" = { material = { low = 4.7, high = 6.8 }, labour = { low = 4.23, high = 8.03 }, note = "32in strip of 3/4 Struct 1 ply, about $55-80 a 4x8 sheet, 2.7 SF per LF; 0.065 h/LF ripping and nailing. Nails in." }
+"1.5x9.25:steel-black-powder" = { material = { low = 5, high = 6.3 }, labour = { low = 7.15, high = 13.38 }, note = "Two Pylex 13904 4-step black steel stringers, about $40-50 each, over 16 LF ordered; 1.8 h to anchor. Anchors and treads billed elsewhere." }
+"2-2x12" = { material = { low = 3.8, high = 5.2 }, labour = { low = 2.6, high = 4.92 }, note = "Two plies 2x12 SPF per LF of header at about $1.90-2.60 a ply-foot, with nails; 0.04 h/LF to build and set. Jacks are in the stud feet." }
+"2-2x4" = { labour = { low = 1.95, high = 3.75 }, note = "Two plies 2x4 SPF (Chelsea Lumber per-foot price) plus nails; 0.03 h/LF to build and set." }
+"2-2x6" = { labour = { low = 2.08, high = 3.96 }, note = "Two plies 2x6 SPF (Chelsea Lumber per-foot price) plus nails; 0.032 h/LF to build and set." }
+"2-2x8" = { material = { low = 2.3, high = 3.1 }, labour = { low = 2.02, high = 3.75 }, note = "Two plies 2x8 SPF per LF of header, about $1.10-1.55 a ply-foot, with nails; 0.035 h/LF to build and set." }
+"2x10" = { material = { low = 1.5, high = 2.05 }, labour = { low = 1.17, high = 2.25 }, note = "2x10 SPF per LF ordered, hanger board, with nails; 0.018 h/LF." }
+"2x12" = { material = { low = 1.85, high = 2.6 }, labour = { low = 8.06, high = 14.79 }, note = "2x12 SPF stair stringer stock; 0.13 h/LF (about 8 h) laying out, notching and hanging the interior stringers. Treads and risers in their own rows." }
+"2x2" = { material = { low = 0.38, high = 0.62 }, labour = { low = 0.65, high = 1.28 }, note = "2x2 SPF per LF ordered with nails; 0.01 h/LF blocking and ripped pieces." }
+"2x4" = { labour = { low = 0.46, high = 0.87 }, note = "2x4 SPF #2 per LF ordered (Chelsea Lumber, plus about 2c nails); 0.007 h/LF covers layout, cutting, standing and bracing walls. Sheathing, hardware billed elsewhere." }
+"2x4:pt-syp" = { material = { low = 0.75, high = 1.15 }, labour = { low = 1.3, high = 2.57 }, note = "Treated SYP 2x4 sole plate on concrete per LF with nails; 0.02 h/LF laying out and fixing. Anchors and sill seal billed elsewhere." }
+"2x6" = { labour = { low = 0.58, high = 1.1 }, note = "2x6 SPF #2 per LF ordered (Chelsea Lumber, plus about 3c nails); 0.009 h/LF covers layout, cutting, standing and bracing. Sheathing, hardware billed elsewhere." }
+"2x6:pt-syp" = { material = { low = 1.62, high = 1.86 }, labour = { low = 1.43, high = 2.78 }, note = "Treated SYP 2x6 sole plate per LF (Menards price read 2026-11-18, carried from shared row); 0.022 h/LF. Anchors, sill seal billed elsewhere." }
+"2x6:spf" = { material = { low = 0.84, high = 1.04 }, labour = { low = 0.78, high = 1.5 }, kind = "retail", seller = "Chelsea Lumber (Michigan)", url = "https://chelsealumber.com/dimensionallumberspf.html", note = "2x6 SPF blocking (Chelsea Lumber plus nails); 0.012 h/LF." }
+"2x8" = { material = { low = 1.1, high = 1.55 }, labour = { low = 0.84, high = 1.6 }, note = "2x8 SPF per LF ordered with nails; 0.013 h/LF." }
+"deck 11x1.5" = { material = { low = 2, high = 3.8 }, labour = { low = 6.2, high = 11.73 }, note = "Interior stair treads under carpet or plain: 2x12 or 1in stair-tread stock per LF ordered; 0.1 h/LF (about 11 h) cutting, gluing, screwing. No finish." }
+"deck 11x1.5:kdat" = { material = { low = 2.6, high = 4.2 }, labour = { low = 5.2, high = 9.84 }, note = "Patio stair tread: two treated 2x6 per LF of tread at about $1.30-2.10 each; 0.08 h/LF cutting and screwing to the steel stringers. #10 screws included." }
+"1.25x11.875 rim" = { labour = { low = 1.04, high = 2.03 }, note = "1-1/4 x 11-7/8 LSL rim: $3.78-4.50/LF at this yard by order size, about $5.60 at others; 0.016 h/LF set and nailed." }
+"1.75x11.875 LVL" = { labour = { low = 1.95, high = 3.75 }, note = "McCoy's shelf $8.12-8.19/LF for 1-3/4 x 11-7/8 LVL; low allows a builder package discount. 0.03 h/LF set and nailed. Hangers billed elsewhere." }
+"11.875 I-joist" = { labour = { low = 0.68, high = 1.28 }, note = "TJI 110 class 11-7/8: $4.65/LF here, about $6.60 at dearer yards; low is a builder package. 0.0105 h/LF incl. blocking. Hangers, subfloor elsewhere." }
+"2-1.75x11.875 LVL" = { labour = { low = 5.2, high = 9.84 }, note = "Two plies 11-7/8 LVL per LF of header (McCoy's per-ply price, low with builder discount); 0.08 h/LF to build and set." }
+"2-1.75x9.25 LVL" = { material = { low = 11, high = 14.8 }, labour = { low = 4.88, high = 9.2 }, kind = "retail", seller = "McCoy's", url = "https://www.mccoys.com/shop/c/103116102107000000/laminated-veneer-lumber-lvl", note = "Two plies 9-1/4 LVL per LF of header, from McCoy's 9-1/2in $6.58-7.37 a ply-foot; 0.075 h/LF to build and set the long header." }
+"22 roof truss" = { material = { low = 8, high = 11.5 }, labour = { low = 2.02, high = 3.75 }, note = "Raised-heel 8:12 R-60 50 psf truss by LF of span: This Old House 26 ft $5.75-6.25/LF marked up for heel, pitch, snow; about $175-255 each, with delivery and crane share. 0.031 h/LF set, braced." }
+"26 roof truss" = { material = { low = 8.5, high = 12 }, labour = { low = 2.02, high = 3.75 }, note = "Raised-heel 8:12 R-60 50 psf truss by LF of span: This Old House 26 ft $5.75-6.25/LF marked up for heel, pitch, snow; about $220-310 each, with delivery and crane share. 0.031 h/LF set, braced." }
+"22 gable roof truss" = { material = { low = 10, high = 14.5 }, labour = { low = 2.92, high = 5.35 }, note = "Gable-end truss with studs, about 25% over the common truss per This Old House; delivery and crane share in. 0.045 h/LF set and braced. Sheathing elsewhere." }
+"26 gable roof truss" = { material = { low = 10.5, high = 15 }, labour = { low = 2.92, high = 5.35 }, note = "Gable-end truss with studs, about 25% over the common truss per This Old House; delivery and crane share in. 0.045 h/LF set and braced. Sheathing elsewhere." }
+
+[sheet_goods]
+"mineral-wool:fireblock" = { material = { low = 10, high = 22 }, labour = { low = 10, high = 20.7 }, note = "One 4x8-equivalent of 3-1/2in mineral wool (part pack of Rockwool Safe n Sound), 0.2 h to cut and stuff the fireblocks." }
+"osb-subfloor:fireblock" = { material = { low = 20, high = 27 }, labour = { low = 20, high = 32 }, kind = "retail", seller = "Chelsea Lumber (Michigan)", url = "https://chelsealumber.com/sheathinglumber.html", note = "One 3/4 T&G OSB sheet ($19.96-21.35 at Chelsea) cut into fireblocks." }
+"osb-subfloor:subfloor" = { material = { low = 21, high = 30 }, labour = { low = 20.8, high = 38.52 }, kind = "retail", seller = "Chelsea Lumber (Michigan)", url = "https://chelsealumber.com/sheathinglumber.html", note = "3/4 T&G OSB 4x8 sheet ($19.96-21.35 at Chelsea; high is an edge-sealed grade) plus about $1-4 glue and nails; 0.32 h/sheet glued and nailed. Keep it dry in framing." }
+
+[construction_returns]
+"rim-spray-foam" = { material = { low = 1.2, high = 2.4 }, labour = { low = 1.8, high = 3.6 }, note = "2 in closed-cell foam in the rim, about 500 bd ft: sprayer minimum or kit foam, $3-6/LF. Batt is its own row." }
+
+[hardware]
+"siding-nail-0120-2:concealed panel screws, vinyl-lap-siding" = { material = { low = 0.03, high = 0.05 }, labour = 0, note = "Per nail. HDG .120 x 2 in. siding nail at about $4-6/lb and 130-150 per lb, box price. Driving is in siding rate." }
+"siding-nail-0120-3:concealed panel screws, vinyl-lap-siding-over-foam" = { material = { low = 0.045, high = 0.065 }, labour = 0, kind = "retail", seller = "AFT Fasteners", url = "https://www.aftfasteners.com/hot-dip-galvanized-ring-shank-box-nails-for-wood-hardboard-siding-3-106-nails-lb-50-lb-box", note = "Per nail. Proxy: Maze 3 in. HDG ring box nail (.113), 50 lb $308.19 at 106/lb = $0.058; low allows bulk/collated buying. Driving is in siding rate." }
+"IUS:hung framing" = { material = { low = 5, high = 7 }, labour = 0, note = "IUS2.37/11.88 face-mount I-joist hanger; retailer listings seen only in search ran about $5-7. Nails billed on nail rows." }
+"HHUS410:hung framing" = { material = { low = 12, high = 17 }, labour = 0, note = "HHUS410 face-mount hanger, each; listings seen only in search ran $11.50-15 (one outlier $41). Nails billed on nail rows." }
+"LS30:gable end wall" = { material = { low = 1.25, high = 3 }, labour = 0, note = "LS30 skewable angle, list-band estimate. Material only; nails on nail rows." }

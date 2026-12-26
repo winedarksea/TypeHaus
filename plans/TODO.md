@@ -319,7 +319,6 @@ review's working files. The approved work is done; these are left.
 
 #### Mechanical, electrical, take-off
 - A circuit with two loads, one of them unstated, counts as stated. `takeoff/unstated_loads.py`. S
-- A priced estimate CSV leaves out rows that have no price, so a half-priced house exports a short bill in silence. `pricing/`. S
 - Alarm, leak and freeze devices have no kind, so placing one from the catalog makes a receptacle. `model/enums.py`. M
 - The library has no generic heat-pump water heater, ERV, heat-pump dryer or range hood; a new house copies them from the starter. Two heat-pump registers are missing from the list of all registers. S
 - An inspection board still counts a check from a book the place does not adopt as unmet. `schedule/readiness.py`. S
@@ -361,7 +360,6 @@ review's working files. The approved work is done; these are left.
 
 - An unmet recommendation reads UNKNOWN, "not answered": `checks/advisory/interior_trim.py`, `closet_door_access.py`, and swing conflicts from `resolve/placeables.py`. Others read PASS (vent grade margin, heat-pump turndown, tread span). S
 - `mep.fixture_port_connection` prints raw metres. S
-- A bill lists every placeable as unpriced twice, and counts fabricated members as unpriced though the cut list has them. S
 - A record names a function by a module it left. `engineering/column_head_joint.py`. S
 - Winder messages say "oak" and "plywood" whatever was built. `checks/structural/stair_winders.py`. S, low
 - A roofless garden in a sitework building is not on the site plan. `emit/draw/siteplan.py`. S

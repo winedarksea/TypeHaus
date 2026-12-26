@@ -110,7 +110,9 @@ _SECTIONS = ("framing", "sheet_goods", "hardware", "concrete", "site", "solids",
              # Lump sums the model cannot resolve. The only section with no BOM table behind
              # it: ``estimate_costs`` synthesises one row per authored key, at quantity 1. See
              # ``Prices.allowances``.
-             "allowances")
+             "allowances",
+             # Plants each, keyed on the plant type.
+             "planting")
 
 
 def _dollars(value: float) -> str:
@@ -174,6 +176,7 @@ BASES = (MATERIAL, LABOUR, INSTALLED)
 #: nothing. A unit a section does not list is a hard load-time error, because the alternative is
 #: pricing 3.13 cubic yards at a per-foot rate and printing the answer with a dollar sign.
 ALTERNATE_UNITS: dict[str, dict[str, str]] = {
+    "planting": {"LF": "quantity"},
     # ``structural_solids``: every row carries all four, so any of them is honest.
     **{section: {"ea": "count", "SF": "plan_area_sqft", "cuft": "volume_cuft"}
        for section in ("concrete", "timber", "site", "solids")},
@@ -500,6 +503,8 @@ class Prices:
     # protects every other table from a mirror does not exist here. Keep each key to
     # something the model provably cannot see, and say in a comment why it cannot.
     allowances: Mapping[str, PriceRange] = field(default_factory=dict)
+    #: Plants each by type tag, set and mulched-in; trellis posts and wire by their own item.
+    planting: Mapping[str, PriceRange] = field(default_factory=dict)
 
     # --- what the numbers above include, and what to do with them ------------------------
     #: Section -> "material" | "labour" | "installed". Always complete over ``_SECTIONS``.

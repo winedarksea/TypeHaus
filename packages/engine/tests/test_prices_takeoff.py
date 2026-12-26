@@ -7,6 +7,7 @@ surfaces (`haus takeoff`, `haus variants compare`) with and without the file pre
 
 from __future__ import annotations
 
+import shutil
 from dataclasses import replace
 from pathlib import Path
 
@@ -14,7 +15,7 @@ import pytest
 from typer.testing import CliRunner
 
 from typehaus.pricing.prices import PriceRange, estimate_costs, load_prices
-from _helpers import CATLIN, copy_house
+from _helpers import CATLIN, HOUSES, copy_house
 
 _SAMPLE = """\
 [framing]
@@ -111,12 +112,20 @@ def _run(*args: str):
 
 
 @pytest.fixture()
-def priced_starter(starter_dir: Path, tmp_path: Path) -> Path:
-    """A disposable copy of the starter house carrying a sample prices.toml."""
+def unpriced_starter(starter_dir: Path, tmp_path: Path) -> Path:
+    """A disposable copy of the starter house without the prices it keeps in this repo."""
     house = tmp_path / "house"
     copy_house(starter_dir, house)
-    (house / "prices.toml").write_text(_SAMPLE)
+    shutil.rmtree(house / "prices", ignore_errors=True)
+    (house / "prices.toml").unlink(missing_ok=True)
     return house
+
+
+@pytest.fixture()
+def priced_starter(unpriced_starter: Path) -> Path:
+    """The same copy carrying a sample prices.toml."""
+    (unpriced_starter / "prices.toml").write_text(_SAMPLE)
+    return unpriced_starter
 
 
 def test_cli_takeoff_reports_dollar_estimates_with_prices_present(priced_starter: Path) -> None:
@@ -164,8 +173,8 @@ def test_a_house_without_a_standard_says_what_is_not_billed(starter_dir: Path) -
     assert (blocks["item"], blocks["product"], blocks["count"]) == ("block", None, 12)
 
 
-def test_cli_takeoff_still_works_without_prices(starter_dir: Path) -> None:
-    result = _run("takeoff", str(starter_dir))
+def test_cli_takeoff_still_works_without_prices() -> None:
+    result = _run("takeoff", str(HOUSES / "empty"))
     assert result.exit_code == 0, result.output
     assert "Cost estimate" not in result.output
 
@@ -178,9 +187,9 @@ def test_cli_variants_compare_shows_dollar_ranges(priced_starter: Path) -> None:
     assert "framing" in result.output
 
 
-def test_cli_variants_compare_still_works_without_prices(starter_dir: Path) -> None:
+def test_cli_variants_compare_still_works_without_prices(unpriced_starter: Path) -> None:
     result = _run("variants", "compare", "as-authored", "2x4-ci-vinyl",
-                  "--house", str(starter_dir), "--no-checks")
+                  "--house", str(unpriced_starter), "--no-checks")
     assert result.exit_code == 0, result.output
     assert "$" not in result.output
 

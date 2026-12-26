@@ -42,6 +42,7 @@ from typehaus.takeoff import hardware_takeoff
 from typehaus.takeoff.anchors import knee_brace_rows, mudsill_anchor_rows
 from typehaus.takeoff.fasteners import (
     exposed_fastener_cladding_screw_rows,
+    _wall_layer_stack,
     exterior_insulation_fastening,
     fastener_grid_count,
 )
@@ -107,6 +108,22 @@ def test_screw_length_follows_the_assembly_stack() -> None:
 
 def test_batten_over_sheathing_is_not_a_structural_screw_condition() -> None:
     assert exterior_insulation_fastening(_RAINSCREEN_OVER_SHEATHING_STACK, FASTENERS) is None
+
+
+def test_foam_bonded_to_its_panel_is_nailed_not_screwed() -> None:
+    """ZIP-R goes up as one nailed sheet; the same foam loose would want the long screw."""
+    from types import SimpleNamespace as NS
+
+    layers = [NS(function="structure", thickness_m=5.5 * M_PER_IN, name="stud", material_ref="spf"),
+              NS(function="insulation", thickness_m=0.5 * M_PER_IN, name="foam", material_ref="f"),
+              NS(function="sheathing", thickness_m=0.4375 * M_PER_IN, name="zip", material_ref="z")]
+    wall = NS(depth_layers=lambda: layers)
+
+    def fastening(bonded: bool):
+        library = NS(material=lambda tag: NS(bonded_to_sheathing=bonded and tag == "f"))
+        return exterior_insulation_fastening(_wall_layer_stack(wall, library), FASTENERS)
+
+    assert fastening(False) is not None and fastening(True) is None
 
 
 def test_a_vented_mat_over_a_nailbase_deck_does_not_steal_the_screw() -> None:

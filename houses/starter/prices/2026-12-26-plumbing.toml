@@ -1,0 +1,76 @@
+# The starter's own prices: p25 to p90, before tax and general contractor. See README.md.
+[sheet]
+kind = "guess"
+date = 2026-12-26
+place = "US-MN"
+
+[pipe_runs]
+"combustion_air:pvc:2.0" = { material = { low = 1.2, high = 2.5 }, labour = { low = 7.92, high = 17.6 }, kind = "retail", seller = "US Supply", url = "https://www.ussupply.com/2-x-10-pvc-pipe-schedule-40-type-dwv-6742.html", note = "2in PVC Sch40 intake, $1.04/ft + glue, hangers. 0.12-0.16 h/LF incl fittings, holes. Terminal, furnace, fittings apart. High over 2x: wage/price spread." }
+"flue:pvc:2.0" = { material = { low = 1.2, high = 2.5 }, labour = { low = 8.58, high = 18.7 }, kind = "retail", seller = "US Supply", url = "https://www.ussupply.com/2-x-10-pvc-pipe-schedule-40-type-dwv-6742.html", note = "2in PVC Sch40 furnace vent, $1.04/ft + primer, glue, hangers. 0.13-0.17 h/LF, sloped. Terminal, lagging, fittings apart. High over 2x: wage/price spread." }
+"drain:pvc:0.5" = { material = { low = 0.6, high = 1.4 }, labour = { low = 4.97, high = 11.97 }, note = "1/2in PVC condensate-size drain with glue, clips. 0.07-0.09 h/LF incl fittings labour. Pumps and fittings apart. High over 2x: wage/price spread." }
+"drain:pvc:0.75" = { material = { low = 0.6, high = 1.4 }, labour = { low = 4.97, high = 11.97 }, note = "3/4in PVC condensate-size drain with glue, clips. 0.07-0.09 h/LF incl fittings labour. Pumps and fittings apart. High over 2x: wage/price spread." }
+"drain:pvc:1.5" = { material = { low = 1.1, high = 2.2 }, labour = { low = 10.65, high = 25.27 }, kind = "retail", seller = "US Supply", url = "https://www.ussupply.com/2-x-10-pvc-pipe-schedule-40-type-dwv-6742.html", note = "1 1/2in PVC DWV + glue, hangers. 0.15-0.19 h/LF carries whole rough-in: layout, boring, stub-outs, flanges, test. Fittings, fixtures apart. Spread = wage range." }
+"drain:pvc:2.0" = { material = { low = 1.4, high = 2.6 }, labour = { low = 11.36, high = 26.6 }, kind = "retail", seller = "US Supply", url = "https://www.ussupply.com/2-x-10-pvc-pipe-schedule-40-type-dwv-6742.html", note = "2in PVC DWV + glue, hangers. 0.16-0.2 h/LF carries whole rough-in: layout, boring, stub-outs, flanges, test. Fittings apart. Spread = wage range." }
+"drain:pvc:3.0" = { material = { low = 2.6, high = 4.6 }, labour = { low = 12.78, high = 30.59 }, kind = "retail", seller = "US Supply", url = "https://www.ussupply.com/2-x-10-pvc-pipe-schedule-40-type-dwv-6742.html", note = "3in PVC DWV + glue, hangers. 0.18-0.23 h/LF carries whole rough-in: layout, boring, stub-outs, flanges, test. Fittings apart. Spread = wage range." }
+"drain:pvc:4.0" = { material = { low = 3.8, high = 6.8 }, labour = { low = 15.62, high = 37.24 }, kind = "retail", seller = "US Supply", url = "https://www.ussupply.com/2-x-10-pvc-pipe-schedule-40-type-dwv-6742.html", note = "4in PVC DWV + glue, hangers. 0.22-0.28 h/LF carries whole rough-in: layout, boring, stub-outs, flanges, test. Under-slab bedding by hand; trench/slab apart. Spread = wage range." }
+"vent:pvc:1.5" = { material = { low = 1.1, high = 2.2 }, labour = { low = 9.23, high = 22.61 }, kind = "retail", seller = "US Supply", url = "https://www.ussupply.com/2-x-10-pvc-pipe-schedule-40-type-dwv-6742.html", note = "1 1/2in PVC DWV + glue, hangers. 0.13-0.17 h/LF carries whole rough-in: layout, boring, stub-outs, flanges, test. Roof boot, fittings apart. Spread = wage range." }
+"vent:pvc:2.0" = { material = { low = 1.4, high = 2.6 }, labour = { low = 9.94, high = 23.94 }, kind = "retail", seller = "US Supply", url = "https://www.ussupply.com/2-x-10-pvc-pipe-schedule-40-type-dwv-6742.html", note = "2in PVC DWV + glue, hangers. 0.14-0.18 h/LF carries whole rough-in: layout, boring, stub-outs, flanges, test. Roof boot, fittings apart. Spread = wage range." }
+"vent:pvc:3.0" = { material = { low = 2.6, high = 4.6 }, labour = { low = 10.65, high = 25.27 }, kind = "retail", seller = "US Supply", url = "https://www.ussupply.com/2-x-10-pvc-pipe-schedule-40-type-dwv-6742.html", note = "3in PVC DWV + glue, hangers. 0.15-0.19 h/LF carries whole rough-in: layout, boring, stub-outs, flanges, test. Roof boot, fittings apart. Spread = wage range." }
+"gas:steel:0.5" = { material = { low = 2, high = 4 }, labour = { low = 17.75, high = 42.56 }, note = "1/2in black steel, threaded, hung; 0.25-0.32 h/LF short runs incl cutting, threading, pressure test. Valves, elbows apart; utility service apart. High over 2x: wage/price spread." }
+"gas:steel:0.75" = { material = { low = 2.5, high = 5 }, labour = { low = 19.17, high = 46.55 }, note = "3/4in black steel, threaded, hung; 0.27-0.35 h/LF incl test. Valves, elbows apart; utility service apart. High over 2x: wage/price spread." }
+"radon:pvc:3.0" = { material = { low = 2.3, high = 4.2 }, labour = { low = 7.1, high = 17.29 }, kind = "retail", seller = "US Supply", url = "https://www.ussupply.com/2-x-10-pvc-pipe-schedule-40-type-dwv-6742.html", note = "3in PVC radon riser, couplings, straps, labels. 0.1-0.13 h/LF. Sub-slab loop/seal, fan, roof boot, fittings apart. High over 2x: wage/price spread." }
+"refrigerant:copper_acr:0.75" = { material = { low = 6.5, high = 9.5 }, labour = { low = 6.6, high = 14.3 }, kind = "retail", seller = "HVACDirect", url = "https://hvacdirect.com/goodman-3-8-ll-x-3-4-sl-x-3-8-insulation-line-set-50-feet-ls38343850.html", note = "3/8x3/4 insulated line set, 50 ft kit $414 (/47 LF) high; low a ~$300 kit. 0.1-0.13 h/LF run, strap, flare, pressure test. Start-up, vacuum, line-hide apart." }
+"sump_discharge:pvc:1.5" = { material = { low = 1.2, high = 2.6 }, labour = { low = 8.52, high = 21.28 }, note = "1 1/2in PVC Sch40 pumped discharge. 0.12-0.16 h/LF. Pump, check valve, outlet, fittings apart. High over 2x: wage/price spread." }
+"water_cold:pex:0.5" = { material = { low = 0.7, high = 1.2 }, labour = { low = 4.62, high = 11.31 }, kind = "retail", seller = "US Supply", url = "https://www.ussupply.com/pipe-fittings/pipe/pex-pipe-potable.html", note = "1/2in PEX ($0.47-0.75/ft coil) + clips, rings. 0.065-0.085 h/LF incl stub-outs, boring, test. Fittings, valves apart. Spread = wage range." }
+"water_cold:pex:0.75" = { material = { low = 1.1, high = 1.7 }, labour = { low = 4.62, high = 11.31 }, kind = "retail", seller = "US Supply", url = "https://www.ussupply.com/pipe-fittings/pipe/pex-pipe-potable.html", note = "3/4in PEX (Viega $0.87/ft) + clips, rings. 0.065-0.085 h/LF incl boring, test. Fittings, valves apart. Spread = wage range." }
+"water_cold:pex:1.0" = { material = { low = 2, high = 3 }, labour = { low = 5.68, high = 13.3 }, kind = "retail", seller = "US Supply", url = "https://www.ussupply.com/pipe-fittings/pipe/pex-pipe-potable.html", note = "1in PEX (Viega $1.78/ft) + supports, rings. 0.08-0.1 h/LF. Street lateral, fittings, valves apart. Spread = wage range." }
+"water_hot:pex:0.5" = { material = { low = 0.7, high = 1.2 }, labour = { low = 4.62, high = 11.31 }, kind = "retail", seller = "US Supply", url = "https://www.ussupply.com/pipe-fittings/pipe/pex-pipe-potable.html", note = "1/2in PEX + clips, rings. 0.065-0.085 h/LF incl stub-outs, boring, test. Fittings, sleeve insulation apart. Spread = wage range." }
+"water_hot:pex:0.75" = { material = { low = 1.1, high = 1.7 }, labour = { low = 4.62, high = 11.31 }, kind = "retail", seller = "US Supply", url = "https://www.ussupply.com/pipe-fittings/pipe/pex-pipe-potable.html", note = "3/4in PEX (Viega $0.87/ft) + clips, rings. 0.065-0.085 h/LF. Fittings, insulation apart. Spread = wage range." }
+
+[pipe_fittings]
+"elbow-45-2in" = { material = { low = 1.8, high = 4 }, labour = 0, note = "PVC DWV fitting; material only, labour in pipe foot. High covers supply-house/big-box spread." }
+"elbow-90-2in" = { material = { low = 1.8, high = 4.5 }, labour = 0, note = "PVC DWV fitting; material only, labour in pipe foot. High covers supply-house/big-box spread." }
+"bend-60-2in" = { material = { low = 3, high = 8 }, labour = 0, note = "PVC DWV fitting, made from two elbows and nipple; material only, labour in pipe foot. High covers supply-house/big-box spread." }
+"bend-65-1.5in" = { material = { low = 3, high = 7 }, labour = 0, note = "PVC DWV fitting, made from two elbows and nipple; material only, labour in pipe foot. High covers supply-house/big-box spread." }
+"bend-65-2in" = { material = { low = 4, high = 9 }, labour = 0, note = "PVC DWV fitting, made from two elbows and nipple; material only, labour in pipe foot. High covers supply-house/big-box spread." }
+"bend-70-2in" = { material = { low = 4, high = 9 }, labour = 0, note = "PVC DWV fitting, made from two elbows and nipple; material only, labour in pipe foot. High covers supply-house/big-box spread." }
+"bend-70-3in" = { material = { low = 8, high = 18 }, labour = 0, note = "PVC DWV fitting, made from two elbows and nipple; material only, labour in pipe foot. High covers supply-house/big-box spread." }
+"elbow-22.5-1.5in" = { material = { low = 1.5, high = 4 }, labour = 0, note = "PVC DWV fitting; material only, labour in pipe foot. High covers supply-house/big-box spread." }
+"elbow-90-0.5in" = { material = { low = 0.6, high = 2 }, labour = 0, note = "PEX/brass/threaded fitting mix; material only, labour in pipe foot. High covers supply-house/big-box spread." }
+"elbow-90-0.75in" = { material = { low = 0.9, high = 2.75 }, labour = 0, note = "PEX/brass/threaded fitting mix; material only, labour in pipe foot. High covers supply-house/big-box spread." }
+"elbow-90-1.5in" = { material = { low = 1.3, high = 3.5 }, labour = 0, note = "PVC DWV fitting; material only, labour in pipe foot. High covers supply-house/big-box spread." }
+"elbow-90-3in" = { material = { low = 4.5, high = 10 }, labour = 0, note = "PVC DWV fitting; material only, labour in pipe foot. High covers supply-house/big-box spread." }
+"elbow-90-4in" = { material = { low = 8, high = 17 }, labour = 0, note = "PVC DWV fitting; material only, labour in pipe foot. High covers supply-house/big-box spread." }
+"tee-0.75x0.75in" = { material = { low = 1, high = 4 }, labour = 0, note = "PEX/brass/threaded fitting mix; material only, labour in pipe foot. High covers supply-house/big-box spread." }
+"tee-3x3in" = { material = { low = 8, high = 16 }, labour = 0, note = "PVC DWV fitting; material only, labour in pipe foot. High covers supply-house/big-box spread." }
+"wye-3x1.5in" = { material = { low = 7, high = 14 }, labour = 0, note = "PVC DWV fitting; material only, labour in pipe foot. High covers supply-house/big-box spread." }
+"wye-3x2in" = { material = { low = 7, high = 15 }, labour = 0, note = "PVC DWV fitting; material only, labour in pipe foot. High covers supply-house/big-box spread." }
+"wye-3x3in" = { material = { low = 9, high = 18 }, labour = 0, note = "PVC DWV fitting; material only, labour in pipe foot. High covers supply-house/big-box spread." }
+"wye-4x2in" = { material = { low = 11, high = 22 }, labour = 0, note = "PVC DWV fitting; material only, labour in pipe foot. High covers supply-house/big-box spread." }
+"wye-4x3in" = { material = { low = 13, high = 27 }, labour = 0, note = "PVC DWV fitting; material only, labour in pipe foot. High covers supply-house/big-box spread." }
+"elbow-22.5-2in" = { material = { low = 2, high = 5 }, labour = 0, note = "PVC DWV fitting; material only, labour in pipe foot. High covers supply-house/big-box spread." }
+"elbow-45-1.5in" = { material = { low = 1.3, high = 3.5 }, labour = 0, note = "PVC DWV fitting; material only, labour in pipe foot. High covers supply-house/big-box spread." }
+"increaser-3x1.5in" = { material = { low = 4, high = 10 }, labour = 0, note = "PVC DWV fitting; material only, labour in pipe foot. High covers supply-house/big-box spread." }
+"elbow-90-1in" = { material = { low = 1.5, high = 4.5 }, labour = 0, note = "PEX/brass/threaded fitting mix; material only, labour in pipe foot. High covers supply-house/big-box spread." }
+
+[sleeves]
+"2.0" = { material = { low = 5, high = 14 }, labour = { low = 17.75, high = 43.89 }, note = "2.0in cast-in sleeve: PVC offcut, caps, tape; 0.25-0.33 h set before pour. Sealing apart. High over 2x: wage/price spread." }
+"3.0" = { material = { low = 6, high = 15 }, labour = { low = 17.75, high = 43.89 }, note = "3.0in cast-in sleeve: PVC offcut, caps, tape; 0.25-0.33 h set before pour. Sealing apart. High over 2x: wage/price spread." }
+"4.0" = { material = { low = 8, high = 18 }, labour = { low = 17.75, high = 43.89 }, note = "4.0in cast-in sleeve: PVC offcut, caps, tape; 0.25-0.33 h set before pour. Sealing apart. High over 2x: wage/price spread." }
+"6.0" = { material = { low = 12, high = 28 }, labour = { low = 17.75, high = 43.89 }, note = "6.0in cast-in sleeve: PVC offcut, caps, tape; 0.25-0.33 h set before pour. Sealing apart. High over 2x: wage/price spread." }
+
+[plumbing_specialties]
+"cleanout_one_way:2.0" = { material = { low = 7, high = 22 }, labour = { low = 24.85, high = 59.85 }, note = "2in cleanout tee, plug, access cover. 0.35-0.45 h. High has a nicer cover." }
+"main_shutoff:1.0" = { material = { low = 15.6, high = 32 }, labour = { low = 31.95, high = 79.8 }, kind = "retail", seller = "US Supply", url = "https://www.ussupply.com/1-brass-ball-valve-lead-free-pex-x-pex-1952547.html", note = "1in full-port lead-free ball valve ($15.57 PEX ends; sweat $30). 0.45-0.6 h. Meter, PRV, curb stop apart. High over 2x: wage/price spread." }
+"penetration_seal:0.75" = { material = { low = 3, high = 12 }, labour = { low = 17.75, high = 43.89 }, note = "Escutcheon plate at hydrant penetration, fitted; 0.25-0.33 h. Foam and silicone gasket bill in their own rows. High over 2x: wage/price spread." }
+"shutoff:0.5" = { material = { low = 5.7, high = 11.4 }, labour = { low = 11.16, high = 28.5 }, note = "Avg of 21: 12 fixture stops, 2 washer box valves, 1 gas valve+trap at 0.22-0.3 h; 6 shower/tub integral stops at zero (in the valve allowance). Stop $12.26 incl supply tube share." }
+"shutoff:0.75" = { material = { low = 11, high = 28 }, labour = { low = 21.3, high = 53.2 }, note = "3/4in full-port lead-free ball valve; 0.3-0.4 h. Built from 1in valve at $15.57-30. High over 2x: wage/price spread." }
+
+[install_parts]
+"closed-cell spray foam, 1/4\" annulus around the barrel" = { material = { low = 3, high = 9 }, labour = 0, note = "Share of a foam can per penetration; applying is in the seal row. High over 2x: wage/price spread." }
+"silicone gasket, hydrant escutcheon" = { material = { low = 3, high = 10 }, labour = 0, note = "Silicone escutcheon gasket; fitting is in the seal row. High over 2x: wage/price spread." }
+"attic insulation depth marker (IECC R303.1.1.1)" = { material = { low = 0.5, high = 2 }, labour = { low = 4, high = 9 }, note = "Printed depth ruler stapled to truss; 0.08-0.1 h each. Insulation apart. High over 2x: wage/price spread." }
+
+[pipe_insulation]
+"1/2\" closed-cell elastomeric foam" = { material = { low = 3, high = 7 }, labour = { low = 7.1, high = 17.29 }, note = "1/2in wall elastomeric tube for 2in pipe with tape; 0.1-0.13 h/LF, short piece. High over 2x: wage/price spread." }
+"1/2\" fiberglass sleeve, ASJ jacket (R-3.1)" = { material = { low = 1.3, high = 2.8 }, labour = { low = 2.49, high = 5.98 }, note = "1/2in ASJ fiberglass sleeve on 1/2-3/4in hot pipe, taped; 0.035-0.045 h/LF. High over 2x: small-lot pricing." }

@@ -372,6 +372,8 @@ export interface EngineEstimate {
     material_tax_already_paid: EnginePriceRange;
     taxable_material: EnginePriceRange;
   };
+  // Where the totals probably land (pricing/likely_range.py): p25, middle, p90.
+  likely?: Record<"net" | "bid", EnginePriceRange & { mid: number }>;
   provenance?: EngineProvenance;
   // Both present only when the caller supplied denominators (server/costs_api.py does).
   areas?: Record<string, number>;

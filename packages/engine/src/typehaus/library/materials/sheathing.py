@@ -78,6 +78,17 @@ MATERIALS: tuple[Material, ...] = (
         source=f'{_APA}: 0.8 perm for 3/8" Exterior-type plywood = 0.30 perm-in',
     ),
     Material(
+        tag="osb-subfloor",
+        name='3/4" T&G OSB subfloor',
+        sheet_stock=True,
+        r_per_inch=1.25,
+        density=650.0,
+        permeability_perm_in=0.4,
+        hatch="osb",
+        color="#c9a86a",
+        source=f'{_APA}: 23/32-3/4" OSB 0.49 perm; Sturd-I-Floor 24 oc, tongue and groove',
+    ),
+    Material(
         tag="cabinet-plywood",
         trade="carpentry",
         name='Paint-grade veneer-core hardwood plywood (nominal 5/8")',

@@ -67,7 +67,7 @@ ASSEMBLIES = [STOOP_TIER, STOOP_TIER_BASE, WALK_PAD]
 # frame flush with the ZIP: no product is ordered yet, so the exact section stays open.
 EXT_SWING_DOORWAY = DoorwayTreatment(
     exterior_installation=ExteriorDoorInstallation(
-        interior_material_ref="poplar-trim-paint",
+        interior_material_ref="pine-trim-primed",
         factory_frame_depth=inch(6.5625),
         # Stock 1 1/4 x 2 brickmould; the siding kit's J laps it.
         casing_width=inch(2), casing_thickness=inch(1.25),
