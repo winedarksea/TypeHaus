@@ -18,7 +18,7 @@ if TYPE_CHECKING:  # pragma: no cover - typing only
 
 def _propose_tree(model: ResolvedModel, target: str, *, slope: float | None,
                   margin_ft: float, level: str | None, avoid: frozenset[str],
-                  via: list[tuple[float, float]], explain: bool, cost: Any = None,
+                  explain: bool, cost: Any = None,
                   timing: list[str] | None = None, lift: frozenset[str] = frozenset(),
                   stats: dict | None = None
                   ) -> tuple[list[tuple[RouteProposal, str]], list[str], list[str],
@@ -169,7 +169,7 @@ def _propose_tree(model: ResolvedModel, target: str, *, slope: float | None,
                 model, target, remaining, points=points, floors=floors, origins=origins,
                 storeys=storeys, size=size,
                 root_z=min(accepted[0][1]) if rung else max(accepted[0][1]),
-                accepted=accepted, branches=branches, via=via, slope=slope,
+                accepted=accepted, branches=branches, slope=slope,
                 margin_ft=margin_ft, level=level, avoid=avoid,
                 touch=frozenset({target, *replaced, *lift}), explain=explain, cost=cost,
                 clock=clock, stats=stats, spaces=spaces)

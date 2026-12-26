@@ -52,6 +52,18 @@ def print_space_view(model: Any, target: str, *, margin_ft: float,
     levels = candidate_levels(space, terminals)
     regions = space_view(space, levels)
 
+    if svg_path is not None:
+        from typehaus.emit.draw.routing_overlay import overlay_svg
+
+        # One SVG per level, named by the level: a plan is one elevation, and stacking
+        # eleven of them into one picture is a picture of nothing.
+        svg_path.mkdir(parents=True, exist_ok=True)
+        for index, level in enumerate(levels):
+            body = overlay_svg(regions, space.bbox, level_m=level)
+            (svg_path / f"{target}-z{index:02d}.svg").write_text(body + "\n")
+        if not as_json:
+            console.print(f"[dim]wrote {len(levels)} overlay(s) to {svg_path}[/dim]")
+
     if as_json:
         console.print_json(json.dumps({
             "target": target,
@@ -62,17 +74,6 @@ def print_space_view(model: Any, target: str, *, margin_ft: float,
             "regions": [region.payload() for region in regions],
         }))
         return 0
-
-    if svg_path is not None:
-        from typehaus.emit.draw.routing_overlay import overlay_svg
-
-        # One SVG per level, named by the level: a plan is one elevation, and stacking
-        # eleven of them into one picture is a picture of nothing.
-        svg_path.mkdir(parents=True, exist_ok=True)
-        for index, level in enumerate(levels):
-            body = overlay_svg(regions, space.bbox, level_m=level)
-            (svg_path / f"{target}-z{index:02d}.svg").write_text(body + "\n")
-        console.print(f"[dim]wrote {len(levels)} overlay(s) to {svg_path}[/dim]")
 
     console.print(f"[bold]{target}[/bold]: {len(levels)} level(s), "
                   f"{len(regions)} classified region(s)")

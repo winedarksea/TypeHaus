@@ -14,6 +14,7 @@ from typing import TYPE_CHECKING, Any
 from typehaus.model.nec import NEC, cite
 from typehaus.quantities import M_PER_IN
 from typehaus.resolve.solid_categories import is_pour_slab
+from typehaus.routing.avoid import boxes
 
 if TYPE_CHECKING:  # pragma: no cover - typing only
     from typehaus.resolve.model import ResolvedModel
@@ -38,6 +39,8 @@ class HardPrism:
     #: stud plane's face strip binds a lane running ALONG the wall and a riser, never one
     #: crossing the face into the cavity (``routing/members.wall_prisms``).
     applies: frozenset[str] | None = None
+    #: How far outside the footprint its lattice lines run: on its edge they are blocked.
+    lane_m: float = 0.0
 
     def blocks(self, point: tuple[float, float], z: float) -> bool:
         from shapely.geometry import Point
@@ -90,13 +93,15 @@ def hard_prisms(model: ResolvedModel, radius_m: float, *, avoid: frozenset[str] 
                 panel_space: bool = True, z_radius_m: float | None = None) -> list[HardPrism]:
     """Forbidden prisms, inflated by radius + clearance.
 
-    ``avoid`` adds hard element tags. ``touch`` exempts runs being replaced or joined so a
-    branch can reach its parent. ``panel_space`` closes each panel's NEC 110.26(E)(1) space;
-    a raceway, which is the electrical installation, passes False. ``z_radius_m`` is the
-    mover's half-height where it is not ``radius_m`` (a flat rectangular duct): it grows
-    every prism's elevation but a chord's."""
+    ``avoid`` adds hard element tags and boxes (``routing/avoid``). ``touch`` exempts runs
+    being replaced or joined so a branch can reach its parent. ``panel_space`` closes each
+    panel's NEC 110.26(E)(1) space; a raceway, which is the electrical installation, passes
+    False. ``z_radius_m`` is the mover's half-height where it is not ``radius_m`` (a flat
+    rectangular duct): it grows every prism's elevation but a chord's."""
     from typehaus.resolve.mep_envelopes import opening_prisms
 
+    marked = boxes(avoid)
+    avoid = avoid - frozenset(marked)
     inflate = radius_m + clearance_m
     zi = inflate if z_radius_m is None else z_radius_m + clearance_m  # elevation growth
     out: list[HardPrism] = []
@@ -258,7 +263,7 @@ def hard_prisms(model: ResolvedModel, radius_m: float, *, avoid: frozenset[str] 
         if poly is not None:
             out.append(HardPrism(tag=tag, kind="avoid", footprint=poly.buffer(inflate),
                                  z0_m=float("-inf"), z1_m=float("inf")))
-    return out
+    return out + [box.prism(inflate, zi) for box in marked]
 
 
 _GOINGS_PER_PRISM = 2

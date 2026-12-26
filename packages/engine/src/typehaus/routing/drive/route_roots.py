@@ -101,7 +101,7 @@ def _vent_siblings(model: ResolvedModel, run: Any, problems: list[str]
     if not siblings:
         miss(problems, run.tag, "nothing downstream of it is derivable and no other "
              f"{run.system} run lands where it does, so there is nowhere to tie into",
-             fix="Name a --via, or route the parent first")
+             fix="End it on a vent or stack, or route that one first")
         return None
     return root, siblings, tuple(paths)
 
@@ -162,7 +162,7 @@ def _discharge(model: ResolvedModel, run: Any, problems: list[str]
     parent = ties.get(run.tag)
     if parent is None:
         miss(problems, run.tag, "nothing downstream of it is derivable, so there is "
-             "no root to route to", fix="Name a --via, or route the parent first")
+             "no root to route to", fix="End it on the run it drains into, or route that run first")
         return None
     chain: list[str] = []
     cursor: str | None = parent
@@ -243,7 +243,7 @@ def sump_endpoints(model: ResolvedModel, run: Any, problems: list[str]
         miss(problems, run.tag, f"its pump {sump.tag} discharges to {receiver!r}, which has "
              f"no modelled vertical ({receiver}-EXT-RISER) to tie onto, so no root is "
              f"derivable", f"{receiver}-EXT-RISER",
-             "Give the receiver a buried extension (Downspout.extension) or route with --via")
+             "Give the receiver a buried extension (Downspout.extension)")
         return None
     xs = [p[0] for p in riser.outline]
     ys = [p[1] for p in riser.outline]
@@ -259,9 +259,9 @@ def sleeve_hold(model: ResolvedModel, run: Any
 
     Found by geometry: a horizontal sleeve whose centre lies within its own bore of a leg of
     the authored polyline, at that leg's elevation (a vertical leg has no plan extent and
-    passes none). The legs up to and through it are held, as ``hold_upstream`` holds legs: a
-    lattice via only seeds nodes and cannot force a crossing. The tail starts at the first
-    vertex past the sleeve, which must stand outside the wall that hosts it."""
+    passes none). The legs up to and through it are held, as ``hold_upstream`` holds legs.
+    The tail starts at the first vertex past the sleeve, which must stand outside the wall
+    that hosts it."""
     from typehaus.planmath import nearest_on_segment
 
     best = None
@@ -317,8 +317,8 @@ def hold_upstream(model: ResolvedModel, ends: Any, target: str, count: int,
     started where they end — ``--hold-upstream``. None, with a reason, when it cannot.
 
     A vent is pinned at its fixture end by the wet-wall legs it ``serves`` through, and a
-    search from the fixture is free to drop them (one ``PR-M-WC-VENT`` alternative did);
-    ``--via`` only adds lattice lines at the root's elevation. A supply searches from its
+    search from the fixture is free to drop them (one ``PR-M-WC-VENT`` alternative did).
+    A supply searches from its
     fixture too, so its last ``count`` legs are held: the tail a branch tees on (``--lift``,
     PR-M-DW-HW on PR-B-HW-KITCH's riser). ``one_proposal`` appends them after the reversal.
     """
@@ -345,6 +345,7 @@ def search_for(model: ResolvedModel, graph: Any, ends: Any, slope: float | None)
     so constraints steer the lane at their crossing station (drain oracle §8). Pressurised
     runs use plain A*; vent/radon searches use rising=True and may never lose elevation."""
     from typehaus.routing.drive.route_fixture_vent import arm_problem
+    from typehaus.routing.drive.route_ways import Progress, passing, sloped
     from typehaus.routing.fitting_room import fitting_terms
     from typehaus.routing.gravity import CONDENSATE_LADDER, graded_route, minimum_slope
     from typehaus.routing.gravity_band import (
@@ -352,16 +353,16 @@ def search_for(model: ResolvedModel, graph: Any, ends: Any, slope: float | None)
         member_constraints,
         terminal_pardons,
     )
-    from typehaus.routing.gravity_search import GravityProblem, GravityRefusal, sloped_route
+    from typehaus.routing.gravity_search import GravityProblem, GravityRefusal
     from typehaus.routing.search import shortest_route
     from typehaus.routing.trades.pipe import rises
 
     if not ends.falls:
         if ends.kind == "pipe" and rises(str(ends.system)):
-            return partial(shortest_route, rising=True), None
-        return shortest_route, None
+            return passing(partial(shortest_route, rising=True), ends.via), None
+        return passing(shortest_route, ends.via), None
 
-    report = GravityRefusal()
+    report, progress = GravityRefusal(), Progress()
     # The band this run can possibly occupy: its tie at the bottom, its start ceiling at the
     # top. Without it every floor in the model constrains every run — see
     # ``member_constraints`` — and a second-floor branch is refused against a basement joist.
@@ -399,13 +400,15 @@ def search_for(model: ResolvedModel, graph: Any, ends: Any, slope: float | None)
         if arm:
             problem = replace(problem, **arm)
         found = graded_route(
-            lambda p: sloped_route(a_graph, a_space, start, goals, p, constraints=constraints,
-                                   refusal=report, obstacles=obstacles),
+            lambda p: sloped(a_graph, a_space, start, goals, p, ways=ends.via,
+                             progress=progress, constraints=constraints, refusal=report,
+                             obstacles=obstacles),
             problem, ladder, a_space.cost)
         if found is not None and found.takeoff is not None:
             found.vent, found.wet = vent, wet.get(found.takeoff)
         return found
 
+    search.progress = progress  # type: ignore[attr-defined]
     return search, report
 
 
