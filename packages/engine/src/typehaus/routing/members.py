@@ -112,7 +112,7 @@ class Penetrations:
                     continue
                 if _riser_on_member(floor, a, low, high, halves) or (
                         floor.bars is not None and floor.bars.riser_on(
-                            a[0], a[1], low, high, min(halves))):
+                            a[0], a[1], low, high, halves)):
                     return None  # through a joist or chord: not a hole, the member's removal
             if self.riser_cover is not None and self.riser_cover.exposed(a[0], a[1], low,
                                                                          high, r):
