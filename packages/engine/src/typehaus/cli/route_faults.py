@@ -41,11 +41,12 @@ def with_runs(model: ResolvedModel, runs: Iterable[Any],
 
 
 def stands_through(model: ResolvedModel, tags: frozenset[str]) -> list[str]:
-    """What the runs named ``tags`` run through, or arrive on wrongly, in this model."""
+    """What the runs named ``tags`` run through (joists too), or arrive on wrongly."""
     from typehaus.checks.mep.drain_tie_in import drain_tie_in
+    from typehaus.checks.mep.hvac import duct_joist_bay
     from typehaus.checks.mep.run_interference import run_interference
 
-    return _failed((run_interference, drain_tie_in), model, tags)
+    return _failed((run_interference, drain_tie_in, duct_joist_bay), model, tags)
 
 
 def vent_faults(model: ResolvedModel, fixture: str, directory: Path) -> list[str]:

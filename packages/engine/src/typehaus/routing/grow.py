@@ -21,7 +21,8 @@ Point3 = tuple[float, float, float]
 
 _IN = 0.0254
 #: A run that names a fixture drains it from within this of its drain point
-#: (``mep_trap_arm.START_TOL_M``); one that names nothing has to start on it.
+#: (``mep_trap_arm.START_TOL_M``); one that names nothing has to start on
+#: it, or a stack in the wall behind a fixture would read as its drain.
 _NAMED_M, _UNNAMED_M = 12.0 * _IN, 3.0 * _IN
 #: A water run that names a fixture whose type states no port ends within this of it.
 _BESIDE_M = 36.0 * _IN
@@ -124,9 +125,10 @@ def _drains(run: Any, tag: str, at: Point3, datum: float) -> bool:
     """Whether ``run`` starts at this drain point, on its floor."""
     if run.serves and tag not in run.serves:
         return False
+    if not run.serves:
+        return math.dist((*run.path[0], run.z_m[0]), at) <= _UNNAMED_M
     low, high = min(at[2], datum) - 24.0 * _IN, max(at[2], datum) + 6.0 * _IN
-    return (low <= run.z_m[0] <= high
-            and math.dist(run.path[0], at[:2]) <= (_NAMED_M if run.serves else _UNNAMED_M))
+    return low <= run.z_m[0] <= high and math.dist(run.path[0], at[:2]) <= _NAMED_M
 
 
 def unsupplied(model: ResolvedModel, seeded: frozenset[str]
