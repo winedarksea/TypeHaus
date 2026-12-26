@@ -171,9 +171,8 @@ REGISTERS = [
 ]
 
 REGISTERS_SECOND = [
-    # High on the west wall: the former floor boot was in the lavatory's splash area.
-    # The 16'-4" station is south of the robe-peg backing, between the corner and
-    # first staggered stud. The taller boot stays below the double top plate.
+    # High on the west wall, over the tub-shower's south end since 2026-12-26 and so by the
+    # moisture. The 16'-4" station is between the corner and first staggered stud. The taller boot stays below the double top plate.
     Register(uid="CSRV03AAAA", tag="REG-S-EXH3", kind=DuctSystem.EXHAUST, room="RM-S-SUITEBATH",
             duct_ref="DU-M-ERV-R-SUITEBATH",
             type_ref="REG-T-ERV-SUITEBATH-WALL", design_cfm=REG_S_EXH3,

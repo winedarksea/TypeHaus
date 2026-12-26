@@ -79,13 +79,14 @@ def test_the_margin_prints_on_pass_too(catlin_plan, catlin_model_ro) -> None:
     findings = _run(catlin_plan, catlin_model_ro)
     suite = next(f for f in findings if "PR-M-S-SUITE-WC-DRAIN" in f.element_tags)
     assert suite.result is Result.PASS
+    # 0.45" over the first south leg since the WC moved to the north wall (2026-12-26);
     # 0.30" over the 14.344" north leg since the flange moved 1/2" south (2026-12-24), 0.260"/ft
     # over 13.844" from 2026-11-06;
     # 0.256"/ft on a 4.69" east leg from 2026-11-05, 0.326"/ft over 9.19" from 2026-10-30, 0.261"/ft after the south leg moved to x=144
     # (2026-10-26), 1.185"/ft before that, 1.083"/ft before the tie dropped, 0.779"/ft before
     # the stack moved.
-    assert '0.251"/ft' in suite.message
-    assert '+0.001"/ft over' in suite.message
+    assert '0.267"/ft' in suite.message
+    assert '+0.017"/ft over' in suite.message
 
 
 def test_pr_b_sauna_drain_is_the_run_bld05_was_reaching_for(
@@ -95,7 +96,7 @@ def test_pr_b_sauna_drain_is_the_run_bld05_was_reaching_for(
     Since 2026-11-25 the 1/4"/ft part is the bath group's one 3" branch, PR-B-SAUNA-DRAIN."""
     findings = _run(catlin_plan, catlin_model_ro)
     assert _margin_of(findings, "PR-B-SAUNA-DRAIN") == pytest.approx(0.0, abs=1e-9)
-    assert _margin_of(findings, "PR-M-S-SUITE-WC-DRAIN") == pytest.approx(0.001, abs=1e-9)
+    assert _margin_of(findings, "PR-M-S-SUITE-WC-DRAIN") == pytest.approx(0.017, abs=1e-9)
 
 
 def test_the_message_quotes_the_shared_minimum(catlin_plan, catlin_model_ro) -> None:

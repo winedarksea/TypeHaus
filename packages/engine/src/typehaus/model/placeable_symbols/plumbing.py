@@ -205,7 +205,7 @@ def tub() -> Builder:
     return build
 
 
-def tub_shower() -> Builder:
+def tub_shower(plumbing_end: int = -1) -> Builder:
     """A tub-shower combination: the tub glyph under a full-height three-sided surround.
 
     Drafting convention draws this as the alcove tub it is — the shower is not a second
@@ -214,7 +214,8 @@ def tub_shower() -> Builder:
 
     The type's height is the surround (about 7'), not the tub rim, so the massing splits
     the two: a tub basin at the bottom of the box and three tiled walls carried the rest of
-    the way up. The open side is ``-y``, the side facing the room, exactly like ``shower``.
+    the way up. The open side is ``-y``, the side facing the room, exactly like ``shower``. ``plumbing_end`` is the
+    drain and head's side in local x: -1 a left drain, +1 a right.
     """
 
     def build(width: float, depth: float, height: float) -> Geometry:
@@ -223,13 +224,13 @@ def tub_shower() -> Builder:
         basin_d = depth - 2 * rim
         # Standard alcove tub rim, clamped so a short type still reads as tub-under-walls.
         tub_h = min(16 * 0.0254, height * 0.4)
-        drain_cx = -width / 2 + rim + basin_w * 0.12
+        drain_cx = plumbing_end * (width / 2 - rim - basin_w * 0.12)
         head_r = min(width, depth) * 0.03
         strokes = [rect(0, 0, width, depth, fill="porcelain"),
                    ellipse(0, 0, basin_w / 2, basin_d / 2, weight=DETAIL_WEIGHT),
                    circle(drain_cx, 0, min(width, depth) * 0.035, weight=DETAIL_WEIGHT),
                    # The shower head, over the plumbing end, drawn against the back wall.
-                   circle(-width / 2 + rim, depth / 2 - rim, head_r, fill="metal")]
+                   circle(plumbing_end * (width / 2 - rim), depth / 2 - rim, head_r, fill="metal")]
         wall_t = min(0.05, rim, depth * 0.1)
         parts = list(rectangular_basin(0, 0, width, depth, 0.0, tub_h, rim, "porcelain"))
         parts.append(box(0, depth / 2 - wall_t / 2, tub_h, height, width, wall_t, "porcelain"))
@@ -438,7 +439,7 @@ register_symbols({"vanity": vanity()},
                  fixture_class=FixtureClass.LAVATORY, cuts_own_counter=True,
                  counter_deck=lambda height: _deck_height(height)[0])
 register_symbols({"tub": tub()}, fixture_class=FixtureClass.BATHTUB)
-register_symbols({"tub-shower": tub_shower()}, fixture_class=FixtureClass.TUB_SHOWER)
+register_symbols({"tub-shower": tub_shower(), "tub-shower-right": tub_shower(1)}, fixture_class=FixtureClass.TUB_SHOWER)
 # A neo-angle pan's cut corner is a plan outline, not a drainage fact.
 register_symbols({"shower": shower(),
                   "shower-neo-angle": shower(corner_cut_fraction=NEO_ANGLE_CUT_FRACTION)},

@@ -73,7 +73,22 @@ STERLING_GRAB_18_NICKEL = Product(
            "its backerboard locations only (notes/wall_backing.md §4a).",
 )
 
-BATH_ACCESSORY_PRODUCTS = (MOEN_ALIGN_PAPER_HOLDER, MOEN_ALIGN_PAPER_HOLDER_CHROME,
+# RM-S-SUITEBATH's WC has no wall or cabinet side in reach of the bowl's front (2026-12-26).
+MOEN_SAGE_FLOOR_PAPER_HOLDER = Product(
+    tag="PROD-MOEN-DN6850BN", brand="Moen", model="DN6850BN",
+    name="Sage freestanding toilet-paper holder, brushed nickel",
+    url="https://www.moen.com/products/dn6850bn",
+    source="Retail listing read 2026-12-26: 7.38 in. long, 6 in. wide, 21.46 in. high. "
+           "Measure the piece before relying on its reach.",
+)
+FLOOR_PAPER_HOLDER = FurnitureType(
+    tag="FT-MOEN-SAGE-TP-FLOOR", name="Moen Sage DN6850BN freestanding paper holder",
+    footprint=(inch(6), inch(7.38)), height=inch(21.46), hand_movable=True,
+    product_ref=MOEN_SAGE_FLOOR_PAPER_HOLDER.tag,
+    source="Loose on the floor; no blocking and no holes in the finish.",
+)
+
+BATH_ACCESSORY_PRODUCTS = (MOEN_SAGE_FLOOR_PAPER_HOLDER, MOEN_ALIGN_PAPER_HOLDER, MOEN_ALIGN_PAPER_HOLDER_CHROME,
                            MOEN_ALIGN_GRAB_24_CHROME, STERLING_GRAB_18_NICKEL)
-BATH_ACCESSORY_TYPES = (PAPER_HOLDER, PAPER_HOLDER_CHROME, CABINET_BACKING_PAD,
+BATH_ACCESSORY_TYPES = (FLOOR_PAPER_HOLDER, PAPER_HOLDER, PAPER_HOLDER_CHROME, CABINET_BACKING_PAD,
                         GRAB_24_VERTICAL_CHROME)

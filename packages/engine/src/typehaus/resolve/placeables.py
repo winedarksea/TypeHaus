@@ -18,6 +18,7 @@ from typehaus.resolve.model import ResolvedCanvasObject, ResolvedModel, Ring
 from typehaus.resolve.mount_blocks import plan_standoff
 from typehaus.resolve.placeable_clear_floor_obstruction import (
     CLEAR_FLOOR_SPACE_OBSTRUCTION_THRESHOLDS,
+    HAND_MOVABLE,
     ClearFloorSpaceObstruction,
     PlaceableBodyProfile,
     clear_floor_space_obstruction,
@@ -205,7 +206,9 @@ def resolve_placeables(plan: PlanModel, model: ResolvedModel) -> list[Finding]:
                 pending_boxes.append(PendingBox(len(resolved_objects), item, product_type, box,
                                                 storey.tag, explicit_room or resolved_room, band))
             profiles_by_uid[item.uid] = profile
-            obstruction_by_uid[item.uid] = clear_floor_space_obstruction(profile)
+            obstruction_by_uid[item.uid] = (
+                HAND_MOVABLE if getattr(product_type, "hand_movable", False)
+                else clear_floor_space_obstruction(profile))
             elsewhere = (room_on_host_storey(model, attachment, storey.tag, center)
                          if resolved_room is None else None)
             if elsewhere is not None and explicit_room in (None, elsewhere.tag):

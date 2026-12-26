@@ -174,15 +174,15 @@ DUCTS_ERV_LEVEL2 = [
             # Under the neck to x 65", up at 25 deg to the upper tier, south in R1's x=106 7/8"
             # lane (the trusses' south chase, east of the vent string), over DU-M-ERV-R-LAUNDRY,
             # then a 45 down to the low tier in its own bay, north of LAUNDRY: the suite's pipes
-            # fill the upper tier. Past PR-M-S-SUITE-TUB-DRAIN (x=155.8") it climbs 4.8" (to
+            # fill the upper tier. Past the suite WC's closet bend (x=164 1/4") it climbs 4.8" (to
             # just under PR-A-HW-STUBATH at x=168.7") and drops 4.76" onto REG-M-SUP4. The
             # stamped 90 needs 6"; the adjustable's 4.75" fits, there and at vertex 6
             # (2026-11-10, owner: "adjustable is fine"; notes/erv_static_budget.md §10.16).
             path=(pt(inch(58), inch(408.5)), pt(inch(58), inch(408.5)),
                   pt(inch(65.125), inch(408.5)), pt(inch(74.5), inch(408.5)),
                   pt(inch(106.875), inch(408.5)), pt(inch(106.875), inch(254.25)),
-                  pt(inch(106.875), inch(248.6)), pt(inch(158.5), inch(248.6)),
-                  pt(inch(163.325), inch(248.6)), pt(ft(14, 8), inch(248.6))),
+                  pt(inch(106.875), inch(248.6)), pt(inch(164.7), inch(248.6)),
+                  pt(inch(169.625), inch(248.6)), pt(ft(14, 8), inch(248.6))),
             elevations=(_PORT_Z, _BAY_Z, _BAY_Z, _STUDY_Z, _STUDY_Z, _STUDY_Z, _LOW_Z, _LOW_Z,
                         inch(-4.8), inch(-4.8)),
             diameter=inch(4), routing=DuctRouting.JOIST_BAY, floor_ref="FS-S-WEST",

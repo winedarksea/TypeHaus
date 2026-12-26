@@ -9,6 +9,9 @@ end, `mep.fixture_drain_reach` (§1). Reproduced numerically by
 `tests/test_routing_oracle.py`.
 **What this is not:** a fitting take-off, a venting design, or a claim of optimality. §6.
 
+> **2026-12-26:** the suite bath was turned round (DESIGN-LOG, "Suite bath turned round a 60 in. vanity"). The
+> points below are the worked example the oracle test keeps, not today's fixtures.
+
 Every number below is recomputed here from the authored model, with the arithmetic shown, so
 a reviewer can check the chain without opening the engine. Plan coordinates are inches in the
 project frame; elevations are inches, project-absolute, and are **pipe centrelines** — see
@@ -68,6 +71,25 @@ the south leg stays on x=144 (D10, open on the ERV decision, `plans/TODO.md`).
 its flange is at x=18 1/2", the 12" rough-in. The closet bend now also offsets 1.78" east,
 back to x=20.278": on x=18 1/2" the south leg sat on `FS-S-WEST`'s 1'-5 1/2" truss web. Every
 invert and the downstream legs are unchanged.
+
+As authored since 2026-12-26, with the water closet on the north wall:
+
+| leg | from → to | plan length | fall | slope |
+|---|---|---|---|---|
+| flange drop | (164.25, 251.906) 120.75 → 115.7 | 0 | 5.05" | vertical |
+| west | → (155.75, 251.906) 115.5 | 164.25 − 155.75 = 8.5" | 0.20" | 0.20 × 12 / 8.5 = 0.282"/ft |
+| north | → (155.75, 266.25) 115.15 | 266.25 − 251.906 = 14.344" | 0.35" | 0.293"/ft |
+| west | → (144, 266.25) 114.85 | 155.75 − 144 = 11.75" | 0.30" | 0.306"/ft |
+| south | → (144, 246) 114.4 | 266.25 − 246 = 20.25" | 0.45" | 0.267"/ft |
+| south | → (144, 216) 112.6 | 246 − 216 = 30" | 1.8" | 0.720"/ft |
+| east | → (150, 216) 111.0 | 150 − 144 = 6" | 1.6" | 3.2"/ft |
+
+Developed plan length 90.844" = 7.570 ft; the 0.25"/ft of UPC 708.0 asks 1.893" of the 4.7" of fall. The flattest
+segment is the first south leg's 0.267"/ft, +0.017"/ft, which is what `mep.drain_slope_margin` reports. The tub ties
+onto that leg at y=262.25, where the collector reads 114.85 − 0.45 × (4/20.25) = 114.761 against the arm's 114.8;
+the lav's branch ties at y=228, 113.32 against 114.4.
+
+**The table until 2026-12-26**, with the water closet on the west wall:
 
 As authored since 2026-11-08, when the drop went 1.35" deeper so the south leg passes the 256"
 truss inside J12 pocket D10 (2026-11-05 it ran 4.69" east, 13.844" north, 4.5" east before

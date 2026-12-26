@@ -30,7 +30,7 @@ SECOND_STORY_UI_PLACEMENTS = (
 )
 
 
-# FT-SUITEBATH-SHELF-0730 went with the suite tub's rotation (2026-11-28).
+# FT-SUITEBATH-SHELF-0730 went 2026-11-28 and came back, narrower, 2026-12-26.
 @pytest.mark.catlin
 @pytest.mark.parametrize("type_ref,shelf_count", [
     ("FT-BATH1-SHELF-1630", 5),

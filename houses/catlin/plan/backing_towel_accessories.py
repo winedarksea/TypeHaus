@@ -150,15 +150,15 @@ SECOND_TOWEL_BACKING = [
     WallBacking(
         uid="TWSBLOCK04",
         tag="BK-S-SUITEBATH-BATH-TOWEL",
-        wall_ref="W-S-DC2",
+        wall_ref="W-S-SN3",
         face="right",
-        start=inch(56.75),
-        length=inch(15.365),
-        elevation=inch(52.75),
+        start=inch(61.25),
+        length=inch(14.5),
+        elevation=inch(62.75),
         height=inch(5.5),
         profile="2x6",
         material_ref="spf",
-        purpose="FURN-S-SUITEBATH-BATH-TOWEL north post; south on stud",
+        purpose="FURN-S-SUITEBATH-BATH-TOWEL hook between the WC and the vanity",
     ),
 ]
 

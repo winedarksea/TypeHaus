@@ -425,14 +425,14 @@ SECOND_DEVICES = [
                      type_ref="ED-T-LEV-GFCI-20", plate="reggio-sungold", circuit="CKT-RC-SECOND",
                      mount=Mount(kind=MountKind.WALL, elevation=inch(16)),
                      location=Location(attachment=WallAttachment(
-                         wall_ref="W-S-SBS", face="right", distance_from_start=inch(67.5),
+                         wall_ref="W-S-SBS", face="right", distance_from_start=inch(82),
                          normal_gap=inch(0), rotation_offset=deg(0)))),
     # --- rooms the survey added: suite bath, vanity alcove, landing, north closet -------
     # None is a habitable occupancy, so `electrical.room_lighting` does not require these;
     # they are here because a windowless bath, an interior alcove, the stair arrival and a
     # closet all need a switched light to be usable.
-    # ED-S-SUITEBATH-LT is the dry zone's can (2026-11-28): x 13'-9" is mid-way between the
-    # WC and the vanity, 2 1/2" south of the tub's front. It sits on y 19'-4", the middle of
+    # ED-S-SUITEBATH-LT is the dry zone's can: in front of the WC, 30" off the vanity's face,
+    # clear of D-S-SUITEBATH's leaf. It sits on y 19'-4", the middle of
     # the clear FS-ATTIC bay between the I-joists at 18'-8"/20'-0" (PR-A-COND-HP1 holds the
     # 18'-0" bay); ~31" east of PR-A-STUBATH-DRAIN's end. (2 x 500 + 2,400 Karlie bulb source)
     # lm x CU 0.6 x LLF 0.8 / 46 sf = ~35 fc (the Karlie's delivered lumens are unpublished).
@@ -440,12 +440,12 @@ SECOND_DEVICES = [
                      position=pt(ft(13, 9), ft(19, 4)), type_ref="ED-T-LT-CAN4", circuit="CKT-LT-UPPER",
                      room="RM-S-SUITEBATH", controlled_by=("ED-S-SUITEBATH-SW",),
                      mount=Mount(kind=MountKind.CEILING, recessed_into_host_surface=True)),
-    # On the bath face east of D-S-SUITEBATH, 55 1/2" from the wall start; clear of its casing.
+    # On the bath face at D-S-SUITEBATH's latch side, on the stud at x=195 1/2".
     ElectricalDevice(uid="CED013K2AA", tag="ED-S-SUITEBATH-SW", kind=DeviceKind.SWITCH,
                      type_ref="ED-T-LEV-SW1", circuit="CKT-LT-UPPER",
                      mount=Mount(kind=MountKind.WALL, elevation=inch(48)),
                      location=Location(attachment=WallAttachment(
-                         wall_ref="W-S-SBS", face="left", distance_from_start=inch(55.5),
+                         wall_ref="W-S-SBS", face="left", distance_from_start=inch(78.125),
                          normal_gap=inch(0), rotation_offset=deg(0)))),
     # One can over each lavatory, 20" off the mirror wall, ahead of whoever stands there.
     ElectricalDevice(uid="CED014K1AA", tag="ED-S-VANITY-LT", kind=DeviceKind.LIGHT,

@@ -53,7 +53,7 @@ def _hardware(model):
 
 def _loaded_towel(holder, types):
     width, depth = (v.meters for v in types[holder.type_ref].footprint)
-    if holder.tag == "FURN-M-BATH2-HAND-TOWEL":  # a hand towel gathered on a robe hook
+    if holder.tag in {"FURN-M-BATH2-HAND-TOWEL", "FURN-S-SUITEBATH-HAND-TOWEL"}:  # a hand towel gathered on a robe hook
         width, projection, drop = 5 * IN, 4.5 * IN, 15 * IN
     elif holder.type_ref.removesuffix("-CH") == HOOK:
         width, projection, drop = 12 * IN, 6 * IN, 55 * IN
@@ -79,7 +79,7 @@ def test_each_sink_and_shower_has_reachable_selected_hardware(catlin_plan, catli
     model = catlin_model_ro
     objects = {o.tag: o for o in model.canvas_objects}
     assert Counter(o.type_ref for o in _hardware(model)) == {
-        HAND: 7, BATH: 4, BATH_CH: 2, HOOK: 1, HOOK_CH: 2}
+        HAND: 6, BATH: 3, BATH_CH: 2, HOOK: 3, HOOK_CH: 2}
     bathroom_rooms = {
         r.tag for r in model.rooms if any(word in r.tag for word in ("BATH", "VANITY", "SAUNA"))
     }
@@ -118,7 +118,7 @@ def test_each_sink_and_shower_has_reachable_selected_hardware(catlin_plan, catli
         room = next(r for r in model.rooms if r.tag == holder.room)
         expected = 48 if holder.type_ref.removesuffix("-CH") == HAND else 54 if holder.type_ref.removesuffix("-CH") == BATH else 64
         if holder.host_fixture_ref:
-            expected = 32.5 if "SUITEBATH" in holder.tag else 30
+            expected = 30
         if holder.tag == "FURN-A-STUBATH-BATH-TOWEL":
             expected = 51
         floor = room_finished_floor_elevation(model, room)
@@ -173,7 +173,7 @@ def test_all_wall_posts_have_support_and_new_courses_fill_their_bays(catlin_ctx)
     # A post-supported bar needs no timber behind the free span at its midpoint.
     general_findings = [f for f in wall_backing_present(catlin_ctx)
                         if any("TOWEL" in tag for tag in f.element_tags)]
-    assert len(general_findings) == 18  # 16 hardware items and 2 internal pads.
+    assert len(general_findings) == 17  # 16 hardware items and 1 internal pad.
     assert all(f.result.value not in ("fail", "advisory") for f in general_findings)
     bands = backing_bands(catlin_ctx.plan)
     posts = posts_by_wall(catlin_ctx.plan)
@@ -232,7 +232,7 @@ def test_cabinet_pads_cover_both_posts_inside_vanity_sides(catlin_plan, catlin_m
     objects = {o.tag: o for o in catlin_model_ro.canvas_objects}
     types = {t.tag: t for t in catlin_plan.library.furniture_types}
     pads = [o for o in objects.values() if o.type_ref == PAD]
-    assert len(pads) == 2
+    assert len(pads) == 1
     for pad in pads:
         holder = objects[pad.tag.removesuffix("-PAD")]
         vanity = objects[pad.host_fixture_ref]
@@ -256,7 +256,7 @@ def test_takeoff_and_ifc_include_all_towel_hardware(catlin_model_ro, catlin_ifc_
     import ifcopenshell
     from ifcopenshell.util.element import get_psets
 
-    expected = {HAND: 7, BATH: 4, BATH_CH: 2, HOOK: 1, HOOK_CH: 2, PAD: 2}
+    expected = {HAND: 6, BATH: 3, BATH_CH: 2, HOOK: 3, HOOK_CH: 2, PAD: 1}
     rows = placeables_takeoff(catlin_model_ro)
     assert {t: sum(r["count"] for r in rows if r["type"] == t) for t in expected} == expected
     model = ifcopenshell.open(str(catlin_ifc_path))

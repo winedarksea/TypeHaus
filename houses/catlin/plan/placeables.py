@@ -617,12 +617,21 @@ SECOND_PLACEABLES = [
     # The recentered 30" mirror ends at y=389.5", leaving 5" to the case.
     Furniture(uid="640HBGH1XS", tag="FURN-S-BATH1-SHELF", type_ref="FT-BATH1-SHELF-1630",
               room="RM-S-BATH1", position=pt(inch(108), inch(409.5))),
-    # Robe pegs on W-S-DC2's bath face, shifted 24" south to y 16'-9"..18'-9", behind
-    # the door leaf's parked position (y < ~18'-5"). Rail bottom 64", as in the closet.
-    Furniture(uid="GG09CD7KYB", tag="FURN-S-SUITEBATH-PEGS", type_ref="FT-SUITEBATH-PEGS-24",
+    # The suite bath's alcove shelf (2026-12-26), north of the tub's valve wall, open east.
+    Furniture(uid="2ZGHKD380R", tag="FURN-S-SUITEBATH-SHELF", type_ref="FT-SUITEBATH-SHELF-0730",
+              room="RM-S-SUITEBATH", position=pt(inch(133.875), inch(261.25)), rotation=deg(90)),
+    # The vanity's south end panel, Bath2's part, tight to the cabinet, under the counter.
+    Furniture(uid="5MT43YAVSG", tag="FURN-S-SUITEBATH-VANITY-END", type_ref="FT-M-BATH2-VANITY-END-30",
+              room="RM-S-SUITEBATH", mount=Mount(kind=MountKind.FLOOR, elevation=inch(5.5)),
+              location=Location(attachment=WallAttachment(
+                  wall_ref="W-S-C2C", face="left", distance_from_start=inch(13.25),
+                  normal_gap=inch(0), rotation_offset=deg(-180)))),
+    # Robe pegs on W-S-SBS, in the 10" south of the vanity, east of the switch. Rail bottom
+    # 64", as in the closet.
+    Furniture(uid="GG09CD7KYB", tag="FURN-S-SUITEBATH-PEGS", type_ref="FT-SUITEBATH-PEGS-12",
               room="RM-S-SUITEBATH", mount=Mount(kind=MountKind.WALL, elevation=inch(64)),
               location=Location(attachment=WallAttachment(
-                  wall_ref="W-S-DC2", face="right", distance_from_start=inch(22),
+                  wall_ref="W-S-SBS", face="left", distance_from_start=inch(89),
                   normal_gap=inch(0), rotation_offset=deg(0)))),
     # The Estero arch mirror (owner, 2026-10-03), shelf facing into the room, centred on
     # FX-S-SUITEBATH-LAV on W-S-C2C (2026-11-28), with ED-S-SUITEBATH-MIRROR's bar above it.
@@ -631,7 +640,7 @@ SECOND_PLACEABLES = [
     Furniture(uid="P0MWNTP6QE", tag="FURN-S-SUITEBATH-MIRROR", type_ref="FT-SUITEBATH-MIRROR-ESTERO",
               room="RM-S-SUITEBATH", mount=Mount(kind=MountKind.WALL, elevation=inch(46)),
               location=Location(attachment=WallAttachment(
-                  wall_ref="W-S-C2C", face="left", distance_from_start=inch(28),
+                  wall_ref="W-S-C2C", face="left", distance_from_start=inch(43.5),
                   normal_gap=inch(0.25), rotation_offset=deg(-180))), rotation=deg(0)),
     # RM-S-PLANT: a place to sit among the plants, program divides along y — plants on the
     # south glass, seating behind. Plants sit directly under ED-S-PLANT-TUBE1/2 (x=3'-4"/8'-8",

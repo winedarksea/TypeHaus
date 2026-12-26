@@ -33,7 +33,7 @@ VANITIES = {
     "FX-M-BATH1-LAV": ("FX-DURAVIT-DCODE-070545", "main", "W-M-HS1", "+y"),
     "FX-S-BATH1-LAV": ("FX-HAVBACK-36", "second", "W-S-BA-E1B", "-x"),
     # On W-S-C2C's bath face since 2026-11-28 (the tub took W-S-SN3).
-    "FX-S-SUITEBATH-LAV": ("FX-CHULTON-30", "second", "W-S-C2C", "-x"),
+    "FX-S-SUITEBATH-LAV": ("FX-VANITY-60-SEKTION", "second", "W-S-C2C", "-x"),
     "FX-S-VANITY-LAV1": ("FX-VANITY-30-SEKTION", "second", "W-S-BD-N", "-y"),
     "FX-S-VANITY-LAV2": ("FX-VANITY-30-SEKTION", "second", "W-S-BD-N", "-y"),
 }
@@ -245,7 +245,7 @@ def test_every_vanity_carries_its_own_shelf(catlin_model_ro):
     vanities = [el for el in plan.all_elements() if type(el).__name__ == "Fixture"
                 and (el.type_ref or "").startswith("FX-VANITY-")]
     assert {"FX-S-VANITY-LAV1", "FX-S-VANITY-LAV2", "FX-A-STUBATH-LAV",
-            "FX-M-BATH2-SINK", "FX-B-BATH-LAV"} == {v.tag for v in vanities}
+            "FX-M-BATH2-SINK", "FX-B-BATH-LAV", "FX-S-SUITEBATH-LAV"} == {v.tag for v in vanities}
     for fixture in vanities:
         banks = [b for b in model.shelf_banks if b.host == fixture.tag]
         assert len(banks) == 1, f"{fixture.tag} has {len(banks)} shelf banks, wants one"

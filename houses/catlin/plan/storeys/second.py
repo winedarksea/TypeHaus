@@ -147,9 +147,9 @@ NODES = [
          open_end=True),
     Node(uid="DXS13T771Y", tag="N-S-KNEE-N", position=pt(inch(167.9375), ft(31, 10.375)),
          open_end=True),
-    # W-S-STE, FX-S-SUITEBATH-TUBSH's west end (see the wall).
-    Node(uid="2F81XHTETN", tag="N-S-STE-N", position=pt(inch(151.365), inch(264.74)), open_end=True),
-    Node(uid="P3B3DNE7SQ", tag="N-S-STE-S", position=pt(inch(151.365), inch(234.5)), open_end=True),
+    # W-S-STE, FX-S-SUITEBATH-TUBSH's north (valve) end (see the wall).
+    Node(uid="2F81XHTETN", tag="N-S-STE-N", position=pt(inch(118.75), inch(255.625)), open_end=True),
+    Node(uid="P3B3DNE7SQ", tag="N-S-STE-S", position=pt(inch(148.375), inch(255.625)), open_end=True),
 ]
 
 # North/south walls below carry the board & batten `layer_materials=` override — see the
@@ -386,10 +386,7 @@ WALLS = [
     Wall(uid="CSW143AAAA", tag="W-S-CLN", start_node="N-S-D2", end_node="N-S-C2",
          assembly="INT_2X4_PARTITION_HALF", top=ft(9),
          structural_role=StructuralRole.NONBEARING),
-    # South wall — plain 2x4. Nothing actually backs onto this wall: the lav that used to
-    # point its `wall_ref` here for the depth allowance stands against W-S-SN3 instead
-    # (10.5" north of its centreline, `plan/fixtures.py`'s `FX-S-SUITEBATH-LAV`), so
-    # `advisory.wet_wall_depth` no longer reads this wall.
+    # South wall, plain 2x4: the tub's south end stands here and no plumbing is in it.
     Wall(uid="CSW144AAAA", tag="W-S-SBS", start_node="N-S-D3", end_node="N-S-C2B",
          assembly="INT_2X4_PARTITION_HALF",
          layer_materials=(LayerMaterial(layer="gwb-a", material="gwb-mr"),), interior_room="RM-S-SUITEBATH", top=ft(9),
@@ -413,17 +410,17 @@ WALLS = [
     # is graded at R602.6's bearing limit, 40% of 5 1/2" = 2.20" (notes/framing_bore_limits.md).
     # THE DRILLED HOLE IS WHAT COUNTS: bore the 1 1/2" vents with a 2 1/8" bit at most (0.97).
     # The 1 1/4" LSL strip under it in FS-S-WEST's open-web deck is `WEST_FLOOR.reinforcements`.
-    # `FX-S-SUITEBATH-WC`/`-LAV` back onto it and `PR-S-SUITEBATH-VENT` takes off on it: this is
+    # `FX-S-SUITEBATH-WC` backs onto it and `PR-S-SUITEBATH-VENT` takes off on it: this is
     # the suite bath's wet wall. Faces are 264.74" (bath) and 271.26" (hall), 6.52" thick.
     # `stacks_on` names W-M-HS3 (W-M-HS4 also overlaps; `integrity.stack_ambiguous` needs a pick).
     Wall(uid="CSW147AAAA", tag="W-S-SN3", start_node="N-S-D4", end_node="N-S-C2C",
          assembly="INT_2X6_BRG_HALF", structural_role=StructuralRole.BEARING,
          layer_materials=(LayerMaterial(layer="gwb-a", material="gwb-ar", extent=AR_LOWER_BAND), LayerMaterial(layer="gwb-b", material="gwb-mr"),), top=ft(9), stacks_on="W-M-HS3"),
-    # FX-S-SUITEBATH-TUBSH's west end (2026-11-28, option R): the tub turned onto W-S-SN3 with
-    # its plumbing end on W-S-C2C, so W-S-SBF's furring is gone. 2 1/2" so FX-S-SUITEBATH-WC
-    # keeps 15.3" to this face. Its own open-ended node pair, the way W-S-SBF had.
+    # FX-S-SUITEBATH-TUBSH's valve end (2026-12-26, owner): the tub's back is on W-S-DC2 and its
+    # plumbing end is here, 2x4 so the valve and riser fit. FURN-S-SUITEBATH-SHELF fills the
+    # 6 3/4" between this wall and W-S-SN3. Its own open-ended node pair.
     Wall(uid="QTHE8PNCSP", tag="W-S-STE", start_node="N-S-STE-N", end_node="N-S-STE-S",
-         assembly="INT_2X2_TUB_END_HALF", top=ft(9),
+         assembly="INT_2X4_TUB_END_HALF", top=ft(9),
          structural_role=StructuralRole.NONBEARING),
     Wall(uid="CSW148AAAA", tag="W-S-VE", start_node="N-S-V1", end_node="N-S-V2",
          assembly="INT_2X4_PARTITION_HALF",
@@ -584,10 +581,13 @@ OPENINGS = [
     # INT_2X4_PARTITION (the wet-wall duty moved to W-S-SN3), and the plain wall's module
     # residue off N-S-D3 is 3.5", not the staggered wall's — `structural.door_framing_module`
     # wanted this door's centre on 3.5" + n*16", and 9"-edge/24"-centre missed it, cutting an
-    # extra stud. 17" edge / 32" centre is the nearest legal station.
+    # extra stud. 17" edge / 32" centre was the nearest legal station.
+    #
+    # 24" east since 2026-12-26 (owner): the tub took the west wall. The leaf parks 8 1/2" off its
+    # apron and its latch side leaves 21" of wall for the switch and the robe pegs.
     Door(uid="CSD214AAAA", tag="D-S-SUITEBATH", host="W-S-SBS", type_ref="DT-INT-SWING30-PRIV",
-         position=from_node("N-S-D3", inch(17)), hinge="west", swing="north",
-         doorway=TILE_EDGE_FLUSH),                     # x 12'-1"
+         position=from_node("N-S-D3", inch(41)), hinge="west", swing="north",
+         doorway=TILE_EDGE_FLUSH),                     # x 14'-1"
     # 4 5/8" off N-S-V1, not the authored 3": W-S-SN1/SN2 became the 8" staggered sound
     # wall on 2026-08-21, so the node square this wall starts past grew from 2 3/8" to 4",
     # and at 3" the void's first inch was cut inside the corner (the IFC self-diff read the
@@ -1086,7 +1086,7 @@ SOFFITS = [
     # and the hall stub SF-S-DUCT's 7'-10".
     # --- SF-S-SUITE IS RETIRED (2026-09-13) -------------------------------------------
     #
-    # It was the suite entry arm's ceiling: x 12'-0" (D-S-SUITEBATH's jamb) to 18'-6 1/2"
+    # It was the suite entry arm's ceiling: x 12'-0" to 18'-6 1/2"
     # (abutting SF-S-DUCT and reading as one continuous box), y 12'-8"..15'-8", a 14" drop,
     # 36" of plan width around a single 10x8 branch. Thirty-five square feet of board and
     # ladder built so one duct would not be seen.

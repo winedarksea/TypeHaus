@@ -555,7 +555,7 @@ SUPPLY = [
     #
     # They now make the same move PR-A-CW-STUBATH makes off the same risers: stop in
     # FS-S-WEST, jog north through the open truss webs to y=22'-4" — W-S-SN3, the staggered
-    # wet wall FX-S-SUITEBATH-WC and -LAV are both plumbed into — and rise inside it to the
+    # wet wall behind FX-S-SUITEBATH-WC — and rise inside it to the
     # 12'-6" stops. Elevations here are BASEMENT-relative (datum -9'-1 7/16"), so the jogs
     # read 18'-7 3/16" and 18'-11 7/16" = 9'-5 1/2" and 9'-10" project.
     #
@@ -984,7 +984,8 @@ STUDIO_SUPPLY = [
             # 2026-11-22: the jog over PR-M-S-SUITE-WC-DRAIN's north corner goes OVER it, at
             # 117 5/8" (the band above its crown), not 1 1/2" north: y=269.5 is where the 1 1/4"
             # LSL strip under W-S-SN3 now lies (`FS-S-WEST` reinforcement, x 122"..216").
-            path=(pt(ft(13, 7.2), ft(22, 4)), pt(inch(146), ft(22, 4)), pt(inch(146), ft(22, 4)),
+            # 2026-12-26: the hop starts at x=160 1/2", over the WC branch's new west leg.
+            path=(pt(ft(13, 7.2), ft(22, 4)), pt(inch(160.5), ft(22, 4)), pt(inch(160.5), ft(22, 4)),
                   pt(inch(131), ft(22, 4)), pt(inch(131), ft(22, 4)),
                   pt(ft(10, 2), ft(22, 4)), pt(ft(10, 2), ft(20, 6)),
                   pt(ft(9, 5.5), ft(20, 6)), pt(ft(9, 5.5), ft(20, 6)),

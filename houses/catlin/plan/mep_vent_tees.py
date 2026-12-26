@@ -36,33 +36,31 @@ VENT_TEES = [
     # RM-S-SUITEBATH: three individual vents in W-S-SN3, each plumb off its arm's crown
     # (905.2), ending on PR-S-SUITEBATH-VENT's in-wall leg at ~+17'-10" (FO-A-HALL's trimmer
     # pair fills FS-ATTIC over the wall east of x=10'-0", so nothing rises there).
-    # WC: off the collector's loop under the wall at x=11'-10 1/2", up the south half of the
-    # cavity (1/2" off PR-S-SUITE-WC-CW), stepping to the axis under the grab-bar backing and
-    # 1" west, clear of ED-S-STAIR-SW's box on the hall face.
+    # WC: off the collector's leg under the wall at x=12'-8", up the south half of the cavity,
+    # stepping to the axis under the grab-bar backing.
     PipeRun(uid="696MGSWX4F", tag="PR-S-SUITEBATH-WC-VENT", system=PipeSystem.VENT,
-            path=(pt(inch(142.5), inch(266.25)), pt(inch(142.5), inch(266.25)),
-                  pt(inch(141.5), inch(268)), pt(inch(141.5), inch(268)),
-                  pt(inch(141.5), inch(266.25))),
+            path=(pt(inch(152), inch(266.25)), pt(inch(152), inch(266.25)), pt(inch(152), inch(268)),
+                  pt(inch(152), inch(268)), pt(inch(152), inch(266.25))),
             diameter=inch(1.5), material="pvc",
-            elevations=(inch(116.28), inch(150.5), inch(152.6), inch(213.5), inch(215.39)),
+            elevations=(inch(116.8), inch(150.5), inch(152.6), inch(213.1), inch(214.85)),
             serves=("FX-S-SUITEBATH-WC",)),
-    # Lavatory: off the arm's 3 1/4" tee straight up the axis, 1 7/8" off both stops' lines,
-    # then 2" west on a 45 under ED-S-SUITEBATH-MIRROR's box (above the rim's 6", MN 905.3).
-    # Lavatory (2026-11-28): off the arm's tee in W-S-C2C, plumb to 7'-2 1/4" AFF (over the
-    # shower head and the mirror backing), north in C2C's cavity and west in W-S-SN3's at
-    # 1/4"/ft onto PR-S-SUITEBATH-TUB-VENT's riser.
+    # Lavatory: off the arm's tee in W-S-C2C, 5 1/2" south on a 45 past
+    # ED-S-SUITEBATH-MIRROR's box, plumb to 7'-2 1/4" AFF (over the mirror backing), north in
+    # C2C's cavity and west in W-S-SN3's to PR-S-SUITEBATH-VENT's east end.
     PipeRun(uid="PTQ78SF3NE", tag="PR-S-SUITEBATH-LAV-VENT", system=PipeSystem.VENT,
-            path=(pt(inch(215.75), inch(219)), pt(inch(215.75), inch(219)),
-                  pt(inch(215.75), inch(266.25)), pt(inch(185.5), inch(266.25))),
+            path=(pt(inch(215.75), inch(234.5)), pt(inch(215.75), inch(234.5)), pt(inch(215.75), inch(229)),
+                  pt(inch(215.75), inch(229)), pt(inch(215.75), inch(266.25)), pt(inch(185.5), inch(266.25)),
+                  pt(inch(185.5), inch(266.25))),
             diameter=inch(1.5), material="pvc",
-            elevations=(inch(141.4375), inch(207), inch(208), inch(208.6)),
+            elevations=(inch(141.4375), inch(176), inch(181.5), inch(207), inch(208.2), inch(209),
+                        inch(213.8)),
             serves=("FX-S-SUITEBATH-LAV",)),
-    # Tub-shower (2026-11-28): off the arm's north leg under W-S-SN3 (0.8" under the weir),
-    # plumb up SN3's cavity at x=15'-5 1/2" onto PR-S-SUITEBATH-VENT's east end.
+    # Tub-shower (2026-12-26): off the arm's leg under W-S-SN3, plumb up the cavity at
+    # x=11'-7 1/2" onto PR-S-SUITEBATH-VENT.
     PipeRun(uid="3N5Q44A8PA", tag="PR-S-SUITEBATH-TUB-VENT", system=PipeSystem.VENT,
-            path=(pt(inch(185.5), inch(266.25)), pt(inch(185.5), inch(266.25))),
+            path=(pt(inch(139.5), inch(266.25)), pt(inch(139.5), inch(266.25))),
             diameter=inch(1.5), material="pvc",
-            elevations=(inch(116.1), inch(213.8)),
+            elevations=(inch(116.32), inch(215.35)),
             serves=("FX-S-SUITEBATH-TUBSH",)),
     # RM-S-VANITY: the stack vent. The double vanity's arm drops into PR-M-S-BATH1-DRAIN at
     # (5'-0", 26'-8") from a sanitary tee at the TOP of that drop (140.38", 1.12" under LAV1's

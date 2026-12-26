@@ -163,4 +163,4 @@ def test_study_drops_on_the_adjustable_elbow_it_names(catlin_model_ro) -> None:
     assert keys[1] == ("elbow-90-4in", False)
     assert (duct.z_m[-2] - duct.z_m[-1]) / M_PER_IN == pytest.approx(4.7625, abs=0.01)
     leg = _duct_drop(check_context(model=model), duct, 0)
-    assert leg.drop_in_wg == pytest.approx(0.004011, abs=2e-6)
+    assert leg.drop_in_wg == pytest.approx(0.004008, abs=2e-6)  # climbs 5" later, 2026-12-26

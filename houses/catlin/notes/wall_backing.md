@@ -136,8 +136,8 @@ WIN-S-BATH-W's rough sill) and `BK-M-HS1-GRAB-S-V` for BATH2's vertical bar (§4
 **Tub flange nailers (not grab courses).** `FX-S-BATH1-SH` and `FX-S-SUITEBATH-TUBSH` are the same
 Sterling insert, flange top 74 1/4", so each has a 72"-75 1/2" 2x4 course for it. BATH1's
 (`BK-S-N3-TUB-NAILER`, `BK-S-CH-W-TUB-NAILER`) are furred, the flange standing off the studs; the
-suite's (`BK-S-SN3-TUB-NAILER`, `BK-S-C2C-TUB-NAILER`, `BK-S-STE-TUB-NAILER`, 2026-11-28) are fitted
-blocks, the flange lying on the board; C2C's south bay is the mirror's `BK-S-C2C-HIGH`.
+suite's (`BK-S-SBS-TUB-NAILER`, `BK-S-DC2-TUB-NAILER`, `BK-S-STE-TUB-NAILER`, 2026-12-26) are fitted
+blocks, the flange lying on the board.
 
 **What it gains beyond the flat wall.** A per-bay block can be omitted or shifted at the bay
 a shower valve and its risers occupy. A continuous sheet cannot, and §5 flags that overlap as
@@ -178,8 +178,8 @@ same view puts **17 1/2" above the floor**, so the end strip is about 37 1/2"–
 **Which end.** The entry bar goes vertical at the front edge of the end wall **away from the
 valve**, which in both rooms is the step-in side with the open floor: in S-BATH1 the east end,
 whose panel nails to the millwork return (FT-BATH1-SHELF-1630); the valve end at W-S-CH-W has
-the WC in front of it. In the suite the west end at W-S-STE, on the door side; the valve end at
-W-S-C2C has the lav in front of it. The sheet draws one end wall and does not say which; if
+the WC in front of it. In the suite the south end at W-S-SBS, by the door; the valve end at
+W-S-STE has the WC beside it (since 2026-12-26). The sheet draws one end wall and does not say which; if
 the far panel has no strip, the bar goes at the valve end instead. That is read off the panels
 at install and changes no framing or order (one bar per tub either way). The datum is
 confirmed: the sheet's 7" and 17 1/2" dimensions both end on the top-of-rim line (re-read

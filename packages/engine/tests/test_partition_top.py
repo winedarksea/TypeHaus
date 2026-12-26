@@ -278,9 +278,10 @@ def test_the_three_count_rules_are_three_rows(sdpw_rows) -> None:
     # 20/172 -> 28/167 (2026-12-21): FO-A-STAIR runs wall to wall in y, so its trimmer packs
     # stand over W-S-S2's and W-S-SS1/-SS2's plates where blocked bays were.
     # 28/167 -> 25/171 (2026-12-25): FO-A-STAIR moved 34" east, and its packs with it.
+    # 93/25 -> 91/27 (2026-12-26): W-S-STE runs east-west, along FS-ATTIC's joists.
     assert counts == {
-        "partition top plate, perpendicular framing above": 93,
-        "partition top plate, under a parallel member": 25,
+        "partition top plate, perpendicular framing above": 91,
+        "partition top plate, under a parallel member": 27,
         "partition top plate, blocking between parallel members": 171,
     }
 

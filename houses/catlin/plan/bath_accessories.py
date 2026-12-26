@@ -49,13 +49,9 @@ SECOND_BATH_ACCESSORIES = [
               location=Location(attachment=WallAttachment(
                   wall_ref="W-S-CH-S", face="left", distance_from_start=inch(6),
                   rotation_offset=deg(-180)))),
-    # On W-S-STE's WC face (2026-11-28), beside the bowl's front; the lav moved to W-S-C2C.
-    # W-S-DC2 was tried: PR-A-COND-HP1 drops through its bay and the bath towel hangs north.
-    Furniture(uid="TPSBATH201", tag="FURN-S-SUITEBATH-TP", type_ref="FT-MOEN-ALIGN-TP",
-              room="RM-S-SUITEBATH", mount=Mount(kind=MountKind.WALL, elevation=_HOLDER_BASE),
-              location=Location(attachment=WallAttachment(
-                  wall_ref="W-S-STE", face="right", distance_from_start=inch(26.12),
-                  rotation_offset=deg(0)))),
+    # Loose, between the tub and the bowl's front (2026-12-26): no wall is in reach here.
+    Furniture(uid="TPSBATH201", tag="FURN-S-SUITEBATH-TP", type_ref="FT-MOEN-SAGE-TP-FLOOR",
+              room="RM-S-SUITEBATH", position=pt(inch(152.7), inch(238))),
 ]
 
 ATTIC_BATH_ACCESSORIES = [

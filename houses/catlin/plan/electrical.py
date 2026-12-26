@@ -974,15 +974,14 @@ SECOND_DEVICES = [
     # stay for the reason they were always right; only the claim that nothing grades them
     # is retired.
     #
-    # SUITEBATH (2026-11-28): on W-S-C2C in the 10" strip south of the vanity, ~5" from the
-    # basin's edge and 36" from the tub. On a bar mid-bay: nailed on, it seated against the
-    # corner stud, its plate 3/4" off W-S-SBS's face.
+    # SUITEBATH (2026-12-26): on W-S-C2C over the counter's south wing, on the stud at y=208",
+    # ~16" from the basin's edge.
     ElectricalDevice(uid="ZQBJ03VGYD", tag="ED-S-SUITEBATH-RC1", kind=DeviceKind.RECEPTACLE_GFCI,
-                     type_ref="ED-T-LEV-GFCI-GUIDE", box_use="bracket",
+                     type_ref="ED-T-LEV-GFCI-GUIDE",
                      circuit="CKT-BATH-RC", room="RM-S-SUITEBATH",
                      mount=Mount(kind=MountKind.WALL, elevation=inch(44)),
                      location=Location(attachment=WallAttachment(
-                         wall_ref="W-S-C2C", face="left", distance_from_start=inch(7.5),
+                         wall_ref="W-S-C2C", face="left", distance_from_start=inch(18.875),
                          normal_gap=inch(0), rotation_offset=deg(-180)))),
     # ** ONE OUTLET SERVES BOTH BOWLS IN THE ALCOVE, AND THAT IS DELIBERATE. ** 210.52(D)
     # asks for one within 36" of EACH sink, not one per sink. At x=5'-4 1/2", east of
@@ -2761,10 +2760,9 @@ NEC_FILL_SECOND = [
                          wall_ref="W-S-DC2", face="left", distance_from_start=inch(54.125),
                          normal_gap=inch(0), rotation_offset=deg(-180)))),
     # RC8: W-S-SN3 is INT_2X6_STAGGERED_PLUMBING (plan/storeys/second.py — the suite bath's
-    # lav and WC actually back onto it), and this room's boundary opens a >6' gap on the
+    # WC backs onto it), and this room's boundary opens a >6' gap on the
     # L-arm's south wall, W-S-SBS. RC1 farther east stops short of the corner.
-    # Set this box 5 1/2" from the wall start, on the 3 1/2" stud (at 9 1/2" it seated on the
-    # king, its plate 3/16" off D-S-SUITEBATH's casing); the switch stays beyond the door on
+    # Set this box 5 1/2" from the wall start, on the 3 1/2" stud; the switch stays beyond the door on
     # the other side.
     #
     # Retain GFCI protection near the suite-bath vanity. This box and RC1 follow the

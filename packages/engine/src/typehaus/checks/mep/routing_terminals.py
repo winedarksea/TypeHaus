@@ -100,13 +100,21 @@ CASEWORK_FLOOR_M = 6.0 * M_PER_IN
 
 
 def casework_bodies(model: Any, floors: dict[str, float]) -> list[tuple[str, Any, float]]:
-    """``[(storey, footprint, top)]`` of each floor-standing cabinet a countertop sits on."""
+    """``[(storey, footprint, top)]`` of each floor-standing cabinet a countertop sits on, and
+    of each fitted bookcase up to its lowest closed base (the open shelves above hide nothing)."""
     hosts = {tag for top in model.countertops for tag in top.hosts}
-    return [(c.storey, Polygon(c.footprint).buffer(CASEWORK_SNAP_M), c.body_z1_m)
-            for c in model.canvas_objects
-            if c.tag in hosts and len(c.footprint) >= 3 and c.body_z0_m is not None
-            and c.body_z1_m is not None
-            and c.body_z0_m <= floors.get(c.storey, 0.0) + CASEWORK_FLOOR_M]
+    closed = {t.tag: min(bay.closed_base_height.meters for bay in t.built_in_bookcase.bays)
+              for t in model.plan.library.furniture_types if t.built_in_bookcase is not None}
+    out = []
+    for c in model.canvas_objects:
+        if (len(c.footprint) < 3 or c.body_z0_m is None or c.body_z1_m is None
+                or c.body_z0_m > floors.get(c.storey, 0.0) + CASEWORK_FLOOR_M):
+            continue
+        base = closed.get(c.type_ref, 0.0)
+        if c.tag in hosts or base > 0:
+            top = c.body_z1_m if c.tag in hosts else c.body_z0_m + base
+            out.append((c.storey, Polygon(c.footprint).buffer(CASEWORK_SNAP_M), top))
+    return out
 
 
 def casework_cover(bodies: list[tuple[str, Any, float]], storey: str, cover: Any,

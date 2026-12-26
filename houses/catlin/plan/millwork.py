@@ -403,9 +403,9 @@ BASEMENT_SHELVES = [
     ),
 ]
 
-# --- the tub-end alcove shelf, FT-BATH1-SHELF-1630 ------------------------------------
+# --- the tub-end alcove shelves, FT-BATH1-SHELF-1630 and FT-SUITEBATH-SHELF-0730 --------
 #
-# The carcass is 30" deep to match the tub (the suite's twin went 2026-11-28). 29" deep
+# Both carcasses are 30" deep to match the tub. 29" deep
 # shelves in locust (boards to ~7") meant 13 glue-ups, so since 2026-10-18 (owner) the
 # shelves are bought sheet: `maple-ply-prefin-34` behind a 3/4" solid locust nosing,
 # billed at the spec's 29 1/4" (the shop rips the nosing's 3/4" off). The nosings and the
@@ -425,6 +425,16 @@ SECOND_SHELVES = [
         profile="S4S",
         procurement=ShelfProcurement.PURCHASED_SEPARATELY,
         bays=(ShelfBay(width=inch(14), clear_height=inch(48.75), shelf_count=5),),
+    ),
+    # The suite bath's twin (2026-12-26): the same five boards in a 5 3/4" bay.
+    ShelfBank(
+        uid="2FTFVT5E16", tag="SB-S-SUITEBATH",
+        host="FURN-S-SUITEBATH-SHELF",
+        material_ref="maple-ply-prefin-34",
+        thickness=inch(0.75),
+        profile="S4S",
+        procurement=ShelfProcurement.PURCHASED_SEPARATELY,
+        bays=(ShelfBay(width=inch(5.25), clear_height=inch(48.75), shelf_count=5),),
     ),
 ]
 
