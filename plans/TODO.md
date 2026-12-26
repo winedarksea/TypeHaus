@@ -263,10 +263,12 @@ Next steps for the routing tools (the first is approved, the rest are ranked):
 ## Catlin: found with no list (2026-12-25)
 
 - **Two ERV sleeves** (AO-M-ERV-OA, AO-S-ERV-EA): the girt screw misses their boards by 1/4". Turning the boards on edge fixes it but takes away the framing DU-ERV-OA's hanger is credited to. Give that hanger something real first. The sill cripples of W-M-S2 and W-S-S2 miss by the same 1/4".
+- **The garage's two gable walls** (W-G-S, W-G-N) carry a strip of roof edge like the house's did, and are
+  authored nonbearing. If they are bearing under IRC R202, `D-G-SERVICE`'s flat 2x6 header is not allowed, and
+  nothing deeper fits under the plates (`plan/storeys/garage.py`). Work out the load, then ask the owner.
 - Over ST-M2S's landing post the partition rim, the LVL and one joist overlap in the model.
 - **LED drivers (13 HLG-100H, and TRADFRI):** find a UL listing that says Listed Class 2, or swap them; until then `electrical.limited_energy_source` stays UNKNOWN.
 - The takeoff files the attic air handler under plumbing, not mechanical.
-- **Six attic gable walls carry 88 plf of roof edge** and are authored nonbearing; IRC R202 calls any wall with a vertical load load-bearing. Their window headers pass the bearing table. Marking them BEARING gives six R502.4 FAILs (joists doubled under a parallel bearing wall, though each stands over the wall below), because the walls under them are nonbearing too, and marking those adds 23 UNKNOWNs. M
 - About 220 sf of gypsum is billed through the joist band at storey lines (`notes/partition_top_deflection.md` §4).
 - The theater ceiling's first reflection (y about 29'-4", bare gypsum) is untreated.
 - For the sealing engineer: how `column_support` takes the bearing block. The other reading puts the dowels near 0.93, over the accepted 0.92 (`notes/engineering_review_2026-11-22.md`).

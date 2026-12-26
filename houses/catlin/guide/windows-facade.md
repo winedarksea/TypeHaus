@@ -22,7 +22,9 @@ Gypsum returns run on the buck's lining to the frame. The stud zone is furred wi
   The 30/27½ split is only the wall's bearing status. R602.7.5's framing-anchor alternative is
   **declined** (cost per opening). Every "27" unit is a 27½" RO; tags keep their 27xx names.
 - **Modelling gap:** `needs_jamb_pack` keys off breaking a stud, not `structural_role`, so
-  nonbearing 30" windows draw a full pack. Widening the cap is not the fix.
+  a nonbearing 30" window draws a full pack. Widening the cap is not the fix.
+- **The south face's nine 30" windows stand in BEARING walls** past the 27½" cap (the gable's roof edge):
+  accepted one by one in `preferences.toml`, each on a 2-2x6 on edge with a jack a side.
 - **RO position follows the RO width**: resize windows to the grid, never move the grid
   (`test_catlin_contract_m3.py::test_catlin_window_openings_follow_their_walls_framing_module`,
   exception list **empty**; keep it empty).

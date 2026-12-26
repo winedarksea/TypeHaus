@@ -716,6 +716,21 @@ suppress = [
   # (notes/dining_window_header.md), not R602.7, so the cap's reason does not reach it.
   "structural.window_framing_module:WIN-M-DINING-E",
 
+  # Owner accepts (2026-12-26): the south face's nine 30" windows, from when its walls were read
+  # as nonbearing. The gable carries 88 plf of roof edge, so the walls are BEARING (IRC R202) and
+  # the 27.5" cap now reaches them. The cap is a framing preference, not code: each 2-2x6 header
+  # passes Table R602.7(1) and carries its load on one jack a side (notes/header_spans_r602_7.md
+  # §6), and each opening still cuts one stud. No window, stud or jack moved.
+  "structural.window_framing_module:WIN-M-BED-S1",
+  "structural.window_framing_module:WIN-M-BED-S2",
+  "structural.window_framing_module:WIN-M-LIV-S1",
+  "structural.window_framing_module:WIN-M-LIV-S2",
+  "structural.window_framing_module:WIN-S-PLANT1",
+  "structural.window_framing_module:WIN-S-PLANT2",
+  "structural.window_framing_module:WIN-S-PLANT4",
+  "structural.window_framing_module:WIN-S-STUDY1",
+  "structural.window_framing_module:WIN-S-STUDY2",
+
   # ** TWO ENTRIES WERE DELETED HERE ON 2026-09-20 BECAUSE THEY MATCHED NOTHING. **
   # `structural.door_framing_module:D-M-BATH2` and `:AO-M-FIRE-NICHE` both produced no
   # finding even under `--no-suppress`. A suppression that matches nothing is not free: a

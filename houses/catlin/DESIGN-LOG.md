@@ -13649,3 +13649,19 @@ What each file holds and the traps in it. The short list is in `../CLAUDE.md`.
   move: at the bowl's new line it cuts a joist flange.
 - **End panel:** FÖRBÄTTRA 25x30 cut to 17 3/4", back to the wall, which also closes the ledger chase.
 - **Rejected:** a 60" run (7" short in front of the bowl unless the water closet moves 12" east).
+
+## Gable-end walls are bearing (2026-12-26, owner)
+
+The six attic gables carry 88 plf of roof edge. IRC R202 calls a wall load-bearing if it supports any vertical load
+besides its own weight, with no lower limit, so they and the 13 second- and main-floor walls under them are BEARING.
+
+- **Labels alone move nothing:** every wall stands on a bearing wall or the foundation (R502.4), so no joist is
+  doubled, and the studs, jacks and footings are as they were.
+- **Nine windows** trade a flat 2x6, a nailer under the floor's rim, for a 2-2x6 on edge that carries its own load:
+  `WIN-M-BED-S1`, `WIN-M-LIV-S1`/`S2`, `WIN-S-PLANT1`/`2`, `WIN-S-STUDY1`/`2`, `WIN-S-HALL-N`, `WIN-S-STAIR-N`. R602.7.4
+  allows the flat header in nonbearing walls only. The rim over them now follows only its maker's rules.
+- **The other five** gable-end windows author the 2-2x6 they already had; the house's 2-2x8 minimum would have
+  enlarged them with no need.
+- **Rejected:** labeling only the six gables (each then stands on a wall labeled nonbearing, six R502.4 FAILs), and
+  leaving the flat headers for the building official to accept.
+- `notes/header_spans_r602_7.md` §6, `notes/roof_wall_rake_detail.md`.

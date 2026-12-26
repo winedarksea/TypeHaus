@@ -17,10 +17,10 @@ casements, and the Juliets open inward.
 |---|---|---|---|---|---|---|
 | WIN-S-BED1 | WT-2748-T | W-S-E2 | BEARING | 26.21×46.805 | 20.15×42.87 | 6.00 sf |
 | WIN-S-BED2 | WT-2748 | W-S-E3 | BEARING | 26.21×46.805 | 20.15×42.87 | 6.00 sf |
-| WIN-S-HALL-N | WT-2748 | W-S-N1 | nonbearing | 26.21×46.805 | 20.15×42.87 | 6.00 sf |
+| WIN-S-HALL-N | WT-2748 | W-S-N1 | BEARING | 26.21×46.805 | 20.15×42.87 | 6.00 sf |
 | WIN-S-SUITE1/2 | WT-2754 | W-S-W3 | BEARING | 26.21×52.805 | 20.15×48.87 | 6.84 sf |
-| WIN-A-S-JUL-W/E | WT-2754 | W-A-S2/S3 | nonbearing | 26.21×52.805 | 20.15×48.87 | 6.84 sf |
-| WIN-M-BED-S1/S2 | WT-3048 | W-M-S1 | — | 28.71×46.805 | 22.65×42.87 | 6.74 sf |
+| WIN-A-S-JUL-W/E | WT-2754 | W-A-S2/S3 | BEARING | 26.21×52.805 | 20.15×48.87 | 6.84 sf |
+| WIN-M-BED-S1/S2 | WT-3048 | W-M-S1 | BEARING | 28.71×46.805 | 22.65×42.87 | 6.74 sf |
 
 ### The clear opening is an estimate, not a credit
 
@@ -68,8 +68,9 @@ also:
 If the written figure is ≥ 20" W / 24" H / 5.7 sf at 27½", write it into the type as
 `net_clear_width`/`net_clear_height` and cite the document. If it falls short at 27½":
 
-- HALL-N and the two Juliets are on nonbearing walls, where the RO ladder allows 30". The Juliets
-  then need a rake recheck (2¼" margin), and HALL-N loses its one-width column with WIN-A-N2.
+- HALL-N and the two Juliets are in gable-end walls, bearing since 2026-12-26: 30" is over the
+  house's 27½" cap and needs its own acceptance in `preferences.toml`. A 2-2x6 spans it. The Juliets then need a rake recheck (2¼" margin),
+  and HALL-N loses its one-width column with WIN-A-N2.
 - BED1/2 and SUITE1/2 are on bearing walls and have no fallback. Andersen 400 is the documented
   revert on those four (the brand count then does not fall). That is an owner decision.
 

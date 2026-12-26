@@ -8,7 +8,8 @@
 # all. Every wider family breaks exactly one stud and centres on a STUD LINE: 30" is the
 # nonbearing cap (32" - 1.5" = 30.5" clear, no jacks under a R602.7.4 flat 2x4 header),
 # 27" the bearing cap (the same 30.5" less a jack each side = 27.5", R602.7.5). The 3"
-# between the two caps IS the pair of jacks.
+# between the two caps IS the pair of jacks. The south 30" units stand in BEARING gable-end
+# walls on a jack each side: accepted in preferences.toml.
 from library.doors import DT_INT_CLOSET24
 from ..ar_gypsum_band import AR_LOWER_BAND, AR_LOWER_BAND_ON_SLAB
 from ..doorway_transitions import BEDROOM_ZBAR, D_M_BED2_SADDLE
@@ -432,12 +433,12 @@ WALLS = [
     Wall(uid="CMW101AAAA", tag="W-M-S1", start_node="N-M-SW", end_node="N-M-S1",
          layer_materials=(LayerMaterial(layer="stud", material="lsl"),),
          assembly="EXT_2X6_BOARD_BATTEN", alignment=face("sheathing-ext"), top=ft(9),
-         structural_role=StructuralRole.NONBEARING),
+         structural_role=StructuralRole.BEARING),
     Wall(uid="CMW102AAAA", tag="W-M-S2", start_node="N-M-S1", end_node="N-M-SE",
          layer_materials=(LayerMaterial(layer="stud", material="lsl"),),
          assembly="EXT_2X6_BOARD_BATTEN",
          alignment=face("sheathing-ext"), top=ft(9),
-         structural_role=StructuralRole.NONBEARING),
+         structural_role=StructuralRole.BEARING),
     # W-M-E1/W-M-E2 merged into one wall so WIN-M-EAST-MID could land inside
     # a single host instead of straddling the old N-M-E1 tee at y=18'-0" (the exact
     # midpoint between WIN-S-BED1/BED2 above). The split had mirrored the basement's
@@ -470,11 +471,11 @@ WALLS = [
     Wall(uid="CMW105AAAA", tag="W-M-N1", start_node="N-M-NE", end_node="N-M-PAN3",
          layer_materials=(LayerMaterial(layer="stud", material="lsl"),),
          assembly="EXT_2X6_BOARD_BATTEN", alignment=face("sheathing-ext"), top=ft(9),
-         structural_role=StructuralRole.NONBEARING, stacks_on="W-B-N1"),
+         structural_role=StructuralRole.BEARING, stacks_on="W-B-N1"),
     Wall(uid="R0STSQM95Y", tag="W-M-N1B", start_node="N-M-PAN3", end_node="N-M-N1",
          layer_materials=(LayerMaterial(layer="stud", material="lsl"),),
          assembly="EXT_2X6_BOARD_BATTEN", alignment=face("sheathing-ext"), top=ft(9),
-         structural_role=StructuralRole.NONBEARING, stacks_on="W-B-N1"),
+         structural_role=StructuralRole.BEARING, stacks_on="W-B-N1"),
     Wall(uid="CMW106AAAA", tag="W-M-N2", start_node="N-M-N1", end_node="N-M-N2",
          layer_materials=(LayerMaterial(layer="stud", material="lsl"),),
          assembly="EXT_2X6_BOARD_BATTEN", alignment=face("sheathing-ext"), top=ft(9),
@@ -488,7 +489,7 @@ WALLS = [
          layer_materials=(LayerMaterial(layer="stud", material="lsl"),),
          assembly="EXT_2X6_BOARD_BATTEN",
          alignment=face("sheathing-ext"), top=ft(9),
-         structural_role=StructuralRole.NONBEARING, stacks_on="W-B-N3"),
+         structural_role=StructuralRole.BEARING, stacks_on="W-B-N3"),
     # stacks_on W-B-N4, not W-B-N3: the basement's north wall was split at this same
     # x=6'-0" line on 2026-08-23 (the ESS closet's west partition tees in there), so the
     # two storeys now break in the same place and each main segment has one wall under it.
@@ -496,7 +497,7 @@ WALLS = [
          layer_materials=(LayerMaterial(layer="stud", material="lsl"),),
          assembly="EXT_2X6_BOARD_BATTEN",
          alignment=face("sheathing-ext"), top=ft(9),
-         structural_role=StructuralRole.NONBEARING, stacks_on="W-B-N4"),
+         structural_role=StructuralRole.BEARING, stacks_on="W-B-N4"),
     # Split at N-M-MECH1, where RM-M-MECH's south wall tees into the west wall
     # (2026-07-28, MEP shaft closet).
     Wall(uid="CMW136AAAA", tag="W-M-W1B", start_node="N-M-NW", end_node="N-M-MECH1",
@@ -1095,8 +1096,8 @@ OPENINGS = [
          egress=True,
          # Its sill, pan and landing joint: plan/french_door_installations.py.
          position=from_node("N-M-N2", ft(0, 6)), hinge="west", swing="south",
-         # NONBEARING host: a 2-2x6 on edge (head cripples back the sheathing), not the
-         # flat nailer, like D-M-PORCH.
+         # Carries the walls above and the gable's roof strip (notes/header_spans_r602_7.md §6);
+         # head cripples back the sheathing.
          header_spec="2-2x6"),
     # Stands directly under D-S-BALCONY, so the south face reads as one column of French
     # pairs. Its published 63 5/16" RO is re-centred at 8 11/32" off N-M-S1, like the pair
@@ -1320,7 +1321,7 @@ OPENINGS = [
     # phase is unchanged) to column with D-S-DECK-W instead of with WIN-S-PLANT2.
     Window(uid="CMX303AAAA", tag="WIN-M-BED-S1", host="W-M-S1",
            type_ref="WT-3048", position=from_node("N-M-SW", ft(2, 9)), hinge="east",
-           sill_height=ft(2, 8)),
+           sill_height=ft(2, 8), header_spec="2-2x6"),
     Window(uid="CMX304AAAA", tag="WIN-M-BED-S2", host="W-M-S1",
            type_ref="WT-3048", position=from_node("N-M-SW", ft(13, 5)), hinge="west",
            sill_height=ft(2, 8), header_spec="2-2x6"),  # CD-M-DATA-PORCH bores the rim over it
@@ -1377,10 +1378,10 @@ OPENINGS = [
     # is 17 11/32" from D-M-PORCH's east jamb, so it takes the tempered twin WT-3048-T.
     Window(uid="CMX308AAAA", tag="WIN-M-LIV-S2", host="W-M-S2",
            type_ref="WT-3048-TT-T", position=from_node("N-M-S1", ft(7, 5)), hinge="west",
-           sill_height=ft(2, 8)),
+           sill_height=ft(2, 8), header_spec="2-2x6"),
     Window(uid="CMX307AAAA", tag="WIN-M-LIV-S1", host="W-M-S2",
            type_ref="WT-3048-TT", position=from_node("N-M-SE", ft(2, 9)), hinge="east",
-           sill_height=ft(2, 8)),
+           sill_height=ft(2, 8), header_spec="2-2x6"),
     # East row respaced (2026-07-30 facade pass): the facade favors within-storey rhythm
     # over between-storey stacking here, so this row runs as even as its own grid allows.
     # 2026-08-27: retyped WT-2736 -> WT-2748 (36" -> 48"), same 27" bearing width, so the
@@ -1440,7 +1441,7 @@ OPENINGS = [
     # height. Host is W-M-N1.
     Window(uid="CMX313AAAA", tag="WIN-M-KITCH", host="W-M-N1",
            type_ref="WT-2736-TT", position=from_node("N-M-NE", ft(5, 6.25)), hinge="west",
-           sill_height=ft(3, 6)),
+           sill_height=ft(3, 6), header_spec="2-2x6"),
     # Relocated to the NE corner 2026-07-30 with the range/sink wall swap. Kept as a small
     # corner window rather than dropped: centre x=34'-0" is a bay centre off N-M-NE, clear
     # of WIN-M-KITCH by 20 1/2" and of the corner face by 10 3/8". Hinged west, and

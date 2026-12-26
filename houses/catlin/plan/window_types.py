@@ -126,7 +126,8 @@ def _hp(tag, width, height) -> WindowType:
 
 
 # The nine R310 escape units take the full 27 1/2" between jacks (preferences.toml's bearing
-# rung); WT-3048 is the nonbearing 30" (notes/egress_window_review.md).
+# rung); WT-3048 is 30", on a jack each side in the south gable-end walls, which are BEARING
+# (accepted in preferences.toml; notes/egress_window_review.md).
 WINDOW_TYPES = (
     _maxlight("WT-1424-TT", inch(14), ft(2)),  # kitchen pair
     _maxlight("WT-1424-TT-T", inch(14), ft(2), tempered=True),  # WIN-M-BATH1-W

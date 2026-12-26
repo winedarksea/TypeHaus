@@ -166,10 +166,10 @@ WALLS = [
     Wall(uid="CSW101AAAA", tag="W-S-S1", start_node="N-S-SW", end_node="N-S-S1",
          assembly="PLANT_EXT_2X6_HUMID_BOARD_BATTEN", alignment=face("sheathing-ext"), top=ft(9),
          interior_room="RM-S-PLANT",
-         structural_role=StructuralRole.NONBEARING, stacks_on="W-M-S1"),
+         structural_role=StructuralRole.BEARING, stacks_on="W-M-S1"),
     Wall(uid="CSW102AAAA", tag="W-S-S2", start_node="N-S-S1", end_node="N-S-SE",
          assembly="EXT_2X6_BOARD_BATTEN", alignment=face("sheathing-ext"), top=ft(9),
-         structural_role=StructuralRole.NONBEARING, stacks_on="W-M-S2"),
+         structural_role=StructuralRole.BEARING, stacks_on="W-M-S2"),
     Wall(uid="CSW103AAAA", tag="W-S-E1", start_node="N-S-SE", end_node="N-S-E1",
          assembly="EXT_2X6", alignment=face("sheathing-ext"), top=ft(9),
          structural_role=StructuralRole.BEARING, stacks_on="W-M-E1"),
@@ -189,7 +189,7 @@ WALLS = [
          structural_role=StructuralRole.BEARING, stacks_on="W-M-E1"),
     Wall(uid="CSW107AAAA", tag="W-S-N1", start_node="N-S-NE", end_node="N-S-B5",
          assembly="EXT_2X6_BOARD_BATTEN", alignment=face("sheathing-ext"), layer_materials=(LayerMaterial(layer="gwb-int", material="gwb-ar"),), top=ft(9),
-         structural_role=StructuralRole.NONBEARING, stacks_on="W-M-N1"),
+         structural_role=StructuralRole.BEARING, stacks_on="W-M-N1"),
     # Re-pointed W-M-N1 -> W-M-N1B: the main storey's north wall split at
     # x=24'-4" for RM-M-PANTRY's east partition, and this segment (x 21'-11"..18'-0") sits
     # entirely under the WESTERN half. Left naming W-M-N1 it would have been one of two
@@ -197,18 +197,18 @@ WALLS = [
     # wall per lower — so the segment actually over it would have lost the edge.
     Wall(uid="CSW135AAAA", tag="W-S-N1B", start_node="N-S-B5", end_node="N-S-N1",
          assembly="EXT_2X6_BOARD_BATTEN", alignment=face("sheathing-ext"), top=ft(9),
-         structural_role=StructuralRole.NONBEARING, stacks_on="W-M-N1B"),
+         structural_role=StructuralRole.BEARING, stacks_on="W-M-N1B"),
     Wall(uid="CSW108AAAA", tag="W-S-N2", start_node="N-S-N1", end_node="N-S-N2",
          assembly="EXT_2X6_BOARD_BATTEN", alignment=face("sheathing-ext"), top=ft(9),
-         structural_role=StructuralRole.NONBEARING, stacks_on="W-M-N2"),
+         structural_role=StructuralRole.BEARING, stacks_on="W-M-N2"),
     # Split at N-S-CH2, where the mechanical chase's east wall tees into the north wall
     # (moved to the NW corner 2026-07-28 — see the node comment above).
     Wall(uid="CSW109AAAA", tag="W-S-N3", start_node="N-S-N2", end_node="N-S-CH2",
          assembly="EXT_2X6_BOARD_BATTEN", alignment=face("sheathing-ext"), top=ft(9),
-         structural_role=StructuralRole.NONBEARING, stacks_on="W-M-N3"),
+         structural_role=StructuralRole.BEARING, stacks_on="W-M-N3"),
     Wall(uid="CSW153AAAA", tag="W-S-N3B", start_node="N-S-CH2", end_node="N-S-NW",
          assembly="EXT_2X6_BOARD_BATTEN", alignment=face("sheathing-ext"), top=ft(9),
-         structural_role=StructuralRole.NONBEARING, stacks_on="W-M-N3B"),
+         structural_role=StructuralRole.BEARING, stacks_on="W-M-N3B"),
     # Split at N-S-CH3, where the chase's south wall tees into the west wall
     #.
     Wall(uid="CSW154AAAA", tag="W-S-W1B", start_node="N-S-NW", end_node="N-S-CH3",
@@ -730,9 +730,9 @@ OPENINGS = [
     # these windows ran wet below about +13 F outdoors, which is most of the winter. Same
     # width, same height, same sill, same centres: a retype moves nothing.
     Window(uid="CSX306AAAA", tag="WIN-S-PLANT1", host="W-S-S1", type_ref="WT-3048-HP",
-           position=from_node("N-S-SW", ft(2, 9)), sill_height=ft(2, 8)),     # x 4'-0"
+           position=from_node("N-S-SW", ft(2, 9)), sill_height=ft(2, 8), header_spec="2-2x6"),     # x 4'-0"
     Window(uid="CSX307AAAA", tag="WIN-S-PLANT2", host="W-S-S1", type_ref="WT-3048-HP",
-           position=from_node("N-S-SW", ft(8, 1)), sill_height=ft(2, 8)),     # x 9'-4"
+           position=from_node("N-S-SW", ft(8, 1)), sill_height=ft(2, 8), header_spec="2-2x6"),     # x 9'-4"
     # WIN-S-PLANT4 stands where D-S-DECK-W did, and it is why PLANT2 above is no longer the
     # tempered twin: R308.4.2 made that unit hazardous only because it sat within 24" of a
     # door, and there is no door on this wall any more. Same 30x48 HP unit, same 2'-8" sill
@@ -773,9 +773,9 @@ OPENINGS = [
     # facade grid and stack over WIN-M-LIV-S2/S1. Their 2'-8" sills hold the 6'-8" head line.
     # The west unit is tempered for its proximity to D-S-BALCONY.
     Window(uid="CSX309AAAA", tag="WIN-S-STUDY1", host="W-S-S2", type_ref="WT-3048-TT-T",
-           position=from_node("N-S-S1", ft(7, 5)), hinge="west", sill_height=ft(2, 8)),     # x 26'-8"
+           position=from_node("N-S-S1", ft(7, 5)), hinge="west", sill_height=ft(2, 8), header_spec="2-2x6"),     # x 26'-8"
     Window(uid="CSX310AAAA", tag="WIN-S-STUDY2", host="W-S-S2", type_ref="WT-3048-TT-T",
-           position=from_node("N-S-S1", ft(12, 9)), hinge="east", sill_height=ft(2, 8)),    # x 32'-0"
+           position=from_node("N-S-S1", ft(12, 9)), hinge="east", sill_height=ft(2, 8), header_spec="2-2x6"),    # x 32'-0"
     # Baths + north. WIN-S-BATH-W has no source counterpart, kept for hall-bath daylight.
     # Re-hosted off W-S-N3: W-S-N3B is now the chase's own wall, not the
     # bathroom's. Nudged to 8" off N-S-CH2: at 1' the RO straddled the module
@@ -850,7 +850,7 @@ OPENINGS = [
     # under a window, the way the study table sits under WIN-S-STUDY1, and nothing in the
     # engine grades it either way.
     Window(uid="CSX313AAAA", tag="WIN-S-HALL-N", host="W-S-N1", type_ref="WT-2748",
-           position=from_node("N-S-NE", ft(10, 10.25)), hinge="east", sill_height=ft(3, 4)),  # ctr x 24'-0"
+           position=from_node("N-S-NE", ft(10, 10.25)), hinge="east", sill_height=ft(3, 4), header_spec="2-2x6"),  # ctr x 24'-0"
     # Stairwell daylight (2026-07-30 facade pass): the north facade was blank from the
     # entry column to x=21'-11". W-S-N2 runs 18'-0" -> 10'-0", so the offset is measured
     # east-to-west and 4'-10 1/2" off N-S-N1 is a near jamb at 13'-1 1/2", a CENTRE at
@@ -871,7 +871,7 @@ OPENINGS = [
     # the prose was simply wrong. The move below is a real move; that correction was not.)
     # Fixed since 2026-10-21, with the tempered glazing retained over the stairwell.
     Window(uid="CSX315AAAA", tag="WIN-S-STAIR-N", host="W-S-N2", type_ref="WT-2748-FIX-T",
-           position=from_node("N-S-N1", ft(4, 10.25)), sill_height=ft(3, 4)),  # ctr x 12'-0"
+           position=from_node("N-S-N1", ft(4, 10.25)), sill_height=ft(3, 4), header_spec="2-2x6"),  # ctr x 12'-0"
 ]
 
 ROOMS = [

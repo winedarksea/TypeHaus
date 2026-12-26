@@ -85,11 +85,11 @@ WALLS = [
     Wall(uid="CAW101AAAA", tag="W-A-S1", start_node="N-A-SW", end_node="N-A-S1",
          assembly="EXT_2X6_BOARD_BATTEN", alignment=face("sheathing-ext"),
          top=ToRoof(roof_ref="RF-HOUSE"),
-         structural_role=StructuralRole.NONBEARING, stacks_on="W-S-S1"),
+         structural_role=StructuralRole.BEARING, stacks_on="W-S-S1"),
     Wall(uid="CAW102AAAA", tag="W-A-S2", start_node="N-A-S1", end_node="N-A-S2",
          assembly="EXT_2X6_BOARD_BATTEN", alignment=face("sheathing-ext"),
          top=ToRoof(roof_ref="RF-HOUSE"),
-         structural_role=StructuralRole.NONBEARING, stacks_on="W-S-S1"),
+         structural_role=StructuralRole.BEARING, stacks_on="W-S-S1"),
     # MERGED 2026-08-29: W-A-S3 now runs the whole east half of the south gable,
     # N-A-S2 (x=18') -> N-A-SE (x=36'). W-A-S4 (CAW114AAAA) and node N-A-V1 are deleted —
     # the seam between them only ever existed to terminate the vestibule screen, and both
@@ -101,11 +101,11 @@ WALLS = [
     Wall(uid="CAW103AAAA", tag="W-A-S3", start_node="N-A-S2", end_node="N-A-SE",
          assembly="EXT_2X6_BOARD_BATTEN", alignment=face("sheathing-ext"),
          top=ToRoof(roof_ref="RF-HOUSE"),
-         structural_role=StructuralRole.NONBEARING, stacks_on="W-S-S2"),
+         structural_role=StructuralRole.BEARING, stacks_on="W-S-S2"),
     Wall(uid="CAW104AAAA", tag="W-A-N1", start_node="N-A-NE", end_node="N-A-N1",
          assembly="EXT_2X6_BOARD_BATTEN", alignment=face("sheathing-ext"),
          top=ToRoof(roof_ref="RF-HOUSE"),
-         structural_role=StructuralRole.NONBEARING, stacks_on="W-S-N1"),
+         structural_role=StructuralRole.BEARING, stacks_on="W-S-N1"),
     # SPLIT AT N-A-N3 (x=10'-0"), because W-A-BA-E tees in there and
     # `resolve/topology.py`'s junction solver needs a shared endpoint or the two bands'
     # solids overlap. N-A-N3 mirrors N-S-N2 exactly, so the attic north wall finally
@@ -119,11 +119,11 @@ WALLS = [
     Wall(uid="CAW105AAAA", tag="W-A-N2", start_node="N-A-N3", end_node="N-A-NW",
          assembly="EXT_2X6_BOARD_BATTEN", alignment=face("sheathing-ext"),
          top=ToRoof(roof_ref="RF-HOUSE"),
-         structural_role=StructuralRole.NONBEARING, stacks_on="W-S-N3"),
+         structural_role=StructuralRole.BEARING, stacks_on="W-S-N3"),
     Wall(uid="03GPR9ZAA5", tag="W-A-N2B", start_node="N-A-N1", end_node="N-A-N3",
          assembly="EXT_2X6_BOARD_BATTEN", alignment=face("sheathing-ext"),
          top=ToRoof(roof_ref="RF-HOUSE"),
-         structural_role=StructuralRole.NONBEARING, stacks_on="W-S-N2"),
+         structural_role=StructuralRole.BEARING, stacks_on="W-S-N2"),
     # RAFTER PLATES (east/west eave sides) — 2026-08-29. These were 5'-0" knee walls,
     # built around a misreading of R305: that every square foot of a sloped-ceiling room
     # needed 5'-0" of headroom. Minn. R. 1309.0305 R305.1 Exception 1 and IRC R304.1/R304.3
@@ -364,7 +364,7 @@ OPENINGS = [
     # Jambs now land at 14'-10 1/2"/17'-1 1/2" and 18'-10 1/2"/21'-1 1/2". Each RO still
     # breaks exactly one stud (the 16'-8"/19'-4" lines), and the pair stays an exact mirror
     # about x=18'-0", which is the gable rule that governs here. W-A-S2/W-A-S3 are
-    # NONBEARING, so the governing width cap is 30" and 27" sits inside it with room.
+    # BEARING (the roof edge, 2026-12-26), so the width cap is 27 1/2", which these fill.
     # Tags are descriptive, not positional, since a mid-sequence insertion couldn't join the
     # west→east WIN-A-S* numbering without renumbering (and breaking IFC GlobalIds) the rest.
     # ** RETYPED WT-2764 -> WT-2754, 64" -> 54" TALL. ** Width-identical, so
@@ -382,9 +382,9 @@ OPENINGS = [
            # (see the node), and this offset is measured off it, so 4'-10 1/2" would have
            # dragged the unit to 14'-8". 6'-2 1/4" holds the CENTRE on 16'-0" where it has
            # always been. The pier, the jambs and the bearing arithmetic below are unchanged.
-           position=from_node("N-A-S1", ft(6, 2.25)), hinge="west", sill_height=ft(2, 8)),  # ctr x 16'-0"
+           position=from_node("N-A-S1", ft(6, 2.25)), hinge="west", sill_height=ft(2, 8), header_spec="2-2x6"),  # ctr x 16'-0"
     Window(uid="CAX312AAAA", tag="WIN-A-S-JUL-E", host="W-A-S3", type_ref="WT-2754",
-           position=from_node("N-A-S2", ft(0, 10.25)), hinge="east", sill_height=ft(2, 8)),  # ctr x 20'-0"
+           position=from_node("N-A-S2", ft(0, 10.25)), hinge="east", sill_height=ft(2, 8), header_spec="2-2x6"),  # ctr x 20'-0"
     # NORTH GABLE, a mirrored pair. The source attic has no north opening at all; these two
     # are kept for daylight and cross-ventilation.
     #
@@ -453,10 +453,10 @@ OPENINGS = [
     # hand-coordinated, not graded — a later WIDENING here spends that back.
     # Only the west north-gable unit becomes fixed (2026-10-21); N2 remains operable.
     Window(uid="CAX304AAAA", tag="WIN-A-N1", host="W-A-N2B", type_ref="WT-2736-FIX",
-           position=from_node("N-A-N1", ft(4, 10.25)), sill_height=ft(2)),  # ctr x 12'-0"
+           position=from_node("N-A-N1", ft(4, 10.25)), sill_height=ft(2), header_spec="2-2x6"),  # ctr x 12'-0"
     Window(uid="CAX305AAAA", tag="WIN-A-N2", host="W-A-N1", type_ref="WT-2736-TT",
            position=from_node("N-A-NE", ft(10, 10.25)), hinge="west",
-           sill_height=ft(2)), # ctr x 24'-0"
+           sill_height=ft(2), header_spec="2-2x6"), # ctr x 24'-0"
     # ** THE FOUR EAVE WINDOWS ARE GONE. ** WIN-A-W-S (CAX308AAAA), WIN-A-W-N
     # (CAX306AAAA), WIN-A-E-S (CAX309AAAA) and WIN-A-E-N (CAX310AAAA) were the knee-wall
     # pair on each side — WT-1424s chosen for HEIGHT rather than width, because a 5'-0" knee

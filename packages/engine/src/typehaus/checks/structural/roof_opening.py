@@ -178,10 +178,13 @@ def parallel_wall_support(ctx: CheckContext) -> list[Finding]:
                 out.append(_advisory(_PARALLEL, f"{wall.tag} runs along {floor.tag}'s joists "
                                      f"on {len(plies)} plies", tags, Result.PASS, code=_R502_4))
             else:
+                idle = _bearing_below(ctx, wall, nonbearing=True)
                 out.append(_advisory(_PARALLEL, f"{wall.tag} is BEARING and runs along "
                                      f"{floor.tag}'s joists on {len(plies)} ply; R502.4 wants "
                                      "doubled joists under it", tags, Result.FAIL,
-                                     "author a JoistReinforcement on its line", code=_R502_4))
+                                     (f"author {idle} under it, now NONBEARING, as "
+                                      "BEARING if it carries this wall, or " if idle else "")
+                                     + "author a JoistReinforcement on its line", code=_R502_4))
     out += [_advisory(_PARALLEL, f"{tag} is BEARING along a floor's joists and {why}, so "
                       "its support is unread", (tag,), Result.UNKNOWN, code=_R502_4)
             for tag, why in sorted(unread.items()) if tag not in graded]
@@ -198,9 +201,10 @@ def _above_floors(ctx: CheckContext, wall) -> bool:
     return bool(tops) and wall.z0_m > max(tops) + _REACH_M
 
 
-def _bearing_below(ctx: CheckContext, wall) -> str | None:
+def _bearing_below(ctx: CheckContext, wall, *, nonbearing: bool = False) -> str | None:
     """What stands under half or more of the wall's stud band, just below its base: a wall
-    not authored NONBEARING (a foundation wall has no role), a beam or a footing."""
+    not authored NONBEARING (a foundation wall has no role), a beam or a footing. With
+    ``nonbearing``, the NONBEARING walls there instead, for the hint."""
     from shapely.geometry import Polygon
 
     from typehaus.resolve.overlay import union_all
@@ -214,11 +218,11 @@ def _bearing_below(ctx: CheckContext, wall) -> str | None:
     for other in ctx.model.walls:
         top = other.plate_top_z_m if other.plate_top_z_m is not None else other.z1_m
         if (other.tag != wall.tag and base - _REACH_M <= top <= base + _TOL_M
-                and getattr(ctx.plan.by_tag(other.tag), "structural_role", None)
-                is not StructuralRole.NONBEARING):
+                and (getattr(ctx.plan.by_tag(other.tag), "structural_role", None)
+                     is StructuralRole.NONBEARING) is nonbearing):
             found += [(other.tag, Polygon(layer.polygon)) for layer in other.layers
                       if layer.function == "structure" and len(layer.polygon) >= 3]
-    for solid in ctx.model.solids:
+    for solid in () if nonbearing else ctx.model.solids:
         if (solid.category in ("beam", "footing") and len(solid.outline) >= 3
                 and base - _REACH_M <= solid.z1_m <= base + _TOL_M):
             found.append((solid.tag, Polygon(solid.outline)))

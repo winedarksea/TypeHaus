@@ -36646,6 +36646,12 @@
 8,
 "6be4faac9cfd"
 ],
+"geometry/CMW101AAAA::framing/member:cripple-head-0-01": [
+2.1717,
+2.670175,
+8,
+"4511a053e54d"
+],
 "geometry/CMW101AAAA::framing/member:cripple-head-1-01": [
 2.1717,
 2.670175,
@@ -36666,9 +36672,9 @@
 ],
 "geometry/CMW101AAAA::framing/member:header-0": [
 2.032,
-2.0701,
+2.1717,
 8,
-"0ba9bc591d4b"
+"37cb3aee7f8a"
 ],
 "geometry/CMW101AAAA::framing/member:header-1": [
 2.032,
@@ -37678,18 +37684,6 @@
 8,
 "f709e1b385bf"
 ],
-"geometry/CMW102AAAA::framing/member:cripple-girt-1-00": [
-2.0701,
-2.670175,
-8,
-"eb096878c1da"
-],
-"geometry/CMW102AAAA::framing/member:cripple-girt-2-01": [
-2.0701,
-2.670175,
-8,
-"eb096878c1da"
-],
 "geometry/CMW102AAAA::framing/member:cripple-head-0-01": [
 2.308225,
 2.670175,
@@ -37707,6 +37701,18 @@
 2.670175,
 8,
 "e6a5c2cbdc18"
+],
+"geometry/CMW102AAAA::framing/member:cripple-head-1-01": [
+2.1717,
+2.670175,
+8,
+"4511a053e54d"
+],
+"geometry/CMW102AAAA::framing/member:cripple-head-2-01": [
+2.1717,
+2.670175,
+8,
+"4511a053e54d"
 ],
 "geometry/CMW102AAAA::framing/member:cripple-sill-1-01": [
 0.05715,
@@ -37788,15 +37794,15 @@
 ],
 "geometry/CMW102AAAA::framing/member:header-1": [
 2.032,
-2.0701,
+2.1717,
 8,
-"0ba9bc591d4b"
+"37cb3aee7f8a"
 ],
 "geometry/CMW102AAAA::framing/member:header-2": [
 2.032,
-2.0701,
+2.1717,
 8,
-"0ba9bc591d4b"
+"37cb3aee7f8a"
 ],
 "geometry/CMW102AAAA::framing/member:jack-0-l0": [
 0.05715,
@@ -54598,6 +54604,18 @@
 8,
 "2902d6e507c1"
 ],
+"geometry/CSW101AAAA::framing/member:cripple-head-0-01": [
+5.2197,
+5.718175,
+8,
+"f9ce208db617"
+],
+"geometry/CSW101AAAA::framing/member:cripple-head-1-01": [
+5.2197,
+5.718175,
+8,
+"f9ce208db617"
+],
 "geometry/CSW101AAAA::framing/member:cripple-head-2-01": [
 5.2197,
 5.718175,
@@ -54624,15 +54642,15 @@
 ],
 "geometry/CSW101AAAA::framing/member:header-0": [
 5.08,
-5.1181,
+5.2197,
 8,
-"307da2e36391"
+"8a68798b2d1f"
 ],
 "geometry/CSW101AAAA::framing/member:header-1": [
 5.08,
-5.1181,
+5.2197,
 8,
-"307da2e36391"
+"8a68798b2d1f"
 ],
 "geometry/CSW101AAAA::framing/member:header-2": [
 5.08,
@@ -55756,18 +55774,6 @@
 8,
 "a93b8d68873b"
 ],
-"geometry/CSW102AAAA::framing/member:cripple-girt-1-00": [
-5.1181,
-5.718175,
-8,
-"cc54f8fa2cee"
-],
-"geometry/CSW102AAAA::framing/member:cripple-girt-2-01": [
-5.1181,
-5.718175,
-8,
-"cc54f8fa2cee"
-],
 "geometry/CSW102AAAA::framing/member:cripple-head-0-01": [
 5.356225,
 5.718175,
@@ -55785,6 +55791,18 @@
 5.718175,
 8,
 "b4d8e7adf1c8"
+],
+"geometry/CSW102AAAA::framing/member:cripple-head-1-01": [
+5.2197,
+5.718175,
+8,
+"f9ce208db617"
+],
+"geometry/CSW102AAAA::framing/member:cripple-head-2-01": [
+5.2197,
+5.718175,
+8,
+"f9ce208db617"
 ],
 "geometry/CSW102AAAA::framing/member:cripple-sill-1-01": [
 3.10515,
@@ -55866,15 +55884,15 @@
 ],
 "geometry/CSW102AAAA::framing/member:header-1": [
 5.08,
-5.1181,
+5.2197,
 8,
-"307da2e36391"
+"8a68798b2d1f"
 ],
 "geometry/CSW102AAAA::framing/member:header-2": [
 5.08,
-5.1181,
+5.2197,
 8,
-"307da2e36391"
+"8a68798b2d1f"
 ],
 "geometry/CSW102AAAA::framing/member:jack-0-l0": [
 3.10515,
@@ -58636,11 +58654,11 @@
 8,
 "2902d6e507c1"
 ],
-"geometry/CSW107AAAA::framing/member:cripple-girt-0-00": [
-5.3213,
+"geometry/CSW107AAAA::framing/member:cripple-head-0-01": [
+5.4229,
 5.718175,
 8,
-"b487edeae28a"
+"e9af994bf234"
 ],
 "geometry/CSW107AAAA::framing/member:cripple-sill-0-01": [
 3.10515,
@@ -58650,9 +58668,9 @@
 ],
 "geometry/CSW107AAAA::framing/member:header-0": [
 5.2832,
-5.3213,
+5.4229,
 8,
-"9c561c7dda18"
+"43ed1fabc978"
 ],
 "geometry/CSW107AAAA::framing/member:jack-0-l0": [
 3.10515,
@@ -59110,6 +59128,12 @@
 8,
 "55e0c20c0cb1"
 ],
+"geometry/CSW108AAAA::framing/member:cripple-head-0-01": [
+5.4229,
+5.718175,
+8,
+"e9af994bf234"
+],
 "geometry/CSW108AAAA::framing/member:cripple-sill-0-01": [
 3.10515,
 4.0259,
@@ -59118,9 +59142,9 @@
 ],
 "geometry/CSW108AAAA::framing/member:header-0": [
 5.2832,
-5.3213,
+5.4229,
 8,
-"9c561c7dda18"
+"43ed1fabc978"
 ],
 "geometry/CSW108AAAA::framing/member:jack-0-l0": [
 3.10515,
@@ -100649,6 +100673,12 @@
 2,
 "a57cf2e964c3"
 ],
+"member/CMW101AAAA/cripple-head-0-01": [
+2.1717,
+2.670175,
+2,
+"00a0fdea5f1e"
+],
 "member/CMW101AAAA/cripple-head-1-01": [
 2.1717,
 2.670175,
@@ -100669,9 +100699,9 @@
 ],
 "member/CMW101AAAA/header-0": [
 2.032,
-2.0701,
+2.1717,
 2,
-"c21e37b23420"
+"9efd289db7f8"
 ],
 "member/CMW101AAAA/header-1": [
 2.032,
@@ -101537,18 +101567,6 @@
 2,
 "279f2dbd9358"
 ],
-"member/CMW102AAAA/cripple-girt-1-00": [
-2.0701,
-2.670175,
-2,
-"2c7bb4044e93"
-],
-"member/CMW102AAAA/cripple-girt-2-01": [
-2.0701,
-2.670175,
-2,
-"2c7bb4044e93"
-],
 "member/CMW102AAAA/cripple-head-0-01": [
 2.308225,
 2.670175,
@@ -101566,6 +101584,18 @@
 2.670175,
 2,
 "8448b1225eac"
+],
+"member/CMW102AAAA/cripple-head-1-01": [
+2.1717,
+2.670175,
+2,
+"00a0fdea5f1e"
+],
+"member/CMW102AAAA/cripple-head-2-01": [
+2.1717,
+2.670175,
+2,
+"00a0fdea5f1e"
 ],
 "member/CMW102AAAA/cripple-sill-1-01": [
 0.05715,
@@ -101647,15 +101677,15 @@
 ],
 "member/CMW102AAAA/header-1": [
 2.032,
-2.0701,
+2.1717,
 2,
-"c21e37b23420"
+"9efd289db7f8"
 ],
 "member/CMW102AAAA/header-2": [
 2.032,
-2.0701,
+2.1717,
 2,
-"c21e37b23420"
+"9efd289db7f8"
 ],
 "member/CMW102AAAA/jack-0-l0": [
 0.05715,
@@ -112385,6 +112415,18 @@
 2,
 "51451d2d8a27"
 ],
+"member/CSW101AAAA/cripple-head-0-01": [
+5.2197,
+5.718175,
+2,
+"c29ee5cc9bec"
+],
+"member/CSW101AAAA/cripple-head-1-01": [
+5.2197,
+5.718175,
+2,
+"c29ee5cc9bec"
+],
 "member/CSW101AAAA/cripple-head-2-01": [
 5.2197,
 5.718175,
@@ -112411,15 +112453,15 @@
 ],
 "member/CSW101AAAA/header-0": [
 5.08,
-5.1181,
+5.2197,
 2,
-"1e0e9647e75a"
+"14c9dc283ad1"
 ],
 "member/CSW101AAAA/header-1": [
 5.08,
-5.1181,
+5.2197,
 2,
-"1e0e9647e75a"
+"14c9dc283ad1"
 ],
 "member/CSW101AAAA/header-2": [
 5.08,
@@ -113465,18 +113507,6 @@
 2,
 "f5aaba1f7c8c"
 ],
-"member/CSW102AAAA/cripple-girt-1-00": [
-5.1181,
-5.718175,
-2,
-"ed508507fbfe"
-],
-"member/CSW102AAAA/cripple-girt-2-01": [
-5.1181,
-5.718175,
-2,
-"ed508507fbfe"
-],
 "member/CSW102AAAA/cripple-head-0-01": [
 5.356225,
 5.718175,
@@ -113494,6 +113524,18 @@
 5.718175,
 2,
 "297bbc9346c8"
+],
+"member/CSW102AAAA/cripple-head-1-01": [
+5.2197,
+5.718175,
+2,
+"c29ee5cc9bec"
+],
+"member/CSW102AAAA/cripple-head-2-01": [
+5.2197,
+5.718175,
+2,
+"c29ee5cc9bec"
 ],
 "member/CSW102AAAA/cripple-sill-1-01": [
 3.10515,
@@ -113575,15 +113617,15 @@
 ],
 "member/CSW102AAAA/header-1": [
 5.08,
-5.1181,
+5.2197,
 2,
-"1e0e9647e75a"
+"14c9dc283ad1"
 ],
 "member/CSW102AAAA/header-2": [
 5.08,
-5.1181,
+5.2197,
 2,
-"1e0e9647e75a"
+"14c9dc283ad1"
 ],
 "member/CSW102AAAA/jack-0-l0": [
 3.10515,
@@ -115925,11 +115967,11 @@
 2,
 "51451d2d8a27"
 ],
-"member/CSW107AAAA/cripple-girt-0-00": [
-5.3213,
+"member/CSW107AAAA/cripple-head-0-01": [
+5.4229,
 5.718175,
 2,
-"27c8584054a0"
+"4c3bac2a7c81"
 ],
 "member/CSW107AAAA/cripple-sill-0-01": [
 3.10515,
@@ -115939,9 +115981,9 @@
 ],
 "member/CSW107AAAA/header-0": [
 5.2832,
-5.3213,
+5.4229,
 2,
-"7b5b62580887"
+"e767d01f8cdc"
 ],
 "member/CSW107AAAA/jack-0-l0": [
 3.10515,
@@ -116345,6 +116387,12 @@
 2,
 "13aaaf76d57d"
 ],
+"member/CSW108AAAA/cripple-head-0-01": [
+5.4229,
+5.718175,
+2,
+"4c3bac2a7c81"
+],
 "member/CSW108AAAA/cripple-sill-0-01": [
 3.10515,
 4.0259,
@@ -116353,9 +116401,9 @@
 ],
 "member/CSW108AAAA/header-0": [
 5.2832,
-5.3213,
+5.4229,
 2,
-"7b5b62580887"
+"e767d01f8cdc"
 ],
 "member/CSW108AAAA/jack-0-l0": [
 3.10515,

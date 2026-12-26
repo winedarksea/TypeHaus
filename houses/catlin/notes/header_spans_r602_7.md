@@ -29,7 +29,8 @@ printed table, 2026-11-06. `tests/test_header_spans.py` pins these numbers.
 - **A floor opening is not a load across its hole:** on a wall across its floor's joists it
   bears only where its trimmers land, at its outline's corners. A stair still counts along
   its whole width.
-- **`HeaderStandard.min_bearing_header = "2-2x8"`** removes the 2-2x4 and 2-2x6 candidates.
+- **`HeaderStandard.min_bearing_header = "2-2x8"`** removes the 2-2x4 and 2-2x6 candidates. The
+  gable-end windows author their 2-2x6 (§6).
 
 ## 1. WIN-M-LIV-E1 — `W-M-E1`, exterior, BEARING
 
@@ -263,12 +264,15 @@ and the handrail is gone, so the row carries less than it was read at.
 ## 6. Openings in the gable ends' lower walls (2026-12-25)
 
 Oracle for `checks/structural/_opening_loads.py`, `_header_alone.py` and `_rim_over_opening.py`. No
-joist frames onto the north and south walls, so what stands over an opening there is the gable's roof
-strip, the walls above, each floor's edge bay, and what comes down at a point. Table R602.7(1)'s
-"Roof and ceiling" row knows only the roof, so a header passes in one of two ways:
+joist frames onto the north and south walls, which are BEARING for the gable's roof edge (IRC R202; owner,
+2026-12-26). What stands over an opening there is the gable's roof strip, the walls above, each floor's edge
+bay, and what comes down at a point. Table R602.7(1)'s "Roof and ceiling" row knows only the roof, so a
+header passes in one of two ways:
 
 - **by itself**: its table row covers the span and the sawn section carries every load; or
 - **under the floor's edge rim**, which then is the header, and the header a nailer.
+
+Every opening here now passes the first way.
 
 **Every opening**: roof strip 1.764' x 15 = 26.5 plf dead, x 35 = 61.8 snow. Wall weights are the
 engine's, from the assemblies' own layers (the method of section 5b); they are not re-worked here. A
@@ -312,6 +316,14 @@ to 1,628 of 1,504 psi, 1.08.
 **WIN-M-BED-S2, 2-2x6**: D 295.4 + 35.2, L 57.1. 387.7 x 2.625^2 / 8 = 334 lb-ft: 265 of 1,138 psi, 0.23;
 shear 509 lb, 46 of 135 psi, **0.34**. PASS. Laid flat it bent to 1,943 of 1,308 psi, 1.49.
 
+**The other nine, 2-2x6** (owner, 2026-12-26; flat 2x6 nailers under the rim until then): WIN-M-BED-S1,
+WIN-M-LIV-S1 and -S2, WIN-S-PLANT1 and -PLANT2, WIN-S-STUDY1 and -STUDY2, WIN-S-HALL-N, WIN-S-STAIR-N. One jack
+each side; table 5'-1" against 27.5" or 30". The worst, WIN-M-BED-S1 (2.625'): D 245.1 (worked below) + 35.2, L
+57.1, S 61.8.
+
+- D + L: 337.4 x 2.625^2 / 8 = 291 lb-ft: 231 of 1,138 psi, 0.20. V 443 lb: 40 of 135 psi, **0.30**.
+- Bearing (D + 0.75(L + S)): 369.5 x 1.3125 + 334.3 x 0.0625 = 506 lb on 3" x 1 1/2": 112 of 425, 0.26. PASS.
+
 ### The edge rim as the header
 
 **Authority: the rim maker's published table**, Weyerhaeuser TJ-8000 (March 2025, read 2026-12-25), for
@@ -328,21 +340,22 @@ full-height stud. The p.6 rows are 100% duration, so snow is read conservatively
 full-height studs under that plate are graded at their real width, 1 1/2" each, at p.5's 5,400 plf: 675 lb a
 stud. What lands beside the opening on the same studs is in that end load.
 
-**Worst window, WIN-M-BED-S1** (30" clear, one king each side, centre 2 1/4" out):
+**No opening here relies on it since 2026-12-26.** The check still reads it for a flat nailer, so the worked
+example stays: WIN-M-BED-S1 as it stood, the worst of the nine (30" clear, one king each side, centre 2 1/4" out):
 
 - Walls 61.2 + 143.1 = 204.3. Floors: rims at 1.12", joists at 16": 7.44 + 1.12 = 8.56" twice =
   1.427' x 10 = 14.3 dead, x 40 = 57.1 live.
 - D = 245.1; D + 0.75(57.1 + 61.8) = **334.3 plf**. Span 34.5" = 2.875': the 3'-0" row, **1,589 plf**,
   0.21. One king is the one stud half of 30" displaces at 16" o.c.
-- End: 334.3 x (1.25 + 0.25)' = 501 lb, against 675 lb on one king, **0.74**, the highest of the nine.
+- End: 334.3 x (1.25 + 0.25)' = 501 lb, against 675 lb on one king, **0.74**.
 
-**Not counted**, so these four carry themselves (owner, 2026-12-25: either ply count, insulation first,
+**Never counted**, so these four carried themselves first (owner, 2026-12-25: either ply count, insulation first,
 then construction; 0.2 W apart, so 3-2x8 for the doors): D-M-PORCH (the rims of `FS-S-WEST` and `FS-S-EAST` meet 7.59" from the opening, under
 12", and the sill-beam seats); D-S-BALCONY (a joint 8.34" away, and the attic jambs); WIN-M-BED-S2
 (`CD-M-DATA-PORCH` bores the rim over the opening); WIN-S-PLANT4 (the attic jamb).
 
-**On site**, over each opening whose header is a flat nailer: no joint in the rim over the opening or within
-12" of either side of it, no hole through it over the opening, and no post, beam or hanger on it there.
+**On site**, only if a header here is ever put back to a flat nailer: no joint in the rim over that opening or
+within 12" of either side of it, no hole through it over the opening, and no post, beam or hanger on it there.
 
 ## Cross-checks of the table read (not catlin openings)
 

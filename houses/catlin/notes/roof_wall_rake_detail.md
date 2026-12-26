@@ -73,9 +73,11 @@ and printed the eave's gutter-flange continuity, which does not exist here (C7-E
   - Load on the wall: half the end bay 8.42" + 6.00" to the axis + 6.75" of deck past it =
     21.17", 1.76'. At 0.7 x 50 + 15 = 50 psf: 88 plf, all of it on the wall.
   - IRC R202 (2018, not amended by MN 1309.0202) calls a wall load-bearing if it supports any
-    vertical load besides its own weight, so these six gables, authored NONBEARING, print an
-    advisory. Their window headers are 2-2x6 on edge, not R602.7.4 flat ones: 88 plf over 30.5"
-    is 71 lb-ft, 56 psi on 15.1 in3. Table R602.7(1)'s narrowest roof row covers them.
+    vertical load besides its own weight, with no lower limit, so these six gables and the 13
+    second- and main-floor walls under them are BEARING (owner, 2026-12-26). Each stands on a
+    bearing wall or the foundation, which is R502.4's answer: no joist is doubled. The gable
+    window headers are 2-2x6 on edge: 88 plf over 30.5" is 71 lb-ft, 56 psi on 15.1 in3. Table
+    R602.7(1)'s narrowest roof row covers them. The walls below: `header_spans_r602_7.md` §6.
   - Eave corner: where the eave wall runs through, the raked plates run 5-1/2" on over it to its
     outer face and stand on a 2x6 there, 243.75" to 253.15". The pocket between that stud and
     the gable's end stud, about 4 x 5-1/2 x 9", is outside the roof bay: foam it before the deck.
