@@ -64,7 +64,7 @@ KIND_POLICY: dict[str, Treatment] = {
                      "grounding_conductor", "electrical_box", "electrical_box_support",
                      "wall_plate", "vent",
                      "terminal_neck", "shutoff", "main_shutoff", "backflow_preventer",
-                     "prv", "trap_primer",
+                     "prv", "trap_primer", "union",
                      "water_hammer_arrestor", "vacuum_breaker", "ro_stub", "cleanout_fitting",
                      "cleanout_extension", "cleanout_cap", "insulation_wrap",
                      "duct_fitting", "duct_damper", "duct_connector", "duct_support",

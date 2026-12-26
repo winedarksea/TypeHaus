@@ -229,7 +229,7 @@ def _tables(plan: Plan, runs, cleanouts, sleeves) -> list:
         out.append(ScheduleTable(
             "CLEANOUTS", ("Mark", "Size", "Direction", "Access"),
             [(clean[k.tag], marks.pipe_size(k.diameter_m), k.direction.replace("_", "-"),
-              f"at {k.access}") for k in sorted(
+              "in the open" if k.access == "exposed" else f"at {k.access}") for k in sorted(
                 cleanouts, key=lambda k: marks.mark_key(clean[k.tag]))]))
     if sleeves:
         out.append(ScheduleTable(

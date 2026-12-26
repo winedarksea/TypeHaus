@@ -51,6 +51,8 @@ Note that many of the pinned decisions in the code base here aren't as fixed as 
 
 ### From the 2026-09-10 notes triage
 
+- **Zigbee relays for the 16 leak sensors:** the cove controllers relayed their signal until they went to Matter
+  (2026-12-26). A few mains Zigbee plugs are needed; none is placed or priced (`houses/catlin/notes/leak_detectors.md`).
 - **Low-voltage devices still unmodelled:** the doorbell, both cameras, the leak probe and
   the lock exist (`plan/smart_home.py`); an outdoor weather station and any access reader
   do not, if wanted. Place them before drywall, on the AP rollout's pattern (type,

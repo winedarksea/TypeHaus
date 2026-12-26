@@ -147,8 +147,9 @@ class DrainCleanout(Element):
     """Authored fitting with an accessible cap connected to a drain run.
 
     ``pipe_ref`` names a sanitary ``PipeRun``, or a ``Downspout`` with a piped buried
-    extension: a storm cleanout on that leader's riser. Both elevations are storey-relative. The access extension joins the fitting to the
-    cap; ``access`` names the finish plane where the cap is opened
+    extension: a storm cleanout on that leader's riser. Both elevations are storey-relative.
+    The access extension joins the fitting to the cap; ``access`` names the finish plane where
+    the cap is opened
     (``exposed``: on a bare outdoor riser, no finish to open).
     """
 
