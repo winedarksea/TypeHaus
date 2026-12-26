@@ -97,11 +97,8 @@ branch overlaps, ERV trunk/flex/ERV-R-BATH refusals, wall-hung port stub, WC arm
 - [ ] `--tree PR-M-S-SUITE-DRAIN` refuses the WC (6.3" short of head) and lays the tub 22 ft the long way.
 - [ ] `--group BATH2` and `--group SUITEBATH` lay nothing. The authored three-vent design stands; 908.2 is an AHJ question.
 
-Next steps for the routing tools (the first two need the owner's word, the rest are ranked):
+Next steps for the routing tools (the first is approved, the rest are ranked):
 
-- [ ] **What a hole with no published row in an I-joist web costs a route** (`bore_unpublished_in`, 96" of
-  pipe today). At 36" the starter's pipes come out as long as the drawn ones (8.0 ft against 8.4; 8.9 at 96")
-  with 30 such holes instead of 15; the drawn house has 78. Catlin's lanes do not change.
 - [ ] **Water ports on eight catalog fixtures**: `FX-TOILET-STD` (cold); `FX-HAVBACK-30`,
   `FX-VANITY-60-SINGLE`, `FX-SHOWER-36`, `FX-SHOWER-60X32`, `FX-TUBSHOWER-60-RIGHT`,
   `FX-KITCHEN-SINK-33-DROPIN`, `APPL-WASHER` (cold and hot), each off its rough-in sheet. Without them

@@ -431,7 +431,7 @@ bore_stud_in = 12.0
 plate_cut_in = 24.0
 bore_joist_in = 36.0
 bore_engineered_in = 36.0
-bore_unpublished_in = 96.0
+bore_unpublished_in = 64.0
 # Freeze risk and a hole in the insulation; vents exempt. Catlin keeps the default although
 # its stud bays sit inboard of 4" of ccSPF, which would argue for less.
 exterior_wall_per_ft = 96.0
