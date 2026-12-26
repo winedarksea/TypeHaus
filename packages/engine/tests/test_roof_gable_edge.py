@@ -293,6 +293,15 @@ def test_the_wall_under_a_gable_carries_its_strip(below) -> None:
     assert door.result in (Result.PASS, Result.FAIL) and "Roof and ceiling" in door.message
 
 
+def test_a_strip_is_no_building_width_beside_a_roof_of_unknown_width(below) -> None:
+    index, wall = LoadIndex.of(below.plan, below.model), below.model.wall("W-4")
+    alone = index.condition(wall, 1.5, 3.0)
+    assert alone.building_width_m == pytest.approx(2 * alone.edges[0].width_m)
+    [filed] = [load for load in index.on["W-U-4a"] if load.edge is not None]
+    index.on["W-4"] = [replace(filed, source="RF-LOW", roofs=("RF-LOW",), edge=None)]
+    assert index.condition(wall, 1.5, 3.0).building_width_m is None
+
+
 def _beam_under_the_west_gable(ctx):
     beam = Beam(uid="BM0000000G", tag="BM-G", start_node="N-U-4", end_node="N-U-1",
                 size="3-1.75x11.875 LVL", bearing_refs=("W-3b", "W-1a"))

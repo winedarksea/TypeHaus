@@ -349,8 +349,10 @@ class LoadIndex:
         roofs, floors, points, via, ladders, strips, edges = self._walk(
             wall, lo_m, hi_m, set(), wall)
         widths = [w for tag in (*roofs, *floors) if (w := self.widths.get(tag)) is not None]
-        # A strip is a tributary, and a table's roof brings a wall half its building's width.
-        widths += [2 * edge.width_m for edge in edges if edge.width_m is not None]
+        # Alone, a strip is a tributary, and a table's roof brings a wall half its building's
+        # width. Beside a roof or floor of no known width it says nothing of the building.
+        if not (roofs or floors):
+            widths = [2 * edge.width_m for edge in edges if edge.width_m is not None]
         # A floor is a LEVEL: two half-decks framing to one centre bearing are one floor.
         levels: dict[str, list[str]] = {}
         for tag in floors:
