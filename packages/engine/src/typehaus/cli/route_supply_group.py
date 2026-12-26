@@ -246,8 +246,8 @@ def _build(model, tree, mode, reach_m, opts, net, group, members, routes, clock,
         laid=laid_lines(r.proposal for r in routes),
         leads=tuple(replace(e, root_lead=None) for e in ends.values()),
         serves={f for e in ends.values() for f in e.serves},
-        extra=lambda sp: [*walls, *(gate_prisms(sp.bbox, flight, holes, tight, lanes)
-                                    if flight else [])])
+        extra=lambda sp: [*sp.laid(walls),
+                          *(gate_prisms(sp.bbox, flight, holes, tight, lanes) if flight else [])])
     xyz = np.array([(n.x, n.y, n.z) for n in graph.nodes]).reshape(-1, 3)
     space.reuse = True
     return ends, listed, space, graph, xyz, template.diameter_m

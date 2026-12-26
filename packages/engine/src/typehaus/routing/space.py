@@ -129,6 +129,12 @@ class RoutingSpace:
         plan radius."""
         return self.radius_m if self.z_radius_m is None else self.z_radius_m
 
+    def laid(self, prisms: Any) -> list[HardPrism]:
+        """Runs laid in this pass (``campaign.proposal_prisms``, grown by their clearance) as
+        this run's CENTRELINE meets them: its own reach more, less a sixteenth, because a
+        rack lane lies on that edge and an edge is blocked."""
+        return [p.grown(self.radius_m - GRID_M, self.z_r - GRID_M) for p in prisms]
+
     def admits(self, corridor: Corridor) -> bool:
         """Whether this run fits ``corridor`` — at its hub, when the corridor is a cavity."""
         if corridor.kind == "wall" and self.cavity_radius_m is not None:
