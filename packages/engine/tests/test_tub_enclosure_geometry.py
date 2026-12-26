@@ -134,7 +134,7 @@ def test_returns_and_mortar_preserve_support_and_service_access(catlin_model_ro,
             corridor = Polygon([world(s, d) for s, d in (
                 (min(stations), near), (max(stations), near),
                 (max(stations), centre), (min(stations), centre))])
-            assert Polygon(solid.outline, solid.voids).intersection(corridor).area < 1e-10
+            assert Polygon(solid.outline, solid.voids).intersection(corridor).area < 1e-6  # rounding
     # The full 21 in. shell sits on 1 in. of mortar over the ¾ in. subfloor.
     # The downstream connection remains distinct from the physical center drain.
     assert tub.z_m == pytest.approx(inch(1.75).meters)

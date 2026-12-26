@@ -1,0 +1,12 @@
+# Bath metal that follows finish.bath_theme: one row covers either finish. Format: docs/prices-toml-format.md.
+[sheet]
+kind = "retail"
+date = 2026-12-26
+place = "US"
+
+[placeables]
+"FT-MOEN-ALIGN-TOWEL-HOOK-THEME" = { material = { low = 34.44, high = 43.58 }, labour = { low = 15, high = 30 }, date = 2026-10-22, seller = "Moen / Menards / FW Webb", note = "Moen Align robe hook, chrome at the low end and brushed nickel to list. Labour is an install allowance." }
+"FT-TP-FLOOR-THEME" = { material = { low = 78.16, high = 80.78 }, labour = 0, seller = "Walmart / Zoro", note = "Kingston Brass freestanding paper holder, brushed nickel at Walmart and chrome at Zoro. Nothing to install." }
+"ED-T-LT-KARLIE-3-THEME" = { material = { low = 209, high = 215 }, labour = { low = 60, high = 135 }, date = 2026-10-22, seller = "Hinkley", note = "Hinkley Karlie three-light bar, at the brushed nickel model's retail price; the chrome one is not read." }
+"PROD-MOEN-YG0412CH" = { material = { low = 50, high = 90 }, labour = { low = 30, high = 60 }, kind = "guess", note = "Chrome 12 in. grab bar, scaled from the 18 in. bar at $86.55. Its labour is the mount into the tub wall's factory backer." }
+"PROD-MOEN-YG0412BN" = { material = { low = 70, high = 130 }, labour = { low = 30, high = 60 }, kind = "guess", note = "Brushed nickel 12 in. grab bar, scaled from the 18 in. bar at $131.51. Its labour is the mount into the tub wall's factory backer." }

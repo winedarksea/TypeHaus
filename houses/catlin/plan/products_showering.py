@@ -28,7 +28,7 @@ DELTA_MULTICHOICE_ROUGH = Product(
 )
 DELTA_T14459_TRIM = Product(
     tag="PROD-DELTA-T14459-SS", brand="Delta", model="T14459-SS",
-    name="Ashlyn Monitor 14 tub-and-shower trim with H2Okinetic head and spout, Stainless",
+    name="Modern Monitor 14 tub-and-shower trim with H2Okinetic head and spout, Stainless",
     source="Delta Faucet product page, read 2026-09-06. A COMPLETE trim -- valve trim, "
            "showerhead and tub spout in one box -- which removes the spout-matching problem "
            "and means the two 60\" combos need no separately specified head -- until "
@@ -40,6 +40,14 @@ DELTA_T14459_TRIM = Product(
            "STAINLESS BEFORE THE PLUMBER ORDERS: ** Delta's stainless SHOWERING line is being "
            "thinned hard and several sibling SKUs came back discontinued.",
 )
+DELTA_T14459_TRIM_CHROME = DELTA_T14459_TRIM.model_copy(update={
+    "tag": "PROD-DELTA-T14459", "model": "T14459",
+    "name": "Modern Monitor 14 tub-and-shower trim with H2Okinetic head and spout, Chrome",
+    "url": "https://www.deltafaucet.com/bathroom/product/T14459-SS.html",
+    "source": "Delta product page, read 2026-12-26: the chrome of PROD-DELTA-T14459-SS, the same "
+              "complete trim. Delta sells it in chrome, stainless and polished nickel, not brushed "
+              "nickel. Delta's own shop showed it out of stock; retailers list it.",
+})
 SPEAKMAN_HOTEL_HEAD = Product(
     tag="PROD-SPEAKMAN-S-2005-H", brand="Speakman", model="S-2005-H-1",
     name="Hotel Anystream showerhead, 2.5 gpm, Brushed Nickel",
@@ -96,6 +104,12 @@ DELTA_UNIVERSAL_HEAD = Product(
            "bundled in the T14459-SS box on RM-S-BATH1 and RM-S-SUITEBATH, which keeps the "
            "trim and spout; street ~$64-73. ABS body, not metal.",
 )
+DELTA_UNIVERSAL_HEAD_CHROME = DELTA_UNIVERSAL_HEAD.model_copy(update={
+    "tag": "PROD-DELTA-52535", "model": "52535",
+    "name": "Universal Showering 5-setting showerhead, Chrome",
+    "url": "https://www.deltafaucet.com/bathroom/product/52535.html",
+    "source": "Delta product page, read 2026-12-26: the chrome of PROD-DELTA-52535-SS, 1.75 gpm.",
+})
 SOLID_SURFACE_SHOWER = Product(
     tag="PROD-SOLID-SURFACE-SHOWER", brand="Swan",
     model="Swanstone SS-3636 + MSMK-9636-1 Modern Subway panels",
@@ -171,7 +185,8 @@ BATH2_STALL_FAN_FILTER = Product(
 
 SHOWERING_PRODUCTS = (
     INLINE_FAN_4, BATH2_STALL_FAN_FILTER, BATH2_FLEX_FRONT,
-    DELTA_MULTICHOICE_ROUGH, DELTA_T14459_TRIM, SPEAKMAN_HOTEL_HEAD, MOEN_ENGAGE_MAGNETIX,
+    DELTA_MULTICHOICE_ROUGH, DELTA_T14459_TRIM, DELTA_T14459_TRIM_CHROME,
+    DELTA_UNIVERSAL_HEAD_CHROME, SPEAKMAN_HOTEL_HEAD, MOEN_ENGAGE_MAGNETIX,
     MOEN_ATTRACT_MAGNETIX, DELTA_17T_THERMO_TRIM, DELTA_UNIVERSAL_HEAD, SOLID_SURFACE_SHOWER,
     SWAN_TRIM_KIT,
 )

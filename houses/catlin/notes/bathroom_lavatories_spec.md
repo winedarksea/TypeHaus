@@ -37,8 +37,19 @@ horizontally on each drawer front with the included washers. IKEA specifies 5 1/
 hole spacing and 3/16 in. drilled holes.
 [IKEA handle listing](https://www.ikea.com/us/en/p/bagganaes-handle-black-80338413/)
 
-The theme parameter `finish.bath_theme` accepts `chrome` or `brushed-nickel` and changes
-five Genta LX 6702 faucets to 6702BN, including the two occurrences of the SEKTION 30 type.
+The theme parameter `finish.bath_theme` (`plan/bath_finish.py`) accepts `chrome` or `brushed-nickel`.
+It swaps the five Genta LX 6702 faucets and all of the suite bath's metal in one edit (owner, 2026-12-26):
+
+| Suite bath | `chrome` (built) | `brushed-nickel` |
+|---|---|---|
+| Tub trim and spout | Delta T14459 | T14459-SS, stainless: Delta makes no brushed nickel |
+| Showerhead | Delta 52535 | 52535-SS, stainless |
+| Entry bar | Moen YG0412CH | YG0412BN |
+| Towel hooks | Moen YB0403CH | YB0403BN |
+| Paper stand | Kingston Brass CC2101 | CC2108 |
+| Mirror light | Hinkley 54623CM | 54623BN |
+
+The suite's gold mirror frame and the other rooms' accessories do not follow it.
 The three utility Indy KBF-1401SFS faucets remain stainless; B.2 remains chrome. The declared
 `brushed-nickel` variant demonstrates the switch. Invalid values raise `KeyError` at import.
 

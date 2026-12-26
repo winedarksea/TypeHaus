@@ -41,7 +41,7 @@ def test_every_toilet_has_one_selected_holder_at_26_aff(catlin_plan, catlin_mode
     wc_rooms = [obj.room for obj in catlin_model_ro.canvas_objects if obj.tag.endswith("-WC")]
     # The suite bath has no wall in reach of the bowl: a loose floor stand (2026-12-26).
     stand, = (obj for obj in catlin_model_ro.canvas_objects
-              if obj.type_ref == "FT-MOEN-SAGE-TP-FLOOR")
+              if obj.type_ref == "FT-TP-FLOOR-THEME")
     assert sorted(wc_rooms) == sorted([stand.room, *(obj.room for obj in holders)])
     product = next(t for t in catlin_plan.library.furniture_types if t.tag == holders[0].type_ref)
     assert [length.inches for length in product.footprint] == pytest.approx([8.11, 3.34])

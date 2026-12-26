@@ -1,5 +1,7 @@
 """House mounting choices; hardware is included in existing fixture package quantities."""
 
+from plan.bath_finish import THEME, themed
+
 from typehaus.model import ShowerAssemblySpec, ShowerComponent, inch
 
 # The rough valve in every shower here (``products_showering.py``).
@@ -49,8 +51,14 @@ TUB_SHOWER_ASSEMBLY = ShowerAssemblySpec(
                                 connection="diverter"),
                 ShowerComponent(name="handheld", kind="handheld", lateral_offset=inch(-8),
                                 vertical_offset=inch(26), connection="handheld-connection")))
-# The right-drain twin (RM-S-SUITEBATH, 2026-11-28): valve at the +x end, handshower toward the back.
+# The right-drain twin (RM-S-SUITEBATH, 2026-11-28): valve at the +x end, handshower toward the
+# back. Its metal follows finish.bath_theme.
+THEME_TUB_TRIM = themed("PROD-DELTA-T14459", "PROD-DELTA-T14459-SS")
+_THEMED = {"PROD-DELTA-T14459-SS": THEME_TUB_TRIM,
+           "PROD-DELTA-52535-SS": themed("PROD-DELTA-52535", "PROD-DELTA-52535-SS")}
 TUB_SHOWER_ASSEMBLY_RH = TUB_SHOWER_ASSEMBLY.model_copy(update={
-    "valve_face": (inch(30), inch(0), inch(30)), "wall_direction": (1, 0),
-    "components": tuple(c.model_copy(update={"lateral_offset": -c.lateral_offset})
+    "valve_face": (inch(30), inch(0), inch(30)), "wall_direction": (1, 0), "finish": THEME,
+    "components": tuple(c.model_copy(update={
+        "lateral_offset": -c.lateral_offset,
+        "product_ref": _THEMED.get(c.product_ref, c.product_ref)})
                         for c in TUB_SHOWER_ASSEMBLY.components)})

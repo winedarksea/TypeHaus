@@ -395,6 +395,9 @@ class BuiltInBookcaseSpec(HausModel):
     # Fixed closure between the first end divider and an adjacent return wall. It belongs
     # to the one fabricated Furniture occurrence but is not a shelf bay or shared divider.
     west_filler_width: Length = m(0)
+    # No first end divider or face strip: the boards bear on cleats on the adjoining wall and
+    # their nosings die against it, so that end is open into the closed base.
+    first_end_on_wall: bool = False
     # Sheet goods behind the furniture's named wood fronts. Zero trim dimensions keep
     # the original solid-board construction for bookcases without applied fronts.
     panel_material_ref: str | None = None
@@ -415,6 +418,8 @@ class BuiltInBookcaseSpec(HausModel):
             raise ValueError("built-in bookcase thicknesses and shelf depth must be positive")
         if self.west_filler_width.meters < 0:
             raise ValueError("built-in bookcase west filler width cannot be negative")
+        if self.first_end_on_wall and self.west_filler_width.meters:
+            raise ValueError("a bookcase end on the wall has no divider for a filler to close to")
         trim = (self.shelf_nosing_depth.meters, self.shelf_nosing_height.meters,
                 self.face_strip_width.meters)
         if any(value < 0 for value in trim) or (any(trim) and not all(trim)):

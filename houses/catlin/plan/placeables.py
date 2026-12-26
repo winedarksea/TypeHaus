@@ -356,21 +356,21 @@ MAIN_PLACEABLES = [
     # FX-M-BATH2-TUB's two service panels, in the walls behind it (2026-12-26; Corian leaves in the
     # apron before). Each closes a framed opening, AO-M-TUB-HEAD / -FOOT (plan/storeys/main.py).
     # Head, from the hall: the Bask power supply and ED-M-BATH2-TUB-RC. Kohler K-1130-W1 draws its
-    # 20"L x 15"H minimum behind this end, facing the supply. It starts above the 3 1/2" base.
-    Furniture(uid="958QHB20S6", tag="FURN-M-BATH2-TUBDK-AP-N", type_ref="FT-ACCESS-PANEL-2015",
-              room="RM-M-LIVING", mount=Mount(kind=MountKind.WALL, elevation=inch(3.75),
+    # 20"L x 15"H minimum behind this end, facing the supply. Flush with the board, standing on the base.
+    Furniture(uid="958QHB20S6", tag="FURN-M-BATH2-TUBDK-AP-N", type_ref="FT-TUB-ACCESS-FLUSH-HALL",
+              room="RM-M-LIVING", mount=Mount(kind=MountKind.WALL, elevation=inch(3.5),
                                               recessed_into_host_surface=True),
               location=Location(attachment=WallAttachment(
                   wall_ref="W-M-HS2", face="left", distance_from_start=inch(13.125),
-                  normal_gap=inch(-1), rotation_offset=deg(-180)))),
+                  normal_gap=inch(-0.5), rotation_offset=deg(-180)))),
     # Foot, from the closet, behind the low rod's clothes: the end drain, K-7272
     # waste-and-overflow and the Moen 4794 rough.
-    Furniture(uid="1AQVMB4JJD", tag="FURN-M-BATH2-TUBDK-AP", type_ref="FT-ACCESS-PANEL-1414",
-              room="RM-M-CLOSET", mount=Mount(kind=MountKind.WALL, elevation=inch(3.75),
+    Furniture(uid="1AQVMB4JJD", tag="FURN-M-BATH2-TUBDK-AP", type_ref="FT-TUB-ACCESS-FLUSH-CLOSET",
+              room="RM-M-CLOSET", mount=Mount(kind=MountKind.WALL, elevation=inch(3.5),
                                               recessed_into_host_surface=True),
               location=Location(attachment=WallAttachment(
-                  wall_ref="W-M-BA2E2", face="left", distance_from_start=inch(10.375),
-                  normal_gap=inch(-1), rotation_offset=deg(-180)))),
+                  wall_ref="W-M-BA2E2", face="left", distance_from_start=inch(10.625),
+                  normal_gap=inch(-0.5), rotation_offset=deg(-180)))),
 
     # FX-M-BATH2-SINK's north end panel, tight to the cabinet, under the counter.
     Furniture(uid="T7ABSJ9M1T", tag="FURN-M-BATH2-VANITY-END", type_ref="FT-M-BATH2-VANITY-END-30",

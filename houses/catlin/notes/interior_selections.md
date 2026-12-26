@@ -286,9 +286,10 @@ This is the part of the pass with a deadline on it.
 - **A GFCI receptacle at each washlet toilet**, 6–12" AFF, offset to the rear-left cord exit,
   on **one 20 A circuit per bath** — not both washlet baths ganged. An instant-heat seat
   draws 1.2–1.4 kW while heating. **Built 2026-09-06** as `ED-M-BATH1-WC-RC` /
-  `ED-M-BATH2-WC-RC` on `CKT-WASHLET-BATH1` / `-BATH2`; both boxes are in the one clear stud
-  bay of `W-M-HS1` (x 8⅛"–15"), one on each face, because that bay is the only cavity beside
-  either bowl that the DuoFit carrier and the vanity do not already claim.
+  `ED-M-BATH2-WC-RC` on `CKT-WASHLET-BATH1` / `-BATH2`; BATH2's is in the
+  one clear bay of `W-M-HS1`, west of the carrier. Its bowl moved 12" east on 2026-12-26, so the
+  cord now runs about 23" along the wall; every closer spot is the carrier's, too narrow, or
+  behind the tank (owner: keep it).
 - **The warm water is electrical, not plumbing, and this is the one thing about a washlet
   that is routinely got wrong.** An S5 has an instantaneous tankless heater and runs off the
   **cold** supply. There is no hot connection to a bidet toilet, which is why every WC in

@@ -66,14 +66,15 @@ includes a $100–200 material allowance for this device and its fittings; that 
 not a vendor quote or an additional routed valve element.
 
 **Service is from behind the tub (owner, 2026-12-26)**, so the Corian apron has no leaves and
-nothing in the bathroom has to stay clear of them. Each panel is a stock drywall access panel,
-painted with the wall, gasketed, in a framed hole lined through the wall.
+nothing in the bathroom has to stay clear of them. Each panel is site-built
+(`plan/tub_access_panel_types.py`): ½ in. painted MDF, flush with the wallboard, gasketed, on four trim screws.
 
 | | Hall, behind the head | Closet, behind the foot |
 |---|---|---|
-| Panel | `FURN-M-BATH2-TUBDK-AP-N`, 20 × 15 in. | `FURN-M-BATH2-TUBDK-AP`, 14 × 14 in. |
+| Panel | `FURN-M-BATH2-TUBDK-AP-N`, 21⅛ × 15⅞ in. | `FURN-M-BATH2-TUBDK-AP`, 14⅝ × 14⅞ in. |
 | Framed hole | `AO-M-TUB-HEAD` in W-M-HS2, 20¼ × 15¼ in., x 75–95¼ | `AO-M-TUB-FOOT` in W-M-BA2E2, 14¼ × 14¼ in., y 198½–212¾ |
-| Bottom | 3¾ in. above the finished floor, just over the base | 3¾ in. above the finished floor, behind the low rod's clothes |
+| Clear, panel off | 20¼ × 15¼ in. | 13¾ × 14¼ in. |
+| Bottom | on the base, 3½ in. above the finished floor | the same, behind the low rod's clothes |
 | Reaches | Bask power supply and its outlet | end drain, K-7272 and the 4794 |
 
 - **Why the hall:** Kohler's K-1130-W1 sheet (p. 3) draws its 20 × 15 in. minimum panel behind the
@@ -81,8 +82,14 @@ painted with the wall, gasketed, in a framed hole lined through the wall.
   for servicing the supply or heater. The keypad is on the rim, so the panel is for repairs only.
 - **Fit:** the panel cannot go further west than BATH1's wall, so it stands about 7 in. east of the
   tub's centreline, and its east ½ in. is behind the laundry wall's board.
-- **Flanges:** the hall panel is 7/8 in. off the corner and 1/4 in. above the base; the closet panel is
-  1/8 in. off its corner and 1/4 in. above its base. Buy panels whose flange fits, or trim it.
+- **Setting:** hold the wallboard ½ in. back from the hole at the top and sides, so the panel lands on
+  the framing and finishes flush. The closet hole's north edge is the room's corner: there it lands on
+  a ½ in. stop inside the hole.
+- **Why site-built (owner prefers flush, 2026-12-26):** no stock panel read gives 20 × 15 in. clear in
+  the hall hole, and a stock flange (1¼ to 1½ in.) fouls the corner and the base at both. The closet
+  could take a stock 14 × 14 (Oatey 34056, about $20) only if its hole, vent and drain tee moved 2 in.
+- **Bask outlet:** a plain receptacle, 9 in. west of the hall hole and reached by arm (owner accepts). Its GFCI is
+  the panel's breaker (`CKT-BATH2-TUB`), so a trip never needs the panel off.
 - **Framing:** both walls are nonbearing. A 2-2×6 head and a 2×6 sill nail between two full-height
   studs, no jacks. In the hall those studs stand just inside the end studs of the walls each side.
 - **Tub vent:** `PR-M-BATH2-TUB-VENT` rises 8 in. south of where it did, clear of the closet hole, and

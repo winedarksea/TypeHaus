@@ -1,4 +1,6 @@
-"""One owner parameter for themed bath faucets; utility faucets stay stainless."""
+"""One owner parameter, ``finish.bath_theme``, for every themed bath metal: the vanity faucets, and
+in RM-S-SUITEBATH the tub trim, head, entry bar, hooks, paper stand and mirror light. Utility
+faucets stay stainless. A themed type keeps its tag; only the product under it changes."""
 
 from library.placeables import FAUCET_CHROME
 
@@ -6,7 +8,14 @@ from typehaus.model import Material, ProductPart
 from typehaus.source.parameter_overrides import parameter
 
 THEME = parameter("finish.bath_theme", "chrome")
-_SUFFIX = {"chrome": "", "brushed-nickel": "BN"}[THEME]
+
+
+def themed(chrome, nickel):
+    """The one of a pair the theme takes; an unknown theme raises."""
+    return {"chrome": chrome, "brushed-nickel": nickel}[THEME]
+
+
+_SUFFIX = themed("", "BN")
 THEME_FAUCET_PART = ProductPart(role="faucet", product_ref=f"PROD-MOEN-6702{_SUFFIX}")
 THEME_MATERIAL_REFS = {"faucet": f"faucet-{THEME}"}
 UTILITY_FAUCET_PART = ProductPart(role="faucet", product_ref="PROD-KRAUS-KBF-1401-SFS")

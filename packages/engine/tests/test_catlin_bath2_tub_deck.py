@@ -275,14 +275,18 @@ def test_the_bask_heated_surface_has_its_dedicated_gfci_circuit_and_outlet():
     assert px1 - px0 >= 20 - 1e-6
     assert (panel.body_z1_m - panel.body_z0_m) / M_PER_IN >= 15 - 1e-6
     assert 0 <= px0 - x < 12, "the outlet is out of reach through the hall panel"
-    # Each panel closes a framed hole at least its own size, clear of the deck's 20" soffit.
+    # Each flush panel covers its framed hole and lands on the framing round it; the holes stop
+    # clear of the deck's 20" soffit.
     for tag, hole_tag in ((panel.tag, "AO-M-TUB-HEAD"), ("FURN-M-BATH2-TUBDK-AP", "AO-M-TUB-FOOT")):
         body = _canvas(model, tag)
         hole = next(o for o in model.openings if o.tag == hole_tag)
         wall = model.wall(hole.host_wall)
         assert body.attachment_wall == wall.tag
         sill = wall.base_ref_z_m + hole.sill_m
-        assert sill <= body.body_z0_m and body.body_z1_m <= sill + hole.height_m
+        assert body.body_z0_m <= sill and sill + hole.height_m <= body.body_z1_m
+        assert abs(body.body_z0_m - sill) < 0.5 * M_PER_IN
+        bx0, bx1, by0, by1 = _bounds(body.footprint)
+        assert max(bx1 - bx0, by1 - by0) > hole.width_m / M_PER_IN
         assert (sill + hole.height_m) / M_PER_IN <= 20.0
 
 

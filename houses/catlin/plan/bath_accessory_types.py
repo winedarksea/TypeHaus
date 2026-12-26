@@ -1,5 +1,7 @@
 """Selected bathroom accessories; prices stay in the house price book."""
 
+from plan.bath_finish import themed
+
 from typehaus import FurnitureType, Product, inch
 
 MOEN_ALIGN_PAPER_HOLDER = Product(
@@ -62,7 +64,7 @@ GRAB_24_VERTICAL_CHROME = FurnitureType(
            "apart), 3 1/4 in. flanges, 3 in. off the finish face.",
 )
 
-# The factory-backer entry bar for the two Sterling tub-showers, a part of their type.
+# The factory-backer entry bar for RM-S-BATH1's Sterling tub-shower, a part of its type.
 STERLING_GRAB_18_NICKEL = Product(
     tag="PROD-STERLING-80001018N", brand="Sterling", model="80001018-N",
     name='18" straight grab bar, nickel',
@@ -73,24 +75,47 @@ STERLING_GRAB_18_NICKEL = Product(
            "its backerboard locations only (notes/wall_backing.md §4a).",
 )
 
-# RM-S-SUITEBATH's WC has no wall or cabinet side in reach of the bowl's front (2026-12-26).
-MOEN_SAGE_FLOOR_PAPER_HOLDER = Product(
-    tag="PROD-MOEN-DN6850BN", brand="Moen", model="DN6850BN",
-    name="Sage freestanding toilet-paper holder, brushed nickel",
-    url="https://assets.moen.com/shared/docs/product-specifications/dn6850bnsp.pdf",
-    source="Moen technical specification DN6850, read 2026-12-26: 7 3/8 in. across the roll "
-           "arm, 5 13/16 in. dia. base, arm 3 1/16 in. ahead of the post, 21 7/16 in. high, "
-           "roll bar 18 3/8 in.",
+# The suite tub's entry bar: Sterling sells its own bar in nickel and matte silver only, so the
+# themed one is Moen's. 12 in. centres sit in the 18 1/2 in. backer strip (wall_backing.md 4a).
+MOEN_ALIGN_GRAB_12_CHROME = Product(
+    tag="PROD-MOEN-YG0412CH", brand="Moen", model="YG0412CH",
+    name='Align 12" designer grab bar, chrome',
+    url="https://shop.moen.com/products/yg0412ch",
+    source="Moen product page and distributor listings, read 2026-12-26: 1 1/4 in. bar, 15 1/4 "
+           "in. overall, 2.95 in. projection. 12 in. centres follow Moen's naming (YG0424CH); "
+           "check the template against the strip before drilling the wall set.",
 )
+MOEN_ALIGN_GRAB_12_NICKEL = MOEN_ALIGN_GRAB_12_CHROME.model_copy(update={
+    "tag": "PROD-MOEN-YG0412BN", "model": "YG0412BN",
+    "name": 'Align 12" designer grab bar, brushed nickel',
+    "url": "https://www.moen.com/products/YG0412BN",
+})
+
+# RM-S-SUITEBATH's WC has no wall or cabinet side in reach of the bowl's front (2026-12-26).
+# Moen's Sage stand is no longer found in chrome; this one is sold in both finishes.
+KINGSTON_FLOOR_PAPER_HOLDER_CHROME = Product(
+    tag="PROD-KINGSTON-CC2101", brand="Kingston Brass", model="CC2101",
+    name="Georgian freestanding toilet-paper holder, chrome",
+    url="https://www.zoro.com/kingston-brass-georgian-freestanding-toilet-paper-holder-chrome-cc2101/i/G3748745/",
+    source="Retailer listings, read 2026-12-26: 21 1/2 in. high, 7 1/2 in. wide and across the "
+           "base. No maker's sheet found; confirm on delivery.",
+)
+KINGSTON_FLOOR_PAPER_HOLDER_NICKEL = KINGSTON_FLOOR_PAPER_HOLDER_CHROME.model_copy(update={
+    "tag": "PROD-KINGSTON-CC2108", "model": "CC2108",
+    "name": "Georgian freestanding toilet-paper holder, brushed nickel",
+    "url": "https://www.walmart.com/ip/25884308",
+})
 FLOOR_PAPER_HOLDER = FurnitureType(
-    tag="FT-MOEN-SAGE-TP-FLOOR", name="Moen Sage DN6850BN freestanding paper holder",
-    footprint=(inch(7.38), inch(6)), height=inch(21.46), hand_movable=True,
-    plan_symbol="floor-paper-stand",
-    product_ref=MOEN_SAGE_FLOOR_PAPER_HOLDER.tag,
-    source="Loose on the floor; no blocking and no holes in the finish.",
+    tag="FT-TP-FLOOR-THEME", name="Kingston Brass Georgian freestanding paper holder",
+    footprint=(inch(7.5), inch(7.5)), height=inch(21.5), hand_movable=True,
+    plan_symbol=themed("floor-paper-stand-chrome", "floor-paper-stand"),
+    product_ref=themed(KINGSTON_FLOOR_PAPER_HOLDER_CHROME, KINGSTON_FLOOR_PAPER_HOLDER_NICKEL).tag,
+    source="Loose on the floor; no blocking and no holes in the finish. Finish: bath_finish.py.",
 )
 
-BATH_ACCESSORY_PRODUCTS = (MOEN_SAGE_FLOOR_PAPER_HOLDER, MOEN_ALIGN_PAPER_HOLDER, MOEN_ALIGN_PAPER_HOLDER_CHROME,
-                           MOEN_ALIGN_GRAB_24_CHROME, STERLING_GRAB_18_NICKEL)
+BATH_ACCESSORY_PRODUCTS = (KINGSTON_FLOOR_PAPER_HOLDER_CHROME, KINGSTON_FLOOR_PAPER_HOLDER_NICKEL,
+                           MOEN_ALIGN_PAPER_HOLDER, MOEN_ALIGN_PAPER_HOLDER_CHROME,
+                           MOEN_ALIGN_GRAB_24_CHROME, STERLING_GRAB_18_NICKEL,
+                           MOEN_ALIGN_GRAB_12_CHROME, MOEN_ALIGN_GRAB_12_NICKEL)
 BATH_ACCESSORY_TYPES = (FLOOR_PAPER_HOLDER, PAPER_HOLDER, PAPER_HOLDER_CHROME, CABINET_BACKING_PAD,
                         GRAB_24_VERTICAL_CHROME)

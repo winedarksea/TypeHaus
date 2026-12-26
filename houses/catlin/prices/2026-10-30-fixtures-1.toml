@@ -228,7 +228,7 @@ place = "US"
 "ED-T-SAUNA-POWER" = { material = { low = 0, high = 0 }, labour = { low = 0, high = 0 }, note = "Zero: the sauna power component is inside the heater package and bills there." }
 "EQ-T-INLINE-FAN-4" = { material = { low = 130, high = 260 }, labour = { low = 150, high = 350 }, note = "Not used now. A 4 in. insulated inline fan, WhisperLine class, hung on ceiling framing over its intake grille, with its circuit." }
 "EQ-T-WATER-HEATER" = { material = { low = 1900, high = 3000 }, labour = { low = 550, high = 1300 }, kind = "guide", date = 2026-08-08, seller = "todayshomeowner", note = "One 80-gallon tank water heater, Rheem ProTerra class. Labour covers setting it and connecting it." }
-"FT-ACCESS-PANEL-1414" = { material = { low = 35, high = 90 }, labour = { low = 45, high = 110 }, note = "Standard metal access panel, 14 x 14 in." }
+"FT-ACCESS-PANEL-1414" = { material = { low = 35, high = 90 }, labour = { low = 45, high = 110 }, note = "Not used now. Standard metal access panel, 14 x 14 in." }
 "FT-CATLIN-TUB-ACCESS-1414" = { material = { low = 35, high = 90 }, labour = { low = 45, high = 110 }, note = "Not used now. Solid-surface tub access panel, 14 x 14 in. Sheet stock is in the apron area, so this covers cutting, edge finishing, retainers and fitting only." }
 "FT-CATLIN-TUB-ACCESS-2015" = { material = { low = 35, high = 90 }, labour = { low = 45, high = 110 }, note = "Not used now. Solid-surface tub access panel, 20 x 15 in. Sheet stock is in the apron area, so this covers cutting, edge finishing, retainers and fitting only." }
 "FT-ACCESS-PANEL-1429" = { material = { low = 55, high = 140 }, labour = { low = 45, high = 110 }, note = "Standard metal access panel in the 14 x 29 in. size." }

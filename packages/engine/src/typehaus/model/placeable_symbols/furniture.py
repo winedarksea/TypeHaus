@@ -154,6 +154,7 @@ register_symbols({
     "peg-rail": peg_rail(pegs=6),
     "peg-rail-2": peg_rail(pegs=2),
     "floor-paper-stand": floor_paper_stand,
+    "floor-paper-stand-chrome": partial(floor_paper_stand, color="metal"),
     # A plain mirror is a furnishing, not a luminaire: no lamp, no housing.
     "arch-shelf-mirror": arch_shelf_mirror(),
     "plain-round-mirror-nickel": plain_mirror("round", "brushed-nickel"),

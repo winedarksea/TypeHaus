@@ -19,8 +19,9 @@ from typehaus.resolve.overlay import polygons, union_all
 GEOMETRY_TOLERANCE_M = 1e-7
 #: How far off a room wall a deck may stop and still be served through it.
 DECK_WALL_GAP_M = inch(0.5).meters
-#: How far such a panel's end may stand behind the side wall's board in the corner.
-PANEL_END_LAP_M = inch(1).meters
+#: How far such a panel's end may stand past the deck's: behind the side wall's board in the
+#: corner, plus a flush panel's 1/2 in. lap on the framing round its hole.
+PANEL_END_LAP_M = inch(1.5).meters
 ENCLOSURE_CATEGORIES = frozenset({"tub_batt", "tub_insulation_return", "tub_mortar_bed"})
 
 

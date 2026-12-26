@@ -1,4 +1,6 @@
-"""Moen Align hardware: brushed nickel generally, chrome in Bath2."""
+"""Moen Align hardware: brushed nickel generally, chrome in Bath2, themed in the suite bath."""
+
+from plan.bath_finish import themed
 
 from typehaus import FurnitureType, Product, inch
 
@@ -108,8 +110,12 @@ TOWEL_HOOK_CHROME = TOWEL_HOOK.model_copy(update={
     "tag": TOWEL_HOOK.tag + "-CH", "name": "Moen Align YB0403CH bath towel hook",
     "product_ref": TOWEL_HOOK_PRODUCT_CHROME.tag, "plan_symbol": "towel-hook-chrome",
 })
+# RM-S-SUITEBATH's hooks follow finish.bath_theme.
+TOWEL_HOOK_THEME = themed(TOWEL_HOOK_CHROME, TOWEL_HOOK).model_copy(update={
+    "tag": TOWEL_HOOK.tag + "-THEME", "name": "Moen Align bath towel hook, bath theme finish",
+})
 
 TOWEL_PRODUCTS = (HAND_TOWEL_PRODUCT, BATH_TOWEL_PRODUCT, TOWEL_HOOK_PRODUCT,
                   HAND_TOWEL_PRODUCT_CHROME, BATH_TOWEL_PRODUCT_CHROME, TOWEL_HOOK_PRODUCT_CHROME)
 TOWEL_TYPES = (HAND_TOWEL_BAR, BATH_TOWEL_BAR, TOWEL_HOOK, TOWEL_CABINET_PAD,
-               HAND_TOWEL_BAR_CHROME, BATH_TOWEL_BAR_CHROME, TOWEL_HOOK_CHROME)
+               HAND_TOWEL_BAR_CHROME, BATH_TOWEL_BAR_CHROME, TOWEL_HOOK_CHROME, TOWEL_HOOK_THEME)

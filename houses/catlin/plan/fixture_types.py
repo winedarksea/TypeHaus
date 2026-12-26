@@ -18,7 +18,8 @@ from __future__ import annotations
 from library.placeables import front_zone
 from library.placeables.ports import floor_drain_port
 from plan.fixture_types_wc import TUBSHOWER_60_DIVERTED, WC_AND_SHOWER_TYPES
-from plan.shower_assemblies import TUB_SHOWER_ASSEMBLY_RH
+from plan.bath_finish import themed
+from plan.shower_assemblies import THEME_TUB_TRIM, TUB_SHOWER_ASSEMBLY_RH
 from plan.kitchen_sink_types import KITCHEN_SINK_32_SINGLE
 from typehaus.model import FixtureType, Mount, MountKind, PortCertainty, ProductPart, Service, ServicePort, inch, m
 
@@ -126,6 +127,9 @@ TUBSHOWER_60_DIVERTED_RH = TUBSHOWER_60_DIVERTED.model_copy(update={
     "plan_symbol": "tub-shower-right",
     "name": 'Alcove tub-shower, 60", right drain, complete trim with diverter and handshower',
     "shower_assembly": TUB_SHOWER_ASSEMBLY_RH,
+    "product_ref": THEME_TUB_TRIM,
+    "parts": (ProductPart(role="grab_bar", product_ref=themed("PROD-MOEN-YG0412CH",
+                                                              "PROD-MOEN-YG0412BN")),),
     "ports": (floor_drain_port(21.75, 0.375, size_in=1.5, note="Waste-and-overflow 8 1/4\" off "
                                "the end, 14 5/8\" off the back (71370126 spec p.2)"),
               *TUB_SHOWER_ASSEMBLY_RH.inlet_ports()),
@@ -135,8 +139,9 @@ TUBSHOWER_60_DIVERTED_RH = TUBSHOWER_60_DIVERTED.model_copy(update={
               "sheet https://techcomm.kohler.com/techcomm/pdf/71370126_spec_US-CA_Sterling_en.pdf "
               "(read 2026-11-28): drain 8 1/4 in. off the end, 14 5/8 in. off the back, 1/4 in. "
               "drain bottom to floor, 74 1/4 in. to the flange top, 60 1/8-60 1/4 in. rough "
-              "length; the left-drain 71370116 sheet reads the same numbers mirrored. Trim, head, "
-              "handshower, entry bar and the backer-only rule as FX-TUBSHOWER-60-DIVERTED.",
+              "length; the left-drain 71370116 sheet reads the same numbers mirrored. Trim, head and "
+              "handshower as FX-TUBSHOWER-60-DIVERTED, in the bath theme's finish (plan/bath_finish.py), "
+              "with its backer-only rule. ENTRY BAR: Moen Align 12 in., Sterling having no chrome.",
 })
 
 FIXTURE_TYPES = (KOHLER_UNDERSCORE_6032, MOEN_ALIGN_ROMAN, DCODE_WALL_BASIN,

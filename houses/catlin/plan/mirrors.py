@@ -141,7 +141,7 @@ SECOND_MIRRORS = [
                 normal_gap=inch(0), rotation_offset=deg(0)))),
     # P5 three-light bar (2026-10-31) over the lav on W-S-C2C, centred on its bowl.
     ElectricalDevice(uid="QTS000EAAA", tag="ED-S-SUITEBATH-MIRROR", kind=DeviceKind.LIGHT,
-            type_ref="ED-T-LT-KARLIE-3-BN", box_use="bracket", room="RM-S-SUITEBATH",
+            type_ref="ED-T-LT-KARLIE-3-THEME", box_use="bracket", room="RM-S-SUITEBATH",
             circuit="CKT-LT-UPPER", controlled_by=("ED-S-SUITEBATH-SW",),
             mount=Mount(kind=MountKind.WALL, elevation=inch(76)),
             location=Location(attachment=WallAttachment(

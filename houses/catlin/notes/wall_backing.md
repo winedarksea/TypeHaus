@@ -157,8 +157,9 @@ A young family: buy what is cheap now and costly later, not an aging-in-place fi
 
 **Sterling tub-showers (S-BATH1, SUITEBATH).** Both inserts (71370116 left, 71370126 right) use
 wall set **71374106**, tongue-and-groove with **Aging in Place backerboards**. Its p.2 note:
-"Attach grab bars at the specified backerboard locations only." Each tub takes one Sterling
-**80001018-N** (18", brackets 12"–15 1/2" c-c, ASTM F446, no load published), billed as a part of
+"Attach grab bars at the specified backerboard locations only." S-BATH1 takes a Sterling
+**80001018-N** (18", brackets 12"–15 1/2" c-c, ASTM F446, no load published). The suite takes a Moen
+Align **YG0412CH** (12" c-c, 15 1/4" overall; 2026-12-26), as Sterling has no chrome. Each is billed as a part of
 the fixture type. No framing: the backer is in the panel.
 
 ![Sterling 71374106 backer zones, transcribed from the 71370116 sheet p.2](assets/sterling_backer_zones.svg)

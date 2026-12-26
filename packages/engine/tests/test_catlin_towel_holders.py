@@ -26,7 +26,8 @@ BATH = "FT-MOEN-ALIGN-BATH-TOWEL"
 HOOK = "FT-MOEN-ALIGN-TOWEL-HOOK"
 PAD = "FT-TOWEL-CABINET-BACKING-12"
 BATH_CH, HOOK_CH = (tag + "-CH" for tag in (BATH, HOOK))
-HARDWARE = {HAND, BATH, HOOK, BATH_CH, HOOK_CH}
+HOOK_TH = HOOK + "-THEME"  # the suite bath, by finish.bath_theme
+HARDWARE = {HAND, BATH, HOOK, BATH_CH, HOOK_CH, HOOK_TH}
 # Sink identities make omissions visible, including both basins in the separate alcove.
 SINK_HOLDERS = {
     "FX-B-BATH-LAV": "FURN-B-BATH-HAND-TOWEL",
@@ -55,7 +56,7 @@ def _loaded_towel(holder, types):
     width, depth = (v.meters for v in types[holder.type_ref].footprint)
     if holder.tag in {"FURN-M-BATH2-HAND-TOWEL", "FURN-S-SUITEBATH-HAND-TOWEL"}:  # a hand towel gathered on a robe hook
         width, projection, drop = 5 * IN, 4.5 * IN, 15 * IN
-    elif holder.type_ref.removesuffix("-CH") == HOOK:
+    elif holder.type_ref.startswith(HOOK):
         width, projection, drop = 12 * IN, 6 * IN, 55 * IN
     else:
         projection = 4.5 * IN
@@ -79,7 +80,7 @@ def test_each_sink_and_shower_has_reachable_selected_hardware(catlin_plan, catli
     model = catlin_model_ro
     objects = {o.tag: o for o in model.canvas_objects}
     assert Counter(o.type_ref for o in _hardware(model)) == {
-        HAND: 6, BATH: 3, BATH_CH: 2, HOOK: 3, HOOK_CH: 2}
+        HAND: 6, BATH: 3, BATH_CH: 2, HOOK: 1, HOOK_CH: 2, HOOK_TH: 2}
     bathroom_rooms = {
         r.tag for r in model.rooms if any(word in r.tag for word in ("BATH", "VANITY", "SAUNA"))
     }
@@ -115,6 +116,7 @@ def test_each_sink_and_shower_has_reachable_selected_hardware(catlin_plan, catli
     }
     for holder in _hardware(model):
         assert holder.type_ref.endswith("-CH") == (holder.room == "RM-M-BATH2")
+        assert holder.type_ref.endswith("-THEME") == (holder.room == "RM-S-SUITEBATH")
         room = next(r for r in model.rooms if r.tag == holder.room)
         expected = 48 if holder.type_ref.removesuffix("-CH") == HAND else 54 if holder.type_ref.removesuffix("-CH") == BATH else 64
         if holder.host_fixture_ref:
@@ -256,7 +258,7 @@ def test_takeoff_and_ifc_include_all_towel_hardware(catlin_model_ro, catlin_ifc_
     import ifcopenshell
     from ifcopenshell.util.element import get_psets
 
-    expected = {HAND: 6, BATH: 3, BATH_CH: 2, HOOK: 3, HOOK_CH: 2, PAD: 1}
+    expected = {HAND: 6, BATH: 3, BATH_CH: 2, HOOK: 1, HOOK_CH: 2, HOOK_TH: 2, PAD: 1}
     rows = placeables_takeoff(catlin_model_ro)
     assert {t: sum(r["count"] for r in rows if r["type"] == t) for t in expected} == expected
     model = ifcopenshell.open(str(catlin_ifc_path))
