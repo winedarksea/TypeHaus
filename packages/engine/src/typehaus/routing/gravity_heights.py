@@ -224,7 +224,8 @@ class Heights:
         """``(what stands between, inches short)`` where the start's own heights come
         closest to the ones that tie in; None where the two never stand side by side."""
         self._near = dict.fromkeys(range(len(self.graph.nodes)), 0.0)
-        for node, low, high in self.beyond:  # what was too far for the start's head, too
+        beyond, self.beyond = self.beyond, []  # ``_add`` puts one at the ceiling back
+        for node, low, high in beyond:  # what was too far for the start's head, too
             self._add(node, low, high)
         self.spread()
         best: tuple[float, str] | None = None
@@ -274,7 +275,13 @@ class Heights:
         if not met:  # head alone: the step itself may be clear
             under = min((p - high for p, _q in need if p > high), default=None)
             return None if under is None else (under / M_PER_IN, "the head to any tie")
-        return self.blocked_by(a, b, met[0][0], met[-1][1])
+        said = self.blocked_by(a, b, met[0][0], met[-1][1])
+        if said is None:
+            return None
+        # How far off is the nearest height that would do, not the edge of what is in the way.
+        off = [max(p - high, low - q) for p, q in (
+            (max(x, p), min(y, q)) for x, y in bands for p, q in need) if q >= p]
+        return max(min(off, default=said[0] * M_PER_IN), 0.0) / M_PER_IN, said[1]
 
     def shut(self, starts: Iterable[int]) -> list[str]:
         """What closes in the starts' own region where the plan holds no lane out of it."""

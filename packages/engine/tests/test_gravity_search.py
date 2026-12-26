@@ -219,6 +219,20 @@ def test_a_prism_spanning_tie_to_ceiling_refuses_before_any_label() -> None:
     assert report.tightest is not None and report.tightest[0].startswith("DU-ORACLE ")
 
 
+def test_a_height_a_hair_over_the_ceiling_does_not_hold_the_refusal_up() -> None:
+    """A and B with no edge between them, C 48" (1.0") past the tie at B: C needs a hair more
+    than the ceiling, which the naming once put back on its own list for ever."""
+    graph, space = _world()
+    graph.nodes[2] = replace(graph.nodes[2], x=3 * STEP)
+    for key in list(graph.weights):
+        if set(key) != {1, 2}:
+            del graph.weights[key]
+    problem = replace(_problem(), required_m={1: (CEILING_IN - 1.0 + 2.6 / 256) * M_PER_IN})
+    report = GravityRefusal()
+    assert sloped_route(graph, space, 0, {1}, problem, refusal=report) is None
+    assert "no plan lane to any tie" in report.notes[0]
+
+
 def test_the_grid_allowance_covers_section_13s_three_legs() -> None:
     """§13: 5.1 + 3.3 + 2.0 ft at 1/4"/ft is 2.600" exact, 2.6875" on the grid."""
     from typehaus.routing.drive.route_fall import _on_grid
