@@ -58,6 +58,17 @@ def test_around_one_square_obstacle_is_two_bends_not_four() -> None:
         assert not (3.0 < x < 6.0 and 3.0 < y < 6.0)
 
 
+def test_the_lane_beside_an_obstacle_is_open() -> None:
+    """Its own edge is blocked, so the line it gives runs just outside: here the only way by."""
+    from shapely.geometry import box
+
+    post = HardPrism(tag="POST", kind="void", footprint=box(3.0, 3.0, 6.0, 6.0),
+                     z0_m=-1.0, z1_m=1.0)
+    _graph, route = _route(_space(hard=[post]), [(5.0, 0.0, 0.0), (5.0, 9.0, 0.0)], [0.0])
+    assert route is not None and route.bends == 2
+    assert max(x for x, _y, _z in route.polyline()) == pytest.approx(6.0, abs=1e-3)
+
+
 def test_a_corridor_discount_pulls_the_route_into_the_bay() -> None:
     """A discount on a line the graph never built is worth nothing, so a corridor has to
     seed a candidate line as well as a price. Two runs of the same problem, one with the
@@ -138,6 +149,28 @@ def test_a_terminal_is_reported_only_at_its_own_level() -> None:
     assert any(abs(n.z - 3.0) < 1e-9 and abs(n.x - 9.0) < 1e-9 for n in graph.nodes)
 
 
+def test_a_riser_passes_a_plane_that_has_no_line_there() -> None:
+    """Two bays share a line the plane between them never nominated: one riser joins them,
+    unless something stands in its way at the height between."""
+    from shapely.geometry import box
+
+    bays = [Corridor(tag=tag, kind="bay", axis="y", station=4.0, z0_m=z - 0.1, z1_m=z + 0.1,
+                     clear_width_m=1.0, lo_m=-10.0, hi_m=20.0)
+            for tag, z in (("LOW", 0.0), ("HIGH", 2.0))]
+    graph = build_graph(_space(corridors=bays), [(0.0, 0.0, 0.0), (9.0, 9.0, 2.0),
+                                                 (2.0, 2.0, 1.0)])
+    at = {(n.x, n.y, n.z): n.index for n in graph.nodes}
+    assert (4.0, 2.0, 1.0) not in at
+    assert at[(4.0, 2.0, 2.0)] in dict(graph.neighbours(at[(4.0, 2.0, 0.0)]))
+
+    slab = HardPrism(tag="SLAB", kind="slab", footprint=box(3.0, 1.0, 5.0, 3.0),
+                     z0_m=0.9, z1_m=1.1)
+    graph = build_graph(_space(corridors=bays, hard=[slab]), [
+        (0.0, 0.0, 0.0), (9.0, 9.0, 2.0), (2.0, 2.0, 1.0)])
+    at = {(n.x, n.y, n.z): n.index for n in graph.nodes}
+    assert at[(4.0, 2.0, 2.0)] not in dict(graph.neighbours(at[(4.0, 2.0, 0.0)]))
+
+
 def test_a_vertical_leg_is_cheaper_per_foot_than_a_horizontal_one() -> None:
     """``riser_per_ft`` under 1.0 is what makes a drop the cheap way to change level — it
     is pipe in a wall or a bay rather than pipe across a room. Not free, because it still
@@ -172,8 +205,32 @@ def test_rail_blocks_with_no_hard_prisms():
     assert space.edge_blocked((2.0, 7.0), (3.0, 7.0), 0.1, 0.1) is None
     a = np.array([[2.0, 5.0, 0.1], [2.0, 7.0, 0.1]])
     b = np.array([[3.0, 5.0, 0.1], [3.0, 7.0, 0.1]])
-    blocked, _ = edges_state(space, a, b, np.array([0, 0]))
+    blocked = edges_state(space, a, b, np.array([0, 0]))
     assert blocked.tolist() == [True, False]
+
+
+def test_an_edge_is_priced_when_read_and_an_illegal_cut_is_never_counted_reachable():
+    """The price is lazy; what a refusal reports and what a whole-list reader sees are not."""
+    from types import SimpleNamespace
+
+    from typehaus.routing.diagnostics import reachable
+    from typehaus.routing.edge_prices import edge_keys
+
+    def walled():
+        space = _space()  # a joist line at x = 4.5 no bore may cross
+        space.members = SimpleNamespace(cuts=lambda a, b, axis, band=None: (
+            None if axis == "x" and min(a[0], b[0]) < 4.5 < max(a[0], b[0]) else {}))
+        return space, build_graph(space, [(0.0, 0.0, 0.0), (3.0, 3.0, 0.0), (9.0, 9.0, 0.0)],
+                                  [0.0])
+
+    space, graph = walled()
+    assert graph.weights.priced == 0 and len(edge_keys(graph)) == 24
+    start = next(n.index for n in graph.nodes if n.plan == (0.0, 0.0))
+    side = {n.index for n in graph.nodes if n.x < 4.5}
+    assert reachable(graph, start) == side
+    whole = walled()[1]
+    assert len(whole.weights) == len(dict(whole.weights)) == 18  # 3 of 12 edges cross it
+    assert all(whole.terms[key]["travel_in"] == cost for key, cost in whole.weights.items())
 
 
 def test_a_recessed_can_housing_is_a_hard_prism_over_its_body(catlin_model_ro):

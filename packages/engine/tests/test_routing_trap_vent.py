@@ -143,3 +143,12 @@ def test_the_arm_holds_the_weir_grade_and_drops_at_the_take_off_not_at_the_trap(
     over = _fall(plan, (0.0, 0.0, 0.0), budget, 0.25, "T", [], start_m=-1 * inch,
                  takeoff_xy=(2 * FT, 0.0))
     assert [round(p[2] / inch, 4) for p in over[0]] == [0.0, -0.5, -1.5, -2.0, -6.0]
+
+
+def test_a_vent_leaves_from_the_top_of_a_drop() -> None:
+    """The arm drops plumb at its take-off: a vent off the foot of that drop is an S-trap."""
+    from typehaus.routing.drive.route_fixture_vent import _on_drain
+
+    drain = [(0.0, 0.0, 1.2), (0.0, 0.0, 1.0), (0.4, 0.0, 0.99), (0.4, 0.0, 0.5), (2.0, 0.0, 0.4)]
+    assert _on_drain(drain, (0.4, 0.0, 0.5), 1.0) == (0.4, 0.0, 0.99)
+    assert _on_drain(drain, (0.0, 0.0, 0.0), 1.0) == (0.0, 0.0, 1.0)  # not the flange above

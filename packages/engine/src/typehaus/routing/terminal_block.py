@@ -17,6 +17,7 @@ from typing import Any
 from shapely.geometry import Point
 
 from typehaus.quantities import M_PER_IN
+from typehaus.routing.grid import GRID_M
 
 #: A route end may not stand in an ``opening`` prism (a door buck OR its swing sector) or in a
 #: ``run`` prism whose tag is in ``space.blocking_runs`` (the caller's ducts: a cold stop beside
@@ -85,8 +86,18 @@ def _blocks(space: Any, prism: Any) -> bool:
 
 
 def strict_block(space: Any, x: float, y: float, z: float) -> bool:
-    """Whether a door swing/buck or a duct covers ``(x, y, z)``: not pardoned off its own level."""
-    return any(_blocks(space, p) for p in _covering(space, x, y, z))
+    """Whether a door swing/buck, a duct, a room's open air or (``space.runs_solid``) another
+    run's own body covers ``(x, y, z)``: not pardoned off its own level."""
+    return any(p.kind == "air" or _blocks(space, p) or (space.runs_solid and p.kind == "run"
+                                                        and _in_body(space, p, x, y, z))
+               for p in _covering(space, x, y, z))
+
+
+def _in_body(space: Any, prism: Any, x: float, y: float, z: float) -> bool:
+    """Inside ``prism`` less the clearance it was grown by: the two runs would touch."""
+    slack = space.clearance_m + GRID_M
+    return (prism.z0_m + slack < z < prism.z1_m - slack
+            and prism.footprint.buffer(-slack).covers(Point(x, y)))
 
 
 def _walls(space: Any, x: float, y: float) -> list[Any]:

@@ -278,37 +278,41 @@ def sleeve_hold(model: ResolvedModel, run: Any
     return best
 
 
-def _nearest_main(model: ResolvedModel, point: tuple[float, float], floor_m: float,
-                  problems: list[str], target: str, *, exclude: str | None = None
+def _nearest_main(model: ResolvedModel, point: tuple[float, float], station_m: float,
+                  problems: list[str], target: str, *, exclude: str | None = None,
+                  datum_m: float | None = None
                   ) -> tuple[tuple[float, float, float], str] | None:
     """The nearest drain run's vertex on this fixture's own floor.
 
-    The vertical gate is ``mep.fixture_drain_reach``'s: a run counts only where it passes
-    within two feet below and six inches above the fixture's storey datum. Without it the
-    nearest main is whatever happens to lie beneath, two storeys down.
+    The vertical gate is ``mep.fixture_drain_reach``'s, read at the drain port: two feet
+    below to six inches above ``station_m``. Without it the nearest main is whatever happens
+    to lie beneath, two storeys down. **A port up a wall reads past the floor**: a lavatory's
+    is 20" up, so its band stops short of a collector in the joists, which its arm drops to in
+    the wall. With nothing at the port, the same band is read at the floor (``datum_m``).
 
     **A run that already serves this fixture is excluded**, and that is not a nicety: asking
     for a branch to a fixture that has one means asking for a REPLACEMENT, and routing to
     the run being replaced finds its own start and reports a negative feasible slope — a
     true statement about a question nobody asked.
     """
-    best = None
-    for run in model.pipe_runs:
-        if run.system != "drain" or not run.z_m:
-            continue
-        if exclude is not None and exclude in run.serves:
-            continue
-        for (x, y), z in zip(run.path, run.z_m, strict=False):
-            if not (floor_m - 2.0 * 0.3048 <= z <= floor_m + 0.5 * 0.3048):
+    for level in dict.fromkeys((station_m, station_m if datum_m is None else datum_m)):
+        best = None
+        for run in model.pipe_runs:
+            if run.system != "drain" or not run.z_m:
                 continue
-            distance = ((x - point[0]) ** 2 + (y - point[1]) ** 2) ** 0.5
-            if best is None or distance < best[0]:
-                best = (distance, (x, y, z), run.tag)
-    if best is None:
-        miss(problems, target, "no drain run passes on this fixture's own floor, so "
-             "there is nothing to route it to")
-        return None
-    return (best[1], best[2])
+            if exclude is not None and exclude in run.serves:
+                continue
+            for (x, y), z in zip(run.path, run.z_m, strict=False):
+                if not (level - 2.0 * 0.3048 <= z <= level + 0.5 * 0.3048):
+                    continue
+                distance = ((x - point[0]) ** 2 + (y - point[1]) ** 2) ** 0.5
+                if best is None or distance < best[0]:
+                    best = (distance, (x, y, z), run.tag)
+        if best is not None:
+            return (best[1], best[2])
+    miss(problems, target, "no drain run passes on this fixture's own floor, so "
+         "there is nothing to route it to")
+    return None
 
 
 def hold_upstream(model: ResolvedModel, ends: Any, target: str, count: int,
@@ -344,6 +348,7 @@ def search_for(model: ResolvedModel, graph: Any, ends: Any, slope: float | None)
     Drains carry developed length and legal start-elevation bands in gravity_search's labels,
     so constraints steer the lane at their crossing station (drain oracle §8). Pressurised
     runs use plain A*; vent/radon searches use rising=True and may never lose elevation."""
+    from typehaus.routing.drive.drain_line import arrival_m
     from typehaus.routing.drive.route_fixture_vent import arm_problem
     from typehaus.routing.drive.route_ways import Progress, passing, sloped
     from typehaus.routing.fitting_room import fitting_terms
@@ -366,7 +371,7 @@ def search_for(model: ResolvedModel, graph: Any, ends: Any, slope: float | None)
     # The band this run can possibly occupy: its tie at the bottom, its start ceiling at the
     # top. Without it every floor in the model constrains every run — see
     # ``member_constraints`` — and a second-floor branch is refused against a basement joist.
-    band = (min(ends.weir, ends.root[2]), max(ends.origin[2], ends.root[2]))
+    band = (min(ends.weir, ends.lowest_tie), max(ends.origin[2], ends.root[2]))
     constraints = member_constraints(model, graph, band)
     grade = slope if slope is not None else minimum_slope(
         ends.diameter_m, sanitary=bool(ends.echo.get("sanitary", True)))
@@ -376,13 +381,14 @@ def search_for(model: ResolvedModel, graph: Any, ends: Any, slope: float | None)
     def search(a_graph, a_space, start, goals):
         tied = len(goals)
         goals = _spaced_goals(model, a_graph, goals, ends, report)
+        inverts = {g: arrival_m(ends, a_graph.nodes[g].plan, None, 0.0) for g in goals}
         nipple, heel = fitting_terms(a_space.cost, "drain", ends.diameter_m,
                                      ends.echo.get("material"), ends.radius_m)
         problem = GravityProblem(
             ceiling_m=ends.weir, grade_in_per_ft=grade,
             diameter_m=2.0 * ends.radius_m,
-            required_m=dict.fromkeys(goals, ends.root[2]), nipple_m=nipple, heel_m=heel)
-        heights = {**dict.fromkeys(goals, ends.root[2]), start: ends.weir}
+            required_m=inverts, nipple_m=nipple, heel_m=heel)
+        heights = {**inverts, start: ends.weir}
         obstacles = band_obstacles(a_space, a_graph,
                                    terminal_pardons(a_space, a_graph, heights, start),
                                    start)
@@ -399,6 +405,8 @@ def search_for(model: ResolvedModel, graph: Any, ends: Any, slope: float | None)
             return None
         if arm:
             problem = replace(problem, **arm)
+        if ends.max_labels:
+            problem = replace(problem, max_labels=ends.max_labels)
         found = graded_route(
             lambda p: sloped(a_graph, a_space, start, goals, p, ways=ends.via,
                              progress=progress, constraints=constraints, refusal=report,

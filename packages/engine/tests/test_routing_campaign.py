@@ -162,6 +162,50 @@ def test_nothing_the_campaign_did_not_lay_is_ever_lifted() -> None:
     assert result.termination == "0 of 1 targets laid; 1 refused"
 
 
+def _keeps(crossing: dict[str, str], targets, refused: set[str]):
+    """A campaign whose ``refused`` targets keep a run that ``crossing`` proposals are on
+    until that run is an obstacle again."""
+    kept: set[str] = set()
+    calls: list[str] = []
+
+    def propose(target, occupancy):
+        calls.append(target.tag)
+        if target.tag in refused:
+            return Outcome(reason="a beam is in the way", blockers=("BM-MAIN",))
+        clear = crossing.get(target.tag) in kept
+        return Outcome(proposal=_proposal(target.tag, x=5.0 if clear else 0.0))
+
+    result = run_campaign(targets, propose, inflate_m=0.0127, kept=kept, crosses=(
+        lambda tag, p: crossing.get(p.tag[:-9]) == tag and p.points[0][0] == 0.0))
+    return result, calls
+
+
+def test_a_refused_target_keeps_its_authored_run_and_what_crosses_it_is_laid_again() -> None:
+    result, calls = _keeps({"PR-A": "PR-B"}, [_target(f"PR-{n}", "drain") for n in "ABC"],
+                           {"PR-B"})
+    assert calls == ["PR-A", "PR-B", "PR-C", "PR-A"]
+    assert result.kept == ["PR-B"] and result.relaid == [("PR-A", "PR-B")]
+    assert {p.tag: p.points[0][0] for p in result.accepted} == {
+        "PR-C-PROPOSED": 0.0, "PR-A-PROPOSED": 5.0}
+
+
+def test_re_laying_for_kept_runs_stops_at_a_count_and_says_so() -> None:
+    """Four targets, four re-lays: the proposal still crossing a kept run then is refused."""
+    lays = {"PR-A": 2, "PR-B": 1, "PR-C": 9, "PR-D": 0}
+
+    def propose(target, occupancy):
+        lays[target.tag] -= 1
+        return (Outcome(proposal=_proposal(target.tag)) if lays[target.tag] >= 0
+                else Outcome(reason="a beam is in the way"))
+
+    result = run_campaign([_target(f"PR-{n}", "drain") for n in "ABCD"], propose,
+                          inflate_m=0.0127, crosses=lambda tag, p: True)
+    assert len(result.relaid) == 4 and result.accepted == []
+    assert result.kept == ["PR-D", "PR-B", "PR-A", "PR-C"]
+    assert "crosses PR-A" in dict(result.refused)["PR-C"]
+    assert "already laid 4 run(s) again" in dict(result.refused)["PR-C"]
+
+
 def test_the_same_run_is_never_lifted_twice_in_one_campaign() -> None:
     """Two runs that each want the other's lane: lifting swaps them, forever.
 

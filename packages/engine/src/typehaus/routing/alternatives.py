@@ -30,8 +30,9 @@ from __future__ import annotations
 
 from collections.abc import Callable
 from dataclasses import replace
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Any
 
+from typehaus.routing.edge_prices import edge_keys
 from typehaus.routing.graph import Graph
 from typehaus.routing.search import _axis_of
 from typehaus.routing.space import RoutingSpace
@@ -85,13 +86,13 @@ def alternative_routes(search: Search, graph: Graph, space: RoutingSpace, start:
         return [] if first is None else [first]
 
     accepted = [first]
-    penalties: dict[tuple[int, int], float] = {}
+    taken: dict[tuple[int, int], int] = {}  # how many times each edge has been penalised
     tolerance = corridor_tolerance_m(space)
     rounds = 0
     while len(accepted) < k and rounds < 3 * k:
         rounds += 1
-        _penalise(graph, penalties, accepted[-1], tolerance, factor)
-        weighted = replace(graph, weights={**graph.weights, **penalties})
+        _penalise(graph, taken, accepted[-1], tolerance)
+        weighted = replace(graph, weights=_Penalised(graph.weights, taken, factor))
         found = search(weighted, space, start, goals)
         if found is None:
             break
@@ -120,9 +121,28 @@ def _repriced(found: Route, priced: Route) -> Route:
 _PREMIUMS = ("fabricated_elbow_in", "duct_bore_in")
 
 
-def _penalise(graph: Graph, penalties: dict[tuple[int, int], float], route: Route,
-              tolerance: float, factor: float) -> None:
-    """Multiply every edge parallel to and beside one of this route's legs.
+class _Penalised:
+    """The graph's prices, each multiplied by ``factor`` once per time its lane was taken.
+    Read through, so only the edges a search reads are ever priced."""
+
+    def __init__(self, prices: Any, taken: dict[tuple[int, int], int], factor: float) -> None:
+        self.prices, self.taken, self.factor = prices, taken, factor
+
+    def get(self, key: tuple[int, int], default: float | None = None) -> float | None:
+        price = self.prices.get(key)
+        if price is None:
+            return default
+        for _ in range(self.taken.get(key, 0)):
+            price *= self.factor
+        return price
+
+    def __contains__(self, key: tuple[int, int]) -> bool:
+        return key in self.prices
+
+
+def _penalise(graph: Graph, taken: dict[tuple[int, int], int], route: Route,
+              tolerance: float) -> None:
+    """Count every edge parallel to and beside one of this route's legs.
 
     A *leg*, not an edge: the point is to price the whole lane the route rode, including
     the parallel candidate lines a hair away from it that carry a run the trade would call
@@ -131,7 +151,7 @@ def _penalise(graph: Graph, penalties: dict[tuple[int, int], float], route: Rout
     """
     points = [(graph.nodes[i].x, graph.nodes[i].y, graph.nodes[i].z) for i in route.nodes]
     legs = [(a, b) for a, b in zip(points, points[1:], strict=False)]
-    for (a, b) in graph.weights:
+    for (a, b) in edge_keys(graph):
         if a > b:
             continue  # each undirected edge once; both directions are written below
         na, nb = graph.nodes[a], graph.nodes[b]
@@ -139,9 +159,7 @@ def _penalise(graph: Graph, penalties: dict[tuple[int, int], float], route: Rout
         axis = _axis_of((na.x, na.y, na.z), (nb.x, nb.y, nb.z))
         if not any(_beside(mid, axis, leg, tolerance) for leg in legs):
             continue
-        base = penalties.get((a, b), graph.weights[(a, b)])
-        penalties[(a, b)] = base * factor
-        penalties[(b, a)] = base * factor
+        taken[(a, b)] = taken[(b, a)] = taken.get((a, b), 0) + 1
 
 
 def _beside(mid: tuple[float, float, float], axis: str,

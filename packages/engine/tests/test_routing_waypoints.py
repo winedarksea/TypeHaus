@@ -92,7 +92,7 @@ def _one(result):
 #: Each kind's run: two points off its line, its bends by way of them, and a point on it.
 #: Origin end first: a supply is searched from its fixture end (y 80) to its trunk (y 60).
 KINDS = {
-    "PR-DRAIN": (("5,3", "15,3"), 2, "0,5"),
+    "PR-DRAIN": (("5,3", "15,3"), 2, "10,0"),
     "PR-VENT": (("5,33", "15,33"), 1, "10,30"),
     "PR-CW": (("23,75", "23,65,-1"), 1, "20,70"),
     "DU-R": (("6,104", "14,104,-1"), 2, "10,100"),
@@ -160,8 +160,8 @@ def test_a_point_down_a_dead_end_is_refused_not_doubled_back_from(house) -> None
 
 
 def test_a_drain_s_head_is_spent_across_its_points(house) -> None:
-    """18" of head is 72 ft at 1/4"/ft: 30 ft of route and a point 25 ft the other way."""
-    assert _one(_go(house, "PR-DRAIN", "-10,0"))
+    """18" of head is 72 ft at 1/4"/ft: 26 ft of detour is within it, 50 ft is not."""
+    assert _one(_go(house, "PR-DRAIN", "-10,3", "15,3"))
     made, _problems, _notices, (refused,) = _go(house, "PR-DRAIN", "-25,0")
     assert not made and "short" in refused.render() and "(-25,0)" in refused.render()
 

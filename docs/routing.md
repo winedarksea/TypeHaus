@@ -6,12 +6,10 @@ artifacts outside `plan/`; it never applies a route.
 
 ## While editing a run by hand
 
-`haus check HOUSE --about TAG` (repeatable) runs only the checks that read pipes, ducts, raceways or
-fixtures and prints what concerns those tags, their cleanouts, sleeves and registers, and what is wrong
-with the walls and floors they cross. `--about changed` takes whatever differs from git HEAD. `--watch`
-keeps the process and, on each save, prints what is new, cleared and still there. It is a subset: finish
-with a full `haus check`. Which checks run is read from their source (`checks/reads.py`); one that sees
-a run only through framing goes in `reads.INDIRECT`.
+`haus check HOUSE --about TAG` (repeatable) runs the whole check and prints what concerns those tags,
+their cleanouts, sleeves and registers, what is wrong with the walls and floors they cross, then every
+failure elsewhere. `--about changed` takes whatever differs from git HEAD. `--watch` keeps the process
+and, on each save, prints what is new, cleared and still there, anywhere in the house.
 
 ## Start with a decision report
 
@@ -68,11 +66,12 @@ routing exit codes.
 | Selector / option | Question |
 | --- | --- |
 | `--run TAG` | Same authored terminals, a better route; a duct uses the fitted search (take-off C2F·tan(θ/2), a 12" flex `PortKit` lead). Repeatable: one load of the house, each run searched on its own |
-| `--fixture TAG` | A drain branch from the fixture to its nearest main |
+| `--fixture TAG` | A drain branch, with its vent, from the fixture to its nearest main: at a vertex, or part way along where that is cheaper |
 | `--tree MAIN` | All fixtures served by this drain main, coordinated together |
 | `--tree MAIN --lift TAG...` | Tree rip-up: the named authored runs are lifted and re-laid after the tree, each laid or refused with a reason |
 | `--group ROOM` | A bathroom group in UPC 908.2 order: dry arm and its vent, 3" wet vent, water closet last |
 | `--tree COLD-MAIN [--topology trunk\|tree]` | A cold supply main as a z-gated trunk plus farthest-first branches; `trunk` tees only onto the trunk or the branch's own group, `tree` (default) onto any branch laid before it. Cold only; hot is refused |
+| `--grow TAG` / `--grow all` | From the few runs you drew, a branch to every fixture, register and water point nothing reaches ([below](#start-a-new-house)) |
 | `--unconnected` | Branches for fixtures reported by `mep.fixture_drain_reach` |
 | `--house --trades drain --storey basement` | Coordinate a scoped campaign with shared occupancy |
 | `--manifold EQ-TAG` | Every supply branch leaving that manifold's outlet ports, as one campaign |
@@ -95,6 +94,53 @@ and fixture sweeps. Space views and sweeps keep their separate diagnostic output
 An option the chosen mode would not read is refused with the modes that do (exit 2, before the
 house loads): `cli/route_options.READ_BY`. A new option needs its row there.
 
+## Start a new house
+
+Every other mode re-lays or joins runs that exist. A house with none starts from a sketch: you draw
+the few lines that decide the layout, `--grow` proposes a branch from everything they feed.
+
+Draw these as ordinary runs, two or three points each, with a height at each point. They can be crude;
+`--run` improves one later.
+
+| Draw | How |
+| --- | --- |
+| Building drain | `PipeRun`, `DRAIN`: from under the stack to where it leaves the house. A site fact |
+| Soil stack | `PipeRun`, `DRAIN`: one plan point, two heights |
+| One collector per wet wall or bath | `PipeRun`, `DRAIN`: two points in the floor below the fixtures, falling to the stack |
+| Vent stack | `VentRun` in the same wall |
+| Supply and return trunks | `DuctRun` from the machine's collar to the far end |
+| Cold and hot trunks and risers | `PipeRun`, `WATER_COLD` / `WATER_HOT`, and the water service |
+
+Collector placement decides more than anything else: a floor whose fixtures have no drain within 2 ft
+below to 6 in above it lays none of them. Any mode that finds nothing to route says what to draw.
+
+```sh
+.venv/bin/haus route houses/<name> --grow all --evaluate --out out/route/grow
+.venv/bin/haus route houses/<name> --grow PR-U-COLLECTOR --storey upper
+```
+
+What comes back, for you to paste, move or leave:
+
+- One branch per fixture drain with its vent, per register, and per cold and hot point, laid drains
+  first and each clear of the ones before it. `--rip-up` bounds how many may be lifted and re-laid.
+- Branches end on the runs you drew and never on each other (a vent may join a vent). What you drew is
+  never moved, however rough, and what is served is read off where pipe stands, not off `serves`.
+- The edits your own elements need: each register's `duct_ref`, and `serves` on each water trunk (a
+  drain's load is read from where its branches tie in, so a drain needs none).
+- By name, everything not laid: refused with the reason, or what is missing. A water point needs a
+  `ServicePort` on the fixture's type; a register needs `design_cfm`; a washer's standpipe and a
+  dishwasher's hose have no drain point; two separate supply ducts need `duct_ref` to choose between.
+- `--evaluate` grades the whole grown network with your runs as they stand. Stops, wrap, cleanouts on
+  your own lines and the machines' connections stay yours, and show as findings.
+
+A grown duct never crosses the open air of a finished room. So for a register in an upper wall, draw
+its stack too: a `DuctRun` at one plan point in the cavity, two heights, the lower one level with the
+trunk, named in the register's `duct_ref`. `--grow` then joins the stack to the trunk. A register in a
+wall takes a duct the size of its own neck, whose air nothing has checked; elsewhere the duct is
+sized from its `design_cfm`.
+
+A drain arm that lays without a vent is still offered, and says so: draw that vent.
+
 ## Steering a route by hand
 
 `--via` is the hand-routing tool. Points go **from the end the search starts at**: a pipe's fixture
@@ -114,6 +160,25 @@ and one head budget is spent across every point.
 - A `--fixture`'s points steer its drain, not the vent found with it. With `--hold-upstream` the
   points apply to the part that is searched.
 
+## What a `--run` holds to
+
+One run re-routed alone is compared with the line it has. A campaign's runs are not.
+
+- Its drawn vertices are lattice lines, so the drawn lane is always among the answers; the same
+  search prices it, and a note says it is the best found, what it costs beside a better one, or
+  which rule keeps the search off it (`routing/drive/route_drawn.py`). A drawn line with a slanted leg
+  is seeded but not priced. Seeds that would pass the lattice cap are dropped, and the notice says so.
+- An end that stands on a run it truly joins (an end on the other, systems that meet) may leave
+  it: the joint alone is cut out of that run's solid (`route_joined.py`). A run merely touched stays shut.
+- A duct keeps the way it meets each register and passes where branches and side grilles join it
+  (`route_duct_ties.py`); `--via` steers it instead, and the notice names what no longer meets.
+- A duct stays out of a finished room's open air, as `mep.run_in_finished_volume` reads it: walls,
+  floors, soffits, mechanical and `exposed_services` rooms are open (`route_open_air.py`). With no lane in
+  cover it is refused for that. A sloped-ceiling room is not judged.
+- A 3 1/4 x 10 duct authored narrow side first is a stack laid flat in its stud bay, and a riser's
+  hub must fit the stud plane but may stand off centre, which a note says (`routing/risers.py`).
+  A floor hole framed for the run is open to it, and an end's pardon is one step, not its column.
+
 ## Plumber's rules
 
 Weights are inches of equivalent travel in `[mep.routing]`; cheapest first: ride a corridor,
@@ -126,6 +191,7 @@ exterior wall. Every rule has a hand-worked note (`routing/oracle.py`).
 | Members: a bore, plate cut or joist hole priced per cut; an illegal cut is no edge; a riser through a joist or proud of the stud plane is refused | `routing/members.py` | `framing_bore_limits.md` §10 |
 | A fitting's room: nipple at least a hub OD, heel clear for the joining tool | `routing/fitting_room.py` | drain basis §10 |
 | Short level jogs as a pair of 1/8 bends, re-checked against obstacles | `routing/compaction.py` | drain basis §10 |
+| A run that does not fall is straightened after its search: up to five legs become the straight way between their ends where that has fewer bends, is clear, cuts nothing illegal and costs no more. Ends, `--via` points and a duct's take-offs stay; a route with a slanted offset is left alone | `routing/tidy` | — |
 | Trap arm within Table 1002.2, no S-trap, vent taken off inside the arm and plumb to 6" over the rim | `routing/trap_vent.py`, `routing/drive/route_fixture_vent.py` | drain basis §9 |
 | Branch ties on a level main keep the catalogued inlet pitch | `routing/drive/route_roots._spaced_goals`, `resolve/mep_inlet_spacing` | drain basis §10 |
 | Cleanouts (UPC 707.4) placed with 707.9 clearance on the plug axis; priced `cleanout_in` each, + `cleanout_concealed_in` behind a panel, + `cleanout_floor_finished_in` for a floor cap in a priced room; a buried station may rise in a partition cavity instead; cheapest station wins. `--tree`/`--lift` place them once the whole tree is laid (`place_tree_cleanouts`): requirements read off the network as the check reads it, one on an authored run only noted; a floor cap hidden only by the served fixture's own cabinet is a `cabinet` cleanout (cap 12" up, priced concealed) | `routing/drive/route_cleanouts.py`, `resolve/cleanout_rules.py` | `mep.drain_cleanouts` |
@@ -136,6 +202,8 @@ exterior wall. Every rule has a hand-worked note (`routing/oracle.py`).
 | A campaign's laid level legs offer rack lanes to the same trade | `routing/rack.py` | drain basis §12 |
 | A 3-D lattice adds a corridor's plane only where no kept plane lies inside its window | `graph._merged_levels` | duct basis §5 |
 | A falling run's start with no height that falls to any tie is refused before a label, naming what stops it where the two come closest; past 3,000 labels a second read adds each corner's nipple and heel room, and a start with none is refused the same way. Both say "Every lane and height in this space was tried"; a label budget still says it is a budget | `routing/gravity_heights`, `gravity_corners` | drain basis §13, §8 |
+| A riser joins a plan point to the next plane up that has it, past planes that do not | `graph.build_graph` | duct basis §5 |
+| An obstacle's lattice lines run 0.1 mm outside its inflated edge, which itself is blocked | `obstacles.HardPrism.lane_m` | drain basis §4 |
 | Couplings per stock length are disclosed, not counted (no stock length on record) | `trades/pipe.coupling_disclosure` | — |
 | A falling run's arrival holds the 1/16" snap's head; a band that cannot reach any tie by plan distance is dropped | `gravity.grid_allowance`, `gravity_heights` | drain basis §13 |
 | A falling run over a bearing wall's top plate is clear of its studs: the wall's skin goes on to the deck, its framing does not | `members.wall_prisms` | `framing_bore_limits.md` §10 |
@@ -263,8 +331,11 @@ outranks a refusal. `orders_tried` rows carry `grade` (`class`, `refused`, `fail
 use the same selection.
 
 Campaigns normally lay drains deepest first, then vents, ducts largest first, supply, and
-conduit. Accepted proposals occupy space for later searches. Rip-up only lifts proposals
-accepted by that campaign; authored geometry remains an obstacle.
+conduit. Accepted proposals occupy space for later searches. The runs a campaign replaces are out
+of the way while it works; every other authored run is an obstacle, and rip-up lifts only what the
+campaign laid. A target with no route keeps its authored run, and what was laid across that run is
+laid again clear of it, at most once per target in the campaign; past that it is refused and says
+so. The report lists both (`kept`, `relaid`).
 
 A conduit proposal keeps its raceway's pull boxes (`ConduitRun.pull_points`). Authored boxes
 the new path still passes within 6" are kept (a vertex is inserted beside a straight stretch);
@@ -420,7 +491,8 @@ and a supply end on a shower-assembly inlet leaves on a straight stub along the 
 `[mep.routing] max_candidate_lines` (450) bounds the lines on a plan axis and `max_lattice_nodes`
 (650,000) the whole lattice, which is the guard that holds: 400 x 400 x 60 passes the line cap and
 is nine million nodes. Past either the search refuses rather than coarsening the world. Raise a key
-having measured why (`--timing`). The defaults were raised for catlin:
+having measured why (`--timing`: `edges` are the steps clear of every obstacle, `priced` those the
+search read). The defaults were raised for catlin:
 
 | Date | Cap | Why (measured) |
 |---|---|---|
@@ -447,10 +519,12 @@ grading and the modes that still read a house's preferences for their ends.
 | Bathroom group (908.2) | `cli/cmd_route_group`, `routing/drive/group_ties`, `routing/group_order` | `test_routing_group` |
 | Supply trunk and tree | `cli/cmd_route_supply_tree`, `cli/route_supply_group`, `routing/supply_tree`, `resolve/riser_cover`, `routing/terminal_block` | `test_routing_supply_tree`, `test_routing_riser_terminal` |
 | Fitted duct search | `routing/drive/route_duct_search` (the one entry), `routing/duct_search`, `routing/duct_fittings`, `routing/drive/route_ports` | `test_routing_duct_fittings` |
-| Space and graph | `routing/space`, `routing/obstacles`, `routing/graph` | `test_routing_graph`, `test_routing_perf_guard` |
+| Space and graph | `routing/space`, `routing/obstacles`, `routing/graph`, `routing/edge_prices` (an edge is priced, and its member cuts judged, when it is first read) | `test_routing_graph`, `test_routing_perf_guard` |
 | Search and gravity | `routing/search`, `routing/gravity*` (incl. `gravity_grid`), `routing/tree` | `test_routing_oracle`, `test_gravity_search`, `test_routing_vent`, `test_routing_hole_spacing` |
 | Minor systems | `routing/drive/route_roots` (sump and condensate ends), `routing/campaign` (trades) | `test_routing_minor_systems` |
-| Plumber's rules | `routing/members`, `holes`, `bearing_bays`, `rails`, `fitting_room`, `compaction`, `trap_vent`, `rack` | `test_routing_members`, `test_routing_hole_spacing`, `test_routing_compaction`, `test_routing_trap_vent`, `test_routing_supply` |
+| Plumber's rules | `routing/members`, `member_lines`, `holes`, `bearing_bays`, `rails`, `fitting_room`, `compaction`, `tidy`, `trap_vent`, `rack` | `test_routing_members`, `test_routing_hole_spacing`, `test_routing_compaction`, `test_routing_tidy`, `test_routing_trap_vent`, `test_routing_supply` |
+| A new house | `cli/cmd_route_grow`, `cli/route_grow_lay` (the searches), `routing/grow` (what is not reached, and from which runs), `cli/route_start` (what to draw first) | `test_routing_grow`, `test_route_start` |
+| Tie along a drain | `routing/drive/drain_line`, `cli/route_tie_choice` | `test_routing_tie_along` |
 | Fixture vent, cleanouts | `routing/drive/route_fixture_vent`, `routing/drive/route_cleanouts`, `resolve/cleanout_rules` | `test_drain_cleanouts` |
 | Scorecard | `cli/route_scorecard`, `route_scorecard_targets` (reads the house's `route_scorecard.toml`), `route_scorecard_modes` (how each mode is proposed) | `test_route_scorecard` (`-m autorouter`) |
 | Campaign policy | `routing/campaign` | `test_routing_campaign`, `test_routing_campaign_cli` |

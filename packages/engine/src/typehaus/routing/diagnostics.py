@@ -9,6 +9,7 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 from enum import Enum
 
+from typehaus.routing.edge_prices import is_refused
 from typehaus.routing.graph import Graph
 from typehaus.routing.space import RoutingSpace
 
@@ -64,6 +65,7 @@ _KIND_MOBILITY = {
     "beam": Mobility.FIXED,
     "can": Mobility.FIXED,  # a recessed light's housing: the layout does not move for a run
     "gate": Mobility.FIXED,  # a supply tree's own floor bands (``supply_tree.gate_prisms``)
+    "air": Mobility.FIXED,  # a finished room's open air, for a duct (``route_open_air``)
     "run": Mobility.MOVABLE,
     "avoid": Mobility.UNKNOWN,
 }
@@ -160,8 +162,9 @@ def reachable(graph: Graph, start: int) -> set[int]:
     seen = {start}
     stack = [start]
     while stack:
-        for other, _axis in graph.neighbours(stack.pop()):
-            if other not in seen:
+        here = stack.pop()
+        for other, _axis in graph.neighbours(here):
+            if other not in seen and not is_refused(graph, here, other):
                 seen.add(other)
                 stack.append(other)
     return seen

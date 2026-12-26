@@ -87,6 +87,25 @@ def test_a_riser_in_a_wall_sits_wholly_in_its_cavity_or_clear_of_it(y_in, legal)
     assert (cuts is not None) is legal
 
 
+@pytest.mark.parametrize(("hub_in", "legal"), [(1.5, True), (1.9, False)])
+def test_a_hub_has_to_fit_the_cavity_but_not_on_its_centre(hub_in, legal) -> None:
+    """A 2" pipe 0.4" off centre in 3 1/2": a 3" hub fits the wall, a 3.8" one does not."""
+    cuts = _cuts(1.1875, walls=[_partition()])
+    cuts.cavity_radius_m = hub_in * M_PER_IN
+    assert (cuts.cuts(_p(8, 2.15, 24), _p(8, 2.15, 72), "z") is not None) is legal
+
+
+@pytest.mark.parametrize(("x_in", "legal"), [(8.0, True), (4.0, False)])
+def test_a_flat_stack_lies_along_its_wall_between_studs(x_in, legal) -> None:
+    """3 1/4 x 10 in a 14 1/2" bay: 5" either side of 8" clears the studs, of 4" does not.
+    Read as a 10" round it had no place in any wall."""
+    cuts = _cuts(5.0, walls=[_partition()])
+    ends = _p(x_in, 1.75, 24), _p(x_in, 1.75, 72), "z"
+    assert cuts.cuts(*ends) is None
+    cuts.stack_m = 1.625 * M_PER_IN
+    assert (cuts.cuts(*ends) is not None) is legal
+
+
 @pytest.mark.parametrize(("y_in", "legal"), [(16.0, False), (17.5, False), (24.0, True)])
 def test_a_riser_through_a_floor_misses_every_member_line(y_in, legal) -> None:
     """A 2x10 joist (3/4" half-width) at y=16": 1 1/4" vent centred on it or 1 1/2" off

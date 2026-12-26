@@ -14,12 +14,8 @@ from dataclasses import dataclass, field
 
 import numpy as np
 
-from typehaus.routing.graph_batch import (
-    edges_state,
-    points_blocked,
-    room_lengths,
-    soft_along,
-)
+from typehaus.routing.edge_prices import EdgePrices
+from typehaus.routing.graph_batch import SoftRows, edges_state, points_blocked
 from typehaus.routing.grid import GRID_M
 from typehaus.routing.space import (
     RoutingSpace,
@@ -30,7 +26,7 @@ from typehaus.routing.waypoints import WayPoint
 #: Two coordinates closer than this are one line. A sixteenth of an inch: finer than any
 #: dimension this engine authors and coarser than any float noise it produces.
 _LINE_TOL_M = GRID_M
-_NO_TURN = ("flange", "outside", "exterior", "can")  # nominate no lines; a can is tested exactly
+_NO_TURN = ("flange", "outside", "exterior", "can", "air")  # nominate no lines; a can is exact
 
 
 @dataclass(frozen=True)
@@ -64,9 +60,10 @@ class Graph:
 
     nodes: list[Node]
     edges: dict[int, dict[str, list[int]]] = field(default_factory=dict)
-    #: Per-edge pre-computed cost, keyed ``(from, to)``. Built once because the same edge is
-    #: relaxed from two states (arriving along x and arriving along y) and the geometry it
-    #: is priced from does not change between them.
+    #: Per-edge cost, keyed ``(from, to)``: worked out once, because the same edge is relaxed
+    #: from two states (arriving along x and arriving along y) and the geometry it is priced
+    #: from does not change between them. ``build_graph`` fills it on first read, ``terms``
+    #: and ``corridors`` with it, so read the weight first.
     weights: dict[tuple[int, int], float] = field(default_factory=dict)
     #: Per-edge term breakdown, keyed the same way: the whole content of ``--explain``.
     terms: dict[tuple[int, int], dict[str, float]] = field(default_factory=dict)
@@ -80,6 +77,14 @@ class Graph:
     #: Typed record of each ``ends`` terminal inside a door or an unrelated run
     #: (``routing/terminal_block``): moved along its wall, or with no legal point.
     terminal_blocks: list = field(default_factory=list)
+    _xyz: np.ndarray | None = field(default=None, repr=False, compare=False)
+
+    @property
+    def xyz(self) -> np.ndarray:
+        """Every node's x, y, z as an (N, 3) array, in id order."""
+        if self._xyz is None or len(self._xyz) != len(self.nodes):
+            self._xyz = np.array([(n.x, n.y, n.z) for n in self.nodes]).reshape(-1, 3)
+        return self._xyz
 
     def neighbours(self, index: int) -> list[tuple[int, str]]:
         return [(other, axis)
@@ -280,11 +285,12 @@ def build_graph(space: RoutingSpace,
                 levels: list[float] | None = None, *,
                 ends: tuple[tuple[float, float, float], ...] = (),
                 via: Iterable[WayPoint] = ()) -> Graph:
-    """The lattice, with every node priced against the world once.
+    """The lattice, with every node and edge tested against the world once.
 
     A node is dropped when it stands inside a hard prism; an edge is dropped when either
-    end is gone or when the segment between them crosses one. Everything surviving carries
-    a cost and a term breakdown.
+    end is gone or when the segment between them crosses one. A surviving edge's cost, its
+    term breakdown and whether its cuts are legal are worked out when a search first reads
+    it (``edge_prices.EdgePrices``).
 
     **Node ids are assigned in ``(z, y, x)`` order** and the search breaks ties on them, so
     two runs of the same problem return the same route (oracle note §4).
@@ -358,127 +364,56 @@ def build_graph(space: RoutingSpace,
     graph = Graph(nodes=nodes, blocked_terminals=sorted(set(blocked_terminals)),
                   terminal_blocks=blocks)
 
-    def connect(index: int, other: int, axis: str, state: tuple | None = None) -> None:
-        # **One lattice step of leniency at a blocked terminal, and exactly one**, for what it
-        # stands IN and nothing else (the step off catlin's chase point once passed through
-        # the radon riser). The blockage is in `blocked_terminals`; the caller prints it.
-        ignore = lenient.get(index, frozenset()) | lenient.get(other, frozenset())
-        if state is not None and not ignore:
-            priced = (None if state[0] else
-                      _finish(space, nodes[index], nodes[other], axis, state[1]))
-        else:
-            priced = _price(space, nodes[index], nodes[other], axis, ignore=ignore)
-        if priced is None:
-            return
-        weight, terms, corridor = priced
-        if corridor is not None:
-            graph.corridors[(index, other)] = corridor
-            graph.corridors[(other, index)] = corridor
-        graph.edges.setdefault(index, {}).setdefault(axis, []).append(other)
-        graph.edges.setdefault(other, {}).setdefault(axis, []).append(index)
-        graph.weights[(index, other)] = weight
-        graph.weights[(other, index)] = weight
-        graph.terms[(index, other)] = terms
-        graph.terms[(other, index)] = terms
-
     steps: list[tuple[int, int, str]] = []
     for (kx, ky, kz), index in lookup.items():
         for axis, key in (("x", (kx + 1, ky, kz)), ("y", (kx, ky + 1, kz))):
             other = lookup.get(key)
             if other is not None:
                 steps.append((index, other, axis))
-    # Blocking and soft lookups for every level step in one pass; connect order unchanged.
-    ends_a = np.array([(nodes[i].x, nodes[i].y, nodes[i].z) for i, _, _ in steps]
-                      ).reshape(-1, 3)
-    ends_b = np.array([(nodes[j].x, nodes[j].y, nodes[j].z) for _, j, _ in steps]
-                      ).reshape(-1, 3)
-    axes = np.array([0 if ax == "x" else 1 for _, _, ax in steps], dtype=int)
-    step_blocked, step_soft = edges_state(space, ends_a, ends_b, axes)
-    for n, (index, other, axis) in enumerate(steps):
-        connect(index, other, axis, (bool(step_blocked[n]), step_soft[n]))
-
-    # Vertical edges between consecutive levels, at every plan point BOTH levels hold. The
-    # two levels no longer nominate the same lines, so a riser lands where the work actually
-    # puts one: a terminal's own station, or a corridor both levels reach.
-    for kz in range(len(zs) - 1):
-        upper = by_plan[kz + 1]
-        for plan, index in by_plan[kz].items():
-            other = upper.get(plan)
-            if other is not None:
-                connect(index, other, "z")
+    # A riser joins each plan point to the next level up that HOLDS it. Levels do not share
+    # lines, so one a level between never nominated is passed, not a missing riser. A blocked
+    # terminal's pardon reaches one level only.
+    below: dict[tuple[float, float], tuple[int, int]] = {}
+    for kz, plan_index in enumerate(by_plan):
+        for plan, index in plan_index.items():
+            under = below.get(plan)
+            if under is not None and (under[1] == kz - 1 or not (
+                    under[0] in lenient or index in lenient)):
+                steps.append((under[0], index, "z"))
+            below[plan] = (index, kz)
+    _connect(space, graph, steps, lenient)
     return graph
 
 
-def _price(space: RoutingSpace, a: Node, b: Node, axis: str, *,
-           ignore: frozenset[str] = frozenset()
-           ) -> tuple[float, dict[str, float], str | None] | None:
-    """``(cost, terms, corridor tag)`` for one edge, or None when a hard prism is between.
+def _connect(space: RoutingSpace, graph: Graph, steps: list[tuple[int, int, str]],
+             lenient: dict[int, frozenset[str]]) -> None:
+    """Every step no hard prism stands on, as an edge whose price is worked out when read.
 
-    Blocking is :meth:`RoutingSpace.edge_blocked`: the midpoint for a boxy prism on a level
-    step, where the lattice's own lines make it exact, and the segment itself for a riser
-    and for an oblique or round prism, where the midpoint can miss.
-
-    ``ignore`` is set for the one step off a terminal that stands inside something: the
-    prisms it stands in. See :func:`build_graph`; it buys one lattice step and never a lane.
-    """
-    if space.edge_blocked(a.plan, b.plan, a.z, b.z, ignore=ignore) is not None:
-        return None
-    return _finish(space, a, b, axis,
-                   soft_along(space, (a.x, a.y, a.z), (b.x, b.y, b.z)))
-
-
-def _finish(space: RoutingSpace, a: Node, b: Node, axis: str, soft: list
-            ) -> tuple[float, dict[str, float], str | None] | None:
-    """The pricing half of :func:`_price`, given the soft prisms the edge meets."""
-    midz = (a.z + b.z) / 2.0
-    length_m = abs(b.x - a.x) + abs(b.y - a.y) + abs(b.z - a.z)
-    if length_m <= 0:
-        return None
-    length_ft = length_m / 0.3048
-    vertical = axis == "z"
-
-    lo, hi = ((min(a.x, b.x), max(a.x, b.x)) if axis == "x"
-              else (min(a.y, b.y), max(a.y, b.y)) if axis == "y"
-              else (a.x, a.x))
-    station = a.y if axis == "x" else a.x
-    corridor = (None if vertical
-                else space.corridor_at(axis, station, lo, hi, midz))
-
-    cuts: dict[str, int] = {}
-    if space.members is not None:
-        found = space.members.cuts((a.x, a.y, a.z), (b.x, b.y, b.z), axis,
-                                   band=space.plan_band)
-        if found is None:
-            return None  # an illegal bore, notch or plate cut: not a lane
-        cuts = found
-
-    rooms, bay = room_lengths(soft, a, b, space.radius_m)
-
-    rack = corridor is not None and corridor.kind == "rack"
-    cost = space.cost.segment_cost(
-        length_ft, vertical=vertical, corridor=corridor is not None and not rack,
-        rack=rack, rooms=rooms)
-    terms = {"travel_in": space.cost.travel(length_ft, vertical=vertical)}
-    if corridor is not None:
-        terms["rack_in" if rack else "corridor_in"] = -space.cost.discount(
-            length_ft, terms["travel_in"], corridor=not rack, rack=rack)
-    if rooms:
-        terms["room_in"] = sum(ft * space.cost.room_penalty(occ) for ft, occ in rooms)
-    if bay is not None and space.cost.exterior_bay_in(bay, length_ft):
-        terms[f"exterior_{bay}_in"] = space.cost.exterior_bay_in(bay, length_ft)
-        cost += terms[f"exterior_{bay}_in"]
-    for kind, count in cuts.items():
-        price = count * space.cost.cut_cost(kind)
-        name = _CUT_TERMS[kind]
-        terms[name] = terms.get(name, 0.0) + price
-        cost += price
-    return cost, terms, (corridor.tag if corridor is not None else None)
+    **One lattice step of leniency at a blocked terminal, and exactly one**, for what it
+    stands IN and nothing else (the step off catlin's chase point once passed through the
+    radon riser). The blockage is in ``blocked_terminals``; the caller prints it."""
+    nodes = graph.nodes
+    a = graph.xyz[np.array([i for i, _, _ in steps], dtype=int)]
+    b = graph.xyz[np.array([j for _, j, _ in steps], dtype=int)]
+    axes = np.array(["xyz".index(axis) for _, _, axis in steps], dtype=int)
+    blocked = edges_state(space, a, b, axes).tolist()
+    prices = EdgePrices(space, graph)
+    prices.soft = SoftRows(space, a, b, axes)
+    for row, (index, other, axis) in enumerate(steps):
+        ignore = lenient.get(index, _NOTHING) | lenient.get(other, _NOTHING) if lenient else None
+        if ignore:
+            p, q = nodes[index], nodes[other]
+            if space.edge_blocked(p.plan, q.plan, p.z, q.z, ignore=ignore) is not None:
+                continue
+        elif blocked[row]:
+            continue
+        graph.edges.setdefault(index, {}).setdefault(axis, []).append(other)
+        graph.edges.setdefault(other, {}).setdefault(axis, []).append(index)
+        prices.pending[(index, other)] = (axis, row)
+    graph.weights = prices
 
 
-#: ``--explain`` term per member-cut kind.
-_CUT_TERMS = {"stud": "bore_stud_in", "plate": "plate_cut_in", "plate_tie": "plate_cut_in",
-              "joist": "bore_joist_in", "engineered": "bore_engineered_in",
-              "unpublished": "bore_unpublished_in"}
+_NOTHING: frozenset[str] = frozenset()
 
 
 def _unique(values: Iterable[float]) -> list[float]:

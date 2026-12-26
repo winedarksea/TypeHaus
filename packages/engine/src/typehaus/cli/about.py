@@ -1,4 +1,7 @@
-"""``haus check --about``: the checks that can speak about named runs, and their findings."""
+"""``haus check --about``: the whole check, with what concerns the named runs picked out.
+
+Every check runs. An edit breaks things on runs it never named (a branch left on nothing, a
+cleanout whose pipe is gone), so nothing that fails is ever left out of what is said."""
 
 from __future__ import annotations
 
@@ -14,8 +17,7 @@ from typing import Any
 from shapely.geometry import LineString, Polygon
 
 from typehaus.checks import Tier
-from typehaus.checks.reads import KINDS, checks_about
-from typehaus.checks.registry import CheckReport, registered, run_checks
+from typehaus.checks.registry import run_checks
 from typehaus.checks.run import build_context
 from typehaus.findings import Finding, Result, Severity
 from typehaus.model.plan import PlanModel
@@ -27,9 +29,6 @@ CHANGED = "changed"
 _RUNS = ("PipeRun", "DuctRun", "ConduitRun", "VentRun")
 #: Sit on a named run, so every finding naming one is the run's.
 _PARTS = ("DrainCleanout", "PipeAccessory", "SleevePenetration", "Register")
-_KIND_OF = {"PipeRun": "pipe", "PipeAccessory": "pipe", "DrainCleanout": "pipe",
-            "SleevePenetration": "pipe", "VentRun": "pipe", "DuctRun": "duct",
-            "Register": "duct", "ConduitRun": "conduit", "Fixture": "fixture"}
 _WATCHED = (*_RUNS, *_PARTS, "Fixture")
 _REACH_M = inch(12).meters
 
@@ -45,11 +44,11 @@ class Options:
 
 @dataclass
 class Look:
-    """One load of the house and what the subset said about the named elements."""
+    """One load of the house, everything found, and which of it is about the named elements."""
 
     tags: tuple[str, ...] = ()
     findings: list[Finding] = field(default_factory=list)
-    ran: int = 0
+    near: list[Finding] = field(default_factory=list)
     problems: list[Finding] = field(default_factory=list)  # the loader's
     loaded: bool = False
     missing: tuple[str, ...] = ()
@@ -58,11 +57,18 @@ class Look:
     seconds: float = 0.0
 
     @property
-    def failed(self) -> bool:
-        errors = (*self.problems, *self.findings)
+    def elsewhere(self) -> list[Finding]:
+        near = {id(f) for f in self.near}
+        return [f for f in self.findings if id(f) not in near]
+
+    @property
+    def errors(self) -> bool:
         return (not self.loaded or bool(self.missing)
-                or any(f.severity is Severity.ERROR for f in errors)
-                or any(f.result is Result.FAIL for f in self.findings))
+                or any(f.severity is Severity.ERROR for f in (*self.problems, *self.findings)))
+
+    @property
+    def failed(self) -> bool:
+        return self.errors or any(f.result is Result.FAIL for f in self.findings)
 
 
 def shapes(plan: PlanModel) -> dict[str, Any]:
@@ -112,44 +118,15 @@ def look(options: Options, tags: Sequence[str], baseline: dict[str, Any] | None,
     present = tuple(t for t in named if plan.by_tag(t) is not None)
     out = Look(tags=present, problems=list(result.findings), loaded=True, missing=missing,
                removed=removed, shapes=now)
-    if present:
-        report, raised = _grade(plan, options, present)
-        out.ran = len(report.ran)
-        ctx_findings = [*raised, *report.findings]
-        out.findings = _about(plan, report.model, ctx_findings, present)
-    out.seconds = time.perf_counter() - start
-    return out
-
-
-@dataclass
-class _Graded:
-    ran: tuple[str, ...]
-    findings: list[Finding]
-    model: Any
-
-
-def _grade(plan: PlanModel, options: Options,
-           tags: Sequence[str]) -> tuple[_Graded, list[Finding]]:
     ctx, resolved = build_context(plan, options.house, options.profile)
     if not options.suppress:
         ctx.preferences = replace(ctx.preferences, suppressed=frozenset())
-    ids = checks_about(registered(options.tier), _kinds(plan, tags))
-    report: CheckReport = run_checks(ctx, options.tier, only=ids)
-    # resolve's findings are outside the registry, so ``only=`` leaves them out
-    raised = [f for f in resolved if f.check_id not in ctx.preferences.suppressed]
-    return _Graded(report.ran, report.findings, ctx.model), raised
-
-
-def _kinds(plan: PlanModel, tags: Sequence[str]) -> frozenset[str]:
-    kinds: set[str] = set()
-    for tag in tags:
-        kind = _KIND_OF.get(type(plan.by_tag(tag)).__name__)
-        if kind is None:
-            return KINDS
-        kinds.add(kind)
-        if kind == "fixture":
-            kinds.add("pipe")
-    return frozenset(kinds)
+    # resolve's findings are outside the registry
+    out.findings = [f for f in resolved if f.check_id not in ctx.preferences.suppressed]
+    out.findings += run_checks(ctx, options.tier).findings
+    out.near = _about(plan, ctx.model, out.findings, (*present, *removed))
+    out.seconds = time.perf_counter() - start
+    return out
 
 
 def _about(plan: PlanModel, model: Any, findings: list[Finding],

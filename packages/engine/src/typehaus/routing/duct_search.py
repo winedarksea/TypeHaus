@@ -234,7 +234,7 @@ def fitted_route(graph: Graph, space: RoutingSpace, start: int, goals: set[int],
             if label.slack < -_TOL_M:
                 _tight(report, "the last straight into the run's end", -label.slack)
             elif problem.goal_axis and label.heading != problem.goal_axis:
-                _tight(report, "the arrival across a port lead", 0.0)
+                _tight(report, "the arrival across a port lead or a register's boot", 0.0)
             else:
                 return _rebuild(graph, space, came, node_of, slid, lid, problem,
                                 expanded)

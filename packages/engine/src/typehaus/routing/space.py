@@ -72,6 +72,9 @@ class RoutingSpace:
     z_band: tuple[float, float] | None = None
     #: ``run`` tags that block a terminal bay (``terminal_block``); the CLI's ducts.
     blocking_runs: frozenset[str] = frozenset()
+    #: Whether an end standing in another run is pardoned at its own level only, not up its
+    #: column (``terminal_block.strict_block``).
+    runs_solid: bool = False
     #: Plan indices over ``hard`` and ``soft``, built lazily on first query. A lattice asks
     #: "what is here" once per node and twice per edge, so a linear scan over a hundred
     #: prisms is the whole cost of building a graph. Measured on the catlin suite-bath
@@ -97,9 +100,6 @@ class RoutingSpace:
     _blocked_memo: dict[tuple[int, int, int], str | None] = field(
         default_factory=dict, repr=False, compare=False)
     _soft_memo: dict[tuple[int, int, int], list[SoftPrism]] = field(
-        default_factory=dict, repr=False, compare=False)
-    #: Same memo for the soft prisms along an edge (``edge_soft.soft_along``), keyed by ends.
-    _soft_edge_memo: dict[tuple, list[SoftPrism]] = field(
         default_factory=dict, repr=False, compare=False)
     #: Floor members a run may CROSS but not ride: ``(axis, station, lo, hi, half breadth,
     #: z0, z1, tag)`` per level joist, rim, trimmer or header in the window — see
