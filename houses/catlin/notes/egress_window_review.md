@@ -68,8 +68,8 @@ also:
 If the written figure is ≥ 20" W / 24" H / 5.7 sf at 27½", write it into the type as
 `net_clear_width`/`net_clear_height` and cite the document. If it falls short at 27½":
 
-- HALL-N and the two Juliets are in gable-end walls, where the owner has accepted 30" on the south
-  face (`preferences.toml`) and a 2-2x6 spans it. The Juliets then need a rake recheck (2¼" margin),
+- HALL-N and the two Juliets are in gable-end walls, bearing since 2026-12-26: 30" is over the
+  house's 27½" cap and needs its own acceptance in `preferences.toml`. A 2-2x6 spans it. The Juliets then need a rake recheck (2¼" margin),
   and HALL-N loses its one-width column with WIN-A-N2.
 - BED1/2 and SUITE1/2 are on bearing walls and have no fallback. Andersen 400 is the documented
   revert on those four (the brand count then does not fall). That is an owner decision.

@@ -2095,9 +2095,9 @@ nothing here is picked. Two demands are carried side by side:
      165 με of the 30 °F closing: **the stem's net closure is 17% of the thermal one** in its
      first summer, and less every year after. The footings and the beam are in wet soil and
      get no credit.
-  3. **A proper take-down.** The model has every floor on this line spanning E-W, parallel
-     to the south wall, and all three south walls NONBEARING (`W-M-S1`, `W-S-S1`,
-     `W-A-S1`). So the only addition is the framed walls' own weight. ASCE 7-16 Table
+  3. **A proper take-down.** Every floor on this line spans E-W, parallel to the south wall.
+     The south walls are BEARING for the gable's roof edge (IRC R202, 2026-12-26); only the
+     framed walls' own weight is added here. ASCE 7-16 Table
      C3.1-1a gives 12 psf for 2×6 @ 16", insulated, gypsum, siding
      (<https://amplify.asce.org/asce-lookup/tab-link/tc3.1-1a/19231>):
      - above FT-B-S1: 26.7' of wall = 320 plf × 8.83' = 2,830 lb;
@@ -2105,6 +2105,9 @@ nothing here is picked. Two demands are carried side by side:
 
      D is 16,017 lb for the footing items (was 10,864) and 32,034 lb for the beam's four
      strips (was 21,728); 15,635 / 31,270 before S2/S3 went 10" deep (2026-11-01).
+     The roof edge (26.5 plf dead) is left off: it would add 477 lb and 954 lb, taking 2.9% off
+     the sliding ratios with no verdict changed. Snow is not counted as resistance. §11i's
+     engine take-down omits the roof too.
   4. **Added — the pour pressure is locked in.** Every board is a form face. When the
      court concrete hardens against a compressed board, the board keeps pushing back.
      - At the stem base that is the full 9.500 psi head. Over the house wall it is a
