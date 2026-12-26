@@ -3305,7 +3305,8 @@ LEDGER_DOWEL_NOTE = Annotation(
     uid="SJXPPQJKRE", tag="AN-SG-LEDGER-DOWELS", on_plan=True,
     position=pt(inch(120), inch(-66)), leader_to=pt(inch(114.75), inch(-36)),
     text="PORCH LEDGER ANCHORS: skip or move any within 8 in of a column's center line; its "
-         "rebar is in the wall. Keep the 2 here, at the daybed hanger: scan before drilling both.")
+         "rebar is in the wall. Keep the 2 at the daybed hanger, 5 1/4 in and 6 3/4 in south of "
+         "this column's center line: scan before drilling both.")
 
 # Every remaining connector is porch hardware at the deck (post bases, hangers, the column
 # ties and the four corner beam-seat ties), so main takes them whole. With the knee
