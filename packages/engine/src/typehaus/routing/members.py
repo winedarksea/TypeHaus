@@ -261,8 +261,7 @@ class Penetrations:
         from typehaus.routing.obstacles import HardPrism
 
         r = self.radius_m
-        out = []
-        seen: set[int] = set()
+        out, seen = [], set()
         for walls in self.walls.values():
             for wall in walls:
                 if id(wall) in seen or not wall.studs:
@@ -273,17 +272,13 @@ class Penetrations:
                 legal = half - r - _EDGE_M
                 spans = ([(centre - half - r, centre - legal), (centre + legal, centre + half + r)]
                          if legal > 0 else [(centre - half - r, centre + half + r)])
-                # A bearing wall's skin runs on past its top plate to the deck; its studs do not.
-                top = min(wall.z1, max([s[3] for s in wall.studs]
-                                       + [z1 for _z0, z1, _p, _w in wall.plates]))
-                for lo, hi in spans:
-                    strip = _strip(wall, lo, hi, box)
-                    out.append(HardPrism(tag=wall.tag, kind="member", footprint=strip,
-                                         z0_m=wall.z0, z1_m=top,
-                                         applies=frozenset({wall.axis, "z"})))
-                    if top < wall.z1 - 1e-6:  # a line to turn on, in nobody's way
-                        out.append(HardPrism(tag=wall.tag, kind="member", footprint=strip,
-                                             z0_m=top, z1_m=wall.z1, applies=frozenset()))
+                # Past the top plate a bearing wall is skin: lines to turn on, no stud in the way.
+                top = min(wall.z1, max([s[3] for s in wall.studs] + [p[1] for p in wall.plates]))
+                for strip in (_strip(wall, lo, hi, box) for lo, hi in spans):
+                    for z0, z1, on in ((wall.z0, top, {wall.axis, "z"}), (top, wall.z1, ())):
+                        if z1 > z0 + 1e-6:
+                            out.append(HardPrism(wall.tag, "member", strip, z0, z1,
+                                                 applies=frozenset(on)))
                 for z0, z1, _profile, _width in wall.plates:
                     # A riser cuts a plate (priced); a level lane through one severs it.
                     out.append(HardPrism(tag=wall.tag, kind="member",
