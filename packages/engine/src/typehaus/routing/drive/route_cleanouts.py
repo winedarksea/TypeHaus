@@ -280,7 +280,7 @@ def _hiders(model: Any, p: tuple, storey: str, datum: float) -> list:
     from shapely.geometry import Point, Polygon
 
     return [item for item in getattr(model, "canvas_objects", ())
-            if item.storey == storey and item.body_z1_m >= datum
+            if item.storey == storey and item.body_z1_m is not None and item.body_z1_m >= datum
             and item.domain in {"plumbing", "appliance", "furniture"} and item.footprint
             and Polygon(item.footprint).covers(Point(p[:2]))]
 
