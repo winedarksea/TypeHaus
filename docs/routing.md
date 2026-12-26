@@ -175,6 +175,8 @@ One run re-routed alone is compared with the line it has. A campaign's runs are 
 - A pipe passes where branches end on it too (`route_pipe_ties.py`). A point it cannot pass is dropped
   and the proposal's AFTER PASTING line names each branch no longer on it. A long trunk with many
   branches is searched without them, which a notice says.
+- A fixture's drain with a vent on it drops below that vent, not before, where the drop is more than
+  the pipe's own diameter (`mep.trap_arm_length`'s limit).
 - What the run states goes with it, read off the model's fields (`route_metadata.py`). What it says of
   places on its line (dampers, drain taps, adjustable elbows, walls) is found again on the new line, or
   the AFTER PASTING line names it.

@@ -11,6 +11,7 @@ from collections.abc import Sequence
 from dataclasses import replace
 from typing import TYPE_CHECKING, Any
 
+from typehaus.quantities import M_PER_IN
 from typehaus.routing.drive.route_duct_ties import _SAME_M, _on_line
 from typehaus.routing.waypoints import WayPoint, way_nodes
 
@@ -84,11 +85,67 @@ def without_next(ends: Endpoints, search: Any) -> Endpoints:
     return replace(ends, pins=(*ends.pins[:at], *ends.pins[at + 1:]))
 
 
+def vent_before_drop(model: ResolvedModel, ends: Endpoints, plan: Sequence[Point3],
+                     fallen: Sequence[Point3]) -> tuple[float, float] | None:
+    """Where the vent on a re-routed trap arm stands, if ``fallen`` drops more than the pipe's
+    own diameter before it (``mep.trap_arm_length``'s limit, its sixteenth included): the drop
+    goes below the vent instead. A water closet is its own trap, and a run that carries more
+    than one fixture is no arm."""
+    from typehaus.model.enums import Service
+    from typehaus.model.fixture_class import FixtureClass
+    from typehaus.model.placeable_symbols.symbol_classes import classes_by_tag
+    from typehaus.planmath import nearest_on_segment
+    from typehaus.resolve.mep_envelopes import run_systems
+    from typehaus.resolve.mep_sleeves import expected_port_point
+    from typehaus.resolve.mep_trap_arm import trap_weir_m
+    from typehaus.routing.drive.model_reads import storey_datum, storey_of
+
+    if len(ends.serves) != 1 or classes_by_tag(model.plan).get(
+            ends.serves[0]) is FixtureClass.WATER_CLOSET:
+        return None
+    systems = run_systems(model)
+    vent = next((at for tag, at in ends.joins if at is not None
+                 and systems[tag] == ("pipe", "vent")), None)
+    if vent is None:
+        return None
+    foot, feet, bore = None, 0.0, ends.diameter_m / 2.0  # a tee within the bore is on the pipe
+    for a, b in zip(plan, plan[1:], strict=False):
+        gap, t = nearest_on_segment(vent[:2], a[:2], b[:2])
+        if gap <= bore:
+            foot = (a[0] + t * (b[0] - a[0]), a[1] + t * (b[1] - a[1]))
+            feet += t * math.dist(a[:2], b[:2])
+            break
+        feet += math.dist(a[:2], b[:2])
+    if foot is None or feet <= bore:
+        return None
+    if math.dist(foot, plan[-1][:2]) <= bore:  # vented where it ties
+        foot = plan[-1][:2]
+    for a, b in zip(fallen, fallen[1:], strict=False):
+        leg = math.dist(a[:2], b[:2])
+        if leg > 1e-9 and feet <= leg + 1e-6:
+            fixture = ends.serves[0]
+            weir = trap_weir_m(model, fixture, storey_datum(model, storey_of(model, fixture)),
+                               expected_port_point(model, fixture, Service.DRAIN), list(fallen))
+            fall = weir - (a[2] + feet / leg * (b[2] - a[2]))
+            return foot if fall > ends.diameter_m + M_PER_IN / 16 else None
+        feet -= leg
+    return None
+
+
 def left_behind(ends: Endpoints, target: str, points: Sequence[Point3]) -> tuple[str, ...]:
     """What pasting ``points`` obliges: the branches that no longer end on the line."""
+    from typehaus.planmath import nearest_on_segment
+    from typehaus.resolve.mep_trap_arm import TEE_TOL_M
+
     line = list(points)
-    return moved((tag for tag, at in ends.joins if at is None or _on_line(line, at) is None),
-                 target)
+
+    def met(at: Point3) -> bool:
+        if not ends.falls:
+            return _on_line(line, at) is not None
+        return any(nearest_on_segment(at, a, b)[0] <= ends.diameter_m / 2.0 + TEE_TOL_M
+                   for a, b in zip(line, line[1:], strict=False))  # as a drain's inlets are read
+
+    return moved((tag for tag, at in ends.joins if at is None or not met(at)), target)
 
 
 def moved(tags: Any, target: str) -> tuple[str, ...]:

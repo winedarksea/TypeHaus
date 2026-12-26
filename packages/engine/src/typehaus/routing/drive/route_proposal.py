@@ -8,6 +8,7 @@ from typing import TYPE_CHECKING, Any
 from typehaus.routing.drive.endpoints import Endpoints
 from typehaus.routing.drive.route_fall import _fall
 from typehaus.routing.drive.route_metadata import placed
+from typehaus.routing.drive.route_pipe_ties import vent_before_drop
 from typehaus.routing.drive.route_ports import attach_priced
 
 if TYPE_CHECKING:  # pragma: no cover - typing only
@@ -68,11 +69,11 @@ def one_proposal(model: ResolvedModel, ends: Endpoints, found: Any, target: str,
         if getattr(found, "grade_note", ""):
             notes.append(f"condensate {found.grade_note}")
 
-        def fall(plan: list) -> tuple[list, str] | None:
+        def fall(plan: list, vent: Any = None) -> tuple[list, str] | None:
             developed_ft = sum(((b[0] - a[0]) ** 2 + (b[1] - a[1]) ** 2) ** 0.5
                                for a, b in zip(plan, plan[1:], strict=False)) / 0.3048
             wet, start_m = getattr(found, "wet", None), getattr(found, "start_m", None)
-            takeoff = getattr(found, "takeoff_xy", None)
+            takeoff = vent or getattr(found, "takeoff_xy", None)
             fall_m = grade * developed_ft * 0.0254
             # An arm vented where it ties enters a plumb pipe's side at its own height.
             head_m = (ends.weir if takeoff is not None
@@ -85,10 +86,24 @@ def one_proposal(model: ResolvedModel, ends: Endpoints, found: Any, target: str,
                          start_m=start_m,
                          takeoff_xy=takeoff)
 
+        def vented(plan: list, laid: tuple[list, str] | None) -> tuple[list, str] | None:
+            """``laid`` with its drop below the vent already on it, where it came before."""
+            vent = None if laid is None else vent_before_drop(model, ends, plan, laid[0])
+            if vent is None:
+                return laid
+            before = len(problems)
+            again = fall(plan, vent)
+            if again is not None and _clear_to(model, space, again[0], vent):
+                return again
+            del problems[before:]
+            notes.append(f"drops more than its own {ends.diameter_m / 0.0254:g}\" before the vent "
+                         "on it, which makes an S-trap: nothing is clear for the drop below it")
+            return laid
+
         fallen, compacted = None, _compacted(model, space, points, ends.via or ends.pins)
         if compacted is not None:
             before = len(problems)
-            fallen = fall(compacted[0])
+            fallen = vented(compacted[0], fall(compacted[0]))
             if fallen is not None and not _diagonals_clear(model, space, fallen[0]):
                 fallen = None
             if fallen is not None:
@@ -96,7 +111,7 @@ def one_proposal(model: ResolvedModel, ends: Endpoints, found: Any, target: str,
             else:
                 del problems[before:]  # a refused pair is not the route's refusal
         if fallen is None:
-            fallen = fall(points)
+            fallen = vented(points, fall(points))
         if fallen is None:
             return None
         points, note = fallen
@@ -183,6 +198,15 @@ def _diagonals_clear(model: Any, space: Any, points: list) -> bool:
     return all(segment_clear(space, model, a, b)
                for a, b in zip(points, points[1:], strict=False)
                if abs(b[0] - a[0]) > 1e-6 and abs(b[1] - a[1]) > 1e-6)
+
+
+def _clear_to(model: Any, space: Any, points: list, vent: tuple[float, float]) -> bool:
+    """The legs down to the foot of the drop at ``vent``, each clear at its new height."""
+    from typehaus.routing.compaction import segment_clear
+
+    last = max(i for i, p in enumerate(points) if math.dist(p[:2], vent) <= 1e-3)
+    return space is None or all(segment_clear(space, model, a, b)
+                                for a, b in zip(points[:last], points[1:last + 1], strict=True))
 
 
 def _on_the_root(ends: Endpoints) -> bool:

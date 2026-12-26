@@ -15,6 +15,7 @@ from typehaus.jurisdictions.books import UPC
 from typehaus.quantities import M_PER_IN
 from typehaus.resolve.cleanout_rules import (  # noqa: F401 - re-exported for the tests
     _INSIDE_WALL_REACH_M,
+    _LEVEL_TOLERANCE_M,
     _LOCATION_TOLERANCE_M,
     _TERMINAL_TOLERANCE_M,
     CleanoutRequirement,
@@ -85,7 +86,7 @@ def drain_cleanouts(ctx: CheckContext):
         direct = [c for c in cleanouts if c.pipe_ref == requirement.pipe_ref
                   and math.dist(c.position, requirement.point) <= tolerance + 1e-6
                   and (requirement.z_m is None
-                       or abs(c.fitting_z_m - requirement.z_m) <= 6 * M_PER_IN)]
+                       or abs(c.fitting_z_m - requirement.z_m) <= _LEVEL_TOLERANCE_M)]
         substitute = [c for c in cleanouts if requirement.pipe_ref in building
                       and requirement.reason == "upper terminal"
                       and c.pipe_ref == requirement.pipe_ref and c.direction == "two_way"

@@ -22,6 +22,8 @@ from typehaus.quantities import M_PER_IN
 _STEP_M = 3 * M_PER_IN
 #: integrity.drain_cleanout: a cap at least 2" off its fitting, a wall cap 1 1/2" wallward.
 _EXTENSION_M = 2 * M_PER_IN
+#: A fitting this far over the floor may stand inside the fixture's own cabinet.
+_CABINET_M = 30 * M_PER_IN
 
 
 def place_cleanouts(model: Any, space: Any, proposal: Any
@@ -139,11 +141,16 @@ def place_required(model: Any, space: Any, proposal: Any, required: list[Any]
                  *_wall_stations(space, pts, req, reach, clear_in * M_PER_IN, datum)]
         stations = []
         for st in found:
-            if st[0][2] >= datum - M_PER_IN or st[3] is not None:
+            over = st[0][2] >= datum - M_PER_IN
+            if st[3] is not None or st[0][2] > datum + _CABINET_M or (
+                    over and st[1] is not None and st[1].kind == "wall"):
                 stations.append(st)
                 continue
             hiding = _hiders(model, st[0], storey, datum)
-            if not hiding:
+            if over and not (hiding and all(Polygon(h.footprint).covers(
+                    Point(pts[0][:2])) for h in hiding)):
+                stations.append(st)  # over the floor, in no cabinet of its own
+            elif not hiding:
                 stations.append(st)
             elif all(Polygon(h.footprint).covers(Point(pts[0][:2])) for h in hiding):
                 stations.append(st)  # its cap comes up inside the fixture's own cabinet
@@ -160,8 +167,9 @@ def place_required(model: Any, space: Any, proposal: Any, required: list[Any]
         access = ("cabinet" if id(station) in cabinet else "wall" if wall else
                   "floor" if point[2] < datum - M_PER_IN else "ceiling")
         concealed = access != "floor"
+        up = max(datum + 12 * M_PER_IN, point[2] + _EXTENSION_M)
         cap = (wall_cap or ((point[0], point[1], datum) if access == "floor" else
-                            (point[0], point[1], datum + 12 * M_PER_IN) if access == "cabinet"
+                            (point[0], point[1], up) if access == "cabinet"
                             else _cap(space, point, (ux, uy), wall)))
         out.append(ProposedCleanout(
             tag=f"CO-{proposal.tag}-{k + 1}", point=point, reason=req.reason, access=access,
@@ -181,7 +189,9 @@ def _ends_on(point: tuple, run: Any) -> bool:
 
 def _stations(pts: list, req: Any, reach: float):
     """``(point, plug direction, axis, lo, hi)`` every 3" along the run within ``reach`` of
-    the requirement, nearest first."""
+    the requirement and at its level, nearest first."""
+    from typehaus.resolve.cleanout_rules import _LEVEL_TOLERANCE_M
+
     out = []
     for i in range(len(pts) - 1):
         a, b = pts[i], pts[i + 1]
@@ -195,7 +205,8 @@ def _stations(pts: list, req: Any, reach: float):
             t = min(1.0, j * _STEP_M / length)
             p = (a[0] + t * (b[0] - a[0]), a[1] + t * (b[1] - a[1]), a[2] + t * (b[2] - a[2]))
             off = math.dist(p[:2], req.point)
-            if off <= reach + 1e-6:
+            if off <= reach + 1e-6 and (req.z_m is None
+                                        or abs(p[2] - req.z_m) <= _LEVEL_TOLERANCE_M):
                 out.append((off, i, j, (p, (ux, uy), axis, lo, hi)))
     return [entry[3] for entry in sorted(out, key=lambda e: e[:3])]
 

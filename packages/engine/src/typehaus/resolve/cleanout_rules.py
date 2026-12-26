@@ -24,6 +24,8 @@ _SPACING_M = 100 * M_PER_FT
 _TURN_LIMIT_DEG = 135.0
 _LOCATION_TOLERANCE_M = 1 * M_PER_FT
 _TERMINAL_TOLERANCE_M = 4 * M_PER_FT
+# And on the leg that needs it, not on one above or below it.
+_LEVEL_TOLERANCE_M = 6 * M_PER_IN
 # The building drain's authored end stands outside the wall; an inside cleanout is "near"
 # the connection within this reach of it.
 _INSIDE_WALL_REACH_M = 4 * M_PER_FT

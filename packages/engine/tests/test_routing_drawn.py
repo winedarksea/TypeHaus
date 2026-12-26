@@ -35,8 +35,8 @@ def _duct(tag, path, z, **more):
     return _run(DuctRun, tag, path, z, system=DuctSystem.SUPPLY, diameter=inch(6), **more)
 
 
-def _pipe(tag, path, z, system, size=2):
-    return _run(PipeRun, tag, path, z, system=system, diameter=inch(size), material="pvc")
+def _pipe(tag, path, z, system, size=2, **more):
+    return _run(PipeRun, tag, path, z, system=system, diameter=inch(size), material="pvc", **more)
 
 
 def _feet(proposal):
@@ -99,6 +99,22 @@ def test_a_pipe_still_passes_where_its_branch_joins_or_names_it(build) -> None:
     gas = _pipe("PR-GAS", [(9, 5), (9, 6), (11, 6)], (-1, -1, -1), PipeSystem.GAS, 4)
     left = _one(_go(build(main, stack, branch, gas), "PR-MAIN"))
     assert "PR-BRANCH tee on PR-MAIN" in " ".join(left.after)
+
+
+def test_a_drain_drops_below_the_vent_on_it_and_not_before(build) -> None:
+    arm = _pipe("PR-ARM", [(0, 0), (8, 0), (8, 0)], (-1, -1.2, -2.5), PipeSystem.DRAIN,
+                serves=("FX-1",))
+    main = _pipe("PR-MAIN", [(8, 0), (8, -20)], (-2.5, -3), PipeSystem.DRAIN, 3)
+    vent = _pipe("PR-VENT", [(4, 0), (4, 0)], (-1.1, 6), PipeSystem.VENT)
+
+    def height_at_vent(*runs):
+        points = _one(_go(build(arm, main, *runs), "PR-ARM")).points
+        a, b = next((a, b) for a, b in zip(points, points[1:], strict=False)
+                    if a[0] <= 4 * FT - 0.01 and b[0] >= 4 * FT - 0.01)
+        return (a[2] + (4 * FT - a[0]) / (b[0] - a[0]) * (b[2] - a[2])) / FT - 10
+
+    assert height_at_vent() < -1.0 - 2 / 12  # nothing asks for less
+    assert height_at_vent(vent) > -1.0 - 2 / 12
 
 
 def test_a_duct_with_no_lane_in_cover_is_refused_for_that(build, monkeypatch) -> None:
