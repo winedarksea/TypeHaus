@@ -105,3 +105,28 @@ def test_the_moves_the_findings_print_clear_them(starter_dir):
     for pair, finding in found.items():
         assert "clear of the other runs" in finding.fix_hint
         assert pair not in failing(_typed(broken, finding.fix_hint)), finding.fix_hint
+
+
+def test_a_machine_moved_off_its_pipes_is_said_once_with_the_distance(starter_dir):
+    from typehaus.checks.registry import run_checks
+    from typehaus.checks.run import build_context_from_model
+    from typehaus.resolve import resolve
+    from typehaus.source.loader import load_plan
+
+    plan = load_plan(starter_dir).plan
+    storey, heater = next((s, e) for s, group in plan.elements.items() for e in group
+                          if e.tag == "EQ-B-WH")
+    x, y = (v / M_PER_IN for v in heater.position.xy_m)
+
+    def advice(dx):
+        placed = heater.model_copy(update={"position": pt(inch(x + dx), inch(y))})
+        model, findings = resolve(plan.with_elements(storey, [
+            placed if e is heater else e for e in plan.elements[storey]]))
+        ctx = build_context_from_model(model, findings, starter_dir, None)
+        return run_checks(ctx, only=["mep.equipment_pipe_ports"]).findings
+
+    assert [f.result.value for f in advice(0)] == ["pass"]
+    [found] = advice(8)
+    assert found.result.value == "advisory" and '8" east' in found.message
+    assert {"PR-B-CW-WH", "PR-B-HW-WH"} < set(found.element_tags)
+    assert "x 144" in found.fix_hint
