@@ -1,0 +1,15 @@
+# Read off the pages named, for the starter house (p25 to p90).
+[sheet]
+kind = "retail"
+date = 2026-12-26
+place = "US"
+
+[placeables]
+"FX-KITCHEN-SINK-33-DROPIN" = { material = { low = 330, high = 375 }, kind = "list", seller = "Kraus", url = "https://www.kraususa.com/kraus-kht300-33-33-drop-in-16-gauge-stainless-steel-single-bowl-kitchen-sink.html", note = "Kraus KHT300-33 sink with strainer, maker list 369; may be discontinued. 1.5-2 h set, seal, connect drain. Faucet, valves, pipe, countertop cutout billed apart." }
+"PROD-IKEA-FORBATTRA-TOEKICK-84" = { material = 40, labour = 0, kind = "list", seller = "IKEA", url = "https://www.ikea.com/us/en/p/foerbaettra-toekick-white-60266817/", note = "One 84 in. toe kick strip, list. Cutting and clipping is in the cabinet hanging hours." }
+"PROD-IKEA-SEKTION-LEG" = { material = 3, labour = 0, kind = "list", seller = "IKEA", url = "https://www.ikea.com/us/en/p/sektion-leg-for-cabinet-90556071/", note = "One leg: 6 per 2-pack. Fitting is in the cabinet hanging hours." }
+"PROD-IKEA-SEKTION-RAIL-84" = { material = 20, labour = 0, kind = "list", seller = "IKEA", url = "https://www.ikea.com/us/en/p/sektion-suspension-rail-galvanized-60261527/", note = "One 84 in. suspension rail. Fixing is in the cabinet hanging hours; wall screws not included." }
+"PROD-IKEA-VALLSTENA-PANEL-15X40" = { material = 29, labour = 0, kind = "list", seller = "IKEA", url = "https://www.ikea.com/us/en/p/vallstena-cover-panel-white-30596579/", note = "One cover panel, list. Cutting and fixing is in the filler rows." }
+"PROD-IKEA-VALLSTENA-PANEL-26X36" = { material = 39, labour = 0, kind = "list", seller = "IKEA", url = "https://www.ikea.com/us/en/p/vallstena-cover-panel-white-30596584/", note = "One cover panel, list. Cutting and fixing is in the filler rows." }
+"PROD-IKEA-BAGGANAS-PULL-BLACK" = { material = 4.5, labour = 0, kind = "list", seller = "IKEA", url = "https://www.ikea.com/us/en/p/bagganaes-handle-black-80338413/", note = "One pull: 9 per 2-pack, list. Drilling and fitting is in the cabinet hanging hours." }
+"PROD-IKEA-ORRSJON-31" = { material = { low = 150, high = 160 }, kind = "list", seller = "IKEA", url = "https://www.ikea.com/us/en/p/orrsjoen-sink-white-8-widespread-70605440/", note = "ORRSJON 31 top, list 150 (sale 120 to 2027-01-19) + delivery share. 0.75-1 h set, seal, connect trap. Cabinet, trap, faucet billed apart." }

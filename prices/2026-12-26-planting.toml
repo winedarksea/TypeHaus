@@ -1,0 +1,16 @@
+# Read off the pages named, for the starter house (p25 to p90).
+[sheet]
+kind = "retail"
+date = 2026-12-26
+place = "US"
+
+[planting]
+"PT-CAR-BREVIOR" = { material = { low = 3.68, high = 7.45 }, kind = "list", seller = "Prairie Moon Nursery", url = "https://www.prairiemoon.com/PDF/Prairie-Moon-July-2026-Pricing.pdf", place = "US-MN", note = "Plug: tray $129-179 ($3.40-4.70), 3-pack $7 ea. Plus freight in high, 2in mulch 1 SF/plant, planting. Compost media and year-1 watering not here. Over 2x: tray plug vs small pot." }
+"PT-CAR-MUSK" = { material = { low = 3.68, high = 7.45 }, kind = "list", seller = "Prairie Moon Nursery", url = "https://www.prairiemoon.com/PDF/Prairie-Moon-July-2026-Pricing.pdf", place = "US-MN", note = "Plug: tray $129-179 ($3.40-4.70), 3-pack $7 ea. Plus freight in high, 2in mulch 1 SF/plant, planting. Compost media and year-1 watering not here. Over 2x: tray plug vs small pot." }
+"PT-ASC-INCA" = { material = { low = 3.68, high = 7.45 }, kind = "list", seller = "Prairie Moon Nursery", url = "https://www.prairiemoon.com/PDF/Prairie-Moon-July-2026-Pricing.pdf", place = "US-MN", note = "Plug: tray $129-179 ($3.40-4.70), 3-pack $7 ea. Plus freight in high, 2in mulch 1 SF/plant, planting. Compost media and year-1 watering not here. Over 2x: tray plug vs small pot." }
+"PT-LOB-SIPH" = { material = { low = 3.68, high = 7.45 }, kind = "list", seller = "Prairie Moon Nursery", url = "https://www.prairiemoon.com/PDF/Prairie-Moon-July-2026-Pricing.pdf", place = "US-MN", note = "Plug: tray $129-179 ($3.40-4.70), 3-pack $7 ea. Plus freight in high, 2in mulch 1 SF/plant, planting. Compost media and year-1 watering not here. Over 2x: tray plug vs small pot." }
+"PT-PEN-DIGIT" = { material = { low = 3.68, high = 7.45 }, kind = "list", seller = "Prairie Moon Nursery", url = "https://www.prairiemoon.com/PDF/Prairie-Moon-July-2026-Pricing.pdf", place = "US-MN", note = "Plug: tray $129-179 ($3.40-4.70), 3-pack $7 ea. Plus freight in high, 2in mulch 1 SF/plant, planting. Compost media and year-1 watering not here. Over 2x: tray plug vs small pot." }
+"PT-CAR-SPREN" = { material = { low = 3.88, high = 7.45 }, kind = "list", seller = "Prairie Moon Nursery", url = "https://www.prairiemoon.com/PDF/Prairie-Moon-July-2026-Pricing.pdf", place = "US-MN", note = "Plug: 50-tray $179 ($3.60), 3-pack $7 ea. Plus freight in high, 2in mulch 1 SF/plant, planting. Compost media and year-1 watering not here. Over 2x: tray plug vs small pot." }
+"PT-IRI-VERS" = { material = { low = 6.78, high = 11.45 }, kind = "list", seller = "Prairie Moon Nursery", url = "https://www.prairiemoon.com/PDF/Prairie-Moon-July-2026-Pricing.pdf", place = "US-MN", note = "Bare root $7 ea, or quart pot locally in high. 2in mulch 1 SF, planting. No tray listed. Compost media and watering not here." }
+"PT-PAN-NORTHWIND" = { material = { low = 14.4, high = 20.25 }, kind = "retail", seller = "Lurvey (IL)", url = "https://lurveys.com/?p=1798", note = "#1 pot cultivar, retail $14.99; 2in mulch 5 SF/plant, planting about 0.15-0.2 h. Compost media and watering not here." }
+"PT-COS-ARCTIC" = { material = { low = 40.52, high = 64.05 }, kind = "retail", seller = "Lurvey (IL)", url = "https://lurveys.com/?p=912", note = "#3 shrub $50-60 (Lurvey $49.99); low is a #2. Planting 0.45-0.6 h, 2in mulch ring 9 SF. Watering not here." }

@@ -1,0 +1,48 @@
+# The starter's own prices: p25 to p90, before tax and general contractor. See README.md.
+[sheet]
+kind = "guess"
+date = 2026-12-26
+place = "US-MN"
+
+[placeables]
+"ED-T-DISCONNECT-3R" = { material = { low = 12, high = 30 }, labour = { low = 48.75, high = 135 }, note = "60A non-fused NEMA 3R pullout; mount and terminate 0.75-1 h. Leaves out circuit cable, whip and breaker." }
+"ED-T-EV-620" = { material = { low = 8, high = 22 }, labour = { low = 16.25, high = 43.2 }, note = "6-20R receptacle; trim-out 0.25-0.32 h. Box, plate, cable, breaker in allowances. No charger." }
+"ED-T-IBT" = { material = { low = 8, high = 20 }, labour = { low = 16.25, high = 44.55 }, note = "Intersystem bonding bar (4 terminals); mount and clamp 0.25-0.33 h. Bonding conductor billed by the foot." }
+"ED-T-METER-200" = { material = { low = 300, high = 480 }, labour = { low = 260, high = 675 }, note = "200A ringless meter-main with main breaker, NEMA 3R; set on strut, terminate 4-5 h. Leaves out SER feeder, riser conduit, utility charges." }
+"ED-T-PANEL" = { material = { low = 380, high = 580 }, labour = { low = 195, high = 540 }, note = "54-space 200A main, 225A bus load centre with cover; set and land main feeder and bond 3-4 h. SER cable, breakers, branch terminations are in allowances." }
+"ED-T-RECEPTACLE" = { material = { low = 0.9, high = 1.6 }, labour = { low = 9.75, high = 25.65 }, kind = "retail", seller = "Do it Best", url = "https://www.doitbest.com/product/516323/leviton-15a-white-tamper-resistant-5-15r-duplex-outlet-10-pack-516323/", note = "15A TR duplex from 10-pack; trim-out 0.15-0.19 h. Box, plate, cable and pulling in allowances." }
+"ED-T-RECEPTACLE-1430" = { material = { low = 10, high = 20 }, labour = { low = 19.5, high = 51.3 }, note = "14-30R dryer receptacle; trim-out 0.3-0.38 h. Box, plate, cable, breaker and cord not included." }
+"ED-T-RECEPTACLE-20" = { material = { low = 2, high = 4.5 }, labour = { low = 9.75, high = 25.65 }, note = "20A TR duplex (5-20R); trim-out 0.15-0.19 h. Box, plate, cable in allowances." }
+"ED-T-RECEPTACLE-240" = { material = { low = 10, high = 22 }, labour = { low = 19.5, high = 51.3 }, note = "14-50R range receptacle; trim-out 0.3-0.38 h. Box, plate, cable, breaker and cord not included." }
+"ED-T-RECEPTACLE-GFCI" = { material = { low = 14, high = 24 }, labour = { low = 13, high = 35.1 }, note = "Self-test TR GFCI receptacle; trim-out 0.2-0.26 h. Box, plate, cable in allowances." }
+"ED-T-RECEPTACLE-GFCI-GUIDE" = { material = { low = 27, high = 55 }, labour = { low = 13, high = 35.1 }, kind = "list", seller = "Crescent Electric", url = "https://www.crescentelectric.com/product/413288/20-amp-125-volt-receptacleoutlet-20-amp-feed-through-tamper-resistant-self-test-smartlockpro-slim-guide-light-gfci-monochromatic-back-and-side-wired-self-grounding-clip-included-wallplatefaceplate-sold-separately--white", note = "Named guide-light GFCI; trim-out 0.2-0.26 h. High = supply-house list, low = retail listing. Box, plate, cable excluded. High over 2x: seller spread." }
+"ED-T-RECEPTACLE-WR-GFCI" = { material = { low = 36, high = 58 }, labour = { low = 22.75, high = 60.75 }, note = "WR GFCI with in-use cover and gasketed non-metallic box (type names them); 0.35-0.45 h. Cable and breaker excluded." }
+"ED-T-SWITCH" = { material = { low = 1.2, high = 3.5 }, labour = { low = 11.05, high = 29.7 }, note = "15A rocker switch, mostly single-pole, a few 3-way; trim-out 0.17-0.22 h. Box, plate, cable excluded. High over 2x: 3-way mix." }
+"ED-T-SWITCH-DIM" = { material = { low = 18, high = 35 }, labour = { low = 16.25, high = 43.2 }, note = "LED-rated wall dimmer; trim-out 0.25-0.32 h. Box, plate, cable excluded." }
+"ElectricalDevice" = { material = { low = 3, high = 9 }, labour = { low = 13, high = 35.1 }, note = "Attic junction box with blank cover for a future radon fan, splice and close 0.2-0.26 h. No fan; cable and breaker excluded. High over 2x: tiny part." }
+"ED-T-LT-CAN4-WET" = { material = { low = 18, high = 40 }, labour = { low = 19.5, high = 51.3 }, note = "Complete 4 in. wet-listed canless LED with lensed trim; hole and connect 0.3-0.38 h. Cable, switch excluded. High over 2x: brand spread." }
+"ED-T-LT-CAN6" = { material = { low = 14, high = 30 }, labour = { low = 16.25, high = 43.2 }, note = "6 in. canless LED wafer about 1500 lm, 4000K, CRI 90; hole and connect 0.25-0.32 h. Cable excluded. High over 2x: high output is a narrower choice." }
+"ED-T-LT-KARLIE-2-CM" = { material = { low = 150, high = 205 }, labour = { low = 32.5, high = 87.75 }, note = "Named 2-light vanity fixture plus 2 A19 LEDs; hang 0.5-0.65 h. Box and cable excluded. Price from search listings, page not opened." }
+"ED-T-LT-KARLIE-3-CM" = { material = { low = 190, high = 250 }, labour = { low = 32.5, high = 87.75 }, note = "Named 3-light vanity fixture plus 3 A19 LEDs; hang 0.5-0.65 h. Box and cable excluded. Price from search listings, page not opened." }
+"ED-T-LT-KEYLESS" = { material = { low = 5, high = 11 }, labour = { low = 16.25, high = 43.2 }, note = "Porcelain keyless lampholder with A19 LED; 0.25-0.32 h. Box and cable excluded. High over 2x: tiny part." }
+"ED-T-LT-PENDANT-BAR" = { material = { low = 110, high = 300 }, labour = { low = 65, high = 168.75 }, note = "36 in. dimmable LED linear pendant, budget decorative brand; assemble and hang 1-1.25 h. Cable, dimmer excluded. High over 2x: style choice." }
+"ED-T-LT-SCONCE-EXT" = { material = { low = 35, high = 90 }, labour = { low = 32.5, high = 87.75 }, note = "Full-cutoff wet-rated exterior sconce with integrated LED (no lamp row); 0.5-0.65 h. Cable excluded. High over 2x: brand spread." }
+"ED-T-LT-SHOP4" = { material = { low = 65, high = 130 }, labour = { low = 60, high = 130 }, note = "Cold-rated IP66 4 ft LED vaportight, about 4400 lm, $65-130 (3600 lm IP65 4-packs run $64-82 ea in search only); mount and hardwire about 1 h. Box, cable, switch excluded." }
+
+[electrical_labels]
+"230.70(B)(1)" = { material = { low = 3, high = 12 }, labour = { low = 5.2, high = 13.5 }, note = "Permanent disconnect marking label, stuck on at the meter-main. High over 2x: printed vs engraved." }
+"230.70(B)(2)" = { material = { low = 3, high = 12 }, labour = { low = 5.2, high = 13.5 }, note = "Permanent disconnect marking label at the meter-main. High over 2x: printed vs engraved." }
+
+[grounding]
+"GND-ACORN-58" = { material = { low = 2, high = 5 }, labour = { low = 6.5, high = 17.55 }, note = "UL 467 acorn clamp; make up 0.1-0.13 h. Conductor and rod billed separately. High over 2x: tiny part." }
+"GND-ROD-58X8" = { material = { low = 23, high = 42 }, labour = { low = 32.5, high = 87.75 }, kind = "list", seller = "Elliott Electric Supply", url = "https://www.elliottelectric.com/P/Item/CDW/615880/", note = "5/8 x 8 ft copper-bonded rod, drive 0.5-0.65 h. Clamp and conductor separate. Frost or rock would cost more." }
+"GND-UFER-CLAMP" = { material = { low = 8, high = 20 }, labour = { low = 13, high = 35.1 }, note = "Listed rebar-to-#4 clamp on the slab stub, 0.2-0.26 h. Conductor separate. High over 2x: tiny part." }
+
+[grounding_conductors]
+"4 copper" = { material = { low = 1.3, high = 2.3 }, labour = { low = 1.62, high = 4.32 }, note = "Bare #4 solid copper per LF, run and stapled 0.025-0.032 h/LF. Clamps separate. High over 2x: copper price and labour rate." }
+"6 copper" = { material = { low = 0.85, high = 1.5 }, labour = { low = 1.62, high = 4.32 }, note = "Bare #6 solid copper per LF, run and stapled 0.025-0.032 h/LF. Clamps separate. High over 2x: copper price and labour rate." }
+
+[light_run_materials]
+"tape:ED-T-LT-UNDERCAB" = { material = { low = 20, high = 42 }, labour = { low = 19.5, high = 51.3 }, note = "Whole 120V hardwired linkable LED bar, per LF (7 runs), set and linked 0.3-0.38 h/LF. Covers channel and end caps. High over 2x: bar lengths and brand." }
+"channel:ED-T-LT-UNDERCAB" = { material = 0, labour = 0, note = "No separate channel: the bar is its own housing. Billed in tape:ED-T-LT-UNDERCAB." }
+"end_cap:ED-T-LT-UNDERCAB" = { material = 0, labour = 0, unit = "EA", note = "No separate end caps: they come on the bar. Billed in tape:ED-T-LT-UNDERCAB." }

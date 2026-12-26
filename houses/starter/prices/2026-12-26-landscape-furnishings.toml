@@ -1,0 +1,38 @@
+# The starter's own prices: p25 to p90, before tax and general contractor. See README.md.
+[sheet]
+kind = "guess"
+date = 2026-12-26
+place = "US-MN"
+
+[furnishings]
+"FT-CHAISE-NAMMARO" = { material = { low = 225, high = 290 }, labour = 0, note = "$220 bare, $270 with cushion (IKEA US search listing, page showed no price) plus delivery share. Owner assembles." }
+"FURN-BED-KING" = { material = { low = 550, high = 1200 }, labour = 0, kind = "retail", seller = "IKEA", url = "https://www.ikea.com/us/en/cat/beds-bm003/", note = "King frame $200-400 plus mattress $400-750 and delivery. Owner assembles; bedding left out. High over 2x: mattress and frame grade." }
+"FURN-BED-QUEEN-PLATFORM" = { material = { low = 400, high = 850 }, labour = 0, kind = "retail", seller = "IKEA", url = "https://www.ikea.com/us/en/cat/beds-bm003/", note = "Low queen frame, no headboard ($150-230) plus queen mattress ($250-550) and delivery; top 32in max. High over 2x: mattress grade." }
+"FURN-BED-TWIN" = { material = { low = 200, high = 420 }, labour = 0, kind = "retail", seller = "IKEA", url = "https://www.ikea.com/us/en/cat/mattresses-bm002/", note = "Twin frame $80-200 plus twin mattress $90-180 and delivery share. Owner assembles. High over 2x: frame and mattress grade." }
+"FURN-DESK-42" = { material = { low = 90, high = 190 }, labour = 0, kind = "retail", seller = "IKEA", url = "https://www.ikea.com/us/en/cat/desks-computer-desks-20649/", note = "41-44in desk $80-140 plus delivery share. Owner assembles; chair not a row. High over 2x: cheap laminate vs drawer desk." }
+"FURN-DESK-48" = { material = { low = 75, high = 200 }, labour = 0, kind = "retail", seller = "IKEA", url = "https://www.ikea.com/us/en/cat/desks-computer-desks-20649/", note = "47in desk: LAGKAPTEN/ADILS $60 to LAGKAPTEN/ALEX $140, plus delivery share. Chair not a row. High over 2x: drawer unit or not." }
+"FURN-DINING-6" = { material = { low = 250, high = 700 }, labour = 0, kind = "retail", seller = "IKEA", url = "https://www.ikea.com/us/en/cat/dining-tables-21825/", note = "Six-seat table: TONSTAD extending $220-280 to SKOGSTA $650, plus delivery. Chairs are not in this row. High over 2x: veneer vs solid wood." }
+"FURN-DRESSER-60" = { material = { low = 180, high = 390 }, labour = 0, kind = "retail", seller = "IKEA", url = "https://www.ikea.com/us/en/cat/chests-of-drawers-10451/", note = "55-63in six-drawer dresser $150-350 plus delivery. Owner assembles. High over 2x: LILLBERGET vs wider better drawers." }
+"FURN-M-MUD-BENCH" = { material = { low = 70, high = 160 }, labour = 0, kind = "retail", seller = "IKEA", url = "https://www.ikea.com/us/en/cat/benches-700319/", note = "Ready-made bench $60-150 plus delivery share, not a built-in. Owner assembles. High over 2x: plain pine vs storage bench." }
+"FURN-NIGHTSTAND-24" = { material = { low = 45, high = 110 }, labour = 0, kind = "retail", seller = "IKEA", url = "https://www.ikea.com/us/en/cat/bedside-tables-20656/", note = "Nightstand $40-100 plus delivery share. Owner assembles. High over 2x: one shelf vs two drawers." }
+"FURN-SOFA-84" = { material = { low = 550, high = 1000 }, labour = 0, kind = "retail", seller = "IKEA", url = "https://www.ikea.com/us/en/cat/sofas-fu003/", note = "Three-seat sofa $500-900 (SALTSJOBADEN $499, KIVIK $849) plus truck delivery. No trade labour." }
+"FURN-STEP-UNIT-36" = { material = { low = 70, high = 150 }, labour = 0, note = "Owner-built: 2x12 treads, 3/4in ply sides, 1x4 noses, glue, screws, nonslip strips, rubber feet. Grab bar has its own row. Owner labour not priced; high over 2x if full ply sheet." }
+
+[planting]
+"PT-CAR-BREVIOR" = { labour = { low = 2.99, high = 6.28 }, note = "Plug: tray $129-179 ($3.40-4.70), 3-pack $7 ea. Plus freight in high, 2in mulch 1 SF/plant, planting. Compost media and year-1 watering not here. Over 2x: tray plug vs small pot." }
+"PT-CAR-MUSK" = { labour = { low = 2.99, high = 6.28 }, note = "Plug: tray $129-179 ($3.40-4.70), 3-pack $7 ea. Plus freight in high, 2in mulch 1 SF/plant, planting. Compost media and year-1 watering not here. Over 2x: tray plug vs small pot." }
+"PT-ASC-INCA" = { labour = { low = 2.99, high = 6.28 }, note = "Plug: tray $129-179 ($3.40-4.70), 3-pack $7 ea. Plus freight in high, 2in mulch 1 SF/plant, planting. Compost media and year-1 watering not here. Over 2x: tray plug vs small pot." }
+"PT-LOB-SIPH" = { labour = { low = 2.99, high = 6.28 }, note = "Plug: tray $129-179 ($3.40-4.70), 3-pack $7 ea. Plus freight in high, 2in mulch 1 SF/plant, planting. Compost media and year-1 watering not here. Over 2x: tray plug vs small pot." }
+"PT-PEN-DIGIT" = { labour = { low = 2.99, high = 6.28 }, note = "Plug: tray $129-179 ($3.40-4.70), 3-pack $7 ea. Plus freight in high, 2in mulch 1 SF/plant, planting. Compost media and year-1 watering not here. Over 2x: tray plug vs small pot." }
+"PT-CAR-SPREN" = { labour = { low = 2.99, high = 6.28 }, note = "Plug: 50-tray $179 ($3.60), 3-pack $7 ea. Plus freight in high, 2in mulch 1 SF/plant, planting. Compost media and year-1 watering not here. Over 2x: tray plug vs small pot." }
+"PT-IRI-VERS" = { labour = { low = 3.87, high = 7.66 }, note = "Bare root $7 ea, or quart pot locally in high. 2in mulch 1 SF, planting. No tray listed. Compost media and watering not here." }
+"PT-PAN-NORTHWIND" = { labour = { low = 8.36, high = 17.59 }, note = "#1 pot cultivar, retail $14.99; 2in mulch 5 SF/plant, planting about 0.15-0.2 h. Compost media and watering not here." }
+"PT-CHE-HOTLIPS" = { material = { low = 11.56, high = 19.9 }, labour = { low = 7.3, high = 15.32 }, note = "#1 pot cultivar, retail; 2in mulch 2 SF/plant, planting about 0.15-0.2 h. Compost media and watering not here." }
+"PT-COR-MOONBEAM" = { material = { low = 10.42, high = 17.68 }, labour = { low = 7.13, high = 14.97 }, note = "#1 pot cultivar, retail; 2in mulch 1.5 SF/plant, planting about 0.15-0.2 h. Compost media and watering not here." }
+"PT-PEN-HUSKER" = { material = { low = 10.42, high = 17.68 }, labour = { low = 7.13, high = 14.97 }, note = "#1 pot cultivar, retail; 2in mulch 1.5 SF/plant, planting about 0.15-0.2 h. Compost media and watering not here." }
+"PT-RUD-GOLDRUSH" = { material = { low = 13.12, high = 21.8 }, labour = { low = 8.01, high = 16.84 }, note = "#1 pot cultivar, retail; 2in mulch 4 SF/plant, planting about 0.15-0.2 h. Compost media and watering not here." }
+"PT-SCH-JAZZ" = { material = { low = 11.28, high = 18.45 }, labour = { low = 6.95, high = 14.56 }, note = "#1 pot cultivar, retail; 2in mulch 1 SF/plant, planting about 0.15-0.2 h. Compost media and watering not here." }
+"PT-SYM-PURDOME" = { material = { low = 10.56, high = 17.9 }, labour = { low = 7.3, high = 15.32 }, note = "#1 pot cultivar, retail; 2in mulch 2 SF/plant, planting about 0.15-0.2 h. Compost media and watering not here." }
+"PT-BAP-SUNDAE" = { material = { low = 19.12, high = 31.8 }, labour = { low = 8.01, high = 16.84 }, note = "#1 pot cultivar, retail (patented, dearer); 2in mulch 4 SF/plant, planting about 0.15-0.2 h. Compost media and watering not here." }
+"PT-COS-ARCTIC" = { labour = { low = 22.97, high = 48.23 }, note = "#3 shrub $50-60 (Lurvey $49.99); low is a #2. Planting 0.45-0.6 h, 2in mulch ring 9 SF. Watering not here." }
+"PT-ARO-LOWMOUND" = { material = { low = 27.52, high = 49.05 }, labour = { low = 20.77, high = 44.78 }, note = "#1-#3 shrub, retail listings $23-55 seen in search only. Planting 0.4-0.55 h, 2in mulch ring 9 SF. Watering not here." }

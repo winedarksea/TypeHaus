@@ -1,0 +1,8 @@
+# Read off the pages named, for the starter house (p25 to p90).
+[sheet]
+kind = "retail"
+date = 2026-12-26
+place = "US"
+
+[floor_finishes]
+"carpet-pad" = { material = { low = 0.4, high = 0.8 }, labour = 0, kind = "guide", seller = "latestcost.com", url = "https://latestcost.com/builder-grade-carpet-cost-per-square-foot-installed-prices/", place = "US-MN", note = "Bonded rebond pad, 6 lb class; guide $0.30-0.60-1.00/SF. Laying labour is in the carpet row." }

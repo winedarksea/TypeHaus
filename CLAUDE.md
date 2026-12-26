@@ -150,7 +150,7 @@ Detail: `docs/subsystems/engineering.md`.
 ## Costs, building, routing
 
 - Dollars are opt-in: prices live in dated sheets (`prices/`, `houses/<name>/prices/`). To re-price, add a
-  sheet; never edit an old number. No price data ships in the engine. `docs/subsystems/costs-and-schedule.md`.
+  sheet; never edit an old number. No price data ships in the engine. `low` is p25 and `high` p90; any source beats a guess (#244). `docs/subsystems/costs-and-schedule.md`.
 - `haus schedule` / `inspections` derive readiness; dates come only from authored inputs, and a booking is
   never moved. `docs/subsystems/build-schedule.md`.
 - `haus route` proposes and never applies; accept a route by editing the plan. Pipe and duct elevations are

@@ -127,8 +127,13 @@ def billed_elsewhere(bom: Mapping[str, Any], bom_key: str, row: Mapping[str, Any
         where = _SOLID_BILLED_IN
     elif bom_key == "framing_by_size":
         names, where = list(row.get("types") or ()), _MEMBER_BILLED_IN
+    elif bom_key == "wood_surfaces":
+        # The row itself names the section that also lists it.
+        return any(row.get(f"also_in_{table}") and bom.get(table)
+                   for table in ("floor_finishes", "envelope_layers", "structural_solids"))
     else:
-        return False
+        # A cased opening buys nothing by itself: its studs, board and trim bill as such.
+        return bom_key == "openings" and row.get("kind") == "rough_opening"
     return bool(names) and all(
         any(bom.get(table) for table in where.get(name, ())) for name in names)
 

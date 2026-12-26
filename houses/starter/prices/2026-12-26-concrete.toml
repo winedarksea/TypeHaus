@@ -1,0 +1,37 @@
+# The starter's own prices: p25 to p90, before tax and general contractor. See README.md.
+[sheet]
+kind = "guess"
+date = 2026-12-26
+place = "US-MN"
+
+[concrete]
+"footing:FOOTING_CAPILLARY_COAT" = { material = { low = 195, high = 245 }, labour = { low = 128, high = 267.8 }, note = "5,000 psi strip footing, part-load fee, form lumber, stakes, keyway. Form, place, strip 2.0-2.6 h/cy. No rebar, coating, stone or pump." }
+"footing:FOOTING_STRIP" = { material = { low = 195, high = 245 }, labour = { low = 128, high = 267.8 }, note = "Same pour as the coated footings, incl. thickened girder pads. Ready-mix, forms, keyway. 2.0-2.6 h/cy. No rebar or pump." }
+"slab:GARAGE_SLAB_4_STONE4" = { material = { low = 190, high = 240 }, labour = { low = 128, high = 267.8 }, note = "4 in garage slab, air-entrained mix, part-load fee, screed, trowel, cure, saw cuts. 2.0-2.6 h/cy (about $1.60-3.30/SF). Stone bills in envelope layers." }
+"slab:HP_PAD_ON_GRADE" = { material = { low = 220, high = 320 }, labour = { low = 512, high = 1030 }, note = "10 SF heat-pump pad, placed with the walk pour. Form and finish about 1.0-1.2 h total (8-10 h/cy). Stone bills in envelope layers." }
+"slab:SLAB_4_XPS2_POLY10_STONE4" = { material = { low = 180, high = 230 }, labour = { low = 121.6, high = 257.5 }, note = "4 in basement slab, 3,000 psi, part-load fee, screed, trowel, cure, saw cuts. 1.9-2.5 h/cy (about $1.50-3.20/SF). XPS, poly, stone, sealer, pump elsewhere." }
+"slab:STOOP_TIER_7_5" = { material = { low = 215, high = 285 }, labour = { low = 352, high = 721 }, note = "Upper stoop tiers, 5,000 psi air mix, riser forms, hand finish. 5.5-7 h/cy (many small formed edges). Ordered with the walk. High labour is setup on 1.25 cy." }
+"slab:STOOP_TIER_7_5_STONE4" = { material = { low = 215, high = 285 }, labour = { low = 384, high = 772.5 }, note = "Bottom stoop tier, 5,000 psi air mix, forms and finish. 6-7.5 h/cy, setup on 0.67 cy. Stone bills in envelope layers." }
+"slab:WALK_PAD_4" = { material = { low = 200, high = 250 }, labour = { low = 166.4, high = 350.2 }, note = "4 in walk and drive, 5,000 psi air mix, edge forms, joints, broom finish, cure. 2.6-3.4 h/cy (about $2-4.30/SF). Stone bills in envelope layers." }
+
+[footing_bedding]
+"ASTM C33 #57 washed crushed stone" = { material = { low = 65, high = 95 }, labour = { low = 25.5, high = 78.4 }, note = "#57 stone delivered with the other stone, plus about 340 SF filter fabric spread over 3.83 cy. Place 0.5-0.8 h/cy. Drain tile and digging elsewhere." }
+
+[reinforcement]
+"#4" = { material = { low = 0.75, high = 1.1 }, labour = 0, kind = "retail", seller = "Ernest Maier", url = "https://ernestmaier.com/product/4-steel-rebar/", note = "Grade 60 #4 with cuts, chairs, ties, delivery, per lb. Retail $0.60/ft = $0.90/lb. Placing labour is in the wall concrete rate." }
+"#4:black" = { material = { low = 0.75, high = 1.1 }, labour = 0, kind = "retail", seller = "Ernest Maier", url = "https://ernestmaier.com/product/4-steel-rebar/", note = "One #4 electrode bar in a footing, per lb, with ties. Retail $0.60/ft = $0.90/lb. Placing is in the concrete rate." }
+"#6" = { material = { low = 0.7, high = 1 }, labour = 0, note = "Grade 60 #6 per lb with cuts, ties, delivery; a little under the #4 per-lb retail price. Placing labour is in the wall concrete rate." }
+
+[envelope_layers]
+"footing-capillary-coating:0.062" = { material = { low = 0.25, high = 0.55 }, labour = { low = 0.612, high = 1.57 }, note = "Brushed cementitious or elastomeric coat on footing tops, one or two pails. 0.012-0.016 h/SF incl. setup on 207 SF." }
+"dimple-board:0.312" = { material = { low = 0.6, high = 0.9 }, labour = { low = 0.495, high = 1.14 }, kind = "retail", seller = "Spycor Building", url = "https://spycorbuilding.com/delta-ms-underslab-5-0-ft-x-65-6-ft-328-sqft-roll/", note = "DELTA-MS class sheet plus nails and top moulding. Retail roll $301.85/433 SF = $0.70. Hang 0.009-0.012 h/SF. Membrane and backfill elsewhere." }
+"polyiso-tsx-8500:2.5" = { material = { low = 1.75, high = 2.5 }, labour = { low = 0.6, high = 1.44 }, note = "Rmax TSX-8500 2.5 in foil polyiso inside the basement wall, with fasteners, foil tape, edge foam. About $55-75 a 4x8 sheet. 0.012-0.016 h/SF." }
+"waterproofing-spray:0.04" = { material = { low = 0.45, high = 0.75 }, labour = { low = 0.495, high = 1.14 }, note = "40 mil dry polymer-modified asphalt, about 27 SF/gal at $14-20. Spray sub 0.009-0.012 h/SF incl. cleanup of ties and trip. Dimple board elsewhere." }
+"xps:2.0" = { material = { low = 1.5, high = 1.85 }, labour = { low = 0.384, high = 0.824 }, kind = "retail", seller = "Woodland Building Supply; Hamshaw Lumber", url = "https://woodlandbuildingsupply.com/product/owens-corning-foamular-c-200-xps-rigid-foam-insulation-board-4x8x2/", note = "2 in 25 psi XPS laid on stone under the slab, 0.006-0.008 h/SF. Store sheet price $1.72-1.81; job-lot supply may be lower. Poly and stone elsewhere." }
+"polyethylene:0.01" = { material = { low = 0.17, high = 0.3 }, labour = { low = 0.128, high = 0.309 }, kind = "retail", seller = "mytarp.com", url = "https://www.mytarp.com/products/husky-yellow-guard-vapor-barrier-10-mil-14-x-210", note = "10 mil E1745 Class A sheet with seam tape and boots. Film $425/2,940 SF = $0.145 before tape. Lay and tape 0.002-0.003 h/SF." }
+"capillary-break-stone:4.0" = { material = { low = 0.8, high = 1.1 }, labour = { low = 0.255, high = 0.686 }, kind = "list", seller = "Rock Hard Landscape Supply", url = "https://www.rockhardlandscapesupply.com/sites/default/files/2026-04/2026-price-list-2.pdf", place = "US-MN", note = "4 in washed stone under slabs, walk, drive; yard price per cy at 81 SF/cy plus delivery. Spread, level, compact 0.005-0.007 h/SF. No digging." }
+"vapor-retarder-primer" = { material = { low = 0.09, high = 0.13 }, labour = { low = 0.193, high = 0.495 }, kind = "retail", seller = "Brinkmann Hardware", url = "https://brinkmannhardware.com/p/insl-x-vap-barrier-white-023906783075", note = "One coat Insl-X VB-5000 on ceilings, $42/gal at about 400 SF/gal. 0.0045-0.0055 h/SF, masking incl. Finish paint elsewhere. High is painter rate spread." }
+
+[wall_structure]
+"FOUNDATION_WALL_8_WP_DIMPLE_POLYISO:concrete" = { material = { low = 190, high = 240 }, labour = { low = 230.4, high = 473.8 }, note = "8 in basement wall: 3,000 psi mix, ties, release, keyway, bucks; set forms, pour, strip 3.6-4.6 h/cy (about $10-17/SF all in). No rebar, coatings, pump." }
+"GARAGE_FROST_WALL_8:concrete" = { material = { low = 195, high = 250 }, labour = { low = 243.2, high = 515 }, note = "8 in garage frost walls, air mix, poured with basement; more corners and part loads. Forms, pour, strip 3.8-5 h/cy. No rebar or pump." }

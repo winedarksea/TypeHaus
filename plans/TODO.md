@@ -319,7 +319,6 @@ review's working files. The approved work is done; these are left.
 
 #### Mechanical, electrical, take-off
 - A circuit with two loads, one of them unstated, counts as stated. `takeoff/unstated_loads.py`. S
-- A priced estimate CSV leaves out rows that have no price, so a half-priced house exports a short bill in silence. `pricing/`. S
 - Alarm, leak and freeze devices have no kind, so placing one from the catalog makes a receptacle. `model/enums.py`. M
 - The library has no generic heat-pump water heater, ERV, heat-pump dryer or range hood; a new house copies them from the starter. Two heat-pump registers are missing from the list of all registers. S
 - An inspection board still counts a check from a book the place does not adopt as unmet. `schedule/readiness.py`. S
@@ -339,6 +338,7 @@ review's working files. The approved work is done; these are left.
 - Three court ledger anchors (LDGW-8, LDGE-7, LDGE-8) are drawn within 8" of a column's centre line, among its bars; the reinforcing scan decides each. `houses/catlin/notes/construction_holds.md`. S
 - `integrity.sheet_note_legibility` does not read plan annotations. S
 - The angles that hold a gable against wind out of plane (LS30) are placed, not graded. S
+- ZIP-R sheathing bills structural furring screws (1,290 on the starter, priced at $0 there): its own foam and OSB read as furring over foam. `takeoff/fasteners.exterior_insulation_fastening`. S
 - A sound batt in a deck's `ceiling_below` is ordered as 4x8 sheets. `takeoff/sheet_goods.py`. S
 - The foam-plastic check reads a roof assembly as authored, not with its emptied rafter bays. S, low
 - A double header in a truss is sized for 2x4 whatever the band. `resolve/framing/truss_frame.py`. S
@@ -362,7 +362,6 @@ review's working files. The approved work is done; these are left.
 
 - An unmet recommendation reads UNKNOWN, "not answered": `checks/advisory/interior_trim.py`, `closet_door_access.py`, and swing conflicts from `resolve/placeables.py`. Others read PASS (vent grade margin, heat-pump turndown, tread span). S
 - `mep.fixture_port_connection` prints raw metres. S
-- A bill lists every placeable as unpriced twice, and counts fabricated members as unpriced though the cut list has them. S
 - A record names a function by a module it left. `engineering/column_head_joint.py`. S
 - Winder messages say "oak" and "plywood" whatever was built. `checks/structural/stair_winders.py`. S, low
 - A roofless garden in a sitework building is not on the site plan. `emit/draw/siteplan.py`. S

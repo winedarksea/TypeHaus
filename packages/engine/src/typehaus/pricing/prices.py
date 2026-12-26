@@ -190,6 +190,8 @@ ESTIMATE_PLANS = (
     ("light_run_materials", "light_run_materials", "item", "quantity", "LF"),
     # Reads the *same* BOM rows as ``placeables`` — see ``EXCLUDED_FROM_TOTAL``.
     ("furnishings", "placeables", "type", "count", "ea"),
+    # Plants by type, trellis posts and wire; an unpriced one is the owner's to choose.
+    ("planting", "planting", "item", "quantity", "ea"),
     # Lump sums. The BOM table this names does not come from the model — see ``ALLOWANCES``
     # and ``_allowance_rows``.
     ("allowances", "allowances", "item", "count", "ls"),

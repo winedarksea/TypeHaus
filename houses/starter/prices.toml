@@ -1,0 +1,70 @@
+# How the starter prices its bill: a general contractor builds it in the Twin Cities. The
+# prices are in dated sheets, this house's own in prices/ and the shared ones in ../../prices.
+# Every number is an estimate, not a bid: see prices/README.md. Format: docs/prices-toml-format.md.
+#
+# `haus new` copies neither this file nor prices/ (decision #28).
+
+[book]
+use = ["../../prices"]
+as_of = 2026-12-26
+place = "US-MN"
+
+# Material bought and not installed; never on declared labour.
+[waste]
+concrete             = 0.05
+site                 = 0.05
+wall_structure       = 0.05
+footing_bedding      = 0.10   # aggregate compacts into the subgrade
+envelope_layers      = 0.10   # cuts and laps
+edge_trim            = 0.10
+fireblock_sealant    = 0.15   # tube tails
+pipe_insulation      = 0.10
+construction_returns = 0.10
+hardware             = 0.03
+pipe_runs            = 0.05
+ducts                = 0.05
+railings             = 0.05
+drainage             = 0.05
+
+# What the model cannot see line by line. Half of Catlin's: a plain house, and known missing
+# scope is priced in [allowances].
+[contingency]
+rate = 0.05
+
+# The general contractor, from NAHB "Cost of Constructing a Home 2024" (January 2025, national):
+# overhead 5.7% of the sale price over construction cost 64.4%, and profit 11.0% over all other
+# costs, 89.0%. https://eyeonhousing.org/2025/01/cost-of-constructing-a-home-in-2024/
+[markup]
+overhead = 0.089
+profit   = 0.124
+
+# Suburban Hennepin County: 6.875% state + 0.15% county + 1.5% metro, on material only.
+[tax]
+material_rate = 0.08525
+
+# The yard rates hold no steel; it bills by the pound.
+[rebar_inclusive]
+concrete       = false
+wall_structure = false
+# A guess kept over an older sourced price, because that source is for another product or
+# scope (treated exterior treads, a sconce with no lamp), or to price one trade one way:
+# all framing labour is hours times the same Twin Cities rate.
+[pins]
+"framing:2-2x6" = "2026-12-26-framing"
+"framing:2-2x8" = "2026-12-26-framing"
+"framing:2x10" = "2026-12-26-framing"
+"framing:2x12" = "2026-12-26-framing"
+"framing:2x2" = "2026-12-26-framing"
+"framing:2x4" = "2026-12-26-framing"
+"framing:2x6" = "2026-12-26-framing"
+"framing:2x8" = "2026-12-26-framing"
+"framing:2-1.75x11.875 LVL" = "2026-12-26-framing"
+"framing:deck 11x1.5" = "2026-12-26-framing"
+"hardware:SDWS22300DB:exterior wall furring" = "2026-12-26-framing"
+"construction_returns:rim-spray-foam" = "2026-12-26-framing"
+"placeables:FX-HYDRANT-SD34" = "2026-12-26-fixtures"
+"placeables:FX-TOILET-STD" = "2026-12-26-fixtures"
+"placeables:FX-SHOWER-36" = "2026-12-26-fixtures"
+"placeables:ED-T-LT-SCONCE-EXT" = "2026-12-26-electrical"
+"placeables:ED-T-LT-SHOP4" = "2026-12-26-electrical"
+"pipe_runs:water_hot:pex:0.75" = "2026-12-26-plumbing"
