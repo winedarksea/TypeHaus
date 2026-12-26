@@ -148,7 +148,7 @@ def sweep(model: ResolvedModel, fixture_tag: str, ends: Any, *, reach_in: float,
 
     out: list[Station] = []
     for offset_in, point in stations(model, fixture_tag, ends.origin, reach_in):
-        moved = replace(ends, origin=(point[0], point[1], ends.origin[2]))
+        moved = replace(ends, origin=(point[0], point[1], ends.origin[2]), avoid=avoid)
         terminals = [moved.origin, moved.root]
         try:
             space = build_space(model, radius_m=moved.radius_m, terminals=terminals,

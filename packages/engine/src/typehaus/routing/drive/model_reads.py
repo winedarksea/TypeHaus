@@ -52,11 +52,13 @@ def storey_of(model: ResolvedModel, tag: str) -> str:
 
 def unusable_avoids(model: ResolvedModel, avoid: frozenset[str]) -> list[str]:
     """The ``--avoid`` tags no obstacle carries, so the search would ignore them."""
+    from typehaus.routing.avoid import boxes
     from typehaus.routing.obstacles import hard_prisms
 
     # A prism may qualify its element's tag after a space ("FS-M chord").
-    built = {prism.tag.split(" ")[0] for prism in hard_prisms(model, 0.0, avoid=avoid)}
-    return sorted(avoid - built)
+    tags = avoid - frozenset(boxes(avoid))  # a box is its own obstacle
+    built = {prism.tag.split(" ")[0] for prism in hard_prisms(model, 0.0, avoid=tags)}
+    return sorted(tags - built)
 
 
 def storey_band(model: ResolvedModel, level: str) -> tuple[float, float] | None:

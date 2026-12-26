@@ -325,7 +325,7 @@ def tie_reach(graph: Any, ties: set[int], starts: set[int], required_m: dict[int
             continue
         floor[here] = value
         to = graph.nodes[here]
-        for other, axis in graph.neighbours(here):
+        for other, axis in graph.predecessors(here):
             # The invert on other -> here is at least here's floor: a prism over that band
             # up to the ceiling leaves no start that both clears it and still ties in.
             if other not in floor and blocker(other, here, axis, value) is None:
