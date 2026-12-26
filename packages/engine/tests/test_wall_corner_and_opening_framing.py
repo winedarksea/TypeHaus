@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import math
 import uuid
+from dataclasses import replace
 from types import SimpleNamespace
 
 import pytest
@@ -103,6 +104,14 @@ def test_corner_plates_lap_opposite_ways_so_they_never_double_in_the_corner():
     assert plates["plate-bottom"].p0[0] == pytest.approx(0.0, abs=1e-9)
     assert plates["plate-top-0"].p0[0] == pytest.approx(0.0, abs=1e-9)
     assert plates["plate-top-1"].p0[0] == pytest.approx(band, abs=1e-9)
+
+
+def test_a_rakes_toe_too_low_for_a_stud_gets_no_corner_stud():
+    rw = replace(_mitred_wall(4.0, inch(5.5).meters, at_start=True),
+                 top_z0_m=inch(3).meters, top_z1_m=2.5)
+    members = frame_wall(_plan_double(), rw, openings=[], corner_start=True)
+    assert not [m for m in members if m.category == "corner"]
+    assert all(m.length_m > 0 for m in members)
 
 
 # -------------------------------------------------------- sole-plate break unit tests

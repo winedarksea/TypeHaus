@@ -311,11 +311,11 @@ def frame_wall(plan: PlanModel, rw: ResolvedWall, openings: list[WallOpening],
         thickness, module_spacing, module_phase)
     for endpoint, studs in corner_studs.items():
         for index, stud in enumerate(studs):
-            if in_exclusion(stud.station_m, supported_frame_zones):
+            corner_top = top_at(stud.station_m)  # under the sole plate at the toe of a low rake
+            if in_exclusion(stud.station_m, supported_frame_zones) or corner_top <= stud_z0:
                 continue
             suffix = "" if index == 0 else f"-{index + 1}"
             point = add(p0, scale(d, stud.station_m))
-            corner_top = top_at(stud.station_m)
             # A california backer turns its wide face to the wall axis; every other corner
             # stud stands on edge like the module.
             members.append(FramedMember(rw.uid, f"corner-{endpoint}{suffix}", "corner",

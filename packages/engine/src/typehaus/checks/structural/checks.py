@@ -464,7 +464,11 @@ def corner_style_matches_preference(ctx: CheckContext) -> list[Finding]:
         # loop; it is scoped out here rather than being told to build studs it has none of.
         if spec.wall_frame != "studs":
             continue
+        sole = max((m.z1_m for m in wall.members if m.child_key == "plate-bottom"), default=None)
         for endpoint in sorted(endpoints):
+            top = wall.top_z0_m if endpoint == "start" else wall.top_z1_m
+            if None not in (top, sole) and top - wall.rake_plate_drop_m <= sole + 1e-6:
+                continue  # a rake's toe: its top plate dies on the sole plate, no stud fits
             read += 1
             built = sum(1 for m in wall.members
                        if m.category == "corner"
