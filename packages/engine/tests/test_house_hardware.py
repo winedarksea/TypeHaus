@@ -65,6 +65,12 @@ def test_a_picked_house_hanger_is_hung_billed_and_unknown_until_it_is_rated() ->
     assert [f.result for f in hanger_seat_fit(check_context(_deck(RATED)))] == [Result.PASS]
 
 
+def test_a_house_part_with_no_envelope_keeps_its_own_model_and_load() -> None:
+    """Only a shared family is sized: "JH28" on a 2x8 is not "JH2828"."""
+    own = replace(RATED, model="JH28", hanger=None)
+    assert _hung(check_context(_deck(own)).model) == {"JH28"}
+
+
 def test_the_seat_a_house_hanger_states_is_graded() -> None:
     wide = replace(RATED, hanger=replace(RATED.hanger, clear_width_in=3.125))
     assert {f.result for f in hanger_seat_fit(check_context(_deck(wide)))} == {Result.FAIL}

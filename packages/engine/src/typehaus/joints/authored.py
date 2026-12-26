@@ -194,8 +194,9 @@ def _lru_takes(connection) -> bool:
 
 def _sized_in_role(role: str, profile: str, family: str | None = None, *, plan=None):
     """``(item, part)``: the ``role`` row whose ``fits_nominal`` names this member (series
-    and depth), else the role's unsized record under its family name — never a guess."""
-    from typehaus.hardware.catalog import role_items, structural_hardware_catalog
+    and depth), else the role's unsized record under its family name — never a guess. A
+    house's own unsized part keeps its own model."""
+    from typehaus.hardware.catalog import is_shared_part, role_items, structural_hardware_catalog
 
     nominal = profile.split(":")[0].strip()
     items = role_items(role, plan)
@@ -206,8 +207,21 @@ def _sized_in_role(role: str, profile: str, family: str | None = None, *, plan=N
     generic = next((item for item in items if not item.fits_nominal), None)
     if len(items) < len(every) and generic is None:
         _refuse_pick(role, profile)
-    generic = generic or items[0]
-    return generic, family or generic.model
+    if generic is None and family is None:
+        generic = _no_part(role, nominal)
+    generic = generic or items[0]  # a named family: its first row stands for it
+    return generic, (family if family and is_shared_part(generic) else generic.model)
+
+
+def _no_part(role: str, nominal: str):
+    """The stand-in for a role with no part for ``nominal``: it says so on the bill and in the
+    checks, and orders nothing. A raise here would stop the whole house from resolving."""
+    from typehaus.hardware.catalog import StructuralHardware
+
+    what = role.replace("_", " ")
+    return StructuralHardware(
+        tag=f"no-{role}", name=f"No {what} in the catalog fits a {nominal}", role=role,
+        manufacturer="", model=f"NO PART FOR {nominal}", source="no catalog record")
 
 
 def _refuse_pick(role: str, profile: str) -> None:

@@ -1023,3 +1023,15 @@ def test_a_hanger_pick_that_cannot_fit_the_member_is_refused_not_ignored() -> No
                           carrier_category="column", member_profile="4x99")
     with pytest.raises(LookupError, match="picks no item that fits"):
         hanger_part(end, {}, house)
+
+
+def test_a_role_with_no_part_for_the_member_says_so_and_orders_none() -> None:
+    from types import SimpleNamespace
+
+    from typehaus.joints.authored import hanger_part
+
+    end = SimpleNamespace(carrier_tag="C", member_floor="F", sloped=False,
+                          carrier_category="column", member_profile="2x4")
+    _role, item, part = hanger_part(end, {})
+    assert part == item.model == "NO PART FOR 2x4" and item.allowable is None
+    assert item.name == "No concealed flange hanger in the catalog fits a 2x4"
