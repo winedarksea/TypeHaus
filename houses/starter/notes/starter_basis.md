@@ -32,9 +32,9 @@ FO-UP-STAIR bears on W-140/-140M/-140E and the bearing line W-111..W-113.
 the deck has no soffit); upper rooms 8'-1 3/8" over the datum: plate 97 7/8" less 1/2" board.
 
 **Windows on the stud module** (`structural.window_framing_module`, 16" from the segment's
-start node): bearing walls take WT-2748 (27 1/2" RO, jack to jack over one broken stud) at 16k - 13.75; the nonbearing gables take
-WT-3048 (30" RO, R602.7.4 flat header) at 16k - 15, except the fixed 27 1/2" WIN-208
-above the primary headboard at 16k - 13.75. The south walls (W-101W/W-101/W-101E and
+start node): bearing walls take WT-2748 (27 1/2" RO, jack to jack over one broken stud) at 16k - 13.75; the west gable's upper pair
+(WIN-202/205) takes WT-3048 (30" RO) at 16k - 15, 2 1/2" over the bearing-wall preference (advisory);
+the fixed 27 1/2" WIN-208 above the primary headboard is at 16k - 13.75. The south walls (W-101W/W-101/W-101E and
 W-201x) are `HOUSE_WALL_2X6_ISS_VINYL_S`, whose grid runs from the layout line (x=0), so D-101
 (centre 18'-0" = a bay centre) and the windows mirrored about it (WIN-101/WIN-109 at 5'-4"/30'-8",
 WIN-110/WIN-105 at 13'-4"/22'-8", and WIN-201/203/206/207 above them) all land on stud lines.
@@ -139,6 +139,10 @@ south-centre Entry keeps the pair on W-125's plumbing wall and the front door's 
 <!-- structure lane -->
 - **Trusses:** 2x4 SPF raised-heel, 8:12, clear span 26' between W-20x/W-203x, 24" o.c., 24"
   eaves, 12" rakes on outlookers; the gables are gable-end trusses over flat-topped walls.
+- **Gable walls are BEARING** (R202, 2026-12-26): each gable-end truss stands on its wall and hands it
+  half a truss bay and the rake, 2.03' x (15 dead + 35 snow) = 102 plf on W-202*/W-204* and so on
+  W-104*; 1.97', 99 plf, on W-1G-E. Their five window heads are 2-2x4 on edge: Table R602.7(1), "Roof
+  and ceiling", 50 psf, 12' column, 3'-5", NJ 1, against 27 1/2" and 30". Studs and jacks as before.
 - **Heel 15.5":** the AccuVent baffle's 1 1/2" channel is 1.8" plumb at 8:12, which leaves 13.7"
   of cellulose over the plate's outer face: not R-49 (14.3") but over R-38 (11.2"), uncompressed.
   IECC R402.2.1 accepts that for R-49, and MN 1322.0402 does not amend it (rule page and a later

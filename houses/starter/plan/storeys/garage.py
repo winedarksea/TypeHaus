@@ -68,7 +68,7 @@ WALLS = [
     Wall(uid="YHCA1PQ5DR", tag="W-1G-S", start_node="N-G1", end_node="N-G2", assembly="GARAGE_DOOR_WALL_2X4_ZIP_VINYL",
          alignment=face("stud-ext"), structural_role=StructuralRole.BEARING, top=inch(97.125)),
     Wall(uid="FMS43M07DT", tag="W-1G-E", start_node="N-G2", end_node="N-G3", assembly="DORMER_WALL_2X4_ZIP_VINYL",
-         alignment=face("stud-ext"), structural_role=StructuralRole.NONBEARING, top=inch(97.125)),
+         alignment=face("stud-ext"), structural_role=StructuralRole.BEARING, top=inch(97.125)),
     Wall(uid="RWGSY0E16Y", tag="W-1G-N", start_node="N-G3", end_node="N-G4", assembly="DORMER_WALL_2X4_ZIP_VINYL",
          alignment=face("stud-ext"), structural_role=StructuralRole.BEARING, top=inch(97.125)),
     Wall(uid="1GAQ2Z3JJA", tag="W-1G-W", start_node="N-G4", end_node="N-G5", assembly="GARAGE_SEPARATION_GWB_HALF",

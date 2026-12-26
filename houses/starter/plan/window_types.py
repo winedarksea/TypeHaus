@@ -52,7 +52,7 @@ def _fixed(tag, width, height, *, tempered=False) -> WindowType:
 
 WINDOW_TYPES = (
     _tilt_turn("WT-2748", inch(27.5), ft(4)),
-    _tilt_turn("WT-3048", inch(30), ft(4)),              # nonbearing gables only
+    _tilt_turn("WT-3048", inch(30), ft(4)),              # the west gable's upper pair
     _tilt_turn("WT-2036-T", inch(20), ft(3), tempered=True),
     _tilt_turn("WT-3642-TT-T", ft(3), ft(3, 6), tempered=True),  # the basement escape window
     _fixed("WT-2748-FIX-T", inch(27.5), ft(4), tempered=True),
