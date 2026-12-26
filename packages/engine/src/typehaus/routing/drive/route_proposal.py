@@ -84,7 +84,7 @@ def one_proposal(model: ResolvedModel, ends: Endpoints, found: Any, target: str,
                          start_m=start_m,
                          takeoff_xy=takeoff)
 
-        fallen, compacted = None, _compacted(model, space, points, ends.via)
+        fallen, compacted = None, _compacted(model, space, points, ends.via or ends.pins)
         if compacted is not None:
             before = len(problems)
             fallen = fall(compacted[0])

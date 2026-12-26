@@ -187,6 +187,7 @@ NOT_A_CALCULATION = frozenset({
     "drive/replaced", "drive/route_metadata", "drive/route_miss",
     "drive/route_drawn",  # the authored line, put to the search its rival came from
     "drive/route_joined",  # ``mep_soffit.duct_joint_index``'s joint, cut out of a prism
+    "drive/route_pipe_ties",  # the same joint, on a pipe
     "drive/route_duct_ties",  # ``terminal_joints``' boots and that joint, as points to pass
     "drive/route_open_air",  # ``resolve/riser_cover``'s zones as prisms
     "drive/route_supply_roots",  # the feeder ``resolve/mep_tie_ins`` derives, as goal lines

@@ -75,6 +75,23 @@ def test_a_trunk_still_passes_where_its_branch_joins(build) -> None:
                for a, b in zip(points, points[1:], strict=False)), points
 
 
+def test_a_pipe_still_passes_where_its_branch_joins_or_names_it(build) -> None:
+    main = _pipe("PR-MAIN", [(0, 0), (0, 6), (20, 6), (20, 0)], (-1, -1, -1, -1),
+                 PipeSystem.VENT)
+    stack = _pipe("PR-STACK", [(20, 0), (20, 0), (20, -9)], (-1, 3, 3), PipeSystem.VENT)
+    branch = _pipe("PR-BRANCH", [(10, 12), (10, 6)], (-1, -1), PipeSystem.VENT)
+    alone = _one(_go(build(main, stack), "PR-MAIN"))
+    assert not any(p[1] == 6.0 for p in _feet(alone)) and not alone.after
+    kept = _one(_go(build(main, stack, branch), "PR-MAIN"))
+    assert any(a[1] == b[1] == 6.0 and min(a[0], b[0]) <= 10 <= max(a[0], b[0])
+               for a, b in zip(_feet(kept), _feet(kept)[1:], strict=False)), _feet(kept)
+    assert not kept.after
+    # A gas line across the drawn lane at the join: laid without it, and said.
+    gas = _pipe("PR-GAS", [(9, 5), (9, 6), (11, 6)], (-1, -1, -1), PipeSystem.GAS, 4)
+    left = _one(_go(build(main, stack, branch, gas), "PR-MAIN"))
+    assert "PR-BRANCH tee on PR-MAIN" in " ".join(left.after)
+
+
 def test_a_duct_with_no_lane_in_cover_is_refused_for_that(build, monkeypatch) -> None:
     from shapely.geometry import box
 

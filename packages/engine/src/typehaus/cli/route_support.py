@@ -18,6 +18,7 @@ from typehaus.routing.drive.endpoints import Endpoints
 from typehaus.routing.drive.model_reads import branch_diameter_m, storey_datum, storey_of
 from typehaus.routing.drive.route_metadata import run_metadata as _run_metadata
 from typehaus.routing.drive.route_miss import miss
+from typehaus.routing.drive.route_pipe_ties import moved
 from typehaus.routing.drive.route_roots import (
     _discharge,
     _nearest_main,
@@ -200,8 +201,7 @@ def _pipe_run_endpoints(model: ResolvedModel, run: Any,
         root, chain, paths = supply
         # Children tee ON this run, so they may be touched — and their tees move with it.
         children = _supply_children(model, run)
-        after = (f"{', '.join(children)} tee on {run.tag} and their tees move with it: "
-                 "re-route each with `haus route --run <tag>`",) if children else ()
+        after = moved(children, run.tag)
         return Endpoints(
             origin=(run.path[-1][0], run.path[-1][1], run.z_m[-1]), root=root, kind="pipe",
             radius_m=pipe_trade.radius_m(run.diameter_m, run.material, run.insulation),
