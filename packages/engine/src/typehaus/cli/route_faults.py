@@ -121,7 +121,7 @@ class Grader:
                  and not (f.check_id == "mep.riser_through_deck" and self._only_wide(alone, f))]
         found += [f for f in self._fails(_SIZE, after) if not small & set(f.element_tags)]
         return [*(f.message.split(". ")[0] for f in found),
-                *(said for r in runs if (said := in_the_floor(after, r)))]
+                *(said for r in runs for said in (in_the_floor(after, r), too_tight(r)) if said)]
 
     def _only_wide(self, alone: ResolvedModel, finding: Any) -> bool:
         return finding.element_tags[0] in {tag for tag, _deck in self.wide_holes(alone)}
@@ -167,6 +167,18 @@ def in_the_floor(model: ResolvedModel, run: Any) -> str | None:
             return (f"{run.tag} lies in the thickness of the {storey.tag} floor and its walls' "
                     f"bottom plates for {within / 0.3048:.1f} ft")
     return None
+
+
+def too_tight(run: Any) -> str | None:
+    """Said of a pipe that turns twice in plan within its own diameter: two fittings cannot
+    stand there. ``mep.fitting_pattern`` answers this for ducts, and UNKNOWN for a pipe."""
+    if not hasattr(run, "serves"):
+        return None
+    plan = [p for i, p in enumerate(run.path) if i == 0 or math.dist(p, run.path[i - 1]) > 1e-6]
+    short = min((math.dist(a, b) for a, b in zip(plan[1:-1], plan[2:-1], strict=False)),
+                default=math.inf)
+    return None if short >= run.diameter_m else (
+        f'{run.tag} turns twice within {short / 0.0254:.1f}", less than its own diameter')
 
 
 def vent_goes_nowhere(model: ResolvedModel, vent: Any) -> bool:
