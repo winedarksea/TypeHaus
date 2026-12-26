@@ -24,6 +24,7 @@ from __future__ import annotations
 import math
 from collections.abc import Callable
 from dataclasses import dataclass, replace
+from itertools import groupby
 
 from shapely.geometry import Polygon, box
 
@@ -39,6 +40,7 @@ from typehaus.resolve.ceiling_over import (
 from typehaus.resolve.coatings import coating_tags, layer_depth_m
 from typehaus.resolve.framing.footprint import member_footprint
 from typehaus.resolve.framing.profiles import cross_section
+from typehaus.resolve.framing.roof_gable_edge import gable_edges
 from typehaus.resolve.framing.tables import DEFAULT_SPACING
 from typehaus.resolve.geometry_ir import GMesh
 from typehaus.resolve.model import ResolvedModel, ResolvedRoof, ResolvedSolid
@@ -102,7 +104,7 @@ def _bay_fill(model: ResolvedModel, roof: ResolvedRoof) -> list[ResolvedSolid]:
     blocks += [(part, -_FULL_HEIGHT_M, _FULL_HEIGHT_M)
                for part in polygons(unfilled_rafter_plan(model, roof))]
     sheets: dict[int, list] = {f[0]: [] for f in fills}
-    for bay in _bays(roof, (band.framing.spacing or DEFAULT_SPACING).meters):
+    for bay in _bays(model, roof, (band.framing.spacing or DEFAULT_SPACING).meters):
         for piece in _pieces(bay, blocks):
             if isinstance(piece, Polygon):  # not a frame rectangle: the old plan extrusion
                 _plan_sheets(piece, fills, soffit, plumb, sheets)
@@ -256,10 +258,12 @@ def _walls_in_bays(model: ResolvedModel, roof: ResolvedRoof, soffit: Callable) -
             for part in polygon_parts(union_all(rings))]
 
 
-def _bays(roof: ResolvedRoof, spacing_m: float) -> list[_Bay]:
-    """Each bay: flange face to flange face, over the run both rafters share, to the heel."""
+def _bays(model: ResolvedModel, roof: ResolvedRoof, spacing_m: float) -> list[_Bay]:
+    """Each bay: flange face to flange face, over the run both rafters share, to the heel. A
+    gable that carries the deck edge bounds its end bay with the wall's framing."""
     planes: dict[tuple[float, float], list] = {}
-    for member in (m for m in roof.members if m.category == "rafter"):
+    rafters = [m for m in roof.members if m.category == "rafter"]
+    for member in rafters + _gable_stand_ins(model, roof, rafters):
         dx, dy = member.p1[0] - member.p0[0], member.p1[1] - member.p0[1]
         run = math.hypot(dx, dy)
         if run > _EPS:
@@ -292,6 +296,24 @@ def _bays(roof: ResolvedRoof, spacing_m: float) -> list[_Bay]:
                 continue
             bays.append(_Bay((ux, uy), lo, hi, s0, s1, (*sa, *sb)))
     return bays
+
+
+def _gable_stand_ins(model: ResolvedModel, roof: ResolvedRoof, rafters: list) -> list:
+    """The nearest rafter of each slope, moved so its flange face is the gable's inner face."""
+    along = 0 if roof.ridge_direction == "x" else 1
+    out = []
+    for gable in gable_edges(model, roof):
+        for _side, group in groupby(sorted(rafters, key=lambda m: m.p0[1 - along]),
+                                    key=lambda m: m.p0[1 - along] < m.p1[1 - along]):
+            near = min(group, key=lambda m: abs(m.p0[along] - gable.end))
+            if not gable.carries(near.p0[1 - along], near.p1[1 - along]):
+                continue
+            low = gable.end < near.p0[along]
+            at = gable.hi - _flange(near) / 2 if low else gable.lo + _flange(near) / 2
+            p0, p1 = (tuple(at if i == along else c for i, c in enumerate(p))
+                      for p in (near.p0, near.p1))
+            out.append(replace(near, p0=p0, p1=p1))
+    return out
 
 
 def _flange(member) -> float:

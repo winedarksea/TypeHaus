@@ -27,9 +27,11 @@ roof is rafters on a ridge beam, where the gable wall climbs to the ridge and th
 its raking plate; the garage is trussed, where the wall stops at plate height and the
 gable-end truss sits on it. Both are "the exterior wall across the end of the span".
 
-The two take different parts. A stud gable's wall is tied to the rafter above it (LS30). A
-gable-end truss is designed for the gable's out-of-plane load itself, so its wall needs no
-such tie: the truss is tied to the plate by one LTP4 mid-span; the H2.5A at each heel takes uplift.
+The two take different parts. A stud gable's wall is tied to the rafter above it (LS30); where
+the wall itself carries the deck edge (``framing/roof_gable_edge``) no rafter is there, so each
+LS30 ties a stud to the raked plates the deck is nailed into. A gable-end truss is designed for
+the gable's out-of-plane load itself, so its wall needs no such tie: the truss is tied to the
+plate by one LTP4 mid-span; the H2.5A at each heel takes uplift.
 """
 
 from __future__ import annotations
@@ -37,15 +39,24 @@ from __future__ import annotations
 import math
 from dataclasses import dataclass
 
-from typehaus.hardware.catalog import ROLE_GABLE_END_TIE, ROLE_GABLE_TRUSS_ANCHOR
+from typehaus.hardware.catalog import (
+    ROLE_GABLE_END_TIE,
+    ROLE_GABLE_PLATE_TIE,
+    ROLE_GABLE_TRUSS_ANCHOR,
+)
 from typehaus.hardware.config import FT_TO_M, GableEndTieRules
 from typehaus.joints.hung import point_along
 from typehaus.joints.model import axis_of
 from typehaus.planmath import point_in_ring
 from typehaus.quantities import M_PER_IN
+from typehaus.resolve.framing.profiles import cross_section
+from typehaus.resolve.framing.roof_gable_edge import gable_edges
 from typehaus.resolve.geometry_walls import wall_top_at
 from typehaus.resolve.model import ResolvedModel
 from typehaus.resolve.partition import faces_weather
+
+_TIED_STUDS = frozenset({"stud", "king", "corner"})
+_LEAF_M = 2.25 * M_PER_IN  # the LS30's leg
 
 
 @dataclass(frozen=True)
@@ -79,11 +90,18 @@ class GableEnd:
     length_m: float
     #: The gable-end truss seated on this wall's plate, by member key; ``None`` on a stud gable.
     gable_truss: str | None = None
+    #: Where the wall carries the deck edge: each tie's (raked plates' underside z, the way its
+    #: flat leaf runs along the axis), parallel to ``stations_m``, which are then stud faces.
+    plate_seats: tuple[tuple[float, float], ...] = ()
+    #: The deck is nailed into this wall's raked plates (``framing/roof_gable_edge``).
+    carries_deck: bool = False
 
     @property
     def role(self) -> str:
-        """The hardware role at these stations: a truss anchor, or a stud-to-rafter tie."""
-        return ROLE_GABLE_TRUSS_ANCHOR if self.gable_truss else ROLE_GABLE_END_TIE
+        """The hardware role at these stations: a truss anchor, or a stud tie."""
+        if self.gable_truss:
+            return ROLE_GABLE_TRUSS_ANCHOR
+        return ROLE_GABLE_PLATE_TIE if self.carries_deck else ROLE_GABLE_END_TIE
 
 
 def _is_exterior_framed_wall(wall) -> bool:
@@ -122,6 +140,40 @@ def _bearing_direction(model: ResolvedModel, refs) -> tuple[float, float] | None
     return None
 
 
+def _stud_seats(wall, along, stations) -> tuple[tuple[float, ...], tuple]:
+    """The stud face nearest each station with room for the tie's leaf under the raked plates.
+
+    No stud reaching the plates means no tie: nothing is counted that has no two members.
+    """
+    def at(p):
+        return (p[0] - wall.axis[0][0]) * along[0] + (p[1] - wall.axis[0][1]) * along[1]
+
+    plates = [(at(m.p0), m.z0_m, at(m.p1), m.z0_end_m)
+              for m in wall.members if m.category == "raked_plate"]
+
+    def underside(s):
+        zs = [z0 + (z1 - z0) * (s - a) / (b - a) for a, z0, b, z1 in plates
+              if min(a, b) - 1e-4 <= s <= max(a, b) + 1e-4]
+        return min(zs, default=None)
+
+    uprights = [(at(m.p0), cross_section(m.profile).width_m / 2.0, m.z1_m)
+                for m in wall.members if m.p0 == m.p1 and m.category in _TIED_STUDS]
+    faces = []
+    for centre, half, top in uprights:
+        for way in (1.0, -1.0):
+            face, tip = centre + way * half, centre + way * (half + _LEAF_M)
+            seat = [underside(s) for s in (face, tip)]
+            if None not in seat and abs(underside(centre) - top) < _LEAF_M \
+                    and not any(min(face, tip) < c + h - 1e-6 and max(face, tip) > c - h + 1e-6
+                                for c, h, _z in uprights if c != centre):
+                faces.append((face, min(seat), way))
+    chosen = []
+    for station in stations[:len(faces)]:  # a face each, so two stations never share a tie
+        chosen.append(min(faces, key=lambda f, s=station: abs(f[0] - s)))
+        faces.remove(chosen[-1])
+    return (tuple(f[0] for f in sorted(chosen)), tuple((f[1], f[2]) for f in sorted(chosen)))
+
+
 def gable_end_ties(model: ResolvedModel, rules: GableEndTieRules) -> list[GableEnd]:
     """Every gable-end wall in the model, with its ties located along the top plate."""
     pitch_m = max(rules.tie_pitch_ft, 0.5) * FT_TO_M
@@ -139,6 +191,7 @@ def gable_end_ties(model: ResolvedModel, rules: GableEndTieRules) -> list[GableE
         direction = _bearing_direction(model, refs)
         if direction is None:
             continue
+        deck_carriers = {tag for edge in gable_edges(model, roof) for tag in edge.walls}
         for wall in model.walls:
             if wall.storey != roof.storey or wall.is_foundation or wall.tag in refs:
                 continue
@@ -164,6 +217,9 @@ def gable_end_ties(model: ResolvedModel, rules: GableEndTieRules) -> list[GableE
             stations = tuple(
                 (length_m / 2.0 if count == 1 else index * length_m / (count - 1))
                 for index in range(count))
+            seats: tuple[tuple[float, float], ...] = ()
+            if wall.tag in deck_carriers:
+                stations, seats = _stud_seats(wall, along, stations)
             # Each tie's OWN plate elevation. ``wall_top_at`` interpolates ``top_z0_m`` ->
             # ``top_z1_m`` along the axis and falls back to ``z1_m`` where the wall has no
             # rake, which is exactly the two cases this rule catches in one: catlin's gable
@@ -185,5 +241,6 @@ def gable_end_ties(model: ResolvedModel, rules: GableEndTieRules) -> list[GableE
                 z_m=wall.plate_top_z_m if wall.plate_top_z_m is not None else wall.z1_m,
                 station_z_m=station_z,
                 axis=axis_of(wall.axis[0], wall.axis[1]), length_m=length_m,
-                gable_truss=truss))
+                gable_truss=truss, plate_seats=seats,
+                carries_deck=wall.tag in deck_carriers))
     return found

@@ -10,9 +10,9 @@
 
 from __future__ import annotations
 
-import pytest
 from types import SimpleNamespace
 
+import pytest
 from _helpers import failed_findings
 
 from typehaus.checks.structural.interference import member_interference
@@ -126,14 +126,14 @@ def _gable(plate_top_offset: float):
     return _ctx(members=[rafter, plate], walls=[wall])
 
 
-def test_a_gable_end_rafter_on_its_raked_plate_is_the_gable_convention():
-    """Plate raked to the rafter's own deck plane: the end rafter bearing on the gable."""
-    assert not failed_findings(member_interference(_gable(0.0)))
+def test_a_gable_end_rafter_stands_on_its_raked_plate():
+    assert not failed_findings(member_interference(_gable(-11.875 * IN)))
 
 
-def test_a_gable_plate_raked_off_the_deck_plane_still_fails():
-    """The same pair with the plate 3" down inside the rafter is not the convention."""
-    assert failed_findings(member_interference(_gable(-3.0 * IN)))
+@pytest.mark.parametrize("offset_in", [0.0, -3.0])
+def test_a_gable_plate_inside_its_end_rafter_fails(offset_in):
+    """Raked to the deck plane or 3" under it, the plate is inside the rafter."""
+    assert failed_findings(member_interference(_gable(offset_in * IN)))
 
 
 # ------------------------------------------------------ 2. framing in masonry/concrete
@@ -271,8 +271,8 @@ def test_a_beam_stopped_at_the_post_face_passes():
 def test_catlin_has_no_roof_seat_fails(catlin_ctx):
     """The five ridge-line bearing walls (W-A-C1/-C1B/-C2/-C2B/-C2M) used to rake to the
     deck plane, 363", standing 16" inside RB-HOUSE. They now stop at its 347" soffit
-    (``roof_geometry.ridge_beam_soffits``). The six gables stay out by the resolver's gable
-    convention: their end rafters run along a plate raked to the same deck plane."""
+    (``roof_geometry.ridge_beam_soffits``). No joist is framed inside the six gables,
+    whose plates run up to the deck."""
     seats = [f for f in member_interference(catlin_ctx) if f.code_ref is not None]
     assert [f.element_tags[:2] for f in seats] == []
 

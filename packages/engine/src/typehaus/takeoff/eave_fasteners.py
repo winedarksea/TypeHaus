@@ -76,7 +76,7 @@ def eave_screw_rows(model: ResolvedModel, rules: ExteriorInsulationFastenerRules
     ) for part, g in sorted(girt.items())]
     for part, per_block, scope, basis in (
         (_END_SCREW, EAVE_BLOCK_END_SCREWS, "eave blocking ends",
-         "2 toe screws per end into the beveled web stiffener pair"),
+         "2 toe screws per end into the beveled web stiffener pair, or the gable stud"),
         (_PLATE_SCREW, EAVE_BLOCK_PLATE_SCREWS, "eave blocking to plate",
          "2 toe screws per block down into the rafter plate"),
     ):

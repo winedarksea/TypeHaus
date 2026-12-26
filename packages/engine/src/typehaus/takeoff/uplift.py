@@ -45,6 +45,7 @@ from typehaus.hardware.catalog import (
     EXPOSURE_DRY,
     EXPOSURE_TREATED,
     ROLE_GABLE_END_TIE,
+    ROLE_GABLE_PLATE_TIE,
     ROLE_GABLE_TRUSS_ANCHOR,
     ROLE_HURRICANE_TIE,
     ROLE_LATERAL_TIE_PLATE,
@@ -255,7 +256,7 @@ def lateral_tie_plate_rows(model: ResolvedModel, rules: UpliftTieRules) -> list:
 
 
 def gable_end_tie_rows(model: ResolvedModel, rules: GableEndTieRules) -> list:
-    """The gable-end hardware: LS30 stud-to-rafter ties, and LTP4s under gable-end trusses.
+    """The gable-end hardware: LS30 stud ties, and LTP4s under gable-end trusses.
 
     The leg that had nothing. ``bearing_connections`` cannot see a gable end because no
     rafter bears on one, so the wall that takes the largest out-of-plane wind pressure in the
@@ -267,7 +268,7 @@ def gable_end_tie_rows(model: ResolvedModel, rules: GableEndTieRules) -> list:
     """
     ends = gable_end_ties(model, rules)
     rows = []
-    for role in (ROLE_GABLE_END_TIE, ROLE_GABLE_TRUSS_ANCHOR):
+    for role in (ROLE_GABLE_END_TIE, ROLE_GABLE_PLATE_TIE, ROLE_GABLE_TRUSS_ANCHOR):
         group = sorted((e for e in ends if e.role == role), key=lambda e: e.wall_tag)
         if not group:
             continue
@@ -277,11 +278,12 @@ def gable_end_tie_rows(model: ResolvedModel, rules: GableEndTieRules) -> list:
         walls = ", ".join(f"{end.wall_tag} x{len(end.stations_m)}" for end in group)
         basis = (f"{rules.tie_pitch_ft:g} ft o.c. plus both ends (min "
                  f"{rules.minimum_ties_per_wall} per wall) along {len(group)} gable-end "
-                 f"walls: {walls}" if role == ROLE_GABLE_END_TIE else
+                 f"walls: {walls}" if role != ROLE_GABLE_TRUSS_ANCHOR else
                  f"{rules.anchors_per_gable_truss} per gable-end truss, truss to top plate: "
                  + ", ".join(f"{e.roof_tag} {e.gable_truss} on {e.wall_tag}" for e in group))
         rows.append(hardware_row(
-            hardware_for_role(role, plan=model.plan), scope="gable end wall",
+            hardware_for_role(role, plan=model.plan),
+            scope="gable raked plate" if role == ROLE_GABLE_PLATE_TIE else "gable end wall",
             count=int(sum(by_storey.values())), by_storey=dict(sorted(by_storey.items())),
             basis=basis))
     return rows

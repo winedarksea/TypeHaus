@@ -15,6 +15,7 @@ from typehaus.hardware.catalog import (
     ROLE_FACE_MOUNT_JOIST_HANGER,
     ROLE_FLOOR_TRUSS_HANGER,
     ROLE_GABLE_END_TIE,
+    ROLE_GABLE_PLATE_TIE,
     ROLE_GABLE_TRUSS_ANCHOR,
     ROLE_HURRICANE_TIE,
     ROLE_IJOIST_FACE_MOUNT_HANGER,
@@ -100,6 +101,8 @@ MARKER_RULES: dict[str, MarkerRule] = {
     # of the 11-7/8" TJI, below the wall-top joint elevation.
     ROLE_GABLE_END_TIE: MarkerRule(draw=True, along_in=1.13, across_in=1.69, half_h_in=1.13,
                                   center_z_offset_in=-11.875),
+    ROLE_GABLE_PLATE_TIE: MarkerRule(draw=True, along_in=1.13, across_in=1.69, half_h_in=1.13,
+                                    center_z_offset_in=-4.5),
     # An LTP4 flat across the chord and the plate, sized as the band's LTP4.
     ROLE_GABLE_TRUSS_ANCHOR: MarkerRule(draw=True, along_in=1.50, across_in=0.25,
                                         half_h_in=1.50),

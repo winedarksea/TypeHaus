@@ -98,6 +98,9 @@ MATERIALS: tuple[Material, ...] = (
         sheet_stock=True,
         r_per_inch=1.25,
         density=600.0,
+        # NDS Table 12.3.3B (11.3.2B in earlier editions), "other grades" of plywood, as quoted
+        # at web.mst.edu/jthomas/classes/5260/concept/11/05 (read 2026-12-25).
+        specific_gravity=0.42,
         permeability_perm_in=0.30,
         hatch="osb",
         color="#c9a86a",

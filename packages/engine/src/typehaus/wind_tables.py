@@ -272,3 +272,33 @@ def _next_row_at_or_above(published: tuple, value: float) -> int | None:
         if value <= published_value + 1e-9:
             return index
     return None
+
+
+# IRC 2018 Tables R301.2(2) and R301.2(3), read 2026-12-25 at
+# https://up.codes/viewer/minnesota/irc-2018/chapter/3/building-planning. Roof zone 3 (the
+# corner), 10 sq ft, suction in psf, ASD, 30 ft mean roof height, Exposure B.
+_R301_2_2_SPEEDS = (110.0, 115.0, 120.0, 130.0, 140.0, 150.0, 160.0, 170.0, 180.0)
+_R301_2_2_ZONE_3 = (  # (steepest slope in degrees, suction at each speed)
+    (7.0, (33.0, 36.0, 39.0, 46.0, 53.0, 61.0, 69.0, 78.0, 88.3)),
+    (27.0, (30.0, 33.0, 36.0, 43.0, 49.0, 57.0, 65.0, 73.0, 82.4)),
+    (45.0, (15.0, 16.0, 18.0, 21.0, 24.0, 28.0, 32.0, 36.0, 40.9)),
+)
+_R301_2_3_HEIGHTS = (15.0, 20.0, 25.0, 30.0, 35.0, 40.0, 45.0, 50.0, 55.0, 60.0)
+_R301_2_3 = {
+    "B": (1.00, 1.00, 1.00, 1.00, 1.05, 1.09, 1.12, 1.16, 1.19, 1.22),
+    "C": (1.21, 1.29, 1.35, 1.40, 1.45, 1.49, 1.53, 1.56, 1.59, 1.62),
+    "D": (1.47, 1.55, 1.61, 1.66, 1.70, 1.74, 1.78, 1.81, 1.84, 1.87),
+}
+
+
+def roof_corner_suction_psf(speed_mph: float, exposure: str, height_ft: float,
+                            slope_deg: float) -> float | None:
+    """The corner zone's suction on a small area of roof, ASD, each input rounded up to a
+    printed row; ``None`` off the tables. A rake or eave overhang takes more."""
+    slope = next((row for top, row in _R301_2_2_ZONE_3 if slope_deg <= top + 1e-6), None)
+    speed = _next_row_at_or_above(_R301_2_2_SPEEDS, speed_mph)
+    height = _next_row_at_or_above(_R301_2_3_HEIGHTS, height_ft)
+    factors = _R301_2_3.get(exposure.strip().upper())
+    if None in (slope, speed, height, factors):
+        return None
+    return slope[speed] * factors[height]

@@ -30,6 +30,7 @@ from dataclasses import replace
 
 from typehaus.quantities import M_PER_IN
 from typehaus.resolve.framing.profiles import panel_profile
+from typehaus.resolve.framing.roof_gable_edge import gable_edges
 from typehaus.resolve.model import FramedMember, ResolvedModel, ResolvedRoof, ResolvedWall
 from typehaus.resolve.model_wall_skin import WallSkinExtension
 from typehaus.resolve.roof_eave_girt import eave_girts
@@ -70,7 +71,8 @@ def resolve_roof_edges(model: ResolvedModel) -> None:
                       if claimed.get(w.tag, roof.tag) == roof.tag)
         skins = _closure_members(model, roof, walls)
         trimmed, girts = eave_girts(roof, tuple(skin.member for skin in skins),
-                                    getattr(model.plan.by_tag(roof.tag), "eave_girt_member", ""))
+                                    getattr(model.plan.by_tag(roof.tag), "eave_girt_member", ""),
+                                    gable_edges(model, roof))
         model.wall_skin_extensions.extend(
             replace(skin, member=member) for skin, member in zip(skins, trimmed, strict=True))
         extra = girts + roof_trim_members(model, roof, walls)

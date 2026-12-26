@@ -19,6 +19,7 @@ from dataclasses import replace
 from typehaus.resolve.framing.furring import STRAPPING_CATEGORY
 from typehaus.resolve.framing.profiles import cross_section
 from typehaus.resolve.framing.roof_eave import EAVE_BLOCKING_CONNECTION
+from typehaus.resolve.framing.roof_gable_edge import GableEdge, bay_faces
 from typehaus.resolve.framing.truss_common import BLOCK_CATEGORY
 from typehaus.resolve.model import FramedMember, ResolvedRoof
 
@@ -29,6 +30,7 @@ _TOL_M = 1e-6
 
 def eave_girts(
     roof: ResolvedRoof, closure: tuple[FramedMember, ...], girt: str,
+    gables: tuple[GableEdge, ...] = (),
 ) -> tuple[tuple[FramedMember, ...], tuple[FramedMember, ...]]:
     """``(closure with trimmed girt bands, the girts and standoffs)``."""
     blocks = [m for m in roof.members if m.connection == EAVE_BLOCKING_CONNECTION]
@@ -48,8 +50,10 @@ def eave_girts(
         outer = block.p0[span_ax] + out * cross_section(block.profile).width_m / 2.0
         z0, z1 = block.z0_m, block.z1_m
         on_cut = [r for r in rafters if abs(r.p0[span_ax] - outer) < 1e-4]
-        lo = min(r.p0[ridge_ax] - cross_section(r.profile).width_m / 2.0 for r in on_cut)
-        hi = max(r.p0[ridge_ax] + cross_section(r.profile).width_m / 2.0 for r in on_cut)
+        # A gable that carries the deck edge takes the end rafter's place at the roof's end.
+        faces = bay_faces(on_cut, ridge_ax, ()) + [(g.end, g.end) for g in gables
+                                                   if g.carries(outer)]
+        lo, hi = min(f[0] for f in faces), max(f[1] for f in faces)
         centres = sorted((b.p0[ridge_ax] + b.p1[ridge_ax]) / 2.0 for b in side_blocks)
         for band in closure:
             if not _eave_band(band, span_ax, outer, out, z1):
