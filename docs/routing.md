@@ -122,6 +122,8 @@ One run re-routed alone is compared with the line it has. A campaign's runs are 
   search prices it, and a note says it is the best found, what it costs beside a better one, or
   which rule keeps the search off it (`routing/drive/route_drawn.py`). A drawn line with a slanted leg
   is seeded but not priced. Seeds that would pass the lattice cap are dropped, and the notice says so.
+- An end that stands on a run it truly joins (an end on the other, systems that meet) may leave
+  it: the joint alone is cut out of that run's solid (`route_joined.py`). A run merely touched stays shut.
 
 ## Plumber's rules
 

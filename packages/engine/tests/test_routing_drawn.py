@@ -52,3 +52,15 @@ def test_the_drawn_lane_is_offered_where_nothing_beats_it(build) -> None:
     drawn = build(_duct("DU-R", [(0, 0), (20, 0)], (-1, -1)))
     same = _one(_go(drawn, "DU-R"))
     assert any(n.startswith("the drawn route is already the best") for n in same.notes)
+
+
+def test_a_vent_leaves_the_drain_it_stands_on_and_not_a_pipe_it_touches(build) -> None:
+    stack = _pipe("PR-STACK", [(20, 20), (20, 30), (20, 40)], (3, 3, 3), PipeSystem.VENT)
+    vent = _pipe("PR-VENT", [(0, 30), (0, 30), (20, 30)], (-1, 3, 3), PipeSystem.VENT)
+
+    def across(system):
+        return _pipe("PR-FOOT", [(-6, 30), (6, 30)], (-1, -1), system)
+
+    assert _go(build(stack, vent, across(PipeSystem.DRAIN)), "PR-VENT")[0]
+    made, problems, _n, _r = _go(build(stack, vent, across(PipeSystem.GAS)), "PR-VENT")
+    assert any("a terminal stands inside PR-FOOT" in p for p in problems)

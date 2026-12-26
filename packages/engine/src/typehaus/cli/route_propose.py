@@ -17,6 +17,7 @@ from typehaus.routing.drive.model_reads import storey_datum
 from typehaus.routing.drive.route_duct_search import search_for as _search_for
 from typehaus.routing.drive.route_duct_search import z_radius_m
 from typehaus.routing.drive.route_fixture_wet import wet_terminals
+from typehaus.routing.drive.route_joined import open_joints
 from typehaus.routing.drive.route_miss import Miss, MissLog
 from typehaus.routing.drive.route_ports import terminal_refusal
 from typehaus.routing.drive.route_proposal import one_proposal as _one_proposal
@@ -192,6 +193,8 @@ def _propose(model: ResolvedModel, targets: list[str], *, mode: str,
                                         z_radius_m=z_radius_m(ends),
                                         laid=_holes(model, ends, target, lifted, laid))
                     space.bend_radius_m = ends.bend_radius_m
+                    if mode == "run":
+                        open_joints(model, space, ends, target)
                     if ends.kind == "pipe" and not ends.falls and space.members is not None:
                         from typehaus.resolve.riser_cover import riser_cover
 
