@@ -8,7 +8,7 @@ footprints, not axes. Oracle: ``houses/catlin/notes/center_beams.md`` section 5.
 
 from __future__ import annotations
 
-from shapely.geometry import LineString, MultiPoint, Polygon
+from shapely.geometry import LineString, Polygon
 
 from typehaus.resolve.beam_bearings import BeamLine, structure_ring
 from typehaus.resolve.geometry_walls import wall_top_at
@@ -21,6 +21,7 @@ _MIN_AREA_M2 = _MIN_M ** 2
 _STAND_M = (-0.5 * _IN, 2.5 * _IN)  # a wall's plate above the beam top: the subfloor
 #: A wall's plate above the wall top below it: a floor. One drawn deeper is read as drawn.
 _FLOOR_M = (0.0, 30.0 * _IN)
+_HALF_BAY_M = 12.0 * _IN
 
 
 def beams_over(model, line: BeamLine, lines) -> list[tuple[BeamLine, int, int, float, bool]]:
@@ -110,11 +111,24 @@ def _floor_soffit(model, base: float, land) -> float | None:
     """The underside of the framed floor a wall at ``base`` stands on over ``land``."""
     for floor in model.floors:
         joists = [m for m in floor.members if m.category == "joist"]
-        if joists and _STAND_M[0] <= base - max(m.z1_m for m in joists) <= _STAND_M[1]:
-            ends = MultiPoint([p for m in joists for p in (m.p0, m.p1)])
-            if ends.convex_hull.buffer(_MIN_M).intersects(land):
-                return min(m.z0_m for m in joists)
+        if (joists and _STAND_M[0] <= base - max(m.z1_m for m in joists) <= _STAND_M[1]
+                and _covers(floor, joists, land)):
+            return min(m.z0_m for m in joists)
     return None
+
+
+def _covers(floor, joists, land) -> bool:
+    """Is the floor under ``land`` as drawn: its deck less its openings, or, where it has no
+    deck, the joists themselves and half a bay each side?"""
+    if len(floor.deck_outline) >= 3:
+        deck = Polygon(floor.deck_outline)
+        for void in floor.deck_voids:
+            if len(void) >= 3:
+                deck = deck.difference(Polygon(void))
+    else:
+        deck = union_all([LineString((m.p0, m.p1)).buffer(_HALF_BAY_M, cap_style=2)
+                          for m in joists if m.p0 != m.p1])
+    return deck.intersection(land).area > _MIN_AREA_M2
 
 
 def lies_on_walls(model, line: BeamLine) -> bool:

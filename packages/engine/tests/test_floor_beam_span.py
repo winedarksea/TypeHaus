@@ -239,9 +239,14 @@ def _wall(tag, base, top, rake=(None, None)):
                            top_z1_m=rake[1], axis=((0.0, 0.0), (0.0, 4.0)))
 
 
-def _joists(z0, z1):
-    """A floor's joists over the corner, from ``z0`` to ``z1``."""
-    return SimpleNamespace(members=[SimpleNamespace(
+#: Over the corner, and an L whose notch the corner stands in.
+_DECK = ((-1.0, -1.0), (3.0, -1.0), (3.0, 4.0), (-1.0, 4.0))
+_ELL = ((-1.0, 1.0), (1.0, 1.0), (1.0, -1.0), (3.0, -1.0), (3.0, 4.0), (-1.0, 4.0))
+
+
+def _joists(z0, z1, deck=_DECK):
+    """A floor's joists round the corner, from ``z0`` to ``z1``."""
+    return SimpleNamespace(deck_outline=deck, deck_voids=(), members=[SimpleNamespace(
         category="joist", p0=(x, -1.0), p1=(x, 4.0), z0_m=z0, z1_m=z1) for x in (-1.0, 3.0)])
 
 
@@ -253,7 +258,9 @@ def _joists(z0, z1):
     # The same gap as the first with nothing drawn in it.
     (_wall("W", 2.72, 5.0), 5.97, [], False),
     # W2 stands on a floor 1 m clear of W: a room is between, and the joists carry W2.
-    (_wall("W", 2.72, 5.0), 6.32, [_joists(6.0, 6.3)], None)])
+    (_wall("W", 2.72, 5.0), 6.32, [_joists(6.0, 6.3)], None),
+    # That floor is an L and W2 is in its notch, so nothing says what holds W2 up.
+    (_wall("W", 2.72, 5.0), 6.32, [_joists(6.0, 6.3, _ELL)], False)])
 def test_a_beam_end_over_another_is_followed_told_or_left(monkeypatch, w, base2, floors,
                                                           followed):
     """Beam A's end is over the lower beam in plan, on W2; only W stands on the lower beam."""
