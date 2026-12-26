@@ -41,7 +41,11 @@ only the retired east side patio.
 
 ## Walls and pours
 
-- **Three placements, in the order on the drawing** (`AN-SG-PLACEMENTS`): footings and the
+- **Two court notes print, and no other `Annotation` does** (owner, 2026-12-25): `AN-SG-COVERS` on the
+  basement plan and `AN-SG-LEDGER-DOWELS` on the main floor plan, both cut to what the crew does at the
+  spot. The rest are records (`on_plan` unset); the reasons behind the two are in
+  `notes/court_face_lp_panel.md` and `notes/balcony_moment_columns.md` §21.
+- **Three placements, in the order the note sets** (`AN-SG-PLACEMENTS`): footings and the
   `W-SG-ARCH` strut (the loop closes here); all five walls and `W-SG-BRKBM` at one form height, after
   the house basement wall is poured, cured and surveyed (every break blockout sets against it); the
   rim slab with the four corner columns. `AN-SG-MIX` allows `EXPOSED_MIX` for the whole court; do not

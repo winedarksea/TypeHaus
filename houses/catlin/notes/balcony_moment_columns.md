@@ -1545,7 +1545,12 @@ The dowels are straight; the comment that called them "hooked" was wrong and is 
 The state is graded once, in `column_support/<wall>`; `deck_post` prints a cross-reference.
 Constructability: the porch ledger's 1/2" x 6" Titen HD anchors drill into the wall's top
 11" through the dowel zone (dowels 3.3-4.1" off the court face), so `AN-SG-LEDGER-DOWELS`
-tells the crew to skip or relocate any anchor within 8" of a column centre line.
+tells the crew to skip or relocate any anchor within 8" of a column centre line. The note prints on
+the main floor plan and says only that and the scan (owner, 2026-12-25). What stands behind it: the
+#5 dowels run 48" down the stem, and a 6" anchor drilled from the court face reaches them. Locating
+the dowels with a scanner is the other way to keep an anchor where it is drawn. Drawn inside 8":
+`CN-SG-LDGW-7`/`-8`, `LDGE-7`/`-8` and `DAYLDG-4`. `LDGW-7` and `DAYLDG-4` carry the daybed's hanger and
+cannot be skipped (`court_daybed_anchor.md` §5): both are scanned first.
 
 ## 22. The stem, the head prop and the strut (2026-11-23, B-05 / D-R3, decision 7) — SUPERSEDED by §27
 
