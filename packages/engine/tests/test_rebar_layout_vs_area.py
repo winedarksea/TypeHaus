@@ -20,6 +20,8 @@ from collections import defaultdict
 
 from typehaus.model.enums import LayerFunction
 from typehaus.resolve.geometry import polygon_area
+from typehaus.resolve.rebar.beams import BEAM_ROLES
+from typehaus.resolve.rebar.walls import _rows, _top_fn, structure_layer, wall_frame
 from typehaus.resolve.solid_categories import in_slab_family
 
 _M_TO_FT = 1.0 / 0.3048
@@ -66,6 +68,18 @@ def _leaves(bar, solid) -> bool:
     return any(not ring.contains(Point(p[0], p[1])) for p in bar.path)
 
 
+def _spacing_m(entry, wall, spec) -> float | None:
+    """The authored spacing, or the one a wall's stated rows imply."""
+    if entry.spacing is not None:
+        return entry.spacing.meters
+    if (wall is None or entry.role != "horizontal" or (entry.count or 0) < 2
+            or any(e.role in BEAM_ROLES for e in spec.bars)):
+        return None
+    frame, _ = wall_frame(wall, structure_layer(wall))
+    rows = _rows(entry, frame, 0.0, 0.0, _top_fn(wall, frame))
+    return (rows[-1] - rows[0]) / (entry.count - 1)
+
+
 def test_every_spaced_role_is_within_one_bar_per_layer_of_area_over_spacing(
         catlin_model_ro) -> None:
     model = catlin_model_ro
@@ -101,12 +115,13 @@ def test_every_spaced_role_is_within_one_bar_per_layer_of_area_over_spacing(
             area = _solid_area_m2(model, next(s for s in model.solids
                                               if s.tag == rebar_set.host_tag), cover)
         for entry in spec.bars:
-            if entry.role not in _SPACED or entry.spacing is None or entry.zone is not None:
+            spacing_m = _spacing_m(entry, wall, spec)
+            if entry.role not in _SPACED or spacing_m is None or entry.zone is not None:
                 continue
             area_here = area
             layers = max(1, entry.layers)
             bar = longest[(entry.role, entry.bar)]
-            expected = area_here / entry.spacing.meters * layers
+            expected = area_here / spacing_m * layers
             tolerance = layers * bar
             got = placed[(entry.role, entry.bar)]
             checked += 1
@@ -115,5 +130,5 @@ def test_every_spaced_role_is_within_one_bar_per_layer_of_area_over_spacing(
                               f"{got * _M_TO_FT:.1f} LF, area/spacing "
                               f"{expected * _M_TO_FT:.1f} LF, tolerance "
                               f"{tolerance * _M_TO_FT:.1f} LF")
-    assert checked > 40  # a coverage floor: 44 since the five court stems state rows (2026-12-26)
+    assert checked > 45  # a coverage floor: 49 spaced roles since W-GF-N-DR retired (2026-09-23)
     assert not misses, "\n".join(misses)

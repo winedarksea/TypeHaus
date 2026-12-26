@@ -3747,7 +3747,7 @@ against it.
 **1. W1/E1 take W2's stem steel.** The laid-out `#6 @ 38"` verticals started 3" above the
 stem's base, so no bar crossed the cold joint into FT-SG-W1/E1. `column_support`'s "stem as a
 cantilever" row still credited them at that joint. W1/E1 now carry `_RET_STEM_STEEL`: #5 @ 10"
-on the retained face, run from the footing mat on a 90° foot (§6b), plus #4 @ 16" each face.
+on the retained face, run from the footing mat on a 90° foot (§6b), plus 8 rows of #4 each face.
 `column_support` now credits only a vertical that crosses the joint (`hooks` "start", or a
 `dowels` row). A straight vertical credits nothing and the row goes INCOMPLETE.
 

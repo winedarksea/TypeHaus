@@ -3199,8 +3199,9 @@ _BLOCKOUTS_TEXT = _court_face_text(
 TOP_BAR_NOTE = Annotation(
     uid="SZEHSY3FXR", tag="AN-SG-TOP-BAR", on_plan=True,
     position=pt(inch(124), inch(-160)), leader_to=pt(inch(112), inch(-120)),
-    text="COURT WALL TOP BAR: on the court face, tie it 6 in below the wall top. Mark the porch "
-         "ledger anchor spots on the form; keep bars 1 in clear of them.")
+    text="COURT WALL TOP BAR: on the court face, tie it 6 in below the wall top. Mark the anchor "
+         "spots on the forms, for the porch ledgers (3 1/8 and 8 1/8 in down) and the porch stair "
+         "ledger; keep bars 1 in clear of them.")
 SEQUENCE_NOTES = [
     Annotation(
         uid="SGAN01AAAA", tag="AN-SG-PLACEMENTS", position=pt(ft(_cx), ft(-20)),
@@ -3314,7 +3315,7 @@ PORCH_SLOT_CLOSURE = Flashing(
 LEDGER_DOWEL_NOTE = Annotation(
     uid="SJXPPQJKRE", tag="AN-SG-LEDGER-DOWELS", on_plan=True,
     position=pt(inch(120), inch(-66)), leader_to=pt(inch(114.75), inch(-36)),
-    text="PORCH LEDGER ANCHORS: scan the wall before drilling. If a bar is in the way, stop and "
+    text="PORCH AND PORCH STAIR LEDGER ANCHORS: scan the wall before drilling. If a bar is in the way, stop and "
          "ask. Do not cut the bar or move the anchor.")
 
 # Every remaining connector is porch hardware at the deck (post bases, hangers, the column

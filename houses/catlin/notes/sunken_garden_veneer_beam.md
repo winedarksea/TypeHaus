@@ -625,7 +625,7 @@ M_end,u  = α wu L²/12 = 0.25 × 709.56 × 19.5²/12        =  5,621 ft-lb   d/
 
 **The end moment into `W-SG-W1` / `W-SG-E1`, graded PLAIN.** The wall carries no steel that
 crosses this joint in the right direction (it was `#6 @ 38"` VERTICAL when this was written;
-since 2026-11-24 W1/E1 carry `_RET_STEM_STEEL`, #5 @ 10" vertical plus #4 @ 16" horizontals each
+since 2026-11-24 W1/E1 carry `_RET_STEM_STEEL`, #5 @ 10" vertical plus 8 rows of #4 each
 face, free body §15n, which only adds capacity), so the plain-concrete reading below stays a
 conservative bound. **ACI 318-19 Table 14.5.2.1 in US customary
 units is `Mn = 5λ√f'c · Sm`** with f'c in psi and Sm = b h²/6 — confirmed 2026-09-22 against
