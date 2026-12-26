@@ -9,10 +9,10 @@ from typehaus.resolve.finished_area import finished_floor_area
 
 
 def test_catlin_finished_area_matches_the_hand_note(catlin_model_ro) -> None:
-    """Attic 248.15 sf (§3), house 3,996.2 = 2,700.2 above + 1,296.0 below (§4)."""
+    """Attic 254.26 sf (§3), house 4,002.3 = 2,706.3 above + 1,296.0 below (§4)."""
     finished = finished_floor_area(catlin_model_ro)
     attic = next(row for row in finished.storeys if row.storey == "attic")
-    assert attic.area_ft2 == pytest.approx(248.15, abs=0.5)
-    assert finished.area_m2 * SF_PER_M2 == pytest.approx(3996.2, abs=1.0)
+    assert attic.area_ft2 == pytest.approx(254.26, abs=0.5)
+    assert finished.area_m2 * SF_PER_M2 == pytest.approx(4002.3, abs=1.0)
     assert finished.below_grade_m2 * SF_PER_M2 == pytest.approx(1296.0, abs=1.0)
     assert set(finished.excluded_rooms) == {"RM-A-EAST-UNFIN", "RM-A-POCKET"}
