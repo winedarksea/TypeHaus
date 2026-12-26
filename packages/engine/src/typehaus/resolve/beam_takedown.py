@@ -128,10 +128,13 @@ class BeamTakedown:
 
     def _stacked(self, line, out) -> None:
         """The ends standing over the line that no wall's axis brought down."""
-        for other, i, end, s in beams_over(self.model, line, self.lines.values()):
+        for other, i, end, s, followed in beams_over(self.model, line, self.lines.values()):
             tag = other.beam.tag
             if any(x.point and x.what == tag and abs(x.lo - s) <= _EDGE_M for x in out):
                 continue
+            if not followed:
+                raise _Underivable(f"{tag} ends over the line, and the walls between cannot be "
+                                   "followed down to it")
             parts = self.reaction_parts(other, i)
             if isinstance(parts, str):
                 raise _Underivable(f"{tag} stands over the line and {parts}")

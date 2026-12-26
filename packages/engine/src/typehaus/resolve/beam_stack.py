@@ -8,22 +8,26 @@ footprints, not axes. Oracle: ``houses/catlin/notes/center_beams.md`` section 5.
 
 from __future__ import annotations
 
-from shapely.geometry import LineString, Polygon
+from shapely.geometry import LineString, MultiPoint, Polygon
 
 from typehaus.resolve.beam_bearings import BeamLine, structure_ring
+from typehaus.resolve.geometry_walls import wall_top_at
 from typehaus.resolve.overlay import union_all
+from typehaus.resolve.solid_categories import is_pour_slab
 
 _IN = 0.0254
 _MIN_M = 1.0 * _IN
 _MIN_AREA_M2 = _MIN_M ** 2
 _STAND_M = (-0.5 * _IN, 2.5 * _IN)  # a wall's plate above the beam top: the subfloor
-_FLOOR_M = (0.0, 30.0 * _IN)  # a wall's plate above the wall top below it: a floor
+#: A wall's plate above the wall top below it: a floor. One drawn deeper is read as drawn.
+_FLOOR_M = (0.0, 30.0 * _IN)
 
 
-def beams_over(model, line: BeamLine, lines) -> list[tuple[BeamLine, int, int, float]]:
-    """(beam, its span, 0 left | 1 right, station on ``line``) of each end standing on it."""
+def beams_over(model, line: BeamLine, lines) -> list[tuple[BeamLine, int, int, float, bool]]:
+    """(beam, its span, 0 left | 1 right, station on ``line``, followed) of each end standing on
+    it; ``followed`` is False where the end is over it and what stands between is not told."""
     body = Polygon(line.ring(0.0, line.length_m))
-    found: list[tuple[BeamLine, int, int, float]] = []
+    found: list[tuple[BeamLine, int, int, float, bool]] = []
     held: set[tuple[str, int, int]] = set()
     for other in sorted((o for o in lines if o is not line and o.soffit_z > line.top_z),
                         key=lambda o: (o.soffit_z, o.beam.tag)):
@@ -35,9 +39,11 @@ def beams_over(model, line: BeamLine, lines) -> list[tuple[BeamLine, int, int, f
                 continue
             span = other.spans()[index]
             refs = (span.right if end else span.left).refs
-            if _stands(model, line, refs, land):
+            stands = _stands(model, line, refs, land)
+            if stands is not False:
                 centre, hit = land.centroid, True
-                found.append((other, index, end, line.station((centre.x, centre.y))))
+                found.append((other, index, end, line.station((centre.x, centre.y)),
+                              stands is True))
         if hit:
             held |= _held(model, other, lines)
     return found
@@ -45,7 +51,7 @@ def beams_over(model, line: BeamLine, lines) -> list[tuple[BeamLine, int, int, f
 
 def _held(model, line: BeamLine, lines) -> set[tuple[str, int, int]]:
     """Every beam end standing on ``line``, straight or through another beam on it."""
-    ends = {(o.beam.tag, i, end): o for o, i, end, _ in beams_over(model, line, lines)}
+    ends = {(o.beam.tag, i, end): o for o, i, end, *_ in beams_over(model, line, lines)}
     return set(ends).union(*(_held(model, o, lines) for o in ends.values()))
 
 
@@ -60,19 +66,55 @@ def _ends(line: BeamLine):
                 yield (i, end), Polygon(line.ring(lo, hi))
 
 
-def _stands(model, line: BeamLine, refs, land) -> bool:
-    """Walls under ``land``, one on the next, from one of ``refs`` down to ``line``'s top."""
+def _stands(model, line: BeamLine, refs, land) -> bool | None:
+    """Do ``refs``' walls under ``land`` come down on ``line``'s top, one on the next? None
+    where one of them stops over it and nothing drawn says what it stands on."""
     here = [w for w in model.walls if len(ring := structure_ring(w)) >= 3
             and Polygon(ring).intersection(land).area > _MIN_AREA_M2]
-    level = [w for w in here if _STAND_M[0] <= w.frame_base_z_m - line.top_z <= _STAND_M[1]]
-    seen: set[str] = set()
-    while level:
-        if any(w.tag in refs for w in level):
-            return True
-        seen.update(w.tag for w in level)
-        level = [w for w in here if w.tag not in seen and any(
-            _FLOOR_M[0] <= w.frame_base_z_m - below.z1_m <= _FLOOR_M[1] for below in level)]
-    return False
+    return _any(_down(model, line, w, here, land, frozenset()) for w in here if w.tag in refs)
+
+
+def _any(answers) -> bool | None:
+    found = set(answers)
+    return True if True in found else None if None in found else False
+
+
+def _down(model, line: BeamLine, wall, here, land, seen) -> bool | None:
+    base = wall.frame_base_z_m
+    if _STAND_M[0] <= base - line.top_z <= _STAND_M[1]:
+        return True
+    if base < line.top_z:
+        return False  # it runs down beside the beam
+    soffit = _floor_soffit(model, base, land)
+    under = []
+    for below in here:
+        # A raked wall is as tall here as its rake is here, not as its ridge.
+        tops = [wall_top_at(below, x, y) for x, y in land.exterior.coords]
+        if below.tag != wall.tag and below.tag not in seen and (
+                base - min(tops) >= _FLOOR_M[0] and base - max(tops) <= _FLOOR_M[1]
+                or soffit is not None
+                and min(tops) - _MIN_M <= soffit <= max(tops) + _MIN_M):
+            under.append(below)
+    if under:
+        return _any(_down(model, line, below, here, land, seen | {wall.tag}) for below in under)
+    if soffit is not None and soffit - line.top_z > _STAND_M[1]:
+        return False  # it stands on a floor with a room under it
+    if any((s.category == "beam" or is_pour_slab(s.category)) and s.tag != line.beam.tag
+           and _STAND_M[0] <= base - s.z1_m <= _STAND_M[1]
+           and Polygon(s.outline).intersection(land).area > _MIN_AREA_M2 for s in model.solids):
+        return False
+    return None
+
+
+def _floor_soffit(model, base: float, land) -> float | None:
+    """The underside of the framed floor a wall at ``base`` stands on over ``land``."""
+    for floor in model.floors:
+        joists = [m for m in floor.members if m.category == "joist"]
+        if joists and _STAND_M[0] <= base - max(m.z1_m for m in joists) <= _STAND_M[1]:
+            ends = MultiPoint([p for m in joists for p in (m.p0, m.p1)])
+            if ends.convex_hull.buffer(_MIN_M).intersects(land):
+                return min(m.z0_m for m in joists)
+    return None
 
 
 def lies_on_walls(model, line: BeamLine) -> bool:
