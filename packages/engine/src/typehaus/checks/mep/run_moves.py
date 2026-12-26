@@ -75,7 +75,7 @@ class Move:
 
 
 def _authored(ctx: CheckContext, tag: str):
-    by_tag = getattr(ctx.model.plan, "by_tag", None)
+    by_tag = getattr(getattr(ctx.model, "plan", None), "by_tag", None)
     return by_tag(tag) if by_tag is not None else None
 
 
