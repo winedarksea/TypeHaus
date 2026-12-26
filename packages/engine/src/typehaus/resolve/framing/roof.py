@@ -46,8 +46,12 @@ from typehaus.resolve.framing.roof_gable import (
     roof_framing_stock,
     truss_member,
 )
-from typehaus.resolve.framing.roof_gable_edge import edge_overhang_m, gable_edges, set_end_lines
-from typehaus.resolve.framing.roof_lines import EXTRA_RAFTER_KEY, extra_rafter_lines
+from typehaus.resolve.framing.roof_gable_edge import edge_overhang_m, gable_edges, gable_lines
+from typehaus.resolve.framing.roof_lines import (
+    EXTRA_RAFTER_KEY,
+    extra_rafter_lines,
+    module_lines,
+)
 from typehaus.resolve.framing.roof_opening import frame_roof_openings
 from typehaus.resolve.framing.roof_rakes import rafter_rakes
 from typehaus.resolve.framing.roof_ridge_closure import (
@@ -173,7 +177,7 @@ def _roof_element(model: ResolvedModel, roof: ResolvedRoof) -> Roof | None:
 
 # --- rafter mode -------------------------------------------------------------------------
 
-def _roof_rafters(model: ResolvedModel, roof: ResolvedRoof, gables
+def _roof_rafters(model: ResolvedModel, roof: ResolvedRoof, gables=()
                   ) -> tuple[tuple[FramedMember, ...], list[Finding]]:
     assembly = model.plan.library.resolve_assembly(roof.assembly)
     if assembly is None:
@@ -189,19 +193,15 @@ def _roof_rafters(model: ResolvedModel, roof: ResolvedRoof, gables
     # Stations repeat along the ridge over the *bearing walls'* extent, not the footprint,
     # whose rake edges lap the cladding: no rafter is centred out on the rake.
     along_low, along_high = _bearing_along_extent(model, roof)
-    count = int(round((along_high - along_low) / spacing))
-    positions = [min(along_high, along_low + index * spacing) for index in range(count + 1)]
-    if positions[-1] < along_high - 1e-9:
-        positions.append(along_high)
-    # End rafters sit fully inside the bearing extent, and clear of an I-joist roof's gable.
     half_width = cross_section(profile).width_m / 2.0
-    if len(positions) >= 2 and along_high - along_low > 2.0 * half_width:
-        positions[0] = along_low + half_width
-        positions[-1] = along_high - half_width
     cuts, each = _eave_plumb_cuts(model, roof), runs_per_station(roof)
-    dropped, clashes = set_end_lines(gables, roof, positions, half_width, cuts)
+    positions, dropped, field = gable_lines(
+        gables, roof, module_lines(along_low, along_high, spacing, half_width), spacing,
+        half_width, cuts)
     regular = each * len(positions)
-    extra, findings = extra_rafter_lines(_roof_element(model, roof), positions)
+    extra, findings = extra_rafter_lines(
+        _roof_element(model, roof),
+        [at for index, at in enumerate(positions) if index not in dropped], field=field)
     positions = positions + extra  # last, so every regular line keeps its child key
     members: list[FramedMember] = []
     # The IR's vertical extent is the TRUE plumb depth, so every solid has the joist's real
@@ -218,7 +218,7 @@ def _roof_rafters(model: ResolvedModel, roof: ResolvedRoof, gables
             run.foot_z_m - plumb, run.foot_z_m, length,
             z0_end_m=run.head_z_m - plumb, z1_end_m=run.head_z_m,
         ))
-    return tuple(members), findings + clashes
+    return tuple(members), findings
 
 
 def _eave_plumb_cuts(model: ResolvedModel, roof: ResolvedRoof) -> tuple[float | None, float | None]:

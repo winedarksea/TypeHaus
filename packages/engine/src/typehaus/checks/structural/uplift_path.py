@@ -121,6 +121,8 @@ class Link:
     #: and never will. The first is UNKNOWN; the second is NOT_APPLICABLE, which is a verdict
     #: about the building.
     not_governed: str | None = None
+    #: ``hardware`` already states its capacity beside this joint's own demand.
+    compared: bool = False
 
 
 def _finding(link: Link, site) -> Finding:
@@ -152,6 +154,11 @@ def _finding(link: Link, site) -> Finding:
             fix_hint=("declare the joint so a rule can derive it (a Roof/FloorSystem "
                       "bearing_ref, a Post.supported_by, a Beam.bearing_ref), or author a "
                       "Connector naming both members"))
+    if link.compared:
+        return Finding(
+            severity=Severity.WARN, check_id=_CHECK_ID, result=Result.PASS,
+            message=f"[advisory, not engineering] {link.name} is connected by {link.hardware}",
+            element_tags=link.tags)
     # PASS, of a rule named for what it grades: "there is hardware here" is never mistaken
     # for "this joint is adequate" (#64), because that question is one named ENGINEERED item
     # per roof, which a signoff has to cover and `haus engineering` lists.
@@ -464,16 +471,10 @@ def _post_links(ctx: CheckContext) -> list:
 
 
 def _gable_links(ctx: CheckContext) -> list:
-    """One link per gable-end wall, and the reason this leg was missing for so long.
+    """One link per gable-end wall. A gable end bears no rafter or joist, so a rule built out of
+    bearings never sees it, though it takes the largest out-of-plane wind pressure in the house.
 
-    Every other link in this chain hangs off a member that BEARS on something. A gable end
-    bears nothing — no rafter, no truss, no joist lands on it — so it was invisible to a rule
-    built out of bearings, while being the wall that takes the largest out-of-plane wind
-    pressure in the house. A chain with five sound legs and this one absent is not five-sixths
-    connected; it is a chain with a gap at the end everybody photographs after a storm.
-
-    Earned N/A when a house has no gable roof at all: the condition this leg grades does not
-    exist, which is a verdict about the building rather than a silent absence.
+    Earned N/A when a house has no gable roof at all: a verdict about the building.
     """
     ends = gable_end_ties(ctx.model, _CONFIG.gable_end_ties)
     if not ends:
@@ -483,7 +484,6 @@ def _gable_links(ctx: CheckContext) -> list:
                                       "gable end to tie")]
         # Gable roofs but no gable-end wall found under any of them — catlin's breezeway
         # canopy is the case, a gable bearing on two beams with no wall across its span.
-        # That is a real answer and not a failure to look.
         return [Link("the gable-end wall ties", (), None,
                      not_governed="every gable roof here bears on beams, with no wall "
                                   "across the end of its span to tie")]
@@ -495,8 +495,8 @@ def _gable_links(ctx: CheckContext) -> list:
             links.append(Link(f"gable-end wall {end.wall_tag} to {end.roof_tag}", tags,
                               "an authored Connector naming it"))
             continue
-        name, hardware, gap = gable_joint(ctx.model, end)
-        links.append(Link(name, tags, hardware, not_evaluable=gap))
+        name, hardware, gap, compared = gable_joint(ctx.model, end)
+        links.append(Link(name, tags, hardware, not_evaluable=gap, compared=compared))
     return links
 
 

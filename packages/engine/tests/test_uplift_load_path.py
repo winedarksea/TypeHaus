@@ -66,7 +66,10 @@ def test_a_covered_link_passes_and_says_where_the_capacity_question_went(finding
     covered = [f for f in findings if f.result is Result.PASS]
     assert covered
     assert all("[advisory, not engineering]" in f.message for f in findings)
-    for finding in covered:
+    # A gable whose plates carry the deck prints its own demand beside the 355 lb a stud.
+    compared = [f for f in covered if "the demand is" in f.message]
+    assert len(compared) == 6 and all("(355 lb" in f.message for f in compared)
+    for finding in (f for f in covered if f not in compared):
         assert "CAPACITY is not graded here" in finding.message
         # It must still say WHERE, and since 2026-09-14 that is a rule rather than an item:
         # `lateral_uplift/<roof>` was the answer until the kind was retired.

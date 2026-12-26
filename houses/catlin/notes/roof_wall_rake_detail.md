@@ -62,10 +62,14 @@ and printed the eave's gutter-flange continuity, which does not exist here (C7-E
   - Nail uplift: NDS 2018 eq. 12.2-5 (AWC STD120 slides 45, 46, 51), 1800 x 0.42^2 x 0.113 =
     35.9 lb/in. The ring is the last 1.5" of the nail; 1.22" of it is in the upper plate.
     35.9 x 1.22 x C_D 1.6 = 70 lb, 210 plf at 4". Head pull-through (12.2-6a) at the table's
-    smallest head, 0.234", and SG 0.42: 85 lb, so withdrawal governs.
+    smallest head, 0.234", and the CDX deck's SG 0.42: 84 lb, so withdrawal governs.
   - Stud ties: SP6 at each stud, 355 lb in SPF/HF loaded on one side (C-C-2026 p.304). It wraps
-    both raked plates, so their face nails are not in the uplift path. The page states no plate
-    slope; this rake is 6:12. The LS30s are the lateral tie only.
+    both raked plates, so their face nails are not in the uplift path. Simpson's page does not
+    address a sloped plate; this rake is 6:12. The LS30s are the lateral tie only.
+  - Uplift on the strip: IRC Table R301.2(2), roof over 7 to 27 degrees, zone 3, 10 sq ft, 115
+    mph: 33 psf ASD, x 1.05 in Table R301.2(3) (Exposure B, 35 ft row) = 34.6 psf. x 1.76' =
+    61 plf against 210. The widest stud bay shares 2.03': 124 lb against 355. No dead load is
+    taken off.
   - Load on the wall: half the end bay 8.42" + 6.00" to the axis + 6.75" of deck past it =
     21.17", 1.76'. At 0.7 x 50 + 15 = 50 psf: 88 plf, all of it on the wall.
   - IRC R202 (2018, not amended by MN 1309.0202) calls a wall load-bearing if it supports any

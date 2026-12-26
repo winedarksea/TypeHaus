@@ -3,7 +3,7 @@
 A joist in that line would stand in the studs' own space. At a flush corner none is framed:
 the deck is nailed into the wall's double raked plate and spans from it to the next joist.
 Where the rake or an eave runs on past the wall no plate reaches out, so the end joist stands
-against the inner face of the gable's framing.
+against the inner face of the gable's framing (``roof_lines.clear_gables``).
 """
 
 from __future__ import annotations
@@ -11,12 +11,11 @@ from __future__ import annotations
 from dataclasses import replace
 from typing import NamedTuple
 
-from typehaus.findings import Finding, Result, Severity
 from typehaus.model.spatial import Roof
-from typehaus.quantities import M_PER_IN
 from typehaus.resolve.framing.profiles import cross_section
 from typehaus.resolve.framing.rafter_runs import rafter_runs
 from typehaus.resolve.framing.roof_gable import _FLUSH_RAKE_TOLERANCE_M
+from typehaus.resolve.framing.roof_lines import GableFace, clear_gables
 from typehaus.resolve.model import FramedMember, ResolvedModel, ResolvedRoof, ResolvedWall
 from typehaus.resolve.roof_geometry import (
     roof_bearing_footprint,
@@ -46,31 +45,22 @@ class GableEdge(NamedTuple):
                    for a, b in self.runs)
 
 
-def set_end_lines(gables, roof: ResolvedRoof, positions: list[float], half_width_m: float,
-                  cuts) -> tuple[frozenset[int], list[Finding]]:
-    """Move or drop the end lines in ``positions``; returns the dropped indexes. Both slopes
-    go together, so the ridge pairs stay pairs."""
+def gable_lines(gables, roof: ResolvedRoof, lines: list[float], spacing: float, half: float,
+                cuts) -> tuple[list[float], frozenset[int], tuple[float, float] | None]:
+    """``lines`` clear of the gables, the dropped indexes, and the room left for a joist's
+    centre. Both slopes go together, so the ridge pairs stay pairs."""
+    if not gables:
+        return lines, frozenset(), None
     across = 1 if roof.ridge_direction == "x" else 0
-    dropped, findings = set(), []
+    faces: list[GableFace | None] = [None, None]
     for gable in gables:
-        low = abs(gable.end - positions[0]) < abs(gable.end - positions[-1])
-        index = 0 if low else len(positions) - 1
-        runs = rafter_runs(roof, [positions[index]], cuts)
-        if gable.flush and all(gable.carries(r.foot[across], r.head[across]) for r in runs):
-            dropped.add(index)
-            continue
-        positions[index] = gable.hi + half_width_m if low else gable.lo - half_width_m
-        beside = positions[1 if low else -2]
-        if abs(beside - positions[index]) < 2 * half_width_m or (beside > positions[index]) != low:
-            findings.append(Finding(
-                severity=Severity.ERROR, check_id="integrity.roof_end_line", result=Result.FAIL,
-                message=f"roof {roof.tag}: its end I-joist has no place to stand at gable "
-                        f"{', '.join(gable.walls)}. The studs and raked plates run up to the "
-                        "deck there, so the joist goes against their inner face, and the joist "
-                        f"line at {beside / M_PER_IN:.1f}\" is already there. Widen the roof's "
-                        "joist spacing, or set the rake and eave overhangs to 0 so the wall "
-                        "carries the edge", element_tags=(roof.tag, *gable.walls)))
-    return frozenset(dropped), findings
+        high = abs(gable.end - lines[0]) > abs(gable.end - lines[-1])
+        runs = rafter_runs(roof, [lines[-1 if high else 0]], cuts)
+        faces[high] = GableFace(gable.lo if high else gable.hi, gable.flush and all(
+            gable.carries(r.foot[across], r.head[across]) for r in runs))
+    low, high = faces
+    field = (low.inner + half if low else lines[0], high.inner - half if high else lines[-1])
+    return *clear_gables(lines, spacing, half, low, high), field
 
 
 def gable_edges(model: ResolvedModel, roof: ResolvedRoof) -> tuple[GableEdge, ...]:

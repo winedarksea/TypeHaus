@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from itertools import pairwise
 from types import SimpleNamespace
 
 import pytest
@@ -11,7 +12,11 @@ from _helpers import failed_findings
 
 from typehaus.checks.structural._gable_joint import nail_uplift_lb
 from typehaus.checks.structural.girt_block_backing import girt_block_backing
-from typehaus.checks.structural.header_spans import flat_2x4_nonbearing_header, wall_role_load
+from typehaus.checks.structural.header_spans import (
+    flat_2x4_nonbearing_header,
+    header_span,
+    wall_role_load,
+)
 from typehaus.checks.structural.interference import member_interference
 from typehaus.findings import Result, Severity
 from typehaus.hardware.catalog import ROLE_GABLE_PLATE_TIE
@@ -22,7 +27,9 @@ from typehaus.model.enums import StructuralRole
 from typehaus.quantities import M_PER_IN
 from typehaus.resolve import resolve
 from typehaus.resolve.framing.roof_gable_edge import gable_edges
+from typehaus.resolve.framing.roof_lines import GableFace, clear_gables, module_lines
 from typehaus.resolve.roof_geometry import roof_height_at
+from typehaus.wind_tables import roof_corner_suction_psf
 
 _EAST_M = ft(20).meters
 
@@ -104,15 +111,37 @@ def test_past_the_wall_the_end_joist_stands_against_the_gables_inner_face(sides)
     assert sum(m.category == "rafter" for m in roof.members) == 2 * len(stations)
 
 
-def test_an_end_joist_with_no_room_beside_the_gable_is_refused() -> None:
-    plan = _roof_of(girt_shell_plan(), edge_overhangs=(("south", ft(1)), ("north", ft(1))))
+@pytest.mark.parametrize("carries", [True, False])
+def test_at_any_length_no_line_stands_in_a_gable_and_no_bay_outgrows_the_spacing(carries) -> None:
+    """One full spacing of house lengths, on the line positions. ``carries`` is a flush corner."""
+    spacing, half, inner = 24.0, 2.3125 / 2, 6.0
+    for length in range(360, 385):
+        lines, dropped = clear_gables(module_lines(0, length, spacing, half), spacing, half,
+                                      GableFace(inner, carries),
+                                      GableFace(length - inner, carries))
+        kept = [at for index, at in enumerate(lines) if index not in dropped]
+        bays = [b - a for a, b in pairwise(kept)]
+        assert min(bays) >= 4 * half - 1e-6 and max(bays) <= spacing + 1e-6, length
+        ends = (kept[0] - half - inner, length - inner - half - kept[-1])
+        assert min(ends) >= -1e-6 and max(ends) <= spacing - 2 * half + 1e-6, length
+        # Past an overhang a joist stands within one flange of the studs.
+        assert carries or max(ends) < 4 * half, length
+
+
+@pytest.mark.parametrize("overhang", [(), (("south", ft(1)), ("north", ft(1)))])
+def test_a_joist_line_just_short_of_the_far_gable_is_no_clash(overhang) -> None:
+    """20' at 23.7" leaves a 3" remainder: the tenth line would stand in the studs."""
+    plan = _roof_of(girt_shell_plan(), edge_overhangs=overhang, extra_lines=(inch(231.5),))
     assemblies = tuple(a if a.tag != "RAFTERS" else a.model_copy(update={"layers": (
         a.layers[0].model_copy(update={"framing": a.layers[0].framing.model_copy(
-            update={"spacing": inch(6)})}),)}) for a in plan.library.assemblies)
+            update={"spacing": inch(23.7)})}),)}) for a in plan.library.assemblies)
     plan = plan.model_copy(update={"library": plan.library.model_copy(
         update={"assemblies": assemblies})})
-    said = [f for f in resolve(plan)[1] if f.check_id == "integrity.roof_end_line"]
-    assert len(said) == 2 and "no place to stand" in said[0].message
+    model, findings = resolve(plan)
+    # 231 1/2" may stand by the dropped line at 237", but not by a moved end joist.
+    said = [f for f in findings if f.severity is Severity.ERROR]
+    assert [f.check_id for f in said] == (["integrity.roof_extra_line"] if overhang else [])
+    assert not failed_findings(member_interference(_ctx(model)))
 
 
 def test_the_strip_a_gable_carries_is_said_against_its_role() -> None:
@@ -140,11 +169,38 @@ def test_the_strip_a_gable_carries_is_said_against_its_role() -> None:
 
 def test_a_deck_nails_uplift_is_the_nds_value() -> None:
     """1800 x 0.42^2 x 0.113 = 35.9 lb/in; ring 0.875" to 2.094" down is in the 1 1/2" ply."""
-    assert nail_uplift_lb("RSRS-01 0.113x2.375", 0.42, 0.59375, 1.5)[0] == pytest.approx(
+    assert nail_uplift_lb("RSRS-01 0.113x2.375", 0.42, 0.59375, 1.5, 0.42)[0] == pytest.approx(
         35.88 * 1.219 * 1.6, abs=0.1)
     # AWC's own table: an 8d common through 19/32" into SG 0.42 is 63 lb.
-    assert nail_uplift_lb("8d common 0.131x2.5", 0.42, 0.59375, 3.0)[0] == pytest.approx(63, abs=1)
-    assert isinstance(nail_uplift_lb("S8ACN", 0.42, 0.59375, 1.5), str)
+    assert nail_uplift_lb("8d common 0.131x2.5", 0.42, 0.59375, 3.0, 0.42)[0] == pytest.approx(
+        63, abs=1)
+    # The head bears on the deck, so a dense plate does not raise its pull-through:
+    # pi x 0.234 x 0.42^2 x 1725 x 0.234 x 1.6 = 84 lb.
+    dense = nail_uplift_lb("RSRS-01 0.113x2.375", 0.55, 0.59375, 1.5, 0.42)
+    assert dense[0] == pytest.approx(84, abs=1) and "pull-through" in dense[1]
+    assert isinstance(nail_uplift_lb("S8ACN", 0.42, 0.59375, 1.5, 0.42), str)
+
+
+def test_the_roofs_corner_suction_is_the_codes_printed_row() -> None:
+    """33 psf at 115 mph on 6:12, x 1.05 at 35 ft; each input goes up to a printed row."""
+    assert roof_corner_suction_psf(115, "B", 30, 26.57) == pytest.approx(33.0)
+    assert roof_corner_suction_psf(112, "B", 31, 26.57) == pytest.approx(33.0 * 1.05)
+    assert roof_corner_suction_psf(115, "B", 61, 26.57) is None
+
+
+def test_a_nonbearing_gables_window_header_is_read_under_its_strip() -> None:
+    """The strip is roof load, so a header on edge there reads the table's roof row."""
+    plan = _roof_of(girt_shell_plan())
+    plan = plan.with_elements("upper", tuple(
+        e.model_copy(update={"structural_role": StructuralRole.NONBEARING})
+        if e.tag.startswith(("W-U-2", "W-U-4")) else
+        e.model_copy(update={"header_spec": "2-2x6"}) if e.tag == "WIN-G" else e
+        for e in plan.elements["upper"]))
+    site = plan.project.site.model_copy(update={"ground_snow_load_psf": 50.0})
+    plan = plan.model_copy(update={"project": plan.project.model_copy(update={"site": site})})
+    [read] = [f for f in header_span(SimpleNamespace(plan=plan, model=resolved(plan)))
+              if "WIN-G" in f.element_tags]
+    assert read.result is Result.PASS and "strip of RF's deck" in read.message
 
 
 def test_under_no_gable_the_end_joist_stays_at_the_bearings_end() -> None:

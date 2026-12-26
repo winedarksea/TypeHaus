@@ -136,8 +136,9 @@ with `structural.truss_reactions` and `Roof.published_reactions` for the reactio
 
 Where a gable's raked plates reach an I-joist roof's deck (`resolve/framing/roof_gable_edge.py`), a
 flush corner frames no end joist: the deck is nailed into the plate, which laps the eave wall. Past an
-eave or rake overhang the end joist stands against the gable framing's inner face. The gable ties go
-stud to plate (`ROLE_GABLE_PLATE_TIE`), and the wall carries a strip of deck, so a NONBEARING role
+eave or rake overhang the end joist stands against the gable framing's inner face. A line that would
+stand in the studs is dropped, and no bay outgrows the spacing (`roof_lines.clear_gables`). The gable
+ties go stud to plate (`ROLE_GABLE_PLATE_TIE`), and the wall carries a strip of deck, so a NONBEARING role
 prints an advisory (`checks/structural/_gable_strip.py`, IRC R202). No I-joist rake has a ladder.
 
 ## Stated engineering keys
