@@ -14,8 +14,10 @@ the full-height studs. The rim is credited only where the model shows each of th
 * no hole over an opening wider than 24" (p.4);
 * uniform load only (p.6), all of ``_opening_loads``' line;
 * on each side, a full-height stud for every one displaced by half the span (R602.7.2);
-* the end load on the full-height studs that stand there, at p.5's vertical row. p.6 is drawn up for
-  4 1/2" of end bearing; fewer studs are graded on their own width.
+* the end load, with what lands beside the opening on the same studs, on the full-height studs at
+  their real width, at p.5's vertical row;
+* the wall's top plate runs 4 1/2" past the opening under the rim. That is how p.6's least end
+  bearing is met: rim on plate, not on stud.
 
 p.6 leaves out the header's own weight. Oracle: ``houses/catlin/notes/header_spans_r602_7.md``
 section 6.
@@ -29,18 +31,17 @@ from dataclasses import dataclass
 from typehaus.checks._authoring import structural_advisory as _advisory
 from typehaus.checks.structural._opening_loads import lap, plate_top_m
 from typehaus.findings import Finding, Result
-from typehaus.library.rim_boards import header_row, rim_board
+from typehaus.library.rim_boards import HEADER_PRODUCTS, MIN_BEARING_IN, header_row, rim_board
 from typehaus.quantities import M_PER_FT
 from typehaus.quantities import M_PER_IN as _IN
 from typehaus.resolve.band_headers import _frame
+from typehaus.resolve.beam_takedown import TOTAL_COMBOS
 from typehaus.resolve.framing.profiles import cross_section
 from typehaus.resolve.mep_crossings import leg_crossings
 from typehaus.resolve.mep_envelopes import run_polylines, run_radii
 from typehaus.resolve.model import EDGE_RIM_PREFIX
 
 CODE = "TJ-8000 pp.4-6; full-height studs, IRC R602.7.2"
-#: What the finished work must keep for the credit to hold.
-FIELD = "Keep that rim one piece over the opening: no splice, hole or point load in it there"
 _JOINT_IN, _PAST_STUD_IN, _HOLE_SPAN_IN = 12.0, 6.0, 24.0
 #: Table R602.3(5)'s closest spacing, so the most studs an opening can displace.
 _STUD_OC_IN = 16.0
@@ -56,16 +57,35 @@ class RimHeader:
     basis: str
     row: tuple[float, float] | None  # (span ft, plf)
     missing: tuple[str, ...]
+    clear_in: float  # no joint this near the opening
+    studs: int
+    end_lb: float
+    bearing_lb: float
 
     @property
     def ratio(self) -> float:
-        return self.plf / self.row[1]
+        return max(self.plf / self.row[1], self.end_lb / self.bearing_lb)
 
     def describe(self) -> str:
         if self.missing:
             return f"{self.floor}'s rim over it is not counted: {'; '.join(self.missing)}"
         return (f"{self.floor}'s rim over it carries {self.plf:.0f} plf ({self.basis}) of the "
-                f"{self.row[1]:,.0f} plf at {self.row[0]:g}' ({self.ratio:.2f})")
+                f"{self.row[1]:,.0f} plf at {self.row[0]:g}' ({self.plf / self.row[1]:.2f}). It "
+                "runs on over an unbroken top plate past the opening, and each end puts "
+                f"{self.end_lb:,.0f} lb on the {self.studs} full-height stud(s) under that plate, "
+                f"good for {self.bearing_lb:,.0f} lb at their real width "
+                f"({self.end_lb / self.bearing_lb:.2f}). The maker's 4 1/2\" of end "
+                "bearing is met by the rim on the plate, not by the studs")
+
+    def site(self) -> str:
+        return site_words(self.clear_in)
+
+
+def site_words(clear_in: float) -> str:
+    """What the finished work must keep for the credit to hold."""
+    return (f"On site: no joint in that rim over the opening or within {clear_in:g}\" of either "
+            "side of it, no hole through it over the opening, and no post, beam or hanger on it "
+            "there")
 
 
 def rim_over(ctx, wall, header, over, lo: float, hi: float) -> RimHeader | None:
@@ -102,25 +122,39 @@ def rim_over(ctx, wall, header, over, lo: float, hi: float) -> RimHeader | None:
     missing += over.unknown
     section = cross_section(rim.profile)
     board = rim_board(section.width_m / _IN, section.depth_m / _IN)
+    if not any(m.child_key.startswith("plate-top") and abs(m.z1_m - top) <= _SEAT_M
+               and min(along(m.p0), along(m.p1)) <= lo - MIN_BEARING_IN * _IN + 1e-6
+               and max(along(m.p0), along(m.p1)) >= hi + MIN_BEARING_IN * _IN - 1e-6
+               for m in wall.members):
+        missing.append(f"the top plate under it does not run {MIN_BEARING_IN:g}\" past the "
+                       "opening at each end")
+    near = outer * _IN
+    missing += [f"{what} lands on the studs beside the opening, its load not known"
+                for at, what in over.beside_unknown if lo - near <= at <= hi + near]
     named = ctx.plan.by_tag(floor.tag).joists.edge_rim_board
     span_ft = (hi - lo + (max(past) + min(past) if past else 0.0)) / M_PER_FT
     row = header_row(board, span_ft) if board and board.product == named else None
-    plf = over.line_plf
+    plf, reads = over.line_plf, f"read here: {', '.join(HEADER_PRODUCTS)}"
+    # A pack is centred up to half its own width past the outer stud and still stands on it.
+    end_lb = plf * ((hi - lo) / 2 / M_PER_FT + outer / 12) + max(
+        sum(max(x.of(f) for f in TOTAL_COMBOS) for x in over.beside if 0 <= side(x.lo) <=
+            near + _STUD_IN * _IN) for side in (lambda s: lo - s, lambda s: s - hi))
+    bearing_lb = board.vertical_plf * studs * _STUD_IN / 12 if board else 0.0
     if named is None:
-        missing.append("the plan does not name the rim board")
+        missing.append("the plan does not name the rim board (set JoistSpec.edge_rim_board on "
+                       f"{floor.tag}; {reads})")
     elif row is None:
         missing.append(f"no maker's header row is read here for a {rim.profile} of {named} at "
-                       f"{span_ft:.2f}'")
+                       f"{span_ft:.2f}' ({reads})")
     elif over.loads:
-        end_lb = plf * ((hi - lo) / 2 / M_PER_FT + outer / 12)
-        bearing_lb = board.vertical_plf * studs * _STUD_IN / 12
         if plf > row[1]:
             missing.append(f"it is asked for {plf:.0f} plf ({over.basis}), and its row is "
                            f"{row[1]:,.0f} at {row[0]:g}'")
         if end_lb > bearing_lb:
             missing.append(f"its end bears {end_lb:,.0f} lb, over {bearing_lb:,.0f} on "
                            f"{studs} stud(s)")
-    return RimHeader(floor.tag, plf, over.basis, row, tuple(missing))
+    return RimHeader(floor.tag, plf, over.basis, row, tuple(missing), clear, studs, end_lb,
+                     bearing_lb)
 
 
 def held_findings(cid: str, held: dict[str, RimHeader]) -> list[Finding]:
@@ -130,7 +164,9 @@ def held_findings(cid: str, held: dict[str, RimHeader]) -> list[Finding]:
     worst = max(held, key=lambda tag: held[tag].ratio)
     return [_advisory(cid, f"{len(held)} flat header(s) are nailers under a floor's rim that "
                       f"carries what is over them ({', '.join(held)}). The worst, {worst}: "
-                      f"{held[worst].describe()}. {FIELD}", tuple(held), Result.PASS, code=CODE)]
+                      f"{held[worst].describe()}. "
+                      f"{site_words(max(r.clear_in for r in held.values()))}",
+                      tuple(held), Result.PASS, code=CODE)]
 
 
 def _kings(wall, header, along, lo, hi) -> tuple[list[float], list[float]]:

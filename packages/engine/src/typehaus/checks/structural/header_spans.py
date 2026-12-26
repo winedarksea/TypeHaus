@@ -57,6 +57,8 @@ _FLAT_CID = "structural.flat_2x4_nonbearing_header"
 _R602_7 = "IRC R602.7"
 _TRIAGE = ("author header_spec + published_span from a manufacturer's header guide, move "
            "the opening off the load, or carry it as an engineered item")
+#: Not a published row: that check does not read the jambs and posts of the walls above.
+_GABLE_FIX = "a deeper or wider sawn header, more jacks, or carry it as an engineered item"
 
 
 def _role(ctx: CheckContext, tag: str) -> StructuralRole:
@@ -165,13 +167,13 @@ def header_span(ctx: CheckContext) -> list[Finding]:
             alone = header_alone(ctx, wall, header, over, _pack(wall, header)[0], lo, hi)
             said, code = f"{said}. {alone.describe()}", f"{_R602_7}; {_ALONE_CODE}"
             if verdict is Result.PASS or alone.result is Result.FAIL:
-                verdict, fix = alone.result, None if alone.result is Result.PASS else _TRIAGE
+                verdict = alone.result
+            fix = None if verdict is Result.PASS else _GABLE_FIX
             rim = (rim_header.rim_over(ctx, wall, header, over, lo, hi)
                    if role is StructuralRole.NONBEARING and verdict is not Result.PASS else None)
             if rim is not None and not rim.missing:
                 verdict, fix, code = Result.PASS, None, rim_header.CODE
-                said = (f"{what}. {rim.describe()}, so the header is a nailer. "
-                        f"{rim_header.FIELD}")
+                said = f"{what}. {rim.describe()}, so the header is a nailer. {rim.site()}"
             elif rim is not None:
                 said += f". {rim.describe()}"
         out.append(_advisory(_SPAN_CID, said, tags, verdict, fix, code=code))

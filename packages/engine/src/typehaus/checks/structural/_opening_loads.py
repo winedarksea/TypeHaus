@@ -1,8 +1,10 @@
 """All that stands over an opening in a wall no joist bears on (a gable end): the gable's strip of
 roof, the walls above, each floor's edge bay, and what comes down at a point.
 
-A narrower opening above sends what stands over it down its own two jambs, so that stretch is taken
-off the line and put on at the jambs. One as wide as the span is read as if it were filled.
+A narrower opening above sends what stands over its sill down its own two jambs, so that much is
+taken off the line and put on at the jambs; the wall below the sill bears where it stands. An
+opening as wide as the span is read as if it were filled. What lands just past the span, on the
+studs beside it, is kept apart (``beside``).
 Oracle: ``houses/catlin/notes/header_spans_r602_7.md`` section 6.
 """
 
@@ -12,30 +14,43 @@ from collections import Counter
 from dataclasses import dataclass, replace
 from types import SimpleNamespace
 
+from shapely.geometry import Polygon
+
 from typehaus.engineering.band_header import seat_loads
 from typehaus.loads import FLOOR_DEAD_LOAD_PSF, FLOOR_LIVE_LOAD_PSF
 from typehaus.quantities import M_PER_FT
 from typehaus.quantities import M_PER_IN as _IN
-from typehaus.resolve.assembly_weight import wall_line_plf
+from typehaus.resolve.assembly_weight import dead_load_plf, wall_line_plf
 from typehaus.resolve.band_headers import _frame
 from typehaus.resolve.beam_takedown import TOTAL_COMBOS, Load
+from typehaus.resolve.framing.solver import _structure_polygon
 from typehaus.resolve.header_line_load import _WALL_PSF, header_line_load
 from typehaus.resolve.model import EDGE_RIM_PREFIX
 from typehaus.resolve.rim_loads import rim_point_loads
+from typehaus.resolve.stairs.landing_joists import MIN_BEARING_IN
 
 _ON_LINE_M = 3.0 * _IN
 _SEAT_M = 0.5 * _IN
 _TOUCH_M = 1.0 * _IN
 _PACK_M = 3.0 * _IN  # a king and a jack
+#: Past the widest jamb pack an opening up to 8' takes.
+_BESIDE_M = 12.0 * _IN
+#: How far a floor's soffit may stand over the plate it comes down on.
+_GAP_M = 2.0 * _IN
+#: The widest joist bay, for a floor that draws no deck.
+_BAY_M = 24.0 * _IN
 
 
 @dataclass(frozen=True)
 class OpeningLoads:
-    """``loads`` are stations along the wall (m); ``unknown`` is what could not be sized."""
+    """``loads`` are stations along the wall (m); ``unknown`` is what could not be sized.
+    ``beside`` and ``beside_unknown`` are the point loads within a foot past the span."""
 
     loads: tuple[Load, ...]
     basis: str
     unknown: tuple[str, ...] = ()
+    beside: tuple[Load, ...] = ()
+    beside_unknown: tuple[tuple[float, str], ...] = ()  # (station, what)
 
     @property
     def points(self) -> tuple[Load, ...]:
@@ -57,18 +72,50 @@ def plate_top_m(wall) -> float | None:
     return max((m.z1_m for m in wall.members if m.category == "plate"), default=None)
 
 
-def lines_over(model, wall, lo, hi):
-    """(floor, its member on the wall's line) of every floor over the span, lowest first."""
+def lines_over(model, wall, lo, hi, via=()):
+    """(floor, its member on the wall's line) of every floor over the span, lowest first. Where a
+    deck comes down on the wall or on one of ``via`` above it and no joist stands on the line, the
+    member is its nearest joist moved there."""
     _u, along, across = _frame(wall.axis)
     top = plate_top_m(wall)
+    tops = [t for w in (wall, *map(model.wall, via)) if (t := plate_top_m(w)) is not None]
     out = []
     for floor in model.floors if top is not None else ():
-        on = [m for m in floor.members if _parallel(m, across) and lap(m, along, lo, hi) > 0
-              and (m.category == "joist" or m.child_key.startswith(EDGE_RIM_PREFIX))
-              and abs(across(m.p0)) <= _ON_LINE_M and m.z0_m >= top - _SEAT_M]
+        field = [m for m in floor.members if _parallel(m, across) and m.z0_m >= top - _SEAT_M
+                 and (m.category == "joist" or m.child_key.startswith(EDGE_RIM_PREFIX))]
+        on = [m for m in field
+              if abs(across(m.p0)) <= _ON_LINE_M and lap(m, along, lo, hi) > 0]
         if on:
             out.append((floor, max(on, key=lambda m: lap(m, along, lo, hi))))
+        elif field:
+            near = min(field, key=lambda m: abs(across(m.p0)))
+            laps = (_deck_on(floor, wall, lo, hi) if floor.deck_outline
+                    else abs(across(near.p0)) <= _BAY_M)
+            if laps and any(-_SEAT_M <= near.z0_m - t <= _GAP_M for t in tops):
+                out.append((floor, replace(near, p0=_at(wall, lo), p1=_at(wall, hi),
+                                           child_key="")))
     return sorted(out, key=lambda fm: fm[1].z0_m)
+
+
+def _at(wall, station: float, off: float = 0.0) -> tuple[float, float]:
+    (ux, uy), _along, _across = _frame(wall.axis)
+    x0, y0 = wall.axis[0]
+    return x0 + ux * station - uy * off, y0 + uy * station + ux * off
+
+
+def _deck_on(floor, wall, lo, hi) -> bool:
+    """The deck laps the wall's studs over the span by the 1 1/2" a joist must bear (R502.6)."""
+    _u, _along, across = _frame(wall.axis)
+    band = [across(p) for p in _structure_polygon(wall)]
+    if not band:
+        return False
+    a, b = min(band), max(band)
+    studs = Polygon([_at(wall, lo, a), _at(wall, hi, a), _at(wall, hi, b), _at(wall, lo, b)])
+    lap_on = Polygon(floor.deck_outline).intersection(studs)
+    if lap_on.is_empty or lap_on.area <= 0:
+        return False
+    deep = [across(p) for p in lap_on.envelope.exterior.coords]
+    return max(deep) - min(deep) >= MIN_BEARING_IN * _IN - 1e-6
 
 
 def lap(member, along, lo, hi) -> float:
@@ -81,24 +128,25 @@ def _parallel(member, across) -> bool:
 
 
 def opening_loads(ctx, index, wall, lo: float, hi: float) -> OpeningLoads:
-    lines = lines_over(ctx.model, wall, lo, hi)
-    line = _line(ctx, index, wall, lines, lo, hi)
+    condition = index.condition(wall, lo, hi)
+    lines = lines_over(ctx.model, wall, lo, hi, condition.via)
+    line = _line(ctx, index, wall, condition, lines, lo, hi)
     if isinstance(line, str):
         return OpeningLoads((), "", (line,))
     whole, basis = line
-    loads, unknown = [whole], []
+    out = OpeningLoads((whole,), basis)
     taken: list[tuple[float, float]] = []  # what an opening nearer the wall already sends down
     for floor, member in lines:
-        found, missing, covered = _points(ctx, index, wall, floor, member, lo, hi, taken)
-        loads += found
-        unknown += missing
+        found, covered = _points(ctx, index, wall, floor, member, lo, hi, taken)
+        out = OpeningLoads(out.loads + found.loads, basis,
+                           tuple(dict.fromkeys(out.unknown + found.unknown)),
+                           out.beside + found.beside, out.beside_unknown + found.beside_unknown)
         if covered:
             break
-    return OpeningLoads(tuple(loads), basis, tuple(dict.fromkeys(unknown)))
+    return out
 
 
-def _line(ctx, index, wall, lines, lo, hi) -> tuple[Load, str] | str:
-    condition = index.condition(wall, lo, hi)
+def _line(ctx, index, wall, condition, lines, lo, hi) -> tuple[Load, str] | str:
     if condition.floors or condition.roofs:
         return "joists or rafters bear on the wall"
     load = header_line_load(ctx, index, wall, condition, (lo, hi))
@@ -132,8 +180,8 @@ def _bay_m(floor, member, along, across, side, lo, hi) -> float:
     return max([0.0, *((across(p) - at) * side for p in floor.deck_outline)])
 
 
-def _points(ctx, index, wall, floor, member, lo, hi, taken):
-    """``(loads, what is not sized, an opening above covers the span)`` at one floor."""
+def _points(ctx, index, wall, floor, member, lo, hi, taken) -> tuple[OpeningLoads, bool]:
+    """What one floor brings down at a point, and whether an opening on it covers the span."""
     _u, along, across = _frame(wall.axis)
     k = 0 if floor.direction == "x" else 1
 
@@ -143,6 +191,8 @@ def _points(ctx, index, wall, floor, member, lo, hi, taken):
         return along(at)
 
     out: list[Load] = []
+    beside: list[Load] = []
+    unsized: list[tuple[float, str]] = []
     missing = [f"{floor.tag}'s {m.child_key} hangs on it" for m in floor.members
                if m.child_key.startswith("header-") and any(
                    lo < along(p) < hi and abs(across(p) - across(member.p0)) <= _ON_LINE_M
@@ -155,34 +205,42 @@ def _points(ctx, index, wall, floor, member, lo, hi, taken):
     for opening in ctx.model.openings:
         host = ctx.model.wall(opening.host_wall)
         ends = _ends(host, opening, floor, along, across)
-        if ends is None or ends[0] - _PACK_M >= hi or ends[1] + _PACK_M <= lo:
+        if ends is None or ends[0] - _BESIDE_M >= hi or ends[1] + _BESIDE_M <= lo:
             continue
         covered = covered or (ends[0] <= lo + 1e-4 and ends[1] >= hi - 1e-4)
         above.append((opening, host, ends))
     for load in rim_point_loads(ctx.model, floor, member):
         a, b = sorted((station(load.lo_m), station(load.hi_m)))
-        if b <= lo + 1e-4 or a >= hi - 1e-4:
+        if b <= lo - _BESIDE_M or a >= hi + _BESIDE_M or any(
+                load.source.startswith(f"{host.tag}'s") and min(
+                    abs(a - e[1]), abs(b - e[0])) <= _TOUCH_M for _o, host, e in above):
             continue
-        if not any(load.source.startswith(f"{host.tag}'s") and min(
-                abs(a - e[1]), abs(b - e[0])) <= _TOUCH_M for _o, host, e in above):
+        if b <= lo + 1e-4 or a >= hi - 1e-4:
+            unsized.append((b if b <= lo + 1e-4 else a, load.source))
+        else:
             missing.append(f"{load.source} stands on it")
     for opening, host, (a, b) in above:
         if a <= lo + 1e-4 and b >= hi - 1e-4 or any(a < d and b > c for c, d in taken):
             continue
         taken.append((a, b))
-        if (each := _to_each_jamb(ctx, index, host, opening)) is None:
-            missing.append(f"what {opening.tag}'s jambs bring down is not known")
+        # On its king and jack: 1 1/2" is the middle of the pair.
+        jambs = (a - _PACK_M / 2, b + _PACK_M / 2)
+        line, name = _to_each_jamb(ctx, index, host, opening), f"{opening.tag}'s jamb"
+        if line is None:
+            if a < hi and b > lo or any(lo < at < hi for at in jambs):
+                missing.append(f"what {opening.tag}'s jambs bring down is not known")
+            else:
+                unsized.append((jambs[0] if jambs[0] >= hi else jambs[1], name))
             continue
-        line, name = each, f"{opening.tag}'s jamb"
         cut = replace(line, lo=max(a, lo), hi=min(b, hi), dead=-line.dead, live=-line.live,
                       snow=-line.snow, what="cut")
         half = (b - a) / 2 / M_PER_FT
         if cut.hi > cut.lo:
             out.append(cut)
-        # On its king and jack: 1 1/2" is the middle of the pair.
-        out += [Load(at, at, line.dead * half, line.live * half, line.snow * half, name)
-                for at in (a - _PACK_M / 2, b + _PACK_M / 2) if lo < at < hi]
-    return out, missing, covered
+        for at in jambs:
+            (out if lo < at < hi else beside).append(
+                Load(at, at, line.dead * half, line.live * half, line.snow * half, name))
+    return OpeningLoads(tuple(out), "", tuple(missing), tuple(beside), tuple(unsized)), covered
 
 
 def _ends(host, opening, floor, along, across) -> tuple[float, float] | None:
@@ -198,12 +256,14 @@ def _ends(host, opening, floor, along, across) -> tuple[float, float] | None:
 
 
 def _to_each_jamb(ctx, index, host, opening) -> Load | None:
-    """The line over ``opening``, its own wall in it; None where any of it is not sized."""
+    """The line over ``opening``, its own wall above the sill in it; None where any of it is not
+    sized."""
     a = opening.center_along_m - opening.width_m / 2
     over = opening_loads(ctx, index, host, a, a + opening.width_m)
     if over.unknown or len(over.loads) != 1:
         return None
-    plf, _basis = wall_line_plf(ctx, host)
-    if plf is None:
-        plf = _WALL_PSF * (host.z1_m - host.z0_m) / M_PER_FT
+    below = max(0.0, host.base_ref_z_m + opening.sill_m - host.z0_m)
+    whole, under = wall_line_plf(ctx, host)[0], dead_load_plf(ctx, host, below)
+    plf = (_WALL_PSF * (host.z1_m - host.z0_m - below) / M_PER_FT if whole is None or under is None
+           else whole - under)
     return replace(over.loads[0], dead=over.loads[0].dead + plf)

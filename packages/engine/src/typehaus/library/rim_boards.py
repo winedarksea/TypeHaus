@@ -48,6 +48,10 @@ RIM_BOARDS = (
 )
 
 
+#: The names a plan may give a rim to have it read as a header.
+HEADER_PRODUCTS = tuple(dict.fromkeys(r.product for r in RIM_BOARDS if r.header_plf))
+
+
 def rim_board(thickness_in: float, depth_in: float) -> RimBoardRow | None:
     return next((r for r in RIM_BOARDS if abs(r.thickness_in - thickness_in) < 1e-3
                  and abs(r.depth_in - depth_in) < 1e-3), None)

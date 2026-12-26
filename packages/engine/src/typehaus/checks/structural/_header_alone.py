@@ -78,7 +78,9 @@ def header_alone(ctx, wall, header, over, jacks: int, lo: float, hi: float) -> A
         cd = sawn.CD_SNOW if combo[2] else sawn.CD_LIVE if combo[1] else sawn.CD_DEAD
         moment = max(_moments(loads, combo, span))
         shear = max(_end_shears(loads, combo, span))
-        end = shear + loads[0].of(combo) * seat / 2 / M_PER_FT
+        end = (shear + loads[0].of(combo) * seat / 2 / M_PER_FT
+               + max(sum(x.of(combo) for x in over.beside if a <= x.lo <= b)
+                     for a, b in ((lo - seat, lo), (hi, hi + seat))))
         for what, stress, allowed in (
                 ("bending", 12 * moment / (b * d ** 2 / 6), fb * cd),
                 ("shear", 1.5 * shear / (b * d), sawn.FV_PSI * cd),
