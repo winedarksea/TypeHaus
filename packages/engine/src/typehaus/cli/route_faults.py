@@ -1,13 +1,12 @@
-"""Whether a branch just searched stands: the few MEP checks that say so, on it alone.
+"""Whether a branch just searched stands: the MEP checks that say so, before it is offered.
 
 A search forgives what its two ends stand in, all the way along, so an answer may run down
-the inside of the stack it ties to. This asks before the answer is offered; ``--evaluate``
-still grades everything. docs/routing.md."""
+the inside of the stack it ties to. ``--evaluate`` still grades everything. docs/routing.md."""
 
 from __future__ import annotations
 
 from collections.abc import Iterable
-from dataclasses import replace
+from dataclasses import dataclass, replace
 from types import SimpleNamespace
 from typing import TYPE_CHECKING, Any
 
@@ -49,15 +48,6 @@ def stands_through(model: ResolvedModel, tags: frozenset[str]) -> list[str]:
     return _failed((run_interference, drain_tie_in, duct_joist_bay), model, tags)
 
 
-def vent_faults(model: ResolvedModel, fixture: str, directory: Path) -> list[str]:
-    """What is wrong between a fixture's trap and its vent, in this model."""
-    from typehaus.checks.mep.trap_arm import trap_arm_length
-    from typehaus.preferences import load_preferences, resolve_profile
-
-    return _failed((trap_arm_length,), model, frozenset({fixture}),
-                   profile=resolve_profile(load_preferences(directory)))
-
-
 def branch_faults(model: ResolvedModel, proposals: list[Any]) -> list[str]:
     """What a ``--fixture`` branch does wrong in the place of the run it replaces, the pipes
     downstream that its load is now too much for included."""
@@ -71,8 +61,78 @@ def branch_faults(model: ResolvedModel, proposals: list[Any]) -> list[str]:
             *(m for m in _failed((pipe_sizing,), after) if m not in was)]
 
 
+#: Read off the branch alone: what it hangs in and cuts.
+_ALONE = ("mep.duct_direction_hint", "mep.run_in_finished_volume", "mep.riser_through_deck",
+          "mep.run_through_beam", "mep.run_through_header", "mep.run_through_opening",
+          "mep.run_through_stud", "mep.run_in_slab", "mep.run_over_void", "mep.drain_slope")
+#: Read off the branch among everything laid so far.
+_TOGETHER = ("mep.run_interference", "mep.drain_tie_in", "mep.duct_joist_bay",
+             "mep.takeoff_collar_fit", "mep.trap_arm_length")
+_SIZE = ("mep.pipe_sizing",)
+
+
+@dataclass(frozen=True)
+class Grader:
+    """What a grown branch may not fail, under the house's own preferences and place."""
+
+    preferences: Any
+    profile: Any
+
+    @classmethod
+    def of(cls, directory: Path) -> Grader:
+        from typehaus.preferences import load_preferences, resolve_profile
+
+        preferences = load_preferences(directory)
+        return cls(preferences, resolve_profile(preferences))
+
+    def _fails(self, ids: tuple[str, ...], model: ResolvedModel) -> list[Any]:
+        from typehaus.checks.registry import CheckContext
+        from typehaus.checks.run import run_checks
+
+        ctx = CheckContext(model.plan, model, self.preferences, self.profile)
+        return [f for f in run_checks(ctx, only=ids).findings if f.result.value == "fail"]
+
+    def faults(self, before: ResolvedModel, runs: list[Any]) -> list[str]:
+        """Why ``runs`` do not stand in ``before``: their own fails, and any drain or supply
+        their load makes too small."""
+        after = with_runs(before, runs)
+        own = {r.tag for r in runs}.union(*(getattr(r, "serves", ()) for r in runs))
+        alone = replace(after, conduits=[], pipe_runs=[r for r in runs if hasattr(r, "serves")],
+                        ducts=[r for r in runs if not hasattr(r, "serves")])
+        small = {t for f in self._fails(_SIZE, before) for t in f.element_tags}
+        found = [f for ids, model in ((_TOGETHER, after), (_ALONE, alone))
+                 for f in self._fails(ids, model)
+                 # A crash names nothing; and a hole to be framed is drawn beside the run.
+                 if (not f.element_tags or own & set(f.element_tags))
+                 and not (f.check_id == "mep.riser_through_deck" and self._only_wide(alone, f))]
+        found += [f for f in self._fails(_SIZE, after) if not small & set(f.element_tags)]
+        return [f.message.split(". ")[0] for f in found]
+
+    def _only_wide(self, alone: ResolvedModel, finding: Any) -> bool:
+        return finding.element_tags[0] in {tag for tag, _deck in self.wide_holes(alone)}
+
+    def wide_holes(self, model: ResolvedModel) -> list[tuple[str, str]]:
+        """``(run, floor)`` where a run needs a framed hole and stands on no joist."""
+        from typehaus.checks.mep.riser_through_deck import DeckField
+        from typehaus.checks.registry import CheckContext
+        from typehaus.resolve.mep_envelopes import run_polylines
+
+        field = DeckField(CheckContext(model.plan, model, self.preferences, self.profile))
+        return [(tag, t.deck.tag) for _kind, tag, path, z in run_polylines(model)
+                for through in (list(field.through(tag, path, z)),)
+                if all(t.member(field.radius(tag)) is None for t in through)
+                for t in through if not t.in_cavity and 2 * field.radius(tag) >= field.limit_m]
+
+
+def vent_goes_nowhere(model: ResolvedModel, vent: Any) -> bool:
+    """Whether a vent, and the drawn vents it joins, reach no vent stack through the roof."""
+    from typehaus.checks.mep.vent_path import chase_through
+
+    return chase_through(model, vent) is None
+
+
 def _failed(checks: tuple[Any, ...], model: ResolvedModel,
-            tags: frozenset[str] | None = None, **more: Any) -> list[str]:
-    ctx: Any = SimpleNamespace(model=model, plan=model.plan, **more)
+            tags: frozenset[str] | None = None) -> list[str]:
+    ctx: Any = SimpleNamespace(model=model, plan=model.plan)
     return [f.message.split(". ")[0] for run in checks for f in run(ctx)
             if f.result.value == "fail" and (tags is None or tags & set(f.element_tags))]

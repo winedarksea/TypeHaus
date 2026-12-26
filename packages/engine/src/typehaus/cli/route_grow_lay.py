@@ -10,7 +10,7 @@ import math
 from dataclasses import dataclass, field, replace
 from typing import TYPE_CHECKING, Any
 
-from typehaus.cli.route_faults import resolved, stands_through, vent_faults, with_runs
+from typehaus.cli.route_faults import Grader, resolved, vent_goes_nowhere, with_runs
 from typehaus.cli.route_grow_ends import drain_ends, duct_ends, in_wall, supply_ends
 from typehaus.routing.campaign import Outcome
 from typehaus.routing.drive.route_miss import MissLog
@@ -39,6 +39,7 @@ class Ground:
         # A drawn trunk's ``serves`` is a plan for it, not a pipe to each fixture on it.
         self.bare = replace(self.model, pipe_runs=[
             replace(r, serves=()) if r.tag in self.seeds else r for r in self.model.pipe_runs])
+        self.grader = Grader.of(self.opts.directory)
 
     def standing(self, laid: set[str]) -> ResolvedModel:
         """The house with the ``laid`` wants' runs in it."""
@@ -72,24 +73,25 @@ class Ground:
             # Which offered tie stood in something no longer matters: this one is asked now.
             said = [*notices, *(p for p in problems if " a terminal stands inside " not in p),
                     *([f"{want.tag}: {note}"] if note else []), *_gap(want, made[0])]
-            after = with_runs(work, runs)
-            if through := stands_through(after, frozenset(r.tag for r in runs)):
-                first = first or (through[0], refusals)
-                # The arm may stand where only its vent does not.
-                if len(runs) < 2 or stands_through(with_runs(work, runs[:1]),
-                                                   frozenset({runs[0].tag})):
-                    continue
-                made, runs, vented, wrong = made[:1], runs[:1], False, []
-                unvented = f" ({through[0]})"
-            elif want.trade != "drain":
-                return self._keep(want, made, runs, said)
-            else:
-                vented = _vented(after, want)
-                wrong = vent_faults(after, want.element, self.opts.directory)
-            if vented and not wrong:
+            faults = self.grader.faults(work, runs)
+            vented = want.trade != "drain" or _vented(with_runs(work, runs), want)
+            if len(runs) > 1 and (why := faults[0] if faults else None if vented and not
+                                  vent_goes_nowhere(with_runs(work, runs), runs[1])
+                                  else "the vent it would join reaches no vent stack (VentRun)"):
+                # The arm may stand where only its vent does not, and no such vent is offered.
+                made, runs, vented = made[:1], runs[:1], False
+                faults = self.grader.faults(work, runs)
+                unvented = unvented or ("" if faults else f" ({why})")
+            if faults:
+                first = first or (f"does not stand: {faults[0]}", refusals)
+                continue
+            said += [f"{tag}: draw a FloorOpening in {deck} for it (penetration_for), it is too "
+                     "wide to drill" for tag, deck in self.grader.wide_holes(
+                         with_runs(replace(work, pipe_runs=[], ducts=[], conduits=[]), runs))]
+            if vented:
                 return self._keep(want, made, runs, said)
             if spare is None or made[0].cost < spare[0][0].cost:
-                spare = made, runs, [*said, *wrong] if vented else [
+                spare = made, runs, [
                     *said, f"{want.tag}: no vent reaches its trap arm{unvented}: draw one"]
         if spare is not None:
             return self._keep(want, *spare)
