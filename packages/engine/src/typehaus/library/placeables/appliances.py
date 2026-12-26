@@ -102,11 +102,14 @@ HOOD_RECIRC = ApplianceType(
 )
 
 WASHER = ApplianceType(
-    tag="APPL-WASHER", name="Clothes washer", footprint=(ft(2, 3), ft(2, 6)), height=ft(3),
-    plan_symbol="washer", source=REFERENCE,
+    tag="APPL-WASHER", name="Clothes washer", footprint=(inch(27), inch(33.3125)),
+    height=inch(39), plan_symbol="washer",
+    source=("Typical 27 in. front-load: 27 W x 33 5/16 D x 38 3/4 to 39 3/4 H in., Whirlpool "
+            "location requirements, https://pdf.lowes.com/productdocuments/"
+            "d6d5536b-b7ba-4190-984e-16f803772f7a/07908811.pdf. Confirm on the washer bought."),
     quick_closing=True,  # solenoid fill valves on both supplies — P2903.5
     needs=frozenset({Service.WATER_HOT, Service.WATER_COLD, Service.DRAIN, Service.POWER_240}),
-    ports=water_stubs(16, 42, x_in=3, note=(
+    ports=water_stubs(17.65625, 42, x_in=3, note=(
         'Nominal outlet-box valves: 42" AFF, within Oatey 37351 guide\'s 36"-42" to the box '
         'bottom, https://res.cloudinary.com/consolidated-supply/resource/raw/'
         'oatey_37351_manual.pdf. 3" each side and 1" behind the machine are setout, not '

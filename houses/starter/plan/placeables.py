@@ -52,7 +52,7 @@ MAIN_PLACEABLES = [
     # The entry: washer and dryer side by side on the front wall west of D-101 (under WIN-110),
     # the dryer a ventless heat pump draining to the washer's standpipe; boots and coats east.
     Appliance(uid="W6TXYJFDEH", tag="AP-Entry-WASHER", type_ref="APPL-WASHER", room="RM-Entry",
-              position=pt(inch(182), inch(21)), rotation=deg(180)),
+              position=pt(inch(182), inch(22.65625)), rotation=deg(180)),
     Appliance(uid="F7YC8QPD39", tag="AP-Entry-DRYER", type_ref="APPL-DRYER-HP", room="RM-Entry",
               position=pt(inch(154), inch(21)), rotation=deg(180), plugs_into=("ED-Entry-RC240",)),
     Furniture(uid="A83E02W05N", tag="FU-Entry-BENCH", type_ref="FURN-M-MUD-BENCH", room="RM-Entry",

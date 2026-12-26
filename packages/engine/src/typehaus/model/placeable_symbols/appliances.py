@@ -24,6 +24,7 @@ from typehaus.model.placeable_symbols._frame import (
 from typehaus.model.placeable_symbols._laundry_tower import laundry_tower
 from typehaus.model.placeable_symbols._mini_split_head import mini_split_head
 from typehaus.model.placeable_symbols._tea_kettle import tea_kettle
+from typehaus.model.placeable_symbols._washer_outlet import washer_outlet_parts
 from typehaus.model.placeable_symbols.registry import register_symbols
 
 
@@ -349,8 +350,15 @@ register_symbols({
     "spd": spd(),
     "register": grille(louvers=5),
 })
-register_symbols({"washer": appliance_case(doors=1, porthole=True, controls=True)},
-                 fixture_class=FixtureClass.CLOTHES_WASHER)
+_WASHER = appliance_case(doors=1, porthole=True, controls=True)
+
+
+def _washer_parts(width: float, depth: float, height: float, ports):
+    return (*_WASHER(width, depth, height)[1], *washer_outlet_parts(ports))
+
+
+register_symbols({"washer": _WASHER},
+                 fixture_class=FixtureClass.CLOTHES_WASHER, ported_parts=_washer_parts)
 register_symbols({"dryer": appliance_case(doors=1, porthole=True, controls=True)},
                  fixture_class=FixtureClass.CLOTHES_DRYER)
 register_symbols({"washer-dryer-stacked": laundry_tower}, fixture_class=FixtureClass.LAUNDRY_TOWER)
