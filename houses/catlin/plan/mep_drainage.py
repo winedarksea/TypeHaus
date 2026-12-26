@@ -788,7 +788,7 @@ SUMP_DISCHARGE = [
                   model="1 1/2 in. PVC Sch 40 union"),
     PipeAccessory(uid="9R378SM71X", tag="PA-B-SUMP-VALVE", kind=PipeAccessoryKind.SHUTOFF,
                   pipe_ref="PR-B-SUMP-DISCH", position=pt(inch(32.3), inch(410)),
-                  elevation=inch(18), accessible=True, room="RM-B-WORKSHOP",
+                  elevation=inch(20), accessible=True, room="RM-B-WORKSHOP",
                   model="1 1/2 in. PVC ball valve"),
 ]
 

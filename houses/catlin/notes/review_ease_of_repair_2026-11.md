@@ -83,7 +83,7 @@ The takeoff bills caps and extensions but no cover or door, so these are unprice
 pump goes in. Without them, replacing the pump (a submersible lasts about 7 to 10 years) means
 cutting the riser and draining the column back into the pit. A union also lets the sealed lid
 lift off without disturbing the seal. Cost: about $25.
-*Done 2026-12-26: `PA-B-SUMP-UNION` 12" and `PA-B-SUMP-VALVE` 18" over the floor (`plan/mep_drainage.py`).*
+*Done 2026-12-26: `PA-B-SUMP-UNION` 12" and `PA-B-SUMP-VALVE` 20" over the floor (`plan/mep_drainage.py`).*
 
 **R-4. Add a cleanout at each leader-to-buried transition.** TR-RF-LEADER-E and -W drop into
 buried 4" PVC through cast sleeves that are not modelled. PR-B-SUMP-DISCH wyes into the W
