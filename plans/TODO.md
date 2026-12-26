@@ -93,10 +93,11 @@ finished area drops out.
 branch overlaps, ERV trunk/flex/ERV-R-BATH refusals, wall-hung port stub, WC arm, search U-turns,
 `--lift` on a first-leg tee). Open holds:
 
-@@SCORECARD@@- [ ] `--tree PR-M-S-SUITE-DRAIN` refuses TUBSH and WC at every rung: real holds (trusses y=224/240
-  leave only D13, held by PR-B-CW-SUITE; D14 likewise; the WC's D12 is PR-A-HW-STUBATH's).
-- [ ] `--group BATH2` refuses TUB (held to its own vent) and WC (the wye inlets at y 262/271 on
-  PR-B-MAIN-DRAIN block y 254-279). The authored three-vent design stands; 908.2 is an AHJ question.
+- [ ] The whole cold-water system laid at once (`--trunk`, `--tree PR-B-CW-TRUNK`) lays 28 branches but
+  brings 15-16 check FAILs, against 3-5 on 2026-11-14. They came before the December routing work (13-17 without it);
+  find the change. Until then lay supply branches one at a time.
+- [ ] `--tree PR-M-S-SUITE-DRAIN` refuses the WC (6.3" short of head) and lays the tub 22 ft the long way.
+- [ ] `--group BATH2` and `--group SUITEBATH` lay nothing. The authored three-vent design stands; 908.2 is an AHJ question.
 
 Next steps for the routing tools (the first two need the owner's word, the rest are ranked):
 

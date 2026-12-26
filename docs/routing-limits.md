@@ -5,7 +5,8 @@ Part of [routing.md](routing.md). Read it before changing `typehaus/routing/`, o
 ## What it still cannot do
 
 - `manifold:HW-HEADER` refuses PR-B-BATH2-SH-HW: the valve's straight 2.63" inlet lead runs into
-  PR-M-BATH2-SH-VENT. The authored run stands, so its ghost reads one `run_interference` on that row.
+  PR-M-BATH2-SH-VENT. PR-B-HW-SAUNA is refused the same way: 3.63" of lead at the basement shower's
+  valve runs into PR-B-COND. Both authored runs stand.
 - Tree rows carry one illegal bore each: a wall-hung lav's plumb drop from its port stands in the
   stud plane (the cavity stub above).
 - Flex transfers that need a free-angle bend are refused: the duct lattice is axis-aligned. DU-B-ERV-R-BATH was refused 0.4" short of its clearance to PR-M-COND-HP3; that
@@ -37,7 +38,7 @@ Part of [routing.md](routing.md). Read it before changing `typehaus/routing/`, o
   a tip at -36.9" or lower), and RET's tip stands 0.37" inside DU-ERV-OA's riser prism (0.13" gap
   authored, 0.5" clearance routed). Squaring a run prism's ends (the body stops at its vertex) is
   right but adds a second offset per bend and takes `tree:main`'s 2" lattice past
-  `max_candidate_lines` (492 y-lines), so it is not applied.
+  492 y-lines, so it is not applied.
 - A riser at a bearing line: `crossing_runs` skips risers (they pass the plate), so a riser near a
   blocked bay's block stood on a 5 1/2" box rail nothing was framed round, and the check read the
   flat 2x6 as a 1.5" ribbon. `blocking_parts.riser_cuts` now opens the box's rails (and
@@ -103,17 +104,18 @@ Part of [routing.md](routing.md). Read it before changing `typehaus/routing/`, o
 - A drain never runs UNDER a floor its band spans: `members.cuts` drops an I-joist line it cannot bore whatever
   the height, and `gravity_band.member_constraints` asks every floor's bore window at once, so a
   stack that ends below the next floor down (`PR-M-S-BATH1-DRAIN`) refuses though it is drawn.
-- `--tree PR-M-S-SUITE-DRAIN`: the tub and WC refuse.
-  Both refusals are real holds (framing_bore_limits.md §13: D13/D14 held by PR-B-CW-SUITE, D12 by
-  PR-A-HW-STUBATH); the authored tub lane stands.
+- `--tree PR-M-S-SUITE-DRAIN`: the WC refuses, 6.3" short of head to any tie. The tub lays only by a
+  22 ft detour (framing_bore_limits.md §13: D13/D14 held by PR-B-CW-SUITE); the authored lane stands.
 - The scorecard records `eval_refused` and `eval_coverage_gaps` per row; a row with proposals
   whose evaluation refused is always a regression, never 0 FAIL.
-- A full scorecard run takes about 7 minutes: rows run in spawned workers (`HAUS_SCORECARD_JOBS`,
-  default min(4, cores/2)) and the longest row (`tree:main`, minutes now its 2" group lays) sets the floor.
+- A row past 300 s of wall clock is refused whole: `tree:CW-TRUNK` (268 s alone) reads 0 laid on a busy
+  machine, so bless with nothing else running.
+- A full scorecard run takes about 12 minutes: rows run in spawned workers (`HAUS_SCORECARD_JOBS`,
+  default min(4, cores/2)) and the longest row (`tree:CW-TRUNK`) sets the floor.
 
 ## Lattice caps
 
-`[mep.routing] max_candidate_lines` (450) bounds the lines on a plan axis and `max_lattice_nodes`
+`[mep.routing] max_candidate_lines` (500) bounds the lines on a plan axis and `max_lattice_nodes`
 (650,000) the whole lattice, which is the guard that holds: 400 x 400 x 60 passes the line cap and
 is nine million nodes. Past either the search refuses rather than coarsening the world. Raise a key
 having measured why (`--timing`: `edges` are the steps clear of every obstacle, `priced` those the
@@ -129,3 +131,4 @@ search read). The defaults were raised for catlin:
 | 2026-11-06 | nodes 600k | 557,118; 1.19 GB peak |
 | 2026-11-07 | nodes 650k | 621,032 (PR-B-BATH-VENT); 1.16 GB peak |
 | 2026-11-11 | lines 450 | `tree:main`'s 2" drain group builds 339 x 416 lines |
+| 2026-12-26 | lines 500 | the same group, now 379 x 464: 4 branches laid -> 7; 28 s, 1.4 GB peak |

@@ -265,7 +265,7 @@ def test_a_recessed_can_housing_is_a_hard_prism_over_its_body(catlin_model_ro):
 
 def test_a_house_raises_the_lattice_caps_in_mep_routing() -> None:
     cost = cost_from_preferences({"max_lattice_nodes": 800_000})
-    assert (cost.max_lattice_nodes, cost.max_candidate_lines) == (800_000, 450)
+    assert (cost.max_lattice_nodes, cost.max_candidate_lines) == (800_000, 500)
 
 
 def test_a_riser_between_nearly_equal_lines_keeps_its_corners() -> None:

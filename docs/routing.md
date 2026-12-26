@@ -274,11 +274,9 @@ lays the whole group); seeds keep the two cheapest take-offs (`keep=2`); a verti
 stack pitch is left to the check; a tie's fitting is named but not priced; rack lanes exist
 only inside `--house` and `--manifold` campaigns. `--tree` prints each branch graded alone, so
 a branch meets the authored drain another branch replaces; the scorecard grades the tree as
-one network. Neither catlin bathroom group lays whole: BATH2 lays its SH arm, 3" wet vent and
-dry vent and refuses TUB and WC; SUITEBATH stays the authored three-vent design. On `tree:main`, P8 re-lays BATH2-TUB one size up onto BATH2-SH. Its 2" group is a 339 x 416
-plan lattice (`max_candidate_lines` 450; its 1.5" form was 315 x 393 before UPC 2018's 2" drains):
-all three size groups build and 8 of 8 fixtures lay (395 s wall measured with other runs on the
-machine: search 69 s for the 2" group, 1.18 GB peak). The stamped Linx elbow has no published
+one network. Neither catlin bathroom group lays: the authored three-vent designs stand. On
+`tree:main` the 2" group is a 379 x 464 plan lattice (`max_candidate_lines` 500): all three size
+groups build and 7 of 8 fixtures lay (28 s of search, 1.4 GB peak, 2026-12-26). The stamped Linx elbow has no published
 centre-to-face (its catalog gives only rC ≈ 1.5 d1; the 1.5 D radius stands in), and the flex bend radius and the GV0772 transition length are unread
 (counted 0, and said so).
 
