@@ -60,7 +60,7 @@ Note that many of the pinned decisions in the code base here aren't as fixed as 
 
 - **Lighting confirms left after 2026-11-07** (`houses/catlin/notes/smart_home.md`): the Omvi 3i
   is not on HA's `reolink` list (RTSP works, ONVIF unlisted); the GL-C-208Ms' Wi-Fi/Matter
-  VLAN is unplanned. E4 coves
+  VLAN is unplanned; bench-test one GL-C-208M on the hall's tunable-white strip before buying the rest. E4 coves
   stay ~102 lm/ft per white channel (no 12 mm RGB+CCT tape reaches 250; owner accepts).
 
 ### MEP residuals
@@ -95,7 +95,7 @@ branch overlaps, ERV trunk/flex/ERV-R-BATH refusals, wall-hung port stub, WC arm
   brings 15-16 check FAILs, against 3-5 on 2026-11-14. They came before the December routing work (13-17 without it);
   find the change. Until then lay supply branches one at a time.
 - [ ] `--tree PR-M-S-SUITE-DRAIN` refuses the WC (6.3" short of head) and lays the tub 22 ft the long way.
-- [ ] `--group BATH2` and `--group SUITEBATH` lay nothing. The authored three-vent design stands; 908.2 is an AHJ question.
+- [ ] `--group BATH2` lays 3 routes and refuses 3; `--group SUITEBATH` lays 3 (3 illegal bores) and refuses 2. The authored three-vent design stands; 908.2 is an AHJ question.
 
 Next steps for the routing tools (the first is approved, the rest are ranked):
 
@@ -120,6 +120,8 @@ Next steps for the routing tools (the first is approved, the rest are ranked):
 - [ ] Lanes beside a drawn run of the same trade, offered to `--run` and `--grow` as campaigns get them.
 - [ ] Rectangular ducts in `--grow` (round only today), and a hot supply tree.
 - [ ] A campaign branch still aims at the authored line of a main that was itself laid elsewhere.
+- [ ] Catlin's two rebuilt baths (2026-12-26) cost the router: `tree:main` refuses 2 branches, not 1, and
+  the proposed `tree:CW-TRUNK` lays 16 ft in an exterior wall (freeze risk), up from 1 ft. Drawn pipes are unaffected.
 - [ ] Trap arms and cleanouts are not tried when a move is suggested; nor are openings, fixtures or equipment.
 - [ ] `haus check --watch` resolves the whole house again on each save (7.9 s of 16 on Catlin).
 - [ ] Negotiated congestion (runs share lanes at a rising price, then settle) only if order still causes
