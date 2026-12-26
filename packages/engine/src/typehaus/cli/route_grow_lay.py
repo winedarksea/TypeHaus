@@ -10,7 +10,7 @@ import math
 from dataclasses import dataclass, field, replace
 from typing import TYPE_CHECKING, Any
 
-from typehaus.cli.route_faults import Grader, resolved, vent_goes_nowhere, with_runs
+from typehaus.cli.route_faults import Grader, drawn, vent_goes_nowhere, with_runs
 from typehaus.cli.route_grow_ends import drain_ends, duct_ends, in_wall, supply_ends
 from typehaus.routing.campaign import Outcome
 from typehaus.routing.drive.route_miss import MissLog
@@ -69,18 +69,19 @@ class Ground:
             made = [replace(p, replaces=(want.tag,), echo={**pipe, **p.echo},
                             points=_corners(p.points) if p.system == "vent" else p.points)
                     for p, _s in proposals]
-            runs = [resolved(self.model, p) for p in made]
+            runs, solids = zip(*(drawn(self.model, p) for p in made), strict=True)
+            runs = list(runs)
             # Which offered tie stood in something no longer matters: this one is asked now.
             said = [*notices, *(p for p in problems if " a terminal stands inside " not in p),
                     *([f"{want.tag}: {note}"] if note else []), *_gap(want, made[0])]
-            faults = self.grader.faults(work, runs)
+            faults = self.grader.faults(work, runs, sum(solids, []))
             vented = want.trade != "drain" or _vented(with_runs(work, runs), want)
             if len(runs) > 1 and (why := faults[0] if faults else None if vented and not
                                   vent_goes_nowhere(with_runs(work, runs), runs[1])
                                   else "the vent it would join reaches no vent stack (VentRun)"):
                 # The arm may stand where only its vent does not, and no such vent is offered.
                 made, runs, vented = made[:1], runs[:1], False
-                faults = self.grader.faults(work, runs)
+                faults = self.grader.faults(work, runs, solids[0])
                 unvented = unvented or ("" if faults else f" ({why})")
             if faults:
                 first = first or (f"does not stand: {faults[0]}", refusals)

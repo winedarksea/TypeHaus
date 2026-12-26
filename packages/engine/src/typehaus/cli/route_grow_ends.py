@@ -177,8 +177,9 @@ def supply_ends(work: ResolvedModel, want: Want, log: MissLog) -> Tries:
         serves=(want.element,), touch=want.seeds, root_paths=paths, tie_is_the_goal=True,
         echo=echo)
     yield "", ends
-    if abs(root[2] - want.point[2]) > 1e-6:
-        yield "", _plumb_first(want, ends, root[2])
+    level = min((p[2] for line in paths for p in line), key=lambda z: abs(z - want.point[2]))
+    if abs(level - want.point[2]) > 1e-6:
+        yield "", _plumb_first(want, ends, level)
 
 
 def _plumb_first(want: Want, ends: Endpoints, z_m: float) -> Endpoints:

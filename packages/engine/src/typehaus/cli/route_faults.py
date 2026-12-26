@@ -19,6 +19,11 @@ if TYPE_CHECKING:  # pragma: no cover - typing only
 
 def resolved(model: ResolvedModel, proposal: Any) -> Any:
     """One pipe or duct proposal as the resolver would have it, the house not resolved again."""
+    return drawn(model, proposal)[0]
+
+
+def drawn(model: ResolvedModel, proposal: Any) -> tuple[Any, list[Any]]:
+    """:func:`resolved`, and the run's solids."""
     from typehaus.cli.route_eval import candidate_element
     from typehaus.resolve.mep import _resolve_duct_run, _resolve_pipe_run
 
@@ -26,7 +31,7 @@ def resolved(model: ResolvedModel, proposal: Any) -> Any:
     level = next(s for s in model.plan.storeys if s.tag == storey)
     scratch = replace(model, pipe_runs=[], ducts=[], solids=[])
     (_resolve_pipe_run if proposal.kind == "pipe" else _resolve_duct_run)(scratch, element, level)
-    return (scratch.pipe_runs or scratch.ducts)[0]
+    return (scratch.pipe_runs or scratch.ducts)[0], scratch.solids
 
 
 def with_runs(model: ResolvedModel, runs: Iterable[Any],
@@ -65,7 +70,8 @@ def branch_faults(model: ResolvedModel, proposals: list[Any]) -> list[str]:
 #: Read off the branch alone: what it hangs in and cuts.
 _ALONE = ("mep.duct_direction_hint", "mep.run_in_finished_volume", "mep.riser_through_deck",
           "mep.run_through_beam", "mep.run_through_header", "mep.run_through_opening",
-          "mep.run_through_stud", "mep.run_in_slab", "mep.run_over_void", "mep.drain_slope")
+          "mep.run_through_stud", "mep.run_in_slab", "mep.run_over_void", "mep.drain_slope",
+          "integrity.element_above_roof")
 #: Read off the branch among everything laid so far.
 _TOGETHER = ("mep.run_interference", "mep.drain_tie_in", "mep.duct_joist_bay",
              "mep.takeoff_collar_fit", "mep.trap_arm_length")
@@ -99,12 +105,13 @@ class Grader:
         ctx = CheckContext(model.plan, model, self.preferences, self.profile)
         return [f for f in run_checks(ctx, only=ids).findings if f.result.value == "fail"]
 
-    def faults(self, before: ResolvedModel, runs: list[Any]) -> list[str]:
+    def faults(self, before: ResolvedModel, runs: list[Any], solids: list[Any]) -> list[str]:
         """Why ``runs`` do not stand in ``before``: their own fails, and any drain or supply
         their load makes too small."""
         after = with_runs(before, runs)
-        own = {r.tag for r in runs}.union(*(getattr(r, "serves", ()) for r in runs))
-        alone = replace(after, conduits=[], pipe_runs=[r for r in runs if hasattr(r, "serves")],
+        own = {r.tag for r in (*runs, *solids)}.union(*(getattr(r, "serves", ()) for r in runs))
+        alone = replace(after, conduits=[], solids=solids,
+                        pipe_runs=[r for r in runs if hasattr(r, "serves")],
                         ducts=[r for r in runs if not hasattr(r, "serves")])
         small = {t for f in self._fails(_SIZE, before) for t in f.element_tags}
         found = [f for ids, model in ((_TOGETHER, after), (_ALONE, alone))
