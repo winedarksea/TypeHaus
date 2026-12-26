@@ -4,6 +4,15 @@
 the house's authored plan and updating its design explanation. `--out` saves review
 artifacts outside `plan/`; it never applies a route.
 
+## While editing a run by hand
+
+`haus check HOUSE --about TAG` (repeatable) runs only the checks that read pipes, ducts, raceways or
+fixtures and prints what concerns those tags, their cleanouts, sleeves and registers, and what is wrong
+with the walls and floors they cross. `--about changed` takes whatever differs from git HEAD. `--watch`
+keeps the process and, on each save, prints what is new, cleared and still there. It is a subset: finish
+with a full `haus check`. Which checks run is read from their source (`checks/reads.py`); one that sees
+a run only through framing goes in `reads.INDIRECT`.
+
 ## Start with a decision report
 
 ```bash

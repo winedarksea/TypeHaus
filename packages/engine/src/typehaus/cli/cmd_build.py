@@ -214,6 +214,12 @@ def check(
         False, "--no-suppress",
         help="Ignore [checks] suppress for this run. The diagnostic an open campaign is "
              "worked against — it writes nothing and does not change the file."),
+    about: list[str] | None = typer.Option(
+        None, "--about", metavar="TAG",
+        help="Run only the checks that read pipes, ducts, raceways or fixtures, and print "
+             "what concerns this tag (repeatable). `changed`: whatever differs from git HEAD."),
+    watch: bool = typer.Option(
+        False, "--watch", help="With --about: grade again after every saved change."),
 ) -> None:
     """Run the checks registry (same registry pytest runs)."""
     from typehaus.checks import Tier, run
@@ -222,6 +228,17 @@ def check(
     plain_out = True if plain else None
     keep = _parse_only(only)
     d = _resolve_house(house)
+    if about or watch:
+        from typehaus.cli.about import CHANGED, Options
+        from typehaus.cli.about_report import check_about, watch_about
+
+        options = Options(d, tuple(about or (CHANGED,)), profile,
+                          Tier(tier.value) if tier else None, not no_suppress)
+        if watch:
+            watch_about(options, keep, plain=plain_out)
+            return
+        code = check_about(options, keep, as_json=as_json or json_summary, plain=plain_out)
+        raise typer.Exit(0 if exit_on is ExitOn.none else code)
     result = load_plan(d)
     if result.plan is None:
         _print_findings(result.findings, plain=plain_out)
