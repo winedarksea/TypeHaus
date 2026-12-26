@@ -25,7 +25,7 @@ def _plan(elements=(), fixture_types=(), buildings=()):
 
 def _model(plan, **fields):
     base = dict(pipe_runs=[], sleeves=[], solids=[], rooms=[], pipe_accessories=[],
-                openings=[], floors=[], roofs=[], walls=[], plan=plan)
+                openings=[], floors=[], roofs=[], ceilings=[], walls=[], plan=plan)
     base.update(fields)
     return NS(**base)
 

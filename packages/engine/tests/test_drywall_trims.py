@@ -162,16 +162,15 @@ def test_a_leafless_passage_is_wrapped_with_corner_bead_on_both_faces(catlin_mod
     assert {"D-S-STUDY2-wrap-a-head", "D-S-STUDY2-wrap-a-paint-jamb-left"} <= drawn
 
 
-def test_a_pass_through_off_the_floor_returns_across_its_sill(catlin_model_ro):
+def test_a_pass_through_off_the_floor_returns_across_its_sill(_catlin_resolved):
     """D-S-STUDY2 lifted to a 30" x 23.62" pass-through at 0.9 m: jambs, head and a sill
     return on each face, 2 x 23.62 + 2 x 30 = 107.24" of bead a face."""
     from typehaus.resolve.drywall_trims import resolve_drywall_trims
 
-    model = copy.copy(catlin_model_ro)
-    model.solids = list(catlin_model_ro.solids)
+    model = _catlin_resolved.copy()  # its own: the pass edits the walls too
     model.passage_wraps = []
     model.openings = [dataclasses.replace(o, sill_m=0.9, height_m=0.6)
-                      if o.tag == "D-S-STUDY2" else o for o in catlin_model_ro.openings]
+                      if o.tag == "D-S-STUDY2" else o for o in model.openings]
     resolve_drywall_trims(model.plan, model)
     wraps = [w for w in model.passage_wraps if w.opening == "D-S-STUDY2"]
     assert len(wraps) == 2 and all(w.sill and w.head and w.jambs == 2 for w in wraps)

@@ -609,8 +609,8 @@ def test_catlin_panel_spaces_fits_the_54_space_enclosure(catlin_model):
     # took 31 and CKT-BATH-ATTIC left 41, and each panel gained a 2-pole SPD. 41 once
     # CKT-PLANT-HEAT took slot 41 (2026-11-12). 38 once the garage's three 1-pole circuits
     # left for its subpanel (2026-11-14); PANEL-2 traded EV + 6-20R for the feeder. 37 once
-    # CKT-ERV went 1-pole 120 V (2026-11-19).
-    assert main == (37, 54)
+    # CKT-ERV went 1-pole 120 V (2026-11-19). 38 with CKT-RANGE-HOOD in slot 37 (2026-12-25).
+    assert main == (38, 54)
     assert spaces("ED-B-PANEL-2", "ED-T-PANEL-2") == (10, 20)
     assert spaces("ED-G-PANEL", "ED-T-PANEL-GARAGE") == (9, 12)
     # 8 until CKT-WH went 1-pole (120 V HPWH, 2026-11-02); 10 with CKT-FREEZER (2026-11-19)
@@ -908,7 +908,7 @@ def test_model_json_carries_the_electrical_takeoff(catlin_model):
     assert payload["devices"] == electrical_device_takeoff(catlin_model)
     assert payload["solar"] == solar_takeoff(catlin_model)
     # Same count as test_catlin_panel_schedule_is_derived's history above.
-    assert len(payload["panel_schedule"]) == 48  # includes the workshop branch
+    assert len(payload["panel_schedule"]) == 49  # includes the workshop branch
 
 
 def test_model_json_canvas_objects_carry_their_circuit(catlin_model):

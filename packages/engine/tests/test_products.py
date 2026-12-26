@@ -120,7 +120,8 @@ def test_a_house_taking_every_material_lists_no_product() -> None:
     from typehaus.library.materials import ALL_MATERIALS
 
     library = Library(materials=ALL_MATERIALS)
-    ctx = SimpleNamespace(plan=SimpleNamespace(library=library), model=SimpleNamespace(stairs=()))
+    plan = SimpleNamespace(library=library, all_elements=lambda: ())
+    ctx = SimpleNamespace(plan=plan, model=SimpleNamespace(stairs=()))
     assert unknown_product_ref(ctx) == []
     # The house's own row under the same tag still wins.
     ref = library.material("trex-enhance-basics").product_ref
