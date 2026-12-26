@@ -58,6 +58,17 @@ def test_around_one_square_obstacle_is_two_bends_not_four() -> None:
         assert not (3.0 < x < 6.0 and 3.0 < y < 6.0)
 
 
+def test_the_lane_beside_an_obstacle_is_open() -> None:
+    """Its own edge is blocked, so the line it gives runs just outside: here the only way by."""
+    from shapely.geometry import box
+
+    post = HardPrism(tag="POST", kind="void", footprint=box(3.0, 3.0, 6.0, 6.0),
+                     z0_m=-1.0, z1_m=1.0)
+    _graph, route = _route(_space(hard=[post]), [(5.0, 0.0, 0.0), (5.0, 9.0, 0.0)], [0.0])
+    assert route is not None and route.bends == 2
+    assert max(x for x, _y, _z in route.polyline()) == pytest.approx(6.0, abs=1e-3)
+
+
 def test_a_corridor_discount_pulls_the_route_into_the_bay() -> None:
     """A discount on a line the graph never built is worth nothing, so a corridor has to
     seed a candidate line as well as a price. Two runs of the same problem, one with the

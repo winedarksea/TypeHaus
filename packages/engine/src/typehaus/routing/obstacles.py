@@ -39,8 +39,9 @@ class HardPrism:
     #: stud plane's face strip binds a lane running ALONG the wall and a riser, never one
     #: crossing the face into the cavity (``routing/members.wall_prisms``).
     applies: frozenset[str] | None = None
-    #: How far outside the footprint its lattice lines run: on its edge they are blocked.
-    lane_m: float = 0.0
+    #: How far outside the footprint its lattice lines run (0.1 mm): on its edge they are
+    #: blocked, and the lane beside an obstacle is the one its lines are there to offer.
+    lane_m: float = 1e-4
 
     def blocks(self, point: tuple[float, float], z: float) -> bool:
         from shapely.geometry import Point
