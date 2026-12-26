@@ -75,120 +75,20 @@ why a reroute must not "fix" a crossing by hugging a concrete wall.
 
 from __future__ import annotations
 
-from typing import Any
-
-from shapely.geometry import LineString, MultiLineString, Point, Polygon
-
 from typehaus.checks._authoring import defect, passed, unknown
-from typehaus.checks.mep.routing import VOID_BUFFER_M
-from typehaus.checks.mep.routing_geometry import M_TO_FT, run_polylines, wall_cover
-from typehaus.checks.mep.routing_terminals import (
-    casework_bodies,
-    casework_cover,
-    fixture_trim,
-    terminal_leg,
-    terminals_in,
+from typehaus.checks.mep._format import plan_point
+from typehaus.checks.mep.routing_air import RoomAir, Row
+from typehaus.checks.mep.routing_geometry import run_polylines
+from typehaus.checks.mep.run_moves import (
+    Track,
+    clear_by,
+    elevation,
+    leg_name,
+    moves_text,
+    with_moves,
 )
 from typehaus.checks.registry import CheckContext, Tier, check
 from typehaus.findings import Finding, Result
-from typehaus.model.enums import EXPOSED_SERVICE_OCCUPANCIES, Occupancy
-from typehaus.quantities import M_PER_IN
-from typehaus.resolve.riser_cover import riser_row
-from typehaus.resolve.sloped_ceiling import SlopedPlane, sloped_plane
-
-
-def _soffit_union(ctx: CheckContext, storey: str) -> Any:
-    """The plan union of ``storey``'s resolved soffits — a run inside a bulkhead is boxed out.
-
-    A soffit is the authored answer to exactly this finding, so a route that has already
-    been covered by one must stop being reported, or the fix cannot be verified.
-
-    ** PER STOREY, AND NOT AS A REFINEMENT. ** This unioned the whole house until 2026-09-07,
-    which reads a bulkhead as covering every room stacked over and under it. Catlin found it
-    the day a basement bathroom got one: SF-B-BATH took 6.8 SF out of RM-S-SUITEBATH's
-    ceiling two floors up and shortened a run's reported exposure by a foot and a quarter.
-    ``wall_cover`` beside it was already keyed this way; this is the same rule.
-    """
-    from typehaus.resolve.riser_cover import soffit_cover
-
-    return soffit_cover(ctx.model, storey)
-
-
-def _air_interval(za: float, zb: float, radius: float, floor: float, pa: float, pb: float,
-                  tol: float) -> tuple[float, float] | None:
-    """The ``t`` sub-interval of a segment where the pipe's OUTSIDE is in the room's air.
-
-    ``bottom(t) = z(t) - radius`` must be under the ceiling plane (``pa`` to ``pb`` along the
-    segment; equal for a flat ceiling) by more than ``tol``, and ``top(t) = z(t) + radius``
-    must be over the storey's floor. Both are linear in ``t``, so each is a half-line and the
-    answer is their intersection with ``[0, 1]``.
-    """
-    lo, hi = 0.0, 1.0
-    for coefficient, offset, want_below in (
-            (zb - za - (pb - pa), pa - tol + radius - za, True),   # z(t) < plane(t) - tol + r
-            (zb - za, floor - radius - za, False)):                # z(t) > floor - r
-        if abs(coefficient) < 1e-12:
-            if (offset > 0.0) != want_below:
-                return None
-            continue
-        bound = offset / coefficient
-        # A negative coefficient flips the inequality, which is why the sense is recomputed
-        # rather than assumed: a segment that falls and one that rises cross the same plane
-        # from opposite ends of their own parameter.
-        below = (coefficient > 0) == want_below
-        if below:
-            hi = min(hi, bound)
-        else:
-            lo = max(lo, bound)
-    return (lo, hi) if hi - lo > 1e-9 else None
-
-
-def _segment_rows(a: tuple[float, float], za: float, zb: float, radius: float,
-                  segment: LineString, riser: bool, outline: Any, cover: Any,
-                  soffits: Any, floor: float, plane: float | tuple[float, float],
-                  tol: float) -> list[tuple[float, float]]:
-    """``(exposure_ft, intrusion_in)`` for one segment against one ``plane``.
-
-    ``plane`` is a height, or the ``(start, end)`` heights of a ceiling that slopes along
-    this segment (:mod:`~typehaus.resolve.sloped_ceiling`).
-
-    Lifted out of the grading loop so the plane is an ARGUMENT: a room whose ceiling is
-    closed is graded against the ceiling, and a room whose ``exposed_services`` says it is
-    open is graded against its headroom line by the same arithmetic. Two planes, one
-    measurement — a second copy of this would be two things to keep agreeing.
-    """
-    pa, pb = plane if isinstance(plane, tuple) else (plane, plane)
-    if riser:  # shared with the router: resolve/riser_cover
-        return riser_row(a, za, zb, radius, outline, cover, soffits, floor, pa, tol)
-
-    piece = outline.intersection(segment)
-    if piece.is_empty or piece.length <= 0:
-        return []
-    if cover is not None:
-        piece = piece.difference(cover)
-    if soffits is not None:
-        piece = piece.difference(soffits)
-    if piece.is_empty or piece.length <= 0:
-        return []
-    span = segment.length
-    rows: list[tuple[float, float]] = []
-    for part in (piece.geoms if isinstance(piece, MultiLineString) else [piece]):
-        if part.length <= 0:
-            continue
-        ts = sorted(segment.project(Point(xy)) / span for xy in part.coords)
-        air = _air_interval(za, zb, radius, floor, pa, pb, tol)
-        if air is None:
-            continue
-        lo, hi = max(ts[0], air[0]), min(ts[-1], air[1])
-        if hi <= lo:
-            continue
-        # Clamped to the band: the pipe's bottom can be below the storey datum (a drop on
-        # its way through the floor), and "116 inches below the ceiling" of a 107-inch room
-        # is not a number anybody can use. What is true is that it occupies the whole height.
-        deepest = max(pa + (pb - pa) * t - max(za + (zb - za) * t - radius, floor)
-                      for t in (lo, hi))
-        rows.append(((hi - lo) * span * M_TO_FT, deepest / M_PER_IN))
-    return rows
 
 
 @check(Tier.ADVISORY, "mep.run_in_finished_volume")
@@ -220,164 +120,77 @@ def run_in_finished_volume(ctx: CheckContext) -> list[Finding]:
         return [unknown(cid, f"{len(runs)} runs: this model resolves no ceiling plane, so "
                              "there is nothing to say a room's air ends at", ())]
 
-    occupancies = {room.tag: room.occupancy for room in ctx.model.rooms}
-    closed = {room.tag for room in ctx.model.rooms if room.closed_to_services}
-    declared = {room.tag: room.exposed_services for room in ctx.model.rooms
-                if room.exposed_services}
-    storey_z = {storey.tag: storey.elevation.meters for storey in ctx.plan.storeys}
-    from typehaus.resolve.mep_envelopes import run_sections
+    air = RoomAir(ctx)
+    hangs = air.hangs(runs)
+    graded, follow_roof, declared = air.graded, air.follow_roof, air.declared
+    crossings, eave_seen, ungraded = hangs.crossings, hangs.eave_seen, hangs.ungraded
+    tracks = {tag: Track(kind, tag, tuple(path), tuple(z)) for kind, tag, path, z in runs}
 
-    # Ceiling and floor intrusion use vertical depth, not a rectangular duct's plan width.
-    vertical_radii = {tag: section[1] for tag, section in run_sections(ctx.model).items()}
-    soffit_covers: dict[str, Any] = {}
-    tol = rules.ceiling_intrusion_in * M_PER_IN
-    grace_m = rules.terminal_grace_in * M_PER_IN
-    headroom_m = rules.exposed_service_headroom_ft / M_TO_FT
+    def deepest(tag: str, leg: int, point: tuple[float, float]) -> str:
+        return f". Its deepest place is on {leg_name(ctx, tag, leg)} at {plan_point(point)}"
 
-    #: ``(ceiling, floor, plane, terminals, outline, declared reason, is the low eave)``
-    graded: list[tuple[Any, float, Any, dict, Any, str | None, bool]] = []
-    follow_roof: set[str] = set()
-    for ceiling in ctx.model.ceilings:
-        plane: float | SlopedPlane | None = ceiling.z0_m
-        if plane is None:
-            plane = sloped_plane(ctx.model, ctx.plan, ceiling)
-        if plane is None:
-            follow_roof.add(ceiling.room_ref)
-            continue
-        occupancy = occupancies.get(ceiling.room_ref)
-        if (occupancy is not None and Occupancy(occupancy) in EXPOSED_SERVICE_OCCUPANCIES
-                and ceiling.room_ref not in closed):
-            continue
-        if len(ceiling.outline) < 3:
-            continue
-        outline = Polygon(ceiling.outline)
-        if not outline.is_valid or outline.is_empty:
-            continue
-        floor = storey_z.get(ceiling.storey, 0.0)
-        zones = [(outline, False)]
-        if isinstance(plane, SlopedPlane):
-            standing = plane.standing_part(outline, floor)
-            zones = [(standing, False), (outline.difference(standing), True)]
-        terminals = terminals_in(ctx, ceiling.storey, outline)
-        graded.extend((ceiling, floor, plane, terminals, zone, declared.get(ceiling.room_ref),
-                       eave) for zone, eave in zones if zone.area > 1e-6)
+    def heights(tag: str, row: Row) -> str:
+        """The centreline at the deepest place, and the one that would pass there."""
+        needs = ("" if row.needs_m is None else
+                 f"; it would pass there at {elevation(ctx, tag, row.needs_m)} or higher")
+        return f", centreline at {elevation(ctx, tag, row.z_m)}{needs}"
+
+    def out_of(tag: str, room: str, leg: int) -> str:
+        track = tracks[tag]
+        moves = clear_by(ctx, track, leg,
+                         lambda t: not air.fails([(t.kind, t.tag, t.path, t.z)], room))
+        return moves_text(ctx, moves, f"clear {room}", [track])
 
     out: list[Finding] = []
-    covers: dict[str, Any] = {}
-    cabinets = casework_bodies(ctx.model, storey_z)
-    ungraded: list[str] = []
-    worst: dict[tuple[str, str], tuple[float, float]] = {}
-    #: (run, room) rows under a rake too low to stand under: named, not graded.
-    eaves: dict[tuple[str, str], tuple[float, float]] = {}
-    #: (run, room) rows for a DECLARED room, measured against its headroom line instead.
-    low: dict[tuple[str, str], tuple[float, float]] = {}
-    #: What each declared room's PASS gets to say it actually saw.
-    crossings: dict[str, set[str]] = {room: set() for room in declared}
-    eave_seen: dict[str, set[str]] = {room: set() for room in declared}
-
-    for kind, tag, path, z in runs:
-        if len(path) < 2:
+    for (tag, room), row in sorted(hangs.worst.items()):
+        if air.hidden(row):
             continue
-        if len(z) != len(path):
-            ungraded.append(tag)
-            continue
-        radius = vertical_radii.get(tag, 0.0)
-        trim = fixture_trim(ctx, tag, path, z, radius) if kind == "pipe" else set()
-        for index in range(len(path) - 1):
-            a0, b0 = path[index], path[index + 1]
-            riser = LineString([a0, b0]).length <= VOID_BUFFER_M
-            for ceiling, floor, plane, terminals, outline, reason, eave in graded:
-                if index in trim:
-                    continue
-                a, za, b, zb = a0, z[index], b0, z[index + 1]
-                clip = terminal_leg(path, z, index, terminals.get(kind, ()), grace_m)
-                if clip is not None:  # only what lies past the grace is transit
-                    a, za, b, zb = clip
-                    if a == b:
-                        continue
-                segment = LineString([a, b])
-                if ceiling.storey not in covers:
-                    covers[ceiling.storey] = wall_cover(ctx, {ceiling.storey})
-                    soffit_covers[ceiling.storey] = _soffit_union(ctx, ceiling.storey)
-                cover = covers[ceiling.storey]
-                if kind == "pipe":
-                    cover = casework_cover(cabinets, ceiling.storey, cover, segment,
-                                           max(za, zb) + radius)
-                if isinstance(plane, SlopedPlane):
-                    # A riser has no length to cut, so it reads the plane at its own point.
-                    pieces = ([(a, za, zb, segment, plane.z_at(a), plane.z_at(a))] if riser
-                              else plane.pieces(a, b, za, zb))
-                else:
-                    pieces = [(a, za, zb, segment, plane, plane)]
-                for start, pza, pzb, piece, pa, pb in pieces:
-                    args = (start, pza, pzb, radius, piece, riser, outline,
-                            cover, soffit_covers[ceiling.storey], floor)
-                    rows = _segment_rows(*args, (pa, pb), tol)
-                    if eave and reason is not None:
-                        # A declared room's eave: the run is the design, and nobody stands
-                        # under 5'-0" for a headroom line to protect.
-                        if rows:
-                            eave_seen[ceiling.room_ref].add(tag)
-                        continue
-                    if eave or reason is None:
-                        for exposure_ft, intrusion_in in rows:
-                            _record(eaves if eave else worst, tag, ceiling.room_ref,
-                                    exposure_ft, intrusion_in)
-                        continue
-                    # Declared open. The crossing is the DESIGN, so it is evidence for the
-                    # pass rather than a finding — and the run is then measured again against
-                    # the headroom line, with no intrusion allowance, because a pipe somebody
-                    # walks into is a different defect and this is the only check that can
-                    # see it. Over a flight the flat line is the wrong datum:
-                    # code.R311_7_2 grades the sloped nosing line there.
-                    if rows:
-                        crossings[ceiling.room_ref].add(tag)
-                    head = (min(pa, floor + headroom_m), min(pb, floor + headroom_m))
-                    for exposure_ft, intrusion_in in _segment_rows(*args, head, 0.0):
-                        _record(low, tag, ceiling.room_ref, exposure_ft, intrusion_in)
-
-    for (tag, room), (exposure_ft, intrusion_in) in sorted(worst.items()):
-        if exposure_ft < rules.min_ceiling_exposure_ft:
-            continue
-        if intrusion_in < rules.ceiling_intrusion_in:
-            continue
+        place = deepest(tag, row.leg, row.point) + heights(tag, row)
         out.append(defect(
             cid,
-            f"run {tag} hangs {intrusion_in:.1f}\" below {room}'s finished ceiling for "
-            f"{exposure_ft:.2f} ft — that is inside the room, not above it",
+            f"run {tag} hangs {row.intrusion_in:.1f}\" below {room}'s finished ceiling for "
+            f"{row.exposure_ft:.2f} ft — that is inside the room, not above it{place}",
             (tag, room),
-            fix="reroute it out of the room, take it into a wall, author a Soffit that "
+            fix=with_moves(
+                out_of(tag, room, row.leg),
+                "reroute it out of the room, take it into a wall, author a Soffit that "
                 "boxes it out. Dropping the room's whole ceiling to hide one corridor is "
                 "not the same fix: clear height is read by lighting, code.R305 and the "
                 "takeoff. If the ceiling is meant to be open, say so on the Room: "
-                "`exposed_services=\"<why>\"` is an answer this check reads and quotes"))
+                "`exposed_services=\"<why>\"` is an answer this check reads and quotes")))
 
     from typehaus.checks.mep.routing_board import board_rows
 
-    for (tag, room), (length_ft, depth_in, board) in sorted(
-            board_rows(ctx, runs, vertical_radii, rules.min_ceiling_exposure_ft).items()):
+    for (tag, room), (length_ft, depth_in, board, leg, point) in sorted(
+            board_rows(ctx, runs, air.vertical_radii, rules.min_ceiling_exposure_ft).items()):
         out.append(defect(
             cid,
             f"run {tag} lies {depth_in:.2f}\" into {room}'s ceiling board ({board}) "
-            f"for {length_ft:.2f} ft — a run goes above the board or below it, never in it",
+            f"for {length_ft:.2f} ft — a run goes above the board or below it, never in it"
+            f"{deepest(tag, leg, point)}",
             (tag, room),
-            fix="lift it into the bay above the board or drop it clear below the face; an "
-                "exposed_services room still hangs its runs below the board"))
+            fix=with_moves(
+                out_of(tag, room, leg),
+                "lift it into the bay above the board or drop it clear below the face; an "
+                "exposed_services room still hangs its runs below the board")))
 
     head_label = _feet_inches(rules.exposed_service_headroom_ft)
-    for (tag, room), (exposure_ft, intrusion_in) in sorted(low.items()):
-        if exposure_ft < rules.min_ceiling_exposure_ft:
+    for (tag, room), row in sorted(hangs.low.items()):
+        if row.exposure_ft < rules.min_ceiling_exposure_ft:
             continue
+        place = deepest(tag, row.leg, row.point) + heights(tag, row)
         out.append(defect(
             cid,
-            f"run {tag} hangs {intrusion_in:.1f}\" below the {head_label} headroom line "
-            f"in {room} for {exposure_ft:.2f} ft — {room}'s services are deliberately "
+            f"run {tag} hangs {row.intrusion_in:.1f}\" below the {head_label} headroom line "
+            f"in {room} for {row.exposure_ft:.2f} ft — {room}'s services are deliberately "
             "exposed, but this one is in the way of somebody's head, which is a different "
-            "question",
+            f"question{place}",
             (tag, room),
-            fix="lift it, reroute it, or box THIS run out. Declaring the ceiling open is "
+            fix=with_moves(
+                out_of(tag, room, row.leg),
+                "lift it, reroute it, or box THIS run out. Declaring the ceiling open is "
                 "not an answer to head height: code.R305_ceiling_height measures the "
-                "structure overhead and never sees a run"))
+                "structure overhead and never sees a run")))
 
     for room in sorted(declared):
         if room in follow_roof:
@@ -390,8 +203,8 @@ def run_in_finished_volume(ctx: CheckContext) -> list[Finding]:
                 "nothing and no run was measured against it",
                 (room,)))
             continue
-        if any(key[1] == room and exposure_ft >= rules.min_ceiling_exposure_ft
-               for key, (exposure_ft, _depth) in low.items()):
+        if any(key[1] == room and row.exposure_ft >= rules.min_ceiling_exposure_ft
+               for key, row in hangs.low.items()):
             continue  # reported above; a row under the threshold does not void the PASS
         seen = crossings[room]
         # An empty set is not a quiet pass: it says the declaration is not what is carrying
@@ -423,9 +236,7 @@ def run_in_finished_volume(ctx: CheckContext) -> list[Finding]:
             "FollowRoof, so there is no plane to compare a run against) and are "
             f"NOT graded: {', '.join(sorted(follow_roof))}",
             tuple(sorted(follow_roof))))
-    in_eaves = sorted(key for key, (exposure_ft, intrusion_in) in eaves.items()
-                      if exposure_ft >= rules.min_ceiling_exposure_ft
-                      and intrusion_in >= rules.ceiling_intrusion_in)
+    in_eaves = sorted(key for key, row in hangs.eaves.items() if not air.hidden(row))
     if in_eaves:
         out.append(unknown(
             cid,
@@ -444,19 +255,3 @@ def _feet_inches(feet: float) -> str:
     """``6.667`` -> ``6'-8"``. The headroom line is a dimension and reads as one."""
     total = round(feet * 12)
     return f"{total // 12}'-{total % 12}\""
-
-
-def _record(worst: dict, tag: str, room: str, exposure_ft: float,
-            intrusion_in: float) -> None:
-    """Keep one row per (run, room), ranked by DEPTH — see the module note.
-
-    A run crossing a room in three segments is one defect with one fix, and reporting it
-    three times teaches the reader to skim. The exposure accumulates; the intrusion is the
-    worst of them, because that is the number the message leads with.
-    """
-    key = (tag, room)
-    previous = worst.get(key)
-    if previous is None:
-        worst[key] = (exposure_ft, intrusion_in)
-    else:
-        worst[key] = (previous[0] + exposure_ft, max(previous[1], intrusion_in))

@@ -4,6 +4,15 @@
 the house's authored plan and updating its design explanation. `--out` saves review
 artifacts outside `plan/`; it never applies a route.
 
+## While editing a run by hand
+
+`haus check HOUSE --about TAG` (repeatable) runs only the checks that read pipes, ducts, raceways or
+fixtures and prints what concerns those tags, their cleanouts, sleeves and registers, and what is wrong
+with the walls and floors they cross. `--about changed` takes whatever differs from git HEAD. `--watch`
+keeps the process and, on each save, prints what is new, cleared and still there. It is a subset: finish
+with a full `haus check`. Which checks run is read from their source (`checks/reads.py`); one that sees
+a run only through framing goes in `reads.INDIRECT`.
+
 ## Start with a decision report
 
 ```bash
@@ -273,6 +282,14 @@ Paste into the correct storey's `# haus: editable` source and explain why it cha
 Pipe/duct elevations are relative to that storey; conduit elevations are project-frame
 absolute. Let `haus fmt` mint uids. Record a `haus trial --record` baseline before editing,
 then run `haus fmt`, `haus trial`, inspect the drawing, and run repository verification.
+
+**A finding says which way to move.** The run findings (interference, finished volume, member,
+stud, plate, deck, slope, drain reach, ports, duct ends, cleanouts) name the leg by its path
+points (from 1), the point and the centreline as the plan states them, and the smallest plan
+and vertical move that clears that one finding (`checks/mep/run_moves.clear_by`, `slope_moves`,
+`run_ends.reach_text`). A move is tried with the check's own measure, then against the other
+runs, the framing and the finished rooms (`run_surroundings`), and says what it meets; beams,
+openings and equipment are not tried. It is one way out of that contact, never "the fix".
 
 ## Minor systems
 

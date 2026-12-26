@@ -21,14 +21,15 @@ rectangles over the framing's z band, less its rough openings — is classified:
 
 from __future__ import annotations
 
-from dataclasses import dataclass
+from collections.abc import Iterable
+from dataclasses import dataclass, replace
 
 from typehaus.checks.mep.framing_envelope import (
     TOLERANCE_M,
+    Leg,
     at,
     band_over,
     extent_along,
-    legs,
     z_overlap,
 )
 from typehaus.checks.registry import CheckContext
@@ -44,6 +45,7 @@ class CavityVerdict:
     kind: str  # "cavity" | "oversize" | "beside"
     message: str
     fix: str | None = None
+    leg: int = 0  # which leg of the run, from 0
 
 
 def _wall_planes(ctx: CheckContext) -> list[tuple]:
@@ -86,38 +88,41 @@ def _openings(ctx: CheckContext) -> dict[str, list[tuple]]:
     return out
 
 
-def stud_plane_verdicts(ctx: CheckContext) -> dict[tuple[str, str], CavityVerdict]:
-    """``{(run, wall): verdict}`` for every run standing in (not through) a wall's framing."""
-    from shapely import STRtree
+class CavityField:
+    """Every framed wall's stud plane, indexed; :meth:`verdicts` reads any legs against them."""
 
-    planes = _wall_planes(ctx)
-    if not planes:
-        return {}
-    openings = _openings(ctx)
-    index = STRtree([plane for _w, plane, _b, _z0, _z1, _n in planes])
-    worst: dict[tuple[str, str], tuple[float, CavityVerdict]] = {}
-    for leg in legs(ctx.model):
-        for position in index.query(leg.footprint):
-            wall, plane, body, z0, z1, normal = planes[int(position)]
-            band = band_over(leg, plane)
-            if band is None or z_overlap(leg, band, z0, z1) <= TOLERANCE_M:
-                continue
-            axis = leg.axis()
-            if not plane.buffer(1e-6).contains(axis) and axis.intersects(plane):
-                continue  # through: a penetration, graded member by member
-            # Standing in a rough opening is not standing in the framing
-            # (``mep.run_through_opening`` owns that).
-            for footprint, low, high in openings.get(wall.tag, ()):
-                if band[0] - leg.half_z_m < high and band[1] + leg.half_z_m > low:
-                    plane = plane.difference(footprint)
-            verdict = _classify(leg, wall.tag, plane, body, normal)
-            if verdict is None:
-                continue
-            score, found = verdict
-            key = (leg.tag, wall.tag)
-            if key not in worst or score > worst[key][0]:
-                worst[key] = (score, found)
-    return {key: verdict for key, (_s, verdict) in worst.items()}
+    def __init__(self, ctx: CheckContext) -> None:
+        from shapely import STRtree
+
+        self._planes = _wall_planes(ctx)
+        self._openings = _openings(ctx) if self._planes else {}
+        self._index = STRtree([plane for _w, plane, _b, _z0, _z1, _n in self._planes])
+
+    def verdicts(self, of: Iterable[Leg]) -> dict[tuple[str, str], CavityVerdict]:
+        """``{(run, wall): verdict}`` for every run standing in (not through) a wall's framing."""
+        worst: dict[tuple[str, str], tuple[float, CavityVerdict]] = {}
+        for leg in of if self._planes else ():
+            for position in self._index.query(leg.footprint):
+                wall, plane, body, z0, z1, normal = self._planes[int(position)]
+                band = band_over(leg, plane)
+                if band is None or z_overlap(leg, band, z0, z1) <= TOLERANCE_M:
+                    continue
+                axis = leg.axis()
+                if not plane.buffer(1e-6).contains(axis) and axis.intersects(plane):
+                    continue  # through: a penetration, graded member by member
+                # Standing in a rough opening is not standing in the framing
+                # (``mep.run_through_opening`` owns that).
+                for footprint, low, high in self._openings.get(wall.tag, ()):
+                    if band[0] - leg.half_z_m < high and band[1] + leg.half_z_m > low:
+                        plane = plane.difference(footprint)
+                verdict = _classify(leg, wall.tag, plane, body, normal)
+                if verdict is None:
+                    continue
+                score, found = verdict
+                key = (leg.tag, wall.tag)
+                if key not in worst or score > worst[key][0]:
+                    worst[key] = (score, replace(found, leg=leg.index))
+        return {key: verdict for key, (_s, verdict) in worst.items()}
 
 
 def _classify(leg, wall_tag: str, plane, body, normal) -> tuple[float, CavityVerdict] | None:

@@ -15,13 +15,18 @@ another sixty.
 
 from __future__ import annotations
 
+import math
+
 from typehaus.checks._authoring import defect, recommendation
 from typehaus.checks._authoring import failed as _fail
 from typehaus.checks._authoring import not_applicable as _na
 from typehaus.checks._authoring import passed as _pass
 from typehaus.checks._authoring import unknown as _unknown
+from typehaus.checks.mep._format import plan_point
 from typehaus.checks.mep._runs import vertex_zs
 from typehaus.checks.mep.plumbing_common import _M_TO_FT, VERTICAL_PLAN_FT, no_drainage
+from typehaus.checks.mep.run_ends import delta_words, reach_text
+from typehaus.checks.mep.run_moves import leg_name, with_moves
 from typehaus.checks.registry import CheckContext, Tier, check
 from typehaus.findings import Finding
 from typehaus.jurisdictions.books import UPC
@@ -211,7 +216,7 @@ def fixture_drain_reach(ctx: CheckContext) -> list[Finding]:
                     fix="author the branch that drains it, and name the fixture in that "
                         "run's `serves`"))
                 continue
-            best: tuple[float, str] | None = None
+            best: tuple | None = None
             for run in runs:
                 if len(run.path) < 2:
                     continue
@@ -225,7 +230,7 @@ def fixture_drain_reach(ctx: CheckContext) -> list[Finding]:
                         if not (low <= here <= high):
                             continue  # a different floor's pipe passing under this fixture
                     if best is None or distance < best[0]:
-                        best = (distance, run.tag)
+                        best = (distance, run.tag, run, index, t)
             if best is None:
                 out.append(defect(
                     cid,
@@ -241,17 +246,30 @@ def fixture_drain_reach(ctx: CheckContext) -> list[Finding]:
                     cid, f"fixture {fixture.tag}'s drain point is {gap_in:.1f}\" from "
                          f"{best[1]}, which names it", (fixture.tag, best[1])))
             else:
+                _gap, _tag, run, leg, t = best
+                a, b = run.path[leg], run.path[leg + 1]
+                near = (a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t)
+                last = len(run.path) - 1
+                end = (0 if near == tuple(a) and leg == 0
+                       else last if math.dist(near, run.path[last]) < 1e-9 else None)
+                reach = "" if end is None else reach_text(
+                    ctx, "pipe", run, end, drain_point[:2], f"{fixture.tag}'s drain point")
                 out.append(defect(
                     cid,
                     f"fixture {fixture.tag}'s drain point is {gap_in:.1f}\" from the nearest "
                     f"pipe of {best[1]}, the closest run naming it — past the "
                     f"{rules.fixture_drain_reach_in:.0f}\" a branch and a trap arm can be "
-                    "left undrawn. The `serves` claim is sizing that run's pipe either way",
+                    "left undrawn. The `serves` claim is sizing that run's pipe either way. The "
+                    f"drain point is at {plan_point(drain_point)}, "
+                    f"{delta_words(near, drain_point[:2])} of the run's nearest place, "
+                    f"{plan_point(near)} on {leg_name(ctx, run.tag, leg)}",
                     (fixture.tag, best[1]),
-                    fix="author the branch and trap arm this fixture actually needs, ending "
+                    fix=with_moves(
+                        reach,
+                        "author the branch and trap arm this fixture actually needs, ending "
                         "on the run that serves it. Expect mep.trap_arm_length's limit to "
                         "DROP when it does: it takes the minimum diameter over the serving "
-                        "runs, and a truthful 1 1/2\" arm is not the 3\" stack"))
+                        "runs, and a truthful 1 1/2\" arm is not the 3\" stack")))
     return out
 
 
