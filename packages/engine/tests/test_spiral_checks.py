@@ -107,7 +107,7 @@ def test_headroom_measures_the_notes_layouts(ctx, monkeypatch, treads, centre, b
     assert low["treads", "its own platform"] == pytest.approx(under, abs=0.01)
     assert low["treads", "CEIL"] == pytest.approx(column, abs=0.01)
     assert low["platform", "CEIL"] == pytest.approx(min(ceiling, column), abs=0.01)
-    walking, _ = spiral_headroom.walking_platform(model, stair.spiral)
+    walking, _ = spiral_headroom.walking_platform(model, stair)
     east = walking.bounds[2] / IN
     assert 216.04 - east / 2 == pytest.approx(ceiling, abs=0.01)
 

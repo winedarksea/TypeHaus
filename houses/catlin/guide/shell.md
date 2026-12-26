@@ -177,7 +177,7 @@ or gauge change, or wind basis rises (screw length is increase-only). PBR stays 
 ### Partitions and sound
 
 - `INT_2X4_PARTITION` has no insulation; `W-S-SS2` uses `INT_2X4_RC_HALF`, channel on the **north**
-  face (the south face is the spiral rail's 1¾" clearance). Rated STC 34 at 16"; **the card over-reports
+  face (the south face carries the spiral landing's ledger). Rated STC 34 at 16"; **the card over-reports
   its R** (no `CavityFill`): never quote it.
 - Left uninsulated on purpose: `W-A-BATH-S`, `W-M-HS3` (a decision). `W-S-SBS`, `-BW1`..`BW4` are plain
   1/2" (undercut doors). `W-M-BDN1` is `INT_2X4_PARTITION` (ensuite).

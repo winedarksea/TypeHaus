@@ -1,8 +1,8 @@
 # The study's hoist on one rafter — hand-worked basis
 
 **House:** catlin
-**Structure:** `APPL-A-HOIST` (VEVOR PA200, corded) under `RF-HOUSE`'s added rafter at y = 36"
-**Written:** 2026-12-21, by hand. Nothing in the engine grades it.
+**Structure:** `APPL-A-HOIST` (VEVOR PA200, corded) under `RF-HOUSE`'s added rafter at y = 30"
+**Written:** 2026-12-21, by hand; moved 6" south 2026-12-25, clear of ST-S2A's new rail. Nothing in the engine grades it.
 **Companions:** `roof_rafter_span_read.md` (the rafter's own span), `study_void.md` (the nook
 where loads land), `spiral_stair_basis.md`.
 **What is asked of the reviewer:** agree that a load may hang from an I-joist's web this way.
@@ -32,7 +32,7 @@ where loads land), `spiral_stair_basis.md`.
 
 One 11 7/8" TJI 230 like the rest, same seats and stiffeners. Its twin on the west slope takes the
 other end of the ridge strap, so the added line is two rafters. Lines at 24 and
-48 stand 12" each side, so it carries 1' of roof. Horizontal span 17.96'; the hook is at x = 296,
+48 stand 6" and 18" away, so it still carries (6 + 18)/2 = 12" of roof. Horizontal span 17.96'; the hook is at x = 296,
 6.67' from the ridge and 11.29' from the eave.
 
 | term | working | value |
@@ -89,8 +89,8 @@ The bolts' bearing: with q on the wood, a one-sided length a and the other b, a 
 q(a − b) = V and qab = M, so 1.72q² − Mq − V²/4 = 0; q = 307 lb/in, or 614 psi on 1/2".
 
 **The couple also twists the rafter.** Two solid blocks at the hook, to the rafters at y = 24 and
-48, take it as 1,276/24 = 53 lb up and down. They are required, not optional, and are not in the
-model.
+48, take it as 1,276/24 = 53 lb up and down. The south gap is only 3 11/16" clear: a solid 2x rip
+on end. They are required, not optional, and are not in the model.
 
 ## 4. Using it
 
@@ -99,6 +99,8 @@ model.
 - `RL-A-HOIST` is the removable guard, x = 279.5, y 9 to 39.5. **Take it out only while lifting,
   with the person on the nook tied back or standing behind the desk line, and refit both bases
   before anyone else comes up.** Fitted, it is a full 36" guard.
+- The hook is at (296, 30). ST-S2A's rail, a 30" circle about (311, 69), passes 41.8 − 30 = 11.8"
+  from it. Guide a wide load by hand so it does not catch the rail.
 - Pull loads in by hand, west over the nook edge. The maker gives no side-pull rule; a hand pull of
   40 lb adds 40 lb to the tube and nothing worth computing to the bolts.
 - Keep it unplugged or switched off when idle. No safety listing was found for this hoist.

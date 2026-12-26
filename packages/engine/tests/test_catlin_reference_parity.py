@@ -76,8 +76,9 @@ def test_house_joist_depth_matches_the_reference(catlin_model):
     joist_depth = float(params["floor_joists"]["depth_in"])
     # The freestanding structures frame with their own PT 2x8 deck joists, not the house's
     # I-joists: the court's porch/balcony floors and the breezeway between the house and
-    # the garage. Check only the house floors against the reference.
-    freestanding = ("FS-SG-", "FS-BW-")
+    # the garage. ST-S2A's landing is a 2x6 platform on a ledger. Check only the house
+    # floors against the reference.
+    freestanding = ("FS-SG-", "FS-BW-", "FS-A-LAND")
     floors = [f for f in catlin_model.floors
               if f.members and not f.tag.startswith(freestanding)]
     assert floors, "catlin should resolve framed floors"

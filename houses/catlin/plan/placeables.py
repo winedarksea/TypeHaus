@@ -540,16 +540,12 @@ SECOND_PLACEABLES = [
               position=pt(m(7.04819), m(10.1621)), rotation=deg(90)),
     Furniture(uid="CHR703AAAA", tag="FURN-S-DESK-CHAIR3", type_ref="FURN-DESK-CHAIR", room="RM-S-BED3",
               position=pt(m(7.6327), m(10.1621)), rotation=deg(-90)),
-    # The 31 1/2" side runs north–south, with its south edge on W-S-S2's painted
-    # drywall face at y=6.625". Centre is that face plus half the table length;
-    # rotation 90 leaves the drawer accessible from the east side. The whole group moved
-    # 30" west for the southeast corner shelf (owner, 2026-10-14).
-    Furniture(uid="TAB701AAAA", tag="FURN-S-STUDY-TABLE", type_ref="FURN-CHESS-TABLE-315",
-              room="RM-S-STUDY2", position=pt(m(8.79495), inch(22.25)), rotation=deg(90)),
-    Furniture(uid="CHR704AAAA", tag="FURN-S-STUDY-CHAIR1", type_ref="FURN-CANTILEVER-CHAIR",
-              room="RM-S-STUDY2", position=pt(m(9.4696), m(0.589194)), rotation=deg(-90)),
-    Furniture(uid="CHR705AAAA", tag="FURN-S-STUDY-CHAIR2", type_ref="FURN-CANTILEVER-CHAIR",
-              room="RM-S-STUDY2", position=pt(m(8.1304), m(0.588713)), rotation=deg(90)),
+    # A small desk under WIN-S-STUDY2, east of ST-S2A: its back is on the south wall and its top 2"
+    # under the sill. Nothing stands west of it, so the 32" way past P-S-NOOK stays open.
+    Furniture(uid="C0NMYY0ZYV", tag="FURN-S-STUDY-DESK", type_ref="FURN-DESK-42", room="RM-S-STUDY2",
+              position=pt(inch(376), inch(18.75)), rotation=deg(180)),
+    Furniture(uid="7JXMTRNDPD", tag="FURN-S-STUDY-DESK-CHAIR", type_ref="FURN-DESK-CHAIR", room="RM-S-STUDY2",
+              position=pt(inch(376), inch(28.75)), rotation=deg(0)),
     # Finish corner (425.5", 6.5") minus/plus 1/2" gap and half the 23.62" case.
     # -90 turns the symbol's +x/+y backs east/south. The compact Frailey keeps both south
     # windows; even the smaller BILLY combination would cover WIN-S-STUDY2.
@@ -557,7 +553,7 @@ SECOND_PLACEABLES = [
               type_ref="FT-STUDY-CORNER-BOOKCASE", room="RM-S-STUDY2",
               position=pt(inch(413.19), inch(18.81)), rotation=deg(-90)),
     # The reading corner the spiral freed (2026-12-21): a rocker in the northeast corner
-    # facing west, clear of the table's 36", with a side table and lamp (LAMP-S-STUDY2-READING).
+    # facing west, clear of the desk chair's 36", with a side table and lamp (LAMP-S-STUDY2-READING).
     Furniture(uid="QXT64AA8JW", tag="FURN-S-STUDY-ROCKER", type_ref="FURN-ROCKING-CHAIR-30",
               room="RM-S-STUDY2", position=pt(inch(403), inch(90)), rotation=deg(-90)),
     Furniture(uid="AA8PBB2C4G", tag="FURN-S-STUDY-SIDE-TABLE", type_ref="FURN-END-22",
@@ -734,13 +730,9 @@ ATTIC_PLACEABLES = [
               room="RM-A-STUDY", position=pt(inch(248.5), inch(18.75)), rotation=deg(180)),
     Furniture(uid="CAK701AAAA", tag="FURN-A-STUDY-DESK-CHAIR", type_ref="FURN-DESK-CHAIR",
               room="RM-A-STUDY", position=pt(inch(232), inch(28.5)), rotation=deg(0)),
-    # The strip of ST-S2A's platform under the low roof, closed so nobody stands there.
-    Furniture(uid="AYC57BRR7Q", tag="FURN-A-STUDY-CURB", type_ref="FT-A-STUDY-CURB", room="RM-A-STUDY",
-              position=pt(inch(276), inch(90)), rotation=deg(90),
-              mount=Mount(kind=MountKind.FLOOR, elevation=inch(0))),
-    # Hook at (296", 36"), under the added rafter at y=36" (notes/attic_hook.md).
+    # Hook at (296", 30"), under the added rafter at y=30" (notes/attic_hook.md).
     Appliance(uid="GJ55SDCGJ4", tag="APPL-A-HOIST", type_ref="APPL-HOIST-VEVOR-PA200", room="RM-A-STUDY",
-              position=pt(inch(294.75), inch(30.9)),
+              position=pt(inch(294.75), inch(24.9)),
               mount=Mount(kind=MountKind.CEILING, elevation=inch(48.645))),
     # --- the guest studio's wet bar ---------------------------------------
     # ** IT MOVED OFF THE CENTRE WALL ONTO W-A-BATH-S, 2026-09-09. ** The bar used to be three

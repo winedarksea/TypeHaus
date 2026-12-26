@@ -333,3 +333,58 @@ def test_a_deck_inside_the_well_moves_the_open_edge():
     assert carried_intervals(decks, well, (10, 0), (10, 8)) == []
     lengths = sorted(round(math.dist(a, b), 1) for _tag, a, b in inner_edges(decks, well))
     assert lengths == [3.0, 4.0]
+
+
+def _landing_plan(*, drop=21.0, treads=11, guarded=True):
+    """The kit ends ``drop`` inches under the floor, at a landing with three steps going west."""
+    top = ft(9) + inch(0.75)
+    level = top - inch(drop)
+    ledge = FloorSystem(
+        uid="FSLAND0001", tag="FS-L", top_elevation=level - inch(0.75), subfloor=_SHEET,
+        joists=JoistSpec(member="2x6", spacing=inch(16), direction="x",
+                         bearing_refs=("W-0", "W-12")),
+        outline=tuple(pt(inch(x), inch(y)) for x, y in (
+            (168, 72), (206, 72), (206, 108), (168, 108))),
+        subfloor_outline=tuple(pt(inch(x), inch(y)) for x, y in (
+            (168, 72), (175, 72), (175, 103), (206, 103), (206, 108), (168, 108))))
+    steps = Stair(uid="STSTEPS001", tag="ST-2", from_storey="second", to_storey="second",
+                  base_elevation=level, top_elevation=top, width=inch(36),
+                  start=pt(inch(168), inch(72)), run_direction="x", run_reversed=True,
+                  tread_depth=inch(11), nosing_depth=inch(1))
+    rail = _guard("RLSTEPS001", "RL-S", (146, 71), (175, 71)).model_copy(
+        update={"base_elevation": level, "serves_stair": "ST-2"})
+    end = _guard("RLEAST0001", "RL-E", (206, 103), (206, 108)).model_copy(
+        update={"base_elevation": level})
+    plan = _plan(_spec(treads), second=(ledge, steps, end, *((rail,) if guarded else ())),
+                 main=(_floor(),),
+                 base_elevation=inch(0.75), top_elevation=level)
+    box = tuple(pt(inch(x), inch(y)) for x, y in ((146, 38), (252, 38), (252, 108), (146, 108)))
+    return plan.model_copy(update={"elements": {**plan.elements, "second": tuple(
+        e.model_copy(update={"outline": box}) if isinstance(e, FloorOpening) else e
+        for e in plan.elements["second"])}})
+
+
+def _landing_findings(rule, words, **how):
+    return [f for f in _found(check_context(plan=_landing_plan(**how)), rule)
+            if words in f.message]
+
+
+def test_a_spiral_may_end_at_a_landing_that_goes_on():
+    (landing,) = _landing_findings(RULE, "platform keeps")
+    assert landing.result is Result.PASS, landing.message
+    assert "part of a landing with FS-L" in landing.message and "foot of ST-2" in landing.message
+
+
+def test_an_open_side_of_the_landing_or_its_steps_fails():
+    (landing,) = _landing_findings(RULE, "platform keeps", guarded=False)
+    assert landing.result is Result.FAIL and "landing is open over a fall" in landing.message
+    steps = _landing_findings("code.R312_1_1_stair_open_side", "ST-2", guarded=False)
+    assert [f.result for f in steps] == [Result.FAIL]
+
+
+def test_each_flight_keeps_its_own_riser_limit():
+    """Seven treads leave the kit 10.88" risers, past its 9 1/2"; the three steps still pass."""
+    (size,) = _landing_findings(RULE, "clear width", treads=7)
+    assert size.result is Result.FAIL and '10.88" > 9.5"' in size.message
+    steps = _landing_findings("code.R311_7_stair_geometry", "ST-2", treads=7)
+    assert [f.result for f in steps] == [Result.PASS]

@@ -192,7 +192,8 @@ def test_catlin_stair_headroom_is_measured_and_passes(catlin_ctx):
     # plumb under the balcony against R311.7.2's 6'-8". A 3" strip of overhead is enough to
     # make the rule applicable; earning N/A back would mean pulling the deck edge off the
     # flight, and the balcony has better reasons to be where it is.
-    assert set(findings) == {"ST-B2M", "ST-M2S", "ST-G-SERVICE", "ST-SG-PORCH", "ST-BW-ENTRY"}
+    assert set(findings) == {"ST-B2M", "ST-M2S", "ST-A-STEPS", "ST-G-SERVICE", "ST-SG-PORCH",
+                             "ST-BW-ENTRY"}
     assert "FS-SG-BALCONY" in findings["ST-SG-PORCH"].message
     for finding in findings.values():
         assert finding.result is Result.PASS, finding.message
@@ -213,7 +214,7 @@ def test_catlin_stair_widths_pass_at_or_above_the_minimum(catlin_ctx):
     # 2026-10-31: ST-M2S's fascia guards state their faces, so it reads its posts where they stand.
     (m2s,) = [f for f in findings if "ST-M2S" in f.message]
     assert "38.79\" between its guard posts" in m2s.message
-    assert len(findings) == 5  # ST-S2A is a spiral, graded by its own rule
+    assert len(findings) == 6  # ST-S2A is a spiral, graded by its own rule
     assert all(f.result is Result.PASS for f in findings)
     # ST-G-SERVICE rides the 36" limit exactly — the tolerance idiom is what keeps it passing.
     assert any("36.00" in f.message for f in findings)
@@ -350,12 +351,13 @@ def test_catlin_flights_have_graded_handrails(catlin_ctx):
     Eight since 2026-10-30: RL-SG-PSTAIR-S/N are plain guards (the Colonial top rail is no
     handrail, ESR-3485 §5.7); ST-SG-PORCH's one rail is the ADA pipe RL-SG-PSTAIR-HR.
     """
-    # Seven since 2026-12-21: ST-S2A is a spiral kit, graded by its own rule.
+    # Seven since 2026-12-21: ST-S2A is a spiral kit, graded by its own rule. Eight since
+    # 2026-12-25: ST-A-STEPS' three risers need no handrail.
     findings = [f for f in stair_handrail(catlin_ctx) if f.result is not Result.NOT_APPLICABLE]
-    assert [f.result for f in findings] == [Result.PASS] * 7, \
+    assert [f.result for f in findings] == [Result.PASS] * 8, \
         [f.message for f in findings]
     assert {f.message.split()[0] for f in findings} == {
-        "ST-B2M", "ST-M2S", "ST-G-SERVICE", "ST-SG-PORCH", "ST-BW-ENTRY"}
+        "ST-B2M", "ST-M2S", "ST-A-STEPS", "ST-G-SERVICE", "ST-SG-PORCH", "ST-BW-ENTRY"}
 
 
 def test_handrail_is_unknown_when_no_handrail_is_authored_anywhere(catlin_ctx):
@@ -369,7 +371,8 @@ def test_handrail_is_unknown_when_no_handrail_is_authored_anywhere(catlin_ctx):
         catlin_ctx,
         lambda e: None if isinstance(e, Railing)
         and e.role in ("handrail", "guard_and_handrail") else e)
-    findings = [f for f in stair_handrail(ctx) if f.result is not Result.NOT_APPLICABLE]
+    findings = [f for f in stair_handrail(ctx) if f.result is not Result.NOT_APPLICABLE
+                and not f.message.startswith("ST-A-STEPS")]  # three risers need none
     assert len(findings) == 5  # the spiral answers its own rule
     assert all(f.result is Result.UNKNOWN for f in findings)
     assert all("handrail" in f.message for f in findings)
@@ -426,7 +429,7 @@ def test_catlin_guards_pass_the_four_inch_sphere_rule(catlin_ctx):
     # interior landing moved into the garage's SW corner and W-G-W closes that edge, and
     # RL-BW-GARAGE-E on 2026-10-13 with the landing itself.
     # RL-BW-ENTRY left on 2026-11-15: a wall handrail, the walled tiers need no guard.
-    assert tags == ["RL-A-HOIST", "RL-A-STAIR",
+    assert tags == ["RL-A-HOIST", "RL-A-LAND-E", "RL-A-STAIR", "RL-A-STEPS",
                     "RL-S-STAIR", "RL-S-STAIRHEAD",
                     "RL-SG-BALCONY", *_PORCH_PIECES,
                     "RL-SG-PSTAIR-N", "RL-SG-PSTAIR-S", "W-BW-SCREEN"], \
@@ -446,7 +449,7 @@ def test_the_sphere_rule_is_measured_off_the_drawn_infill_not_only_the_field(cat
     # RL-BW-SCREEN left with the metal guard it named; W-BW-SCREEN, which closed that edge
     # instead, is a solid wall and has no drawn gap to quote.
     assert sorted(f.message.split()[0] for f in drawn) == [
-        "RL-A-HOIST", "RL-A-STAIR",
+        "RL-A-HOIST", "RL-A-STAIR", "RL-A-STEPS",
         "RL-S-STAIR", "RL-S-STAIRHEAD",
         "RL-SG-BALCONY", *_PORCH_PIECES, "RL-SG-PSTAIR-N", "RL-SG-PSTAIR-S"]
 

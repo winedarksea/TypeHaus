@@ -10,14 +10,19 @@ from typehaus.emit.draw.schedule_block import ScheduleTable
 from typehaus.emit.draw.schedules.guard_schedule import stair_name
 from typehaus.emit.draw.schedules.opening_facts import NONE
 from typehaus.model.enums import ConnectorKind
+from typehaus.quantities import inch
 from typehaus.resolve.model import ResolvedModel, ResolvedStair
 from typehaus.resolve.stairs.straight_ends import CLEAT_SCREWS, FLIGHT, head_seats
 from typehaus.resolve.stairs.stringer_ends import FOOT, HEAD, LEDGER_NAILS, is_free
+from typehaus.resolve.walking_surface import surfaces_at
 
 ENDS = "stair.stringer_ends"    #: the open item of a stringer no wall and no hanger holds
 _COLUMNS = ("STAIR", "STRINGERS", "SIZE", "ALONG A WALL", "HEAD", "FOOT")
 _LEDGER, _SPACER, _CONCRETE = ("framed-wall-ledger", "framed-wall-spacer",
                                "concrete-wall-hanger")
+
+
+_FOOT_TOLERANCE_M = inch(0.125).meters
 
 
 def _held(member) -> str:
@@ -114,7 +119,16 @@ def _ends(stair: ResolvedStair, hung: dict[str, str],
              if _held(m) not in (_LEDGER, _CONCRETE)]
     if not loose:
         return "The wall holds it", "The wall holds it"
-    return ("Hangers" if all(f"{stair.uid}:{m.child_key}" in hung for m in loose) else ""), ""
+    return ("Hangers" if all(f"{stair.uid}:{m.child_key}" in hung for m in loose) else "",
+            "Stands on the floor" if all(_on_a_deck(model, m) for m in loose) else "")
+
+
+def _on_a_deck(model: ResolvedModel, stringer) -> bool:
+    """Whether a framed floor's walking surface is under the foot, at the foot's height."""
+    decks = {floor.tag for floor in model.floors}
+    return any(s.deck_tag in decks and s.surface_m is not None
+               and abs(s.surface_m - stringer.z0_m) < _FOOT_TOLERANCE_M
+               for s in surfaces_at(model, stringer.p0))
 
 
 def _with_stringers(model: ResolvedModel) -> list[ResolvedStair]:

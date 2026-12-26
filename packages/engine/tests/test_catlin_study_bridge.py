@@ -124,6 +124,8 @@ def test_infill_fits_the_study_without_overlapping_partitions_or_the_door(catlin
         assert all(footprint.intersection(Polygon(solid.ring)).area < 1e-10
                    for part in parts for solid in part.solids)
         for peer in peers:
+            if peer.body_z0_m >= board.body_z1_m:  # the steps' sconce hangs above the infill
+                continue
             assert footprint.intersection(Polygon(peer.footprint)).area < 1e-10, peer.tag
 
 

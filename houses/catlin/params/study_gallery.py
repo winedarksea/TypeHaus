@@ -1,10 +1,10 @@
 """The study void: spiral stair, gallery beam, hoist nook, ties and guards, in one place.
 
-``FO-A-STAIR`` (storeys/attic.py) opens the study to the roof, x 246"-425 3/8", wall to wall in
+``FO-A-STAIR`` (storeys/attic.py) opens the study to the roof, x 252 3/4"-425 3/8", wall to wall in
 y. What stands in or round it is here, because the pieces only work together:
 
-* ``BM-S-GALLERY`` carries the attic joists cut at x=246" and is the well's west rim.
-* ``FS-A-NOOK`` fills the southwest corner back in (x 246"-282", y to 42"), so the hoist has a
+* ``BM-S-GALLERY`` carries the attic joists cut at x=252 3/4" and is the well's west rim.
+* ``FS-A-NOOK`` fills the southwest corner back in (x 252 3/4"-282", y to 42"), so the hoist has a
   floor to land loads on. The framing solver opens rectangles only: an L is a rectangle plus a
   smaller deck.
 * The well's own south trimmer pack lies on W-S-S2's plates, carries both beams past the balcony
@@ -28,23 +28,23 @@ from typehaus.model.surface_mount import SurfacePostMount
 # --- the spiral ---------------------------------------------------------------------------
 _FINISH = inch(1.5)  # 3/4" oak on 3/4" subfloor, both studies
 _LEVEL_2, _ATTIC = ft(10), ft(20)
+#: The landing's walking surface: three risers under the attic floor.
+LANDING = _ATTIC + _FINISH - inch(19.6)
 
 SPIRAL = Stair(
     uid="RJM6314QY9", tag="ST-S2A", floor_opening="FO-A-STAIR",
     from_storey="second", to_storey="attic",
-    base_elevation=_LEVEL_2 + _FINISH, top_elevation=_ATTIC + _FINISH,
+    base_elevation=_LEVEL_2 + _FINISH, top_elevation=LANDING,
     layout="spiral", turn_direction="right",
     width=MYLEN_CONDOR_60_CLEAR_WIDTH, tread_thickness=MYLEN_CONDOR_60_TREAD_THICKNESS,
     material="steel-black-powder",
     spiral=mylen_condor_60(
-        center=SPIRAL_CENTER, tread_count=12, platform_quadrant="nw", platform_sides=("east",),
-        # The gallery guard stops at the platform's south edge; two bars close to it.
-        guard_ties=(pt(inch(243.5), inch(72.25)),),
+        center=SPIRAL_CENTER, tread_count=10, platform_quadrant="nw", platform_sides=("east",),
         cover_material="epdm", cover_thickness=inch(0.125)))
 
 # --- gallery beam, nook, ties ---------------------------------------------------------------
 _LVL = "3.5x11.875 LVL"
-_GALLERY_X, _NOOK_X, _EAST_X = inch(244.25), inch(280.25), inch(428)
+_GALLERY_X, _NOOK_X, _EAST_X = inch(251), inch(280.25), inch(428)
 #: FO-A-STAIR's south and north edges, and the nook's north one.
 _SOUTH, _NORTH, _NOOK_Y = inch(5.25), inch(105.75), inch(42)
 
@@ -124,8 +124,8 @@ NOOK_FLOOR = FloorSystem(
                          function=LayerFunction.FINISH),),
     # Lines at y=12", 28" and 40.84", the last flange flush with the nook's edge; ends on the
     # two beams' faces.
-    outline=rect(inch(246), inch(12), inch(278.5), inch(40.84375)),
-    subfloor_outline=rect(inch(246), _SOUTH, inch(282), _NOOK_Y),
+    outline=rect(inch(252.75), inch(12), inch(278.5), inch(40.84375)),
+    subfloor_outline=rect(inch(252.75), _SOUTH, inch(282), _NOOK_Y),
     published_span=TJI_230_FLOOR_SPAN,
     source="fills the void's southwest corner beside the hoist; notes/study_void.md")
 
@@ -147,7 +147,9 @@ _NOOK_HANGERS = [
 ]
 
 # --- guards ---------------------------------------------------------------------------------
-_GUARD_X, _GUARD_Y, _GATE_X = inch(243.5), inch(39.5), inch(279.5)
+#: Where RL-A-STEPS's posts stand, outside the landing's south edge (params/study_landing.py).
+STEP_GUARD_Y = inch(67.482)
+GUARD_X, _GUARD_Y, _GATE_X = inch(250.25), inch(39.5), inch(279.5)
 
 
 def _mount(along: float, across: float, dy: float = 0.0) -> SurfacePostMount:
@@ -159,7 +161,7 @@ def _mount(along: float, across: float, dy: float = 0.0) -> SurfacePostMount:
         backing_offset=(inch(-1.75), inch(dy)), finish_thickness=_FINISH)
 
 
-_GUARD = dict(
+GUARD = dict(
     type_ref="RAILING-INT-STAIR-GUARD", kind=RailingKind.METAL_SURFACE_MOUNT, height=inch(36),
     base_elevation=_ATTIC + _FINISH, post_spacing=inch(60), post_size="3x3", rail_count=2,
     mount="surface", assembly="RAILING_DARK_METAL",
@@ -167,15 +169,16 @@ _GUARD = dict(
 
 GUARDS = [
     Railing(uid="ZRX43DK6G2", tag="RL-A-STAIR",
-            path=(pt(_GUARD_X, inch(72.25)), pt(_GUARD_X, _GUARD_Y), pt(_GATE_X, _GUARD_Y)),
+            path=(pt(GUARD_X, STEP_GUARD_Y), pt(GUARD_X, _GUARD_Y), pt(_GATE_X, _GUARD_Y)),
             # The corner's north-west screw takes the nook's edge joist; its block stops at the hanger.
-            surface_post_mounts=(_mount(7.25, 1.5), _mount(1.5, 7.25), _mount(1.5, 7.25, -4.73)),
-            **_GUARD),
+            # The north post's block starts past the y=66" joist's hanger.
+            surface_post_mounts=(_mount(3.5, 1.5, 2.7), _mount(1.5, 7.25), _mount(1.5, 7.25, -4.73)),
+            **GUARD),
     # The lift-out section at the hoist: its two bases unscrew. Never out while anyone but the
     # crew is up here (notes/attic_hook.md).
     Railing(uid="2XSFRWVG9S", tag="RL-A-HOIST", path=(pt(_GATE_X, _GUARD_Y), pt(_GATE_X, inch(9))),
             start_post_ref="RL-A-STAIR", surface_post_mounts=(_mount(7.25, 1.5), _mount(5.1, 1.5, -0.9)),
-            **_GUARD),
+            **GUARD),
 ]
 
 MAIN_ELEMENTS = [*_BLOCK_NODES, _BLOCK, *_BLOCK_HANGERS]

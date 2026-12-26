@@ -174,16 +174,23 @@ WEST_FLOOR = FloorSystem(
            "plumbing/HVAC crossings this half carries",
 )
 
-# ST-S2A's column (params/study_gallery.py). 277, 74 is the one centre that keeps both the
-# doorway way-in (27 3/4") and the ceiling over the platform: an inch west costs the way-in, an
-# inch east 1/2" of headroom. A joist line is laid so a three-ply pack is centred on it: three
-# 2 5/16" flanges are 6 15/16", over the 6" base plate.
-SPIRAL_CENTER = pt(inch(277), inch(74))
-COLUMN_LINE = inch(71.6875)
+# ST-S2A's column (params/study_gallery.py). At x=311" the kit's platform clears the finished
+# ceiling by 80.15"; each inch east costs 1/2" of that, each inch west narrows the desk side of the
+# study. y=69" leaves the landing 36 3/4" to the north wall. A joist line is laid so a three-ply
+# pack is centred on the column: three 2 5/16" flanges are 6 15/16", over the 6" base plate.
+SPIRAL_CENTER = pt(inch(311), inch(69))
+COLUMN_LINE = inch(66.6875)
 COLUMN_PACK = JoistReinforcement(
     at=SPIRAL_CENTER, plies=3, blocking=True, source="notes/spiral_column_load.md")
-#: The y=80" line moves 1/8" so exactly one 2x filler fits between it and the pack.
-COLUMN_NEIGHBOUR = (inch(80), inch(80.125))
+#: The y=64" line would stand in the pack: it moves south, a whole joist offcut clear.
+COLUMN_NEIGHBOUR = (inch(64), inch(60))
+
+# W-S-SS2 carries the landing's ledger and runs along the joists, so the y=112" joist is
+# tripled toward it: both sisters stand under its studs (R502.4). They bear on W-M-E1 and stop at
+# x=248", clear of the hall alarm's box.
+LANDING_WALL_PAIR = JoistReinforcement(
+    at=pt(inch(311), inch(108)), plies=3, blocking=True,
+    extent=(inch(248), inch(430.25)), source="notes/study_landing.md")
 
 # East half: keeps FS-SECOND's original specification and uid — the half whose IFC
 # GlobalId should survive (decision #16).
@@ -208,6 +215,7 @@ EAST_FLOOR = FloorSystem(
     published_span=TJI_230_FLOOR_SPAN,
     reinforcements=(
         COLUMN_PACK,  # ST-S2A's column (notes/spiral_column_load.md)
+        LANDING_WALL_PAIR,
         # D-S-BALCONY's jamb packs stand on the y=0 LSL edge rim, which TJ-8000 rates for
         # vertical load: the squash plies a TJI needed are gone (note §5, 2026-11-18).
         *BALCONY_SEAT_BACKERS,

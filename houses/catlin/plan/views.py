@@ -269,9 +269,9 @@ DETAIL_SLICES = [
     # and this sheet starts lettering RM-M-LIVING and bubbling details from the far side of
     # the house; narrow it and the load path stops reading. -10'-6" reaches under the footing
     # and 10'-0" clears CEIL-RM-M-LIVING at 9'-0 1/8", which is the whole span worth showing.
-    # The study void, west to east through ST-S2A's centre (y=6'-2"), Study 2's floor to the roof.
+    # The study void, west to east through ST-S2A's centre (y=5'-9"), Study 2's floor to the roof.
     Slice(uid="BHYCFS8Z7T", tag="SL-S-STUDY", kind=SliceKind.SECTION, title="Study void and spiral stair section",
-         cut_origin=pt(ft(0), inch(74)), cut_direction="x",
+         cut_origin=pt(ft(0), inch(69)), cut_direction="x",
          crop=(pt(ft(17), ft(8.5)), pt(ft(37), ft(31)))),
     # The RF-HOUSE east eave enlarged (3" = 1'-0"): Image II Extended Eave, pan hem, strip-in,
     # box gutter. y=17'-4" is MID-PAN — the pans are 16" on seams at 16'-8" and 18'-0", so the

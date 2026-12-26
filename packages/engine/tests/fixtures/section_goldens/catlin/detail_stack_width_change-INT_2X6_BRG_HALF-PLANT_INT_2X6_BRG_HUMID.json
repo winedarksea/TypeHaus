@@ -681,8 +681,8 @@
       "lineweight": 0.18,
       "linetype": "CONTINUOUS",
       "closed": true,
-      "uid": "CSR402AAAA-ceiling",
-      "tag": "CEIL-RM-S-STUDY2"
+      "uid": "CSR402AAAA-ceiling-FS-A-NOOK",
+      "tag": "CEIL-RM-S-STUDY2-FS-A-NOOK"
     },
     {
       "space": "model",

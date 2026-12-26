@@ -68,5 +68,12 @@ RAILING_EXT_ALUM_HANDRAIL = RailingType(
            "profile. 54 in. spacing as the interior type.",
 )
 
-RAILING_TYPES = (RAILING_INT_ALUM_HANDRAIL, RAILING_EXT_ALUM_HANDRAIL)
+RAILING_OAK_END_BOARD = RailingType(
+    tag="RAILING-OAK-END-BOARD",
+    name="Oak board closing the slot between a kit rail and a wall",
+    source="Site-made: one 3/4 in. owner-stock oak board, 5 3/4 x 36 in., screwed to the landing's "
+           "end and to a cleat on a wall stud; notes/study_landing.md.",
+)
+
+RAILING_TYPES = (RAILING_INT_ALUM_HANDRAIL, RAILING_EXT_ALUM_HANDRAIL, RAILING_OAK_END_BOARD)
 HANDRAIL_PRODUCTS = (EZ_HANDRAIL_8_BLACK_KIT,)
