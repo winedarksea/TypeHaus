@@ -73,8 +73,8 @@ NODES = [
     Node(uid="CAN012AAAA", tag="N-A-C2", position=pt(ft(18), ft(9))),
     Node(uid="P8A4WSTF01", tag="N-A-SN-WF", position=pt(ft(22, 3), ft(9))),
     Node(uid="P8A4WSTB02", tag="N-A-SN-WB", position=pt(ft(22, 3), ft(9, 10.625))),
-    Node(uid="P8A4ESTB03", tag="N-A-SN-EB", position=pt(ft(30, 11.125), ft(9, 10.625))),
-    Node(uid="P8A4ESTF04", tag="N-A-SN-EF", position=pt(ft(30, 11.125), ft(9))),
+    Node(uid="P8A4ESTB03", tag="N-A-SN-EB", position=pt(ft(25, 7.125), ft(9, 10.625))),
+    Node(uid="P8A4ESTF04", tag="N-A-SN-EF", position=pt(ft(25, 7.125), ft(9))),
     # N-A-V2 (CAN013AAAA) and N-A-V3 (CAN014AAAA) DELETED 2026-08-29 with W-A-VE/W-A-VN.
 ]
 
@@ -558,9 +558,9 @@ ROOFS = [
          # now.
          pitch=Pitch(6, 12),
          bearing_refs=("W-A-E1", "W-A-E2", "W-A-W1", "W-A-W1B"),
-         # One more rafter at y=36", for the study hoist hung from its web
+         # One more rafter at y=30", for the study hoist hung from its web
          # (notes/attic_hook.md).
-         extra_lines=(inch(36),),
+         extra_lines=(inch(30),),
          assembly="ROOF", overhang=ft(0), ridge_direction="y",
          # The joists bear on the RB-HOUSE plate (TJ-4000 R14W), not hang off it. Swap-back to
          # hangers: notes/ridge_beam_detail.md.
@@ -645,8 +645,8 @@ BEAMS = [
 ]
 
 # The study void (2026-12-21): the well runs from the gallery's edge to the east wall and the
-# south wall, so Study 2 is open to the roof. West edge x=246" is BM-S-GALLERY's face, the
-# spiral platform's arrival line; FS-A-NOOK fills the southwest corner back in. South edge is
+# south wall, so Study 2 is open to the roof. West edge x=252 3/4" is BM-S-GALLERY's face, 3/4" behind
+# ST-A-STEPS' top riser; FS-A-NOOK fills the southwest corner back in. South edge is
 # the trimmer pack's face on W-S-S2's plates, inside the wall's finish: that pack spans the wall
 # sideways where no floor braces it any more (notes/study_void.md, params/study_gallery.py).
 FLOOR_OPENINGS = [
@@ -737,19 +737,19 @@ FLOOR_OPENINGS = [
                  penetration_for=("VR-M-STACK-vent",)),
     # North edge on W-A-SN's study face, 8'-9 3/4" since the 1/2" board (2026-10-23).
     FloorOpening(uid="CAF601AAAA", tag="FO-A-STAIR",
-                 outline=(pt(inch(246), inch(5.25)),
+                 outline=(pt(inch(252.75), inch(5.25)),
                           pt(inch(425.5), inch(5.25)),
                           pt(inch(425.5), ft(8, 9.75)),
-                          pt(inch(246), ft(8, 9.75))),
+                          pt(inch(252.75), ft(8, 9.75))),
                  bearing_refs=("W-S-E1", "BM-S-GALLERY")),
     FloorOpeningPocketClosure(
         uid="P8A4POCK01", tag="PC-A-STAIR-BOOKCASE", opening_ref="FO-A-STAIR",
-        edge_interval=FloorOpeningEdgeInterval(edge="north", start=inch(22.625), end=inch(122.875)),
+        edge_interval=FloorOpeningEdgeInterval(edge="north", start=inch(15.875), end=inch(52.25)),
         wall_refs=("W-A-SN-WR", "W-A-SN-REAR", "W-A-SN-ER"),
         pocket_outline=(
             pt(ft(22, 4.625), ft(8, 9.75)),
-            pt(ft(30, 8.75), ft(8, 9.75)),
-            pt(ft(30, 8.75), ft(9, 8.25)),
+            pt(ft(25, 4.75), ft(8, 9.75)),
+            pt(ft(25, 4.75), ft(9, 8.25)),
             pt(ft(22, 4.625), ft(9, 8.25)),
         ),
         source="The west return, rear partition, and east return form the connected non-walkable stair-edge pocket behind the fixed study bookcase. Only these walls, never the furniture, provide enclosure. Verify floor blocking beneath the rear and return plates; the former bookshelf-wall axis was not a supporting-joist datum.",

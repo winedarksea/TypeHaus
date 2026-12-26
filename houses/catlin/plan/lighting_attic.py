@@ -186,13 +186,14 @@ ATTIC_LIGHTING = [
                          normal_gap=inch(0), rotation_offset=deg(0)))),
     # The study void's roof lights, mark C, on the finished ceiling at 216.04" - x/2 AFF. They
     # light RM-S-STUDY2 below as much as the gallery. The slope throws them 26.6 deg west, so
-    # each stands east of what it lights. None is in the hoist's lift path (x 282-310, y 10-48);
-    # all are mid-bay (the added rafter is at y=36). Two on the stair's 3-way, four general.
+    # each stands east of what it lights. None is in the hoist's lift path (x 282-310, y 4-42);
+    # all are mid-bay (the added rafter is at y=30). Two on the stair's
+    # 3-way (LT1 the treads, LT2 the landing and its three steps), four general.
     ElectricalDevice(uid="QTA0007AAA", tag="ED-A-STUDY-STAIR-LT1", kind=DeviceKind.LIGHT,
-                     position=pt(inch(300), inch(60)), type_ref="ED-T-LT-WAFER4",
+                     position=pt(inch(340), inch(60)), type_ref="ED-T-LT-WAFER4",
                      circuit="CKT-LT-UPPER", room="RM-A-STUDY", serves_stair="ST-S2A",
                      controlled_by=("ED-S-STUDY2-STAIR-SW", "ED-A-STUDY-STAIR-SW"),
-                     mount=Mount(kind=MountKind.CEILING, elevation=inch(66.04),
+                     mount=Mount(kind=MountKind.CEILING, elevation=inch(46.04),
                                  recessed_into_host_surface=True)),
     ElectricalDevice(uid="2WJQBGP5YD", tag="ED-A-STUDY-STAIR-LT2", kind=DeviceKind.LIGHT,
                      position=pt(inch(300), inch(84)), type_ref="ED-T-LT-WAFER4",
@@ -201,7 +202,7 @@ ATTIC_LIGHTING = [
                      mount=Mount(kind=MountKind.CEILING, elevation=inch(66.04),
                                  recessed_into_host_surface=True)),
     ElectricalDevice(uid="QCQ43S824N", tag="ED-A-STUDY-VOID-LT1", kind=DeviceKind.LIGHT,
-                     position=pt(inch(366), inch(30)), type_ref="ED-T-LT-WAFER4",
+                     position=pt(inch(366), inch(39)), type_ref="ED-T-LT-WAFER4",
                      circuit="CKT-LT-UPPER", room="RM-A-STUDY",
                      controlled_by=("ED-S-STUDY2-SW",),
                      mount=Mount(kind=MountKind.CEILING, elevation=inch(33.04),
@@ -213,7 +214,7 @@ ATTIC_LIGHTING = [
                      mount=Mount(kind=MountKind.CEILING, elevation=inch(33.04),
                                  recessed_into_host_surface=True)),
     ElectricalDevice(uid="E6EPC33276", tag="ED-A-STUDY-VOID-LT3", kind=DeviceKind.LIGHT,
-                     position=pt(inch(406), inch(30)), type_ref="ED-T-LT-WAFER4",
+                     position=pt(inch(406), inch(39)), type_ref="ED-T-LT-WAFER4",
                      circuit="CKT-LT-UPPER", room="RM-A-STUDY",
                      controlled_by=("ED-S-STUDY2-SW",),
                      mount=Mount(kind=MountKind.CEILING, elevation=inch(13.04),
@@ -224,6 +225,15 @@ ATTIC_LIGHTING = [
                      controlled_by=("ED-S-STUDY2-SW",),
                      mount=Mount(kind=MountKind.CEILING, elevation=inch(13.04),
                                  recessed_into_host_surface=True)),
+    # The step light on ST-A-STEPS: one head down (K1), over the oak infill beside the bookcase.
+    ElectricalDevice(uid="K4YQNM9EW5", tag="ED-A-STUDY-STEP-SC", kind=DeviceKind.LIGHT,
+                     type_ref="ED-T-LT-SCONCE-BANTAM-DOWN",
+                     circuit="CKT-LT-UPPER", room="RM-A-STUDY", serves_stair="ST-A-STEPS",
+                     controlled_by=("ED-S-STUDY2-STAIR-SW", "ED-A-STUDY-STAIR-SW"),
+                     mount=Mount(kind=MountKind.WALL, elevation=ft(6, 6)),
+                     location=Location(attachment=WallAttachment(
+                         wall_ref="W-A-SN", face="right", distance_from_start=inch(46.5),
+                         normal_gap=inch(0), rotation_offset=deg(0)))),
     # ST-S2A's head end of the stair lights' 3-way: own 1-gang box, 6 3/8" from ED-A-STUDY-SW's.
     ElectricalDevice(uid="13MM2P47TQ", tag="ED-A-STUDY-STAIR-SW", kind=DeviceKind.SWITCH,
                      type_ref="ED-T-HBL-SW3", plate="reggio-sungold", circuit="CKT-LT-UPPER",

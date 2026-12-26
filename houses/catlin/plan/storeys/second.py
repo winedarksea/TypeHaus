@@ -314,11 +314,13 @@ WALLS = [
     # cavity that day. Same retype the five walls below took on 2026-08-30, same two
     # authored fields, same reasoning; read that block for why `alignment` is not optional.
     #
-    # The channel faces RM-S-BED1, the quiet room; the study face carries sconces and the kit
-    # rail runs 1 3/4" off it (the stair that needed this face hard went 2026-12-21).
+    # The channel faces RM-S-BED1, the quiet room; the study face carries sconces and the
+    # spiral's landing is ledgered to it.
     Wall(uid="CSW121AAAA", tag="W-S-SS2", start_node="N-S-B1", end_node="N-S-E1",
          assembly="INT_2X4_RC_HALF", layer_materials=(LayerMaterial(layer="gwb-resilient", material="gwb-ar"),), interior_room="RM-S-BED1", top=ft(9),
-         alignment=face("stud-ext", offset=inch(-1.75))),
+         alignment=face("stud-ext", offset=inch(-1.75)),
+         # ST-S2A's landing is screwed to its studs (BM-S-LAND-N, params/study_landing.py).
+         structural_role=StructuralRole.BEARING),
     # --- east bedroom block ------------------------------------------------------
     #
     # Kids' AR board (owner, 2026-11-28): BW1-BW4 band the bedroom face's lower 48"; SS2's

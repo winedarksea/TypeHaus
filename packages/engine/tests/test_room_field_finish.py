@@ -113,3 +113,13 @@ def test_the_model_json_carries_the_field(catlin_model_ro):
     storey = next(s for s in catlin_model_ro.plan.storeys if s.tag == garage["storey"])
     assert garage["finished_floor_m"] == pytest.approx(-0.826, abs=0.002)
     assert garage["finished_floor_m"] < storey.elevation.meters - 0.5
+
+
+def test_a_deck_framed_inside_a_well_keeps_the_rooms_finish(catlin_model_ro):
+    """The attic study's nook and stair landing stand in FO-A-STAIR's well: oak on both."""
+    study = _room(catlin_model_ro, "RM-A-STUDY")
+    field = unary_union(_field(study))
+    for tag in ("FS-A-NOOK", "FS-A-LAND"):
+        deck = next(Polygon(f.deck_outline) for f in catlin_model_ro.floors if f.tag == tag)
+        laid = deck.intersection(Polygon(study.clear_face))
+        assert laid.difference(field).area < 1e-3, tag

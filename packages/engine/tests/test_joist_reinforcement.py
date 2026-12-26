@@ -233,9 +233,10 @@ def test_no_deck_sisters_a_joist_and_one_floor_does(catlin_model):
     # D-B-SUNKEN, TJ-8000 p.7), not two LVL plies. FS-M-STAIR's and FS-S-WEST's single plies are
     # the load-path lanes' (STAIR_FLOOR's third ply; FS-S-WEST's), already on the integration
     # branch. 2026-12-19: FS-M-STAIR's second ply doubles the joist under W-M-HS3/HS4.
+    # 2026-12-25: FS-S-EAST's y=112" joist is tripled under W-S-SS2, which carries ST-S2A's landing.
     assert sorted(tag for tag, _ in sisters) == ["FS-BW-FLOOR"] * 8 + [
         "FS-M-EAST"] + ["FS-M-MECH"] * 2 + [
-        "FS-M-NE", "FS-M-NE", "FS-M-STAIR", "FS-M-STAIR", "FS-M-WEST"] + ["FS-S-EAST"] * 4 + [
+        "FS-M-NE", "FS-M-NE", "FS-M-STAIR", "FS-M-STAIR", "FS-M-WEST"] + ["FS-S-EAST"] * 6 + [
         "FS-S-WEST"] + ["FS-SG-BALCONY"] * 7
     # Full span, tip to tip: a sister that stops short carries nothing where the load is
     # (``resolve/floors.py::_reinforcement_members``). 17.79' and not the 18'-0" bearing grid

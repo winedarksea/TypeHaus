@@ -30,6 +30,7 @@ from typehaus.checks.code.residential.inner_decks import (
     carried_intervals,
     decks_inside,
     inner_edges,
+    without_voids,
 )
 from typehaus.checks.code.residential.roof_closures import well_closures
 from typehaus.checks.code.residential.stairless import no_stairs
@@ -197,6 +198,8 @@ _EDGE_GAP_TOL_M = 0.30
 #: FS-SG-PORCH's north edge stands 2 3/4" off W-M-S1's cladding face and is plainly closed
 #: by it.
 _EDGE_WALL_FACE_TOL_M = 0.15
+#: A slab under a foot wide is a wall's cap, not a surface anyone walks on.
+_CAP_HALF_M = inch(6).meters - 1e-6
 #: Steps outboard of an edge at which to ask what walking surface is beside it. Two floor
 #: systems of one storey abut across the wall or beam between them, so their deck outlines
 #: never touch; a foot of reach spans that and no more.
@@ -246,18 +249,25 @@ def raised_surface_guard_height(ctx: CheckContext) -> list[Finding]:
                   lambda _x, _y, z=solid.z1_m: z)
                  for solid in ctx.model.solids
                  if in_slab_family(solid.category) and len(solid.outline) >= 3
-                 and solid.dish is None]  # a dish is inside its slab's ring
+                 and solid.dish is None  # a dish is inside its slab's ring
+                 and not Polygon(solid.outline).buffer(-_CAP_HALF_M).is_empty]
     if not surfaces:
         return [_unknown(cid, "no floor decks or slabs resolve, so there is no raised "
                          "walking surface to measure", (), code)]
+    voids = {floor.tag: floor.open_voids for floor in ctx.model.floors}
+    # A spiral kit's platform is walked onto from the deck it bolts to.
+    plates = [(Polygon(s.spiral.platform), lambda _x, _y, z=s.spiral.platform_z1_m: z)
+              for s in ctx.model.stairs
+              if s.spiral is not None and len(s.spiral.platform) >= 3]
     grade = ctx.plan.project.site.grade
     # A pure handrail is no guard: under 36" by design, it would read as a short one.
     railings = [g for g in guard_lines(ctx.plan)
                 if getattr(g.source, "role", "guard") != "handrail"]
     out: list[Finding] = []
     for tag, ring, surface, top_at in surfaces:
-        neighbours = [(Polygon(other_ring), other_at)
+        neighbours = [(without_voids(other_ring, voids.get(other_tag, ())), other_at)
                       for other_tag, other_ring, _z, other_at in surfaces if other_tag != tag]
+        neighbours += plates
         outward = _outward_normals(ring)
         closures = _closures_at(ctx, surface)
         near_railings = [(r, r.height.meters + 1e-9 >= _GUARD_MIN_HEIGHT.meters)

@@ -9,7 +9,8 @@ from __future__ import annotations
 import math
 from typing import Any
 
-from shapely.geometry import LineString, Polygon
+from shapely.geometry import LineString, Point, Polygon
+from shapely.geometry.polygon import orient
 
 from typehaus.checks.code.residential._common import (
     SPIRAL_CHECK,
@@ -18,6 +19,12 @@ from typehaus.checks.code.residential._common import (
     _pass,
     _unknown,
 )
+from typehaus.checks.code.residential.edge_coverage import (
+    _GUARD_TRIGGER_DROP,
+    _closures_at,
+    _uncovered_runs,
+)
+from typehaus.checks.code.residential.inner_decks import without_voids
 from typehaus.checks.code.residential.spiral_headroom import measure_headroom, walking_platform
 from typehaus.checks.code.residential.spiral_platform import clear_way
 from typehaus.checks.code.residential.stair_arrival import _wall_polygon
@@ -25,8 +32,11 @@ from typehaus.checks.code.residential.stairless import no_stairs
 from typehaus.checks.registry import CheckContext, Tier, check
 from typehaus.findings import Finding
 from typehaus.quantities import inch
+from typehaus.resolve.guard_lines import guard_lines
+from typehaus.resolve.overlay import difference
 from typehaus.resolve.railings.wall_contact import nearest_wall_face
 from typehaus.resolve.stairs.spiral_geometry import SPIRAL_HEADROOM_M
+from typehaus.resolve.stairs.spiral_landing import SpiralLanding, spiral_landing
 from typehaus.resolve.stairs.spiral_solids import RAIL
 from typehaus.resolve.walking_surface import surfaces_at
 
@@ -42,10 +52,13 @@ _STAIR_GUARD_M = inch(34).meters  # R312.1.2 exception 1
 _GUARD_M = inch(36).meters
 _STAIR_SPHERE_M = inch(4.375).meters  # R312.1.3 exception 2
 _SPHERE_M = inch(4).meters
+_GUARD_PLANE_M = inch(6).meters  # a guard this near the edge guards it
 _TOL_M = 1e-6
 _WAY_TOL_M = inch(0.02).meters  # clear_way's bisection and faceted arcs
+_REACH_M = tuple(inch(v).meters for v in (3, 6, 9, 12))  # to a deck across a wall
 _PROBES_M = tuple(inch(v).meters for v in (1, 2, 3, 4))
 _SAMPLE_M = inch(1).meters
+_GROUND_TOL_M = 1e-3
 
 
 def _in(value_m: float) -> str:
@@ -170,15 +183,92 @@ def _side_states(ctx: CheckContext, stair: Any) -> tuple[dict[str, str], list[An
     return out, exits
 
 
+def _short_landing(stair: Any, landing: SpiralLanding) -> tuple[str, list[str]]:
+    """The landing's size in words, and each onward flight it is too small for.
+
+    R311.7.6: as wide as the flight it serves and 36" deep in a straight run's direction. The
+    kit's column is the stair's newel, so it may stand in that area.
+    """
+    (x, y), r = stair.spiral.center, stair.spiral.inner_radius_m
+    ground = landing.shape.union(Point(x, y).buffer(r + _GROUND_TOL_M)).buffer(_GROUND_TOL_M)
+    x0, y0, x1, y1 = landing.shape.bounds
+    text, short = f"{_in(x1 - x0)} x {_in(y1 - y0)} overall", []
+    for flight in landing.onward:
+        (a, b), (nx, ny) = flight.foot, flight.climbs
+        back = Polygon([a, b, (b[0] - nx * _GUARD_M, b[1] - ny * _GUARD_M),
+                        (a[0] - nx * _GUARD_M, a[1] - ny * _GUARD_M)])
+        if difference(back, ground).area > _GROUND_TOL_M:
+            short.append(f"under {_in(math.dist(a, b))} x 36\" at the foot of {flight.tag}")
+        else:
+            text += f", a clear {_in(math.dist(a, b))} x 36\" at the foot of {flight.tag}"
+    return text, short
+
+
+def _open_edges(ctx: CheckContext, stair: Any, landing: SpiralLanding) -> list[str]:
+    """Each stretch of the landing's edge, off the kit's plate, that a 4" sphere passes."""
+    top = stair.spiral.platform_z1_m
+    closures = _closures_at(ctx, top)
+    guards = [(g, g.height.meters >= _GUARD_M - _TOL_M) for g in guard_lines(ctx.plan)
+              if abs(g.base_elevation.meters - top) < _GUARD_PLANE_M
+              and getattr(g.source, "role", "guard") != "handrail"]
+    # The plate's own sides are graded above; a flight closes the edge it climbs from.
+    ways = [Polygon(stair.spiral.platform).buffer(_GROUND_TOL_M)]
+    for flight in landing.onward:
+        (a, b), (nx, ny) = flight.foot, flight.climbs
+        dx, dy = nx * _GUARD_M, ny * _GUARD_M
+        ways.append(Polygon([a, b, (b[0] + dx, b[1] + dy), (a[0] + dx, a[1] + dy)]).buffer(
+            _GROUND_TOL_M))
+    decks = [without_voids(f.deck_outline, f.open_voids) for f in ctx.model.floors
+             if len(f.deck_outline) >= 3 and f.tag not in landing.tags
+             and f.deck_z1_m >= top - _GUARD_TRIGGER_DROP.meters]
+    ring = list(orient(landing.shape.simplify(_GROUND_TOL_M), 1.0).exterior.coords)
+    out = []
+    for a, b in zip(ring, ring[1:], strict=False):
+        runs, _short, _used = _uncovered_runs(
+            a, b, closures, guards, ways, gap_tol_m=_SPHERE_M, plane_tol_m=_GUARD_PLANE_M,
+            wall_face_tol_m=inch(2).meters)
+        edge, run = LineString([a, b]), math.dist(a, b)
+        nx, ny = (b[1] - a[1]) / run, -(b[0] - a[0]) / run  # outward: the ring is counterclockwise
+
+        def falls(s: float, edge=edge, nx=nx, ny=ny) -> bool:
+            at = edge.interpolate(s)
+            return not any(deck.covers(Point(at.x + nx * d, at.y + ny * d)) for d in _REACH_M
+                           for deck in decks)
+
+        for lo, hi in runs:
+            steps = max(1, math.ceil((hi - lo) / _SAMPLE_M))
+            if not any(falls(lo + (hi - lo) * (k + 0.5) / steps) for k in range(steps)):
+                continue
+            p, q = edge.interpolate(lo), edge.interpolate(hi)
+            out.append(f"{_in(hi - lo)} from ({p.x / .0254:.1f}\", {p.y / .0254:.1f}\") to "
+                       f"({q.x / .0254:.1f}\", {q.y / .0254:.1f}\")")
+    return out
+
+
 def _platform(ctx: CheckContext, stair: Any) -> Finding:
-    walking, _ = walking_platform(ctx.model, stair.spiral)
+    walking, _ = walking_platform(ctx.model, stair)
+    landing = spiral_landing(ctx.model, stair)
     flight = min(stair.spiral.published_width_m, stair.spiral.drawn_width_m)
     states, exits = _side_states(ctx, stair)
+    if landing is not None:  # the way out is the next flight, not the seam round the plate
+        exits = [(*flight.foot, flight.climbs) for flight in landing.onward]
     clear = clear_way(stair, walking, exits)
     text = (f"{stair.tag}'s platform keeps a way {_in(clear)} wide from the last tread to the "
             f"floor for a {_in(flight)} flight (R311.7.6; its 36\" depth is for a "
             "straight run); sides: "
             + ", ".join(f"{side} {state}" for side, state in sorted(states.items())))
+    if landing is not None:
+        size, short = _short_landing(stair, landing)
+        text += f"; it is part of a landing with {', '.join(landing.tags)}, {size}"
+        if not landing.onward:
+            return _fail(SPIRAL_CHECK, f"{text}; no flight goes on from it to a floor",
+                         (stair.tag, *landing.tags), "R311.7.6")
+        if short:
+            return _fail(SPIRAL_CHECK, f"{text}; {'; '.join(short)}",
+                         (stair.tag, *landing.tags), "R311.7.6")
+        if edges := _open_edges(ctx, stair, landing):
+            return _fail(SPIRAL_CHECK, f"{text}; the landing is open over a fall with no 36\" "
+                         f"guard: {'; '.join(edges)}", (stair.tag, *landing.tags), "R312.1.1")
     open_ = sorted(side for side, state in states.items() if state == "open")
     if open_:
         return _fail(SPIRAL_CHECK, f"{text}; open over a fall with no guard on the "

@@ -159,6 +159,15 @@ def test_a_wall_something_bears_on_is_not_a_partition(catlin_model_ro, tag: str)
     assert wall.z1_m / _IN == pytest.approx(240.0, abs=1e-6)
 
 
+def test_a_wall_carrying_only_a_ledger_on_its_side_keeps_its_gap(catlin_model_ro) -> None:
+    """ST-S2A's landing is screwed to W-S-SS2's studs, 18" down: the floor over it still sags."""
+    refs = bearing_ref_tags(catlin_model_ro.plan)
+    wall = catlin_model_ro.wall("W-S-SS2")
+    assert not is_interior_partition(catlin_model_ro, wall, refs)
+    assert takes_a_deflection_gap(catlin_model_ro, wall, refs)
+    assert wall.plate_top_z_m / _IN == pytest.approx(227.375, abs=1e-6)
+
+
 def test_the_gate_answers_the_same_before_and_after_the_pass(catlin_model_ro) -> None:
     """Partitions, including the four new study return/rear segments; W-M-WELL and
     W-B-WELL left, standing in their wells to the floor above; W-M-HS3/-HS4 left as BEARING (#116);
@@ -268,10 +277,11 @@ def test_the_three_count_rules_are_three_rows(sdpw_rows) -> None:
     # 94/178 -> 93/175 -> 93/172 (2026-12-21): W-B-CW and W-B-CW3 are gone, then W-B-CW2.
     # 20/172 -> 28/167 (2026-12-21): FO-A-STAIR runs wall to wall in y, so its trimmer packs
     # stand over W-S-S2's and W-S-SS1/-SS2's plates where blocked bays were.
+    # 28/167 -> 25/171 (2026-12-25): FO-A-STAIR moved 34" east, and its packs with it.
     assert counts == {
         "partition top plate, perpendicular framing above": 93,
-        "partition top plate, under a parallel member": 28,
-        "partition top plate, blocking between parallel members": 167,
+        "partition top plate, under a parallel member": 25,
+        "partition top plate, blocking between parallel members": 171,
     }
 
 

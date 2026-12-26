@@ -16,6 +16,7 @@ from typing import Any
 
 from typehaus.model.enums import StructuralRole
 from typehaus.model.refs import ToRoof
+from typehaus.model.structure import Beam
 from typehaus.quantities import inch
 from typehaus.resolve.model import ResolvedModel
 
@@ -130,6 +131,28 @@ def runs_full_storey_height(model: ResolvedModel, wall: Any) -> bool:
             <= framing_top_z_m(wall) - ceiling_m <= _FULL_HEIGHT_TOLERANCE_M)
 
 
+def loaded_on_its_side_only(model: ResolvedModel, wall: Any,
+                            bearing_refs: frozenset[str]) -> bool:
+    """Is every load named on this interior wall a beam fixed to its studs below the plates?
+
+    A ledger. The wall is BEARING from there down, but the floor over it still has to deflect
+    without landing on it, so its top keeps the gap.
+    """
+    if wall.tag not in bearing_refs or wall.is_foundation or faces_weather(wall):
+        return False
+    below = framing_top_z_m(wall) - _FULL_HEIGHT_TOLERANCE_M - DEFLECTION_GAP_M
+    for element in model.plan.all_elements():
+        joists = getattr(element, "joists", None)
+        if wall.tag in (getattr(joists, "bearing_refs", ()) or ()):
+            return False
+        if wall.tag not in (getattr(element, "bearing_refs", ()) or ()):
+            continue
+        top = element.top_elevation if isinstance(element, Beam) else None
+        if top is None or top.meters >= below:
+            return False
+    return True
+
+
 def takes_a_deflection_gap(model: ResolvedModel, wall: Any,
                            bearing_refs: frozenset[str]) -> bool:
     """The combined predicate ``partition_top`` writes against.
@@ -138,5 +161,6 @@ def takes_a_deflection_gap(model: ResolvedModel, wall: Any,
     which walls to leave alone: a ``ToRoof`` wall skipped there but not picked up by
     ``apply_partition_tops`` would keep whatever top it had before either pass ran.
     """
-    return (is_interior_partition(model, wall, bearing_refs)
-            and runs_full_storey_height(model, wall))
+    return (runs_full_storey_height(model, wall)
+            and (is_interior_partition(model, wall, bearing_refs)
+                 or loaded_on_its_side_only(model, wall, bearing_refs)))

@@ -20,7 +20,8 @@ What each file holds and the traps in it. The short list is in `../CLAUDE.md`.
   `bed_desk.py` (`FURN-M-BED-DESK` is the knee ledger), `bedroom_wardrobes.py` (+`_types`; BED1/2 doors sit
   off module, accepted), `court_daybed.py` (**ropes stay on authored lines** or a hanger lands on a ledger
   Titen; `notes/court_daybed_anchor.md`).
-- `params/study_gallery.py` (spiral, gallery, nook beams, guards), `plan/study_bridge.py` (curb),
+- `params/study_gallery.py` (spiral, gallery, nook beams, guards), `params/study_landing.py` (landing and
+  its three steps), `plan/study_bridge.py` (oak infill),
   `plan/lighting_attic.py`, `electrical_attic.py`.
 - `plan/assemblies/` (package, ordered `ASSEMBLIES` in `catalog.py`), `site.py`, `placeables.py`,
   `fixtures.py` (instances; explicit constructors only), `electrical.py` (service, backup, 240 V/EV/spa,

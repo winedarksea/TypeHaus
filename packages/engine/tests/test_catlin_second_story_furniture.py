@@ -13,16 +13,14 @@ from typehaus.quantities import ft, inch
 from typehaus.takeoff.placeables import placeables_takeoff
 
 # UI coordinates are metres; BED1 was nudged 1/64" east for the added PAX frame.
-# The study table/chairs subsequently moved together 30" west for the corner shelf.
 # The grow bars moved 4" and 4 1/2" into bays their ceiling bars span (#149, 2026-11-21).
 # tag, catalog type, room, centre, rotation in degrees
 SECOND_STORY_UI_PLACEMENTS = (
     ("FURN-S-BED1", "FURN-BED-TWIN-36", "RM-S-BED1", (9.801366875, 3.36872), -90),
     ("FURN-S-DESK1", "FURN-DESK-48", "RM-S-BED1", (10.4995, 4.58763), 90),
     ("FURN-S-DESK-CHAIR1", "FURN-DESK-CHAIR", "RM-S-BED1", (10.0492, 4.62797), 90),
-    ("FURN-S-STUDY-TABLE", "FURN-CHESS-TABLE-315", "RM-S-STUDY2", (8.79495, 0.56515), 90),
-    ("FURN-S-STUDY-CHAIR1", "FURN-CANTILEVER-CHAIR", "RM-S-STUDY2", (9.4696, 0.589194), -90),
-    ("FURN-S-STUDY-CHAIR2", "FURN-CANTILEVER-CHAIR", "RM-S-STUDY2", (8.1304, 0.588713), 90),
+    ("FURN-S-STUDY-DESK", "FURN-DESK-42", "RM-S-STUDY2", (9.5504, 0.47625), 180),
+    ("FURN-S-STUDY-DESK-CHAIR", "FURN-DESK-CHAIR", "RM-S-STUDY2", (9.5504, 0.73025), 0),
     ("FURN-S-PLANT-POT1", "FURN-PLANT-18", "RM-S-PLANT", (1.28957, 0.606871), 0),
     ("FURN-S-PLANT-POT2", "FURN-PLANT-18", "RM-S-PLANT", (2.6348, 0.584116), 0),
     ("FURN-S-PLANT-POT2-COPY", "FURN-PLANT-18", "RM-S-PLANT", (3.7592, 0.600137), 0),
@@ -91,37 +89,8 @@ def test_bed1_resolves_as_a_twin_running_east_west(catlin_model_ro):
     assert north - south == pytest.approx(ft(3, 6).meters)
 
 
-def test_moved_study_chairs_still_drag_with_the_table(catlin_model_ro):
-    study_group = {
-        item.tag for item in catlin_model_ro.canvas_objects
-        if item.placement_group == "FURN-S-STUDY-TABLE"
-    }
-    assert study_group == {
-        "FURN-S-STUDY-TABLE", "FURN-S-STUDY-CHAIR1", "FURN-S-STUDY-CHAIR2",
-    }
-
-
 @pytest.mark.catlin
-def test_study_chess_table_dimensions_and_takeoff(catlin_model_ro):
-    table = next(item for item in catlin_model_ro.canvas_objects
-                 if item.tag == "FURN-S-STUDY-TABLE")
-    west, south, east, north = Polygon(table.footprint).bounds
-    assert (east - west, north - south) == pytest.approx(
-        (inch(27.75).meters, inch(31.5).meters))
-    south_wall = next(wall for wall in catlin_model_ro.walls if wall.tag == "W-S-S2")
-    finished_drywall_face = max(y for layer in south_wall.layers
-                               if (layer.source_layer_name or layer.name) == "paint"
-                               for _, y in layer.polygon)
-    assert south == pytest.approx(finished_drywall_face, abs=1e-9)
-    assert table.body_z1_m - table.body_z0_m == pytest.approx(inch(27.5).meters)
-    row = next(row for row in placeables_takeoff(catlin_model_ro)
-               if row["type"] == "FURN-CHESS-TABLE-315")
-    assert row["count"] == 1
-    assert row["tags"] == [table.tag]
-
-
-@pytest.mark.catlin
-def test_study_corner_bookcase_fits_between_windows_and_preserves_chess_access(catlin_model_ro):
+def test_study_corner_bookcase_fits_between_windows_and_clears_the_desk(catlin_model_ro):
     from typehaus.model.placeable_symbols import model_parts, place_local
     from typehaus.resolve.geometry_millwork import window_stool_prism
 
@@ -170,10 +139,8 @@ def test_study_corner_bookcase_fits_between_windows_and_preserves_chess_access(c
     for other in objects.values():
         if other.room == bookcase.room and other.kind == "Furniture" and other != bookcase:
             assert footprint.intersection(Polygon(other.footprint)).area < 1e-12, other.tag
-    for clearance in objects["FURN-S-STUDY-TABLE"].recommended_clearances:
+    for clearance in objects["FURN-S-STUDY-DESK"].recommended_clearances:
         assert footprint.intersection(Polygon(clearance)).area < 1e-12
-    chair_east = Polygon(objects["FURN-S-STUDY-CHAIR1"].footprint).bounds[2]
-    assert west - chair_east > inch(17).meters
 
 
 @pytest.mark.catlin

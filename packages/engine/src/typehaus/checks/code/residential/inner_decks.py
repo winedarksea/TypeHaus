@@ -12,12 +12,18 @@ from typing import Any
 from shapely.geometry import LineString, Point, Polygon
 
 from typehaus.quantities import inch
-from typehaus.resolve.overlay import intersection
+from typehaus.resolve.overlay import difference, intersection, union_all
 
 _LEVEL_M = inch(1).meters
 _INSET_M = inch(1).meters
 
 Point2 = tuple[float, float]
+
+
+def without_voids(ring: Any, voids: Any) -> Any:
+    """A deck's plan less the holes a foot falls into."""
+    shape = Polygon(ring)
+    return difference(shape, union_all([Polygon(v) for v in voids])) if voids else shape
 
 
 def decks_inside(model: Any, host_tag: str, well: Polygon, surface: float) -> list[Any]:

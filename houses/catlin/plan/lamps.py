@@ -33,8 +33,8 @@ SECOND_LAMPS = [
               position=pt(ft(1), ft(10, 0.3)), rotation=deg(180),
               mount=Mount(kind=MountKind.FLOOR, elevation=inch(31.5))),
     Furniture(uid="YR83SZAZ84", tag="LAMP-S-STUDY2-DESK", type_ref="FT-LAMP-DESK-TERTIAL", room="RM-S-STUDY2",
-              position=pt(ft(28, 3.6), ft(1, 4.4)), rotation=deg(180),
-              mount=Mount(kind=MountKind.FLOOR, elevation=inch(29))),
+              position=pt(inch(392), inch(16.4)), rotation=deg(180),
+              mount=Mount(kind=MountKind.FLOOR, elevation=inch(31.5))),
     # Beside the rocker in the northeast corner, on FURN-S-STUDY-SIDE-TABLE.
     Furniture(uid="5HHCP6BH2J", tag="LAMP-S-STUDY2-READING", type_ref="FT-LAMP-TABLE-FADO", room="RM-S-STUDY2",
               position=pt(inch(361), inch(96)),

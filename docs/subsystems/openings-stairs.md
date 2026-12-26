@@ -61,6 +61,11 @@ plumb from the nosing line, 6'-6", its own platform included) and
 `structural.spiral_column_bearing`; the straight-flight rules are N/A. Billed whole in
 `[stair_kits]`.
 
+**A kit may end at a landing, not a floor** (decision #242): author the landing as ordinary decks at the
+platform's level and the flight that goes on from it as an ordinary `Stair` with both elevations.
+`resolve/stairs/spiral_landing.spiral_landing` finds them by geometry. The spiral rule then grades the
+whole landing (size at each onward flight, headroom, open edges) and each flight keeps its own riser limit.
+
 ## Stair elevations
 
 A stair that states no elevations runs finished floor to finished floor; authored ones win. A head nosing takes the flight's tread stock.

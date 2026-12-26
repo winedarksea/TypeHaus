@@ -1,4 +1,4 @@
-"""Plumb clearance over a spiral's nosing line and over its platform.
+"""Plumb clearance over a spiral's nosing line and over its platform, or the landing round it.
 
 R311.7.10.1 gives 6'-6" and no way to measure it. R311.7.2's way is used: plumb from the
 sloped line through the nosings, the platform's edges included, to the lowest thing overhead.
@@ -20,6 +20,7 @@ from typehaus.resolve.overhead import OVERHEAD_EPS_M, OverheadIndex
 from typehaus.resolve.overlay import difference, intersection, union_all
 from typehaus.resolve.sloped_ceiling import sloped_plane
 from typehaus.resolve.stair_headroom import run_clearances
+from typehaus.resolve.stairs.spiral_landing import spiral_landing
 
 _ANGLE_STEP = math.radians(2.5)
 _RADII = (0.0, 0.25, 0.5, 0.75, 1.0)
@@ -60,10 +61,11 @@ def fixed_bodies(model: Any, spiral: Any) -> list[Any]:
     return out
 
 
-def walking_platform(model: Any, spiral: Any) -> tuple[Any, tuple[str, ...]]:
-    """The platform less its fixed bodies, and their tags."""
-    bodies = fixed_bodies(model, spiral)
-    plate = Polygon(spiral.platform)
+def walking_platform(model: Any, stair: Any) -> tuple[Any, tuple[str, ...]]:
+    """The platform, or the whole landing it is part of, less fixed bodies, and their tags."""
+    bodies = fixed_bodies(model, stair.spiral)
+    landing = spiral_landing(model, stair)
+    plate = landing.shape if landing is not None else Polygon(stair.spiral.platform)
     if bodies:
         plate = difference(plate, union_all([Polygon(b.footprint) for b in bodies]))
     return plate, tuple(sorted(b.tag for b in bodies))
@@ -150,7 +152,7 @@ class _Overhead:
 
 def measure_headroom(model: Any, stair: Any) -> SpiralHeadroom:
     spiral = stair.spiral
-    walking, excluded = walking_platform(model, spiral)
+    walking, excluded = walking_platform(model, stair)
     overhead = _Overhead(model, stair)
     worst: dict[tuple[str, str], Clearance] = {}
     unknown = None

@@ -2578,20 +2578,21 @@ NEC_FILL_SECOND = [
                      location=Location(attachment=WallAttachment(
                          wall_ref="W-S-BW1", face="left", distance_from_start=inch(49.875),
                          normal_gap=inch(0), rotation_offset=deg(-180)))),
-    # A guide-light duplex: the night light at ST-S2A's foot.
     ElectricalDevice(uid="NEC027AAAA", tag="ED-S-STUDY2-RC2", kind=DeviceKind.RECEPTACLE,
-                     type_ref="ED-T-LEV-GUIDE",
+                     type_ref="ED-T-LEV-DUPLEX-20",
                      circuit="CKT-RC-SECOND",
                      mount=Mount(kind=MountKind.WALL, elevation=inch(16)),
                      location=Location(attachment=WallAttachment(
                          wall_ref="W-S-C1", face="right", distance_from_start=inch(93.375),
                          normal_gap=inch(0), rotation_offset=deg(0)))),
+    # A guide-light duplex under ST-S2A's landing: the night light on the way in to the foot, clear
+    # of the kit rail behind the first treads.
     ElectricalDevice(uid="NEC028AAAA", tag="ED-S-STUDY2-RC3", kind=DeviceKind.RECEPTACLE,
-                     type_ref="ED-T-LEV-DUPLEX-20",
+                     type_ref="ED-T-LEV-GUIDE",
                      circuit="CKT-RC-SECOND",
                      mount=Mount(kind=MountKind.WALL, elevation=inch(16)),
                      location=Location(attachment=WallAttachment(
-                         wall_ref="W-S-SS2", face="right", distance_from_start=inch(50.5),
+                         wall_ref="W-S-SS2", face="right", distance_from_start=inch(34.5),
                          normal_gap=inch(0), rotation_offset=deg(0)))),
     ElectricalDevice(uid="NEC029AAAA", tag="ED-S-STUDY2-RC4", kind=DeviceKind.RECEPTACLE,
                      type_ref="ED-T-LEV-DUPLEX-20",
