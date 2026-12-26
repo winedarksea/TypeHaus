@@ -63,7 +63,8 @@ export function swingDoorGeometry(input: {
   const leaves: Vec2[][] = [];
   const arcs: SwingDoorArc[] = [];
   const length = d.leaf_width_m * scale / (input.doubleSwing ? 2 : 1);
-  const openingAngle = input.maximumOpeningDegrees * Math.PI / 180;
+  // Drawn no further than square; the authored stop still drives the clearance overlay.
+  const openingAngle = Math.min(input.maximumOpeningDegrees, 90) * Math.PI / 180;
   for (const side of input.doubleSwing ? [-1, 1] : [input.hingeSign]) {
     const hinge = at(side * d.hinge_half_m, d.leaf_normal_m);
     const closedTip: Vec2 = [hinge[0] - side * Math.cos(angle) * length,
@@ -79,7 +80,6 @@ export function swingDoorGeometry(input: {
       -direction[0] * side * swing * thickness];
     leaves.push([hinge, openTip, [openTip[0] + offset[0], openTip[1] + offset[1]],
       [hinge[0] + offset[0], hinge[1] + offset[1]], hinge]);
-    // Handing remains unambiguous at 180°, when a cross-product test degenerates.
     arcs.push({ hinge, closedTip, openTip, radius: length,
       sweepFlag: side * swing > 0 ? 1 : 0 });
   }

@@ -68,10 +68,11 @@ def test_swing_outlines_share_the_canvas_contract(case):
         assert math.dist(leaf.points[1], leaf.points[2]) * INCH_M \
             == pytest.approx(d["leaf_thickness_m"])
         assert arc.radius * INCH_M == pytest.approx(d["leaf_width_m"] / count)
+        drawn = min(inputs["maximumOpeningDegrees"], 90)
         assert (arc.end_angle_deg - arc.start_angle_deg) % 360 \
-            == pytest.approx(inputs["maximumOpeningDegrees"])
-        # At halfway, the arc must lie on the authored operating side, even at 180°.
-        angle = math.radians(arc.start_angle_deg + inputs["maximumOpeningDegrees"] / 2)
+            == pytest.approx(drawn)
+        # At halfway, the arc must lie on the authored operating side.
+        angle = math.radians(arc.start_angle_deg + drawn / 2)
         normal = math.sin(angle - math.radians(_symbol_from_fixture(case).rotation))
         assert normal * inputs["operatingSign"] > 0
 
