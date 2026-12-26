@@ -168,6 +168,7 @@ NOT_A_CALCULATION = frozenset({
     "graph_batch",  # vectorised queries for graph: same answers, oracled through it
     "edge_prices",  # when an edge of graph is priced: the same prices, oracled through it
     "member_lines",  # ``members``' sorted reading of the resolved framing, split out of it
+    "tidy",  # tries straighter legs at the price ``graph`` and ``search`` already set
     "avoid",  # boxes a person marks off, as obstacles
     "waypoints",  # the lattice copied per point to pass: the searches' own prices
     "grid",  # one constant

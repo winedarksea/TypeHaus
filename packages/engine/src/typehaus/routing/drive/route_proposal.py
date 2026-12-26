@@ -52,6 +52,8 @@ def one_proposal(model: ResolvedModel, ends: Endpoints, found: Any, target: str,
             "search")
         return None
     notes: list[str] = lead_notes
+    if found.tidied:
+        notes.append(f"straightened after the search: {found.tidied} fewer bend(s), no dearer")
     if ends.via:
         from typehaus.routing.drive.route_ways import note as via_note
 

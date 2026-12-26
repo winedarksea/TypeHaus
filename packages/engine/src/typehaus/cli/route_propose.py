@@ -285,6 +285,14 @@ def _propose(model: ResolvedModel, targets: list[str], *, mode: str,
                 else:
                     one = search(graph, space, start, goals)
                     found_all = [] if one is None else [one]
+            if found_all and not ends.falls:
+                from typehaus.routing.drive.route_duct_search import fitting_problem
+                from typehaus.routing.tidy import tidy_all
+
+                with clock.stage("tidy"):
+                    found_all = tidy_all(
+                        graph, space, found_all, keep=[(w.x, w.y, w.z) for w in ends.via],
+                        duct=fitting_problem(model, ends) if ends.kind == "duct" else None)
             for found in found_all:
                 clock.route(found)
             if not found_all:
