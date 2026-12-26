@@ -145,6 +145,9 @@ stand in the studs is dropped, and no bay outgrows the spacing (`roof_lines.clea
 ties go stud to plate (`ROLE_GABLE_PLATE_TIE`), and the wall carries a strip of deck. `LoadIndex` takes
 that strip down to every wall, header and floor beam under the gable (`HeaderCondition.edges`), and a
 NONBEARING role on any of those walls prints an advisory (`checks/structural/_gable_strip.py`, IRC R202).
+A gable-end truss stands on its wall and hands it the same kind of strip (`framing/truss_gable_load.py`): half
+a bay, the rake, and half the end bay of a coplanar roof whose deck lands on it. A field truss at the end
+hands it nothing known; a gable truss with a published gravity reaction leaves the width UNKNOWN.
 Table R602.7's roof row knows none of the walls, floor edges and jamb packs over a header there, so a
 header on edge must also carry them by itself (`checks/structural/_header_alone.py`, loads from
 `_opening_loads.py`). One that does not, and any flat nailer, passes only under a floor rim the plan

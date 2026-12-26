@@ -8,8 +8,8 @@
   (``_rim_over_opening``).
 * ``structural.wall_role_load`` — a NONBEARING wall nothing may bear on; a header host or a
   loaded wall whose role is UNKNOWN; a BEARING host nothing derivable bears on; a NONBEARING
-  gable whose raked plates carry the roof's deck edge, and the walls under it
-  (``_gable_strip``). A foundation
+  gable whose raked plates carry the roof's deck edge or that a gable-end truss stands on,
+  and the walls under it (``_gable_strip``). A foundation
   wall is graded by its own rules and owes no role.
 * ``structural.flat_2x4_nonbearing_header`` — the R602.7.4 flat nailer's limits, windows
   included, measured to the plate underside at the span's ends (a raked top's worst).
