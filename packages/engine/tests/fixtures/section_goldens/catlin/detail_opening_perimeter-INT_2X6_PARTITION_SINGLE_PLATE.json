@@ -1,5 +1,5 @@
 {
-  "name": "detail-D-opening_perimeter-INT_2X6_BRG",
+  "name": "detail-D-opening_perimeter-INT_2X6_PARTITI-ae0f0a",
   "units": "in",
   "nodes": [
     {
@@ -705,7 +705,7 @@
         58.78248031496064,
         -131.15403543307087
       ],
-      "content": "TR-CATLIN-CENTER-OPENING  ·  bearing-partition-opening",
+      "content": "TR-CATLIN-INTERIOR-OPENING  ·  interior-opening",
       "height": 3.0,
       "height_pt": 7.0,
       "rotation": 0.0,
@@ -737,7 +737,7 @@
         0.5,
         7.597222222222222
       ],
-      "content": "TR-CATLIN-CENTER-OPENING  ·  bearing-partition-opening",
+      "content": "TR-CATLIN-INTERIOR-OPENING  ·  interior-opening",
       "height": 3.0,
       "height_pt": 8.0,
       "rotation": 0.0,
@@ -753,7 +753,7 @@
         0.5,
         7.444444444444445
       ],
-      "content": "DETAIL 1/A-573",
+      "content": "DETAIL 5/A-573",
       "height": 3.0,
       "height_pt": 7.0,
       "rotation": 0.0,

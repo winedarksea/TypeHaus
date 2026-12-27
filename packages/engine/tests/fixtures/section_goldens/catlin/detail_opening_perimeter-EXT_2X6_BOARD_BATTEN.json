@@ -1651,6 +1651,118 @@
       "node": "polyline",
       "points": [
         [
+          -4.5,
+          80.0
+        ],
+        [
+          -0.0,
+          80.0
+        ],
+        [
+          -0.0,
+          83.50000000000001
+        ],
+        [
+          -4.5,
+          83.50000000000001
+        ]
+      ],
+      "layer": "S-FRAM",
+      "lineweight": 0.18,
+      "linetype": "CONTINUOUS",
+      "closed": true,
+      "uid": "CMW101AAAA",
+      "tag": "block-2-end-011"
+    },
+    {
+      "space": "model",
+      "node": "hatch",
+      "boundary": [
+        [
+          -4.5,
+          80.0
+        ],
+        [
+          -0.0,
+          80.0
+        ],
+        [
+          -0.0,
+          83.50000000000001
+        ],
+        [
+          -4.5,
+          83.50000000000001
+        ]
+      ],
+      "pattern": "lumber",
+      "scale": 1.0,
+      "angle": 0.0,
+      "layer": "A-WALL-PATT",
+      "uid": null,
+      "material": "kdat"
+    },
+    {
+      "space": "model",
+      "node": "polyline",
+      "points": [
+        [
+          -4.5,
+          28.5
+        ],
+        [
+          -0.0,
+          28.5
+        ],
+        [
+          -0.0,
+          32.0
+        ],
+        [
+          -4.5,
+          32.0
+        ]
+      ],
+      "layer": "S-FRAM",
+      "lineweight": 0.18,
+      "linetype": "CONTINUOUS",
+      "closed": true,
+      "uid": "CMW101AAAA",
+      "tag": "block-2-end-012"
+    },
+    {
+      "space": "model",
+      "node": "hatch",
+      "boundary": [
+        [
+          -4.5,
+          28.5
+        ],
+        [
+          -0.0,
+          28.5
+        ],
+        [
+          -0.0,
+          32.0
+        ],
+        [
+          -4.5,
+          32.0
+        ]
+      ],
+      "pattern": "lumber",
+      "scale": 1.0,
+      "angle": 0.0,
+      "layer": "A-WALL-PATT",
+      "uid": null,
+      "material": "kdat"
+    },
+    {
+      "space": "model",
+      "node": "polyline",
+      "points": [
+        [
           0.0,
           79.625
         ],
@@ -4594,16 +4706,16 @@
   "notes": [
     "NOTES:",
     "• Wall: 2x6 studs, 1/2\" plywood, 4\" of 2 lb closed-cell foam in one pass.",
-    "• Girts: KDAT 2x4 laid flat, horizontal, 24\" o.c., on three-ply 4-1/2\" KDAT blocks.",
-    "• Blocks land on every other stud, 32\" o.c. from the layout line.",
-    "• One 8\" TimberLOK TLOK08 per crossing, 1-1/2\" into the stud. Count: S-602.",
+    "• Girts: KDAT 2x4 flat, 24\" o.c., on 4-1/2\" KDAT blocks; run past wall joints.",
+    "• Blocks on every other stud, 32\" o.c. from the layout line; screw 1-1/2\" in.",
+    "• One 8\" TimberLOK TLOK08 per crossing, on the stud's centerline, not the block's.",
     "• Cladding faces off sheathing: E/W PBR 7-1/4\"; N/S BBD75 6-3/4\".",
     "• Block stands 1/2\" proud of the foam. That gap is the drainage plane.",
     "• Window mount plane is the girt face, 6\" outboard of the sheathing.",
     "• Everything outboard of the sheathing is KDAT. No WRB; the foam is the water plane.",
     "• Head and sill courses: KDAT 2x4 flat, post inner face to post inner face.",
     "• Block each course the post crosses, at 24\" max, and across the RO.",
-    "• Field courses stop 3-1/2\" clear of each RO.",
+    "• Field courses stop 3-1/2\" clear of each RO; splice midway between blocks.",
     "• Fluid-applied pan on the buck: dam on a strip, 1/4\"/ft, over the sill course.",
     "",
     "KEYED NOTES:",

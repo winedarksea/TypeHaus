@@ -2428,7 +2428,7 @@
       "lineweight": 0.18,
       "linetype": "CONTINUOUS",
       "closed": true,
-      "uid": "2ZZ3MF5VAF-elbow-01",
+      "uid": "2ZZ3MF5VAF-elbow-03",
       "tag": "DU-M-ERV-R-STUDY-RUN"
     },
     {
@@ -2492,7 +2492,7 @@
       "lineweight": 0.18,
       "linetype": "CONTINUOUS",
       "closed": true,
-      "uid": "2ZZ3MF5VAF-elbow-01",
+      "uid": "2ZZ3MF5VAF-elbow-03",
       "tag": "DU-M-ERV-R-STUDY-RUN"
     },
     {
@@ -2564,7 +2564,7 @@
       "lineweight": 0.18,
       "linetype": "CONTINUOUS",
       "closed": true,
-      "uid": "2ZZ3MF5VAF-elbow-01",
+      "uid": "2ZZ3MF5VAF-elbow-03",
       "tag": "DU-M-ERV-R-STUDY-RUN"
     },
     {
@@ -2644,7 +2644,7 @@
       "lineweight": 0.18,
       "linetype": "CONTINUOUS",
       "closed": true,
-      "uid": "2ZZ3MF5VAF-elbow-01",
+      "uid": "2ZZ3MF5VAF-elbow-03",
       "tag": "DU-M-ERV-R-STUDY-RUN"
     },
     {
@@ -2720,7 +2720,7 @@
       "lineweight": 0.18,
       "linetype": "CONTINUOUS",
       "closed": true,
-      "uid": "2ZZ3MF5VAF-elbow-01",
+      "uid": "2ZZ3MF5VAF-elbow-03",
       "tag": "DU-M-ERV-R-STUDY-RUN"
     },
     {
@@ -2746,118 +2746,6 @@
         [
           407.5,
           113.02335728111422
-        ]
-      ],
-      "pattern": "concrete",
-      "scale": 1.0,
-      "angle": 0.0,
-      "layer": "A-WALL-PATT",
-      "uid": null,
-      "material": "concrete"
-    },
-    {
-      "space": "model",
-      "node": "polyline",
-      "points": [
-        [
-          404.1249853149606,
-          106.29921259842521
-        ],
-        [
-          404.12501468503945,
-          106.29921259842521
-        ],
-        [
-          404.12501468503945,
-          107.62500000000001
-        ],
-        [
-          404.1249853149606,
-          107.62500000000001
-        ]
-      ],
-      "layer": "S-FNDN",
-      "lineweight": 0.18,
-      "linetype": "CONTINUOUS",
-      "closed": true,
-      "uid": "83MA15Q308-run",
-      "tag": "DU-M-ERV-R-BED-RUN"
-    },
-    {
-      "space": "model",
-      "node": "hatch",
-      "boundary": [
-        [
-          404.1249853149606,
-          106.29921259842521
-        ],
-        [
-          404.12501468503945,
-          106.29921259842521
-        ],
-        [
-          404.12501468503945,
-          107.62500000000001
-        ],
-        [
-          404.1249853149606,
-          107.62500000000001
-        ]
-      ],
-      "pattern": "concrete",
-      "scale": 1.0,
-      "angle": 0.0,
-      "layer": "A-WALL-PATT",
-      "uid": null,
-      "material": "concrete"
-    },
-    {
-      "space": "model",
-      "node": "polyline",
-      "points": [
-        [
-          404.1249853149606,
-          107.62500000000001
-        ],
-        [
-          404.12501468503945,
-          107.62500000000001
-        ],
-        [
-          404.12501468503945,
-          108.41491446720748
-        ],
-        [
-          404.1249853149606,
-          108.41491446720748
-        ]
-      ],
-      "layer": "S-FNDN",
-      "lineweight": 0.18,
-      "linetype": "CONTINUOUS",
-      "closed": true,
-      "uid": "83MA15Q308-elbow-01",
-      "tag": "DU-M-ERV-R-BED-RUN"
-    },
-    {
-      "space": "model",
-      "node": "hatch",
-      "boundary": [
-        [
-          404.1249853149606,
-          107.62500000000001
-        ],
-        [
-          404.12501468503945,
-          107.62500000000001
-        ],
-        [
-          404.12501468503945,
-          108.41491446720748
-        ],
-        [
-          404.1249853149606,
-          108.41491446720748
         ]
       ],
       "pattern": "concrete",
@@ -4929,7 +4817,7 @@
       "linetype": "CONTINUOUS",
       "closed": true,
       "uid": "CSW109AAAA",
-      "tag": "strapping-outer-girt-000"
+      "tag": "strapping-outer-girt-000-s1"
     },
     {
       "space": "model",
@@ -4985,7 +4873,7 @@
       "linetype": "CONTINUOUS",
       "closed": true,
       "uid": "CSW109AAAA",
-      "tag": "strapping-outer-girt-001"
+      "tag": "strapping-outer-girt-001-s1"
     },
     {
       "space": "model",
@@ -5041,7 +4929,7 @@
       "linetype": "CONTINUOUS",
       "closed": true,
       "uid": "CSW109AAAA",
-      "tag": "strapping-outer-girt-002"
+      "tag": "strapping-outer-girt-002-s1"
     },
     {
       "space": "model",
@@ -5209,7 +5097,7 @@
       "linetype": "CONTINUOUS",
       "closed": true,
       "uid": "CSW109AAAA",
-      "tag": "strapping-outer-girt-005"
+      "tag": "strapping-outer-girt-005-s1"
     },
     {
       "space": "model",

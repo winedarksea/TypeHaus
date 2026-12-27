@@ -1207,8 +1207,8 @@
       "lineweight": 0.18,
       "linetype": "CONTINUOUS",
       "closed": true,
-      "uid": "51B78YHGNF-BF-062",
-      "tag": "EX-HOUSE-BF-63"
+      "uid": "51B78YHGNF-BF-063",
+      "tag": "EX-HOUSE-BF-64"
     },
     {
       "space": "model",
@@ -1235,8 +1235,8 @@
       "lineweight": 0.18,
       "linetype": "CONTINUOUS",
       "closed": true,
-      "uid": "51B78YHGNF-BF-062",
-      "tag": "EX-HOUSE-BF-63"
+      "uid": "51B78YHGNF-BF-063",
+      "tag": "EX-HOUSE-BF-64"
     },
     {
       "space": "model",
@@ -1263,8 +1263,8 @@
       "lineweight": 0.18,
       "linetype": "CONTINUOUS",
       "closed": true,
-      "uid": "51B78YHGNF-BF-065",
-      "tag": "EX-HOUSE-BF-66"
+      "uid": "51B78YHGNF-BF-067",
+      "tag": "EX-HOUSE-BF-68"
     },
     {
       "space": "model",
@@ -1291,8 +1291,8 @@
       "lineweight": 0.18,
       "linetype": "CONTINUOUS",
       "closed": true,
-      "uid": "51B78YHGNF-BF-065",
-      "tag": "EX-HOUSE-BF-66"
+      "uid": "51B78YHGNF-BF-067",
+      "tag": "EX-HOUSE-BF-68"
     },
     {
       "space": "model",
@@ -1313,62 +1313,6 @@
         [
           48.00000000000001,
           -37.0
-        ]
-      ],
-      "layer": "S-FNDN",
-      "lineweight": 0.18,
-      "linetype": "CONTINUOUS",
-      "closed": true,
-      "uid": "51B78YHGNF-BF-068",
-      "tag": "EX-HOUSE-BF-69"
-    },
-    {
-      "space": "model",
-      "node": "polyline",
-      "points": [
-        [
-          187.0,
-          -38.0
-        ],
-        [
-          187.50000000000003,
-          -38.0
-        ],
-        [
-          187.50000000000003,
-          -37.0
-        ],
-        [
-          187.0,
-          -37.0
-        ]
-      ],
-      "layer": "S-FNDN",
-      "lineweight": 0.18,
-      "linetype": "CONTINUOUS",
-      "closed": true,
-      "uid": "51B78YHGNF-BF-068",
-      "tag": "EX-HOUSE-BF-69"
-    },
-    {
-      "space": "model",
-      "node": "polyline",
-      "points": [
-        [
-          48.00000000000001,
-          -37.0
-        ],
-        [
-          55.89311023622048,
-          -37.0
-        ],
-        [
-          55.89311023622048,
-          -36.0
-        ],
-        [
-          48.00000000000001,
-          -36.0
         ]
       ],
       "layer": "S-FNDN",
@@ -1384,6 +1328,62 @@
       "points": [
         [
           187.0,
+          -38.0
+        ],
+        [
+          187.50000000000003,
+          -38.0
+        ],
+        [
+          187.50000000000003,
+          -37.0
+        ],
+        [
+          187.0,
+          -37.0
+        ]
+      ],
+      "layer": "S-FNDN",
+      "lineweight": 0.18,
+      "linetype": "CONTINUOUS",
+      "closed": true,
+      "uid": "51B78YHGNF-BF-071",
+      "tag": "EX-HOUSE-BF-72"
+    },
+    {
+      "space": "model",
+      "node": "polyline",
+      "points": [
+        [
+          48.00000000000001,
+          -37.0
+        ],
+        [
+          55.89311023622048,
+          -37.0
+        ],
+        [
+          55.89311023622048,
+          -36.0
+        ],
+        [
+          48.00000000000001,
+          -36.0
+        ]
+      ],
+      "layer": "S-FNDN",
+      "lineweight": 0.18,
+      "linetype": "CONTINUOUS",
+      "closed": true,
+      "uid": "51B78YHGNF-BF-074",
+      "tag": "EX-HOUSE-BF-75"
+    },
+    {
+      "space": "model",
+      "node": "polyline",
+      "points": [
+        [
+          187.0,
           -37.0
         ],
         [
@@ -1403,8 +1403,8 @@
       "lineweight": 0.18,
       "linetype": "CONTINUOUS",
       "closed": true,
-      "uid": "51B78YHGNF-BF-072",
-      "tag": "EX-HOUSE-BF-73"
+      "uid": "51B78YHGNF-BF-076",
+      "tag": "EX-HOUSE-BF-77"
     },
     {
       "space": "model",

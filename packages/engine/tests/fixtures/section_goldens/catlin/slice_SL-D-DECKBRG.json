@@ -1486,7 +1486,7 @@
       "linetype": "CONTINUOUS",
       "closed": true,
       "uid": "CMW103AAAA",
-      "tag": "strapping-outer-girt-000"
+      "tag": "strapping-outer-girt-000-s1"
     },
     {
       "space": "model",
@@ -1542,7 +1542,7 @@
       "linetype": "CONTINUOUS",
       "closed": true,
       "uid": "CMW103AAAA",
-      "tag": "strapping-outer-girt-001"
+      "tag": "strapping-outer-girt-001-s1"
     },
     {
       "space": "model",

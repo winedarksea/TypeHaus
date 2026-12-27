@@ -1487,8 +1487,8 @@
       "lineweight": 0.18,
       "linetype": "CONTINUOUS",
       "closed": true,
-      "uid": "51B78YHGNF-BF-062",
-      "tag": "EX-HOUSE-BF-63"
+      "uid": "51B78YHGNF-BF-063",
+      "tag": "EX-HOUSE-BF-64"
     },
     {
       "space": "model",
@@ -1515,8 +1515,8 @@
       "lineweight": 0.18,
       "linetype": "CONTINUOUS",
       "closed": true,
-      "uid": "51B78YHGNF-BF-065",
-      "tag": "EX-HOUSE-BF-66"
+      "uid": "51B78YHGNF-BF-067",
+      "tag": "EX-HOUSE-BF-68"
     },
     {
       "space": "model",
@@ -1543,8 +1543,8 @@
       "lineweight": 0.18,
       "linetype": "CONTINUOUS",
       "closed": true,
-      "uid": "51B78YHGNF-BF-068",
-      "tag": "EX-HOUSE-BF-69"
+      "uid": "51B78YHGNF-BF-071",
+      "tag": "EX-HOUSE-BF-72"
     },
     {
       "space": "model",
@@ -1571,8 +1571,8 @@
       "lineweight": 0.18,
       "linetype": "CONTINUOUS",
       "closed": true,
-      "uid": "51B78YHGNF-BF-072",
-      "tag": "EX-HOUSE-BF-73"
+      "uid": "51B78YHGNF-BF-076",
+      "tag": "EX-HOUSE-BF-77"
     },
     {
       "space": "model",
@@ -1900,7 +1900,7 @@
       "linetype": "CONTINUOUS",
       "closed": true,
       "uid": "CMW103AAAA",
-      "tag": "strapping-outer-girt-000"
+      "tag": "strapping-outer-girt-000-s1"
     },
     {
       "space": "model",
@@ -1956,7 +1956,7 @@
       "linetype": "CONTINUOUS",
       "closed": true,
       "uid": "CMW103AAAA",
-      "tag": "strapping-outer-girt-001"
+      "tag": "strapping-outer-girt-001-s1"
     },
     {
       "space": "model",

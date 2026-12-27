@@ -309,118 +309,6 @@
       "node": "polyline",
       "points": [
         [
-          107.28248031496064,
-          -124.4375
-        ],
-        [
-          109.5,
-          -124.4375
-        ],
-        [
-          109.5,
-          -120.4375
-        ],
-        [
-          107.28248031496064,
-          -120.4375
-        ]
-      ],
-      "layer": "S-FNDN",
-      "lineweight": 0.18,
-      "linetype": "CONTINUOUS",
-      "closed": true,
-      "uid": "CFB021AAAA-DT-00",
-      "tag": "FB-B-STR3-DT-1"
-    },
-    {
-      "space": "model",
-      "node": "hatch",
-      "boundary": [
-        [
-          107.28248031496064,
-          -124.4375
-        ],
-        [
-          109.5,
-          -124.4375
-        ],
-        [
-          109.5,
-          -120.4375
-        ],
-        [
-          107.28248031496064,
-          -120.4375
-        ]
-      ],
-      "pattern": "concrete",
-      "scale": 1.0,
-      "angle": 0.0,
-      "layer": "A-WALL-PATT",
-      "uid": null,
-      "material": "concrete"
-    },
-    {
-      "space": "model",
-      "node": "polyline",
-      "points": [
-        [
-          130.5,
-          -124.4375
-        ],
-        [
-          133.09251968503938,
-          -124.4375
-        ],
-        [
-          133.09251968503938,
-          -120.4375
-        ],
-        [
-          130.5,
-          -120.4375
-        ]
-      ],
-      "layer": "S-FNDN",
-      "lineweight": 0.18,
-      "linetype": "CONTINUOUS",
-      "closed": true,
-      "uid": "CFB021AAAA-DT-02",
-      "tag": "FB-B-STR3-DT-3"
-    },
-    {
-      "space": "model",
-      "node": "hatch",
-      "boundary": [
-        [
-          130.5,
-          -124.4375
-        ],
-        [
-          133.09251968503938,
-          -124.4375
-        ],
-        [
-          133.09251968503938,
-          -120.4375
-        ],
-        [
-          130.5,
-          -120.4375
-        ]
-      ],
-      "pattern": "concrete",
-      "scale": 1.0,
-      "angle": 0.0,
-      "layer": "A-WALL-PATT",
-      "uid": null,
-      "material": "concrete"
-    },
-    {
-      "space": "model",
-      "node": "polyline",
-      "points": [
-        [
           123.25,
           -20.47089082553166
         ],
@@ -1015,7 +903,7 @@
         0.5,
         7.444444444444445
       ],
-      "content": "DETAIL 4/A-574",
+      "content": "DETAIL 5/A-574",
       "height": 3.0,
       "height_pt": 7.0,
       "rotation": 0.0,

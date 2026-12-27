@@ -513,91 +513,6 @@
       "lineweight": 0.18,
       "linetype": "CONTINUOUS",
       "closed": true,
-      "uid": "1VKK29HBME-BF-061",
-      "tag": "EX-HOUSE-BF-62"
-    },
-    {
-      "space": "model",
-      "node": "hatch",
-      "boundary": [
-        [
-          56.00000000000001,
-          -33.06003937007874
-        ],
-        [
-          65.84251968503938,
-          -33.06003937007874
-        ],
-        [
-          65.84251968503938,
-          -32.06251968503937
-        ],
-        [
-          56.00000000000001,
-          -32.06251968503937
-        ]
-      ],
-      "pattern": "gravel",
-      "scale": 1.0,
-      "angle": 0.0,
-      "layer": "A-WALL-PATT",
-      "uid": null,
-      "material": "capillary-break-stone",
-      "fill": "#8f8d88"
-    },
-    {
-      "space": "model",
-      "node": "polyline",
-      "points": [
-        [
-          38.15748031496064,
-          -33.06003937007874
-        ],
-        [
-          48.00000000000001,
-          -33.06003937007874
-        ],
-        [
-          48.00000000000001,
-          -32.06251968503937
-        ],
-        [
-          38.15748031496064,
-          -32.06251968503937
-        ]
-      ],
-      "layer": "S-FNDN",
-      "lineweight": 0.18,
-      "linetype": "CONTINUOUS",
-      "closed": true,
-      "uid": "1VKK29HBME-BF-062",
-      "tag": "EX-HOUSE-BF-63"
-    },
-    {
-      "space": "model",
-      "node": "polyline",
-      "points": [
-        [
-          56.00000000000001,
-          -32.06251968503937
-        ],
-        [
-          65.84251968503938,
-          -32.06251968503937
-        ],
-        [
-          65.84251968503938,
-          -31.0
-        ],
-        [
-          56.00000000000001,
-          -31.0
-        ]
-      ],
-      "layer": "S-FNDN",
-      "lineweight": 0.18,
-      "linetype": "CONTINUOUS",
-      "closed": true,
       "uid": "1VKK29HBME-BF-063",
       "tag": "EX-HOUSE-BF-64"
     },
@@ -607,6 +522,91 @@
       "boundary": [
         [
           56.00000000000001,
+          -33.06003937007874
+        ],
+        [
+          65.84251968503938,
+          -33.06003937007874
+        ],
+        [
+          65.84251968503938,
+          -32.06251968503937
+        ],
+        [
+          56.00000000000001,
+          -32.06251968503937
+        ]
+      ],
+      "pattern": "gravel",
+      "scale": 1.0,
+      "angle": 0.0,
+      "layer": "A-WALL-PATT",
+      "uid": null,
+      "material": "capillary-break-stone",
+      "fill": "#8f8d88"
+    },
+    {
+      "space": "model",
+      "node": "polyline",
+      "points": [
+        [
+          38.15748031496064,
+          -33.06003937007874
+        ],
+        [
+          48.00000000000001,
+          -33.06003937007874
+        ],
+        [
+          48.00000000000001,
+          -32.06251968503937
+        ],
+        [
+          38.15748031496064,
+          -32.06251968503937
+        ]
+      ],
+      "layer": "S-FNDN",
+      "lineweight": 0.18,
+      "linetype": "CONTINUOUS",
+      "closed": true,
+      "uid": "1VKK29HBME-BF-064",
+      "tag": "EX-HOUSE-BF-65"
+    },
+    {
+      "space": "model",
+      "node": "polyline",
+      "points": [
+        [
+          56.00000000000001,
+          -32.06251968503937
+        ],
+        [
+          65.84251968503938,
+          -32.06251968503937
+        ],
+        [
+          65.84251968503938,
+          -31.0
+        ],
+        [
+          56.00000000000001,
+          -31.0
+        ]
+      ],
+      "layer": "S-FNDN",
+      "lineweight": 0.18,
+      "linetype": "CONTINUOUS",
+      "closed": true,
+      "uid": "1VKK29HBME-BF-065",
+      "tag": "EX-HOUSE-BF-66"
+    },
+    {
+      "space": "model",
+      "node": "hatch",
+      "boundary": [
+        [
+          56.00000000000001,
           -32.06251968503937
         ],
         [
@@ -655,8 +655,8 @@
       "lineweight": 0.18,
       "linetype": "CONTINUOUS",
       "closed": true,
-      "uid": "1VKK29HBME-BF-066",
-      "tag": "EX-HOUSE-BF-67"
+      "uid": "1VKK29HBME-BF-068",
+      "tag": "EX-HOUSE-BF-69"
     },
     {
       "space": "model",
@@ -712,8 +712,8 @@
       "lineweight": 0.18,
       "linetype": "CONTINUOUS",
       "closed": true,
-      "uid": "1VKK29HBME-BF-069",
-      "tag": "EX-HOUSE-BF-70"
+      "uid": "1VKK29HBME-BF-071",
+      "tag": "EX-HOUSE-BF-72"
     },
     {
       "space": "model",

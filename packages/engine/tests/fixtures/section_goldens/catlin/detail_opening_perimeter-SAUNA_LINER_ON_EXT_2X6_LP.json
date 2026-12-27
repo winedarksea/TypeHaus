@@ -1971,6 +1971,118 @@
     },
     {
       "space": "model",
+      "node": "polyline",
+      "points": [
+        [
+          -4.5,
+          -41.43749999999999
+        ],
+        [
+          -0.0,
+          -41.43749999999999
+        ],
+        [
+          -0.0,
+          -37.93749999999999
+        ],
+        [
+          -4.5,
+          -37.93749999999999
+        ]
+      ],
+      "layer": "S-FRAM",
+      "lineweight": 0.18,
+      "linetype": "CONTINUOUS",
+      "closed": true,
+      "uid": "3BF9ZDQPT1",
+      "tag": "block-2-end-008"
+    },
+    {
+      "space": "model",
+      "node": "hatch",
+      "boundary": [
+        [
+          -4.5,
+          -41.43749999999999
+        ],
+        [
+          -0.0,
+          -41.43749999999999
+        ],
+        [
+          -0.0,
+          -37.93749999999999
+        ],
+        [
+          -4.5,
+          -37.93749999999999
+        ]
+      ],
+      "pattern": "lumber",
+      "scale": 1.0,
+      "angle": 0.0,
+      "layer": "A-WALL-PATT",
+      "uid": null,
+      "material": "kdat"
+    },
+    {
+      "space": "model",
+      "node": "polyline",
+      "points": [
+        [
+          -4.5,
+          -68.93749999999999
+        ],
+        [
+          -0.0,
+          -68.93749999999999
+        ],
+        [
+          -0.0,
+          -65.43749999999999
+        ],
+        [
+          -4.5,
+          -65.43749999999999
+        ]
+      ],
+      "layer": "S-FRAM",
+      "lineweight": 0.18,
+      "linetype": "CONTINUOUS",
+      "closed": true,
+      "uid": "3BF9ZDQPT1",
+      "tag": "block-2-end-009"
+    },
+    {
+      "space": "model",
+      "node": "hatch",
+      "boundary": [
+        [
+          -4.5,
+          -68.93749999999999
+        ],
+        [
+          -0.0,
+          -68.93749999999999
+        ],
+        [
+          -0.0,
+          -65.43749999999999
+        ],
+        [
+          -4.5,
+          -65.43749999999999
+        ]
+      ],
+      "pattern": "lumber",
+      "scale": 1.0,
+      "angle": 0.0,
+      "layer": "A-WALL-PATT",
+      "uid": null,
+      "material": "kdat"
+    },
+    {
+      "space": "model",
       "node": "leader",
       "anchor": {
         "kind": "point",
@@ -3055,7 +3167,7 @@
         0.5,
         7.444444444444445
       ],
-      "content": "DETAIL 3/A-574",
+      "content": "DETAIL 4/A-574",
       "height": 3.0,
       "height_pt": 7.0,
       "rotation": 0.0,

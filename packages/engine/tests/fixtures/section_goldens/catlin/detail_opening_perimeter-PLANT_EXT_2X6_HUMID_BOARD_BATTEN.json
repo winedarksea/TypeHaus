@@ -2349,6 +2349,118 @@
       "node": "polyline",
       "points": [
         [
+          -4.5,
+          200.0
+        ],
+        [
+          -0.0,
+          200.0
+        ],
+        [
+          -0.0,
+          203.5
+        ],
+        [
+          -4.5,
+          203.5
+        ]
+      ],
+      "layer": "S-FRAM",
+      "lineweight": 0.18,
+      "linetype": "CONTINUOUS",
+      "closed": true,
+      "uid": "CSW101AAAA",
+      "tag": "block-2-end-012"
+    },
+    {
+      "space": "model",
+      "node": "hatch",
+      "boundary": [
+        [
+          -4.5,
+          200.0
+        ],
+        [
+          -0.0,
+          200.0
+        ],
+        [
+          -0.0,
+          203.5
+        ],
+        [
+          -4.5,
+          203.5
+        ]
+      ],
+      "pattern": "lumber",
+      "scale": 1.0,
+      "angle": 0.0,
+      "layer": "A-WALL-PATT",
+      "uid": null,
+      "material": "kdat"
+    },
+    {
+      "space": "model",
+      "node": "polyline",
+      "points": [
+        [
+          -4.5,
+          148.5
+        ],
+        [
+          -0.0,
+          148.5
+        ],
+        [
+          -0.0,
+          152.00000000000003
+        ],
+        [
+          -4.5,
+          152.00000000000003
+        ]
+      ],
+      "layer": "S-FRAM",
+      "lineweight": 0.18,
+      "linetype": "CONTINUOUS",
+      "closed": true,
+      "uid": "CSW101AAAA",
+      "tag": "block-2-end-013"
+    },
+    {
+      "space": "model",
+      "node": "hatch",
+      "boundary": [
+        [
+          -4.5,
+          148.5
+        ],
+        [
+          -0.0,
+          148.5
+        ],
+        [
+          -0.0,
+          152.00000000000003
+        ],
+        [
+          -4.5,
+          152.00000000000003
+        ]
+      ],
+      "pattern": "lumber",
+      "scale": 1.0,
+      "angle": 0.0,
+      "layer": "A-WALL-PATT",
+      "uid": null,
+      "material": "kdat"
+    },
+    {
+      "space": "model",
+      "node": "polyline",
+      "points": [
+        [
           0.0,
           199.625
         ],

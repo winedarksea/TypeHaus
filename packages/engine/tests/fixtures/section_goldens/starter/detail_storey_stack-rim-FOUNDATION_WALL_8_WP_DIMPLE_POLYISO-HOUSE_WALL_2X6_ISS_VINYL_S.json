@@ -1045,6 +1045,118 @@
       "node": "polyline",
       "points": [
         [
+          20.342519685039367,
+          -4.426604519266213
+        ],
+        [
+          1.9953014299258351,
+          -4.810367167769002
+        ],
+        [
+          2.004698570074165,
+          -5.259632832230975
+        ],
+        [
+          20.342519685039367,
+          -4.876066740576289
+        ]
+      ],
+      "layer": "S-FNDN",
+      "lineweight": 0.18,
+      "linetype": "CONTINUOUS",
+      "closed": true,
+      "uid": "MYS5VYMA3Z-run",
+      "tag": "PR-B-WH-COND-PUMP-RUN"
+    },
+    {
+      "space": "model",
+      "node": "hatch",
+      "boundary": [
+        [
+          20.342519685039367,
+          -4.426604519266213
+        ],
+        [
+          1.9953014299258351,
+          -4.810367167769002
+        ],
+        [
+          2.004698570074165,
+          -5.259632832230975
+        ],
+        [
+          20.342519685039367,
+          -4.876066740576289
+        ]
+      ],
+      "pattern": "concrete",
+      "scale": 1.0,
+      "angle": 0.0,
+      "layer": "A-WALL-PATT",
+      "uid": null,
+      "material": "concrete"
+    },
+    {
+      "space": "model",
+      "node": "polyline",
+      "points": [
+        [
+          1.775318031496063,
+          -5.034999999999989
+        ],
+        [
+          2.224681968503937,
+          -5.034999999999989
+        ],
+        [
+          2.224681968503937,
+          8.278543307086617
+        ],
+        [
+          1.775318031496063,
+          8.278543307086617
+        ]
+      ],
+      "layer": "S-FNDN",
+      "lineweight": 0.18,
+      "linetype": "CONTINUOUS",
+      "closed": true,
+      "uid": "MYS5VYMA3Z-run",
+      "tag": "PR-B-WH-COND-PUMP-RUN"
+    },
+    {
+      "space": "model",
+      "node": "hatch",
+      "boundary": [
+        [
+          1.775318031496063,
+          -5.034999999999989
+        ],
+        [
+          2.224681968503937,
+          -5.034999999999989
+        ],
+        [
+          2.224681968503937,
+          8.278543307086617
+        ],
+        [
+          1.775318031496063,
+          8.278543307086617
+        ]
+      ],
+      "pattern": "concrete",
+      "scale": 1.0,
+      "angle": 0.0,
+      "layer": "A-WALL-PATT",
+      "uid": null,
+      "material": "concrete"
+    },
+    {
+      "space": "model",
+      "node": "polyline",
+      "points": [
+        [
           10.5,
           -12.375
         ],
@@ -1121,34 +1233,6 @@
       "lineweight": 0.18,
       "linetype": "CONTINUOUS",
       "closed": true,
-      "uid": "1VKK29HBME-BF-056",
-      "tag": "EX-HOUSE-BF-57"
-    },
-    {
-      "space": "model",
-      "node": "polyline",
-      "points": [
-        [
-          -10.195019685039371,
-          -35.0
-        ],
-        [
-          -0.3525196850393701,
-          -35.0
-        ],
-        [
-          -0.3525196850393701,
-          -34.0
-        ],
-        [
-          -10.195019685039371,
-          -34.0
-        ]
-      ],
-      "layer": "S-FNDN",
-      "lineweight": 0.18,
-      "linetype": "CONTINUOUS",
-      "closed": true,
       "uid": "1VKK29HBME-BF-058",
       "tag": "EX-HOUSE-BF-59"
     },
@@ -1158,19 +1242,19 @@
       "points": [
         [
           -10.195019685039371,
-          -34.0
+          -35.0
+        ],
+        [
+          -0.3525196850393701,
+          -35.0
         ],
         [
           -0.3525196850393701,
           -34.0
-        ],
-        [
-          -0.3525196850393701,
-          -33.5
         ],
         [
           -10.195019685039371,
-          -33.5
+          -34.0
         ]
       ],
       "layer": "S-FNDN",
@@ -1186,19 +1270,19 @@
       "points": [
         [
           -10.195019685039371,
-          -33.5
+          -34.0
+        ],
+        [
+          -0.3525196850393701,
+          -34.0
         ],
         [
           -0.3525196850393701,
           -33.5
-        ],
-        [
-          -0.3525196850393701,
-          -32.06251968503937
         ],
         [
           -10.195019685039371,
-          -32.06251968503937
+          -33.5
         ]
       ],
       "layer": "S-FNDN",
@@ -1214,6 +1298,34 @@
       "points": [
         [
           -10.195019685039371,
+          -33.5
+        ],
+        [
+          -0.3525196850393701,
+          -33.5
+        ],
+        [
+          -0.3525196850393701,
+          -32.06251968503937
+        ],
+        [
+          -10.195019685039371,
+          -32.06251968503937
+        ]
+      ],
+      "layer": "S-FNDN",
+      "lineweight": 0.18,
+      "linetype": "CONTINUOUS",
+      "closed": true,
+      "uid": "1VKK29HBME-BF-064",
+      "tag": "EX-HOUSE-BF-65"
+    },
+    {
+      "space": "model",
+      "node": "polyline",
+      "points": [
+        [
+          -10.195019685039371,
           -32.06251968503937
         ],
         [
@@ -1233,8 +1345,8 @@
       "lineweight": 0.18,
       "linetype": "CONTINUOUS",
       "closed": true,
-      "uid": "1VKK29HBME-BF-065",
-      "tag": "EX-HOUSE-BF-66"
+      "uid": "1VKK29HBME-BF-067",
+      "tag": "EX-HOUSE-BF-68"
     },
     {
       "space": "model",
@@ -1255,34 +1367,6 @@
         [
           -10.195019685039371,
           -30.0
-        ]
-      ],
-      "layer": "S-FNDN",
-      "lineweight": 0.18,
-      "linetype": "CONTINUOUS",
-      "closed": true,
-      "uid": "1VKK29HBME-BF-068",
-      "tag": "EX-HOUSE-BF-69"
-    },
-    {
-      "space": "model",
-      "node": "polyline",
-      "points": [
-        [
-          -10.195019685039371,
-          -30.0
-        ],
-        [
-          -0.3525196850393701,
-          -30.0
-        ],
-        [
-          -0.3525196850393701,
-          -29.5
-        ],
-        [
-          -10.195019685039371,
-          -29.5
         ]
       ],
       "layer": "S-FNDN",
@@ -1298,6 +1382,34 @@
       "points": [
         [
           -10.195019685039371,
+          -30.0
+        ],
+        [
+          -0.3525196850393701,
+          -30.0
+        ],
+        [
+          -0.3525196850393701,
+          -29.5
+        ],
+        [
+          -10.195019685039371,
+          -29.5
+        ]
+      ],
+      "layer": "S-FNDN",
+      "lineweight": 0.18,
+      "linetype": "CONTINUOUS",
+      "closed": true,
+      "uid": "1VKK29HBME-BF-072",
+      "tag": "EX-HOUSE-BF-73"
+    },
+    {
+      "space": "model",
+      "node": "polyline",
+      "points": [
+        [
+          -10.195019685039371,
           -29.5
         ],
         [
@@ -1317,8 +1429,8 @@
       "lineweight": 0.18,
       "linetype": "CONTINUOUS",
       "closed": true,
-      "uid": "1VKK29HBME-BF-072",
-      "tag": "EX-HOUSE-BF-73"
+      "uid": "1VKK29HBME-BF-074",
+      "tag": "EX-HOUSE-BF-75"
     },
     {
       "space": "model",
@@ -1345,8 +1457,8 @@
       "lineweight": 0.18,
       "linetype": "CONTINUOUS",
       "closed": true,
-      "uid": "1VKK29HBME-BF-074",
-      "tag": "EX-HOUSE-BF-75"
+      "uid": "1VKK29HBME-BF-076",
+      "tag": "EX-HOUSE-BF-77"
     },
     {
       "space": "model",

@@ -1,5 +1,5 @@
 {
-  "name": "detail-D-wall_roof-INT_2X6_PLUMBING_HALF-ROOF",
+  "name": "detail-D-wall_roof-INT_2X6_PLUMBING_HALF_S-75a484",
   "units": "in",
   "nodes": [
     {
@@ -1655,62 +1655,6 @@
       "node": "polyline",
       "points": [
         [
-          205.25000000000003,
-          321.37500000000006
-        ],
-        [
-          210.75,
-          321.37500000000006
-        ],
-        [
-          210.75,
-          322.87500000000006
-        ],
-        [
-          205.25000000000003,
-          322.87500000000006
-        ]
-      ],
-      "layer": "S-FRAM",
-      "lineweight": 0.18,
-      "linetype": "CONTINUOUS",
-      "closed": true,
-      "uid": "REREWJKFAZ",
-      "tag": "plate-raked-1"
-    },
-    {
-      "space": "model",
-      "node": "hatch",
-      "boundary": [
-        [
-          205.25000000000003,
-          321.37500000000006
-        ],
-        [
-          210.75,
-          321.37500000000006
-        ],
-        [
-          210.75,
-          322.87500000000006
-        ],
-        [
-          205.25000000000003,
-          322.87500000000006
-        ]
-      ],
-      "pattern": "lumber",
-      "scale": 1.0,
-      "angle": 0.0,
-      "layer": "A-WALL-PATT",
-      "uid": null,
-      "material": null
-    },
-    {
-      "space": "model",
-      "node": "polyline",
-      "points": [
-        [
           192.9389763779528,
           338.40165361640504
         ],
@@ -2978,7 +2922,7 @@
     "• Bay: 5\" ccSPF on deck, R-30C batt. Foam = air/vapor barrier; no poly/VB primer.",
     "• Deck: 19/32\" CDX, 40/20, oversailing the rafter ends to the girt face.",
     "• Butyl membrane 240 F, full field + eave strip-in. 24 ga Image II, nail flange.",
-    "• Partition stops 3/4\" under rafters; SDPW19600 screw per crossing."
+    "• Partition stops 3/4\" under rafters; SDPW14500 screw per crossing."
   ],
   "frame": {
     "paper": [

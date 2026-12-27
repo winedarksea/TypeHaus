@@ -1190,19 +1190,23 @@
       "points": [
         [
           -16.217519685039367,
-          -112.93750000000001
+          -111.79393249671918
         ],
         [
           -4.75,
-          -112.93750000000001
+          -111.67447916666669
         ],
         [
           -4.75,
-          -109.4375
+          -110.70225694444446
+        ],
+        [
+          -4.75,
+          -108.17447916666667
         ],
         [
           -16.217519685039367,
-          -109.4375
+          -108.29393249671917
         ]
       ],
       "layer": "A-SLAB",
@@ -1218,19 +1222,23 @@
       "boundary": [
         [
           -16.217519685039367,
-          -112.93750000000001
+          -111.79393249671918
         ],
         [
           -4.75,
-          -112.93750000000001
+          -111.67447916666669
         ],
         [
           -4.75,
-          -109.4375
+          -110.70225694444446
+        ],
+        [
+          -4.75,
+          -108.17447916666667
         ],
         [
           -16.217519685039367,
-          -109.4375
+          -108.29393249671917
         ]
       ],
       "pattern": "concrete",
@@ -1462,19 +1470,19 @@
       "points": [
         [
           -4.75,
-          -109.93750000000001
+          -108.6709
         ],
         [
           -4.0625,
-          -109.93750000000001
+          -108.6709
         ],
         [
           -4.0625,
-          -109.4375
+          -108.1709
         ],
         [
           -4.75,
-          -109.4375
+          -108.1709
         ]
       ],
       "layer": "S-FNDN",
@@ -1490,19 +1498,19 @@
       "boundary": [
         [
           -4.75,
-          -109.93750000000001
+          -108.6709
         ],
         [
           -4.0625,
-          -109.93750000000001
+          -108.6709
         ],
         [
           -4.0625,
-          -109.4375
+          -108.1709
         ],
         [
           -4.75,
-          -109.4375
+          -108.1709
         ]
       ],
       "pattern": "slab-joint-sealant",
@@ -2382,62 +2390,6 @@
       "node": "polyline",
       "points": [
         [
-          -4.5,
-          -21.06249999999999
-        ],
-        [
-          0.0,
-          -21.06249999999999
-        ],
-        [
-          0.0,
-          -17.56249999999999
-        ],
-        [
-          -4.5,
-          -17.56249999999999
-        ]
-      ],
-      "layer": "S-FRAM",
-      "lineweight": 0.18,
-      "linetype": "CONTINUOUS",
-      "closed": true,
-      "uid": "Z4NRTGEDY5",
-      "tag": "block-2-head-000-00"
-    },
-    {
-      "space": "model",
-      "node": "hatch",
-      "boundary": [
-        [
-          -4.5,
-          -21.06249999999999
-        ],
-        [
-          0.0,
-          -21.06249999999999
-        ],
-        [
-          0.0,
-          -17.56249999999999
-        ],
-        [
-          -4.5,
-          -17.56249999999999
-        ]
-      ],
-      "pattern": "lumber",
-      "scale": 1.0,
-      "angle": 0.0,
-      "layer": "A-WALL-PATT",
-      "uid": null,
-      "material": "kdat"
-    },
-    {
-      "space": "model",
-      "node": "polyline",
-      "points": [
-        [
           -6.000000000000001,
           -21.43749999999999
         ],
@@ -2655,6 +2607,62 @@
       "angle": 0.0,
       "layer": "A-WALL-PATT",
       "uid": "CMW102AAAA",
+      "material": "kdat"
+    },
+    {
+      "space": "model",
+      "node": "polyline",
+      "points": [
+        [
+          -4.5,
+          -4.75
+        ],
+        [
+          -0.0,
+          -4.75
+        ],
+        [
+          -0.0,
+          -3.3459645669291227
+        ],
+        [
+          -4.5,
+          -3.3459645669291227
+        ]
+      ],
+      "layer": "S-FRAM",
+      "lineweight": 0.18,
+      "linetype": "CONTINUOUS",
+      "closed": true,
+      "uid": "CMW102AAAA",
+      "tag": "block-2-end-006"
+    },
+    {
+      "space": "model",
+      "node": "hatch",
+      "boundary": [
+        [
+          -4.5,
+          -4.75
+        ],
+        [
+          -0.0,
+          -4.75
+        ],
+        [
+          -0.0,
+          -3.3459645669291227
+        ],
+        [
+          -4.5,
+          -3.3459645669291227
+        ]
+      ],
+      "pattern": "lumber",
+      "scale": 1.0,
+      "angle": 0.0,
+      "layer": "A-WALL-PATT",
+      "uid": null,
       "material": "kdat"
     },
     {
@@ -6547,16 +6555,16 @@
   "notes": [
     "NOTES:",
     "• Wall: 2x6 studs, 1/2\" plywood, 4\" of 2 lb closed-cell foam in one pass.",
-    "• Girts: KDAT 2x4 laid flat, horizontal, 24\" o.c., on three-ply 4-1/2\" KDAT blocks.",
-    "• Blocks land on every other stud, 32\" o.c. from the layout line.",
-    "• One 8\" TimberLOK TLOK08 per crossing, 1-1/2\" into the stud. Count: S-602.",
+    "• Girts: KDAT 2x4 flat, 24\" o.c., on 4-1/2\" KDAT blocks; run past wall joints.",
+    "• Blocks on every other stud, 32\" o.c. from the layout line; screw 1-1/2\" in.",
+    "• One 8\" TimberLOK TLOK08 per crossing, on the stud's centerline, not the block's.",
     "• Cladding faces off sheathing: E/W PBR 7-1/4\"; N/S BBD75 6-3/4\".",
     "• Block stands 1/2\" proud of the foam. That gap is the drainage plane.",
     "• Window mount plane is the girt face, 6\" outboard of the sheathing.",
     "• Everything outboard of the sheathing is KDAT. No WRB; the foam is the water plane.",
     "• Head and sill courses: KDAT 2x4 flat, post inner face to post inner face.",
     "• Block each course the post crosses, at 24\" max, and across the RO.",
-    "• Field courses stop 3-1/2\" clear of each RO.",
+    "• Field courses stop 3-1/2\" clear of each RO; splice midway between blocks.",
     "• Fluid-applied pan on the buck: dam on a strip, 1/4\"/ft, over the sill course.",
     "",
     "KEYED NOTES:",

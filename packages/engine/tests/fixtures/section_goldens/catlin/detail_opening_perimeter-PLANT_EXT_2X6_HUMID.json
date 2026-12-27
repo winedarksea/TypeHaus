@@ -2237,6 +2237,62 @@
       "node": "polyline",
       "points": [
         [
+          -4.5,
+          201.5
+        ],
+        [
+          -0.0,
+          201.5
+        ],
+        [
+          -0.0,
+          205.0
+        ],
+        [
+          -4.5,
+          205.0
+        ]
+      ],
+      "layer": "S-FRAM",
+      "lineweight": 0.18,
+      "linetype": "CONTINUOUS",
+      "closed": true,
+      "uid": "CSW113AAAA",
+      "tag": "block-2-end-006"
+    },
+    {
+      "space": "model",
+      "node": "hatch",
+      "boundary": [
+        [
+          -4.5,
+          201.5
+        ],
+        [
+          -0.0,
+          201.5
+        ],
+        [
+          -0.0,
+          205.0
+        ],
+        [
+          -4.5,
+          205.0
+        ]
+      ],
+      "pattern": "lumber",
+      "scale": 1.0,
+      "angle": 0.0,
+      "layer": "A-WALL-PATT",
+      "uid": null,
+      "material": "kdat"
+    },
+    {
+      "space": "model",
+      "node": "polyline",
+      "points": [
+        [
           0.0,
           201.125
         ],

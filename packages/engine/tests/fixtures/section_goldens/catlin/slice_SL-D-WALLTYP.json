@@ -4069,19 +4069,19 @@
       "points": [
         [
           -4.75,
-          -109.93750000000001
+          -108.6709
         ],
         [
           -4.0625,
-          -109.93750000000001
+          -108.6709
         ],
         [
           -4.0625,
-          -109.4375
+          -108.1709
         ],
         [
           -4.75,
-          -109.4375
+          -108.1709
         ]
       ],
       "layer": "S-FNDN",
@@ -4097,19 +4097,19 @@
       "boundary": [
         [
           -4.75,
-          -109.93750000000001
+          -108.6709
         ],
         [
           -4.0625,
-          -109.93750000000001
+          -108.6709
         ],
         [
           -4.0625,
-          -109.4375
+          -108.1709
         ],
         [
           -4.75,
-          -109.4375
+          -108.1709
         ]
       ],
       "pattern": "slab-joint-sealant",
@@ -4126,19 +4126,19 @@
       "points": [
         [
           -8.3125,
-          -109.43749999999999
+          -108.1908
         ],
         [
           -4.3125,
-          -109.43749999999999
+          -108.1908
         ],
         [
           -4.3125,
-          -109.1875
+          -107.94080000000001
         ],
         [
           -8.3125,
-          -109.1875
+          -107.94080000000001
         ]
       ],
       "layer": "S-FNDN",
@@ -4154,19 +4154,19 @@
       "boundary": [
         [
           -8.3125,
-          -109.43749999999999
+          -108.1908
         ],
         [
           -4.3125,
-          -109.43749999999999
+          -108.1908
         ],
         [
           -4.3125,
-          -109.1875
+          -107.94080000000001
         ],
         [
           -8.3125,
-          -109.1875
+          -107.94080000000001
         ]
       ],
       "pattern": "rigid",
@@ -12059,7 +12059,7 @@
       "linetype": "CONTINUOUS",
       "closed": true,
       "uid": "CMW101AAAA",
-      "tag": "strapping-outer-girt-000"
+      "tag": "strapping-outer-girt-000-s1"
     },
     {
       "space": "model",
@@ -12339,7 +12339,7 @@
       "linetype": "CONTINUOUS",
       "closed": true,
       "uid": "CMW101AAAA",
-      "tag": "strapping-outer-girt-009"
+      "tag": "strapping-outer-girt-009-s1"
     },
     {
       "space": "model",
@@ -12395,7 +12395,7 @@
       "linetype": "CONTINUOUS",
       "closed": true,
       "uid": "CMW101AAAA",
-      "tag": "strapping-outer-girt-010"
+      "tag": "strapping-outer-girt-010-s1"
     },
     {
       "space": "model",
@@ -13179,7 +13179,7 @@
       "linetype": "CONTINUOUS",
       "closed": true,
       "uid": "CSW101AAAA",
-      "tag": "strapping-outer-girt-011"
+      "tag": "strapping-outer-girt-011-s1"
     },
     {
       "space": "model",
@@ -13235,7 +13235,7 @@
       "linetype": "CONTINUOUS",
       "closed": true,
       "uid": "CSW101AAAA",
-      "tag": "strapping-outer-girt-012"
+      "tag": "strapping-outer-girt-012-s1"
     },
     {
       "space": "model",
