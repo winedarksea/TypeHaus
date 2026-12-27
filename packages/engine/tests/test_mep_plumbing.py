@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import copy
 import dataclasses
+import math
 
 import pytest
 from _helpers import CATLIN
@@ -529,7 +530,10 @@ def test_washer_has_its_own_vented_standpipe_and_branch(catlin_model):
         ex, ey = run.path[-1]
         assert "FX-M-LAUNDRY" in run.serves
         # Reached without moving the tower (2026-12-26), on its 5' hoses.
-        assert ex < tower_west and ey < min(y for _, y in tower.footprint), tag
+        tower_back = min(y for _, y in tower.footprint)
+        assert ex < tower_west and ey < tower_back, tag
+        # Plan reach to the middle of the machine's back; the rest of the 5' is for the drop.
+        assert math.hypot(ex - washer.position.xy_m[0], ey - tower_back) <= 24 * 0.0254, tag
         # Keep the supply branches east of the tub's terminals in W-M-CLN.
         assert min(x for x, _ in run.path) >= 109 * 0.0254, tag
 

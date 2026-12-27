@@ -17,9 +17,10 @@ from typehaus.resolve.model import FramedMember
 R = 0.4375
 
 
-def _stud(profile="2x4", centre=(0.0, 0.0), orient=(1.0, 0.0)) -> FramedMember:
+def _stud(profile="2x4", centre=(0.0, 0.0), orient=(1.0, 0.0),
+          category="stud") -> FramedMember:
     at = (centre[0] * IN, centre[1] * IN)
-    return FramedMember("w", "stud-000", "stud", profile, at, at, 0.0, 90 * IN, 90 * IN,
+    return FramedMember("w", "stud-000", category, profile, at, at, 0.0, 90 * IN, 90 * IN,
                         orient=orient)
 
 
@@ -81,6 +82,14 @@ def test_a_cut_from_a_staggered_studs_inner_edge_is_a_notch(radius, off, ok, dee
     assert stud_cut(cut, bearing=True).ok is (deep <= 0.875)
     alone = _cut((-8, 0), (8, 0), stud=row, radius=radius)
     assert stud_cut(alone, bearing=False).ok is False
+
+
+def test_a_deeper_jack_elsewhere_does_not_thicken_a_single_row_wall() -> None:
+    """A pipe on the 2x4s' face stands half out of the wall, whatever a door's jacks are."""
+    jack = _stud("2x6", centre=(48, 0), category="jack")
+    for off in (1.75, -1.75):
+        verdict = stud_cut(_cut((-8, off), (8, off), others=[jack]), bearing=True)
+        assert verdict.ok is False and "standing out of the framing" in verdict.basis
 
 
 def test_an_offset_nobody_can_measure_is_unknown_never_a_pass() -> None:

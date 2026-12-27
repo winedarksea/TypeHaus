@@ -184,11 +184,12 @@ def _crossing(wall: ResolvedWall, member: FramedMember, section: Any, a: tuple[f
     if found is None or found.manner != "bore" or member.orient is None:
         return found
     ux, uy = member.orient
+    # The wall's own studs only: a deeper jack at one opening does not thicken the wall.
     alike = [(m.p0, sized.depth_m / 2) for m in wall.members
-             if m.p0 == m.p1 and m.orient is not None
+             if m.category == "stud" and m.p0 == m.p1 and m.orient is not None
              and abs(m.orient[0] * uy - m.orient[1] * ux) < 1e-3
              and (sized := cross_section(m.profile)) is not None]
-    return within_framing(found, member.p0, member.orient, alike)
+    return within_framing(found, member.p0, member.orient, alike) if alike else found
 
 
 def _riser_rect(wall: ResolvedWall, at: tuple[float, float], along: float,

@@ -921,6 +921,8 @@ stud's centre across `d`. Pipe 0.875" OD (3/4" PEX) unless stated, r = 0.4375".
 **The other row of a staggered wall.** There the same cut stays inside the 5 1/2" cavity, so it is a
 notch, and R602.6 gives a notch its own depth: 40% of a nonbearing stud (0.40 x 3.5 = 1.40"), 25% of a
 bearing one (0.875"). Depth = 1.75 - (v - r).
+The cavity's faces are those of the wall's own studs. A 2x6 jack at one door of a 2x4 wall does not count:
+a 0.875" pipe at v = 1.75" there still reaches 1.75 + 0.4375 = 2.1875", past the 1.75" face. FAIL.
 
 | run, v from the other row's centre | depth | nonbearing |
 |---|---|---|

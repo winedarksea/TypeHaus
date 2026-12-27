@@ -27,7 +27,7 @@ class StudCrossing:
     ``offset_in`` is the hole's effective offset from the stud's centre across its depth, so
     ``depth / 2 - offset - radius`` is the wood left at the nearer edge, at an angle too.
     ``reach_m`` is the run's extent across the stud's depth, from its centre; ``in_band`` says
-    it stays between the wall's own framing faces, where a cut out of a staggered stud's inner
+    it stays between the faces of the wall's own studs, where a cut out of a staggered stud's inner
     edge is a notch with the pipe still inside the cavity.
     """
 

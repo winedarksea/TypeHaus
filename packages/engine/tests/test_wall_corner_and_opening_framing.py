@@ -842,3 +842,18 @@ def test_a_free_end_inside_a_wall_running_square_past_it_butts_that_wall(node, h
     assert through_wall_at(model, junction, {"own": band, "through": band}) == host
     junction.incidents[0].direction = (1.0, 0.0)
     assert through_wall_at(model, junction, {"own": band, "through": band}) is None
+
+
+@pytest.mark.parametrize(("node", "host"), [((2.5, 2.5), "through"), ((4.0, 1.0), None)])
+def test_an_angled_through_wall_is_read_by_its_band_not_its_bounding_box(node, host):
+    from typehaus.resolve.framing.corners import through_wall_at
+
+    r = math.sqrt(0.5)
+    away = (node[0] + r, node[1] - r)
+    walls = [SimpleNamespace(tag="own", storey="main", axis=(away, node)),
+             SimpleNamespace(tag="through", storey="main", axis=((0.0, 0.0), (5.0, 5.0)))]
+    band = ((0.05, -0.05), (5.05, 4.95), (4.95, 5.05), (-0.05, 0.05))
+    junction = SimpleNamespace(storey="main", point=node, incidents=(
+        SimpleNamespace(wall_tag="own", direction=(r, -r)),))
+    model = SimpleNamespace(walls=walls)
+    assert through_wall_at(model, junction, {"own": band, "through": band}) == host
