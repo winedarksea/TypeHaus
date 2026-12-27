@@ -21,6 +21,7 @@ from typehaus.resolve.framing.profiles import cross_section
 from typehaus.resolve.model import FramedMember, ResolvedStair
 from typehaus.resolve.stairs.straight_ends import FLIGHT, head_seats
 from typehaus.resolve.stairs.stringer_ends import FOOT, HEAD, LEDGER_NAILS, is_free
+from typehaus.resolve.stairs.stringer_loads import stringer_tributaries
 
 # C-C-2026 p. 321, LSC figures: carrier bottom to the top of the connector, and how far the
 # connector may hang below the carrier.
@@ -44,8 +45,6 @@ class End:
 
 def stringer_reactions_lb(stair: ResolvedStair, psf: float) -> dict[str, float]:
     """(D + L) at each end of every stringer, by child key: half its tributary strip."""
-    from typehaus.checks.structural.landing_rim_support import stringer_tributaries
-
     return {m.child_key: psf * (width / 0.3048) * (math.dist(m.p0, m.p1) / 0.3048) / 2.0
             for rows in stringer_tributaries(stair).values() for m, width in rows}
 

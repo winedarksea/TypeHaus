@@ -1,8 +1,8 @@
 """``structural.floor_beam_span`` - a beam a floor, a post or a spiral bears on, against its row.
 
 The demand is ``resolve/beam_takedown``'s: the floor's own tributary, the walls standing on the
-beam with everything they carry, stair ledgers, posts and a spiral's column on it, and beams
-landing on it. A maker's row is a
+beam with everything they carry, stair ledgers and stairs hung on its face, posts and a spiral's
+column on it, and beams landing on it. A maker's row is a
 UNIFORM load at a span, so the demand is read as the uniform load giving the same moment or
 deflection, total and live, and the end shear is read separately against the maker's shear
 (``PublishedSpan.shear_lb``), which a point near a support governs. The span is centre to
@@ -47,6 +47,7 @@ from typehaus.resolve.beam_points import (
     posts_on,
     spirals_on,
 )
+from typehaus.resolve.beam_stairs import flights_on
 from typehaus.resolve.beam_takedown import TOTAL_COMBOS, BeamTakedown
 from typehaus.resolve.framing.load_studs import studs_under
 from typehaus.resolve.framing.profiles import cross_section
@@ -64,8 +65,8 @@ _TAIL_M = 6.0 * _IN  # past its last support by more is a cantilever, not "throu
 
 def floor_beams(plan, model) -> list[Beam]:
     """Beams an interior floor's joists bear on (a bearing line, or an opening's edge), and flush
-    beams in one that run with its joists where they carry a post, a spiral's column or an
-    authored row."""
+    beams in one that run with its joists where they carry a post, a spiral's column, a stair's
+    heads or an authored row."""
     floors = [e for e in plan.all_elements()
               if isinstance(e, FloorSystem) and e.joists is not None and e.service != "deck"]
     refs = {ref for e in floors for ref in e.joists.bearing_refs}
@@ -74,7 +75,7 @@ def floor_beams(plan, model) -> list[Beam]:
     interior = {e.tag for e in floors}
     refs.update(line.beam.tag for line in beam_lines(plan, model)
                 if (line.beam.published_span is not None or posts_on(plan, line.beam.tag)
-                    or spirals_on(plan, model, line))
+                    or spirals_on(plan, model, line) or flights_on(model, line))
                 and any(floor.tag in interior for floor, _ in flush_floors(model, line)))
     return [e for e in plan.all_elements()
             if isinstance(e, Beam) and e.tag in refs and e.ledger_on is None
@@ -88,8 +89,7 @@ def floor_beam_span(ctx: CheckContext) -> list[Finding]:
         return []
     beams = floor_beams(ctx.plan, ctx.model)
     if not beams:
-        return [not_applicable(
-            CID, "no interior floor, post or spiral stair bears on a floor beam")]
+        return [not_applicable(CID, "no interior floor, post or stair bears on a floor beam")]
     lines = {line.beam.tag: line for line in beam_lines(ctx.plan, ctx.model)}
     takedown = BeamTakedown(ctx, lines)
     out: list[Finding] = []

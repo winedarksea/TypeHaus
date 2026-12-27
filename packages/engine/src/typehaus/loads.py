@@ -43,3 +43,5 @@ FLOOR_TOTAL_LOAD_PSF = FLOOR_LIVE_LOAD_PSF + FLOOR_DEAD_LOAD_PSF
 #: IRC Table R301.5 stairs; dead = 1 1/2" oak treads, the carriage and a gypsum soffit.
 STAIR_LIVE_LOAD_PSF = 40.0
 STAIR_DEAD_LOAD_PSF = 12.0
+#: The same table's 300 lb concentrated load on one tread.
+STAIR_FOOT_LB = 300.0

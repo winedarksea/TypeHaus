@@ -14,18 +14,23 @@ import pytest
 from typehaus.checks.structural import floor_beam_span
 from typehaus.checks.structural.floor_beam_span import _grade, _post_seats
 from typehaus.findings import Result
+from typehaus.hardware.config import DEFAULT_HARDWARE_TAKEOFF_CONFIG
+from typehaus.joints.hung import hung_connections
 from typehaus.model.refs import PublishedSpan
 from typehaus.quantities import ft
 from typehaus.resolve import beam_points, beam_stack, header_points
 from typehaus.resolve.beam_bearings import BeamBearing, BeamLine, BeamSpan, beam_lines
 from typehaus.resolve.beam_stack import lies_on_walls
+from typehaus.resolve.beam_stairs import flights_on
 from typehaus.resolve.beam_takedown import (
     BeamTakedown,
     Load,
     _end_shears,
     _equivalent_plf,
+    _moments,
     _Underivable,
 )
+from typehaus.resolve.header_loads import _Load
 
 _FT = 0.3048
 
@@ -61,7 +66,7 @@ def test_catlin_beams_match_the_hand_takedown(catlin_ctx):
     lines = {line.beam.tag: line for line in beam_lines(catlin_ctx.plan, catlin_ctx.model)}
     takedown = BeamTakedown(catlin_ctx, lines)
     hand = {"BM-M-HALL": (3.55, 900, 720, 1598), "BM-S-HALL": (8.27, 1168, 742, 4829),
-            "BM-S-BATH-E": (4.06, 282, 200, 572), "BM-S-GALLERY": (8.375, 110, 87.9, 469),
+            "BM-S-BATH-E": (4.06, 282, 200, 572), "BM-S-GALLERY": (8.375, 151, 126, 741),
             "BM-S-NOOK-E": (5.17, 52.9, 42.3, 112), "BM-S-NOOK-N": (1.94, 23.6, 18.9, 22.9),
             "BM-M-SPIRAL": (17.53, 227, 154, 1385)}
     for tag, (feet, total, live, shear) in hand.items():
@@ -114,6 +119,35 @@ def test_a_post_is_read_on_the_beam_under_it(catlin_ctx, monkeypatch):
     assert seats("why") == []
     monkeypatch.setattr(line, "spans", lambda: [])
     assert seats("why") == [Result.UNKNOWN] * 2
+
+
+def test_a_stair_hung_on_a_beams_face_loads_it(catlin_ctx):
+    """ST-A-STEPS on BM-S-GALLERY, center_beams.md §1: 433 lb at 6.84', and every stringer the
+    hangers find on a beam is in that beam's load."""
+    lines = {line.beam.tag: line for line in beam_lines(catlin_ctx.plan, catlin_ctx.model)}
+    line, takedown = lines["BM-S-GALLERY"], BeamTakedown(catlin_ctx, lines)
+    steps = [x for x in takedown.loads(line) if x.what == "ST-A-STEPS"]
+    pounds = [(x.dead + x.live) * (1 if x.point else (x.hi - x.lo) / _FT) for x in steps]
+    assert sum(pounds) == pytest.approx(433, abs=1)
+    middle = sum(p * (x.lo + x.hi) / 2 for p, x in zip(pounds, steps, strict=True)) / sum(pounds)
+    assert middle / _FT == pytest.approx(6.84, abs=0.01)
+    # Bending alone: study_void.md §2 adds the loads' own peaks and finds 0.08.
+    (span,) = line.spans()
+    moment = max(_moments(takedown.loads(line), (1.0, 1.0, 0.0), span))
+    assert moment == pytest.approx(1296, rel=0.005) and moment / 17800 < 0.08
+
+    model = catlin_ctx.model
+    hung = {(c.carrier_tag, c.member_key) for c in hung_connections(
+        model, DEFAULT_HARDWARE_TAKEOFF_CONFIG.hanger_detection)
+        if c.member_category == "stringer" and c.carrier_tag in lines}
+    assert hung == {(tag, f"{m.parent_uid}:{m.child_key}") for tag, on in lines.items()
+                    for _stair, rows in flights_on(model, on, lines.values()) for m, *_ in rows}
+    # One that names the beam in bearing_refs is counted once.
+    stair = next(s for s in model.stairs if s.tag == "ST-A-STEPS")
+    takedown = BeamTakedown(catlin_ctx, lines)
+    takedown.index.on_beams["BM-S-GALLERY"].append(
+        _Load("ST-A-STEPS", True, footprint=tuple(stair.outline)))
+    assert len([x for x in takedown.loads(line) if x.what == "ST-A-STEPS"]) == len(steps)
 
 
 @pytest.mark.catlin

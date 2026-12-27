@@ -28,6 +28,7 @@ from typehaus.resolve.stairs.landing_joists import (
     post_boxes,
     run_axis,
 )
+from typehaus.resolve.stairs.stringer_loads import stringer_tributaries
 
 CHECK_ID = "structural.landing_rim_support"
 _R502_6 = "IRC R502.6"
@@ -163,32 +164,6 @@ def _lands_on(rim: FramedMember, foot) -> bool:
     lo, hi = sorted((rim.p0[axis], rim.p1[axis]))
     return (abs(foot[1 - axis] - rim.p0[1 - axis]) <= half_width(rim) + _TOL
             and lo + _TOL < foot[axis] < hi - _TOL)
-
-
-def stringer_tributaries(stair: ResolvedStair) -> dict[str, list[tuple[FramedMember, float]]]:
-    """Stringers by flight, each with its tributary width (midpoints; at the ends the outer
-    face, or the tread ends past it)."""
-    groups: dict[str, list[FramedMember]] = {}
-    for member in stair.members:
-        if member.category == "stringer":
-            groups.setdefault(member.child_key.rsplit("-", 1)[0], []).append(member)
-    out = {}
-    for key, stringers in groups.items():
-        axis = 1 - run_axis(stringers[0])
-        ordered = sorted(stringers, key=lambda m: m.p0[axis])
-        cross = [m.p0[axis] for m in ordered]
-        prefix = key.replace("stringer", "tread", 1) + "-"
-        treads = [p[axis] for m in stair.members if m.category == "tread"
-                  and m.child_key.startswith(prefix) for p in (m.p0, m.p1)] or cross
-        rows = []
-        for index, member in enumerate(ordered):
-            left = ((cross[index] + cross[index - 1]) / 2.0 if index
-                    else min(cross[index] - half_width(member), *treads))
-            right = ((cross[index] + cross[index + 1]) / 2.0 if index + 1 < len(cross)
-                     else max(cross[index] + half_width(member), *treads))
-            rows.append((member, right - left))
-        out[key] = rows
-    return out
 
 
 @check(Tier.STRUCTURAL, CHECK_ID)

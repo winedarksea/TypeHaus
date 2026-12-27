@@ -5,6 +5,7 @@
   a block may share it.
 * A spiral stair's column over it brings the kit's stated weight and 40 psf on every tread and the
   platform.
+* A stair whose stringer heads hang on its face brings half its run (``beam_stairs``).
 * A flush beam with a floor's joists alongside, where that floor does not name it: the deck over
   it, out to half the clear gap to the next joist each side, or to the deck's edge where there is
   none.
@@ -24,6 +25,7 @@ from typehaus.model.floors import FloorSystem
 from typehaus.model.spatial import Stair
 from typehaus.model.structure import Post
 from typehaus.quantities import M_PER_FT
+from typehaus.resolve.beam_stairs import stair_loads
 from typehaus.resolve.framing.profiles import cross_section, post_outline
 from typehaus.resolve.geometry import circle_outline
 from typehaus.resolve.overlay import intersection
@@ -242,6 +244,7 @@ def beam_points(takedown: Any, line: Any) -> list[tuple[float, float, Parts, str
             return f"{stair.tag}'s column stands partly on {tag}"
         s = line.station(resolved.spiral.center)
         out.append((s, s, parts, stair.tag))
+    out.extend(stair_loads(takedown.model, line, takedown.lines.values()))
     strips = beside(takedown.plan, takedown.model, line)
     if isinstance(strips, str):
         return strips

@@ -42,7 +42,8 @@
 
 ## 2. Beams
 
-Attic floor 40 + 10 psf. LVL 2.0E: F_b 2,600 psi, F_v 285 psi. One 3 1/2 × 11 7/8: S = 82.3 in³,
+`structural.floor_beam_span` counts the steps too, as `center_beams.md` §1 works them: 0.07 in bending, against the
+0.08 here, which adds peaks that stand at different places. Attic floor 40 + 10 psf. LVL 2.0E: F_b 2,600 psi, F_v 285 psi. One 3 1/2 × 11 7/8: S = 82.3 in³,
 M allowed 17,800 lb-ft.
 
 | member | working | value | ratio |
