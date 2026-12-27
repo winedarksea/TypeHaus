@@ -686,7 +686,7 @@ WALLS = [
     # solid-core pair, gasketed). Staggered studs: it is the long wall between the playroom and the gym,
     # and it also runs under the concrete band, so it wants the sound break.
     Wall(uid="CBW115AAAA", tag="W-B-CE", start_node="N-B-C",
-         end_node="N-B-E1", assembly="INT_2X6_STAGGERED_PLUMBING_HALF", top=ft(8),
+         end_node="N-B-E1", assembly="INT_2X6_STAGGERED_PLUMBING_HALF_SINGLE_PLATE", top=ft(8),
          structural_role=StructuralRole.NONBEARING),
     # Stair shaft's west wall — 2x6 bearing studs on x=10', full north-row depth
     # (reference: "Stairway 7' x 16' 6 1/2""). Framed, not poured: it
@@ -778,7 +778,7 @@ WALLS = [
     # `structural_role` is deliberately NOT copied: the wall type is shared, the load is not.
     #
     Wall(uid="CBW122AAAA", tag="W-B-STR2", start_node="N-B-BA-W",
-         end_node="N-B-STR", assembly="INT_2X6_BRG_EXPOSED_PLY", top=ft(8),
+         end_node="N-B-STR", assembly="INT_2X6_EXPOSED_PLY_SINGLE_PLATE", structural_role=StructuralRole.NONBEARING, top=ft(8),
          alignment=face("stud-ext", offset=inch(-2.625)),
          layer_materials=(LayerMaterial(layer="ply-stair", material="gwb-mr"),),
          interior_room="RM-B-WORKSHOP"),
@@ -806,17 +806,17 @@ WALLS = [
     # framing still stops at the bearing seat. W-B-BT-NW is the 2" to W-B-BT-W's line, inside
     # the corner W-B-HALL-W makes.
     Wall(uid="DMAQK4697X", tag="W-B-BT-NW", start_node="N-B-BT-NW", end_node="N-B-HALL-S",
-         assembly="INT_2X4_PARTITION_HALF",
+         assembly="INT_2X4_PARTITION_HALF_SINGLE_PLATE",
          layer_materials=(LayerMaterial(layer="gwb-a", material="gwb-mr"),), top=ft(8),
          interior_room="RM-B-BATH", structural_role=StructuralRole.NONBEARING),
     Wall(uid="23R8XDV8KM", tag="W-B-BT-N", start_node="N-B-HALL-S", end_node="N-B-C1",
-         assembly="INT_2X4_PARTITION_HALF",
+         assembly="INT_2X4_PARTITION_HALF_SINGLE_PLATE",
          layer_materials=(LayerMaterial(layer="gwb-a", material="gwb-mr"), LayerMaterial(layer="gwb-b", material="gwb-ar", extent=AR_LOWER_BAND_ON_SLAB),), top=ft(8),
          interior_room="RM-B-BATH", structural_role=StructuralRole.NONBEARING),
     # The bath's west wall, on W-B-SA-W's line, beside the lav. Plain MR board: the shower and the
     # glued panels that needed glass-mat left for the SE corner (2026-12-21).
     Wall(uid="E39DG7Y2XA", tag="W-B-BT-W", start_node="N-B-SA-NW", end_node="N-B-BT-NW",
-         assembly="INT_2X4_PARTITION_HALF",
+         assembly="INT_2X4_PARTITION_HALF_SINGLE_PLATE",
          layer_materials=(LayerMaterial(layer="gwb-a", material="gwb-mr"),), top=ft(8),
          interior_room="RM-B-BATH", structural_role=StructuralRole.NONBEARING),
     # ** THE HALL'S WEST SIDE, ON x=10'-0" SINCE 2026-12-21 ** (was x=13'-11"): W-B-STR2's
@@ -824,7 +824,7 @@ WALLS = [
     # walling the workshop off the hall and hosting D-B-SHOP. Full-depth 2x6 studs, for the
     # supply lines that cross and drop in it. top=ft(8) is the bearing seat.
     Wall(uid="CQRJZCM0R1", tag="W-B-HALL-W", start_node="N-B-STR",
-         end_node="N-B-HALL-S", assembly="INT_2X6_PLUMBING_HALF",
+         end_node="N-B-HALL-S", assembly="INT_2X6_PLUMBING_HALF_SINGLE_PLATE",
          layer_materials=(LayerMaterial(layer="gwb-b", material="gwb-ar", extent=AR_LOWER_BAND_ON_SLAB),), top=ft(8),
          # Datum on the hall board keeps this wall out of the stair line's stud module, whose
          # phase the W-B-STR* ducts and W-M-STRW's backing are set to.
@@ -834,7 +834,7 @@ WALLS = [
     # line (y=21'-9 3/8"): north of it the under-stair closet runs full height to the flight,
     # south of it is the water heater's niche, open to the hall on its whole south side.
     Wall(uid="CBW120AAAA", tag="W-B-BA-N", start_node="N-B-BA-W",
-         end_node="N-B-WH-NE", assembly="INT_2X4_PARTITION_HALF", top=ft(8),
+         end_node="N-B-WH-NE", assembly="INT_2X4_PARTITION_HALF_SINGLE_PLATE", top=ft(8),
          structural_role=StructuralRole.NONBEARING),
     # The hall's west face north of y=18', split at N-B-WH-NE. The pocket (D-B-BATH) left
     # with the bath, so both halves are plain 2x6 like W-B-HALL-W. Axis 1" west of the node
@@ -842,12 +842,12 @@ WALLS = [
     # side and ends free at y=18'-0" (2026-12-21); with no `interior_room` its gwb-a is the hall's
     # passage face, so the AR band and the 1" are stated for that side. The niche face is plain board.
     Wall(uid="9KNNSS9A4G", tag="W-B-CL-E", start_node="N-B-BA-NE", end_node="N-B-WH-NE",
-         assembly="INT_2X6_PLUMBING_HALF",
+         assembly="INT_2X6_PLUMBING_HALF_SINGLE_PLATE",
          alignment=face("center", offset=inch(1)),
          layer_materials=(LayerMaterial(layer="gwb-a", material="gwb-ar", extent=AR_LOWER_BAND_ON_SLAB), LayerMaterial(layer="gwb-b", material="gwb-ar", extent=AR_LOWER_BAND_ON_SLAB),), top=ft(8),
          structural_role=StructuralRole.NONBEARING),
     Wall(uid="8BRZAXSW73", tag="W-B-BA-E", start_node="N-B-WH-NE",
-         end_node="N-B-BA-SE", assembly="INT_2X6_PLUMBING_HALF",
+         end_node="N-B-BA-SE", assembly="INT_2X6_PLUMBING_HALF_SINGLE_PLATE",
          alignment=face("center", offset=inch(-1)),
          layer_materials=(LayerMaterial(layer="gwb-a", material="gwb-ar", extent=AR_LOWER_BAND_ON_SLAB),), top=ft(8), structural_role=StructuralRole.NONBEARING),
     # ESS closet's two framed walls: UL U305 wood studs, 5/8" Type X both faces (owner,
@@ -861,11 +861,11 @@ WALLS = [
     # it bores no stud. A nonbearing 2x6 from the earlier crossing, which did. PA-B-ESS-SEAL-W/-E
     # firestop that drain where it passes both closet walls (mep_supply_devices.py).
     Wall(uid="CBW124AAAA", tag="W-B-ESS-W", start_node="N-B-ESS-N",
-         end_node="N-B-ESS-SW", assembly="INT_2X6_BRG", top=ft(8),
+         end_node="N-B-ESS-SW", assembly="INT_2X6_PARTITION_SINGLE_PLATE", top=ft(8),
          layer_materials=(LayerMaterial(layer="gwb-a", material="gwb-x"), LayerMaterial(layer="gwb-b", material="gwb-x"),),
          interior_room="RM-B-ESS", structural_role=StructuralRole.NONBEARING),
     Wall(uid="CBW125AAAA", tag="W-B-ESS-S", start_node="N-B-ESS-SW",
-         end_node="N-B-ESS-SE", assembly="INT_2X4_PARTITION", top=ft(8),
+         end_node="N-B-ESS-SE", assembly="INT_2X4_PARTITION_SINGLE_PLATE", top=ft(8),
          layer_materials=(LayerMaterial(layer="gwb-a", material="gwb-x"), LayerMaterial(layer="gwb-b", material="gwb-x"),),
          interior_room="RM-B-ESS", structural_role=StructuralRole.NONBEARING),
     # ================= THE STAIR WELL'S PARTITION =================
@@ -893,9 +893,10 @@ WALLS = [
     # floor (+1.0255906", W-M-WELL's base). Nothing lands on it and it is not BEARING.
     # W-B-WELL-HEAD is the stub still under the deck, south of the opening, at the 8'-0" seat:
     # outside the stair, so it frames itself as an ordinary 2x4 partition (2026-11-20), its
-    # end stud face-to-face with the stair's stud-head.
+    # end stud face-to-face with the stair's stud-head. Two plates although nonbearing:
+    # FO-M-STAIR's trimmer pack crosses it, 3/4" up and off its stud.
     Wall(uid="VJPS36HCSB", tag="W-B-WELL-HEAD", start_node="N-B-BA-NE",
-         end_node="N-B-WELL-HEAD", assembly="INT_2X4_PARTITION_HALF",
+         end_node="N-B-WELL-HEAD", assembly="INT_2X4_PARTITION_HALF", structural_role=StructuralRole.NONBEARING,
          layer_materials=(LayerMaterial(layer="gwb-a", material="gwb-ar", extent=AR_LOWER_BAND_ON_SLAB), LayerMaterial(layer="gwb-b", material="gwb-ar", extent=AR_LOWER_BAND_ON_SLAB),), top=ft(8),
          interior_room="RM-B-STAIR"),
     Wall(uid="9AYPA03VAE", tag="W-B-WELL", start_node="N-B-WELL-HEAD",

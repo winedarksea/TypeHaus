@@ -639,17 +639,17 @@ WALLS = [
     # chase (DU-M-ERV-EXH-TRUNK walls off FS-S-WEST), so this is the owner's last resort. The
     # powder face holds (FX-M-BATH1-WC front clearance); all 2" go into the mud closet.
     Wall(uid="CMW119AAAA", tag="W-M-STOS", start_node="N-M-W1",
-         end_node="N-M-BA1", assembly="INT_2X6_STAGGERED_PLUMBING_HALF",
+         end_node="N-M-BA1", assembly="INT_2X6_STAGGERED_PLUMBING_HALF_SINGLE_PLATE", structural_role=StructuralRole.NONBEARING,
          layer_materials=(LayerMaterial(layer="gwb-b", material="gwb-mr"),),
          alignment=face("staggered-studs-ext", offset=inch(-1.75)), top=ft(9)),
     Wall(uid="CMW120AAAA", tag="W-M-STOS2", start_node="N-M-BA1",
-         end_node="N-M-STRJ", assembly="INT_2X4_PARTITION_HALF",
+         end_node="N-M-STRJ", assembly="INT_2X4_PARTITION_HALF_SINGLE_PLATE",
          layer_materials=(LayerMaterial(layer="gwb-a", material="gwb-ar", extent=AR_LOWER_BAND),), top=ft(9),
          # BM-S-BATH-E lands on the N-S-BA1 corner over N-M-STRJ: W-M-STRW's (#116).
          structural_role=StructuralRole.NONBEARING),
     # --- powder bath west of hallway -------------------------------------------
     Wall(uid="CMW121AAAA", tag="W-M-BAE", start_node="N-M-BA1",
-         end_node="N-M-BA2", assembly="INT_2X4_PARTITION_HALF",
+         end_node="N-M-BA2", assembly="INT_2X4_PARTITION_HALF_SINGLE_PLATE",
          layer_materials=(LayerMaterial(layer="gwb-a", material="gwb-ar", extent=AR_LOWER_BAND), LayerMaterial(layer="gwb-b", material="gwb-mr"),), top=ft(9),
          structural_role=StructuralRole.NONBEARING),
     # --- hallway south wall band ------------------------------------------------
@@ -674,7 +674,7 @@ WALLS = [
     # use the room's full remaining depth with nothing spare — moving this wall again means
     # redrawing both.
     Wall(uid="CMW122AAAA", tag="W-M-HS1", start_node="N-M-W2",
-         end_node="N-M-BA2", assembly="INT_2X6_STAGGERED_PLUMBING_HALF",
+         end_node="N-M-BA2", assembly="INT_2X6_STAGGERED_PLUMBING_HALF_SINGLE_PLATE", structural_role=StructuralRole.NONBEARING,
          layer_materials=(LayerMaterial(layer="gwb-a", material="gwb-mr"), LayerMaterial(layer="gwb-b", material="gwb-mr"),), top=ft(9)),
     # W-M-HS2 follows W-M-HS1 to the same wet-wall assembly and the reason is
     # GEOMETRY, not plumbing: retyping HS1 alone put a 1" step in RM-M-BATH2's north face at
@@ -687,7 +687,7 @@ WALLS = [
     # what a tub filler wants. The hall's south face moves 1" north over these 2'-0" with
     # it, matching HS1 — the band reads as one wall, which it always did.
     Wall(uid="CMW123AAAA", tag="W-M-HS2", start_node="N-M-BA2",
-         end_node="N-M-D1", assembly="INT_2X6_STAGGERED_PLUMBING_HALF",
+         end_node="N-M-D1", assembly="INT_2X6_STAGGERED_PLUMBING_HALF_SINGLE_PLATE",
          layer_materials=(LayerMaterial(layer="gwb-a", material="gwb-ar", extent=AR_LOWER_BAND), LayerMaterial(layer="gwb-b", material="gwb-mr"),), top=ft(9),
          structural_role=StructuralRole.NONBEARING),
     # The 2x4 sections are 2" thinner than HS2. Move their whole sections 1" north
@@ -705,7 +705,7 @@ WALLS = [
          structural_role=StructuralRole.BEARING),  # FO-A-HALL lands on W-S-SN3 above
     # --- bath2 / laundry / study / closet block ---------------------------------
     Wall(uid="CMW126AAAA", tag="W-M-BA2E", start_node="N-M-D1",
-         end_node="N-M-D2", assembly="INT_2X6_STAGGERED_PLUMBING_HALF",
+         end_node="N-M-D2", assembly="INT_2X6_STAGGERED_PLUMBING_HALF_SINGLE_PLATE", structural_role=StructuralRole.NONBEARING,
          layer_materials=(LayerMaterial(layer="gwb-a", material="gwb-mr"), LayerMaterial(layer="gwb-b", material="gwb-mr"),), top=ft(9)),
     # ** SAME ASSEMBLY AS W-M-BA2E, SAME AXIS, AND BOTH HALVES OF THAT ARE DELIBERATE. **
     # This segment spent a few hours as an `INT_2X4_PARTITION` 8 3/8" (then 4 3/8") east of
@@ -718,7 +718,7 @@ WALLS = [
     # face at x=94.74"; FX-M-BATH2-SH's pan east edge remains at x=94.615", leaving 1/8".
     # Bath face gwb-glass-mat: the shower backer, whole face (#27; notes/bath2_shower.md §6).
     Wall(uid="CMW127AAAA", tag="W-M-BA2E2", start_node="N-M-D2",
-         end_node="N-M-D3", assembly="INT_2X6_STAGGERED_PLUMBING_HALF",
+         end_node="N-M-D3", assembly="INT_2X6_STAGGERED_PLUMBING_HALF_SINGLE_PLATE",
          layer_materials=(LayerMaterial(layer="gwb-b", material="gwb-glass-mat"),), top=ft(9),
          structural_role=StructuralRole.NONBEARING),
     # W-M-LS and W-M-CLN2 (below) are RM-M-STUDY-CLOSET's west and south walls, and the study is
@@ -753,7 +753,7 @@ WALLS = [
     # Since 2026-08-29 it also carries DU-M-ERV-R-STUDY's riser and REG-M-SUP4 in its 5 1/2"
     # cavity, which only a staggered or a 2x6 wall has room for.
     Wall(uid="CMW128AAAA", tag="W-M-LS", start_node="N-M-E2",
-         end_node="N-M-E3", assembly="INT_2X4_STAGGERED_X_HALF",
+         end_node="N-M-E3", assembly="INT_2X4_STAGGERED_X_HALF_SINGLE_PLATE", structural_role=StructuralRole.NONBEARING,
          layer_materials=(LayerMaterial(layer="gwb-a", material="gwb-mr"),), top=ft(9)),
     # The closet's north line, y=18'-0" since 2026-08-03 (was 17'-4"). See the NODES note
     # over N-M-D2: the 8" came out of RM-M-LAUNDRY and RM-M-STUDY-CLOSET, and the laundry's 40"
@@ -785,14 +785,14 @@ WALLS = [
     # between W-M-BA2E and W-M-BA2E2. The two are collinear again, so it has no length and is
     # deleted rather than shrunk. Never reuse the uid.)
     Wall(uid="CMW129AAAA", tag="W-M-CLN", start_node="N-M-D2",
-         end_node="N-M-E2", assembly="INT_2X4_STAGGERED_X_HALF",
+         end_node="N-M-E2", assembly="INT_2X4_STAGGERED_X_HALF_SINGLE_PLATE", structural_role=StructuralRole.NONBEARING,
          layer_materials=(LayerMaterial(layer="gwb-a", material="gwb-mr"),), top=ft(9)),
     # Staggered per the W-M-LS note. It stacks on nothing (2026-09-07), like W-M-CLN beside
     # it: the basement's y=18' line west of x=18' is gone. The load goes into the deck instead: FS-M-WEST's joists run in x, this partition runs
     # ALONG them at y=216" mid-bay between the 208" and 224" lines, so
     # params/main_deck.py carries two `JoistReinforcement` blocking entries under it.
     Wall(uid="CMW130AAAA", tag="W-M-CLN2", start_node="N-M-E2",
-         end_node="N-M-E4", assembly="INT_2X4_STAGGERED_X_HALF", top=ft(9)),
+         end_node="N-M-E4", assembly="INT_2X4_STAGGERED_X_HALF_SINGLE_PLATE", structural_role=StructuralRole.NONBEARING, top=ft(9)),
     # --- RM-M-BATH2 drop-in tub deck knee walls ---------------------
     # The two framed sides of the box FX-M-BATH2-TUB drops into. 2x3 at 16" o.c. with
     # exterior-grade ply both faces and a mineral wool cavity — and that cavity is the one
@@ -843,20 +843,20 @@ WALLS = [
     # cavity for the 3/4" PEX riser, and D-M-BATH2 remains hosted here.
     # Bath face gwb-glass-mat, as W-M-BA2E2 (#27).
     Wall(uid="CMW131AAAA", tag="W-M-BDN1", start_node="N-M-W3",
-         end_node="N-M-D3", assembly="INT_2X4_PARTITION_HALF",
+         end_node="N-M-D3", assembly="INT_2X4_PARTITION_HALF_SINGLE_PLATE",
          layer_materials=(LayerMaterial(layer="gwb-b", material="gwb-glass-mat"),), interior_room="RM-M-BED", top=ft(9),
          structural_role=StructuralRole.NONBEARING),
     Wall(uid="CMW132AAAA", tag="W-M-BDN2", start_node="N-M-D3",
-         end_node="N-M-C1", assembly="INT_2X4_PARTITION_HALF", top=ft(9),
+         end_node="N-M-C1", assembly="INT_2X4_PARTITION_HALF_SINGLE_PLATE", top=ft(9),
          structural_role=StructuralRole.NONBEARING),
     # --- RM-M-MECH: framed MEP shaft closet, NW corner -------------
     # Lay out west to east so the shifted D-M-MECH interrupts only one module stud.
     Wall(uid="CMW137AAAA", tag="W-M-MECH-S", start_node="N-M-MECH1",
-         end_node="N-M-MECH2", assembly="INT_2X4_PARTITION_HALF",
+         end_node="N-M-MECH2", assembly="INT_2X4_PARTITION_HALF_SINGLE_PLATE",
          layer_materials=(LayerMaterial(layer="gwb-b", material="gwb-ar", extent=AR_LOWER_BAND),), top=ft(9),
          structural_role=StructuralRole.NONBEARING),
     Wall(uid="CMW138AAAA", tag="W-M-MECH-E", start_node="N-M-MECH2",
-         end_node="N-M-MECH3", assembly="INT_2X4_PARTITION_HALF",
+         end_node="N-M-MECH3", assembly="INT_2X4_PARTITION_HALF_SINGLE_PLATE", structural_role=StructuralRole.NONBEARING,
          layer_materials=(LayerMaterial(layer="gwb-b", material="gwb-ar", extent=AR_LOWER_BAND),), top=ft(9)),
     # --- RM-M-MUD-CLOSET: framed south mudroom closet --------------
     # Replaces FURN-M-MUD-CLOSET-S (plan/furniture_types.py, now empty). The north
@@ -865,20 +865,20 @@ WALLS = [
     # W-M-W1C (west), W-M-STOS (south) and these two.
     # Lay out from the east end so the shifted bypass cuts only three module studs.
     Wall(uid="KKVYSAJKZF", tag="W-M-MUDC-N", start_node="N-M-MUDC2", end_node="N-M-MUDC1",
-         assembly="INT_2X4_PARTITION_HALF",
+         assembly="INT_2X4_PARTITION_HALF_SINGLE_PLATE",
          layer_materials=(LayerMaterial(layer="gwb-b", material="gwb-ar", extent=AR_LOWER_BAND),), top=ft(9),
          structural_role=StructuralRole.NONBEARING),
     Wall(uid="21GE85HJDT", tag="W-M-MUDC-E", start_node="N-M-MUDC2", end_node="N-M-BA1",
-         assembly="INT_2X4_PARTITION_HALF",
+         assembly="INT_2X4_PARTITION_HALF_SINGLE_PLATE", structural_role=StructuralRole.NONBEARING,
          layer_materials=(LayerMaterial(layer="gwb-a", material="gwb-ar", extent=AR_LOWER_BAND),), top=ft(9)),
     # --- RM-M-PANTRY: framed reach-in pantry, kitchen NW corner ----
     # Clear 73 1/4 x 26 inches. The 74 1/2-inch Eclisse RO spans between
     # the perpendicular stud faces, with its ends supported by those walls.
     Wall(uid="QY8YCE6XV3", tag="W-M-PAN-S", start_node="N-M-PAN1", end_node="N-M-PAN2",
-         assembly="INT_2X4_PARTITION_HALF", top=ft(9),
+         assembly="INT_2X4_PARTITION_HALF_SINGLE_PLATE", top=ft(9),
          structural_role=StructuralRole.NONBEARING),
     Wall(uid="HGVY43DYQH", tag="W-M-PAN-E", start_node="N-M-PAN2", end_node="N-M-PAN3",
-         assembly="INT_2X4_PARTITION_HALF", top=ft(9)),
+         assembly="INT_2X4_PARTITION_HALF_SINGLE_PLATE", structural_role=StructuralRole.NONBEARING, top=ft(9)),
     # --- the fireplace surround ----------------------------------------------------------
     #
     # See the nodes above for the pier arithmetic and the 3 5/8"-wythe reasoning. This is the

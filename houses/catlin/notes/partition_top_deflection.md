@@ -43,42 +43,64 @@ This finally makes `plan/storeys/attic_studio.py`'s standing instruction —
 `** DETAIL EVERY ToRoof TOP WITH A SLIP/DEFLECTION GAP **`, with "the model has no field for
 it, so it lives here" — a modelled fact instead of a comment.
 
-## 3. The part, and why it is the 6" one
+## 3. The part: 5" at a single plate, 6" at a double one
 
 | | SDPW14312 | SDPW14500 | SDPW19600 |
 |---|---|---|---|
-| length × shank | 3-1/2" × 0.140" | 5" × 0.140" | 6" × 0.195" |
+| length x shank | 3-1/2" x 0.140" | 5" x 0.140" | 6" x 0.195" |
 | sleeve | 1.38", blue | 2.88", orange | 3.10", gray |
 | drive | 6-lobe T-25 | 6-lobe T-25 | 6-lobe **T-40** |
-| published gap | to 3/4" | to 1-1/2" | to 1-1/2" |
-| min. penetration | 1/2" | 1/2" | **3/4"** |
-| published top plate | single 2x / built-up to 2-1/4" | single 2x / built-up to 2-1/4" | **double 2x** and thinner |
+| min. penetration | 1/2" | 1/2" | 3/4" |
+| published top plate | single 2x | single 2x / built-up to 2-1/4" | double 2x and thinner |
 
-Catlin frames a **double 2x top plate — 3"** — on all eleven of its interior assemblies, so
-the part is the **SDPW19600**. Length arithmetic would have said otherwise and would have been
-wrong: 3/4" gap + 3" plate + 3/4" minimum penetration = **4.50"**, which the 5" SDPW14500
-reaches comfortably. But Simpson publish that screw's allowables and its spacing table for a
-single 2x or a built-up plate to 2-1/4", and the SDPW19600's for the double 2x. Reaching a
-joint and being published for it are two different questions, and the table decides.
+**Nonbearing partitions have one top plate** (owner ruling 2026-12-26; IRC R602.5), so their
+screw is the **SDPW14500**. Bearing walls keep two plates. The two gapped two-plate walls,
+`W-S-SS2` (bearing, the landing ledger) and `W-B-WELL-HEAD`, keep the **SDPW19600**.
+Two nonbearing walls keep two plates. `W-S-WELL-KNEE` is a 36" guard: its plate spreads the
+200 lb load between studs, and the oak cap screws to it; it takes no screw. `W-B-WELL-HEAD`
+stands 3/4" under `FO-M-STAIR`'s trimmer pack, 1.6" off a stud. The pack does not bear on it
+(it spans to `W-B-CN` and `W-B-STR3`), but `structural.point_load_on_plate` reads any plate
+within 1" as seated, and a second plate costs 6" of 2x4 (it takes the SDPW19600).
 
-Consequences of that, worth knowing because they are field consequences: a different shank, a
-different pilot, and a **T-40** bit rather than the T-25 every other Simpson screw on this
-house takes. The 3/8" predrill goes through the top plate only — the supporting member is not
-predrilled, and the sleeve must not enter it.
+Source: Simpson C-F-2025TECHSUP pp. 100-101, read 2026-12-27,
+[PDF](https://ssttoolbox.widen.net/content/muhtrvjrzp/original/C-F-2025TECHSUP-p100-101.pdf?download=true).
 
-**These screws do have published numbers**, which was a surprise: IAPMO UES ER-192 Table 37,
-also printed in Fastening Systems Technical Guide C-F-2025TECHSUP pp. 100–101. At a 3/4" gap
-on a double 2x the SDPW19600 is **165 lbf** allowable lateral, ASD, C_D = 1.6, safety factor
-5.0, SPF at SG 0.42 — identical at 0" and 3/4" offset. Both numbers are transcribed onto the
-catalog record in `library/hardware/`, in `lateral_f1_lb`/`lateral_f2_lb`, and `uplift_lb`
-is left `None` and must stay `None`: this joint releases vertically on purpose.
+**Length.** The head stops 3/4" below the plate (the offset driver bit, which lets the wall
+move both ways), so that offset is length too:
 
-There is also a maximum-spacing table (8'/10' walls at 5 psf) whose worst case for this part
-is 42"/36". Every count this house bills sits inside it. Grading that properly would be a
-`PublishedSpan` and it is recorded in `plans/TODO.md` rather than done here. So is the other
-open document: **every member these screws land in is an engineered product** — TJI 230
-rafters, I-joists, open-web floor trusses — and the joist maker's own fastener rules govern as
-much as Simpson's. ER-192 permits them (flange ≥ 1-1/8"); nobody has read the other side.
+    required = offset + plate + gap + penetration
+    single plate: 0.75 + 1.50 + 0.75  + 0.75 = 3.75"  -> 5" (SDPW14500)
+    double plate: 0.75 + 3.00 + 0.75  + 0.75 = 5.25"  -> 6" (SDPW19600)
+    raked attic:  0.75 + 1.50 + 1.375 + 0.75 = 4.375" -> 5"
+
+The penetration used is 3/4", the SDPW19600's minimum and more than the 1/2" the 5" needs.
+The table agrees: the SDPW14312 is **NA** at 3/4" offset with a 3/4" gap.
+
+**Spacing**, the SDPW14500 row ("2x +3/4" WSP", which p. 100 extends to a single 2x), 3/4"
+offset, 8' / 10' wall, 5 psf:
+
+| gap | 0" | 1/2" | 3/4" | 1-1/2" |
+|---|---|---|---|---|
+| o.c. | 48 / 48 | 48 / 48 | **48 / 36** | 24 / 18 |
+
+The row authored on `W-A-BA-E` is 36" (10' wall, 3/4" gap). The house's widest pitch is 24".
+Two walls read 1-3/8" at the screw (`W-A-BA-E`, `W-A-STU-W`: a flat plate under a raked
+rafter), where the 1-1/2" column applies: they are 5' tall at 16" o.c. against 24". The
+check holds any joint past 3/4" to half the authored spacing, which no 1-1/2" cell is under.
+The SDPW19600 at 3/4" is 48 / 48, so the 36" row is conservative for the two-plate walls.
+
+**Load** at that offset and gap is **80 lb** (14500), not the 140 lb of the 0" offset:
+
+    5 psf x (10 ft / 2) x 3.0 ft = 75 lb  <=  80 lb   at 36" o.c.
+    5 psf x (9 ft / 2)  x 2.0 ft = 45 lb               at this house's 24" o.c.
+
+The 3/8" predrill goes through the top plate only: the supporting member is not predrilled,
+and the sleeve must not enter it. One bit (T-25) with every other Simpson screw here, except
+the 6" screws at those two walls, which take the T-40.
+
+The catalog records carry the lateral values with `uplift_lb` left `None`: this joint
+releases vertically on purpose. ER-192 (rev. 2026-11-10) Table 37 prints the same loads.
+**The joist maker's own fastener rules govern too** (§7).
 
 ## 4. The two tops, and why only one moved
 
@@ -131,7 +153,7 @@ as a bearing ref**. Two gates earn their place:
   breezeway screen skirt out. Three of those sit inside `platform._MAX_BAND_M`, so that guard
   does not save them.
 
-58 walls pass. The tolerance is widened *downward* by exactly the gap, because the pass moves
+63 walls pass. The tolerance is widened *downward* by exactly the gap, because the pass moves
 the plate it selects and the fastener take-off asks the same question of the resolved model:
 without it `W-B-CE` would stop being a partition the moment it was treated as one.
 
@@ -142,9 +164,9 @@ plate**, because a screw has to land in something. Three cases:
 
 | condition | rule | catlin |
 |---|---|---|
-| partition **perpendicular** to the framing above | one per resolved crossing | 101 |
-| partition **under** a parallel member (≥1" over the plate) | 24" o.c., fencepost both ends | 7 |
-| partition **between** members | one blocked bay per framing module | 80 |
+| partition **perpendicular** to the framing above | one per resolved crossing | 91 |
+| partition **under** a parallel member (≥1" over the plate) | 24" o.c., fencepost both ends | 27 |
+| partition **between** members | one blocked bay per framing module | 171 |
 
 The third case is a **blocking condition, and the blocking lumber is billed nowhere.** It is a
 required framing condition this model does not carry: `resolve/floor_blocking.py` blocks a
@@ -154,13 +176,10 @@ bearing line *under* a wall, which is the mirror joint, not this one. (`attic_st
 only the blocking branch would call for blocking in the twelve bays that already have a joist
 in them.
 
-**Three partitions are refused and named rather than billed**, and the refusal rides on the
-basis of the rows that were billed — a zero-count line with no part number reaches the
-per-trade RFQ and the S-series hardware schedule as an order line for nothing:
-
-* `W-B-CE` and `W-B-BA-E` stand under `SL-M-DECK`'s SIP soffit. There is no wood in it. A
-  fastener into a SIP is a different part on a different rule and nobody has chosen one.
-* `W-B-WELL` frames no top plate at all.
+**Two partition tops are refused and named rather than billed** (`W-A-SN-WR`, `W-A-SN-ER`: no
+wood stands over them), and the refusal rides on the basis of the rows that were billed — a
+zero-count line with no part number reaches the per-trade RFQ and the S-series hardware schedule
+as an order line for nothing. 279 SDPW14500 and 10 SDPW19600 are billed (2026-12-27).
 
 The gap is **measured, not assumed** — a rafter's underside is interpolated along its own rake
 and the raked plate along the wall's — and a measured gap outside the sleeve's range bills

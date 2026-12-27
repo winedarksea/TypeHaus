@@ -290,10 +290,10 @@ WALLS = [
     # on the survey's y=9'-0" line and the liner grows south into the plant room, so
     # RM-S-STUDY2 keeps its face and its dimensions.
     Wall(uid="CSW118AAAA", tag="W-S-PS1", start_node="N-S-W3", end_node="N-S-D1",
-         assembly="PLANT_INT_2X4_HUMID", top=ft(9), interior_room="RM-S-PLANT",
+         assembly="PLANT_INT_2X4_HUMID", structural_role=StructuralRole.NONBEARING, top=ft(9), interior_room="RM-S-PLANT",
          alignment=face("stud-ext", offset=inch(-1.75))),
     Wall(uid="CSW119AAAA", tag="W-S-PS2", start_node="N-S-D1", end_node="N-S-C1",
-         assembly="PLANT_INT_2X4_HUMID", top=ft(9), interior_room="RM-S-PLANT",
+         assembly="PLANT_INT_2X4_HUMID", structural_role=StructuralRole.NONBEARING, top=ft(9), interior_room="RM-S-PLANT",
          alignment=face("stud-ext", offset=inch(-1.75))),
     # ** MEASURED AND NOT TAKEN. ** W-S-SS1 lays out from N-S-C1, which is off
     # the module, and D-S-STUDY2 — a bare RoughOpening in it — has no legal station at that
@@ -305,7 +305,7 @@ WALLS = [
     # `structural.member_interference` from one overlap to three. Two pieces of wood in the
     # same place is a worse answer than one extra cut stud, so the UNKNOWN stands and says so.
     Wall(uid="CSW120AAAA", tag="W-S-SS1", start_node="N-S-C1", end_node="N-S-B1",
-         assembly="INT_2X4_PARTITION_HALF",
+         assembly="INT_2X4_PARTITION_HALF_SINGLE_PLATE",
          layer_materials=(LayerMaterial(layer="gwb-a", material="gwb-ar", extent=AR_LOWER_BAND),), top=ft(9),
          structural_role=StructuralRole.NONBEARING),
     # ** W-S-SS2 IS INT_2X4_RC, AND THE CHANNEL IS ON THE NORTH FACE. **
@@ -337,41 +337,41 @@ WALLS = [
     # removed on 2026-10-23 because the undercut doors provide the System 1 return path,
     # which leaks more sound than the channels would save.
     Wall(uid="CSW122AAAA", tag="W-S-BW1", start_node="N-S-B1", end_node="N-S-B2",
-         assembly="INT_2X4_PARTITION_HALF",
+         assembly="INT_2X4_PARTITION_HALF_SINGLE_PLATE",
          layer_materials=(LayerMaterial(layer="gwb-a", material="gwb-ar", extent=AR_LOWER_BAND), LayerMaterial(layer="gwb-b", material="gwb-ar", extent=AR_LOWER_BAND),), interior_room="RM-S-HALL", top=ft(9),
          alignment=face("stud-ext", offset=inch(-1.75)),
          structural_role=StructuralRole.NONBEARING),
     Wall(uid="CSW123AAAA", tag="W-S-BW2", start_node="N-S-B2", end_node="N-S-B3",
-         assembly="INT_2X4_PARTITION_HALF",
+         assembly="INT_2X4_PARTITION_HALF_SINGLE_PLATE",
          layer_materials=(LayerMaterial(layer="gwb-a", material="gwb-ar", extent=AR_LOWER_BAND), LayerMaterial(layer="gwb-b", material="gwb-ar", extent=AR_LOWER_BAND),), interior_room="RM-S-HALL", top=ft(9),
          alignment=face("stud-ext", offset=inch(-1.75)),
          structural_role=StructuralRole.NONBEARING),
     Wall(uid="CSW124AAAA", tag="W-S-BW3", start_node="N-S-B3", end_node="N-S-B4",
-         assembly="INT_2X4_PARTITION_HALF",
+         assembly="INT_2X4_PARTITION_HALF_SINGLE_PLATE",
          layer_materials=(LayerMaterial(layer="gwb-a", material="gwb-ar", extent=AR_LOWER_BAND), LayerMaterial(layer="gwb-b", material="gwb-ar", extent=AR_LOWER_BAND),), interior_room="RM-S-HALL", top=ft(9),
          alignment=face("stud-ext", offset=inch(-1.75)),
          structural_role=StructuralRole.NONBEARING),
     # W-S-BW4 stays a plain half-board partition like W-S-BW3 (undercut door into the hall).
     Wall(uid="CSW125AAAA", tag="W-S-BW4", start_node="N-S-B4", end_node="N-S-B5",
-         assembly="INT_2X4_PARTITION_HALF", layer_materials=(LayerMaterial(layer="gwb-b", material="gwb-ar", extent=AR_LOWER_BAND),), interior_room="RM-S-NCLOSET", top=ft(9),
+         assembly="INT_2X4_PARTITION_HALF_SINGLE_PLATE", structural_role=StructuralRole.NONBEARING, layer_materials=(LayerMaterial(layer="gwb-b", material="gwb-ar", extent=AR_LOWER_BAND),), interior_room="RM-S-NCLOSET", top=ft(9),
          alignment=face("stud-ext", offset=inch(-1.75))),
     Wall(uid="CSW126AAAA", tag="W-S-BD1", start_node="N-S-B2", end_node="N-S-E2",
-         assembly="INT_2X4_RC", interior_room="RM-S-BED1", top=ft(9),
+         assembly="INT_2X4_RC_SINGLE_PLATE", structural_role=StructuralRole.NONBEARING, interior_room="RM-S-BED1", top=ft(9),
          alignment=face("stud-ext", offset=inch(-1.75))),
     Wall(uid="CSW127AAAA", tag="W-S-BD2", start_node="N-S-B3", end_node="N-S-E3",
-         assembly="INT_2X4_RC", interior_room="RM-S-BED2", top=ft(9),
+         assembly="INT_2X4_RC_SINGLE_PLATE", structural_role=StructuralRole.NONBEARING, interior_room="RM-S-BED2", top=ft(9),
          alignment=face("stud-ext", offset=inch(-1.75))),
     # North-centre closet (source 30.853 / 21.898), off the hall's north end. Full height
     # since SF-S-HP1 was retired (2026-11-11), so the single plate that fitted under it went
     # too: a plain double-plate partition like W-S-BW3/BW4. SF-S-DUCT's north end butts its
     # hall face. Nonbearing (owner, 2026-10-29): D-S-NCLOSET heads with R602.7.4's flat 2x4.
     Wall(uid="CSW141AAAA", tag="W-S-CLN-S", start_node="N-S-C3D", end_node="N-S-B4",
-         assembly="INT_2X4_PARTITION_HALF",
+         assembly="INT_2X4_PARTITION_HALF_SINGLE_PLATE",
          layer_materials=(LayerMaterial(layer="gwb-b", material="gwb-ar", extent=AR_LOWER_BAND),), top=ft(9),
          structural_role=StructuralRole.NONBEARING),
     # --- west block: walk-in, suite, suite bath, vanity alcove ------------------
     Wall(uid="CSW129AAAA", tag="W-S-DC1", start_node="N-S-D1", end_node="N-S-D2",
-         assembly="INT_2X4_PARTITION_HALF", top=ft(9)),
+         assembly="INT_2X4_PARTITION_HALF_SINGLE_PLATE", structural_role=StructuralRole.NONBEARING, top=ft(9)),
     # RM-S-SUITEBATH's west wall carries the WC's drain stack, so it is the staggered
     # wet-wall assembly (2x4 studs on 2x6 plates, 5.5" continuous cavity):
     # `advisory.wet_wall_depth` reads preferences.toml's
@@ -381,14 +381,14 @@ WALLS = [
     # modelled `PipeRun` — no `PipeRun.wall_refs` names DC2 or SBS at all, so this is planning
     # allowance, not a real chase a 2x4-plus-resilient-channel retype could borrow room from.
     Wall(uid="CSW142AAAA", tag="W-S-DC2", start_node="N-S-D3", end_node="N-S-D4",
-         assembly="INT_2X6_STAGGERED_PLUMBING_HALF",
+         assembly="INT_2X6_STAGGERED_PLUMBING_HALF_SINGLE_PLATE", structural_role=StructuralRole.NONBEARING,
          layer_materials=(LayerMaterial(layer="gwb-b", material="gwb-mr"),), top=ft(9)),
     Wall(uid="CSW143AAAA", tag="W-S-CLN", start_node="N-S-D2", end_node="N-S-C2",
-         assembly="INT_2X4_PARTITION_HALF", top=ft(9),
+         assembly="INT_2X4_PARTITION_HALF_SINGLE_PLATE", top=ft(9),
          structural_role=StructuralRole.NONBEARING),
     # South wall, plain 2x4: the tub's south end stands here and no plumbing is in it.
     Wall(uid="CSW144AAAA", tag="W-S-SBS", start_node="N-S-D3", end_node="N-S-C2B",
-         assembly="INT_2X4_PARTITION_HALF",
+         assembly="INT_2X4_PARTITION_HALF_SINGLE_PLATE",
          layer_materials=(LayerMaterial(layer="gwb-a", material="gwb-mr"),), interior_room="RM-S-SUITEBATH", top=ft(9),
          alignment=face("stud-ext", offset=inch(-1.75)),
          structural_role=StructuralRole.NONBEARING),
@@ -397,9 +397,9 @@ WALLS = [
     # and 1/2" gypsum each face. W-S-SN1 retains Type X on both faces (the tested STC 45
     # build); W-S-SN2 changes one face to regular board, so that rating does not transfer.
     Wall(uid="CSW145AAAA", tag="W-S-SN1", start_node="N-S-W2", end_node="N-S-V1",
-         assembly="INT_2X4_STAGGERED_X_HALF", top=ft(9)),
+         assembly="INT_2X4_STAGGERED_X_HALF_SINGLE_PLATE", structural_role=StructuralRole.NONBEARING, top=ft(9)),
     Wall(uid="CSW146AAAA", tag="W-S-SN2", start_node="N-S-V1", end_node="N-S-D4",
-         assembly="INT_2X4_STAGGERED_X_HALF",
+         assembly="INT_2X4_STAGGERED_X_HALF_SINGLE_PLATE",
          layer_materials=(LayerMaterial(layer="gwb-a", material="gwb-ar", extent=AR_LOWER_BAND),), top=ft(9),
          structural_role=StructuralRole.NONBEARING),
     # BEARING, continuous 2x6 studs (decision 22, 2026-11-22). FO-A-HALL's doubled south trimmer
@@ -423,17 +423,17 @@ WALLS = [
          assembly="INT_2X4_TUB_END_HALF", top=ft(9),
          structural_role=StructuralRole.NONBEARING),
     Wall(uid="CSW148AAAA", tag="W-S-VE", start_node="N-S-V1", end_node="N-S-V2",
-         assembly="INT_2X4_PARTITION_HALF",
+         assembly="INT_2X4_PARTITION_HALF_SINGLE_PLATE",
          layer_materials=(LayerMaterial(layer="gwb-a", material="gwb-mr"), LayerMaterial(layer="gwb-b", material="gwb-ar", extent=AR_LOWER_BAND),), top=ft(9),
          structural_role=StructuralRole.NONBEARING),
     Wall(uid="CSW132AAAA", tag="W-S-BD-N", start_node="N-S-W1", end_node="N-S-V2",
-         assembly="INT_2X6_STAGGERED_PLUMBING_HALF",
+         assembly="INT_2X6_STAGGERED_PLUMBING_HALF_SINGLE_PLATE", structural_role=StructuralRole.NONBEARING,
          layer_materials=(LayerMaterial(layer="gwb-a", material="gwb-mr"), LayerMaterial(layer="gwb-b", material="gwb-mr"),), top=ft(9)),
     # NONBEARING (owner, 2026-11-06): BM-S-BATH-E's north end bears on W-S-BA-E1B's end
     # at N-S-BA1, not on this wall, so D-S-BATH1 takes the R602.7.4 flat header. Continuous
     # 2x6 studs stay for the lav bores (INT_2X6_BRG_PLUMBING_HALF).
     Wall(uid="CSW149AAAA", tag="W-S-BD-N1B", start_node="N-S-V2", end_node="N-S-BA1",
-         assembly="INT_2X6_BRG_PLUMBING_HALF",
+         assembly="INT_2X6_PLUMBING_BATT_HALF_SINGLE_PLATE",
          layer_materials=(LayerMaterial(layer="gwb-a", material="gwb-mr"), LayerMaterial(layer="gwb-b", material="gwb-ar", extent=AR_LOWER_BAND),), top=ft(9),
          structural_role=StructuralRole.NONBEARING, stacks_on="W-M-STOS2"),
     # W-S-BD-N2 (the stair's south wall on y=25', with the 6'-0" O-S-STAIRTOP through it)
@@ -487,10 +487,10 @@ WALLS = [
     # source's shaft was 2'x2' and test_hall_bath_chase_is_the_source_two_foot_shaft still
     # grades it against that to +/- 3".
     Wall(uid="CSW151AAAA", tag="W-S-CH-W", start_node="N-S-CH1", end_node="N-S-CH2",
-         assembly="INT_2X4_PARTITION_HALF",
+         assembly="INT_2X4_PARTITION_HALF_SINGLE_PLATE", structural_role=StructuralRole.NONBEARING,
          layer_materials=(LayerMaterial(layer="gwb-b", material="gwb-mr"),), top=ft(9)),
     Wall(uid="CSW152AAAA", tag="W-S-CH-S", start_node="N-S-CH1", end_node="N-S-CH3",
-         assembly="INT_2X4_PARTITION_HALF",
+         assembly="INT_2X4_PARTITION_HALF_SINGLE_PLATE", structural_role=StructuralRole.NONBEARING,
          layer_materials=(LayerMaterial(layer="gwb-a", material="gwb-mr"),), top=ft(9)),
     # The well partition carried 36" over the oak as a knee wall (2026-11-05, was the metal
     # RL-S-STAIRHEAD-N). ST-M2S's generated partition tops out flush with the deck, so the

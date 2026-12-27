@@ -54,9 +54,14 @@ beam seats on HeadLOK HLGM10 into the floor's LSL edge rim and backer. **Do not 
 
 ### Partition tops
 
-- **An interior partition's framing stops ¾" clear of whatever is over it** (braced laterally,
-  released vertically) with Simpson **SDPW19600** (double 2x; T-40, 3/8" predrill through the plate
-  only). The blocking between joists for it is billed nowhere.
+- **A nonbearing partition has one top plate** (owner, 2026-12-26; IRC R602.5): assign the
+  `*_SINGLE_PLATE` variant. **A bearing wall keeps two** and stays on the base assembly.
+  `W-S-WELL-KNEE` (guard) and `W-B-WELL-HEAD` (under a
+  trimmer pack) keep two.
+- **A partition's framing stops ¾" clear of whatever is over it** (braced laterally, released
+  vertically) with Simpson **SDPW14500** (single plate; T-25, 3/8" predrill through the plate
+  only). A gapped two-plate wall (`W-S-SS2`, `W-B-WELL-HEAD`) takes **SDPW19600** (T-40). The blocking between joists
+  for it is billed nowhere.
 - `plate_top_z_m` is framing (`resolve/partition_top.py`); `z1_m` is the body (gypsum, stair
   enclosure, wet wall; `resolve/platform.py`). **Do not collapse them** (`test_partition_top.py`).
 

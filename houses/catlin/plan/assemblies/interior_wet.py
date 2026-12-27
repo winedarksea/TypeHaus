@@ -25,7 +25,7 @@ from ..framing_standards import WALL_SHEATHING_NAILING
 # centre moves east under R305.1 Exception 2's 6'-8". The studs and the studio face stay put.
 INT_2X6_PLUMBING_HALF_FURRED = Assembly(
     tag="INT_2X6_PLUMBING_HALF_FURRED",
-    variant_of="INT_2X6_PLUMBING_HALF",
+    variant_of="INT_2X6_PLUMBING_HALF_SINGLE_PLATE",
     substitute=(
         Substitution(
             span=layers("gwb-b", "paint-b"),
@@ -268,7 +268,8 @@ PLANT_INT_2X4_HUMID = Assembly(
     layers=(
         *_HUMID_LINER,
         Layer(name="stud", material_ref="spf", thickness=inch(3.5),
-              function=LayerFunction.STRUCTURE, framing=FramingSpec(member="2x4"),
+              function=LayerFunction.STRUCTURE,
+              framing=FramingSpec(member="2x4", double_top_plate=False),
               cavity=CavityFill(material_ref="mineral-wool")),
         Layer(name="gwb-cold", material_ref="gwb", thickness=inch(0.5),
               function=LayerFunction.FINISH),
@@ -327,7 +328,8 @@ INT_2X4_TUB_END_HALF = Assembly(
         Layer(name="gwb-a", material_ref="gwb-mr", thickness=inch(0.5),
               function=LayerFunction.FINISH),
         Layer(name="stud", material_ref="spf", thickness=inch(3.5),
-              function=LayerFunction.STRUCTURE, framing=FramingSpec(member="2x4", spacing=inch(24))),
+              function=LayerFunction.STRUCTURE, framing=FramingSpec(member="2x4", spacing=inch(24),
+                                  double_top_plate=False)),
         Layer(name="gwb-b", material_ref="gwb-mr", thickness=inch(0.5),
               function=LayerFunction.FINISH),
     ),

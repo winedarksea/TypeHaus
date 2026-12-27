@@ -112,7 +112,7 @@ def test_the_staggered_wall_is_counted_stud_by_stud(catlin_model_ro) -> None:
     2026-11-22; it is continuous and bearing now, so W-M-BA2E (x=98", y 216..268") stands in.
     """
     wall = next(w for w in catlin_model_ro.walls if w.tag == "W-M-BA2E")
-    assert wall.assembly == "INT_2X6_STAGGERED_PLUMBING_HALF"
+    assert wall.assembly == "INT_2X6_STAGGERED_PLUMBING_HALF_SINGLE_PLATE"
     counts = {}
     for x in (98.0, 100.0, 96.0):
         cuts = leg_crossings(wall, (x * IN, 218.0 * IN), (x * IN, 262.0 * IN),

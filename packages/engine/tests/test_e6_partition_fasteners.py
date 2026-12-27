@@ -48,7 +48,9 @@ def test_every_partition_top_joint_answers_its_own_guards(catlin_model_ro) -> No
     joints, _refusals = partition_top_joints(catlin_model_ro, _RULES)
     assert joints, "catlin frames interior partitions under framed decks"
     for joint in joints:
-        assert joint.plate_condition == "double 2x top plate"
+        # The two gapped two-plate walls: the landing ledger and the stub under a trimmer pack.
+        double = joint.wall_tag in ("W-S-SS2", "W-B-WELL-HEAD")
+        assert joint.plate_condition == f"{'double' if double else 'single'} 2x top plate"
         assert -_RULES.gap_search_tolerance_in <= joint.gap_in <= _RULES.maximum_gap_in
         for section in joint.supports:
             assert section.shape is not None, joint.wall_tag
@@ -82,6 +84,18 @@ def test_no_weyerhaeuser_spacing_row_may_be_cited(catlin_model_ro) -> None:
     finding = partition_deflection_spacing(ctx)[0]
     assert finding.result is Result.UNKNOWN
     assert "no Weyerhaeuser spacing row may be quoted" in finding.message
+
+
+def test_a_screw_past_the_design_gap_is_held_to_half_the_row(catlin_model_ro) -> None:
+    """W-A-BA-E stands 1 3/8" under its rafters at the screw, 16" o.c.: a 24" row will not do."""
+    plan = catlin_model_ro.plan
+    wall = plan.by_tag("W-A-BA-E")
+    short = wall.published_span.model_copy(update={"span": inch(24)})
+    ctx = CheckContext(plan=_with_wall(plan, wall.model_copy(update={"published_span": short})),
+                       model=catlin_model_ro, preferences=Preferences(), profile=MN_2020)
+    finding = partition_deflection_spacing(ctx)[0]
+    assert finding.result is Result.UNKNOWN
+    assert "past the 0.75 in" in finding.message
 
 
 def test_a_partition_in_a_bay_is_blocked_over(catlin_model_ro) -> None:

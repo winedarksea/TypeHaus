@@ -10,7 +10,7 @@ tub-shower, whose back is on this wall. Its tag, UID, branch identity and
 
 The valve station is global y=196 in., 5 in. north of the wall's start.
 Its face bottom is 95 3/4 in. above the finished tile; its centre is
-98 9/32 in. above it. This is below the double top plate, above the door
+98 9/32 in. above it. This is below the top plate, above the door
 leaf, and above the tub's flange nailer.
 
 `DU-M-ERV-R-SUITEBATH` leaves the flat 8x4 extract trunk at

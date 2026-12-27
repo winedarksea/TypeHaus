@@ -18,9 +18,10 @@ def test_only_the_mudroom_wall_uses_the_upper_closure(catlin_plan, catlin_model_
     variant = "INT_2X6_BRG_MUDROOM_UPPER_GWB"
     assert [element.tag for element in catlin_plan.all_elements()
             if getattr(element, "assembly", None) == variant] == ["W-M-STRW"]
-    for tag in ("W-B-STR2", "W-B-STR3B"):
+    for tag, assembly in (("W-B-STR2", "INT_2X6_EXPOSED_PLY_SINGLE_PLATE"),
+                          ("W-B-STR3B", "INT_2X6_BRG_EXPOSED_PLY")):
         wall = catlin_model_ro.wall(tag)
-        assert wall.assembly == "INT_2X6_BRG_EXPOSED_PLY"
+        assert wall.assembly == assembly
         assert not any("mudroom-upper" in layer.name for layer in wall.layers)
         assert not any(member.child_key.startswith("blocking-") for member in wall.members)
 

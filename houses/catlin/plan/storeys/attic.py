@@ -243,19 +243,19 @@ WALLS = [
     # relation validates that barrier before the guard check may credit it. W-A-SN retains its
     # identity and the purchased Murphy door. All five segments follow the roof.
     Wall(uid="CAW113AAAA", tag="W-A-SN", start_node="N-A-C2", end_node="N-A-SN-WF",
-         assembly="INT_2X4_PARTITION_HALF", interior_room="RM-A-STUDY",
+         assembly="INT_2X4_PARTITION_HALF_SINGLE_PLATE", interior_room="RM-A-STUDY",
          structural_role=StructuralRole.NONBEARING, top=ToRoof(roof_ref="RF-HOUSE")),
     Wall(uid="P8A4WWAL01", tag="W-A-SN-WR", start_node="N-A-SN-WF", end_node="N-A-SN-WB",
-         assembly="INT_2X4_PARTITION_HALF", structural_role=StructuralRole.NONBEARING,
+         assembly="INT_2X4_PARTITION_HALF_SINGLE_PLATE", structural_role=StructuralRole.NONBEARING,
          top=ToRoof(roof_ref="RF-HOUSE")),
     Wall(uid="P8A4BWAL02", tag="W-A-SN-REAR", start_node="N-A-SN-WB", end_node="N-A-SN-EB",
-         assembly="INT_2X4_PARTITION_HALF", structural_role=StructuralRole.NONBEARING,
+         assembly="INT_2X4_PARTITION_HALF_SINGLE_PLATE", structural_role=StructuralRole.NONBEARING,
          top=ToRoof(roof_ref="RF-HOUSE")),
     Wall(uid="P8A4EWAL03", tag="W-A-SN-ER", start_node="N-A-SN-EB", end_node="N-A-SN-EF",
-         assembly="INT_2X4_PARTITION_HALF", structural_role=StructuralRole.NONBEARING,
+         assembly="INT_2X4_PARTITION_HALF_SINGLE_PLATE", structural_role=StructuralRole.NONBEARING,
          top=ToRoof(roof_ref="RF-HOUSE")),
     Wall(uid="P8A4CWAL04", tag="W-A-SN-EAST", start_node="N-A-SN-EF", end_node="N-A-E1",
-         assembly="INT_2X4_PARTITION_HALF", structural_role=StructuralRole.NONBEARING,
+         assembly="INT_2X4_PARTITION_HALF_SINGLE_PLATE", structural_role=StructuralRole.NONBEARING,
          top=ToRoof(roof_ref="RF-HOUSE")),
     # ** THE STAIR VESTIBULE SCREEN IS GONE. ** W-A-VE (CAW116AAAA),
     # W-A-VN (CAW117AAAA) and D-A-VEST (CAD204AAAA) were the source's Den east and north
@@ -272,7 +272,7 @@ WALLS = [
     # Two prose citations pointed here as the free-end and slip-gap precedent
     # (attic_studio.py); they are repointed to W-A-STU-N, which is the storey's remaining
     # open-ended wall. The slip gap itself stopped being prose on 2026-09-19 — it is 3/4"
-    # under the rafter soffit, derived, with an SDPW19600 across it
+    # under the rafter soffit, derived, with an SDPW14500 across it
     # (notes/partition_top_deflection.md).
 ]
 

@@ -1,0 +1,9 @@
+# Five-inch partition deflection screw, for single top plates (N21).
+# Retail cartons of 50 read 2026-12-27 / 2026-12-26; a carton rate, not widened.
+
+[sheet]
+kind = "retail"
+place = "US"
+
+[hardware]
+"SDPW14500" = { material = { low = 1.7, high = 2.3 }, date = 2026-12-27, seller = "Connectors Only", note = "$85.10 per 50 on sale, $114.88 list; ToolUp $92.36 (2026-12-26). Five-inch partition screw at a single top plate." }

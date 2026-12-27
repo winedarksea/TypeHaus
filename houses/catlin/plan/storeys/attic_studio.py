@@ -196,7 +196,7 @@ NODES = [
 # ** THE SLIP/DEFLECTION GAP IS MODELLED NOW (2026-09-19) ** and this is no longer an
 # instruction to a framer reading source. `resolve/partition_top.py` tops every one of these
 # out 3/4" under the RAFTER SOFFIT — not the deck plane it used to rake to, which ran the
-# plate through the full 11-7/8" of the TJI — and a Simpson Strong-Drive SDPW19600 DEFLECTOR
+# plate through the full 11-7/8" of the TJI — and a Simpson Strong-Drive SDPW14500 DEFLECTOR
 # screw spans the gap at every crossing: braced laterally, released vertically, so no
 # partition picks up rafter load as the ridge deflects. See notes/partition_top_deflection.md.
 # (W-A-VE/W-A-VN were the precedent cited here until 2026-08-29; the 6:12 rake retired both —
@@ -223,7 +223,7 @@ WALLS = [
     # Simpson SDPW19600 DEFLECTOR (notes/partition_top_deflection.md), and Simpson publish
     # ONE maximum-spacing table for that screw. One table row, read once, quoted once:
     # `structural.partition_deflection_spacing` is a GROUP item on the `girt_screw/W-A-N1`
-    # precedent (`wall_panel/W-A-N1`'s, before it became a published read), and it grades the WORST pitch in the house — 24" o.c., W-M-STOS2's run
+    # precedent (`wall_panel/W-A-N1`'s, before it became a published read), and it grades the WORST pitch in the house — 24" o.c., a run
     # under a parallel joist — against the row authored here. Fifty-seven separate findings
     # would be fifty-seven readings of one document.
     #
@@ -235,23 +235,23 @@ WALLS = [
     # all — a house that ever designs a partition for more drifts this row, by design.
     #
     # ** NO WEYERHAEUSER ROW MAY BE QUOTED HERE. ** TB-206 Table 1's spacings extend to wood
-    # screws only at a root diameter of 0.162" or less (fn [1], 16d common) and this shank is
-    # 0.195", so the joist maker publishes NO row for this fastener and fn [12] hands the
+    # screws only within the nails' length and root diameter (fn [1], 16d common, 3 1/2"),
+    # which a 5" screw is past, so the joist maker publishes NO row and fn [12] hands the
     # question back to Simpson. The check refuses a source naming them. What the joist maker
     # DOES say — flange >= 1-1/8", edge distance >= 5/8", penetration into the web permitted
     # — is answered off the resolved section, not from this string.
     Wall(uid="9WC345CCP1", tag="W-A-BA-E", start_node="N-A-N3", end_node="N-A-H1",
-         assembly="INT_2X4_PARTITION_HALF", top=ToRoof(roof_ref="RF-HOUSE"),
+         assembly="INT_2X4_PARTITION_HALF_SINGLE_PLATE", top=ToRoof(roof_ref="RF-HOUSE"),
          structural_role=StructuralRole.NONBEARING,
          published_span=PublishedSpan(
-             source="Simpson Strong-Tie, IAPMO UES ER-192 Table 37, also printed in Fastening Systems Technical Guide C-F-2025TECHSUP",
-             table="SDPW19600 maximum fastener spacing, double 2x top plate, 10'-0\" wall at 5 psf: 36\" o.c.",
+             source="Simpson Strong-Tie Fastening Systems Technical Guide C-F-2025TECHSUP, SDPW maximum spacing (read 2026-12-27)",
+             table="SDPW14500 maximum spacing, single 2x top plate, 3/4\" offset and gap, 10'-0\" wall at 5 psf: 36\" o.c.",
              member="1.75x11.875 LVL; 11.875 TJI 230; 11.875 floor truss",
              span=inch(36),
              carried_span=ft(10),
              load_psf=5.0,
              edition="C-F-2025TECHSUP",
-             page="100-101",
+             page="101",
              condition="a 3/4\" gap inside the part's published 0-1-1/2\" range; 3/8\" predrill through the top plate only and the polymer sleeve never entering the supporting member; the screw driven into the WIDE face of an I-joist flange or a floor-truss chord, centred on the member; lateral only, ASD with C_D 1.6 and a safety factor of 5.0 at SPF G=0.42, and NO uplift or withdrawal claimed - this joint releases vertically on purpose; and the open-web truss deck FS-S-WEST's own fabricator must have been given the partition's out-of-plane reaction on the truss design drawing")),
     # VOID | STUDIO (and, east of x=9'-7 1/2", void | bath).
     #
@@ -267,7 +267,7 @@ WALLS = [
     # the studio's north end into a mezzanine over the double-height hall — better architecture,
     # worse separation. The studio is a SLEEPING ROOM, so separation wins.
     Wall(uid="RV6PJZ6WWM", tag="W-A-HALL-S", start_node="N-A-H1", end_node="N-A-C3",
-         assembly="INT_2X4_PARTITION_HALF",
+         assembly="INT_2X4_PARTITION_HALF_SINGLE_PLATE",
          layer_materials=(LayerMaterial(layer="gwb-b", material="gwb-mr"),), top=ToRoof(roof_ref="RF-HOUSE"),
          structural_role=StructuralRole.NONBEARING),
     # POCKET | STUDIO, y=22'-4", x 0..10'. With W-A-BA-E this is what makes the storage pocket a
@@ -282,7 +282,7 @@ WALLS = [
     # bare tee and the wall is NOT split for it: rooms polygonize off noded linework, so the face
     # closes, and a 4 1/2" second segment would be a stick nobody can build.
     Wall(uid="3TKS0Y8EH7", tag="W-A-STU-N", start_node="N-A-PK-W", end_node="N-A-H1",
-         assembly="INT_2X4_PARTITION_HALF", top=ToRoof(roof_ref="RF-HOUSE"),
+         assembly="INT_2X4_PARTITION_HALF_SINGLE_PLATE", top=ToRoof(roof_ref="RF-HOUSE"),
          structural_role=StructuralRole.NONBEARING),
     # ** THE WET WALL — the only 2x6 in this suite, and the reason the bath is where it is. **
     # Its 5.5" cavity is the plumbing chase. It stays NONBEARING.
@@ -322,7 +322,7 @@ WALLS = [
     # sconce hangs on it; the bath side is the SOUTH face. Both were re-measured after the
     # retype and neither moved into anything (see the finding delta in the commit).
     Wall(uid="REREWJKFAZ", tag="W-A-BATH-S", start_node="N-A-WW-S", end_node="N-A-BW-E",
-         assembly="INT_2X6_PLUMBING_HALF",
+         assembly="INT_2X6_PLUMBING_HALF_SINGLE_PLATE",
          layer_materials=(LayerMaterial(layer="gwb-a", material="gwb-mr"),), top=ToRoof(roof_ref="RF-HOUSE"),
          structural_role=StructuralRole.NONBEARING),
 ]

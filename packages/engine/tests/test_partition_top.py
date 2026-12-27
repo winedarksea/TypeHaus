@@ -220,18 +220,21 @@ def sdpw_rows(catlin_model_ro):
 
 
 def test_the_part_is_chosen_by_the_top_plate_and_not_by_length(sdpw_rows) -> None:
-    """Every row is the SDPW19600, and the deciding fact is not that 6" reaches.
+    """A single plate takes the SDPW14500, a double one the SDPW19600.
 
-    4.50" is required (3/4" gap + a 3" double top plate + 3/4" published minimum
-    penetration) and the 5" SDPW14500 reaches it comfortably — but Simpson publish that
-    screw's allowables and spacing for a single 2x or a built-up plate to 2-1/4", and the
-    SDPW19600's for the double 2x this house frames on all eleven interior assemblies.
+    Single: 3/4" head offset + 1 1/2" plate + 3/4" gap + 3/4" penetration = 3 3/4", past the
+    3 1/2" screw. Double: 5 1/4", which the 5" screw is not published for anyway
+    (notes/partition_top_deflection.md §3).
     """
     billed = [row for row in sdpw_rows if row["count"]]
-    assert billed
-    assert {row["part_number"] for row in billed} == {"SDPW19600"}
-    assert all(row["size"] == "6 in" for row in billed)
-    assert all("double 2x top plate" in row["basis"] for row in billed)
+    parts = {row["part_number"]: row for row in billed}
+    assert set(parts) == {"SDPW14500", "SDPW19600"}
+    for row in billed:
+        double = row["part_number"] == "SDPW19600"
+        assert row["size"] == ("6 in" if double else "5 in")
+        assert ("double 2x top plate" if double else "single 2x top plate") in row["basis"]
+    # Two gapped walls keep two plates: W-S-SS2 and W-B-WELL-HEAD.
+    assert sum(r["count"] for r in billed if r["part_number"] == "SDPW19600") < 12
 
 
 def test_the_three_count_rules_are_three_rows(sdpw_rows) -> None:
