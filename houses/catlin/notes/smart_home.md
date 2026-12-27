@@ -21,7 +21,7 @@ session at setup is allowed. Instances: `plan/smart_home.py`; types and products
    - No vendor hubs: no MyQ, no DIRIGERA, no Reolink Home Hub, no YoLink hub.
 3. **Safety stands alone.** These work with HA down; HA observes them and may notify:
    - the alarm interconnect;
-   - the sump alarm;
+   - the sump alarm (`AL-B-SUMP-HIGHWATER`, `leak_detectors.md`);
    - the sauna controller.
 
    HA never closes a safety loop that the device does not already close itself.
@@ -112,6 +112,10 @@ It has no path from below: `W-M-N2` stands on the basement wall's concrete, and 
 FO-M-STAIR's trimmer. Nor from above: FO-S-STAIR's trimmer truss fills the bay. Ring through a
 Reolink plug-in chime or an HA announcement; there is no mechanical chime.
 
+**Street on the south.** A spare outdoor Cat 6A ends in a blank weatherproof box,
+`ED-M-PORCH-DATA`, beside the porch door at 47 in. If the lot puts the street on that side, mount
+the doorbell there instead of at the north door, and put the house number there too.
+
 **Cameras.** Both record to their own microSD, and HA keeps events through the core
 integration. There is no NVR; Frigate is optional later.
 - The backyard Omvi 3i (151 W x 125 D x 202 H mm, 1.3 kg, on its ceiling bracket) hangs under the
@@ -122,7 +126,7 @@ integration. There is no NVR; Frigate is optional later.
 - The canopy camera is the second cable in `CD-M-DATA-KITCH`. It leaves through `W-M-N1`
   east of WIN-M-KITCH at 5'-9", between girts, by a sealed LB, and runs on EMT to
   `BM-BW-RE`'s soffit. It needed no mounting block. The model has no cable count: a drop
-  bills per `data_outlet`, so nine drops now (three APs, three jacks, three cameras).
+  bills per `data_outlet`, so ten drops now (three APs, three jacks, three cameras, the porch spare).
 - **Fill.** Standard Cat 6A (0.30-0.35" OD) fits. From the data riser to the pull box the
   raceway is `CD-M-DATA-KITCH-TRUNK`, 1" EMT (0.864 in^2, 40% for 3 cables): the AP, the
   doorbell and the canopy camera fill 25% at 0.30" and 33% at 0.35". Past the box,

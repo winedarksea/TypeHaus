@@ -29,7 +29,8 @@ Why: [interior_selections.md](interior_selections.md), Cleanability.
 - Wash the wall-head filters and the water heater's air filter. Change the range hood filters.
 
 **Spring**
-- Pour water into the sump and see the pump run. Test the high-water alarm.
+- Pour water into the sump and see the pump run. Lift the high-water alarm's float and hear the
+  horn; change its 9 V battery when it chirps.
 - Clear the outdoor units, gutters and leaders.
 - Test the leak sensors and change their batteries ([leak_detectors.md](leak_detectors.md)).
 - Wash salt off the hangers under the court daybed ([court_daybed_anchor.md](court_daybed_anchor.md)).
@@ -42,7 +43,7 @@ Why: [interior_selections.md](interior_selections.md), Cleanability.
 - Clear the outdoor units, gutters and leaders.
 
 **Yearly**
-- Open the backwater valve's access box; clean the flapper and see that it seats.
+- Open the backwater valve's floor box in the workshop; clean the flapper and see that it seats.
 - Clean the ERV core and its discharge screen.
 - Flush the air handler's drain trap and test its float switch.
 - Flush the water heater; check the expansion tank's charge. Inspect the anode in year 3, then
@@ -65,7 +66,13 @@ Why: [interior_selections.md](interior_selections.md), Cleanability.
 - **Water heater:** `PA-B-WH-STOP-CW`.
 - **Showers and tubs:** the valve pairs at the head of each riser, serving `RM-S-BATH1`,
   `RM-S-SUITEBATH` and `RM-A-STUBATH`.
+- **One shower:** screwdriver stops behind its trim plate. **The tub filler:** two stops behind the
+  closet panel.
 - **Toilets, lavatories, sinks and appliances:** the stop at the fixture.
+
+**If the city sewer backs up,** the backwater valve shuts. Use no basement fixture until it clears,
+and watch the utility sink and the floor drain: heat-pump condensate still runs to them.
+The hydrant's backflow device needs no yearly test.
 
 Which valve serves what: [supply_isolation_basis.md](supply_isolation_basis.md) and the plumbing
 sheets. Label each valve at rough-in and close each one once a year so it does not seize.

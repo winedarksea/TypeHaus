@@ -23,7 +23,7 @@ Note that many of the pinned decisions in the code base here aren't as fixed as 
   - Attic access is 2'-2" clear.
   - Hangers HG2 and HG6 have no size. Beams BM1 on S-101.2 and BM4 on S-101.3 have no published load
     row; BM1 and BM2 on S-101.3 record no bearings. J1's short joists have no blocking.
-  - Two vents have no material. The entry steps' washed-rock base is not modelled.
+  - Two vents have no material.
   - A-501's gutter hanger, strip-in width and ridge screw spacing print as PROVISIONAL.
   - Not stated: termite, flood, air-freezing index, mean annual temperature, unbalanced and sliding
     snow, roof wind by zone, water-heater efficiency. No Manual J/S/D.
@@ -78,10 +78,6 @@ finished area drops out.
 
 **Plumbing**
 
-- [ ] **Basement backwater protection, before under-slab rough-in.** Once the upstream
-  manhole-cover elevation is known (construction holds), compare it with the basement fixture
-  floors under UPC 710.1 and protect only the affected low branches.
-  [UPC 710.1 guidance](https://forms.iapmo.org/email_marketing/codespotlight/2019/Oct17.htm)
 - [ ] **Water-heater PRV, pending SPRWS pressure.** `PA-B-WH-XTANK` (Amtrol ST-12 class) is
   modelled. After SPRWS's static-pressure answer (construction holds), author a
   `PipeAccessoryKind.PRV` ahead of the meter set if static pressure is over 80 psi (UPC 608.2),
@@ -249,7 +245,6 @@ Next steps for the routing tools (the first is approved, the rest are ranked):
 - Attic suite simplified to unfinished space. Done 2026-11-11: the bedroom count (RM-A-STUDIO is `Occupancy.HOBBY`, a craft room, so R403.5 drops 15 cfm) and a finished-area report that already leaves out RM-A-EAST-UNFIN and RM-A-POCKET (4,021 sf finished vs 4,898 CFA). Still open, if wanted: take the suite itself out of the finished area (leaving just the small attic study), although likely still keeping an ERV terminal of some sort in the attic suite, and likely still basic rough in stubs for plumbing so we can realize this design later. We would still want to keep the current products used for it in the library, and a clear set of notes so we could swap these items into the design easily.
 - Try to keep most interior doors as 1/2" factory undercut or privacy doors where decided
 - Door residue: the steel and sauna slabs are modelled cut down 1/8" (the steel may need ordering to size).
-- AD-SG-COURT connection: resolve the bottom-drop adapter/product; the named [NDS 1200](https://www.adspipe.com/nds/products/drainage/catch-basins-and-grates/square-catch-basins/1200-12-in-square-catch-basin-drain-with-2-openings) has lateral outlets. Geometry remains representative, within the authored nominal envelope.
 - ED-M-FIRE-RC: measure the delivered RACO 862 handy-box cover. It must be no wider than the pocket's 2 3/8" strip (nominal 2 5/16"; Hubbell's table reads 2.425").
 
 - If in st paul, and if the north side is the street, then the current garage is not set back far enough. Also if north is the "street" side, then the north street façade has about 6% openings against a 15% requirement.

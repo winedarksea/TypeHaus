@@ -84,8 +84,9 @@ the model goes back to `plans/TODO.md` as a design item.
     (54123/54113 add 30 mm; 50114 adds 50 mm), unit-height datum and stool-bearing rail; fixed
     stools keep the provisional 75 mm rail. Max Light fabricator (Słowińscy): §2.6 item 11 of
     `notes/window_and_door_procurement.md` (with the sill section and adaptor lifting the
-    stool over the back dam; 30 mm assumed), and the nine escape units' WRITTEN turn-sash net
-    clear opening, hinge angle and tool-free exterior screen (`notes/egress_window_review.md`;
+    stool over the back dam; 30 mm assumed), and, BEFORE THE FRAMING ORDER, the nine escape
+    units' turn-sash net clear opening and hinge angle (the maker's letter, a dimensioned drawing
+    or a measured sample sash) and tool-free exterior screen (`notes/egress_window_review.md`;
     R310 rests on an estimate until then). MMI: Z0364688R sill crest
     (ST-G-SERVICE tops at the +1.5" envelope).
   - Murphy Door: confirm the custom 32 x 82 RO flush-mount as modelled (FF datum, legs 78.0",
@@ -134,11 +135,9 @@ the model goes back to `plans/TODO.md` as a design item.
 - **Unpublished datasheet facts** (the fields stay unset): `internal_clamps` on RACO 232/192
   and Carlon B122A/BH235A/B520A; `rear_projection` on the GFCI and smart-switch types;
   Schluter floor-heat lead ODs;
-  a Listed (not only Recognized) Class 2 file for the Mean Well HLG-100H-24A (its 2026-07-24
-  sheet proves a Class 2 output and shows cURus, so `limited_energy_class` stays unset: read the
-  UL card, or swap the driver), a Class 2 marking on the IKEA TRADFRI 30 W driver (the Diode
-  200 W is "Class 2: No" on its sheet), the TRADFRI's listing, an isolated-output statement
-  for the Diode OMNIDRIVE X and TRADFRI (411.7(B)), any LED-driver output-cable listing
+  a Class 2 marking and listing on the IKEA TRADFRI 30 W driver (the Diode 200 W is "Class 2: No"
+  on its sheet), an isolated-output statement for the Lotus SMT-024-096VTHV2, Diode OMNIDRIVE X and
+  TRADFRI (411.7(B)), any LED-driver output-cable listing
   (722.140(A)(3)); the Gree units' nameplate SCCR on delivery (440.10, none published); the
   Square D enclosure doors' hinge sides and leaf widths (110.26 access, `door_hinge`).
 - **Electrician review:** every proposed conductor size in `plan/circuits*.py` ("engine's
@@ -179,6 +178,9 @@ Each note has the detail.
 - **Blower-door and hose test on the foamed shell, before siding, batts and drywall**
   (`inspections.toml` `foam_air_water_test`). Compare the result with 1.0 ACH50 and write the final
   result into `preferences.toml`.
+- **Court wall pre-pour:** `CD-B-SPA` tied at mid-wall, its three sleeves set, and an
+  expansion-deflection fitting chosen for the foam gap between house and court. The fitting must
+  sit free of both pours.
 
 ## Image II eave sealing
 
@@ -211,7 +213,8 @@ Questions for the inspector (2026 NEC residue). An answer that changes the model
 - 210.63(A): does the ERV count as HVAC equipment?
 - 480.7(B) below 60 V (the EMERGENCY DISCONNECT label is conditional); `RM-B-ESS` as a battery
   room (480.10(E)).
-- `CD-B-SPA`, EMT cast into `W-SG-W1` (300.7(A)(3)); a fire-rated assembly for 300.23.
+- `CD-B-SPA`, 1 in. PVC cast into `W-SG-W1`: does any Table 300.7(A) cover row reach it; a
+  fire-rated assembly for 300.23.
 - 690.31(D)(2) label count on concealed PV dc lengths.
 - The laundry receptor and its cleanout behind the pulled-out tower (`pocket_door_at_laundry.md`).
 - **BATH2 toilet vent, before the joist order** (2026-12-26). Ask, with this sketch:
@@ -247,14 +250,22 @@ Questions for the inspector (2026 NEC residue). An answer that changes the model
   static pressure at the main? This decides the expansion tank and PRV
   (`notes/water_service.md` §4).
 - **Sewer:** the next upstream manhole-cover elevation on the survey datum (Public Works
-  651-266-6234; the `site/sewer-permit` task asks only for invert). This feeds the UPC 710.1
-  backwater item in `plans/TODO.md`.
+  651-266-6234; the `site/sewer-permit` task asks only for invert). The backwater valve
+  `PA-B-BACKWATER` is drawn on the basement drain. Leave it out only if this cover proves lower
+  than the basement floor (UPC 710.1).
 - **Xcel:** available fault current at the meter (`available_fault_current_a`; grades
   `electrical.panel_sccr` on five panels and 440.10), and the lateral size (past 500 kcmil Al /
   350 Cu the water bond goes from #2 to 1/0 Cu).
 
 ## Delivered parts, dry-fits and site measurements
 
+- **Backwater valve `PA-B-BACKWATER`:** check its length, its built-in drop and the floor box
+  against the 29 in. of pipe before under-slab rough-in.
+- **Tub filler stops:** reach both by hand through the closet panel before the walls close (the
+  cold one is about 27 in. in). If it cannot be reached, leave the pair out.
+- **Garage heater `EQ-G-HEATER`:** measure floor to ceiling at the south wall before drilling. The
+  bottom must be at least 94.5 in. up and the top at least 15.8 in. below the ceiling; the drawn
+  height leaves about 1/4 in.
 - **Confirm the delivered parts:** on the PROPH80 T0 RH120-MSO, the scaled T&P outlet (~46",
   front-left, under the ERV case's 54" bottom), the HydroBoost riser's projection (r ~15", 2 1/4"
   off `D-B-CLOSET`'s 75-degree sweep) and the cord's length (`notes/water_service.md` §1); and the
@@ -269,10 +280,10 @@ Questions for the inspector (2026 NEC residue). An answer that changes the model
   tilt-turn window sweep (full turn likely obstructed). See `notes/kitchen_sink_installation.md`;
   product/connection specification is complete, physical fit is not released.
 - Measure Glacier Bay QL033Y and SUNNERSTA on site; confirm the Chulton as one-hole.
-- **Read off the labels on delivery:** `ED-T-PANEL`'s bus rating (the QO154M200P sheet says only
-  200 A; the model assumes 225 A, and at 200 A 705.12's 120% rule fails, 241.25 A against 240 A);
-  the FS140's In (230.67(E)) and where a Type 2 lands at the meter-main (load side of a main);
-  the DU222RB date code (Schneider PRB-207512 lists 1401-1803).
+- **Read off the labels on delivery:** the FS140's In (230.67(E)) and where a Type 2 lands at the
+  meter-main (load side of a main); the DU222RB date code (Schneider PRB-207512 lists 1401-1803).
+- **Main panel `ED-T-PANEL` (QO154L225PG):** electrician confirms the lugs for the 4/0 Al feeder
+  (sheet: 6 AWG-300 kcmil) and that the QOCMF54UC cover fits.
 
 - **Garage ground rod resistance (owner, 2026-11-27: one rod, `GE-G-ROD-1`).** NEC 250.53(A)(2): a
   lone rod needs a measured 25 ohm or less, or a supplemental electrode bonded to it. After

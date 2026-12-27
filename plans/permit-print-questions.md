@@ -56,7 +56,7 @@ What the drawings cannot settle: each line needs an answer from outside. Everyth
 
 ## When a lot is chosen
 
-- A certified survey, and a soils visit.
+- A certified survey, and a soils visit. The lot go/no-go list is in `houses/catlin/brief.md`.
 - **Catlin garage placement.** St Paul 63.501(b)(2) keeps a garage from standing nearer the street than
   the house. The design fits a lot with the street south and the alley north, or a city that allows a
   front garage.

@@ -12453,7 +12453,7 @@ As it stood before the guide was cut to live rules. History, not instruction.
 
 - **Garage storey datum is not the garage floor.** Walls bear on the ICF stem at `GARAGE_STEM_REVEAL` (1'-10") above grade → `garage` storey at -1'-0"; the slab pours at grade (1'-10" lower), absolute `Slab.top_elevation`.
 
-- **`SL-G-FLOOR` falls 1/8"/ft north to the overhead door** (decision #138, design review §8): a constant 3 1/2" pour, `top_elevation` (-2'-10") at the door line, ~2 7/8" higher at the south stem. Garage placeables seat on the floor where they stand; ceiling mounts stay on the door-line datum.
+- **`SL-G-FLOOR` falls 1/8"/ft north to the overhead door** (decision #138, design review §8): a constant 4" pour (3 1/2" until 2026-12-26), `top_elevation` (-2'-10") at the door line, ~2 7/8" higher at the south stem. Garage placeables seat on the floor where they stand; ceiling mounts stay on the door-line datum.
 
 - **RM-B-SAUNA's floor dishes 1/8"/ft to `FX-B-SAUNA-FD`** (decision #148, `SL-B-FLOOR.drain_dishes`): a level rim flush with the gym, the dish only over the east aisle (x 179 1/4"..203 1/2", y 21"..90 3/4"), 0.657" low at the drain (196", 84"). The rim is the pour's edge, so `FT-B-S2`'s south 11 3/4" and `FT-B-CS`'s east 6 1/2" stay level; the decks stand on the rim. `PR-B-SAUNA-FD-DROP` starts at the dish face. See `notes/sauna_shower_basement_detail.md`.
 
@@ -13732,3 +13732,27 @@ has no lower limit, so both are BEARING, as the house's gables are.
 - **Kept:** the washlet outlet (no closer spot is clear), the Bask outlet's place, the paper holder on the vanity, and
   the suite toilet's 12.8" flange, which clears a truss chord.
 - **Engine:** a bookcase end may bear on the wall (`first_end_on_wall`).
+
+## First campaign from the remaining-improvements list (2026-12-26, owner)
+
+- **Garage:** the bench, its heater and the 240 V outlet move from the west wall to the south wall, at the head of the
+  east bay, so two ordinary cars fit with 44" ahead of a 196" car. The heater's bottom is 94 5/8", not 96": the floor is
+  higher there, and only about 1/4" of height meets both of the manual's limits. The slab is 4", not 3 1/2".
+- **Backwater valve:** `PA-B-BACKWATER` on the basement drain, downstream of all five basement fixtures and upstream of
+  the stack. The utility sink joins that drain at (3'-6", 14'-2") instead of the main. Its bends add up to 135 degrees,
+  the limit, so it owes no turn cleanout.
+- **Backflow:** the two indoor devices are gone, reversing the owner's P2902 request. The hydrant keeps its own,
+  non-testable.
+- **Showers:** valve bodies have built-in stops, and the tub filler has a stop pair. The six riser valves stay.
+- **Hot tub conduit:** 1" PVC down the middle of the court wall, then EMT indoors as `CD-B-SPA-IN`. This replaces the
+  2026-09-13 line 1/8" inside the court face.
+- **Escape windows:** `WIN-S-HALL-N` is the Drutex tilt-turn like its neighbours, because Bedroom 3 escapes by
+  `WIN-S-BED3`. This supersedes its 2026-11-13 place in the escape set. The set is nine.
+- **ERV:** about 95-100 cfm every day, 200 on demand, replacing the 2026-11-15 view that a boost adds nothing. The model
+  still states 200. The call booth takes 17 cfm and the living room 13, undoing part of the 2026-11-11 cut.
+- **Main panel:** QO154L225PG, main lugs on a 225 A bus, fed by the meter-main's 200 A breaker.
+- **LED drivers:** the 96 W drivers are a Listed Class 2 unit with its own wiring chambers. Its isolation is not stated.
+- **Schedule:** a soil report before any digging, and a blower-door and hose test on the foam before siding, batts and
+  drywall. Insulation is two visits, so the test does not wait on itself.
+- **Drawings:** a hinged door never draws past 90 degrees, and a shower door draws as a door.
+- **Offered and kept as designed:** hood vent, snow rails, leak-closing main valve, main-storey studs.

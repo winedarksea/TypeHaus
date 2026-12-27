@@ -103,6 +103,7 @@ checkpoints = [
 constraints = [
   { label = "every thermal-break board on site and cut to its slot before the blockouts come out" },
   { label = "sleeves and block-outs marked on the forms before any steel goes in" },
+  { label = "hot tub conduit CD-B-SPA: 1 in. PVC at mid-wall, movement fitting at the foam gap, turn-out sleeve at the disconnect; photographed before the pour" },
   { label = "P/E/M on site during forming — every sleeve is a pre-pour operation" },
   { label = "anchor bolt layout marked against the sill plan" },
   # The 7 1/4" curb is shallower than an STHD14's 14" embed (2026-10-09, owner).
@@ -161,6 +162,7 @@ depends_on = ["task/concrete/basement/walls", "insp/underground_plumbing",
 constraints = [
   { label = "under-slab insulation and vapour retarder placed, lapped and unpunctured" },
   { label = "radon collection point and riser set, sump cover gasketed" },
+  { label = "backwater valve PA-B-BACKWATER and its floor box set, lid flush with the slab; bath floor and utility sink cleanouts labelled 'backwater valve downstream'" },
   { label = "confirmed with the sub 48 hours ahead" },
 ]
 
@@ -172,7 +174,8 @@ label = "Flatwork — driveway, walks, entry tiers, HP pads"
 # inspection was scheduled after it. The allowance is deleted and the membrane is a modelled
 # layer on the concrete trade now, which puts it in the wall package where it belongs.
 rows = ["concrete:slab:DRIVEWAY_FRC_CLASS5", "concrete:slab:SIDEWALK_FRC_CLASS5",
-        "concrete:slab:ENTRY_STEP_TIER", "concrete:slab:HP_PAD_ON_GRADE",
+        "concrete:slab:ENTRY_STEP_TIER", "concrete:slab:ENTRY_STEP_TIER_BEDDED",
+        "concrete:slab:HP_PAD_ON_GRADE",
         "allowances:concrete-driveway-apron-and-walks"]
 element_tags = ["SL-DW-*", "SL-WK-*", "SL-BW-TIER*", "SL-M-HP*", "SL-SG-HPPAD", "SL-SG-STAIRPAD"]
 # Last, and deliberately after backfill: a new apron under a loaded truck is a repair.
