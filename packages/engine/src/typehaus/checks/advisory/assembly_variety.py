@@ -88,7 +88,14 @@ def assembly_variety(ctx: CheckContext) -> list[Finding]:
                     "state the difference with Wall.layer_materials (#70)",
                 ))
 
-    unreferenced = sorted(a.tag for a in library.assemblies if a.tag not in refs)
+    # A base a referenced variant is built from is in use too.
+    needed = set(refs)
+    for tag in refs:
+        base = getattr(library.assembly(tag), "variant_of", None)
+        while base is not None and base not in needed:
+            needed.add(base)
+            base = getattr(library.assembly(base), "variant_of", None)
+    unreferenced = sorted(a.tag for a in library.assemblies if a.tag not in needed)
     if unreferenced:
         out.append(_note(
             _CID,

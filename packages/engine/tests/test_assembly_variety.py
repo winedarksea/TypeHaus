@@ -103,6 +103,22 @@ def test_the_histogram_and_the_unreferenced_list_are_notes_not_failures():
     assert any("1 wall assemblies across 1 walls" in f.message for f in notes)
 
 
+def test_a_base_a_referenced_variant_is_built_from_is_not_listed():
+    from typehaus.model import Substitution, layers
+
+    def variant(tag: str, of: str) -> Assembly:
+        return Assembly(tag=tag, variant_of=of, substitute=(
+            Substitution(span=layers("stud", "stud"), replacement=(_stud("spf"),)),))
+
+    library = (Assembly(tag="ROOT", layers=(_stud("spf"),)), variant("MID", "ROOT"),
+               variant("LEAF", "MID"), Assembly(tag="ORPHAN", layers=(_stud("spf"),)))
+    plan = _plan(library[2])
+    plan = plan.model_copy(update={
+        "library": plan.library.model_copy(update={"assemblies": library})})
+    listed = next(f.message for f in _findings(plan) if "no element references" in f.message)
+    assert listed.startswith("1 assembly tag(s)") and "ORPHAN" in listed
+
+
 @pytest.mark.catlin
 def test_catlin_carries_no_material_only_twin(catlin_plan):
 
