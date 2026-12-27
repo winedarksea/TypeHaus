@@ -255,7 +255,6 @@ Next steps for the routing tools (the first is approved, the rest are ranked):
 
 ## Catlin: found with no list (2026-12-25)
 
-- **Two ERV sleeves** (AO-M-ERV-OA, AO-S-ERV-EA): the girt screw misses their boards by 1/4". Turning the boards on edge fixes it but takes away the framing DU-ERV-OA's hanger is credited to. Give that hanger something real first.
 - **TRADFRI LED driver:** find a UL listing that says Listed Class 2, or swap it; until then `electrical.limited_energy_source` stays UNKNOWN. The 96 W Lotus drivers' sheet states no isolated output (411.7(B)).
 - The takeoff files the attic air handler under plumbing, not mechanical.
 - About 220 sf of gypsum is billed through the joist band at storey lines (`notes/partition_top_deflection.md` §4).
@@ -263,6 +262,7 @@ Next steps for the routing tools (the first is approved, the rest are ranked):
 - For the sealing engineer: how `column_support` takes the bearing block. The other reading puts the dowels near 0.93, over the accepted 0.92 (`notes/engineering_review_2026-11-22.md`).
 - Three November reviews hold ideas nobody has ruled on: ease of [construction](../houses/catlin/notes/review_ease_of_construction_2026-11.md), [cleaning](../houses/catlin/notes/review_ease_of_cleaning_2026-11.md) and [repair](../houses/catlin/notes/review_ease_of_repair_2026-11.md).
 
+- **Girt screw edge and end distance** (ESR-1078 Table 6 asks 1.04" of wood beside the screw, a 2x stud's face gives 0.75"): an engineer's acceptance, FastenMaster's written distances for TLOK08 in a 2x stud, or the 8-1/2" HeadLOK with acceptance. `notes/catlin_truss_engineering.md`, last section.
 - **`RL-SG-BALCONY`, before framing** (`notes/balcony_fascia_mounts.md`, "Not closed"): a tie of at least 1,113 lb from each bracket's backing to the joists; the two rear end posts' 5" blocks are too short for the screws' end distance; the two front corners have no worked load path.
 - **ERV balancing, owner:** KITCH, MUD, GYM, `REG-M-RET-STUDY` and RET3 must close past the valve's published range (`notes/erv_static_budget.md` §10.35). Accept and set with a flow hood, add orifice discs, or add panels and dampers.
 - **ERV:** buy the short tees (Spiral T-1 / T-2); Southwark SP54 is too long. `DU-ERV-OA`'s hanger at x 83.7 crosses `DU-B-ERV-R-BATH`: hang it from a strut.
@@ -312,6 +312,9 @@ review's working files. The approved work is done; these are left.
 
 - `code.R506_2_1_slab_fill` takes the whole plan of a footing bed near the slab as stone and does not look for fill under that bed (Catlin: slivers of 0.5 sf or less). S, low
 - Joist-end blocks do not cut round a post that passes through the deck. `resolve/joist_end_blocks.py`. S, low
+
+- Girt blocks opposite a floor band (186 on Catlin) are not graded: no rim is modelled there. S
+- `library/hardware/fasteners.py` cites the January 2026 ESR-1078 table numbers; re-read against December 2026. S
 
 #### Envelope, energy and rooms
 - A room that follows a roof from a storey below it gets no ceiling lining, and its flat is measured from two different floors. `resolve/ceiling_over.py`, `attic_regions.py`. M

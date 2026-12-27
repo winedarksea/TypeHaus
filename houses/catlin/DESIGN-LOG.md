@@ -13819,6 +13819,8 @@ swings out into the workshop, hinged north, 15 3/8" further south, and is 6'-0" 
   LVL, on the post and a 2x4 nailed to it.
 - **Footing drains** lie beside the footing in 6" more washed stone, and the dig holds it (+4.4 cy). Joist ends over a
   wall that nothing held upright now get blocks.
+- **Girt screws** go on the stud's centreline, not the block's. The model places each one, and none of the 1,031 it can
+  grade misses framing (85 did). The screw's edge distance in a 2x stud is open, for an engineer or FastenMaster.
 - **Loads:** a beam carries the stairs hung on it (`BM-S-GALLERY` 110 to 151 plf, a tenth of its row), a header its eave
   tail. No member changed.
 - **Estimate:** girt-block labour, the sump pump and beam ply fasteners are priced; the labour rates are guesses.
