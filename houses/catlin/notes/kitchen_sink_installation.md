@@ -48,7 +48,11 @@ y at its rear edge + 1-inch rear flange + 2-inch offset. Current set-out:
 The 2⅛-inch faucet base leaves 0.9375 inch between its front edge and the steel
 flange. The drilled hole leaves 2.3125 inches of stone to the rear bowl opening.
 These are layout dimensions, not a quartz fabricator's minimum-web approval.
-Use the delivered sink template for radii/reveal and the delivered faucet's gasket,
+**Reveal: zero to 1/8 inch positive, polished edge**, subject to the sink maker's template.
+**Splash** (`WP-M-KIT-SINK-SPLASH`): 4 in. porcelain, total build-up 3/8 in. (1/2 in. at most),
+colour-matched silicone at the counter; not quartz offcut, which would foul the faucet base.
+Its top is 40 AFF: set the counter receptacle boxes (42 centre) 1/4 in. high or cut round them.
+Use the delivered sink template for radii and the delivered faucet's gasket,
 metal mounting washer and nut below the quartz. The current manual accepts decks up
 to 3⅜ inches; do not put a rail or sink-support member beneath the mounting nut.
 

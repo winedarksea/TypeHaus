@@ -264,6 +264,36 @@ MAIN_KITCHEN_CASEWORK = [
                  spans=(PanelingSpan(wall_ref="W-M-E1", start=inch(352.6875),
                                      length=mm(1000)),)),
 
+    # A 4 in. porcelain splash behind the sink run, round the NE corner to the titanium.
+    # 3/8 in. build-up clears the faucet base; top 40 AFF, under the window's sill.
+    WallPaneling(uid="11ZGKTSGCQ", tag="WP-M-KIT-SINK-SPLASH", room="RM-M-LIVING", material_ref="tile-wall-1224",
+                 offset=inch(36.9375), height=inch(4), thickness=inch(0.375),
+                 spans=(PanelingSpan(wall_ref="W-M-N1", start=inch(6.625), length=inch(128)),
+                        PanelingSpan(wall_ref="W-M-E1", start=inch(392.0625),
+                                     length=inch(33.3125)))),
+
+    # Removable strips close the dusty gap over the uppers (tops 103 1/2) and the east pantry
+    # run (tops 101). Set back behind the fronts: 1 in. at hinged doors, 1 1/2 at the lift-up
+    # tops. Nothing over the fridge, freezer or PANTRYC.
+    Furniture(uid="FFHWH95X21", tag="FURN-M-KIT-STRIP-N-W", type_ref="FT-KIT-TOP-STRIP-36", room="RM-M-LIVING",
+              position=pt(inch(315.375), inch(411.875)),
+              mount=Mount(kind=MountKind.FLOOR, elevation=inch(103.5))),
+    Furniture(uid="73GJDKQBCX", tag="FURN-M-KIT-STRIP-N-E", type_ref="FT-KIT-TOP-STRIP-66", room="RM-M-LIVING",
+              position=pt(inch(366.4375), inch(411.875)),
+              mount=Mount(kind=MountKind.FLOOR, elevation=inch(103.5))),
+    Furniture(uid="ERB5X7PPK0", tag="FURN-M-KIT-STRIP-CORNER", type_ref="FT-KIT-TOP-STRIP-DIAG",
+              room="RM-M-LIVING", position=pt(inch(405.9375), inch(405.9375)), rotation=deg(-45),
+              mount=Mount(kind=MountKind.FLOOR, elevation=inch(103.5))),
+    Furniture(uid="FHXD6TSBEA", tag="FURN-M-KIT-STRIP-WN2", type_ref="FT-KIT-TOP-STRIP-12", room="RM-M-LIVING",
+              position=pt(inch(411.875), inch(393.375)), rotation=deg(90),
+              mount=Mount(kind=MountKind.FLOOR, elevation=inch(103.5))),
+    Furniture(uid="9EY2C8A4F2", tag="FURN-M-KIT-STRIP-E", type_ref="FT-KIT-TOP-STRIP-E72", room="RM-M-LIVING",
+              position=pt(inch(403.375), inch(307.375)), rotation=deg(90),
+              mount=Mount(kind=MountKind.FLOOR, elevation=inch(101))),
+    Furniture(uid="WT7QHTAX5T", tag="FURN-M-KIT-STRIP-E-RETURN", type_ref="FT-KIT-TOP-STRIP-RETURN",
+              room="RM-M-LIVING", position=pt(inch(414.625), inch(272)),
+              mount=Mount(kind=MountKind.FLOOR, elevation=inch(101))),
+
     # Peninsula carcasses stay put; north aisle 54 3/4" stone to stone (58" at the
     # fronts), west aisle 56 1/2 inches.
     Furniture(uid="PSB290H9BR", tag="FURN-M-KIT-PEN-END", type_ref="FT-KIT-PEN-END-PANEL",

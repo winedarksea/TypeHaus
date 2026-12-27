@@ -17,6 +17,27 @@ COLD_UPPER_SCRIBE = FurnitureType(
     source=("Site-cut matching white 3/4-inch strip on cleats (thicker than FÖRBÄTTRA, so "
             "shop stock, not an IKEA part); fitting in the cold-upper labour."),
 )
+
+
+def _top_strip(tag: str, length: float, height: float) -> FurnitureType:
+    """A removable white closer above a wall or pantry cabinet, set back from the doors."""
+    return FurnitureType(
+        tag=tag, name=f"Matte-white removable top strip, {length:g} x 3/4 x {height:g} in.",
+        footprint=(inch(length), inch(0.75)), height=inch(height),
+        plan_symbol="sektion-cover-panel",
+        source=("Ripped from one FORBATTRA 25 x 80 matte-white panel, scribed to the ceiling on "
+                "site; on a cleat at the cabinet's front, screwed from inside the box."),
+    )
+
+
+TOP_STRIPS = (
+    _top_strip("FT-KIT-TOP-STRIP-36", 36, 2.5),
+    _top_strip("FT-KIT-TOP-STRIP-66", 66.125, 2.5),
+    _top_strip("FT-KIT-TOP-STRIP-DIAG", 18.25, 2.5),
+    _top_strip("FT-KIT-TOP-STRIP-12", 12, 2.5),
+    _top_strip("FT-KIT-TOP-STRIP-E72", 72, 5),
+    _top_strip("FT-KIT-TOP-STRIP-RETURN", 21.75, 5),
+)
 STOCK_BASE_FRAME_UPPER = FurnitureType(
     tag="FT-KIT-STOCK24-30-HUNG", name='SEKTION 24x24x30" base frame hung on the wall',
     footprint=(inch(24), inch(24)), height=inch(30), plan_symbol="sektion-axstad-kitchen-wall",
@@ -60,5 +81,5 @@ PANTRY_S1_NOOK_COVER = FurnitureType(
     product_ref=FORBATTRA_MATTE_WHITE_30.tag,
     source='Cut from a 25x30; CT-M-KIT-E (36") to the hung frame\'s underside (56").',
 )
-KITCHEN_DEEP_CABINET_TYPES = (COLD_UPPER_SCRIBE, STOCK_BASE_FRAME_UPPER, PANTRY_END_COVER,
+KITCHEN_DEEP_CABINET_TYPES = (*TOP_STRIPS, COLD_UPPER_SCRIBE, STOCK_BASE_FRAME_UPPER, PANTRY_END_COVER,
                               PANTRY_TOE_RETURN, PANTRY_S2_COVER, PANTRY_S1_NOOK_COVER)

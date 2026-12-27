@@ -101,6 +101,14 @@ bracket holes, not the cabinet bottom. Keep the installation guide's 1/2-inch li
 above the suspension rail clear. The normal 103 1/2 tops leave approximately 3 inches
 below the actual finished ceiling.
 
+**Top strips (removable).** 3/4 in. matte white, ripped from one FÖRBÄTTRA 25 x 80 panel and
+scribed to the ceiling: 2 1/2 in. over the north and corner uppers, 5 in. over the east pantry
+run and the S2 south return. Fix only at the cabinet front, on a cleat screwed from inside, so
+the rail's 1/2-inch lift space stays free; take them down to rehang a cabinet. Front face 1 in.
+behind the carcass front at hinged doors, 1 1/2 in. at the three lift-up tops (SEKT-TS24-15).
+IKEA publishes no lift-hinge arc: open one hung door before cutting the east strip. Keep open
+over the fridge, freezer (K7) and PANTRYC.
+
 ## K3 — East-counter hung upper and appliance cave
 
 Both boxes face west on the 24-inch footprint at y=319 3/8–343 3/8, over the continuous
