@@ -1763,7 +1763,7 @@
       "node": "polyline",
       "points": [
         [
-          212.93750000000003,
+          214.0,
           -11.875
         ],
         [
@@ -1775,7 +1775,7 @@
           0.0
         ],
         [
-          212.93750000000003,
+          214.0,
           0.0
         ]
       ],
@@ -1791,7 +1791,7 @@
       "node": "hatch",
       "boundary": [
         [
-          212.93750000000003,
+          214.0,
           -11.875
         ],
         [
@@ -1803,7 +1803,7 @@
           0.0
         ],
         [
-          212.93750000000003,
+          214.0,
           0.0
         ]
       ],
@@ -1819,55 +1819,15 @@
       "node": "polyline",
       "points": [
         [
-          212.93750000000003,
-          -10.625
-        ],
-        [
-          215.25,
-          -10.625
-        ]
-      ],
-      "layer": "S-FRAM",
-      "lineweight": 0.13,
-      "linetype": "CONTINUOUS",
-      "closed": false,
-      "uid": "CMFS01AAAA",
-      "tag": "bearing-block-1-003/flange"
-    },
-    {
-      "space": "model",
-      "node": "polyline",
-      "points": [
-        [
-          212.93750000000003,
-          -1.25
-        ],
-        [
-          215.25,
-          -1.25
-        ]
-      ],
-      "layer": "S-FRAM",
-      "lineweight": 0.13,
-      "linetype": "CONTINUOUS",
-      "closed": false,
-      "uid": "CMFS01AAAA",
-      "tag": "bearing-block-1-003/flange"
-    },
-    {
-      "space": "model",
-      "node": "polyline",
-      "points": [
-        [
           216.0,
           -11.875
         ],
         [
-          218.3125,
+          217.25000000000003,
           -11.875
         ],
         [
-          218.3125,
+          217.25000000000003,
           0.0
         ],
         [
@@ -1891,11 +1851,11 @@
           -11.875
         ],
         [
-          218.3125,
+          217.25000000000003,
           -11.875
         ],
         [
-          218.3125,
+          217.25000000000003,
           0.0
         ],
         [
@@ -1909,46 +1869,6 @@
       "layer": "A-WALL-PATT",
       "uid": null,
       "material": null
-    },
-    {
-      "space": "model",
-      "node": "polyline",
-      "points": [
-        [
-          216.0,
-          -10.625
-        ],
-        [
-          218.3125,
-          -10.625
-        ]
-      ],
-      "layer": "S-FRAM",
-      "lineweight": 0.13,
-      "linetype": "CONTINUOUS",
-      "closed": false,
-      "uid": "CMFS02AAAA",
-      "tag": "bearing-block-0-005/flange"
-    },
-    {
-      "space": "model",
-      "node": "polyline",
-      "points": [
-        [
-          216.0,
-          -1.25
-        ],
-        [
-          218.3125,
-          -1.25
-        ]
-      ],
-      "layer": "S-FRAM",
-      "lineweight": 0.13,
-      "linetype": "CONTINUOUS",
-      "closed": false,
-      "uid": "CMFS02AAAA",
-      "tag": "bearing-block-0-005/flange"
     },
     {
       "space": "model",

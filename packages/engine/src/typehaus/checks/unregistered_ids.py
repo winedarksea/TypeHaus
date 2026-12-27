@@ -26,6 +26,7 @@ RESOLVE_IDS = frozenset("""
     integrity.footing_bedding_soakaway integrity.footing_support integrity.frame_end_support
     integrity.french_drain_path integrity.gable_wall_ridge integrity.glazing_panel_base
     integrity.glazing_panel_height integrity.glazing_panel_outline integrity.glazing_panel_run
+    integrity.bearing_panel integrity.point_cripple
     integrity.grounding_standard integrity.header_in_band integrity.header_standard
     integrity.inline_damper
     integrity.invalid_wall_attachment integrity.junction_fallback integrity.junction_polygon

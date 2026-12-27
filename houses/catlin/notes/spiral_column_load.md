@@ -11,7 +11,8 @@ floor beside a flush beam), and `resolve/header_points.py`; pinned by `tests/tes
 **What is asked of the reviewer:** section 1's loads, and section 5, the west end's way to the footing.
 
 > ⚠ The west end stands over `D-B-SAUNA`'s header, not over a stud. It needs the two LSL panels and two
-> cripples of section 5, which the model cannot draw. They are in `tasks.toml` for the framer.
+> cripples of section 5. The model draws them: `bearing_panels` on `FS-M-WEST` and `FS-M-EAST`, and
+> `D-B-SAUNA`'s `point_cripples`.
 
 > ⚠ The kit's weight is a reseller's figure for a 60" kit whose tread count is not stated. Weigh the
 > crates. The beam has room: each extra 100 lb adds 0.012 to its bending ratio.
@@ -101,7 +102,7 @@ joist bay and then a header.
 | **`D-B-SAUNA`'s header** | `header_spans_r602_7.md` §5b: 4,381 / 5,395 plf; shear 5,517 / 6,983 lb | **0.81**, 0.79 |
 | North jacks, two | 5,517 / 16.5 = 334 psi on the 565 psi sill | 0.59 |
 
-An I-joist panel, which is what the model draws there, is not made for a point load like this.
+An I-joist panel, the stock block in every other bay of that line, is not made for a point load like this.
 
 **The footing**, `FT-B-CS`, 25" wide on 2,000 psf. The north pack's 5,517 lb counts 7.5' of attic floor over
 the study's opening that is not there: without it 5,058. With the king's ~2,000 lb of line, 7,060 lb spreads
@@ -116,7 +117,8 @@ put on the two kings here; what the jack takes comes off them and does not bend 
 
 - The kit's steel, its lags' withdrawal and its guard posts: the maker's.
 - Walking vibration. L/681 under everything at once is the only number offered.
-- The panels and cripples of section 5: no engine check reads a point load crossing a floor.
+- The panels and cripples of section 5 are drawn, and an ERROR if they cannot be laid, but no engine check
+  reads a point load crossing a floor: their ratios are this note's.
 
 ## Sources
 

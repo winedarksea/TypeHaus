@@ -22,7 +22,8 @@ carries all three at 0.36, or 0.34 of its moment with people standing at both po
   `BM-S-NOOK-E` runs over its post and a new header, `BM-S-NOOK-N`, hangs on it and the gallery beam.
   The posts touch, so angles hold their feet, not standoff bases; the header's two hangers have concealed flanges.
 - **The west end lands over `D-B-SAUNA`'s header**, between main-floor joists. It works (header 0.72, footing
-  0.91) with two LSL blocking panels and two cripples there (`notes/spiral_column_load.md` §5, `tasks.toml`).
+  0.91) with two LSL blocking panels and two cripples there (`notes/spiral_column_load.md` §5). Both
+  are in the model since 2026-12-27 (`bearing_panels`, `point_cripples`).
 - **Guards:** `RL-A-STAIR` stands on the new edges. `RL-A-STEPS` is gone: the nook's floor closes that side, and
   `RL-A-LAND-S`, an oak board, closes the slot beyond it.
 - **The desk stays under the south window for now**, tight to the west wall. The owner chose the west wall, but a

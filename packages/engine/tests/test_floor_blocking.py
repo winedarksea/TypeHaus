@@ -211,3 +211,35 @@ def test_a_cheek_slides_off_a_run_and_never_doubles_another() -> None:
                               [(4.3 * _IN, 5.5 * _IN)], [riser])
     spots = [round(m.p0[1] / _IN, 3) for m in box if "cheek" in m.child_key]
     assert len(spots) == len(set(spots))
+
+
+def test_the_spiral_beams_west_end_has_lsl_and_cripples_under_it(catlin_model_ro) -> None:
+    """notes/spiral_column_load.md section 5: BM-M-SPIRAL over D-B-SAUNA's header."""
+    beam = next(s for s in catlin_model_ro.solids if s.tag == "BM-M-SPIRAL")
+    lo, hi = min(p[1] for p in beam.outline), max(p[1] for p in beam.outline)
+    wall = catlin_model_ro.wall("W-B-CS")
+    top = max(m.z1_m for m in wall.members if m.child_key.startswith("plate-top"))
+    for tag in ("FS-M-WEST", "FS-M-EAST"):
+        under = [m for m in _blocking(_floor(catlin_model_ro, tag))
+                 if min(m.p0[1], m.p1[1]) <= lo and max(m.p0[1], m.p1[1]) >= hi
+                 and abs(m.p0[0] - 216 * _IN) <= 2.75 * _IN]
+        assert [m.profile for m in under] == ["1.25x11.875 rim"], tag
+        assert under[0].z0_m == pytest.approx(top)
+    header = next(m for m in wall.members if m.category == "header")
+    cripples = [m for m in wall.members if m.child_key.startswith("cripple-point-")]
+    assert sorted(round(m.p0[1] / _IN, 3) for m in cripples) == [68, 70]
+    assert all(m.z0_m == pytest.approx(header.z1_m) and lo < m.p0[1] < hi for m in cripples)
+
+
+def test_a_bearing_panel_in_no_bay_is_an_error(catlin_model_ro) -> None:
+    from typehaus.model import BearingPanel, inch, pt
+    from typehaus.resolve.floor_blocking import _floor_blocking
+
+    system = catlin_model_ro.plan.by_tag("FS-M-WEST")
+    # Midspan, on no bearing line.
+    stray = BearingPanel(at=pt(inch(100), inch(69)), member="1.25x11.875 rim")
+    moved = system.model_copy(update={"bearing_panels": (stray,)})
+    members, _conflicts, missed = _floor_blocking(
+        catlin_model_ro, _floor(catlin_model_ro, "FS-M-WEST"), moved, [])
+    assert [f.check_id for f in missed] == ["integrity.bearing_panel"]
+    assert not any(m.profile == "1.25x11.875 rim" for m in members)
