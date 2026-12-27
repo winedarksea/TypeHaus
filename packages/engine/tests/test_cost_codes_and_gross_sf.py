@@ -377,6 +377,10 @@ def test_catlin_allowances_split_across_their_trades(catlin_model, catlin_areas)
     assert by_key["envelope-air-sealing-and-blower-door"] == "insulation"
     assert by_key["paint-trim-residual"] == "paint"
     assert by_key["finish-wall-tile-material"] == "tile"
+    assert by_key["masonry-mason-minimum-call-out"] == "masonry"
+    assert by_key["insulation-theater-ceiling-batts"] == "insulation"
+    assert by_key["drywall-cased-openings"] == "drywall"
+    assert by_key["landscaping-seed-and-erosion-blanket"] == "landscaping"
     assert by_key["finish-floor-prep-and-self-levelling"] == "flooring"
     assert "earth" not in {t for k, t in by_key.items() if k.startswith("permits-")}
 

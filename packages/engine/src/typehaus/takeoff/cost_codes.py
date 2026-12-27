@@ -180,6 +180,10 @@ KEY_PATTERNS: tuple[tuple[str, str, CostCode], ...] = (
     # first. Same code as the `sheet_goods` SECTION default: the glue and the panel are
     # one carpenter, one visit, one work package.
     ("allowances", "framing-*", CostCode("2000", "06 16 00", "framing")),
+    ("allowances", "masonry-*", CostCode("1200", "04 20 00", "masonry")),
+    ("allowances", "insulation-*", CostCode("2100", "07 21 00", "insulation")),
+    ("allowances", "drywall-*", CostCode("4300", "09 29 00", "drywall")),
+    ("allowances", "landscaping-*", CostCode("1100", "32 90 00", "landscaping")),
     ("allowances", "roof-*", CostCode("2500", "07 60 00", "roofing")),
     ("allowances", "envelope-air-sealing-*", CostCode("2100", "07 27 00", "insulation")),
     ("allowances", "envelope-*", CostCode("2100", "07 46 00", "siding")),
