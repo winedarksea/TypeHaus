@@ -320,8 +320,10 @@ THDSS_LEDGER_ANCHOR = StructuralHardware(
            "drive once (never reinstall); rows 2 in in from the ledger's edges and 3-5 in "
            "apart, staggered; 4-8 in from the ledger's ends; wall at least 6-1/4 in thick",
     ledger=LedgerTable(
-        source="Simpson letter L-A-THDSSLDGR23: 19 in o.c. for joists to 18 ft at 40 + 10 psf, "
-               "single 2x8 min of Hem-Fir, DF-L or southern pine",
+        # The 2025 revision is linked from Simpson's blog, but the link answers 404 (2026-12-27).
+        source="Simpson letter L-A-THDSSLDGR23, EXPIRED (valid to 12/31/2024; confirm against "
+               "L-A-THDSSLDGR25): 19 in o.c. for joists to 18 ft at 40 + 10 psf, single 2x8 min "
+               "of Hem-Fir, DF-L or southern pine",
         spacing_in=19.0,
         line_lb_per_ft=450.0,  # (18 ft / 2) x 50 psf
         min_wall_in=6.25,

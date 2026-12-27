@@ -161,6 +161,7 @@ def stringer_tables(model: ResolvedModel) -> list[ScheduleTable]:
 def _wall_lines(model: ResolvedModel) -> tuple[str, ...]:
     """One fastening line a case for the stair boards lying along walls."""
     lines: dict[str, None] = {}
+    placed: dict[str, None] = {}
     for record in stair_fastenings(model):
         if record.problem is not None:
             continue
@@ -175,7 +176,9 @@ def _wall_lines(model: ResolvedModel) -> tuple[str, ...]:
                     else "landing board")
             lines[f"{name}: {what} on studs: ({record.per_station}) {record.item.model} into "
                   "every stud it crosses."] = None
-    return tuple(lines)
+            if words := record.item.ledger.placement:
+                placed[f"{record.item.model}: {words}."] = None
+    return (*lines, *placed)
 
 
 def stringer_items(model: ResolvedModel) -> list[OpenItem]:

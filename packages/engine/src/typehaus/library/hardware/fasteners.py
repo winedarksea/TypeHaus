@@ -77,10 +77,13 @@ WSWH_STAIR_LEDGER_SCREW = StructuralHardware(
     source="MiTek technical bulletin #2507 (5/2023)",
     ledger=LedgerTable(
         source="MiTek technical bulletin #2507 (5/2023), WSWH5 ledger to studs, S-P-F/HF "
-               "allowable per stud at C_D 1.0 (read 2026-12-27)",
-        by_ledger={"2x6": (2, 390.0), "2x8": (3, 715.0), "2x10": (3, 715.0),
-                   "2x12": (4, 910.0)},
+               "download and uplift per stud at C_D 1.0 (read 2026-12-27)",
+        by_ledger={"2x6": (2, 455.0, 340.0), "2x8": (3, 750.0, 625.0),
+                   "2x10": (3, 750.0, 625.0), "2x12": (4, 900.0, 790.0)},
         max_gap_in=1.25,  # two layers of 5/8" gypsum
+        placement='each screw within 3/16" of the stud\'s center, 1 1/2" from the board\'s top, '
+                  '3/4" from its bottom, 3" from the stud\'s end. Predrill 5/32" where the stud '
+                  'is 2" to 4" from the board\'s end; none nearer than 2"',
     ),
 )
 

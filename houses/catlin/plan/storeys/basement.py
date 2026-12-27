@@ -1304,6 +1304,10 @@ POSTS = [
     # nearest stud. notes/point_load_on_plate.md §3.
     Post(uid="SWM087E95C", tag="P-B-STR-TRIM", position=pt(inch(119.875), inch(399.75)), size="5.5x1.5",
          height=inch(93.0625), assembly="POST_CONCEALED_SPF", supported_by="W-B-STR", within_wall="W-B-STR"),
+    # Beside the stud at y 376, which is 2.6" from ST-B2M's upper landing board's end and holds
+    # half a row there. This one is 6 3/8" in. notes/stair_wall_fastening.md §2.
+    Post(uid="RG6Y5MM188", tag="P-B-STR-LAND", position=pt(inch(119.875), inch(379.75)), size="5.5x1.5",
+         height=inch(93.0625), assembly="POST_CONCEALED_SPF", supported_by="W-B-STR", within_wall="W-B-STR"),
 ]
 
 FLOOR_OPENINGS = [

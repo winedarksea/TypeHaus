@@ -22,7 +22,7 @@ def stair_ledger_rows(model: ResolvedModel) -> list:
         scope, how = _WORDS[concrete]
         each = "; ".join(
             f"{r.stair} {r.member.child_key} on {r.host}: "
-            + (f"{r.count}" if concrete else f"{r.per_station} x {len(r.stations)} studs")
+            + (f"{r.count}" if concrete else f"{r.per_station} x {r.studs} studs")
             for r in records)
         rows.append(hardware_row(
             records[0].item, scope=scope, count=sum(r.count for r in records),

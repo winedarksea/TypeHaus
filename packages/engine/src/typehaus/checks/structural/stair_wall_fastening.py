@@ -32,11 +32,17 @@ def _finding(record: Fastening) -> Finding:
                          "read the maker's row for this board and wall, or bear the board "
                          "another way")
     worst = record.worst
+    pried = worst.demand_lb / worst.capacity_lb < worst.ratio - 1e-9
+    load, capacity, way = ((worst.uplift_lb, worst.uplift_capacity_lb, " up") if pried
+                           else (worst.demand_lb, worst.capacity_lb, ""))
+    reading = ("; a raked ledger on the level row, which loads the ledger across its grain, "
+               "its weaker way" if record.raked else "")
     where = "anchors into concrete" if record.concrete else "screws into the studs"
     return _advisory(
         CHECK_ID, f"{label}: {record.count} x {record.item.model} {where}; worst station "
-        f"{worst.demand_lb:.0f} lb of {worst.capacity_lb:.0f} at "
-        f"{worst.at_m / M_PER_IN:.0f}\" (d/c {worst.demand_lb / worst.capacity_lb:.2f})",
+        f"{load:.0f} lb{way} of {capacity:.0f} at "
+        f"{worst.at_m / M_PER_IN:.0f}\" (d/c {worst.ratio:.2f}){reading}. "
+        f"Row: {record.item.ledger.source}",
         tags, Result.PASS if record.holds else Result.FAIL,
         None if record.holds else "add a stud under the load, or a second board fastener row",
         code=record.item.ledger.source)

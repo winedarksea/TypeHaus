@@ -11,13 +11,19 @@ class LedgerTable:
     ``spacing_in`` x ``line_lb_per_ft`` pair a concrete letter states."""
 
     source: str
-    #: ``{ledger nominal: (screws per stud, lb per stud)}``, C_D 1.0, S-P-F/HF.
+    #: ``{ledger nominal: (screws per stud, lb per stud down, lb up)}``, C_D 1.0, S-P-F/HF.
     by_ledger: dict = field(default_factory=dict)
     #: Board face to stud face: the gypsum or OSB the row allows between them.
     max_gap_in: float = 0.0
     #: Board end distance for the full value, and for half of it; nearer takes no fastener.
     end_full_in: float = 6.0
     end_half_in: float = 2.0
+    #: Stud end to its nearest screw, and the ledger's top and bottom edge distances.
+    stud_end_in: float = 3.0
+    edge_top_in: float = 1.5
+    edge_bottom_in: float = 0.75
+    #: The row's placement words, printed with it.
+    placement: str = ""
     #: Concrete: widest spacing, the line load it is published at, and end distances.
     spacing_in: float | None = None
     line_lb_per_ft: float | None = None
