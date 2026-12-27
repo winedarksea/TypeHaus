@@ -21,7 +21,7 @@ Note that many of the pinned decisions in the code base here aren't as fixed as 
 - **What the permit sheets show as open** (print redesign, #183). Each needs an owner choice or a source:
   - Footing drains are modelled centred on the footing edge and below bearing; the note says beside it.
   - Attic access is 2'-2" clear.
-  - Hangers HG2 and HG6 have no size. Beams BM1 on S-101.2 and BM4 on S-101.3 have no published load
+  - Hangers HG2 (HUC) and HG8 (LUS) have no size. Beams BM1 on S-101.2 and BM4 on S-101.3 have no published load
     row; BM1 and BM2 on S-101.3 record no bearings. J1's short joists have no blocking.
   - Two vents have no material.
   - A-501's gutter hanger, strip-in width and ridge screw spacing print as PROVISIONAL.
