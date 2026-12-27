@@ -67,8 +67,7 @@ from typehaus.resolve.framing.furring import (
     opening_margin,
 )
 from typehaus.resolve.framing.girt_jamb_backing import head_backing, jamb_backing
-from typehaus.resolve.framing.girt_seams import SplitSeam, split_seams
-from typehaus.resolve.framing.solver import _structure_module_signature, continuation_roles
+from typehaus.resolve.framing.solver import continuation_roles
 from typehaus.resolve.framing.truss_common import (  # noqa: F401 - the package's public names
     BLOCK_CATEGORY,
     BUCK_CATEGORY,
@@ -110,9 +109,8 @@ from typehaus.resolve.model import (
 )
 
 #: What ``_girt_context`` hands back:
-#: ``wall_tag -> (layout line, continuation roles, seams whose studs start again)``.
-_GirtContext = Callable[[str], tuple[object | None, tuple[str | None, str | None],
-                                     tuple[SplitSeam | None, SplitSeam | None]]]
+#: ``wall_tag -> (layout line, continuation roles)``.
+_GirtContext = Callable[[str], tuple[object | None, tuple[str | None, str | None]]]
 
 #: The package face. Everything a caller outside ``resolve/framing`` needs is importable from
 #: here whichever side of the truss_wall/truss_frame split it actually lives on, so the split
@@ -256,40 +254,34 @@ def _outrigger_layer_name(plan: PlanModel, assembly_tag: str | None) -> str | No
 
 
 def _girt_context(plan: PlanModel, model: ResolvedModel) -> _GirtContext:
-    """``wall_tag -> (layout line, continuation roles, split seams)`` for the girt bands.
+    """``wall_tag -> (layout line, continuation roles)`` for the girt bands.
 
     A girt course runs THROUGH a collinear seam (``solver.continuation_roles``, read once
     for the whole model): otherwise every tee in a facade puts a 3" notch in every course
     and doubles the block at the seam. The layout line comes along because the blocks land
-    on the STUD module, phased from the line and not the wall. A seam is split where the
-    girts continue and the studs do not (they lay out from each wall's start).
+    on the STUD module, phased from the line and not the wall. The two boards still butt at
+    the seam, and ``girt_piece_supports`` holds each one's end.
     """
     from typehaus.resolve.layout_lines import lines_by_wall
 
     lines_for_wall = lines_by_wall(model.layout_lines)
     resolved_by_tag = {wall.tag: wall for wall in model.walls}
-    by_layer: dict[str, tuple[dict[tuple[str, str], str], dict[tuple[str, str], SplitSeam]]] = {}
-    studs = continuation_roles(model, lambda tag: _structure_module_signature(
-        plan, resolved_by_tag.get(tag), lines_for_wall.get(tag)))
+    by_layer: dict[str, dict[tuple[str, str], str]] = {}
 
-    def reading(layer_name: str) -> tuple[dict[tuple[str, str], str],
-                                          dict[tuple[str, str], SplitSeam]]:
+    def reading(layer_name: str) -> dict[tuple[str, str], str]:
         if layer_name not in by_layer:
-            roles = continuation_roles(model, lambda tag: _furring_module_signature(
+            by_layer[layer_name] = continuation_roles(model, lambda tag: _furring_module_signature(
                 plan, resolved_by_tag.get(tag), lines_for_wall.get(tag), layer_name))
-            by_layer[layer_name] = roles, split_seams(model, roles, studs, layer_name)
         return by_layer[layer_name]
 
-    def context(wall_tag: str) -> tuple[object | None, tuple[str | None, str | None],
-                                        tuple[SplitSeam | None, SplitSeam | None]]:
+    def context(wall_tag: str) -> tuple[object | None, tuple[str | None, str | None]]:
         wall = resolved_by_tag.get(wall_tag)
         bands = truss_girt_bands(plan, wall.assembly) if wall is not None else None
         if bands is None:
-            return lines_for_wall.get(wall_tag), (None, None), (None, None)
-        roles, seams = reading(bands[1].name)
+            return lines_for_wall.get(wall_tag), (None, None)
+        roles = reading(bands[1].name)
         start, end = (wall_tag, "start"), (wall_tag, "end")
-        return (lines_for_wall.get(wall_tag), (roles.get(start), roles.get(end)),
-                (seams.get(start), seams.get(end)))
+        return (lines_for_wall.get(wall_tag), (roles.get(start), roles.get(end)))
 
     return context
 
@@ -461,7 +453,6 @@ def girt_band_findings(plan: PlanModel, wall_tag: str,
 def frame_wall_girts(plan: PlanModel, wall: ResolvedWall, openings: list[ResolvedOpening],
                      line: object | None,
                      continuations: tuple[str | None, str | None],
-                     seams: tuple[SplitSeam | None, SplitSeam | None] = (None, None),
                      ) -> tuple[tuple[FramedMember, ...], list[Finding]]:
     """Every catlin-truss piece on one wall: blocks, jamb posts, head/sill courses, bucks.
 
@@ -475,7 +466,7 @@ def frame_wall_girts(plan: PlanModel, wall: ResolvedWall, openings: list[Resolve
     outer = resolved.get(bands[1].name)
     if outer is None or (bands[0] is not None and inner is None):
         return (), []
-    frame = GirtFrame.build(plan, wall, inner, outer, line, continuations, seams)
+    frame = GirtFrame.build(plan, wall, inner, outer, line, continuations)
     if frame is None:
         return (), []
 

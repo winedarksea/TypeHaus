@@ -17,7 +17,7 @@ from test_truss_girt_geometry import (
     _tier,
 )
 
-from typehaus.checks.structural.girt_block_backing import girt_block_backing
+from typehaus.checks.structural.girt_block_backing import block_backing, girt_block_backing
 from typehaus.findings import Result
 from typehaus.model import RoughOpening, inch
 from typehaus.resolve import resolve
@@ -75,33 +75,19 @@ def _hole(tag: str, host: str, node: str, edge_in: float, *, width: float, heigh
 
 
 @pytest.mark.parametrize("hole", [None, ("W-3a", 5.5), ("W-3b", 5.5), ("W-3a", 4), ("W-3b", 4)])
-def test_one_block_carries_each_course_at_a_seam_with_wall_start_studs(hole):
-    """W-3a owns the seam. A hole in either wall may take its place there: the course is then
-    blocked on the other wall's end stud, or by neither where the jamb post is in the way."""
+def test_each_board_is_held_near_a_seam_with_wall_start_studs(hole):
+    """W-3a and W-3b butt their courses at the partition, and each starts its own studs there. The
+    boards are two: each has a screw near the joint, hole or no hole, and no block straddles it."""
     extra = () if hole is None else (
         _hole("RO-SEAM", hole[0], "N-P2", hole[1], width=20, height=30, sill=30),)
     model, _ = resolve(girt_shell_plan(stud_origin="wall-start", extra=extra))
     walls = [model.wall(tag) for tag in ("W-3a", "W-3b")]
     seam = walls[0].axis[1][0]
-    blocks = [m for w in walls for m in w.members if m.category == "truss_block"]
-    studs = [m.p0[0] for w in walls for m in w.members if m.category in _STUDLIKE]
-    field: dict[float, list[float]] = {}
-    for block in blocks:
-        if block.child_key[len("block-2-"):][:3].isdigit():  # a field course's, not a hole's
-            field.setdefault(round(block.z0_m, 6), []).append(block.p0[0])
-    for z, stations in field.items():
-        beside = [b.p0[0] for b in blocks if "-jamb-" in b.child_key
-                  and abs(b.z0_m - z) < 3.5 * IN - 1e-6]
-        row = sorted([*stations, *beside])
-        bays = [b - a for a, b in zip(row, row[1:], strict=False)]
-        assert min(bays) >= 3.5 * IN - 1e-6
-        if hole is None:
-            assert max(bays) <= 35.5 * IN + 1e-6
-        at_seam = [x for x in stations if abs(x - seam) < 3.5 * IN]
-        # The screw is at the block's centre: 0.7" of wood each side of it, in one stud.
-        assert all(min(abs(x - s) for s in studs) <= 0.05 * IN for x in at_seam)
-        assert at_seam or (hole is not None and hole[1] == 4 and beside)
-    assert len(field) > 2
+    for wall in walls:
+        assert not block_backing(model, wall).loose
+        near = [b for b in wall.members if b.category == "truss_block"
+                and abs(b.p0[0] - seam) < 17.75 * IN]
+        assert near and all(abs(b.p0[0] - seam) >= 1.75 * IN - 1e-6 for b in near)
 
 
 @pytest.mark.parametrize("offset_in", [28, 36, 52])
@@ -162,19 +148,20 @@ def test_a_block_over_a_flat_header_in_a_gable_gets_a_cripple_up_to_the_raked_pl
                for m in cripples)
 
 
-@pytest.mark.parametrize("sill_in, bare", [(88, ()), (86, ("40.0 in", "72.0 in"))])
-def test_a_block_over_a_flat_header_that_gets_no_cripple_is_a_finding(sill_in, bare):
+@pytest.mark.parametrize("sill_in, cripples", [(88, 0), (86, 2)])
+def test_a_board_over_a_flat_header_takes_the_block_or_its_cripple(sill_in, cripples):
     """A sleeve over the door brings a board across the bay. At 88" that board backs the course
-    over it, its top 1 1/4" up the block. At 86" the course passes above it, where nothing can
-    carry a cripple."""
-    sleeve = _hole("RO-OVER", "W-1b", "N-P1", 49, width=5, height=7.75 if not bare else 5,
+    over it, its top 1 1/4" up the block. At 86" the course passes above it, and each block's
+    cripple stands on the board, not on the header the sleeve cuts it off from."""
+    sleeve = _hole("RO-OVER", "W-1b", "N-P1", 49, width=5, height=5 if cripples else 7.75,
                    sill=sill_in)
     model, _ = resolve(_flat_door(extra=(sleeve,)))
-    assert not [m for m in model.wall("W-1b").members if m.child_key.startswith("cripple-girt-")]
-    findings = girt_block_backing(SimpleNamespace(model=model))
-    failed = [f for f in findings if f.result is Result.FAIL and f.element_tags == ("W-1b",)]
-    assert len(failed) == bool(bare)
-    assert all(f"station {at}, 96.0 in up" in failed[0].message for at in bare)
+    wall = model.wall("W-1b")
+    header = next(m for m in wall.members if m.category == "header" and m.z0_m < 2.2)
+    stood = [m for m in wall.members if m.child_key.startswith("cripple-girt-")]
+    assert len(stood) == cripples and all(m.z0_m > header.z1_m + 1e-6 for m in stood)
+    assert not [f for f in girt_block_backing(SimpleNamespace(model=model))
+                if f.result is Result.FAIL]
 
 
 def test_the_screw_needs_wood_not_just_the_block():

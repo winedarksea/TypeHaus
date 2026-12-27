@@ -301,7 +301,7 @@ def apply_to_roof_wall_tops(model: ResolvedModel) -> None:
     than raked twice to two different planes. A wall a ridge beam bears on stops flat at
     the beam soffit (:func:`ridge_beam_soffits`), and one the rafters bear on at their seat.
     """
-    from typehaus.resolve.framing.roof_rakes import rake_plate_drop_m
+    from typehaus.resolve.framing.roof_rakes import rake_ladder_m, rake_plate_drop_m
     from typehaus.resolve.layer_bands import reband
     from typehaus.resolve.layout_lines import lines_by_wall
     from typehaus.resolve.partition import bearing_ref_tags, takes_a_deflection_gap
@@ -343,6 +343,7 @@ def apply_to_roof_wall_tops(model: ResolvedModel) -> None:
             wall, z1_m=max(start_top, end_top),
             top_z0_m=start_top, top_z1_m=end_top,
             rake_plate_drop_m=rake_plate_drop_m(model, roof, wall),
+            rake_ladder_m=rake_ladder_m(model, roof, wall),
         ))
     model.walls = resolved
 

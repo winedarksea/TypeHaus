@@ -336,6 +336,15 @@ def band_tops(rw: ResolvedWall, band: tuple[float, float] | None = None
     return (min(tops[0], band[1]), min(tops[1], band[1]))
 
 
+def course_tops(rw: ResolvedWall, spec: Any, band: tuple[float, float] | None = None,
+                ) -> tuple[float, float]:
+    """:func:`band_tops`, less the outlookers' depth for a girt band under a laddered rake: they
+    run out through its plane, and what the nailer is screwed to stops under them."""
+    drop = rw.rake_ladder_m if getattr(spec, "standoff", None) == "block" else 0.0
+    top_start, top_end = band_tops(rw, band)
+    return top_start - drop, top_end - drop
+
+
 def course_phase(rw: ResolvedWall, spec: Any) -> float:
     """The elevation the course module counts from — ``phase + k*spacing``, for all k.
 
@@ -389,7 +398,7 @@ def course_elevations(rw: ResolvedWall, spec: Any, face: float, *,
       (``_layout_horizontal``), and the field is held one board clear of it.
     """
     spacing = (spec.spacing or DEFAULT_SPACING).meters
-    top_start, top_end = band_tops(rw, band)
+    top_start, top_end = course_tops(rw, spec, band)
     top_low, top_high = min(top_start, top_end), max(top_start, top_end)
     raked = abs(top_start - top_end) > 1e-9
     phase = course_phase(rw, spec)
@@ -479,7 +488,7 @@ def _layout_horizontal(rw: ResolvedWall, layer, spec, openings: list[ResolvedOpe
     first, last = course_extent(layer, p0, direction, axis_len, plan_face,
                                 continuations, butted)
     band = layer.band(rw) if layer.is_banded else None
-    top_start, top_end = band_tops(rw, band)
+    top_start, top_end = course_tops(rw, spec, band)
     margin = opening_margin(spec)
     # A field course under a rake nailer stands one full board clear of it, exactly as it
     # stands clear of an opening's head course (``OPENING_MARGIN_IN``): the nailer occupies

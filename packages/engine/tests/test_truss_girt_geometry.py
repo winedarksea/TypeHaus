@@ -150,7 +150,8 @@ def _stud_laps(model) -> list[tuple[str, float, float]]:
         if len(studs) < 4:
             continue
         run = max(station for station, _z0, _z1 in studs)
-        spanning = [(*sorted((_station(m, wall), _station(m, wall, 1))), m.z0_m, m.z1_m)
+        spanning = [(_station(m, wall), _station(m, wall, 1), m.z0_m, m.z1_m,
+                     (m.z0_m if m.z0_end_m is None else m.z0_end_m) - m.z0_m)
                     for m in wall.members if m.category in _HORIZONTAL and m.p0 != m.p1]
         for block in wall.members:
             if block.category != "truss_block" or _tier(block) != "2":
@@ -158,9 +159,10 @@ def _stud_laps(model) -> list[tuple[str, float, float]]:
             centre = _station(block, wall)
             if centre < 6.0 * IN or centre > run - 6.0 * IN:
                 continue
-            if any(lo - 1e-9 <= centre <= hi + 1e-9
-                   and z0 < block.z1_m - 1e-9 and block.z0_m < z1 - 1e-9
-                   for lo, hi, z0, z1 in spanning):
+            if any(min(a, b) - 1e-9 <= centre <= max(a, b) + 1e-9
+                   and z0 + rise * (centre - a) / (b - a) < block.z1_m - 1e-9
+                   and block.z0_m < z1 + rise * (centre - a) / (b - a) - 1e-9
+                   for a, b, z0, z1, rise in spanning):
                 continue
             at_height = [station for station, z0, z1 in studs
                          if z0 < block.z1_m - 1e-9 and block.z0_m < z1 - 1e-9]

@@ -383,6 +383,9 @@ class ResolvedWall:
     # rafter over it, or under the outlookers of a laddered rake beside one
     # (``framing/roof_rakes``). The body still reaches the deck.
     rake_plate_drop_m: float = 0.0
+    # The outlookers' depth where a laddered rake passes over this wall: the girts' rake
+    # nailer stops under them (``framing/furring``).
+    rake_ladder_m: float = 0.0
     # Platform framing (#43): an exterior/bearing wall runs base level → next level, so one
     # IfcWall covers the floor band and Revit/SketchUp read a continuous envelope. The
     # *framing* still stops at the double top plate — the band above it is rim board and

@@ -43,6 +43,7 @@ PULL_THROUGH_LB = {0.57: 220.0, 0.55: 200.0, 0.50: 160.0, 0.46: 130.0,
 #: (0.50 in the face); a wall stud's sheathing side is its edge. NDS 2018 12.2.2.1 (wood screw,
 #: cut or rolled thread, side grain) W = 2850 G^2 D, lb per inch of thread penetration.
 LSL_WITHDRAWAL_EDGE_SG = 0.42
+LSL_WITHDRAWAL_FACE_SG = 0.50  #: a rim board, or an LSL rim, takes the screw in its face
 NDS_WOOD_SCREW_COEFFICIENT = 2850.0
 
 

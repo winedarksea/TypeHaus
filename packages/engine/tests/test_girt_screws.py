@@ -3,20 +3,22 @@ keeps a missed screw from slipping in."""
 
 from __future__ import annotations
 
+from dataclasses import replace
 from types import SimpleNamespace
 
 import pytest
 from _girt_shell_house import girt_shell
 
-from typehaus.checks.structural.girt_block_backing import bare_blocks
+from typehaus.checks.structural.girt_block_backing import block_backing
 from typehaus.resolve.framing.girt_support_spacing import (
     complete_support_stations,
     onto_wood,
     rail_reader,
 )
 from typehaus.resolve.framing.truss_girts import truss_girt_bands
-from typehaus.resolve.girt_screws import GirtWall, Wood, _screw, _slide, screw_in_wood
-from typehaus.resolve.model import FramedMember
+from typehaus.resolve.girt_piece_supports import loose_pieces, support_pieces
+from typehaus.resolve.girt_screws import GirtWall, Wood, _slide, find_screw, screw_in_wood
+from typehaus.resolve.model import FramedMember, ResolvedWall
 from typehaus.resolve.sheet_layout_backing import Frame
 
 IN = 0.0254
@@ -41,7 +43,7 @@ def _wall(backing, girt=(-3.75, 98.0), z0=24.0, skin=(0.0, 98.0)):
 
 
 def _at(read, block, s):
-    found = _screw(read, block, s * IN)
+    found = find_screw(read, block, s * IN)
     return None if found is None else tuple(v / IN for v in found)
 
 
@@ -93,33 +95,78 @@ def test_a_block_over_a_board_its_screw_cannot_reach_gives_way_to_the_nearest_st
     assert [s / IN for s in out] == pytest.approx([64, 70.25, 105.75, 130.25])
 
 
+def _joint(*studs, blocks=()):
+    """Two 48" boards butted at 48", on 16" studs with a 32" block module."""
+    boards = _wood(0, 48, 24, 27.5), _wood(48, 96, 24, 27.5)
+    layer = SimpleNamespace(function="sheathing", polygon=[(0.0, 0.0), (96 * IN, 0.0)])
+    wall = ResolvedWall("w", "W", "", "", ((0.0, 0.0), (96 * IN, 0.0)), (), 0.0, 9.0,
+                        members=blocks)
+    object.__setattr__(wall, "layers", (layer,))
+    return GirtWall(wall, Frame((0.0, 0.0), (1.0, 0.0), (0.0, 1.0), 0.0, 1.0), 96 * IN,
+                    tuple(_wood(c - 0.75, c + 0.75) for c in studs), boards, _RADIUS, _EDGE, True,
+                    32 * IN)
+
+
+def _driven(read, *stations):
+    return replace(read, wall=replace(read.wall, members=tuple(
+        replace(b, screw=(s * IN, 0.0, 25.75 * IN))
+        for i, s in enumerate(stations) for b in (_block(s, key=f"block-2-001-{i:02d}"),))))
+
+
+def test_two_boards_butted_at_a_joint_are_each_held_by_their_own_screw():
+    """A block on the joint's stud holds neither board (its screw needs 1.04" of each), so each
+    takes one on the next stud in: 16" from the joint, inside half of 32 + 3 1/2"."""
+    studs = (0.75, 16, 32, 48, 64, 80, 95.25)
+    model = SimpleNamespace(openings=[], walls=[])
+    read = _joint(*studs)
+    joint = _block(48, key="block-2-001-09")
+    assert find_screw(read, joint, 48 * IN) is None
+    # Held as one 96" stick: 16, 48 (the joint) and 80. As two boards, both are loose.
+    held = _driven(read, 16, 80)
+    held = replace(held, wall=replace(held.wall, members=(*held.wall.members, joint)))
+    assert len(list(loose_pieces(held))) == 2
+    fixed = support_pieces(model, held)
+    at = sorted(round(fixed.screw_at(b)[0] / IN, 2) for b in fixed.wall.members)
+    assert at == [16, 32, 64, 80] and not list(loose_pieces(fixed))
+    assert joint.child_key not in {b.child_key for b in fixed.wall.members if not b.screw}
+    # With no stud on one side of the joint, that board stays loose and is reported.
+    bare = support_pieces(model, replace(held, backing=held.backing[:4]))
+    assert [round(g.s0 / IN) for g, _held in loose_pieces(bare)] == [48]
+
+
 def _tally(model):
-    """``(graded, faulty blocks, overlapping pairs)`` over every girt wall."""
-    graded, faulty, overlapping = 0, [], 0
+    """``(screws graded, faults, overlapping pairs)`` over every girt wall."""
+    graded, faults, overlapping = 0, [], 0
     for wall in model.walls:
         if truss_girt_bands(model.plan, wall.assembly) is None:
             continue
-        read = bare_blocks(model, wall)
+        read = block_backing(model, wall)
         assert read is not None, wall.tag
-        faulty += [(wall.tag, b.child_key) for _s, b in read[0] + read[1]]
-        graded += read[3]
+        faults += [(wall.tag, b.child_key) for _s, b in read.bare + read.missed]
+        faults += [(wall.tag, round(g.s0 / IN), round(g.z0 / IN)) for g in read.loose]
+        graded += read.graded
         blocks = [m for m in wall.members if m.category == "truss_block" and m.screw]
         overlapping += sum(
             max(abs(a.p0[0] - b.p0[0]), abs(a.p0[1] - b.p0[1]), abs(a.z0_m - b.z0_m))
             < 3.5 * IN - 1e-6 for i, a in enumerate(blocks) for b in blocks[i + 1:])
-    return graded, faulty, overlapping
+    return graded, faults, overlapping
 
 
-def test_only_a_rake_nailer_over_an_outlooker_gable_has_screws_with_no_wood():
-    """That gable's plates stop a rafter below the deck, so its nailer has nothing behind it.
-    ``test_roof_gable_edge`` has the gable whose plates reach the deck, with no fault."""
-    graded, faulty, overlapping = _tally(girt_shell()[1])
-    assert graded > 150 and overlapping == 0
-    assert faulty and all(tag.startswith(("W-U-2", "W-U-4")) and "-rake-" in key
-                          for tag, key in faulty)
+def test_a_whole_shell_with_an_outlooker_gable_has_no_loose_girt_and_no_missed_screw():
+    """Its rake nailer runs under the outlookers, onto the end rafter and the raked plates. (The
+    course over the wall's own plates has no rim modelled behind it, and is UNKNOWN.)"""
+    model = girt_shell()[1]
+    graded, faults, overlapping = _tally(model)
+    assert graded > 200 and faults == [] and overlapping == 0
+    lookout = next(m for m in model.roofs[0].members if m.category == "outlooker"
+                   and 1.0 < m.p0[1] < 2.0)
+    wall = model.wall("W-U-4b") if model.wall("W-U-4b").axis[0][1] < 1 else model.wall("W-U-2a")
+    rake = next(m for m in wall.members if "-rake-" in m.child_key and m.p0 != m.p1)
+    share = (lookout.p0[1] - rake.p0[1]) / (rake.p1[1] - rake.p0[1])
+    assert rake.z1_m + share * (rake.z0_end_m - rake.z0_m) <= lookout.z0_m + 1e-6
 
 
 @pytest.mark.catlin
 def test_no_catlin_girt_screw_misses(catlin_model_ro):
-    graded, faulty, overlapping = _tally(catlin_model_ro)
-    assert graded > 1000 and faulty == [] and overlapping == 0
+    graded, faults, overlapping = _tally(catlin_model_ro)
+    assert graded > 1400 and faults == [] and overlapping == 0

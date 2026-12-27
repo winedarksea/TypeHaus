@@ -122,9 +122,22 @@ def rake_plate_drop_m(model, roof: ResolvedRoof, wall) -> float:
         return 0.0
     if _under_end_rafter(model, roof, wall, along, cross_section(spec.member).width_m):
         return roof_structure_plumb_depth_m(model, roof)
+    return rake_ladder_m(model, roof, wall)
+
+
+def rake_ladder_m(model, roof: ResolvedRoof, wall) -> float:
+    """The depth of the outlookers that pass over ``wall`` to a rake; 0 where none do."""
+    from typehaus.resolve.roof_geometry import roof_structure_framing
+
+    spec = roof_structure_framing(model, roof)
+    along = 0 if roof.ridge_direction == "x" else 1
+    (a, b) = wall.axis
+    if (spec is None or spec.roof_frame == "truss" or not _SAWN.match(spec.member or "")
+            or roof.form != "gable" or abs(a[along] - b[along]) > 1e-6):
+        return 0.0
     edges = [p[along] for p in roof.footprint]
     overhang = min(abs(a[along] - min(edges)), abs(max(edges) - a[along]))
-    if roof.form != "gable" or not laddered_rake(overhang):
+    if not laddered_rake(overhang):
         return 0.0
     return cross_section(roof_framing_stock(model.plan).outlooker_member).depth_m
 

@@ -138,7 +138,8 @@ def test_every_raked_girt_wall_carries_a_nailer_along_its_rake(shell):
     raked = [w for w in _girt_walls(shell) if _raked(w)]
     assert len(raked) == 4, "two halves of each gable"
     for wall in raked:
-        top0, top1 = band_tops(wall)
+        # A laddered rake's outlookers pass over it: the nailer runs under them.
+        top0, top1 = (z - wall.rake_ladder_m for z in band_tops(wall))
         rakes = _band_members(wall, shell, rake=True)
         direction = unit(sub(wall.axis[1], wall.axis[0]))
         slope = (top1 - top0) / length(sub(wall.axis[1], wall.axis[0]))

@@ -91,7 +91,6 @@ from typehaus.resolve.framing.furring import (  # noqa: F401 - re-exported by tr
     course_elevations,
     opening_margin,
 )
-from typehaus.resolve.framing.girt_seams import SplitSeam, block_split_seams
 from typehaus.resolve.framing.girt_sill_course import end_seat_sill_course, sill_on_base
 from typehaus.resolve.framing.girt_support_spacing import (
     complete_support_stations,
@@ -179,6 +178,14 @@ def _standoff_layers(plan: PlanModel, assembly_tag: str | None) -> list[Layer]:
             and getattr(layer.framing, "standoff", "none") == "block"]
 
 
+def block_module(plan: PlanModel, assembly_tag: str | None,
+                 bands: tuple[Layer | None, Layer]) -> float:
+    """The blocks' spacing: every stud on a two-tier wall, every other one on a one-tier wall."""
+    spacing = (getattr(_structure_spec(plan, assembly_tag), "spacing", None)
+               or DEFAULT_SPACING).meters
+    return spacing if bands[0] is not None else spacing * 2.0
+
+
 def _is_girt_band(layer: Layer) -> bool:
     spec = layer.framing
     if spec is None:
@@ -245,7 +252,6 @@ class GirtFrame(BandFrame):
         self.block_phase = block_phase
         self.continuations = continuations
         self.sill_course = None  # FramingSpec.sill_course, set by build()
-        self.split_seams: tuple[SplitSeam | None, SplitSeam | None] = (None, None)
         self.posts: tuple[tuple[float, float], ...] = ()  # posts in the stud line, by build()
 
         #: The stock every piece here is cut from: a girt, a jamb post, a head course and a
@@ -322,7 +328,6 @@ class GirtFrame(BandFrame):
     def build(cls, plan: PlanModel, wall: ResolvedWall, inner: ResolvedLayer | None,
               outer: ResolvedLayer, line: object | None,
               continuations: tuple[str | None, str | None],
-              split_seams: tuple[SplitSeam | None, SplitSeam | None] = (None, None),
               ) -> GirtFrame | None:
         _origin, _tangent, across, axis_length = wall_frame(wall)
         if axis_length <= _TOL:
@@ -361,7 +366,6 @@ class GirtFrame(BandFrame):
         frame.screw_radius = (girt.standoff_fastener_diameter_in or 0.0) * M_PER_IN / 2.0
         frame.screw_edge = (4.0 * (girt.standoff_fastener_thread_diameter_in or 0.0)
                             * M_PER_IN)
-        frame.split_seams = split_seams
         frame.posts = post_bands(posts_by_wall(plan).get(wall.tag, ()), wall.axis[0], direction)
         return frame
 
@@ -422,9 +426,6 @@ class GirtFrame(BandFrame):
                         lap=self.stock_thickness / 2.0, verticals=verticals, z0=segment.z0_m,
                         bounds=(seg_lo, seg_hi), free=free,
                         in_void=lambda station, z0=segment.z0_m: self._in_void(station, z0, voids))
-                    stations = [s for s, _z in self._at_seams(
-                        [(s, segment.z0_m) for s in stations], (seg_lo, seg_hi), tier,
-                        lambda _station, z0=segment.z0_m: z0)]
                     # Last: what this adds keeps a face from the blocks either side of it.
                     stations = complete_support_stations(stations, spacing=self._module(tier)[0],
                         face=self.stock_face, verticals=verticals, z0=segment.z0_m,
@@ -464,7 +465,6 @@ class GirtFrame(BandFrame):
                            under(at))
                           for s in self._run_stations(seg_lo, seg_hi, tier)
                           if not self._in_void(s, under(s), voids)]
-                placed = self._at_seams(placed, (seg_lo, seg_hi), tier, under, rake=True)
                 for count, (station, z0) in enumerate(placed):
                     out.append(self._block(tier, station, z0,
                                            f"block-{tier}-rake-{index:03d}-{count:02d}"))
@@ -599,15 +599,6 @@ class GirtFrame(BandFrame):
         return _module_stations(seg_lo + half, seg_hi - half, spacing, self.stock_face,
                                 module=True, phase=phase, seams=(0.0, self.run),
                                 continuations=self._segment_continuations(seg_lo, seg_hi))
-
-    def _at_seams(self, placed: list[tuple[float, float]], span: tuple[float, float],
-                  tier: str, course_z: Callable[[float], float],
-                  rake: bool = False) -> list[tuple[float, float]]:
-        """``placed`` with each split seam's one block, and clear of it (``girt_seams``)."""
-        return block_split_seams(
-            placed, self.split_seams, self._segment_continuations(*span), tag=self.wall.tag,
-            run=self.run, band=self.band_names[tier], course_z=course_z, rake=rake,
-            face=self.stock_face, buck=self.buck_thickness)
 
     def _segment_continuations(self, seg_lo: float,
                                seg_hi: float) -> tuple[str | None, str | None]:

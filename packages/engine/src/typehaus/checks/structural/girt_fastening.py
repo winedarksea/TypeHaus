@@ -45,6 +45,7 @@ from typehaus.checks._authoring import structural_advisory
 from typehaus.checks.registry import CheckContext, Tier, check
 from typehaus.checks.structural import girt_fastening_table as table
 from typehaus.checks.structural.girt_screw_edge import edge_finding
+from typehaus.checks.structural.girt_screw_rim import rim_finding
 from typehaus.findings import Finding, Result, not_applicable, unknown
 from typehaus.model.enums import LayerFunction
 from typehaus.quantities import M_PER_IN
@@ -270,8 +271,8 @@ def girt_fastening(ctx: CheckContext) -> list[Finding]:
     if worst is not None and worst.part in table.TIMBERLOK_1A:
         demand = _demand(ctx, worst)
         psf, load = (None, None) if isinstance(demand, str) else demand[1:]
-        edge = edge_finding(ctx, _ID, list(reads.values()), worst, psf, load)
-        out += [edge] if edge is not None else []
+        out += [f for f in (edge_finding(ctx, _ID, list(reads.values()), worst, psf, load),
+                            rim_finding(_ID, list(reads.values()), worst, psf)) if f is not None]
     return out
 
 

@@ -78,8 +78,8 @@ support over its whole through-length** — no gap, no foam and no standoff in t
 is the failure mode IRC Table R703.15.1 tabulates and the reason that table's geometry does
 not describe this wall. The foam is sprayed around it afterwards.
 
-As built by the model: **1,217 blocks** (3,651 plies) and **1,211 screws** across the house,
-one screw per station (6 blocks are door sill seats with their own screws), block on every OTHER stud. The crossing tributary is
+As built by the model: **1,529 blocks** (4,587 plies) and **1,523 screws** across the house,
+one screw per station (6 blocks are door sill seats with their own screws), block on every OTHER stud and one near each end of every board (last section). The crossing tributary is
 **32" x 24" = 5.33 ft2**, and every load below moves with it.
 
 **Openings are framed the same way as the field, and this must not drift.** At every rough
@@ -1055,8 +1055,58 @@ T = 146.6 lb < 188.57 lb, d/c 0.654     (17.594" of height)
 
 so section 3.5's crossing, driven in the middle, still governs at 0.842.
 
-As built: **1,211 screws**. 1,031 blocks stand opposite framing the model shows, none missing it;
-186 stand opposite a floor band, where no rim is modelled, and are not graded.
+As built: **1,523 screws**, every one in framing the model shows: 1,311 in studs, plates, headers and
+rough sills, 212 in a floor's rim (below). The other 6 blocks are the door sill seats, two each at
+`W-M-S2`, `W-M-N3` and `W-S-S2`, whose screws are `exterior_door_sill_beam.md`'s.
+
+### Every board is held near both ends (`resolve/girt_piece_supports.py`)
+
+Two girts that butt at a wall joint are two boards. Read as one, a screw at the joint seemed to
+carry both: `W-S-E3`'s stood 0.71" from its cut end, and `W-S-E4`'s first screw was 32" from its
+own. The same held where a course stops at a jamb post, and for a head or sill course between
+posts, some with no screw at all. Now every piece is read by itself, for a longest bay
+L = 32 + 3.5 = 35.5":
+
+```
+overhang a <= L / 2 = 17.75"
+bending     w a^2 / 2 = w L^2 / 8           the overhang is no worse than the span (section 4)
+            4.45 x 17.75^2 / 2 = 701 in-lb, / 1.31 = 535 psi of 2,100
+screw       (a + b)^2 / 2b = 53.25^2 / 71 = 39.94" of girt  <=  32 x 1.25 = 40"  (section 3.5)
+one screw   the whole piece, at most 35.5"
+```
+
+So 188.57 lb still bounds every screw. The most any takes in the model is 39.5" (`W-S-W3`). It took
+**312 more blocks and screws**: about 175 at wall joints and ends, 82 beside openings, 65 on head
+and sill courses, less a few that stood across a joint. 18 of them hold a stub of 6.8 to 13.5" whose
+only wood in reach is a partition's backing block, 0.21" inside its edge: the weakest screws here,
+each carrying 13.5" of girt at most. A girt run through the joint, cut elsewhere, would not need them.
+
+Section 7's block term grows with the count: 1,529 x 12.25 in^2 = 130 ft^2, C = 1.05 x 130 / 4 =
+34.1 Btu/hr F, against 25.3 there.
+
+### The screws into the rim
+
+212 screws stand opposite a floor: 175 in the 1-1/4" x 11-7/8" rim board and 37 in 1-3/4" LSL. The
+screw comes 8 - 6.5 = 1.5" past the sheathing, so in the rim board it has **1.25"** of thread and its
+point 1/4" out the back. **ESR-1078 covers neither.** Section 3.3: "Wood members may be sawn lumber or
+structural glued laminated timber (glulam)", the face of CLT too, and "engineered wood products
+(EWP) other than those addressed above is outside the scope"; and "the tip of the screw is fully
+embedded in the wood". (Table 4's footnote 7 does name an LSL rimboard, 1" or thicker with the
+fastener through it, for the lateral load of LedgerLOK, not for withdrawal of this screw.)
+
+For scale only, if both are TimberStrand LSL, by section 3.6's route with the screw in the **face**,
+G 0.50 (ESR-1387 Table 2):
+
+```
+W    = 2850 x 0.50^2 x 0.189 = 134.66 lb/in
+rim  = 134.66 x 1.25 x 1.6   = 269 lb       LSL = 134.66 x 1.5 x 1.6 = 323 lb
+real tributary, half way to the course above and the one below: 3.5 to 12.4" of height
+rim  12.0":  19.93 x 32 x 12 / 144 x 1.4286 = 75.9 suction + 43.0 / 1.75 = 24.6 prying = 100.5 lb
+LSL  12.4":  78.5 + 43.7 / 1.71 = 25.6                                                  = 104.1 lb
+```
+
+About 0.37 and 0.32 of that reading. It is not a pass: the rim's maker and grade are not stated in
+the model and the report does not rate it, so `structural.girt_fastening` says UNKNOWN, once.
 
 ### Open: edge and end distance
 
@@ -1067,10 +1117,10 @@ members", self-drilled at SG below or at and above 0.50 / predrilled, with D = 0
 
 | axial loading | asks | the wall gives |
 |---|---|---|
-| edge distance | 4D = 1.04" / 3D = 0.78" | **0.75" at most** in a 1-1/2" stud face; 0.46" at the least |
+| edge distance | 4D = 1.04" / 3D = 0.78" | **0.75" at most** in a 1-1/2" stud face; 0.21" at the least |
 | end distance | 10D = 2.60" / 7D = 1.82" | 1.75" at an ordinary girt end or post end; **1.05"** at the 16 rake-cut ends |
 
-942 of the 1,031 graded screws are under 4D and 190 under 10D. The rake-cut ends trade 0.70" of end
+1,200 of the 1,523 screws are under 4D and 239 under 10D. The rake-cut ends trade 0.70" of end
 distance for the stud's centreline. A lead hole does not close it: 0.75 < 0.78 and 1.75 < 1.82.
 Footnote 1: the distances "must be sufficient to prevent splitting of the wood, or as required by
 this table, whichever is the more restrictive". Footnote 3: "applicable to wood-to-wood
@@ -1086,7 +1136,8 @@ at other spacings.
 
 `structural.girt_fastening` reports this as one UNKNOWN for the house. What closes it, any one:
 
-1. an engineer's acceptance of 0.75" (0.46" at 18 blocks) and of the end distances;
+1. an engineer's acceptance of 0.75" (less at 58 blocks: 0.46" at 40, 0.21" at 18) and of the end
+   distances;
 2. FastenMaster's written edge and end distances for TLOK08 in a 2x stud;
 3. the 8-1/2" HeadLOK (FMHLGM812): 8.5 - 6.5 = 2.0" into the stud, 6.5" of shank over the 6" stack.
    131 lb / 5.33 sf = **24.6 psf against 19.93 psf** by that report's own tributary area. With the

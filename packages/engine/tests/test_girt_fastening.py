@@ -75,9 +75,13 @@ def _box(**house):
     return _CACHE[key]
 
 
+def _once_a_house(finding) -> bool:
+    return any(cited in (finding.code_ref or "") for cited in ("Table 6", "§3.3"))
+
+
 def _only(**house):
     """The crossing's own read; the house's edge-distance finding is graded apart."""
-    [finding] = [f for f in _girt(_box(**house)) if "Table 6" not in (f.code_ref or "")]
+    [finding] = [f for f in _girt(_box(**house)) if not _once_a_house(f)]
     return finding
 
 
@@ -85,7 +89,7 @@ def _only(**house):
 
 def _group(findings, tag):
     [read] = [f for f in findings if tag in f.element_tags
-              and "Table 6" not in (f.code_ref or "")]
+              and not _once_a_house(f)]
     return read
 
 
@@ -98,9 +102,14 @@ def test_the_spf_and_lsl_walls_are_two_reads(findings):
     """SPF studs read ESR-1078 Table 2; the main storey's LSL, outside §3.2, reads NDS 12.2.2.1
     at ESR-1387's equivalent SG (below). Neither is UNKNOWN, neither is an engineering item.
     The court's LP walls are SPF at 16" girts, a third group (court_face_lp_panel.md §1)."""
-    assert len(findings) == 4 and sum("Table 6" in (f.code_ref or "") for f in findings) == 1
+    assert len(findings) == 5 and sum("Table 6" in (f.code_ref or "") for f in findings) == 1
     [edge] = [f for f in findings if "Table 6" in (f.code_ref or "")]
     assert edge.result is Result.UNKNOWN and "10D = 2.60 in" in edge.message  # 10 x 0.260
+    [rim] = [f for f in findings if "§3.3" in (f.code_ref or "")]
+    # Note, "The screws into the rim": 2850 x 0.50^2 x 0.189 = 134.66 lb/in, x 1.6 x thread.
+    assert rim.result is Result.UNKNOWN and "212 girt screws hold in a floor's rim" in rim.message
+    assert "175 into 1.25x11.875 rim, 1.25 in of thread with the point 0.25 in" in rim.message
+    assert "269 lb against 101 lb" in rim.message and "323 lb against 104 lb" in rim.message
     lp = _group(findings, "W-B-S2-FR")
     assert lp.result is Result.PASS and '32" x 16" crossing' in lp.message
     assert "128.8 lb of screw tension" in lp.message and "(d/c 0.575)" in lp.message

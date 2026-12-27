@@ -5,7 +5,8 @@
   course crossing the hole's height blocks the posts between them too: a short upright from
   sill to head closes the box behind that block and nowhere else (:func:`jamb_backing`).
 * **Over a flat header** (R602.7.4) the head is open, no cripples. A block of a course that
-  crosses it gets one cripple from the header to the plate (:func:`head_backing`).
+  crosses it gets one cripple up to the plate, off the header or the board a hole above
+  it brings across the bay (:func:`head_backing`).
 """
 
 from __future__ import annotations
@@ -118,7 +119,8 @@ def head_backing(frame: BandFrame, pieces: list[FramedMember], verticals: _Uprig
         if (header is None or _on_upright(frame, block, uprights)
                 or any(z0 < block.z1_m - _TOL and block.z0_m < z1 - _TOL for _m, z0, z1 in here)):
             continue
-        base, half = header.z1_m, (header.z1_m - header.z0_m) / 2.0
+        base = max(z1 for _m, _z0, z1 in here if z1 <= block.z0_m + _TOL)
+        half = (header.z1_m - header.z0_m) / 2.0
         top = min((z0 for _m, z0, _z1 in here if z0 >= base - _TOL), default=0.0)
         if (block.z1_m > top + _TOL or top - base < MIN_STUD_LINE_M
                 or any(lo < station + half - _TOL and station - half < hi - _TOL

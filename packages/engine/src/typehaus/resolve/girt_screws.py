@@ -9,7 +9,8 @@ over its stick, so the screw, not the block's centre, takes the stick's centreli
 3. where no wood is in that reach a field block slides, as far as its girt and the sheathing
    run, clear of openings, other blocks and the walls next to it.
 
-A block with nothing in reach keeps no screw, and ``structural.girt_block_backing`` reports it.
+4. a block with nothing in reach gives way to blocks on the nearest wood
+   (``girt_piece_supports``), which also holds every piece of girt near both its ends.
 """
 
 from __future__ import annotations
@@ -27,7 +28,12 @@ from typehaus.resolve.framing.girt_support_spacing import screw_reach
 from typehaus.resolve.framing.openings import framed_around
 from typehaus.resolve.framing.profiles import cross_section, plan_cross_section_m
 from typehaus.resolve.framing.truss_common import BLOCK_CATEGORY, JAMB_PREFIX, LADDER_CATEGORY
-from typehaus.resolve.framing.truss_girts import OUTER, girt_block_tier, truss_girt_bands
+from typehaus.resolve.framing.truss_girts import (
+    OUTER,
+    block_module,
+    girt_block_tier,
+    truss_girt_bands,
+)
 from typehaus.resolve.model import FramedMember, ResolvedModel, ResolvedWall
 from typehaus.resolve.sheet_layout_backing import Frame, backing_rects, face_frame
 from typehaus.resolve.sheet_layout_runs import direction
@@ -35,7 +41,6 @@ from typehaus.resolve.sheet_layout_runs import direction
 _TOL_M = 1e-6
 _TOUCH_M = 0.125 * M_PER_IN
 _SEAM_M = M_PER_IN / 16.0
-_ABUT_M = 1e-3       #: two girts this close end to end are one run
 
 
 @dataclass(frozen=True)
@@ -47,6 +52,11 @@ class Wood:
     z0: float
     z1: float
     slope: float = 0.0
+    stock: str = ""      #: a floor member's profile; empty for everything else
+
+    def height(self, s: float) -> float:
+        """The underside at ``s``."""
+        return self.z0 + self._rise(s)
 
     def _rise(self, s: float) -> float:
         return self.slope * (min(max(s, self.s0), self.s1) - self.s0)
@@ -106,6 +116,7 @@ class GirtWall:
     radius: float                  #: half the screw's shank
     edge: float                    #: the screw's 4D; 0 where its thread diameter is unstated
     one_tier: bool
+    module: float = math.inf       #: the block module: every other stud on a one-tier wall
 
     def station(self, block: FramedMember) -> float:
         return (self.frame.station(block.p0) + self.frame.station(block.p1)) / 2.0
@@ -124,7 +135,7 @@ class GirtWall:
     def cladding_height(self, block: FramedMember, course: float) -> float:
         """The height of cladding this block's girt carries: half way to the girt above and the
         one below, or its own edge where an opening or the wall's end lies past it."""
-        s, half = self.station(block), _post_width(block) / 2.0
+        s, half = self.station(block), post_width(block) / 2.0
         z = block.z0_m + half
         # A post beside it is not a course: only girts that run past the block count.
         others = [g.z0 + g._rise(s) + half - z for g in self.girts
@@ -136,13 +147,13 @@ class GirtWall:
     def end_distance(self, block: FramedMember) -> float:
         """From the screw to the nearest cut end of the girt or post it passes through."""
         s, z = self.screw_at(block)
-        ends = [(z - g.z0, g.z1 - z) if g.s1 - g.s0 <= _post_width(block) + _TOL_M
+        ends = [(z - g.z0, g.z1 - z) if g.s1 - g.s0 <= post_width(block) + _TOL_M
                 else (s - g.s0, g.s1 - s)
                 for g in self.girts if g.edge(s, z) >= -_TOL_M]
         return max((min(pair) for pair in ends), default=math.inf)
 
 
-def _post_width(block: FramedMember) -> float:
+def post_width(block: FramedMember) -> float:
     return cross_section(block.profile).depth_m
 
 
@@ -155,7 +166,8 @@ def read_girt_wall(model: ResolvedModel, wall: ResolvedWall) -> GirtWall | None:
     run = frame.station(wall.axis[-1])
     raked = [m for m in wall.members if m.category == "raked_plate"]
     keys = {m.child_key for m in raked}  # read at the screw's own station, not in steps
-    backing = [Wood(r.s0, r.s1, r.z0, r.z1)
+    floors = {f"{f.tag}:{m.child_key}": m.profile for f in model.floors for m in f.members}
+    backing = [Wood(r.s0, r.s1, r.z0, r.z1, stock=floors.get(r.key, ""))
                for r in backing_rects(model, wall, frame, wall.z0_m, wall.z1_m, 0.0, run)
                if r.key not in keys]
     backing += _posts(model, frame)
@@ -163,8 +175,9 @@ def read_girt_wall(model: ResolvedModel, wall: ResolvedWall) -> GirtWall | None:
     spec = bands[1].framing
     shank = getattr(spec, "standoff_fastener_diameter_in", None) or 0.0
     thread = getattr(spec, "standoff_fastener_thread_diameter_in", None) or 0.0
-    return GirtWall(wall, frame, run, tuple(backing), _girts(model, wall, frame, bands),
-                    shank * M_PER_IN / 2.0, 4.0 * thread * M_PER_IN, bands[0] is None)
+    return GirtWall(wall, frame, run, tuple(backing), _girts(wall, frame, bands),
+                    shank * M_PER_IN / 2.0, 4.0 * thread * M_PER_IN, bands[0] is None,
+                    block_module(model.plan, wall.assembly, bands))
 
 
 def _frame_of(wall: ResolvedWall) -> Frame | None:
@@ -223,39 +236,16 @@ def _along(frame: Frame, m: FramedMember, heights: Iterable[tuple[float, float]]
     return [Wood(min(ends), max(ends), z0 + back, z1 + back, slope) for z0, z1 in heights]
 
 
-def _girts(model: ResolvedModel, wall: ResolvedWall, frame: Frame, bands) -> tuple[Wood, ...]:
-    """The girts and posts of ``wall``; one a neighbour runs on is one stick with it."""
+def _girts(wall: ResolvedWall, frame: Frame, bands) -> tuple[Wood, ...]:
+    """The girts and posts of ``wall``, piece by piece: a board is one with none it butts."""
     names = tuple(f"strapping-{band.name}-" for band in bands if band is not None)
-
-    def runs(of: ResolvedWall) -> list[Wood]:
-        out: list[Wood] = []
-        for m in of.members:
-            if ((m.category == LADDER_CATEGORY or m.child_key.startswith(names)) and m.p0 != m.p1
-                    and abs(frame.offset(m.p0) - frame.offset(m.p1)) < _TOL_M):
-                out.extend(_along(frame, m, [(m.z0_m, m.z1_m)]))
-        return out
-
-    mine = runs(wall)
-    beyond = [g for other in model.walls if other.tag != wall.tag
-              and other.assembly == wall.assembly and _collinear(frame, wall, other)
-              for g in runs(other)]
-    joined = []
-    for g in mine:
-        for h in (h for h in beyond if abs(h.slope - g.slope) < _TOL_M):
-            if abs(g.z0 + g._rise(g.s1) - h.z0) < _ABUT_M and abs(g.s1 - h.s0) < _ABUT_M:
-                g = replace(g, s1=h.s1)
-            elif abs(h.z0 + h._rise(h.s1) - g.z0) < _ABUT_M and abs(h.s1 - g.s0) < _ABUT_M:
-                g = replace(g, s0=h.s0, z0=h.z0, z1=h.z1)
-        joined.append(g)
+    runs = [wood for m in wall.members
+            if (m.category == LADDER_CATEGORY or m.child_key.startswith(names)) and m.p0 != m.p1
+            for wood in _along(frame, m, [(m.z0_m, m.z1_m)])]
     half = [(m, cross_section(m.profile).depth_m / 2.0) for m in wall.members
             if m.category == STRAPPING_CATEGORY and m.child_key.startswith(JAMB_PREFIX)]
-    return (*joined, *(Wood(frame.station(m.p0) - h, frame.station(m.p0) + h, m.z0_m, m.z1_m)
+    return (*runs, *(Wood(frame.station(m.p0) - h, frame.station(m.p0) + h, m.z0_m, m.z1_m)
                        for m, h in half))
-
-
-def _collinear(frame: Frame, wall: ResolvedWall, other: ResolvedWall) -> bool:
-    at = frame.offset(wall.axis[0])
-    return all(abs(frame.offset(p) - at) < _ABUT_M for p in (other.axis[0], other.axis[-1]))
 
 
 # --- placing the screws --------------------------------------------------------------
@@ -263,11 +253,14 @@ def _collinear(frame: Frame, wall: ResolvedWall, other: ResolvedWall) -> bool:
 
 def place_girt_screws(model: ResolvedModel) -> None:
     """Give every single-screw girt block its screw point, sliding a block only where needed."""
+    from typehaus.resolve.girt_piece_supports import support_pieces  # reads this module
+
     walls = []
     for wall in model.walls:
         read = (read_girt_wall(model, wall)
                 if truss_girt_bands(model.plan, wall.assembly) is not None else None)
-        walls.append(wall if read is None else _placed(model, read))
+        walls.append(wall if read is None else support_pieces(
+            model, replace(read, wall=_placed(model, read))).wall)
     model.walls = walls
 
 
@@ -278,7 +271,7 @@ def _placed(model: ResolvedModel, read: GirtWall) -> ResolvedWall:
         if sill_block_screws(block) is not None or not read.on_framing(block):
             continue
         s = read.station(block)
-        at = _screw(read, block, s)
+        at = find_screw(read, block, s)
         if at is None and "-jamb-" not in block.child_key:
             others = [out.get(j, m) for j, m in blocks if j != i]
             s, at = _slide(model, read, block, s, others) or (s, None)
@@ -293,16 +286,24 @@ def _placed(model: ResolvedModel, read: GirtWall) -> ResolvedWall:
         out.get(i, m) for i, m in enumerate(read.wall.members))) if out else read.wall
 
 
-def _screw(read: GirtWall, block: FramedMember, s: float) -> tuple[float, float] | None:
+def find_screw(read: GirtWall, block: FramedMember, s: float) -> tuple[float, float] | None:
     """``(station, z)`` with the most wood round it, up to 4D, then the least moved from the
     centre of the block standing at ``s``."""
     centre = (block.z0_m + block.z1_m) / 2.0
-    reach = screw_reach(_post_width(block), read.edge)
-    girt = max(read.girts, key=lambda g: g.edge(s, centre), default=None)
-    slope = girt.slope if girt is not None and girt.edge(s, centre) > 0 else 0.0
+    reach = screw_reach(post_width(block), read.edge)
+    half = post_width(block) / 2.0
+    girt = max((g for g in read.girts if g.across(s, centre) is not None),
+               key=lambda g: min(g.s1, s + half) - max(g.s0, s - half), default=None)
+    slope = girt.slope if girt is not None else 0.0
+    low, high = s - reach, s + reach
+    if girt is not None:  # as far from the board's own cut end as from the block's edge
+        inset = read.edge or read.radius
+        low, high = max(low, girt.s0 + inset), min(high, girt.s1 - inset)
+    if low > high + _TOL_M:
+        return None
     best: tuple[tuple[float, float], tuple[float, float]] | None = None
     for w in read.backing:
-        x = _toward(s, w.s0, w.s1, read.edge, s - reach, s + reach)
+        x = _toward(s, w.s0, w.s1, read.edge, low, high)
         rise, along = w._rise(x), slope * (x - s)
         # Held to the block's height and, on a rake, to the nailer's line as well.
         z = _toward(centre, w.z0 + rise, w.z1 + rise, read.edge,
@@ -327,19 +328,19 @@ def _toward(at: float, lo: float, hi: float, edge: float, low: float, high: floa
 def _slide(model: ResolvedModel, read: GirtWall, block: FramedMember, s: float,
            others: list[FramedMember]) -> tuple[float, tuple[float, float]] | None:
     """The block moved, at most its own width, to where its screw finds wood."""
-    centre, half = (block.z0_m + block.z1_m) / 2.0, _post_width(block) / 2.0
+    centre, half = (block.z0_m + block.z1_m) / 2.0, post_width(block) / 2.0
     lo, hi = _bounds(read, s, centre)
     found = []
     for w in read.backing:
         if w.across(s, centre) is None:
             continue
         to = min(max(_toward(s, w.s0, w.s1, read.edge, -math.inf, math.inf), lo + half), hi - half)
-        at = _screw(read, block, to)
+        at = find_screw(read, block, to)
         if (at is None or abs(to - s) > 2.0 * half + _TOL_M or hi - lo < 2.0 * half
                 or any(abs(read.station(o) - to) < 2.0 * half - _TOL_M
                        and o.z0_m < block.z1_m - _TOL_M and block.z0_m < o.z1_m - _TOL_M
                        for o in others)
-                or _blocked(model, read, block, to)):
+                or blocked(model, read, block, to)):
             continue
         depth = min(max(w.edge(*at) for w in read.backing), read.edge or read.radius)
         found.append((round(depth, 6), -round(abs(to - s), 6), to, at))
@@ -355,10 +356,10 @@ def _bounds(read: GirtWall, s: float, z: float) -> tuple[float, float]:
             else (min(stations), max(stations)))
 
 
-def _blocked(model: ResolvedModel, read: GirtWall, block: FramedMember, s: float) -> bool:
+def blocked(model: ResolvedModel, read: GirtWall, block: FramedMember, s: float) -> bool:
     """Whether a block at ``s`` stands in an opening of the wall, or in another wall's
     framing, sheathing or girts."""
-    half, wall = _post_width(block) / 2.0, read.wall
+    half, wall = post_width(block) / 2.0, read.wall
     for o in model.openings:
         if o.host_wall != wall.tag or not framed_around(o, wall, None):
             continue
