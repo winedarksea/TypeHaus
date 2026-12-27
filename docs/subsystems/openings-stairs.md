@@ -62,6 +62,14 @@ A straight flight names its own: `Stair.head_ledger` / `foot_cleat` (#206, `stra
 rim. A wall-fastened joist and an end on a post keep that. Graded in `structural.landing_rim_support`.
 A member no catalog hanger fits bills `NO PART FOR <size>` (`joints/authored.NO_PART`) and FAILs there.
 
+## Stair boards along walls
+
+A landing rim, end joist or stringer ledger flat on a wall takes a row of fasteners, not a
+hanger. `joints/stair_ledger.py` gives each its stations (studs, or anchors into concrete), the
+loads (`stairs/stringer_loads.board_loads`) and the maker's row (`hardware/ledger_rows.py`);
+the take-off and `structural.stair_wall_fastening` read it. A board on concrete is resolved
+treated. No row is UNKNOWN and bills nothing.
+
 ## Spiral stairs
 
 **A spiral stair is a bought kit off one `SpiralSpec`** (decision #177, `Stair.layout="spiral"`):

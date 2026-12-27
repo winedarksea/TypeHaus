@@ -60,6 +60,7 @@ from typehaus.library.hardware.fasteners import (
     SDWS_STAIR_SPACER_SCREW,
     SDWS_TIMBER_SCREW,
     SIDELAP_STITCH_SCREW,
+    WSWH_STAIR_LEDGER_SCREW,
 )
 from typehaus.library.hardware.nails import (
     CONNECTOR_NAILS,
@@ -197,6 +198,8 @@ STRUCTURAL_HARDWARE: tuple = (
     FASTENMASTER_TIMBERLOK,
     SDWS_RIDGE_PLATE_SCREW,
     SDWS_STAIR_SPACER_SCREW,
+    WSWH_STAIR_LEDGER_SCREW,
+    THDSS_LEDGER_ANCHOR,  # billed by hand (porch) and by a stair board on concrete
     LSSR_SLOPED_HANGER,  # the role's first row: what an unlisted member is offered
     *LRU_RAFTER_HANGERS,
     LSCZ_STRINGER_CONNECTOR,
@@ -302,7 +305,6 @@ CAPACITY_ONLY_RECORDS: tuple = (
     H25ASS_HURRICANE_TIE,
     H10ASS_HURRICANE_TIE,
     HETA20Z_1PLY_EMBEDDED_BEAM_ANCHOR,
-    THDSS_LEDGER_ANCHOR,
     APVKB_KNEE_BRACE,
     HUCQ_CONCRETE_HANGER,
     IUS356_SCL_HANGER,

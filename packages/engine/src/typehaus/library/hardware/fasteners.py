@@ -16,9 +16,11 @@ from typehaus.hardware.catalog import (
     ROLE_RIDGE_PLATE_SCREW,
     ROLE_SIDELAP_STITCH_SCREW,
     ROLE_SLAB_PLATE_PIN,
+    ROLE_STAIR_LEDGER_SCREW,
     ROLE_STAIR_SPACER_SCREW,
     AllowableLoads,
     FastenerSpacing,
+    LedgerTable,
     StructuralHardware,
 )
 from typehaus.library.hardware._common import _SIMPSON
@@ -63,6 +65,23 @@ SDWS_STAIR_SPACER_SCREW = StructuralHardware(
     thread_length_in_by_length_in={6.0: 3.0},
     source="Simpson Strong-Tie SDWS Timber Screw (strongtie.com/sdws), Double-Barrier coated; "
            "thread length per IAPMO UES ER-192 Table 1",
+)
+
+WSWH_STAIR_LEDGER_SCREW = StructuralHardware(
+    tag="mitek-wswh5-stair-ledger-screw",
+    name="WSWH5 washer head screw, 5 in, stair board to wall studs",
+    role=ROLE_STAIR_LEDGER_SCREW,
+    manufacturer="MiTek",
+    model="WSWH5",
+    complete_model=True,
+    source="MiTek technical bulletin #2507 (5/2023)",
+    ledger=LedgerTable(
+        source="MiTek technical bulletin #2507 (5/2023), WSWH5 ledger to studs, S-P-F/HF "
+               "allowable per stud at C_D 1.0 (read 2026-12-27)",
+        by_ledger={"2x6": (2, 390.0), "2x8": (3, 715.0), "2x10": (3, 715.0),
+                   "2x12": (4, 910.0)},
+        max_gap_in=1.25,  # two layers of 5/8" gypsum
+    ),
 )
 
 # A beveled ridge plate down into the double top plate of the wall under it. At +/-1-1/4" off

@@ -75,6 +75,8 @@ _SCOPES = {
     "eave blocking to plate": "Eave blocking to the wall plate",
     "exterior wall furring": "Furring through wall foam",
     "stair stringer spacers": "Stair stringer spacers to the wall studs",
+    "stair boards on studs": "Stair landing boards and ledgers, at every stud crossed",
+    "stair boards on concrete": "Stair landing boards on the concrete wall",
     "ridge plate": "Ridge plate to the wall under it",
     "girt wall blocks": "Wall girts and blocks to the studs",
     "eave gutter girt standoffs": "Eave girt standoffs to the eave blocking",

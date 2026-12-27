@@ -21,6 +21,7 @@ from typehaus.hardware.catalog import (
 from typehaus.hardware.config import HangerDetectionRules
 from typehaus.joints.authored import hanger_part, hanger_specs
 from typehaus.joints.hung import hung_connections, ridge_strap_pairs
+from typehaus.joints.stair_ledger import CONCRETE, FRAMED
 from typehaus.planmath import distance_point_to_segment
 from typehaus.resolve.model import ResolvedModel
 from typehaus.takeoff.hardware_row import hardware_row
@@ -52,13 +53,13 @@ def ridge_tie_strap_rows(model: ResolvedModel, rules: HangerDetectionRules) -> l
 
 
 def _explicit_hanger_rows(model: ResolvedModel) -> list:
-    """Hangers the resolver already emitted as their own members (stair members hung on a
-    concrete wall). The supporting wall is found by geometry, and a foundation wall takes
-    the concrete-rated hanger rather than the wood face-mount one."""
+    """Hangers the resolver already emitted as their own members (a winder box's rim). The
+    supporting wall is found by geometry, and a foundation wall takes the concrete-rated
+    hanger rather than the wood face-mount one."""
     hosts_by_role: dict = {}
     for hanger in model.all_members():
-        if hanger.category != "hanger":
-            continue
+        if hanger.category != "hanger" or (hanger.connection or "").startswith((FRAMED, CONCRETE)):
+            continue  # a board along a wall is screwed or anchored: stair_ledger.py
         if hanger.connection and hanger.connection.startswith("winder-box-rim:"):
             hosts_by_role.setdefault(ROLE_STAIR_STRINGER_CONNECTOR, Counter())[
                 hanger.connection.split(":", 1)[1]] += 1

@@ -22,6 +22,7 @@ from typehaus.hardware.catalog import (
     ROLE_PV_SEAM_CLAMP,
     ROLE_THROUGH_PANEL_PIPE_STRAP,
     AllowableLoads,
+    LedgerTable,
     StructuralHardware,
 )
 from typehaus.library.hardware._common import _SIMPSON
@@ -318,6 +319,13 @@ THDSS_LEDGER_ANCHOR = StructuralHardware(
            "INSTALLATION: 1/2 in bit, hole 1/2 in deeper than the embedment, blow clean, "
            "drive once (never reinstall); rows 2 in in from the ledger's edges and 3-5 in "
            "apart, staggered; 4-8 in from the ledger's ends; wall at least 6-1/4 in thick",
+    ledger=LedgerTable(
+        source="Simpson letter L-A-THDSSLDGR23: 19 in o.c. for joists to 18 ft at 40 + 10 psf, "
+               "single 2x8 min of Hem-Fir, DF-L or southern pine",
+        spacing_in=19.0,
+        line_lb_per_ft=450.0,  # (18 ft / 2) x 50 psf
+        min_wall_in=6.25,
+    ),
 )
 
 # PV module mounting on the standing seam: the S-5! PVKIT clamp+bracket assembly grips a

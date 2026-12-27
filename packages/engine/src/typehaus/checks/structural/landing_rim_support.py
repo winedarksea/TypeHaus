@@ -16,6 +16,7 @@ import math
 from typehaus.checks._authoring import structural_advisory as _advisory
 from typehaus.checks.registry import CheckContext, Tier, check
 from typehaus.findings import Finding, Result, not_applicable
+from typehaus.joints.stair_ledger import stair_fastenings
 from typehaus.loads import STAIR_DEAD_LOAD_PSF, STAIR_LIVE_LOAD_PSF
 from typehaus.quantities import M_PER_FT, M_PER_IN
 from typehaus.resolve.model import FramedMember, ResolvedStair
@@ -28,17 +29,14 @@ from typehaus.resolve.stairs.landing_joists import (
     post_boxes,
     run_axis,
 )
-from typehaus.resolve.stairs.stringer_loads import stringer_tributaries
+from typehaus.resolve.stairs.stringer_loads import hung_reaction_lb
 
 CHECK_ID = "structural.landing_rim_support"
 _R502_6 = "IRC R502.6"
 _WALL_CARRIED = ("framed-wall-ledger:", "concrete-wall-hanger:", "framed-wall-spacer:")
-_PSF_TO_PA = 47.880259
-_N_PER_LB = 4.448222
 _TOL = 1e-4
 #: SD9112, the L70Z's screw in both legs (``connector_schedules``): #9 x 1 1/2".
 _ANGLE_SCREW_IN = 1.5
-_NEAR_M = 2 * M_PER_IN  # a stringer end this close to a member's depth bears on it
 
 
 def _box(outline) -> tuple[float, float, float, float]:
@@ -97,73 +95,6 @@ def _wall_reaches(ctx: CheckContext, stair: ResolvedStair, rim: FramedMember, en
             return False
         lo, hi = interval
     return lo - 1e-3 <= end[axis] <= hi + 1e-3
-
-
-def _hung_reaction_lb(stair: ResolvedStair, member: FramedMember, end) -> float:
-    """(D + L) at a hung end, lever-ruled: a joist's uniform strip plus the stringer feet on
-    it; a rim's joists framing into it (never less than its half-joist strip, smeared)."""
-    psf = STAIR_LIVE_LOAD_PSF + STAIR_DEAD_LOAD_PSF
-    length = math.dist(member.p0, member.p1)
-    if member.child_key.startswith("landing-rim-"):
-        # Both halves of a level landing hang on its shared rim; the deck over the rim is its own.
-        joists = [m for m in stair.members if m.child_key.startswith("landing-joist-")
-                  and m.p0 != m.p1 and abs(m.z1_m - member.z1_m) <= M_PER_IN / 8]
-        width = max((math.dist(j.p0, j.p1) for j in joists), default=0.0) / 2.0
-        smeared = psf * _PSF_TO_PA * width * length / 2.0 / _N_PER_LB
-        own = psf * _PSF_TO_PA * 2 * half_width(member) * length / 2.0 / _N_PER_LB
-        point = sum(_hung_reaction_lb(stair, joist, foot)
-                    * _lever(member, foot, end, length)
-                    for joist in joists for foot in (joist.p0, joist.p1)
-                    if _lands_on(member, foot))
-        return max(smeared, own + point)
-    name = member.child_key.split("-")[2]
-    joists = [m for m in stair.members if m.child_key.startswith(f"landing-joist-{name}-")
-              and m.p0 != m.p1]
-    axis = run_axis(member)
-    here = member.p0[1 - axis]
-    stations = [m.p0[1 - axis] for m in joists if abs(m.p0[1 - axis] - here) > _TOL]
-    below = [here - s for s in stations if s < here]
-    above = [s - here for s in stations if s > here]
-    width = ((min(below) / 2.0 if below else half_width(member))
-             + (min(above) / 2.0 if above else half_width(member)))
-    uniform = psf * _PSF_TO_PA * width * length / 2.0
-    point = 0.0
-    for flight in stringer_tributaries(stair).values():
-        for stringer, tributary_m in flight:
-            ends = ((stringer.p0, stringer.z0_m, stringer.z1_m),
-                    (stringer.p1, _or(stringer.z0_end_m, stringer.z0_m),
-                     _or(stringer.z1_end_m, stringer.z1_m)))
-            for foot, z0, z1 in ends:
-                if abs(foot[1 - axis] - here) > half_width(member) + 1.5 * M_PER_IN:
-                    continue
-                if z1 < member.z0_m - _NEAR_M or z0 > member.z1_m + _NEAR_M:
-                    continue  # a flight on another landing over the same plan point
-                lo, hi = sorted((member.p0[axis], member.p1[axis]))
-                if not lo - 2 * M_PER_IN <= foot[axis] <= hi + 2 * M_PER_IN:  # the rim's 2x
-                    continue
-                run = math.dist(stringer.p0, stringer.p1)
-                load = psf * _PSF_TO_PA * tributary_m * run / 2.0
-                point += load * _lever(member, foot, end, length)
-    return (uniform + point) / _N_PER_LB
-
-
-def _or(value: float | None, default: float) -> float:
-    return default if value is None else value
-
-
-def _lever(member: FramedMember, at, end, length: float) -> float:
-    """The share of a load at ``at`` that reaches ``end`` of a simple span; past it, over 1."""
-    axis = run_axis(member)
-    inward = 1.0 if sum((member.p0[axis], member.p1[axis])) > 2 * end[axis] else -1.0
-    return max(0.0, 1.0 - inward * (at[axis] - end[axis]) / max(length, 1e-9))
-
-
-def _lands_on(rim: FramedMember, foot) -> bool:
-    """A joist end inside the rim's run, at its face or on its line."""
-    axis = run_axis(rim)
-    lo, hi = sorted((rim.p0[axis], rim.p1[axis]))
-    return (abs(foot[1 - axis] - rim.p0[1 - axis]) <= half_width(rim) + _TOL
-            and lo + _TOL < foot[axis] < hi - _TOL)
 
 
 @check(Tier.STRUCTURAL, CHECK_ID)
@@ -259,7 +190,7 @@ def _hung_finding(ctx, stair, member, connection, specs) -> tuple[float, str, Fi
         return 0.0, part, _advisory(
             CHECK_ID, f"{where}: the {height:g}\" part is taller than the {room:.4g}\" of "
             f"{carrier} beside it", tags, Result.FAIL, "deepen the rim, or bear this end on a post")
-    demand = _hung_reaction_lb(stair, member, _hung_end(member, connection))
+    demand = hung_reaction_lb(stair, member, _hung_end(member, connection))
     result = Result.PASS if demand <= capacity else Result.FAIL
     source = "p. 313" if role == ROLE_LANDING_EDGE_ANGLE else "face-mount table"
     return demand / capacity, part, _advisory(
@@ -325,6 +256,21 @@ def _hung_end(member: FramedMember, connection):
         member.p1[1] - member.p0[1]) * into[1] > 0 else member.p1
 
 
+def _along_wall(ctx, stair, rim, where: str) -> Finding:
+    """An end the wall carries passes only as far as the board's fasteners do."""
+    host = rim.connection.split(":", 1)[1]
+    record = next((f for f in stair_fastenings(ctx.model) if f.stair == stair.tag
+                   and f.member.child_key == rim.child_key), None)
+    if record is not None and record.problem is not None:
+        result, why = Result.UNKNOWN, "no fastener row covers it"
+    else:
+        result = Result.PASS if record is None or record.holds else Result.FAIL
+        why = "its fasteners are graded by structural.stair_wall_fastening"
+    return _advisory(CHECK_ID, f"{where} is fastened along {host} ({why})", (stair.tag,),
+                     result, None if result is Result.PASS else
+                     "see structural.stair_wall_fastening", code=_R502_6)
+
+
 def _end_finding(ctx, stair, rim, end, label, posts) -> Finding:
     from typehaus.hardware.config import DEFAULT_HARDWARE_TAKEOFF_CONFIG
     from typehaus.joints.column_hung import _column_face_under
@@ -341,9 +287,7 @@ def _end_finding(ctx, stair, rim, end, label, posts) -> Finding:
         return _advisory(CHECK_ID, f"{label} end {feet} hangs on {column.tag}'s face",
                          (stair.tag, column.tag), Result.PASS, code=_R502_6)
     if _wall_reaches(ctx, stair, rim, end):
-        return _advisory(CHECK_ID, f"{label} end {feet} is fastened along "
-                         f"{rim.connection.split(':', 1)[1]} (that fastening is not graded "
-                         "here)", (stair.tag,), Result.PASS, code=_R502_6)
+        return _along_wall(ctx, stair, rim, f"{label} end {feet}")
     post = post_bearing_in(rim, end, posts)
     if post is not None:
         result = Result.PASS if post[1] >= MIN_BEARING_IN - 1e-6 else Result.FAIL

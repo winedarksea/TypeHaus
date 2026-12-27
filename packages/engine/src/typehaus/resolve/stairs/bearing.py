@@ -16,6 +16,7 @@ from typehaus.resolve.stairs.common import (
 )
 from typehaus.resolve.stairs.post_cuts import _authored_post_spans, frame_landing_to_posts
 
+_TREATED = "pt-syp"
 # The 2x board a framer lags to a framed host wall's face for a stringer/rim to bear on.
 _LEDGER_PROFILE = "2x10"
 # A skirted stringer instead stands off the studs on a flat 2x4 along its bottom edge, so the
@@ -379,7 +380,10 @@ def _bear_stair_on_walls(model: ResolvedModel, stair: Stair,
                 continue
             if host is not None:
                 tag = f"concrete-wall-hanger:{host.tag}"
-                out.append(replace(member, connection=tag))
+                # IRC R317.1: wood fastened straight to a concrete wall is treated.
+                out.append(replace(member, connection=tag, material=_TREATED)
+                           if member.category == "landing_framing"
+                           else replace(member, connection=tag))
                 run_axis = 1 if abs(member.p1[0] - member.p0[0]) < 1e-6 else 0
                 band_a, band_b = _face_line(
                     host, member, cross_section("hanger").width_m,

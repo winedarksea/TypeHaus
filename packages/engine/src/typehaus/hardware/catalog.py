@@ -15,6 +15,7 @@ from typing import Any
 # The ROLE_* keys live in ``roles``; every caller still imports them from here.
 from typehaus.hardware.hanger_dimensions import HangerDimensions
 from typehaus.hardware.hanger_select import select_hanger
+from typehaus.hardware.ledger_rows import LedgerTable
 from typehaus.hardware.roles import *  # noqa: F403
 from typehaus.hardware.roles import HANGER_ROLES, ROLE_POCKET_DOOR_FRAME_KIT
 
@@ -196,6 +197,8 @@ class StructuralHardware:
     #: A house's own face-mount hanger states its envelope here: it is drawn from it and its
     #: seat is checked against it. The library's are in ``hanger_dimensions``.
     hanger: HangerDimensions | None = None
+    #: The maker's ledger-table row, where the part fastens a board along a wall.
+    ledger: LedgerTable | None = None
 
     @property
     def available_lengths_in(self) -> tuple:

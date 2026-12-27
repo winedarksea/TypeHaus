@@ -9,6 +9,7 @@ from typehaus.emit.draw.open_items import OpenItem, open_cell
 from typehaus.emit.draw.schedule_block import ScheduleTable
 from typehaus.emit.draw.schedules.guard_schedule import stair_name
 from typehaus.emit.draw.schedules.opening_facts import NONE
+from typehaus.joints.stair_ledger import stair_fastenings
 from typehaus.model.enums import ConnectorKind
 from typehaus.quantities import inch
 from typehaus.resolve.model import ResolvedModel, ResolvedStair
@@ -153,7 +154,28 @@ def stringer_tables(model: ResolvedModel) -> list[ScheduleTable]:
                      count + (" each flight" if len(flights) > 1 else ""),
                      _size(model, next(iter(flights.values()))[0]), _by_wall(stair),
                      head or open_cell(ENDS), foot or open_cell(ENDS)))
-    return [ScheduleTable("STAIR STRINGERS", _COLUMNS, rows)] if rows else []
+    notes = _wall_lines(model)
+    return [ScheduleTable("STAIR STRINGERS", _COLUMNS, rows, notes=notes)] if rows else []
+
+
+def _wall_lines(model: ResolvedModel) -> tuple[str, ...]:
+    """One fastening line a case for the stair boards lying along walls."""
+    lines: dict[str, None] = {}
+    for record in stair_fastenings(model):
+        if record.problem is not None:
+            continue
+        name = stair_name(model, next(s for s in model.stairs if s.tag == record.stair))
+        if record.concrete:
+            spacing = record.item.ledger.spacing_in
+            lines[f"{name}: landing board on concrete, treated: {record.item.model} at "
+                  f'{spacing:g}" max., 4" to 8" from each end, 2" from top and bottom, rows '
+                  'staggered 3" to 5".'] = None
+        else:
+            what = ("stringer ledger" if record.member.category == "stringer"
+                    else "landing board")
+            lines[f"{name}: {what} on studs: ({record.per_station}) {record.item.model} into "
+                  "every stud it crosses."] = None
+    return tuple(lines)
 
 
 def stringer_items(model: ResolvedModel) -> list[OpenItem]:

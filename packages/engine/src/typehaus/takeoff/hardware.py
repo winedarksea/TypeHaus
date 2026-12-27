@@ -31,6 +31,7 @@ from typehaus.takeoff.sheathing_nails import sheathing_nail_rows
 from typehaus.takeoff.site_bolts import site_bolt_rows, tension_rod_rows
 from typehaus.takeoff.slat_braces import slat_brace_rows
 from typehaus.takeoff.snow_retention import snow_retention_rows
+from typehaus.takeoff.stair_ledgers import stair_ledger_rows
 from typehaus.takeoff.stair_spacers import stair_spacer_screw_rows
 from typehaus.takeoff.strap_braces import strap_brace_rows
 from typehaus.takeoff.suspension_anchors import suspension_anchor_rows
@@ -57,6 +58,7 @@ def hardware_takeoff(model: ResolvedModel,
         *joist_hanger_rows(model, config.hanger_detection),
         *ridge_tie_strap_rows(model, config.hanger_detection),
         *stair_spacer_screw_rows(model),
+        *stair_ledger_rows(model),
         *uplift_rows(model, config.uplift, config.gable_end_ties, wall_top),
         *anchorage_rows(model, config),
         *snow_retention_rows(model),

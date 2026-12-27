@@ -42,6 +42,8 @@ ROLE_STAIR_STRINGER_CONNECTOR = "stair_stringer_connector"
 # A skirted stringer screwed through its flat 2x spacer into a stud: chosen so the plain shank
 # spans stringer + spacer and the whole thread lands in the stud (the girt screw's rule).
 ROLE_STAIR_SPACER_SCREW = "stair_spacer_screw"
+# A stair board lying flat along a framed wall, screwed through into each stud.
+ROLE_STAIR_LEDGER_SCREW = "stair_ledger_screw"
 # The strap that carries a rafter's tension THROUGH the ridge to its opposite number.
 # Its own role, not a variant of the sloped hanger: the hanger holds one rafter up in
 # the beam's depth and does nothing across the peak, which is why Weyerhaeuser's H5S

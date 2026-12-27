@@ -62,6 +62,7 @@ from typehaus.checks.structural import (
     srw_chart,  # noqa: F401 - registers checks
     stacked_ladder,  # noqa: F401 - registers checks
     stair_stringers,  # noqa: F401 - registers checks
+    stair_wall_fastening,  # noqa: F401 - registers checks
     stair_winders,  # noqa: F401 - registers checks
     stairs,  # noqa: F401 - registers checks
     strap_holdown_embedment,  # noqa: F401 - registers checks

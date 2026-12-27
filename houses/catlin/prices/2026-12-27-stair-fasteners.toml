@@ -1,0 +1,8 @@
+# Stair boards along walls (N19): the one new part. Retail, US, read 2026-12-27.
+
+[sheet]
+kind = "retail"
+place = "US"
+
+[hardware]
+"WSWH5" = { material = { low = 0.6, high = 1.35 }, date = 2026-12-27, note = "MiTek 5 in washer head screw, per screw; material only. No MiTek or dealer price was published, so this is read across from the house sheet's 6 in SDWS22600DB band." }
