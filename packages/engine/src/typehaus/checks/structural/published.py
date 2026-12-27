@@ -84,6 +84,9 @@ def graded_against_published(
     high_end: str | None = None,
     structure_width_ft: float | None = None,
     lighter_spans_more: bool = False,
+    fastener: str | None = None,
+    top_plate: str | None = None,
+    gap_in: float | None = None,
     fix: str | None = None,
 ) -> Finding:
     """One member, graded against the row authored on it. Always returns exactly one finding.
@@ -102,7 +105,8 @@ def graded_against_published(
                    treatment=treatment, bearing_in=bearing_in,
                    deflection_limit=deflection_limit, loads_both_sides=loads_both_sides,
                    throat_in=throat_in, high_end=high_end,
-                   structure_width_ft=structure_width_ft)
+                   structure_width_ft=structure_width_ft,
+                   fastener=fastener, top_plate=top_plate, gap_in=gap_in)
     if drift is not None:
         return structural_advisory(
             cid, f"{subject}: the authored published row no longer describes this "
@@ -252,7 +256,8 @@ def _drift(published: PublishedSpan, member: str | None, spacing_in: float | Non
            loads_both_sides: bool | None = None,
            throat_in: float | None = None,
            high_end: str | None = None,
-           structure_width_ft: float | None = None) -> str | None:
+           structure_width_ft: float | None = None, fastener: str | None = None,
+           top_plate: str | None = None, gap_in: float | None = None) -> str | None:
     """What stops this row from describing the model, or ``None`` when nothing does.
 
     ** A GUARD THE CALLER CANNOT ANSWER IS A MISMATCH, NOT AGREEMENT — AND THAT IS THE
@@ -308,7 +313,9 @@ def _drift(published: PublishedSpan, member: str | None, spacing_in: float | Non
             ("a species and grade", published.species_grade, species_grade),
             ("a treatment", published.treatment, treatment),
             ("a deflection limit", published.deflection_limit, deflection_limit),
-            ("a high-end support", published.high_end, high_end)):
+            ("a high-end support", published.high_end, high_end),
+            ("a fastener", published.fastener, fastener),
+            ("a top plate", published.top_plate, top_plate)):
         if row_value is None:
             continue
         if model_value is None:
@@ -316,6 +323,12 @@ def _drift(published: PublishedSpan, member: str | None, spacing_in: float | Non
         if _normalise(str(model_value)) != _normalise(str(row_value)):
             return (f"the row is for {label.split(' ', 1)[-1]} of {row_value!r} and this "
                     f"member is {model_value!r}")
+    if published.gap_in is not None:
+        if gap_in is None:
+            return _unanswered("a gap", f"{published.gap_in:g}\"")
+        if gap_in > published.gap_in + 0.01:
+            return (f"the row is read at a {published.gap_in:g}\" gap and this joint stands "
+                    f"{gap_in:.3g}\"")
     if published.min_bearing_in is not None:
         if bearing_in is None:
             return _unanswered("a minimum bearing",

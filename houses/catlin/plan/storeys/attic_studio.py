@@ -211,48 +211,31 @@ WALLS = [
     # the studs below. Starting from N-A-N3 instead puts the whole run in phase: **9 orphaned
     # studs down to 3.** No geometry moves, no check changes, and the BOM is identical — a
     # `from_node` offset is direction-independent, this wall hosts no openings, and
-    # INT_2X4_PARTITION is symmetric, so reversing it is free in every sense.
+    # the 2x4 partition stack is symmetric, so reversing it is free in every sense.
     #
     # It is the highest-value edit in the stud-grid workstream and it is one line. The node
     # MOVES that were considered instead were all rejected on evidence (see
     # `haus explain module`): N-S-B1..B5 governs three walls that appear in no stack edge at
     # all, and N-S-D1..D4 is W-S-DC2's drain wall one storey down.
-    # ** THIS WALL CARRIES THE WHOLE HOUSE'S SDPW SPACING ROW, and it carries it because it
-    # is the LOWEST-TAGGED interior partition, not because anything about it is special. **
-    # Every partition top in this house stands 3/4" clear of the structure over it on a
-    # Simpson SDPW19600 DEFLECTOR (notes/partition_top_deflection.md), and Simpson publish
-    # ONE maximum-spacing table for that screw. One table row, read once, quoted once:
-    # `structural.partition_deflection_spacing` is a GROUP item on the `girt_screw/W-A-N1`
-    # precedent (`wall_panel/W-A-N1`'s, before it became a published read), and it grades the WORST pitch in the house — 24" o.c., a run
-    # under a parallel joist — against the row authored here. Fifty-seven separate findings
-    # would be fifty-seven readings of one document.
-    #
-    # The 10'-0" wall row, not the 8'-0" one: the tallest partition top in the house is
-    # W-A-STU-N's raked plate at 9'-2 3/8", and `carried_span` is an increase-only guard, so
-    # reading the taller (36" o.c.) row covers every wall here with nothing extrapolated.
-    # 5 psf is the row's load basis AND ASCE 7 §4.3.2 / IBC 1607.16's minimum interior
-    # partition lateral load, which is the only reason the check can answer that guard at
-    # all — a house that ever designs a partition for more drifts this row, by design.
-    #
-    # ** NO WEYERHAEUSER ROW MAY BE QUOTED HERE. ** TB-206 Table 1's spacings extend to wood
-    # screws only within the nails' length and root diameter (fn [1], 16d common, 3 1/2"),
-    # which a 5" screw is past, so the joist maker publishes NO row and fn [12] hands the
-    # question back to Simpson. The check refuses a source naming them. What the joist maker
-    # DOES say — flange >= 1-1/8", edge distance >= 5/8", penetration into the web permitted
-    # — is answered off the resolved section, not from this string.
+    # This wall carries the SDPW14500 row for the single-plate joints past the 3/4" gap (itself
+    # and W-A-STU-W, 1-3/8"), as their lowest tag (structural.partition_deflection_spacing;
+    # notes/partition_top_deflection.md §7.4). No Weyerhaeuser row may be quoted for this screw.
     Wall(uid="9WC345CCP1", tag="W-A-BA-E", start_node="N-A-N3", end_node="N-A-H1",
          assembly="INT_2X4_PARTITION_HALF_SINGLE_PLATE", top=ToRoof(roof_ref="RF-HOUSE"),
          structural_role=StructuralRole.NONBEARING,
          published_span=PublishedSpan(
              source="Simpson Strong-Tie Fastening Systems Technical Guide C-F-2025TECHSUP, SDPW maximum spacing (read 2026-12-27)",
-             table="SDPW14500 maximum spacing, single 2x top plate, 3/4\" offset and gap, 10'-0\" wall at 5 psf: 36\" o.c.",
-             member="1.75x11.875 LVL; 11.875 TJI 230; 11.875 floor truss",
-             span=inch(36),
+             table="SDPW14500 maximum spacing, single 2x top plate, 3/4\" offset, 1-1/2\" gap, 10'-0\" wall at 5 psf: 18\" o.c.",
+             member="11.875 TJI 230",
+             span=inch(18),
              carried_span=ft(10),
              load_psf=5.0,
              edition="C-F-2025TECHSUP",
              page="101",
-             condition="a 3/4\" gap inside the part's published 0-1-1/2\" range; 3/8\" predrill through the top plate only and the polymer sleeve never entering the supporting member; the screw driven into the WIDE face of an I-joist flange or a floor-truss chord, centred on the member; lateral only, ASD with C_D 1.6 and a safety factor of 5.0 at SPF G=0.42, and NO uplift or withdrawal claimed - this joint releases vertically on purpose; and the open-web truss deck FS-S-WEST's own fabricator must have been given the partition's out-of-plane reaction on the truss design drawing")),
+             fastener="SDPW14500",
+             top_plate="single 2x top plate",
+             gap_in=1.5,
+             condition="3/8\" predrill through the top plate only, the sleeve never entering the supporting member; screw centred in the WIDE face of an I-joist flange or chord; lateral only, no uplift or withdrawal (notes/partition_top_deflection.md §7)")),
     # VOID | STUDIO (and, east of x=9'-7 1/2", void | bath).
     #
     # ** THIS DOES LOAD W-S-SN3 AS A LINE (decision 22, 2026-11-22; it read "not a line load" from
@@ -324,7 +307,21 @@ WALLS = [
     Wall(uid="REREWJKFAZ", tag="W-A-BATH-S", start_node="N-A-WW-S", end_node="N-A-BW-E",
          assembly="INT_2X6_PLUMBING_HALF_SINGLE_PLATE",
          layer_materials=(LayerMaterial(layer="gwb-a", material="gwb-mr"),), top=ToRoof(roof_ref="RF-HOUSE"),
-         structural_role=StructuralRole.NONBEARING),
+         structural_role=StructuralRole.NONBEARING,
+         # The SDPW14500 row for the house's single-plate joints at the 3/4" gap.
+         published_span=PublishedSpan(
+             source="Simpson Strong-Tie Fastening Systems Technical Guide C-F-2025TECHSUP, SDPW maximum spacing (read 2026-12-27)",
+             table="SDPW14500 maximum spacing, single 2x top plate, 3/4\" offset and gap, 10'-0\" wall at 5 psf: 36\" o.c.",
+             member="1.75x11.875 LVL; 11.875 TJI 230; 11.875 floor truss",
+             span=inch(36),
+             carried_span=ft(10),
+             load_psf=5.0,
+             edition="C-F-2025TECHSUP",
+             page="101",
+             fastener="SDPW14500",
+             top_plate="single 2x top plate",
+             gap_in=0.75,
+             condition="3/8\" predrill through the top plate only, the sleeve never entering the supporting member; screw centred in the WIDE face of an I-joist flange or chord; lateral only, no uplift or withdrawal (notes/partition_top_deflection.md §7)")),
 ]
 
 # ============================== OPENINGS ==============================================

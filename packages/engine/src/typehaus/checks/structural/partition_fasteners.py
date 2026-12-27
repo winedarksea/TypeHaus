@@ -8,11 +8,10 @@ reviewer opens the document, finds the row, and the question is closed. So this 
 schedule's own pitch against a ``PublishedSpan`` authored on a wall, through
 ``checks/structural/published.py``, exactly as ``structural.slab_published_span`` does.
 
-**It is ONE group item, keyed by the lowest partition tag**, on the ``girt_screw/W-A-N1``
-precedent (``wall_panel/W-A-N1``'s, until that item became a published read): one table
-row governs every partition top in the house, the row is authored
-once, and the check grades the WORST case of the population against it. Fifty-odd separate
-findings would be fifty readings of one document.
+**One group item per screw, top plate and gap column**, keyed by the lowest partition tag in the
+group: the row is authored once on that wall, states all three (``PublishedSpan.fastener``,
+``top_plate``, ``gap_in``), and is graded against the group's WORST joint. Joints past the design
+gap are their own group, since Simpson tabulate them in a separate column.
 
 **The guards the row cannot hold are held here, and every one is answered from the model.**
 ``PublishedSpan`` carries the two the machinery compares — the maximum spacing itself and
@@ -46,7 +45,11 @@ from typehaus.checks.structural.published import graded_against_published
 from typehaus.findings import Finding, Result, not_applicable
 from typehaus.hardware.config import DEFAULT_HARDWARE_TAKEOFF_CONFIG
 from typehaus.model.elements import Wall
-from typehaus.resolve.partition_fasteners import PartitionTopJoint, partition_top_joints
+from typehaus.resolve.partition_fasteners import (
+    PartitionTopJoint,
+    joint_screw,
+    partition_top_joints,
+)
 
 _CHECK_ID = "structural.partition_deflection_spacing"
 
@@ -66,9 +69,6 @@ _MIN_EDGE_IN = 0.625
 _MIN_END_IN = 6.0
 _MIN_PITCH_IN = 6.0
 
-#: Every 1-1/2" gap cell of C-F-2025TECHSUP p. 101's spacing table is at least half its
-#: 3/4" cell, so a joint past the design gap is held to half the authored row.
-_WIDE_GAP_FRACTION = 0.5
 _GAP_EPS_IN = 0.01
 
 #: The screw's minimum penetration into the supporting member, past the sleeve
@@ -82,7 +82,7 @@ _REFUSED_SOURCES = ("weyerhaeuser", "tb-206", "tb206", "tj-4000")
 
 @check(Tier.STRUCTURAL, _CHECK_ID)
 def partition_deflection_spacing(ctx: CheckContext) -> list[Finding]:
-    """The house's partition-top screw schedule, against one published spacing row."""
+    """The house's partition-top screw schedule, against its published spacing rows."""
     rules = DEFAULT_HARDWARE_TAKEOFF_CONFIG.partition_deflection
     joints, _refusals = partition_top_joints(ctx.model, rules)
     if not joints:
@@ -92,56 +92,67 @@ def partition_deflection_spacing(ctx: CheckContext) -> list[Finding]:
             "height with framing over it, so no top plate here stands clear of a deck on "
             "deflection screws and there is no spacing for a table to answer")]
 
-    key = min(joint.wall_tag for joint in joints)
-    authored = ctx.plan.by_tag(key)
-    row = getattr(authored, "published_span", None) if isinstance(authored, Wall) else None
-    tags = (key,)
-    subject = (f"the SDPW DEFLECTOR schedule at {len(joints)} partition tops "
-               f"(group item, keyed on {key})")
-
     fail, unanswered = _hard_guards(joints)
-    if fail is not None:
-        return [_finding(fail, tags, Result.FAIL,
-                         "the members over these partitions cannot take this fastener as "
-                         "detailed — retype the deck, move the joint, or have it designed")]
-    if unanswered is not None:
+    if fail is not None or unanswered is not None:
+        tags = (min(joint.wall_tag for joint in joints),)
+        if fail is not None:
+            return [_finding(fail, tags, Result.FAIL,
+                             "the members over these partitions cannot take this fastener as "
+                             "detailed — retype the deck, move the joint, or have it designed")]
         return [_finding(unanswered, tags, Result.UNKNOWN,
                          "give the member a profile this engine can parse, or have the "
                          "joint designed")]
 
+    groups: dict[tuple[str, str, bool], list[PartitionTopJoint]] = {}
+    for joint in joints:
+        item, length_in, _required = joint_screw(ctx.plan, joint, rules)
+        if length_in is None:
+            continue  # the take-off refuses it by name
+        screw = item.part_number_by_length_in[length_in]
+        wide = joint.gap_in > rules.design_gap_in + _GAP_EPS_IN
+        groups.setdefault((screw, joint.plate_condition, wide), []).append(joint)
+    return [_grade_group(ctx, screw, plate, group)
+            for (screw, plate, _wide), group in sorted(groups.items())]
+
+
+def _grade_group(ctx: CheckContext, screw: str, plate: str,
+                 joints: list[PartitionTopJoint]) -> Finding:
+    """One authored row against every joint of one screw, top plate and gap column."""
+    key = min(joint.wall_tag for joint in joints)
+    authored = ctx.plan.by_tag(key)
+    row = getattr(authored, "published_span", None) if isinstance(authored, Wall) else None
+    tags = (key,)
+    gap_in = max(joint.gap_in for joint in joints)
+    subject = (f"the {screw} schedule at {len(joints)} partition tops on a {plate}, gap to "
+               f"{gap_in:.3g} in (group item, keyed on {key})")
+
     if row is not None and _cites_a_refused_source(row.source):
-        return [_finding(
+        return _finding(
             f"{subject}: the authored row cites {row.source!r}, and no Weyerhaeuser "
             "spacing row may be quoted for this fastener — TB-206 fn [1] extends its nail "
             "spacings to screws only within the listed nails' length and root diameter, "
             "so fn [12] hands the question back to the fastener maker",
             tags, Result.UNKNOWN,
             "re-author the PublishedSpan against Simpson's own ER-192 Table 37 / "
-            "C-F-2025TECHSUP maximum-spacing table")]
+            "C-F-2025TECHSUP maximum-spacing table")
 
-    if row is not None:
-        wide = [joint for joint in joints
-                if joint.gap_in > rules.design_gap_in + _GAP_EPS_IN
-                and joint.pitch_in > _WIDE_GAP_FRACTION * row.span.inches + 1e-6]
-        if wide:
-            return [_finding(
-                f"{subject}: {wide[0].wall_tag} stands {wide[0].gap_in:.3g} in below the "
-                f"member at its screw, past the {rules.design_gap_in:g} in the authored "
-                f"row is read at, with screws {wide[0].pitch_in:.3g} in apart",
-                tags, Result.UNKNOWN,
-                "read Simpson's 1-1/2 in gap column for this screw, or close the pitch")]
+    if row is not None and None in (row.fastener, row.top_plate, row.gap_in):
+        return _finding(
+            f"{subject}: the authored row does not state the screw, top plate and gap "
+            "column it was read at, so it may be a row for another joint",
+            tags, Result.UNKNOWN, "set PublishedSpan.fastener, top_plate and gap_in")
 
     worst = max(joints, key=lambda joint: joint.pitch_in)
-    return [graded_against_published(
+    return graded_against_published(
         _CHECK_ID,
         f"{subject}, at its widest pitch — {worst.wall_tag}, {worst.scope}",
         tags, worst.pitch_in / 12.0, row, _model_member(joints),
         carried_span_ft=max(joint.height_in for joint in joints) / 12.0,
-        demand_psf=_PARTITION_LATERAL_PSF,
-        fix="author Wall.published_span on the lowest-tagged interior partition with "
-            "Simpson's maximum-spacing row for the SDPW this house's top-plate condition "
-            "is published at — span = the row's maximum o.c. spacing, carried_span = the "
-            "wall height it is indexed by")]
+        demand_psf=_PARTITION_LATERAL_PSF, fastener=screw, top_plate=plate, gap_in=gap_in,
+        fix=f"author Wall.published_span on {key} with Simpson's maximum-spacing row for "
+            f"the {screw} on a {plate} — span = the row's maximum o.c. spacing, "
+            "carried_span = the wall height it is indexed by, fastener, top_plate and "
+            "gap_in = the column read")
 
 
 def _finding(message: str, tags: tuple[str, ...], result: Result, hint: str) -> Finding:

@@ -15,6 +15,8 @@ Three things are pinned here:
 
 from __future__ import annotations
 
+import pytest
+
 from typehaus.checks.registry import CheckContext, Preferences
 from typehaus.checks.structural.partition_fasteners import (
     _CHECK_ID,
@@ -58,16 +60,16 @@ def test_every_partition_top_joint_answers_its_own_guards(catlin_model_ro) -> No
             assert thickness is not None and thickness >= 0.75, joint.wall_tag
 
 
-def test_the_spacing_row_is_read_and_passes(catlin_model_ro) -> None:
-    """One group finding, keyed on the lowest partition tag, against the authored row."""
+def test_each_screw_plate_and_gap_column_is_read_on_its_own_row(catlin_model_ro) -> None:
+    """One group finding per screw, top plate and gap column, each on its lowest tag."""
     ctx = CheckContext(plan=catlin_model_ro.plan, model=catlin_model_ro,
                        preferences=Preferences(), profile=MN_2020)
     findings = partition_deflection_spacing(ctx)
-    assert len(findings) == 1
-    finding = findings[0]
-    assert finding.check_id == _CHECK_ID
-    assert finding.result is Result.PASS, finding.message
-    assert "W-A-BA-E" in finding.element_tags
+    assert {f.check_id for f in findings} == {_CHECK_ID}
+    assert {f.element_tags[0] for f in findings} == {"W-A-BA-E", "W-A-BATH-S",
+                                                     "W-B-WELL-HEAD"}
+    for finding in findings:
+        assert finding.result is Result.PASS, finding.message
 
 
 def test_no_weyerhaeuser_spacing_row_may_be_cited(catlin_model_ro) -> None:
@@ -81,21 +83,31 @@ def test_no_weyerhaeuser_spacing_row_may_be_cited(catlin_model_ro) -> None:
         condition="the nearest published row, quoted as if it covered this fastener")})
     ctx = CheckContext(plan=_with_wall(plan, swapped), model=catlin_model_ro,
                        preferences=Preferences(), profile=MN_2020)
-    finding = partition_deflection_spacing(ctx)[0]
+    finding = _keyed(partition_deflection_spacing(ctx), "W-A-BA-E")
     assert finding.result is Result.UNKNOWN
     assert "no Weyerhaeuser spacing row may be quoted" in finding.message
 
 
-def test_a_screw_past_the_design_gap_is_held_to_half_the_row(catlin_model_ro) -> None:
-    """W-A-BA-E stands 1 3/8" under its rafters at the screw, 16" o.c.: a 24" row will not do."""
+@pytest.mark.parametrize(("update", "says"), [
+    ({"fastener": "SDPW19600"}, "fastener"),
+    ({"top_plate": "double 2x top plate"}, "top plate"),
+    ({"gap_in": 0.75}, "gap"),
+    ({"gap_in": None}, "does not state"),
+])
+def test_a_row_for_another_joint_is_not_read(catlin_model_ro, update, says) -> None:
+    """A 1-3/8" single-plate joint is not graded by another screw's, plate's or column's row."""
     plan = catlin_model_ro.plan
     wall = plan.by_tag("W-A-BA-E")
-    short = wall.published_span.model_copy(update={"span": inch(24)})
-    ctx = CheckContext(plan=_with_wall(plan, wall.model_copy(update={"published_span": short})),
+    row = wall.published_span.model_copy(update=update)
+    ctx = CheckContext(plan=_with_wall(plan, wall.model_copy(update={"published_span": row})),
                        model=catlin_model_ro, preferences=Preferences(), profile=MN_2020)
-    finding = partition_deflection_spacing(ctx)[0]
+    finding = _keyed(partition_deflection_spacing(ctx), "W-A-BA-E")
     assert finding.result is Result.UNKNOWN
-    assert "past the 0.75 in" in finding.message
+    assert says in finding.message, finding.message
+
+
+def _keyed(findings, tag):
+    return next(f for f in findings if f.element_tags[0] == tag)
 
 
 def test_a_partition_in_a_bay_is_blocked_over(catlin_model_ro) -> None:

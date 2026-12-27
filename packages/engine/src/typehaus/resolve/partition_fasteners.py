@@ -25,6 +25,10 @@ import math
 from dataclasses import dataclass
 from typing import Any
 
+from typehaus.hardware.catalog import (
+    ROLE_PARTITION_DEFLECTION_SCREW,
+    hardware_for_role_and_nominal,
+)
 from typehaus.hardware.config import PartitionDeflectionRules
 from typehaus.planmath import point_in_ring, segment_crossing
 from typehaus.quantities import M_PER_IN
@@ -377,6 +381,18 @@ def plate_condition(plate_in: float, rules: PartitionDeflectionRules) -> str | N
     if plate_in <= 2.0 * rules.single_plate_in + 1e-9:
         return PLATE_DOUBLE
     return None
+
+
+def joint_screw(plan: Any, joint: PartitionTopJoint,
+                rules: PartitionDeflectionRules) -> tuple[Any, float | None, float]:
+    """``(catalog item, length_in or None, required_in)``: the plate picks the part, the
+    joint's own stack the length."""
+    required = (rules.head_offset_in + joint.gap_in + joint.plate_in
+                + rules.minimum_embedment_in)
+    item = hardware_for_role_and_nominal(ROLE_PARTITION_DEFLECTION_SCREW,
+                                         joint.plate_condition, plan=plan)
+    reaching = [n for n in item.available_lengths_in if n + 1e-9 >= required]
+    return item, (min(reaching) if reaching else None), required
 
 
 def partition_top_joints(

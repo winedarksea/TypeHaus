@@ -83,11 +83,11 @@ offset, 8' / 10' wall, 5 psf:
 |---|---|---|---|---|
 | o.c. | 48 / 48 | 48 / 48 | **48 / 36** | 24 / 18 |
 
-The row authored on `W-A-BA-E` is 36" (10' wall, 3/4" gap). The house's widest pitch is 24".
-Two walls read 1-3/8" at the screw (`W-A-BA-E`, `W-A-STU-W`: a flat plate under a raked
-rafter), where the 1-1/2" column applies: they are 5' tall at 16" o.c. against 24". The
-check holds any joint past 3/4" to half the authored spacing, which no 1-1/2" cell is under.
-The SDPW19600 at 3/4" is 48 / 48, so the 36" row is conservative for the two-plate walls.
+One row is read per screw, top plate and gap column (§7.4): 36" on `W-A-BATH-S` for the
+single-plate joints at 3/4"; 18" on `W-A-BA-E` for the two that read 1-3/8" at the screw
+(`W-A-BA-E`, `W-A-STU-W`: a flat plate under a raked rafter, 16" o.c.); and 48" on
+`W-B-WELL-HEAD` for the SDPW19600 on the two two-plate walls ((2) 2x, 3/4" offset and gap,
+48 / 48). The check reads no row for a joint of another screw, plate or a wider gap.
 
 **Load** at that offset and gap is **80 lb** (14500), not the 140 lb of the 0" offset:
 
@@ -152,6 +152,10 @@ as a bearing ref**. Two gates earn their place:
   a room inside a room — the 20" tub-deck curbs, the three fireplace wythe segments and the
   breezeway screen skirt out. Three of those sit inside `platform._MAX_BAND_M`, so that guard
   does not save them.
+
+`D-S-STUDY2` (`W-S-SS1`) and `O-S-VANITY` (`W-S-VE`) keep a 2-2x6 header: with one plate the
+space above their 6'-8" rough opening is 3/8" past the 24" a flat head may stand under.
+Raising the rough openings would move a finished head, so they stay.
 
 63 walls pass. The tolerance is widened *downward* by exactly the gap, because the pass moves
 the plate it selects and the fastener take-off asks the same question of the resolved model:
@@ -231,33 +235,25 @@ the shank. The 5" SDPW14500 is 0.205"/0.205", thread 2".
 ### 7.3 Verdict per floor system
 
 **TJI 230 — PERMITTED, CONDITIONED, and the conditions are Weyerhaeuser's, not Simpson's.**
+The part is the SDPW14500 on a single plate (the two two-plate walls stand under LVL, not a TJI).
 
 * The flange passes Simpson's own gate: 1.25" ≥ 1-1/8".
-* Penetration: 6" − (3/4" gap + 3" double plate) = **2.25"** below the plate. The flange is only
-  1.25" thick, so ~1" of tip sits in the 3/8" OSB **web**. TB-808: *"Penetration into the web is
-  permitted."* Simpson's 3/4" minimum is met inside the flange alone. The 3" thread covers the
-  whole 2.25", so no shank stands in the flange.
+* Penetration: 5" − (3/4" offset + 3/4" gap + 1-1/2" plate) = **2"** past the gap. The flange is
+  1.25" thick, so 3/4" of tip sits in the 3/8" OSB **web**. TB-808: *"Penetration into the web is
+  permitted."* Simpson's 3/4" minimum is met inside the flange alone.
 * Edge distance: TB-206 fn [3] recommends **5/8"** on a TJI 230. A screw on the joist centreline
-  has ~1.15". The 3/8" predrill must therefore be centred on the joist — which is already the
-  installation instruction ("ensuring the hole … aligns with the centre of the joist/truss").
+  has ~1.15", so the 3/8" predrill is centred on the joist.
 * **The screw is outside TB-206 Table 1.** Footnote [1] extends the nail spacings to wood screws
-  only *"provided the lengths and root diameters are less than or equal to the nail sizes listed"*
-  — the fattest listed is 16d common at **0.162"**, and this shank is 0.195". So Weyerhaeuser
-  publishes **no row** for it in a TJI flange, and footnote [12] is what governs instead: *"See
-  screw manufacturer's recommendations … End distances, edge distances, and capacity … must be
-  sufficient to minimize splitting."* The question is handed back to Simpson, which is a
-  permission, not a refusal — but it means **no Weyerhaeuser spacing row may ever be quoted for
-  this screw**. The nearest published row (16d common, wide face of flange, TJI 110/210/230) is
-  **6" o.c. / 6" minimum end distance**, and it is a conservative stand-in, not a citation.
-* The load path is lateral. TB-808's **500 lb per 5 ft** bottom-flange concentrated-load cap
-  (250 lb each side, no duration increase) is a *gravity* limit and this joint carries nothing
-  downward by design — but if the release ever failed, 165 lbf × two screws in 5 ft is inside it.
-* TJ-4000 contemplates the joint in its own words — *"Nail interior partitions to the joists when
-  possible"* — though in its squeak-prevention context, for a wall standing **on** the deck.
+  only where length and root diameter are within the nails listed (16d common, **0.162"**); this
+  shank is 0.205". Weyerhaeuser publishes **no row** for it, and footnote [12] hands the question
+  to the screw maker. **No Weyerhaeuser spacing row may be quoted for this screw.** The nearest
+  published one (6" o.c. / 6" end distance) is a stand-in, not a citation.
+* The load path is lateral. TB-808's **500 lb per 5 ft** bottom-flange cap is a gravity limit;
+  this joint carries nothing downward.
 
 **Open-web floor truss (`FS-S-WEST`) — PERMITTED, and the condition is not the fastener.**
 The chord is 1.5" × 3.5" SPF: 3/4" penetration is trivial, a centred screw has 1.75" of edge
-distance, and ER-192's allowable is itself derived at SPF G = 0.42, so the published number
+distance (a 2" penetration puts the tip 1/2" past the chord, into the open web space), and ER-192's allowable is itself derived at SPF G = 0.42, so the published number
 describes this member exactly rather than conservatively. Nothing in the fastener is at issue.
 What *is* at issue is the truss: a chord is a designed member and a partition hung off it is a
 load the fabricator must have been given. `FS-S-WEST` is already blocked on a fabricator
@@ -273,17 +269,26 @@ opens them.
 Already implied by §3, and each must be *answered* or `_unanswered` makes the row a drift
 UNKNOWN:
 
-1. `double 2x top plate` — 3.0". The row is published for that plate and no other.
-2. gap 3/4", within the part's published 0 – 1-1/2".
-3. penetration into the supporting member ≥ 3/4", **all of it in the flange or chord**.
-4. spacing ≤ the table's worst case for this part, **42" (8' wall) / 36" (10' wall) at 5 psf**.
+One row per screw, top plate and gap column, on the lowest-tagged wall it covers (C-F-2025TECHSUP
+p. 101, 3/4" offset, 10'-0" wall, 5 psf):
+
+| row on | screw | top plate | gap column | max o.c. | worst pitch |
+|---|---|---|---|---|---|
+| `W-A-BATH-S` | SDPW14500 | single 2x | 3/4" | 36" | 24" |
+| `W-A-BA-E` | SDPW14500 | single 2x | 1-1/2" (`W-A-BA-E`, `W-A-STU-W` stand 1-3/8") | 18" | 16" |
+| `W-B-WELL-HEAD` | SDPW19600 | double 2x | 3/4" | 48" | 24" |
+
+1. screw, top plate and gap column: the row states all three, and each must match the joint.
+2. gap within the part's published 0 – 1-1/2".
+3. penetration into the supporting member ≥ 3/4" (all of the minimum in the flange or chord).
+4. spacing ≤ the row's maximum.
 5. SPF at G = 0.42, ASD, C_D = 1.6, safety factor 5.0 — lateral only; **no uplift or withdrawal
    is claimed** (`uplift_lb` stays `None`).
 
 New, from this read, and the reason E6 was blocked on it:
 
 6. **supporting flange thickness ≥ 1-1/8"** (ER-192's gate). Answer it at **1.25"** for a
-   TJI 230 — *not* at the resolved section's 1.5", which is wrong (§7.2).
+   TJI 230 (§7.2).
 7. **edge distance ≥ 5/8"** from the flange edge on a TJI (TB-206 fn [3]); the screw is on the
    member centreline.
 8. **end distance ≥ 6"** from a flange end, and **on-centre spacing ≥ 6"** (TB-206 Table 1, 16d

@@ -28,15 +28,12 @@ from __future__ import annotations
 
 from collections import Counter
 
-from typehaus.hardware.catalog import (
-    ROLE_PARTITION_DEFLECTION_SCREW,
-    hardware_for_role_and_nominal,
-)
 from typehaus.hardware.config import PartitionDeflectionRules
 from typehaus.resolve.model import ResolvedModel
 from typehaus.resolve.partition_fasteners import (
     PERPENDICULAR,
     UNDER_MEMBER,
+    joint_screw,
     partition_top_joints,
 )
 from typehaus.takeoff.hardware_row import hardware_row
@@ -52,16 +49,11 @@ def partition_deflection_screw_rows(model: ResolvedModel,
     joints, refusals = partition_top_joints(model, rules)
     groups: dict = {}
     for joint in joints:
-        required_in = (rules.head_offset_in + joint.gap_in + joint.plate_in
-                       + rules.minimum_embedment_in)
-        item = hardware_for_role_and_nominal(ROLE_PARTITION_DEFLECTION_SCREW,
-                                             joint.plate_condition, plan=model.plan)
-        reaching = [n for n in item.available_lengths_in if n + 1e-9 >= required_in]
-        if not reaching:
+        item, length_in, required_in = joint_screw(model.plan, joint, rules)
+        if length_in is None:
             refusals.append(f"{joint.wall_tag}: no {item.model} length reaches "
                             f"{required_in:.2f} in")
             continue
-        length_in = min(reaching)
         group = groups.setdefault(
             (joint.scope, item.part_number_by_length_in[length_in], round(required_in, 3)), {
                 "item": item, "length_in": length_in,
