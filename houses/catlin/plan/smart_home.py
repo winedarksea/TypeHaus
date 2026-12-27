@@ -64,6 +64,12 @@ BASEMENT_ELEMENTS = [
     Alarm(uid="PKG7EJRSDK", tag="AL-B-BATH-LEAK", kind=AlarmKind.LEAK,
           type_ref="ED-T-LEAK-SNZB05P", room="RM-B-BATH",
           position=pt(inch(148.2), inch(103))),
+    # The pit's own high-water alarm: float through a sealed lid grommet, above the pump's
+    # start level and below the relief; horn box on W-B-N4 above ED-B-SUMP-RC, plugged into
+    # its free half, 9 V battery through a trip or outage. Sounds with HA down.
+    Alarm(uid="DR387Y86V7", tag="AL-B-SUMP-HIGHWATER", kind=AlarmKind.LEAK,
+          type_ref="ED-T-SUMP-ALARM-TAAB", room="RM-B-WORKSHOP", circuit="CKT-SUMP",
+          position=pt(inch(26.5), inch(405.5))),
 ]
 
 # --- main: doorbell and the porch camera -----------------------------------------------------
