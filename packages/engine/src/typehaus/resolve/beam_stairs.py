@@ -46,6 +46,17 @@ def flights_on(model: Any, line: Any, lines: Any = ()) -> list[tuple[ResolvedSta
     return out
 
 
+def hangs_wholly(model: Any, line: Any, lines: Any, tag: str) -> bool:
+    """Whether stair ``tag`` puts nothing on ``line`` but its stringer heads: one straight
+    flight, every free stringer hung here. A landing or a second flight may bear some other way."""
+    stair = next((s for s in model.stairs if s.tag == tag), None)
+    if stair is None or stair.layout != "straight":
+        return False
+    hung = {m.child_key for on, rows in flights_on(model, line, lines) if on.tag == tag
+            for m, _lo, _hi in rows}
+    return bool(hung) and hung == {m.child_key for m in stair.members if is_free(m)}
+
+
 def stair_loads(model: Any, line: Any, lines: Any = ()) -> list[tuple]:
     """(lo, hi, (D, L, S), stair): plf over each stringer's strip, and the foot in lb."""
     out: list[tuple] = []

@@ -43,7 +43,7 @@ from typehaus.resolve.assembly_weight import wall_line_plf
 from typehaus.resolve.beam_bearings import BeamLine, BeamSpan
 from typehaus.resolve.beam_points import beam_points
 from typehaus.resolve.beam_stack import beams_over, lies_on_walls, stands_on
-from typehaus.resolve.beam_stairs import flights_on
+from typehaus.resolve.beam_stairs import hangs_wholly
 from typehaus.resolve.floor_shape import storey_points
 from typehaus.resolve.header_line_load import _roof_tributary
 from typehaus.resolve.header_loads import LoadIndex
@@ -206,9 +206,8 @@ class BeamTakedown:
                     raise _Underivable(f"{load.source} hangs a trimmer on the line")
             elif isinstance(element, Stair):
                 ledger = load.footprint if load.strip else self._ledger(line, element)
-                if not ledger and axis is line.axis and any(
-                        stair.tag == element.tag for stair, _hung in flights_on(
-                            self.model, line, self.lines.values())):
+                if not ledger and axis is line.axis and hangs_wholly(
+                        self.model, line, self.lines.values(), element.tag):
                     continue  # ``beam_points`` brings it
                 if not ledger:
                     raise _Underivable(f"{load.source} bears on the line as a point")

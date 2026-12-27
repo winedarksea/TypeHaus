@@ -7,6 +7,8 @@ in ``houses/catlin/notes/center_beams.md`` and ``spiral_column_load.md``.
 from __future__ import annotations
 
 import math
+from copy import copy
+from dataclasses import replace
 from types import SimpleNamespace
 
 import pytest
@@ -148,6 +150,18 @@ def test_a_stair_hung_on_a_beams_face_loads_it(catlin_ctx):
     takedown.index.on_beams["BM-S-GALLERY"].append(
         _Load("ST-A-STEPS", True, footprint=tuple(stair.outline)))
     assert len([x for x in takedown.loads(line) if x.what == "ST-A-STEPS"]) == len(steps)
+    # A second flight, or a stringer that does not reach the face, may bear on it another way.
+    (short, *rest) = [m for m in stair.members if m.category == "stringer"]
+    others = [m for m in stair.members if m.category != "stringer"]
+    away = replace(short, p0=(short.p0[0] - 1, short.p0[1]), p1=(short.p1[0] - 1, short.p1[1]))
+    for partly in (replace(stair, layout="u_split_landing"),
+                   replace(stair, members=(*others, away, *rest))):
+        ctx = SimpleNamespace(plan=catlin_ctx.plan, model=copy(model))
+        ctx.model.stairs = [partly if s is stair else s for s in model.stairs]
+        takedown = BeamTakedown(ctx, lines)
+        takedown.index.on_beams["BM-S-GALLERY"].append(
+            _Load("ST-A-STEPS", True, footprint=tuple(stair.outline)))
+        assert takedown.loads(line) == "ST-A-STEPS bears on the line as a point"
 
 
 @pytest.mark.catlin
