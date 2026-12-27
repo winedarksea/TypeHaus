@@ -2562,6 +2562,9 @@ BALCONY_GUARD = Railing(
     # The path is the outer framing face; a 1 inch fascia stands entirely outboard.
     # Deck slope supplies the local walking/rim elevation at every mounting station.
     fascia_face_offset=inch(1), fascia_ref="TR-SG-FASCIA", fascia_bracket_drop=inch(_BALCONY_BRACKET_DROP_IN),
+    # N20: no bracket bears on PVC. The fascia stops at all nine and a 1" KDAT pad, painted and
+    # sealed at both joints, fills the gap (notes/balcony_fascia_mounts.md).
+    fascia_pad_material="kdat",
     assembly="RAILING_DARK_METAL",
     # R312.1.3: vertical balusters between the 60" posts at a 4" clear gap — the largest
     # opening the 4"-sphere rule admits.
@@ -2988,8 +2991,8 @@ BALCONY_FASCIA = Fascia(
            if index in (0, len(_GUARD_EDGE_PATH)-1) else 0))
          for index, point in enumerate(_GUARD_EDGE_PATH)], inch(0.5).meters)),
     # 11 1/4" of rim + the 1 1/2" plank, rounded up: 13". Ripped from PVC SHEET — cellular
-    # PVC trim board stops at 11 1/4" — and still one board, so the Ultralox brackets screw
-    # through fascia and rim into the backing (bracket top 1/2" below the rim top).
+    # PVC trim board stops at 11 1/4". Broken at each Ultralox bracket for a KDAT pad
+    # (RL-SG-BALCONY), so the brackets screw through wood only (top 1/2" below the rim top).
     top_elevation=_deck_top,
     depth=inch(math.ceil(_balcony_joist_depth_ft * 12.0 + SPEC.balcony_deck_thickness_in)),
     thickness=inch(1), material="PVC",

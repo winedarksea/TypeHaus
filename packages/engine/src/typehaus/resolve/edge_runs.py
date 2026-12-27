@@ -91,7 +91,14 @@ def resolve_edge_run(model: ResolvedModel, el, storey: str) -> None:
         _resolve_banded_run(model, el, storey, path, category, top, half,
                             recipe(2.0 * half, el.depth.meters))
         return
-    for i, (a, b) in enumerate(zip(path[:-1], path[1:], strict=True)):
+    pieces = [(path, None)]
+    if el.kind is TrimKind.FASCIA:
+        from typehaus.resolve.railings.fascia_pads import pad_spans, split_run
+
+        pieces = split_run(path, pad_spans(model, el))
+    segments = [(a, b, pad) for piece, pad in pieces
+                for a, b in zip(piece[:-1], piece[1:], strict=True)]
+    for i, (a, b, pad) in enumerate(segments):
         outline = rect_between(a, b, -half, half)
         deck = next((floor for floor in model.floors if floor.tag == el.host_ref), None)
         mesh = None
@@ -107,9 +114,9 @@ def resolve_edge_run(model: ResolvedModel, el, storey: str) -> None:
                                         for x, y, z in prism.positions), triangles=prism.triangles)
             low, high = min(p[2] for p in mesh.positions), max(p[2] for p in mesh.positions)
         model.solids.append(ResolvedSolid(
-            uid=f"{el.uid}-{i:02d}", tag=f"{el.tag}-{i + 1}", storey=storey,
-            category=category, outline=outline, z0_m=low, z1_m=high,
-            material=el.material, body_mesh=mesh,
+            uid=f"{el.uid}-{i:02d}", tag=f"{el.tag}-{'PAD-' if pad else ''}{i + 1}",
+            storey=storey, category=category, outline=outline, z0_m=low, z1_m=high,
+            material=pad or el.material, body_mesh=mesh,
         ))
 
 

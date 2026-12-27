@@ -5,11 +5,15 @@ serve eight bays: seven straight mounts and two outside corners. Every corner br
 straight bracket across its panel, as the guide requires. The deck, fascia, mounts, rails and
 pickets share the resolved deck plane. The bottom-rail clearance is 3 inches.
 
-## The detail (2026-11-05)
+## The detail (2026-11-05, pads 2026-12-26)
 
 - **Fastener:** four SD04964 5/16 × 6 inch structural screws per bracket, into SG ≥ 0.50
-  backing. The stack is ¼ bracket + 1 PVC fascia + 4½ SYP = 5¾ inches, so the tip ends
+  backing. The stack is ¼ bracket + 1 KDAT pad + 4½ SYP = 5¾ inches, so the tip ends
   ¼ inch past the last ply.
+- **Pads:** no bracket bears on PVC. TR-SG-FASCIA stops at all nine, and a 1 inch KDAT
+  block, the fascia's full depth and the bracket's width (both wings at a corner), fills the
+  gap. Rip it to a full 1 inch, paint every face, and seal both joints to the PVC
+  (`Railing.fascia_pad_material`).
 - **Backing:**
   - Flanks: the 2x12 KDAT rim plus two blocks tight to its inside face, in each bay beside
     the post's joist line.
@@ -55,9 +59,35 @@ the pivot at the bracket heel bearing on the fascia, 8 inches below the walking 
 - Thread in SYP is 4½ − ¼ tip = 4¼ inches. With C_D = 1.0 and C_M = 0.7 (wet service),
   W′ = 307 × 4.25 × 0.7 = **913 lb**. Ratio 0.89.
 
-Open for the reviewer: the blocks and sisters must carry their share back to the joists. That
-means a nail schedule for the backing, which the model does not draw. Ultralox's written OK for
-SD04964 over 1 inch of PVC fascia is a TODO.
+## Backing screws (2026-12-26)
+
+The demand is the moment above, M = 9,625 in-lb. It leaves the plies as a pull at the top and a
+bearing at the foot, about 9½ inches apart on a 2x12: T = 9,625 / 9.5 = **1,013 lb**.
+
+Screw: Simpson SDWS22400DB, square into side grain, Z = 405 lb with a 1½ inch side member
+(IAPMO UES ER-192 rev. 09/08/2026, Table 5, DF/SP; read 2026-10-04). With C_M = 0.7 and
+C_D = 1.0, Z′ = 405 × 0.7 = **283 lb**. 1,013 / 283 = 3.6, so **4 per ply joint**.
+
+- **Front interior posts (3):** 4 screws from the edge joist's outer face into the sisters,
+  before the fascia goes on, and 4 from the inboard face of the inner sister. **8 per post**,
+  two rows, 4 × 283 = 1,132 lb per joint.
+- **Flank posts (2):** each bay has two block plies. Each bay takes half of T (507 lb, 1.8
+  screws). Fit **4 from the rim's outer face and 4 from the inboard block face, per bay**.
+- **Rear end posts (2):** the blocks are 5 inches long. **2 from each face.**
+- Keep every screw clear of the bracket holes. SDWS has no end-grain value: none goes into a
+  block end.
+
+## Not closed: the pack back to the joists
+
+The ply screws join the plies. They do not take T out of the pack. A block end or a rim on a
+joist end is end grain, so no screw count closes it. **PROVISIONAL, not drawn and not billed:**
+a tension tie at the top of each pack, on the joist or block that carries it away. Candidate:
+Simpson DTT2Z (DTT2SS in stainless), 1,825 lb DF/SP with 1½ inch wood, tested for guard posts
+(C-C-2021 p.295, updated 07/01/22; read 2026-12-27). That value is at C_D 1.6: × 0.7 wet =
+1,278 lb, ratio 0.79. At C_D 1.0 it is 798 lb and fails (1.27), so the reviewer must accept
+the guard load as a ten-minute load (NDS Table 2.3.2). The ½ inch rod's washer also needs a
+place behind the pad. On the front, the tie puts the moment on a block whose far end is still
+on the next joist; the reviewer should confirm that path.
 
 ## Product evidence and display limits
 

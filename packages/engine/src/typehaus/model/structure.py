@@ -1033,6 +1033,9 @@ class Railing(Element):
     # far outboard of ``path``, and the bracket top this far below ``base_elevation``.
     fascia_face_offset: Length | None = None
     fascia_ref: str | None = None  # Fascia tag; its host supplies the resolved deck plane.
+    # Set, the fascia board stops at each bracket and a pad of this material, the board's own
+    # thickness and depth, stands in the gap (a bracket does not bear on cellular PVC).
+    fascia_pad_material: str | None = None
     fascia_bracket_drop: Length | None = None
     # Tag of another railing whose post stands at this end: this one draws no post there and
     # its rails terminate on that one (one post, one base). Its end must be on that station.

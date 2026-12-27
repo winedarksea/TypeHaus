@@ -10,9 +10,9 @@ the model goes back to `plans/TODO.md` as a design item.
 - **Cotton Oak LVP (Karndean AKP-RL38):** get a local quote (the `lvp` row in `prices.toml` is
   still Quincy's placeholder) and check a sample in the house light against the model's
   `#d6cebb` (`notes/lvp_flooring.md`).
-- Versadeck / Last-Deck / LockDry quotes for FS-SG-BALCONY, and Ultralox's written OK for
-  SD04964 over 1" PVC fascia (and for the FM244390 corner's fastening)
-  (`notes/balcony_fascia_mounts.md`).
+- Versadeck / Last-Deck / LockDry quotes for FS-SG-BALCONY.
+- RL-SG-BALCONY backing: the tension tie that takes each bracket's pack back to the joists is
+  not designed (`notes/balcony_fascia_mounts.md`, "Not closed").
 - PV: incremental installed pricing and site-specific production estimates for the second-row
   study (`params/solar.py`).
 - A Metal Sales price for 8243100 (upgrade fasteners, decision #105).

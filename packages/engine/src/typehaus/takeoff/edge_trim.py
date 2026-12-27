@@ -95,6 +95,7 @@ def edge_trim_runs(model: ResolvedModel) -> list[dict[str, object]]:
     """
     from typehaus.model.trim import EaveSoffit, Fascia, Flashing, MovementJoint
     from typehaus.resolve.edge_runs import edge_run_category
+    from typehaus.resolve.railings.fascia_pads import pad_spans
 
     runs: list[dict[str, object]] = []
     for storey in model.plan.storeys:
@@ -117,6 +118,13 @@ def edge_trim_runs(model: ResolvedModel) -> list[dict[str, object]]:
             material = element.material or ""
             if isinstance(element, MovementJoint) and element.backer:
                 material = f"{material} over {element.backer}"  # one installed joint per LF
+            if isinstance(element, Fascia):  # bracket pads replace board (fascia_pads)
+                for lo, hi, pad in pad_spans(model, element):
+                    length_m -= hi - lo
+                    runs.append({"category": element.kind.value, "material": pad,
+                                 "profile": _section_profile(face_m, element.thickness.meters),
+                                 "tag": element.tag, "storey": storey.tag,
+                                 "length_m": hi - lo, "mirror": "structural_solids"})
             runs.append({
                 "category": (edge_run_category(model.plan, element)
                              if isinstance(element, MovementJoint) else element.kind.value),

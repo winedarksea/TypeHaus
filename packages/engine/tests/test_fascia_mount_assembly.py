@@ -173,9 +173,12 @@ def test_balcony_fascia_tracks_rim_and_foot_fasteners_stay_below_deck(catlin_mod
     model = catlin_model_ro
     deck = next(f for f in model.floors if f.tag == "FS-SG-BALCONY")
     fascia = model.plan.by_tag("TR-SG-FASCIA")
-    boards = [s for s in model.solids if s.tag.startswith("TR-SG-FASCIA-")]
-    assert len(boards) == 3
-    for board in boards:
+    runs = [s for s in model.solids if s.tag.startswith("TR-SG-FASCIA-")]
+    boards = [s for s in runs if s.material == "PVC"]
+    pads = [s for s in runs if s.material == "kdat"]
+    # Nine brackets, the two corner ones turning the corner: the board runs between them.
+    assert len(pads) == 11 and len(boards) + len(pads) == len(runs)
+    for board in runs:
         assert board.body_mesh is not None
         for x, y, z in board.body_mesh.positions:
             expected_top = fascia.top_elevation.meters + deck.deck_lift_at(x, y)
