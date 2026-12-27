@@ -205,7 +205,8 @@ function PanelSchedule({ rows, expanded, onExpand, index, onZoom }: {
                   {/* A circuit with neither an authored load nor typed consumers reports 0 —
                       the engine's honest state, shown as such rather than as an estimate. */}
                   <td className="num-col">
-                    {row.connected_va > 0 ? formatVa(row.connected_va)
+                    {row.connected_va > 0
+                      ? formatVa(row.connected_va) + (row.load_stated === false ? " + not stated" : "")
                       : <span className="muted">{row.load_stated === false ? "not stated" : "—"}</span>}
                   </td>
                   <td className="num-col">{row.devices.length || "—"}</td>

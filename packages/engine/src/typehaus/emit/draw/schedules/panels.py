@@ -34,6 +34,7 @@ LOADS, MACHINES = "electrical.loads", "electrical.heat_pump_circuit"
 MAIN = "electrical.main_breaker"
 _RECEPTACLES = frozenset({"receptacle", "gfci", "receptacle_240"})
 GENERAL, NOT_STATED = "General", "Not stated"
+_IN_PART = " + not stated"  # some of the circuit's loads are stated, not all
 _HEATING = frozenset({"heat_pump", "resistance_heat"})
 _TIER = {"always_on": "ON BACKUP", "surplus": "ON BACKUP, SHEDS FIRST"}
 
@@ -132,8 +133,8 @@ def _panel(model: ResolvedModel, tag: str, letter: str, names) -> ScheduleTable:
     without = f"; {' and '.join(fed)} not included" if fed else ""
     total = [("TOTAL", f"Loads stated above{without}", "", "", "", "", "",
               f"{sum(float(row['connected_va']) for row in rows):,.0f}")] if rows else []
-    missing = [f"{marks[tag]} {circuits[tag].description}"
-               for tag, words in loads.items() if words == NOT_STATED]
+    missing = [_named(marks[tag], circuits[tag], words)
+               for tag, words in loads.items() if _is_open(words)]
     return ScheduleTable(
         f"PANEL {letter}{_panel_words(model, tag)}",
         ("Circuit", "Serves", "Breaker", "Volts", "Wire", "Outlet", "Protection", "VA"),
@@ -142,7 +143,7 @@ def _panel(model: ResolvedModel, tag: str, letter: str, names) -> ScheduleTable:
           open_cell(WIRE, DASH) if not circuits[row["circuit"]].conductor_awg
           else wire_words(circuits[row["circuit"]]), str(row["nema"] or DASH),
           protection(model, row),
-          open_cell(LOADS, NOT_STATED) if loads[row["circuit"]] == NOT_STATED
+          open_cell(LOADS, loads[row["circuit"]]) if _is_open(loads[row["circuit"]])
           else loads[row["circuit"]]) for row in rows] + total,
         notes=(plain(f"Load not stated, not in the total: {'; '.join(missing)}{cited(LOADS)}.",
                      names),)
@@ -154,18 +155,26 @@ def load_words(model: ResolvedModel, circuit, connected_va) -> str:
     from typehaus.takeoff.service_load import circuit_consumers
     from typehaus.takeoff.unstated_loads import load_unstated
 
-    if connected_va:
-        return f"{connected_va:,.0f}"
     served = memo(model, "circuit consumers", lambda: circuit_consumers(model)).get(
         circuit.tag, [])
+    if load_unstated(model, circuit, served):
+        return f"{connected_va:,.0f}{_IN_PART}" if connected_va else NOT_STATED
+    if connected_va:
+        return f"{connected_va:,.0f}"
     fed = [panel_letters(model)[e.tag] for e in served if e.tag in panel_letters(model)]
     if fed:
         return f"Panel {fed[0]}"
     if circuit.source or circuit.spd or circuit.load_va is not None:
         return DASH
-    if load_unstated(model, circuit, served):
-        return NOT_STATED
     return GENERAL if served else DASH
+
+
+def _is_open(words: str) -> bool:
+    return words == NOT_STATED or words.endswith(_IN_PART)
+
+
+def _named(mark: str, circuit, words: str) -> str:
+    return f"{mark} {circuit.description}" + (" (in part)" if words.endswith(_IN_PART) else "")
 
 
 def _panel_words(model: ResolvedModel, tag: str) -> str:
@@ -255,9 +264,7 @@ def _service_load(model: ResolvedModel, names) -> ScheduleTable:
     fixed = float(load["fixed_appliance_va"])
     credit = float(load["load_management_credit_va"])
     short = bool(heating or unstated)
-    circuits = {c.tag: c for c in model.plan.library.circuits}
-    lacking = {row["panel"] for row in panel_schedule(model) if load_words(
-        model, circuits[row["circuit"]], row["connected_va"]) == NOT_STATED}
+    lacking = {row["panel"] for row in panel_schedule(model) if not row["load_stated"]}
     rows = [
         ("Conditioned floor area", f"{load['floor_area_ft2']:,.0f} sf"),
         (f"General lighting ({GENERAL_LIGHTING_VA_PER_FT2:g} VA/sf) + small "
@@ -317,9 +324,10 @@ def _unstated(model: ResolvedModel) -> tuple[list[tuple[str, bool]], list[str]]:
             order.index(row["panel"]) if row["panel"] in order else len(order),
             circuits[row["circuit"]].slot or 999)):
         circuit = circuits[row["circuit"]]
-        if load_words(model, circuit, row["connected_va"]) == NOT_STATED:
+        words = load_words(model, circuit, row["connected_va"])
+        if _is_open(words):
             heats = circuit_bucket(model, circuit, served.get(circuit.tag, [])) in _HEATING
-            found.append((f"{marks[circuit.tag]} {circuit.description}", heats))
+            found.append((_named(marks[circuit.tag], circuit, words), heats))
     if any(is_heat_pump(c, served.get(c.tag, [])) for c in circuits.values()):
         return found, []
     machine = equipment_marks(model)

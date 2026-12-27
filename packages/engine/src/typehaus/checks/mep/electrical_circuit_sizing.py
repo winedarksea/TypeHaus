@@ -86,6 +86,7 @@ def _storage_gallons(ctx: CheckContext, consumers: list) -> tuple[bool, float | 
 def continuous_load_circuit(ctx: CheckContext) -> list[Finding]:
     """Each circuit's breaker against 125% of its connected load; ranges against 210.19(C)."""
     from typehaus.takeoff.service_load import _connected_va, circuit_bucket
+    from typehaus.takeoff.unstated_loads import sum_is_short
 
     consumers = _consumers(ctx)
     code = cite(NEC.BRANCH_OCPD_LOAD, NEC.BRANCH_CONDUCTOR_LOAD)
@@ -105,6 +106,9 @@ def continuous_load_circuit(ctx: CheckContext) -> list[Finding]:
         amps = va / (240.0 if circuit.poles == 2 else 120.0)
         need = CONTINUOUS_FACTOR * amps
         tags = (circuit.tag, *(e.tag for e in on))
+        if circuit.breaker_amps + 1e-9 >= need and sum_is_short(ctx.model, circuit, on):
+            ungraded.append(circuit.tag)  # no pass on part of the load
+            continue
         if _serves_a_range(ctx, on):
             verb = passed if (va < RANGE_MIN_VA or circuit.breaker_amps >= RANGE_MIN_AMPS) \
                 else failed
@@ -137,8 +141,8 @@ def continuous_load_circuit(ctx: CheckContext) -> list[Finding]:
                                 "or less of the breaker, so pass whatever part is continuous",
                           tuple(graded), code=code))
     if ungraded:
-        out.append(unknown(_CID, f"{len(ungraded)} circuits state no load, so 125% cannot be "
-                                 "read", tuple(ungraded), code=code))
+        out.append(unknown(_CID, f"{len(ungraded)} circuits leave a load unstated, so 125% "
+                                 "cannot be read", tuple(ungraded), code=code))
     if not out:
         return [not_applicable(_CID, "no branch circuit states a load", code=code)]
     return out

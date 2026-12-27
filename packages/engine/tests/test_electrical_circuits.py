@@ -1143,6 +1143,31 @@ def test_an_unstated_load_says_so_beside_every_total():
     assert not any("the main breaker and the feeder size are not stated" in i for i in items)
 
 
+def test_one_unstated_load_leaves_its_circuit_unstated():
+    """A stated fan must not stand for the light beside it; an alarm head is exempt."""
+    from typehaus.model import Alarm, AlarmKind
+    from typehaus.takeoff.unstated_loads import unstated_circuits
+
+    fan = ElectricalDeviceType(tag="ED-T-FAN", name="Fan", footprint=(m(.1), m(.1)),
+                               height=m(.05), load_va=60)
+
+    def light(tag, circuit, type_ref=None):
+        return ElectricalDevice(tag=tag, kind=DeviceKind.LIGHT, position=pt(m(1), m(0)),
+                                circuit=circuit, type_ref=type_ref)
+
+    def circuit(tag):
+        return Circuit(tag=tag, panel_ref="ED-M-PANEL", breaker_amps=20, description="Fans")
+
+    plan = _plan(circuits=(circuit("C1"), circuit("C2")), types=(fan,), devices=(
+        _PANEL, light("L1", "C1", "ED-T-FAN"), light("L2", "C1"), light("L3", "C2", "ED-T-FAN"),
+        Alarm(tag="AL-1", kind=AlarmKind.SMOKE, position=pt(m(2), m(0)), circuit="C2")))
+    model, _ = resolve(plan)
+    assert unstated_circuits(model) == ["C1"]
+    graded = {f.result.value: f.element_tags for f in
+              findings_of(model, "electrical.continuous_load_circuit")}
+    assert graded["unknown"] == ("C1",) and graded["pass"] == ("C2",)
+
+
 def test_an_authored_load_class_wins_over_the_description():
     """A dryer described with its laundry room would drop into the laundry allowance."""
     from typehaus.model import Circuit
