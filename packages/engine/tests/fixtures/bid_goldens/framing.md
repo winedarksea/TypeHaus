@@ -3,7 +3,7 @@
 **House:** Catlin House  
 **Trade:** Framing  
 **Engine:** 0.1.2  
-**Model hash:** c63850458b8feb42  
+**Model hash:** c7443acc029f44ff  
 **Lines:** 300
 
 Sticks by size with piece counts, sheet goods by the sheet, the structural hardware, any decks and their boards, and the tape on every member top. Trusses and engineered wood are called out by the profile. Set the windows and exterior doors (supplied under Windows and doors).
@@ -18,7 +18,7 @@ Sticks by size with piece counts, sheet goods by the sheet, the structural hardw
 |---|---|---|---|---|---|
 | 0.75x3.5 Poplar trim, 1x4 S4S, paint grade, 8' (0.75x3.5:poplar-trim-paint) | 2 | pc | blocking | 16 LF | building |
 | 1.0x3.5 SPF No. 2 & Btr framing lumber, 8' (1.0x3.5:spf) | 1 | pc | blocking | 8 LF | building |
-| 1 1/4" x 11 7/8" LSL rim board 1.3E, 8' (1.25x11.875 rim) | 6 | pc | rim board, sister joist | 48 LF | building |
+| 1 1/4" x 11 7/8" LSL rim board 1.3E, 8' (1.25x11.875 rim) | 7 | pc | blocking, rim board, sister joist | 56 LF | building |
 | 1 1/4" x 11 7/8" LSL rim board 1.3E, 10' (1.25x11.875 rim) | 1 | pc | rim board | 10 LF | building |
 | 1 1/4" x 11 7/8" LSL rim board 1.3E, 14' (1.25x11.875 rim) | 2 | pc | rim board | 28 LF | building |
 | 1 1/4" x 11 7/8" LSL rim board 1.3E, 16' (1.25x11.875 rim) | 4 | pc | rim board | 64 LF | building |
@@ -81,7 +81,7 @@ Sticks by size with piece counts, sheet goods by the sheet, the structural hardw
 | 2x4 Pressure-treated southern yellow pine No. 2 (sill plate), 8' (2x4:pt-syp) | 3 | pc | plate | 24 LF | building |
 | 2x4 SPF No. 2 & Btr framing lumber, 8' (2x4:spf) | 17 | pc | blocking, ceiling furring, girt strapping | 136 LF | building |
 | 2x6 SPF No. 2 & Btr framing lumber, 92 5/8" PET (2x6) | 86 | pc | corner stud, king stud, stud | 663.8 LF | building |
-| 2x6 SPF No. 2 & Btr framing lumber, 8' (2x6) | 423 | pc | blocking, corner stud, cripple stud, door blocking, header, jack stud, joist, king stud, plate, raked top plate, sill, strongback, stud | 3384 LF | building |
+| 2x6 SPF No. 2 & Btr framing lumber, 8' (2x6) | 424 | pc | blocking, corner stud, cripple stud, door blocking, header, jack stud, joist, king stud, plate, raked top plate, sill, strongback, stud | 3392 LF | building |
 | 2x6 SPF No. 2 & Btr framing lumber, 104 5/8" PET (2x6) | 218 | pc | corner stud, king stud, stud | 1900.7 LF | building |
 | 2x6 SPF No. 2 & Btr framing lumber, 116 5/8" PET (2x6) | 6 | pc | king stud, stud | 58.3 LF | building |
 | 2x6 SPF No. 2 & Btr framing lumber, 10' (2x6) | 47 | pc | plate, raked top plate, strongback | 470 LF | building |
