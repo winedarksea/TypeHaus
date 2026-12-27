@@ -67,9 +67,9 @@ def test_every_alarm_names_an_unswitched_circuit(catlin_model):
     survives an outage; the detached garage's is on its own subpanel's lighting circuit (a
     backup circuit there would be a second supply, 225.30), never the GFCI CKT-RC-GARAGE."""
     circuits = {circuit.tag: circuit for circuit in catlin_model.plan.library.circuits}
-    # Leak and freeze sensors are battery probes (notes/leak_detectors.md): no circuit.
+    # Leak, freeze and temperature sensors are battery probes (notes/leak_detectors.md): no circuit.
     for alarm in _alarms(catlin_model):
-        if alarm.kind not in (AlarmKind.LEAK, AlarmKind.FREEZE):
+        if alarm.kind not in (AlarmKind.LEAK, AlarmKind.FREEZE, AlarmKind.TEMPERATURE):
             want = "CKT-LT-GARAGE" if alarm.tag == "AL-G-HEAT" else "CKT-LT-BACKUP"
             assert alarm.circuit == want, alarm.tag
     backup = circuits["CKT-LT-BACKUP"]

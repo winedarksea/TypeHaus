@@ -10,7 +10,8 @@ from _helpers import check_context
 
 from typehaus.checks.structural.braced_wall_panels import braced_wall_panel_rules
 from typehaus.emit.draw.foundation_anchorage import anchorage_schedule
-from typehaus.emit.draw.foundation_marks import footing_steps, foundation_marks
+from typehaus.emit.draw.foundation_holds import cast_holds
+from typehaus.emit.draw.foundation_marks import cast_sleeves, footing_steps, foundation_marks
 from typehaus.emit.draw.foundation_notes import foundation_general_notes, radon_control_notes
 from typehaus.emit.draw.foundation_open_items import (
     foundation_open_items,
@@ -20,8 +21,11 @@ from typehaus.emit.draw.foundation_reinforcement import reinforcement_schedule
 from typehaus.emit.draw.foundation_schedule import build_foundation_schedules
 from typehaus.emit.draw.foundationplan import build_foundation_plan
 from typehaus.emit.draw.scene import Leader, Polyline, Text
+from typehaus.emit.draw.typography import made_ft_in_m
 from typehaus.findings import Result
 from typehaus.jurisdictions.minnesota import MN_2020
+from typehaus.model.mep import Sump
+from typehaus.resolve.foundation_walls import concrete_polygon, foundation_walls
 from typehaus.resolve.ground_slabs import slabs_on_grade
 
 pytestmark = pytest.mark.slow
@@ -74,12 +78,37 @@ def test_s100_marks_on_the_plan_and_schedule_rows_are_the_same_set(house, reques
     called = {(kind, mark) for item in scene.annotation_requests
               for kind in ["sleeve" if ":sleeve-" in item.key else "mark"]
               for mark in re.findall(r"\b\d+\b" if kind == "sleeve" else
-                                     r"\b(?:FW|GB|HD|F|B|P|C|S)\d+\b", item.text)}
+                                     r"\b(?:(?:FW|GB|HD|F|B|P|C|S)\d+|SUMP|AREA DRAIN)\b",
+                                     item.text)}
     keyed = {("sleeve" if table.columns[0] == "NO." else "mark", row[0])
              for table in build_foundation_schedules(model)
              if table.columns[0] in ("MARK", "NO.") for row in table.rows
              if not isinstance(row, str)}  # a section line
     assert called == keyed
+
+
+def test_s100_tables_share_one_origin_and_locate_every_sump(starter_model):
+    """A cast court reaches south of the house; no table may set out from its corner."""
+    walls = [concrete_polygon(w).bounds for w in foundation_walls(starter_model)]
+    x0, y0, y1 = (min(b[0] for b in walls), min(b[1] for b in walls), max(b[3] for b in walls))
+    tables = {t.title: t.rows for t in build_foundation_schedules(starter_model)}
+    located = tables["FOUNDATION LOCATIONS"]
+    assert any(row[3].endswith(f"to {made_ft_in_m(y1 - y0)}") for row in located
+               if row[1] == "Wall")
+    spot = {s.tag: (s.center[0], s.center[1]) for s in cast_sleeves(starter_model)}
+    marks = foundation_marks(starter_model)
+    for rows, points in (
+            (tables["CAST-IN SLEEVE SCHEDULE"], {marks.sleeve[t]: at for t, at in spot.items()}),
+            (tables["HOLD-DOWNS CAST IN THE CONCRETE"],
+             {h.mark: h.at for h in cast_holds(starter_model)})):
+        for row in rows:
+            x, y = points[row[0]]
+            assert row[-2:] == (made_ft_in_m(x - x0), made_ft_in_m(y - y0)), row
+    sumps = [e for e in starter_model.plan.all_elements() if isinstance(e, Sump)]
+    assert sumps
+    for sump in sumps:
+        x, y = sump.position.xy_m
+        assert ("SUMP", "Pit, radon vent", made_ft_in_m(x - x0), made_ft_in_m(y - y0)) in located
 
 
 def test_s100_schedules_size_bearing_elevation_and_thickness(catlin_model):

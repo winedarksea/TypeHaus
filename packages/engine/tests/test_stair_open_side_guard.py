@@ -50,7 +50,7 @@ def test_every_catlin_flight_is_walled_guarded_or_inside_its_own_well(ctx):
     assert set(by_stair) == {"ST-B2M", "ST-M2S", "ST-G-SERVICE", "ST-SG-PORCH",
                              "ST-BW-ENTRY", "ST-A-STEPS"}
     assert {f.result for f in findings} == {Result.PASS}, [f.message for f in findings]
-    # The steps off ST-S2A's landing stand over the study below, and RL-A-STEPS closes them. The
+    # The steps off ST-S2A's landing stand over the study below, and RL-A-STAIR closes them. The
     # others credit no guard: nothing but wall stands on their sides.
     assert [tag for tag, f in by_stair.items() if "guarded by" in f.message] == ["ST-A-STEPS"]
 

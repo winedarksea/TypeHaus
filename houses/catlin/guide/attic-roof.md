@@ -105,7 +105,8 @@ hemmed round the eave lip, downspout. Rakes are stock Residential Rake 52126XX.
 
 - **`FO-A-STAIR` is the study's opening to the roof**; `ST-S2A` is a Mylen Condor 60 spiral centred on
   (311", 69"), 10 treads. It ends at `FS-A-LAND`, 19.6" under the attic floor; the kit's platform is that landing's
-  southeast corner and `ST-A-STEPS`, three risers, goes on west. **Do not move the centre east**: 1/4" of
+  southeast corner and `ST-A-STEPS`, three risers, goes on west. `BM-M-SPIRAL`, one 4-ply LVL, carries the
+  column and both posts; the study floor stops at x=279½" (**no further**: headroom over the top tread). **Do not move the centre east**: 1/4" of
   headroom is left under the platform. No post at the landing's east end (it would stand on the base plate).
   Two answers are owed before permit or order (`tasks.toml`). Trimmer packs: south spans the wall for wind, north
   spans clear over `W-S-SS1`/`SS2`; `SS2` carries the landing's ledger. `notes/study_landing.md`, `study_void.md`,

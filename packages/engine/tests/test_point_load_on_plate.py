@@ -115,7 +115,9 @@ def test_catlin_hand_numbers(catlin_ctx):
     studs = {w.tag: sorted(round(m.p0[1] / 0.0254, 2) for m in w.members
                            if m.child_key.startswith("stud-load-"))
              for w in catlin_ctx.model.walls if w.tag in ("W-M-C1", "W-S-C1")}
-    assert studs["W-M-C1"] == [pytest.approx(152.13, abs=0.1)]  # under D-S-SUITE
+    # BM-M-SPIRAL's end takes a pack of its own; the last is under D-S-SUITE.
+    assert studs["W-M-C1"][:-1] == [66.0, 67.5, 69.0, 70.5, 72.0]
+    assert studs["W-M-C1"][-1] == pytest.approx(152.13, abs=0.1)
     # D-A-HALVES: the left pack's bay holds the plant transfer grilles, so its stud is a
     # sister on stud-001 (64"), 4.5" off the pack; the right one stands under its pack.
     assert studs["W-S-C1"] == [65.5, pytest.approx(105.74, abs=0.01)]

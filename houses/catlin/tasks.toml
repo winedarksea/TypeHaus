@@ -470,11 +470,14 @@ depends_on = [
   "site/roof-trusses",
   "site/long-lead-orders",
 ]
-# Pieces of the study void the model has no field for (notes/spiral_column_load.md §3-4,
+# Pieces of the study void the model has no field for (notes/spiral_column_load.md §4-5,
 # notes/attic_hook.md §3, notes/study_landing.md §3-4). Each is hidden once the board is on.
 constraints = [
-  { label = "spiral column pack, FS-S-EAST y=69 in.: filler blocks between all three webs, glued and nailed, 24 in. each way from x=311 in. and from the landing post at x=275 in.", owner = "framer" },
-  { label = "one full-height stud at y=69 in. in W-M-C1, under the west end of that pack", owner = "framer" },
+  { label = "BM-M-SPIRAL, four LVL plies: two rows of 6 3/4 in. SDW22 screws at 24 in. from one face, and four more within 8 in. of the posts at x=275 and 278 in. (TJ-9000 p.29-30)", owner = "framer" },
+  { label = "under BM-M-SPIRAL's west end, y=64 to 80 in. on W-B-CS: cut both blocking panels between the main-floor joists from 1 1/4 in. LSL rim, not I-joist", owner = "framer" },
+  { label = "two 2x6 cripples at y=68 and 70 in. over D-B-SAUNA's header, under those panels", owner = "framer" },
+  { label = "study nook: a joist offcut from BM-S-NOOK-N back to the y=60 in. joist at x=265 in., that joist's web packed out there, so the guard cannot roll the header", owner = "framer" },
+  { label = "study guard blocking: every 2x12 backing block fixed to its LVL with four SDWS22400DB (notes/study_void.md section 2)", owner = "framer" },
   { label = "study landing's ledger BM-S-LAND-N through-screwed to W-S-SS2's studs before the board: two SDWS22800DB a stud, clamped tight", owner = "framer" },
   { label = "two solid blocks at the hoist, x=296 in., from the y=30 in. rafter to the rafters at y=24 and y=48 in.", owner = "framer" },
 ]
@@ -684,7 +687,7 @@ materials = [
 constraints = [
   { label = "inspector's answer on the BATH2 toilet vent in hand before the floor trusses are ordered", owner = "owner", next_action = "notes/construction_holds.md, AHJ readings" },
   { label = "every lead time above quoted and written in", owner = "owner", next_action = "a blank lead_days is the board asking, not the board defaulting", severity = "attention" },
-  { label = "Mylen confirms for ST-S2A: the 10-tread Condor 60 at a 100.4 in. rise, the platform's real depth (3.9 in. is scaled; over 4.15 fails headroom), and lagging the platform to wood on its north and west", owner = "owner", next_action = "ask before the kit is ordered; notes/study_landing.md", follow_up = "before the spiral is ordered" },
+  { label = "Mylen confirms for ST-S2A: the 10-tread Condor 60 at a 100.4 in. rise, the platform's real depth (3.9 in. is scaled; over 4.15 fails headroom), the outer rail's exact radius (the study floor stands 1 1/2 in. off a 30 in. one), and lagging the platform to wood on its north and west", owner = "owner", next_action = "ask before the kit is ordered; notes/study_landing.md", follow_up = "before the spiral is ordered" },
   { label = "ST-S2A's finished floor to floor, and the finished ceiling at x=311 in., measured before the kit is ordered: the headroom under the platform has 1/4 in. to spare", owner = "owner", follow_up = "before the spiral is ordered" },
 ]
 

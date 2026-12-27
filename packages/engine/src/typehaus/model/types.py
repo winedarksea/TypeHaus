@@ -154,6 +154,8 @@ class DoorType(HausModel):
     bookcase_door: BookcaseDoorSpec | None = None
     # A purchased two-leaf bypass set (``operation`` slide): its track sizes the opening.
     bypass_door: BypassDoorSpec | None = None
+    # A bifold's panels: 4 is two pairs, one to each jamb; 2 is one pair at the hinge jamb.
+    bifold_panels: Literal[2, 4] = 4
     # --- R302.5.1: the door between a garage and the dwelling ---------------------------
     # The code offers three ways to comply and names two of them by construction: a 1-3/8"
     # solid-wood or solid/honeycomb-steel door, or a 20-minute fire-rated assembly. Both

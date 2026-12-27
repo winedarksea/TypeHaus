@@ -13,6 +13,7 @@ from typehaus.checks.advisory import (  # noqa: F401 - registers checks
     closet_door_access,
     countertops,
     device_banks,
+    door_pair_swing,
     door_undercut,
     energy_storage,
     energy_storage_anticipated,

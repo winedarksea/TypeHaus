@@ -1,0 +1,8 @@
+# The battery closet's door at its 24x72 size. Format: docs/prices-toml-format.md.
+[sheet]
+kind = "guess"
+date = 2026-12-26
+place = "US"
+
+[openings]
+"DT-INT-STEEL24-LITE" = { material = { low = 1000, high = 1600 }, labour = { low = 150, high = 320 }, seller = "CDF Distributors", url = "https://www.cdfdistributors.com/commercial-metal-door", note = "24x72 steel door with a small tempered window, knock-down frame and spring hinges, made to size. CDF's starting prices: door with window $571, frame $181; hinges about $21 each at Hardware Source. The size charge and freight are estimated." }

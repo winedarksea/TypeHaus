@@ -17417,7 +17417,7 @@
       "linetype": "CONTINUOUS",
       "closed": true,
       "uid": "CSF603AAAA",
-      "tag": "bearing-block-0-017"
+      "tag": "bearing-block-0-014"
     },
     {
       "space": "model",
@@ -17466,7 +17466,7 @@
       "linetype": "CONTINUOUS",
       "closed": false,
       "uid": "CSF603AAAA",
-      "tag": "bearing-block-0-017/flange"
+      "tag": "bearing-block-0-014/flange"
     },
     {
       "space": "model",
@@ -17486,7 +17486,7 @@
       "linetype": "CONTINUOUS",
       "closed": false,
       "uid": "CSF603AAAA",
-      "tag": "bearing-block-0-017/flange"
+      "tag": "bearing-block-0-014/flange"
     },
     {
       "space": "model",

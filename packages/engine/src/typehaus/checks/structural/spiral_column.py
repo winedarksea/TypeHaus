@@ -1,9 +1,10 @@
 """What a spiral stair's one column stands on.
 
 The whole kit and everyone on it comes down on a plate a few inches across. Subfloor between
-joists is not a load path; a reinforced, blocked joist line, a slab, a beam or a wall top is.
+joists is not a load path; a flush beam, a reinforced, blocked joist line, a slab or a wall top is.
 The whole plate has to bear: on the solid, or on the plies and the blocking tight under it.
-This grades the geometry alone. The pack's strength is the calculation its reinforcement names.
+This grades the geometry alone. A beam's strength is ``floor_beam_span``'s; a pack's is the
+calculation its reinforcement names.
 """
 
 from __future__ import annotations
@@ -15,6 +16,7 @@ from shapely.geometry import Point, Polygon
 
 from typehaus.checks._authoring import structural_advisory
 from typehaus.checks.registry import CheckContext, Tier, check
+from typehaus.checks.structural.floor_beam_span import floor_beams
 from typehaus.checks.structural.stairs import (
     _BEARING_SOLID_CATEGORIES,
     _BEARING_TOLERANCE_M,
@@ -22,6 +24,8 @@ from typehaus.checks.structural.stairs import (
 from typehaus.findings import Finding, Result, not_applicable
 from typehaus.model.floors import FloorSystem
 from typehaus.quantities import inch
+from typehaus.resolve.beam_bearings import beam_lines
+from typehaus.resolve.beam_points import spirals_on
 from typehaus.resolve.framing.footprint import member_footprint
 from typehaus.resolve.geometry import circle_outline
 from typehaus.resolve.overlay import intersection, union_all
@@ -114,6 +118,15 @@ def _grade(ctx: CheckContext, stair: Any) -> Finding:
     solid = _solid_bearing(ctx, foot, base)
     if solid is not None:
         return whole(solid[0], solid[1], f"bears whole on {solid[1]}", stair.tag)
+    for beam in beam_lines(ctx.plan, ctx.model):
+        if any(found is stair for _, found, _ in spirals_on(ctx.plan, ctx.model, beam)):
+            tag = beam.beam.tag
+            if tag not in {b.tag for b in floor_beams(ctx.plan, ctx.model)}:
+                return say(f"stands on {tag}, whose strength nothing here grades",
+                           Result.UNKNOWN, tag)
+            return whole(Polygon(beam.ring(0.0, beam.length_m)), tag,
+                         f"stands whole on {tag}, flush under the sheet; its strength is "
+                         "structural.floor_beam_span's", tag)
     for floor in ctx.model.floors:
         if (not floor.deck_outline or not -1e-6 <= base - floor.deck_top_at(x, y) <= _FINISH_M
                 or not Polygon(floor.deck_outline, [list(v) for v in floor.open_voids]

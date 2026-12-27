@@ -403,6 +403,34 @@ export interface DoorSizing {
   pocket_kit?: [string, string, string | null] | null;
 }
 
+// Moving leaves for a simulator (resolve/opening_motion.py): world plan frame, z up, metres,
+// closed pose, 0 = closed; hinge values in degrees, right-hand rule about axis. A child's
+// pivot and axis are stated in the world closed pose and move with its parent; ratio =
+// child value / driver value. A leaf's modes are alternatives, changed only from closed.
+export interface MotionBox {
+  center: [number, number, number];
+  half: [number, number, number];
+  yaw_degrees: number;
+}
+
+export interface MotionJoint {
+  name: "swing" | "fold" | "slide" | "turn" | "tilt";
+  kind: "hinge" | "slide";
+  pivot: [number, number, number];
+  axis: [number, number, number];
+  range: [number, number]; // degrees (hinge) or metres (slide)
+  follows: string | null;
+  ratio: number | null;
+  nominal: boolean;
+}
+
+export interface OpeningMotion {
+  leaves: { name: string; box: MotionBox; modes: MotionJoint[]; parent: string | null; passive: boolean }[];
+  pocket_cavity: MotionBox | null;
+  not_modelled: string | null;
+  note: string | null;
+}
+
 // One resolved product part of an opening (server/model_json_opening_parts.py): plan rings
 // extruded z0..z1. The viewer draws these as served and derives no geometry of its own.
 export interface OpeningPart {
@@ -451,12 +479,16 @@ export interface OpeningHand {
   swing: PlanSide | null;
   swing_opposite: PlanSide | null;
   swing_stated: boolean;
+  /** A French pair's bolted jamb as stated, and the word an edit writes next. */
+  passive_leaf?: PlanSide | null;
+  passive_leaf_next?: PlanSide | null;
 }
 
 export interface Opening {
   door_plan_dimensions?: DoorPlanDimensions | null;
   sliding_door_dimensions?: SlidingDoorDimensions | null;
   opening_parts?: OpeningPart[] | null;
+  motion?: OpeningMotion | null;
   cased_product?: CasedDoorSpec | null;
   sizing?: DoorSizing | null;
   doorway?: DoorwayAssembly | null;
@@ -656,7 +688,7 @@ export interface Alarm {
   uid: string;
   tag: string;
   storey: string;
-  kind: "smoke" | "co" | "combo" | "heat" | "leak" | "freeze";
+  kind: "smoke" | "co" | "combo" | "heat" | "leak" | "freeze" | "temperature";
   room: string;
   // The circuit that powers this detector, if any — the panel schedule names the alarms on
   // a circuit, so this is the reverse edge a reader needs to show it from the alarm's side.

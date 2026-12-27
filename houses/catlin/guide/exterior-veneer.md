@@ -52,7 +52,7 @@ B&B heads keep 58114XX (58720XX does not fit the window-first outie).
 
 - All guards: Williams Colonial black, ESR-3485 (alternate Fortress Al13). 42" outdoors, **36" indoors**
   (R312.1.2; indoor model unconfirmed), measured off finished oak; 3" posts, 0.5" pickets.
-- `RL-A-STAIR` screws to the trimmer LVL and a 2x12 block. ST-M2S's partition side is `W-S-WELL-KNEE`
+- `RL-A-STAIR` screws to the nook's LVLs and 2x12 blocks on their faces. ST-M2S's partition side is `W-S-WELL-KNEE`
   (36" knee wall with oak cap), not a guard.
 - **Porch guard** (`params/porch_guards.py`): **the cast columns are its posts** (owner), one
   `RL-SG-PORCH-*` per span, ending on a column face; side legs on wall tops (rows >= 3" off a face);

@@ -100,9 +100,11 @@ SC_SLAB_134 = Product(
            "32in flush solid-core slabs read; their thickness is unread, so order the 1 3/4in.")
 HOLLOW_METAL_LITE = Product(
     tag="PROD-HOLLOW-METAL-24-LITE", brand="Steelcraft",
-    name="Hollow-metal flush door, narrow tempered vision lite, KD frame, 24x80",
+    name="Hollow-metal flush door, narrow tempered vision lite, KD frame, 24x72",
     source="D-B-ESS. Basis of design, or equal Ceco / Republic: a distributor special order "
-           "(stock KD frames start at 32in), no retail SKU.")
+           "(stock KD frames start at 32in), no retail SKU. CDF Distributors sells these makers "
+           "and offers cut-down and custom sizes with a lite kit (read 2026-12-26); no 72in "
+           "price is published. Frame for a 6 3/4in wall.")
 
 INTERIOR_DOOR_PRODUCTS = (
     FLUSH_HC_PREHUNG, FLUSH_SC_PREHUNG, FLUSH_HC_SLAB_24, FLUSH_HC_SLAB_36, JOHNSON_138F482D,

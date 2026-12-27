@@ -100,7 +100,7 @@ def duplicate_canvas_object(plan: PlanModel, storey: str, *, tag: str,
                                    sill=(opening.sill_height.meters
                                          if opening.sill_height is not None else None),
                                    tag=_copy_tag(plan, tag))
-            for field in ("hinge", "swing"):
+            for field in ("hinge", "swing", "passive_leaf"):
                 if (word := getattr(opening, field, None)) is not None:
                     result.ops[0].fields[field] = word
             return result

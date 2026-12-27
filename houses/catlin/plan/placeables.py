@@ -554,7 +554,7 @@ SECOND_PLACEABLES = [
     Furniture(uid="CHR703AAAA", tag="FURN-S-DESK-CHAIR3", type_ref="FURN-DESK-CHAIR", room="RM-S-BED3",
               position=pt(m(7.6327), m(10.1621)), rotation=deg(-90)),
     # A small desk under WIN-S-STUDY2, east of ST-S2A: its back is on the south wall and its top 2"
-    # under the sill. Nothing stands west of it, so the 32" way past P-S-NOOK stays open.
+    # under the sill. Nothing stands west of it, so the way past P-S-NOOK and P-S-LAND stays open.
     Furniture(uid="C0NMYY0ZYV", tag="FURN-S-STUDY-DESK", type_ref="FURN-DESK-42", room="RM-S-STUDY2",
               position=pt(inch(376), inch(18.75)), rotation=deg(180)),
     Furniture(uid="7JXMTRNDPD", tag="FURN-S-STUDY-DESK-CHAIR", type_ref="FURN-DESK-CHAIR", room="RM-S-STUDY2",
@@ -760,19 +760,19 @@ SECOND_PLACEABLES = [
     # leave the bed's modeled access zones open.
     Furniture(uid="3R2F3FARR7", tag="FURN-S-PLANT-POT2-COPY", type_ref="FURN-PLANT-18", position=pt(m(3.7592), m(0.600137)), room="RM-S-PLANT"),
 ]
-# RM-A-STUDY is the gallery and the hoist nook (2026-12-21): one movable desk and its chair, no
-# table set. The desk backs onto the south wall across the gallery's dead end; both guards'
-# walkways and the doors stay clear. Shift it west before a lift: loads land on the nook.
+# RM-A-STUDY is one floor from the centre wall to the guards at x=277": a movable desk and its
+# chair. The desk backs onto the south wall under WIN-A-S-JUL-E. Not the west wall: there its corner
+# leaves 11" to RL-A-STAIR's end post, the only way in. Carry it out before a lift: loads land where it stands.
 ATTIC_PLACEABLES = [
     Furniture(uid="P8A4CASE01", tag="FURN-A-STUDY-BUILTIN", type_ref="FT-A-STUDY-BUILTIN",
               room="RM-A-STUDY",
               location=Location(attachment=WallAttachment(
                   wall_ref="W-A-SN-REAR", face="right", distance_from_start=inch(20.0625)))),
-    # Under WIN-A-S-JUL-E. The chair is in the gallery's south end: the nook is only 30" deep.
+    # Hard to the west wall, 7" short of the hoist's gate; REG-A-HP-STUDY is open in front of it.
     Furniture(uid="DAK701AAAA", tag="FURN-A-STUDY-DESK", type_ref="FURN-DESK-48",
-              room="RM-A-STUDY", position=pt(inch(248.5), inch(18.75)), rotation=deg(180)),
+              room="RM-A-STUDY", position=pt(inch(244.25), inch(18.75)), rotation=deg(180)),
     Furniture(uid="CAK701AAAA", tag="FURN-A-STUDY-DESK-CHAIR", type_ref="FURN-DESK-CHAIR",
-              room="RM-A-STUDY", position=pt(inch(232), inch(28.5)), rotation=deg(0)),
+              room="RM-A-STUDY", position=pt(inch(248), inch(41.75)), rotation=deg(0)),
     # Hook at (296", 30"), under the added rafter at y=30" (notes/attic_hook.md).
     Appliance(uid="GJ55SDCGJ4", tag="APPL-A-HOIST", type_ref="APPL-HOIST-VEVOR-PA200", room="RM-A-STUDY",
               position=pt(inch(294.75), inch(24.9)),

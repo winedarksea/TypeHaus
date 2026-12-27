@@ -48,6 +48,17 @@ def test_a_side_the_operation_lacks_is_none_and_its_word_inert():
     assert pocket.hand.swing is None and pocket.flip_hinge and not pocket.flip_swing
 
 
+def test_a_pairs_bolted_side_is_stated_or_not_and_inert_elsewhere():
+    unstated = _hand("Door", "double_swing", EAST).hand
+    assert (unstated.passive_leaf, unstated.passive_leaf_next) == (None, "east")
+    stated = _hand("Door", "double_swing", EAST, passive_leaf="west").hand
+    assert (stated.passive_leaf, stated.passive_leaf_next) == ("west", "east")
+    square = _hand("Door", "double_swing", EAST, passive_leaf="north")
+    assert square.unusable == (("passive_leaf", "north"),) and square.hand.passive_leaf is None
+    single = _hand("Door", "swing", EAST, passive_leaf="north")
+    assert not single.unusable and single.hand.passive_leaf_next is None
+
+
 def test_a_word_square_to_the_wall_is_refused_and_the_default_used():
     got = _hand("Door", "swing", EAST, hinge="north")
     assert got.unusable == (("hinge", "north"),)

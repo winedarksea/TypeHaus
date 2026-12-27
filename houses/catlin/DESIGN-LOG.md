@@ -11,6 +11,25 @@ now eight evenly spaced rows a face from 6" down, the same bars in number and le
 - **A third note prints**, on the basement plan, because the main floor plan is read after the pour.
 - Engine: `structural.anchor_hole_clear_of_bars`, advice only.
 
+## Attic study: the notch filled, one LVL under the spiral (2026-12-26, owner)
+
+The attic study was a U round a 27" notch. `FS-A-NOOK` now runs to x=279 1/2", y=69", so the room is 56" x 59"
+inside its guards. Its corner post moves onto the line of the spiral's column and the landing's post, which
+three I-joists could not carry with any room (0.91, ungraded). `BM-M-SPIRAL`, a 4-ply LVL in the same slot,
+carries all three at 0.36, or 0.34 of its moment with people standing at both posts.
+
+- **Both posts stand whole on the beam**, so `BM-M-NOOK-BLK`, `BM-M-LAND-BLK` and their four hangers are gone.
+  `BM-S-NOOK-E` runs over its post and a new header, `BM-S-NOOK-N`, hangs on it and the gallery beam.
+  The posts touch, so angles hold their feet, not standoff bases; the header's two hangers have concealed flanges.
+- **The west end lands over `D-B-SAUNA`'s header**, between main-floor joists. It works (header 0.72, footing
+  0.91) with two LSL blocking panels and two cripples there (`notes/spiral_column_load.md` §5, `tasks.toml`).
+- **Guards:** `RL-A-STAIR` stands on the new edges. `RL-A-STEPS` is gone: the nook's floor closes that side, and
+  `RL-A-LAND-S`, an oak board, closes the slot beyond it.
+- **The desk stays under the south window for now**, tight to the west wall. The owner chose the west wall, but a
+  48" desk there leaves 11" to the guard's end post, the only way in (36" desk: 24"). Theirs to confirm.
+- **Not further east:** a floor to x=282" covers the spiral's top tread and fails headroom.
+- Engine: decision 245.
+
 ## Study spiral: up to a landing, then three steps (2026-12-25, owner)
 
 `ST-S2A` moves 34" east, to (311", 69"). It used to end at the attic floor, where the ceiling held it to
@@ -13761,6 +13780,9 @@ has no lower limit, so both are BEARING, as the house's gables are.
   bathroom doorway. Same DreamLine kit, flipped; the aluminium post now carries the door.
 - **Follow-up review, same day:** both main-lug panels' SCCR is authored at 10 kA, not the sheet's 65 kA enclosure
   maximum; the canopy glulams are bought with the roof trusses; the kitchen splash follows the counter.
+- **Balcony door (owner, same day):** `D-S-BALCONY`'s west leaf is the one normally bolted. With it open, `D-S-PLANT` opens
+  only about 17 degrees; the east leaf is clear. `D-S-PLANT` keeps its swing into Study 2 (2026-11-12): reversing it
+  needs an out-swing unit with its hinges in the humid room.
 - **Offered and kept as designed:** hood vent, snow rails, leak-closing main valve, main-storey studs.
 
 ## Heat pump 3 removed; a smaller heat pump 2 on the backup panel (2026-12-26, owner)
@@ -13783,3 +13805,15 @@ This settles D3 of the remaining-improvements list, which had been "keep for now
   `BM-M-HALL`. With the pipe gone, `CD-B-PLAY-SPARE` moved one joist bay south, into `CD-B-DATA-MEDIA`'s lane, and
   that conduit 7 1/2" south. The stud now stands on a solid block.
 - **Two heating zones counted a shared wall twice**, so heat pump 3's rooms add 807 Btu/h to heat pump 2, not 918.
+
+## Battery closet: the door swings out (2026-12-26, owner)
+
+`D-B-ESS` swung into a closet about 3'-6" by 4', so leaving meant stepping toward the battery to clear the leaf. It now
+swings out into the workshop, hinged north, 15 3/8" further south, and is 6'-0" tall instead of 6'-8".
+
+- **Why it moved and shrank:** in its old place the leaf hit the inverter and `PR-B-KITCH-DRAIN`'s drop. Moved, an 80"
+  leaf still hit `DU-ERV-EA`. A 24" steel door was a special order already; the 72" leaf and frame want a quote.
+- **Light switch outside**, on the closet's south wall, so the lite shows a lit closet with the door shut.
+- **`AL-B-ESS-TEMP`:** the garage's arre sensor again, notify only. The wired smoke and heat heads are unchanged.
+- **Accepted:** a 6'-0" head, and the open leaf in the dry-fire lane.
+- Engine: `AlarmKind.TEMPERATURE`, so the drawings do not call it a freeze sensor.

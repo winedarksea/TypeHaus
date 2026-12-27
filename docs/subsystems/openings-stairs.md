@@ -12,6 +12,14 @@ Read before you change this subject. Decision numbers point to `plans/01-decisio
 
 **A bypass pair hangs inside its frame** (decision #187): `resolve/geometry_bypass_doors.sliding_door_dimensions` feeds the 3D leaves, the plan symbol and the canvas; `Door.swing` names the front-lane (pull) side. Graded by `integrity.bypass_door_fit`; `advisory.closet_door_access` reads what stands within 18" of a closet's sliding, pocket or bifold door, and `advisory.trim_device_clash` freestanding bodies against door casings.
 
+## Door sweeps
+
+`swing_clearance` is one leaf; read every leaf with `resolve/mep_door_swing.door_leaves` (a French
+pair and a four-panel bifold mirror it; a bifold's side is one panel, `width / DoorType.bifold_panels`).
+`advisory.door_pair_swing` reports two doors whose leaves sweep the same floor. `Door.passive_leaf`
+(a plan side, inert except on double_swing; the inspector's "Bolted side") leaves the bolted leaf
+out of that one check.
+
 ## Leaf sides
 
 **A leaf's side is authored as a plan word** (decision #182): `Door.hinge` / `Door.swing` /
@@ -83,3 +91,15 @@ Exterior door sill parts default to None (UNKNOWN); the preset is `SILL_PARTS_SU
 ## Railings on a surface
 
 `Railing.surface_post_mount` (`SurfacePostMount`) states the bearing under each surface post; rails still follow the nosing line.
+
+## Door and window motion
+
+`resolve/opening_motion` is the one derivation of what moves (model.json `motion`): leaf boxes read off the
+drawn parts, joints, and a pocket's `pocket_cavity`, which a simulator leaves open in its wall. World plan
+frame, z up, metres (hinge ranges in degrees), 0 = closed; a positive value turns by the right-hand rule
+about `axis`, or slides along it. A child's `pivot` and `axis` are stated in the world closed pose and move
+with its `parent`; `ratio` = child value / driver (`follows`) value. A leaf's `modes` are alternatives (a
+tilt-turn sash: `turn` or `tilt`, one at a time, changed only from closed). `nominal` marks an assumed
+limit: the tilt angle, and the default 90 degrees where no stop is authored. Boxes are square-edged and
+gapless, so do not collide a leaf with its own frame, a French pair with the drawn centre `mullion`, or
+slider panels with a drawn centre `sliding_stile`. Overhead doors carry `not_modelled`.

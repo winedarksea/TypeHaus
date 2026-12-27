@@ -137,6 +137,8 @@ def stairwell_guard(ctx: CheckContext) -> list[Finding]:
                 used.add(tag)
             for start, end in carried_intervals(inner, well, p0, p1):
                 runs = cut(runs, start, end)
+            # Those two cuts come after the sliver filter: a deck's end meeting a stair leaves one.
+            runs = [(a, b) for a, b in runs if b - a > _GUARD_GAP_TOL_M]
             short_guards.extend(short)
             guarding_tags |= used
             # Stations are metres from ``p0``; the edges are authored low-to-high along

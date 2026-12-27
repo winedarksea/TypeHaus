@@ -564,6 +564,7 @@ class ResolvedOpening:
     # same thing in plan words.
     flip_hinge: bool = False
     flip_swing: bool = False
+    bifold_panels: int = 4  # ``DoorType.bifold_panels``
     hand: OpeningHand = OpeningHand()
     doorway: DoorwayAssembly | None = None
     cased_product: CasedDoorSpec | None = None

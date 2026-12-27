@@ -214,7 +214,7 @@ BACKUP_ENCLOSURE = [
 
 ESS_EQUIPMENT = [
     # On the NE closet's north wall, W-B-N3, 22 13/16" along it: the 9 5/8"-deep cabinet's
-    # back flat on the wall's inner face at y=35'-4", north of D-B-ESS's swing.
+    # back flat on the wall's inner face at y=35'-4", north of D-B-ESS.
     #
     # **A 282 lb wall load (WallMount Indoor sheet), and the wall matters.** It is on cast
     # concrete — an 8" pour, anchored directly — which is the fixing this load wants.

@@ -70,13 +70,18 @@ BASEMENT_ELEMENTS = [
     Alarm(uid="DR387Y86V7", tag="AL-B-SUMP-HIGHWATER", kind=AlarmKind.LEAK,
           type_ref="ED-T-SUMP-ALARM-TAAB", room="RM-B-WORKSHOP", circuit="CKT-SUMP",
           position=pt(inch(26.5), inch(405.5))),
+    # The battery closet's temperature, readable before anyone opens the door (owner,
+    # 2026-12-26). On the lid by the battery; notify only, beside the wired smoke and heat heads.
+    Alarm(uid="YVG2Y7SFJZ", tag="AL-B-ESS-TEMP", kind=AlarmKind.TEMPERATURE,
+          type_ref="ED-T-FREEZE-ARRE", room="RM-B-ESS",
+          position=pt(inch(108), inch(408))),
 ]
 
 # --- main: doorbell and the porch camera -----------------------------------------------------
 MAIN_ELEMENTS = [
     # Mudroom low-temperature alert (below 50 F, notify only): no head serves the room
     # (notes/mudroom_heat.md). arre Thread sensor, battery.
-    Alarm(uid="SY39M4SR68", tag="AL-M-MUD-TEMP", kind=AlarmKind.FREEZE,
+    Alarm(uid="SY39M4SR68", tag="AL-M-MUD-TEMP", kind=AlarmKind.TEMPERATURE,
           type_ref="ED-T-FREEZE-ARRE", room="RM-M-MUDROOM",
           position=pt(ft(6), ft(30))),
     # Latch side of D-M-ENTRY, x=10'-3 1/2" in W-M-N2's first bay, between the strike blocks.

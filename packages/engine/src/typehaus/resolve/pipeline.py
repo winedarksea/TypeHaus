@@ -561,8 +561,10 @@ def _resolve_openings(plan: PlanModel, model: ResolvedModel, findings: list[Find
             operation = opening_operation(plan, el)
             handed = opening_hand(el, operation, rw.axis, wall_outward_normal(rw))
             findings.extend(_unusable_hand_finding(el, rw, *bad) for bad in handed.unusable)
+            panels = next((t.bifold_panels for t in plan.library.door_types
+                           if t.tag == type_ref), 4)
             swing_clearance = (_door_swing_clearance(rw, center, width, el, operation, sizing,
-                                                     handed)
+                                                     handed, bifold_panels=panels)
                                if is_door else ())
             pocket_run, pocket_sign = _door_pocket(el, operation, sizing, handed.flip_hinge)
             framing_bumper = _opening_framing_bumper(
@@ -584,7 +586,7 @@ def _resolve_openings(plan: PlanModel, model: ResolvedModel, findings: list[Find
                     depth_m=_blind_depth(el, rw, findings),
                     depth_from=str(getattr(el, "depth_from", "interior") or "interior"),
                     flip_hinge=handed.flip_hinge, flip_swing=handed.flip_swing,
-                    hand=handed.hand,
+                    hand=handed.hand, bifold_panels=panels,
                     sizing=sizing,
                     **(window_faces(plan, type_ref) if kind == "window" else {}),
                 )
@@ -636,11 +638,13 @@ def _opening_size(plan: PlanModel, el) -> tuple[float, float, bool, str | None]:
 
 
 def _unusable_hand_finding(el, rw, field: str, word: str) -> Finding:
-    line = "along" if field == "hinge" else "across"
+    line = "across" if field == "swing" else "along"
     return Finding(
         severity=Severity.ERROR, check_id="integrity.opening_hand",
         message=(f"{el.tag} {field}=\"{word}\" picks no side: {word} is square to the line "
-                 f"{line} wall {rw.tag}; the default is used"),
+                 f"{line} wall {rw.tag}; "
+                 + ("no leaf is taken as bolted" if field == "passive_leaf"
+                    else "the default is used")),
         element_tags=(el.tag, rw.tag), result=Result.FAIL,
     )
 
@@ -701,12 +705,10 @@ def _opening_framing_bumper(
 # plane or runs up onto a ceiling track — and giving them the 90-degree quarter-circle every
 # door used to get invented a clearance they do not have. Catlin's mudroom-closet bypass
 # (D-M-MUDC) reported a permanent `integrity.door_swing_conflict` against the bench in front
-# of it for exactly that reason, and the plan sheets drew an arc for a slider besides. A
-# bifold's leaves do project, but folded, so roughly half the width rather than all of it.
+# of it for exactly that reason, and the plan sheets drew an arc for a slider besides.
 _LEAF_SWEEP_FRACTION: dict[str, float] = {
     "swing": 1.0,
     "double_swing": 0.5,  # a French pair is two leaves, each half the rough opening
-    "bifold": 0.5,
     "slide": 0.0,
     "pocket": 0.0,
     "overhead": 0.0,
@@ -714,7 +716,8 @@ _LEAF_SWEEP_FRACTION: dict[str, float] = {
 
 
 def _door_swing_clearance(wall, center_along_m: float, width_m: float, door,
-                          operation: str | None, sizing, handed) -> list[tuple[float, float]]:
+                          operation: str | None, sizing, handed,
+                          bifold_panels: int = 4) -> list[tuple[float, float]]:
     """Approximate the door leaf sweep as a true local-sector polygon in plan space.
 
     ``operation`` selects how much of the leaf sweeps (:data:`_LEAF_SWEEP_FRACTION`); a
@@ -722,7 +725,9 @@ def _door_swing_clearance(wall, center_along_m: float, width_m: float, door,
     clearance to draw or defend". With ``sizing`` the leaf hinges at the jamb face
     (``rough_w/2 - a`` off centre) and sweeps the leaf; without, the void's edge and width.
     """
-    sweep = _LEAF_SWEEP_FRACTION.get(str(operation or "swing"), 1.0)
+    # A folded bifold pair projects one panel.
+    sweep = (1.0 / bifold_panels if operation == "bifold"
+             else _LEAF_SWEEP_FRACTION.get(str(operation or "swing"), 1.0))
     if sweep <= 0.0:
         return []
     (sx, sy), (ex, ey) = wall.axis

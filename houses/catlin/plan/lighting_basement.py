@@ -308,8 +308,9 @@ BASEMENT_LIGHTING = [
 
     # RM-B-ESS: one keyless lampholder on the Type X lid (NEC 210.70(C), equipment needing
     # service), centred in the closet, south of EQ-B-ESS-BATT. Off backup since 2026-11-24
-    # (a flashlight in an outage); the closet's alarms stay on it. Switch inside, on the wall
-    # south of the door: outside, the box would stand in the dry-fire lane.
+    # (a flashlight in an outage); the closet's alarms stay on it. Switch outside, round the
+    # corner on the south wall (owner, 2026-12-26): light the closet and look through the
+    # door's lite before opening it. Beside the door it would stand in the dry-fire lane.
     ElectricalDevice(uid="38Y8Y71C9D", tag="ED-B-ESS-LT", kind=DeviceKind.LIGHT,
                      position=pt(inch(96), inch(398)), type_ref="ED-T-LT-KEYLESS",
                      circuit="CKT-LT-BSMT", room="RM-B-ESS",
@@ -317,11 +318,11 @@ BASEMENT_LIGHTING = [
                      mount=Mount(kind=MountKind.CEILING, elevation=inch(83.8125))),
     ElectricalDevice(uid="ZKRPWY85MT", tag="ED-B-ESS-SW", kind=DeviceKind.SWITCH,
                      type_ref="ED-T-LEV-SW1",
-                     circuit="CKT-LT-BSMT", room="RM-B-ESS",
+                     circuit="CKT-LT-BSMT", room="RM-B-WORKSHOP",
                      mount=Mount(kind=MountKind.WALL, elevation=inch(46)),
                      location=Location(attachment=WallAttachment(
-                         wall_ref="W-B-ESS-W", face="left", distance_from_start=inch(50),
-                         normal_gap=inch(0), rotation_offset=deg(-180)))),
+                         wall_ref="W-B-ESS-S", face="right", distance_from_start=inch(8),
+                         normal_gap=inch(0), rotation_offset=deg(0)))),
 
     # RM-B-PLAY-N is the theatre. Up/down sconces are the traditional answer (notes) and the
     # dimmer is the whole point: bright enough to cross the room, dark enough to watch

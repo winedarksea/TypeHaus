@@ -3,8 +3,8 @@
 **House:** Catlin House  
 **Trade:** Framing  
 **Engine:** 0.1.2  
-**Model hash:** d8634e562de8621f  
-**Lines:** 299
+**Model hash:** c63850458b8feb42  
+**Lines:** 300
 
 Sticks by size with piece counts, sheet goods by the sheet, the structural hardware, any decks and their boards, and the tape on every member top. Trusses and engineered wood are called out by the profile. Set the windows and exterior doors (supplied under Windows and doors).
 
@@ -31,10 +31,10 @@ Sticks by size with piece counts, sheet goods by the sheet, the structural hardw
 | 1 3/4" x 11 7/8" LVL 2.0E, 8' (1.75x11.875 LVL) | 12 | pc | blocking, landing framing, sister joist, trimmer | 96 LF | building |
 | 1 3/4" x 11 7/8" LVL 2.0E, 10' (1.75x11.875 LVL) | 2 | pc | trimmer | 20 LF | building |
 | 1 3/4" x 11 7/8" LVL 2.0E, 20' (1.75x11.875 LVL) | 4 | pc | trimmer | 80 LF | building |
-| 11 7/8" TJI 230, 8' (11.875 TJI 230) | 31 | pc | blocking, joist, sister joist | 248 LF | building |
+| 11 7/8" TJI 230, 8' (11.875 TJI 230) | 32 | pc | blocking, joist, sister joist | 256 LF | building |
 | 11 7/8" TJI 230, 10' (11.875 TJI 230) | 19 | pc | joist | 190 LF | building |
 | 11 7/8" TJI 230, 16' (11.875 TJI 230) | 2 | pc | sister joist | 32 LF | building |
-| 11 7/8" TJI 230, 20' (11.875 TJI 230) | 95 | pc | joist, sister joist | 1900 LF | building |
+| 11 7/8" TJI 230, 20' (11.875 TJI 230) | 92 | pc | joist, sister joist | 1840 LF | building |
 | 11 7/8" TJI 230, 22' (11.875 TJI 230) | 36 | pc | rafter | 792 LF | building |
 | 11 7/8" floor truss, 8' (11.875 floor truss) | 1 | ea | joist | 8 LF | building |
 | 11 7/8" floor truss, 10' (11.875 floor truss) | 4 | ea | trimmer | 40 LF | building |
@@ -66,7 +66,7 @@ Sticks by size with piece counts, sheet goods by the sheet, the structural hardw
 | 2x2 SPF No. 2 & Btr framing lumber, 8' (2x2) | 22 | pc | blocking, plate, stud | 176 LF | building |
 | 2x2 SPF No. 2 & Btr framing lumber, 10' (2x2) | 2 | pc | plate | 20 LF | building |
 | 2x3 SPF No. 2 & Btr framing lumber, 8' (2x3) | 6 | pc | corner stud, plate, stud | 48 LF | building |
-| 2x4 SPF No. 2 & Btr framing lumber, 92 5/8" PET (2x4) | 76 | pc | corner stud, king stud, stud | 586.6 LF | building |
+| 2x4 SPF No. 2 & Btr framing lumber, 92 5/8" PET (2x4) | 75 | pc | corner stud, king stud, stud | 578.9 LF | building |
 | 2x4 SPF No. 2 & Btr framing lumber, 8' (2x4) | 142 | pc | attic access block, blocking, cripple stud, header, jack stud, king stud, ledger, outlooker, partition backer, plate, raked top plate, sill, stud | 1136 LF | building |
 | 2x4 SPF No. 2 & Btr framing lumber, 104 5/8" PET (2x4) | 238 | pc | corner stud, king stud, stud | 2075.1 LF | building |
 | 2x4 SPF No. 2 & Btr framing lumber, 10' (2x4) | 29 | pc | partition backer, plate, raked top plate | 290 LF | building |
@@ -78,9 +78,9 @@ Sticks by size with piece counts, sheet goods by the sheet, the structural hardw
 | 2x4 KDAT southern yellow pine No. 2 (treated exterior framing), 14' (2x4:kdat) | 15 | pc | girt strapping | 210 LF | building |
 | 2x4 KDAT southern yellow pine No. 2 (treated exterior framing), 16' (2x4:kdat) | 7 | pc | girt strapping | 112 LF | building |
 | 2x4 KDAT southern yellow pine No. 2 (treated exterior framing), 20' (2x4:kdat) | 22 | pc | girt strapping | 440 LF | building |
-| 2x4 Pressure-treated southern yellow pine No. 2 (sill plate), 8' (2x4:pt-syp) | 4 | pc | plate | 32 LF | building |
+| 2x4 Pressure-treated southern yellow pine No. 2 (sill plate), 8' (2x4:pt-syp) | 3 | pc | plate | 24 LF | building |
 | 2x4 SPF No. 2 & Btr framing lumber, 8' (2x4:spf) | 17 | pc | blocking, ceiling furring, girt strapping | 136 LF | building |
-| 2x6 SPF No. 2 & Btr framing lumber, 92 5/8" PET (2x6) | 85 | pc | corner stud, king stud, stud | 656.1 LF | building |
+| 2x6 SPF No. 2 & Btr framing lumber, 92 5/8" PET (2x6) | 86 | pc | corner stud, king stud, stud | 663.8 LF | building |
 | 2x6 SPF No. 2 & Btr framing lumber, 8' (2x6) | 423 | pc | blocking, corner stud, cripple stud, door blocking, header, jack stud, joist, king stud, plate, raked top plate, sill, strongback, stud | 3384 LF | building |
 | 2x6 SPF No. 2 & Btr framing lumber, 104 5/8" PET (2x6) | 218 | pc | corner stud, king stud, stud | 1900.7 LF | building |
 | 2x6 SPF No. 2 & Btr framing lumber, 116 5/8" PET (2x6) | 6 | pc | king stud, stud | 58.3 LF | building |
@@ -96,7 +96,7 @@ Sticks by size with piece counts, sheet goods by the sheet, the structural hardw
 | 2x6 KDAT southern yellow pine No. 2 (treated exterior framing), 10' (2x6:kdat) | 6 | pc | plate, girt strapping | 60 LF | building |
 | 2x6 KDAT southern yellow pine No. 2 (treated exterior framing), 14' (2x6:kdat) | 1 | pc | girt strapping | 14 LF | building |
 | 2x6 Laminated strand lumber, 8' (2x6:lsl) | 70 | pc | cripple stud, door blocking, jack stud | 560 LF | building |
-| 2x6 Laminated strand lumber, 104 5/8" PET (2x6:lsl) | 141 | pc | corner stud, king stud, stud | 1229.3 LF | building |
+| 2x6 Laminated strand lumber, 104 5/8" PET (2x6:lsl) | 146 | pc | corner stud, king stud, stud | 1272.9 LF | building |
 | 2x6 Red oak 8/4, custom-milled S4S to 1 1/2", 8' (2x6:oak-8q) | 4 | pc | blocking | 32 LF | building |
 | 2x6 Pressure-treated southern yellow pine No. 2 (sill plate), 8' (2x6:pt-syp) | 11 | pc | plate | 88 LF | building |
 | 2x6 Pressure-treated southern yellow pine No. 2 (sill plate), 10' (2x6:pt-syp) | 1 | pc | plate | 10 LF | building |
@@ -127,7 +127,7 @@ Sticks by size with piece counts, sheet goods by the sheet, the structural hardw
 | CDX sheathing plywood, 4- or 5-ply, Exposure 1, 19/32" roof (cdx-plywood:roof) | 49 | sheets 4x8 | 49 sheets 4x8 over 1544.4 SF net | building |
 | LP SmartSide 38 Series 3/8" Brushed Smooth primed panel siding, 4x8, vertical, 3/8" cladding panel (lp-smartside-smooth-panel:cladding panel) | 5 | sheets 4x8 | 5 sheets 4x8 over 86.4 SF net | building |
 | 3/4" plywood subfloor, 3/4" fireblock (plywood-subfloor:fireblock) | 1 | sheets 4x8 | 1 sheets 4x8 over 10.6 SF net | building |
-| 3/4" plywood subfloor, 3/4" subfloor (plywood-subfloor:subfloor) | 110 | sheets 4x8 | 110 sheets 4x8 over 3495.4 SF net | building |
+| 3/4" plywood subfloor, 3/4" subfloor (plywood-subfloor:subfloor) | 110 | sheets 4x8 | 110 sheets 4x8 over 3499.7 SF net | building |
 | Structural 1 plywood, 7/8" bearing stiffener rip (struct-1-plywood:bearing stiffener rip) | 3 | sheets 4x8 | 3 sheets 4x8 over 67.2 SF net | building |
 | Structural 1 plywood, 3/8" buck rip (struct-1-plywood:buck rip) | 19 | sheets 4x8 | 19 sheets 4x8 over 463.5 SF net | building |
 | Structural 1 plywood, 1/2" ceiling furring rip (struct-1-plywood:ceiling furring rip) | 1 | sheets 4x8 | 1 sheets 4x8 over 13.9 SF net | building |
@@ -142,12 +142,12 @@ Sticks by size with piece counts, sheet goods by the sheet, the structural hardw
 | item | quantity | unit | detail | storeys |
 |---|---|---|---|---|
 | HDG smooth-shank connector nail, 0.131in x 1.5in (0.131x1.5 connector nail:connector fasteners) | 84 | ea |  | building |
-| HDG smooth-shank connector nail, 0.148in x 1.5in (0.148x1.5 connector nail:connector fasteners) | 1,228 | ea |  | building |
+| HDG smooth-shank connector nail, 0.148in x 1.5in (0.148x1.5 connector nail:connector fasteners) | 1,252 | ea |  | building |
 | HDG 10d common nail, 0.148in x 3in, ASTM A153 (10d common 0.148x3:connector fasteners) | 40 | ea |  | building |
 | HDG 10d common nail, 0.148in x 3in, ASTM A153 (10d common 0.148x3:treated framing nails (allowance)) | 901 | ea |  | building |
 | HDG smooth-shank strap nail, 0.148in x 2.5in (10d short common 0.148x2.5:connector fasteners) | 26 | ea |  | building |
 | HDG smooth-shank strap nail, 0.148in x 2.5in (10d short common 0.148x2.5:diaphragm joint strap nails) | 72 | ea |  | building |
-| HDG 16d common nail, 0.162in x 3.5in (16d common 0.162x3.5:connector fasteners) | 272 | ea |  | building |
+| HDG 16d common nail, 0.162in x 3.5in (16d common 0.162x3.5:connector fasteners) | 248 | ea |  | building |
 | Bright 8d common smooth-shank nail, 0.131in x 2.5in (8d common 0.131x2.5 bright:sheathing nails) | 7,605 | ea |  | building |
 | HDG 8d common smooth-shank nail, 0.131in x 2.5in (8d common 0.131x2.5:connector fasteners) | 200 | ea |  | building |
 | HDG 8d common smooth-shank nail, 0.131in x 2.5in (8d common 0.131x2.5:diaphragm 8d nails) | 452 | ea |  | building |
@@ -160,7 +160,7 @@ Sticks by size with piece counts, sheet goods by the sheet, the structural hardw
 | A35Z framing angle (A35Z:slat brace centre post tie) | 4 | ea |  | main |
 | A35Z framing angle (A35Z:trimmer bearing) | 2 | ea |  | building |
 | A35Z framing angle (A35Z:wall-top blocking station) | 45 | ea |  | building |
-| ABU44 standoff post base (4x4) (ABU44:post base) | 4 | ea |  | building |
+| ABU44 standoff post base (4x4) (ABU44:post base) | 2 | ea |  | building |
 | ACE6Z adjustable end post cap (6x beam end on 6x6), MAX nailing (ACE6Z:modeled connector) | 4 | ea |  | building |
 | 3/4 in HDG A307 hex bolt with nut and washer (BOLT-34X8-HDG:connector site bolts) | 2 | ea |  | building |
 | CBSTQ66Z-SDS2 cast-in column base (6x6) (CBSTQ66Z-SDS2:modeled connector) | 4 | ea |  | building |
@@ -187,13 +187,13 @@ Sticks by size with piece counts, sheet goods by the sheet, the structural hardw
 | HTT4 tension tie (bolted hold-down) (HTT4:modeled connector) | 2 | ea |  | building |
 | HUC concealed-flange masonry/concrete hanger (HUC:hung framing) | 2 | ea |  | building |
 | HUCQ1.81/11-SDS concealed-flange face-mount hanger, 1 3/4 x 11 7/8 LVL (HUCQ1.81/11-SDS:hung framing) | 1 | ea |  | building |
+| HUCQ410-SDS concealed-flange hanger, 2-ply 1-3/4" LVL (HUCQ410-SDS:modeled connector) | 2 | ea |  | building |
 | IUS2.37/11.88 face-mount I-joist hanger (IUS2.37/11.88:hung framing) | 3 | ea |  | building |
 | IUS2.37/11.88 face-mount I-joist hanger (IUS2.37/11.88:hung framing) | 3 | ea |  | building |
-| IUS2.37/11.88 face-mount I-joist hanger (IUS2.37/11.88:hung framing) | 9 | ea |  | building |
+| IUS2.37/11.88 face-mount I-joist hanger (IUS2.37/11.88:hung framing) | 10 | ea |  | building |
 | IUS2.37/11.88 face-mount I-joist hanger (IUS2.37/11.88:hung framing) | 7 | ea |  | building |
-| IUS2.37/11.88 face-mount I-joist hanger (IUS2.37/11.88:hung framing) | 3 | ea |  | building |
+| IUS2.37/11.88 face-mount I-joist hanger (IUS2.37/11.88:hung framing) | 4 | ea |  | building |
 | IUS2.37/11.88 face-mount I-joist hanger (IUS2.37/11.88:hung framing) | 2 | ea |  | building |
-| IUS3.56/11.88 face-mount hanger, 3-1/2" x 11-7/8" (IUS3.56/11.88:modeled connector) | 4 | ea |  | building |
 | KBS1Z knee-brace / beam strap (ZMAX) (KBS1Z:beam on post) | 2 | ea |  | building |
 | KBS1Z knee-brace stabilizer (ZMAX), two per brace end (KBS1Z:slat brace connector) | 8 | ea |  | main |
 | L70Z reinforcing angle, 7 in (ZMAX), landing edge to rim (L70Z:hung framing) | 1 | ea |  | building |
@@ -201,6 +201,7 @@ Sticks by size with piece counts, sheet goods by the sheet, the structural hardw
 | 3/4 in HDG hex lag screw with washer (LAG-34X5-HDG:connector site bolts) | 2 | ea |  | building |
 | LS30 skewable angle, gable-end stud to raked plate (LS30:gable raked plate) | 22 | ea |  | building |
 | LS30Z skewable angle, diaphragm blocking end (LS30Z:diaphragm blocking end angles) | 32 | ea |  | building |
+| LS30Z skewable angle, diaphragm blocking end (LS30Z:modeled connector) | 4 | ea |  | building |
 | LSCZ adjustable stair-stringer connector (ZMAX) (LSCZ:hung framing) | 3 | ea |  | building |
 | LSCZ adjustable stair-stringer connector (ZMAX) (LSCZ:hung framing) | 2 | ea |  | building |
 | LSCZ adjustable stair-stringer connector (ZMAX) (LSCZ:hung framing) | 2 | ea |  | building |
@@ -271,7 +272,7 @@ Sticks by size with piece counts, sheet goods by the sheet, the structural hardw
 | Titen HD 1/2 in x 6 in Type 316 stainless screw anchor, deck ledger to concrete (THD50600H6SS:modeled connector) | 25 | ea |  | building |
 | TimberLOK heavy-duty wood screw (0.189 in shank) (TLOK08:eave gutter girt standoffs) | 76 | ea |  | building |
 | TimberLOK heavy-duty wood screw (0.189 in shank) (TLOK08:girt wall blocks) | 1,216 | ea |  | building |
-| Strong-Drive WSV SUBFLOOR screw, #9 x 2-1/2in (WSV212S:sheathing nails) | 4,702 | ea |  | building |
+| Strong-Drive WSV SUBFLOOR screw, #9 x 2-1/2in (WSV212S:sheathing nails) | 4,708 | ea |  | building |
 
 ## Other structural solids
 
@@ -294,7 +295,7 @@ Sticks by size with piece counts, sheet goods by the sheet, the structural hardw
 | Beam — BEAM_GLULAM_TREATED (beam:BEAM_GLULAM_TREATED) | 67.2 | bf | 2 placed, 5.6 SF plan; 0.21 cy in the takeoff | second |
 | Beam — BEAM_GLULAM_TREATED_DF (beam:BEAM_GLULAM_TREATED_DF) | 58.8 | bf | 2 placed, 5.0 SF plan; 0.18 cy in the takeoff | main |
 | Beam — BEAM_KDAT (beam:BEAM_KDAT) | 57.6 | bf | 6 placed, 6.8 SF plan; 0.18 cy in the takeoff | main |
-| Beam — BEAM_LVL (beam:BEAM_LVL) | 160.8 | bf | 8 placed, 13.5 SF plan; 0.5 cy in the takeoff | main, second |
+| Beam — BEAM_LVL (beam:BEAM_LVL) | 292.8 | bf | 8 placed, 24.7 SF plan; 0.9 cy in the takeoff | main, second |
 | Column — POST_KDAT (column:POST_KDAT) | 68.4 | bf | 4 placed, 0.8 SF plan; 0.21 cy in the takeoff | main |
 
 ## Member protection tape
@@ -536,13 +537,13 @@ Sticks by size with piece counts, sheet goods by the sheet, the structural hardw
 | HTT4 tension tie (bolted hold-down) (HTT4:modeled connector) | — |
 | HUC concealed-flange masonry/concrete hanger (HUC:hung framing) | — |
 | HUCQ1.81/11-SDS concealed-flange face-mount hanger, 1 3/4 x 11 7/8 LVL (HUCQ1.81/11-SDS:hung framing) | — |
+| HUCQ410-SDS concealed-flange hanger, 2-ply 1-3/4" LVL (HUCQ410-SDS:modeled connector) | — |
 | IUS2.37/11.88 face-mount I-joist hanger (IUS2.37/11.88:hung framing) | — |
 | IUS2.37/11.88 face-mount I-joist hanger (IUS2.37/11.88:hung framing) | — |
 | IUS2.37/11.88 face-mount I-joist hanger (IUS2.37/11.88:hung framing) | — |
 | IUS2.37/11.88 face-mount I-joist hanger (IUS2.37/11.88:hung framing) | — |
 | IUS2.37/11.88 face-mount I-joist hanger (IUS2.37/11.88:hung framing) | — |
 | IUS2.37/11.88 face-mount I-joist hanger (IUS2.37/11.88:hung framing) | — |
-| IUS3.56/11.88 face-mount hanger, 3-1/2" x 11-7/8" (IUS3.56/11.88:modeled connector) | — |
 | KBS1Z knee-brace / beam strap (ZMAX) (KBS1Z:beam on post) | — |
 | KBS1Z knee-brace stabilizer (ZMAX), two per brace end (KBS1Z:slat brace connector) | SB-BW-BAND |
 | L70Z reinforcing angle, 7 in (ZMAX), landing edge to rim (L70Z:hung framing) | — |
@@ -550,6 +551,7 @@ Sticks by size with piece counts, sheet goods by the sheet, the structural hardw
 | 3/4 in HDG hex lag screw with washer (LAG-34X5-HDG:connector site bolts) | — |
 | LS30 skewable angle, gable-end stud to raked plate (LS30:gable raked plate) | — |
 | LS30Z skewable angle, diaphragm blocking end (LS30Z:diaphragm blocking end angles) | — |
+| LS30Z skewable angle, diaphragm blocking end (LS30Z:modeled connector) | — |
 | LSCZ adjustable stair-stringer connector (ZMAX) (LSCZ:hung framing) | — |
 | LSCZ adjustable stair-stringer connector (ZMAX) (LSCZ:hung framing) | — |
 | LSCZ adjustable stair-stringer connector (ZMAX) (LSCZ:hung framing) | — |
@@ -633,7 +635,7 @@ Sticks by size with piece counts, sheet goods by the sheet, the structural hardw
 | Beam — BEAM_GLULAM_TREATED (beam:BEAM_GLULAM_TREATED) | BM-SG-BLE, BM-SG-BLW |
 | Beam — BEAM_GLULAM_TREATED_DF (beam:BEAM_GLULAM_TREATED_DF) | BM-BW-RE, BM-BW-RW |
 | Beam — BEAM_KDAT (beam:BEAM_KDAT) | BM-BW-FE, BM-BW-GARAGE-SEAT, BM-BW-HOUSE-SEAT, BM-BW-SCSILL, BM-SG-LDGE, BM-SG-LDGW |
-| Beam — BEAM_LVL (beam:BEAM_LVL) | BM-M-HALL, BM-M-LAND-BLK, BM-M-NOOK-BLK, BM-S-BATH-E, BM-S-GALLERY, BM-S-HALL, BM-S-NOOK-E, BM-S-VOID-E |
+| Beam — BEAM_LVL (beam:BEAM_LVL) | BM-M-HALL, BM-M-SPIRAL, BM-S-BATH-E, BM-S-GALLERY, BM-S-HALL, BM-S-NOOK-E, BM-S-NOOK-N, BM-S-VOID-E |
 | Column — POST_KDAT (column:POST_KDAT) | PT-BW-CNW, PT-BW-CW, PT-BW-RE, PT-BW-RNE |
 | butyl-tape, 1 1/2" on beam (butyl-tape) | BM-SG-LDGE, BM-SG-LDGW |
 | butyl-tape, 1 1/2" on deck (butyl-tape) | FS-BW-FLOOR, FS-SG-BALCONY, FS-SG-PORCH |
@@ -704,6 +706,7 @@ Sticks by size with piece counts, sheet goods by the sheet, the structural hardw
 - S-101.1
 - S-101.2
 - S-101.3
+- S-101.3.1
 - S-102.1
 - S-102.2
 - S-103.1

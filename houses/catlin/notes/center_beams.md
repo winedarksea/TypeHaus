@@ -1,11 +1,12 @@
 # The four center beams and the bath beam: hand-worked basis
 
 **House:** catlin
-**Structure:** `BM-M-HALL`, `BM-S-HALL`, `BM-S-BATH-E`, `BM-S-GALLERY`, `BM-S-NOOK-E`
-**Written:** 2026-12-25, by hand.
+**Structure:** `BM-M-HALL`, `BM-S-HALL`, `BM-S-BATH-E`, `BM-S-GALLERY`, `BM-S-NOOK-E`,
+`BM-S-NOOK-N`
+**Written:** 2026-12-25, by hand; the last three reworked 2026-12-26 with the larger nook.
 **Oracle for:** `resolve/beam_takedown.py`, `beam_bearings.py` and `beam_stack.py`, reported by
 `structural.floor_beam_span`; pinned by `tests/test_floor_beam_span.py`.
-**Companions:** `study_void.md` (the gallery and nook beams with 500 lb of people on them),
+**Companions:** `spiral_column_load.md` (`BM-M-SPIRAL`, the other LVL read off this guide), `study_void.md` (the gallery and nook beams with 500 lb of people on them),
 `header_spans_r602_7.md` §4 (what stands under `BM-S-BATH-E`).
 **What is asked of the reviewer:** section 5, the plate under `BM-M-HALL`'s south end, and
 section 6, the block that takes it through the floor.
@@ -33,13 +34,14 @@ D + 0.75(L+S) (ASCE 7-16 §2.4.1). Spans are centre to centre of bearing.
 | `BM-S-HALL` | 9' of floor; wall 65; 18' of roof | 90 + 65 + 270 = 425 | 360 | 630 | 425 + 0.75 x 990 = **1,168** |
 | `BM-S-BATH-E` | joists from the west wall, half of 10'; `W-A-BA-E` 32 | 50 + 32 = 82 | 200 | 0 | **282** |
 | `BM-S-GALLERY` | joists from x 216: 35" / 2 = 1.46' | 15 | 58 | 0 | 73 |
-| … and the nook, y 12 to 40.8 | 29 1/4" / 2 = 1.22' | 12 | 49 | 0 | + 61 on 2.4' |
-| `BM-S-NOOK-E` | the nook's other half, 1.22' | 12 | 49 | 0 | 61 on 2.4' |
+| … and the nook, y 12 to 60 | 26 3/4" / 2 = 1.11' | 11 | 45 | 0 | + 56 on 4.0' |
+| `BM-S-NOOK-E` | the nook's other half, 1.11' | 11 | 45 | 0 | 56 on 4.0' |
+| `BM-S-NOOK-N` | the beam and half the gap to the y = 60 joist, 5.67" | 5 | 19 | 0 | 24 |
 
-The gallery beam: R_south = 72.9 x 4.19 + 60.9 x 2.40 x 6.61/8.375 = 306 + 115 = 421 lb. Shear is zero
-past the nook, which ends at 2.97': (421 - 146) / 72.9 = 3.77'. M = 421 x 3.77 - 72.9 x 3.77²/2 -
-146 x 2.00 = 777 lb-ft, or 8M/L² = 89 plf uniform. The engine leaves out `ST-A-STEPS`, whose three
-stringers hang on this beam too; `study_void.md` §2 adds them and still finds 0.08.
+The gallery beam: R_south = 72.9 x 4.19 + 55.7 x 4.0 x 5.81/8.375 + 23 x 3.21/8.375 = 305 + 155 + 9 =
+469 lb. Shear is zero at (469 + 31) / 128.6 = 3.89'. M = 469 x 3.89 - 72.9 x 3.89²/2 - 55.7 x 3.33²/2 =
+963 lb-ft, or 8M/L² = 110 plf uniform. The engine leaves out `ST-A-STEPS`, whose three
+stringers hang on this beam too; `study_void.md` §2 adds them and still finds 0.07.
 
 ## 2. The rows
 
@@ -52,8 +54,9 @@ of the beam's weight. A star in the live row means the total load controls.
 | `BM-M-HALL`, 3-ply | `W-M-C3`, `W-M-C5` | 3.55' | p.9, 6': 4,272 / * | 900 | **0.21** | 1,598 / 11,850 |
 | `BM-S-HALL`, 3-ply | `W-S-C2C`, `W-S-C4B` | 8.27' | p.9, 9'-6": 2,354 / 2,170 | 1,168 / 742 | **0.50** | 4,829 / 11,850 |
 | `BM-S-BATH-E`, 3-ply | `W-S-SN3`, `W-S-BA-E1B` | 4.06' | p.9, 6': 4,272 / * | 282 | **0.07** | 572 / 11,850 |
-| `BM-S-GALLERY`, 3 1/2" | `FO-A-STAIR`'s two trimmer packs | 8.38' | p.8, 9'-6": 1,569 / 1,446 | 89 / 71 | **0.06** | 421 / 7,900 |
-| `BM-S-NOOK-E`, 3 1/2" | south pack, `P-S-NOOK` | 2.92' | p.8, 6': 2,848 / * | 56 | **0.02** | 86 / 7,900 |
+| `BM-S-GALLERY`, 3 1/2" | `FO-A-STAIR`'s two trimmer packs | 8.38' | p.8, 9'-6": 1,569 / 1,446 | 110 / 88 | **0.07** | 469 / 7,900 |
+| `BM-S-NOOK-E`, 3 1/2" | south pack, `P-S-NOOK` | 5.17' | p.8, 6': 2,848 / * | 53 | **0.02** | 112 / 7,900 |
+| `BM-S-NOOK-N`, 3 1/2" | `BM-S-GALLERY`, `BM-S-NOOK-E` | 1.94' | p.8, 6': 2,848 / * | 24 | **0.01** | 23 / 7,900 |
 
 The tables' own bearing lengths are for the full row load. P.26 gives the length for a reaction
 (750 psi): 1 1/2" to 4,000 lb and 1 3/4" at 6,000 lb on a 5 1/4" beam. The plate governs (section 3).
@@ -71,7 +74,7 @@ Reaction with the load over the lap, on a plate at 425 psi: 425 x 5.25 = 2,231 l
 
 `BM-S-BATH-E`'s south end rests on the north half of `W-S-SN3`'s plate, over a pack of studs, and
 `FO-A-HALL`'s trimmer butts its side. The gallery and nook ends hang in HHUS410s, 4,845 lb against
-694 with the steps and a person on them (`study_void.md` §2).
+987 with the steps and a person on them (`study_void.md` §2).
 
 ## 4. Plies
 

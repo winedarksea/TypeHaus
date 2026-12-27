@@ -8,6 +8,7 @@ downstream reads the result on ``ResolvedOpening``: ``hand`` for the words, ``fl
 An unauthored side takes the default: the END-node jamb, and the wall's left normal. A word
 on an operation with no such side (a bifold's hinge) is inert, so trying a type and going
 back loses nothing. A window's swing is never authored: its operation decides it.
+``Door.passive_leaf`` (a ``double_swing`` pair's bolted jamb) has no default: unstated stays None.
 """
 
 from __future__ import annotations
@@ -46,6 +47,9 @@ class OpeningHand:
     swing: str | None = None
     swing_opposite: str | None = None
     swing_stated: bool = False
+    #: A pair's bolted leaf as stated, and the word an edit writes next (set on pairs only).
+    passive_leaf: str | None = None
+    passive_leaf_next: str | None = None
 
 
 @dataclass(frozen=True)
@@ -101,7 +105,17 @@ def opening_hand(el, operation: str | None, axis, outward=None) -> HandResult:  
             flip_swing = not out_is_left
         elif operation == WindowOperation.TILT_TURN.value:
             flip_swing = out_is_left
+    if is_door and operation == DoorOperation.DOUBLE_SWING.value:
+        word, stated, _ = side("passive_leaf", tangent)
+        facts.update(passive_leaf=word if stated else None,
+                     passive_leaf_next=_OPPOSITE[word] if stated else word)
     return HandResult(OpeningHand(**facts), flip_hinge, flip_swing, tuple(unusable))
+
+
+def passive_leaf_index(word: str, leaves) -> int:  # noqa: ANN001
+    """Which of a pair's two leaf rings hinges on the ``word`` side."""
+    (ax, ay), (bx, by) = leaves[0][0], leaves[1][0]
+    return 0 if dot(_VECTOR[word], (ax - bx, ay - by)) > 0 else 1
 
 
 def words_to_pin(plan, el, axis) -> dict[str, str]:  # noqa: ANN001
@@ -122,4 +136,4 @@ def _nearest_word(vector: tuple[float, float]) -> str:
 
 
 __all__ = ["HandResult", "OpeningHand", "opening_hand", "opening_operation",
-           "words_to_pin", "words_unusable_on"]
+           "passive_leaf_index", "words_to_pin", "words_unusable_on"]

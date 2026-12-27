@@ -217,7 +217,6 @@ def test_no_deck_sisters_a_joist_and_one_floor_does(catlin_model):
         found = [m for m in floor.members if m.category == "sister_joist"]
         assert floor.tag not in unsistered or found == [], floor.tag
         sisters.extend((floor.tag, m) for m in found)
-    # Two additional full-span plies carry ST-S2A's departing-rim reactions on FS-S-EAST;
     # FS-M-EAST's ply is D-B-SUNKEN's rim-header ply (``extent``-clipped);
     # FS-M-NE's two are the doubled 316/332 trusses under the peninsula.
     # FS-SG-BALCONY (2026-11-05): two 20" plies behind each front guard bracket and the
@@ -234,9 +233,10 @@ def test_no_deck_sisters_a_joist_and_one_floor_does(catlin_model):
     # the load-path lanes' (STAIR_FLOOR's third ply; FS-S-WEST's), already on the integration
     # branch. 2026-12-19: FS-M-STAIR's second ply doubles the joist under W-M-HS3/HS4.
     # 2026-12-25: FS-S-EAST's y=112" joist is tripled under W-S-SS2, which carries ST-S2A's landing.
+    # 2026-12-26: ST-S2A's column stands on BM-M-SPIRAL, so its two plies are gone.
     assert sorted(tag for tag, _ in sisters) == ["FS-BW-FLOOR"] * 8 + [
         "FS-M-EAST"] + ["FS-M-MECH"] * 2 + [
-        "FS-M-NE", "FS-M-NE", "FS-M-STAIR", "FS-M-STAIR", "FS-M-WEST"] + ["FS-S-EAST"] * 6 + [
+        "FS-M-NE", "FS-M-NE", "FS-M-STAIR", "FS-M-STAIR", "FS-M-WEST"] + ["FS-S-EAST"] * 4 + [
         "FS-S-WEST"] + ["FS-SG-BALCONY"] * 7
     # Full span, tip to tip: a sister that stops short carries nothing where the load is
     # (``resolve/floors.py::_reinforcement_members``). 17.79' and not the 18'-0" bearing grid

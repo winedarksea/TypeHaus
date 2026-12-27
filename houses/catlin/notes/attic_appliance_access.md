@@ -117,9 +117,9 @@ posted, but the frame is sized for one 220 lb line and the load would have to tu
 
 1. Two people carry the cabinet up the main stair and through `D-S-STUDY2`. A rented material lift (Genie
    GL-10 class: 350 lb, 149 lb itself, 28.75 in. wide stowed) goes the same way.
-2. Shift the nook desk. Unscrew `RL-A-HOIST`, both bases. Keep `D-S-BALCONY` shut: it swings in here.
-3. Stand the lift in the study facing west, its base under the nook, between the south wall and
-   `P-S-NOOK`: y 6.5 to 38.5, 32 in. against 28.75.
+2. Carry the study desk out through `D-A-STUDY`: it stands where the cabinet lands. Unscrew `RL-A-HOIST`, both bases. Keep `D-S-BALCONY` shut: it swings in here.
+3. Stand the lift in the study facing west, its base under the nook, between the south wall and the
+   spiral's rail: y 6 to 39, 33 in. against 28.75. `P-S-NOOK` stands clear north, at y 65.5.
 4. **Set the forks UP.** Forks down the lift tops out at 118.5 in., short of the 120 in. rise; forks up it
    reaches 140.
 5. Stand the cabinet **on end**. Lying down it is 43.5 in. against the 30 in. gap, and end-first its

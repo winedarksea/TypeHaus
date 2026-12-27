@@ -151,10 +151,10 @@ ATTIC_LIGHTING = [
                          wall_ref="W-A-SN", face="left", distance_from_start=inch(46.5),
                          normal_gap=inch(0), rotation_offset=deg(0)))),
 
-    # RM-A-STUDY: the gallery and the hoist nook.
+    # RM-A-STUDY, one floor from the centre wall to the guards.
     #
     # Three up/down sconces (mark H, 680 lm) on the centre wall's east face at y=2'-5",
-    # 3'-4" (ED-A-STUDY-LT, plan/mep_electrical.py) and 4'-6", over the desk; SPOT is below
+    # 3'-4" (ED-A-STUDY-LT, plan/mep_electrical.py) and 4'-6"; SPOT is below
     # at 2'-3", 4'-0". SCONCE3's box shares the 16"-32" stud bay with ED-A-STUDIO-WALL1's
     # (studio face, 24"), so it sits 5" north of it. W-A-C1 ends at 5'-7"; D-A-HALVES is past it.
     # Two studies, one volume: advisory.room_illuminance grades them together, 349 lx.

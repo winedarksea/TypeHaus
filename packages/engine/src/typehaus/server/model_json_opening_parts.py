@@ -3,6 +3,7 @@ from typehaus.resolve.door_plan_dimensions import door_plan_dimensions
 from typehaus.resolve.geometry_bypass_doors import sliding_door_dimensions
 from typehaus.resolve.geometry_ir import GPrism, GSweep
 from typehaus.resolve.geometry_slice import sweep_mesh
+from typehaus.resolve.opening_motion import motion_json
 from typehaus.server.model_json_mesh import mesh_json
 
 # The viewer draws these from the opening's ``doorway`` record (sections, installation boards).
@@ -53,8 +54,9 @@ def sizing_json(sizing):
 
 
 def door_dimensions_json(model, opening):
-    """The plan glyph's dimensions: a hinged leaf's, and a sliding pair's."""
-    return {"door_plan_dimensions": door_plan_dimensions_json(model, opening),
+    """The plan glyph's dimensions (a hinged leaf's, a sliding pair's) and the motion."""
+    return {"motion": motion_json(model, opening),
+            "door_plan_dimensions": door_plan_dimensions_json(model, opening),
             "sliding_door_dimensions": sliding_door_dimensions_json(model, opening)}
 
 

@@ -26,7 +26,7 @@ function capitalize(text: string): string {
 
 const ALARM_LABEL: Record<string, string> = {
   smoke: "Smoke alarm", co: "CO alarm", combo: "Smoke/CO alarm", heat: "Heat alarm",
-  leak: "Leak sensor", freeze: "Freeze sensor",
+  leak: "Leak sensor", freeze: "Freeze sensor", temperature: "Temperature sensor",
 };
 
 export function tagRecords(model: Model): Map<string, TagRecord> {

@@ -25,7 +25,7 @@ _OUTLETS = ("receptacle", "gfci", "receptacle_240")
 _LIGHTING = frozenset({"light", "switch", "led_driver", "led_controller"})
 _BOX = {"junction_box": "J", "disconnect": "D", "meter": "M", "spd": "S", "panel": "C"}
 _ALARM = {"smoke": "S", "co": "C", "combo": "SC", "heat": "H", "leak": "W",
-          "freeze": "F"}
+          "freeze": "F", "temperature": "T"}
 _R = 0.055      #: an outlet's radius on paper
 _CARRIES = {"power_dc": "Solar DC", "power_120": "Power", "power_240": "Power",
             "power_24": "24 V control", "data": "Data"}
@@ -222,7 +222,8 @@ def _key(devices, letters, alarms, runs, electrodes, bonds, machines) -> list:
                      "24 V driver (DR) or controller (CT)"))
     for kind, text in (("smoke", "Smoke alarm"), ("co", "Carbon monoxide alarm"),
                        ("combo", "Smoke and carbon monoxide alarm"), ("heat", "Heat alarm"),
-                       ("leak", "Water sensor"), ("freeze", "Freeze sensor")):
+                       ("leak", "Water sensor"), ("freeze", "Freeze sensor"),
+                       ("temperature", "Temperature sensor")):
         if any(a.kind.value == kind for a, _at in alarms):
             rows.append((lambda c, at, k=kind: glyphs.lettered(c, at, _ALARM[k], POWER,
                                                                r_in=0.085), text))

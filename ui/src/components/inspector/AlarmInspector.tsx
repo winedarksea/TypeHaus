@@ -11,6 +11,7 @@ const KIND_LABEL: Record<Alarm["kind"], string> = {
   heat: "Heat alarm",
   leak: "Leak sensor",
   freeze: "Freeze sensor",
+  temperature: "Temperature sensor",
 };
 
 export function AlarmInspector({ alarm }: { alarm: Alarm }) {

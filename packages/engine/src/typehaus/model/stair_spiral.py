@@ -107,6 +107,8 @@ class SpiralSpec(HausModel):
     cover_thickness: Length | None = None
     cover_setback: Length = inch(0.25)
     detail: SpiralDetail | None = None
+    #: The whole kit, borne by the column. ``None`` leaves a beam under it UNKNOWN.
+    kit_weight_lb: float | None = None
     product_ref: str | None = None
 
     @model_validator(mode="after")
@@ -118,6 +120,8 @@ class SpiralSpec(HausModel):
             raise ValueError("tread_angle must be between 0 and 90 degrees")
         if not 0 < self.column_diameter.meters / 2 < radius:
             raise ValueError("the column must fit inside the spiral's diameter")
+        if self.kit_weight_lb is not None and self.kit_weight_lb <= 0:
+            raise ValueError("kit_weight_lb must be positive")
         if self.hub_diameter is not None and not (
                 self.column_diameter.meters <= self.hub_diameter.meters < self.diameter.meters):
             raise ValueError("the hub must be at least the column and inside the diameter")

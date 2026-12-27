@@ -20,6 +20,7 @@ from typehaus.model.placeables import PlacementStrategy
 from typehaus.model.plan import PlanModel
 from typehaus.model.type_parts import type_parts, type_strokes
 from typehaus.resolve.geometry import opening_center, wall_frame
+from typehaus.resolve.mep_door_swing import door_leaves
 
 _TYPE_COLLECTIONS = (
     ("door_types", "opening", "Door", PlacementStrategy.OPENING_HOSTED),
@@ -342,7 +343,8 @@ def _resolved_openings(
             "footprint": [list(point) for point in footprint],
             "required_clearances": [],
             "recommended_clearances": (
-                [[list(point) for point in opening.swing_clearance]]
+                [[list(point) for point in leaf]
+                 for leaf in door_leaves(opening, wall, model.plan.library.door_types)]
                 if opening.swing_clearance else []),
             "framing_bumper": [list(point) for point in opening.framing_bumper], "ports": [],
             "plan_svg": metadata.get("plan_svg"), "model_glb": metadata.get("model_glb"),

@@ -2909,6 +2909,62 @@
       "node": "polyline",
       "points": [
         [
+          213.25,
+          2.25
+        ],
+        [
+          218.75000000000003,
+          2.25
+        ],
+        [
+          218.75000000000003,
+          5.999999999999999
+        ],
+        [
+          213.25,
+          5.999999999999999
+        ]
+      ],
+      "layer": "S-FRAM",
+      "lineweight": 0.18,
+      "linetype": "CONTINUOUS",
+      "closed": true,
+      "uid": "CMW112AAAA",
+      "tag": "stud-load-4"
+    },
+    {
+      "space": "model",
+      "node": "hatch",
+      "boundary": [
+        [
+          213.25,
+          2.25
+        ],
+        [
+          218.75000000000003,
+          2.25
+        ],
+        [
+          218.75000000000003,
+          5.999999999999999
+        ],
+        [
+          213.25,
+          5.999999999999999
+        ]
+      ],
+      "pattern": "lumber",
+      "scale": 1.0,
+      "angle": 0.0,
+      "layer": "A-WALL-PATT",
+      "uid": null,
+      "material": "lsl"
+    },
+    {
+      "space": "model",
+      "node": "polyline",
+      "points": [
+        [
           212.75000000000003,
           0.0
         ],

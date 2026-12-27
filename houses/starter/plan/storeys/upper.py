@@ -216,7 +216,7 @@ OPENINGS = [
     Door(uid="D5T9W6G96X", tag="D-202", host="W-211", type_ref="DT-INT-SWING32-SC",
          position=from_node("N-2C1", inch(20)), hinge="north", swing="west"),
     Door(uid="WSCS6F8HWY", tag="D-203", host="W-240", type_ref="DT-INT-SWING30-SC",
-         position=from_node("N-2H1", inch(44)), hinge="east", swing="north"),
+         position=from_node("N-2H1", inch(44)), hinge="west", swing="south"),
     Door(uid="75XD84TJEV", tag="D-204", host="W-242", type_ref="DT-INT-SWING32-SC",
          position=from_node("N-2H2", inch(6)), hinge="north", swing="west"),
     Door(uid="JX9BXH4SGN", tag="D-205", host="W-250", type_ref="DT-INT-SWING30-SC",

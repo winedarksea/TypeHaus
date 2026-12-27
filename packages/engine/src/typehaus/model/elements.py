@@ -145,6 +145,8 @@ class Door(Element):
     # (``resolve/opening_hand``).
     hinge: PlanSide | None = None
     swing: PlanSide | None = None
+    # A double_swing pair's bolted leaf, by its jamb's side; None is unstated, inert elsewhere.
+    passive_leaf: PlanSide | None = None
     # A positive stop limits a real leaf; default preserves the ordinary quarter sweep.
     maximum_opening_degrees: float = Field(default=90.0, gt=0, le=180, allow_inf_nan=False)
     # This one opening's framing, kept while a derived RO waits on confirmation

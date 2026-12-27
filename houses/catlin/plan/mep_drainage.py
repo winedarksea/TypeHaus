@@ -97,7 +97,7 @@ DRAINS = [
     # ** y=34'-7", UNDER BOTH WALLS' PLATES (2026-12-25). ** At 35'-0" it cut 1" into W-B-STR's
     # top plate. Two 45s on the stair side (x 12'-5" to 11'-8") now drop it 4" and bring it
     # 8 1/4" south, and it passes square through one stud bay of W-B-STR (studs at y 34'-0" and
-    # 35'-3 1/4") and over D-B-ESS's header in W-B-ESS-W, boring no stud or plate. Its crown is 1/4"
+    # 35'-3 1/4") and north of D-B-ESS in W-B-ESS-W, boring no stud or plate. Its crown is 1/4"
     # under the plate there. RM-B-ESS's lid is hung lower to stay under it, 5/16" at least.
     # ** THE NW CORNER IS THE ERV RISER CHASE, SO THE KITCHEN COMES IN UNDER IT (2026-11-05). **
     # West under the ceiling to x=5'-6 1/2" (east of DU-ERV-EA's leg, west
