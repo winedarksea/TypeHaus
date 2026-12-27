@@ -35,7 +35,8 @@ from typehaus.resolve import resolve
 from typehaus.resolve.beam_bearings import BeamLine
 from typehaus.resolve.beam_takedown import BeamTakedown
 from typehaus.resolve.framing.header_choice import host_table
-from typehaus.resolve.framing.roof_gable_edge import gable_edges
+from typehaus.resolve.framing.header_tables import header_row
+from typehaus.resolve.framing.roof_gable_edge import edge_strips_m, gable_edges
 from typehaus.resolve.framing.roof_lines import GableFace, clear_gables, module_lines
 from typehaus.resolve.header_line_load import header_line_load
 from typehaus.resolve.header_loads import LoadIndex
@@ -196,11 +197,11 @@ def test_an_overloaded_gable_joint_says_by_how_much(monkeypatch) -> None:
     """115 mph, B, 6:12: 33 psf over the 1.447' strip (``_STRIP``) is 47.7 plf. A ring nail through
     1/2" of deck has 1.125" of ring in the plate: 35.9 lb/in x 1.125" x 1.6 = 64.6 lb. At 4" o.c.
     that is 194 plf and holds; at 24" it is 32.3 plf, and 47.7 / 32.3 is 48% over."""
-    def gables(edge_in):
+    def gables(edge_in, **roof):
         deck = Layer(name="deck", material_ref="cdx-plywood", thickness=inch(0.5),
                      function=LayerFunction.SHEATHING, nailing=SheathingNailing(
                          part="RSRS-01 0.113x2.375", edge_oc_in=edge_in, field_oc_in=edge_in))
-        model = resolved(_roof_of(girt_shell_plan(), deck=(deck,)))
+        model = resolved(_roof_of(girt_shell_plan(), deck=(deck,), **roof))
         return lambda: [f for f in uplift_path_coverage(_ctx(model))
                         if f.element_tags[:1] == ("W-U-4a",) and "RF" in f.element_tags]
 
@@ -212,6 +213,9 @@ def test_an_overloaded_gable_joint_says_by_how_much(monkeypatch) -> None:
     assert "over capacity: the deck's nails" in short.message
     assert "hold 32 plf and are asked for 48, 48% over" in short.message
     assert "nail the deck closer" in short.fix_hint and "bearing_ref" not in short.fix_hint
+    # Past a rake overhang the suction is more than the roof field's table: said, not compared.
+    [rake] = gables(4.0, edge_overhangs=(("east", ft(1)), ("west", ft(1))))()
+    assert "no uplift demand is summed: the rake overhangs" in rake.message
     # The studs' ties are held to their own demand: 500 lb on a 355 lb SP6.
     monkeypatch.setattr(_gable_joint, "_demand", lambda *_a: (40.0, 500.0, 33.0, 1.2))
     [strap] = read()
@@ -239,6 +243,44 @@ def test_a_nonbearing_gables_window_header_is_read_under_its_strip() -> None:
     [read] = [f for f in header_span(SimpleNamespace(plan=plan, model=resolved(plan)))
               if "WIN-G" in f.element_tags]
     assert read.result is Result.PASS and "strip of RF's deck" in read.message
+
+
+#: The deck's edge to the studs' inner face, 6 5/8" + 6 5/8"; with a 12" rake the last joist stands
+#: against that face, so the wall takes all of 12" + 6 5/8". A regular bay more is the estimate.
+@pytest.mark.parametrize(("rake_in", "strip_in", "early_in"), [
+    (0, 17.359, 20.094), (12, 18.625, 25.469)])
+def test_a_bearing_gables_header_is_sized_under_its_strip_the_first_time(
+        rake_in, strip_in, early_in) -> None:
+    """The header is chosen before the roof is framed, on the widest strip its spacing allows; the
+    finished roof's own strip then grades it, and would choose the same one."""
+    plan = _roof_of(girt_shell_plan(), edge_overhangs=tuple(
+        (side, inch(rake_in)) for side in ("east", "west")))
+    plan = plan.with_elements("upper", tuple(
+        e.model_copy(update={"structural_role": StructuralRole.BEARING})
+        if e.tag.startswith("W-U-") else e for e in plan.elements["upper"]))
+    site = plan.project.site.model_copy(update={"ground_snow_load_psf": 50.0})
+    plan = plan.model_copy(update={"project": plan.project.model_copy(update={"site": site})})
+    model = resolved(plan)
+    [roof], ctx = model.roofs, _ctx(model)
+    true, early = edge_strips_m(model, roof), edge_strips_m(model, replace(roof, members=()))
+    assert true["W-U-4a"] / M_PER_IN == pytest.approx(strip_in, abs=0.001)
+    assert early["W-U-4a"] / M_PER_IN == pytest.approx(early_in, abs=0.001)
+
+    [read] = [f for f in header_span(ctx) if "WIN-G" in f.element_tags]
+    assert read.result is Result.PASS and f"{strip_in / 12 * 50:.0f} plf" in read.message
+    wall = model.wall("W-U-4a")
+    [header] = [m for m in wall.members if m.category == "header" and m.opening_tag == "WIN-G"]
+    [window] = [o for o in model.openings if o.tag == "WIN-G"]
+    lo = window.center_along_m - window.width_m / 2
+    table = host_table(LoadIndex.of(plan, model), 50.0, wall, SimpleNamespace(
+        center_m=lo + window.width_m / 2, width_m=window.width_m, operation=None,
+        pocket_run_m=0.0, pocket_sign=0))
+    row = header_row(table, window.width_m / M_PER_IN, 5.5)
+    assert row.size == header.profile
+    # A wall whose layers state no weight is taken at a figure, and the read says which.
+    index, below = LoadIndex.of(plan, model), model.wall("W-4")
+    line = header_line_load(ctx, index, below, index.condition(below, 1.5, 3.0))
+    assert "W-U-4b assumed at 10 psf" in line.basis
 
 
 #: The west gable's strip, by hand. Studs' inner face 6 5/8"; the first joist stands at 16", its
@@ -278,12 +320,14 @@ def test_the_wall_under_a_gable_carries_its_strip(below) -> None:
     gable = float(line.basis.rsplit("above ", 1)[1].split()[0])
     assert line.dead_plf == pytest.approx(gable + _STRIP[0], abs=0.51)
 
-    # Before the roof is framed the strip is there and its width is not: a reason, never 0.
+    # Before the roof is framed the end bay is a regular one: 16" less a flange, 6.844" to its
+    # middle, past the 6 5/8" + 6 5/8" that is there already: 20.094" at 35 psf.
     unframed = copy.copy(below.model)
     unframed.roofs = [replace(roof, members=()) for roof in below.model.roofs]
     index = LoadIndex.of(below.plan, unframed)
     early = index.condition(wall, 1.5, 3.0)
-    assert early.carries and "no tributary" in header_line_load(below, index, wall, early)
+    assert header_line_load(below, index, wall, early).snow_plf == pytest.approx(
+        20.094 / 12 * 35, abs=0.01)
 
     [said] = [f for f in wall_role_load(below) if "W-4" in f.element_tags]
     assert said.result is Result.ADVISORY and "under a gable wall" in said.message

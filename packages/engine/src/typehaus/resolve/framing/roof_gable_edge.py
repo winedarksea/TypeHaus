@@ -16,6 +16,7 @@ from typehaus.resolve.framing.profiles import cross_section
 from typehaus.resolve.framing.rafter_runs import rafter_runs
 from typehaus.resolve.framing.roof_gable import _FLUSH_RAKE_TOLERANCE_M
 from typehaus.resolve.framing.roof_lines import GableFace, clear_gables
+from typehaus.resolve.framing.tables import DEFAULT_SPACING
 from typehaus.resolve.model import FramedMember, ResolvedModel, ResolvedRoof, ResolvedWall
 from typehaus.resolve.roof_geometry import (
     roof_bearing_footprint,
@@ -184,22 +185,39 @@ def bay_faces(rafters, ridge_ax: int, gables) -> list[tuple[float, float]]:
     return sorted(faces)
 
 
-def edge_strips_m(model: ResolvedModel, roof: ResolvedRoof) -> dict[str, float | None]:
-    """Gable wall -> the width of deck it carries: half the end bay, and all past it. None
-    while the roof has no joists to measure the bay to: the wall carries one, width unknown."""
+def edge_strips_m(model: ResolvedModel, roof: ResolvedRoof) -> dict[str, float]:
+    """Gable wall -> the width of deck it carries: half the end bay, and all past it. While the
+    roof has no joists (headers are sized before it is framed) the end bay is taken as a regular
+    one, the widest ``clear_gables`` leaves: never less than the strip it turns out to be."""
     along = 0 if roof.ridge_direction == "x" else 1
     edge = [p[along] for p in roof.footprint]
     rafters = [m for m in roof.members if m.category == "rafter"]
     if not rafters:
-        return {wall.tag: None for _end, walls, _flush in _rake_gables(model, roof)
-                for wall in walls if wall.rake_plate_drop_m < _ON_DECK_M}
-    out: dict[str, float | None] = {}
+        return _widest_strips(model, roof, along, edge)
+    out: dict[str, float] = {}
     for gable in gable_edges(model, roof):
         faces = bay_faces(rafters, along, ())
         width = ((gable.hi + faces[0][0]) / 2 - min(edge)
                  if abs(gable.end - faces[0][0]) < abs(gable.end - faces[-1][1])
                  else max(edge) - (gable.lo + faces[-1][1]) / 2)
         out.update(dict.fromkeys(gable.walls, width))
+    return out
+
+
+def _widest_strips(model, roof, along: int, edge: list[float]) -> dict[str, float]:
+    out: dict[str, float] = {}
+    gables = _rake_gables(model, roof)
+    if not gables:
+        return out
+    spec = roof_structure_framing(model, roof)
+    bay = (spec.spacing or DEFAULT_SPACING).meters - cross_section(spec.member).width_m
+    for end, walls, _flush in gables:
+        bands = [_band(wall, along) for wall in walls]
+        past = (max(b[1] for b in bands) - min(edge)
+                if abs(end - min(edge)) < abs(end - max(edge))
+                else max(edge) - min(b[0] for b in bands))
+        out.update({wall.tag: past + bay / 2 for wall in walls
+                    if wall.rake_plate_drop_m < _ON_DECK_M})
     return out
 
 

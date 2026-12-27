@@ -14,12 +14,12 @@ class RoofEdge:
     what a gable-end truss standing on the wall takes (``framing/truss_gable_load``)."""
 
     roof: str
-    #: None until the roof's joists are framed: a load, its amount not known.
+    #: None: a load, its amount not known.
     width_m: float | None
     #: It comes down through a gable-end truss, not straight off the deck.
     truss: bool = False
     #: Why ``width_m`` is None.
-    unknown: str = "its joists are not framed"
+    unknown: str = "not derived"
 
     def describe(self) -> str:
         width = "" if self.width_m is None else f"{self.width_m / 0.3048:.2f}' "
