@@ -1168,6 +1168,25 @@ def test_one_unstated_load_leaves_its_circuit_unstated():
     assert graded["unknown"] == ("C1",) and graded["pass"] == ("C2",)
 
 
+def test_a_short_sum_on_an_allowance_circuit_never_passes_210_23():
+    """A kitchen circuit bills by allowance, so its unstated disposer must still be read."""
+    from typehaus.model import Equipment, EquipmentKind, EquipmentType
+
+    disposer = EquipmentType(tag="EQ-T-DISP", name="Disposer", kind=EquipmentKind.FAN,
+                             footprint=(m(.2), m(.2)), height=m(.3),
+                             utilization_connection="cord_and_plug")
+    plan = _plan(
+        circuits=(Circuit(tag="C1", panel_ref="ED-M-PANEL", breaker_amps=20,
+                          load_class="small_appliance"),),
+        devices=(_PANEL, Equipment(uid="EQDISPXXXX", tag="EQ-1", type_ref="EQ-T-DISP",
+                                   kind=EquipmentKind.FAN, position=pt(m(1), m(0)),
+                                   footprint=(m(.2), m(.2)), circuit="C1")))
+    library = plan.library.model_copy(update={"equipment_types": (disposer,)})
+    model, _ = resolve(plan.model_copy(update={"library": library}))
+    graded = [f.result.value for f in findings_of(model, "electrical.permissible_loads")]
+    assert graded == ["unknown"]
+
+
 def test_an_authored_load_class_wins_over_the_description():
     """A dryer described with its laundry room would drop into the laundry allowance."""
     from typehaus.model import Circuit
