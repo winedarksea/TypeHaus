@@ -13761,6 +13761,9 @@ has no lower limit, so both are BEARING, as the house's gables are.
   bathroom doorway. Same DreamLine kit, flipped; the aluminium post now carries the door.
 - **Follow-up review, same day:** both main-lug panels' SCCR is authored at 10 kA, not the sheet's 65 kA enclosure
   maximum; the canopy glulams are bought with the roof trusses; the kitchen splash follows the counter.
+- **Balcony door (owner, same day):** `D-S-BALCONY`'s west leaf is the one normally bolted. With it open, `D-S-PLANT` opens
+  only about 17 degrees; the east leaf is clear. `D-S-PLANT` keeps its swing into Study 2 (2026-11-12): reversing it
+  needs an out-swing unit with its hinges in the humid room.
 - **Offered and kept as designed:** hood vent, snow rails, leak-closing main valve, main-storey studs.
 
 ## Battery closet: the door swings out (2026-12-26, owner)

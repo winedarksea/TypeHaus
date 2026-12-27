@@ -39,7 +39,6 @@ _WINDOW_GLAZING_THICKNESS_M = 0.015          # glass pane thickness
 _OPENING_MIN_PANEL_DIMENSION_M = 0.01        # a degenerate opening still ships a visible sliver
 _DOUBLE_SWING_MULLION_CLEAR_WIDTH_DIVISOR = 6.0  # center mullion <= 1/6 of the clear width
 _DOUBLE_SWING_LEAF_COUNT = 2
-_BIFOLD_LEAF_COUNT = 4
 _SLIDING_PANEL_COUNT = 2
 _SLIDING_TRACK_HEIGHT_M = 0.02
 
@@ -312,18 +311,19 @@ def _opening_parts(wall: ResolvedWall, opening, operation: DoorOperation | None,
             ),
         ))
     elif opening.kind == "door" and operation is DoorOperation.BIFOLD:
-        # Four leaves are the closed, coplanar form of a centre-opening bifold pair. The
+        # Closed and coplanar: four leaves (two pairs) or two (one). The
         # narrow reveals preserve each fold joint without posing the leaves open in 3D.
+        panels = opening.bifold_panels
         fold_gap = min(frame_width / 8.0, clear_width / 40.0)
         leaf_width = max(
             _OPENING_MIN_PANEL_DIMENSION_M,
-            (clear_width - fold_gap * (_BIFOLD_LEAF_COUNT - 1)) / _BIFOLD_LEAF_COUNT,
+            (clear_width - fold_gap * (panels - 1)) / panels,
         )
         first_leaf_center = -clear_width / 2.0 + leaf_width / 2.0
         parts.append(GPart(key="bifold_leaf", material_key=solid_leaf_key, solids=tuple(
             box(leaf_width, panel_height, leaf_t,
                 first_leaf_center + index * (leaf_width + fold_gap), panel_elev)
-            for index in range(_BIFOLD_LEAF_COUNT)
+            for index in range(panels)
         )))
     elif opening.kind == "door" and operation is DoorOperation.POCKET:
         # Closed and coplanar, on the same principle as the slider above: the leaf is drawn

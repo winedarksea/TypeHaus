@@ -626,6 +626,7 @@ OPENINGS = [
     # The study still reaches the balcony through D-S-BALCONY, which is what the source drew.
     Door(uid="CSD211AAAA", tag="D-S-BALCONY", host="W-S-S2", type_ref="DT-EXT-FRENCH60-CATALOG",
          position=from_node("N-S-S1", inch(8.34375)), swing="north",  # the product swings IN
+         passive_leaf="west",  # normally bolted, clear of D-S-PLANT (owner, 2026-12-26)
          header_spec="3-2x8"),  # as D-M-PORCH; attic jambs stand over it
     # Windows — east wall, on the source's four 2'-8" openings (we build 27", the bearing cap).
     # WIN-S-STUDY3 moved off its source position (y 3'-10") to y=5'-4" for an

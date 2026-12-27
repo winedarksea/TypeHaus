@@ -910,7 +910,8 @@ OPENINGS = [
     # leaves instead of full glazing.
     # Derived RO since 2026-10-29, kept visually centred on W-B-CE (module suppressed).
     Door(uid="CBD202AAAA", tag="D-B-PLAY", host="W-B-CE", type_ref="DT-INT-DOUBLE60",
-         position=from_node("N-B-C", ft(6, 2)), swing="north", doorway=D_B_PLAY_MAT_ZBAR),
+         position=from_node("N-B-C", ft(6, 2)), swing="north", passive_leaf="west",
+         doorway=D_B_PLAY_MAT_ZBAR),
     # **The two doors formed through 12" interior pours are gone (2026-09-05.)** This one
     # was a blockout in W-B-CS2 and D-B-NE was one in W-B-CN; between them they were the
     # house's only `openings.count[host_structure=concrete]`. The dollars were modest — a

@@ -30,11 +30,14 @@ def _mirrored(ring, wall, center_along_m: float) -> list[tuple[float, float]]:
 def door_leaves(opening: Any, wall: Any, door_types: Any) -> list[Any]:
     """The swept ring of each leaf of ``opening`` (hinge, closed tip, then the arc).
 
-    A French pair's ``swing_clearance`` is its hinge leaf only; the other leaf sweeps the
-    mirror quadrant.
+    A French pair's or four-panel bifold's ``swing_clearance`` is its hinge-jamb side only;
+    the other side sweeps the mirror image.
     """
     kind = next((t for t in door_types if t.tag == opening.type_ref), None)
-    if str(getattr(kind.operation, "value", kind.operation) if kind else "") != "double_swing":
+    operation = str(getattr(kind.operation, "value", kind.operation) if kind else "")
+    two_sided = operation == "double_swing" or (
+        operation == "bifold" and getattr(opening, "bifold_panels", 4) == 4)
+    if not two_sided:
         return [opening.swing_clearance]
     return [opening.swing_clearance,
             _mirrored(opening.swing_clearance, wall, opening.center_along_m)]

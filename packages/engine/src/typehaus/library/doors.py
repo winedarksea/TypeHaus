@@ -180,7 +180,7 @@ STANDARD_DOOR_TYPES = (
     ),
     *(DoorType(tag=f"DT-INT-BIFOLD{width}", width=inch(width), height=ft(6, 8),
                operation="bifold", function="closet", leaf_thickness=_HC,
-               source=_STANDARD_SOURCE)
+               bifold_panels=2, source=_STANDARD_SOURCE)
       for width in (24, 30, 36)),
     DoorType(
         tag="DT-INT-BIFOLD56",

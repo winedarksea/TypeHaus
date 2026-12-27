@@ -14,6 +14,7 @@ import {
 } from "./doorSymbols";
 import { WINDOW_OPERATION_LABELS } from "../components/WindowSettingsPopover";
 import { doorTypeLabel } from "../components/DoorSettingsPopover";
+import { OpeningHandButtons } from "../components/OpeningHandButtons";
 import type { DoorOperation, SlidingDoorDimensions, Vec2, WindowOperation } from "./types";
 
 const CENTER: Vec2 = [100, 50];
@@ -23,7 +24,23 @@ function distance(a: Vec2, b: Vec2): number {
   return Math.hypot(a[0] - b[0], a[1] - b[1]);
 }
 
+// The bolted-side button shows the stated side and writes the word the engine serves.
+function checkBoltedSideButton() {
+  let written: unknown;
+  const hand = { passive_leaf: null, passive_leaf_next: "east" };
+  const tree = OpeningHandButtons({ opening: { is_door: true, hand } as never,
+    operation: "double_swing", update: (fields) => { written = fields; } });
+  const button = [tree?.props.children].flat(2).find(
+    (child) => child && child.props["data-testid"] === "flip-passive-leaf");
+  button?.props.onClick();
+  if (!button?.props.children.join("").includes("not stated")
+    || JSON.stringify(written) !== '{"passive_leaf":"east"}') {
+    throw new Error("A French pair must offer its bolted side, stated or not");
+  }
+}
+
 export function runDoorSymbolTests() {
+  checkBoltedSideButton();
   // A wall running left→right on screen, door operating toward the bottom of the screen.
   const width = 80;
   const overhead = overheadDoorStrokes(CENTER, 0, 1, width, 60);

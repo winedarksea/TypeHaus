@@ -7,19 +7,19 @@ export function OpeningHandButtons({ opening, operation, disabled, update }: {
   opening: Opening;
   operation: DoorOperation | WindowOperation | undefined;
   disabled?: boolean;
-  update: (fields: { hinge?: string; swing?: string }, label: string) => void;
+  update: (fields: { hinge?: string; swing?: string; passive_leaf?: string }, label: string) => void;
 }) {
   const hand = opening.hand;
   if (opening.kind === "window" && operation === "fixed") {
     return <div className="muted" style={{ marginBottom: 6, fontSize: 12 }}>No hinge (fixed)</div>;
   }
-  if (!hand?.hinge && !hand?.swing) return null;
+  if (!hand?.hinge && !hand?.swing && !hand?.passive_leaf_next) return null;
   // A pocket leaf and a sliding sash have no hinge: the same word is the jamb they park at.
   const hingeName = operation === "pocket" || operation === "slider" ? "Parks" : "Hinge";
   const text = (name: string, side: string, stated: boolean) =>
     `${name}: ${side}${stated ? "" : " (default)"} ⇄`;
   return (
-    <div style={{ display: "flex", gap: 4, marginBottom: 6 }}>
+    <div style={{ display: "flex", flexWrap: "wrap", gap: 4, marginBottom: 6 }}>
       {hand.hinge && hand.hinge_opposite && (
         <button className="btn" disabled={disabled} style={{ flex: 1 }} data-testid="flip-hinge"
           title={`Move to the ${hand.hinge_opposite} jamb (F)`}
@@ -32,6 +32,13 @@ export function OpeningHandButtons({ opening, operation, disabled, update }: {
           title={`Work toward the ${hand.swing_opposite}`}
           onClick={() => update({ swing: hand.swing_opposite! }, "swing side")}>
           {text("Swing", hand.swing, hand.swing_stated)}
+        </button>
+      )}
+      {hand.passive_leaf_next && (
+        <button className="btn" disabled={disabled} style={{ flexBasis: "100%" }} data-testid="flip-passive-leaf"
+          title={`Bolt the ${hand.passive_leaf_next} leaf`}
+          onClick={() => update({ passive_leaf: hand.passive_leaf_next! }, "bolted side")}>
+          Bolted side: {hand.passive_leaf ?? "not stated"} ⇄
         </button>
       )}
     </div>
