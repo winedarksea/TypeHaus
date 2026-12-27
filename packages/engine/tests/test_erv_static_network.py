@@ -1,5 +1,6 @@
 """Splitting a header at diameter transitions must not erase its remote friction."""
 
+import math
 from dataclasses import replace
 from uuid import UUID
 
@@ -14,6 +15,7 @@ from typehaus import (
     Library,
     PlanModel,
     Project,
+    Register,
     Site,
     inch,
     m,
@@ -22,7 +24,7 @@ from typehaus import (
 from typehaus.checks.mep.erv_manifold_ports import erv_manifold_ports
 from typehaus.checks.mep.erv_static import _network, erv_static_budget, radial_landings
 from typehaus.findings import Result
-from typehaus.model.enums import Service
+from typehaus.model.enums import DuctSystem, Service
 from typehaus.model.placeables import PortCertainty, ServicePort
 from typehaus.resolve.duct_sizing import leg_drop_in_wg
 from typehaus.resolve.model import ResolvedCanvasObject, ResolvedDuct, ResolvedModel
@@ -42,6 +44,14 @@ def _body(tag, x, type_ref):
         kind="Equipment", type_ref=type_ref, room=None, position=(x, 0), z_m=1,
         rotation_degrees=0, footprint=[(x - 0.01, -0.2), (x + 0.01, -0.2),
                                     (x + 0.01, 0.2), (x - 0.01, 0.2)])
+
+
+def _vp(cfm, area_in2):
+    """Velocity pressure by hand: (V / 4005)^2 with V over the section's own area."""
+    return (cfm / (area_in2 / 144) / 4005) ** 2
+
+
+ROUND_4, ROUND_6, ROUND_8 = (math.pi * d * d / 4 for d in (4, 6, 8))
 
 
 @pytest.fixture
@@ -219,6 +229,7 @@ def test_a_rectangular_trunk_off_a_plenum_is_graded_with_its_round_branches(ctx,
     expected += leg_drop_in_wg(25, 4 * 0.0254, 0.00009, 3)
     if neck:
         expected += leg_drop_in_wg(210, de(6, 4), 0.0000914, 2)
+    expected += _vp(210, 32) + 0.5 * _vp(25, ROUND_4)  # the supply take-off: m + b/2
     finding = next(f for f in erv_static_budget(rect_ctx) if "worst path" in f.message)
     assert "via BRANCH-4" in finding.message
     assert f"at {expected:.3f} in. w.g." in finding.message
@@ -273,7 +284,7 @@ def test_a_same_size_tee_is_a_branch_and_carries_its_parent_leg(ctx):
     tee_ctx = check_context(model=replace(ctx.model, ducts=ducts))
     assert radial_landings(tee_ctx)["TEE-4"] == "PLENUM"
     pressure = sum(leg_drop_in_wg(d.design_cfm, d.diameter_m, 0.00009, d.length_m)
-                   for d in ducts)
+                   for d in ducts) + 1.5 * _vp(25, ROUND_4)  # the 4 in. tee: m + b/2
     finding = next(f for f in erv_static_budget(tee_ctx) if "worst path" in f.message)
     assert "via TEE-4" in finding.message and "RADIAL-4" in finding.message
     assert f"at {pressure:.3f} in. w.g." in finding.message
@@ -330,8 +341,11 @@ def test_a_tapped_trunk_is_charged_per_stretch_and_only_to_the_tap(ctx):
 
     rest = sum(drop(d.design_cfm, d.diameter_m, d.length_m) for d in ctx.model.ducts
                if d.tag != "REMOTE-8")
-    radial = rest + drop(210, eight, 5) + drop(150, eight, 5)
-    via_side = drop(210, six, 1) + drop(210, eight, 5) + drop(60, four, 30)
+    # Straight past the tap (sqrt m - sqrt f)^2; out of it m + b/2 (note §10.35).
+    past = (_vp(210, ROUND_8) ** 0.5 - _vp(150, ROUND_8) ** 0.5) ** 2
+    radial = rest + drop(210, eight, 5) + drop(150, eight, 5) + past
+    via_side = (drop(210, six, 1) + drop(210, eight, 5) + drop(60, four, 30)
+                + _vp(210, ROUND_8) + 0.5 * _vp(60, ROUND_4))
     finding = next(f for f in erv_static_budget(tap_ctx) if "worst path" in f.message)
     assert via_side > radial and "via SIDE-4 into MIX" in finding.message
     assert f"at {via_side:.3f} in. w.g." in finding.message
@@ -339,3 +353,38 @@ def test_a_tapped_trunk_is_charged_per_stretch_and_only_to_the_tap(ctx):
         *ctx.model.ducts, replace(side, path=[(6, 0), (6, 1)], length_m=1.0)]))
     finding = next(f for f in erv_static_budget(side_ctx) if "worst path" in f.message)
     assert "via RADIAL-4" in finding.message and f"at {radial:.3f} in. w.g." in finding.message
+
+
+# --- stock tees and no plenum (note §10.35) -------------------------------------------------
+
+@pytest.mark.parametrize("system", ["supply", "return"])
+def test_a_register_run_off_a_stock_tee_is_a_path_with_no_plenum(ctx, system):
+    # 210 cfm in 6", an 8x4 flat trunk on its end, two 4" runs crossing out of the trunk's
+    # side and one further on. Nothing here is a box, so nothing used to be a path.
+    ducts = [_duct("MAIN-6", (0, 0), (5, 0), system=system),
+             _rect("FLAT-8X4", (5, 0), (15, 0), 8, 4, system=system),
+             *(replace(_duct(tag, (x, 0), (x, y), diameter=4, system=system), design_cfm=cfm)
+               for tag, x, y, cfm in (("NEAR-A", 8, 3, 40), ("NEAR-B", 8, -3, 30),
+                                      ("FAR", 12, 9, 48)))]
+    base = _rect_ctx(ctx, ducts)
+    served = tuple(Register(uid=f"R-{tag}", tag=f"R-{tag}", kind=DuctSystem.SUPPLY, room="R",
+                            duct_ref=tag, position=pt(m(0), m(0)), type_ref="NONE")
+                   for tag in ("NEAR-A", "FAR"))
+    plan = base.plan.model_copy(update={"elements": {
+        "basement": (base.plan.elements["basement"][0], *served)}})
+    tee_ctx = check_context(model=replace(base.model, plan=plan, ducts=ducts,
+                                          canvas_objects=base.model.canvas_objects[:1]))
+    assert not radial_landings(tee_ctx)
+    assert {d.tag for d in _network(tee_ctx, "ERV", {})} == {d.tag for d in ducts}
+    de = 1.30 * 32 ** 0.625 / 12 ** 0.25 * 0.0254
+    main, mid, far, branch = _vp(210, 32), _vp(140, 32), _vp(92, 32), _vp(48, ROUND_4)
+    # Both NEAR taps are one cross: 210 to 140 past it, then FAR leaves 92 behind.
+    tees = ((main ** 0.5 - mid ** 0.5) ** 2 + mid + branch / 2 if system == "supply"
+            else (main - mid) + (mid - 2 * far + branch))
+    friction = (leg_drop_in_wg(210, 6 * 0.0254, 0.00009, 5)
+                + leg_drop_in_wg(210, de, 0.0000914, 3) + leg_drop_in_wg(140, de, 0.0000914, 4)
+                + leg_drop_in_wg(48, 4 * 0.0254, 0.00009, 9))
+    findings = erv_static_budget(tee_ctx)
+    finding = next(f for f in findings if "worst path" in f.message)
+    assert "via FAR" in finding.message
+    assert f"at {friction + tees:.3f} in. w.g." in finding.message

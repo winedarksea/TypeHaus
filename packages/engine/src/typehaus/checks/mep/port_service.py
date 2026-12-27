@@ -25,7 +25,7 @@ the service level: this machine declares supply air, and a SUPPLY run must reach
 Two arrival strengths, in that order, and the order matters:
 
 * a run whose **end** lands in the case. This is the ordinary connection and it is the one
-  that carries information about direction: the four runs at EQ-B-ERV-MAN-EXH all end there
+  that carries information about direction: four runs at one plenum all end there
   and all of them are return/exhaust, which is how the check can tell that the exhaust
   manifold is carrying the *supply* manifold's type.
 * failing that, a run **passing through** it — ``mep_soffit.connected``'s own principle,

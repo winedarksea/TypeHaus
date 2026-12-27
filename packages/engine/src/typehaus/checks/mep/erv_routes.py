@@ -8,7 +8,8 @@ crosses (note §9). Now a landing pays only the trunks between the machine and i
   (``equipment_at_end``) and every trunk it is joined to (``ducts_are_joined``). The walk
   starts at the machine and passes through distributing plenums only.
 * A trunk ending in a hood is an outdoor leg and rides every path of its side.
-* A trunk ending in other equipment (a mixing box) is a path of its own.
+* A trunk ending in other equipment (a mixing box) is a path of its own, and so is a run a
+  register names when no plenum lies past it (``to_terminal``: stock tees, no box).
 * A plenum no trunk reaches is charged the nearest trunk on its side, inclusive: the tap
   a feed would take (catlin's level-2 supply plenum, whose feed cannot be drawn, §9).
 * A trunk the walk never reaches rides every path, the old conservative rule, so nothing
@@ -36,6 +37,8 @@ class TrunkRoutes:
     to_plenum: dict[str, list[str]] = field(default_factory=dict)
     #: ``[(equipment tag, route)]`` for a trunk that lands in non-plenum equipment.
     to_equipment: list[tuple[str, list[str]]] = field(default_factory=list)
+    #: ``[(run tag, route ending in it)]`` for a run that serves a register.
+    to_terminal: list[tuple[str, list[str]]] = field(default_factory=list)
     #: Plenums passed through on the way to a plenum host, or to an equipment's route end.
     through: dict[str, list[str]] = field(default_factory=dict)
     #: The walk's node chain from the machine, per key, for ``erv_segments``.
@@ -46,6 +49,11 @@ class TrunkRoutes:
 
     def for_route(self, route: list[str]) -> list[str]:
         return _unique(self.outdoor + self.unrouted + route)
+
+
+def terminal_key(tag: str) -> str:
+    """The ``nodes`` / ``through`` key of a run's own path to its register."""
+    return f"terminal {tag}"
 
 
 def _unique(tags: list[str]) -> list[str]:
@@ -64,8 +72,10 @@ def distance_to_run(xy, z: float | None, duct) -> float:
 
 
 def trunk_routes(ctx: CheckContext, machine_tag: str, trunks: list, plenums: dict,
-                 kinds: dict[str, str], hosts_on_side: set[str]) -> TrunkRoutes:
-    """Each side's trunk routes from ``machine_tag``; ``hosts_on_side`` are its plenums."""
+                 kinds: dict[str, str], hosts_on_side: set[str],
+                 terminals: set[str] = frozenset()) -> TrunkRoutes:
+    """Each side's trunk routes from ``machine_tag``; ``hosts_on_side`` are its plenums and
+    ``terminals`` the trunks a register names."""
     from typehaus.resolve.mep_soffit import ducts_are_joined
 
     out = TrunkRoutes()
@@ -130,6 +140,8 @@ def trunk_routes(ctx: CheckContext, machine_tag: str, trunks: list, plenums: dic
     for tag in tags:
         if ("T", tag) not in parent or tag in outdoor:
             continue
+        if tag in terminals:
+            out.to_terminal.append((tag, route(("T", tag), terminal_key(tag))))
         for host in sorted(ends[tag]):
             if kinds.get(host) not in (None, hood, EquipmentKind.ERV.value) \
                     and host not in plenums:

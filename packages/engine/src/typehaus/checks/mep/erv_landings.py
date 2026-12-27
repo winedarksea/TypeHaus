@@ -1,7 +1,7 @@
 """Which runs land in a ventilator's plenums, and which are its distribution network.
 
 Split out of ``erv_static.py`` for size. Membership and topology only: the friction physics is
-``resolve/duct_sizing.py`` and the per-run drop is ``erv_static._duct_drop``.
+``resolve/duct_sizing.py`` and the per-run drop is ``erv_drops._duct_drop``.
 """
 
 from __future__ import annotations
@@ -10,7 +10,11 @@ import math
 from collections import deque
 
 from typehaus.checks.mep._runs import vertex_z
-from typehaus.checks.mep.erv_network import connected_distribution, rectangular_chain
+from typehaus.checks.mep.erv_network import (
+    connected_distribution,
+    continuing_rectangles,
+    rectangular_chain,
+)
 from typehaus.checks.mep.erv_static_terms import type_for
 from typehaus.checks.registry import CheckContext
 from typehaus.model.enums import EquipmentKind
@@ -41,7 +45,7 @@ def manifolds(ctx: CheckContext) -> dict[str, object]:
 
     **Or ONE port and a dimensioned collar** (2026-09-19). A trunk-and-branch plenum has a
     single branch port — the trunk — and is a distribution box in every sense that matters
-    here: catlin's ``EQ-M-ERV-MAN-EXH`` feeds ten terminals through it. The port count
+    here: it can feed ten terminals through that trunk. The port count
     cannot tell it from a hood, and a dimensioned collar (round, or an EXACT rectangular
     port) can: declaring WHERE a collar is
     is a positive statement that this box hands air to a named branch, and no hood in the
@@ -162,12 +166,11 @@ def landing_ancestors(ctx: CheckContext, landings: dict[str, str]) -> dict[str, 
 def _through_trunks(ctx: CheckContext, landings: dict[str, str]) -> dict[str, str]:
     """Branches that reach a plenum THROUGH a trunk, not by landing in its case.
 
-    **A plenum does not have to be a manifold.** Catlin's level 2 went trunk-and-branch on
-    2026-09-19 — thirteen home-run lanes will not leave one closet through an open-web
-    truss field — so what leaves ``EQ-M-ERV-MAN-EXH`` is one trunk and the ten branches
-    are tee'd off it out in the floor. Every one of them was silently outside this check:
+    **A plenum does not have to be a manifold.** Many home-run lanes will not leave one closet
+    through an open-web truss field, so one trunk leaves the box and the branches are tee'd
+    off it out in the floor. Every one of them was silently outside this check:
     ``radial_landings`` asked whether a run ends INSIDE a plenum's case, and they end on a
-    duct. Ten runs left the static budget and nothing said so, which is the failure mode
+    duct. They left the static budget and nothing said so, which is the failure mode
     this whole module is written against.
 
     Hops repeat to a fixed point since 2026-11-11, when shared legs made a branch off a
@@ -257,7 +260,8 @@ def network(ctx: CheckContext, machine_tag: str, landings: dict[str, str]) -> li
     forgot to author a row.
 
     **A rectangular run is in only when anchored on one of the distributing plenums** (an end
-    inside its case), or chained end-to-end to such a run (a neck and its trunk). It is never
+    inside its case), chained end-to-end to such a run (a neck and its trunk), or the end-to-end
+    continuation of a member round run (a flat trunk on a square-to-round). It is never
     anchored by a MIXING_BOX or PLENUM and never pulled by a joint from a round run: Catlin's
     System 1 shares the mixing box with this machine and its trunks are fabricated rectangular
     sheet metal, which this budget has no business grading. Round runs joined to an included
@@ -285,4 +289,17 @@ def network(ctx: CheckContext, machine_tag: str, landings: dict[str, str]) -> li
         elif not rectangular and hosts & anchors:
             seeds.add(duct.tag)
     seeds |= rectangular_chain(ctx.model.ducts, rect_seeds).keys()
-    return connected_distribution(ctx.model.ducts, seeds)
+    while True:
+        members = connected_distribution(ctx.model.ducts, seeds)
+        more = continuing_rectangles(ctx.model.ducts, members,
+                                     lambda duct, index: _end_host(ctx, duct, index)[0])
+        if not more:
+            return members
+        seeds |= rectangular_chain(ctx.model.ducts, more).keys()
+
+
+def terminal_runs(ctx: CheckContext, members: list) -> set[str]:
+    """The members a register names (``duct_ref``): where a path may end with no plenum."""
+    named = {element.duct_ref for element in ctx.plan.all_elements()
+             if element.element_kind == "Register"}
+    return {duct.tag for duct in members if duct.tag in named}

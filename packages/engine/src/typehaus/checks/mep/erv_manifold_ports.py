@@ -1,10 +1,9 @@
 """Are there more branches on a distribution plenum than it was fabricated with ports?
 
-This grades a sentence. ``houses/catlin/plan/mep_erv_l2.py`` has said in prose since the
-level-2 layout was drawn that ``EQ-M-ERV-MAN-EXH`` is "full at 10 of 10", and every argument
-about where a new terminal could go leans on it — the plant room's extract is where it is
-because that manifold has no eleventh port. A comment is not a guard. Add a twelfth radial
-and the prose goes on saying ten while the model says twelve, and nothing anywhere notices.
+This grades a sentence. A plan can say in prose that its extract manifold is "full at 10 of
+10", and every argument about where a new terminal could go leans on it. A
+comment is not a guard. Add a twelfth radial and the prose goes on saying ten while the model
+says twelve, and nothing anywhere notices.
 
 The census is earned rather than counted off a naming convention. A branch is a run whose
 end lands *inside the plenum's case* — the same ``duct_connectivity.equipment_at_end`` test
@@ -158,9 +157,9 @@ def lands_on_branch_port(product, ports, duct, end) -> bool:
     * equal, or smaller and within :data:`COLLAR_REACH_M` of a collar: a branch;
     * otherwise smaller: the trunk only on positive evidence — the type dimensions its
       collars, and the run's system is a non-collar port's and no collar's
-      (``EQ-T-ERV-PLENUM-M-EXH``: a RETURN riser feed into a box whose one collar is
-      EXHAUST). Service decides because trunk and riser stations are approximate. Anything
-      else is a branch, so a reduced radial drawn off its collar FAILs the census by name.
+      (a RETURN riser feed into a box whose one collar is EXHAUST). Service decides
+      because trunk and riser stations are approximate. Anything else is a branch, so a
+      reduced radial drawn off its collar FAILs the census by name.
 
     **A plenum with an EXACT rectangular port** (:func:`is_rect_collar`) takes a rectangle as
     its branch by that port alone, whatever its ``port_diameter``; a round run there is the

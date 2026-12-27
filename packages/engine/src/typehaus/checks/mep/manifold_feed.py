@@ -1,8 +1,7 @@
 """Does a distribution manifold have a run arriving at its inlet?
 
 ``mep.erv_manifold_ports`` counts the branches that leave a plenum; nothing asked whether any
-air gets in. ``EQ-M-ERV-MAN-SUP`` had two radials on its collars and no trunk, and the port
-census passed it.
+air gets in: a plenum with two radials on its collars and no trunk passed the port census.
 
 An outlet is a run ending in the case on a branch port, an inlet any other run ending in it
 (``lands_on_branch_port``, the census's own role test, and ``equipment_at_end``'s "lands

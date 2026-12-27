@@ -31,6 +31,14 @@ section (`resolve/terminal_drops.py`, #129). A wall-hosted register's box moves 
 sill cripple it lands on (`resolve/framing/terminal_bays.py`). A passive shop box is `EquipmentKind.PLENUM`, one
 where an ERV feed joins a return `MIXING_BOX` (#125); a blocking `RunBand` is boxed by half-width and half-height.
 
+**A branch needs no box: a run may end on a stock tee.** `mep.erv_static_budget` walks from the
+machine through trunks to every run a register names, plenum or not (`checks/mep/erv_landings.py`,
+`erv_network.py`, `erv_routes.py`), and charges each tee and take-off on the way
+(`erv_junctions.py`: extract branch `m - 2f + b`, through `m - f`; supply branch `m + b/2`, through
+`(sqrt m - sqrt f)^2`, in velocity pressures). A rectangle joins the trunks only end to end with one round
+run. End-to-end reducers are not charged. A take-off within 3" of a run's end reads as end to end.
+Give each branch an `inline_dampers` station a hand can reach.
+
 ## Pitched ducts and drains
 
 **A pitched duct names its drains** (decision #132): `DuctRun.drains` derives a `drain_tee`

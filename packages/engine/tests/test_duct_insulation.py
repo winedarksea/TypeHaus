@@ -11,7 +11,7 @@ import pytest
 from _box_plan import box_plan, box_shell, box_storey
 
 from typehaus.checks.mep.duct_insulation import _Cells, _steps, duct_insulation
-from typehaus.checks.mep.erv_static import _run_drop
+from typehaus.checks.mep.erv_drops import _run_drop
 from typehaus.checks import run_from_model
 from typehaus.checks.registry import CheckContext, Tier
 from typehaus.emit.draw.hvacplan import duct_label

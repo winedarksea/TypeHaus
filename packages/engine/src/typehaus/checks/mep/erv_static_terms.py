@@ -124,16 +124,17 @@ def machine_trunk_flows(ctx: CheckContext, trunks, machine_tag: str,
     return out
 
 
-def radial_capacity(ctx: CheckContext, landings: dict[str, str]) -> list[Finding]:
-    """One finding per radial: its design flow against what its product is used for.
+def radial_capacity(ctx: CheckContext, branches: set[str]) -> list[Finding]:
+    """One finding per branch (in a plenum, or serving a register off a tee): its design flow
+    against what its product is used for.
 
     Round products only: a rectangular row carries no ``max_cfm``, so a rectangular landing
-    is graded for friction (``erv_static._rect_drop``) and not against a flow limit.
+    is graded for friction (``erv_drops._rect_drop``) and not against a flow limit.
     """
     cid = "mep.erv_static_budget"
     out: list[Finding] = []
     for duct in sorted(ctx.model.ducts, key=lambda item: item.tag):
-        if duct.tag not in landings or duct.design_cfm is None:
+        if duct.tag not in branches or duct.design_cfm is None:
             continue
         product = product_for(ctx, duct.material, getattr(duct, "diameter_m", None))
         if product is None or product.max_cfm is None:

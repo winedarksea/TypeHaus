@@ -49,6 +49,34 @@ def rectangular_chain(ducts: list[ResolvedDuct], anchored: dict[str, str]) -> di
     return reached
 
 
+def continuing_rectangles(ducts: list[ResolvedDuct], members: list[ResolvedDuct],
+                          hosted) -> dict[str, str]:
+    """Materialled rectangles that CONTINUE a member round run, end to end.
+
+    With no plenum between them a flat trunk joins its round feed on a square-to-round. The
+    joint must be those two ends alone: a third run there makes the rectangle a branch, and
+    ``hosted(duct, index)`` (that end sits in equipment) makes it that machine's own duct.
+    """
+    from typehaus.resolve.mep_envelopes import joint_tolerance_m
+
+    inside, out = {d.tag for d in members}, {}
+    rounds = [d for d in members if d.diameter_m is not None]
+    for rect in ducts:
+        if rect.tag in inside or rect.diameter_m is not None or rect.material is None \
+                or not rect.path:
+            continue
+        for index, (point, z) in zip((0, -1), _ends(rect), strict=True):
+            here = [d for d in ducts if d is not rect and d.path and any(
+                math.dist(point, q) <= joint_tolerance_m()
+                and (z is None or zq is None or abs(z - zq) <= joint_tolerance_m())
+                for q, zq in _ends(d))]
+            if (len(here) == 1 and any(here[0] is d for d in rounds)
+                    and systems_join(("duct", rect.system), ("duct", here[0].system))
+                    and not hosted(rect, index)):
+                out[rect.tag] = rect.tag
+    return out
+
+
 def connected_distribution(ducts: list[ResolvedDuct], seeds: set[str]) -> list[ResolvedDuct]:
     """Expand anchored runs through real compatible duct joints.
 
@@ -58,7 +86,8 @@ def connected_distribution(ducts: list[ResolvedDuct], seeds: set[str]) -> list[R
     distribution into the ventilator's budget.
 
     **A rectangular run is a member only as a seed** (anchored on a plenum, or chained
-    end-to-end to one: ``rectangular_chain``), never by walking a joint from a round run. So
+    end-to-end to one: ``rectangular_chain``; or a round run's own continuation:
+    ``continuing_rectangles``), never by walking a joint from a round run. So
     System 1's rectangular heat-pump trunks, which touch round runs, stay out; round runs
     joined to a seeded rectangle (the branches off a flat trunk) are walked in as usual.
     """

@@ -46,6 +46,8 @@ the two places the graded figure is deliberately conservative.
 from __future__ import annotations
 
 from typehaus.checks._authoring import defect, not_applicable, passed, unknown
+from typehaus.checks.mep.erv_drops import _duct_drop, _stretch_drop
+from typehaus.checks.mep.erv_junctions import junction_losses
 from typehaus.checks.mep.erv_landings import (
     direct_landings,
     equipment_kinds,
@@ -53,26 +55,21 @@ from typehaus.checks.mep.erv_landings import (
     manifolds,
     network,
     radial_landings,
+    terminal_runs,
 )
-from typehaus.checks.mep.erv_routes import trunk_routes
+from typehaus.checks.mep.erv_routes import terminal_key, trunk_routes
 from typehaus.checks.mep.erv_static_terms import (
-    damper_drop_in_wg,
-    elbow_loss_sum,
     interpolate,
     machine_trunk_flows,
     product_for,
     radial_capacity,
     terminal_loss,
     trunk_terms,
-    turn_points,
     type_for,
-    velocity_pressure_in_wg,
 )
 from typehaus.checks.registry import CheckContext, Tier, check, shared
 from typehaus.findings import Finding
 from typehaus.model.enums import DuctSystem, EquipmentKind
-from typehaus.quantities import M_PER_FT
-from typehaus.quantities import M_PER_IN as _M_PER_IN
 from typehaus.resolve import duct_sizing
 
 #: Pascals per inch of water gauge. The two units in play, each the one its own source
@@ -103,132 +100,6 @@ _direct = direct_landings
 _interpolate = interpolate
 _product_for = product_for
 _type_for = type_for
-_M_TO_FT = 1 / M_PER_FT
-
-
-class _Leg:
-    """One run's contribution: its pressure drop, or the reason there isn't one."""
-
-    __slots__ = ("tag", "drop_in_wg", "gap")
-
-    def __init__(self, tag: str, drop_in_wg: float | None, gap: str | None) -> None:
-        self.tag, self.drop_in_wg, self.gap = tag, drop_in_wg, gap
-
-
-def _rect_drop(ctx: CheckContext, duct, elbows: int) -> _Leg:
-    """A rectangular run at its Huebscher equivalent diameter and its gauge row's ε.
-
-    The row is ``duct_sizing.rectangular_row`` (material, smallest ``max_side`` covering the
-    larger side). A row with no ``roughness_m`` is a gap by the (material, W x D) pair. No
-    rectangular elbow C table exists, so turns take the row's ``bend_equivalent_length``, and
-    a turn with none authored is a gap, not a free bend.
-    """
-    width, depth = duct.width_m, duct.depth_m
-    pair = (f"{duct.material or 'no material'}, "
-            f"{(width or 0.0) / _M_PER_IN:.1f}x{(depth or 0.0) / _M_PER_IN:.1f}\"")
-    row = (duct_sizing.rectangular_row(ctx.plan.library, duct.material, width, depth)
-           if width and depth else None)
-    if row is None or row.roughness_m is None:
-        return _Leg(duct.tag, None, f"no rectangular DuctProductType with a roughness_m for "
-                                    f"({pair})")
-    if duct.design_cfm is None:
-        return _Leg(duct.tag, None, "the run states no design_cfm")
-    if elbows and row.bend_equivalent_length is None:
-        return _Leg(duct.tag, None, f"{elbows} turn(s) on a rectangular run: no rectangular "
-                    f"elbow C table exists and {row.tag} states no bend_equivalent_length")
-    bend_m = row.bend_equivalent_length.meters if row.bend_equivalent_length else 0.0
-    return _Leg(duct.tag, duct_sizing.leg_drop_in_wg(
-        duct.design_cfm, duct_sizing.equivalent_diameter_m(width, depth), row.roughness_m,
-        duct.length_m + elbows * bend_m), None)
-
-
-def _duct_drop(ctx: CheckContext, duct, elbows: int) -> _Leg:
-    """The run's friction and turns, plus its in-line dampers fully open."""
-    leg = _run_drop(ctx, duct, elbows)
-    if leg.drop_in_wg is None:
-        return leg
-    damper, gaps = damper_drop_in_wg(ctx, duct, duct.design_cfm)
-    if gaps:
-        return _Leg(duct.tag, None, "; ".join(gaps))
-    return _Leg(duct.tag, leg.drop_in_wg + damper, None)
-
-
-def _run_drop(ctx: CheckContext, duct, elbows: int) -> _Leg:
-    """Darcy-Weisbach over developed length plus the elbows' equivalent length."""
-    if duct.lining:  # no sourced liner roughness, and the bore is not the section
-        return _Leg(duct.tag, None, "lined run: friction is not graded")
-    diameter_m = getattr(duct, "diameter_m", None)
-    if diameter_m is None and duct.material is not None:
-        return _rect_drop(ctx, duct, elbows)
-    product = _product_for(ctx, duct.material, diameter_m)
-    if product is None:
-        return _Leg(duct.tag, None,
-                    f"no DuctProductType for ({duct.material or 'no material'}, "
-                    f"{(diameter_m or 0.0) / _M_PER_IN:.1f}\")")
-    if duct.design_cfm is None:
-        return _Leg(duct.tag, None, "the run states no design_cfm")
-    bend_m = (product.bend_equivalent_length.meters
-              if product.bend_equivalent_length is not None else 0.0)
-    # The house's bought elbows' C x K (#114) replaces the row's equivalent length.
-    c = elbow_loss_sum(ctx, duct)
-    effective_m = duct.length_m + (0.0 if c is not None else elbows * bend_m)
-    bore = product.bore_diameter.meters
-    return _Leg(duct.tag, duct_sizing.leg_drop_in_wg(
-        duct.design_cfm, bore, product.roughness_m, effective_m) + (c or 0.0)
-        * velocity_pressure_in_wg(duct.design_cfm, bore), None)
-
-
-def _stretch_drop(ctx: CheckContext, duct, nodes: list, trunks: list
-                  ) -> tuple[float, float, str] | None:
-    """``(drop over the stretches walked, drop of the whole run, label)``, or None.
-
-    The whole-run figure is recomputed by the same per-turn sum, so the swap is like for
-    like; None (charge it whole) wherever a number is missing (``erv_segments``).
-    """
-    from typehaus.checks.mep.erv_segments import run_length, station, stretches
-
-    spans = stretches(ctx, duct, nodes, nodes.index(("T", duct.tag)), trunks)
-    if not spans or duct.lining:
-        return None
-    diameter_m = getattr(duct, "diameter_m", None)
-    if diameter_m is not None:
-        product = _product_for(ctx, duct.material, diameter_m)
-        if product is None or product.roughness_m is None:
-            return None
-        bore, rough, bend = (product.bore_diameter.meters, product.roughness_m,
-                             product.bend_equivalent_length)
-    else:
-        row = (duct_sizing.rectangular_row(ctx.plan.library, duct.material, duct.width_m,
-                                           duct.depth_m) if duct.width_m else None)
-        if row is None or row.roughness_m is None:
-            return None
-        bore = duct_sizing.equivalent_diameter_m(duct.width_m, duct.depth_m)
-        rough, bend = row.roughness_m, row.bend_equivalent_length
-    turns = [station(duct, p)[0] for p in turn_points(ctx, duct)]
-    length = run_length(duct)
-
-    def drop(lo: float, hi: float, cfm: float) -> float | None:
-        def keep(point, lo=lo, hi=hi) -> bool:
-            return lo <= station(duct, point)[0] < hi
-        inside = sum(1 for at in turns if lo <= at < hi)
-        c = elbow_loss_sum(ctx, duct, keep) if diameter_m is not None else None
-        if c is None and inside and bend is None:
-            return None
-        bends = 0.0 if c is not None or not inside else inside * bend.meters
-        effective = min(hi, length) - max(lo, 0.0) + bends
-        damper, gaps = damper_drop_in_wg(ctx, duct, cfm, keep)
-        if gaps:
-            return None
-        return duct_sizing.leg_drop_in_wg(cfm, bore, rough, effective) + (c or 0.0) \
-            * velocity_pressure_in_wg(cfm, bore) + damper
-
-    walked = [drop(lo, hi, q) for lo, hi, q in spans]
-    whole = drop(-1.0, length + 1.0, duct.design_cfm)  # every turn, ends included
-    if whole is None or any(d is None for d in walked):
-        return None
-    label = ", ".join(f"{(hi - lo) / _M_PER_IN / 12:.1f} ft at {q:.0f} cfm"
-                      for lo, hi, q in spans)
-    return sum(walked), whole, label
 
 
 def _delivered(curve: tuple[tuple[float, float], ...], static: float) -> float | None:
@@ -291,7 +162,14 @@ def _worst_path(ctx: CheckContext, machine_tag: str, elbows: dict[str, int],
                 + [f"{term} {loss:.1f} Pa" for term, loss in extra])
             gaps.extend(missing)
         routes = trunk_routes(ctx, machine_tag, trunks, plenums, kinds,
-                              {landings[duct.tag] for duct in radials})
+                              {landings[duct.tag] for duct in radials},
+                              terminal_runs(ctx, trunks))
+        by_tag = {duct.tag: duct for duct in runs}
+
+        def joints(tags: list[str], runs=runs, by_tag=by_tag, extract=side is _EXTRACT_SIDE
+                   ) -> tuple[float, list[str]]:
+            """The tees a path crosses, its runs named in order from the machine."""
+            return junction_losses(ctx, [by_tag[t] for t in tags], runs, extract)
 
         def chain(tags: list[str], key: str | None = None, legs=trunk_legs,
                   routes=routes, trunks=trunks, by_tag=trunk_by_tag
@@ -355,16 +233,31 @@ def _worst_path(ctx: CheckContext, machine_tag: str, elbows: dict[str, int],
             # Its own plenum, then every plenum its air passed through to get there.
             box_total, boxes = boxes_on([host, *routes.through.get(host, [])])
             trunk_total, terms = chain(routes.for_plenum(host), host)
-            total = branch + box_total + trunk_total
+            tees, tee_terms = joints([*routes.to_plenum.get(host, []),
+                                      *reversed(ancestors.get(duct.tag, ())), duct.tag])
+            total = branch + box_total + trunk_total + tees
             if worst is None or total > worst[0]:
-                worst = (total, f"{name} side via {duct.tag}", detail + boxes + terms)
+                worst = (total, f"{name} side via {duct.tag}",
+                         detail + boxes + terms + tee_terms)
+        # A run a register names with no plenum past it: every joint on the way is a tee.
+        for tag, route in routes.to_terminal:
+            box_total, boxes = boxes_on(routes.through.get(terminal_key(tag), []))
+            total, terms = chain(routes.for_route(route), terminal_key(tag))
+            tees, tee_terms = joints(route)
+            terminal = terminal_loss(ctx, by_tag[tag]) or 0.0
+            total += box_total + tees + terminal / PA_PER_IN_WG
+            if tag in trunk_legs and (worst is None or total > worst[0]):
+                worst = (total, f"{name} side via {tag}",
+                         [f"terminal {terminal:.1f} Pa"] + boxes + terms + tee_terms)
         # A trunk landing in other equipment (the System 1 mixing box) is a path of its own.
         for equipment, route in routes.to_equipment:
             box_total, boxes = boxes_on(routes.through.get(equipment, []))
             total, terms = chain(routes.for_route(route), equipment)
-            if worst is None or total + box_total > worst[0]:
-                worst = (total + box_total, f"{name} side via {route[-1]} into {equipment}",
-                         boxes + terms)
+            tees, tee_terms = joints(route)
+            total += box_total + tees
+            if worst is None or total > worst[0]:
+                worst = (total, f"{name} side via {route[-1]} into {equipment}",
+                         boxes + terms + tee_terms)
 
     return worst, gaps
 
@@ -486,5 +379,7 @@ def erv_static_budget(ctx: CheckContext) -> list[Finding]:
         for gap in sorted(set(gaps)):
             out.append(unknown(cid, f"{machine.tag}: {gap}", (machine.tag,)))
 
-    out.extend(radial_capacity(ctx, landings))
+    served = {tag for machine in machines
+              for tag in terminal_runs(ctx, network(ctx, machine.tag, landings))}
+    out.extend(radial_capacity(ctx, landings.keys() | served))
     return out
