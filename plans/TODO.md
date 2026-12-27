@@ -216,7 +216,7 @@ Next steps for the routing tools (the first is approved, the rest are ranked):
 - Fixture connections (stations applied 2026-11-07, `houses/catlin/plan/fixture_types_wc.py`). Still open:
   - The floor-fed WC stops (FX-M-BATH2-WC, FX-S-BATH1-WC) are house setout, APPROXIMATE.
   - The washer's real valves are mid-run tees, which the endpoint grade cannot see.
-- Electrical placement residue: `ED-S-NCLOSET-SW` has no clear bay on W-S-CLN-S (west lands in the door opening, east in W-S-BW3), so it stays over a king with the advisory unless the door or switch moves. HLG-100H AC splice boxes (RACO 232) are billed, not drawn. Bench-pair the DAWSC-1BW to the flood's D315S before the board goes up.
+- Electrical placement residue: `ED-S-NCLOSET-SW` has no clear bay on W-S-CLN-S (west lands in the door opening, east in W-S-BW3), so it stays over a king with the advisory unless the door or switch moves. Bench-pair the DAWSC-1BW to the flood's D315S before the board goes up.
 - Block load residual (verified against the hand notes 2026-11-08: 30,183 Btu/h heating, 16,522 sensible + 6,076 latent, no engine bug): the wall load uses the card R-43.6 against the R-39.8 to 37.9 oracle, and the ERV SRE is rated at 83 cfm against about 204 delivered. Together about +3 to 4% heating, no equipment change (`houses/catlin/notes/block_load_basis.md` §10).
 - Fasteners still unauthored (decision #147 counts every authored schedule): Drutex install instructions -> author `WindowType.install_fastening` on the catlin types (19 types, 40 units listed as unmodelled procurement); a published fastening schedule for the metal fascia coil (`metal-dark-exterior` onto the SPF sub-fascia, Metal Sales trim-to-wood) and the Gibraltar 4PVS16 soffit in its F/J channel -> `Material.trim_fastening`.
 - Backup battery, still open (`houses/catlin/notes/backup_power.md` §11-§12): EG4's UL 9540 certificate naming 12kPV + WallMount Indoor; how the 12kPV's load port behaves on its "No Battery" setting (ask EG4); its GEN port rating; declare future storage and V2H on the Xcel application; DSI's position on a UL 9540 3rd-ed. DC ESS battery; a freeze drain-down plan; a small LFP UPS for Home Assistant, the router and the leak valve. After the 2026-11-02 trim the always-on tier passes summer's 48 h and the bridge (0.28 kWh margin) and still fails December's cycle (§6).
@@ -263,7 +263,7 @@ Next steps for the routing tools (the first is approved, the rest are ranked):
 
 - **Two ERV sleeves** (AO-M-ERV-OA, AO-S-ERV-EA): the girt screw misses their boards by 1/4". Turning the boards on edge fixes it but takes away the framing DU-ERV-OA's hanger is credited to. Give that hanger something real first. The sill cripples of W-M-S2 and W-S-S2 miss by the same 1/4".
 - Over ST-M2S's landing post the partition rim, the LVL and one joist overlap in the model.
-- **LED drivers (13 HLG-100H, and TRADFRI):** find a UL listing that says Listed Class 2, or swap them; until then `electrical.limited_energy_source` stays UNKNOWN.
+- **TRADFRI LED driver:** find a UL listing that says Listed Class 2, or swap it; until then `electrical.limited_energy_source` stays UNKNOWN. The 96 W Lotus drivers' sheet states no isolated output (411.7(B)).
 - The takeoff files the attic air handler under plumbing, not mechanical.
 - About 220 sf of gypsum is billed through the joist band at storey lines (`notes/partition_top_deflection.md` §4).
 - The theater ceiling's first reflection (y about 29'-4", bare gypsum) is untreated.

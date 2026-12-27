@@ -59,7 +59,7 @@ RAL_9017 = Finish(maker="RAL", colour="9017 Traffic black", hex="#262625", famil
 # ---- the two switches --------------------------------------------------------------
 # Black family (owner, 2026-11-07): the one family every product line can follow.
 METAL = MS_MATTE_BLACK_106     # all exterior metal + everything matched to it
-WINDOW = RAL_9017              # the 29 Drutex caps and the 12 Max Light frames
+WINDOW = RAL_9017              # the 28 Drutex caps and the 12 Max Light frames
 # -------------------------------------------------------------------------------------
 
 # Powder coat (canopy steel posts) is ordered by RAL: the RAL nearest METAL, by CIEDE2000

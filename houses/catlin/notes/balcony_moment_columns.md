@@ -642,7 +642,7 @@ unit is **(4) #4 with #3 ties @ 12"**, 3–8 ft, $49–77 black, shipping Cascad
 | 4 #4 = **0.80 in²** | 4 #5 = **1.24 in²** | ACI 318-19 §10.6.1.1 floor is 0.01 A_g = **1.131 in²** on a 113.1 in² gross — the stock cage is **29% short** |
 | #3 ties @ **12"** | #3 ties @ **10"** | §25.7.2.1 caps tie spacing at 16d_b, which is **8.0"** for a #4 and **10.0"** for a #5 — the authored spacing is exactly the limit, the stock spacing is 50% over it |
 
-So the part to order is a **custom 8" cage in a stock format**, ten off, from Rebarfab
+So the part to order is a **custom 8" cage in a stock format**, six off (four court, two entry), from Rebarfab
 Inc (720 First St SW, New Brighton MN, 651-633-3337 — in-house detailing and fabrication) or
 a Bolsinger custom. The **$49–77** stock row is the cost floor; budget roughly **$90–140
 each** at (4) #5 with galvanizing.

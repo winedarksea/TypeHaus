@@ -205,7 +205,7 @@ doorbell, cameras and two APs are shed (rule 6).
 bare; the current and input figures below apply to them too.
 - Cold: rated -20 °C (one copy of the Gledopto manual, below), against the site's -15 °F
   (-26 °C) design. The owner accepts it: "cold is fine, moisture is the concern" (2026-11-07).
-  The HLG drivers are rated to -40 °C.
+  The 96 W drivers are rated to -40 °C.
 - Moisture: each controller sits in a gasketed PVC NEMA 4X box, which condenses if it is
   fully sealed, so the bottom wall takes one standard M12 IP68 breather vent plug
   (pressure-compensating, e.g. Wiska EVSP 12). Bring the cord grips in from below.

@@ -202,6 +202,8 @@ def _main_words(model: ResolvedModel, element, product) -> str | None:
     """The breaker over the whole panel: its own main, else the one its feeder leaves from;
     ``None`` where neither is stated."""
     main = getattr(product, "service_amps", None)
+    if main and getattr(product, "main_lugs", False):
+        return f"main lugs, {main:g} A breaker ahead of it"
     if main:
         return f"{main:g} A main breaker"
     feeder = next((c for c in model.plan.library.circuits if c.tag == element.circuit), None)

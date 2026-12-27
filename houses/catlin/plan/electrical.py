@@ -74,7 +74,7 @@ from .access_point_mounts import KITCHEN_ACCESS_POINT_MOUNT, PORCH_ACCESS_POINT_
 DEVICE_TYPES = (
     # `service_amps` is the service size as data: it's what 120.82 demand is compared
     # against. Distinct from a panel's `bus_amps` (what NEC 705.12 measures a backfeed
-    # against) and from a panel's own `service_amps` (that panel's main breaker).
+    # against) and from a panel's own `service_amps` (its main breaker, or the breaker ahead of main lugs).
     #
     # ** CLASS 320, decided 2026-09-12 (DESIGN-LOG.md "Electrical service"). ** The 120.82
     # demand is 250.4 A (2026-11-07) with no load management, and every software credit

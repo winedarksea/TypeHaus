@@ -69,11 +69,10 @@ conditions). 210.63-210.70(B) matches `nec-2026-paraphrase-210-422-410.md`.
   411.7(B) are graded as three grouped rows under `electrical.light_run_psu`
   (`checks/mep/low_voltage_listing.py`) from each supply type's `supply_listing`, `limited_energy_class` and
   `isolating_secondary`, read off published sheets (2026-11-14). Catlin: 411.2 UNKNOWN (the IKEA
-  TRADFRI driver publishes no listing); 411.6(A) UNKNOWN: neither the TRADFRI nor the HLG-100H-24A is
-  shown a listed Class 2 source (the HLG sheet of 2026-07-24 says "Class 2 power unit" but shows
-  a UL Recognized mark, not Listed; the 60 W Diode is; the "Class 2: No" Diode 200 W is
-  catalog-only);
-  411.7(B) UNKNOWN (Diode and TRADFRI state no isolated output; HLG and PureEdge do). A 411.2
+  TRADFRI driver publishes no listing); 411.6(A) UNKNOWN: the TRADFRI is not
+  shown a listed Class 2 source (the 96 W Lotus and the 60 W Diode are, 2026-12-26; the
+  "Class 2: No" Diode 200 W is catalog-only);
+  411.7(B) UNKNOWN (Lotus, Diode and TRADFRI state no isolated output; PureEdge does). A 411.2
   PASS speaks for the supplies only: luminaire and fitting listings are not modelled. **411.6(B) spa:** lighting 10 ft from the water. Catlin has a rough-in
   only (`CKT-SPA`, `ED-B-SPA-DISC`; conditions in `notes/grounding_bonding.md` §10), so no
   distance can be read. It is a gap, not a check. Reading it needs an `EquipmentKind.SPA` with a footprint

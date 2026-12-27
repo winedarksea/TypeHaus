@@ -48,7 +48,7 @@ REGISTERS_MAIN = [
     # the fan's. 6" apart, a 52" fan canopy and a 6" register physically overlap, and the
     # engine grades no device-vs-device collision. 7'-0" keeps it on DU-M-ERV-R-BED's own
     # east leg along y=6'-0" (that run's last point shortens; no new turn, no re-route) and
-    # leaves 2'-2" to the fan hub, so the 15 cfm supply is not blowing into the motor.
+    # leaves 2'-2" to the fan hub, so the 17 cfm supply is not blowing into the motor.
     # D-M-BED2 is sealed (auto bottom), so these 15 cfm leave under D-M-BATH2 to REG-M-EXH2:
     # D-M-BATH2 keeps its 3/4" undercut (notes/interior_door_schedule.md).
     Register(uid="CMRV03AAAA", tag="REG-M-SUP3", kind=DuctSystem.SUPPLY, room="RM-M-BED",
@@ -71,8 +71,8 @@ REGISTERS_MAIN = [
     # under the door from the hall, so the staggered studs and the felt stay the whole
     # acoustic boundary. The 12 cfm leaves under the door. A gasket, a sweep or a drop seal
     # added later for the last few STC points needs a transfer grille or a jump duct to come
-    # with it — or the extract raised to 10 cfm, the cheap version of that fix. (Not free:
-    # see the 3" radial's ~17 cfm ceiling on DU-M-ERV-R-LAUNDRY, which this shares.)
+    # with it. Raising the extract to match is no way out: DU-M-ERV-R-LAUNDRY's 3" radial,
+    # which it shares, tops out near 17 cfm.
     #
     # -- the supply, back in the ceiling ---------------------------------------------
     #

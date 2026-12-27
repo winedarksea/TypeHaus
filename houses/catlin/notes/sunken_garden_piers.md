@@ -338,9 +338,9 @@ on 2026-09-03 (§2) and its exposed grout island was retired on 2026-09-12.
 
 **And this cage is a PART, not a field-bent detail.** Out-to-out of ties it is **8.0"**
 (6.625" bar circle + 0.625" + 2 × 0.375", which is also 12" less 2 × 2" cover) — the trade's
-**"8-inch cage"**. One cross-section serves **twelve pours house-wide**: the six court
-columns and the six north-entry pours, which carry the identical `ENTRY_PIER_CAGE`. Lengths
-per pour, **tied not welded**, quoted by name twelve off. The catalog **stock** 8" cage is
+**"8-inch cage"**. One cross-section serves **six pours house-wide**: the four court
+columns and the two 12" north-entry piers, which carry the identical `ENTRY_PIER_CAGE`. Lengths
+per pour, **tied not welded**, quoted by name six off. The catalog **stock** 8" cage is
 (4) #4 with #3 ties @ 12" and is **not** a substitute: 0.80 in² is 29% under the 1.131 in²
 floor above, and 12" ties are 50% over §25.7.2.1's 16d_b = 8.0" for a #4 — where the
 authored #3 @ 10" is *exactly* 16d_b for a #5. See `notes/balcony_moment_columns.md` §7 for

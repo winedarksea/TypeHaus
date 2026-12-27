@@ -141,7 +141,7 @@ DEDICATED_240V_CIRCUITS = (
             nema="6-20R", gfci=True, load_va=3000,
             description="Kitchen counter receptacle, 240 V (6-20R)"),
     # The EG4 12kPV's grid port, at the opposite end of the bus from the main (120% rule
-    # headroom is why the panel is a 225A bus on a 200A main). Slots 51/53 are the last row
+    # headroom is why the panel is a 225A bus on a 200A feeder breaker). Slots 51/53 are the last row
     # of a top-fed 54-space can, nothing beyond it; at 40/42 rows 22-26 held breakers below. Both PV and battery reach the
     # service through this one breaker — the array lands on the inverter's MPPTs
     # (EQ-B-ESS-INV) rather than backfeeding on its own.

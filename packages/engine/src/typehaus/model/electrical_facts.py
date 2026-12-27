@@ -101,6 +101,8 @@ class DeviceElectricalFacts(HausModel):
     # Panel kinds: where the primary feed (main or main lugs) enters the bus, read off the
     # product's sheet. "center": a center-fed panelboard. None: not stated.
     main_feed_end: Literal["top", "bottom", "center"] | None = None
+    # Panel kinds: no main breaker inside. ``service_amps`` is then the breaker ahead of it.
+    main_lugs: bool = False
     # Panel kinds: the enclosure door's hinge side, facing it (110.26 intro). The leaf is
     # taken as the enclosure's width. None: not stated, so both swings are tried.
     door_hinge: Literal["left", "right"] | None = None

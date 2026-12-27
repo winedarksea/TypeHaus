@@ -57,7 +57,7 @@ and can only be isolated at PA-B-MAIN-SHUTOFF:
 This breaks the isolation note's own rule (§4 kept riser-head pairs only "where they are the
 only isolation for a shower or tub"). BATH2 and RM-B-BATH were never given the same treatment.
 
-The fix uses no new SKU family:
+The fix uses no new SKU family (*done 2026-12-26: UNWS bodies, and the filler's stop pair*):
 - Order the Delta MultiChoice body as **R10000-UNWS (integral screwdriver stops)** instead of
   R10000-UNBX, for every shower. It is the same body and accepts the same T17T and T14459 trims.
   The stops are reached through the trim opening. Verify trim compatibility at order.
@@ -125,13 +125,14 @@ re-run, including the 30 ft 14 AWG lounge cove lead in the cavity above the stud
 accessible splices. Read the current Mean Well sheet and the UL card. If it is not Class 2,
 consider the Class 2 HLG-variant or a Class 2-listed 96 W driver. 13 units are affected.
 *Half answered 2026-12-25: Mean Well HLG-100H-SPEC 2026-07-24 p.1 lists "Class 2 power unit"
-but shows a UL Recognized mark, not Listed. The UL card is unread (`construction_holds.md`).*
+but shows a UL Recognized mark, not Listed.*
+*Done 2026-12-26: all 13 are now the Lotus SMT-024-096VTHV2, cULus Listed Class 2.*
 
 **R-9. Buy spares at purchase, same lot.** About 45 fixtures are integrated LED (no lamp to
 change); for those, the whole fixture is the spare, and the colour bin drifts between lots.
 Buy one spare each of:
 - H (WAC Roland, 13 placed), J/J1 (WAC Sprig, 9), K (Bantam, 4).
-- Each driver SKU: HLG-100H-24A, Diode OMNIDRIVE X 60 -J, IKEA TRADFRI 30 W.
+- Each driver SKU: Lotus SMT-024-096VTHV2, Diode OMNIDRIVE X 60 -J, IKEA TRADFRI 30 W.
 - The tape controller: GL-C-208M.
 - The pendant M's captive driver, which the record already says to budget
   (`plan/lighting_types_decor.py`).

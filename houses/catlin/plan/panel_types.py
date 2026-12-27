@@ -41,7 +41,7 @@ PANEL_TYPES = (
                source=_QO225_SHEET + "; plus QOCMF54UC surface cover, 1.04 in deep: "
                                      "se.com/us/en/product/QOCMF54UC",
                # Lugs at the top of the interior, fed from above (convertible main).
-               main_feed_end="top",
+               main_feed_end="top", main_lugs=True,
                # Type 1 cover, mains top: "hinged on the Right side ... standard design and
                # CANNOT be changed" (Schneider FAQ FA100849, read 2026-11-28; QO and Homeline).
                door_hinge="right"),

@@ -216,11 +216,11 @@ SG_VENEER_BEAM_14 = Assembly(
 # The assembly is required, not cosmetic: ``emit/draw/section.py::_solid_material`` would
 # hatch a "12 round" correctly on the size string alone, but what the assembly does is put
 # ``structure_material="concrete"`` on the BOM row so the [concrete] price table's material
-# guard admits it — the same job PIER_CONCRETE_12 does for the six north-entry pours. It is a
+# guard admits it — the same job PIER_CONCRETE_12 does for the two 12" north-entry piers. It is a
 # SEPARATE tag from PIER_CONCRETE_12 at the same diameter because the cage and the seat are
 # different; billing them from one row would price an F3/C2 galvanized column at a
 # sonotube's rate. That split stays, and since 2026-09-10 it runs between the COURT and the
-# NORTH ENTRY — PIER_CONCRETE_12 is the six north-entry piers and nothing else.
+# NORTH ENTRY — PIER_CONCRETE_12 is the two 12" north-entry piers and nothing else.
 #
 # ** ALL FOUR OF THE COURT'S 12" ROUNDS (the balcony corners) ARE ON THIS TYPE. ** PT-SG-COL and
 # PT-SG-FCOL retired with the centre line (2026-09-22); the history below is theirs.

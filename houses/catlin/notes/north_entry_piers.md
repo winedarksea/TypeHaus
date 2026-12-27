@@ -520,10 +520,10 @@ cages carry. The coating is the margin on top, and since 2026-09-12 it is stated
   half (galvanized bar reads ψ_e = 1.0, §25.4.2.5); stainless was considered for this house
   and rejected.
 
-**These six cages are the same part as the court's four.** `ENTRY_PIER_CAGE` and the court's
+**The two 12" piers' cages are the same part as the court's four.** `ENTRY_PIER_CAGE` and the court's
 `_CAST_COLUMN_CAGE` are one cross-section — 8.0" out-to-out of ties, (4) #5, #3 rings @ 10",
-2" cover — so the house orders **one fabricated cage, ten off**, lengths per pour, tied
-not welded. Not the catalog stock 8" cage, which is (4) #4 at #3 @ 12": under §10.6.1.1's
+2" cover — so the house orders **one fabricated cage, six off**, lengths per pour, tied
+not welded. The four 14" piers take the 10" cage with (6) #5. Not the catalog stock 8" cage, which is (4) #4 at #3 @ 12": under §10.6.1.1's
 1% floor and over §25.7.2.1's 16d_b.
 
 The court's own chloride reasoning is worked in `params/sunken_garden.py` and is a

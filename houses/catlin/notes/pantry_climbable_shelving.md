@@ -253,7 +253,7 @@ them back, is a pair on the strut post's side faces.
   (`PROD-CHANNEL-45-GENERIC`) with Armacost RibbonFlex Pro 24V COB, 3000 K, 90 CRI, mark E's
   tape, 18 W a channel (generic COB since 2026-10-31; the S45/VALENT X selection is retired).
   Fitted in the shop on the ply; each board's front corners are notched past them.
-- **Driver:** `ED-M-PANTRY-LT-PSU`, a 96 W Class 2 HLG (`ED-T-LT-PSU-96-WE`),
+- **Driver:** `ED-M-PANTRY-LT-PSU`, a 96 W Class 2 driver (`ED-T-LT-PSU-96-WE`),
   surface-mounted on `W-M-N1B` above the case top at **90"**, over the post. 2 x 18 W x 1.25 =
   45 W: oversized now, kept as authored. Reachable from the top shelf, ventilated, and clear
   under the 8'-4" cold-water crossing in `plan/mep_supply.py`.

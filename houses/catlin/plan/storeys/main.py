@@ -95,7 +95,7 @@ DOOR_TYPES = [
              source="Site-built kerfed hardwood flat jamb to the wall's full depth, leaf set behind a rabbeted stop at the push face; 1 3/4in solid-core slab, 3 ball-bearing butts, kerf-in compression seal at stop and head, mortised automatic door bottom on a hardwood saddle; tear-away L-bead both faces. No STC claimed: no tested assembly."),
     # Match D-M-BED2's casing-free jamb, but keep the booth's outward swing and borrowed
     # light. Pull-set puts this leaf at the same living-room finish face. Its undercut
-    # relieves the ERV's 15 cfm supply / 10 cfm extract (mep_registers_main.py): no bottom seal.
+    # relieves the ERV's 17 cfm supply / 5 cfm extract (mep_registers_main.py): no bottom seal.
     DoorType(tag="DT-INT-SWING30-GLAZED-TRIMLESS", width=ft(2, 6), height=ft(6, 8),
              glazed=True, tempered=True, trimless=True, leaf_set="pull", core="solid", function="passage",
              leaf_thickness=inch(1.75), product_ref="PROD-TRIMLITE-1LITE-TEMPERED",

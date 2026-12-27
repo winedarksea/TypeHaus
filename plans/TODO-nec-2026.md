@@ -12,7 +12,7 @@ EG4, Square D, electrician, AHJ and Xcel questions, label reads on delivery and 
 plug setting are holds: `houses/catlin/notes/construction_holds.md`. The rows now graded and
 waiting on them: 440.10 (Gree nameplate SCCR, Xcel's available fault current), 706.15(D)(1)
 (what the WallMount's breaker opens), 702.6 (a carrying-load signal; HA alert likely), 411.2 /
-411.6(A) / 411.7(B) (TRADFRI listing; the Diode 200 W and HLG-100H-24A are not shown as Listed Class 2, so
+411.6(A) / 411.7(B) (TRADFRI listing; the Diode 200 W is not shown as Listed Class 2, so
 their concealed 24 V wiring needs a Chapter 3 method or a Class 2 swap).
 
 ## Owner

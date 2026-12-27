@@ -180,7 +180,8 @@ Each note has the detail.
   result into `preferences.toml`.
 - **Court wall pre-pour:** `CD-B-SPA` tied at mid-wall, its three sleeves set, and an
   expansion-deflection fitting chosen for the foam gap between house and court. The fitting must
-  sit free of both pours.
+  sit free of both pours. The pipe crosses the thermal-break slot: split that blockout round it,
+  then notch the board round the fitting and foam the notch, still full height each side.
 
 ## Image II eave sealing
 
@@ -260,7 +261,8 @@ Questions for the inspector (2026 NEC residue). An answer that changes the model
 ## Delivered parts, dry-fits and site measurements
 
 - **Backwater valve `PA-B-BACKWATER`:** check its length, its built-in drop and the floor box
-  against the 29 in. of pipe before under-slab rough-in.
+  against the 29 in. of pipe before under-slab rough-in. The 4x3 bushing at its inlet must be
+  eccentric with the inverts flush: the pipe has no fall to spare.
 - **Tub filler stops:** reach both by hand through the closet panel before the walls close (the
   cold one is about 27 in. in). If it cannot be reached, leave the pair out.
 - **Garage heater `EQ-G-HEATER`:** measure floor to ceiling at the south wall before drilling. The

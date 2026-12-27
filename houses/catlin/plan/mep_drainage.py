@@ -272,15 +272,16 @@ DRAINS = [
             serves=("FX-B-BATH-WC", "FX-B-BATH-SH", "FX-B-BATH-LAV", "FX-B-SAUNA-FD")),
     # ** THE BASEMENT'S BACKWATER VALVE. ** On the last leg, downstream of all five basement
     # fixtures and upstream of the stack, so nothing from the floors above passes it (UPC 710.1).
-    # 4", the size this normally open valve is made in: a 4x3 bushing in its inlet, then
-    # 4" to the stack's wye. The body is 15 1/4" (y=177" to 192 1/4"), centred in a 20" x 12 1/2" x 16"
+    # 4", the size this normally open valve is made in: an ECCENTRIC 4x3 bushing in its inlet,
+    # inverts flush (a concentric one drops 1/2", and there is no fall to spare), then 4" to
+    # the stack's wye. The body is 15 1/4" (y=177" to 192 1/4"), centred in a 20" x 12 1/2" x 16"
     # floor box (y=174 5/8" to 194 5/8", clear of SP-B-SLAB-MAIN), lid flush. Its built-in 3/4" fall takes
     # up the 0.43" this branch lands above the stack's invert. Label CO-B-SAUNA-HEAD and
     # CO-B-USINK "backwater valve downstream" (710.1).
     PipeAccessory(uid="0DVMKWD5DW", tag="PA-B-BACKWATER", kind=PipeAccessoryKind.BACKWATER_VALVE,
                   pipe_ref="PR-B-SAUNA-DRAIN", position=pt(inch(42), inch(184.625)),
                   elevation=inch(-12.8), accessible=True, room="RM-B-WORKSHOP",
-                  model="4 in. PVC normally open backwater valve, clear gasketed cover, with 20 x 12 1/2 x 16 in. floor access box (Mainline ML-4963P and PE-2013)",
+                  model="4 in. PVC normally open backwater valve, 4x3 eccentric bushing at the inlet with inverts flush, clear gasketed cover, with 20 x 12 1/2 x 16 in. floor access box (Mainline ML-4963P and PE-2013)",
                   serves=("FX-B-BATH-WC", "FX-B-BATH-SH", "FX-B-BATH-LAV", "FX-B-SAUNA-FD",
                           "FX-B-UTIL-SINK")),
     # The WC's closet bend and 3" arm south 15 1/4" to the branch; its vent tee is 2 1/4"
