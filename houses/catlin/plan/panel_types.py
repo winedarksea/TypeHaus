@@ -9,7 +9,17 @@ from library.electrical import panel_type
 from typehaus import ElectricalDeviceType, Product, Service, ServicePort, ft, inch
 
 # The backup subpanel's type lives in plan/mep_electrical.py (editable); its product here.
+_QO225_SHEET = ("Schneider Electric product data sheet QO154L225PG (Jul 2021), read 2026-12-26: "
+                "'225A convertible main lugs', 54 spaces, 'Wire Size AWG 6...300 kcmil "
+                "aluminium/copper', 'Max Short Circuit Current Rating 65 kA', 39.37 x 14.25 in, "
+                "box 12, cover ordered separately "
+                "(https://powermaticstoragepublic.s3-us-west-1.amazonaws.com/PartAttachment/"
+                "1911898/Product%20Datasheet-1631030835687.pdf)")
+
 PANEL_PRODUCTS = (
+    Product(tag="PROD-SQUARED-QO154L225PG", brand="Square D", model="QO154L225PG",
+            name="QO load centre, 225 A convertible main lugs, 54 spaces, NEMA 1",
+            source=_QO225_SHEET),
     Product(tag="PROD-SQUARED-QO112L125PG", brand="Square D", model="QO112L125PG",
             name="QO load centre, 125 A main lugs, 12 spaces, NEMA 1",
             source="Schneider Electric product data sheet QO112L125PG, read 2026-11-14 "
@@ -17,20 +27,20 @@ PANEL_PRODUCTS = (
 )
 
 PANEL_TYPES = (
-    # ``bus_amps=225`` is what `code.NEC_705_12_interconnection` computes the 120% rule
-    # against. It is the busbar rating, deliberately not the main:
-    # NEC 705.12(B)(2)(a) sizes the allowable backfeed on the bus, and this panel is a 225A
-    # bus behind a 200A main precisely so there is 70A of source headroom.
+    # ``bus_amps=225`` is what `code.NEC_705_12_interconnection` runs the 120% rule against:
+    # 1.2 x 225 = 270 A over a 200 A feeder breaker plus the 41.25 A source.
     #
-    # ``service_amps=200`` is THIS PANEL'S MAIN, and it has to be stated now that the
-    # service is a Class 320 meter-main (plan/electrical.py, ED-T-METER): without it the
-    # 705.12 check borrows the service size and would grade a 320A main against a 225A
-    # bus, silently loosening the backfeed allowance on a panel that never sees 320A.
-    # ``sccr_a``: the QO154M200P sheet (Jul 2023) "Max Short Circuit Current Rating 22 kA"; the
-    # HOM2040M200PC sheet (Oct 2020) "Short Circuit Current Rating 22 kA". NEC 408.6.
+    # ``service_amps=200`` is the OCPD ahead of this panel, the 200 A feeder breaker in
+    # ED-M-METER (main-lug panel). Without it the 705.12 check borrows the 320 A service size.
+    # ``sccr_a``: the sheet's maximum; the installed rating follows the breakers and the
+    # upstream OCPD (408.6). 4/0 Al feeder is inside the lugs' 6 AWG-300 kcmil range.
+    # Cover: QOCMF54UC surface (se.com lists QO154L225PG with it; confirm on order).
     panel_type("ED-T-PANEL-225A", tag="ED-T-PANEL",
-               name="225A bus, 200A main (feeder 1 of the 320A service)", sccr_a=22000,
-               # The QO154M200P sheet's photo: main breaker at the top of the interior.
+               name="225A bus, main lugs, 54 spaces (feeder 1 of the 320A service)",
+               sccr_a=65000, product_ref="PROD-SQUARED-QO154L225PG",
+               source=_QO225_SHEET + "; plus QOCMF54UC surface cover, 1.04 in deep: "
+                                     "se.com/us/en/product/QOCMF54UC",
+               # Lugs at the top of the interior, fed from above (convertible main).
                main_feed_end="top",
                # Type 1 cover, mains top: "hinged on the Right side ... standard design and
                # CANNOT be changed" (Schneider FAQ FA100849, read 2026-11-28; QO and Homeline).
