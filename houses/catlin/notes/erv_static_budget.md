@@ -510,6 +510,8 @@ measured one.
   makes it whistle.
 - **Report per terminal**: tag, design cfm, measured cfm, damper position. 23 rows, one
   page, filed with the O&M.
+- **Balance and measure at both speeds** (§10.34): the dampers are set at full speed (boost);
+  then record every terminal again at the everyday speed.
 - **The number to hit is 187 cfm net supply** (MN 1322 R403.5 on 4,831 sf and five bedrooms, §10.23), not 210.
 - **Set the mixing-box feed with the air handler running.** `DU-S-ERV-HP-FEED`'s 6" locking
   damper (§10.29) sets 92 cfm (115 until §10.30) into `EQ-S-ERV-MIX` with `EQ-S-HP1-AH` at its interlocked fan
@@ -1870,6 +1872,39 @@ runs 56" farther east on y=145" before its drop, one more 90:
     SAUNA-SUP  4 + 6.89429 + 30.625 + 95.10586 + 8.25 + 11                = 155.875"
                0.02950 x (155.875/4) x 0.0118214 = 0.013590; + 0.008842 (C as above) = 0.022432
     path       0.4897 + 0.00003, unchanged at four places.
+
+### 10.33 The booth takes 17 cfm, the living room 13 (2026-12-26)
+
+`REG-M-SUP4` 10 -> 17, `REG-M-SUP1` 20 -> 13. The level-2 supply stays 50, so the feed, the riser
+and System 1's 92 do not move. `DU-M-ERV-R-BED`, which carries LIVING, falls 40 -> 33.
+
+    STUDY  17 cfm, 4": V = 17 / 0.08727 = 194.8 fpm;  VP = (194.8/4005)^2 = 0.002366 in.
+           Re = 6,640;  f = 0.03564 (Colebrook);  298.33" = 24.861 ft
+           friction 0.03564 x (24.861/0.3333) x 0.002366 = 0.006288
+           fittings 1.8551 (§10.16) x 0.002366          = 0.004389
+                                                   total  0.010677 in.  (engine 0.010671; was 0.004008)
+
+Engine: the STUDY valve takes 5.7 Pa, the LIVING radial 0.0045 in. with 3.5 Pa at its valve, BED
+0.0340 in. **Governing is unchanged: extract via SUITEBATH, 0.567 in., 199.7 cfm.**
+
+The booth's radial stays 4" (195 fpm, well under the 50 cfm radial limit), so it should be quiet;
+no sound figure is authored for the valve, so listen at commissioning. 17 in against the 5 out
+leaves 12 cfm under `D-M-STUDY`: 0.6 Pa through the 1/2" undercut, against 3 Pa allowed.
+
+### 10.34 Two speeds (owner, 2026-12-26)
+
+- **Everyday: about 95-100 cfm**, continuous. The code's continuous rate is 93 (Minn. R. 1322
+  R403.5).
+- **Boost: about 200 cfm**, from the Broan wall control or the Shelly relay on its dry-contact
+  input. Baths, sauna, cooking, guests, the call booth, high CO2 or high humidity.
+- **The model and the checks still state about 200 cfm.** Nothing above grades the low speed.
+- At low speed each bath pickup draws about 10 cfm and reaches 20 cfm only on boost; the booth
+  gets about 8. Booth use must call boost, or §10.33's gain is lost.
+- **Ask the official at permit** whether the six bath pickups may meet 20 cfm at boost only
+  (`construction_holds.md`, AHJ readings). **If the official refuses, the machine stays at full
+  speed.**
+- Commissioning: set the dampers at boost, then measure every terminal at both speeds. Set the
+  everyday speed on the measured total, not on the control's number.
 
 ### 10.5 The thermal penalty of the legs (hand-worked)
 
