@@ -78,17 +78,19 @@ def install_parts_takeoff(model: ResolvedModel) -> list[dict[str, object]]:
     """The sealing/mounting consumables, one row per distinct part, billed each."""
     rows: dict[str, dict[str, object]] = {}
     for carrier in _install_part_carriers(model):
-        # What carries the kit decides who buys it: an appliance's control loop is the
-        # electrician's, a hydrant's escutcheon gasket the plumber's (→ cost_codes).
-        kind = "appliance" if isinstance(carrier, Appliance) else "pipe_accessory"
+        # What carries the kit decides who buys it (→ cost_facts).
+        facts: dict[str, object] = {"carrier": "pipe_accessory"}
+        if isinstance(carrier, Appliance):
+            facts = {"carrier": "appliance"}
+        elif isinstance(carrier, Equipment):
+            facts = {"carrier": "equipment", "equipment_kind": carrier.kind.value}
         for part in carrier.install_parts:
-            entry = rows.setdefault(part, {"count": 0, "tags": [], "carrier": kind})
+            entry = rows.setdefault(part, {"count": 0, "tags": [], **facts})
             entry["count"] = int(entry["count"]) + 1
             tags = entry["tags"]
             assert isinstance(tags, list)
             tags.append(carrier.tag)
     return [
-        {"part": part, "count": int(entry["count"]), "tags": sorted(entry["tags"]),
-         "carrier": entry["carrier"]}
+        {"part": part, **entry, "count": int(entry["count"]), "tags": sorted(entry["tags"])}
         for part, entry in sorted(rows.items())
     ]

@@ -391,3 +391,14 @@ def test_a_types_authored_bid_trade_wins_over_its_name() -> None:
     row = {"domain": "furniture", "name": "Sofa", "type": "T-1"}
     assert fact_trade("placeables", row) == "furniture"
     assert fact_trade("placeables", {**row, "bid_trade": "carpentry"}) == "carpentry"
+
+
+@pytest.mark.parametrize(("part", "carrier", "kind", "trade"), [
+    ("tubular P-trap with PVC adapter", "appliance", None, "plumbing"),
+    ("24V contactor, strap mounted", "appliance", None, "electrical"),
+    ("auxiliary drain pan", "equipment", "ducted_air_handler", "mechanical"),
+    ("relief valve", "equipment", "water_heater", "plumbing"),
+])
+def test_an_install_part_files_by_what_carries_it_and_what_it_is(part, carrier, kind, trade):
+    row = {"part": part, "carrier": carrier, "equipment_kind": kind}
+    assert cost_code("install_parts", part, row=row).trade == trade

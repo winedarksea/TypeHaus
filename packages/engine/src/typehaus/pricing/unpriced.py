@@ -159,7 +159,10 @@ def unpriced_rows(bom: Mapping[str, Any],
         if slot in merged:
             merged[slot]["quantity"] = round(merged[slot]["quantity"] + entry["quantity"], 2)
         else:
-            merged[slot] = dict(entry)
+            # The facts that file an install part by trade travel with its gap.
+            facts = ({k: row[k] for k in ("carrier", "equipment_kind") if k in row}
+                     if entry["section"] == "install_parts" else {})
+            merged[slot] = {**entry, **facts}
     out = list(merged.values())
     known = set(read) | set(UNPRICED_VIEWS)
     for bom_key, table in bom.items():

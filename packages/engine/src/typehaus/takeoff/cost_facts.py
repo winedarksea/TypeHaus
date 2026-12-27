@@ -98,6 +98,25 @@ def _placeable_trade(row: Mapping[str, Any]) -> str | None:
     return None
 
 
+#: An appliance's kit is wiring and controls unless the part says it carries water or waste.
+_WET_PART = re.compile(r"\b(p-?trap|trap|pvc|pex|sanitary|supply line|drain (hose|line))\b")
+
+
+def _install_part_trade(row: Mapping[str, Any]) -> str | None:
+    carrier = str(row.get("carrier") or "")
+    part = str(row.get("part") or row.get("key") or "").lower()
+    if "pairing kit" in part:
+        return "furniture"             # ships with the appliance (audit:2026-09-12)
+    if carrier == "appliance":
+        return "plumbing" if _WET_PART.search(part) else "electrical"
+    if carrier == "equipment":         # its installer's: pan, rails, float switch, trap
+        kind = str(row.get("equipment_kind") or "")
+        if kind == "water_heater":
+            return "plumbing"
+        return "electrical" if kind in _ELECTRICAL_EQUIPMENT else "mechanical"
+    return {"pipe_accessory": "plumbing", "attic_fill": "insulation"}.get(carrier)
+
+
 def _hardware_trade(row: Mapping[str, Any]) -> str | None:
     role = str(row.get("role") or "")
     if role == "pv_seam_clamp":
@@ -196,11 +215,7 @@ def fact_trade(section: str, row: Mapping[str, Any]) -> str | None:
     if section == "edge_trim":
         return _edge_trade(row)
     if section == "install_parts":
-        carrier = str(row.get("carrier") or "")
-        if "pairing kit" in str(row.get("part") or "").lower():
-            return "furniture"         # ships with the appliance (audit:2026-09-12)
-        return {"appliance": "electrical", "pipe_accessory": "plumbing",
-                "attic_fill": "insulation"}.get(carrier)
+        return _install_part_trade(row)
     if section == "construction_returns":
         return _return_trade(row)
     if section == "roofing" and row.get("item") == "vent_baffle":

@@ -144,7 +144,8 @@ def _unpriced(estimate: dict[str, Any], entries: Any) -> list[dict[str, Any]]:
     for row in estimate.get("unpriced", []):
         section, key = row["section"], str(row["key"])
         coded = section in SECTION_CODES or section in SOLID_SECTIONS
-        code = cost_code(section, key).as_dict() if coded else {}
+        facts = row if section == "install_parts" else None
+        code = cost_code(section, key, row=facts).as_dict() if coded else {}
         entry = entries.get(section, {}).get(key)
         out.append({
             **dict.fromkeys(ESTIMATE_COLUMNS), **{name: code.get(name) for name in (
