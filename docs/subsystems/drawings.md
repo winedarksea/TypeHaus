@@ -35,3 +35,5 @@ resolve, preferences or checks raise.
 A plan `Annotation` prints only with `on_plan`. Sheet geometry facts come from `resolve/`:
 `garage_separation`, `roof_code_facts`, `roof_overhangs`, `bed_drops`, `building_outlines`,
 `guard_lines` and `setbacks`.
+A framing plan lists a deck with no blocking as open only where a joist end has no rim, header, ledger or
+authored hanger (`framing_schedule.loose_joist_ends`, IRC R502.7); otherwise a note says what holds it.
