@@ -47,6 +47,8 @@ plies allowed, p.22 nailing 2 rows 16d @ 12". The plan carries 2-ply 9 1/4", two
   / 2 / 9' = mean 14.8 psf, x 11 = 163. **790 plf**, 0.72.
 - With the 2' overhang on the demand too: (15 + 42 + 14.8) x 13 = 933 plf, still under.
 - D-G2, clear of the drift: 627 plf, 0.57.
+- **The eave tail is the header's too** (2026-12-26; the lines above stop at the wall). By moments about the far
+  wall, 1' past a 22' span: 11 + 1 + 1²/44 = 12.02'. D-G1 180 + 505 + 178 = **863 plf**, 0.79; D-G2 685 plf, 0.62.
 - **For the official.** CS-G asks for a header from Table R602.7(1). No row there fits a 3 1/2" wall
   at this span and snow, so this one is the LVL maker's. If refused: method CS-PF with one 24 ft LVL.
 

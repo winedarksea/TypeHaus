@@ -247,6 +247,23 @@ both, and p.3 caps a hole at 2"). It fits a 2x6 wall. **Bearing:** the GYM's rea
 1 1/2" = 3" (2 x 8.25 in2 of stud on the PT SYP sill, 321 psi against Fc-perp 565). The row also
 assumes lateral support along the compression edge: head cripples and the plates above.
 
+**The eave tail** (2026-12-26). Until then a roof's tributary stopped at the wall. On a side with no
+bearing line the rafters run on to the roof's edge, a tail `a` past a span `L`. Moments about the far
+bearing, `w` on the whole length, the far side's own tail given no relief:
+
+R = w (L + a)² / 2L = w (L/2 + a + a²/2L)
+
+| case | L | a | L/2 + a + a²/2L | D at 15 | S |
+|---|---|---|---|---|---|
+| 14' box, 1' eave, 20 psf | 14 | 1 | 7 + 1 + 0.036 = 8.036' | 120.5 | 160.7 |
+| the same, 0.7 x 60 = 42 psf | 14 | 1 | 8.036' | 120.5 | 337.5 |
+
+It was 7': one eighth of the load was missing. The ridge line of this stack has a bearing on both sides, so its
+18' stands. A wall whose weight is not derivable is still taken at 10 psf, and the finding now says so.
+
+**A row that names no load** (`PublishedSpan.load_psf` empty) is read only where the ground snow is 50 psf, as a
+rafter row already was. Every wide row here is read there or states its load.
+
 ### 5c. WIN-S-STUDY3
 
 27.5" RO. Its load is 445 + 374 + 90 = 909 plf. `FO-A-STAIR`'s south trimmer pack (y 66 1/8..69

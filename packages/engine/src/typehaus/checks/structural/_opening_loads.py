@@ -24,7 +24,7 @@ from typehaus.resolve.assembly_weight import dead_load_plf, wall_line_plf
 from typehaus.resolve.band_headers import _frame
 from typehaus.resolve.beam_takedown import TOTAL_COMBOS, Load
 from typehaus.resolve.framing.solver import _structure_polygon
-from typehaus.resolve.header_line_load import _WALL_PSF, header_line_load
+from typehaus.resolve.header_line_load import _WALL_PSF, assumed_weight, header_line_load
 from typehaus.resolve.model import EDGE_RIM_PREFIX
 from typehaus.resolve.rim_loads import rim_point_loads
 from typehaus.resolve.stairs.landing_joists import MIN_BEARING_IN
@@ -225,7 +225,8 @@ def _points(ctx, index, wall, floor, member, lo, hi, taken) -> tuple[OpeningLoad
         taken.append((a, b))
         # On its king and jack: 1 1/2" is the middle of the pair.
         jambs = (a - _PACK_M / 2, b + _PACK_M / 2)
-        line, name = _to_each_jamb(ctx, index, host, opening), f"{opening.tag}'s jamb"
+        line, assumed = _to_each_jamb(ctx, index, host, opening)
+        name = f"{opening.tag}'s jamb{f' ({assumed})' if assumed else ''}"
         if line is None:
             if a < hi and b > lo or any(lo < at < hi for at in jambs):
                 missing.append(f"what {opening.tag}'s jambs bring down is not known")
@@ -255,15 +256,16 @@ def _ends(host, opening, floor, along, across) -> tuple[float, float] | None:
     return a, b
 
 
-def _to_each_jamb(ctx, index, host, opening) -> Load | None:
-    """The line over ``opening``, its own wall above the sill in it; None where any of it is not
-    sized."""
+def _to_each_jamb(ctx, index, host, opening) -> tuple[Load | None, str]:
+    """The line over ``opening``, its own wall above the sill in it, and the weight assumed for
+    that wall; None where any of it is not sized."""
     a = opening.center_along_m - opening.width_m / 2
     over = opening_loads(ctx, index, host, a, a + opening.width_m)
     if over.unknown or len(over.loads) != 1:
-        return None
+        return None, ""
     below = max(0.0, host.base_ref_z_m + opening.sill_m - host.z0_m)
     whole, under = wall_line_plf(ctx, host)[0], dead_load_plf(ctx, host, below)
-    plf = (_WALL_PSF * (host.z1_m - host.z0_m - below) / M_PER_FT if whole is None or under is None
-           else whole - under)
-    return replace(over.loads[0], dead=over.loads[0].dead + plf)
+    known = whole is not None and under is not None
+    plf = whole - under if known else _WALL_PSF * (host.z1_m - host.z0_m - below) / M_PER_FT
+    return (replace(over.loads[0], dead=over.loads[0].dead + plf),
+            "" if known else assumed_weight(host.tag))

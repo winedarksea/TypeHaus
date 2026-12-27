@@ -48,13 +48,15 @@ def test_a_ridge_post_carries_the_sites_snow(monkeypatch, ground, axial_lb, symb
     assert state.combination.endswith(f"D + {symbol}")
 
 
-@pytest.mark.parametrize(("ground", "variable_plf"), [(25.0, 140.0), (60.0, 294.0)])
+@pytest.mark.parametrize(("ground", "variable_plf"), [(25.0, 160.7), (60.0, 337.5)])
 def test_a_header_carries_the_sites_snow(ground, variable_plf) -> None:
+    """The eave tail too, levered onto the wall."""
     plan, model = _rafter_house(16, ground, 1.0)
     index, wall = LoadIndex.of(plan, model), model.wall("W-1")
     load = header_line_load(SimpleNamespace(plan=plan, model=model), index, wall,
                             index.condition(wall, 2.0, 3.0))
-    assert (load.dead_plf, load.snow_plf) == pytest.approx((105.0, variable_plf))
+    assert (load.dead_plf, load.snow_plf) == pytest.approx(
+        (120.5, variable_plf), abs=0.1)
 
 
 def test_an_open_roof_is_read_at_the_same_snow_as_a_heated_one(monkeypatch) -> None:

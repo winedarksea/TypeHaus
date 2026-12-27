@@ -2,10 +2,11 @@
 
 What a published load table's Allowable Total Load (plf) is read against: the takedown on
 ``HeaderCondition``'s own roofs, floors and walls above, at each one's tributary to this
-wall's line. Floor psf is ``typehaus.loads``', roof psf ``roof_snow.roof_load``'s; walls above are
-their resolved assemblies, or ``_WALL_PSF`` where a layer states no density (catlin's gypsum
-states none), heaviest per storey. The header's own weight and the short wall over it are left
-out: the table's capacity is net of self weight and the rest is a few plf.
+wall's line. Floor psf is ``typehaus.loads``', roof psf ``roof_snow.roof_load``'s; a roof's eave
+tail is levered onto its wall. Walls above are their resolved assemblies, or ``_WALL_PSF`` where
+a layer states no density (the basis names that wall), heaviest per storey. The header's own
+weight and the short wall over it are left out: the table's capacity is net of self weight and
+the rest is a few plf.
 
 A point load or stair ledger in the span is outside a uniform row, so it returns a reason, as
 does anything not derivable. Oracle: ``houses/catlin/notes/header_spans_r602_7.md`` §5b.
@@ -45,13 +46,25 @@ class HeaderLineLoad:
         return max(dead + live, dead + snow, dead + 0.75 * (live + snow))
 
 
-def _tributary(c: float, lines: list[float]) -> float | None:
-    """Metres of deck this line carries, halfway to its nearest bearing line each side."""
+def assumed_weight(tag: str) -> str:
+    """The words for a wall taken at ``_WALL_PSF``."""
+    return f"{tag} assumed at {_WALL_PSF:g} psf, its layers state no weight"
+
+
+def _tributary(c: float, lines: list[float], edges: tuple[float, float] | None = None
+               ) -> float | None:
+    """Metres of deck this line carries: halfway to its nearest bearing line each side. On a side
+    with none, the tail ``a`` to the deck's edge, by moments about the span ``L`` behind it:
+    a + a^2 / 2L. The far side's own tail relieves nothing."""
     left = [line for line in lines if line < c - _TOL_M]
     right = [line for line in lines if line > c + _TOL_M]
     if not any(abs(line - c) <= _TOL_M for line in lines) or not (left or right):
         return None
-    return ((c - max(left) if left else 0.0) + (min(right) - c if right else 0.0)) / 2
+    before, after = c - max(left) if left else 0.0, min(right) - c if right else 0.0
+    if left and right or edges is None:
+        return (before + after) / 2
+    span, tail = before + after, max(0.0, edges[1] - c if left else c - edges[0])
+    return (span + tail) ** 2 / (2 * span)
 
 
 def _roof_tributary(index, tag: str, axis: int, c: float) -> float | None:
@@ -64,7 +77,8 @@ def _roof_tributary(index, tag: str, axis: int, c: float) -> float | None:
     for ridge in index._ridge_beams(resolved) if resolved is not None else ():
         if (line := index._line_coordinate(ridge, axis)) is not None:
             lines.append(line)
-    return _tributary(c, lines)
+    across = [p[axis] for p in resolved.footprint] if resolved is not None else []
+    return _tributary(c, lines, (min(across), max(across)) if across else None)
 
 
 def _level_tributary(index, tags: list[str], axis: int, c: float) -> float | None:
@@ -136,13 +150,15 @@ def header_line_load(ctx, index, wall, condition, span=None) -> HeaderLineLoad |
         live += feet * FLOOR_LIVE_LOAD_PSF
         parts.append(f"{level} {feet:.1f}'")
     heaviest: dict[str, float] = {}
+    assumed: list[str] = []
     for tag in condition.via:
         upper = index.walls[tag]
         plf, _basis = wall_line_plf(ctx, upper)
         if plf is None:
             plf = _WALL_PSF * (upper.z1_m - upper.z0_m) / M_PER_FT
+            assumed.append(assumed_weight(tag))
         heaviest[upper.storey] = max(heaviest.get(upper.storey, 0.0), plf)
     walls = sum(heaviest.values())
     dead += walls
-    parts.append(f"walls above {walls:.0f} plf")
+    parts.append(f"walls above {walls:.0f} plf" + (f" ({'; '.join(assumed)})" if assumed else ""))
     return HeaderLineLoad(dead, live, snow, ", ".join(parts))
