@@ -16,13 +16,19 @@ from typehaus import (
     PlanModel,
     Project,
     Register,
+    RegisterType,
     Site,
     inch,
     m,
     pt,
 )
 from typehaus.checks.mep.erv_manifold_ports import erv_manifold_ports
-from typehaus.checks.mep.erv_static import _network, erv_static_budget, radial_landings
+from typehaus.checks.mep.erv_static import (
+    _network,
+    delivered_flows,
+    erv_static_budget,
+    radial_landings,
+)
 from typehaus.findings import Result
 from typehaus.model.enums import DuctSystem, Service
 from typehaus.model.placeables import PortCertainty, ServicePort
@@ -128,19 +134,57 @@ def test_a_remote_material_without_a_catalog_row_stays_in_the_network_and_report
     assert any("REMOTE-8" in f.message and "unpublished-metal" in f.message for f in findings)
 
 
+def _served(ctx, ducts, named, *, curve=((10, 1.0), (30, 9.0)), boxes=2):
+    """``ctx`` on ``ducts`` with a register per name in ``named`` and a 150 cfm design rate."""
+    lib = ctx.plan.library
+    fan, plenum = lib.equipment_types
+    grille = RegisterType(tag="GRILLE-T", name="grille", footprint=(inch(4), inch(4)),
+                          height=inch(1), static_loss_pa_at_cfm=curve)
+    registers = tuple(Register(uid=f"R-{tag}", tag=f"R-{tag}", kind=DuctSystem.SUPPLY, room="R",
+                               duct_ref=tag, position=pt(m(0), m(0)), type_ref="GRILLE-T")
+                      for tag in named)
+    plan = ctx.plan.model_copy(update={
+        "library": lib.model_copy(update={"register_types": (grille,), "equipment_types": (
+            fan.model_copy(update={"ventilation_cfm": 150}), plenum)}),
+        "elements": {"basement": (*ctx.plan.elements["basement"][:boxes], *registers)}})
+    return check_context(model=replace(ctx.model, plan=plan, ducts=ducts,
+                                       canvas_objects=ctx.model.canvas_objects[:boxes]))
+
+
+#: A short extract run with its own register, on the machine's other flank.
+EXTRACT = replace(_duct("EXTRACT-6", (0, 0), (-3, 0), system="return"), design_cfm=30)
+
+
+def _worst(ctx):
+    return next(f for f in erv_static_budget(ctx) if "worst path" in f.message)
+
+
 def test_a_machine_with_an_unread_run_never_passes(ctx):
-    fan, plenum = ctx.plan.library.equipment_types
-    plan = ctx.plan.model_copy(update={"library": ctx.plan.library.model_copy(update={
-        "equipment_types": (fan.model_copy(update={"ventilation_cfm": 150}), plenum)})})
-
-    def budget(ducts):
-        found = erv_static_budget(check_context(model=replace(ctx.model, plan=plan, ducts=ducts)))
-        return next(f for f in found if "worst path" in f.message)
-
-    ducts = ctx.model.ducts
-    assert budget(ducts).result is Result.PASS
-    unread = budget([ducts[0], replace(ducts[1], material="unpublished-metal"), *ducts[2:]])
+    ducts, named = [*ctx.model.ducts, EXTRACT], ("RADIAL-4", "EXTRACT-6")
+    assert _worst(_served(ctx, ducts, named)).result is Result.PASS
+    unread = _worst(_served(ctx, [ducts[0], replace(ducts[1], material="unpublished-metal"),
+                                  *ducts[2:]], named))
     assert unread.result is Result.UNKNOWN and "at most" in unread.message
+
+
+@pytest.mark.parametrize(("named", "extract", "curve", "gap"), [
+    (("SHORT", "LONG", "EXTRACT-6"), True, ((10, 1.0), (30, 9.0)), None),
+    (("SHORT", "EXTRACT-6"), True, ((10, 1.0), (30, 9.0)), "LONG ends at no register"),
+    (("SHORT", "LONG"), False, ((10, 1.0), (30, 9.0)), "no extract duct is drawn"),
+    (("SHORT", "LONG"), True, ((10, 1.0), (30, 9.0)), "no extract duct reaches a register"),
+    (("SHORT", "LONG", "EXTRACT-6"), True, (), "R-LONG on LONG: its type states no"),
+])
+def test_what_no_path_grades_is_a_gap_and_delivers_no_flow(ctx, named, extract, curve, gap):
+    # A forgotten register once made the 60 m branch free: 202 cfm where the truth was 163.
+    ducts = [_duct("MAIN-6", (0, 0), (10, 0)), _duct("SHORT", (5, 0), (5, 3), diameter=4),
+             _duct("LONG", (9.5, 0), (9.5, 60), diameter=4), *([EXTRACT] if extract else [])]
+    house = _served(ctx, ducts, named, curve=curve, boxes=1)
+    flow, messages = delivered_flows(house)["ERV"], [f.message for f in erv_static_budget(house)]
+    if gap is None:
+        assert flow is not None and _worst(house).result is Result.PASS
+    else:
+        assert flow is None and _worst(house).result is Result.UNKNOWN
+        assert any(gap in message for message in messages)
 
 
 def test_return_and_exhaust_share_the_extract_network_without_pulling_in_supply(ctx):

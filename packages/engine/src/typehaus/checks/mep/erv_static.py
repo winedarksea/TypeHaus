@@ -46,6 +46,7 @@ the two places the graded figure is deliberately conservative.
 from __future__ import annotations
 
 from typehaus.checks._authoring import defect, not_applicable, passed, unknown
+from typehaus.checks.mep.erv_coverage import coverage_gaps
 from typehaus.checks.mep.erv_drops import _duct_drop, _stretch_drop
 from typehaus.checks.mep.erv_junctions import junction_losses
 from typehaus.checks.mep.erv_landings import (
@@ -143,6 +144,7 @@ def _worst_path(ctx: CheckContext, machine_tag: str, elbows: dict[str, int],
     for side, name in ((_SUPPLY_SIDE, "supply"), (_EXTRACT_SIDE, "extract")):
         runs = [duct for duct in members if duct.system in side]
         if not runs:
+            gaps.append(f"no {name} duct is drawn, so that air side is not graded")
             continue
         radials = [duct for duct in runs if duct.tag in landings]
         trunks = [duct for duct in runs if duct.tag not in landings]
@@ -164,6 +166,7 @@ def _worst_path(ctx: CheckContext, machine_tag: str, elbows: dict[str, int],
         routes = trunk_routes(ctx, machine_tag, trunks, plenums, kinds,
                               {landings[duct.tag] for duct in radials},
                               terminal_runs(ctx, trunks))
+        gaps.extend(coverage_gaps(ctx, name, runs, landings, ancestors, routes))
         by_tag = {duct.tag: duct for duct in runs}
 
         def joints(tags: list[str], runs=runs, by_tag=by_tag, extract=side is _EXTRACT_SIDE

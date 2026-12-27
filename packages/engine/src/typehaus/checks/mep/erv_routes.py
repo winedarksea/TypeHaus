@@ -11,7 +11,7 @@ crosses (note §9). Now a landing pays only the trunks between the machine and i
 * A trunk ending in other equipment (a mixing box) is a path of its own, and so is a run a
   register names when no plenum lies past it (``to_terminal``: stock tees, no box).
 * A plenum no trunk reaches is charged the nearest trunk on its side, inclusive: the tap
-  a feed would take (catlin's level-2 supply plenum, whose feed cannot be drawn, §9).
+  a feed would take (a plenum whose feed is not drawn).
 * A trunk the walk never reaches rides every path, the old conservative rule, so nothing
   leaves the budget silently.
 * A plenum the walk passes THROUGH is on the path too (``through``): riser air expands into
