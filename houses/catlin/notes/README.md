@@ -52,7 +52,7 @@ each is kept because the *rule* it established usually outlives the design that 
 | `north_entry_canopy_lateral.md` | `engineering/lateral_system.py` §8: the chord's delegation to the truss order, the collectors, §8f ACI 318-19 Ch. 17 hold-down anchorage (`engineering/holdown_anchor.py`; the generic oracle, not on the current house) and §8g/§8h torsion (`engineering/torsion.py`), worked on the cast alternative's frame (`tests/test_lateral_system_calcs.py`) | live |
 | `north_entry_piers.md` | `engineering/roof_beam.py` §5, `engineering/pier_basis.py` / `deck_post.py` / `spread_footing.py` §6 (`tests/test_north_entry_piers.py`) | live |
 | `entry_screen_mdo.md` | `W-BW-SCREEN`'s white MDO east face, its five nailers and the lower 6x6 timber; local checks in `plan/entry_screen_finish_checks.py` (`houses/catlin/scripts/entry_screen_mdo_report.py`) | current 2026-11-14 |
-| `hp3_north_relocation.md` | cabinet/stand, airflow and services | schematic |
+| `mudroom_heat.md` | the mudroom without a heat pump: room temperature by hand, the boot dryer, its circuit and control | live |
 | `catlin_truss_engineering.md` | `typehaus/wind.py` (`tests/test_wind_loads.py`); the `rafter/RF-{GARAGE,BW-CANOPY}` deferral — the two TRUSSED roofs only | live |
 | `centre_pillar_bearing.md` | `engineering/post_bearing.py` (`tests/test_post_bearing.py`) | live |
 | `sunken_garden_court_free_body.md` | `engineering/retaining_system.py`, `retaining_basis.py` (`tests/test_retaining_court.py`); §11j is the `thermal_break_transfer/*` oracle — `engineering/thermal_break*.py` (`tests/test_thermal_break.py`) | live |
@@ -167,6 +167,7 @@ element it decided, or leave it here.
 |---|---|---|
 | `superseded/balcony_lateral_bracing_design.md` | `balcony_moment_columns.md` | the wind derivation, and the record of the braced scheme that was not built |
 | `superseded/heat_pump_deck_mounting.md` | `heat_pump_ground_pad.md` | the rule: a fastener through a deck that is a roof lands in a sacrificial member |
+| `superseded/hp3_north_relocation.md` | `mudroom_heat.md`, `backup_power.md` | where heat pump 3 stood and its clearances |
 | `superseded/shower_niche.md` | `FX-TUBSHOWER-60-DIVERTED.source` | the KERDI-BOARD-SNLT detail, and the rule: nothing penetrates an integral insert |
 
 - [Mirror selections](mirror_selections.md) — 2026-10-22 decision record, all nine mirrors,

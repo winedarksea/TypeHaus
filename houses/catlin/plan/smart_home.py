@@ -74,6 +74,11 @@ BASEMENT_ELEMENTS = [
 
 # --- main: doorbell and the porch camera -----------------------------------------------------
 MAIN_ELEMENTS = [
+    # Mudroom low-temperature alert (below 50 F, notify only): no head serves the room
+    # (notes/mudroom_heat.md). arre Thread sensor, battery.
+    Alarm(uid="SY39M4SR68", tag="AL-M-MUD-TEMP", kind=AlarmKind.FREEZE,
+          type_ref="ED-T-FREEZE-ARRE", room="RM-M-MUDROOM",
+          position=pt(ft(6), ft(30))),
     # Latch side of D-M-ENTRY, x=10'-3 1/2" in W-M-N2's first bay, between the strike blocks.
     ElectricalDevice(uid="ZRZEAYW6SG", tag="ED-M-DOORBELL", kind=DeviceKind.DATA_OUTLET,
                      type_ref="ED-T-DOORBELL-POE",

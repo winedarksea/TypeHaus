@@ -475,3 +475,21 @@ room's ~1,200 Btu/h share). Factor 14,000 / 13,431 = **1.04**; Manual S cap 0.80
 **10,745** (the engine prints 10,744 off the unrounded load). The crossover falls past the
 design temperature, −9.4 -> **−15.7 °F** (engine figure): HP1 now cycles at every hour the
 house sees, which sharpens the existing ADVISORY rather than changing its verdict.
+
+## Addendum 2026-12-26 — heat pump 3 removed, HP2 becomes the MUL24
+
+HP2's zone gains `RM-M-MUDROOM`, `RM-M-MUD-CLOSET` and `RM-M-MECH`. The load rises 14,416 -> **15,223**
+Btu/h, by 807 and not by HP3's 918: as two zones, 57 sf of wall between them was counted in both
+(UA 5.07 + 30.63 against 34.38, 1.32 x 85 = 112). The air-side UA is 150.35 and the ground term 2,443.
+
+| | MUL30 | **MUL24** (NEEP, AHRI 215218914) |
+|---|---|---|
+| largest published minimum | 8,800 at 5 °F | **8,200 at 5 and 17 °F** (7,500 at 47) |
+| Manual S factor | 0.61 | 8,200 / 15,223 = **0.54**, cap 12,178 |
+| crossover | 26.2 °F | **34.4 °F** |
+| output at -15 °F | 23,687 | 17,400 + 7/17 x (19,920 - 17,400) = **18,438** (21% over the load) |
+
+Crossover: load(17) = 2,443 + 150.35 x 53 = 10,412 and load(47) = 2,443 + 150.35 x 23 = 5,901, so
+8,200 - 10,412 = -2,212 and 7,500 - 5,901 = +1,599, and T = 17 + 30 x 2,212 / 3,811 = 34.4 °F. HP2 now
+runs steadily up to 34 °F outside, where the MUL30 started to cycle at 26 °F. HP1 is unchanged. The HP3 rows
+above are history.

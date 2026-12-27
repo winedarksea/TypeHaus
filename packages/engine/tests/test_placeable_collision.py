@@ -36,7 +36,7 @@ def test_the_equipment_row_is_registered() -> None:
 
 
 def test_a_body_with_no_height_has_no_prism(model) -> None:
-    obj = model.canvas_objects[_index(model, "EQ-M-HP3-OD")]
+    obj = model.canvas_objects[_index(model, "EQ-M-HP2-OD")]
     prism = body_prism(obj)
     assert prism is not None and prism.z1_m > prism.z0_m
     assert body_prism(replace(obj, body_z1_m=None)) is None
@@ -103,7 +103,7 @@ def test_a_unit_pushed_into_a_wall_is_an_advisory_fail(model) -> None:
 
 
 def test_a_floating_condenser_fails_and_a_perched_one_is_unknown(model) -> None:
-    index = _index(model, "EQ-M-HP3-OD")
+    index = _index(model, "EQ-M-HP2-OD")
     obj = model.canvas_objects[index]
     lift = inch(18).meters
     model.canvas_objects[index] = replace(obj, body_z0_m=obj.body_z0_m + lift,
@@ -112,7 +112,7 @@ def test_a_floating_condenser_fails_and_a_perched_one_is_unknown(model) -> None:
         findings = equipment_support(_ctx(model))
     finally:
         model.canvas_objects[index] = obj
-    assert [f.result for f in findings if "EQ-M-HP3-OD" in f.element_tags] == [Result.FAIL]
+    assert [f.result for f in findings if "EQ-M-HP2-OD" in f.element_tags] == [Result.FAIL]
     # Half the footprint slid off the west rail: two quadrants carried is not a verdict.
     x0 = min(x for x, _ in obj.footprint)
     shift = (max(x for x, _ in obj.footprint) - x0) * 0.6
@@ -122,7 +122,7 @@ def test_a_floating_condenser_fails_and_a_perched_one_is_unknown(model) -> None:
         findings = equipment_support(_ctx(model))
     finally:
         model.canvas_objects[index] = obj
-    assert [f.result for f in findings if "EQ-M-HP3-OD" in f.element_tags] == [Result.UNKNOWN]
+    assert [f.result for f in findings if "EQ-M-HP2-OD" in f.element_tags] == [Result.UNKNOWN]
 
 
 def test_no_equipment_is_not_applicable(model) -> None:

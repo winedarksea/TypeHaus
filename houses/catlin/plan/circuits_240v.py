@@ -87,7 +87,7 @@ DEDICATED_240V_CIRCUITS = (
     # it in the 120.82 summary. Nothing in checks/ compares breaker_amps to load_va; this
     # arithmetic is held correct by hand, and saying so is part of keeping it that way.
     #
-    # ** 2-POLE CLASS A GFCI ON ALL THREE OUTDOOR UNITS (owner, 2026-11-07). ** 2026 NEC
+    # ** 2-POLE CLASS A GFCI ON BOTH OUTDOOR UNITS (owner, 2026-11-07). ** 2026 NEC
     # 210.8(F) reaches outdoor outlets to 60 A, listed HVAC included from 2026-09-01 (MN DLI
     # NEC FAQ rev. 2026-10-05 #4). The owner chose Ex. 3's listed Class C SPGFCI first, but
     # no Class C panel breaker at 15/25/30 A was found (Square D, Eaton, Siemens, GE,
@@ -122,13 +122,8 @@ DEDICATED_240V_CIRCUITS = (
             conductor_awg="8", egc_awg="10",
             load_va=5300,
             description="Heat pump 1 indoor, ducted air handler + 4.6 kW heat kit"),
-    # Slot 40 since 2026-11-14: it gave 49/51 to CKT-ESS-GRID, the bus's last row (705.12(B)(2)).
-    Circuit(uid="CKT037AAAA", tag="CKT-HP2", slot=40, panel_ref=_PANEL, breaker_amps=30, poles=2,
-            conductor_awg="10", egc_awg="10",
-            gfci=True, load_va=6000,
-            description="Heat pump 2 outdoor, Multi Ultra 4-port (feeds 3 heads, one port unused)"),
-    # System 3 (below, backup microgrid) is a true-VFD compressor that soft-starts, which
-    # is what makes it carryable by the battery inverter at all.
+    # Slots 40/42 are HELD for CKT-HP2's return if the inverter fails (owner, 2026-12-26); it
+    # is on ED-B-BACKUP-PANEL now (plan/circuits_backup.py). Give them up if space runs short.
     # GFCI at the breaker (code.E3902_gfci_locations): ED-M-LIVING-KET1 sits 3.2' from the
     # kitchen sink, and 2026 NEC 210.8(A) covers 125-250 V receptacles, 240 V ones included
     # ((A)(7) kitchen, (A)(9) sink). A 2-pole GFCI breaker is the only place to protect a 6-20R.

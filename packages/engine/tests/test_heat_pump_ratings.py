@@ -196,14 +196,13 @@ def test_the_basis_names_both_sources_when_an_interpolation_spans_them() -> None
 # --- the house -------------------------------------------------------------------------------
 
 @pytest.mark.catlin
-def test_catlins_three_systems_all_carry_a_table_with_a_minimum(catlin_plan) -> None:
+def test_catlins_systems_all_carry_a_table_with_a_minimum(catlin_plan) -> None:
     """The Phase 3 data-gathering risk, closed. The plan that asked for these tables rated
     the Multi's minimum column as "may not exist publicly" — the highest risk of the three.
-    NEEP publishes it for all three units, at all four of its temperatures.
+    NEEP publishes it for every unit, at all four of its temperatures.
     """
     types = {item.tag: item for item in catlin_plan.library.equipment_types}
-    for tag in ("EQ-T-GREE-FLEXX-ULTRA-24-OD", "EQ-T-GREE-MULTI-U30",
-                "EQ-T-GREE-SAPPHIRE-9-OD"):
+    for tag in ("EQ-T-GREE-FLEXX-ULTRA-24-OD", "EQ-T-GREE-MULTI-U24"):
         rows = types[tag].heating_ratings
         assert rows, tag
         with_minimum = [row for row in rows if row.minimum_btuh is not None]
@@ -212,20 +211,18 @@ def test_catlins_three_systems_all_carry_a_table_with_a_minimum(catlin_plan) -> 
         assert all(row.return_db_f == 70.0 for row in rows), tag
 
 
-def test_the_two_manufacturer_rows_are_the_two_at_the_design_temperature(
+def test_the_manufacturer_rows_are_the_ones_beside_the_design_temperature(
         catlin_plan) -> None:
     """Every row is NEEP's except where the site designs: NEEP publishes −22, 5, 17 and 47
-    and this site designs at −15, so Systems 1 and 2 carry a manufacturer row there rather
-    than an interpolation of two NEEP rows. System 3's zone is 932 Btu/h and takes the
-    interpolation, because nothing turns on it."""
+    and this site designs at −15, so System 1 carries a manufacturer row there. System 2's
+    MUL24 has no -15 row in Gree's sheets; Gree's -5 row brackets it with NEEP's -22."""
     types = {item.tag: item for item in catlin_plan.library.equipment_types}
     manufacturer = [(tag, row.outdoor_db_f)
-                    for tag in ("EQ-T-GREE-FLEXX-ULTRA-24-OD", "EQ-T-GREE-MULTI-U30",
-                                "EQ-T-GREE-SAPPHIRE-9-OD")
+                    for tag in ("EQ-T-GREE-FLEXX-ULTRA-24-OD", "EQ-T-GREE-MULTI-U24")
                     for row in types[tag].heating_ratings
                     if row.basis is RatingBasis.MANUFACTURER]
     assert manufacturer == [("EQ-T-GREE-FLEXX-ULTRA-24-OD", -15.0),
-                            ("EQ-T-GREE-MULTI-U30", -15.0)]
+                            ("EQ-T-GREE-MULTI-U24", -5.0)]
 
 
 def test_the_heat_kits_zero_at_design_is_DERIVED_from_its_lockout(catlin_plan) -> None:

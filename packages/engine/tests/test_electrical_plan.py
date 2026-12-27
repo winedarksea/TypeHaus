@@ -131,10 +131,9 @@ def test_service_upgrade_devices_are_present(catlin_model):
     assert devices["ED-G-RC-240"].type_ref == "ED-T-LEV-620"  # lone 6-20R, 2026-10-30
     assert devices["ED-G-EV-1450"].type_ref == "ED-T-EVSE-JB"  # EVSE hardwired
     assert devices["ED-B-SPA-DISC"].kind.value == "disconnect"
-    # One 440.14 disconnect per outdoor unit — three systems now, not two minisplits.
+    # One 440.14 disconnect per outdoor unit.
     assert devices["ED-M-HP1-DISC"].kind.value == "disconnect"
     assert devices["ED-M-HP2-DISC"].kind.value == "disconnect"
-    assert devices["ED-M-HP3-DISC"].kind.value == "disconnect"
     assert devices["ED-A-PV-JB"].kind.value == "junction_box"
     # Typed NEMA data replaces name parsing (WS1 schema).
     types = {t.tag: t for t in catlin_model.plan.library.electrical_device_types}
@@ -194,7 +193,7 @@ def test_the_pocket_condenser_disconnect_clears_the_stair_and_reaches_from_grade
                for e in catlin_model.plan.storey_elements(storey.tag)
                if getattr(e, "tag", None) == "EQ-M-HP2-OD")
     hp2_south = hp2.position.xy_m[1] / 0.3048 - hp2.footprint[1].inches / 24.0
-    assert hp2_south == pytest.approx(-2.505, abs=0.01)
+    assert hp2_south == pytest.approx(-2.423, abs=0.01)
     stair = next(e for storey in catlin_model.plan.storeys
                  for e in catlin_model.plan.storey_elements(storey.tag)
                  if getattr(e, "tag", None) == "ST-SG-PORCH")
@@ -277,10 +276,10 @@ def test_the_water_heater_is_modeled(catlin_model):
     equipment_storeys = {element.tag: storey for storey, element in equipment_with_storey}
     assert equipment["EQ-B-WH"].type_ref == "EQ-T-WATER-HEATER"  # Rheem ProTerra 80gal
     assert "EQ-B-WH2" not in equipment
-    # The three Gree outdoor units, and the indoor halves that name them.
-    for tag in ("EQ-M-HP1-OD", "EQ-M-HP2-OD", "EQ-M-HP3-OD"):
+    # The two Gree outdoor units, and the indoor halves that name them.
+    for tag in ("EQ-M-HP1-OD", "EQ-M-HP2-OD"):
         assert equipment[tag].kind.value == "heat_pump"
-    # All three stand at grade. Systems 1 and 2 were on the upper balcony (second-storey
+    # Both stand at grade. They were on the upper balcony (second-storey
     # datum) until 2026-09-02, when they moved to a pad east of the porch — filed on `main`
     # with the pad and its stands (houses/catlin/notes/heat_pump_ground_pad.md). The storey
     # is load-bearing, not cosmetic: a FLOOR mount measures its elevation from the storey
@@ -293,7 +292,6 @@ def test_the_water_heater_is_modeled(catlin_model):
     for tag in ("EQ-B-HP2-GYM", "EQ-M-HP2-BED", "EQ-M-HP2-LIVING"):
         assert equipment[tag].kind.value == "indoor_head"
         assert equipment[tag].outdoor_ref == "EQ-M-HP2-OD"
-    assert equipment["EQ-M-HP3-STAIR"].outdoor_ref == "EQ-M-HP3-OD"
 
 
 def test_outdoor_heat_pumps_have_distinct_3d_symbol_geometry(catlin_model):
@@ -305,8 +303,7 @@ def test_outdoor_heat_pumps_have_distinct_3d_symbol_geometry(catlin_model):
     # in 3D and nothing else complains, which is what this list is here to prevent.
     # The Flexx carries its own measured cabinet (notes/flexx_ultra_outdoor_geometry.md).
     for type_tag, symbol in (("EQ-T-GREE-FLEXX-ULTRA-24-OD", "gree-flexx-ultra-24-outdoor"),
-                             ("EQ-T-GREE-MULTI-U30", "heat-pump-outdoor"),
-                             ("EQ-T-GREE-SAPPHIRE-9-OD", "heat-pump-outdoor")):
+                             ("EQ-T-GREE-MULTI-U24", "heat-pump-outdoor")):
         product = types[type_tag]
         assert product.plan_symbol == symbol
         width, depth = (dimension.meters for dimension in product.footprint)
@@ -490,11 +487,9 @@ def test_every_condenser_disconnect_is_reachable_under_NEC_404_8_A(catlin_model)
     is 0'-0" and every one of these cans is worked from a grade at -2'-10", so a plausible
     ft(5) reads 7'-10" and nothing in the engine says a word.
 
-    ED-M-HP3-DISC carried exactly that ft(5) from the day it was authored until 2026-09-04,
-    when EQ-M-HP1-OD moved to the north face and put a second can on the same wall. It is
-    ft(3, 6) now, 6'-4" above grade, and this test is the guard that keeps it there.
+    A north-wall can carried exactly that ft(5) until 2026-09-04. This test is the guard.
 
-    The CENSUS is asserted with the heights, deliberately: a fourth system joining the house
+    The CENSUS is asserted with the heights, deliberately: another system joining the house
     with its disconnect at a comfortable-looking ft(5) would otherwise pass silently.
     ED-A-HP1-AH-DISC (the attic air handler's, 2026-11-14) stands on the attic floor, so it
     is measured off its own storey datum, not grade.
@@ -505,14 +500,12 @@ def test_every_condenser_disconnect_is_reachable_under_NEC_404_8_A(catlin_model)
     grade_ft = catlin_model.plan.project.site.grade.meters / 0.3048
     hp_discs = sorted(tag for tag, d in devices.items()
                       if d.kind.value == "disconnect" and "-HP" in tag)
-    assert hp_discs == ["ED-A-HP1-AH-DISC", "ED-M-HP1-DISC", "ED-M-HP2-DISC",
-                        "ED-M-HP3-DISC"]
+    assert hp_discs == ["ED-A-HP1-AH-DISC", "ED-M-HP1-DISC", "ED-M-HP2-DISC"]
     for tag in hp_discs:
         device = devices[tag]
         floor_ft = grade_ft if tag.startswith("ED-M-") else 0.0
         reach_in = (device.mount.elevation.inches / 12.0 - floor_ft) * 12.0
         assert 0.0 < reach_in <= 79.0, f"{tag} at {reach_in:.1f}in above its standing surface"
-    # And the two that are hung at standing height rather than in the plough line are the
-    # two on the house's north face, which is dry ground.
+    # And the one hung at standing height rather than in the plough line is on the house's
+    # north face, which is dry ground.
     assert devices["ED-M-HP1-DISC"].mount.elevation.inches == pytest.approx(42.0)
-    assert devices["ED-M-HP3-DISC"].mount.elevation.inches == pytest.approx(42.0)

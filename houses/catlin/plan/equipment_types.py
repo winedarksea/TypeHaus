@@ -15,9 +15,7 @@ from library.hvac_equipment import (
     GREE_FLEXX_ULTRA_24_OD,
     GREE_HEAD_12,
     GREE_HEAD_9,
-    GREE_MULTI_U30,
-    GREE_SAPPHIRE_9,
-    GREE_SAPPHIRE_9_OD,
+    GREE_MULTI_U24,
 )
 from typehaus import (
     EquipmentType,
@@ -207,20 +205,15 @@ EQUIPMENT_TYPES = (
     #     `site/long-lead-orders`), because it is settled by what is ordered, not on site.
     GREE_FLEXX_ULTRA_24_AH,
     GREE_FLEXX_ULTRA_24_OD,
-    # System 2 — Gree Multi Ultra, one 4-port outdoor unit driving three wall-mount heads
+    # System 2 — Gree Multi Ultra, one 3-port outdoor unit driving three wall-mount heads
     # (basement gym, main-floor suite bedroom, living room). Rated to -22 F, which is what
     # makes it the unit carrying the three coldest-exposure rooms.
-    GREE_MULTI_U30,
+    GREE_MULTI_U24,
     # No heating rating by design: three head ratings summed would size a zone against
     # capacity the shared compressor can't deliver simultaneously. Cooling capacity is kept
     # since it's what distinguishes the 9k from the 12k on a schedule.
     GREE_HEAD_9,
     GREE_HEAD_12,
-    # System 3 — Gree Sapphire R32, the high-efficiency unit over the stairs. True VFD
-    # inverter: the soft start is why this is the one system on the backup battery circuit
-    # (a hard-starting compressor is what a battery inverter cannot carry).
-    GREE_SAPPHIRE_9,
-    GREE_SAPPHIRE_9_OD,
     # 1,500W/120V = 12.5A; x1.25 continuous = 15.6A needs a 20A breaker (not 15A). Hard-wired
     # Equipment, not a receptacle. Rated 5,118 Btu/h (1,500W x 3.412, no cold-weather derate).
     # `supplemental_heat` so it never opens its own HVAC zone — counts toward RM-M-LIVING's

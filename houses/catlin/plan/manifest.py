@@ -27,7 +27,7 @@ from library import (
     WINDOW_TYPES_16_INCH_MODULE, with_house_rows, with_product_refs,
 )
 
-from params import (breezeway, driveway, entry_band_brace, foundations, hp1_north_pad, hp3_pad,
+from params import (breezeway, driveway, entry_band_brace, foundations, hp1_north_pad,
                     landscape_gardens, landscape_walk, main_deck, porch_guards, raised_garden,
                     roof_trim, roof_wind_clamps, second_deck, solar, court_face,
                     study_gallery, study_landing, sunken_garden, sunken_garden_drainage)
@@ -536,7 +536,7 @@ PLAN = (
     .with_elements("entry", [*breezeway.MAIN_ELEMENTS, *entry_band_brace.ELEMENTS,
                              *smart_home.ENTRY_ELEMENTS])
     # --- yard (sitework) -------------------------------------------------------------------
-    .with_elements("yard-grade", [*hp3_pad.MAIN_ELEMENTS, *hp1_north_pad.MAIN_ELEMENTS,
+    .with_elements("yard-grade", [*hp1_north_pad.MAIN_ELEMENTS,
                                   *landscape_gardens.MAIN_ELEMENTS, *landscape.APPLES,
                                   *landscape.SITE_FURNITURE,
                                   *landscape_walk.MAIN_ELEMENTS, *driveway.MAIN_ELEMENTS])

@@ -26,31 +26,29 @@ the Sapphire carry no circuit; the outdoor unit feeds them.
 |---|---|---|---|
 | `EQ-M-HP1-OD` FLEXX Ultra 24k (`FXU24HP230V1R32AO`) | `CKT-HP1`, 25 A | `ED-M-HP1-DISC`, 4.3 ft off | MCA 21 A, max OCPD 25 A, in a circuits comment |
 | `EQ-S-HP1-AH` air handler + 4.6 kW kit (`FLEXA2LHTR05KWD`) | `CKT-HP1-AH`, 35 A | `ED-A-HP1-AH-DISC`, 3.2 ft off | kit MCA 29.9 A, max OCPD 35 A, in the type's source |
-| `EQ-M-HP2-OD` Multi Ultra, 3 heads | `CKT-HP2`, 30 A | `ED-M-HP2-DISC`, 2.0 ft off | MCA 23 A, MOCP 30 A |
-| `EQ-M-HP3-OD` Sapphire R32 VFD | `CKT-HP3`, 15 A (backup panel) | `ED-M-HP3-DISC`, 1.7 ft off | MCA 11 A, MOCP 15 A |
+| `EQ-M-HP2-OD` Multi Ultra 24k, 3 heads | `CKT-HP2`, 25 A (backup panel) | `ED-M-HP2-DISC`, 2.1 ft off | MCA 19.5 A, MOCP 25 A |
 
-- **440.14, within sight.** `electrical.hvac_disconnect` passes the three outdoor units (a
+- **440.14, within sight.** `electrical.hvac_disconnect` passes the two outdoor units (a
   disconnect on the unit's circuit in plan view with no wall between) and the air handler, whose
   disconnect `ED-A-HP1-AH-DISC` is 3.2 ft off. The distance limit for "within sight" and
   readily accessible are not graded.
-- **440.4(B)/440.22 maximum OCPD.** `CKT-HP1` 25 A, `CKT-HP1-AH` 35 A, `CKT-HP2` 30 A and
-  `CKT-HP3` 15 A each sit at or under the nameplate MOCP (HP2 MCA 23 / MOCP 30, HP3 MCA 11 /
-  MOCP 15, authored on the `EquipmentType`).
+- **440.4(B)/440.22 maximum OCPD.** `CKT-HP1` 25 A, `CKT-HP1-AH` 35 A and `CKT-HP2` 25 A
+  each sit at or under the nameplate MOCP (HP2 MCA 19.5 / MOCP 25, authored on the `EquipmentType`).
 - **440.35/440.32 conductor ampacity.** Graded from `Circuit.conductor_awg` (see the Engine
   line). From
   Table 310.16's 60 degC column (equipment of 100 A or less terminates at 60 degC unless listed
   for 75, 110.14(C)(1)(a)): HP1's MCA of 21 A needs 10 AWG Cu (12 AWG is 20 A at 60 degC, 25 A
   at 75 degC); the air handler's 29.9 A needs 10 AWG Cu (30 A), just over. 240.4(D) would cap a
   12 or 10 AWG circuit at 20 or 30 A, but 240.4(G) sends A/C conductors to Article 440.
-- **440.8, bath zone (new).** `electrical.bath_hvac_zone` passes: none of the eight heat-pump
-  units (three outdoor, four heads, the air handler) comes within 3 ft in plan of any of the six
+- **440.8, bath zone (new).** `electrical.bath_hvac_zone` passes: none of the six heat-pump
+  units (two outdoor, three heads, the air handler) comes within 3 ft in plan of any of the six
   tubs and showers. Nearest: the air handler `EQ-S-HP1-AH`, 6.1 ft from the studio-bath shower;
-  the gym head 3.9 ft from the basement-bath shower, behind the wall; `EQ-M-HP3-STAIR` 13 ft from the main tub.
+  the gym head 3.9 ft from the basement-bath shower, behind the wall.
   The ERV and its mixing box carry no compressor and are not A/C equipment under this rule
   (the box is 8.9 ft from the studio-bath shower anyway).
-- **440.11 / 440.12(A)(1) disconnects.** PASS on all four HVAC disconnects: `ED-T-SQD-DU222RB`
+- **440.11 / 440.12(A)(1) disconnects.** PASS on all three HVAC disconnects: `ED-T-SQD-DU222RB`
   (Square D DU222RB, 60 A non-fused, NEMA 3R, padlockable OFF per Schneider FAQ FA95934);
-  largest 115% x MCA is 34.4 A (`CKT-HP1-AH`). HP2 and HP3's nameplate rated-load currents are
+  largest 115% x MCA is 34.4 A (`CKT-HP1-AH`). HP2's nameplate rated-load current is
   not authored.
 - **440.10 short-circuit rating.** Applies to the motor controllers of multimotor and
   combination-load equipment (the heat pumps and air handler): they are not installed where the

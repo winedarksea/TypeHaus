@@ -4,16 +4,13 @@
 # the garage's 14-50 EVSE outlet and general receptacles, the
 # backup subsystem's DIN enclosure, hot tub + heat-pump disconnects, PV junction box.
 #
-# All-electric: no gas, no furnace. Three Gree heat-pump systems plus electric radiant
+# All-electric: no gas, no furnace. Two Gree heat-pump systems plus electric radiant
 # floor zones (FloorHeat in plan/storeys/):
 #   System 1  EQ-M-HP1-OD (FLEXX Ultra, NORTH pad) -> EQ-S-HP1-AH, ducted AH on the attic
 #             deck over the north hall (since 2026-11-11), dropping into the hallway chase
 #             SF-S-DUCT — upstairs + two attic branches.
-#   System 2  EQ-M-HP2-OD (Multi Ultra 4-port, -22F) -> EQ-B-HP2-GYM, EQ-M-HP2-BED,
-#             EQ-M-HP2-LIVING.
-#   System 3  EQ-M-HP3-OD (Sapphire R32, VFD soft start, backup battery circuit) ->
-#             EQ-M-HP3-STAIR, stair well NW corner on W-M-N2. Mudroom reached via
-#             REG-M-XFER-MUD, a passive louver in W-M-STRW.
+#   System 2  EQ-M-HP2-OD (Multi R32 24k 3-port, -22F, on the backup panel) -> EQ-B-HP2-GYM,
+#             EQ-M-HP2-BED, EQ-M-HP2-LIVING.
 # EQ-B-ERV moves *ventilation* air only — its "supply" is fresh air, not heat.
 #
 # Condensate: each head/AH drains via a collected air-gap line to the mech-room sink —
@@ -530,7 +527,7 @@ MAIN_DEVICES = [
     # into the enclosure.
     #
     # ED-T-SQD-DU222RB is a 3 3/4"-deep can, so its centre belongs 1 7/8" off the
-    # cladding face. Same correction on ED-M-HP3-DISC below and on ED-B-SPA-DISC.
+    # cladding face. Same correction on ED-B-SPA-DISC.
     #
     # These were on the SECOND storey until 2026-09-02, beside condensers that stood on the
     # balcony (notes/heat_pump_ground_pad.md). The units came down; the disconnects came
@@ -555,6 +552,14 @@ MAIN_DEVICES = [
                      location=Location(attachment=WallAttachment(
                          wall_ref="W-M-N1", face="right", distance_from_start=inch(43),
                          normal_gap=inch(0), rotation_offset=deg(-180)))),
+    # The boot dryer's own receptacle, under WIN-M-MUD's sill (42") and beside the dryer. WR
+    # GFCI: wet boots. CKT-MUD-HEAT is dedicated so a wall heater could replace the dryer.
+    ElectricalDevice(uid="4MTZCZEH2S", tag="ED-M-MUD-DRYER-RC", kind=DeviceKind.RECEPTACLE_GFCI,
+                     type_ref="ED-T-LEV-GFCI-WR", circuit="CKT-MUD-HEAT", room="RM-M-MUDROOM",
+                     mount=Mount(kind=MountKind.WALL, elevation=inch(28)),
+                     location=Location(attachment=WallAttachment(
+                         wall_ref="W-M-W1", face="left", distance_from_start=inch(24),
+                         normal_gap=inch(0), rotation_offset=deg(-180)))),
     # -0'-10": at -0'-8" the 9 1/2" can stood 1 1/2" above W-SG-E1's cap.
     ElectricalDevice(uid="CEE013AAAA", tag="ED-M-HP2-DISC", kind=DeviceKind.DISCONNECT,
                      type_ref="ED-T-SQD-DU222RB", circuit="CKT-HP2", room=None,
@@ -562,15 +567,6 @@ MAIN_DEVICES = [
                      location=Location(attachment=WallAttachment(
                          wall_ref="W-SG-E1", face="right", distance_from_start=inch(78),
                          normal_gap=inch(0), rotation_offset=deg(0)))),
-    # HP3's west-yard position puts this disconnect beside the cabinet, with a 30" clear
-    # working band x=3'-1"..5'-7" between its pad and the connector screen. The 3'-6"
-    # main-relative mount is 6'-4" above grade. CKT-HP3 remains on the backup supply.
-    ElectricalDevice(uid="CEE026AAAA", tag="ED-M-HP3-DISC", kind=DeviceKind.DISCONNECT,
-                     type_ref="ED-T-SQD-DU222RB", circuit="CKT-HP3",
-                     mount=Mount(kind=MountKind.WALL, elevation=ft(3, 6)),
-                     location=Location(attachment=WallAttachment(
-                         wall_ref="W-M-N3B", face="right", distance_from_start=inch(20),
-                         normal_gap=inch(0), rotation_offset=deg(-180)))),
     # FH-M-BATH2's thermostat: inside the room on its south wall (W-M-BDN1, interior face
     # y=13'-2 3/8"). Floor sensor is FH-M-BATH2's `stat` point.
     #
@@ -614,7 +610,7 @@ MAIN_DEVICES = [
 ]
 
 MAIN_EQUIPMENT = [
-    # --- Outdoor units. `zone_rooms` is empty on all three — a condenser's zone is the union
+    # --- Outdoor units. `zone_rooms` is empty on both — a condenser's zone is the union
     # of its indoor units' rooms, named via each head's `outdoor_ref`. Linesets are
     # refrigerant PipeRuns in plan/mep_linesets.py.
     # ** SYSTEMS 1 AND 2 STAND ON THE GROUND, NOT ON THE BALCONY. ** Moved 2026-09-02
@@ -670,7 +666,7 @@ MAIN_EQUIPMENT = [
     # holds all of it together now that `mep.deck_equipment_support_coverage` — which used
     # to — sees no deck equipment at all.
     #
-    # No `drain_pan` / `pan_drain_ref` on either, matching EQ-M-HP3-OD below: defrost
+    # No `drain_pan` / `pan_drain_ref` on either: defrost
     # meltwater drips onto each pad. HP2 runs east onto gravel; HP1's pad joins walk C, which
     # carries its northward drainage. The piped, heat-traced condensate runs the balcony
     # needed are deleted.
@@ -691,26 +687,15 @@ MAIN_EQUIPMENT = [
     # recorded in the siting study.
     #
     # `mount.elevation` is UNCHANGED at -14": the pad tops out at the same -2'-8" under the
-    # same 18" stand, so all three cabinets keep one base plane at -1'-2".
+    # same 18" stand, so both cabinets keep one base plane at -1'-2".
     Equipment(uid="CEE017AAAA", tag="EQ-M-HP1-OD", kind=EquipmentKind.HEAT_PUMP,
               position=pt(ft(26, 6.125), ft(37, 8.03125)), footprint=(inch(39), inch(14.5625)),
               rotation=deg(180), mount=Mount(kind=MountKind.FLOOR, elevation=inch(-14)),
               type_ref="EQ-T-GREE-FLEXX-ULTRA-24-OD", circuit="CKT-HP1", room=None),
     Equipment(uid="CEE018AAAA", tag="EQ-M-HP2-OD", kind=EquipmentKind.HEAT_PUMP,
-              position=pt(ft(29, 8.08), ft(-1, -9.655)), footprint=(inch(40.16), inch(16.81)),
+              position=pt(ft(29, 6.9765625), ft(-1, -9.1640625)), footprint=(inch(37.953125), inch(15.828125)),
               rotation=deg(0), mount=Mount(kind=MountKind.FLOOR, elevation=inch(-14)),
-              type_ref="EQ-T-GREE-MULTI-U30", circuit="CKT-HP2", room=None),
-    # HP3 is west of the connector roof/screen, discharging NORTH into open yard.
-    # Rear clearance is 12" to north cladding; cabinet x=0..2'-10 3/8". Pad and 18" stand
-    # are in params/hp3_pad.py. Their shared base remains -1'-2" (20" above site grade).
-    # Its lineset (PR-M-RFG-HP3-STAIR, plan/mep_linesets.py) runs below the cabinet's base and
-    # enters through the rim west of the screen. Defrost drains to the west-yard
-    # gravel, off the walk.
-    Equipment(uid="CEE027AAAA", tag="EQ-M-HP3-OD", kind=EquipmentKind.HEAT_PUMP,
-              position=pt(ft(1, 5.1875), ft(38, 2.1484375)),
-              footprint=(inch(34.375), inch(14.796875)), rotation=deg(180),
-              mount=Mount(kind=MountKind.FLOOR, elevation=inch(-14)),
-              type_ref="EQ-T-GREE-SAPPHIRE-9-OD", circuit="CKT-HP3", room=None),
+              type_ref="EQ-T-GREE-MULTI-U24", circuit="CKT-HP2", room=None),
     # --- System 2's main-floor heads: high on the south wall either side of the centre wall
     # at x=18', backs south, blowing north. Neither carries `circuit` — power comes off the
     # multi's outdoor unit (CKT-HP2 feeds EQ-M-HP2-OD, interconnects run from there).
@@ -740,52 +725,15 @@ MAIN_EQUIPMENT = [
               # One 768 sf open room (kitchen/dining/living/hall, and the stair well too,
               # are all inside this claim).
               # RM-M-PANTRY: a reach-in off the kitchen (D-M-PANTRY), no terminal of its own.
-              zone_rooms=("RM-M-LIVING", "RM-M-PANTRY"),
+              # RM-M-MUDROOM, -MECH and -MUD-CLOSET (2026-12-26, HP3 removed): LOAD ONLY. No
+              # head or register reaches them; they take what passes the partitions,
+              # REG-M-XFER-MUD and the 10 cfm extract, and the boot dryer's 72 W. Expect
+              # 60-64 F at design, not 70 (notes/mudroom_heat.md).
+              zone_rooms=("RM-M-LIVING", "RM-M-PANTRY", "RM-M-MUDROOM", "RM-M-MECH",
+                          "RM-M-MUD-CLOSET"),
               location=Location(attachment=WallAttachment(
                   wall_ref="W-M-S2", face="left", distance_from_start=inch(24),
                   normal_gap=inch(0.5625), rotation_offset=deg(-180)))),
-    # --- System 3's head: stair well NW corner, on the north wall (W-M-N2), surface-mounted
-    # since an 8" unit won't fit the 5 1/2" insulated cavity. The mudroom is served instead
-    # by REG-M-XFER-MUD, a passive louver in the same wall (plan/mep_registers_main.py).
-    # Position: y=35'-1 3/8" (8" body, back on W-M-N2's face); x=11'-10 1/2" (33" case runs
-    # 10'-6"..13'-3", tight into the corner, square over the stair lane, 2 5/8" clear of
-    # W-M-STRW); rotation 0 (back north, blowing south down the well — contrast 180 on the
-    # System 2 heads, -90 on EQ-M-FIREPLACE). Hangs over open well either way (FO-M-STAIR
-    # stops at y=35').
-    # ** 3'-0" BASE, UNDER ST-M2S's UPPER LANDING (2026-09-24; was 7'-0"). ** At 7' it sat
-    # 15" above that landing's deck; lowered so it blows down ST-B2M's well to the basement
-    # corner. 35 1/2" since 2026-11-02: the 13.65" body's top had met ST-M2S's landing ledger
-    # on W-M-N2 (bottom 50.51" absolute) once the plank rose to +1.0256"; it clears by 1/3".
-    # Base is 7'-2" above ST-B2M's upper landing, over R311.7.2's 6'-8".
-    # `room` is RM-M-LIVING, which the stair well is part of. `zone_rooms` is not — it's the
-    # mudroom, the mech closet and the mudroom closet; the stair volume it blows into
-    # belongs to EQ-M-HP2-LIVING's 768 sf claim, not counted twice here.
-    #
-    # ** RM-M-MUD-CLOSET JOINED THIS ZONE 2026-09-18. ** It was one of three conditioned
-    # rooms `mep.heating_capacity` reported as claimed by nobody. It opens off the mudroom,
-    # shares its air and is on the wrong side of the house for System 2's heads to reach, so
-    # this is where it belongs — and it is the head already nearest it.
-    #
-    # ** THE MODELLED LOAD FOR THIS ZONE IS AN UNDER-COUNT, AND THE REASON IS THE FRONT
-    # ** DOOR. `estimate_block_load` apportions the house's blower-door infiltration by
-    # CONDITIONED VOLUME SHARE (its own docstring says so and calls it approximate), which
-    # is a whole-house average. These two-and-a-bit rooms are the entry vestibule: on a
-    # moving day, a delivery afternoon, or any evening with people coming and going, the
-    # air changes here are several times the house average and the real load is
-    # correspondingly higher than the 932 Btu/h the model reports. Nothing in the engine can
-    # see a door being held open — there is no occupancy or door-use input anywhere — so
-    # this is recorded rather than modelled, and it is the one argument that cuts AGAINST
-    # `notes/heat_pump_turndown.md` §6's case for deleting System 3 outright: the zone this
-    # unit is over-sized for is measured on a day nobody is using the front door.
-    Equipment(uid="CEE030AAAA", tag="EQ-M-HP3-STAIR", kind=EquipmentKind.INDOOR_HEAD,
-              footprint=(inch(33), inch(8)),
-              room="RM-M-LIVING", type_ref="EQ-T-GREE-SAPPHIRE-9", outdoor_ref="EQ-M-HP3-OD",
-              pan_drain_ref="PR-M-COND-HP3",
-              mount=Mount(kind=MountKind.WALL, elevation=inch(35.5)),
-              zone_rooms=("RM-M-MUDROOM", "RM-M-MECH", "RM-M-MUD-CLOSET"),
-              location=Location(attachment=WallAttachment(
-                  wall_ref="W-M-N2", face="left", distance_from_start=inch(71.75),
-                  normal_gap=inch(0), rotation_offset=deg(-180)))),
     # --- the fire, moved out of the SE corner 2026-09-06 --------------------------------
     #
     # ** IT WAS TOO LOW, NOTHING FACED IT, AND IT COULD NOT BE RAISED WHERE IT STOOD. **
@@ -1728,9 +1676,9 @@ BASEMENT_DATA_TRUNKS = [
                from_ref="ED-B-NET-PATCH", to_ref="ED-B-WORKSHOP-DATA1"),
     # Media room jack behind the television. Hall leg as before (around ST-B2M, held at y=30'
     # west so its holes stay a clear foot from CD-B-KITCHEN's), then ** OVER the theater
-    # ceiling, not under it (2026-11-02, decision #112). ** A body in the hall at y=24'-8 1/2"
-    # (south of FO-M-STAIR, clear of FS-M-STAIR's y=24'-5 3/8" joist flange) takes a ramp into
-    # its bay, over the x=18' plate and into FS-M-NE's bay y=24'-8 1/2" at -8 3/4". It runs
+    # ceiling, not under it (2026-11-02, decision #112). ** A body in the hall at y=24'-1"
+    # (south of FO-M-STAIR and of CD-B-PLAY-SPARE, which turns north first) takes a ramp into
+    # its bay, over the x=18' plate and into FS-M-NE's bay y=24'-1" at -8 3/4". It runs
     # east to x=27'-9" (inside the 13" web opening centred on 28'-0"), north through every
     # truss to y=35'-3" under PR-B-KITCH-DRAIN's y=31'-6" leg, and drops against the wall
     # (1" off the face, as RC1's drop did) through the ceiling's 1/4" caulked gap to the jack.
@@ -1740,15 +1688,15 @@ BASEMENT_DATA_TRUNKS = [
                path=(pt(inch(10), ft(31)), pt(ft(2), ft(30)), pt(ft(9, 7.75), ft(30)),
                      pt(ft(9, 7.75), ft(20, 0.5)), pt(ft(13, 4.75), ft(20, 0.5)),
                      pt(ft(13, 4.75), ft(19, 1.25)), pt(ft(16, 4.25), ft(19, 1.25)),
-                     pt(ft(16, 4.25), inch(296.5)), pt(inch(208.5), inch(296.5)),
-                     pt(inch(333), inch(296.5)), pt(inch(333), ft(35, 3)),
+                     pt(ft(16, 4.25), inch(289)), pt(inch(208.5), inch(289)),
+                     pt(inch(333), inch(289)), pt(inch(333), ft(35, 3)),
                      pt(inch(333), ft(35, 3))),
                start_elevation=ft(-1, -4.25), end_elevation=ft(-6, -10),
                elevations=(ft(-1, -4.25), ft(-1, -4.25), ft(-1, -4.25), ft(-1, -4.25),
                            ft(-1, -4.25), ft(-1, -4.25), ft(-1, -4.25), ft(-1, -4.25),
                            inch(-8.75), inch(-8.75), inch(-8.75), ft(-6, -10)),
                # Bodies at 2 = RM-B-WORKSHOP (9'-7 3/4", 30'-0") and 7 = RM-B-STAIR hall
-               # (16'-4 1/4", 24'-8 1/2"), at the foot of the ramp; 206 degrees after it.
+               # (16'-4 1/4", 24'-1"), at the foot of the ramp; 206 degrees after it.
                pull_points=(2, 7),
                from_ref="ED-B-NET-PATCH", to_ref="ED-B-PLAY-N-DATA1"),
     # Study: south and east strapped to the basement ceiling at -1'-0 1/2", then up the

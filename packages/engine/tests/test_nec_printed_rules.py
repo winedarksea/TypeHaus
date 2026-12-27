@@ -352,12 +352,11 @@ def test_catlins_heat_pump_disconnects_are_in_plan_sight(catlin_model_ro):
     found = [f for f in found if f is not sccr]
     sight = {f.element_tags[0]: f.result.value for f in found
              if f.element_tags and f.element_tags[0].startswith("EQ-")}
-    assert sight == {"EQ-M-HP1-OD": "pass", "EQ-M-HP2-OD": "pass", "EQ-M-HP3-OD": "pass",
+    assert sight == {"EQ-M-HP1-OD": "pass", "EQ-M-HP2-OD": "pass",
                      "EQ-S-HP1-AH": "pass"}
     ocpd = {f.element_tags[0]: f.result.value for f in found
             if f.element_tags and f.element_tags[0].startswith("CKT-")}
-    assert ocpd == {"CKT-HP1": "pass", "CKT-HP1-AH": "pass", "CKT-HP2": "pass",
-                    "CKT-HP3": "pass"}  # 440.22 against the Gree submittals' MOCP
+    assert ocpd == {"CKT-HP1": "pass", "CKT-HP1-AH": "pass", "CKT-HP2": "pass"}  # 440.22 against the Gree submittals' MOCP
 
 
 def test_440_10_grades_a_stated_sccr_against_the_service(catlin_plan, catlin_model):
@@ -504,7 +503,7 @@ def test_catlins_hvac_units_each_have_a_servicing_receptacle(catlin_model_ro):
     report = run_from_model(catlin_model_ro, [], tier=Tier.ADVISORY,
                             only="electrical.hvac_service_receptacle")
     found = [f for f in report.findings if f.check_id == "electrical.hvac_service_receptacle"]
-    assert len(found) == 11 and {f.result.value for f in found} == {"pass"}  # 8 HVAC, 3 fridges
+    assert len(found) == 9 and {f.result.value for f in found} == {"pass"}  # 6 HVAC, 3 fridges
     assert all("outdoors" in f.message for f in found if f.element_tags[0].endswith("-OD"))
 
 

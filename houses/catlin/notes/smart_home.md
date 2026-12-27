@@ -44,17 +44,25 @@ session at setup is allowed. Instances: `plan/smart_home.py`; types and products
    there is no doorbell and no recording. Modelled as `CKT-HA.backup_shed_poe`
    ([backup_power.md](backup_power.md) §5).
 7. **The surplus tier is HA's** (2026-11-02). HA reads the 12kPV locally and switches
-   `CKT-HP3` and `CKT-WH` through the Pro 4PM in `ED-B-BACKUP-ENCL`:
+   `CKT-HP2` and `CKT-WH` through the Pro 4PM in `ED-B-BACKUP-ENCL`. Channel 1 feeds the water heater;
+   channel 2 drives heat pump 2's 30 A 2-pole contactor:
    - **Reading the inverter**: `eg4_web_monitor` in local mode, Modbus TCP through an
      RS-485-to-Ethernet adapter on the inverter's RS-485 port. The adapter is a purchased
      part with no product selected yet, so it is not modelled.
    - **On grid**: both on.
    - **Islanded**: on when PV exceeds the always-on load by the tier's draw and SOC >= 90%;
      off when SOC < 85% or PV falls. These mirror EG4's smart-load defaults.
-   - **HP3 is commanded off first** through its own control (core `gree`, if the Sapphire's
-     Wi-Fi module pairs; confirm), then its contactor opens as the backstop.
-   - **Fail-safe**: each relay's power-on/default state is OFF while islanded, so HA being
-     down never leaves the surplus tier draining the battery.
+   - **Which goes first**: the water heater, which stores heat. If the house is already warm, heat
+     pump 2 goes first.
+   - **Shedding heat pump 2**: HA turns its three heads off (core `gree`) and leaves the contactor
+     closed, so the outdoor unit's own heaters stay powered. In a long outage or on a low battery it
+     waits 5 minutes and then opens the contactor, which ends the standby draw.
+   - **Bringing it back, and whenever the grid returns**: close the contactor, wait the warm-up time
+     Gree gives, then turn the heads back **on**. They restart in their last mode, which was off, so
+     closing the contactor alone gives no heat.
+   - **HA down**: a Shelly cannot tell that the house is islanded, so both relays power up **on**, and
+     HA corrects them when it restarts. If HA is down in an outage, both loads keep running: turn off
+     `CKT-HP2` and `CKT-WH` at the breakers.
    - The EG4's GEN port is not a smart-load output here: it stays free for a generator or a
      car (backup_power.md §10).
 
@@ -73,7 +81,9 @@ session at setup is allowed. Instances: `plan/smart_home.py`; types and products
 | Smoke/CO/heat | `AL-*` (13) | Kidde hardwired interconnect | relay dry contacts into an isolated input in `ED-B-BACKUP-ENCL` | none | interconnect sounds every alarm | confirm part numbers on kidde.com (typed `ED-T-ALARM-*-KIDDE`) |
 | EVSE | `APPL-G-EVSE` | Grizzl-E Smart 40 A, hardwired | OCPP 1.6J to HACS `ocpp` (local push) | none | charges at the DIP-set amps | the Smart's own UL file; 1.6J vs 1.6 |
 | HP1 thermostat | `ED-S-HP-STAT` | Aqara W200 | Matter over Wi-Fi (local push) | Aqara app for firmware | runs its schedule standalone | aux staging in HA (below) |
-| HP2/HP3 heads | `EQ-*-HP2-*`, `EQ-M-HP3-STAIR` | Gree built-in Wi-Fi | core `gree` (local polling) | Gree+ once, then WAN blocked | IR remote | GCM-encrypted firmware may not pair |
+| Boot dryer plug | `APPL-M-BOOT-DRYER` | Eve Energy | Matter over Thread | none | stays on | [mudroom_heat.md](mudroom_heat.md) |
+| Mudroom temperature | `AL-M-MUD-TEMP` | arre sensor | Matter over Thread | none | notify below 50 °F | none |
+| HP2 heads | `EQ-*-HP2-*` | Gree built-in Wi-Fi | core `gree` (local polling) | Gree+ once, then WAN blocked | IR remote | GCM-encrypted firmware may not pair |
 | ERV boost | `EQ-B-ERV` | Shelly relay on the Broan dry-contact aux input (manual §3.2.2). Everyday 95-100 cfm, boost about 200 (below) | Shelly core (local push) | none | Broan wall control | read the terminal names before wiring |
 | Floor heat (2 zones) | `ED-*-FH-STAT` | Warmup 7iE | Matter over Wi-Fi (local push) | Warmup app for firmware | own schedule, own sensor (spare sensor in each floor) | none |
 | Water heater | `EQ-B-WH` | Rheem ProTerra Plug-in, EcoNet Wi-Fi + CTA-2045 port | none needed: power is switched by `CKT-WH`'s relay | Wi-Fi module never registered | tank controls | whether `esphome-econet` reaches the plug-in; not needed for backup |

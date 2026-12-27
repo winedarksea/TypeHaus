@@ -313,7 +313,7 @@ def test_an_interior_floor_between_two_conditioned_storeys_carries_no_ua(
     is_envelope, reason = geometry.is_envelope_slab(by_tag["SL-M-TUBDK"])
     assert not is_envelope
     assert reason.count("conditioned") == 2, reason
-    for tag in ("SL-M-HP1PAD", "SL-M-HP3PAD"):
+    for tag in ("SL-M-HP1PAD", "SL-SG-HPPAD"):
         is_envelope, reason = geometry.is_envelope_slab(by_tag[tag])
         assert not is_envelope, tag
         assert reason == "above=outside(None) below=outside(None)", (tag, reason)

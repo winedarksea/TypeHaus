@@ -1,3 +1,8 @@
+> # ⛔ SUPERSEDED 2026-12-26
+>
+> **Heat pump 3 is removed**, with its pad, stand, disconnect and line set. Heat pump 2 took its place on
+> the backup panel (`../backup_power.md` §5) and a boot dryer warms the mudroom (`../mudroom_heat.md`).
+
 # HP3 north-west relocation — 2026-09-10
 
 `EQ-M-HP3-OD`, `SL-M-HP3PAD`, its four stand legs/anchors and `ED-M-HP3-DISC`

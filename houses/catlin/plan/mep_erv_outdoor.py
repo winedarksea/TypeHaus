@@ -71,11 +71,9 @@ from typehaus.model import Location, WallAttachment
 # intake's rise to +5'-0" (NEC, see the hood) spends the extra foot.
 #
 # ** WHAT THE NORTH FACE COSTS, AND IT IS NOT NOTHING. ** The west face was blank and faced
-# the open west yard. The north face is the slot between the house and the garage, and it is
-# already occupied: EQ-M-HP3-OD's cabinet holds x 0'-0"..2'-10 3/8" with a 12" rear coil
-# clearance to the cladding, ED-M-HP3-DISC holds x 3'-1"..5'-7" up to +4'-3 1/2", and
+# the open west yard. The north face is the slot between the house and the garage, and
 # D-M-ENTRY's rough opening holds x 6'-4 5/8"..9'-6". The intake's station is what is LEFT: the
-# 32"..48" stud bay of W-M-N3B, above the disconnect. On the second storey W-S-N3B is only
+# 32"..48" stud bay of W-M-N3B. On the second storey W-S-N3B is only
 # 2'-9" long (N-S-CH2 to N-S-NW) and carries nothing, so the discharge has its pick of it.
 #
 # Both hoods clear TR-RF-LEADER-W, the roof leader at y=35'-6" on the WEST face, by leaving
@@ -96,18 +94,14 @@ from typehaus.model import Location, WallAttachment
 # **The outdoor face is y = 36'-7 1/4".** `Equipment.footprint` is a PLAN rectangle centred
 # on `position`, so a 12" x 12" box whose back plate lands flat on the cladding has its
 # centre 6" outboard of that face: y = 36'-7 1/4" + 6" = **37'-1 1/4"**. Each box then
-# occupies y 36'-7 1/4"..37'-7 1/4", clear of EQ-M-HP3-OD's cabinet (which starts at
-# 37'-7 1/4", its own 12" rear clearance) by nothing at all in y — which is exactly why the
-# intake is at x=3'-4" and the cabinet stops at x=2'-10 3/8". They pass each other in PLAN,
-# not in depth.
+# occupies y 36'-7 1/4"..37'-7 1/4".
 #
 # The mistake this replaced is worth keeping: both hoods were once authored at x=+0'-6" on
 # the west wall — dead centre of the stud cavity, a foot INSIDE the house — which no more
 # placed them on the facade than the -6" duct ends carried the ducts out of it.
 #
 # Both therefore carry `room=None`. Outdoors they are not in a room at all, and naming the
-# nearest one raises `integrity.placeable_room_mismatch` — the same call EQ-M-HP3-OD and the
-# porch AP make.
+# nearest one raises `integrity.placeable_room_mismatch` — the same call the porch AP makes.
 #
 # The sealed hole is a `SleevePenetration` naming its duct (`serves_duct`) since 2026-10-31,
 # below the openings: it bills as a `wall-seal-8in` kit and `mep.duct_penetration_fit`
@@ -121,8 +115,7 @@ EQUIPMENT_ERV_HOODS_MAIN = [
     # West wall, mud closet bay y=27'-6" (330" in the 320".."336" stud bay, 1" clear of
     # W-M-STOS's board). Mount.elevation is the body's BASE: +0'-6" makes the 12" box centre +1'-0", the screen 4'-1" over grade (grade -2'-10").
     # It stands 6" above the base girt course and below the next (24"), and 6" clear of
-    # ED-M-RSD-INIT's box (north of y=28'-4"). The old north-wall note on the 4 1/2" hood height
-    # over ED-M-HP3-DISC's work space no longer applies. room=None as for the discharge.
+    # ED-M-RSD-INIT's box (north of y=28'-4"). room=None as for the discharge.
     Equipment(uid="0NF97ZR9Z3", tag="EQ-M-ERV-HOOD-OA", kind=EquipmentKind.DUCT_MANIFOLD,
               footprint=(inch(12), inch(12)),
               room=None, type_ref="EQ-T-ERV-HOOD-8",
@@ -148,7 +141,7 @@ EQUIPMENT_ERV_HOODS_SECOND = [
               # behind it leaves the second-storey chase notch in RM-S-BATH1's NW corner,
               # capped at +19'-0"; the 12" box top is +17'-6", leaving 1'-6" of clearance.
               # This also centres the hood on AO-S-ERV-EA's +17'-0" opening and duct axis.
-              # room=None, as above and as EQ-M-HP3-OD is authored.
+              # room=None, as above.
               room=None, type_ref="EQ-T-ERV-HOOD-8-EXH",
               mount=Mount(kind=MountKind.WALL, elevation=ft(6, 6)),
               location=Location(attachment=WallAttachment(

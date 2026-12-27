@@ -33,7 +33,7 @@ from typehaus.takeoff.hvac import heating_zones
 #
 # The factor's denominator is the DESIGN load, because that is what a Manual S sizing factor
 # is; walking the whole table is what finds the largest MINIMUM, which is rarely on the
-# design row. System 2 passes the cap at 0.59 and still cycles above 28.2 °F — the rule catches
+# design row. System 2 passes the cap at 0.54 and still cycles above 34.4 °F — the rule catches
 # gross over-size, the crossover describes the year, and they are not the same statement.
 # **Every verdict is PASS**: over the cap the message leads with ``ADVISORY —`` and the
 # result does not gate. Owner decision, 2026-09-18 — short-cycling costs efficiency, comfort
@@ -101,11 +101,9 @@ _CATLIN = {
     # 14,403 before D-M-ENTRY's on-edge 2-2x6 header (2026-11-28).
     # 14,402 before AO-M-RFG-HP3 closed (2026-12-14): wall where the 4" bore was.
     # 14,403 / 26.1 °F before the study joined the stair void (2026-12-21), as HP1.
-    "EQ-M-HP2-OD": (14_416, 8_800, 5.0, 0.61, 26.2, not _ADVISED),
-    # D-M-ENTRY's Therma-Tru unit replaces its 36x80 void (2026-10-29): 905 -> 921.
-    # 921 / 3.04 before RM-M-MUD-CLOSET went 13.84 -> 12.96 sf (2x6 STOS wall, 2026-11-01).
-    # 919 before #112 (2026-11-01): the same ventilation-share dilution, 918.59 -> 918.46.
-    "EQ-M-HP3-OD": (918, 2_800, 17.0, 3.05, None, _ADVISED),
+    # 14,416 / 8,800 / 0.61 / 26.2 °F before HP3 went and the MUL24 took over (2026-12-26): HP3's
+    # rooms add 807, not its old 918: 57 sf of wall between the zones had been in both.
+    "EQ-M-HP2-OD": (15_223, 8_200, 5.0, 0.54, 34.4, not _ADVISED),
 }
 
 
@@ -161,7 +159,7 @@ def test_the_load_falls_as_it_warms_and_the_ground_term_does_not_move(catlin_ctx
 # --- §2. the sizing factor, across the rows ---------------------------------------------------
 
 @pytest.mark.catlin
-def test_the_manual_s_verdict_on_all_three_catlin_systems(catlin_ctx) -> None:
+def test_the_manual_s_verdict_on_both_catlin_systems(catlin_ctx) -> None:
     """§2's table. **The check that the audit was written to produce**, and the answer it
     gives is the one a scalar structurally could not: System 1 PASSes
     ``mep.heating_capacity`` with a +6,743 Btu/h margin and short-cycles anyway.
@@ -184,9 +182,8 @@ def test_the_manual_s_verdict_on_all_three_catlin_systems(catlin_ctx) -> None:
 
 def test_the_binding_row_is_NOT_the_design_row(catlin_ctx) -> None:
     """**The reason the check walks the whole table.** An inverter's floor moves with
-    outdoor temperature and is rarely highest at the design row: Systems 1 and 2 have their
-    largest published minimum at 5 °F and System 3 at 17 °F, and none of the three designs
-    there.
+    outdoor temperature and is rarely highest at the design row: both systems have their
+    largest published minimum at 5 °F, and neither designs there.
 
     A check that read only the design row would report System 1 at 13,556 Btu/h interpolated
     (factor 0.88) instead of the 14,000 it will actually be asked to sit at.
@@ -215,33 +212,18 @@ def test_the_crossover_is_the_sentence_an_owner_can_act_on(catlin_ctx) -> None:
     """§3. "It modulates down to the load only below −6.1 °F" is a fact about this
     building's year; "minimum sizing factor 0.91" is one nobody can act on.
 
-    **Reported on a PASS as well**, and System 2 is why: it passes the Manual S cap at 0.59
-    and still cycles above 28.2 °F, which is most of a Minnesota heating season. The rule
+    **Reported on a PASS as well**, and System 2 is why: it passes the Manual S cap at 0.54
+    and still cycles above 34.4 °F, which is most of a Minnesota heating season. The rule
     catches gross over-size; the crossover describes the year.
     """
     zones = {z.equipment_tag: z for z in heating_zones(
         catlin_ctx.model, catlin_ctx.preferences)[0]}
     rows = _findings(catlin_ctx)
     for tag, (*_rest, crossover, _advised) in _CATLIN.items():
-        if crossover is None:
-            assert "never meets the load anywhere" in rows[tag].message, tag
-            continue
         assert f"below {crossover:.1f} °F" in rows[tag].message, tag
         zone = zones[tag]
         with_minimum = [r for r in zone.heating_ratings if r.minimum_btuh is not None]
         assert _crossover_temp_f(zone, with_minimum) == pytest.approx(crossover, abs=0.05)
-
-
-def test_a_unit_whose_minimum_never_reaches_the_load_reports_no_crossover(
-        catlin_ctx) -> None:
-    """System 3: a 2,700 Btu/h floor against a zone that peaks at 932 Btu/h. There is no
-    temperature in the published range at which it settles, and the check says so rather
-    than extrapolating one out of the table."""
-    zones = {z.equipment_tag: z for z in heating_zones(
-        catlin_ctx.model, catlin_ctx.preferences)[0]}
-    zone = zones["EQ-M-HP3-OD"]
-    with_minimum = [r for r in zone.heating_ratings if r.minimum_btuh is not None]
-    assert _crossover_temp_f(zone, with_minimum) is None
 
 
 # --- §4. the tri-state ------------------------------------------------------------------------
@@ -293,6 +275,24 @@ def _type_of(ctx, equipment_tag: str) -> str:
     return next(u.type_ref for u in hvac_units(ctx.model) if u.tag == equipment_tag)
 
 
+def test_a_unit_whose_minimum_never_reaches_the_load_reports_no_crossover(
+        catlin_ctx) -> None:
+    """§3. A 20,000 Btu/h floor against a 13,482 Btu/h zone. There is no temperature in the
+    published range at which it settles, and the check says so rather than extrapolating one
+    out of the table."""
+    oversized = EquipmentType(
+        tag="EQ-T-BIG", name="Heat pump whose floor is over the load",
+        footprint=(inch(30), inch(15)), height=inch(30),
+        heating_ratings=tuple(
+            _rating(outdoor_db_f=t, minimum_btuh=20000, rated_btuh=30000, maximum_btuh=36000)
+            for t in (-22.0, 5.0, 17.0, 47.0)))
+    ctx = _swap_type(catlin_ctx, "EQ-M-HP1-OD", oversized)
+    zone = next(z for z in heating_zones(ctx.model, ctx.preferences)[0]
+                if z.equipment_tag == "EQ-M-HP1-OD")
+    assert _crossover_temp_f(zone, list(zone.heating_ratings)) is None
+    assert "never meets the load anywhere" in _findings(ctx)["EQ-M-HP1-OD"].message
+
+
 def test_a_single_stage_unit_is_NOT_APPLICABLE_and_it_is_EARNED(catlin_ctx) -> None:
     """§4. N/A is a *verdict*, not a gap, and the fourth-verdict rule says it must come from
     positive evidence of absence. "Every published row states the same minimum and maximum"
@@ -302,8 +302,8 @@ def test_a_single_stage_unit_is_NOT_APPLICABLE_and_it_is_EARNED(catlin_ctx) -> N
     The wrong answer here would be UNKNOWN — which would read as "we could not tell", when
     in fact the document answered.
     """
-    ctx = _swap_type(catlin_ctx, "EQ-M-HP3-OD", _single_stage())
-    finding = _findings(ctx)["EQ-M-HP3-OD"]
+    ctx = _swap_type(catlin_ctx, "EQ-M-HP1-OD", _single_stage())
+    finding = _findings(ctx)["EQ-M-HP1-OD"]
     assert finding.result is Result.NOT_APPLICABLE
     assert "single-stage" in finding.message
     assert "no turndown to grade" in finding.message
@@ -314,8 +314,8 @@ def test_a_table_with_no_minimum_column_is_UNKNOWN_not_an_assumed_ratio(
     """§4. Most manufacturer documents publish no minimum at all; NEEP's ccASHP database is
     the one public source that does. A turndown ratio assumed from the maximum would be
     exactly the invented input this package refuses, and the message says where to look."""
-    ctx = _swap_type(catlin_ctx, "EQ-M-HP3-OD", _no_minimum())
-    finding = _findings(ctx)["EQ-M-HP3-OD"]
+    ctx = _swap_type(catlin_ctx, "EQ-M-HP1-OD", _no_minimum())
+    finding = _findings(ctx)["EQ-M-HP1-OD"]
     assert finding.result is Result.UNKNOWN
     assert "states no minimum_btuh at any temperature" in finding.message
     assert "ashp.neep.org" in finding.message
@@ -332,7 +332,7 @@ def test_a_design_temperature_outside_the_table_is_UNKNOWN(catlin_ctx) -> None:
             _rating(outdoor_db_f=5.0, minimum_btuh=3000, rated_btuh=18000),
             _rating(outdoor_db_f=47.0, minimum_btuh=3000, rated_btuh=24000),
         ))
-    ctx = _swap_type(catlin_ctx, "EQ-M-HP3-OD", warm_only)
-    finding = _findings(ctx)["EQ-M-HP3-OD"]
+    ctx = _swap_type(catlin_ctx, "EQ-M-HP1-OD", warm_only)
+    finding = _findings(ctx)["EQ-M-HP1-OD"]
     assert finding.result is Result.UNKNOWN
     assert "outside it and nothing is read by extrapolation" in finding.message

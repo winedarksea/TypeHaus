@@ -848,7 +848,8 @@ def test_each_stand_leg_stands_under_a_published_foot_hole_and_on_the_pad(catlin
     On the balcony the legs answered to the deck (bay centres, six inches off a beam axis)
     and the feet to the cabinet, and the two could not coincide — decision #64. A flat slab
     has no grid, so each leg sits directly under a published foot hole: Gree's patterns are
-    25" x 15 19/32" for the MUL30, width x depth. The cabinet sits SQUARE to the plan since
+    22 7/16" x 14 39/64" for the MUL24, width x depth, centred on the 35" case, which stands
+    1 31/64" west of the overall width's centre (the valve cover is on the east end). The cabinet sits SQUARE to the plan since
     2026-09-03 (`rotation=deg(0)`, discharge facing south), so the width pitch runs in **x**
     and the depth pitch in **y** — the transpose of the arrangement that faced east, and the
     reason this test asserts the mapping rather than assuming it. (HP1's 29 3/4 x 15 9/16
@@ -858,14 +859,15 @@ def test_each_stand_leg_stands_under_a_published_foot_hole_and_on_the_pad(catlin
     """
     from shapely.geometry import Polygon
 
-    pattern = {"EQ-M-HP2-OD": ("B", 25.0, 15.59375)}
+    pattern = {"EQ-M-HP2-OD": ("B", 22.4375, 14.609375, -1.4765625)}
     units = {e.tag: e for s in catlin_model.plan.storeys
              for e in catlin_model.plan.storey_elements(s.tag)
              if getattr(e, "tag", "") in _HP_UNITS}
     pad = Polygon(_solid(catlin_model, "SL-SG-HPPAD").outline)
     legs = {s.tag: s for s in catlin_model.solids if s.tag.startswith("PT-SG-HP")}
-    for tag, (key, width_in, depth_in) in pattern.items():
+    for tag, (key, width_in, depth_in, case_dx_in) in pattern.items():
         cx, cy = units[tag].position.xy_m
+        cx += case_dx_in * INCH
         # Matched within a thousandth of an inch rather than by rounding both sides to six
         # decimal places and comparing sets: a leg centre that lands on a half-microm etre
         # boundary (HP1's south pair does, at -2.359375') flips that rounding and fails a
@@ -912,8 +914,8 @@ def test_the_pad_carries_the_row_and_nothing_else(catlin_model) -> None:
 
     ** IT SHRANK ON 2026-09-04. ** It was 19.6 sf carrying a two-cabinet row that oversailed
     the pocket's SE corner by 7 1/6"; EQ-M-HP1-OD then crossed to the north face with its air
-    handler and the east edge came back to 2 3/4" past HP2's cabinet — the same rule that set
-    the old one. There is no oversail left: HP2 alone stops 4'-7 27/32" short of x 36'-0".
+    handler and the east edge came back to just past HP2's cabinet (5 3/64" since the MUL24).
+    There is no oversail left: HP2 alone stops 4'-10 3/64" short of x 36'-0".
 
     It was 56.9 sf / 0.70 cy for a day, when one pour had to reach both the cabinets and a
     flight in the same band. They are 2'-8" apart in y now, and a rectangle spanning both
@@ -997,9 +999,8 @@ def test_the_pocket_condenser_faces_south_square_to_the_plan(catlin_model) -> No
     # 2026-09-22 — and both moved 1'-0" west together.
     east_face = _pour_faces(_wall(catlin_model, "W-SG-E1"), 0)[1]
     assert (hp2[0] - east_face) / INCH == pytest.approx(6.0, abs=0.05)
-    # And its east end stops 4'-7 27/32" short of the house's SE corner at x 36'-0" (it was
-    # 3'-7 27/32" before the move; the house did not move).
-    assert (36.0 - hp2[1] / FT) * 12.0 == pytest.approx(55.84, abs=0.05)
+    # And its east end stops 4'-10 3/64" short of the house's SE corner at x 36'-0".
+    assert (36.0 - hp2[1] / FT) * 12.0 == pytest.approx(58.05, abs=0.05)
 
 
 def test_the_porch_stair_climbs_five_risers_from_the_pad_to_the_plank(catlin_model) -> None:
@@ -1078,135 +1079,6 @@ def test_the_flight_is_guarded_both_sides_and_the_porch_guard_opened_for_it(catl
 
 
 # ---------------------------------------------------------------------------------------
-# EQ-M-HP3-OD's pad and stand, north side (params/hp3_pad.py, added 2026-09-04)
-# ---------------------------------------------------------------------------------------
-# System 3's condenser has stood at grade since it was authored, and had nothing to stand
-# ON: no pad, no stand, and no ``mount.elevation``, so a FLOOR mount put its base on the
-# `main` datum — 2'-10" over bare soil. Nothing reported it, and that is the point of these
-# tests: ``mep.deck_equipment_support_coverage`` sees no deck equipment in this house any
-# more, and no check asks what a FLOOR-mounted exterior machine bears on. The coupling is
-# the same one SL-SG-HPPAD has, written across two modules that cannot import each other.
-_HP3_PAD = "SL-M-HP3PAD"
-_HP3_CAB_W_IN, _HP3_CAB_D_IN = 34.375, 14.796875
-_HP3_CLADDING_Y_IN = 36 * 12 + 6.75   # params/roof_trim.py::_WALL_OUTBOARD_IN off y=36'
-_HP3_GARAGE_CLADDING_Y_IN = 40 * 12 + 7.75  # params/north_entry_frame.py::GARAGE_CLADDING_Y_FT
-
-
-def test_hp3_stands_on_a_pad_at_the_same_top_and_height_as_the_pocket_pair(catlin_model
-                                                                          ) -> None:
-    """One pad top and one stand height across all three outdoor units.
-
-    -2'-8" + 18" = -1'-2", and every cabinet carries ``inch(-14)``. A third pad poured to
-    some other top would be invisible in the model and obvious on site.
-    """
-    pad = _solid(catlin_model, _HP3_PAD)
-    assert pad.category == "slab"
-    assert pad.z1_m / FT == pytest.approx(_HP_PAD_TOP_FT)
-    assert (pad.z1_m - pad.z0_m) / INCH == pytest.approx(4.0)
-    site_grade = catlin_model.plan.project.site.grade.meters
-    assert (pad.z1_m - site_grade) / INCH == pytest.approx(2.0)
-
-    legs = [s for s in catlin_model.solids if s.tag.startswith("PT-M-HP3-L")]
-    assert len(legs) == 4, [s.tag for s in legs]
-    rails = [s for s in catlin_model.solids if s.tag.startswith("BM-M-HP3-R")]
-    assert len(rails) == 2, [s.tag for s in rails]
-    for leg in legs:
-        assert leg.z0_m == pytest.approx(pad.z1_m), leg.tag
-        assert leg.assembly == "EQUIP_STAND_ALUM", leg.tag
-    # HP3's 18" is leg + rail: the cabinet bears on the rails, not the leg tops.
-    for rail in rails:
-        assert rail.z0_m == pytest.approx(max(leg.z1_m for leg in legs)), rail.tag
-        assert (rail.z1_m - pad.z1_m) / INCH == pytest.approx(_HP_STAND_IN), rail.tag
-
-    storeys = {s.tag: s for s in catlin_model.plan.storeys}
-    unit = next(e for s in catlin_model.plan.storeys
-                for e in catlin_model.plan.storey_elements(s.tag)
-                if getattr(e, "tag", "") == "EQ-M-HP3-OD")
-    base = resolved_mount_elevation(storeys["main"], unit)
-    assert base == pytest.approx(max(rail.z1_m for rail in rails))
-    assert base / FT == pytest.approx(-1 - 2 / 12.0)
-    # Grade units drip onto their own pad, like the pocket pair.
-    assert not getattr(unit, "drain_pan", False)
-    assert getattr(unit, "pan_drain_ref", None) is None
-
-
-def test_hp3s_four_anchors_name_their_leg_and_the_pad(catlin_model) -> None:
-    """Same part and the same pairing as the eight in the pocket: an anchor naming a leg
-    but not the slab it is set into describes a fastener into nothing."""
-    anchors = [e for s in catlin_model.plan.storeys
-               for e in catlin_model.plan.storey_elements(s.tag)
-               if getattr(e, "tag", "").startswith("CN-M-HP3-A")]
-    assert len(anchors) == 4, [e.tag for e in anchors]
-    legs = {s.tag for s in catlin_model.solids if s.tag.startswith("PT-M-HP3-L")}
-    for anchor in anchors:
-        assert anchor.kind.value == "equipment_anchor", anchor.tag
-        assert anchor.size == "SS316-WEDGE-38x3", anchor.tag
-        assert _HP3_PAD in anchor.connects, anchor.tag
-        assert legs & set(anchor.connects), anchor.tag
-        assert anchor.elevation.meters / FT == pytest.approx(_HP_PAD_TOP_FT), anchor.tag
-
-
-def test_hp3s_stand_is_a_rail_pair_that_lands_wholly_on_its_pad(catlin_model) -> None:
-    """The one departure from SL-SG-HPPAD, and it is deliberate.
-
-    The pocket stands put a leg under each PUBLISHED foot hole, because Gree gives a foot
-    pattern for the FXU24 and the MUL30. No mounting-hole drawing for the SAP09 chassis
-    could be sourced, so this stand is specified the way it is bought: two 17 1/2" rails
-    running the DEPTH way at 26" centres, the cabinet's own feet bolting to them wherever
-    its pitch puts them. 17 1/2" is set against the two patterns that ARE published — both
-    ~15 9/16" across the depth, an inch wider than the FXU24's own casing — so a rail sized
-    to this cabinet's 14 51/64" could have missed its feet outboard on both sides.
-
-    What is asserted here is the geometry that has to hold whatever the pitch is: four legs
-    on one symmetric rectangle centred on the cabinet, longer across the depth than the
-    cabinet is deep, and every leg's full 2" section ON the pad.
-    """
-    from shapely.geometry import Polygon
-
-    unit = next(e for s in catlin_model.plan.storeys
-                for e in catlin_model.plan.storey_elements(s.tag)
-                if getattr(e, "tag", "") == "EQ-M-HP3-OD")
-    cx, cy = unit.position.xy_m
-    pad = Polygon(_solid(catlin_model, _HP3_PAD).outline)
-    legs = {s.tag: Polygon(s.outline) for s in catlin_model.solids
-            if s.tag.startswith("PT-M-HP3-L")}
-    want = {(cx + sx * 26.0 * INCH / 2.0, cy + sy * 17.5 * INCH / 2.0)
-            for sx in (-1, 1) for sy in (-1, 1)}
-    tol = 0.001 * INCH
-    for tag, ring in legs.items():
-        assert pad.contains(ring), f"{tag} overhangs the pad"
-        got = (ring.centroid.x, ring.centroid.y)
-        assert any(abs(got[0] - w[0]) < tol and abs(got[1] - w[1]) < tol for w in want), tag
-    assert len(legs) == len(want)
-    # The rails span more than the cabinet's own depth, which is the whole reason for them.
-    assert _HP3_CAB_D_IN < 17.5
-
-
-def test_hp3_has_open_yard_airflow_and_its_coordinated_pad(catlin_model):
-    from shapely.geometry import Polygon, box
-
-    unit = catlin_model.plan.by_tag("EQ-M-HP3-OD")
-    assert unit.rotation.degrees == pytest.approx(180)
-    cx, cy = (v / INCH for v in unit.position.xy_m)
-    west, east = cx - _HP3_CAB_W_IN / 2, cx + _HP3_CAB_W_IN / 2
-    rear, front = cy - _HP3_CAB_D_IN / 2, cy + _HP3_CAB_D_IN / 2
-    assert rear - _HP3_CLADDING_Y_IN >= 12 - 1e-7
-    assert west == pytest.approx(0)
-    # Reserve 24in both sides and 80in of unobstructed north discharge.
-    clearance = box((west - 24) * INCH, rear * INCH,
-                    (east + 24) * INCH, (front + 80) * INCH)
-    for wall in catlin_model.walls:
-        if wall.tag.startswith("W-G"):
-            assert not clearance.intersects(Polygon(wall.layers[0].polygon))
-    band = next(b for b in catlin_model.braces if b.tag == "SB-BW-BAND")
-    screen_west = min((m.p0[0] - m.plan_width_m / 2) / INCH for m in band.members
-                      if m.category == "brace")
-    assert screen_west - east >= 24
-    pad = Polygon(_solid(catlin_model, _HP3_PAD).outline)
-    assert pad.contains(box(west * INCH, rear * INCH, east * INCH, front * INCH))
-
-
-# ---------------------------------------------------------------------------------------
 # EQ-M-HP1-OD's pad and stand, north face west of PT-BW-PE under the canopy
 # (params/hp1_north_pad.py, added 2026-09-04)
 # ---------------------------------------------------------------------------------------
@@ -1222,7 +1094,7 @@ _HP1_CLADDING_Y_IN = 36 * 12 + 6.75   # params/roof_trim.py::_WALL_OUTBOARD_IN o
 
 def test_hp1_stands_on_a_pad_at_the_same_top_and_height_as_the_other_two(catlin_model
                                                                         ) -> None:
-    """One pad top and one stand height across all three outdoor units, still.
+    """One pad top and one stand height across both outdoor units.
 
     -2'-8" + 18" = -1'-2", and every cabinet carries ``inch(-14)``. ``mount.elevation`` did
     NOT change when this unit moved, and that is the point: the new pad was poured to the

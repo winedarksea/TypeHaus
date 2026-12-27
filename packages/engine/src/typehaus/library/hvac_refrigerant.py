@@ -65,6 +65,14 @@ MUL30_LIMITS = RefrigerantLimits(
            "is read per port (the stricter reading). The Multi R32 service manual p.17 agrees "
            "but prints 82.02 ft as the total length, read here as a misprint.")
 
+MUL24_LIMITS = RefrigerantLimits(
+    max_total=ft(197), max_per_port=ft(66), min_per_port=ft(10), max_rise_od_above=ft(49),
+    max_rise_od_below=ft(49), precharged_length=ft(98), charge_oz_per_ft=0.2,
+    source="Gree MUL24 submittal (GREE_MUL24HP_230V_R32_SUB_08052025) p.3, piping: 1/4 x 3/8 "
+           "in. per port, Pipe Length (Min - Max) 10 - 197 ft, 66 ft to the furthest indoor "
+           "unit, 49 ft max elevation, 98 ft precharged, 0.2 oz/ft added. The 10 ft minimum "
+           "is read per port, as MUL30_LIMITS.")
+
 SAPPHIRE9_LIMITS = RefrigerantLimits(
     max_total=ft(131), max_per_port=ft(131), min_per_port=ft(10), max_rise_od_above=ft(82),
     max_rise_od_below=ft(82), precharged_length=ft(25), charge_oz_per_ft=0.2,

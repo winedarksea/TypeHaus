@@ -1,7 +1,7 @@
 # haus: editable
 # Refrigerant linesets (decision #139): one PipeRun per set, vapour x liquid copper ACR,
 # lagged and taped with the control cable into one bundle. `serves` names the head; the
-# outdoor unit is its `outdoor_ref`, the MUL30 port `outdoor_port`. Filed on `main`
+# outdoor unit is its `outdoor_ref`, the MUL24 port `outdoor_port`. Filed on `main`
 # (datum 0'-0"), so every elevation is absolute. Each path runs outdoor unit -> head; the
 # outside legs are hand-drawn, and the oracle is notes/heat_pump_ground_pad.md "Line sets".
 #   * HP1: west off the valves, up beside the cabinet's west end, east above it into
@@ -17,12 +17,6 @@
 #     x=18' bearing into FS-M-WEST and up W-M-S1's bay east of WIN-M-BED-S2;
 #     LIVING up W-M-S2's 352-367 bay, west in FS-S-EAST's south bay and down over D-M-PORCH's
 #     header (the door fills the wall under the head).
-#   * HP3: off the west-end valves, down below the cabinet's base (the 12" rear clearance
-#     stays open), east along the wall, up and in through FS-M-MECH's rim at x 5'-6" (the
-#     first flat past FO-M-ERV-OA's LVL trimmers). East in the y 406-420 bay over
-#     PR-B-CW-TRUNK (the north bay's end at x=120 is too tight for the bundle), out of the
-#     stair well's west lining over W-B-STR, a 45 to the north pack, ~8" along it above
-#     PR-B-KITCH-DRAIN, then up into W-M-N2's 128-144 bay and the head.
 
 from typehaus import (
     LinesetStandard,
@@ -71,18 +65,18 @@ LINESETS_MAIN = [
     PipeRun(uid="F5MDC6F8QB", tag="PR-B-RFG-HP2-GYM", system=PipeSystem.REFRIGERANT, serves=("EQ-B-HP2-GYM",),
             outdoor_port="A", material="copper_acr", diameter=inch(0.375),
             liquid_diameter=inch(0.25),
-            path=(pt(inch(376.16), inch(-25.86)), pt(inch(384), inch(-25.86)),
+            path=(pt(inch(374), inch(-25.12)), pt(inch(384), inch(-25.12)),
                   pt(inch(384), inch(-11)), pt(inch(404.1), inch(-11)),
                   pt(inch(404.1), inch(12)),
                   pt(inch(234.75), inch(12)), pt(inch(231.75), inch(9)),
                   pt(inch(221.25), inch(9)), pt(inch(221.25), inch(9)),
                   pt(inch(221.25), inch(19))),
             elevations=(inch(-10), inch(-10), inch(-6.1), inch(-6.1), inch(-5.5), inch(-7), inch(-7),
-                        inch(-7), inch(-21.5), inch(-21.5))),
+                        inch(-7), inch(-20.5), inch(-20.5))),
     PipeRun(uid="660NG5X4HJ", tag="PR-M-RFG-HP2-BED", system=PipeSystem.REFRIGERANT, serves=("EQ-M-HP2-BED",),
             outdoor_port="B", material="copper_acr", diameter=inch(0.375),
             liquid_diameter=inch(0.25),
-            path=(pt(inch(376.25), inch(-25.86)), pt(inch(384), inch(-25.86)),
+            path=(pt(inch(374), inch(-25.12)), pt(inch(384), inch(-25.12)),
                   pt(inch(384), inch(-11)), pt(inch(392.1), inch(-11)),
                   pt(inch(392.1), inch(9)), pt(inch(206.35), inch(9)),
                   pt(inch(200.6), inch(3.25)), pt(inch(200.6), inch(3.25))),
@@ -91,32 +85,19 @@ LINESETS_MAIN = [
     PipeRun(uid="RZ435RNK9F", tag="PR-M-RFG-HP2-LIVING", system=PipeSystem.REFRIGERANT,
             serves=("EQ-M-HP2-LIVING",), outdoor_port="C", material="copper_acr",
             diameter=inch(0.375), liquid_diameter=inch(0.25),
-            path=(pt(inch(376.16), inch(-25.86)), pt(inch(380.1), inch(-25.86)),
+            path=(pt(inch(374), inch(-25.12)), pt(inch(380.1), inch(-25.12)),
                   pt(inch(380.1), inch(3.1)), pt(inch(359.4), inch(3.1)),
                   pt(inch(359.4), inch(3.1)), pt(inch(355.4), inch(5)),
                   pt(inch(256.7), inch(5)), pt(inch(252.7), inch(3.1)),
                   pt(inch(252.7), inch(3.1))),
             elevations=(inch(-4), inch(-4), inch(-4), inch(-4), inch(109.5), inch(115),
                         inch(115), inch(109.5), inch(100))),
-    PipeRun(uid="VZK9M5DP8Y", tag="PR-M-RFG-HP3-STAIR", system=PipeSystem.REFRIGERANT,
-            serves=("EQ-M-HP3-STAIR",), material="copper_acr", diameter=inch(0.5),
-            liquid_diameter=inch(0.25),
-            path=(pt(inch(0), inch(461.85)), pt(inch(-4), inch(461.85)),
-                  pt(inch(-4), inch(442.5)), pt(inch(66), inch(442.5)),
-                  pt(inch(66), inch(442.5)), pt(inch(66), inch(418.6)),
-                  pt(inch(121.5), inch(418.6)), pt(inch(125.5), inch(422.6)),
-                  pt(inch(133.4), inch(422.6)), pt(inch(133.4), inch(422.6)),
-                  pt(inch(133.4), inch(428.75)), pt(inch(133.4), inch(428.75)),
-                  pt(inch(133.4), inch(426.9))),
-            elevations=(inch(-10), inch(-10), inch(-16), inch(-16), inch(-5.2), inch(-4.6),
-                        inch(-4.5), inch(-4.5), inch(-4.5), inch(4), inch(10), inch(30),
-                        inch(34))),
     # The framed-wall holes, sized to the derived PVC sleeve (decision #142: sleeved at the
     # sheathing, ccSPF sprayed to it, the cover's wall inlet outside), one size over the
     # lagged bundle. HP1's 3 1/8" takes a 4" sleeve (4 1/2"
     # OD) flanged on the sheathing's face, so its hole stays the 4" bore (BORE_MAX_IN: a
     # bigger one is framed around and breaks the field).
-    # HP2's three sets and HP3's cross the LSL rim below the wall, each in its own TJ-8000 rim hole: a floor
+    # HP2's three sets cross the LSL rim below the wall, each in its own TJ-8000 rim hole: a floor
     # penetration, not a wall RoughOpening (one there frames a header into the plates).
     RoughOpening(uid="5XPG5EHW9R", tag="AO-M-RFG-HP1", host="W-M-N1", position=from_node("N-M-NE", inch(122.125)),
                  width=inch(4), height=inch(4), sill_height=inch(28),

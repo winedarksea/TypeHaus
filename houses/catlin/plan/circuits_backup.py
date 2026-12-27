@@ -34,14 +34,14 @@ BACKUP_CIRCUITS = (
     # and one trip no longer takes out all the cold storage. 20 A to match the DVFR1W
     # receptacles; the service calc sums load_va, not breakers. load_va is an allowance, not
     # the draw — duty_cycle is the average: the fridge ~60 W of 460 VA = 0.13.
-    Circuit(uid="CKT016AAAA", tag="CKT-FRIDGE", slot=2, panel_ref=_BACKUP_PANEL,
+    Circuit(uid="CKT016AAAA", tag="CKT-FRIDGE", slot=12, panel_ref=_BACKUP_PANEL,
             breaker_amps=20, poles=1, backup_tier=BackupTier.ALWAYS_ON, afci=True,
             conductor_awg="12", egc_awg="12",
             load_va=460, duty_cycle=0.13,
             description="Refrigerator column"),
-    # The upright freezer column beside it, ~45 W of 340 VA = 0.13. Slot 11 (leg B; the
-    # fridge's slot 2 is leg A).
-    Circuit(tag="CKT-FREEZER", slot=11, panel_ref=_BACKUP_PANEL,
+    # The upright freezer column beside it, ~45 W of 340 VA = 0.13. Slots balance the
+    # EG4's 4 kW legs: A (5) with the water heater, B (12, the fridge) with the sump.
+    Circuit(tag="CKT-FREEZER", slot=5, panel_ref=_BACKUP_PANEL,
             breaker_amps=20, poles=1, backup_tier=BackupTier.ALWAYS_ON, afci=True,
             conductor_awg="12", egc_awg="12",
             load_va=340, duty_cycle=0.13,
@@ -96,24 +96,23 @@ BACKUP_CIRCUITS = (
     # Never counted against battery autonomy; on battery it runs only on PV surplus with the
     # battery near full (notes/backup_power.md §5). duty_cycle feeds only the surplus-hours
     # figure.
-    # HP3: one 9K head blowing into the open stair. load_va 1,850 is NEEP 393164's maximum
-    # input (17 F). At that maximum a cold morning is ~38 kWh/day if it were the only heat,
-    # which no battery carries; on battery it is surplus heat only. 0.4: a modulating head
-    # holding the stair runs most of the time at a fraction of maximum. start_va = load_va:
-    # an inverter compressor has no inrush. 2-pole, so a relay-driven contactor switches it
-    # (plan/backup_gear.py); HA's own command to the unit goes first.
-    # Class A 2-pole GFCI for 210.8(F), as CKT-HP1 says; in the backup panel's own line.
-    Circuit(uid="CKT010AAAA", tag="CKT-HP3", slot=1, panel_ref=_BACKUP_PANEL,
-            breaker_amps=15, poles=2, gfci=True, backup_tier=BackupTier.SURPLUS, load_va=1850,
-            conductor_awg="14", egc_awg="14",
-            start_va=1850, duty_cycle=0.4,
-            description="Heat pump 3 outdoor, Sapphire R32 variable speed (surplus tier)"),
+    # HP2 (2026-12-26, was on ED-B-PANEL 40/42): basement + main floor heat. load_va 3,400 is
+    # the MUL24's "Rated Input 3.4 kW" (Gree Multi R32 service manual 05112026 p.10); the
+    # MUL30's 5 kW overran the inverter. start_va = load_va: an inverter compressor has no
+    # inrush. duty 0.30, an ESTIMATE: ~1.0 kW, one head at part load. 2-pole, so a relay-driven
+    # contactor switches it (plan/backup_gear.py), after HA turns the heads off. #10 keeps the
+    # old pull; 25 A is the submittal's MOCP. GFCI for 210.8(F), as CKT-HP1.
+    Circuit(uid="CKT037AAAA", tag="CKT-HP2", slot=1, panel_ref=_BACKUP_PANEL,
+            breaker_amps=25, poles=2, gfci=True, backup_tier=BackupTier.SURPLUS, load_va=3400,
+            conductor_awg="10", egc_awg="10",
+            start_va=3400, duty_cycle=0.30,
+            description="Heat pump 2 outdoor, Multi R32 24k 3-port, feeds 3 heads (surplus tier)"),
     # The element-free 120 V plug-in HPWH (EQ-B-WH, Rheem PROPH80 T0 RH120-M, owner
     # 2026-10-31). Retagged from CKT-WH-240 (uid kept). load_va 1,440 = ENERGY STAR's 12.0 A
     # maximum x 120 V; 15 A is Rheem's minimum breaker. A Shelly Pro 4PM channel switches it.
     # duty 0.05: the 395 W average compressor draw for ~4.5 h a day (12 GPH recovery) =
     # 74 W. DEDICATED, not the unit's shared-circuit feature: on the backup panel there is
-    # no second load to share with. Slot 9, 1-pole; 11 is CKT-FREEZER. AFCI since 2026-12-21:
+    # no second load to share with. Slot 9, 1-pole. AFCI since 2026-12-21:
     # its receptacle is in the hall (IRC E3902.16).
     Circuit(uid="CKT007AAAA", tag="CKT-WH", slot=9, panel_ref=_BACKUP_PANEL,
             breaker_amps=15, poles=1, afci=True, backup_tier=BackupTier.SURPLUS, load_va=1440,
@@ -123,7 +122,7 @@ BACKUP_CIRCUITS = (
                         "(surplus tier)"),
 
     # The backup panel's SPD (2026 NEC 215.18(B): fed from the inverter's load-output feeder,
-    # it holds branch OCPDs; see CKT-SPD in plan/circuits.py). Slots 8/10; 5 and 12 stay spare.
+    # it holds branch OCPDs; see CKT-SPD in plan/circuits.py). Slots 8/10; 2 and 11 stay spare.
     # Not a backup load, so no tier and no duty cycle.
     Circuit(tag="CKT-SPD-BACKUP", slot=8, panel_ref=_BACKUP_PANEL, breaker_amps=20, poles=2,
             load_va=0, spd=True, spd_type_ref="ED-T-SPD-QO2175SB",

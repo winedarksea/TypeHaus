@@ -128,7 +128,7 @@ def _leader(side: str, index: int, eave_x, outward: float):
 
 # 4" solid PVC buried north to a pop-up emitter in the side's basin
 # (params/landscape_gardens.py), the east run the west's mirror about x=18'-0". The WEST run
-# passes west of SL-M-HP3PAD in open yard; the EAST one passes under walks D and C, so its
+# passes through open yard; the EAST one passes under walks D and C, so its
 # inlet drops 8" to put the pipe's crown under their Class 5 base (-3'-7"). Both outlets
 # stand within 2" of the basin floor (-4'-1"). notes/rain_garden_sizing.md §6.
 # The WEST line also carries SM-B-RADON's pumped water: PR-B-SUMP-DISCH wyes into its riser

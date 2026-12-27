@@ -380,17 +380,18 @@ def test_the_manual_s_cooling_ceiling_is_DERIVED_from_the_ratings_table() -> Non
 
 @pytest.mark.catlin
 def test_catlin_zones_follow_the_authored_pairings(catlin_model) -> None:
-    """Three Gree systems: one condenser per system, each zone the union of its indoor
+    """Two Gree systems: one condenser per system, each zone the union of its indoor
     units' rooms. The unconditioned garage belongs to no zone."""
     from typehaus.takeoff.hvac import heating_zones
 
     zones, unclaimed = heating_zones(catlin_model, Preferences())
     by_tag = {zone.equipment_tag: zone for zone in zones}
-    assert set(by_tag) == {"EQ-M-HP1-OD", "EQ-M-HP2-OD", "EQ-M-HP3-OD"}
+    assert set(by_tag) == {"EQ-M-HP1-OD", "EQ-M-HP2-OD"}
     assert by_tag["EQ-M-HP1-OD"].indoor_tags == ("EQ-S-HP1-AH",)
     assert set(by_tag["EQ-M-HP2-OD"].indoor_tags) == {
         "EQ-B-HP2-GYM", "EQ-M-HP2-BED", "EQ-M-HP2-LIVING"}
-    assert by_tag["EQ-M-HP3-OD"].indoor_tags == ("EQ-M-HP3-STAIR",)
+    # Load only: no head or register reaches these three, but their loss is HP2's to carry.
+    assert {"RM-M-MUDROOM", "RM-M-MUD-CLOSET", "RM-M-MECH"} <= set(by_tag["EQ-M-HP2-OD"].rooms)
     assert "RM-GARAGE" not in {room for zone in zones for room in zone.rooms}
     assert "RM-GARAGE" not in unclaimed
     # No zone claims a room another zone already claims.
@@ -442,7 +443,7 @@ def test_catlin_zone_loads_do_not_exceed_the_whole_house_load(catlin_model) -> N
         catlin_model, preferences).heating_load_btu_per_hour
     parts = sum(zone.heating_load_btu_per_hour for zone in zones)
     assert 0 < parts <= whole * 1.05
-    # RM-M-MUD-CLOSET (EQ-M-HP3-STAIR, 2026-09-18), RM-M-PANTRY (EQ-M-HP2-LIVING) and
+    # RM-M-MUD-CLOSET, RM-M-PANTRY (both EQ-M-HP2-LIVING) and
     # RM-B-ESS (EQ-B-HP2-GYM, 2026-09-24) are claimed with no register: each is a closet
     # whose load belongs to the zone around it. The ESS closet still gets no supply boot —
     # it is a sealed Type X box — but its envelope share is real load.

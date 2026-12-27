@@ -92,8 +92,7 @@ GARAGE_Y_NORTH = ft(67, 2.625)
 # `D-M-ENTRY`'s 8'-0". The earlier 36in opening above is historical. `D-M-ENTRY` still
 # cannot move: its east jamb is 6" west of `N-M-N2` at x=10'-0", the tee where `W-M-STRW`'s
 # bearing stack lands on the north wall and runs to the footings. The shared landing
-# `FS-BW-FLOOR` is 3'-7" wide (x 6'-0"..9'-7") and covers both complete 36" patches; HP3 is
-# west of the roofed connector (params/hp3_pad.py).
+# `FS-BW-FLOOR` is 3'-7" wide (x 6'-0"..9'-7") and covers both complete 36" patches.
 GARAGE_X_WEST = ft(6)
 GARAGE_X_EAST = ft(30)
 
