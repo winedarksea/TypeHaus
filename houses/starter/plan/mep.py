@@ -154,18 +154,18 @@ SLEEVES_LAUNDRY = [
 # MN 4714.0814 indirect waste, never the radon sump: 3/4" PVC from the heater's port down to
 # a condensate pump on the slab (Little Giant VCMA-15ULS class, on the heater's room
 # receptacle), whose 1/2" line rises into FS-MAIN, falls 1/4"/ft through the joist webs to
-# W-101, steps past the window's king stud and ends 2" over the washer standpipe's rim: an
-# air break.
+# W-101 between the washer's cold riser and its drain, and ends 2" over the standpipe's rim:
+# an air break.
 CONDENSATE_BASEMENT = [
     PipeRun(uid="ZVRQXY38PW", tag="PR-B-WH-COND", system=PipeSystem.DRAIN, sanitary=False,
             path=(pt(inch(140), inch(48)), pt(inch(140), inch(52)), pt(inch(140), inch(52))),
             diameter=inch(0.75), material="pvc",
             elevations=(inch(49), inch(48.9), inch(14))),
     PipeRun(uid="MYS5VYMA3Z", tag="PR-B-WH-COND-PUMP", system=PipeSystem.DRAIN, sanitary=False,
-            path=(pt(inch(140), inch(62)), pt(inch(140), inch(62)), pt(inch(178), inch(62)),
-                  pt(inch(178), inch(5)), pt(inch(178.9), inch(2)), pt(inch(178.9), inch(2)), pt(inch(186.5), inch(2.25))),
+            path=(pt(inch(140), inch(62)), pt(inch(140), inch(62)), pt(inch(180), inch(62)),
+                  pt(inch(180), inch(2)), pt(inch(180), inch(2)), pt(inch(186.5), inch(2.25))),
             diameter=inch(0.5), material="pvc",
-            elevations=(inch(10), inch(102.875), inch(101.595), inch(100.408), inch(100.34), inch(149.525),
+            elevations=(inch(10), inch(102.875), inch(101.595), inch(100.34), inch(149.525),
                         inch(149.375))),
     # Furnace: from its own factory trap, out the west panel, past the return box to the pump.
     PipeRun(uid="9377HCBH25", tag="PR-B-FURN-COND", system=PipeSystem.DRAIN, sanitary=False,

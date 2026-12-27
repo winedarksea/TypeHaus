@@ -386,6 +386,11 @@ DFU (UPC Table 702.1, each fixture counted on its own, no bath-group discount):
 - **Collectors.** Two 3" collectors, upper 12 DFU and main 10, run in the 240-256 bay under
   W-131/W-255. They sit in the bay, not under the joists, because the basement ceiling
   carries the ducts. 3" horizontal allows 35 DFU (Table 703.2).
+- **Branch entries.** Drops and vents stand on the wall's centreline (x = 246), so a 2" header's
+  holes leave (5.5 - 2.375) / 2 = 1.56" of stud each side. Each Bath 1 and Bath 2 arm turns down and
+  south there on a 90 (a lav drop on a 45) into a 45 wye. On a 45 the drop d equals the travel; with
+  the collector falling 0.0275 in/in, d = (arm end - collector there) / 0.9725. Bath 1 shower:
+  (-3.9 + 6.5) / 0.9725 = 2.674", so it lands at y = 285.33.
 - **Stack.** One 3" soil stack at (246, 218) carries 22 DFU; 3" vertical allows 48. Its foot
   is a 6" long-sweep heel under the slab.
 - **Building drain.** 4" to the south sewer exit under FT-B-S, sleeved (SP-B-SEWER-EXIT);
@@ -408,7 +413,7 @@ DFU (UPC Table 702.1, each fixture counted on its own, no bath-group discount):
   the rim) and runs level under the mirror band: Bath 1's north onto the WC vent at y = 250,
   Bath 2's to y = 238 and on up to the header. Supply stubs rise to 24".
 - **Bath 3.** The shower's end drain is at (291, 290.75), 11 1/4" off its end wall, in the 288-304 bay; its arm crosses
-  joists 288, 272 and 256 to land at y=286 with its vent. The WC drains at y=255. The 61"
+  joists 288, 272 and 256 to its vent tee at y=285.9 and lands at y=283.8. The WC drains at y=255. The 61"
   vanity copies the kitchen sink, but the wall under W-224E carries the stair-well header, so
   the drain cannot drop in the wall: the arm runs 5" from the bowl to a tee at (280, 203) at
   the cabinet back, drops through the cabinet floor into the 272-288 bay, runs north to
