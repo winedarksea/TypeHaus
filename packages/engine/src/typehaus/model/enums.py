@@ -259,7 +259,8 @@ class AlarmKind(Enum):
     detector is correctly invisible to it.
 
     ``LEAK`` (water sensor), ``FREEZE`` (low-temperature sensor) and ``TEMPERATURE`` (a
-    room thermometer that notifies, never a ``HEAT`` alarm) are property-protection devices, not life safety. They are members here because they are the same *thing* — a
+    room thermometer that notifies, never a ``HEAT`` alarm) are property-protection
+    devices, not life safety. They are members here because they are the same *thing* — a
     detector keyed to a room, drawn on the plan sheet, and scheduled — and because R314/R315
     both filter on explicit tuples of (SMOKE, CO, COMBO), so none becomes a phantom
     life-safety device by being added.
