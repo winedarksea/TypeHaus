@@ -110,8 +110,8 @@ def test_bath2_vent_grades_through_both_branches(
 
 def test_four_runs_clear_the_house_grade(catlin_model_ro) -> None:
     """Every vent clears 1/8 inch/ft but the attic bar's header, which MN 905.3's rim line and
-    the stack tee pin to ~0.1 (2026-11-05), and PR-B-SAUNA-VENT north of y=19'-0", which has 2.6" under the joists for the 2.9" that 1/8"/ft
-    wants (note §3, 2026-12-21). Its header over the bath, four fixtures' vent, does clear it.
+    the stack tee pin to ~0.1 (2026-11-05), and PR-B-SAUNA-VENT north of y=19'-0", which has 2.6"
+    under the joists for the 2.9" that 1/8"/ft wants (note §3, 2026-12-21). Its header over the bath, four fixtures' vent, does clear it.
     The bath's WC vent is a plumb stub."""
     findings = _margin(catlin_model_ro)
     assert _MIN_VENT_GRADE_IN_PER_FT == 0.125
