@@ -93,7 +93,8 @@ _COMPONENTS = (
     ("foundation_walls_above_grade", 255.7, 11.766),
     ("roof", 1544.4, 29.059),
     ("slab", 1296.0, 25.468),
-    ("windows", 305.31, 51.590),
+    # WIN-S-HALL-N took the Drutex tilt-turn (2026-12-26): 51.590 -> 51.223, same area.
+    ("windows", 305.31, 51.223),
     # Two revised catalog pairs use assembled unit area, not their wider framed ROs. D-M-PORCH
     # left its held 60x80 void for its 62 9/16 x 82 unit (2026-10-29): +2.29 sf.
     ("doors", 128.30, 25.66),

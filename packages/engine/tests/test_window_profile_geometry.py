@@ -42,7 +42,7 @@ def test_max_light_units_draw_35_mm_faces_and_a_65_mm_sill_rail(catlin_model_ro)
         assert rail.z1_m - rail.z0_m == pytest.approx(mm(65).meters)
         viewer = {part["key"]: part for part in opening_parts_json(model, opening)}
         assert viewer["frame"]["solids"][2]["z0_m"] == pytest.approx(head.z0_m, abs=1e-6)
-    assert count == 13
+    assert count == 12
 
 
 def test_alucover_faces_and_stool_use_the_adaptor_sash_bottom(catlin_model_ro):
@@ -71,7 +71,7 @@ def test_alucover_faces_and_stool_use_the_adaptor_sash_bottom(catlin_model_ro):
         raised_limit = replace(stool, inward_sash_bottom_m=.2)
         rail = opening_parts(wall, opening, None)[0].solids[-1]
         assert window_stool_prism(wall, opening, raised_limit).z1_m == pytest.approx(rail.z1_m)
-    assert count == 11
+    assert count == 12
 
 
 @pytest.mark.parametrize("field, value", [

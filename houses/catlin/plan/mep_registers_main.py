@@ -48,8 +48,8 @@ REGISTERS_MAIN = [
     # the fan's. 6" apart, a 52" fan canopy and a 6" register physically overlap, and the
     # engine grades no device-vs-device collision. 7'-0" keeps it on DU-M-ERV-R-BED's own
     # east leg along y=6'-0" (that run's last point shortens; no new turn, no re-route) and
-    # leaves 2'-2" to the fan hub, so the 17 cfm supply is not blowing into the motor.
-    # D-M-BED2 is sealed (auto bottom), so these 15 cfm leave under D-M-BATH2 to REG-M-EXH2:
+    # leaves 2'-2" to the fan hub, so the 20 cfm supply is not blowing into the motor.
+    # D-M-BED2 is sealed (auto bottom), so these 20 cfm leave under D-M-BATH2 to REG-M-EXH2:
     # D-M-BATH2 keeps its 3/4" undercut (notes/interior_door_schedule.md).
     Register(uid="CMRV03AAAA", tag="REG-M-SUP3", kind=DuctSystem.SUPPLY, room="RM-M-BED",
             position=pt(inch(83.75), inch(71.25)), duct_ref="DU-M-ERV-R-BED",

@@ -13755,4 +13755,6 @@ has no lower limit, so both are BEARING, as the house's gables are.
 - **Schedule:** a soil report before any digging, and a blower-door and hose test on the foam before siding, batts and
   drywall. Insulation is two visits, so the test does not wait on itself.
 - **Drawings:** a hinged door never draws past 90 degrees, and a shower door draws as a door.
+- **Estimate:** the mason's own call-out (D17), theater batts (N34), plants, garage panel, attic hatch and seed (D26) are priced; supervision is
+  zero because the owner is the general contractor (N6, N7). The main panel's row is corrected to retail prices.
 - **Offered and kept as designed:** hood vent, snow rails, leak-closing main valve, main-storey studs.

@@ -169,6 +169,9 @@ both — on a PASS as well as on a FAIL — precisely so nobody reads 0.60 as "t
 >
 > **2026-12-21.** The study joining the stair void moves only the house's ventilation split:
 > HP1 13,518 -> **13,513**, HP2 14,403 -> **14,416 Btu/h** (crossover **26.2 °F**), HP3 918.
+>
+> **2026-12-26.** `WIN-S-HALL-N` becomes the Drutex tilt-turn: HP1 13,513 -> **13,482 Btu/h**, crossover
+> **-15.4 °F**, Manual S cap **10,786 Btu/h**. The reading does not change.
 
 **HP3's difference is positive at every published temperature**: its minimum never reaches
 its load, and the check says so rather than extrapolating a crossover out of the table.

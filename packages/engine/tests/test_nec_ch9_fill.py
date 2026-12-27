@@ -81,7 +81,7 @@ def test_catlins_raceway_fill_grades_named_runs_and_says_what_is_missing(catlin_
     # Cables no circuit names (PV wire, Cat 6A) grade at their datasheet diameters.
     assert found["CD-B-ATTIC-RISER"].result.value == "pass"
     assert found["CD-B-DATA-CHASE"].result.value == "pass"
-    assert "6 conductors/cables" in found["CD-B-DATA-CHASE"].message
+    assert "7 conductors/cables" in found["CD-B-DATA-CHASE"].message
     assert "PVC Schedule 80:" in found["CD-B-GAP-EV"].message  # authored, not assumed
     assert found["CD-B-INV-BACKUP"].result.value == "unknown"
 

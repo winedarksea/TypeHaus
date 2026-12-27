@@ -150,6 +150,7 @@ KEY_GLOSSARY: dict[tuple[str, str], str] = {
     ("concrete", "leader_extension"): "Leader extension",
     ("concrete", "planting_soil"): "Planting soil",
     ("concrete", "planting_fill"): "Planting bed fill",
+    ("planting", "trellis-post"): "Trellis post", ("planting", "trellis-wire"): "Trellis wire",
     ("floor_heat", "electric"): "Electric radiant floor heat cable",
     ("floor_heat", "hydronic"): "Hydronic radiant floor heat tube",
     ("data_raceways", "data"): "Data raceway", ("data_raceways", "spare"): "Spare raceway",
@@ -470,7 +471,7 @@ def _label(section: str, bare: str, row: Mapping[str, Any], labels: LabelIndex) 
         return f"{KEY_GLOSSARY.get((section, bare), bare)}{size}"
     if section == "freeze_protection":
         return str(g("spec") or "") or None
-    if section == "bug_screens":
+    if section in ("bug_screens", "planting"):
         return KEY_GLOSSARY.get((section, bare))
     return None
 

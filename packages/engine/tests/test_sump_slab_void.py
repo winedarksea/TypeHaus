@@ -16,7 +16,7 @@ def test_a_horizontal_sleeve_is_one_swept_solid(catlin_model_ro):
     assert horizontal
     for sleeve in horizontal:
         solids = [s for s in catlin_model_ro.solids
-                  if s.category == "pipe_sleeve" and s.tag.startswith(sleeve.tag)]
+                  if s.category == "pipe_sleeve" and (s.tag == sleeve.tag or s.tag.startswith(f"{sleeve.tag}:"))]
         assert len(solids) == 1, (sleeve.tag, [s.tag for s in solids])
         assert solids[0].tag == sleeve.tag and solids[0].sweep is not None
         assert len(solids[0].sweep.path) == 2
