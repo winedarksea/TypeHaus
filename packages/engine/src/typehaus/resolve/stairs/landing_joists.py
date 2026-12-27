@@ -3,7 +3,8 @@
 A landing joist frames end-on into a rim, so it is cut to the rim's near face and hangs there
 (``joints/landing_hung.py``). Left as generated: a joist fastened along a wall, an end already
 on a column's face, and an end with IRC R502.6's 1 1/2" on a post. Winder boxes bear through
-their own decks. Hand check: houses/catlin/notes/stair_landing_post_hangers.md.
+their own decks. Hand check: the house's
+``notes/stair_landing_post_hangers.md``.
 """
 
 from __future__ import annotations
@@ -157,7 +158,8 @@ def trim_landing_joists(model: ResolvedModel,
 def _rims_past_edge_joists(members: tuple[FramedMember, ...]) -> tuple[FramedMember, ...]:
     """A rim end on a corner post the edge joists keep starts at their far face: two boards
     cannot share that corner. Where the post has under 1 1/2" left for the rim, a flat 2x4
-    nailed to its face takes the rest (houses/catlin/notes/stair_landing_post_hangers.md §9)."""
+    nailed to its face takes the rest (the house's
+    ``notes/stair_landing_post_hangers.md`` §9)."""
     joists, posts = landing_joists(members), post_boxes(members)
     out, cleats = [], []
     for member in members:

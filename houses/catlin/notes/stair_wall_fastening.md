@@ -96,5 +96,8 @@ Both joists 004: **6 anchors**.
 
 ## 3. Not graded
 
+Uplift on a concrete anchor: the letter prints a downward line load only, so the check compares uplift with that
+same row. The worst here is 59 lb of 712.
+
 A raked stringer on concrete (none in Catlin): the letter publishes a spacing for joists on a
 level ledger, not an anchor's load, so nothing carries over to a rake and it reads UNKNOWN. A skirted stringer on its spacer is billed by `stair_skirt_basis.md` §6.

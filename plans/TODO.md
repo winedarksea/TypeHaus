@@ -310,6 +310,9 @@ review's working files. The approved work is done; these are left.
 - A stair with a landing or second flight that names a floor beam leaves the beam UNKNOWN: only one straight flight hung on its face is walked. `resolve/beam_stairs.py`. S, low
 - A plate 3/4" below a trimmer pack counts as seated (1" tolerance), so `W-B-WELL-HEAD` keeps two plates. `structural.point_load_on_plate`. S
 
+- `code.R506_2_1_slab_fill` takes the whole plan of a footing bed near the slab as stone and does not look for fill under that bed (Catlin: slivers of 0.5 sf or less). S, low
+- Joist-end blocks do not cut round a post that passes through the deck. `resolve/joist_end_blocks.py`. S, low
+
 #### Envelope, energy and rooms
 - A room that follows a roof from a storey below it gets no ceiling lining, and its flat is measured from two different floors. `resolve/ceiling_over.py`, `attic_regions.py`. M
 - The vapor-retarder check gives no credit for the foam in ZIP-R sheathing. S

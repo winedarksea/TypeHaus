@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from dataclasses import replace
+from math import hypot
 from types import SimpleNamespace
 
 import pytest
@@ -106,8 +107,11 @@ def test_a_rim_shares_no_corner_with_the_edge_joists_on_its_post():
                 or b.z0_m >= a.z1_m - 1e-6, (a.child_key, b.child_key)
     rim = next(m for m in members if m.child_key.startswith("landing-rim-lower")
                and m.connection is None)
-    ends = [post_bearing_in(rim, end, post_boxes(members)) for end in (rim.p0, rim.p1)]
-    assert max(bearing for _, bearing in filter(None, ends)) >= 1.5 - 1e-6
+    # The trimmed end is the one by the cleat: it must have a post, and the full bearing on it.
+    cleat = next(m for m in members if m.child_key.startswith("cleat-"))
+    trimmed = min((rim.p0, rim.p1), key=lambda p: hypot(p[0] - cleat.p0[0], p[1] - cleat.p0[1]))
+    seat = post_bearing_in(rim, trimmed, post_boxes(members))
+    assert seat is not None and seat[1] >= 1.5 - 1e-6
 
 
 def test_a_split_turn_steps_one_riser_between_its_decks():
