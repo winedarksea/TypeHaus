@@ -40,6 +40,7 @@ from plan.framing_standards import SUBFLOOR_FASTENING
 from typehaus.quantities import M_PER_IN
 from typehaus.authoring import cross_section
 from typehaus import (
+    BearingPanel,
     DeckLayer,
     FloorSystem,
     JoistReinforcement,
@@ -267,6 +268,14 @@ def _wall_top_blocks(wall, xs, lines):
 _S_WALL_LINES = (inch(16), inch(48))
 _N_WALL_LINES = (inch(421), inch(389))  # FS-M-MECH's lines 421.4" / 389.4"
 
+# BM-M-SPIRAL's west end (2,281 lb) lands on the x=18' line between the y=64 and y=80 joists.
+# An I-joist panel is not made for a point load, so both decks' blocks there are rim LSL
+# (notes/spiral_column_load.md section 5). D-B-SAUNA's point_cripples stand under them.
+_SPIRAL_END_PANEL = (BearingPanel(
+    at=pt(ft(18), inch(69)), member="1.25x11.875 rim",
+    source="BM-M-SPIRAL's west end: 1 1/4\" 1.3E LSL rim, TJ-8000 p.5; "
+           "notes/spiral_column_load.md section 5"),)
+
 _WEST_FLOOR_REINFORCEMENT = (
     JoistReinforcement(at=pt(_TUB_DECK_X, inch(208)), plies=1, blocking=True,
                        source="RM-M-BATH2 drop-in bath: full-depth blocking in the "
@@ -323,6 +332,7 @@ WEST_FLOOR = FloorSystem(
                        nailing=SUBFLOOR_FASTENING),
     published_span=TJI_230_FLOOR_SPAN,
     reinforcements=_WEST_FLOOR_REINFORCEMENT,
+    bearing_panels=_SPIRAL_END_PANEL,
     # The basement's ceiling: 5/8" gypsum end to end (houses/catlin/preferences.toml).
     ceiling_below=_CEILING_GWB,
     openings=("FO-M-BATH2-SH-DRAIN",),
@@ -435,6 +445,7 @@ EAST_FLOOR = FloorSystem(
     # (notes/sunken_door_band_header.md). The ply runs pack to pack and is D-M-PORCH's seat
     # backer too (params/sill_seat_backers.py). NOT a bearing ref: resolve/floors.py would cut
     # every joist at that line.
+    bearing_panels=_SPIRAL_END_PANEL,
     reinforcements=(JoistReinforcement(
         at=pt(inch(256), inch(2.75)), plies=2, member="1.25x11.875 rim", blocking=False,
         extent=(inch(218.34375), inch(293.65625)),

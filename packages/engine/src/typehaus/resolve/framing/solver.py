@@ -62,6 +62,7 @@ from typehaus.resolve.framing.openings import (
     sole_plate_breaks,
 )
 from typehaus.resolve.framing.pockets import pocket_keepouts
+from typehaus.resolve.framing.point_cripples import point_cripple_findings
 from typehaus.resolve.framing.posts import (
     post_cut_bands,
     post_keepouts,
@@ -801,6 +802,9 @@ def frame_model(plan: PlanModel, model: ResolvedModel) -> list[Finding]:
                             if isinstance(element, (Door, Window, RoughOpening))}
     band_floors = {element.tag: element.header_in_band for element in plan.all_elements()
                    if isinstance(element, Door) and element.header_in_band}
+    point_cripples = {element.tag: tuple(p.xy_m for p in element.point_cripples)
+                      for element in plan.all_elements()
+                      if isinstance(element, (Door, Window)) and element.point_cripples}
     # A wall's layout line, so ``FramingSpec.layout_origin="line"`` can phase its module.
     lines_for_wall = lines_by_wall(model.layout_lines)
     by_host: dict[str, list[WallOpening]] = {}
@@ -828,6 +832,7 @@ def frame_model(plan: PlanModel, model: ResolvedModel) -> list[Finding]:
             jamb_framing=(door_types[op.type_ref].jamb_framing
                           if op.is_door and op.type_ref in door_types else None),
             header_in_band=band_floors.get(op.tag),
+            point_cripples=point_cripples.get(op.tag, ()),
         ))
     # A wall register's box over a head or under a sill moves the cripple it lands on.
     attach_terminal_spans(plan, by_host)
@@ -1098,6 +1103,7 @@ def frame_model(plan: PlanModel, model: ResolvedModel) -> list[Finding]:
         framed.append(framed_at[i])
     model.walls = framed
     complete_frame_end_supports(model, support_connections)
+    findings.extend(point_cripple_findings(plan, model))
     return findings
 
 

@@ -90,7 +90,7 @@ q(a − b) = V and qab = M, so 1.72q² − Mq − V²/4 = 0; q = 307 lb/in, or 6
 
 **The couple also twists the rafter.** Two solid blocks at the hook, to the rafters at y = 24 and
 48, take it as 1,276/24 = 53 lb up and down. The south gap is only 3 11/16" clear: a solid 2x rip
-on end. They are required, not optional, and are not in the model.
+on end. They are required, not optional, and are not in the model yet (`plans/TODO.md`).
 
 ## 4. Using it
 

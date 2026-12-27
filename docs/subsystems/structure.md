@@ -36,7 +36,10 @@ whole beam means no deck on that side); a beam hung in an opening's trimmers nam
 `shear_lb`) and each end across the plate and on the studs under it. A beam end on a stud wall takes a derived pack
 (`load_studs.beam_landings`). No row is UNKNOWN.
 Posts and a spiral's column on the beam, and the floor beside a flush one, come from `resolve/beam_points.py`
-(#245); a beam end over an opening goes into its header's read (`resolve/header_points.py`).
+(#245); a beam end over an opening goes into its header's read (`resolve/header_points.py`). What stands under such an end is
+authored: `FloorSystem.bearing_panels` swaps one bay's bearing block for another stock (rim LSL), and
+`Door`/`Window.point_cripples` stands cripples on the header at plan points. Either is an ERROR where it cannot be
+laid (`integrity.bearing_panel`, `integrity.point_cripple`).
 
 ## Cast-in straps (STHD)
 

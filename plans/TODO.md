@@ -2,6 +2,8 @@
 Reminder: all items should design around clean export to Revit/Sketchup/IFC (follow industry standards where practical), and also be coded in accessible, "vibe code friendly" library configs.
 
 Sourcing quotes, construction todo doesn't belong in this document, this is just softwared and house design todo. Quotes, supplier confirmations, dry-fits, site measurements and commissioning go in `houses/catlin/notes/construction_holds.md`.
+The reverse too: `tasks.toml` is for bookings and site instructions. A piece the model does not draw, or a field the
+engine lacks, is an item here even while `tasks.toml` tells the crew about it.
 
 **Every open item is in this file or in one of these four:**
 - [construction_holds.md](../houses/catlin/notes/construction_holds.md): Catlin's quotes, suppliers, officials, site work.
@@ -262,6 +264,11 @@ Next steps for the routing tools (the first is approved, the rest are ranked):
 ## Catlin: found with no list (2026-12-25)
 
 - **Two ERV sleeves** (AO-M-ERV-OA, AO-S-ERV-EA): the girt screw misses their boards by 1/4". Turning the boards on edge fixes it but takes away the framing DU-ERV-OA's hanger is credited to. Give that hanger something real first. The sill cripples of W-M-S2 and W-S-S2 miss by the same 1/4".
+- **Lumber the framer is told about and the model does not draw** (`tasks.toml`, `task/framing/building/frame`). Draw each, then drop its line there:
+  - the joist offcut from `BM-S-NOOK-N` back to the y=60" joist at x=265", with that joist's web packed out (`notes/study_void.md` §2);
+  - the two solid blocks at the hoist, x=296", from the y=30" rafter to the ones at y=24" and y=48" (`notes/attic_hook.md` §3).
+- **Fasteners only `tasks.toml` and the notes carry,** so nothing bills or grades them: `BM-M-SPIRAL`'s ply screws (a `Beam` has no `PlyFastening`), the study guard blocks' SDWS22400DB, `BM-S-LAND-N`'s SDWS22800DB.
+- **A circuit has no conductor size.** The fireplace's #12 on 20 A is a comment in `tasks.toml` and its description; a sheet and a check should read it.
 - Over ST-M2S's landing post the partition rim, the LVL and one joist overlap in the model.
 - **TRADFRI LED driver:** find a UL listing that says Listed Class 2, or swap it; until then `electrical.limited_energy_source` stays UNKNOWN. The 96 W Lotus drivers' sheet states no isolated output (411.7(B)).
 - The takeoff files the attic air handler under plumbing, not mechanical.

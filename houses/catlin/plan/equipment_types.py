@@ -202,9 +202,8 @@ EQUIPMENT_TYPES = (
     #     through `tasks.toml`.
     #  2. ** WHICH HAND. ** `EQ-S-HP1-AH` is authored at rotation 0 (discharge west). Horizontal LEFT
     #     needs no modification and horizontal RIGHT needs the factory drain pan relocated
-    #     in the field. Which hand that rotation lands on is a fabrication question this
-    #     model does not answer; it is on the purchase order (`tasks.toml`,
-    #     `site/long-lead-orders`), because it is settled by what is ordered, not on site.
+    #     in the field. The attic layout is horizontal LEFT (plan/mep_hvac.py), and the order
+    #     says so (`tasks.toml`, `site/long-lead-orders`).
     GREE_FLEXX_ULTRA_24_AH,
     GREE_FLEXX_ULTRA_24_OD,
     # System 2 — Gree Multi Ultra, one 4-port outdoor unit driving three wall-mount heads

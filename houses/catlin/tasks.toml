@@ -470,16 +470,15 @@ depends_on = [
   "site/roof-trusses",
   "site/long-lead-orders",
 ]
-# Pieces of the study void the model has no field for (notes/spiral_column_load.md §4-5,
-# notes/attic_hook.md §3, notes/study_landing.md §3-4). Each is hidden once the board is on.
+# Site instructions only: what the framer fastens and in what order. A piece of lumber belongs in the
+# model. The two marked NOT DRAWN are owed there (plans/TODO.md) and leave this list when they are.
+# Each is hidden once the board is on (notes/spiral_column_load.md §4, attic_hook.md §3, study_landing.md §3-4).
 constraints = [
   { label = "BM-M-SPIRAL, four LVL plies: two rows of 6 3/4 in. SDW22 screws at 24 in. from one face, and four more within 8 in. of the posts at x=275 and 278 in. (TJ-9000 p.29-30)", owner = "framer" },
-  { label = "under BM-M-SPIRAL's west end, y=64 to 80 in. on W-B-CS: cut both blocking panels between the main-floor joists from 1 1/4 in. LSL rim, not I-joist", owner = "framer" },
-  { label = "two 2x6 cripples at y=68 and 70 in. over D-B-SAUNA's header, under those panels", owner = "framer" },
-  { label = "study nook: a joist offcut from BM-S-NOOK-N back to the y=60 in. joist at x=265 in., that joist's web packed out there, so the guard cannot roll the header", owner = "framer" },
+  { label = "NOT DRAWN — study nook: a joist offcut from BM-S-NOOK-N back to the y=60 in. joist at x=265 in., that joist's web packed out there, so the guard cannot roll the header", owner = "framer" },
   { label = "study guard blocking: every 2x12 backing block fixed to its LVL with four SDWS22400DB (notes/study_void.md section 2)", owner = "framer" },
   { label = "study landing's ledger BM-S-LAND-N through-screwed to W-S-SS2's studs before the board: two SDWS22800DB a stud, clamped tight", owner = "framer" },
-  { label = "two solid blocks at the hoist, x=296 in., from the y=30 in. rafter to the rafters at y=24 and y=48 in.", owner = "framer" },
+  { label = "NOT DRAWN — two solid blocks at the hoist, x=296 in., from the y=30 in. rafter to the rafters at y=24 and y=48 in.", owner = "framer" },
 ]
 checkpoints = [
   { id = "joists", label = "Mudsills, floor decks framed — joists and rims set, every joist and truss end on a concrete wall tied to the sill (A35Z) and the wall-top blocking stations set with their A35Zs, MASA at each (Minn. R. 1309.0404), decks open" },
@@ -672,11 +671,10 @@ materials = [
   { id = "erv", label = "Broan B210E75RT and its manifolds" },
   # ** THE HAND IS ORDERED, NOT FIELD-FOUND. ** The FXU24 is a multi-position cabinet. Its
   # submittal's clearances page says "Horizontal Left Configuration - No Modification
-  # Needed" and "Horizontal Right Configuration - Must Relocate Drain Pan", so which way
-  # EQ-S-HP1-AH's rotation=deg(90) hands is a question the order answers and the field
-  # should not have to. The pan below is the SECOND pan — the emergency one under the
+  # Needed" and "Horizontal Right Configuration - Must Relocate Drain Pan". The model draws
+  # LEFT (plan/mep_hvac.py, notes/flexx_ultra_geometry.md). The pan below is the SECOND pan — the emergency one under the
   # cabinet, which is a separate part from the factory one inside it.
-  { id = "heat-pumps", label = "Gree FLEXX Ultra 24 air handler and outdoor units — read the rebate sheet first (site/energy-programs); state the horizontal hand (LEFT or RIGHT) on the order; RIGHT means relocating the factory drain pan in the field" },
+  { id = "heat-pumps", label = "Gree FLEXX Ultra 24 air handler and outdoor units — read the rebate sheet first (site/energy-programs); state horizontal LEFT on the order, as drawn: the factory drain pan stays where it is" },
   { id = "air-handler-drain-pan", label = "Emergency drain pan under EQ-S-HP1-AH, min 1 1/2\" deep x 3\" larger than the 43 1/2 x 21 1/4 cabinet each way (IRC M1411.3.1), corrosion-resistant, with a float switch wired into the cooling call (IMC 307.2.3 item 3; owner, 2026-11-11: no second drain line) — on SL-A-HP1-PLATFORM in RM-A-EAST-UNFIN, over finished ceilings" },
   { id = "lvl-and-glulam", label = "RB-HOUSE ridge plate, 5.5x3.5 LSL, 36 LF, shop-bevelled; two treated SYP 3.5x11.875 glulams (BM-SG-BLW/-BLE)" },
   { id = "galvanized-rebar", label = "Column cages, 10 off, galvanized: six 8 in. cages with (4)#5 for the 12 in. rounds (PT-SG-BR1/BR3/BF1/BF3, PT-BW-E/GE), four 10 in. with (6)#5 for the 14 in. rounds (PT-BW-W/GW/PNE/PE) — A1094 stock or A767 after fabrication, route named on the order" },

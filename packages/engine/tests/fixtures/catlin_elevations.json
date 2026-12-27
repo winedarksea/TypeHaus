@@ -23142,6 +23142,18 @@
 8,
 "58f372a39f40"
 ],
+"geometry/CBW111AAAA::framing/member:cripple-point-0-00": [
+-0.5124625,
+-0.377825,
+8,
+"58f372a39f40"
+],
+"geometry/CBW111AAAA::framing/member:cripple-point-0-01": [
+-0.5124625,
+-0.377825,
+8,
+"58f372a39f40"
+],
 "geometry/CBW111AAAA::framing/member:header-0": [
 -0.6902625,
 -0.5124625,
@@ -96710,6 +96722,18 @@
 "896803019e0b"
 ],
 "member/CBW111AAAA/cripple-head-0-01": [
+-0.5124625,
+-0.377825,
+2,
+"281b994895b4"
+],
+"member/CBW111AAAA/cripple-point-0-00": [
+-0.5124625,
+-0.377825,
+2,
+"281b994895b4"
+],
+"member/CBW111AAAA/cripple-point-0-01": [
 -0.5124625,
 -0.377825,
 2,

@@ -163,6 +163,9 @@ class Door(Element):
     header_spec: str | None = None
     # Jacks per side under an authored header, where its published row asks for them.
     header_jacks: int | None = Field(default=None, ge=1)
+    # Cripples over the header beside the wall's own, one centred at each plan point: a beam's
+    # end lands there. ERROR where one cannot stand (``framing/point_cripples``).
+    point_cripples: tuple[Point2D, ...] = ()
     # A FloorSystem tag whose band carries the wall above across this opening (a flush rim
     # header, ``JoistReinforcement.extent``): the host wall then frames no header, runs its
     # jacks to the plates and takes a flat nailer at the rough head. ``resolve/band_headers``
@@ -199,6 +202,8 @@ class Window(Element):
     header_spec: str | None = None
     # Jacks per side under an authored header; see ``Door.header_jacks``.
     header_jacks: int | None = Field(default=None, ge=1)
+    # Extra cripples over the header; see ``Door.point_cripples``.
+    point_cripples: tuple[Point2D, ...] = ()
     # The published header-table row that sizes ``header_spec``; see ``Door.published_span``.
     published_span: PublishedSpan | None = None
     # The jamb a sash hinges on (a slider: parks toward); see ``Door.hinge``. The operation

@@ -293,7 +293,7 @@ def resolve(plan: PlanModel) -> tuple[ResolvedModel, list[Finding]]:
                     findings.extend(_resolve_duct_run(model, element, storey,
                                                       collar_fed=element.tag in late))
         # Both blocking passes must see ALL runs, including the terminal-anchored tails.
-        resolve_bearing_blocking(model)
+        findings.extend(resolve_bearing_blocking(model))
     with _stage("fireblocks"):
         first_new_solid = len(model.solids)
         resolve_fireblocks(model)
