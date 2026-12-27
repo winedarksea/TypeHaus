@@ -11,8 +11,8 @@ the model goes back to `plans/TODO.md` as a design item.
   still Quincy's placeholder) and check a sample in the house light against the model's
   `#d6cebb` (`notes/lvp_flooring.md`).
 - Versadeck / Last-Deck / LockDry quotes for FS-SG-BALCONY.
-- RL-SG-BALCONY backing: the tension tie that takes each bracket's pack back to the joists is
-  not designed (`notes/balcony_fascia_mounts.md`, "Not closed").
+- RL-SG-BALCONY backing: not designed for the tie from each pack back to the joists, the rear
+  end posts' short blocks, or the two corners (`notes/balcony_fascia_mounts.md`, "Not closed").
 - PV: incremental installed pricing and site-specific production estimates for the second-row
   study (`params/solar.py`).
 - A Metal Sales price for 8243100 (upgrade fasteners, decision #105).

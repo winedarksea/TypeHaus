@@ -61,33 +61,45 @@ the pivot at the bracket heel bearing on the fascia, 8 inches below the walking 
 
 ## Backing screws (2026-12-26)
 
-The demand is the moment above, M = 9,625 in-lb. It leaves the plies as a pull at the top and a
-bearing at the foot, about 9½ inches apart on a 2x12: T = 9,625 / 9.5 = **1,013 lb**.
+The bracket pulls outward, square to the ply faces, so a ply screw works **along its axis**
+(withdrawal and head pull-through), not in shear. Demand is taken about the foot of the 2x12
+pack, 4¾ inches below the bracket heel: M = 200 × (40.125 + 12.75) = 10,575 in-lb. A tie 9½
+inches above that foot (1¾ inches below the pack's top) takes T = 10,575 / 9.5 = **1,113 lb**.
+Each ply joint is designed for all of T.
 
-Screw: Simpson SDWS22400DB, square into side grain, Z = 405 lb with a 1½ inch side member
-(IAPMO UES ER-192 rev. 09/08/2026, Table 5, DF/SP; read 2026-10-04). With C_M = 0.7 and
-C_D = 1.0, Z′ = 405 × 0.7 = **283 lb**. 1,013 / 283 = 3.6, so **4 per ply joint**.
+Screw: Simpson SDWS22400DB (4 inch, 2⅜ inch thread), square into side grain. IAPMO UES ER-192
+rev. 11/10/2026, Table 7, DF/SP, read 2026-12-27: W = 179 lb/in, W_max = 425 lb, both already
+the lesser of withdrawal and pull-through of a 1½ inch side member (note 7). C_D = 1.0;
+C_M = 0.7 (wet; NDS Table 11.3.3, withdrawal and pull-through).
 
-- **Front interior posts (3):** 4 screws from the edge joist's outer face into the sisters,
-  before the fascia goes on, and 4 from the inboard face of the inner sister. **8 per post**,
-  two rows, 4 × 283 = 1,132 lb per joint.
-- **Flank posts (2):** each bay has two block plies. Each bay takes half of T (507 lb, 1.8
-  screws). Fit **4 from the rim's outer face and 4 from the inboard block face, per bay**.
-- **Rear end posts (2):** the blocks are 5 inches long. **2 from each face.**
-- Keep every screw clear of the bracket holes. SDWS has no end-grain value: none goes into a
-  block end.
+From either face of the 4½ inch pack, the joint 1½ inches in has the whole thread beyond it:
+179 × 2.375 = 425 lb, × 0.7 = **298 lb**. The other joint has only 1 inch of thread beyond it,
+so it is **not counted** for screws from that face. 1,113 / 298 = 3.7, so **4 from each face**.
 
-## Not closed: the pack back to the joists
+- **Front interior posts (3):** 4 from the edge joist's outer face into the sisters, before the
+  fascia and pad go on, and 4 from the inboard face of the inner sister. **8 per post.**
+  4 × 298 = 1,190 lb per joint, ratio 0.94.
+- **Flank posts (2):** the bracket's screws all land in one bay, so that bay takes all of T.
+  **4 from the rim's outer face and 4 from the inboard block face, in each bay.**
+- Table 39 (axial): 3¼ inch end distance, 2¼ inch spacing along the grain, 1⅜ inch edge
+  distance and row spacing. A 10½ inch block takes two columns. Keep clear of the bracket
+  screws. No screw goes into a block end.
 
-The ply screws join the plies. They do not take T out of the pack. A block end or a rim on a
-joist end is end grain, so no screw count closes it. **PROVISIONAL, not drawn and not billed:**
-a tension tie at the top of each pack, on the joist or block that carries it away. Candidate:
-Simpson DTT2Z (DTT2SS in stainless), 1,825 lb DF/SP with 1½ inch wood, tested for guard posts
-(C-C-2021 p.295, updated 07/01/22; read 2026-12-27). That value is at C_D 1.6: × 0.7 wet =
-1,278 lb, ratio 0.79. At C_D 1.0 it is 798 lb and fails (1.27), so the reviewer must accept
-the guard load as a ten-minute load (NDS Table 2.3.2). The ½ inch rod's washer also needs a
-place behind the pad. On the front, the tie puts the moment on a block whose far end is still
-on the next joist; the reviewer should confirm that path.
+## Not closed
+
+- **Rear end posts (2):** each has one bay of blocks **5 inches long**, which cannot give 3¼
+  inches of end distance, so no ply screw count is stated for them. The blocking needs
+  redesign (a longer block or a sister) before framing.
+- **Front corner posts (2):** no plies are added at FM244390 and no load path is worked.
+- **The pack back to the joists:** the ply screws only join the plies. A block end or a rim on a
+  joist end is end grain, so no screw count closes it. **PROVISIONAL, not drawn and not
+  billed:** a tension tie at the top of each pack, on the joist or block that carries it away.
+  Candidate: Simpson DTT2Z (DTT2SS in stainless), 1,825 lb DF/SP with 1½ inch wood, tested for
+  guard posts (C-C-2021 p.295, updated 07/01/22; read 2026-12-27). That value is at C_D 1.6:
+  × 0.7 wet = 1,278 lb, ratio 0.87. At C_D 1.0 it is 798 lb and fails (1.39), so the reviewer
+  must accept the guard load as a ten-minute load (NDS Table 2.3.2). The ½ inch rod's washer
+  also needs a place behind the pad. On the front, the tie puts the moment on a block whose far
+  end is still on the next joist; the reviewer should confirm that path.
 
 ## Product evidence and display limits
 
