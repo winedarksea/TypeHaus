@@ -1003,3 +1003,17 @@ out of it.
 - IAPMO UES ER-309 (AEP Span; the published open-framing alternative, §5)
 - Minn. R. 1300.0110
 - IRC R301.1.3, IRC R702.7.1, IRC R703.15, IRC R703.3, IRC R703.3.2, IRC Table R703.15.1
+
+## The screw has to find wood (`structural.girt_block_backing`, 2026-12-27)
+
+The screw is driven through the block's centre. Its 0.189" shank wants wood across its whole
+width: centre at least 0.095" inside a stick (abutting sticks are one).
+
+W-M-S2 under WIN-M-LIV-S2: the sill-course block stood at station 104; the sill cripple at 105
+covers 104.25-105.75. The block laps it by 1-1/2", the screw misses by 1/4". The resolver now
+moves a block onto the stick (105) whenever the screw would not be in it, sill and head blocks too.
+
+**Open: the report's edge distance.** ESR-1078 Table 6 (screws perpendicular to the face, wood to
+wood) asks for an axial edge distance of 4D, D the 0.260" outside thread: 1.04". A stud's 1-1/2" face
+gives 0.75" at most, so no girt screw into a stud edge meets it. Not graded here or by
+`structural.girt_fastening`; the sealing engineer or FastenMaster has to answer it.

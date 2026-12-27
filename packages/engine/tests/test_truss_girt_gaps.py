@@ -17,7 +17,11 @@ from test_truss_girt_geometry import (
     _tier,
 )
 
-from typehaus.checks.structural.girt_block_backing import girt_block_backing
+from typehaus.checks.structural.girt_block_backing import (
+    _Wood,
+    girt_block_backing,
+    screw_in_wood,
+)
 from typehaus.findings import Result
 from typehaus.model import RoughOpening, inch
 from typehaus.resolve import resolve
@@ -169,9 +173,21 @@ def test_a_block_over_a_flat_header_that_gets_no_cripple_is_a_finding(sill_in, b
                    sill=sill_in)
     model, _ = resolve(_flat_door(extra=(sleeve,)))
     assert not [m for m in model.wall("W-1b").members if m.child_key.startswith("cripple-girt-")]
-    finding, = girt_block_backing(SimpleNamespace(model=model))
-    assert finding.result is (Result.FAIL if bare else Result.PASS)
-    assert all(f"station {at}, 96.0 in up" in finding.message for at in bare)
+    findings = girt_block_backing(SimpleNamespace(model=model))
+    failed = [f for f in findings if f.result is Result.FAIL]
+    assert len(failed) == bool(bare)  # a screw off a lapped stick is UNKNOWN, not this
+    assert all(f"station {at}, 96.0 in up" in failed[0].message for at in bare)
+
+
+def test_the_screw_needs_wood_not_just_the_block():
+    """A screw 1/4" off a stick the block laps misses it; two abutting sticks are one."""
+    in_m = 0.0254
+    stick = _Wood(104.25 * in_m, 105.75 * in_m, 0.0, 1.0)
+    jack = _Wood(102.75 * in_m, 104.25 * in_m, 0.0, 1.0)
+    assert stick.laps(104 * in_m, 1.75 * in_m, 0.4, 0.5)
+    assert not screw_in_wood([stick], 104 * in_m, 0.45, 0.095 * in_m)
+    assert screw_in_wood([stick], 104.5 * in_m, 0.45, 0.095 * in_m)
+    assert screw_in_wood([stick, jack], 104.25 * in_m, 0.45, 0.095 * in_m)
 
 
 def test_a_cripple_does_not_cross_a_hole():

@@ -525,7 +525,7 @@ def frame_wall_girts(plan: PlanModel, wall: ResolvedWall, openings: list[Resolve
     for index, opening in enumerate(openings):
         if not framed_around(opening, wall, band_name):
             continue
-        pieces = frame.opening_frame(opening, index, elevations)
+        pieces = frame.opening_frame(opening, index, elevations, tuple(verticals))
         members.extend(pieces)
         backing = jamb_backing(frame, opening, index, pieces, verticals, voids)
         members.extend(backing)  # and the next opening's blocks may bear on it

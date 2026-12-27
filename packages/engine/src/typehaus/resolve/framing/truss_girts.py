@@ -79,6 +79,7 @@ from typehaus.findings import Finding, Result, Severity
 from typehaus.model.assembly import FramingSpec, Layer
 from typehaus.model.enums import LayerFunction
 from typehaus.model.plan import PlanModel
+from typehaus.quantities import M_PER_IN
 from typehaus.resolve.assembly_material import assembly_structure_material
 from typehaus.resolve.framing.course_ends import block_span
 from typehaus.resolve.framing.furring import (  # noqa: F401 - re-exported by truss_wall
@@ -251,6 +252,7 @@ class GirtFrame(BandFrame):
         section = cross_section(member)
         #: 1-1/2" — a girt's thickness through the wall, and one block ply's depth.
         self.stock_thickness = section.width_m
+        self.screw_radius = 0.0
         #: 3-1/2" — a course's height on the wall, a post's width along it, and a block's
         #: face in both. Everything here is the same board.
         self.stock_face = section.depth_m
@@ -353,6 +355,7 @@ class GirtFrame(BandFrame):
                                  wall.tag, spacing),
                     block_phase, continuations, run, girt.member)
         frame.sill_course = girt.sill_course
+        frame.screw_radius = (girt.standoff_fastener_diameter_in or 0.0) * M_PER_IN / 2.0
         frame.split_seams = split_seams
         frame.posts = post_bands(posts_by_wall(plan).get(wall.tag, ()), wall.axis[0], direction)
         return frame
@@ -522,7 +525,7 @@ class GirtFrame(BandFrame):
         # Already covering it whole? A 3-1/2" block over a 1-1/2" stick covers it completely
         # while their centres are within an inch, which is the ordinary module case and every
         # slide ``_module_stations`` makes at a band end.
-        if offset <= half - self.stock_thickness / 2.0 + _TOL:
+        if offset <= self.stock_thickness / 2.0 - self.screw_radius + _TOL:
             return station
         if bounds is not None and (centre - half < bounds[0] - _TOL
                                    or centre + half > bounds[1] + _TOL):
@@ -640,7 +643,9 @@ class GirtFrame(BandFrame):
 
     # --- openings ------------------------------------------------------------------
     def opening_frame(self, opening: ResolvedOpening, index: int,
-                      elevations: list[float]) -> list[FramedMember]:
+                      elevations: list[float],
+                      verticals: tuple[tuple[float, float, float], ...] = (),
+                      ) -> list[FramedMember]:
         """Every tier's jamb posts, head and sill courses, and their blocks, at one RO.
 
         No doubling anywhere. The head course spans the RO between the two posts' inner
@@ -718,8 +723,8 @@ class GirtFrame(BandFrame):
                             module=True, phase=phase)
                         if abs(st - span[0]) > 1e-9 and abs(st - span[1]) > 1e-9):
                     out.append(self._block(
-                        tier, station, z0,
-                        f"block-{tier}-{name}-{index:03d}-{count:02d}"))
+                        tier, self.snap(station, z0, verticals, bounds=(jambs[0], jambs[1])),
+                        z0, f"block-{tier}-{name}-{index:03d}-{count:02d}"))
         return out
 
 
