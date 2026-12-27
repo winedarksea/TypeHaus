@@ -140,7 +140,11 @@ draws it all glass.
 toward the battery to get out, a person down inside cannot block it, gas pressure cannot hold
 it shut, and the way back south stays open. It sits 3 1/2" off the SW corner and is 6'-0" tall:
 further north the leaf hits the inverter and the kitchen drain's drop, and an 80" leaf hits
-`DU-ERV-EA`. The open leaf stands in the dry-fire lane; the spring hinges close it.
+`DU-ERV-EA`. No other size is cheaper there (2026-12-26): the drain holds the leaf to 24" and the
+duct to about 74", and Steelcraft's standard heights start at 6'-8". Order it made at 72", not an 80"
+leaf to trim on site, with a frame for the 6 3/4" wall; expect $1,000-1,600 delivered (an estimate).
+A solid-core wood slab cut to 72" would run about $500-700, but the cut is past the makers'
+published trims we found, and it is not steel. The open leaf stands in the dry-fire lane; the spring hinges close it.
 
 **Looking in without opening it**: the light switch, `ED-B-ESS-SW`, is outside on the closet's
 south wall, and `AL-B-ESS-TEMP` on the lid reports the closet's temperature to Home Assistant
@@ -511,4 +515,5 @@ Read: 12kPV spec sheet v1.0.9, 12kPV QSG v1.3.2, and the *18kPV & 12kPV + WallMo
   The detached-garage feeder grounding.
 - EG4: is the GEN port rated 50 or 80 A? Neutral bonding with a truck's GFCI. Can a
   GridBOSS sit below a CL320 meter-main?
-- Confirm the QL033Y hose adapter's thread; source the 24" x 72" steel door.
+- Confirm the QL033Y hose adapter's thread; price the 24" x 72" steel door,
+  its 6 3/4" frame and freight (CDF Distributors sells custom sizes).

@@ -85,7 +85,7 @@ hall and gym being one circulation space. `D-B-BATH` swings out into the lobe, h
 and its open leaf crosses `D-B-SHOP` (owner accepts); its type is the one `D-M-BATH2` and `D-A-HALVES` use. `DT-POCKET-INT-36-PRIV`
 and the 2x6 Eclisse kit are catalog-only now (`pocket_frame_eclisse.md`).
 
-**Open at order.** The sauna door's maker and its RO against the 3/4 x 9 1/4 cedar flat jamb
+**Open at order.** `D-B-ESS`'s made-to-size 24x72 leaf and 6 3/4" frame (`backup_power.md` §3); the sauna door's maker and its RO against the 3/4 x 9 1/4 cedar flat jamb
 (the model keeps the 24" leaf's derived RO); the Halifax lever projection against the 3"
 holder at D-M-STUDY; Murphy's touch latch; Kwikset's 6x6-class grille free area is read off
 a reseller listing (`notes/air_distribution_products.md` §6).
