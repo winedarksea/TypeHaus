@@ -13,14 +13,13 @@ from dataclasses import dataclass
 from shapely.geometry import Point, Polygon
 
 from typehaus.emit.draw.braced_wall_marks import hold_downs, sheet_lines
-from typehaus.emit.draw.foundation_geometry import structure_box, structures
-from typehaus.emit.draw.foundation_locations import corner_words
+from typehaus.emit.draw.foundation_geometry import origin_structures, structure_box
+from typehaus.emit.draw.foundation_locations import corner_words, offset_words
 from typehaus.emit.draw.foundation_marks import FoundationMarks, mark_list
 from typehaus.emit.draw.foundation_views import WHOLE, Part, view_at
 from typehaus.emit.draw.model_memo import memo
 from typehaus.emit.draw.schedule_block import ScheduleTable
 from typehaus.emit.draw.structural_words import fastener_words
-from typehaus.emit.draw.typography import made_ft_in_m
 from typehaus.emit.draw.view_index import view_index
 from typehaus.hardware.catalog import allowable_for_model
 from typehaus.resolve.connector_geometry.embedded_straps import EmbeddedStrap
@@ -92,14 +91,15 @@ def holds_schedules(model: ResolvedModel, marks: FoundationMarks,
                     part: Part = WHOLE) -> list[ScheduleTable]:
     """The devices cast in the pour ``part``'s sheet draws, on that sheet; all on a whole plan."""
     holds = [h for h in cast_holds(model) if part is WHOLE or _view(model, h) == part.view]
-    boxes, rows = structures(model), []
+    boxes, rows = origin_structures(model), []
     for hold in holds:
         box = structure_box(boxes, hold.at)
-        east, north = ((hold.at[0] - box[0], hold.at[1] - box[1]) if box is not None else hold.at)
+        x0, y0 = box[:2] if box is not None else (0.0, 0.0)
         what = f"{hold.anchor} bolt for {hold.carries}" if hold.carries else f"{hold.anchor} strap"
         rows.append((hold.mark, what, marks.wall.get(hold.host, "—"), _depth(hold, model.plan),
                      hold.face or "—",
-                     made_ft_in_m(max(east, 0.0)), made_ft_in_m(max(north, 0.0))))
+                     offset_words((hold.at[0], hold.at[0]), x0, "west"),
+                     offset_words((hold.at[1], hold.at[1]), y0, "south")))
     if not rows:
         return []
     corner = corner_words(model, [h.at for h in holds])

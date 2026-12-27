@@ -15,9 +15,13 @@ from typehaus.emit.draw.foundation_anchorage import (
     _anchor_bolt_rows,
     anchorage_schedule,
 )
-from typehaus.emit.draw.foundation_geometry import structure_box, structures
+from typehaus.emit.draw.foundation_geometry import origin_structures, structure_box
 from typehaus.emit.draw.foundation_holds import holds_schedules
-from typehaus.emit.draw.foundation_locations import corner_words, locations_schedule
+from typehaus.emit.draw.foundation_locations import (
+    corner_words,
+    locations_schedule,
+    offset_words,
+)
 from typehaus.emit.draw.foundation_marks import (
     FoundationMarks,
     bearing_solids,
@@ -391,18 +395,19 @@ def _sleeve_in(model: ResolvedModel, sleeve, marks: FoundationMarks) -> str:
 
 
 def _sleeve_schedule(model: ResolvedModel, marks: FoundationMarks) -> ScheduleTable:
-    boxes = structures(model, courts=False)
+    boxes = origin_structures(model)
     rows: list[tuple[str, ...]] = []
     for sleeve in cast_sleeves(model):
         box = structure_box(boxes, sleeve.center)
-        east, north = ((sleeve.center[0] - box[0], sleeve.center[1] - box[1])
-                       if box is not None else sleeve.center)
+        x0, y0 = box[:2] if box is not None else (0.0, 0.0)
         level = (elevation_text(sleeve.center_z_m)
                  if sleeve.axis == "horizontal" and sleeve.center_z_m is not None else "Vertical")
         rows.append((marks.sleeve[sleeve.tag],
                      _SERVES.get(sleeve.purpose, sleeve.purpose.replace("_", " ").capitalize()),
                      inches_16th_m(sleeve.sleeve_d_m), _sleeve_in(model, sleeve, marks),
-                     level, made_ft_in_m(east), made_ft_in_m(north)))
+                     level,
+                     offset_words((sleeve.center[0], sleeve.center[0]), x0, "west"),
+                     offset_words((sleeve.center[1], sleeve.center[1]), y0, "south")))
     where = corner_words(model, [sleeve.center for sleeve in cast_sleeves(model)])
     return ScheduleTable(
         title="CAST-IN SLEEVE SCHEDULE",

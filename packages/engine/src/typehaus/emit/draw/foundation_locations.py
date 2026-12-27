@@ -1,5 +1,5 @@
-"""S-100's setting-out table: every strip, pad, column, wall run and slab that no wall face
-gives, east and north from the outside southwest corner of its foundation."""
+"""S-100's setting-out table: every strip, pad, column, wall run, sump, area drain and slab
+that no wall face gives, east and north from the outside southwest corner of its foundation."""
 
 from __future__ import annotations
 
@@ -11,6 +11,7 @@ from typehaus.emit.draw.foundation_geometry import (
     Pt,
     Run,
     foundation_runs,
+    origin_structures,
     structure_box,
     structures,
 )
@@ -29,13 +30,13 @@ Item = tuple[str, str, Span, Span]  #: mark, what, east, north
 
 
 def locations_schedule(model: ResolvedModel, marks: FoundationMarks) -> ScheduleTable:
-    boxes = structures(model)
+    boxes = origin_structures(model)
     found: dict[tuple, list[tuple]] = {}
-    for mark, what, xs, ys in _items(model, marks, boxes):
+    for mark, what, xs, ys in _items(model, marks):
         box = structure_box(boxes, ((xs[0] + xs[1]) / 2.0, (ys[0] + ys[1]) / 2.0))
         if box is None:
             continue
-        row = (mark, what, _spot(xs, box[0], "west"), _spot(ys, box[1], "south"))
+        row = (mark, what, offset_words(xs, box[0], "west"), offset_words(ys, box[1], "south"))
         rows = found.setdefault(box, [])
         if row not in rows:
             rows.append(row)
@@ -53,7 +54,7 @@ def locations_schedule(model: ResolvedModel, marks: FoundationMarks) -> Schedule
 
 def corner_words(model: ResolvedModel, spots: Iterable[Pt]) -> str:
     """Where the east and north of ``spots`` start: concrete, never the foam or form on it."""
-    boxes = structures(model)
+    boxes = origin_structures(model)
     cores = {core_words(model, _corner_wall(model, found)).lower() for at in spots
              if (found := structure_box(boxes, at)) is not None} or {"concrete"}
     return f"the outside southwest {' or '.join(sorted(cores))} corner of the foundation"
@@ -66,7 +67,7 @@ def _corner_wall(model: ResolvedModel, box) -> ResolvedWall:
               + abs(concrete_polygon(w).bounds[1] - box[1]), 3), w.tag))
 
 
-def _items(model: ResolvedModel, marks: FoundationMarks, boxes: list[Polygon]) -> list[Item]:
+def _items(model: ResolvedModel, marks: FoundationMarks) -> list[Item]:
     from typehaus.emit.draw.foundation_schedule import slab_use
 
     out: list[Item] = []
@@ -85,6 +86,7 @@ def _items(model: ResolvedModel, marks: FoundationMarks, boxes: list[Polygon]) -
             x, y = post.position.xy_m
             out.append((marks.column[post.tag], "Column on wall", (x, x), (y, y)))
     out += _changes(model, marks)
+    boxes = structures(model)  # courts too: a slab inside one is placed by its walls
     for slab in slabs_on_grade(model):
         shape = Polygon(slab.outline)
         if any(shape.representative_point().within(box.envelope) for box in boxes):
@@ -93,7 +95,23 @@ def _items(model: ResolvedModel, marks: FoundationMarks, boxes: list[Polygon]) -
         if (use := slab_use(model, slab)) != "Step":
             out.append((marks.slab[slab.tag], use, (x0, x1), (y0, y1)))
     order = {"Strip footing": 0, "Grade beam": 1, "Pad": 2, "Column on wall": 3, "Wall": 4}
-    return sorted(out, key=lambda item: order.get(item[1], 5))
+    return sorted(out, key=lambda item: order.get(item[1], 5)) + _drains(model)
+
+
+def _drains(model: ResolvedModel) -> list[Item]:
+    """Sump pits and area drains, marked with the words their callouts use."""
+    out: list[Item] = []
+    for solid in model.solids:
+        if solid.category not in ("sump", "area_drain"):
+            continue
+        at = Polygon(solid.outline).centroid
+        if solid.category == "sump":
+            radon = getattr(model.plan.by_tag(solid.tag), "radon_vent", False)
+            mark, what = "SUMP", "Pit, radon vent" if radon else "Pit"
+        else:
+            mark, what = "AREA DRAIN", "Grate"
+        out.append((mark, what, (at.x, at.x), (at.y, at.y)))
+    return sorted(out, key=lambda item: (item[0], item[2], item[3]))
 
 
 def _changes(model: ResolvedModel, marks: FoundationMarks) -> list[Item]:
@@ -134,7 +152,8 @@ def step_station(model: ResolvedModel, lower: ResolvedSolid, upper: ResolvedSoli
         return ""
     at = min((deep[along], deep[2 + along]),
              key=lambda end: abs(end - (high[along] + high[2 + along]) / 2.0))
-    box = structure_box(structures(model), ((deep[0] + deep[2]) / 2.0, (deep[1] + deep[3]) / 2.0))
+    middle = (deep[0] + deep[2]) / 2.0, (deep[1] + deep[3]) / 2.0
+    box = structure_box(origin_structures(model), middle)
     if box is None:
         return ""
     away = at - box[along]
@@ -161,7 +180,7 @@ def _run_spans(run: Run) -> tuple[Span, Span]:
     return (ends, (at, at)) if run.along == 0 else ((at, at), ends)
 
 
-def _spot(span: Span, origin: float, back: str) -> str:
+def offset_words(span: Span, origin: float, back: str) -> str:
     """``14'-4" to 25'-6"``, or on the far side of the corner ``1'-0" to 4'-2" west``."""
     lo, hi = span[0] - origin, span[1] - origin
     if hi <= 1e-4 and lo < -1e-3:

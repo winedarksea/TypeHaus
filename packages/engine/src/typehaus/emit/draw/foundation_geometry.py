@@ -38,6 +38,12 @@ def structures(model: ResolvedModel, courts: bool = True) -> list[Polygon]:
                   + (court_walls(model) if courts else []))
 
 
+def origin_structures(model: ResolvedModel) -> list[Polygon]:
+    """The structures S-100 sets out from. Every east, north and corner phrase reads these, so
+    one sheet has one origin."""
+    return structures(model, courts=False)
+
+
 @dataclass(frozen=True)
 class Joint:
     """Where one foundation stops just south or north of a bigger one."""
