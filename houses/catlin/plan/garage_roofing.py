@@ -11,5 +11,7 @@ GARAGE_ROOFING = [
                     baffle_nfa_in2_per_bay=25.7,
                     baffle_material="attic-vent-baffle",
                     baffle_air_gap=inch(1.5),
-                    baffles_per_bay=1),
+                    baffles_per_bay=1,
+                    # The house eave's (notes/box_gutter_sizing.md section 5).
+                    gutter_hanger="aluminium hidden hanger, 316 screw, 12 in. o.c."),
 ]

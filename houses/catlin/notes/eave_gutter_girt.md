@@ -24,7 +24,7 @@ is a 2x6 and not a 2x4 like the wall girts.
 | 3-2x6 standoff (4.5"), at each bay centre | 432.0–436.5 | 242.25–247.75 |
 | 2x6 girt, flat | 436.5–438.0 | 242.25–247.75 |
 | PBR cladding | 438.0–439.25 | |
-| box gutter back sheet (inner face) / front | 439.58 / 445.58 | 243.6–248.6 |
+| K-style gutter back face / lip | 439.31 / 445.34 | 240.6–245.6 |
 | top wall girt course 007 | 436.5–438.0 | 237.25–240.75 |
 
 TLOK08 through the stack: girt 1.5 + standoff 4.5 + sheathing 0.5 = 6.5", leaving 1.5" in
@@ -34,17 +34,14 @@ the plain shank is 6.0". It is the same screw and the same geometry as the wall 
 
 ## 2. Load
 
-The gutter is the 5" x 4" PBR box (`notes/box_gutter_sizing.md`). Full to its 4" front lip, the
-waterway is 5 x 4 = 20 in² / 144 x 57 pcf = 7.9 plf of ice. Water would be 8.7 plf. Coil and hangers
-add about 1.5 plf. Design with **w = 25 plf**, about 2.7x that, to cover ice built up on the rim.
-The §1 stack is the old 6" x 5" box. The 5" box's mid-width is x 442.1, so e = 10.1" and the
-530 in-lb below stays conservative (504 in-lb for the 5" box).
-Per 24" bay: **P = 50 lb**, one standoff per bay.
+The gutter is 6" K-style (`notes/box_gutter_sizing.md`). Brim full of ice it is about 26 in² / 144
+x 57 pcf = 10 plf; coil and hangers add about 1.5 plf. Design with **w = 25 plf**. Per 24" bay:
+**P = 50 lb**, one standoff per bay.
 
-The centroid is at the trough's mid-width, x = 442.6. Its lever about the sheathing face
-(x 432.0) is e = 10.6", so **M = 50 x 10.6 = 530 in-lb per standoff**. It does not matter
-how the gutter is hung from the girt: the whole moment has to cross the standoff-to-block
-joint.
+The lever about the sheathing face (x 432.0) to the section's middle (x 442.3) is under the
+e = 10.6" first worked for the 6" x 5" box, so **M = 50 x 10.6 = 530 in-lb per standoff** is kept
+and is conservative. However the gutter is hung from the girt, the whole moment has to cross the
+standoff-to-block joint. Hangers are at 12" o.c. (25 lb each) on the girt.
 
 ## 3. The girt screws (withdrawal and pull-through)
 

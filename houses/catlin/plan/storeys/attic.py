@@ -548,7 +548,7 @@ ALARMS = [
 # No fascia: the standing-seam siding and roofing are one continuous skin over the flush
 # edge — the resolver carries the wall metal to the roofing underside and caps the joint
 # with one formed drip edge per edge (resolve/roof_drip_edge.py), and the ridge cap derives
-# from the roof's vent channel. The box gutter rides in params/roof_trim.py.
+# from the roof's vent channel. The gutters ride in params/roof_trim.py.
 
 ROOFS = [
     Roof(uid="CARF01AAAA", tag="RF-HOUSE", form=RoofForm.GABLE,

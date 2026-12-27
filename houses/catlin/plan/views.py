@@ -274,7 +274,7 @@ DETAIL_SLICES = [
          cut_origin=pt(ft(0), inch(69)), cut_direction="x",
          crop=(pt(ft(17), ft(8.5)), pt(ft(37), ft(31)))),
     # The RF-HOUSE east eave enlarged (3" = 1'-0"): Image II Extended Eave, pan hem, strip-in,
-    # box gutter. y=17'-4" is MID-PAN — the pans are 16" on seams at 16'-8" and 18'-0", so the
+    # gutter apron, K-style gutter and its hanger. y=17'-4" is MID-PAN — the pans are 16" on seams at 16'-8" and 18'-0", so the
     # cut shows the pan's hem around the eave's hook rather than a seam stub. The crop is
     # 16 1/2" x 14": 7" inboard of the cladding face (the strip-in's lap onto the field
     # membrane) to 9 1/2" out (past the gutter front), 9" below the deck plane at the eave

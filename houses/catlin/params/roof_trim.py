@@ -1,18 +1,15 @@
-"""RF-HOUSE eave water: the PBR 5 x 4 box gutter and its leaders (Tier 2, WP roof-eave).
+"""RF-HOUSE eave water: 6 in black K-style gutters, their aprons and 3 x 4 leaders.
 
 The eaves are the WEST and EAST footprint edges (ridge N-S). RF-HOUSE has no fascia: the roof
 footprint IS the wall cladding's outer face, and the eave is the Image II Extended Eave
 (``resolve/roof_image_ii.py``). The chain, each piece shedding onto the next:
 
-    Image II pan -> Extended Eave (face, kick) -> box gutter -> north-end leader
+    Image II pan -> Extended Eave -> gutter apron -> K-style gutter -> north-end leader
 
-The gutter is stock PBR 58079XX, **installed level**, its back tucked behind the eave face and
-its 3-1/2" roof flange run up the slope under the eave's pitched leg (PBR p. 46). Its place is
-the catalog section's origin (back water face at the back top), read off the same
-``EaveStack`` the engine stacks the eave with, built here from the roof's own layers
-(``params/roof_panel``). No number below is typed in by hand. The engine sweeps the whole
-formed piece and its end caps (``resolve/gutter_formed.py``); ``test_catlin_eave_water.py``
-holds the laps. notes/box_gutter_sizing.md sizes it.
+The gutter's lip stands 1/2 in below the pan's plane carried out, so sliding snow passes over,
+read off the same ``EaveStack`` the engine stacks the eave with. The apron carries the wall
+line from behind the eave face down into the trough. notes/box_gutter_sizing.md sizes and
+hangs it; ``test_catlin_eave_water.py`` holds the laps.
 
 Not `# haus: editable`: params-generated trim, not UI-movable.
 """
@@ -21,12 +18,23 @@ from __future__ import annotations
 
 from params.cladding import HOUSE_EW_OUTBOARD_IN, HOUSE_NS_OUTBOARD_IN
 from params.roof_panel import EAVE_DECK_IN, PITCH, ROOFING_BASE_IN
-from typehaus import DischargeExtension, Downspout, Gutter, TrimKind, ft, inch, pt
+from typehaus import (
+    DischargeExtension,
+    Downspout,
+    Flashing,
+    FormedFlashingSection,
+    Gutter,
+    TrimKind,
+    ft,
+    inch,
+    pt,
+)
 from typehaus.authoring import SHEET_24_GA_M, EaveStack
-from typehaus.library.trim.metal_sales import (
-    BOX_GUTTER_BACK_IN,
-    BOX_GUTTER_BOTTOM_IN,
-    DOWNSPOUT_4X3_5_IN,
+from typehaus.library.trim.kstyle import (
+    KSTYLE_6_BACK_IN,
+    KSTYLE_6_BOTTOM_IN,
+    KSTYLE_6_FRONT_IN,
+    KSTYLE_6_TOP_IN,
 )
 from typehaus.quantities import M_PER_IN
 
@@ -40,17 +48,29 @@ _EAVE_DECK = inch(EAVE_DECK_IN)  # structure plane at the eave edge (ResolvedRoo
 #: The eave stack only needs the pitch and the roofing's base; the strip-in does not move it.
 EAVE_STACK = EaveStack(slope=PITCH, membrane_top_w=ROOFING_BASE_IN * M_PER_IN,
                        strip_thickness_m=0.0, strip_material=None)
-_ORIGIN_U_M, _ORIGIN_Z_M = EAVE_STACK.gutter_origin()
-_GUTTER_BACK_IN = _ORIGIN_U_M / M_PER_IN   # back water face, out from the cladding face
-_GUTTER_TOP_IN = _ORIGIN_Z_M / M_PER_IN    # back top == front crest, above the deck plane
+_GUTTER_BACK_IN = EAVE_STACK.gutter_origin()[0] / M_PER_IN   # back water face, out from the face
+#: Berger appendix: at 6:12 the lip stands 1/2 in below the roof line (the field pan carried out).
+_LIP_CLEARANCE_IN = 0.5
+_ROOF_LINE_AT_LIP_IN = EAVE_STACK.z_at(
+    EAVE_STACK.membrane_top_w + SHEET_24_GA_M,
+    (_GUTTER_BACK_IN + KSTYLE_6_TOP_IN) * M_PER_IN) / M_PER_IN
+_LIP_IN = _ROOF_LINE_AT_LIP_IN - _LIP_CLEARANCE_IN
+_GUTTER_TOP_IN = _LIP_IN + KSTYLE_6_BACK_IN - KSTYLE_6_FRONT_IN   # back top, above the deck plane
 #: Underside of the trough floor: the leader's top.
-_TROUGH_FLOOR_IN = _GUTTER_TOP_IN - BOX_GUTTER_BACK_IN - SHEET_24_GA_M / M_PER_IN
+_TROUGH_FLOOR_IN = _GUTTER_TOP_IN - KSTYLE_6_BACK_IN - SHEET_24_GA_M / M_PER_IN
 #: Mid-width of the floor, where the leader takes its outlet.
-_TROUGH_MID_IN = _GUTTER_BACK_IN + BOX_GUTTER_BOTTOM_IN / 2.0
+_TROUGH_MID_IN = _GUTTER_BACK_IN + KSTYLE_6_BOTTOM_IN / 2.0
 
-#: The coil the chain is ordered in — ``RF-HOUSE.edge_trim_material``, the house's one exterior
-#: dark, so the eave line reads as one dark outline. The leader takes the same coil.
-_CHAIN_MATERIAL = "metal-dark-exterior"
+#: Factory black seamless aluminium, and the apron in the eave's own steel coil.
+_CHAIN_MATERIAL = "metal-dark-kstyle-6"
+_APRON_MATERIAL = "metal-dark-exterior"
+
+# The apron: up behind the eave face, out over the gutter back, a drip inside the trough. It
+# stands off the aluminium back (no steel-to-aluminium contact).
+_APRON_OUT_IN = 0.25
+_APRON_UP_IN = 2.25
+_APRON_DRIP_IN = 0.5
+_APRON_SHEET_IN = 0.024
 
 #: The gutter design basis (SMACNA): St Paul 10-yr 5-min depth, NOAA Atlas 14 point table
 #: (HDSC PDS, 2026-10-27). Intensity is depth over 5 min, x 12. notes/box_gutter_sizing.md §1.
@@ -64,7 +84,7 @@ def _above_deck(vertical_in: float):
 
 
 # The eaves run the full footprint, to the gable cladding faces; the engine carries the
-# trough on to the eave piece's own end and caps it there.
+# trough on to the eave piece's own end and caps it there. One seamless piece a side.
 _EAVE_Y0 = ft(0) - inch(HOUSE_NS_OUTBOARD_IN)
 _EAVE_Y1 = ft(_HOUSE_FT) + inch(HOUSE_NS_OUTBOARD_IN)
 
@@ -75,7 +95,7 @@ def _out(eave_x, outward: float, inches_val: float):
 
 
 def _eave_water(side: str, index: int, eave_x, outward: float):
-    """One eave's box gutter; ``outward`` is -1 west / +1 east.
+    """One eave's gutter; ``outward`` is -1 west / +1 east.
 
     Both runs go south->north (+y), whose left-hand normal points west: the house is on the
     right of the west run and on the left of the east one, which tells the section its back.
@@ -84,19 +104,32 @@ def _eave_water(side: str, index: int, eave_x, outward: float):
     return Gutter(
         uid=f"RTGT0{index}AAAA", tag=f"TR-RF-GUTTER-{side}", kind=TrimKind.GUTTER,
         path=(pt(x, _EAVE_Y0), pt(x, _EAVE_Y1)),
-        top_elevation=_above_deck(_GUTTER_TOP_IN), depth=inch(BOX_GUTTER_BACK_IN),
-        thickness=inch(BOX_GUTTER_BOTTOM_IN), material=_CHAIN_MATERIAL, host_ref="RF-HOUSE",
-        slope=f"installed level; outlet at the north end ({side})",
+        top_elevation=_above_deck(_GUTTER_TOP_IN), depth=inch(KSTYLE_6_BACK_IN),
+        thickness=inch(KSTYLE_6_TOP_IN), material=_CHAIN_MATERIAL, host_ref="RF-HOUSE",
+        slope=f"level to 1/4 in. down to the north outlet ({side})",
         downspout_ref=f"TR-RF-LEADER-{side}",
-        back_side="right" if outward < 0 else "left", product="PBR_BOX_GUTTER_5X4")
+        back_side="right" if outward < 0 else "left", product="KSTYLE_6")
+
+
+def _apron(side: str, uid: str, eave_x, outward: float):
+    # The run's thickness is its width across: centred so the upstand is on the gutter's back line.
+    x = _out(eave_x, outward, _GUTTER_BACK_IN + _APRON_OUT_IN / 2.0)
+    return Flashing(
+        uid=uid, tag=f"TR-RF-GAPRON-{side}", kind=TrimKind.DRIP_FLASHING,
+        path=(pt(x, _EAVE_Y0), pt(x, _EAVE_Y1)),
+        top_elevation=_above_deck(_GUTTER_TOP_IN + 0.05), depth=inch(_APRON_UP_IN),
+        thickness=inch(_APRON_OUT_IN), material=_APRON_MATERIAL, host_ref="RF-HOUSE",
+        back_side="right" if outward < 0 else "left",
+        section=FormedFlashingSection(
+            profile="counter", sheet_thickness=inch(_APRON_SHEET_IN), upstand=inch(_APRON_UP_IN),
+            drip=inch(_APRON_DRIP_IN), hem=inch(0)))
 
 
 # --- Downspouts ---------------------------------------------------------------------------
-# One Metal Sales 4 x 3-1/2 rectangular leader per eave (PBR pp. 13-14: 58094XX/58097XX,
-# strap 58110XX; Metal Sales rolls no round one), each draining half the roof (18' x 37.1'
-# plan = 690.7 sf). Its 14.0 sq in serves 2,229 sf at the St Paul 10-yr 5-min intensity
-# (PGI-18; notes/box_gutter_sizing.md §4) and clears the 100-yr 5-min sloped cross-check;
-# 4 in deep in the 5 in gutter floor, so PGI-15 holds. Its 4 in face lies along the wall.
+# One 3 x 4 corrugated aluminium leader per eave, each draining half the roof (18' x 37.1'
+# plan = 690.7 sf). Its 12 sq in serves 1,911 sf at the St Paul 10-yr 5-min intensity
+# (PGI-18; notes/box_gutter_sizing.md section 4); 3 in across the 3-7/8 floor, so PGI-15
+# holds. Its 4 in face lies along the wall.
 #
 # Both go to the NORTH end, discharging into the 4' gap toward the garage rather than onto
 # the freestanding court structure 5" off the south face. Each hangs on the trough's
@@ -105,7 +138,7 @@ def _eave_water(side: str, index: int, eave_x, outward: float):
 # own rain garden, mirrored about x=18'-0" (`_discharge`). Its straps sit at the stations
 # plan/mep_electrical.py authors (CN-A-LEADER-*); they steady the leader and are explicitly
 # not its primary support.
-_LEADER_SECTION_IN = DOWNSPOUT_4X3_5_IN  # (along the wall, out from it)
+_LEADER_SECTION_IN = (4.0, 3.0)  # (along the wall, out from it)
 _LEADER_Y = ft(_HOUSE_FT) - inch(6.0)
 # The riser from +1'-0" down to the extension's inlet bills with the extension.
 _LEADER_BOTTOM = ft(1)
@@ -119,7 +152,7 @@ def _leader(side: str, index: int, eave_x, outward: float):
         position=pt(x, _LEADER_Y),
         top_elevation=_above_deck(_TROUGH_FLOOR_IN),
         bottom_elevation=_LEADER_BOTTOM,
-        section=(inch(out), inch(along)), product="DOWNSPOUT_4X3_5",
+        section=(inch(out), inch(along)),
         material=_CHAIN_MATERIAL, gutter_ref=f"TR-RF-GUTTER-{side}",
         # Three straps at roughly 6' o.c. down the ~24' run (plan/mep_electrical.py).
         clamp_refs=tuple(f"CN-A-LEADER-{side}{n}" for n in (1, 2, 3)),
@@ -153,6 +186,7 @@ def _discharge(side: str, leader_x) -> dict:
 # FORTIFIED Roof §4.5's drip is the Image II eave and rake pieces themselves.
 ATTIC_ELEMENTS = [
     _eave_water("W", 1, _EAVE_X_W, -1.0), _eave_water("E", 2, _EAVE_X_E, 1.0),
+    _apron("W", "WZ64KYZ2CM", _EAVE_X_W, -1.0), _apron("E", "BVD3BPWCVF", _EAVE_X_E, 1.0),
     _leader("W", 1, _EAVE_X_W, -1.0), _leader("E", 2, _EAVE_X_E, 1.0),
 ]
 

@@ -29,7 +29,7 @@ otherwise stated; standard stock is 10 ft 2 in unless a different length is stat
 | House outside corner | Wide Outside Corner 58132XX (10 ft 2 in) or 58136XX (20 ft 3 in), 5.5 in legs; PBR-to-BBD75, one leg on each face. The BBD75 panel ends in a C-Closure 55548XX (base on the girt plane, web on the PBR back plane, return 1 in out); the corner's BBD75 leg rides the C's face 1 in off the panel back, riveted to it, the fold on the PBR rib tops. The C runs the BBD75 side's full height, lapped sticks (3 per corner) | PBR and BBD75 corner details, BBD75 pp. 30–31 |
 | Garage corner | Corrugated Outside Corner | Corrugated manual |
 | BBD75 horizontal joint | Transition Trim 55536XX, pop rivets at 12 in o.c.; the cavity's vented outlet (below). At a house corner it stops 1/16 in short of the C-Closure's return, its end ~3 in under the corner leg (face 0.996 in, behind the leg on the C at 1 in): no notch, no field bend. A project application of pp. 30 and 40, which publish no intersection; no new parts | BBD75 p. 40 |
-| PBR under eave | Inside closure flush with panel top under box gutter | PBR p. 46 |
+| PBR under eave | Inside closure flush with panel top under the eave | PBR p. 46 |
 | BBD75 under rake | Universal Closure 6411499 taped to slope-cut panel, covered by rake face | PBR p. 61 method |
 | Corrugated under soffit | 1.5 in Sill to Soffit, at eaves and rakes (decision #143) | Corrugated manual |
 | Screen open ends | Corrugated Jamb candidate; 2.5 in back leg, 1 in throat and 1 in return; check against the actual two-face screen thickness | Corrugated manual p. P7/8-4 |
@@ -176,7 +176,7 @@ rough opening occupy 0.645 in, or 0.6875 in at the Andersen sizes.
 
 | Condition | Selected termination | Basis |
 |---|---|---|
-| House eave / box gutter | Extended Eave 52124XX, pan hemmed round its lip; PBR 5 x 4 box gutter 58079XX (20 ft 3 in), installed level, back behind the eave face, 3-1/2 in roof flange under the eave's pitched leg; end caps 58081XX / 58082XX, straps 58092XX | Residential manual pp. 12, 30–41; PBR install pp. 12, 46, 63; Image II PIM-11 |
+| House eave / gutter | Extended Eave 52124XX, pan hemmed round its lip; steel gutter apron; 6 in black K-style aluminium gutter below it (not a Metal Sales part) | Residential manual pp. 12, 30–41; Image II PIM-11; `box_gutter_sizing.md` |
 | House rake | Residential Rake 52126XX and Rake Cleat 52132XX, stock 2-5/8 in leg; bottom 1.0 in under the BBD75 wall head | Residential manual pp. 9, 33 |
 | House closed ridge | 7 in Ridge/Hip Cover 52131XX, specify 6:12; Z-Closure 58603XX both sides; double-bead tape 6403899 | Residential manual pp. 30–41 |
 | Garage and canopy eaves | Extended Eave 52124XX on Offset Cleat over metal fascia | Residential manual pp. 30–41 |
@@ -202,10 +202,9 @@ passes 873 against 553; 6.48 is Gibraltar's rating for the full 16 in panel, whi
 canopy south) takes a field-formed end closure from the cover's coil; the canopy/garage joint stays
 open, one cover lapped across it.
 
-Gutter and eave relationship: PIM-11 shows only a gutter by others behind the eave face, and PBR p. 46 shows the box gutter's roof flange under eave flashing on a PBR roof. Neither shows the combination; the house documents it (`roof_wall_eave_detail.md`). The flange lies on the field membrane under the eave leg, with the membrane strip-in over both; no field bend, stock part identity kept. The eave's Offset Cleat is not part of the house eave.
-
-The house box gutter is the PBR 5 x 4 catalog box. Its capacity passes the SMACNA 10-yr 5-min design
-intensity (7.54 in/hr) in `notes/box_gutter_sizing.md`; the custom 6 x 5 is retired.
+Gutter and eave relationship: the house gutter is stock 6 in K-style hung below the eave, with a
+gutter apron from behind the eave face into it (`box_gutter_sizing.md`). The eave's Offset Cleat is
+not part of the house eave.
 
 Specify pitch for eave, peak and ridge. Extended Eave and Residential Rake have
 lips intended to satisfy the drip condition; verify the installed detail against
@@ -245,7 +244,7 @@ including laps, rather than assuming uniform lengths.
 | Closure and seal | Profile closure, tape and tube sealant by installed length | Lump profile-closure allowances |
 | Fastening | Stitch screws and rivets by trim role and spacing | Any included trim-fastener allowance |
 | Roof perimeter and ridge | Image II pieces, cleats, closures, vent and fasteners | Replaced generic drip, ridge-cap and corner-trim allowances |
-| Gutters | PBR 5 x 4 box, end caps and straps, by part, after the SMACNA capacity check | The custom 6 x 5 box and the fabricated box band in `[drainage]` |
+| Gutters | Seamless K-style by the foot under `[drainage]`; guard an optional allowance | The PBR 5 x 4 box, its caps, straps and 4 x 3-1/2 leaders |
 
 A change of wall profile also moves the cladding plane and affects the breezeway gap,
 garage lines, sleeves and devices. Corrugated substitution needs its own exposed-fastener
@@ -273,7 +272,6 @@ What the model derives and bills, with the counts the tests pin
 | Closed ridges | 7 in cover 52131XX, Z-Closure 58603XX each side, double-bead tape 6403899 | 5 sticks |
 | Garage vented ridge | 7 in cover 52131XX over Profile Vent 6441899 (both slopes), 80 clips 6540000, 160 screws 8215100 | 25.4 ft / 3 sticks |
 | Ridge end closures | Field-formed from the cover coil (`ridge-end-closure`), tube sealant and 4 rivets each | 4 ea |
-| Box gutter | PBR 5 x 4 `58079XX`, 20 ft 3 in sticks; end caps `58081XX` / `58082XX` and straps `58092XX` unpriced | 4 sticks |
 | Closed ridges | 7 in cover 52131XX, Z-Closure 58603XX each side, double-bead tape 6403899 | 5 sticks |
 
 Hand counts: a 164.8 in PBR base run (W-M-W4) takes two 10'-2" sticks with a 2 in lap, because
@@ -292,7 +290,7 @@ Decisions this pass:
   the fixture's own flange (`SMALL_PENETRATION_M`); the check records it N/A.
 - **The house rake is the stock 52126XX**, with its bottom 1.0 in under the wall head. The custom
   4 in rake is deleted (see Roof edges).
-- **The box gutter is the PBR 5 x 4 catalog piece.** SMACNA capacity passes; the custom 6 x 5 is retired.
+- **The house gutter is 6 in black K-style** (owner, 2026-12-26); the box gutters are retired.
 - **D-G-SERVICE sill threshold is 1 in** (owner, 2026-10-27): a coordination envelope (frame depth
   6-9/16 in, 1 in composite sill); MMI publishes no sill section. 1 in rather than 1-1/2 in because the
   outswing allowance in R311.3.2 is 1-1/2 in above the landing.

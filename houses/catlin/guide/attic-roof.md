@@ -7,14 +7,13 @@ Live numbers: `haus check houses/catlin --only all`.
 
 - `RF-GARAGE` is the RDM vented peak under the same 7" cap (52131XX) as the canopy, one ring, no step.
   R806.2: ridge vent plus eave intake (rake soffits are not intake). Coplanar abutting roofs share the
-  longest roof's seam datum; open ridge ends take field-formed closures. House leaders are Metal Sales
-  4x3½ with a rect-to-round adapter into 4" PVC.
+  longest roof's seam datum; open ridge ends take field-formed closures. House leaders are 3x4 black
+  aluminium with an adapter into 4" PVC.
 
 ## The eave water chain (`params/roof_trim.py`)
 
-`RF-HOUSE`'s west/east eaves, bottom to top: field membrane, PBR 5x4 box gutter 58079XX (level, flange
-up under the eave leg), Image II Extended Eave 52124XX, membrane strip-in (9" provisional), Image II pan
-hemmed round the eave lip, downspout. Rakes are stock Residential Rake 52126XX.
+`RF-HOUSE`'s west/east eaves, bottom to top: field membrane, Image II Extended Eave 52124XX (gutter apron behind its face), membrane strip-in (9" provisional), Image II pan
+hemmed round the eave lip, 6" black K-style gutter (lip 1/2" below the roof line), 3x4 downspout. Rakes are stock Residential Rake 52126XX.
 
 - **Geometry is derived** (`EaveStack`, `resolve/roof_image_ii_eave.py`, `gutter_formed.py`); layers move
   the gutter. `RF-HOUSE` has no fascia, offsets come off the eave face. Catalog lips are FORTIFIED §4.5's
@@ -24,7 +23,8 @@ hemmed round the eave lip, downspout. Rakes are stock Residential Rake 52126XX.
 - **Read `test_catlin_eave_water.py` before moving any of these numbers.**
 - Eave sealed with **no secondary outlet** (decision; mock-up pending): **do not cut weeps.** Every exposed
   rib end is filled (64032XX), hem beaded, leg taped (`notes/roof_eave_rib_end_sealing.md`).
-- Open: hanger, splices, outlet fitting, snow protection (`plans/TODO.md`).
+- Gutter: one seamless piece a side, hangers 12" o.c., optional perforated guard (`notes/box_gutter_sizing.md`).
+  Open: no tested hanger rating (`plans/TODO.md`).
 - `notes/roof_wall_eave_detail.md`.
 
 ## Attic and roof

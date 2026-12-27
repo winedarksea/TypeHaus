@@ -32,11 +32,11 @@ source:
 - {wall_roof:INT_2X6_BRG*|*} [K2] Foam first lift 1-1/2" min; lap the ridge closure and bevel faces in one pass.
 - {wall_roof:EXT_2X6|*} [K3] 2x6 eave block on edge on the plate, every bay. ccSPF over it.
 - {wall_roof:EXT_2X6|*} [K4] Wall foam tight to the deck underside: closed-cell fill. No high-expansion foam.
-- {wall_roof:EXT_2X6|*} [K5] Membrane to deck edge; gutter flange, then eave leg, on it. Bearing 2.04".
-- {wall_roof:EXT_2X6|*} [K6] Strip-in over both flanges, 4" past the hem. 6403899 tape on it; pan over it.
-- {wall_roof:EXT_2X6|*} [K7] PBR 5x4 gutter, level, back behind eave face, flange under eave leg.
-- {wall_roof:EXT_2X6|*} [K8] Eave face over the gutter back, hemmed into the trough; pan hemmed round the lip, 64032XX bead in the hem.
-- {wall_roof:EXT_2X6|*} [K9] 2x6 girt on 3-2x6 standoffs, 2 TLOK08 each. Hanger below the eave face; bracket pending.
+- {wall_roof:EXT_2X6|*} [K5] Membrane to deck edge; eave leg on it, apron behind the face. Bearing 2.04".
+- {wall_roof:EXT_2X6|*} [K6] Strip-in over the eave leg, 4" past the hem. 6403899 tape on it; pan over it.
+- {wall_roof:EXT_2X6|*} [K7] 6" black K-style gutter, lip 1/2" below the roof line, hangers 12" o.c.
+- {wall_roof:EXT_2X6|*} [K8] Eave face over the wall head; apron laps 1/2" into the trough; pan hemmed round the lip.
+- {wall_roof:EXT_2X6|*} [K9] 2x6 girt on 3-2x6 standoffs, 2 TLOK08 each; 316 hanger screw, EPDM washer.
 
 ### Spec 06 10 00
 - All KDAT: field-treat every cut end, notch and drilled hole with 2% copper naphthenate per AWPA M4, before assembly or concealment.
@@ -158,24 +158,24 @@ reinstate, and each of them was load-bearing only for the stack it belonged to.
 
 - Extended Eave 52124XX (catalog section built from legs and bends, `library/trim/_image_ii.py`; resolved by `resolve/roof_image_ii.py`; stretch-out 10.0"): 7/8" hem folded flat under, a 5" leg (3-1/2" inboard plus a 1-1/2" lip with a 180 deg open hem), 1-1/2" return, 1-1/2" face, 5/8" kick at 135 deg, 1/2" open hem. Resolved deck bearing 2.036" against FORTIFIED's 2" (graded on the resolved value; thin margin, provisional); fastener land 1.25", fastener 0.63" from the deck edge. The same piece family runs up the rakes: the rake foot sits on the eave leg and lip, so the rake sheds onto the eave, and the eave runs through to the rake's outer face.
 
-- Two-stage membrane (GCP IWSDET-102 option 2 and TL-15, "metal drip edge ... should be placed over the membrane"). This **reverses the old K5/K6 rule** ("flange on bare deck, membrane over"): the field membrane runs to the deck edge, metal goes over it, and a strip-in goes over the metal. Without the strip, water running down the membrane would pass under the flanges and drop onto the wall head. Strip width and the Image II / 19/32 deck / membrane combination await GCP and Metal Sales confirmation.
+- Two-stage membrane (GCP IWSDET-102 option 2 and TL-15, "metal drip edge ... should be placed over the membrane"). This **reverses the old K5/K6 rule** ("flange on bare deck, membrane over"): the field membrane runs to the deck edge, metal goes over it, and a strip-in goes over the metal. Without the strip, water running down the membrane would pass under the eave leg and drop onto the wall head. Strip width and the Image II / 19/32 deck / membrane combination await GCP and Metal Sales confirmation.
 
-- Image II pan: rides up over the flange-and-strip stack and hems 180 deg round the eave lip (pan reach u 1.60"); seam legs stop short of the fold. `resolve/roof_panel_hem.py`.
+- Image II pan: rides up over the eave-and-strip stack and hems 180 deg round the eave lip (pan reach u 1.60"); seam legs stop short of the fold. `resolve/roof_panel_hem.py`.
 
-- Gutter: stock PBR 5x4 box gutter 58079XX, installed **level**, back tucked behind the eave face, its 3-1/2" roof flange running up under the eave leg (the combination is this house's: PIM-11 shows the general overlap, PBR guide p.46 the flange; neither shows both). Back top u 0.055, z 0.731 (1.49" above the face bottom); floor 5" below the back top; front crest = back top. Lowest inward route is the flange's upslope end, 1.57" above the crest, so a full or blocked gutter spills outward (`test_a_full_gutter_spills_outward`). Level within 1/8" and never falling from the outlet: `notes/box_gutter_sizing.md` section 8.
+- Gutter: stock 6" K-style aluminium, factory black, below the eave: back top u 0.055, z -2.31, lip -2.81, floor -7.31. A steel gutter apron from behind the eave face drips 1/2" inside its back and stands 1/4" off it. The front lip is below the back, so a full or blocked gutter spills outward (`test_a_full_gutter_spills_outward`). `notes/box_gutter_sizing.md`.
 
-- Water paths: *primary* pan, pan hem at the lip, trough, north outlet. *Secondary* field membrane and strip-in under the pan; the guide's hem bead and tape seal the eave, so **it has no secondary outlet, by decision** ([rib-end decision](roof_eave_rib_end_sealing.md)). *Wall head* covered by the gutter flange and eave leg (two metal layers), then the eave face over the gutter back.
+- Water paths: *primary* pan, pan hem at the lip, trough, north outlet. *Secondary* field membrane and strip-in under the pan; the guide's hem bead and tape seal the eave, so **it has no secondary outlet, by decision** ([rib-end decision](roof_eave_rib_end_sealing.md)). *Wall head* covered by the eave leg and face, then the apron into the gutter.
 
-- Corners: gutter ends under its end cap at the rake; no 45 deg mitre between unlike sections.
+- Corners: gutter ends in its end cap at the rake; no 45 deg mitre between unlike sections.
 
 - No fascia and no soffit: roof and wall are one continuous standing-seam skin over a flush zero-overhang edge. Every eave offset is measured off the eave face.
 
-- Build order (water laps downhill, so the eave chain is built backwards): frame and block the eave bays -> 19/32" CDX deck, oversailing the girts -> **moisture-meter hold point, < 16% MC** -> field membrane to the deck edge -> gutter, flange up the slope, back behind where the eave face will hang -> Extended Eave over the flange -> **strip-in membrane over both flanges, lapped onto the field membrane** -> Image II pan over the stack, hemmed round the lip; then, from inside, 5" ccSPF against the deck underside -> **void inspection, every bay** -> R-30C batt -> 5/8" gypsum -> paint. **The insulation is an INTERIOR operation and follows the roof being closed in**: the deck can be dried in on day one and the foam sprayed against a dry deck weeks later.
+- Build order (water laps downhill, so the eave chain is built backwards): frame and block the eave bays -> 19/32" CDX deck, oversailing the girts -> **moisture-meter hold point, < 16% MC** -> field membrane to the deck edge -> Extended Eave with the gutter apron behind its face -> **strip-in membrane over the eave leg, lapped onto the field membrane** -> Image II pan over the stack, hemmed round the lip -> hang the gutter up behind the apron; then, from inside, 5" ccSPF against the deck underside -> **void inspection, every bay** -> R-30C batt -> 5/8" gypsum -> paint. **The insulation is an INTERIOR operation and follows the roof being closed in**: the deck can be dried in on day one and the foam sprayed against a dry deck weeks later.
 
-- Open (tier 2): bracket selection and a section through a support; eave and gutter splices, thermal movement, sealant and fastener schedule; real outlet fitting and north tail; snow protection (gutter front about 2" above the snow-slide line); mock-up. See `plans/TODO.md`.
+- Open (tier 2): a tested hanger rating; sealant and fastener schedule; mock-up. See `plans/TODO.md`.
 
 - Eave references (2026-09-16), what set the drip and gutter:
   - Best Buy Metals, *Standing Seam Architectural Install Guide* p.26, "Eave Detail (with gutter)": extended eave drip edge on the deck, panel hemmed around its kick, gutter back flange up behind the drip face, hidden hanger fixed at the fascia line.
   - Western States Metal Roofing WSD-D4 "Eave with Gutter": pre-hung box gutter with an 8" back sheet whose 6" flange runs onto the deck, a gutter eave trim over it (6" flange, 3-1/8" face into the trough, 1/2" hem), joggle cleat, strap at 1/2" clear for thermal movement.
   - Weyerhaeuser TJ-4000 (Jul 2025): low-end birdsmouth p.31 R5 / p.32, web stiffener sizes p.29, beveled-plate requirements p.32; roof joists laterally restrained at end bearings (the 2x6 eave block).
-  - Gutter hangers at 36" o.c. max is the common industry rule (SMACNA *Architectural Sheet Metal Manual* governs; not read directly). Catlin's 24" follows the standoffs.
+  - Gutter hangers: Berger appendix, 36" o.c. max and 18" where ice and snow lie; Catlin 12", on the PBR ribs.

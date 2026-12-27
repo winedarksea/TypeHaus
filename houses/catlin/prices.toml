@@ -81,6 +81,13 @@ wall_structure = false
 "placeables:FURN-M-PAX-DOUBLE-30" = "RM-M-CLOSET west PAX replaced by two wire extensions, 2026-10-04; kept priced"
 "reinforcement:#6" = "black #6: no black pour carries it; priced so one would cost at once"
 "placeables:FURN-M-PAX-DOUBLE" = "RM-M-CLOSET's 19 5/8\" double-hang frame, 2026-10-02 to -03; kept priced"
+"cladding_trim:58079XX" = "the PBR box gutter and 4 x 3-1/2 leaders, replaced by 6 in K-style 2026-12-26"
+"cladding_trim:58094XX" = "the PBR box gutter and 4 x 3-1/2 leaders, replaced by 6 in K-style 2026-12-26"
+"cladding_trim:58097XX" = "the PBR box gutter and 4 x 3-1/2 leaders, replaced by 6 in K-style 2026-12-26"
+"cladding_trim:58102XX" = "the PBR box gutter and 4 x 3-1/2 leaders, replaced by 6 in K-style 2026-12-26"
+"cladding_trim:58106XX" = "the PBR box gutter and 4 x 3-1/2 leaders, replaced by 6 in K-style 2026-12-26"
+"cladding_trim:58110XX" = "the PBR box gutter and 4 x 3-1/2 leaders, replaced by 6 in K-style 2026-12-26"
+"cladding_trim:leader-rect-round-adapter" = "the PBR box gutter and 4 x 3-1/2 leaders, replaced by 6 in K-style 2026-12-26"
 "edge_trim:wall_corner" = "the four TR-H-CORNER runs are gone; the Wide Outside Corner bills under [cladding_trim]"
 "edge_trim:corner_trim" = "the roof rake face and drip are Image II pieces under [cladding_trim]; kept priced"
 

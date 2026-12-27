@@ -1,0 +1,13 @@
+# The house eave's 6 in black K-style gutter and 3x4 leaders (notes/box_gutter_sizing.md).
+# "zzz" so it wins a same-day tie. Read 2026-12-26; p25 to p90, before tax.
+[sheet]
+kind = "guide"
+date = 2026-12-26
+place = "US"
+
+[drainage]
+"gutter:metal-dark-kstyle-6" = { installed = { low = 10, high = 17 }, url = "https://raintechoklahoma.com/blog/gutter-installation-cost-tulsa", note = "6 in seamless aluminium K-style per LF installed, hangers, end caps and outlet in: a 2026 installer page lists $12-17, a derived national figure $7.29-12.45 (theroofingbrief.com/seamless-gutter-cost-per-foot). Black is a stock colour." }
+"downspout:metal-dark-kstyle-6" = { material = { low = 4, high = 9 }, labour = { low = 2, high = 4 }, url = "https://theroofingbrief.com/seamless-gutter-cost-per-foot/", note = "3x4 black aluminium downspout per LF, elbows, straps and the 3x4 to 4 in round adapter in the rate. National aluminium figure $5-6 a foot; a black 3x4 10 ft stick lists higher at retail." }
+
+[allowances]
+"gutter-guard-perforated-6in" = { material = { low = 2.4, high = 3.3 }, labour = { low = 1, high = 2 }, unit = "LF", driver = "drainage.length_ft[product=metal-dark-kstyle-6,category=gutter]", url = "https://www.guttersupply.com/p/k-style-aluminum-gutter-guard", note = "OPTIONAL, delete to leave the gutter open: 6 in black perforated aluminium K-style guard, 4 ft lengths, screwed to the front lip. Listed $9.72-13.08 a length across sizes; the 6 in black price was not shown." }

@@ -997,7 +997,7 @@ def test_a_stated_hanger_and_strip_width_leave_no_open_item(catlin_model, monkey
         return {item.key for text in words for _match, item, _words in _items(text)}
 
     hanger, strip = "detail.gutter_hanger", "detail.eave_strip"
-    assert {hanger, strip} <= said()
+    said_of = {"gutter_hanger": "", "eave_strip_width": None}
     plan_cls = type(catlin_model.plan)
     original = plan_cls.standard
 
@@ -1005,10 +1005,11 @@ def test_a_stated_hanger_and_strip_width_leave_no_open_item(catlin_model, monkey
         found = original(plan, kind)
         if kind is not RoofingStandard:
             return found
-        return found.model_copy(update={"gutter_hanger": "hidden-hanger",
-                                        "eave_strip_width": inch(9)})
+        return found.model_copy(update=said_of)
 
     monkeypatch.setattr(plan_cls, "standard", stated)
+    assert {hanger, strip} <= said()
+    said_of.update(gutter_hanger="hidden-hanger", eave_strip_width=inch(9))
     assert not {hanger, strip} & said()
 
 

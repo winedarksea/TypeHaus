@@ -14,6 +14,11 @@ from typehaus.emit.draw.detail_components.geometry import flashing_nodes, rect_p
 from typehaus.emit.draw.lineweights import LIGHT, PROFILE
 from typehaus.emit.draw.scene import IRNode, Polyline
 from typehaus.emit.draw.section_clip import clip_rect, clip_segment
+from typehaus.library.trim.kstyle import (
+    KSTYLE_6_TOP_IN,
+    KSTYLE_GUTTERS,
+    KSTYLE_HANGER_SCREW_DROP_IN,
+)
 from typehaus.quantities import M_PER_IN
 from typehaus.resolve.framing.profiles import cross_section
 from typehaus.resolve.roof_vent_paths import roofing_standard
@@ -131,6 +136,8 @@ def eave_gutter_support(model, clad_out: float, out_sign: float, direction: str,
 _CLIP_T_IN = 0.06
 _CLIP_ABOVE_SCREW_IN = 0.75
 _CLIP_FOOT_IN = 1.0
+#: A hidden hanger's strap below the back top: level with the front lip.
+_HANGER_STRAP_DROP_IN = 0.55
 #: The gutter's own sheet, which the clip sits inside of.
 _GUTTER_SHEET_IN = 0.024
 #: Washer under the sealed screw head, drawn on the clip's face.
@@ -157,11 +164,13 @@ def gutter_under_eave(model, clad_out: float, direction: str, station: float):
 
 def hanger_screw(model, clad_out: float, out_sign: float, direction: str, station: float,
                  girt) -> tuple[float, float, float, bool] | None:
-    """``(back_u, screw_z, crest_z, reaches_girt)`` in inches for the provisional hanger.
+    """``(back_u, screw_z, crest_z, reaches_girt)`` in inches for the gutter hanger.
 
-    The face and its kick hang inside the trough, so a p. 46 strap from the front lip back
-    up the roof cannot pass; the hanger sits below the face, and its screw goes through the
-    back *below the crest* into the eave girt, mid-way through what the two share.
+    A stock K-style run takes a hidden hanger, its screw a fixed drop below the back top.
+    Under a flanged box gutter the face and its kick hang inside the trough, so a p. 46
+    strap from the front lip back up the roof cannot pass; the hanger sits below the face, and
+    its screw goes through the back *below the crest* into the eave girt, mid-way through what
+    the two share.
     ``reaches_girt`` is False when the back does not overlap the girt at all.
     """
     found = gutter_under_eave(model, clad_out, direction, station)
@@ -172,6 +181,10 @@ def hanger_screw(model, clad_out: float, out_sign: float, direction: str, statio
     back = el.path[0].xy_m[u_ax] / M_PER_IN
     crest = el.top_elevation.meters / M_PER_IN
     floor = crest - el.depth.meters / M_PER_IN
+    if el.product in KSTYLE_GUTTERS:
+        z = crest - KSTYLE_HANGER_SCREW_DROP_IN
+        girt_lo, girt_hi = girt.z0_m / M_PER_IN, girt.z1_m / M_PER_IN
+        return back, z, crest, girt_lo + _SCREW_EDGE_IN <= z <= girt_hi - _SCREW_EDGE_IN
     lo, hi = max(floor, girt.z0_m / M_PER_IN), min(crest, girt.z1_m / M_PER_IN)
     if hi - lo < 2.0 * _SCREW_EDGE_IN:
         return back, floor + _SCREW_EDGE_IN, crest, False
@@ -179,11 +192,9 @@ def hanger_screw(model, clad_out: float, out_sign: float, direction: str, statio
 
 
 def _hanger(model, clad_out, out_sign, direction, station, girt, girt_outer, crop_in=None):
-    """The provisional hanger, schematically: a clip on the back's inner face, low in the
-    trough, with one sealed screw through clip, back and cladding into the girt.
-
-    Nothing spans the trough: the eave face blocks a front-lip strap, and the bracket that
-    replaces this is still to be selected (``notes/roof_wall_eave_detail.md``).
+    """The hanger, schematically, with its one sealed screw through back and cladding into
+    the girt: a K-style hidden hanger strapped to the front lip, or under a flanged box
+    gutter (where the eave face blocks a strap) a clip low on the back.
     """
     screw = hanger_screw(model, clad_out, out_sign, direction, station, girt)
     found = gutter_under_eave(model, clad_out, direction, station)
@@ -195,8 +206,13 @@ def _hanger(model, clad_out, out_sign, direction, station, girt, girt_outer, cro
     half = _CLIP_T_IN / 2.0
     leg = back + out_sign * (_GUTTER_SHEET_IN + half)
     foot_z = floor + _GUTTER_SHEET_IN + half
-    top = min(fix_z + _CLIP_ABOVE_SCREW_IN, crest - 1.0)
-    clip = [(leg, top), (leg, foot_z), (leg + out_sign * _CLIP_FOOT_IN, foot_z)]
+    if el.product in KSTYLE_GUTTERS:
+        top = crest - _HANGER_STRAP_DROP_IN
+        lip_u = back + out_sign * (KSTYLE_6_TOP_IN - _CLIP_FOOT_IN / 2.0)
+        clip = [(leg, fix_z - _CLIP_ABOVE_SCREW_IN), (leg, top), (lip_u, top)]
+    else:
+        top = min(fix_z + _CLIP_ABOVE_SCREW_IN, crest - 1.0)
+        clip = [(leg, top), (leg, foot_z), (leg + out_sign * _CLIP_FOOT_IN, foot_z)]
     nodes = flashing_nodes(clip, thickness=_CLIP_T_IN, material="metal", tag="gutter-hanger",
                            lineweight=PROFILE)
     face = leg + out_sign * half

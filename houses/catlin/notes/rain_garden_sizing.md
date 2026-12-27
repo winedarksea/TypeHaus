@@ -119,7 +119,7 @@ under the trough outlet (2026-09-23, `notes/sidewalk_layout.md` §3), and runs s
 the old outlet point. Each ends in a pop-up emitter on its basin floor; a frozen line backs up
 and overflows at the leader's own boot, which is the winter fallback.
 
-The house runs start at the leader's authored position (x = −0'-10 9/16" / 36'-10 9/16"),
+The house runs start at the leader's authored position (x = −0'-9 1/4" / 36'-9 1/4"),
 not the 8.77" the clamps still quote.
 
 **The west line is shared (2026-09-22).** `SM-B-RADON`'s pumped discharge, `PR-B-SUMP-DISCH`

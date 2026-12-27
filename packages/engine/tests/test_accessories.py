@@ -726,8 +726,8 @@ def test_catlin_house_roof_eave_trim_closes_the_eave(catlin_model) -> None:
     assert not [s for s in catlin_model.solids
                 if s.tag.startswith(("TR-RF-FASCIA", "TR-RF-DRIP"))]
     for side in ("W", "E"):
-        # The catalog box gutter is ONE formed sheet at true gauge (its own section, flange
-        # up the roof); the laps are pinned in test_catlin_eave_water.py. This is the envelope.
+        # The K-style gutter is ONE formed sheet at true gauge; the laps are pinned in
+        # test_catlin_eave_water.py. This is the envelope.
         body = next(s for s in catlin_model.solids if s.tag == f"TR-RF-GUTTER-{side}-1")
         assert body.category == "gutter" and body.body_mesh is not None
         authored = catlin_model.plan.by_tag(f"TR-RF-GUTTER-{side}")

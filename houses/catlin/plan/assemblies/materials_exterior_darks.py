@@ -25,6 +25,11 @@ MATERIALS_EXTERIOR_DARKS = [
              r_per_inch=0.0, density=2700.0, permeability_perm_in=0.0, hatch="metal",
              color=METAL.hex, product_ref="PROD-STOCK-DARK-KSTYLE-COIL",
              source=f"garage south eave + balcony gutter/leaders; Metal Sales publishes no K-style gutter line, so seamless aluminium coil colour-matched to {_M}"),
+    # The house eave's 6" run and its 3x4 leaders: its own tag so [drainage] prices the size.
+    Material(tag="metal-dark-kstyle-6", name=f"Seamless 6 in. K-style aluminium, factory black, matched to {_M}",
+             r_per_inch=0.0, density=2700.0, permeability_perm_in=0.0, hatch="metal",
+             color=METAL.hex, product_ref="PROD-STOCK-DARK-KSTYLE-COIL",
+             source="RF-HOUSE eave gutters and leaders (notes/box_gutter_sizing.md)"),
     # The rainscreen base Z and the balcony base flashings. Metal Sales PVDF Galvalume flat
     # (owner: one maker), 24 ga stocked.
     # Galvalume's oxide does not re-form in chloride the way aluminium's does: hem every

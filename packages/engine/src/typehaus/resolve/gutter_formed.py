@@ -12,6 +12,7 @@ from __future__ import annotations
 import math
 from dataclasses import replace
 
+from typehaus.library.trim.kstyle import KSTYLE_GUTTERS
 from typehaus.library.trim.metal_sales import FORMED_GUTTERS
 from typehaus.quantities import M_PER_IN
 from typehaus.resolve.cladding_trim.section import folded_section_mesh
@@ -30,7 +31,7 @@ _UP = (0.0, 0.0, 1.0)
 
 def resolve_formed_gutter(model, el, storey: str) -> bool:
     """Append the gutter and its caps; ``False`` when the product has no formed section."""
-    spec = FORMED_GUTTERS.get(getattr(el, "product", None) or "")
+    spec = {**FORMED_GUTTERS, **KSTYLE_GUTTERS}.get(getattr(el, "product", None) or "")
     roof = next((r for r in model.roofs if r.tag == el.host_ref), None)
     if spec is None or roof is None:
         return False

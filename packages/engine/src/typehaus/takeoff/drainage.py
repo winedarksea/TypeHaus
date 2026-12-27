@@ -69,6 +69,7 @@ def leader_length_m(leader) -> float:
 
 def drainage_takeoff(model: ResolvedModel) -> list[dict[str, object]]:
     """The stormwater order: gutter and leader by the foot, trenches and wells by both."""
+    from typehaus.library.trim.catalog import trim_profiles
     from typehaus.model.landscape import RainGarden
     from typehaus.model.stormwater import AreaDrain
     from typehaus.model.structure import Drywell, FrenchDrain
@@ -78,8 +79,9 @@ def drainage_takeoff(model: ResolvedModel) -> list[dict[str, object]]:
     for storey in model.plan.storeys:
         for element in model.plan.storey_elements(storey.tag):
             if isinstance(element, Gutter):
-                # A catalog run is billed by part number under [cladding_trim].
-                if element.product is not None:
+                # A catalog run is billed by part number under [cladding_trim]; a formed
+                # stock section with no parts list (K-style) is still bought by the foot.
+                if element.product in trim_profiles(model.plan):
                     continue
                 rows.add("gutter", element.material or "",
                          element.depth.meters / M_PER_IN, tag=element.tag,
@@ -88,7 +90,7 @@ def drainage_takeoff(model: ResolvedModel) -> list[dict[str, object]]:
                 # A leader is billed by its drop, plus the gooseneck's offset when its
                 # outlet is not over the drop (the elbows are in the rate). A catalog one
                 # bills by part under [cladding_trim]; its buried extension stays here.
-                if element.product is None:
+                if element.product not in trim_profiles(model.plan):
                     size_m = 2.0 * max(element.half_extents_m())
                     rows.add("downspout", element.material or "", size_m / M_PER_IN,
                              tag=element.tag, length_m=leader_length_m(element))

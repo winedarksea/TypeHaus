@@ -12,6 +12,7 @@ from typehaus.emit.draw.typography import inches_fraction
 from typehaus.library.trim import metal_sales
 from typehaus.library.trim._image_ii import IMAGE_II_EXTENDED_EAVE
 from typehaus.library.trim.image_ii_eave_sealing import IMAGE_II_EAVE_SEALING
+from typehaus.library.trim.kstyle import KSTYLE_GUTTERS
 from typehaus.model.trim_profile import TrimProfile
 from typehaus.quantities import M_PER_IN
 from typehaus.resolve.roof_image_ii_eave import eave_strip_width_m
@@ -48,13 +49,14 @@ def _nearest_out(pieces: EaveCut, points, target_in: float):
     return max(close, key=lambda p: p[1])
 
 
-def strip_words(model) -> str:
+def strip_words(model, flanged: bool = True) -> str:
     """The strip-in's width: plain where the house confirms it, else marked provisional."""
+    over = "over both flanges" if flanged else "over the eave leg"
     standard = roofing_standard(model.plan)
     said = inches_fraction(eave_strip_width_m(model.plan) / M_PER_IN)
     if standard is not None and standard.eave_strip_width is not None:
-        return f"strip-in over both flanges, {said} wide"
-    return f"strip-in over both flanges, {said} PROVISIONAL (width: open)"
+        return f"strip-in {over}, {said} wide"
+    return f"strip-in {over}, {said} PROVISIONAL (width: open)"
 
 
 def eave_piece_labels(model, pieces: EaveCut, compact: bool = False,
@@ -69,16 +71,21 @@ def eave_piece_labels(model, pieces: EaveCut, compact: bool = False,
     part = IMAGE_II_EXTENDED_EAVE.part_numbers[0][-1]
     gutter = _gutter_profile(pieces.gutter_product)
     gutter_name = catalog_name(gutter) if gutter is not None else "box gutter"
-    strip = (pieces.strip_in(), strip_words(model))
-    flange = (pieces.gutter_flange(), f"{gutter_name}: flange UNDER the eave leg")
-    water_1, water_2, water_3 = _water_paths(pieces, printed)
+    # A stock K-style run has no roof flange: it hangs below the eave, lapped by an apron.
+    flanged = pieces.gutter_product not in KSTYLE_GUTTERS
+    strip = (pieces.strip_in(), strip_words(model, flanged))
+    flange = (pieces.gutter_flange(), f"{gutter_name}: flange UNDER the eave leg" if flanged
+              else "6 in K-style gutter: below the roof line, its back under the apron")
+    over_back = ("face OVER the gutter back" if flanged
+                 else "face over the wall head, gutter apron behind it")
+    back = pieces.gutter_back() if flanged else pieces.eave_face()
+    water_1, water_2, water_3 = _water_paths(pieces, printed, flanged)
     if compact:
         return [
             (pieces.pan_hem(), f"Image II pan hemmed around the {part} hook (1-1/2\" "
                                f"doubled lip), {_HEM_BEAD}, crimped. {water_1[1]}"),
             (strip[0], f"{strip[1]}; {_TAPE}"),
-            (pieces.gutter_back(), f"{eave}, 24 ga: face OVER the gutter back. "
-                                   f"{water_3[1]}"),
+            (back, f"{eave}, 24 ga: {over_back}. {water_3[1]}"),
             flange,
             water_2,
         ]
@@ -89,12 +96,13 @@ def eave_piece_labels(model, pieces: EaveCut, compact: bool = False,
         (pieces.strip_top_at(_TAPE_FIELD_IN), _TAPE),
         (pieces.eave_face(), f"{eave}, 24 ga"),
         flange,
-        (pieces.gutter_back(), "gutter back BEHIND the eave face"),
+        (back, "gutter back BEHIND the eave face" if flanged
+         else "gutter apron behind the eave face, down inside the gutter back"),
         water_1, water_2, water_3,
     ]
 
 
-def _water_paths(pieces: EaveCut, printed: bool) -> list:
+def _water_paths(pieces: EaveCut, printed: bool, flanged: bool = True) -> list:
     path = ("pan, then lip hem, then trough, then its outlet" if printed else
             "pan -> lip hem -> trough -> outlet")
     return [
@@ -104,7 +112,8 @@ def _water_paths(pieces: EaveCut, printed: bool) -> list:
          "WATER 2, secondary: held on membrane and strip-in; eave sealed per guide, "
          "no outlet"),
         (pieces.wall_head(),
-         "WATER 3, wall head: gutter flange + eave leg; face over gutter back"),
+         "WATER 3, wall head: gutter flange + eave leg; face over gutter back" if flanged
+         else "WATER 3, wall head: eave leg and face, then apron into the gutter"),
     ]
 
 

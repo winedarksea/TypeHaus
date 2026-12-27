@@ -56,7 +56,7 @@ Seam section, house Extended Eave (`SL-D-EAVE-RIB`):
   ----- strip-in / eave leg ---'
 ```
 
-**House (RF-HOUSE, wrapped Extended Eave).** 54 rib ends over the box gutters. The strip-in
+**House (RF-HOUSE, wrapped Extended Eave).** 54 rib ends over the gutters. The strip-in
 already covers the whole eave leg, so the guide's tape goes on top of the strip-in, directly
 under the pan, as chosen 2026-11-08. No geometry changes.
 

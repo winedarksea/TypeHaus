@@ -3,10 +3,11 @@
 Cut at true scale through the resolved 3D geometry, per eave, in the eave frame: ``u`` inches
 out from the cladding face (the roof footprint edge), ``z`` inches above the deck plane at
 the edge (``eave_z_m``). The assembly (``resolve/roof_image_ii_eave.py``, the PBR 5 x 4 box
-gutter from ``params/roof_trim.py`` swept by ``resolve/gutter_formed.py``):
+gutter apron and 6" K-style gutter from ``params/roof_trim.py``, the latter swept by
+``resolve/gutter_formed.py``):
 
-    field membrane -> gutter roof flange -> Extended Eave -> strip-in -> Image II pan
-    at the face line: cladding -> gutter back -> eave face, kick into the trough
+    field membrane -> Extended Eave -> strip-in -> Image II pan
+    at the face line: cladding -> gutter apron -> eave face; apron into the K-style trough
 """
 
 from __future__ import annotations
@@ -17,7 +18,7 @@ import pytest
 from shapely.geometry import LineString, Polygon, box
 
 from typehaus.emit.draw.detail_components.eave_framing import hanger_screw
-from typehaus.library.trim.metal_sales import FORMED_GUTTERS
+from typehaus.library.trim.kstyle import KSTYLE_GUTTERS
 from typehaus.quantities import M_PER_IN
 from typehaus.resolve.geometry_build import build_geometry
 from typehaus.resolve.geometry_slice import CutPlane, slice_solid
@@ -33,8 +34,7 @@ CLASH_STATIONS = (2.0, 9.3, 17.4, 26.0, 33.5)
 CLASH_AREA_IN2 = 1e-4
 #: Foam closures fill the panel ribs; they live inside the panel's envelope by design.
 _FOAM = {"6460800", "6411499", "corrugated-closure", "corrugated-outside-closure"}
-#: The penetrations of the gutter that are open items, not modelled joints: the provisional
-#: hanger's sealed screw through the back (plans: work package 1, supports).
+#: The one penetration of the gutter below its front crest: the hanger screw, washer-sealed.
 KNOWN_OPEN_ROUTES = {"hanger screw"}
 
 
@@ -43,10 +43,12 @@ def house(catlin_model_ro):
     model = catlin_model_ro
     roof = next(r for r in model.roofs if r.tag == "RF-HOUSE")
     product = {s.uid: s.product for s in model.solids}
+    aprons = {s.uid for s in model.solids if s.tag.startswith("TR-RF-GAPRON")}
     parts = []
     for element in build_geometry(model).elements:
         for part in element.parts:
-            role = _role(element, part, product.get(element.uid))
+            role = ("apron" if element.uid in aprons
+                    else _role(element, part, product.get(element.uid)))
             if role is not None:
                 parts.append((role, part))
     return model, roof, parts
@@ -161,57 +163,59 @@ def test_pan_end_wraps_the_lip_over_the_whole_stack(cut) -> None:
         u += 0.25
 
 
-def test_strip_in_covers_both_flange_hems_and_laps_the_field(cut) -> None:
-    strip, eave, gutter = cut.one("strip"), cut.one("eave"), cut.one("gutter")
+def test_strip_in_covers_the_eave_hem_and_laps_the_field(cut) -> None:
+    strip, eave = cut.one("strip"), cut.one("eave")
     field = max(cut.of("field"), key=lambda p: p.bounds[2])
-    assert strip.bounds[0] < min(eave.bounds[0], gutter.bounds[0]) - 3.0, \
-        "the strip runs well upslope of the gutter flange's and the eave hem's ends"
+    assert strip.bounds[0] < eave.bounds[0] - 3.0, "the strip runs well upslope of the hem"
     assert strip.bounds[0] < field.bounds[2], "and laps onto the field membrane"
-    for u in (gutter.bounds[0] + 0.02, eave.bounds[0] + 0.02):
-        strip_bottom = _at_u(strip, u)[0][0]
-        assert all(hi < strip_bottom for sheet in (eave, gutter) for _lo, hi in _at_u(sheet, u))
+    u = eave.bounds[0] + 0.02
+    strip_bottom = _at_u(strip, u)[0][0]
+    assert all(hi < strip_bottom for _lo, hi in _at_u(eave, u))
 
 
-def test_face_line_order_and_the_trough_takes_every_drip(cut) -> None:
-    """cladding -> gutter back -> eave face; kick tip and pan drip land inside the mouth."""
+def test_apron_laps_the_face_into_the_trough_and_takes_every_drip(cut) -> None:
+    """cladding -> apron -> eave face; the apron drips inside the back, clear of it."""
     eave, gutter, pan = cut.one("eave"), cut.one("gutter"), cut.one("pan")
+    apron = cut.of("apron")
+    assert apron, "no apron in the cut"
     face_bottom = min(lo for lo, _hi in _at_u(eave, 0.1))
+    apron_top = max(p.bounds[3] for p in apron)
+    drip_z = min(p.bounds[1] for p in apron)
+    drip_u = max(p.bounds[2] for p in apron)
     back_top = max(hi for _lo, hi in _at_u(gutter, 0.04))
-    assert back_top - face_bottom >= 1.0, "the back stands 1\" up behind the face"
-    z = (face_bottom + back_top) / 2.0
+    assert apron_top - face_bottom >= 0.7, "the apron stands up behind the face"
+    assert back_top - drip_z >= 0.4, "and drips down inside the back"
+    assert drip_u - 0.06 >= 0.2, "standing off the aluminium"
+    z = (face_bottom + apron_top) / 2.0
     cladding = max(hi for p in cut.of("cladding") for _lo, hi in _at_z(p, z))
-    back = _at_z(gutter, z)[0]
-    face = _at_z(eave, z)[0]
-    assert cladding <= back[0] and back[1] <= face[0], "cladding, gutter back, eave face"
-    front = gutter.bounds[2] - 1.0  # the front wall, inside the 1" bead
+    upstand = min(p.bounds[0] for p in apron)
+    assert cladding <= upstand < _at_z(eave, z)[0][0], "cladding, apron, eave face"
+    front = gutter.bounds[2] - 0.6
     floor = min(hi for _lo, hi in _at_u(gutter, 2.5))
     kick = min(eave.exterior.coords, key=lambda c: c[1])
     drip = min((c for c in pan.exterior.coords if c[0] > 1.0), key=lambda c: c[1])
     for name, (u, zz) in (("kick tip", kick), ("pan drip", drip)):
-        assert back[1] < u < front and floor < zz < back_top, f"the {name} misses the trough"
+        assert 0.06 < u < front and floor < zz and back_top < zz, f"the {name} misses the trough"
 
 
 def test_a_full_gutter_spills_outward(house, cut) -> None:
-    """The front crest is no higher than the lowest way back toward the wall.
-
-    The routes inward are the flange's upslope end and any joint through the back; the
-    provisional hanger's screw is one, below the crest, and stays listed until bracket
-    selection gives it a sealed or above-crest fixing.
+    """The front crest is below the back top; the hanger screw is the one route inward
+    below the crest, sealed by its washer.
     """
     model, roof, _ = house
     gutter = cut.one("gutter")
-    crest = max(hi for _lo, hi in _at_u(gutter, gutter.bounds[2] - 0.5))
-    routes = {"flange upslope end": gutter.bounds[3]}
+    crest = max(hi for _lo, hi in _at_u(gutter, gutter.bounds[2] - 0.3))
+    routes = {"back top": max(hi for _lo, hi in _at_u(gutter, 0.04))}
     girt = next(m for m in model.all_members() if m.connection == "eave:gutter-girt"
                 and m.category == "strapping")
     xs = [p[0] for p in roof.footprint]
     edge = (max(xs) if cut.sign > 0 else min(xs)) / M_PER_IN
     screw = hanger_screw(model, edge, cut.sign, "x", 17.4 * FT * M_PER_IN, girt)
-    assert screw is not None
+    assert screw is not None and screw[3], "the screw lands in the girt"
     routes["hanger screw"] = screw[1] - roof.eave_z_m / M_PER_IN
     below = {name for name, z in routes.items() if z < crest}
     assert below == KNOWN_OPEN_ROUTES, f"routes below the crest {crest:.2f}: {routes}"
-    assert routes["flange upslope end"] - crest >= 1.0
+    assert routes["back top"] - crest >= 0.4
 
 
 @pytest.mark.parametrize("side", ["W", "E"])
@@ -238,17 +242,17 @@ def test_no_two_sheets_cross(house, side) -> None:
 
 
 def test_gutter_runs_out_under_the_eave_and_is_capped(house) -> None:
-    """Placed off the same eave stack the engine builds; run to the eave's end; caps L/R."""
+    """Back on the eave stack's face line; run to the eave's end; caps L/R."""
     model, roof, _ = house
     stack = eave_stack(model, roof)
-    u0, z0 = stack.gutter_origin()
+    u0 = stack.gutter_origin()[0]
     xs = [p[0] for p in roof.footprint]
     eaves = {m.child_key: m for m in roof.members if m.child_key.endswith("image-ii-eave")}
-    left, right = FORMED_GUTTERS["PBR_BOX_GUTTER_5X4"][2]
+    left, right = KSTYLE_GUTTERS["KSTYLE_6"][2]
     for side, edge, key in (("W", min(xs), "eave-lo"), ("E", max(xs), "eave-hi")):
         gutter = model.plan.by_tag(f"TR-RF-GUTTER-{side}")
         assert abs(gutter.path[0].xy_m[0] - edge) == pytest.approx(u0, abs=1e-9)
-        assert gutter.top_elevation.meters - roof.eave_z_m == pytest.approx(z0, abs=1e-9)
+        z0 = gutter.top_elevation.meters - roof.eave_z_m
         body = next(s for s in model.solids if s.tag == f"TR-RF-GUTTER-{side}-1")
         eave = eaves[f"{key}-image-ii-eave"]
         ends = sorted((eave.p0[1], eave.p1[1]))
