@@ -114,3 +114,20 @@ def test_a_plan_that_declares_no_ponding_surface_is_not_applicable():
     findings = flood_step_threshold(context)
     assert len(findings) == 1
     assert findings[0].result is Result.NOT_APPLICABLE, findings[0].message
+
+
+def test_only_a_pour_falling_away_from_the_wall_is_read_at_its_low_edge():
+    """Falling toward the wall (or along it) keeps the highest point: water stands there."""
+    from types import SimpleNamespace
+
+    from shapely.geometry import box
+
+    from typehaus.checks.building_science.flood_step import _falling_away
+
+    # A wall along x with its outside at -y; a plane's gradient points uphill.
+    wall = SimpleNamespace(axis=((0.0, 0.0), (3.0, 0.0)))
+    pours = [SimpleNamespace(tag=tag, top_plane=SimpleNamespace(gradient=gradient))
+             for tag, gradient in (("away", (0.0, 0.01)), ("toward", (0.0, -0.01)),
+                                   ("along", (0.01, 0.0)))]
+    ctx = SimpleNamespace(model=SimpleNamespace(solids=pours))
+    assert _falling_away(ctx, wall, box(0.0, -1.0, 3.0, 0.0)) == {"away"}

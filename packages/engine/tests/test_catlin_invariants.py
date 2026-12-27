@@ -169,7 +169,9 @@ def test_the_landing_check_measures_the_step_the_curb_actually_makes(catlin_plan
     landing = next(s for s in ctx.model.solids if s.tag == SUNKEN_LANDING)
     from typehaus.resolve.doorway_heights import installed_threshold_elevation
     threshold, _ = installed_threshold_elevation(door, wall)
-    expected = (threshold - landing.z1_m) / INCH
+    # The pour falls away from the house (N12, 2026-12-26): read it at the door, its high edge.
+    x, y = max(landing.outline, key=lambda p: p[1])
+    expected = (threshold - landing.top_at(x, y)) / INCH
 
     assert expected > 1.0, "the curb is the point of this test; it has gone flush"
     assert f"{expected:.1f}\"" in finding.message, finding.message

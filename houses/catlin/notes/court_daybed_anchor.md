@@ -42,8 +42,8 @@ This is furniture, not engineering. No seal is asked for and nothing here is on 
 | member | 3 plies of 2x12 KDAT southern pine | b = 4.5", d = 11.25" |
 | S, I | 4.5 × 11.25² / 6; 4.5 × 11.25³ / 12 | 94.92 in³, 533.9 in⁴ |
 | tributary | half of each 12" bay | 12" |
-| clear | joist underside -11.25", court floor -109.4375" | 98.2" |
-| rope | 98.19 − (18" seat + 29" body) | 51.2" (kit 24-84") |
+| clear | joist underside -11.25", court floor -109.4375" at the strut, -108.17" at the house (1/8"/ft fall) | 98.2" to 96.9" |
+| rope | 96.9 to 98.2 − (18" seat + 29" body); set the seat on site | 49.9" to 51.2" (kit 24-84") |
 | wall clearance | NW/NE rope to W-B-BRICK's face (y -13.675"); SW to W-SG-W1's face | 27.6", 32.9" ≥ 12" |
 
 **Why lines 003 and 006, 36" apart, and not 003 and 007 at 48".** A rope 4" off a line moves

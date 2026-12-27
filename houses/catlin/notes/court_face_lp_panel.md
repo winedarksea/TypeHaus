@@ -211,8 +211,9 @@ only above -40" as if buried. Now (`Wall.skin_overrun`, engine):
   without its voids, still spans the boards. `test_the_net_rim_laps_no_footing` pins it.
 - **The board tops are covered (owner, 2026-12-25).** Beyond the toes' ends the board's top is
   the court's surface: foam 2" wide and 36" long at each corner. FL-SG-W1/E1-COVER, a gritted
-  FRP strip 4" x 1/4" x 36" (`frp-joint-cover`, D-M-PORCH's), lies flush on it, y -8 5/16 to
-  -4 5/16. It is fixed along its court edge only, to FT-SG-W1/E1's concrete (2 5/16" of it), and
+  FRP strip 4" x 1/4" x 36" (`frp-joint-cover`, D-M-PORCH's), y -8 5/16 to -4 5/16, lies flush
+  with the falling floor (N12, 2026-12-26): the footing top beside it is screeded up 1 1/4", so
+  the strip spans the board's bare top that far below. It is fixed along its court edge only, to FT-SG-W1/E1's concrete (2 5/16" of it), and
   stops 1/4" short of the curb's coat and of the stem's sealant, so the house and the court still
   move apart or together under it. It stands 1/4" proud of the slab. 6.0 LF, ESTIMATE $120-276.
   At D-B-SUNKEN the nose (y -5.52, x 225.1 to 286.9) drips its last 5.4" onto the east cover,
@@ -226,8 +227,9 @@ LP's panel instructions keep the lap siding's clearances: 6" to grade, 1" over a
 (3/8" under its stated conditions), 1" to roofing; every cut edge sealed.
 
     panel foot           -101.1555"  (wall base -102 3/16 + 1" base trim rise + 0.032" strip)
-    court rim / field    -109 7/16"  (SL-SG-FLOOR top, the court's walking surface and grade)
-    clearance            8.28"       >= 6" to grade and >= 1" to a walking surface
+    court field          -109 7/16"  (SL-SG-FLOOR's low edge at the strut, and grade)
+    porch floor at house -108 3/16"  (the 1/8"/ft fall, N12)
+    clearance            7.02"       >= 6" to grade and >= 1" to a walking surface
     curb top             -102 3/16"  the panel laps the 7 1/4" curb's coated foam by 1.03"
 
 The base closes as every house rainscreen base does: the Una-Clad Z, its EPDM strip and the bug

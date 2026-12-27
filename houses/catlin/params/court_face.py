@@ -194,40 +194,45 @@ _LP_SEAL_SOURCE = ("LP AI 2024 p.11 (3/16 in gap and sealant where the panel mee
 _LP_JOINTS = [
     MovementJoint(uid="2QYJH3CTKV", tag="MJ-SG-W1-STEM",
                   path=(pt(inch(114.125), inch(-6.68)), pt(inch(114.125), inch(-4.06))),
-                  top_elevation=inch(-13.4375), depth=inch(96.0), thickness=inch(0.25),
+                  top_elevation=inch(-13.4375), depth=inch(94.75), thickness=inch(0.25),
                   material="lp-joint-sealant", host_ref="TB-SG-W1-STEM", abuts="W-B-S2-FR",
                   compression_pct=50.0, backer=_LP_BACKER, source=_LP_SEAL_SOURCE),
     MovementJoint(uid="XX7AHGSA0V", tag="MJ-SG-E1-STEM",
                   path=(pt(inch(317.875), inch(-6.68)), pt(inch(317.875), inch(-4.06))),
-                  top_elevation=inch(-13.4375), depth=inch(96.0), thickness=inch(0.25),
+                  top_elevation=inch(-13.4375), depth=inch(94.75), thickness=inch(0.25),
                   material="lp-joint-sealant", host_ref="TB-SG-E1-STEM", abuts="W-B-S3-FR",
                   compression_pct=50.0, backer=_LP_BACKER, source=_LP_SEAL_SOURCE),
     MovementJoint(uid="422VHQBG5R", tag="MJ-SG-CURB", vertical=False,
                   path=(pt(inch(114.25), inch(-4.40625)), pt(inch(317.75), inch(-4.40625))),
-                  top_elevation=inch(-109.4375), depth=inch(0.5), thickness=inch(0.6875),
+                  top_elevation=inch(-108.1709), depth=inch(0.5), thickness=inch(0.6875),
                   material="slab-joint-sealant", host_ref="SL-SG-FLOOR", abuts="W-B-S2",
                   compression_pct=25.0, backer=_LP_BACKER, source=_LP_SEAL_SOURCE),
 ]
 
-# A gritted FRP strip over each footing board's bare top (TB-SG-W1/E1, 2" x 36"), owner
-# 2026-12-25: 4" x 1/4", lying flush on the board and fixed along its court edge only, to
-# FT-SG-W1/E1's concrete, so the house slides under it. 1/4" clear of the curb's coat and of the
-# stem cap. D-B-SUNKEN's tread nose drips its last inches onto the east one (`drain_cover_ref`).
-# Minted 2026-12-25 with typehaus.model.ids.new_uid().
+# A gritted FRP strip over each court-corner joint (TB-SG-W1/E1, 2" x 36"), owner 2026-12-25:
+# 4" x 1/4", fixed along its court edge only, to FT-SG-W1/E1's concrete, so the house slides
+# under it. 1/4" clear of the curb's coat and of the stem cap. D-B-SUNKEN's tread nose drips
+# its last inches onto the east one (`drain_cover_ref`). Minted 2026-12-25 with
+# typehaus.model.ids.new_uid().
+# It lies flush on the falling court floor (N12, `sunken_garden.FLOOR_FALL`), whose footing tops
+# are screeded up beside the slab, so it spans the board's top 1 1/4" above it and is hosted on
+# the floor.
 _LP_COVERS = [
-    Flashing(uid="HQJVKR3N8M", tag="FL-SG-W1-COVER", kind=TrimKind.JOINT_COVER, host_ref="TB-SG-W1",
+    Flashing(uid="HQJVKR3N8M", tag="FL-SG-W1-COVER", kind=TrimKind.JOINT_COVER, host_ref="SL-SG-FLOOR",
              path=(pt(inch(114.5), inch(-6.3125)), pt(inch(150.5), inch(-6.3125))),
-             top_elevation=inch(-109.1875), depth=inch(0.25), thickness=inch(4),
+             top_elevation=inch(-107.9408), depth=inch(0.25), thickness=inch(4),
              material="frp-joint-cover"),
-    Flashing(uid="V0FB2AHP5B", tag="FL-SG-E1-COVER", kind=TrimKind.JOINT_COVER, host_ref="TB-SG-E1",
+    Flashing(uid="V0FB2AHP5B", tag="FL-SG-E1-COVER", kind=TrimKind.JOINT_COVER, host_ref="SL-SG-FLOOR",
              path=(pt(inch(281.5), inch(-6.3125)), pt(inch(317.5), inch(-6.3125))),
-             top_elevation=inch(-109.1875), depth=inch(0.25), thickness=inch(4),
+             top_elevation=inch(-107.9408), depth=inch(0.25), thickness=inch(4),
              material="frp-joint-cover"),
     Annotation(uid="P34MZZEAAX", tag="AN-SG-COVERS", on_plan=True,
                position=pt(inch(124), inch(-94)), leader_to=pt(inch(124), inch(-8.25)),
-               text="JOINT COVER, both court corners: 4 in x 1/4 in x 36 in gritted FRP strip "
-                    "over the foam. Fasten it to the concrete on the court side only. Leave "
-                    "1/4 in open at the house and at the side wall."),
+               text="COURT FLOOR falls 1/8 in per ft, one plane, south to the strut. Tops: strut "
+                    "face -9'-1 7/16, mid porch -9'-0 13/16, house -9'-0 3/16. Screed the side "
+                    "footing tops to match, concrete added on top, stopping at the footing board. "
+                    "JOINT COVERS: 4 x 1/4 x 36 in gritted FRP flush on that screed, over the "
+                    "foam, fixed on the court side only, 1/4 in open at house and side wall."),
 ]
 
 BASEMENT_ELEMENTS = ([*_NODES, *_WALLS, *_OPENINGS, *_BEAMS, *_FLASHINGS, *_JOINTS, *_TIES] if IS_BRICK

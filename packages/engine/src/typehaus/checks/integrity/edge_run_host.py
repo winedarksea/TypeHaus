@@ -162,6 +162,9 @@ def edge_run_host(ctx: CheckContext) -> list[Finding]:
         if solid is not None:
             gap = _plan_gap(run.path, getattr(solid, "outline", None))
             low, high = _top_range(solid)
+            if getattr(solid, "top_plane", None) is not None:  # a falling pour, at the run
+                tops = [solid.top_at(*point.xy_m) for point in run.path]
+                low, high = min(tops), max(tops)
             if getattr(run, "vertical", False) and getattr(solid, "z0_m", None) is not None:
                 low = min(low, solid.z0_m)  # a vertical joint may stop anywhere up its host
             top = run.top_elevation.meters

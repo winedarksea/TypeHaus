@@ -81,7 +81,8 @@ def _resolve_area_drain(model: ResolvedModel, el: AreaDrain, storey: str) -> lis
                               f"area drain {el.tag} is set in {el.host_ref!r}, which is not "
                               f"a resolved slab", el.tag)]
     host = model.solids[index]
-    rim = el.rim_elevation.meters if el.rim_elevation is not None else host.z1_m
+    lift = host.top_plane.lift(*el.position.xy_m) if host.top_plane is not None else 0.0
+    rim = el.rim_elevation.meters if el.rim_elevation is not None else host.z1_m + lift
     floor = rim - el.basin_depth.meters
     sizes = (el.grate_size.meters, el.basin_depth.meters, el.outlet_diameter.meters)
     if min(sizes) <= 0.0 or el.outlet_diameter.meters >= el.grate_size.meters \

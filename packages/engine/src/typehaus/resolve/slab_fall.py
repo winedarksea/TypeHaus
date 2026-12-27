@@ -46,12 +46,14 @@ def sloped_slab_mesh(solid: Any) -> GMesh:
     """The solid's plan ring with its top on the plane, extruded straight down its thickness.
 
     Every emitter draws a falling pour from this one mesh (IR, glTF, IFC), so they agree.
-    A void would need a hole in the caps: refused rather than drawn wrong.
+    A voided pour goes through ``slab_fall_holes``.
     """
     from typehaus.resolve.connector_geometry.mesh import _triangulate
 
     if solid.voids:
-        raise ValueError(f"{solid.tag}: a falling slab cannot carry voids yet")
+        from typehaus.resolve.slab_fall_holes import holed_mesh
+
+        return holed_mesh(solid)
     ring = _without_collinear([tuple(p) for p in solid.outline])
     if polygon_area(ring) < 0:
         ring = ring[::-1]  # counter-clockwise in plan, so the top faces up

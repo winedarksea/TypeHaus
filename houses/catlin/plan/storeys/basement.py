@@ -438,7 +438,8 @@ WALLS = [
     # paragraph of prose: raise the court floor, lower the curb, or split either wall, and
     # the water line moves with nothing in the engine saying so.
     # `building_science.flood_step_threshold` grades each wall's TOP against the highest
-    # surface below it outside — SL-SG-FLOOR, the court floor at -109 7/16" — so both
+    # surface below it outside — SL-SG-FLOOR at its -109 7/16" low edge, since it falls away
+    # from the house (N12) — so both
     # curbs are held, not only the one D-B-SUNKEN happens to stand over.
     FoundationWall(uid="CBW102AAAA", tag="W-B-S2", start_node="N-B-S1",
                    end_node="N-B-S2", assembly="SAUNA_LINER_ON_GARDEN_CURB",

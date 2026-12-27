@@ -75,6 +75,7 @@ from typehaus import (
     RailingKind,
     ReinforcementSpec,
     Slab,
+    SlabFall,
     Stair,
     TrimKind,
 )
@@ -200,6 +201,8 @@ class SunkenGardenSpec:
     # a stated trade: the court reads as ONE surface with a single 7 1/4" riser at
     # D-B-SUNKEN, instead of a 23.7 sf landing perched a riser above 508 sf of floor.
     #
+    # Since 2026-12-26 (N12) the porch bay rises 1 1/4" from that datum to the house
+    # (``FLOOR_FALL``), so the riser at the door is about 6 1/4".
     # **What it costs is half the freeboard, and that is the whole cost.** Water in the
     # court climbs 7 1/4" to the threshold instead of 14 1/2". Over the court's 442 sf (17'-0"
     # x 26'-0") that is 267 cf of ponding — against roughly 158 cf of direct 100-year/24-hour
@@ -1514,6 +1517,13 @@ WALL_N_END_Y_FT = _y_wall_end       # W1/E1's north end, at the closure break
 # The rim's north edge: with the brick, `_y_in_n` voided back to the beam by FO-SG-BRKBM; with
 # no beam, on to 1/2" off the walkout curb's coated foam (-4.06" foam + 1/8" skin, -4.19").
 _y_slab_n = _y_in_n if OPTION.has_brick_face else -4.75 / 12.0
+# ** ONE PLANE FALLING SOUTH (N12, 2026-12-26). ** Datum at the strut's north face, so drain,
+# strut and grass do not move; the house edge stands 1 1/4" higher and the step at D-B-SUNKEN is
+# about 6 1/4". The pour keeps its 3 1/2". The flush footing tops beside it are screeded to match
+# (AN-SG-COVERS; a record, not drawn).
+FLOOR_FALL = SlabFall(toward="south", rate_in_per_ft=0.125, low_edge=ft(_y_ax_mid + 0.5))
+
+
 # The toes' north ends: the beam's south face, or the rim's edge.
 _y_toe_n = _y_ax_brkbm - _brkbm_half if OPTION.has_brick_face else _y_slab_n
 GARDEN_SLAB = Slab(
@@ -1523,6 +1533,7 @@ GARDEN_SLAB = Slab(
              pt(ft(_x_in_e), ft(_y_slab_n)), pt(ft(_x_in_w), ft(_y_slab_n))),
     thickness=inch(SPEC.rim_thickness_in),
     top_elevation=_court_top,
+    fall=FLOOR_FALL,
     openings=("FO-SG-FIELD", "FO-SG-STRUT", *(("FO-SG-BRKBM",) if OPTION.has_brick_face else ()),
               "FO-SG-TOE-W", "FO-SG-TOE-E", "FO-SG-TOE-S",
               "FO-SG-TOE-N-W", "FO-SG-TOE-N-E"),
@@ -2860,7 +2871,8 @@ ISOLATION_BOARDS = [
             uid=f"SGTB0{2 * i + 1}AAAA", tag=f"TB-SG-{name}",
             position=pt(ft(x + court * _RETAINING_FOOTING_OFFSET_IN / 12.0),
                         ft(_y_footing_break)),
-            axis="y", thickness=inch(VENEER_BEAM_BREAK_IN), height=inch(_HOUSE_FOOTING_DEPTH_IN),
+            axis="y", thickness=inch(VENEER_BEAM_BREAK_IN),
+            height=inch(_HOUSE_FOOTING_DEPTH_IN),
             length=inch(_RETAINING_FOOTING_WIDTH_IN), elevation=_board_z,
             connects=(f"FT-SG-{name}", house_footing), **_BOARD_PRODUCT),
         # The wall end: flush with both faces of the 12" pour, so the board is a form face.

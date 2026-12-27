@@ -17,9 +17,18 @@ only the retired east side patio.
 - The court is 26' x 17' clear, with a structural floor on that length near 22'-6". Shortening it
   removes base friction and no demand (the E-W thrusts cancel, so the south wall's width sets it).
   Re-derive the floor before quoting it (free body §12).
-- **One surface, one riser.** `SL-SG-FLOOR` is flush with the basement floor; the only step is the
-  7 1/4" at `D-B-SUNKEN` (`code.R311_3_exterior_landing`). Do not lower the court: R311.3.2 caps a
-  non-required inward-swinging door's riser at 7 3/4", and any lower step needs a landing.
+- **One plane falls south (owner, 2026-12-26).** `SL-SG-FLOOR` falls 1/8"/ft (`sunken_garden.
+  FLOOR_FALL`) from the house to the strut's north face, where it is flush with the basement floor
+  datum, the strut and the grass. Top: +1 1/4" at the house (-9'-0 3/16"), +1/16" at the drain.
+  The pour stays 3 1/2"; drain, strut, grass and door threshold did not move.
+- The step at `D-B-SUNKEN` is **6.3"** down from the threshold (7 1/2" before); the curbs still stand 7 1/4" over the low edge, where
+  water ponds (`building_science.flood_step_threshold` reads a pour falling away from a wall
+  there). Do not lower the court: R311.3.2 caps a non-required inward-swinging door's riser at
+  7 3/4", and any lower step needs a landing.
+- **The flush footing tops beside the slab** (FT-SG-W1/E1 toes) are screeded to the same plane,
+  concrete added above the design top, stopping at the footing boards; not drawn. The wall seat
+  and everything south of the strut stay level. FL-SG-W1/E1-COVER sit on that screed and span the
+  boards' bare tops 1 1/4" below. `AN-SG-COVERS` prints both.
 - **All five court walls top out on the porch datum** (`SPEC.retaining_top_ft` = `porch_top_ft`),
   one form height. The 36" exposure was a maximum band, not a target; the exposure is now a result
   (`RETAINING_EXPOSURE_ABOVE_LOCAL_GRADE_IN`), pinned by `test_retaining_court`. Keep the terrace

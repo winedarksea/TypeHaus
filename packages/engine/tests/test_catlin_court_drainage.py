@@ -71,7 +71,8 @@ def test_the_area_drain_lets_go_below_frost_in_the_strip_north_of_the_beam(catli
     beam = solids["W-SG-ARCH"]
     arch = next(b for b in catlin_model_ro.footing_beddings if b.tag == "FB-SG-ARCH")
     floor = solids["SL-SG-FLOOR"]
-    assert basin.z1_m == pytest.approx(floor.z1_m), "the grate sits in the rim"
+    at = catlin_model_ro.plan.by_tag("AD-SG-COURT").position.xy_m
+    assert basin.z1_m == pytest.approx(floor.top_at(*at)), "the grate sits in the falling rim"
     beam_north = max(p[1] for p in beam.outline)
     assert (min(p[1] for p in basin.outline) - beam_north) / _IN == pytest.approx(1.0)
     ys = [p[1] for p in riser.outline]

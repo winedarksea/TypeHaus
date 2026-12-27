@@ -91,8 +91,8 @@ GARDEN_UNDERDRAIN = FrenchDrain(
 # W-SG-ARCH, under the balcony overhang (the spot that ices last), at x=20' (2'-0" east of
 # FD-SG-FIELD, 13'-0" from FD-SG-OVERFLOW) and 1" clear of the beam's north face; its basin
 # voids the slab. A solid 4" riser drops through the 12" strip of FB-SG-ARCH's bed north of
-# the beam and lets go at SOAKAWAY_TOP, -163 7/16", 12" below the frost line. Passive: no heat trace. The court has no modelled fall to it,
-# and the basin can ice — both recorded in DESIGN-LOG, not solved.
+# the beam and lets go at SOAKAWAY_TOP, -163 7/16", 12" below the frost line. Passive: no heat trace. The porch bay falls 1/8"/ft to it and on
+# to the grass (SL-SG-FLOOR's `fall`); the basin can still ice, recorded in DESIGN-LOG.
 #
 # `catchment` is the open court south of the balcony's front edge — the surface a melt
 # reaches that the balcony does not roof; `drainage.soakaway_storage` reads it.

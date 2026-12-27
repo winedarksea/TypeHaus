@@ -2,6 +2,9 @@
 
 from __future__ import annotations
 
+from collections import Counter
+from dataclasses import replace
+
 import pytest
 from shapely.geometry import Polygon
 
@@ -57,6 +60,24 @@ def test_the_mesh_lifts_top_and_bottom_together() -> None:
     assert solid.top_at(0.0, 0.0) == pytest.approx(max(south))
     volume = signed_volume(mesh.positions, mesh.triangles)
     assert volume == pytest.approx(Polygon(_RING).area * 3.5 * _IN)  # constant thickness
+
+
+def test_a_voided_falling_pour_meshes_watertight_with_its_holes() -> None:
+    """A hole inside, a notch at the edge: every mesh edge is shared by exactly two faces."""
+    solid = _solid()
+    xs, ys = [p[0] for p in solid.outline], [p[1] for p in solid.outline]
+    x0, y0, w, h = min(xs), min(ys), max(xs) - min(xs), max(ys) - min(ys)
+
+    def box(a, b, c, d):
+        return tuple((x0 + u * w, y0 + v * h) for u, v in ((a, b), (c, b), (c, d), (a, d)))
+
+    holed = replace(solid, voids=(box(0.2, 0.2, 0.4, 0.5), box(0.6, -0.1, 0.8, 0.3)))
+    mesh = sloped_slab_mesh(holed)
+    edges = Counter((t[i], t[(i + 1) % 3]) for t in mesh.triangles for i in range(3))
+    assert all(n == 1 and edges[b, a] == 1 for (a, b), n in edges.items())
+    net = w * h * (1.0 - 0.2 * 0.3 - 0.2 * 0.3)
+    assert signed_volume(mesh.positions, mesh.triangles) == pytest.approx(
+        net * (solid.z1_m - solid.z0_m))
 
 
 def test_a_section_cuts_the_falling_pour_as_a_parallelogram() -> None:

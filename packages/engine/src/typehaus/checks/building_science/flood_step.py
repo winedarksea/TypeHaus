@@ -78,6 +78,15 @@ def _ring(part) -> list[tuple[float, float]]:
             for p in geom.exterior.coords]
 
 
+def _falling_away(ctx: CheckContext, wall, band) -> set[str]:
+    """Tags of pours whose plane drops going out from ``wall`` into ``band``."""
+    (ax, ay), _along, (nx, ny), _run = wall_frame(wall)
+    if (band.centroid.x - ax) * nx + (band.centroid.y - ay) * ny < 0:
+        nx, ny = -nx, -ny
+    return {s.tag for s in ctx.model.solids if s.top_plane is not None
+            and s.top_plane.gradient[0] * nx + s.top_plane.gradient[1] * ny < -1e-6}
+
+
 @check(Tier.BUILDING_SCIENCE, _CHECK_ID)
 def flood_step_threshold(ctx: CheckContext) -> list[Finding]:
     """A wall whose foot ponds stands its declared step above the surface outside it."""
@@ -110,10 +119,12 @@ def flood_step_threshold(ctx: CheckContext) -> list[Finding]:
         # rises to the level of the highest thing it can reach, so the smallest step is the
         # real one.
         reached = [(name, top, poly.intersection(band)) for name, poly, top in surfaces]
-        # A tilted deck at the highest point of it the band reaches.
-        reached = [(name, tilted[name].deck_top_range(_ring(part))[1] if name in tilted
-                    else top, part) for name, top, part in reached
-                   if part.area >= _MIN_BAND_OVERLAP_M2]
+        shedding = _falling_away(ctx, wall, band)
+        # A tilted deck or pour at the highest point of it the band reaches, except a pour
+        # falling away from this wall: that one ponds at its low edge, its authored top.
+        reached = [(name, tilted[name].deck_top_range(_ring(part))[1]
+                    if name in tilted and name not in shedding else top, part)
+                   for name, top, part in reached if part.area >= _MIN_BAND_OVERLAP_M2]
         below = [(name, top) for name, top, _part in reached if top < wall.z1_m - 1e-6]
         if not below:
             out.append(unknown(_CHECK_ID, f"{tag} declares a flood step but the plan models "
@@ -131,6 +142,7 @@ def flood_step_threshold(ctx: CheckContext) -> list[Finding]:
                            for layer in structural_layers)]
         edge = min(wall.z1_m, *notches) if notches else wall.z1_m
         step = edge - top
+        where = f"{name}'s low edge" if name in shedding else name
         want = required[tag].meters
         if step + 1e-6 < want:
             # ``advisory`` and not ``failed``: this reports as a FAIL and holds catlin's
@@ -138,12 +150,12 @@ def flood_step_threshold(ctx: CheckContext) -> list[Finding]:
             # behind it does not brick the permit gate the way an ERROR does.
             out.append(defect(_CHECK_ID, f"{tag}'s lowest concrete edge stands "
                               f"{step / 0.0254:.2f}\" above "
-                              f"{name}, less than the {required[tag].fmt()} flood step it "
+                              f"{where}, less than the {required[tag].fmt()} flood step it "
                               "declares; standing water in that court reaches whatever is "
                               "built on this wall", (tag, name)))
         else:
             out.append(passed(_CHECK_ID, f"{tag}'s lowest concrete edge stands "
                                 f"{step / 0.0254:.2f}\" above "
-                              f"{name}, at or over the {required[tag].fmt()} flood step it "
+                              f"{where}, at or over the {required[tag].fmt()} flood step it "
                               "declares"))
     return out
