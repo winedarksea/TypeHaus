@@ -98,8 +98,13 @@ def _placeable_trade(row: Mapping[str, Any]) -> str | None:
     return None
 
 
-#: An appliance's kit is wiring and controls unless the part says it carries water or waste.
-_WET_PART = re.compile(r"\b(p-?trap|trap|pvc|pex|sanitary|supply line|drain (hose|line))\b")
+#: An appliance's kit is wiring and controls unless the part says it carries water, gas,
+#: waste or exhaust air.
+_PIPED_PART = re.compile(
+    r"\b(p-?trap|trap|pvc|pex|sanitary|(supply|water) (line|hose)"
+    r"|(drain|inlet|fill|washer) (hose|line)s?"
+    r"|ice ?maker( water)? (line|hose|supply|kit)|gas (connector|line|flex))\b")
+_DUCT_PART = re.compile(r"\b(dryer (vent|duct)|(vent|exhaust) duct|duct kit)\b")
 
 
 def _install_part_trade(row: Mapping[str, Any]) -> str | None:
@@ -108,7 +113,9 @@ def _install_part_trade(row: Mapping[str, Any]) -> str | None:
     if "pairing kit" in part:
         return "furniture"             # ships with the appliance (audit:2026-09-12)
     if carrier == "appliance":
-        return "plumbing" if _WET_PART.search(part) else "electrical"
+        if _DUCT_PART.search(part):
+            return "mechanical"
+        return "plumbing" if _PIPED_PART.search(part) else "electrical"
     if carrier == "equipment":         # its installer's: pan, rails, float switch, trap
         kind = str(row.get("equipment_kind") or "")
         if kind.startswith("water_"):  # heater, manifold
