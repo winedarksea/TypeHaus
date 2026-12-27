@@ -111,7 +111,7 @@ def _install_part_trade(row: Mapping[str, Any]) -> str | None:
         return "plumbing" if _WET_PART.search(part) else "electrical"
     if carrier == "equipment":         # its installer's: pan, rails, float switch, trap
         kind = str(row.get("equipment_kind") or "")
-        if kind == "water_heater":
+        if kind.startswith("water_"):  # heater, manifold
             return "plumbing"
         return "electrical" if kind in _ELECTRICAL_EQUIPMENT else "mechanical"
     return {"pipe_accessory": "plumbing", "attic_fill": "insulation"}.get(carrier)

@@ -398,6 +398,7 @@ def test_a_types_authored_bid_trade_wins_over_its_name() -> None:
     ("24V contactor, strap mounted", "appliance", None, "electrical"),
     ("auxiliary drain pan", "equipment", "ducted_air_handler", "mechanical"),
     ("relief valve", "equipment", "water_heater", "plumbing"),
+    ("metal bend support", "equipment", "water_manifold", "plumbing"),
 ])
 def test_an_install_part_files_by_what_carries_it_and_what_it_is(part, carrier, kind, trade):
     row = {"part": part, "carrier": carrier, "equipment_kind": kind}
