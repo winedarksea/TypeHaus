@@ -176,7 +176,7 @@ AMBIENT_LUMINAIRE_TYPES = (
 
     # --- E4/E6: the 2026-10-31 review's tape variants (E5 retired 2026-11-03) --------
     # E4: the lounge and dining coves in RGB+CCT. The white channels carry the room; colour
-    # is a scene. Fed by a non-dimming HLG driver through a GL-C-208M, which dims.
+    # is a scene. Fed by an undimmed 96 W driver through a GL-C-208M, which dims.
     # Measured values since 2026-11-07: ~102 lm/ft a white channel, not the 300 once modelled.
     # 250 lm/ft per white is unattainable at 12 mm RGB+CCT, so the owner accepted this tape.
     # cct_k/lumens are its W (warm) channel; W/ft is all channels on.
@@ -280,7 +280,7 @@ AMBIENT_LUMINAIRE_TYPES = (
     # ** COMMODITY PARTS, STANDARD SIZE, 24V (2026-10-28). ** The WAC InvisiLED kit was
     # ~$2,900 of tape for 73.5 LF; this is an off-the-shelf IP67 COB tape in a generic
     # 1/2" aluminium U-channel with a clear cover, each run split in two halves, each half on
-    # its own HLG-100H (PSU-96-WE) INDOORS behind a GL-C-208M. No fixture listing is claimed:
+    # its own 96 W driver (PSU-96-WE) INDOORS behind a GL-C-208M. No fixture listing is claimed:
     # the tape is cheap to swap, and the part with a UL mark is the driver (UL 8750,
     # recognized, marked Class 2 — see PSU-96-WE).
     #
@@ -447,34 +447,22 @@ LIGHTING_DEVICE_TYPES = (
                                 "x 1.77 H in (spec sheet pp. 3-4, read 2026-11-16). Same "
                                 "family as the 60 W; see that entry for the no-minimum-load "
                                 "argument."),
-    ElectricalDeviceType(tag="ED-T-LT-PSU-96-WE", name="24V LED driver, 96 W, IP65",
-                         # Driver 220 + 20 mm lead gap + the 4 in box, by the box's 2 1/8 in
-                         # depth + its 752 cover, by the box's 4 in.
-                         footprint=(mm(220 + 20) + inch(4), inch(2.19)), height=inch(4),
-                         model_representation=ModelRepresentation(symbol="meanwell-hlg-100h"),
+    ElectricalDeviceType(tag="ED-T-LT-PSU-96-WE", name="24V LED driver, 96 W, in own junction box",
+                         footprint=(inch(8.75), inch(1.75)), height=inch(3.5),
+                         model_representation=ModelRepresentation(symbol="diode-odx-j"),
                          load_va=96.0, output_voltage=24, ports=_POWER_120,
-                         # Sheet: 1.2 A typ. at 115 VAC = 138 VA, the branch load NEC 220.18(B)
-                         # takes for a driver; 96 W is what it is sized against.
+                         # The sheet states no input amps; the 138 VA carried before stays
+                         # as the NEC 220.18(B) branch figure (PF > 0.98).
                          rated_output_w=96.0, input_va=138.0,
-                         product_ref="PROD-MEANWELL-HLG-100H-24A",
-                         # AC lead is bare SJOW cable: a 4 in. square box, blank cover and cord
-                         # connector beside each driver, inside the envelope and drawn
-                         # (PROD-RACO-232 is priced in [electrical_boxes] by use, here as a part).
-                         parts=(ProductPart(role="fitting", product_ref="PROD-RACO-232"),
-                                ProductPart(role="fitting", product_ref="PROD-RACO-752"),
-                                ProductPart(role="fitting", product_ref="PROD-CORD-GRIP-GENERIC")),
-                         # No limited_energy_class: Class 2 marked, but cURus recognized, not
-                         # shown Listed, which 721.30(A) and 411.6(A) want. (Its "class I"
-                         # is the earthed housing.) I/P-O/P 3.75 kVAC withstand and 100 Mohm isolation are its isolation.
-                         supply_listing="UL 8750 (type HL), CSA C22.2 No. 250.0-08",
-                         isolating_secondary=True,
-                         source="Mean Well HLG-100H-24A (HLG-100H-SPEC 2025-04-10, case 994A): "
-                                "'Class 2 power unit' (2026-07-24 sheet, p.1) with a cURus (recognized) mark, no "
-                                "Listed mark shown; 96 W, 24 V / 4 A, IP65, UL 8750, 220 "
-                                "(196 body + two 12 mm ears) x 68 x 38.8 mm, Vo/Io pots at the "
-                                "DC end, not dimmable. A-type: SJOW 17 AWG cable leads (AC "
-                                "and DC), nothing encloses the AC side (the junction-box option "
-                                "is a Mean Well special): the splice box above is ours."),
+                         product_ref="PROD-LOTUS-SMT-024-096VTHV2",
+                         supply_listing="cULus Listed E507826, Class 2, Class P, Type HL",
+                         limited_energy_class="2",
+                         # No isolating_secondary: the sheet does not state it (411.7(B)).
+                         source="Lotus SMT-024-096VTHV2 spec sheet, read 2026-12-26: cULus "
+                                "Listed Class 2, 96 W 24 V, wet rated, -40 C ambient, built-in "
+                                "line and low-voltage chambers (no splice box), 8 3/4 x 3 1/2 x "
+                                "1 3/4 in. Phase dimmable: fed switched, undimmed; the GL-C-208M "
+                                "dims."),
     # The controller is on the 24V side: no branch circuit, no load of its own worth summing.
     # The indoor coves' (E4, E6): the garage's GL-C-208M, bare on edge (108 x 18, 45 tall).
     ElectricalDeviceType(tag="ED-T-LT-CTRL-MATTER-IN", name="Matter Wi-Fi LED controller, 12-24 V",
