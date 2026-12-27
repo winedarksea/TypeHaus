@@ -330,23 +330,20 @@ class PartitionDeflectionRules:
     #: unintended loading of the partition wall" — which is the failure this whole rule is
     #: about (C-F-2025TECHSUP p. 100).
     design_gap_in: float = 0.75
-    #: Into the supporting member, past the sleeve. **Published, not assumed**:
-    #: C-F-2025TECHSUP p. 100 — "Minimum penetration into the supporting member shall be
-    #: not less than 1/2 in for the SDPW14312 and SDPW14500. Minimum penetration into the
-    #: supporting member for the SDPW19600 shall be not less than 3/4 in. Penetration
-    #: length into the supporting member includes the point." One number here, and it is
-    #: the LARGER of the two: this house lands on the SDPW19600 (see
-    #: :attr:`built_up_plate_limit_in`), and 3/4 in is conservative for the 0.140 in ladder
-    #: rather than wrong for it.
+    #: Into the supporting member, past the sleeve, point included. C-F-2025TECHSUP p. 100:
+    #: 1/2 in for the SDPW14312 and SDPW14500, 3/4 in for the SDPW19600. One number, the
+    #: larger.
     minimum_embedment_in: float = 0.75
+    #: The head stops this far below the plate (the offset driver bit, p. 100), so it is
+    #: screw length the joint uses up. It is also why a 3-1/2 in screw never reaches a
+    #: 3/4 in gap: Simpson's table reads NA there.
+    head_offset_in: float = 0.75
     #: One top-plate course, nominal 2x laid flat.
     single_plate_in: float = 1.5
     #: **The number that decides the part.** Simpson publish the SDPW14500's allowables and
-    #: spacing "for the built-up top plate (maximum thickness 2-1/4 in) as well as the
-    #: single nominal 2x top plate", and the SDPW19600's "for the double 2x top plate and
-    #: thinner top plates" (C-F-2025TECHSUP p. 101). A double 2x is 3 in, so it is the 6 in
-    #: / 0.195 in screw that is published for it — not the 5 in, which reaches the joint
-    #: geometrically and is still the wrong row of the table.
+    #: spacing for a single 2x or a built-up plate to 2-1/4 in, and the SDPW19600's for the
+    #: double 2x and thinner (C-F-2025TECHSUP p. 100). A double 2x is 3 in, so it takes the
+    #: 6 in screw even where 5 in would reach.
     built_up_plate_limit_in: float = 2.25
     #: Beyond this the joint is not an SDPW joint at all: the 5 in and 6 in screws are
     #: published for gaps up to 1-1/2 in and the 3-1/2 in only to 3/4 in (ER-192 Table 37

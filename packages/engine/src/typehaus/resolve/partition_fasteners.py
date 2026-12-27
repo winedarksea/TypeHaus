@@ -364,8 +364,8 @@ def plate_condition(plate_in: float, rules: PartitionDeflectionRules) -> str | N
     joint. C-F-2025TECHSUP p. 101: the SDPW14500's allowables and spacing "may be used for
     the built-up top plate (maximum thickness 2-1/4 in) as well as the single nominal 2x
     top plate", while the SDPW19600's are the ones published "for the double 2x top plate
-    and thinner top plates". Catlin frames a double 2x — 3" — on all eleven of its interior
-    assemblies, so the 5" screw is the wrong part for it however comfortably 5" reaches.
+    and thinner top plates". So at a double 2x — 3" — the 5" screw is the wrong part
+    however comfortably it reaches.
 
     Above a double 2x nothing is published, and this returns ``None`` rather than
     extrapolating off the end of the table.

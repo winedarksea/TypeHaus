@@ -153,7 +153,7 @@ FASTENMASTER_HEADLOK = StructuralHardware(
 )
 
 # The two SDPW records are ONE role on two shank diameters — the same non-overlapping ladder
-# SDWS/SDWH make above. What picks between them here is NOT length, though: it is the
+# SDWS/SDWH make above. What picks between the two records is NOT length: it is the
 # TOP-PLATE condition each is published for, which is why both carry ``fits_nominal`` and why
 # ``takeoff/partition_fasteners.py`` selects with ``hardware_for_role_and_nominal``.
 #
@@ -173,12 +173,10 @@ FASTENMASTER_HEADLOK = StructuralHardware(
 # ``thread_length_in_by_length_in`` is populated because ER-192 publishes it, but the
 # clamped-stack rule it feeds is inapplicable to this part by design.
 _SDPW_ALLOWABLE_NOTE = (
-    "Allowable lateral load, ASD, C_D = 1.6 (safety factor 5.0), at a 3/4 in gap "
-    "— IAPMO UES ER-192 Table 37 / C-F-2025TECHSUP pp. 100-101. The table is "
-    "indexed by GAP and by OFFSET (head clear of the plate), not by direction, and F1 "
-    "(parallel to the top plate) and F2 (perpendicular) read the same cell, which is why "
-    "both fields below carry it. Uplift is deliberately absent and must stay absent: this "
-    "joint releases vertically, which is the entire point of the sleeve."
+    "Allowable lateral load, ASD, C_D = 1.6 (safety factor 5.0), at a 3/4 in gap and the "
+    "3/4 in offset the bit sets — C-F-2025TECHSUP p. 101, IAPMO UES ER-192 Table 37. The "
+    "table is indexed by GAP and OFFSET, not direction, so F1 and F2 read the same cell. "
+    "Uplift is absent and must stay absent: this joint releases vertically."
 )
 
 SDPW_DEFLECTOR_SCREW = StructuralHardware(
@@ -204,25 +202,25 @@ SDPW_DEFLECTOR_SCREW = StructuralHardware(
            "single 2x or a built-up top plate to 2-1/4 in — NOT for a double 2x**, which "
            "is the SDPW19600's row below",
     allowable=AllowableLoads(
-        lateral_f1_lb=140.0,
-        lateral_f2_lb=140.0,
+        lateral_f1_lb=80.0,
+        lateral_f2_lb=80.0,
         load_duration_factor=1.6,
         species="SPF (minimum specific gravity 0.42); ER-192 Table 37 covers SPF/HF/DFL/SP "
                 "and the value recorded is the one that applies to what is built here. An "
                 "I-joist flange must be at least 1-1/8 in thick",
-        fasteners="The screw IS the fastener: one SDPW14500 through a predrilled 3/8 in "
-                  "hole in the top plate, the supporting member undrilled, the sleeve "
-                  "stopping short of it. 140 lbf is the 2x + 3/4 in WSP top-plate row at "
-                  "0 in offset and a 1/2 in, 3/4 in or 1-1/2 in gap; at a 3/4 in offset "
-                  "the same row falls to 105 / 80 / 45 lbf",
+        fasteners="One SDPW14500 through a predrilled 3/8 in hole in the top plate, the "
+                  "supporting member undrilled, the sleeve stopping short of it. The 2x + "
+                  "3/4 in WSP row at a 3/4 in offset reads 105 / 80 / 45 lbf at a 1/2, 3/4 "
+                  "and 1-1/2 in gap; at a 0 in offset, 180 at a 0 in gap and 140 above. "
+                  "Maximum spacing at 5 psf, 8 ft / 10 ft walls: 48 / 36 in at a 3/4 in "
+                  "gap, 24 / 18 in at 1-1/2 in (p. 101)",
         citation=_SDPW_ALLOWABLE_NOTE,
     ),
 )
 
 #: The 0.195 in rung — a different shank, point, pilot and DRIVER (T-40, bit kit PWKIT40T).
-#: **It is this house's screw, and not because of its length.** Simpson publish the
-#: SDPW19600's allowables and spacing for the DOUBLE 2x top plate; the 5 in screw's stop at a
-#: 2-1/4 in built-up plate. Catlin frames a double 2x on all eleven interior assemblies.
+#: Picked by plate, not length: Simpson publish its allowables and spacing for the DOUBLE
+#: 2x top plate, where the 5 in screw's stop at a 2-1/4 in built-up plate.
 SDPW19_DEFLECTOR_SCREW = StructuralHardware(
     tag="simpson-sdpw19-deflector-screw",
     name="Strong-Drive SDPW DEFLECTOR screw (0.195 in shank)",

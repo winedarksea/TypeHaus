@@ -30,10 +30,9 @@ of the document, and each is answered off the resolved section rather than asser
   plate connector — a wall standing under one is refused by the take-off and never reaches
   a row here;
 * and **no Weyerhaeuser spacing row may be cited for this fastener.** TB-206 fn [1] extends
-  the nail spacings to wood screws only where the root diameter is at or under the fattest
-  nail listed, 16d common at 0.162", and the SDPW19600's shank is 0.195". So Weyerhaeuser
-  publish NO row for it and fn [12] hands the question back to the fastener maker. A row
-  quoting them here is a drift UNKNOWN, not a PASS.
+  its nail spacings to screws only within the listed nails' length and root diameter (16d
+  common: 3-1/2" x 0.162"), which no SDPW billed here is. So fn [12] hands the question back
+  to the fastener maker, and a row quoting Weyerhaeuser is a drift UNKNOWN, not a PASS.
 
 A measured shortfall — a flange too thin, an edge or end distance too short — is a FAIL: it
 is a fact about the building. A guard the model cannot answer, or a row citing the wrong
@@ -67,8 +66,13 @@ _MIN_EDGE_IN = 0.625
 _MIN_END_IN = 6.0
 _MIN_PITCH_IN = 6.0
 
-#: The screw's own minimum penetration into the supporting member, past the sleeve
-#: (C-F-2025TECHSUP p. 100, the SDPW19600's 3/4"). The gate on a SOLID member, where
+#: Every 1-1/2" gap cell of C-F-2025TECHSUP p. 101's spacing table is at least half its
+#: 3/4" cell, so a joint past the design gap is held to half the authored row.
+_WIDE_GAP_FRACTION = 0.5
+_GAP_EPS_IN = 0.01
+
+#: The screw's minimum penetration into the supporting member, past the sleeve
+#: (C-F-2025TECHSUP p. 100; the larger of 1/2" and 3/4"). The gate on a SOLID member, where
 #: ER-192's flange rule has nothing to say.
 _MIN_PENETRATION_IN = 0.75
 
@@ -109,11 +113,23 @@ def partition_deflection_spacing(ctx: CheckContext) -> list[Finding]:
         return [_finding(
             f"{subject}: the authored row cites {row.source!r}, and no Weyerhaeuser "
             "spacing row may be quoted for this fastener — TB-206 fn [1] extends its nail "
-            "spacings to screws only at a root diameter of 0.162\" or less and this shank "
-            "is 0.195\", so fn [12] hands the question back to the fastener maker",
+            "spacings to screws only within the listed nails' length and root diameter, "
+            "so fn [12] hands the question back to the fastener maker",
             tags, Result.UNKNOWN,
             "re-author the PublishedSpan against Simpson's own ER-192 Table 37 / "
             "C-F-2025TECHSUP maximum-spacing table")]
+
+    if row is not None:
+        wide = [joint for joint in joints
+                if joint.gap_in > rules.design_gap_in + _GAP_EPS_IN
+                and joint.pitch_in > _WIDE_GAP_FRACTION * row.span.inches + 1e-6]
+        if wide:
+            return [_finding(
+                f"{subject}: {wide[0].wall_tag} stands {wide[0].gap_in:.3g} in below the "
+                f"member at its screw, past the {rules.design_gap_in:g} in the authored "
+                f"row is read at, with screws {wide[0].pitch_in:.3g} in apart",
+                tags, Result.UNKNOWN,
+                "read Simpson's 1-1/2 in gap column for this screw, or close the pitch")]
 
     worst = max(joints, key=lambda joint: joint.pitch_in)
     return [graded_against_published(

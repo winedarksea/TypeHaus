@@ -52,7 +52,8 @@ def partition_deflection_screw_rows(model: ResolvedModel,
     joints, refusals = partition_top_joints(model, rules)
     groups: dict = {}
     for joint in joints:
-        required_in = joint.gap_in + joint.plate_in + rules.minimum_embedment_in
+        required_in = (rules.head_offset_in + joint.gap_in + joint.plate_in
+                       + rules.minimum_embedment_in)
         item = hardware_for_role_and_nominal(ROLE_PARTITION_DEFLECTION_SCREW,
                                              joint.plate_condition, plan=model.plan)
         reaching = [n for n in item.available_lengths_in if n + 1e-9 >= required_in]
@@ -99,8 +100,9 @@ def partition_deflection_screw_rows(model: ResolvedModel,
 def _basis(group: dict, rules: PartitionDeflectionRules) -> str:
     """The rule that produced the count, in the words a framer works to (F2-106: S-001.1
     prints it, so no module path or check id)."""
-    length = (f"{group['gap_in']:.3g} in gap + {group['plate_in']:.3g} in top plate + "
-              f"{rules.minimum_embedment_in:g} in embedment = {group['required_in']:.2f} in")
+    length = (f"{rules.head_offset_in:g} in head offset + {group['gap_in']:.3g} in gap + "
+              f"{group['plate_in']:.3g} in top plate + {rules.minimum_embedment_in:g} in "
+              f"embedment = {group['required_in']:.2f} in")
     walls = f"{len(group['walls'])} partition(s)"
     if group["scope"] == PERPENDICULAR:
         rule = f"{rules.screws_per_crossing} per crossing of the framing above, {walls}"

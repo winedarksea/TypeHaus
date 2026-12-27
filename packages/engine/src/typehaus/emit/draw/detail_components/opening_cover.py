@@ -46,7 +46,7 @@ def key_peers(model, derived, opening) -> list:
 
 def _outboard_leg(model, assembly: str) -> tuple:
     """(material, thickness) of an assembly's layers from its outermost stud outward."""
-    found = model.plan.library.assembly(assembly)
+    found = model.plan.library.resolve_assembly(assembly)
     layers = list(getattr(found, "layers", ()))
     cores = [i for i, layer in enumerate(layers) if layer.function.value == "structure"]
     if not cores:

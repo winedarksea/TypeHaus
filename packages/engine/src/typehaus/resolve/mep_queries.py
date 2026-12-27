@@ -125,7 +125,7 @@ def wet_wall_occupancy(run: ResolvedPipeRun, model: ResolvedModel) -> list[dict]
 
 def _stud_layout(model: ResolvedModel, wall) -> tuple[str, float]:
     """The wall's stud layout ("single" | "staggered" | "double") and spacing, metres."""
-    assembly = model.plan.library.assembly(wall.assembly)
+    assembly = model.plan.library.resolve_assembly(wall.assembly)
     spec = next((layer.framing for layer in (assembly.layers if assembly else ())
                  if layer.function is LayerFunction.STRUCTURE and layer.framing is not None), None)
     if spec is None:
