@@ -47,6 +47,20 @@ _TOLERANCE_FT = 1e-6
 #: reading one is that it does not get rounded; this exists only to keep float noise out of
 #: an equality.
 _CAPACITY_TOLERANCE_LB = 1e-6
+#: The one ground snow a published row with no ``load_psf`` is believed at.
+_UNSTATED_ROW_SNOW_PSF = 50.0
+UNSTATED_LOAD_FIX = ("state the row's own load in PublishedSpan.load_psf, off the table it was "
+                     "read from")
+
+
+def unstated_load(row: PublishedSpan | None, ground_psf: float | None) -> str | None:
+    """Why a rafter or header row that names no load cannot be read at this site, or ``None``."""
+    if row is None or row.load_psf is not None or (
+            ground_psf is not None and abs(ground_psf - _UNSTATED_ROW_SNOW_PSF) <= 1e-6):
+        return None
+    site = "states none" if ground_psf is None else f"has {ground_psf:g} psf"
+    return (f"its published row ({row.table}) does not say what load it is for, so it is read "
+            f"only at {_UNSTATED_ROW_SNOW_PSF:g} psf ground snow, and the site {site}")
 
 
 def graded_against_published(

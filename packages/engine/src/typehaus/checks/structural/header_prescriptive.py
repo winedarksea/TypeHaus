@@ -13,7 +13,8 @@ by authoring BOTH an LVL ``header_spec`` and the ``published_span`` that sizes i
 
 Either way the read is graded on the header's whole clear span (a pocket's cavity
 included), and refused while ``resolve/header_loads.py`` finds a point load inside it:
-header guides are uniform load only. A load-table row that also states the member's shear
+header guides are uniform load only. A row that states no load is read only at 50 psf ground
+snow (``published.unstated_load``). A load-table row that also states the member's shear
 (``PublishedSpan.shear_lb``) takes a beam's end there, sized by ``resolve/header_points.py``.
 """
 
@@ -25,9 +26,10 @@ from typehaus.checks._authoring import structural_advisory as _advisory
 from typehaus.checks.registry import CheckContext, Tier, check
 from typehaus.findings import Finding, Result, not_applicable, unknown
 from typehaus.resolve.framing.tables import ENGINEERED_LVL
+from typehaus.resolve.roof_snow import ground_snow_psf
 
 from .header_spans import _pack, published_read, published_stations
-from .published import graded_against_published
+from .published import UNSTATED_LOAD_FIX, graded_against_published, unstated_load
 from .published_line_load import graded_against_published_line_load
 
 _CID = "structural.header_prescriptive"
@@ -82,6 +84,12 @@ def header_within_prescriptive(ctx: CheckContext) -> list[Finding]:
                 continue
         if published is not None and published.capacity_plf is not None:
             out.append(_line_load_read(ctx, op, index, spec, published, span_ft))
+            continue
+        ground = None if ctx.plan is None else ground_snow_psf(ctx.plan)
+        if (gap := unstated_load(published, ground)) is not None:
+            out.append(_advisory(_CID, f"opening {op.tag}, headed with {spec}: {gap}", (op.tag,),
+                                 Result.UNKNOWN, code=published.source,
+                                 fix_hint=UNSTATED_LOAD_FIX))
             continue
         out.append(graded_against_published(
             _CID, f"opening {op.tag}, headed with {spec}", (op.tag,), span_ft, published,
