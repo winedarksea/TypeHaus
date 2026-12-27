@@ -19,9 +19,8 @@ Note that many of the pinned decisions in the code base here aren't as fixed as 
 ## Needs your decision
 
 - **What the permit sheets show as open** (print redesign, #183). Each needs an owner choice or a source:
-  - Footing drains are modelled centred on the footing edge and below bearing; the note says beside it.
   - Attic access is 2'-2" clear.
-  - Hangers HG2 (HUC) and HG8 (LUS) have no size. BM1 and BM2 on S-101.3 record no bearings. J1's short joists have no blocking.
+  - BM1 and BM2 on S-101.3 record no bearings.
   - A-501's strip-in width prints as PROVISIONAL (waits on GCP).
   - Not stated: termite, flood, air-freezing index, mean annual temperature, unbalanced and sliding
     snow, roof wind by zone, water-heater efficiency. No Manual J/S/D.
@@ -256,8 +255,7 @@ Next steps for the routing tools (the first is approved, the rest are ranked):
 
 ## Catlin: found with no list (2026-12-25)
 
-- **Two ERV sleeves** (AO-M-ERV-OA, AO-S-ERV-EA): the girt screw misses their boards by 1/4". Turning the boards on edge fixes it but takes away the framing DU-ERV-OA's hanger is credited to. Give that hanger something real first. The sill cripples of W-M-S2 and W-S-S2 miss by the same 1/4".
-- Over ST-M2S's landing post the partition rim, the LVL and one joist overlap in the model.
+- **Two ERV sleeves** (AO-M-ERV-OA, AO-S-ERV-EA): the girt screw misses their boards by 1/4". Turning the boards on edge fixes it but takes away the framing DU-ERV-OA's hanger is credited to. Give that hanger something real first.
 - **TRADFRI LED driver:** find a UL listing that says Listed Class 2, or swap it; until then `electrical.limited_energy_source` stays UNKNOWN. The 96 W Lotus drivers' sheet states no isolated output (411.7(B)).
 - The takeoff files the attic air handler under plumbing, not mechanical.
 - About 220 sf of gypsum is billed through the joist band at storey lines (`notes/partition_top_deflection.md` §4).
@@ -272,6 +270,10 @@ Next steps for the routing tools (the first is approved, the rest are ranked):
 - `CD-B-GARAGE` stands 1 5/8" off its wall: strut or standoffs. `PR-S-BATH1-SH-CW-STUB`'s last legs are 1.45" and 1.02", tight for PEX elbows.
 - Five beams have no published ply-fastening pattern: BM-BW-FE, BM-BW-GARAGE-SEAT, BM-BW-HOUSE-SEAT, BM-S-LAND-N, BM-S-VOID-E.
 - The brick court variant prints no floor-fall note (`AN-SG-COVERS` exists only for the LP face).
+
+- Simpson's 2023 THDSS ledger letter expired 12/31/2024: get L-A-THDSSLDGR25 and re-read the rows. The stair boards on concrete and the porch ledgers use it.
+- The perimeter-drain detail draws 10" x 8" of stone beside the footing, the model and take-off 6". Choose one.
+- The closed ridge's Z-closure screws and cover rivets are not billed.
 
 ## Starter
 - Bath 3's WC and lav and the kitchen drain enter their collectors square; re-draw to a 45 wye. Drops of 3 to 5" into the collectors look too short for a quarter bend and a wye: check a maker's table.
@@ -345,7 +347,7 @@ review's working files. The approved work is done; these are left.
 - A floor-opening trimmer that hangs in a beam bills no hanger (Catlin's BM-S-BATH-E, BM-S-HALL, BM-M-HALL). S
 - No check reads a stair head on a wall top against what stands on that top. M
 - No check grades a handrail support against the stud or block behind it. M
-- Stair landings: how a rim is fastened to its wall is not graded, a partition rim that butts a wall joist end-on (W-B-N2, W-M-N2) has no hanger, and `Stair.carriage='box'` tiers have none either. M
+- Stair landings: a partition rim that butts a wall joist end-on (W-B-N2, W-M-N2) has no hanger, and `Stair.carriage='box'` tiers have none either. M
 - A stair stud or plate is still excused from the clash check, because stairs are laid out to the wall's axis, not its finished face. `checks/structural/interference.py`. M
 - A cast sleeve is a solid, not a hole in the pour. `resolve/mep_sleeves.py`. M
 - A wall can end in a stud 1 1/4" tall (Catlin's W-A-STU-N) and nothing says so. `resolve/framing/solver.py`. S

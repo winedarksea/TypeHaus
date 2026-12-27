@@ -13814,6 +13814,11 @@ swings out into the workshop, hinged north, 15 3/8" further south, and is 6'-0" 
   screw is the SDPW14500. Two doors take a 2-2x6 header, because the space over them passed 24".
 - **ERV:** the four shop-made boxes in the basement and level 2 are stock tees. Tee losses are now counted: 0.616 in. and
   198 cfm against 187 required. 0.4 in. is the fan's rating point, not a limit. Room flows did not change.
+- **Stairs:** boards along walls are fastened by a maker's row, screws into studs and anchors into concrete, and graded
+  past the last stud. `P-B-STR-LAND` is added in `W-B-STR` for ST-B2M's landing rim. ST-M2S's landing rim starts past the
+  LVL, on the post and a 2x4 nailed to it.
+- **Footing drains** lie beside the footing in 6" more washed stone, and the dig holds it (+4.4 cy). Joist ends over a
+  wall that nothing held upright now get blocks.
 - **Loads:** a beam carries the stairs hung on it (`BM-S-GALLERY` 110 to 151 plf, a tenth of its row), a header its eave
   tail. No member changed.
 - **Estimate:** girt-block labour, the sump pump and beam ply fasteners are priced; the labour rates are guesses.
