@@ -56,11 +56,11 @@ VENT_TEES = [
                         inch(213.8)),
             serves=("FX-S-SUITEBATH-LAV",)),
     # Tub-shower (2026-12-26): off the arm's leg under W-S-SN3, plumb up the cavity at
-    # x=11'-7 1/2", and 1" over on a rolled 1/16 bend onto PR-S-SUITEBATH-VENT.
+    # x=11'-7 1/2", and 3/4" north on a 1/16 bend onto PR-S-SUITEBATH-VENT.
     PipeRun(uid="3N5Q44A8PA", tag="PR-S-SUITEBATH-TUB-VENT", system=PipeSystem.VENT,
-            path=(pt(inch(139.5), inch(266.25)), pt(inch(139.5), inch(266.25)), pt(inch(140.161), inch(267))),
+            path=(pt(inch(139.5), inch(266.25)), pt(inch(139.5), inch(266.25)), pt(inch(139.5), inch(267))),
             diameter=inch(1.5), material="pvc",
-            elevations=(inch(116.32), inch(212.886), inch(215.3)),
+            elevations=(inch(116.32), inch(213.509), inch(215.32)),
             serves=("FX-S-SUITEBATH-TUBSH",)),
     # RM-S-VANITY: the stack vent. The double vanity's arm drops into PR-M-S-BATH1-DRAIN at
     # (5'-0", 26'-8") from a sanitary tee at the TOP of that drop (140.38", 1.12" under LAV1's

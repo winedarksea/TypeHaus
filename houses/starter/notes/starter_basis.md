@@ -387,8 +387,9 @@ DFU (UPC Table 702.1, each fixture counted on its own, no bath-group discount):
   W-131/W-255. They sit in the bay, not under the joists, because the basement ceiling
   carries the ducts. 3" horizontal allows 35 DFU (Table 703.2).
 - **Branch entries.** Drops and vents stand on the wall's centreline (x = 246), so a 2" header's
-  holes leave (5.5 - 2.375) / 2 = 1.56" of stud each side. Each Bath 1 and Bath 2 arm turns down and
-  south there on a 90 (a lav drop on a 45) into a 45 wye. On a 45 the drop d equals the travel; with
+  holes leave (5.5 - 2.375) / 2 = 1.56" of stud each side. In W-255's end bay the header slants
+  from x = 245.5, so its hole in the stud at y = 294 leaves 1.115", under 1.25": steel shield
+  plate there. Each Bath 1 and Bath 2 arm turns down and south at x = 246 on a 90 (a lav drop on a 45) into a 45 wye. On a 45 the drop d equals the travel; with
   the collector falling 0.0275 in/in, d = (arm end - collector there) / 0.9725. Bath 1 shower:
   (-3.9 + 6.5) / 0.9725 = 2.674", so it lands at y = 285.33.
 - **Stack.** One 3" soil stack at (246, 218) carries 22 DFU; 3" vertical allows 48. Its foot
@@ -409,7 +410,7 @@ DFU (UPC Table 702.1, each fixture counted on its own, no bath-group discount):
   into W-131.
 - **Baths 1 and 2 (decision 180).** The HAVBÄCK's RÄNNILEN trap sits under the bowl at
   y = 217; its arm runs behind the drawers at about 20" to the in-wall vent tee and drop at
-  y = 226, clear of the stack at y = 218 (13" arm). The vent rises to 44 1/2" (8 1/2" over
+  y = 226, clear of the stack at y = 218 (15" arm). The vent rises to 44 1/2" (8 1/2" over
   the rim) and runs level under the mirror band: Bath 1's north onto the WC vent at y = 250,
   Bath 2's to y = 238 and on up to the header. Supply stubs rise to 24".
 - **Bath 3.** The shower's end drain is at (291, 290.75), 11 1/4" off its end wall, in the 288-304 bay; its arm crosses
