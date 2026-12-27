@@ -18,7 +18,8 @@ source:
 - Strap, each opposing joist pair: twelve 10d x 1-1/2" nails, 2-3/8" min. end distance (Weyerhaeuser TJ-4000 R14W).
 - H8, each joist: five 10d x 3" nails each leg, the joist leg through the web stiffener (NW-D217).
 - Inspect before foam: every strap and its nails, the plate's straightness, full foam contact on closures and bevel faces.
-- Ridge cover: Z-closure each side over double-bead tape, (4) #10-12 x 1" pancake head wood screws per panel; cover to closure, (3) 1/8" pop rivets per panel. More for high wind or snow (Metal Sales).
+- Ridge Z-closures, each side on double-bead tape: (4) #10-12 x 1" pancake head screws per panel.
+- Ridge cover to closures: (3) 1/8" pop rivets per panel; add for high wind or snow (Metal Sales).
 
 # Notes
 
