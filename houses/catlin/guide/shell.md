@@ -58,6 +58,10 @@ beam seats on HeadLOK HLGM10 into the floor's LSL edge rim and backer. **Do not 
   `*_SINGLE_PLATE` variant. **A bearing wall keeps two** and stays on the base assembly.
   `W-S-WELL-KNEE` (guard) and `W-B-WELL-HEAD` (under a
   trimmer pack) keep two.
+- **Tying a single plate.** IRC 2018 R602.5 asks only "not less than a single top plate" and states
+  no tie. Shop practice, for the inspector to confirm: at corners, tees and end joints use Table
+  R602.3.2's single-plate detail (3"x6"x0.036" galvanized plate, six 8d box each side; in a straight
+  run 3"x12", twelve each side).
 - **A partition's framing stops ¾" clear of whatever is over it** (braced laterally, released
   vertically) with Simpson **SDPW14500** (single plate; T-25, 3/8" predrill through the plate
   only). A gapped two-plate wall (`W-S-SS2`, `W-B-WELL-HEAD`) takes **SDPW19600** (T-40). The blocking between joists
@@ -176,15 +180,15 @@ or gauge change, or wind basis rises (screw length is increase-only). PBR stays 
   `gwb-glass-mat`), `gwb-c` (solid acoustic and `_X_HALF`).
 - STC upgrades only where `advisory.acoustic_adjacency` finds a sleeping room on a noisy wall with no
   door. Channel is dropped on door walls. Bath ceilings 5/8" MR via `Room.ceiling_lining`.
-  `W-S-BD1`/`BD2` keep 5/8" `INT_2X4_RC` (STC 48; the 1/2" channel cites 42, under 45). Reasons:
+  `W-S-BD1`/`BD2` keep 5/8" `INT_2X4_RC_SINGLE_PLATE` (STC 48; the 1/2" channel cites 42, under 45). Reasons:
   `DESIGN-LOG.md`, "Wall board policy".
 
 ### Partitions and sound
 
-- `INT_2X4_PARTITION` has no insulation; `W-S-SS2` uses `INT_2X4_RC_HALF`, channel on the **north**
+- `INT_2X4_PARTITION_SINGLE_PLATE` has no insulation; `W-S-SS2` uses `INT_2X4_RC_HALF`, channel on the **north**
   face (the south face carries the spiral landing's ledger). Rated STC 34 at 16"; **the card over-reports
   its R** (no `CavityFill`): never quote it.
 - Left uninsulated on purpose: `W-A-BATH-S`, `W-M-HS3` (a decision). `W-S-SBS`, `-BW1`..`BW4` are plain
-  1/2" (undercut doors). `W-M-BDN1` is `INT_2X4_PARTITION` (ensuite).
+  1/2" (undercut doors). `W-M-BDN1` is `INT_2X4_PARTITION_HALF_SINGLE_PLATE` (ensuite).
 - `INT_2X6_BRG_HALF` has an empty cavity and no channel; `W-S-C2C` and `W-M-C2` are accepted gaps (a
   channel would step a face in the open).

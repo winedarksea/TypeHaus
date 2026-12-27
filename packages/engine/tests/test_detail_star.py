@@ -177,7 +177,7 @@ def test_stale_override_keys_are_reported(catlin_model_ro):
     said = messages(inert)
     assert len(said) == 1 and "does not match" in said[0]
     # A live, matching key is what an override is supposed to look like: silence.
-    live = "storey_stack:rim:INT_2X4_PARTITION_HALF|INT_2X4_RC_HALF"
+    live = "storey_stack:rim:INT_2X4_PARTITION_HALF_SINGLE_PLATE|INT_2X4_RC_HALF"
     assert messages(_transition(unstarred_conditions=(live,))) == []
 
 

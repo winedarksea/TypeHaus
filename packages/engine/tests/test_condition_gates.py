@@ -376,27 +376,27 @@ def test_catlin_assembly_change_noise_is_gone(catlin_model_ro):
         # real change of construction and a real detail: the resilient channel and its own
         # leaf of board stop at that node, and a builder who carries them through has
         # shorted the acoustic wall by one leaf.
-        "assembly_change:INT_2X4_PARTITION_HALF|INT_2X4_RC_HALF",
-        "assembly_change:INT_2X4_PARTITION_HALF|INT_2X6_BRG_HALF|PLANT_INT_2X4_HUMID|PLANT_INT_2X6_BRG_HUMID",
+        "assembly_change:INT_2X4_PARTITION_HALF_SINGLE_PLATE|INT_2X4_RC_HALF",
+        "assembly_change:INT_2X4_PARTITION_HALF_SINGLE_PLATE|INT_2X6_BRG_HALF|PLANT_INT_2X4_HUMID|PLANT_INT_2X6_BRG_HUMID",
         # W-B-CL-E (the under-stair closet's hall face, 2x6 plumbing section) meets the 2x4
         # W-B-WELL-HEAD stub on the hall line. It replaces the old W-B-HALL-W|W-B-BA-E
         # `INT_2X6_PLUMBING_HALF|INT_2X6_STAGGERED_PLUMBING_HALF` key: W-B-BA-E is the
         # niche's wall now and is not a stagger (2026-11-25 replan).
-        "assembly_change:INT_2X4_PARTITION_HALF|INT_2X6_PLUMBING_HALF",
-        # W-M-STOS/-STOS2, the main storey's staggered wet wall against the plain partition.
-        "assembly_change:INT_2X4_PARTITION_HALF|INT_2X6_STAGGERED_PLUMBING_HALF",
+        # The single-plate plain partition against the staggered wet wall, and the two-plate one
+        # (bearing W-M-HS3, the W-B-WELL-HEAD stub) against it and against the plumbing wall.
+        "assembly_change:INT_2X4_PARTITION_HALF_SINGLE_PLATE|INT_2X6_STAGGERED_PLUMBING_HALF_SINGLE_PLATE",
         # (2026-11-25 replan) W-B-BT-W (bath west, 2x4) meets W-B-SA-W (the
         # sauna's 2x6 liner wall) collinear at x=118": the sauna wall's construction starts.
-        "assembly_change:INT_2X4_PARTITION_HALF|SAUNA_2X6",
+        "assembly_change:INT_2X4_PARTITION_HALF_SINGLE_PLATE|SAUNA_2X6",
+        # (the two-plate keys of the note above)
+        "assembly_change:INT_2X4_PARTITION_HALF|INT_2X6_PLUMBING_HALF_SINGLE_PLATE",
+        "assembly_change:INT_2X4_PARTITION_HALF|INT_2X6_STAGGERED_PLUMBING_HALF_SINGLE_PLATE",
         # N-B-WELL-HEAD: the framed stub under the deck (W-B-WELL-HEAD, framed 2026-11-20)
         # hands off to W-B-WELL's stair-framed faces at the opening edge.
         "assembly_change:INT_2X4_PARTITION_HALF|STAIRWELL_PARTITION_4H",
         # N-S-D4, W-S-SN2 -> W-S-SN3 (see the docstring above): a continuous bearing wet wall
         # meeting a staggered sound wall (W-S-SN3 is INT_2X6_BRG_HALF since 2026-11-22).
-        "assembly_change:INT_2X4_STAGGERED_X_HALF|INT_2X6_BRG_HALF",
-        # N-B-STR. W-B-STR2 (exposed ply, 2x6) runs on south as W-B-HALL-W's plumbing wall
-        # since the hall's west side moved onto x=10'-0" (2026-12-21).
-        "assembly_change:INT_2X6_BRG_EXPOSED_PLY|INT_2X6_PLUMBING_HALF",
+        "assembly_change:INT_2X4_STAGGERED_X_HALF_SINGLE_PLATE|INT_2X6_BRG_HALF",
         # N-B-BA-NW. W-B-STR3 (the closet's Type X face) hands off to W-B-STR3B, which keeps
         # the family's stair plywood — the leaf stops here because the closet does. The base
         # tag was STAIRWALL_INT_2X6_BRG until 2026-09-12, when it merged with the mudroom's
@@ -417,10 +417,13 @@ def test_catlin_assembly_change_noise_is_gone(catlin_model_ro):
         # a builder who runs them through to W-M-C2 has shorted the acoustic wall by a leaf
         # while gaining 1/2" of wall the drawings do not show.
         "assembly_change:INT_2X6_BRG_HALF|INT_2X6_BRG_RC_HALF",
+        # N-B-STR. W-B-STR2 (exposed ply, 2x6) runs on south as W-B-HALL-W's plumbing wall
+        # since the hall's west side moved onto x=10'-0" (2026-12-21).
+        "assembly_change:INT_2X6_EXPOSED_PLY_SINGLE_PLATE|INT_2X6_PLUMBING_HALF_SINGLE_PLATE",
         # Framing joined the equivalence signature on 2026-10-25, so a stagger starting is
         # a key. W-S-BD-N1B is a BEARING plumbing wall (continuous studs, wet_wall_bearing)
         # and W-S-BD-N the staggered wet wall it meets.
-        "assembly_change:INT_2X6_BRG_PLUMBING_HALF|INT_2X6_STAGGERED_PLUMBING_HALF",
+        "assembly_change:INT_2X6_PLUMBING_BATT_HALF_SINGLE_PLATE|INT_2X6_STAGGERED_PLUMBING_HALF_SINGLE_PLATE",
         # N-B-ESS-SE. It was a FOUR-assembly key for one afternoon on 2026-09-05 — the two
         # partitions arriving here, INT_ESS_CLOSET_STEEL from the west and W-B-CL-N's plain
         # INT_2X4_PARTITION leaving east, joined the stair wall's own split. **W-B-CL-N is

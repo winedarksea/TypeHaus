@@ -327,7 +327,7 @@ WALLS = [
     # bedroom face and E2/E3/E4/N1's lining take gwb-ar full height, because a banded face
     # breaks window returns (engine gap). BD1/BD2 keep 5/8" board.
     #
-    # W-S-BD1 and W-S-BD2 retain INT_2X4_RC: 5/8" gypsum on both faces, 1/2" channel on
+    # W-S-BD1 and W-S-BD2 retain INT_2X4_RC_SINGLE_PLATE: 5/8" gypsum on both faces, 1/2" channel on
     # one face, 3.5" studs, and the tested STC 48 assembly. Their explicit stud-face
     # alignment keeps the studs on the node line; centering the asymmetric 5.25" stack
     # would put the axis 1/4" off the stud centre. `interior_room` selects the bedroom
@@ -431,7 +431,7 @@ WALLS = [
          layer_materials=(LayerMaterial(layer="gwb-a", material="gwb-mr"), LayerMaterial(layer="gwb-b", material="gwb-mr"),), top=ft(9)),
     # NONBEARING (owner, 2026-11-06): BM-S-BATH-E's north end bears on W-S-BA-E1B's end
     # at N-S-BA1, not on this wall, so D-S-BATH1 takes the R602.7.4 flat header. Continuous
-    # 2x6 studs stay for the lav bores (INT_2X6_BRG_PLUMBING_HALF).
+    # 2x6 studs stay for the lav bores (INT_2X6_PLUMBING_BATT_HALF_SINGLE_PLATE).
     Wall(uid="CSW149AAAA", tag="W-S-BD-N1B", start_node="N-S-V2", end_node="N-S-BA1",
          assembly="INT_2X6_PLUMBING_BATT_HALF_SINGLE_PLATE",
          layer_materials=(LayerMaterial(layer="gwb-a", material="gwb-mr"), LayerMaterial(layer="gwb-b", material="gwb-ar", extent=AR_LOWER_BAND),), top=ft(9),

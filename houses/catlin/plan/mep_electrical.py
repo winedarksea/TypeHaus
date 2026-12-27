@@ -368,7 +368,7 @@ SECOND_DEVICES = [
                      location=Location(attachment=WallAttachment(
                          wall_ref="W-S-BD1", face="right", distance_from_start=inch(33.875),
                          normal_gap=inch(0), rotation_offset=deg(0)))),
-    # y follows W-S-BD1's south face: the wall is INT_2X4_RC (plan/storeys/second.py) with
+    # y follows W-S-BD1's south face: the wall is INT_2X4_RC_SINGLE_PLATE (second.py) with
     # the resilient channel on the BED1 side. The box's back sits ON the face and the box is
     # 2" deep, so the authored y is the face LESS 1": 17'-5 1/8" - 1" = 17'-4 1/8".
     ElectricalDevice(uid="CED006K3AA", tag="ED-S-BED1-RC1", kind=DeviceKind.RECEPTACLE,

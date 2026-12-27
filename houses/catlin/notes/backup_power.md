@@ -102,8 +102,8 @@ build is also the cheap one.
 |---|---|---|
 | North | `W-B-N3` | 8" cast concrete (mass; the battery hangs on it) |
 | East | `W-B-STR` | 2x6 with a 5/8" Type X leaf on the closet face |
-| South | `W-B-ESS-S` | `INT_2X4_PARTITION`, both gwb layers swapped to `gwb-x` |
-| West | `W-B-ESS-W` | `INT_2X6_BRG`, both gwb layers to `gwb-x`, `NONBEARING` |
+| South | `W-B-ESS-S` | `INT_2X4_PARTITION_SINGLE_PLATE`, both gwb layers swapped to `gwb-x` |
+| West | `W-B-ESS-W` | `INT_2X6_PARTITION_SINGLE_PLATE`, both gwb layers to `gwb-x`, `NONBEARING` |
 | Lid | `RM-B-ESS.ceiling_lining` | two 5/8" Type X on 2x4s on edge, hung 3 1/2" below the joists, face 7'-5 5/16" |
 
 No new tag: the library partitions with `layer_materials` (decision #72). `W-B-ESS-W` is a

@@ -73,11 +73,11 @@ TRANSITIONS = (
     # no envelope claim, so no overlay and no continuity. Ahead of TR-CATLIN-EAVE, which is
     # first-match; its INT_* sheet notes come from the same file.
     # W-A-STU-W's furred plumbing wall meets the rafters across them, the same joint as
-    # INT_2X4_PARTITION_HALF's sheet; the furring and the wall's width change nothing at the top.
+    # INT_2X4_PARTITION_HALF_SINGLE_PLATE's sheet; the furring and the wall's width change nothing at the top.
     Transition(uid="3EBGH6SKRH", tag="TR-CATLIN-PARTITION-ROOF-FURRED", title="Partition to roof (furred)",
                condition_pattern="wall_roof:INT_2X6_PLUMBING_HALF_FURRED|ROOF",
                notes="notes/roof_wall_eave_detail.md", suppress=True,
-               suppress_reason="same partition-to-roof joint as INT_2X4_PARTITION_HALF across the rafters; drawn once there"),
+               suppress_reason="same partition-to-roof joint as INT_2X4_PARTITION_HALF_SINGLE_PLATE across the rafters; drawn once there"),
     Transition(uid="YX6CQ2WE4W", tag="TR-CATLIN-PARTITION-ROOF", title="Partition to roof",
                condition_pattern="wall_roof:INT_*",
                notes="notes/roof_wall_eave_detail.md"),
@@ -256,10 +256,6 @@ TRANSITIONS = (
                            Continuity(control="thermal", from_face="stud-cavity",
                                       to_face="stud-cavity")),
                star=True),
-    # Ahead of TR-CATLIN-INTERIOR-OPENING, whose `INT_*` would otherwise bind it first.
-    Transition(uid="CATR011AAAA", tag="TR-CATLIN-CENTER-OPENING", title="Center wall opening",
-               condition_pattern="opening_perimeter:INT_2X6_BRG",
-               overlay="bearing-partition-opening"),
     Transition(uid="CATR010AAAA", tag="TR-CATLIN-INTERIOR-OPENING", title="Interior opening",
                condition_pattern="opening_perimeter:INT_*", overlay="interior-opening"),
     # D-S-BATH1's opening in the hall bath's east wet wall, which is BEARING and was
@@ -280,7 +276,7 @@ TRANSITIONS = (
                overlay="bearing-partition-opening"),
     # D-M-BED2's opening in W-M-C1, the bedroom segment of the centreline. Same reason as
     # the others: the tag starts "CATLIN_", so TR-CATLIN-INTERIOR-OPENING's `INT_*` glob
-    # never sees it. An exact binding rather than widening TR-CATLIN-CENTER-OPENING to
+    # never sees it. An exact binding rather than a
     # `INT_2X6_BRG*`, because that glob would also swallow
     # INT_2X6_BRG_PLUMBING above and put two transitions on one condition. Same
     # `bearing-partition-opening` overlay as the plain centreline: the jack/king pack at

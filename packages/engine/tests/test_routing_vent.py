@@ -198,6 +198,7 @@ def test_an_avoided_run_stays_an_obstacle_even_when_touched(catlin_model_ro) -> 
     assert {p.kind for p in avoided if p.tag == run} == {"avoid"}  # never lifted
 
     # An interior stud wall has no outline to keep off: named, not ignored.
-    wall = next(w.tag for w in catlin_model_ro.walls if w.assembly == "INT_2X4_PARTITION")
+    wall = next(w.tag for w in catlin_model_ro.walls
+                if w.assembly == "INT_2X4_PARTITION_SINGLE_PLATE")
     assert unusable_avoids(catlin_model_ro, frozenset({run, can, wall, "NO-SUCH"})) == \
         sorted([wall, "NO-SUCH"])

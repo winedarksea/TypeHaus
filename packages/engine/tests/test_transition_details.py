@@ -280,7 +280,7 @@ def test_rim_band_names_a_floor_in_the_cut(catlin_model, key):
     # pairs a basement wall with an attic wall. No station cuts a floor in frame, so no rim detail derives (REPORT 1.17).
     "storey_stack:rim:GARAGE_ICF_6|GARAGE_WALL_2X6",
     "storey_stack:rim:STAIRWELL_PARTITION_4H",
-    "storey_stack:rim:INT_2X4_PARTITION_HALF|INT_2X6_BRG_EXPOSED_PLY",
+    "storey_stack:rim:INT_2X4_PARTITION_HALF_SINGLE_PLATE|INT_2X6_BRG_EXPOSED_PLY",
     # W-A-C1 stops at the study void (y 67"): no joist line falls clear of its openings.
     "storey_stack:rim:INT_2X6_BRG_HALF|PLANT_INT_2X6_BRG_HUMID",
 ])

@@ -1157,7 +1157,7 @@ OPENINGS = [
     #
     # ** THIS BREAKS `structural.door_framing_module`, AND THAT IS ACCEPTED. ** 24 5/8" is
     # off W-M-BDN1's 16" module by ~8", with no legal station (32"/48") that keeps the door
-    # off both the vanity and the shower. W-M-BDN1 is INT_2X4_PARTITION, NONBEARING, so the
+    # off both the vanity and the shower. W-M-BDN1 is a NONBEARING 2x4 partition, so the
     # cost is one extra cut stud, not a header redesign — suppressed in preferences.toml.
     #
     # ** THE SHOWER PAYS FOR THE WALL, NOT FOR THIS DOOR. ** W-M-BA2E2 was flush (0"
