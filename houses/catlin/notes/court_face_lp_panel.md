@@ -34,7 +34,7 @@ new engine path. The window keeps the dark head, by the owner's rule (only if si
 
 **The tread.** D-B-SUNKEN's foam-bed Trex tread drains off its nose onto the rim slab
 (`drain_slab_ref="SL-SG-FLOOR"`): the nose clears the slab's north edge by 0.77" and drops
-5.24" to it. The slab now runs north to the curb's coated foam, a 0.69" joint (the coating takes
+3.99" to it. The slab now runs north to the curb's coated foam, a 0.69" joint (the coating takes
 no depth in the model, so 1/2" off its 1/8" face), sealed since 2026-11-25 (section 2a).
 
 ## 1. Wind read (ESR-1301 Table 3B)
@@ -212,14 +212,16 @@ only above -40" as if buried. Now (`Wall.skin_overrun`, engine):
 - **The board tops are covered (owner, 2026-12-25).** Beyond the toes' ends the board's top is
   the court's surface: foam 2" wide and 36" long at each corner. FL-SG-W1/E1-COVER, a gritted
   FRP strip 4" x 1/4" x 36" (`frp-joint-cover`, D-M-PORCH's), y -8 5/16 to -4 5/16, lies flush
-  with the falling floor (N12, 2026-12-26): the footing top beside it is screeded up 1 1/4", so
-  the strip spans the board's bare top that far below. It is fixed along its court edge only, to FT-SG-W1/E1's concrete (2 5/16" of it), and
+  with the falling floor (N12, 2026-12-26): the footing top beside it is struck up 1 1/4" to the
+  slope in the footing pour, and a 1 1/4" strip of the board's own XPS and sponge offcut sits on
+  the board, so the cover bears on both sides of the joint (not drawn or billed). It is fixed
+  along its court edge only, to FT-SG-W1/E1's concrete (2 5/16" of it), and
   stops 1/4" short of the curb's coat and of the stem's sealant, so the house and the court still
   move apart or together under it. It stands 1/4" proud of the slab. 6.0 LF, ESTIMATE $120-276.
   At D-B-SUNKEN the nose (y -5.52, x 225.1 to 286.9) drips its last 5.4" onto the east cover,
   whose end laps the slab 1/2" (x 281.5); the door names it (`drain_cover_ref`), and
   `integrity.doorway_assembly` credits it by its material and extent. The bed's underside, the
-  door's lowest part, is 4.23" above the cover; the tread's nose is 5.0".
+  door's lowest part, is 2.98" above the cover; the tread's nose is 3.75".
 
 ## 3. Base and clearances (AI 2024, confirmed for panel)
 

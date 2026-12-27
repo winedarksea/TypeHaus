@@ -215,8 +215,8 @@ _LP_JOINTS = [
 # its last inches onto the east one (`drain_cover_ref`). Minted 2026-12-25 with
 # typehaus.model.ids.new_uid().
 # It lies flush on the falling court floor (N12, `sunken_garden.FLOOR_FALL`), whose footing tops
-# are screeded up beside the slab, so it spans the board's top 1 1/4" above it and is hosted on
-# the floor.
+# are struck up to the slope beside the slab, so it is hosted on the floor. A 1 1/4" strip of the
+# board's own offcut on each board carries its house side (a note, not drawn or billed).
 _LP_COVERS = [
     Flashing(uid="HQJVKR3N8M", tag="FL-SG-W1-COVER", kind=TrimKind.JOINT_COVER, host_ref="SL-SG-FLOOR",
              path=(pt(inch(114.5), inch(-6.3125)), pt(inch(150.5), inch(-6.3125))),
@@ -229,10 +229,12 @@ _LP_COVERS = [
     Annotation(uid="P34MZZEAAX", tag="AN-SG-COVERS", on_plan=True,
                position=pt(inch(124), inch(-94)), leader_to=pt(inch(124), inch(-8.25)),
                text="COURT FLOOR falls 1/8 in per ft, one plane, south to the strut. Tops: strut "
-                    "face -9'-1 7/16, mid porch -9'-0 13/16, house -9'-0 3/16. Screed the side "
-                    "footing tops to match, concrete added on top, stopping at the footing board. "
-                    "JOINT COVERS: 4 x 1/4 x 36 in gritted FRP flush on that screed, over the "
-                    "foam, fixed on the court side only, 1/4 in open at house and side wall."),
+                    "face -9'-1 7/16, mid porch -9'-0 13/16, house -9'-0 3/16. Strike the side "
+                    "footing tops to the same slope in the footing pour (placement 1), up to the "
+                    "footing board; never a later topping. On each board set a 1 1/4 in strip "
+                    "of its own XPS and sponge offcut, flush with those tops. JOINT COVERS: "
+                    "4 x 1/4 x 36 in gritted FRP on concrete and strip, fixed on the court side "
+                    "only, 1/4 in open at house and side wall."),
 ]
 
 BASEMENT_ELEMENTS = ([*_NODES, *_WALLS, *_OPENINGS, *_BEAMS, *_FLASHINGS, *_JOINTS, *_TIES] if IS_BRICK

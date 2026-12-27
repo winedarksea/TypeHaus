@@ -25,10 +25,11 @@ only the retired east side patio.
   water ponds (`building_science.flood_step_threshold` reads a pour falling away from a wall
   there). Do not lower the court: R311.3.2 caps a non-required inward-swinging door's riser at
   7 3/4", and any lower step needs a landing.
-- **The flush footing tops beside the slab** (FT-SG-W1/E1 toes) are screeded to the same plane,
-  concrete added above the design top, stopping at the footing boards; not drawn. The wall seat
-  and everything south of the strut stay level. FL-SG-W1/E1-COVER sit on that screed and span the
-  boards' bare tops 1 1/4" below. `AN-SG-COVERS` prints both.
+- **The flush footing tops beside the slab** (FT-SG-W1/E1 toes) are struck to the same plane in
+  the footing pour (placement 1), never topped later, stopping at the footing boards; not drawn.
+  The wall seat and everything south of the strut stay level. FL-SG-W1/E1-COVER bear on that
+  concrete and on a 1 1/4" strip of the board's own offcut set on each board (not drawn or
+  billed). `AN-SG-COVERS` prints both.
 - **All five court walls top out on the porch datum** (`SPEC.retaining_top_ft` = `porch_top_ft`),
   one form height. The 36" exposure was a maximum band, not a target; the exposure is now a result
   (`RETAINING_EXPOSURE_ABOVE_LOCAL_GRADE_IN`), pinned by `test_retaining_court`. Keep the terrace

@@ -726,7 +726,7 @@ rejected on the report, not on the price.
 - **RL-SG-BALCONY stays fascia mount.** `FS-SG-BALCONY`'s aluminium plank is the porch roof and
   carries **no penetrations at all** since the heat pumps went to grade. Surface posts would
   put ~36 holes through the one waterproof plane in this structure to save bracket money.
-  Brackets screw through the PVC fascia and the 2x12 KDAT rim into 4 1/2" of SYP backing
+  Brackets screw through a 1" KDAT pad in the fascia and the 2x12 KDAT rim into 4 1/2" of SYP backing
   per **Ultralox's 2025 Product Guide p.37** — four SD04964 5/16" × 6" structural screws
   per bracket, bracket top 1/2" below the rim top, a foot block mid-panel. Manufacturer's
   instructions are the accepted basis under IRC R106 / R301.1.3; no PE letter. The backing,

@@ -205,12 +205,13 @@ class SunkenGardenSpec:
     # (``FLOOR_FALL``), so the riser at the door is about 6 1/4".
     # **What it costs is half the freeboard, and that is the whole cost.** Water in the
     # court climbs 7 1/4" to the threshold instead of 14 1/2". Over the court's 442 sf (17'-0"
-    # x 26'-0") that is 267 cf of ponding — against roughly 158 cf of direct 100-year/24-hour
-    # rainfall (NOAA Atlas 14, ~4.3" for the Twin Cities), about 1.7x with every outlet
+    # x 26'-0") that is 267 cf of ponding, about 9 less for the porch bay's rise (N12), against
+    # roughly 158 cf of direct 100-year/24-hour
+    # rainfall (NOAA Atlas 14, ~4.3" for the Twin Cities), about 1.6x with every outlet
     # assumed FAILED. The case to watch is **snowmelt onto a frozen court over a frozen
     # grate**: AD-SG-COURT's riser lets go 12" below frost into the soakaway course, and
-    # `drainage.soakaway_storage` grades that course against the melt. Do not let anything
-    # raise the court above this plane.
+    # `drainage.soakaway_storage` grades that course against the melt. Do not raise the
+    # low edge above this datum.
     #
     # The threshold does NOT move: it is W-B-S2/W-B-S3's 7 1/4" curb top at -102 3/16" and
     # always was. What moved is the ground in front of it, from -7 1/4" back up to 0".
@@ -2538,8 +2539,8 @@ _deck_walking_surface = _deck_top + inch(SPEC.balcony_deck_thickness_in)
 # one.** FS-SG-BALCONY's aluminium plank is the porch roof, and since 2026-09-02 it carries NO
 # penetrations at all — the two heat-pump stands went to grade. Surface posts would put
 # ~36 holes through the only waterproof plane in this structure to save bracket money. Each
-# bracket takes four SD04964 5/16" x 6" structural screws through the PVC fascia and the
-# rim into 4 1/2" of SYP backing (Ultralox 2025 Product Guide p.37), authored in
+# bracket takes four SD04964 5/16" x 6" structural screws through a KDAT pad in the fascia and
+# the rim into 4 1/2" of SYP backing (Ultralox 2025 Product Guide p.37), authored in
 # ``FS-SG-BALCONY.reinforcements``. ``type_ref`` stays the library's fascia type for that.
 #
 # ** HEIGHT IS WHAT THE STOCK 48" TUBE GIVES (owner, 2026-11-05). ** The post bottom sits on
@@ -2576,7 +2577,7 @@ _BALCONY_MOUNT_LAYOUT = fascia_stations(
     BALCONY_GUARD.fascia_face_offset.meters,
     RAILING_EXT_ALUMINUM_FASCIA.fascia_post_offset.meters,
 )
-# ** 4 1/2" OF SYP BEHIND EVERY SCREW (2026-11-05). ** 1/4" bracket + 1" PVC + 4 1/2" of
+# ** 4 1/2" OF SYP BEHIND EVERY SCREW (2026-11-05). ** 1/4" bracket + 1" KDAT pad + 4 1/2" of
 # band and backing is 5 3/4" of the 6" SD04964, so the tip ends 1/4" past the last ply. The
 # resolver walks each screw through the deck and refuses one that misses its backing.
 # Front: the edge joist plus two sister plies inboard, 10" each side of the post.
