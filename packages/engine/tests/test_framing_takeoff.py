@@ -63,6 +63,12 @@ def _ripped(model, profile, material):
     return rip_stock(profile, model.plan.library.material(material or ""))
 
 
+def _joined(members) -> int:
+    """A girt through a wall joint is one board, each wall owning a part: the parts past one."""
+    parts = [(m.board, m.profile) for m in members if m.board]
+    return len(parts) - len(set(parts))
+
+
 def test_framing_takeoff_reconciles_and_groups(catlin_model) -> None:
     members = [*catlin_model.all_members(), *_girt_returns(catlin_model)]
     assert members  # the catlin model frames thousands of members
@@ -104,8 +110,11 @@ def test_framing_takeoff_reconciles_and_groups(catlin_model) -> None:
     assert ceiling, "catlin frames the sauna, plant-room and ESS ceilings; this should not be empty"
     # Plus a ceiling hatch's two end blocks (→ resolve/attic_accesses.py).
     blocks = sum(len(a.block_lengths_m) for a in catlin_model.attic_accesses)
+    joined = _joined(members)
+    assert joined, "catlin's facades are split into walls; this should not be empty"
     assert sum(int(row["pieces"]) for row in rows) == (
-        len(members) - len(ripped) - len(not_lumber) - len(straps) - len(hardware) - len(kit)
+        len(members) - joined - len(ripped) - len(not_lumber) - len(straps) - len(hardware)
+        - len(kit)
         - len(membrane) - len(skirts) + len(ceiling) + blocks)
     assert not any(_ripped(catlin_model, str(row["profile"]), row["material"]) for row in rows)
 
@@ -362,7 +371,7 @@ def test_bill_of_materials_carries_every_section(catlin_model) -> None:
                   if _ripped(catlin_model, m.profile, m.material) is None)
     blocks = sum(len(a.block_lengths_m) for a in catlin_model.attic_accesses)
     assert sum(int(row["pieces"]) for row in bom["framing"]) == (
-        len(members) - ripped - not_lumber - straps - hardware - kit - membrane - skirts
+        len(members) - _joined(members) - ripped - not_lumber - straps - hardware - kit - membrane - skirts
         + ceiling + blocks)
 
 

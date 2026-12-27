@@ -78,7 +78,7 @@ support over its whole through-length** — no gap, no foam and no standoff in t
 is the failure mode IRC Table R703.15.1 tabulates and the reason that table's geometry does
 not describe this wall. The foam is sprayed around it afterwards.
 
-As built by the model: **1,529 blocks** (4,587 plies) and **1,523 screws** across the house,
+As built by the model: **1,376 blocks** (4,128 plies) and **1,370 screws** across the house,
 one screw per station (6 blocks are door sill seats with their own screws), block on every OTHER stud and one near each end of every board (last section). The crossing tributary is
 **32" x 24" = 5.33 ft2**, and every load below moves with it.
 
@@ -1041,6 +1041,12 @@ nailer's foot, so the screw at the block's centre passed 1.75" under the nailer.
 behind it, on the double raked plate, the screw 0.75" into the lower or upper ply. That also ends
 the overlap with the course-end block below (`W-A-S1`, 24 to 27.5" against 24.53 to 28.03").
 
+**They stand 7/8" low, or their corners pierce the roof deck.** A square block level with a 6:12
+nailer at its middle rises 0.5 x 1.75 = 0.875" past it at the lower corner. Dropped by that, a square
+offcut fits uncut; the screw stays on the plate (0.75" in), 2.12" above the block's foot and 1.25"
+inside the nailer. Eight course ends stand 0.7" beside one, so their blocks go down 0.5 x 0.7 =
+0.35" to clear it; the screw, in the block's middle, is then 1.4" above the girt's lower edge (4D is 1.04").
+
 **Two blocks in one place.** At three doors a field course met the jamb posts within 3-1/2" of the
 door's sill course, and each post had two overlapping blocks. The course's block stays, 6 fewer.
 
@@ -1055,17 +1061,36 @@ T = 146.6 lb < 188.57 lb, d/c 0.654     (17.594" of height)
 
 so section 3.5's crossing, driven in the middle, still governs at 0.842.
 
-As built: **1,523 screws**, every one in framing the model shows: 1,311 in studs, plates, headers and
-rough sills, 212 in a floor's rim (below). The other 6 blocks are the door sill seats, two each at
+As built: **1,370 screws**, every one in framing the model shows: 1,188 in studs, plates, headers and
+rough sills, 182 in a floor's rim (below). The other 6 blocks are the door sill seats, two each at
 `W-M-S2`, `W-M-N3` and `W-S-S2`, whose screws are `exterior_door_sill_beam.md`'s.
+
+### One board runs through a wall joint (`resolve/girt_runs.py`)
+
+A facade the model splits into walls is one facade to the crew. Girts in one plane, at one height, of
+one stock, that touch end to end are **one board**. It ends at a corner, a change of plane, an
+opening's jamb post, or where the stick runs out. The lumber takeoff joins straps from sticks up to
+**20 ft**, so a longer run is cut.
+
+**Where it is cut: on the stud midway between two blocks**, by hand:
+
+```
+blocks 32" apart, cut at 16": each board overhangs its block a = 16"   (<= 17.75", below)
+bending   w a^2 / 2 = 4.45 x 16^2 / 2 = 570 in-lb = w 32^2 / 8         no worse than the span
+tip       w a^4 / 8EI = 4.45 x 16^4 / (8 x 1.4e6 x 0.984) = 0.026"     I = 3.5 x 1.5^3 / 12 = 0.984
+          the span's own turn at the block, M L / 3EI - w L^3 / 24EI, is 0 at a = L / 2
+          mid-span for scale: 5 w 32^4 / 384EI = 0.044"
+screw     (16 + 32)^2 / (2 x 32) = 36" of girt                         <= 40"
+```
+
+So a joint takes **no block of its own**. On the block instead, a 3-1/2" face cannot hold two boards
+(the screw needs 1.04" of each and its stud is 1-1/2" wide), and a block each side costs one or two a
+joint. A 36 ft facade is 432" = a 20 ft and a 16 ft stick: cut at 240" = 15 x 16", on a stud between
+the blocks at 224" and 256".
 
 ### Every board is held near both ends (`resolve/girt_piece_supports.py`)
 
-Two girts that butt at a wall joint are two boards. Read as one, a screw at the joint seemed to
-carry both: `W-S-E3`'s stood 0.71" from its cut end, and `W-S-E4`'s first screw was 32" from its
-own. The same held where a course stops at a jamb post, and for a head or sill course between
-posts, some with no screw at all. Now every piece is read by itself, for a longest bay
-L = 32 + 3.5 = 35.5":
+For a longest bay L = 32 + 3.5 = 35.5":
 
 ```
 overhang a <= L / 2 = 17.75"
@@ -1075,18 +1100,29 @@ screw       (a + b)^2 / 2b = 53.25^2 / 71 = 39.94" of girt  <=  32 x 1.25 = 40" 
 one screw   the whole piece, at most 35.5"
 ```
 
-So 188.57 lb still bounds every screw. The most any takes in the model is 39.5" (`W-S-W3`). It took
-**312 more blocks and screws**: about 175 at wall joints and ends, 82 beside openings, 65 on head
-and sill courses, less a few that stood across a joint. 18 of them hold a stub of 6.8 to 13.5" whose
-only wood in reach is a partition's backing block, 0.21" inside its edge: the weakest screws here,
-each carrying 13.5" of girt at most. A girt run through the joint, cut elsewhere, would not need them.
+So 188.57 lb still bounds every screw. The most any takes in the model is 38.3" (`W-S-N1`).
 
-Section 7's block term grows with the count: 1,529 x 12.25 in^2 = 130 ft^2, C = 1.05 x 130 / 4 =
-34.1 Btu/hr F, against 25.3 there.
+**What it takes.** Before the rule the model had 1,217 blocks; with every wall's girts cut at its ends
+it needed 1,529. With boards running through it needs **1,376**: 163 added, 4 dropped. Of the added,
+65 are on head and sill courses and 98 on courses that stop at an opening or a wall's true end. A jamb
+post does not hold either: its screw is in the post, 1.75" or more past the course's cut end. 84 of the
+87 head and sill courses have the fewest blocks their length allows (one to 35.5", two to 71"); the
+other three have one more, on the block grid. 66 joints, none with a block of its own; 54 are over a
+stud or other framing, the rest at mid-bay where the studs shift.
+
+**Two thin screws stay:** `W-A-S2`, 48" and 72" up, on the 13.5" pier between two attic windows. No
+stud is in the girt's reach there, only a partition's backing block, 0.21" inside its edge. Each
+carries 13.5" of girt.
+
+**Lumber:** the same 2,493 ft of 2x4 girt, courses and posts, in 349 pieces, not 440, from 2,790 ft of
+stock, not 2,876.
+
+Section 7's block term: 1,376 x 12.25 in^2 = 117 ft^2, C = 1.05 x 117 / 4 = 30.7 Btu/hr F, against
+25.3 there.
 
 ### The screws into the rim
 
-212 screws stand opposite a floor: 175 in the 1-1/4" x 11-7/8" rim board and 37 in 1-3/4" LSL. The
+182 screws stand opposite a floor: 152 in the 1-1/4" x 11-7/8" rim board and 30 in 1-3/4" LSL. The
 screw comes 8 - 6.5 = 1.5" past the sheathing, so in the rim board it has **1.25"** of thread and its
 point 1/4" out the back. **ESR-1078 covers neither.** Section 3.3: "Wood members may be sawn lumber or
 structural glued laminated timber (glulam)", the face of CLT too, and "engineered wood products
@@ -1106,7 +1142,7 @@ LSL  12.4":  78.5 + 43.7 / 1.71 = 25.6                                          
 ```
 
 About 0.37 and 0.32 of that reading. It is not a pass: the rim's maker and grade are not stated in
-the model and the report does not rate it, so `structural.girt_fastening` says UNKNOWN, once.
+the model and the report does not rate it, so `structural.girt_screw_rim` says UNKNOWN, once.
 
 ### Open: edge and end distance
 
@@ -1120,7 +1156,7 @@ members", self-drilled at SG below or at and above 0.50 / predrilled, with D = 0
 | edge distance | 4D = 1.04" / 3D = 0.78" | **0.75" at most** in a 1-1/2" stud face; 0.21" at the least |
 | end distance | 10D = 2.60" / 7D = 1.82" | 1.75" at an ordinary girt end or post end; **1.05"** at the 16 rake-cut ends |
 
-1,200 of the 1,523 screws are under 4D and 239 under 10D. The rake-cut ends trade 0.70" of end
+1,080 of the 1,370 screws are under 4D and 196 under 10D. The rake-cut ends trade 0.70" of end
 distance for the stud's centreline. A lead hole does not close it: 0.75 < 0.78 and 1.75 < 1.82.
 Footnote 1: the distances "must be sufficient to prevent splitting of the wood, or as required by
 this table, whichever is the more restrictive". Footnote 3: "applicable to wood-to-wood
@@ -1134,7 +1170,7 @@ screw, into studs of "2" nominal thickness" at SG 0.42 or more. HeadLOK has Timb
 minimum 2" of penetration" against 1-1/2" here, through at most 4" of foam rather than a wood block,
 at other spacings.
 
-`structural.girt_fastening` reports this as one UNKNOWN for the house. What closes it, any one:
+`structural.girt_screw_edge` reports this as one UNKNOWN for the house. What closes it, any one:
 
 1. an engineer's acceptance of 0.75" (less at 58 blocks: 0.46" at 40, 0.21" at 18) and of the end
    distances;

@@ -27,7 +27,7 @@ source:
 
 ### General
 - Wall: 2x6 studs, 1/2" plywood, 4" of 2 lb closed-cell foam in one pass.
-- Girts: KDAT 2x4 laid flat, horizontal, 24" o.c., on three-ply 4-1/2" KDAT blocks.
+- Girts: KDAT 2x4 flat, 24" o.c., on 4-1/2" KDAT blocks; run past wall joints.
 - Blocks on every other stud, 32" o.c. from the layout line; screw 1-1/2" in.
 - One 8" TimberLOK TLOK08 per crossing, on the stud's centerline, not the block's.
 - Cladding faces off sheathing: E/W PBR 7-1/4"; N/S BBD75 6-3/4".
@@ -39,7 +39,7 @@ source:
 - [K1 @ host#layer:outer-girt:out:jamb] Jamb post: KDAT 2x4 flat, inner face on the RO edge, 3-1/2" past each end.
 - [K2] Head and sill courses: KDAT 2x4 flat, post inner face to post inner face.
 - [K3] Block each course the post crosses, at 24" max, and across the RO.
-- [K4] Field courses stop 3-1/2" clear of each RO.
+- [K4] Field courses stop 3-1/2" clear of each RO; splice midway between blocks.
 - [K5] Fluid-applied pan on the buck: dam on a strip, 1/4"/ft, over the sill course.
 - [K6 @ host#layer:spray-foam:out:head] Steel head cap from the foam face over the course, face leg over 58114XX; panel end on a perforated strip. Strip in.
 - [K7 @ host#layer:cladding:out:head] Sealant at the cladding-to-frame joint, at the mount plane, under the drip.

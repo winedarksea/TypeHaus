@@ -46,13 +46,14 @@ from typehaus.checks.registry import CheckContext, Tier, check
 from typehaus.checks.structural import girt_fastening_table as table
 from typehaus.checks.structural.girt_screw_edge import edge_finding
 from typehaus.checks.structural.girt_screw_rim import rim_finding
-from typehaus.findings import Finding, Result, not_applicable, unknown
+from typehaus.findings import Finding, Result, not_applicable, passed, unknown
 from typehaus.model.enums import LayerFunction
 from typehaus.quantities import M_PER_IN
 from typehaus.resolve.framing.truss_girts import truss_girt_bands
-from typehaus.resolve.girt_screws import GirtWall, read_girt_wall
+from typehaus.resolve.girt_screws import GirtWall, girt_walls
 
 _ID = "structural.girt_fastening"
+EDGE_ID, RIM_ID = "structural.girt_screw_edge", "structural.girt_screw_rim"
 _CODE = "ICC-ES ESR-1078 (revised 2026-12), Tables 1A, 2, 3, 4; AWC NDS 2018 11.3, 12.4.1"
 #: Engineered wood the report's §3.2 leaves out ("Use of the screws in engineered wood
 #: products ... is outside the scope"), by library tag, with no other published route here.
@@ -256,24 +257,43 @@ def girt_fastening(ctx: CheckContext) -> list[Finding]:
         return [not_applicable(
             _ID, "no wall stands on a block-standoff girt band, the only assembly whose "
                  "crossing screw this rule reads a published row for", (), code=_CODE)]
-    reads = {}
-    for wall in ctx.model.walls:
-        if truss_girt_bands(ctx.plan, wall.assembly) is None:
-            continue
-        read = read_girt_wall(ctx.model, wall)
-        if read is not None:
-            reads[wall.tag] = read
+    reads = {read.wall.tag: read for read in girt_walls(ctx.model)}
     out = [_one(ctx, key, members, reads)
            for key, members in sorted(groups.items())]
-    # The widest crossing speaks for the house's one edge-distance question.
+    return out
+
+
+def _outside_the_report(ctx: CheckContext, check_id: str, finding, none: Finding,
+                        ) -> list[Finding]:
+    """``finding(reads, crossing, psf, load)``: one of the questions the screw's report leaves
+    open, asked once a house of its widest crossing; ``none`` where nothing raises it."""
+    groups = _groups(ctx)
+    if not groups:
+        return [not_applicable(check_id, "no wall stands on a block-standoff girt band", (),
+                               code=_CODE)]
     worst = max((m for members in groups.values() for m in members if not _missing(m)),
                 key=lambda c: (c.block_in * c.course_in, c.wall_tag), default=None)
-    if worst is not None and worst.part in table.TIMBERLOK_1A:
-        demand = _demand(ctx, worst)
-        psf, load = (None, None) if isinstance(demand, str) else demand[1:]
-        out += [f for f in (edge_finding(ctx, _ID, list(reads.values()), worst, psf, load),
-                            rim_finding(_ID, list(reads.values()), worst, psf)) if f is not None]
-    return out
+    if worst is None or worst.part not in table.TIMBERLOK_1A:
+        return [unknown(check_id, "the girt screw's own report row is not read "
+                                  f"({_ID}), so neither is this", code=_CODE)]
+    demand = _demand(ctx, worst)
+    psf, load = (None, None) if isinstance(demand, str) else demand[1:]
+    return [finding(girt_walls(ctx.model), worst, psf, load) or none]
+
+
+@check(Tier.STRUCTURAL, EDGE_ID)
+def girt_screw_edge(ctx: CheckContext) -> list[Finding]:
+    return _outside_the_report(
+        ctx, EDGE_ID, lambda reads, worst, psf, load: edge_finding(
+            ctx, EDGE_ID, reads, worst, psf, load),
+        passed(EDGE_ID, "every girt screw has Table 6's edge and end distance", code=_CODE))
+
+
+@check(Tier.STRUCTURAL, RIM_ID)
+def girt_screw_rim(ctx: CheckContext) -> list[Finding]:
+    return _outside_the_report(
+        ctx, RIM_ID, lambda reads, worst, psf, _load: rim_finding(RIM_ID, reads, worst, psf),
+        not_applicable(RIM_ID, "no girt screw is driven into a floor's rim", (), code=_CODE))
 
 
 def _worst_screw(reads: dict[str, GirtWall], members: list[_Crossing], suction_psf: float,

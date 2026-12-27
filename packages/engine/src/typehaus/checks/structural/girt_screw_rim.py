@@ -1,4 +1,4 @@
-"""Girt screws driven into a floor's rim board: one finding a house (``girt_fastening``).
+"""Girt screws driven into a floor's rim board: one finding a house (``structural.girt_screw_rim``).
 
 ESR-1078 §3.3 takes sawn lumber, glulam and the face of CLT, and wants the point buried in the
 main member. A rim board is engineered wood, and a thin one is less than the thread past the

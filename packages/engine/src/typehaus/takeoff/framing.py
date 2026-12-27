@@ -8,6 +8,7 @@ from collections import Counter, defaultdict
 from functools import lru_cache
 
 from typehaus.resolve.framing.profiles import _RE_PANEL, cross_section
+from typehaus.resolve.framing.tables import LUMBER_STOCK_FT
 from typehaus.resolve.geometry import polygon_area
 from typehaus.resolve.geometry_ir import signed_volume
 from typehaus.resolve.model import ResolvedModel
@@ -28,7 +29,7 @@ _FT3_PER_CUBIC_YARD = 27.0
 
 # Stock lengths a dimensional-lumber order is placed in; a member is charged to the shortest
 # stock it can be cut from, and anything past the longest stock rounds up to the next 2 ft.
-_STOCK_LENGTHS_FT = (8, 10, 12, 14, 16, 20)
+_STOCK_LENGTHS_FT = LUMBER_STOCK_FT
 #: Precision-end-trimmed (PET) studs: the yard's pre-cut stock for the 8', 9' and 10' wall
 #: (one bottom plate, two top). A full-height stud that fits one is bought as it, not cut
 #: from the next whole-foot stick — a 9' wall's stud cut from a 10' leaves 15" of offcut.
@@ -237,6 +238,8 @@ def framing_takeoff(model: ResolvedModel) -> list[dict[str, object]]:
     # sharing a profile and a category with ones that do not, would otherwise be silently
     # bought in pieces it cannot be built from.
     splice: dict[tuple[str, str, str], bool] = {}
+    # A girt board that runs through a wall joint is one stick, though each wall owns its part.
+    boards: dict[tuple, float] = defaultdict(float)
     # A framed ceiling lining is billed here as the sticks it is (→ takeoff/ceiling_framing).
     # Of the skin above a plate only the girt return is lumber; the rest bills by area (#184).
     returns = [ext.member for ext in model.wall_skin_extensions if ext.function == "furring"]
@@ -260,9 +263,15 @@ def framing_takeoff(model: ResolvedModel) -> list[dict[str, object]]:
             # as sheets and once as 8-ft sticks of a profile no yard stocks.
             continue
         key = (member.stock_profile or member.profile, member.category, member.material or "")
-        cuts[key].append((member.cut_length_m or member.length_m) * _M_TO_FT)
+        cut_ft = (member.cut_length_m or member.length_m) * _M_TO_FT
+        if member.board is not None:
+            boards[(key, member.board)] += cut_ft
+        else:
+            cuts[key].append(cut_ft)
         splice[key] = splice.get(key, True) and (member.continuously_supported
                                                  or member.category in _JOINED_ON_SUPPORT)
+    for (key, _board), cut_ft in boards.items():
+        cuts[key].append(cut_ft)
     # A ceiling hatch's two end blocks, cut between its chords (resolve/attic_accesses.py).
     for access in model.attic_accesses:
         if access.block_profile is None:

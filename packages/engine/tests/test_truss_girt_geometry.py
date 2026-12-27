@@ -201,6 +201,14 @@ def test_the_block_is_three_plies_on_every_other_stud(shell):
             [32.0] * (len(inner) - 1))
 
 
+def _beside(model, wall, tier) -> list[tuple[float, float]]:
+    """The blocks of the walls in line with ``wall``, on its stations."""
+    (ox, oy), (dx, dy) = wall.axis[0], unit(sub(wall.axis[1], wall.axis[0]))
+    return [(m.z0_m, _station(m, wall)) for other in _girt_walls(model) if other is not wall
+            if all(abs((x - ox) * dy - (y - oy) * dx) < 1e-6 for x, y in other.axis)
+            for m in other.members if m.category == "truss_block" and _tier(m) == tier]
+
+
 def _carriage_faults(model) -> list[tuple[str, str, str]]:
     """Course segments with no block or post to bear on, or running past a module.
 
@@ -221,8 +229,11 @@ def _carriage_faults(model) -> list[tuple[str, str, str]]:
             carried = butts | {round(min(s[1] for s in segments), 6),
                                round(max(s[2] for s in segments), 6)}
             for z0, lo, hi, member in segments:
-                on_it = sorted(station for z, station in blocks
-                               if abs(z - z0) < 1e-9 and lo - 1.9 * IN <= station <= hi + 1.9 * IN)
+                if member.board is not None:  # read whole, on every wall it crosses
+                    lo, hi = sorted(_station_of(wall)(end) for end in member.board)
+                on_it = sorted(station for z, station in blocks + _beside(model, wall, tier)
+                               if abs(z - z0) < 0.5 * IN  # one set down to clear a rake's
+                               and lo - 1.9 * IN <= station <= hi + 1.9 * IN)
                 key = (wall.tag, member.child_key)
                 if not on_it:
                     if not (round(lo, 6) in carried and round(hi, 6) in carried):

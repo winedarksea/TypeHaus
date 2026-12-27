@@ -17,7 +17,7 @@ from test_truss_girt_geometry import (
     _tier,
 )
 
-from typehaus.checks.structural.girt_block_backing import block_backing, girt_block_backing
+from typehaus.checks.structural.girt_block_backing import block_backings, girt_block_backing
 from typehaus.findings import Result
 from typehaus.model import RoughOpening, inch
 from typehaus.resolve import resolve
@@ -75,19 +75,23 @@ def _hole(tag: str, host: str, node: str, edge_in: float, *, width: float, heigh
 
 
 @pytest.mark.parametrize("hole", [None, ("W-3a", 5.5), ("W-3b", 5.5), ("W-3a", 4), ("W-3b", 4)])
-def test_each_board_is_held_near_a_seam_with_wall_start_studs(hole):
-    """W-3a and W-3b butt their courses at the partition, and each starts its own studs there. The
-    boards are two: each has a screw near the joint, hole or no hole, and no block straddles it."""
+def test_one_board_runs_through_a_seam_with_wall_start_studs(hole):
+    """W-3a and W-3b meet at the partition, and each starts its own studs there. Their courses are
+    one board across it, on one set of blocks: none doubled, no bay past 35 1/2", hole or none."""
     extra = () if hole is None else (
         _hole("RO-SEAM", hole[0], "N-P2", hole[1], width=20, height=30, sill=30),)
     model, _ = resolve(girt_shell_plan(stud_origin="wall-start", extra=extra))
     walls = [model.wall(tag) for tag in ("W-3a", "W-3b")]
-    seam = walls[0].axis[1][0]
+    backings = block_backings(model)
     for wall in walls:
-        assert not block_backing(model, wall).loose
-        near = [b for b in wall.members if b.category == "truss_block"
-                and abs(b.p0[0] - seam) < 17.75 * IN]
-        assert near and all(abs(b.p0[0] - seam) >= 1.75 * IN - 1e-6 for b in near)
+        assert not (backings[wall.tag].loose or backings[wall.tag].missed)
+    seam = walls[0].axis[1][0]
+    across = {m.board for m in walls[0].members if m.board} & {
+        m.board for m in walls[1].members if m.board}
+    assert across and all(min(a[0], b[0]) < seam < max(a[0], b[0]) for a, b in across)
+    blocks = [b for w in walls for b in w.members if b.category == "truss_block" and b.screw]
+    assert min(max(abs(a.p0[0] - b.p0[0]), abs(a.z0_m - b.z0_m))
+               for i, a in enumerate(blocks) for b in blocks[i + 1:]) >= 3.5 * IN - 1e-6
 
 
 @pytest.mark.parametrize("offset_in", [28, 36, 52])

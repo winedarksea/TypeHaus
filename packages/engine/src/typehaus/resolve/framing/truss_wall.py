@@ -67,6 +67,7 @@ from typehaus.resolve.framing.furring import (
     opening_margin,
 )
 from typehaus.resolve.framing.girt_jamb_backing import head_backing, jamb_backing
+from typehaus.resolve.framing.girt_support_spacing import below_rake, screw_reach
 from typehaus.resolve.framing.solver import continuation_roles
 from typehaus.resolve.framing.truss_common import (  # noqa: F401 - the package's public names
     BLOCK_CATEGORY,
@@ -259,8 +260,8 @@ def _girt_context(plan: PlanModel, model: ResolvedModel) -> _GirtContext:
     A girt course runs THROUGH a collinear seam (``solver.continuation_roles``, read once
     for the whole model): otherwise every tee in a facade puts a 3" notch in every course
     and doubles the block at the seam. The layout line comes along because the blocks land
-    on the STUD module, phased from the line and not the wall. The two boards still butt at
-    the seam, and ``girt_piece_supports`` holds each one's end.
+    on the STUD module, phased from the line and not the wall. Its two halves are
+    one board (``girt_runs``).
     """
     from typehaus.resolve.layout_lines import lines_by_wall
 
@@ -510,7 +511,9 @@ def frame_wall_girts(plan: PlanModel, wall: ResolvedWall, openings: list[Resolve
         (frame.station_of(member), member.z0_m, member.z1_m)
         for member in wall.members if member.category in STUDLIKE]
     members, findings = frame.blocks(field, voids, butts, tuple(verticals))
-    members.extend(frame.rake_blocks(rakes, voids, tuple(verticals)))
+    raked = frame.rake_blocks(rakes, voids, tuple(verticals))
+    members = [*below_rake(members, raked, frame.station_of, frame.stock_face,
+                           screw_reach(frame.stock_face, frame.screw_edge)), *raked]
     elevations = course_elevations(wall, bands[1].framing, frame.stock_face)
     # `index` runs over EVERY opening, penetrations included (see above).
     for index, opening in enumerate(openings):

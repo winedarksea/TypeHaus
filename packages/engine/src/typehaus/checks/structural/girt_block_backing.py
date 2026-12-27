@@ -3,10 +3,11 @@
 The crossing screw runs through girt, block and sheathing into a stud, plate, header or post
 (``structural.girt_fastening`` grades that screw). ``resolve/girt_screws.py`` places it; this reads
 the placed point. FAIL where the block stands over an empty bay, where any of the screw's shank
-is outside the wood behind, where it misses the girt in front, or where a piece of girt, a head
-or sill course or a jamb post is not held near both its ends (``resolve/girt_piece_supports.py``;
-one-tier walls). UNKNOWN where no framing or sheathing is read, or none past the wall's plates.
-Edge and end distances, and a screw in a rim board, are ``structural.girt_fastening``'s.
+is outside the wood behind, where it misses the girt in front, or where a girt board, a
+head or sill course or a jamb post is not held near both its ends
+(``resolve/girt_piece_supports.py``; one-tier walls). UNKNOWN where no framing or sheathing is
+read, or none past the wall's plates.
+Edge and end distances are ``structural.girt_screw_edge``'s, a rim's hold ``girt_screw_rim``'s.
 
 * Graded against the members, floor rims and posts whose face touches the sheathing's back
   (``sheet_layout_backing``).
@@ -27,8 +28,8 @@ from typehaus.resolve.framing.girt_sill_course import sill_block_screws
 from typehaus.resolve.framing.profiles import cross_section
 from typehaus.resolve.framing.truss_common import BLOCK_CATEGORY
 from typehaus.resolve.framing.truss_girts import truss_girt_bands
-from typehaus.resolve.girt_piece_supports import loose_pieces
-from typehaus.resolve.girt_screws import read_girt_wall, screw_in_wood
+from typehaus.resolve.girt_piece_supports import loose_boards
+from typehaus.resolve.girt_screws import GirtWall, girt_walls, screw_in_wood
 
 _ID = "structural.girt_block_backing"
 _CODE = "ICC-ES ESR-1078 (revised 2026-12)"
@@ -64,12 +65,20 @@ class Backing:
     rim: int = 0                                  #: of those, in a floor's rim
 
 
-def block_backing(model, wall) -> Backing | None:
-    """``wall`` graded, or None where no sheathing face is read."""
-    read = read_girt_wall(model, wall)
-    if read is None:
-        return None
-    out = Backing()
+def block_backings(model) -> dict[str, Backing]:
+    """Every girt wall graded, by tag; one whose sheathing face is not read is left out."""
+    reads = girt_walls(model)
+    out = {read.wall.tag: _blocks_of(read) for read in reads}
+    for board in loose_boards(reads):  # once, on the first wall it crosses
+        if not any(wood.laps(reads[n].station(b), 0.0, b.z0_m, b.z1_m)
+                   for n, wood, _back in board.parts for _s, b in out[reads[n].wall.tag].unread):
+            n, wood, _back = board.parts[0]
+            out[reads[n].wall.tag].loose.append(wood)
+    return out
+
+
+def _blocks_of(read: GirtWall) -> Backing:
+    out, wall = Backing(), read.wall
     foot = min(m.z0_m for m in wall.members if m.category == "plate")
     for block in graded_blocks(read):
         s, half = read.station(block), cross_section(block.profile).depth_m / 2.0
@@ -89,10 +98,6 @@ def block_backing(model, wall) -> Backing | None:
                 g.edge(*at) >= read.radius - _TOL_M for g in read.girts):
             out.missed.append((s, block))
     out.rim = len(rim_screws(read))
-    unread = {b.child_key for _s, b in out.unread}
-    out.loose = [g for g, _held in loose_pieces(read) if not any(
-        g.laps(read.station(b), 0.0, b.z0_m, b.z1_m) for b in graded_blocks(read)
-        if b.child_key in unread)]
     return out
 
 
@@ -114,11 +119,12 @@ def girt_block_backing(ctx: CheckContext) -> list[Finding]:
     out: list[Finding] = []
     walls, graded, rim = 0, 0, 0
     seats: Counter[str] = Counter()
+    backings = block_backings(ctx.model)
     for wall in ctx.model.walls:
         if truss_girt_bands(ctx.model.plan, wall.assembly) is None:
             continue
         tags = (wall.tag,)
-        found = block_backing(ctx.model, wall)
+        found = backings.get(wall.tag)
         if found is None:
             out.append(unknown(_ID, f"{wall.tag}: no framing and sheathing to read behind its "
                                     f"girt blocks", tags, code=_CODE))
@@ -138,9 +144,10 @@ def girt_block_backing(ctx: CheckContext) -> list[Finding]:
                               fix="add a stud, cripple or blocking within reach of the block, or "
                                   "move the opening that displaced it"))
         if found.loose:
-            out.append(defect(_ID, f"{wall.tag}: {len(found.loose)} girt piece(s) with no screw "
-                                   f"within half a bay of an end, or a bay past the block "
-                                   f"module, at {_pieces(wall, found.loose)}", tags, code=_CODE,
+            out.append(defect(_ID, f"{wall.tag}: {len(found.loose)} girt board(s) with no screw "
+                                   f"within half a bay of an end, a bay past the block "
+                                   f"module, or no place to cut a long one, at "
+                                   f"{_pieces(wall, found.loose)}", tags, code=_CODE,
                               fix="put a stud, cripple or blocking behind the girt near that end"))
         if found.unread:
             out.append(unknown(_ID, f"{wall.tag}: {len(found.unread)} girt block(s) past the "
@@ -154,7 +161,7 @@ def girt_block_backing(ctx: CheckContext) -> list[Finding]:
         return out
     if not walls:
         return [not_applicable(_ID, "no wall carries girts on blocks", code=_CODE)]
-    note = f", {rim} of them in a floor's rim (structural.girt_fastening)" if rim else ""
+    note = f", {rim} of them in a floor's rim (structural.girt_screw_rim)" if rim else ""
     if seats:
         named = ", ".join(f"{tag} {n}" for tag, n in sorted(seats.items()))
         note += (f"; {sum(seats.values())} door sill seats ({named}) carry screws of their own, "

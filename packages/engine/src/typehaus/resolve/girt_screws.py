@@ -53,6 +53,7 @@ class Wood:
     z1: float
     slope: float = 0.0
     stock: str = ""      #: a floor member's profile; empty for everything else
+    board: tuple = ()    #: a girt's ``FramedMember.board``: the wood is then all of that board
 
     def height(self, s: float) -> float:
         """The underside at ``s``."""
@@ -237,11 +238,15 @@ def _along(frame: Frame, m: FramedMember, heights: Iterable[tuple[float, float]]
 
 
 def _girts(wall: ResolvedWall, frame: Frame, bands) -> tuple[Wood, ...]:
-    """The girts and posts of ``wall``, piece by piece: a board is one with none it butts."""
+    """The girts and posts of ``wall``; a girt that runs on past it is read whole."""
+    from typehaus.resolve.girt_runs import whole_board  # reads this module
+
     names = tuple(f"strapping-{band.name}-" for band in bands if band is not None)
-    runs = [wood for m in wall.members
-            if (m.category == LADDER_CATEGORY or m.child_key.startswith(names)) and m.p0 != m.p1
-            for wood in _along(frame, m, [(m.z0_m, m.z1_m)])]
+    runs = dict.fromkeys(
+        replace(wood, board=m.board or ()) for part in wall.members
+        if (part.category == LADDER_CATEGORY or part.child_key.startswith(names))
+        and part.p0 != part.p1
+        for m in (whole_board(part),) for wood in _along(frame, m, [(m.z0_m, m.z1_m)]))
     half = [(m, cross_section(m.profile).depth_m / 2.0) for m in wall.members
             if m.category == STRAPPING_CATEGORY and m.child_key.startswith(JAMB_PREFIX)]
     return (*runs, *(Wood(frame.station(m.p0) - h, frame.station(m.p0) + h, m.z0_m, m.z1_m)
@@ -252,16 +257,24 @@ def _girts(wall: ResolvedWall, frame: Frame, bands) -> tuple[Wood, ...]:
 
 
 def place_girt_screws(model: ResolvedModel) -> None:
-    """Give every single-screw girt block its screw point, sliding a block only where needed."""
-    from typehaus.resolve.girt_piece_supports import support_pieces  # reads this module
+    """Join the girts that run through a wall joint, give every single-screw block its screw point
+    (sliding a block only where needed), hold every board near its ends, then cut it to stock."""
+    from typehaus.resolve.girt_piece_supports import held_along, support_pieces  # read this
+    from typehaus.resolve.girt_runs import cut_girts, join_girts
 
-    walls = []
-    for wall in model.walls:
-        read = (read_girt_wall(model, wall)
-                if truss_girt_bands(model.plan, wall.assembly) is not None else None)
-        walls.append(wall if read is None else support_pieces(
-            model, replace(read, wall=_placed(model, read))).wall)
-    model.walls = walls
+    join_girts(model)
+    reads = support_pieces(model, [replace(read, wall=_placed(model, read))
+                                   for read in girt_walls(model)])
+    placed = {read.wall.tag: read.wall for read in reads}
+    model.walls = [placed.get(wall.tag, wall) for wall in model.walls]
+    cut_girts(model, reads, lambda board: held_along(reads, board, undriven=True))
+
+
+def girt_walls(model: ResolvedModel) -> list[GirtWall]:
+    """Every girt wall of the model that can be read."""
+    found = (read_girt_wall(model, wall) for wall in model.walls
+             if truss_girt_bands(model.plan, wall.assembly) is not None)
+    return [read for read in found if read is not None]
 
 
 def _placed(model: ResolvedModel, read: GirtWall) -> ResolvedWall:

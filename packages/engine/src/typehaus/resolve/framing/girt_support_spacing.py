@@ -2,6 +2,7 @@
 
 import math
 from collections.abc import Callable, Iterable
+from dataclasses import replace
 
 from typehaus.resolve.framing.profiles import cross_section
 from typehaus.resolve.model import FramedMember
@@ -146,4 +147,19 @@ def land_free_ends(stations: list[float], *, reach: float, face: float, lap: flo
         if not any(abs(s - target) < face for s in out):
             out.append(target)
         out.sort()
+    return out
+
+
+def below_rake(field, rakes, station_of, face: float, reach: float) -> list:
+    """``field`` with each block a rake nailer's block laps set down to clear it: a loose offcut,
+    moved no further than ``reach``, which its screw through the course can still follow."""
+    out = []
+    for block in field:
+        laps = [block.z1_m - r.z0_m for r in rakes
+                if block.child_key[:8] == r.child_key[:8]  # one tier
+                and abs(station_of(block) - station_of(r)) < face - 1e-6
+                and block.z0_m < r.z0_m]
+        drop = max(laps, default=0.0)
+        out.append(replace(block, z0_m=block.z0_m - drop, z1_m=block.z1_m - drop)
+                   if 1e-6 < drop <= reach + 1e-6 else block)
     return out

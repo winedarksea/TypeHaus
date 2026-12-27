@@ -2477,20 +2477,6 @@ def _facade_stations(model, wall_tag: str, category: str, child_prefix: str = ""
     return {storey: sorted(values) for storey, values in out.items()}
 
 
-def _joint_stations(model, wall_tag: str) -> dict[str, set[float]]:
-    """``{storey: stations}`` where two walls of the facade line butt, and so do their girts."""
-    from typehaus.resolve.layout_lines import lines_by_wall
-
-    line = lines_by_wall(model.layout_lines)[wall_tag]
-    (ox, oy), (dx, dy) = line.origin, line.direction
-    ends: dict[str, list[float]] = {}
-    for member in line.members:
-        for x, y in model.wall(member.wall_tag).axis:
-            ends.setdefault(member.storey, []).append(
-                round(((x - ox) * dx + (y - oy) * dy) / inch(1).meters, 3))
-    return {storey: {s for s in found if found.count(s) > 1} for storey, found in ends.items()}
-
-
 def _off_module(stations) -> list[float]:
     return [s for s in stations if min(s % 16.0, 16.0 - s % 16.0) > 0.02]
 
@@ -2534,16 +2520,12 @@ def test_each_facade_block_grid_is_one_grid_on_every_storey(catlin_model, wall_t
     on_module = {storey: [s for s in stations
                           if s not in _off_module(stations) and s % 32.0 < 0.02]
                  for storey, stations in by_storey.items()}
-    # Where two walls butt ON the module, a block would straddle two cut girts and hold neither:
-    # a block on the stud each side stands for it. Nowhere else may a storey miss a station.
-    whole = set().union(*(on_module[storey] for storey in expected))
-    joints = _joint_stations(catlin_model, wall_tag)
-    for storey in expected:
-        for s in whole - set(on_module[storey]):
-            assert s in joints[storey], f"{wall_tag} {storey}: no block at {s}, and no wall joint"
-            assert {s - 16.0, s + 16.0} <= set(by_storey[storey]), (wall_tag, storey, s)
-    grid = sorted(whole)
-    assert len(grid) >= 10, f"{wall_tag}: only {len(grid)} module blocks on a facade"
+    grids = [on_module[storey] for storey in sorted(expected)]
+    assert all(grid == grids[0] for grid in grids), (
+        f"{wall_tag}: the block grid differs storey to storey\n"
+        + "\n".join(f"  {storey:7s}{on_module[storey]}" for storey in sorted(expected)))
+    assert len(grids[0]) >= 10, f"{wall_tag}: only {len(grids[0])} module blocks on a facade"
+    grid = grids[0]
     gaps = {round(b - a, 3) for a, b in zip(grid, grid[1:], strict=False)}
     assert gaps <= {32.0}, f"{wall_tag}: the module breaks at {sorted(gaps)}"
     for storey in partial:

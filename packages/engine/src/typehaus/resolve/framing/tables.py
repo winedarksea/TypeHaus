@@ -33,6 +33,10 @@ LUMBER_ACTUAL: dict[str, tuple[float, float]] = {
     "8x8": (7.5, 7.5),
 }
 
+#: The lengths dimensional lumber is ordered in, feet. A board joined over a support (a plate, a
+#: girt) is bought in sticks up to the longest.
+LUMBER_STOCK_FT = (8, 10, 12, 14, 16, 20)
+
 DEFAULT_SPACING = inch(16)
 DEFAULT_TEE_BLOCKING_SPACING = inch(24)
 

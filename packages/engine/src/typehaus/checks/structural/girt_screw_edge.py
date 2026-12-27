@@ -1,6 +1,6 @@
 """The girt screws' edge and end distances against ESR-1078 Table 6: one finding a house.
 
-``structural.girt_fastening`` appends it. Table 6 (axial loading) asks 4D of edge and 10D of end
+``structural.girt_screw_edge`` reports it. Table 6 (axial loading) asks 4D of edge and 10D of end
 distance; half a 2x stud's 1-1/2 in face is less than 4D, so no row covers the screw and the
 answer is UNKNOWN until an engineer or the maker gives one.
 """

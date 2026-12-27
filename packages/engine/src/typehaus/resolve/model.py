@@ -358,6 +358,9 @@ class FramedMember:
     # A girt block's one screw, ``(x, y, z)``: on its stick, not always the block's centre
     # (``resolve/girt_screws.py``).
     screw: tuple[float, float, float] | None = None
+    # Both ends ``(x, y, z0)`` of the whole girt board this is a part of, where a board runs past
+    # this wall (``resolve/girt_runs.py``). ``None``: the member is the board.
+    board: tuple[tuple[float, float, float], tuple[float, float, float]] | None = None
 
 
 @dataclass(frozen=True)

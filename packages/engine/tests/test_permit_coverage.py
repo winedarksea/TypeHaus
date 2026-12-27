@@ -175,7 +175,10 @@ def test_every_code_finding_carries_a_citation(profile, starter_dir) -> None:
 #
 # RAISED 32 -> 33 on 2026-12-20 (decision 174): "Fill under floor slabs". R506.2.1 past 24" is
 # itself an approval the building official gives on the submitted set, so it cannot gate it.
-MAX_NON_BLOCKING_ITEMS = {"mn-2020": 33}
+# RAISED 33 -> 34 on 2026-12-27 for "Girt screw placement outside its report": the screw's report
+# rates its capacity (that line still blocks) and answers neither an edge distance in a 2x stud nor
+# a rim board. Only its maker or an engineer can, so it stays open without stopping a permit set.
+MAX_NON_BLOCKING_ITEMS = {"mn-2020": 34}
 
 # The engineered lines are counted separately, and the split is not bookkeeping — the two
 # lanes have different exit conditions. A staging item leaves its lane when *this engine*

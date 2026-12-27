@@ -295,6 +295,12 @@ SYSTEMS_ITEMS: tuple[PermitItemSpec, ...] = (
                    ("structural.cladding_wind", "structural.cladding_fastener",
                     "structural.girt_fastening", "structural.girt_block_backing"),
                    ("IRC R703.1.2", "ASCE 7-16 §30.3", "ICC-ES ESR-1078")),
+    # What the girt screw's report leaves out, apart from the capacities it does rate above.
+    PermitItemSpec("Girt screw placement outside its report",
+                   ("structural.girt_screw_edge", "structural.girt_screw_rim"),
+                   ("ICC-ES ESR-1078",), blocking=False,
+                   plain="Girt screw edge distance in a stud, and hold in a floor's rim board",
+                   closed_by="Screw maker or engineer"),
     # Added 2026-11-22, when the `tiered_retaining` walls Table 1.3 describes left the
     # register as a manufacturer read (the same shape as the cladding line above).
     PermitItemSpec("Segmental gravity retaining walls — published chart row",

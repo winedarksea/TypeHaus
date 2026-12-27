@@ -444,8 +444,8 @@ class GirtFrame(BandFrame):
         """Blocks under a RAKED nailer, on the same module the field courses use.
 
         Its own branch because :meth:`blocks` pairs the tiers by a course's ONE elevation and
-        a rake has one per station: each block's ``z0`` is read off the rake at its own, so
-        the block is behind the nailer. It is drawn square and cut on the rake on the job.
+        a rake has one per station: each block's ``z0`` is read off the rake at its own, less the
+        rake's rise over half its face, so a square offcut stays under the nailer's top.
         """
         out: list[FramedMember] = []
         for tier in self.tiers:
@@ -457,9 +457,10 @@ class GirtFrame(BandFrame):
                     continue
                 z_lo = member.z0_m
                 z_hi = member.z0_end_m if member.z0_end_m is not None else member.z0_m
+                drop = abs(z_hi - z_lo) / (run_hi - run_lo) * self.stock_face / 2.0
 
-                def under(at, z_lo=z_lo, z_hi=z_hi, run_lo=run_lo, run_hi=run_hi):
-                    return z_lo + (z_hi - z_lo) * (at - run_lo) / (run_hi - run_lo)
+                def under(at, z_lo=z_lo, z_hi=z_hi, run_lo=run_lo, run_hi=run_hi, drop=drop):
+                    return z_lo + (z_hi - z_lo) * (at - run_lo) / (run_hi - run_lo) - drop
 
                 placed = [(at := self.snap(s, under(s), verticals, voids, (seg_lo, seg_hi)),
                            under(at))

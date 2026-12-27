@@ -59,6 +59,13 @@ def _girt(ctx):
     return girt_fastening(ctx)
 
 
+def _open_questions(ctx):
+    """What the screw's report leaves out, under ids of their own (a permit line that is open
+    and does not block)."""
+    from typehaus.checks.structural.girt_fastening import girt_screw_edge, girt_screw_rim
+    return girt_screw_edge(ctx) + girt_screw_rim(ctx)
+
+
 @pytest.fixture(scope="module")
 def findings(catlin_ctx):
     return _girt(catlin_ctx)
@@ -75,21 +82,15 @@ def _box(**house):
     return _CACHE[key]
 
 
-def _once_a_house(finding) -> bool:
-    return any(cited in (finding.code_ref or "") for cited in ("Table 6", "§3.3"))
-
-
 def _only(**house):
-    """The crossing's own read; the house's edge-distance finding is graded apart."""
-    [finding] = [f for f in _girt(_box(**house)) if not _once_a_house(f)]
+    [finding] = _girt(_box(**house))
     return finding
 
 
 # --- scope, and the retirement ------------------------------------------------------------
 
 def _group(findings, tag):
-    [read] = [f for f in findings if tag in f.element_tags
-              and not _once_a_house(f)]
+    [read] = [f for f in findings if tag in f.element_tags]
     return read
 
 
@@ -98,18 +99,21 @@ def _spf(findings):
 
 
 @pytest.mark.catlin
+def test_the_two_questions_the_report_leaves_open_are_asked_once(catlin_ctx):
+    edge, rim = _open_questions(catlin_ctx)
+    assert edge.result is Result.UNKNOWN and "10D = 2.60 in" in edge.message  # 10 x 0.260
+    # Note, "The screws into the rim": 2850 x 0.50^2 x 0.189 = 134.66 lb/in, x 1.6 x thread.
+    assert rim.result is Result.UNKNOWN and "182 girt screws hold in a floor's rim" in rim.message
+    assert "152 into 1.25x11.875 rim, 1.25 in of thread with the point 0.25 in" in rim.message
+    assert "269 lb against 101 lb" in rim.message and "323 lb against 104 lb" in rim.message
+
+
+@pytest.mark.catlin
 def test_the_spf_and_lsl_walls_are_two_reads(findings):
     """SPF studs read ESR-1078 Table 2; the main storey's LSL, outside §3.2, reads NDS 12.2.2.1
     at ESR-1387's equivalent SG (below). Neither is UNKNOWN, neither is an engineering item.
     The court's LP walls are SPF at 16" girts, a third group (court_face_lp_panel.md §1)."""
-    assert len(findings) == 5 and sum("Table 6" in (f.code_ref or "") for f in findings) == 1
-    [edge] = [f for f in findings if "Table 6" in (f.code_ref or "")]
-    assert edge.result is Result.UNKNOWN and "10D = 2.60 in" in edge.message  # 10 x 0.260
-    [rim] = [f for f in findings if "§3.3" in (f.code_ref or "")]
-    # Note, "The screws into the rim": 2850 x 0.50^2 x 0.189 = 134.66 lb/in, x 1.6 x thread.
-    assert rim.result is Result.UNKNOWN and "212 girt screws hold in a floor's rim" in rim.message
-    assert "175 into 1.25x11.875 rim, 1.25 in of thread with the point 0.25 in" in rim.message
-    assert "269 lb against 101 lb" in rim.message and "323 lb against 104 lb" in rim.message
+    assert len(findings) == 3
     lp = _group(findings, "W-B-S2-FR")
     assert lp.result is Result.PASS and '32" x 16" crossing' in lp.message
     assert "128.8 lb of screw tension" in lp.message and "(d/c 0.575)" in lp.message
@@ -132,7 +136,7 @@ def test_an_spf_box_passes_on_the_reports_rows():
 
 def test_the_edge_distance_is_one_open_question_for_the_house():
     """Table 6, axial: 4 x 0.260 = 1.04" of edge. Half a stud is 0.75"."""
-    [edge] = [f for f in _girt(_box()) if "Table 6" in (f.code_ref or "")]
+    edge, _rim = _open_questions(_box())
     assert edge.result is Result.UNKNOWN and edge.element_tags == ("W-1", "W-2", "W-3", "W-4")
     assert "4D = 1.04 in" in edge.message and "gives 0.75 in at most" in edge.message
     assert "TER 1009-01" in edge.message and "HeadLOK 8.5 in long" in edge.fix_hint

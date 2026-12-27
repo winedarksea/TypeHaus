@@ -41,6 +41,9 @@ beam seats on HeadLOK HLGM10 into the floor's LSL edge rim and backer. **Do not 
   governs). **Mark the stud line on the girt face, drive on it (not on the block's
   centre), and inspect the pattern before the sprayer.** Head
   seats flush; a head that won't pull down means the wrong screw.
+- **Girts run through wall joints** and stop only at a corner, an opening's jamb post or the end of a
+  20 ft stick. Cut one on the stud **midway between two blocks**: the joint takes no block of its own.
+  Every board has a screw within 17¾" of each end (`structural.girt_block_backing`).
 - Blocks phase on 32" from the wall's **layout line** (not the stud phase); crossing tributary 32"x24"
   (`notes/catlin_truss_engineering.md`).
 - Girt course module counts from the **sill datum, phase zero** (`course_datum="framing-base"`,

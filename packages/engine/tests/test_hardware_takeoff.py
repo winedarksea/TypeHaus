@@ -358,8 +358,9 @@ def test_catlin_bills_no_through_foam_screw_on_wall_or_roof(catlin_model) -> Non
     # 1202: D-B-SUNKEN sits on its curb (sill_on_base), so its posts take no foot block.
     # 1215 on 2026-11-25: the court's LP walls close their girts to 16" (ESR-1301 Table 3B).
     # 1216 on 2026-12-25: over the fire niche a course takes a block on each cripple.
-    # 1523 on 2026-12-27: every girt board, head and sill course takes a screw near both ends.
-    assert row["count"] == 1523 and furring[0]["count"] == 198
+    # 1370 on 2026-12-27: every girt board, head and sill course takes a screw near both ends, and
+    # a girt runs through a wall joint.
+    assert row["count"] == 1370 and furring[0]["count"] == 198
 
 
 # --- hangers -------------------------------------------------------------------------
