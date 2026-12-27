@@ -46,7 +46,9 @@ the install spec.
    run inside the truss depth: `DU-B-ERV-R-PLAY` in the web openings). The channel lowers the
    finished ceiling about 1/2".
 2. Strike y-lines at 24" o.c.; hang channel, one Type W per chord crossing (every 16").
-3. Insulation in the truss bays if specified; do not fill the 1/2" channel gap.
+3. 3 1/2" unfaced fiberglass batt in the FS-M-NE truss bays over RM-B-PLAY-N only, resting on the
+   bottom chords, before the board. Leave the 1/2" channel gap open. Priced in the allowance
+   `insulation-theater-ceiling-batts`; the model does not draw it.
 4. Hang board with 1" Type S into the channel only at 8" o.c., 4" either side of mid-bay, 1/4" off
    every wall.
 5. Tape and finish; fill the perimeter gap with painter's caulk.
