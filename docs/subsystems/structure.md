@@ -10,7 +10,9 @@ headers and beams read it. The sawn rafter table is read at the next heavier gro
 held (`checks/structural/snow.py`): a pass there holds, a miss is UNKNOWN, and so is a site past
 the last column. The tables have no thermal factor, so an unheated roof reads the same (#228);
 only the engineered jamb takedown, the step drift and S-001 count 1.2. ASCE
-7-16 §7.3's low-slope minimum is not held and not applied.
+7-16 §7.3's low-slope minimum is not held and not applied. A rafter's or header's published row with
+no `load_psf` is read only at 50 psf ground snow (`published.unstated_load`). A header or beam carries its
+roof's eave tail by moments, L/2 + a + a²/2L (`header_line_load._tributary`).
 
 ## Wall headers
 
@@ -31,7 +33,8 @@ reads its supports and spans off `bearing_refs`, `resolve/beam_takedown.py` its 
 points (a plate on walls from end to end hands its load down; a beam whose own wall stands on this one
 adds its end, over the lap too, `resolve/beam_stack.py`, and one that ends over it with nothing drawn between
 is UNKNOWN; an opening's edge along the
-whole beam means no deck on that side); a beam hung in an opening's trimmers names the
+whole beam means no deck on that side; a stair whose stringer heads hang on the beam's face brings half its run
+and one 300 lb foot, `resolve/beam_stairs.py`); a beam hung in an opening's trimmers names the
 `FloorOpening`, and its hanger names both. `structural.floor_beam_span` grades them against the `PublishedSpan` row (total, live,
 `shear_lb`) and each end across the plate and on the studs under it. A beam end on a stud wall takes a derived pack
 (`load_studs.beam_landings`). No row is UNKNOWN.
@@ -145,7 +148,8 @@ flush corner frames no end joist: the deck is nailed into the plate, which laps 
 eave or rake overhang the end joist stands against the gable framing's inner face. A line that would
 stand in the studs is dropped, and no bay outgrows the spacing (`roof_lines.clear_gables`). The gable
 ties go stud to plate (`ROLE_GABLE_PLATE_TIE`), and the wall carries a strip of deck. `LoadIndex` takes
-that strip down to every wall, header and floor beam under the gable (`HeaderCondition.edges`), and a
+that strip down to every wall, header and floor beam under the gable (`HeaderCondition.edges`); headers are
+chosen before the roof is framed, on the widest strip its spacing allows. A
 NONBEARING role on any of those walls prints an advisory (`checks/structural/_gable_strip.py`, IRC R202).
 A gable-end truss stands on its wall and hands it the same kind of strip (`framing/truss_gable_load.py`): half
 a bay and half the end bay of a coplanar roof whose deck lands on it, or under a rake ladder the outlookers'
