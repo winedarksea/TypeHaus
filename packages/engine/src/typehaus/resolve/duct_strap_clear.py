@@ -1,8 +1,10 @@
-"""Drop a near-fitting hanger whose strap would pass through another duct, when that fitting
-is already held: the leg beyond it is hung within ``support_near_fitting`` by a clear strap.
+"""Keep a hanger strap off other ducts and off the run's own take-offs and dampers.
 
-SMACNA asks for a support within 2 ft of each fitting, not one on each side of it. Nothing
-else moves: a clashing strap whose end is not held stays, for the clash audit to report.
+A near-fitting hanger that clashes is dropped when that fitting is already held: the leg beyond
+it is hung within ``support_near_fitting`` by a clear strap (SMACNA asks for a support within
+2 ft of each fitting, not one on each side of it). Any other slides along its leg to the
+nearest clear spot (``clear_station``), as the crew would. One with no clear spot stays where
+the spacing put it, for the clash audit to report.
 """
 
 from __future__ import annotations
@@ -12,6 +14,7 @@ from collections.abc import Callable
 from typing import Any
 
 from typehaus.quantities import M_PER_IN
+from typehaus.resolve.duct_mesh import parse_section
 from typehaus.resolve.sweep import clean_path
 
 Point3 = tuple[float, float, float]
@@ -20,6 +23,9 @@ Segment = tuple[Point3, Point3]
 #: A strap leg must stand this far off another duct's surface.
 STRAP_CLEARANCE_M = 0.25 * M_PER_IN
 _SLOP_M = 1e-4
+#: How far a sliding strap moves per try, and how far off a blade or a take-off it stands.
+SLIDE_STEP_M = 0.25 * M_PER_IN
+BODY_HOLD_M = 1.25 * M_PER_IN
 
 
 def other_ducts(model: Any) -> list[tuple[str, list[Segment], float]]:
@@ -51,6 +57,61 @@ def end_is_held(duct: Any, legs: list[Segment], per_leg: list[list[Point3]], i: 
         return False
     q = min(per_leg[j], key=lambda p: math.dist(p, end))
     return math.dist(q, end) <= near + _SLOP_M and not clashes(j, q)
+
+
+def own_bodies(model: Any) -> dict[str, list[tuple[Point3, float]]]:
+    """``{run tag: [(point, half length)]}`` of each run's take-offs, tees and damper blades."""
+    out: dict[str, list[tuple[Point3, float]]] = {}
+    for part in model.duct_parts:
+        text = part.size if part.kind == "damper" else part.branch or part.size
+        size = parse_section(text) if part.kind in ("takeoff", "tee", "damper") else None
+        if size is not None:
+            out.setdefault(part.run_tag, []).append((part.point, size.larger / 2.0))
+    return out
+
+
+def clear_station(duct: Any, leg: Segment, points: list[Point3], k: int, near: float,
+                  spacing: float, over: Callable, others: list,
+                  bodies: list[tuple[Point3, float]]) -> Point3:
+    """Station ``k`` of ``leg``, slid to the nearest spot whose strap is clear.
+
+    Ends stay within ``near`` of their fitting and every gap within ``spacing``; a station with
+    no framing over it does not move. Unchanged when it is clear or nowhere on the leg is.
+    """
+    a, b = leg
+    length = math.dist(a, b)
+
+    def at(s: float) -> Point3:
+        return tuple(p + s / length * (q - p) for p, q in zip(a, b, strict=True))  # type: ignore
+
+    def clear(point: Point3) -> bool:
+        top = point[2] + duct.depth_m / 2.0
+        member, drop = over(point[:2], top)
+        return (member is not None
+                and all(math.dist(point, body) >= half + BODY_HOLD_M for body, half in bodies)
+                and not strap_clashes(point, a, b, duct, top + drop, others))
+
+    here = points[k]
+    if clear(here) or over(here[:2], here[2] + duct.depth_m / 2.0)[0] is None:
+        return here
+    s0 = math.dist(a, here)
+    elbow = duct.diameter_m or duct.depth_m  # a 1.0 D turn at either end
+    low, high = elbow, length - elbow
+    if k == 0:
+        high = min(high, near)
+    else:
+        prior = math.dist(a, points[k - 1])
+        low, high = max(low, prior), min(high, prior + spacing)
+    if k == len(points) - 1:
+        low = max(low, length - near)
+    else:
+        after = math.dist(a, points[k + 1])
+        low, high = max(low, after - spacing), min(high, after)
+    for n in range(1, int(length / SLIDE_STEP_M) + 1):
+        for s in (s0 - n * SLIDE_STEP_M, s0 + n * SLIDE_STEP_M):
+            if low - _SLOP_M <= s <= high + _SLOP_M and clear(at(s)):
+                return at(s)
+    return here
 
 
 def strap_clashes(point: Point3, a: Point3, b: Point3, duct: Any, top_z: float,

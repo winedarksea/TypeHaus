@@ -8,6 +8,8 @@ from __future__ import annotations
 
 from types import SimpleNamespace
 
+import pytest
+
 from typehaus.model.ducts import (
     DuctElbowRow,
     DuctPartRow,
@@ -166,3 +168,28 @@ def test_a_clashing_end_strap_is_dropped_where_the_next_leg_holds_the_fitting(ca
     assert not any(x == 55.2 and 394.0 <= y <= 395.0 for x, y, _ in ea)
     assert any(x == 55.2 and abs(y - 374.5) < 0.1 for x, y, _ in ea)
     assert any(abs(x - 39.9) < 0.1 and y == 418.5 for x, y, _ in ea)
+
+
+def test_a_strap_on_a_damper_or_another_duct_slides_to_the_nearest_clear_spot():
+    from typehaus.resolve.duct_strap_clear import clear_station
+
+    inch_m, duct = M_PER_IN, SimpleNamespace(tag="RUN", width_m=4 * M_PER_IN,
+                                             depth_m=4 * M_PER_IN, diameter_m=4 * M_PER_IN)
+    leg = ((0.0, 0.0, 0.0), (100 * inch_m, 0.0, 0.0))
+    points = [(24 * inch_m, 0.0, 0.0), (76 * inch_m, 0.0, 0.0)]
+
+    def place(k, others=(), bodies=(), member="JOIST"):
+        found = clear_station(duct, leg, points, k, 24 * inch_m, 120 * inch_m,
+                              lambda at, top: (member, 6 * inch_m), list(others),
+                              [((x * inch_m, 0.0, 0.0), half * inch_m) for x, half in bodies])
+        return found[0] / inch_m
+
+    # A 4 in. duct crossing overhead: strap legs keep 2 + 1/4 in. off its axis.
+    crossing = [("OTHER", [((24 * inch_m, -1.0, 5 * inch_m), (24 * inch_m, 1.0, 5 * inch_m))],
+                 2 * inch_m)]
+    assert place(0) == pytest.approx(24)
+    assert place(0, others=crossing) == pytest.approx(21.75)
+    assert place(0, bodies=[(24, 2.0)]) == pytest.approx(20.75)
+    # The end stays within 24 in. of its fitting, and off its elbow: nowhere clear, nothing moves.
+    assert place(0, bodies=[(14, 12.0)]) == pytest.approx(24)
+    assert place(0, others=crossing, member=None) == pytest.approx(24)

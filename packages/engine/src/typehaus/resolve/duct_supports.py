@@ -2,8 +2,8 @@
 
 Per horizontal leg: one hanger within ``support_near_fitting`` of each end (an elbow, a
 branch, a collar or a boot is at every leg end), then as many between as keep each gap
-inside the row's spacing. An end hanger whose strap would pass another duct is dropped where
-the next leg's hanger already holds that fitting (``resolve/duct_strap_clear.py``). A leg
+inside the row's spacing. A strap that would pass another duct, or land on the run's own
+take-off or damper, slides along the leg or is dropped (``resolve/duct_strap_clear.py``). A leg
 shorter than a foot rides on its neighbours. Risers are carried by the wall or chase they
 climb and take none here. Each hanger names the framing it hangs from: a horizontal member
 over (or, in a joist bay, beside) the duct within ``HANGER_REACH_M``. With nothing overhead
@@ -22,7 +22,12 @@ from typing import Any
 from typehaus.model.ducts import DuctStandard, DuctSupportRow
 from typehaus.quantities import M_PER_IN
 from typehaus.resolve.duct_branches import section
-from typehaus.resolve.duct_strap_clear import end_is_held, other_ducts
+from typehaus.resolve.duct_strap_clear import (
+    clear_station,
+    end_is_held,
+    other_ducts,
+    own_bodies,
+)
 from typehaus.resolve.model_ducts import Point3, ResolvedDuctSupport
 from typehaus.resolve.sweep import clean_path
 
@@ -47,7 +52,7 @@ _SLOP_M = 1e-4
 
 def derive_supports(model: Any, standard: DuctStandard) -> list[ResolvedDuctSupport]:
     index = _MemberIndex(model)
-    others = other_ducts(model)
+    others, bodies = other_ducts(model), own_bodies(model)
     out: list[ResolvedDuctSupport] = []
     for duct in sorted(model.ducts, key=lambda d: d.tag):
         if len(duct.path) < 2 or len(duct.z_m) != len(duct.path):
@@ -69,6 +74,9 @@ def derive_supports(model: Any, standard: DuctStandard) -> list[ResolvedDuctSupp
             for k, point in enumerate(per_leg[i]):
                 if end_is_held(duct, legs, per_leg, i, k, near, index.over, others):
                     continue
+                point = per_leg[i][k] = clear_station(
+                    duct, (a, b), per_leg[i], k, near, row.spacing.meters, index.over, others,
+                    bodies.get(duct.tag, []))
                 used = row
                 member, drop = index.over(point[:2], point[2] + duct.depth_m / 2.0)
                 sleeper = 0.0

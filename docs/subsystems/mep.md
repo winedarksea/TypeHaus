@@ -37,7 +37,13 @@ machine through trunks to every run a register names, plenum or not (`checks/mep
 (`erv_junctions.py`: extract branch `m - 2f + b`, through `m - f`; supply branch `m + b/2`, through
 `(sqrt m - sqrt f)^2`, in velocity pressures). A rectangle joins the trunks only end to end with one round
 run. End-to-end reducers are not charged. A take-off within 3" of a run's end reads as end to end.
-Give each branch an `inline_dampers` station a hand can reach.
+What no path reaches is a gap, so the delivered flow is None: a run ending at no register or
+equipment, an air side with no path, a register type with no loss curve (`erv_coverage.py`).
+Give each branch an `inline_dampers` station a hand can reach; the `damper` row's `length` is the
+pipe it needs clear of the tee's bead and the next elbow.
+
+**A hanger strap slides off what it would hit** (`resolve/duct_strap_clear.py`): another duct, or the
+run's own tee, take-off or damper blade; the spacing and near-fitting limits still hold.
 
 ## Pitched ducts and drains
 
