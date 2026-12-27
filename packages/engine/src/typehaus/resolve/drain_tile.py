@@ -35,7 +35,12 @@ _MITRE = JOIN_STYLE.mitre
 
 
 def beside_offset_m(spec: ResolvedDrainTile | None) -> float:
-    """From a footing's face out to the centre of the pipe laid beside it, under no bearing."""
+    """From a footing's face out to the centre of the pipe laid beside it.
+
+    The pipe lies below the footing's bottom and inside its 45 degree bearing line. It shares
+    the footing's own stone bed, so no soil under the footing is cut away; it is not clear of
+    the bearing.
+    """
     return TILE_CLEAR_M + tile_diameter_m(spec) / 2.0
 
 
@@ -50,6 +55,12 @@ def beside_ring(footprint, offset_m: float) -> list[tuple[float, float]]:
     return [tuple(xy) for xy in grown.exterior.coords[:-1]]
 
 
+def shoulder_depth_m(bed) -> float:
+    """The stone beside a footing, from the bed's bottom: at least the pipe and its cover."""
+    return max(bed.z1_m - bed.z0_m,
+               PIPE_BEDDING_M + tile_diameter_m(bed.drain_tile_spec) + TILE_CLEAR_M)
+
+
 def shoulder_stone(model) -> dict[str, tuple[float, float]]:
     """``{bed tag: (plan area m2, depth m)}`` of the stone beside a footing that holds its
     pipe, less what other beds, footings, drain columns and earlier shoulders already are."""
@@ -62,11 +73,9 @@ def shoulder_stone(model) -> dict[str, tuple[float, float]]:
     for bed in sorted(model.footing_beddings, key=lambda b: b.uid):
         if not bed.tile_offset_m:
             continue
-        diameter = tile_diameter_m(bed.drain_tile_spec)
         piece = difference(Polygon(bed.drawn_outline), union_all(taken))
         taken.append(piece)
-        out[bed.tag] = (piece.area, max(bed.z1_m - bed.z0_m,
-                                        PIPE_BEDDING_M + diameter + TILE_CLEAR_M))
+        out[bed.tag] = (piece.area, shoulder_depth_m(bed))
     return out
 
 
@@ -129,7 +138,7 @@ def drain_tile_solids(uid: str, tag: str, storey: str, path, floor_z_m: float,
 
 
 def clear_of_pours(solids: list[ResolvedSolid], pours: list[ResolvedSolid]) -> list[ResolvedSolid]:
-    """Each band less any pour it would run through: a tile ends at the concrete face it meets.
+    """Each band less any pour (or basin) it would run through: it ends at the face it meets.
 
     A bed's ring follows its own footing's footprint, which laps a neighbour at a corner or a
     tee. Where the neighbour is deeper (catlin's 15" garden-end strips against 10" ones), the

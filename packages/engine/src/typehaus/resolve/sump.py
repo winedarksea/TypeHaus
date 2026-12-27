@@ -12,6 +12,8 @@ from shapely.geometry import Polygon
 from typehaus.model.mep import Sump
 from typehaus.quantities import M_PER_IN
 from typehaus.resolve.connector_geometry.mesh import combine_meshes
+from typehaus.resolve.drain_tile import SOLID_CATEGORY as TILE
+from typehaus.resolve.drain_tile import clear_of_pours
 from typehaus.resolve.geometry import circle_outline
 from typehaus.resolve.geometry_panel import panel
 from typehaus.resolve.model import ResolvedModel, ResolvedSolid
@@ -98,10 +100,14 @@ def resolve_sump(model: ResolvedModel, sump: Sump, storey) -> None:
     meshes.extend((panel(outer, holes, cover_bottom, bolt_bottom),
                    panel(outer, (*holes, *bolt_pockets), bolt_bottom, cover_top)))
     mesh = combine_meshes(*meshes)
-    model.solids.append(ResolvedSolid(
+    basin = ResolvedSolid(
         uid=sump.uid or f"{sump.tag}-sump", tag=sump.tag, storey=storey.tag,
         category="sump", outline=outer, z0_m=bottom_z,
         z1_m=max(point[2] for point in mesh.positions), material="polyethylene",
-        body_mesh=mesh))
+        body_mesh=mesh)
     if host is not None:
         model.solids[host_index] = replace(host, voids=(*host.voids, outer))
+    # A perimeter tile that meets the basin ends at its wall.
+    model.solids[:] = [part for solid in model.solids for part in (
+        clear_of_pours([solid], [basin]) if solid.category == TILE else (solid,))]
+    model.solids.append(basin)

@@ -19,6 +19,7 @@ from typehaus.checks.registry import CheckContext, Tier, check
 from typehaus.findings import Finding
 from typehaus.model.excavation import Excavation
 from typehaus.quantities import M_PER_IN as _IN
+from typehaus.resolve.drain_tile import shoulder_depth_m
 from typehaus.resolve.excavation import dug_plan_at, hole_floor_at, zone_plans
 from typehaus.resolve.overlay import difference, intersection, union_all
 from typehaus.resolve.solid_categories import is_pour_slab
@@ -65,16 +66,20 @@ def slab_fill(ctx: CheckContext) -> list[Finding]:
     footings = union_all([Polygon(f.outline) for f in ctx.model.solids
                           if f.category == "footing" and len(f.outline) >= 3])
     for solid, plan in _floors(ctx):
-        plan = difference(plan, footings)  # over a footing is concrete, not fill
+        under = solid.z0_m - _base_m(ctx, solid)
+        limit = under - EARTH_MAX_IN * _IN - _EPS
+        # Over a footing is concrete, and over a bed's stone only what is above the stone is fill.
+        plan = difference(plan, union_all([footings, *(
+            Polygon(bed.drawn_outline) for bed in ctx.model.footing_beddings
+            if bed.tile_offset_m and bed.z0_m + shoulder_depth_m(bed) >= limit)]))
         for dig in digs:
-            under, tags = solid.z0_m - _base_m(ctx, solid), (solid.tag, dig.tag)
+            tags = (solid.tag, dig.tag)
             zones = zone_plans(dig)
             bare = plan
             for row, area in zones:
                 if not (row.granular or row.approval.strip()):
                     continue
                 bare = difference(bare, area)
-            limit = under - EARTH_MAX_IN * _IN - _EPS
             deep = intersection(bare, dug_plan_at(ctx.model, dig, limit))
             if deep.area > _MIN_OVER_M2:
                 face = hole_floor_at(ctx.model, dig, deep.buffer(-_IN)) or under

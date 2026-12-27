@@ -12,7 +12,7 @@ from collections.abc import Sequence
 from typing import TypedDict
 
 from typehaus.quantities import FT_PER_M, M_PER_IN, SF_PER_M2
-from typehaus.resolve.drain_tile import shoulder_stone
+from typehaus.resolve.drain_tile import beside_ring, shoulder_stone
 from typehaus.resolve.geometry import polygon_area
 from typehaus.resolve.model import ResolvedFootingBedding, ResolvedModel
 
@@ -62,8 +62,10 @@ def footing_bedding_takeoff(model: ResolvedModel) -> list[dict[str, object]]:
         # The fabric lines the bottom and the cut faces — a no-slip liner that stopped at the
         # bottom would let the stone migrate into the sidewall it is there to separate from.
         entry["fabric_m2"] += area + side_area + perimeter * depth if bedding.geotextile else 0.0
-        # A mitred ring round the footing is 8 offsets longer than the footing's own.
-        entry["tile_m"] += (perimeter + 8 * bedding.tile_offset_m) if bedding.drain_tile else 0.0
+        if bedding.drain_tile:
+            entry["tile_m"] += _ring_perimeter(
+                beside_ring(bedding.outline, bedding.tile_offset_m)
+                if bedding.tile_offset_m else bedding.outline)
         entry["count"] += 1
         entry["tags"].append(bedding.tag)
 

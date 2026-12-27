@@ -4,7 +4,7 @@ At elevation z the hole is the union of
   * the dug outline (``earthwork_outline``) above the hosted footings' tops, and every floor
     solid inside it (slab, base course, field band) and every sump or trench below them,
     from its own underside — the interiors;
-  * every hosted bed's footprint from its stone floor;
+  * every hosted bed's footprint from its stone floor, and the stone beside its footing;
   * the perimeter dig: each bed's column and bed, buffered out by ``working_space`` plus
     ``h_per_v`` x (z - floor), less the outline so the slope never eats inward; a plumb
     ``vertical_toe`` first where that bed's dig is shallow enough to stand one.
@@ -23,6 +23,7 @@ from shapely.geometry import JOIN_STYLE, Polygon
 
 from typehaus.findings import Finding
 from typehaus.model.excavation import Excavation
+from typehaus.resolve.drain_tile import shoulder_depth_m
 from typehaus.resolve.earthwork_outline import dug_outline, polygon_of, wall_body
 from typehaus.resolve.excavation_slices import Hole, slice_hole
 from typehaus.resolve.excavation_slices import levels as _levels
@@ -47,7 +48,7 @@ _POCKETS = frozenset({"sump", "french_drain"})
 _OBSTACLES = frozenset({"sub_slab", "beam", "column", "pad", "footing", COLUMN,
                         "planting_fill", "planting_soil", "drywell", "sump", "thermal_break",
                         "rain_garden_media", "rain_garden_stone", "french_drain",
-                        # the bed ring pokes 2" past the stone outline
+                        # a ring centred on a bed's edge pokes 2" past its stone
                         "drain_tile", "window_well_drain_column"})
 _INSIDE = 0.9
 
@@ -88,6 +89,8 @@ def _digs(model: ResolvedModel, hosted: list, outline: Any, grade: float
                if face is not None else grade)
         digs.append((union_all([own, *columns.get(bed.uid, [])]), bed.stone_z0_m, top,
                      face is not None))
+        if bed.tile_offset_m:  # the stone beside the footing is dug plumb: no bank of its own
+            digs.append((polygon_of(bed.drawn_outline), bed.z0_m, top, False))
         for well in model.window_wells:  # a cast court is dug to its own footing (#191)
             if well.cast is not None and well.bed_tag == bed.tag:
                 digs.append((Polygon(well.cast.footing_ring),
@@ -230,6 +233,9 @@ def _resolve(model: ResolvedModel, exc: Excavation, storey: str, outline: Any) -
     for bed in model.footing_beddings:
         if near(bed.stone_z0_m, bed.z1_m, bed.outline) and (p := polygon_of(bed.outline)):
             obstacles.append((p, bed.stone_z0_m, bed.z1_m))
+            if bed.tile_offset_m:
+                obstacles.append((polygon_of(bed.drawn_outline), bed.z0_m,
+                                  bed.z0_m + shoulder_depth_m(bed)))
     for wall in model.walls:
         ring = [p for layer in wall.layers for p in layer.polygon]
         if near(wall.z0_m, wall.z1_m, ring) and (body := wall_body(wall)) is not None:

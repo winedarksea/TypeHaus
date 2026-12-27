@@ -12,16 +12,17 @@ from _helpers import CATLIN
 from shapely.geometry import Point, Polygon, box
 
 from typehaus.pricing.price_file import load_prices
+from typehaus.resolve.excavation import dug_plan_at
 from typehaus.resolve.excavation_slices import Hole, levels, slice_hole
 from typehaus.takeoff.excavation import excavation_takeoff
 
 #: The hand note's totals (§6-7), and how close a modelled number must land. Cut, cap and
 #: the rows built on them differ for the reason §7 states (per-bed cones topped at their own
 #: grade); each tolerance sits just over that stated gap. §7d (2026-11-05) for the deeper strips,
-#: §7e (2026-11-23) for the raised-garden bases 4" lower.
+#: §7e (2026-11-23) for the raised-garden bases 4" lower, §7g for the stone beside the footings.
 HAND = {"drain-column-stone": (50.7, 0.01), "drain-column-geotextile": (1419.0, 0.01),
-        "cut": (1068.8, 0.015), "backfill": (377.7, 0.01), "cap": (68.1, 0.10),
-        "haul-off": (785.0, 0.01)}
+        "cut": (1073.1, 0.015), "backfill": (377.6, 0.01), "cap": (68.1, 0.10),
+        "haul-off": (791.0, 0.01)}
 
 
 def _columns(model):
@@ -75,3 +76,13 @@ def test_takeoff_matches_the_hand_note_and_the_allowances_are_gone(catlin_model_
     for retired in ("foundation-free-draining-backfill",
                     "site-excavation-sunken-garden-drained-backfill"):
         assert retired not in allowances
+
+
+def test_the_dig_holds_the_stone_beside_a_footing(catlin_model_ro):
+    dig = next(iter(catlin_model_ro.plan.elements_of_kind("Excavation")))
+    shouldered = [b for b in catlin_model_ro.footing_beddings
+                  if b.tile_offset_m and b.tag in dig.hosts]
+    assert shouldered
+    for bed in shouldered:
+        dug = dug_plan_at(catlin_model_ro, dig, bed.z0_m + 0.01)
+        assert Polygon(bed.drawn_outline).difference(dug.buffer(1e-6)).area < 1e-6, bed.tag

@@ -286,6 +286,32 @@ Against the model (cut 1,078.8, backfill 378.2, cap 74.2, haul 788.3): cut +0.9%
 +0.1%, cap +8.9%, haul +0.4%. The model's own step is +7.96 cy of cut, against 7.98 here.
 Brick and LP court faces dig the same hole.
 
+### 7g. Amended 2026-12-27: the stone beside the footings is dug too
+
+Each house footing's drain pipe runs beside it, in stone 6" wide past the footing's face. The dig
+now holds that stone; it dug only the footing's own 25" before. Outside the building line the
+working space already covers it, so only the inside is new. It is cut from the underside of the
+slab's stone (-118 15/16") down to each bed's floor.
+
+| new trench | plan | depth | volume |
+|---|---|---|---|
+| beds at -126 7/16" | 93.4 SF | 7 1/2" | 58.4 cf |
+| south ends S1W, S4E, at -131 7/16" | 3.2 SF | 12 1/2" | 3.3 cf |
+| deep south beds S1 to S4, house side, at -151 7/16" | 12.3 SF | 32 1/2" | 33.3 cf |
+| their two ends, under S1W and S4E | 2.1 SF | 20" | 3.5 cf |
+| their court side, x 150" to 282", from -116 15/16" | 5.5 SF | 34 1/2" | 15.8 cf |
+| the 2" by the thermal breaks | 1.3 SF | 34" | 3.8 cf |
+
+- The 93.4 SF: the 6" band inside the four walls (394" and 397" between footings, less three strips
+  crossing it) and both sides and ends of the CS, CN and STR strips, less the south band's own rows.
+- Cut 28,856.4 + 118.1 = **28,974.5 cf = 1,073.1 cy**.
+- Fill: outside the building line the deep beds' stone displaces 2.3 SF x 20" = 3.8 cf, so
+  10,668.8 - 3.8 = 10,665.0 cf; native 8,825.7 cf; **backfill 326.9 + 50.7 = 377.6 cy**.
+- Haul (28,974.5 - 10,665.0 / 0.85) x 1.30 = **21,355.7 cf = 791.0 cy**.
+
+Against the model (cut 1,083.2, haul 794.4): cut +0.9%, haul +0.4%; its own step is +4.40 cy, against
+4.37 here. The thin gap between this stone and the slab's stone (about 1/2 cy) is not billed as fill.
+
 ## 8. What is NOT graded here
 
 The slope's stability and the soil's OSHA class (no soils report; Type A is presumed, §7a);
