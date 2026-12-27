@@ -17,10 +17,24 @@ def is_flat_header(member: FramedMember) -> bool:
             and member.z1_m - member.z0_m <= cross_section(member.profile).width_m + 1e-6)
 
 
+def screw_reach(face: float, edge: float) -> float:
+    """How far off a ``face``-wide block's centre its screw may stand, ``edge`` inside the
+    block; none where the screw's edge distance is not stated."""
+    return max(0.0, face / 2.0 - edge) if edge > 0.0 else 0.0
+
+
+def in_reach(bottom: float, top: float, z0: float, face: float, reach: float,
+             radius: float) -> bool:
+    """Whether the screw of a block at ``z0`` can be driven wholly between two heights."""
+    centre = z0 + face / 2.0
+    return (max(bottom + radius, centre - reach)
+            <= min(top - radius, centre + reach) + _SPACING_TOLERANCE_M)
+
+
 def rail_reader(members: Iterable[FramedMember], station_of: Callable[[FramedMember], float],
-                face: float, posts: Iterable[tuple[float, float]] = (),
-                ) -> Callable[[float, float], bool]:
-    """``(station, z0) -> bool``: whether a rail, raked or level, is behind a block there, or
+                face: float, posts: Iterable[tuple[float, float]] = (), reach: float = 0.0,
+                radius: float = 0.0) -> Callable[[float, float], bool]:
+    """``(station, z0) -> bool``: whether a block's screw there can reach a rail, raked or level, or
     one of the ``posts`` (``(centre, half)``) that stand in the wall for its whole height.
     A block over a flat header counts: it gets its own cripple (``head_backing``)."""
     posts = tuple(posts)
@@ -35,8 +49,9 @@ def rail_reader(members: Iterable[FramedMember], station_of: Callable[[FramedMem
 
     def behind(station: float, z0: float) -> bool:
         return any(abs(station - c) <= half for c, half in posts) or any(
-            lo <= station <= hi and bottom + slope * (station - lo) < z0 + face
-            and top + slope * (station - lo) > z0 for lo, hi, bottom, top, slope in rails)
+            lo <= station <= hi
+            and in_reach(bottom + slope * (station - lo), top + slope * (station - lo), z0, face,
+                         reach, radius) for lo, hi, bottom, top, slope in rails)
     return behind
 
 

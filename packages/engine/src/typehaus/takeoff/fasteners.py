@@ -402,9 +402,9 @@ def _block_screw_basis(group: dict, rules: ExteriorInsulationFastenerRules) -> s
             thread = (f", {group['thread_in']:g} in thread, all of it past the block "
                       f"({group['clamped_in']:.2f} in clamped stack spanned by "
                       f"{group['length_in'] - group['thread_in']:g} in of plain shank)")
-        return (f"{GIRT_BLOCK_SCREWS} per block into the stud, through girt "
-                f"(1.5 in) + block ({group['block_in']:.2f} in, 3 plies) + sheathing{thread}; "
-                f"one block under every girt course on every other stud "
+        return (f"{GIRT_BLOCK_SCREWS} per block into the stud, on its centerline, not the block's, "
+                f"through girt (1.5 in) + block ({group['block_in']:.2f} in, 3 plies) + "
+                f"sheathing{thread}; one block under every girt course on every other stud "
                 f"({group['spacing_in']:g} in o.c.) plus one at each free course end, and "
                 f"one under every jamb post and head/sill course {penetration}")
     lands = ("the stud, through girt + block + sheathing" if group["tier"] == INNER

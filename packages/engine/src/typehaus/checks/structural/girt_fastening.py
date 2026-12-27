@@ -20,11 +20,16 @@ ground, Zone 5 GC_p, GC_pi, 0.6W; times the girt's and the panel's continuity ov
 span. **ASCE 7-16 §2.4.1 combination 5 (D + 0.6W)** adds the gravity prying: the weight acts
 parallel to the sheathing, hung off its face, and tips each block onto its screw.
 
-**Capacities carry the NDS 11.3 factors the report sends its values to** (ESR-1078 §4.1.2):
+**Capacities carry the NDS 11.3 factors the report sends its values to** (ESR-1078 §4.1.6):
 C_D 1.6 for wind on withdrawal and pull-through, never on the 1,300 lbf Table 1A tension; C_M
 0.70 on the girt's pull-through (the KDAT girt wet-cycles, as ``cladding_fastener`` already
-reads it), the stud's withdrawal dry. Lateral + withdrawal is NDS 12.4.1 (ESR §4.1.6).
+reads it), the stud's withdrawal dry. Lateral + withdrawal is NDS 12.4.1 (ESR §4.1.8).
 **LSL studs are outside ESR-1078 §3.2 and take no read** (UNKNOWN naming the scope).
+
+**Where the screw stands** comes from ``resolve/girt_screws.py``: one driven below its
+block's middle is pried harder, so the worst screw is graded, on the height of cladding it really
+carries and no less than a full crossing driven in the middle. The edge and end distances are
+one finding a house (``girt_screw_edge``).
 
 **Oracle.** ``houses/catlin/notes/catlin_truss_engineering.md`` §3-§4;
 ``tests/test_girt_fastening.py`` reproduces it.
@@ -39,12 +44,15 @@ from typehaus import wind
 from typehaus.checks._authoring import structural_advisory
 from typehaus.checks.registry import CheckContext, Tier, check
 from typehaus.checks.structural import girt_fastening_table as table
+from typehaus.checks.structural.girt_screw_edge import edge_finding
 from typehaus.findings import Finding, Result, not_applicable, unknown
 from typehaus.model.enums import LayerFunction
+from typehaus.quantities import M_PER_IN
 from typehaus.resolve.framing.truss_girts import truss_girt_bands
+from typehaus.resolve.girt_screws import GirtWall, read_girt_wall
 
 _ID = "structural.girt_fastening"
-_CODE = "ICC-ES ESR-1078 (reissued 2026-01), Tables 1A, 2, 3, 4; AWC NDS 2018 11.3, 12.4.1"
+_CODE = "ICC-ES ESR-1078 (revised 2026-12), Tables 1A, 2, 3, 4; AWC NDS 2018 11.3, 12.4.1"
 #: Engineered wood the report's §3.2 leaves out ("Use of the screws in engineered wood
 #: products ... is outside the scope"), by library tag, with no other published route here.
 #: LSL has one (ESR-1387 Table 2 + NDS 12.2.2.1, ``girt_fastening_table``), so it is not listed.
@@ -78,6 +86,7 @@ class _Crossing:
     stud_material: str
     girt_density: float
     panel_in: float
+    thread_diameter_in: float | None = None
 
     @property
     def stack_in(self) -> float:
@@ -148,7 +157,8 @@ def _crossings(ctx: CheckContext) -> list[_Crossing]:
             stud_material=stud_ref,
             girt_density=float(getattr(catalog.get(outer.material_ref or ""), "density",
                                        None) or 0.0),
-            panel_in=float(panel[-1].thickness.inches) if panel else 0.0))
+            panel_in=float(panel[-1].thickness.inches) if panel else 0.0,
+            thread_diameter_in=spec.standoff_fastener_thread_diameter_in))
     return out
 
 
@@ -187,10 +197,13 @@ def _drift(crossing: _Crossing, thread_in_stud: float) -> str | None:
         return (f"{crossing.part!r} is not a TimberLOK in ESR-1078 Table 1A "
                 f"({', '.join(table.TIMBERLOK_1A)}), whose Tables 2 and 3 are these rows")
     if (abs(dims[0] - crossing.length_in) > 0.01 or abs(dims[1] - crossing.thread_in) > 0.01
-            or abs(crossing.diameter_in - table.SHANK_DIAMETER_IN) > 0.0005):
+            or abs(crossing.diameter_in - table.SHANK_DIAMETER_IN) > 0.0005
+            or abs((crossing.thread_diameter_in or table.THREAD_DIAMETER_IN)
+                   - table.THREAD_DIAMETER_IN) > 0.0005):
         return (f"Table 1A has {crossing.part} at {dims[0]:g}\" overall, {dims[1]:g}\" thread, "
-                f"{table.SHANK_DIAMETER_IN:g}\" shank; authored {crossing.length_in:g}\", "
-                f"{crossing.thread_in:g}\", {crossing.diameter_in:g}\"")
+                f"{table.SHANK_DIAMETER_IN:g}\" shank and {table.THREAD_DIAMETER_IN:g}\" thread "
+                f"diameter; authored {crossing.length_in:g}\", {crossing.thread_in:g}\", "
+                f"{crossing.diameter_in:g}\", {crossing.thread_diameter_in or 0:g}\"")
     if crossing.stud_material in _EWP_STUDS:
         return (f"the studs are {crossing.stud_material}, an engineered wood product, and "
                 f"ESR-1078 §3.2 puts engineered wood outside the report's scope")
@@ -242,10 +255,47 @@ def girt_fastening(ctx: CheckContext) -> list[Finding]:
         return [not_applicable(
             _ID, "no wall stands on a block-standoff girt band, the only assembly whose "
                  "crossing screw this rule reads a published row for", (), code=_CODE)]
-    return [_one(ctx, key, members) for key, members in sorted(groups.items())]
+    reads = {}
+    for wall in ctx.model.walls:
+        if truss_girt_bands(ctx.plan, wall.assembly) is None:
+            continue
+        read = read_girt_wall(ctx.model, wall)
+        if read is not None:
+            reads[wall.tag] = read
+    out = [_one(ctx, key, members, reads)
+           for key, members in sorted(groups.items())]
+    # The widest crossing speaks for the house's one edge-distance question.
+    worst = max((m for members in groups.values() for m in members if not _missing(m)),
+                key=lambda c: (c.block_in * c.course_in, c.wall_tag), default=None)
+    if worst is not None and worst.part in table.TIMBERLOK_1A:
+        demand = _demand(ctx, worst)
+        psf, load = (None, None) if isinstance(demand, str) else demand[1:]
+        edge = edge_finding(ctx, _ID, list(reads.values()), worst, psf, load)
+        out += [edge] if edge is not None else []
+    return out
 
 
-def _one(ctx: CheckContext, key: str, members: list[_Crossing]) -> Finding:
+def _worst_screw(reads: dict[str, GirtWall], members: list[_Crossing], suction_psf: float,
+                 panel_in: float) -> tuple[float, float]:
+    """``(height of cladding carried, prying arm)`` in inches of the screw with most tension."""
+    crossing = members[0]
+
+    def tension(at: tuple[float, float]) -> float:
+        height, arm = at
+        return (table.crossing_demand_lb(suction_psf, crossing.block_in, height)
+                + table.prying(crossing.block_in, height, crossing.girt_in,
+                               crossing.block_depth_in, panel_in, crossing.girt_density, arm)[2])
+
+    found = [(crossing.course_in, table.BLOCK_FACE_IN / 2.0)]
+    for read in (reads[m.wall_tag] for m in members if m.wall_tag in reads):
+        found += [(read.cladding_height(b, crossing.course_in * M_PER_IN) / M_PER_IN,
+                   (b.screw[2] - b.z0_m) / M_PER_IN)
+                  for b in read.wall.members if b.screw is not None]
+    return max(found, key=tension)
+
+
+def _one(ctx: CheckContext, key: str, members: list[_Crossing],
+         reads: dict[str, GirtWall]) -> Finding:
     crossing, tags = members[0], tuple(m.wall_tag for m in members)
     more = f" and {len(members) - 1} more wall(s)" if len(members) > 1 else ""
     subject = (f"{key}{more}: one {crossing.fastener or 'unauthored screw'} per "
@@ -260,7 +310,10 @@ def _one(ctx: CheckContext, key: str, members: list[_Crossing]) -> Finding:
     if isinstance(demand, str):
         return structural_advisory(_ID, f"{subject}: the wind demand cannot be computed — "
                                         f"{demand}", tags, Result.UNKNOWN, code=_CODE)
-    q_h, suction, load = demand
+    q_h, suction, _load = demand
+    panel_in = max(m.panel_in for m in members)
+    height_in, arm_in = _worst_screw(reads, members, suction, panel_in)
+    load = table.crossing_demand_lb(suction, crossing.block_in, height_in)
     assert crossing.length_in is not None and crossing.thread_in is not None
     assert crossing.withdrawal is not None and crossing.pull_through is not None
     embedded = table.thread_in_main_member(crossing.length_in, crossing.thread_in,
@@ -302,8 +355,8 @@ def _one(ctx: CheckContext, key: str, members: list[_Crossing]) -> Finding:
     # Gravity: parallel to the sheathing, hung off its face, so it shears the joint and pries
     # each block onto its screw (note §3.5a). Combination 5 adds it to 0.6W; dead alone is D.
     weight, moment, pry = table.prying(
-        crossing.block_in, crossing.course_in, crossing.girt_in, crossing.block_depth_in,
-        max(m.panel_in for m in members), crossing.girt_density)
+        crossing.block_in, height_in, crossing.girt_in, crossing.block_depth_in, panel_in,
+        crossing.girt_density, arm_in)
     tension = load + pry
     ratios = {"withdrawal": tension / withdrawal, "head pull-through": tension / pull,
               "screw tension": tension / table.TENSILE_LB}
@@ -335,11 +388,11 @@ def _one(ctx: CheckContext, key: str, members: list[_Crossing]) -> Finding:
     text = (
         f"{subject}: D + 0.6W, ASCE 7-16 §2.4.1(5), {tension:.1f} lb of screw tension = "
         f"{load:.1f} lb suction ({suction:.2f} psf Zone 5 at q_h {q_h:.2f} psf x "
-        f"{table.tributary_area_ft2(crossing.block_in, crossing.course_in):.2f} sf x girt "
+        f"{table.tributary_area_ft2(crossing.block_in, height_in):.2f} sf x girt "
         f"{table.GIRT_CONTINUITY:g} x panel {table.PANEL_CONTINUITY:.3f}) + {pry:.1f} lb prying "
         f"({weight:.1f} lb of cladding, girt and block hung off the sheathing, "
-        f"{moment:.1f} in-lb over {table.BLOCK_FACE_IN / 2.0:g}\"), with {weight:.1f} lb "
-        f"of shear. {withdrawal_basis} {w_unit:.1f} lb/in "
+        f"{moment:.1f} in-lb over the screw's {arm_in:.2f}\" above its block's foot), with "
+        f"{weight:.1f} lb of shear. {withdrawal_basis} {w_unit:.1f} lb/in "
         f"x {embedded:g}\" embedded x C_D {table.C_D_WIND:g} = {withdrawal:.0f} lb (d/c "
         f"{ratios['withdrawal']:.3f}); Table 3 pull-through {crossing.pull_through:g} lb at a "
         f"{crossing.girt_in:g}\" side member, SG {crossing.girt_sg:g}, x C_M "
@@ -359,6 +412,6 @@ def _one(ctx: CheckContext, key: str, members: list[_Crossing]) -> Finding:
              f"not check: {lsl_note}the stud stays dry behind the foam, the girt wet-cycles (the "
              f"0.70 is applied to it); the lateral value is Table 4's 2-1/2\" row read for a "
              f"thicker side member as its footnote 2 permits; ACQ-D girt stock at retention "
-             f"<= 0.40 pcf, exposure conditions 1 and 3 of Table 6 (§4.1.7); installed "
+             f"<= 0.40 pcf, exposure conditions 1 and 3 of Table 5 (§4.1.9); installed "
              f"perpendicular, head flush, no lead hole ({crossing.source})",
         tags, Result.PASS, code=_CODE)

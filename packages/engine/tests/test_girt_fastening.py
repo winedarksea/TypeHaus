@@ -76,14 +76,16 @@ def _box(**house):
 
 
 def _only(**house):
-    [finding] = _girt(_box(**house))
+    """The crossing's own read; the house's edge-distance finding is graded apart."""
+    [finding] = [f for f in _girt(_box(**house)) if "Table 6" not in (f.code_ref or "")]
     return finding
 
 
 # --- scope, and the retirement ------------------------------------------------------------
 
 def _group(findings, tag):
-    [read] = [f for f in findings if tag in f.element_tags]
+    [read] = [f for f in findings if tag in f.element_tags
+              and "Table 6" not in (f.code_ref or "")]
     return read
 
 
@@ -96,7 +98,9 @@ def test_the_spf_and_lsl_walls_are_two_reads(findings):
     """SPF studs read ESR-1078 Table 2; the main storey's LSL, outside §3.2, reads NDS 12.2.2.1
     at ESR-1387's equivalent SG (below). Neither is UNKNOWN, neither is an engineering item.
     The court's LP walls are SPF at 16" girts, a third group (court_face_lp_panel.md §1)."""
-    assert len(findings) == 3
+    assert len(findings) == 4 and sum("Table 6" in (f.code_ref or "") for f in findings) == 1
+    [edge] = [f for f in findings if "Table 6" in (f.code_ref or "")]
+    assert edge.result is Result.UNKNOWN and "10D = 2.60 in" in edge.message  # 10 x 0.260
     lp = _group(findings, "W-B-S2-FR")
     assert lp.result is Result.PASS and '32" x 16" crossing' in lp.message
     assert "128.8 lb of screw tension" in lp.message and "(d/c 0.575)" in lp.message
@@ -115,6 +119,22 @@ def test_an_spf_box_passes_on_the_reports_rows():
     assert f"= {_ORACLE['pull_through_lb']:.0f} lb (d/c" in finding.message
     assert "D + 0.6W, ASCE 7-16 §2.4.1(5)" in finding.message
     assert "Governing: head pull-through" in finding.message
+
+
+def test_the_edge_distance_is_one_open_question_for_the_house():
+    """Table 6, axial: 4 x 0.260 = 1.04" of edge. Half a stud is 0.75"."""
+    [edge] = [f for f in _girt(_box()) if "Table 6" in (f.code_ref or "")]
+    assert edge.result is Result.UNKNOWN and edge.element_tags == ("W-1", "W-2", "W-3", "W-4")
+    assert "4D = 1.04 in" in edge.message and "gives 0.75 in at most" in edge.message
+    assert "TER 1009-01" in edge.message and "HeadLOK 8.5 in long" in edge.fix_hint
+
+
+def test_a_screw_low_in_its_block_is_pried_harder():
+    """64.21 in-lb over 1.04" = 61.74 lb, against 36.69 lb at the block's middle."""
+    from typehaus.checks.structural import girt_fastening_table as table
+
+    *_, tension = table.prying(32.0, 24.0, 1.5, 4.5, 1.25, 600.0, 1.04)
+    assert tension == pytest.approx(61.74, abs=0.05)
 
 
 def test_an_lsl_stud_reads_the_nds_equation_instead():

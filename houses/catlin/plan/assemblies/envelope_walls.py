@@ -153,7 +153,8 @@ EXT_2X6 = Assembly(
         # nails, and it is the entire load path. The wall is vertical, so the cladding's ~11 lb
         # weight acts PARALLEL to the sheathing, hung off its face: it shears the block joint
         # and pries the block onto the screw (D + 0.6W, notes/catlin_truss_engineering.md 3.5a).
-        # Mark the stud line across the girt face as it is laid so the screw is not blind.
+        # Mark the stud line across the girt face as it is laid and drive on it, not on the
+        # block's centre (`resolve/girt_screws.py`): the block can stand off its stud.
         #
         # THE CLAMPED STACK IS 6.0", not 6.5": girt 1-1/2" + block 4-1/2". The sheathing is
         # nailed to the stud, so it sits on the stud's side of the joint and is not one of
@@ -169,8 +170,8 @@ EXT_2X6 = Assembly(
         # notes/catlin_truss_engineering.md §3.
         #
         # THE GIRT ORDER: KDAT stock at ACQ-D retention <= 0.40 pcf. TimberLOK's coating is
-        # the alternate to hot-dip galvanizing only up to that retention (ESR-1078 §4.1.7,
-        # Table 6 exposure conditions 1 and 3: dry or fresh-water, no salt).
+        # the alternate to hot-dip galvanizing only up to that retention (ESR-1078 §4.1.9,
+        # Table 5 exposure conditions 1 and 3: dry or fresh-water, no salt).
         #
         # `course_offset=inch(0)` is the swept phase for the 24" module, not a default left
         # in place: the whole 1/8" sweep from -16" to +8" was run against the openings, and
@@ -208,11 +209,12 @@ EXT_2X6 = Assembly(
                                   standoff_fastener="FastenMaster TimberLOK 8\" TLOK08, ESR-1078",
                                   standoff_fastener_part="TLOK08",
                                   standoff_fastener_diameter_in=0.189,
+                                  standoff_fastener_thread_diameter_in=0.260,
                                   standoff_fastener_length_in=8.0,
                                   standoff_fastener_thread_in=2.0,
                                   standoff_fastener_withdrawal_lb_per_in=170.0,
                                   standoff_fastener_pull_through_lb=200.0,
-                                  standoff_fastener_source="ICC-ES ESR-1078 (reissued 2026-01), Tables 1A (2 in thread), 2 (withdrawal, SPF G 0.42) and 3 (head pull-through, 1-1/2 in side member at SG 0.55); coating for ACQ-D <= 0.40 pcf per 4.1.7 / Table 6")),
+                                  standoff_fastener_source="ICC-ES ESR-1078 (revised 2026-12), Tables 1A (2 in thread), 2 (withdrawal, SPF G 0.42) and 3 (head pull-through, 1-1/2 in side member at SG 0.55); coating for ACQ-D <= 0.40 pcf per 4.1.9 / Table 5")),
         Layer(name="cladding", material_ref="pbr-panel-24", thickness=inch(1.25),
               function=LayerFunction.CLADDING),
     ),

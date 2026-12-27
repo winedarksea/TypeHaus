@@ -248,6 +248,9 @@ def resolve(plan: PlanModel) -> tuple[ResolvedModel, list[Finding]]:
 
         coordinate_doorway_pans(model)
         clear_doorway_sole_plates(model)
+        from typehaus.resolve.girt_screws import place_girt_screws
+
+        place_girt_screws(model)  # reads every member, post and floor behind the sheathing
     with _stage("window_seats"):
         # Before clear zones, the stool and the returns: each reads the seated frame.
         from typehaus.resolve.opening_flashing import resolve_window_seats

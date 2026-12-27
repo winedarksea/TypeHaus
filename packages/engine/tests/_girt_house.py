@@ -20,6 +20,7 @@ SCREW = {
     "standoff_fastener": "TimberLOK",
     "standoff_fastener_part": "TLOK08",
     "standoff_fastener_diameter_in": 0.189,
+    "standoff_fastener_thread_diameter_in": 0.260,
     "standoff_fastener_length_in": 8.0,
     "standoff_fastener_thread_in": 2.0,
     "standoff_fastener_withdrawal_lb_per_in": 170.0,

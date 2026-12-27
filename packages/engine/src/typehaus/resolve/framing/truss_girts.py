@@ -95,9 +95,11 @@ from typehaus.resolve.framing.girt_seams import SplitSeam, block_split_seams
 from typehaus.resolve.framing.girt_sill_course import end_seat_sill_course, sill_on_base
 from typehaus.resolve.framing.girt_support_spacing import (
     complete_support_stations,
+    in_reach,
     land_free_ends,
     onto_wood,
     rail_reader,
+    screw_reach,
 )
 from typehaus.resolve.framing.posts import post_bands, posts_by_wall
 from typehaus.resolve.framing.profiles import cross_section
@@ -253,6 +255,7 @@ class GirtFrame(BandFrame):
         #: 1-1/2" — a girt's thickness through the wall, and one block ply's depth.
         self.stock_thickness = section.width_m
         self.screw_radius = 0.0
+        self.screw_edge = 0.0  # its 4D, by build()
         #: 3-1/2" — a course's height on the wall, a post's width along it, and a block's
         #: face in both. Everything here is the same board.
         self.stock_face = section.depth_m
@@ -356,6 +359,8 @@ class GirtFrame(BandFrame):
                     block_phase, continuations, run, girt.member)
         frame.sill_course = girt.sill_course
         frame.screw_radius = (girt.standoff_fastener_diameter_in or 0.0) * M_PER_IN / 2.0
+        frame.screw_edge = (4.0 * (girt.standoff_fastener_thread_diameter_in or 0.0)
+                            * M_PER_IN)
         frame.split_seams = split_seams
         frame.posts = post_bands(posts_by_wall(plan).get(wall.tag, ()), wall.axis[0], direction)
         return frame
@@ -379,7 +384,9 @@ class GirtFrame(BandFrame):
         """
         courses = {tier: _by_elevation(members, self.station_of)
                    for tier, members in field.items()}
-        behind = rail_reader(self.wall.members, self.station_of, self.stock_face, self.posts)
+        behind = rail_reader(self.wall.members, self.station_of, self.stock_face, self.posts,
+                             screw_reach(self.stock_face, self.screw_edge), self.screw_radius)
+        uprights = verticals
         out: list[FramedMember] = []
         findings: list[Finding] = []
         elevations = sorted({z for tier in self.tiers for z in courses.get(tier, {})})
@@ -391,6 +398,7 @@ class GirtFrame(BandFrame):
                 count = 0
                 for segment in segments[tier]:
                     seg_lo, seg_hi = self._block_span(segment)
+                    verticals = self._driven(uprights, segment.z0_m)
                     stations = [self.snap(station, segment.z0_m, verticals, voids,
                                           (seg_lo, seg_hi))
                                 for station in self._block_stations(seg_lo, seg_hi, tier,
@@ -435,8 +443,8 @@ class GirtFrame(BandFrame):
         """Blocks under a RAKED nailer, on the same module the field courses use.
 
         Its own branch because :meth:`blocks` pairs the tiers by a course's ONE elevation and
-        a rake has one per station: each block's ``z0`` is read off the rake at its own. It is
-        drawn square and cut on the rake on the job.
+        a rake has one per station: each block's ``z0`` is read off the rake at its own, so
+        the block is behind the nailer. It is drawn square and cut on the rake on the job.
         """
         out: list[FramedMember] = []
         for tier in self.tiers:
@@ -452,9 +460,10 @@ class GirtFrame(BandFrame):
                 def under(at, z_lo=z_lo, z_hi=z_hi, run_lo=run_lo, run_hi=run_hi):
                     return z_lo + (z_hi - z_lo) * (at - run_lo) / (run_hi - run_lo)
 
-                placed = [(self.snap(s, z0, verticals, voids, (seg_lo, seg_hi)), z0)
+                placed = [(at := self.snap(s, under(s), verticals, voids, (seg_lo, seg_hi)),
+                           under(at))
                           for s in self._run_stations(seg_lo, seg_hi, tier)
-                          if not self._in_void(s, z0 := under(s) - self.stock_face, voids)]
+                          if not self._in_void(s, under(s), voids)]
                 placed = self._at_seams(placed, (seg_lo, seg_hi), tier, under, rake=True)
                 for count, (station, z0) in enumerate(placed):
                     out.append(self._block(tier, station, z0,
@@ -473,6 +482,13 @@ class GirtFrame(BandFrame):
         return any(vlo < hi - _TOL and lo < vhi - _TOL
                    and vz0 < z0 + self.stock_face - _TOL and z0 < vz1 - _TOL
                    for vlo, vhi, vz0, vz1 in voids)
+
+    def _driven(self, verticals: tuple[tuple[float, float, float], ...], z0: float,
+                ) -> tuple[tuple[float, float, float], ...]:
+        """The uprights the screw of a block at ``z0`` can be driven into."""
+        reach = screw_reach(self.stock_face, self.screw_edge)
+        return tuple(v for v in verticals
+                     if in_reach(v[1], v[2], z0, self.stock_face, reach, self.screw_radius))
 
     def snap(self, station: float, z0: float,
              verticals: tuple[tuple[float, float, float], ...],
@@ -508,12 +524,9 @@ class GirtFrame(BandFrame):
         if not verticals:
             return station
         half = self.stock_face / 2.0
-        z1 = z0 + self.stock_face
         reach = self.stock_face
         best: tuple[float, float] | None = None
-        for centre, vz0, vz1 in verticals:
-            if vz0 >= z1 - _TOL or z0 >= vz1 - _TOL:
-                continue
+        for centre, _vz0, _vz1 in self._driven(verticals, z0):
             offset = abs(centre - station)
             if offset > reach + _TOL:
                 continue
@@ -687,7 +700,13 @@ class GirtFrame(BandFrame):
                            and z + self.stock_face <= head_z + self.stock_face + _TOL}
                 crossed |= {round(head_z, _KEY_TOL)} | (
                     set() if on_base else {round(sill_z, _KEY_TOL)})
-                for count, z in enumerate(sorted(crossed)):
+                levels = sorted(crossed)
+                # Two blocks cannot share the post: the course's stays, the post's end one goes.
+                if len(levels) > 1 and levels[1] - levels[0] < self.stock_face - 1e-6:
+                    levels = levels[1:]
+                if len(levels) > 1 and levels[-1] - levels[-2] < self.stock_face - 1e-6:
+                    levels = levels[:-1]
+                for count, z in enumerate(levels):
                     out.append(self._block(
                         tier, station, z,
                         f"block-{tier}-jamb-{index:03d}-{side}-{count:02d}"))

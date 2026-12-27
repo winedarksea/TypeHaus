@@ -78,7 +78,8 @@ _SCOPES = {
     "stair boards on studs": "Stair landing boards and ledgers, at every stud crossed",
     "stair boards on concrete": "Stair landing boards on the concrete wall",
     "ridge plate": "Ridge plate to the wall under it",
-    "girt wall blocks": "Wall girts and blocks to the studs",
+    "girt wall blocks": "Wall girts and blocks to the studs. Drive each screw on the stud's "
+                        "centerline, not the block's",
     "eave gutter girt standoffs": "Eave girt standoffs to the eave blocking",
 }
 _KINDS = {"FloorSystem": "joists", "FloorOpening": "opening framing", "FoundationWall":

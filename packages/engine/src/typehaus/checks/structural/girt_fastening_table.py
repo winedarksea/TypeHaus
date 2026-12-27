@@ -1,4 +1,4 @@
-"""ICC-ES ESR-1078 (reissued January 2026): the TimberLOK rows the girt screw is read from.
+"""ICC-ES ESR-1078 (reissued January 2026, revised December 2026): the girt screw's TimberLOK rows.
 
 Pure numbers, no model types: the part a reviewer checks line by line against the report.
 Each row below is quoted in the report's own words in ``notes/catlin_truss_engineering.md``
@@ -20,6 +20,9 @@ TIMBERLOK_1A = {"TLOK212": (2.5, 1.25), "TLOK04": (4.0, 2.0), "TLOK06": (6.0, 2.
                 "TLOK08": (8.0, 2.0), "TLOK10": (10.0, 2.0)}
 #: Table 1A, 0.189" shank; allowable tensile strength of TLOK212-TLOK08, lbf. Not increased.
 SHANK_DIAMETER_IN = 0.189
+#: Table 1A, D, "Outside thread diameter".
+THREAD_DIAMETER_IN = 0.260
+REVISION = "revised 2026-12"
 TENSILE_LB = 1300.0
 
 #: Table 2, OlyLog/TimberLOK reference withdrawal W90 (lbf/in) by specific gravity, at the
@@ -57,11 +60,25 @@ LATERAL_LB = {0.50: (240.0, 220.0), 0.46: (220.0, 200.0), 0.42: (200.0, 180.0)}
 #: AWC NDS 2018 (read 2026-11-23): Table 2.3.2 wind/earthquake C_D 1.6 and dead 0.9; 11.3.2 caps
 #: connections at 1.6 and exempts metal strength; Table 11.3.1 applies C_D to lateral, withdrawal
 #: and pull-through; Table 11.3.3 wet service (in-service MC > 19%) C_M 0.7 for lateral
-#: dowel-type, lag/wood-screw withdrawal and round-head pull-through. ESR-1078 §4.1.2 sends the
+#: dowel-type, lag/wood-screw withdrawal and round-head pull-through. ESR-1078 §4.1.6 sends the
 #: Tables 2-4 values to NDS 11.3. The 1,300 lbf tension is metal strength: no factor.
 C_D_WIND = 1.6
 C_D_DEAD = 0.9
 WET_SERVICE_FACTOR = 0.70
+
+#: Table 6, screws perpendicular to the face of wood members, "Axial Loading", in D: edge distance
+#: 4D (3D predrilled) and end distance 10D (7D), the same either side of SG 0.50. Footnote 1: enough
+#: "to prevent splitting of the wood, or as required by this table, whichever is the more
+#: restrictive"; footnote 3: "applicable to wood-to-wood connections".
+AXIAL_EDGE_D, AXIAL_EDGE_PREDRILLED_D = 4, 3
+AXIAL_END_D, AXIAL_END_PREDRILLED_D = 10, 7
+
+#: DrJ TER 1009-01 (HeadLOK, cladding or furring through foam to framing) Table 3: 49 / 73 / 98 /
+#: 147 psf at 16 in studs and 24 / 16 / 12 / 8 in spacing, 33 psf at 24 x 24: 130 to 132 lb a screw.
+#: Studs "2" nominal thickness", at least 2 in of penetration, foam to 4 in; no stud edge distance.
+HEADLOK_TER = "TER 1009-01"
+HEADLOK_TER_LB = 131.0
+HEADLOK_TER_PENETRATION_IN = 2.0
 
 #: Reaction factors from statics, not tables: an interior support of two equal spans takes
 #: 5wL/4 (the 2x4 girt over blocks). The panel runs over five or more girts, and its worst
@@ -80,13 +97,14 @@ LB_PER_IN3_PER_KG_M3 = 0.062428 / 1728.0
 
 
 def prying(block_in: float, course_in: float, girt_in: float, block_depth_in: float,
-           panel_in: float, density_kg_m3: float) -> tuple[float, float, float]:
+           panel_in: float, density_kg_m3: float,
+           arm_in: float = BLOCK_FACE_IN / 2.0) -> tuple[float, float, float]:
     """(crossing weight lb, moment about the block's bottom edge in-lb, screw tension lb).
 
     Weights: the panel's tributary, the girt length of one block module, one block (face
     3-1/2" square, ``block_depth_in`` deep), the two woods at ``density_kg_m3``. Each acts at
-    its own centroid's distance off the sheathing face; the screw is ``BLOCK_FACE_IN / 2``
-    above the pivot.
+    its own centroid's distance off the sheathing face; the screw is ``arm_in`` above the
+    pivot, the block's half height unless it was driven off centre.
     """
     wood = density_kg_m3 * LB_PER_IN3_PER_KG_M3
     parts = (
@@ -97,7 +115,7 @@ def prying(block_in: float, course_in: float, girt_in: float, block_depth_in: fl
     )
     weight = sum(w for w, _ in parts)
     moment = sum(w * e for w, e in parts)
-    return weight, moment, moment / (BLOCK_FACE_IN / 2.0)
+    return weight, moment, moment / arm_in
 
 
 def combined_allowable_lb(withdrawal_lb: float, lateral_lb: float, alpha_rad: float) -> float:

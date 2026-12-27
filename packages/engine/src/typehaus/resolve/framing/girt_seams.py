@@ -121,20 +121,19 @@ def block_split_seams(placed: list[tuple[float, float]],
     """``placed`` (station, z0) blocks of wall ``tag`` with a seam's one block, clear of it.
 
     ``reaches`` is set at an end the segment itself runs through; ``course_z`` is the
-    course's elevation at a station, which a rake's blocks hang a ``face`` below.
+    course's elevation at a station.
     """
-    drop = face if rake else 0.0
     for end, seam in enumerate(seams):
         if seam is None:
             continue
         node = run if end else 0.0
         z = course_z(node)
-        found = seam.block(band, z, z - drop, rake=rake, face=face, buck=buck)
+        found = seam.block(band, z, z, rake=rake, face=face, buck=buck)
         if found is None:
             continue
         mine = found[0] == tag
         station = node + (found[1] if mine == (end == 0) else -found[1])
         placed = [p for p in placed if abs(p[0] - station) >= face - _TOL]
         if mine and reaches[end] is not None:
-            placed = sorted([*placed, (station, course_z(station) - drop)])
+            placed = sorted([*placed, (station, course_z(station))])
     return placed

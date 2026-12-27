@@ -17,16 +17,13 @@ from test_truss_girt_geometry import (
     _tier,
 )
 
-from typehaus.checks.structural.girt_block_backing import (
-    _Wood,
-    girt_block_backing,
-    screw_in_wood,
-)
+from typehaus.checks.structural.girt_block_backing import girt_block_backing
 from typehaus.findings import Result
 from typehaus.model import RoughOpening, inch
 from typehaus.resolve import resolve
 from typehaus.resolve.framing.girt_jamb_backing import head_backing
 from typehaus.resolve.framing.openings import framed_around
+from typehaus.resolve.girt_screws import Wood, screw_in_wood
 
 
 def _lap(block, wall) -> float:
@@ -168,22 +165,23 @@ def test_a_block_over_a_flat_header_in_a_gable_gets_a_cripple_up_to_the_raked_pl
 @pytest.mark.parametrize("sill_in, bare", [(88, ()), (86, ("40.0 in", "72.0 in"))])
 def test_a_block_over_a_flat_header_that_gets_no_cripple_is_a_finding(sill_in, bare):
     """A sleeve over the door brings a board across the bay. At 88" that board backs the course
-    over it. At 86" the course passes above it, where nothing can carry a cripple."""
-    sleeve = _hole("RO-OVER", "W-1b", "N-P1", 49, width=5, height=7 if not bare else 5,
+    over it, its top 1 1/4" up the block. At 86" the course passes above it, where nothing can
+    carry a cripple."""
+    sleeve = _hole("RO-OVER", "W-1b", "N-P1", 49, width=5, height=7.75 if not bare else 5,
                    sill=sill_in)
     model, _ = resolve(_flat_door(extra=(sleeve,)))
     assert not [m for m in model.wall("W-1b").members if m.child_key.startswith("cripple-girt-")]
     findings = girt_block_backing(SimpleNamespace(model=model))
-    failed = [f for f in findings if f.result is Result.FAIL]
-    assert len(failed) == bool(bare)  # a screw off a lapped stick is UNKNOWN, not this
+    failed = [f for f in findings if f.result is Result.FAIL and f.element_tags == ("W-1b",)]
+    assert len(failed) == bool(bare)
     assert all(f"station {at}, 96.0 in up" in failed[0].message for at in bare)
 
 
 def test_the_screw_needs_wood_not_just_the_block():
     """A screw 1/4" off a stick the block laps misses it; two abutting sticks are one."""
     in_m = 0.0254
-    stick = _Wood(104.25 * in_m, 105.75 * in_m, 0.0, 1.0)
-    jack = _Wood(102.75 * in_m, 104.25 * in_m, 0.0, 1.0)
+    stick = Wood(104.25 * in_m, 105.75 * in_m, 0.0, 1.0)
+    jack = Wood(102.75 * in_m, 104.25 * in_m, 0.0, 1.0)
     assert stick.laps(104 * in_m, 1.75 * in_m, 0.4, 0.5)
     assert not screw_in_wood([stick], 104 * in_m, 0.45, 0.095 * in_m)
     assert screw_in_wood([stick], 104.5 * in_m, 0.45, 0.095 * in_m)

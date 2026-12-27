@@ -146,6 +146,9 @@ class FramingSpec(HausModel):
     #: The orderable part number, so the takeoff bills the screw the calc graded.
     standoff_fastener_part: str | None = None
     standoff_fastener_diameter_in: float | None = None
+    #: Outside thread diameter (a report's D), which its edge and end distances are counted
+    #: in. Without it the screw is held to the block's centre (``resolve/girt_screws.py``).
+    standoff_fastener_thread_diameter_in: float | None = None
     standoff_fastener_length_in: float | None = None
     #: THREAD length, which is a different number from the length and the one that decides
     #: whether the stack can be drawn tight: thread standing in the clamped members jacks

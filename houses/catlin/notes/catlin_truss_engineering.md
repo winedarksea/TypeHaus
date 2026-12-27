@@ -78,8 +78,8 @@ support over its whole through-length** — no gap, no foam and no standoff in t
 is the failure mode IRC Table R703.15.1 tabulates and the reason that table's geometry does
 not describe this wall. The foam is sprayed around it afterwards.
 
-As built by the model: **1,128 blocks** (3,384 plies) and **1,128 screws** across the house,
-one screw per station, block on every OTHER stud. The crossing tributary is
+As built by the model: **1,217 blocks** (3,651 plies) and **1,211 screws** across the house,
+one screw per station (6 blocks are door sill seats with their own screws), block on every OTHER stud. The crossing tributary is
 **32" x 24" = 5.33 ft2**, and every load below moves with it.
 
 **Openings are framed the same way as the field, and this must not drift.** At every rough
@@ -107,7 +107,7 @@ to assume from a drawing.
   the stud-lap measurement in `test_truss_girt_geometry.py` (`_stud_laps`) skips them;
 - a **rake nailer** along each gable's raked top, with its own blocks on the same module. It
   closes the cladding's raked edge, which the courses below could only reach to within one
-  board of. Its blocks bear on the raked studs and on the raked top plate; they are drawn
+  board of. Its blocks stand behind it and bear on the double raked top plate; they are drawn
   square and cut on the rake on the job. Tributary on a rake block is bounded by the field's
   own 32" x 24" — the nailer is the top edge of the band, so it collects from one side only.
 
@@ -206,8 +206,12 @@ well under one.
 ## 3. The girt crossing screw — the ONLY load path, and three limit states
 
 **FastenMaster TimberLOK, 8", part TLOK08** — 0.189" shank, **2" thread** (ICC-ES ESR-1078,
-reissued 2026-01, Table 1A). Coating rated for ACQ-D at or below 0.40 pcf (§4.1.7 / Table 6),
+revised 2026-12, Table 1A). Coating rated for ACQ-D at or below 0.40 pcf (§4.1.9 / Table 5),
 which is what the KDAT girt it passes through requires.
+
+(From here to the last section, quoted section numbers are the January 2026 text's. The December 2026 revision renumbers:
+NDS adjustments §4.1.6, combined loading §4.1.8, corrosion §4.1.9, exposure Table 5, connection
+geometry Table 6. Tables 1A to 4 read the same here.)
 
 **ESR-1078 as opened 2026-11-22** (icc-es.org report directory, "Reissued January 2026, subject
 to renewal January 2027", OMG, Inc. / MiTek, FastenMaster LOK Series Structural Wood Screws),
@@ -841,7 +845,8 @@ lifts any more, which is what used to force a second mobilisation.
    girt screw clamps them.
 5. **Lay the girt over them, mark the stud line across its face, drive the 8" TimberLOK
    (TLOK08).** The mark is not optional — the screw is otherwise blind through 6" of wood
-   into a 1-1/2" target. **Head seated FLUSH** — not recessed, not proud; the panel bears on
+   into a 1-1/2" target. Drive on the mark, **the stud's centreline, not the block's**, 1" or more
+   from the block's edge. **Head seated FLUSH** — not recessed, not proud; the panel bears on
    this face, and the screw's 6" of plain shank is what draws girt and block down onto the
    sheathing. **If the head will not pull down, the screw is wrong.** That is the field
    symptom of §3.2: a thread standing in the clamped stack jacks the girt off its blocks, and
@@ -995,7 +1000,8 @@ out of it.
 - **ASCE 7-16**
 - ASTM A153, ASTM D1623
 - **IAPMO UES ER-192** (SDWS thread lengths, Table 7 — the superseded screw)
-- **ICC-ES ESR-1078** (FastenMaster TimberLOK, reissued 2026-01; Tables 1A, 2, 3, §4.1.7)
+- **ICC-ES ESR-1078** (FastenMaster TimberLOK, reissued 2026-01, revised 2026-12; Tables 1A, 2, 3, 5, 6)
+- **DrJ TER 1009-01** (FastenMaster HeadLOK through foam sheathing; related evidence only, last section)
 - **IAPMO UES ER-859** (Enverge OnePass HFO, the selected product; §3.3.4.2.2, §3.5)
 - ICC-ES ESR-4073 (Huntsman Heatlok HFO High Lift; §4.2, §4.4.2 — a qualifying alternate)
 - IAPMO UES ER-565 (Heatlok HFO Pro — no WRB, cited only as not usable)
@@ -1006,14 +1012,85 @@ out of it.
 
 ## The screw has to find wood (`structural.girt_block_backing`, 2026-12-27)
 
-The screw is driven through the block's centre. Its 0.189" shank wants wood across its whole
-width: centre at least 0.095" inside a stick (abutting sticks are one).
+One 0.189" shank needs wood across its whole width, 0.0945" to each side. A block is 3-1/2" wide
+and does not always stand square over its stud, so the **screw** is placed, not only the block
+(`resolve/girt_screws.py`). It may stand 1.75 - 1.04 = **0.71"** off the block's centre, which
+keeps 4D = 4 x 0.260 = 1.04" to the block's or the jamb post's edge. Worked by hand, and pinned in
+`tests/test_girt_screws.py`:
 
-W-M-S2 under WIN-M-LIV-S2: the sill-course block stood at station 104; the sill cripple at 105
-covers 104.25-105.75. The block laps it by 1-1/2", the screw misses by 1/4". The resolver now
-moves a block onto the stick (105) whenever the screw would not be in it, sill and head blocks too.
+| where | before | now |
+|---|---|---|
+| jamb post centred on its stud's edge (48 blocks) | screw on the edge | 0.71" along: 0.71" inside a stud whose half is 0.75" |
+| course ends cut by the rake (16) | 0.05" inside the edge | 0.70" along, on the stud's centreline |
+| jamb posts beside no stud in reach (4: `W-M-W1C`, `W-S-N3B` right) | 0.25" past the rough sill or head | 0.71" up or down: 0.46" inside the board |
+| `W-S-N3B` left (2) | 0.37" past the stud | 0.71" up or down and 0.67" along, into the same boards, 0.46" inside |
+| wall ends `W-B-S2-FR`, `W-B-S3-FR` (12) | 1.0" past the end stud | block 0.75" out to 1.75", its edge on the sheathing's end; screw 0.71" more, to 1.04": 0.46" inside the stud |
+| `W-M-E1` over the fire niche (1) | 1.25" above the sill's centre, 9" from a jack | gone; blocks at 70.25" and 105.75", on the jack each side |
+| rake nailers' lower ends (2) | 0.50" past the corner post | on the raked plate, below |
 
-**Open: the report's edge distance.** ESR-1078 Table 6 (screws perpendicular to the face, wood to
-wood) asks for an axial edge distance of 4D, D the 0.260" outside thread: 1.04". A stud's 1-1/2" face
-gives 0.75" at most, so no girt screw into a stud edge meets it. Not graded here or by
-`structural.girt_fastening`; the sealing engineer or FastenMaster has to answer it.
+**The wall ends clear their neighbours.** Both walls' sheathing stops at the end stud (0 and 98"),
+the girts run 3.75" past it. The moved blocks stay on their own sheathing (0 to 3.5" and 94.5 to
+98"), so they meet no other wall's sheathing, girt or framing.
+
+**`W-M-E1`'s bays.** 64, 70.25, 105.75, 130.25: the longest is 35.5" = 32 + 3.5, the frame's limit.
+The two new blocks carry (6.25 + 35.5)/2 = 20.9" and (35.5 + 24.5)/2 = 30.0" of girt, under the 32"
+of section 3.
+
+**The rake nailers' blocks stood a board too low.** They were drawn with their tops at the
+nailer's foot, so the screw at the block's centre passed 1.75" under the nailer. They now stand
+behind it, on the double raked plate, the screw 0.75" into the lower or upper ply. That also ends
+the overlap with the course-end block below (`W-A-S1`, 24 to 27.5" against 24.53 to 28.03").
+
+**Two blocks in one place.** At three doors a field course met the jamb posts within 3-1/2" of the
+door's sill course, and each post had two overlapping blocks. The course's block stays, 6 fewer.
+
+**Prying of a screw off its block's middle.** A screw moved down has a shorter arm. At the lowest,
+1.04": 64.21 / 1.04 = 61.74 lb for a full crossing. No such screw carries a full crossing: the
+worst is a course that carries 17.6" of height with a 1.50" arm,
+
+```
+suction 151.88 x 17.6/24 = 111.3 lb     prying (panel 31.1 + 19.12 + 2.69) / 1.50 = 35.3 lb
+T = 146.6 lb < 188.57 lb, d/c 0.654     (17.594" of height)
+```
+
+so section 3.5's crossing, driven in the middle, still governs at 0.842.
+
+As built: **1,211 screws**. 1,031 blocks stand opposite framing the model shows, none missing it;
+186 stand opposite a floor band, where no rim is modelled, and are not graded.
+
+### Open: edge and end distance
+
+**ESR-1078 Table 6** (reissued January 2026, revised December 2026, p. 11, read 2026-12-27),
+"Connection geometry requirements for fasteners installed perpendicular to the face of wood
+members", self-drilled at SG below or at and above 0.50 / predrilled, with D = 0.260", Table 1A's
+"Outside thread diameter":
+
+| axial loading | asks | the wall gives |
+|---|---|---|
+| edge distance | 4D = 1.04" / 3D = 0.78" | **0.75" at most** in a 1-1/2" stud face; 0.46" at the least |
+| end distance | 10D = 2.60" / 7D = 1.82" | 1.75" at an ordinary girt end or post end; **1.05"** at the 16 rake-cut ends |
+
+942 of the 1,031 graded screws are under 4D and 190 under 10D. The rake-cut ends trade 0.70" of end
+distance for the stud's centreline. A lead hole does not close it: 0.75 < 0.78 and 1.75 < 1.82.
+Footnote 1: the distances "must be sufficient to prevent splitting of the wood, or as required by
+this table, whichever is the more restrictive". Footnote 3: "applicable to wood-to-wood
+connections". No footnote excepts a stud's narrow face, and section 4.1.1 leaves edge and end
+distance to the designer. Every d/c above assumes the wood does not split.
+
+**Related, not matching:** DrJ **TER 1009-01** (FastenMaster HeadLOK, cladding or furring through foam
+to wood framing). Table 3: 73 psf at 16 x 16", 49 at 24 x 16", 33 at 24 x 24", that is 130 to 132 lb a
+screw, into studs of "2" nominal thickness" at SG 0.42 or more. HeadLOK has TimberLOK's thread (D
+0.260", root 0.172", 2" long). It states no stud edge distance, and it is another screw, with "a
+minimum 2" of penetration" against 1-1/2" here, through at most 4" of foam rather than a wood block,
+at other spacings.
+
+`structural.girt_fastening` reports this as one UNKNOWN for the house. What closes it, any one:
+
+1. an engineer's acceptance of 0.75" (0.46" at 18 blocks) and of the end distances;
+2. FastenMaster's written edge and end distances for TLOK08 in a 2x stud;
+3. the 8-1/2" HeadLOK (FMHLGM812): 8.5 - 6.5 = 2.0" into the stud, 6.5" of shank over the 6" stack.
+   131 lb / 5.33 sf = **24.6 psf against 19.93 psf** by that report's own tributary area. With the
+   continuity of section 3.5 the suction is 151.9 lb, over 131, so the maker or an engineer must
+   still accept the reading, and the 4-1/2" block in place of foam.
+
+The screw has not been changed.

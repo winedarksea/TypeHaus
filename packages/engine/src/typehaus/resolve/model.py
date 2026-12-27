@@ -355,6 +355,9 @@ class FramedMember:
     # Pick/inspect key shared by the sticks of one physical part (a drip edge's four legs):
     # records stay separate for billing; the viewer selects them as one.
     group: str | None = None
+    # A girt block's one screw, ``(x, y, z)``: on its stick, not always the block's centre
+    # (``resolve/girt_screws.py``).
+    screw: tuple[float, float, float] | None = None
 
 
 @dataclass(frozen=True)

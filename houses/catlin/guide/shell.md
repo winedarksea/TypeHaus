@@ -38,7 +38,8 @@ beam seats on HeadLOK HLGM10 into the floor's LSL edge rim and backer. **Do not 
   threads 2" (ESR-1078 Table 1A); **SDWS22 5"+ threads 3" and jacks the girt off**. Never substitute
   without reading thread length; the part is authored on `standoff_fastener_*`.
 - The screw is the only load path. `structural.girt_fastening` reads ESR-1078 (head pull-through
-  governs). **Mark the stud line on the girt face and inspect the pattern before the sprayer.** Head
+  governs). **Mark the stud line on the girt face, drive on it (not on the block's
+  centre), and inspect the pattern before the sprayer.** Head
   seats flush; a head that won't pull down means the wrong screw.
 - Blocks phase on 32" from the wall's **layout line** (not the stud phase); crossing tributary 32"x24"
   (`notes/catlin_truss_engineering.md`).
