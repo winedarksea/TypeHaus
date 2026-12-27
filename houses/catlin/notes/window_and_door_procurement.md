@@ -22,7 +22,7 @@ carrying its NFRC CPD row. **Every NFRC number below was read from the CPD itsel
 in hand is listed in §2.6.
 
 The schedule is 40 units: 24 tilt-turn (12 Max Light), 0 casements, 16 fixed (4 of them the
-`-HP` plant-room units); 24 operable. 11 are tempered. Suppliers: Drutex 28, Max Light 12, both
+`-HP` plant-room units); 24 operable. 10 are tempered. Suppliers: Drutex 28, Max Light 12, both
 Polish.
 
 **The import risk is the code gates, more than the U-value.** Without an NFRC label, IECC
@@ -38,7 +38,7 @@ This is the requirement. It names no brand.
 | U, SHGC, VT | NFRC-certified, **listed in the NFRC CPD** (verify the license number, not a PDF). U ≤ 0.25 (`preferences.toml window_u`); target ≤ 0.20 triple. SHGC/VT to the schedule |
 | Structural | NAFS (AAMA/WDMA/CSA 101/I.S.2/A440) label, **DP ≥ 20 psf** for every unit (table below). LC-PG30 is the common rating and leaves margin |
 | Anchorage | DP is valid only for the **anchorage that was tested**. Get the installation instructions the NAFS report was run with |
-| Tempered | 16 CFR 1201 / ANSI Z97.1 permanent mark on all 11 tempered units |
+| Tempered | 16 CFR 1201 / ANSI Z97.1 permanent mark on all 10 tempered units |
 | Hardware | Roto, Winkhaus, Maco or Siegenia, with US parts and service. Hinge rated for the triple-IGU sash weight. Replaceable gaskets |
 | IGU | Make-up written on the order (lites, gaps, gas, coatings, spacer) so a US shop can remake a broken unit |
 | Aluminium | Thermally broken frame. fRsi or a condensation-resistance figure at the −15 °F design temperature |
@@ -253,7 +253,7 @@ than ±20% without it.
 7. Clopay: Texas TDI approval GDR150 lists Modern Steel residential models 7208/7209,
    non-impact, at **+38/−42 psf**, about twice §1's worst 18.3 psf. The door is now Classic
    Steel GDU293 (2026-10-29): get its own rating. Confirm it is listed and that the listing reaches 16'-0" wide (drawing 104859/105042-B-TDI).
-8. 16 CFR 1201 marks on the 11 tempered units (including the Max Light `WIN-M-BATH1-W`) and
+8. 16 CFR 1201 marks on the 10 tempered units (including the Max Light `WIN-M-BATH1-W`) and
    every glazed door (the three French pairs).
 9. **Size standardization, priced, not assumed.** Ask each supplier to quote the schedule
    as drawn and with sizes merged (e.g. the 27" heights 36/48/54 onto fewer). Take a merge only

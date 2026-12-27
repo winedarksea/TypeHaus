@@ -232,7 +232,8 @@ def _service_labels(plan, devices, dev_types, root):
     return [
         _label(NEC.SERVICE_DISCONNECT_MARKING, root, "SERVICE DISCONNECT",
                "on or next to each service disconnect", f"{root} is the service equipment; one "
-               f"disconnect per feeder panel with a main ({', '.join(mains) or 'none'})",
+               f"disconnect per feeder panel, its main or the breaker ahead of it "
+               f"({', '.join(mains) or 'none'})",
                quantity=max(1, len(mains))),
         _label(NEC.SERVICE_EMERGENCY_MARKING, root, "EMERGENCY DISCONNECT",
                "on the outside front of the enclosure, white on red, letters at least 1/2 in.",

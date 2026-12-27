@@ -41,13 +41,14 @@ ELECTRICAL_DEVICE_TYPES = (
     # the QO family of ED-B-PANEL, so CKT-SPD-BACKUP takes the same QO2175SB. Main lugs: a
     # main breaker waits on EG4's load-port answer (notes/backup_power.md Q5; QO112M100P is
     # the 22 kA main-breaker sibling). No ``bus_amps``: nothing backfeeds this bus, and a
-    # stated rating would be graded by 705.12 against a main it doesn't have.
+    # stated rating would be graded by 705.12 against a main it doesn't have. ``sccr_a`` is its 10 kA
+    # QO branch breakers, not the sheet's 65 kA enclosure maximum (as ED-T-PANEL).
     ElectricalDeviceType(tag="ED-T-BACKUP-PANEL",
                           name="Square D QO112L125PG, 125A main lugs, 12 spaces (EG4 load output)",
                           # Depth 4 in: the sheet's 3.7 in box plus its surface cover (not
                           # dimensioned on the sheet); the box alone sits behind PANEL-2's front.
                           footprint=(inch(14.3), inch(4)), height=inch(17.9),
-                          plan_symbol="panel", spaces=12, sccr_a=65000,
+                          plan_symbol="panel", spaces=12, sccr_a=10000,
                           # Type 1 QO cover, mains up: fixed right hinge (Schneider FAQ FA100849,
                           # read 2026-11-28).
                           door_hinge="right",

@@ -32,12 +32,12 @@ PANEL_TYPES = (
     #
     # ``service_amps=200`` is the OCPD ahead of this panel, the 200 A feeder breaker in
     # ED-M-METER (main-lug panel). Without it the 705.12 check borrows the 320 A service size.
-    # ``sccr_a``: the sheet's maximum; the installed rating follows the breakers and the
-    # upstream OCPD (408.6). 4/0 Al feeder is inside the lugs' 6 AWG-300 kcmil range.
+    # ``sccr_a``: the sheet's 65 kA is the enclosure's maximum. With no main of its own the panel is worth
+    # its 10 kA QO branch breakers until a listed series rating with the meter-main is shown (408.6). 4/0 Al feeder is inside the lugs' 6 AWG-300 kcmil range.
     # Cover: QOCMF54UC surface (se.com lists QO154L225PG with it; confirm on order).
     panel_type("ED-T-PANEL-225A", tag="ED-T-PANEL",
                name="225A bus, main lugs, 54 spaces (feeder 1 of the 320A service)",
-               sccr_a=65000, product_ref="PROD-SQUARED-QO154L225PG",
+               sccr_a=10000, product_ref="PROD-SQUARED-QO154L225PG",
                source=_QO225_SHEET + "; plus QOCMF54UC surface cover, 1.04 in deep: "
                                      "se.com/us/en/product/QOCMF54UC",
                # Lugs at the top of the interior, fed from above (convertible main).

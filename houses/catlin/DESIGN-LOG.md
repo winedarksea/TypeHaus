@@ -13759,4 +13759,6 @@ has no lower limit, so both are BEARING, as the house's gables are.
   zero because the owner is the general contractor (N6, N7). The main panel's row is corrected to retail prices.
 - **Master shower door (owner, same day):** hinged at the tub jamb, not the south wall, so the open leaf clears the
   bathroom doorway. Same DreamLine kit, flipped; the aluminium post now carries the door.
+- **Follow-up review, same day:** both main-lug panels' SCCR is authored at 10 kA, not the sheet's 65 kA enclosure
+  maximum; the canopy glulams are bought with the roof trusses; the kitchen splash follows the counter.
 - **Offered and kept as designed:** hood vent, snow rails, leak-closing main valve, main-storey studs.

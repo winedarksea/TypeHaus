@@ -49,7 +49,7 @@ inlets (hot on the bather's left, `FX-MOEN-ALIGN-ROMAN`'s ports; their depth is 
 the 4794 sheet gives none). Both name the tub, whose fixture-unit row is the filler's demand.
 Each riser carries a quarter-turn stop 10 in. above the framing datum
 (`PA-M-BATH2-FILLER-STOP-CW`/`-HW`), so a cartridge change does not shut off the house. Through the closet
-panel the hot one is 15 in. from the wall face and the cold one 27 in., about the reach to the
+panel the hot one is 17 3/4 in. from the panel's face and the cold one 30 in., about the reach to the
 4794's cold inlet. Turn their levers toward the panel, and try both by hand before the walls close.
 
 ## Supports and service handoff

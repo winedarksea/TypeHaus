@@ -60,7 +60,7 @@ INTERIOR_DOOR_TYPES = (
              "undercut; the bath's makeup air comes through the REG-S-XFER-BATH1 grille pair.",
            sealed=True),
     _swing("DT-INT-SWING32", ft(2, 8), "passage", "hollow", _HOLLOW.format(lever="passage")),
-    # D-A-HALVES (System 1 return), D-M-BATH2 (RM-M-BED's 15 cfm out).
+    # D-A-HALVES (System 1 return), D-M-BATH2 (RM-M-BED's 20 cfm out).
     _swing("DT-INT-SWING32-PRIV", ft(2, 8), "privacy", "hollow", _HOLLOW.format(lever="privacy"),
            relief=True),
     _swing("DT-INT-SWING32-PRIV-SOLID", ft(2, 8), "privacy", "solid", _SOLID

@@ -77,7 +77,7 @@ BASEMENT_SUPPLY_BRANCHES = [
 
 MAIN_SUPPLY_BRANCHES = [
     # The tub filler's stops, on its risers in the foot bay 10" up, reached by arm through the
-    # closet panel FURN-M-BATH2-TUBDK-AP: hot 15" in from the closet face, cold 27".
+    # closet panel FURN-M-BATH2-TUBDK-AP: hot 17 3/4" in from the closet face, cold 30".
     PipeAccessory(uid="3R41R3MA65", tag="PA-M-BATH2-FILLER-STOP-CW", kind=PipeAccessoryKind.SHUTOFF,
                   pipe_ref="PR-B-FILLER-CW", position=pt(inch(71.25), inch(200.41)),
                   elevation=inch(10), accessible=True, room="RM-M-BATH2",

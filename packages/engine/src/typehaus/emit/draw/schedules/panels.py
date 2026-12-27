@@ -330,6 +330,8 @@ def _unstated(model: ResolvedModel) -> tuple[list[tuple[str, bool]], list[str]]:
 
 def _feeder_words(row) -> str:
     """``71 A of 90 A feeder breaker (100 A main in panel)``."""
+    if row.main_lugs:
+        return f"{row.demand_amps:.0f} A of {row.limit_amps:.0f} A breaker ahead of it"
     if row.feeder_amps is not None and row.feeder_amps < row.main_amps:
         return (f"{row.demand_amps:.0f} A of {row.feeder_amps:.0f} A feeder breaker "
                 f"({row.main_amps:.0f} A main in panel)")

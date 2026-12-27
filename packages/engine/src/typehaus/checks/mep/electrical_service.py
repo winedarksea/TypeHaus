@@ -208,7 +208,8 @@ def panel_feeder_load(ctx: CheckContext) -> list[Finding]:
     out: list[Finding] = []
     for row in rows:
         panel_ref, amps, main = row.panel, row.demand_amps, row.limit_amps
-        rating = (f"feeder breaker ({row.feeder_circuit})" if main < row.main_amps else "main")
+        rating = (f"feeder breaker ({row.feeder_circuit})" if main < row.main_amps
+                  else "breaker ahead of it" if row.main_lugs else "main")
         if amps > main:
             out.append(defect(
                 cid, f"panel {panel_ref}: {amps:.0f}A of {NEC.OPTIONAL_DWELLING} feeder "

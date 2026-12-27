@@ -128,7 +128,7 @@ DEVICE_TYPES = (
     # Radiant-floor thermostat: line-voltage control for the mat's cold lead. `DeviceKind`
     # has no THERMOSTAT member (would fall through the IFC map to IfcBuildingElementProxy);
     # SWITCH maps to IfcSwitchingDevice, which is what this really is.
-    # No `load_va`: one type serves three zones of different sizes, so a single figure would
+    # No `load_va`: one type serves two zones of different sizes, so a single figure would
     # be wrong. VA is authored per-zone on the circuit in plan/circuits.py instead, which is
     # what `takeoff.electrical._connected_va` prefers anyway.
     # --- structured cabling (PoE) ---------------------------------------------------------

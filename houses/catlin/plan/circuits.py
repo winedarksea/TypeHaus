@@ -80,7 +80,7 @@ CIRCUITS = (
 
     # --- electric space heating --------------------------------------------------------
     # Supplemental only — the three heat-pump systems do the heating work, these five
-    # take the chill off specific surfaces. The three floor zones are 120V mat at
+    # take the chill off specific surfaces. The two floor zones are 120V mat at
     # 12 W/ft2 over polygons in storeys/main.py and storeys/second.py, so each circuit's
     # VA is zone area x 12. 15A (not 20A) since these are 4-6A loads, each zone on its own
     # circuit (not shared, to avoid two rooms behind one 5 mA GFCI trip).

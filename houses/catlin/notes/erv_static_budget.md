@@ -556,7 +556,7 @@ measured one.
   to govern.**
 
 - **2026-11-11: the supply riser is charged WHOLE to every path that crosses it, at 160
-  cfm** (142 since §10.30: BED 40 incl. LIVING + STUDY 10 + HP-FEED 92) (`DU-M-ERV-R-BED` 35 incl. LIVING + `-STUDY` 10 + `DU-S-ERV-HP-FEED` 115). Those
+  cfm** (142 since §10.30: BED 33 incl. LIVING + STUDY 17 + HP-FEED 92) (`DU-M-ERV-R-BED` 35 incl. LIVING + `-STUDY` 10 + `DU-S-ERV-HP-FEED` 115). Those
   paths are the level-2 supplies and HP-FEED's own (§10.20); no basement radial crosses it
   any more. The geometric reason below still stands, so the level-2 supply plenum is charged
   the riser as the tap it would take (`erv_routes`: an unfed plenum takes its nearest trunk).
@@ -1698,7 +1698,7 @@ the kitchen residue.
 **Commissioning order:** open the sauna hatches to 38 measured, set BED to 20, then let
 HP-FEED's locking damper (§10.29) take the ~11 cfm curve residue.
 
-**R403.5.6.1.2 tempering** (direct supplies of 20 cfm or more: LIVING, PLAY, BED, SAUNA must
+**R403.5.6.1.2 tempering** (direct supplies of 20 cfm or more: PLAY, BED, SAUNA must
 arrive at 40 F or warmer). At the core, Broan's 65% SRE gives T = To + 0.65 (70 - To):
 -13 F -> 40.95 F and -15 F (design) -> 40.25 F. The supply legs downstream run in conditioned
 space and only gain heat, and the OA leg's ~825 Btu/h (§10.22) warms the air before the core.

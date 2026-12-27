@@ -194,7 +194,7 @@ DEVICE_TYPES = (
         footprint=(inch(3.94), inch(0.875)), height=inch(3.94), needs=frozenset(), ports=(),
         device_box=False, product_ref=AQARA_W200.tag, source=AQARA_W200.source,
         kind=DeviceKind.SWITCH),
-    # Replaces the library ED-T-FLOOR-STAT on all three zones; line voltage, own GFCI.
+    # Replaces the library ED-T-FLOOR-STAT on both zones; line voltage, own GFCI.
     ElectricalDeviceType(
         tag="ED-T-FLOOR-STAT-WARMUP", name="Floor-heat thermostat, 120 V, Matter, GFCI (7iE)",
         model_representation=ModelRepresentation(symbol="thermostat"),

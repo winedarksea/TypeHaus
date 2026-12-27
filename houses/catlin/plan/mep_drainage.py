@@ -36,8 +36,8 @@ from typehaus.model import m
 # its own corner (3', 16'-6") — SP-B-SLAB-MAIN. From there the building drain runs north
 # under the workshop and leaves *beneath* FT-B-N4 in a protection sleeve
 # (UPC 314.1). The walls stop at the slab's top, so there is no wall below grade to exit
-# through. The basement slab branches (PR-B-SAUNA-DRAIN, PR-B-USINK-DRAIN)
-# tie into it downstream of the base.
+# through. PR-B-SAUNA-DRAIN ties into it downstream of the base; PR-B-USINK-DRAIN joins
+# that branch upstream of PA-B-BACKWATER.
 DRAINS = [
     #
     # The collector STARTS at the tie (6'-0", 22'-7"); nothing drops through the deck here.
@@ -274,7 +274,7 @@ DRAINS = [
     # fixtures and upstream of the stack, so nothing from the floors above passes it (UPC 710.1).
     # 4", the size this normally open valve is made in: an ECCENTRIC 4x3 bushing in its inlet,
     # inverts flush (a concentric one drops 1/2", and there is no fall to spare), then 4" to
-    # the stack's wye. The body is 15 1/4" (y=177" to 192 1/4"), centred in a 20" x 12 1/2" x 16"
+    # the stack's wye (the run is drawn at 3" throughout). The body is 15 1/4" (y=177" to 192 1/4"), centred in a 20" x 12 1/2" x 16"
     # floor box (y=174 5/8" to 194 5/8", clear of SP-B-SLAB-MAIN), lid flush. Its built-in 3/4" fall takes
     # up the 0.43" this branch lands above the stack's invert. Label CO-B-SAUNA-HEAD and
     # CO-B-USINK "backwater valve downstream" (710.1).

@@ -28,6 +28,11 @@ the model goes back to `plans/TODO.md` as a design item.
 
 ## Supplier and manufacturer confirmations
 
+- **DreamLine Flex, 32-36 in. (`PROD-DREAMLINE-FLEX-3272`):** confirm in its own manual that the door flips to
+  pivot at the tub side, and get DreamLine's approval of the pivot side fastened to the aluminium post and
+  Corian face (`notes/bath2_shower.md` §3).
+- **Lotus LED drivers:** the 120 V chamber is 8.75 cu in. End each feed at its driver; if one must be fed
+  through to the next, check the box fill and the listing first.
 - **Gree FXU24HP230V1R32AH:** obtain the dimensioned drawing for the ordered cabinet
   revision. The submittal and indoor manual §2.3 agree (merged table visually checked
   2026-11-15). Need the return aperture, supply setback, refrigerant
@@ -264,7 +269,7 @@ Questions for the inspector (2026 NEC residue). An answer that changes the model
   against the 29 in. of pipe before under-slab rough-in. The 4x3 bushing at its inlet must be
   eccentric with the inverts flush: the pipe has no fall to spare.
 - **Tub filler stops:** reach both by hand through the closet panel before the walls close (the
-  cold one is about 27 in. in). If it cannot be reached, leave the pair out.
+  cold one is 30 in. in, a long arm through a 14 1/4 in. opening). If it cannot be reached, leave the pair out.
 - **Garage heater `EQ-G-HEATER`:** measure floor to ceiling at the south wall before drilling. The
   bottom must be at least 94.5 in. up and the top at least 15.8 in. below the ceiling; the drawn
   height leaves about 1/4 in.

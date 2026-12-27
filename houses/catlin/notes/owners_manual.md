@@ -20,7 +20,7 @@ Why: [interior_selections.md](interior_selections.md), Cleanability.
 **Monthly**
 - Press the test button on the smoke and CO alarms, and on each GFCI receptacle and floor-heat
   thermostat.
-- Read the radon manometer.
+- If a radon fan has been fitted, read its manometer.
 
 **Every 3 months**
 - ERV (`EQ-B-ERV`, `RM-B-WORKSHOP`): wash its filters. Check the intake screen, also after snow.
@@ -71,7 +71,8 @@ Why: [interior_selections.md](interior_selections.md), Cleanability.
 - **Toilets, lavatories, sinks and appliances:** the stop at the fixture.
 
 **If the city sewer backs up,** the backwater valve shuts. Use no basement fixture until it clears,
-and watch the utility sink and the floor drain: heat-pump condensate still runs to them.
+and watch the utility sink and the floor drain: heat-pump, ERV and water-heater
+condensate still runs to them.
 The hydrant's backflow device needs no yearly test.
 
 Which valve serves what: [supply_isolation_basis.md](supply_isolation_basis.md) and the plumbing

@@ -673,9 +673,9 @@ materials = [
   # EQ-S-HP1-AH's rotation=deg(90) hands is a question the order answers and the field
   # should not have to. The pan below is the SECOND pan — the emergency one under the
   # cabinet, which is a separate part from the factory one inside it.
-  { id = "heat-pumps", label = "Gree FLEXX Ultra 24 air handler and outdoor units — state the horizontal hand (LEFT or RIGHT) on the order; RIGHT means relocating the factory drain pan in the field" },
+  { id = "heat-pumps", label = "Gree FLEXX Ultra 24 air handler and outdoor units — read the rebate sheet first (site/energy-programs); state the horizontal hand (LEFT or RIGHT) on the order; RIGHT means relocating the factory drain pan in the field" },
   { id = "air-handler-drain-pan", label = "Emergency drain pan under EQ-S-HP1-AH, min 1 1/2\" deep x 3\" larger than the 43 1/2 x 21 1/4 cabinet each way (IRC M1411.3.1), corrosion-resistant, with a float switch wired into the cooling call (IMC 307.2.3 item 3; owner, 2026-11-11: no second drain line) — on SL-A-HP1-PLATFORM in RM-A-EAST-UNFIN, over finished ceilings" },
-  { id = "lvl-and-glulam", label = "RB-HOUSE ridge plate, 5.5x3.5 LSL, 36 LF, shop-bevelled; two treated SYP 3.5x11.875 glulams (BM-SG-BLW/-BLE); two treated DF 5.5x11.875 glulams (BM-BW-RW/-RE)" },
+  { id = "lvl-and-glulam", label = "RB-HOUSE ridge plate, 5.5x3.5 LSL, 36 LF, shop-bevelled; two treated SYP 3.5x11.875 glulams (BM-SG-BLW/-BLE)" },
   { id = "galvanized-rebar", label = "Column cages, 10 off, galvanized: six 8 in. cages with (4)#5 for the 12 in. rounds (PT-SG-BR1/BR3/BF1/BF3, PT-BW-E/GE), four 10 in. with (6)#5 for the 14 in. rounds (PT-BW-W/GW/PNE/PE) — A1094 stock or A767 after fabrication, route named on the order" },
   { id = "cabinets", label = "Kitchen and bath casework" },
   { id = "spiral-kit", label = "Mylen Condor 60 spiral, 10 treads, 100.4 in. rise, nw platform, clockwise up", source = "Mylen" },
@@ -695,6 +695,7 @@ trade = "framing"
 milestone = "preconstruction"
 materials = [
   { id = "roof-trusses", label = "Roof trusses — quote against the DRIFT case, not the ground snow", source = "fabricator TBD" },
+  { id = "canopy-glulams", label = "Two treated DF 5.5x11.875 canopy glulams (BM-BW-RW/-RE) and their ties — only after the maker's drawing settles the heel nails" },
 ]
 constraints = [
   { label = "maker's drawing shows five truss-side nails landing at each canopy heel, or the tie is changed, before the canopy glulams and ties are bought", owner = "owner", next_action = "request is printed as AN-G-TRUSS-ORDER" },
@@ -759,6 +760,12 @@ constraints = [
   { label = "second floor sensor embedded at FH-M-BATH2 and FH-S-BATH1, lead coiled in the thermostat box", owner = "owner" },
   { label = "Schluter's four tests, a cable photo before thinset, log and registration within 14 days", owner = "owner", next_action = "notes/smart_home.md, Floor heat" },
 ]
+
+# The kitchen sink splash stands on the counter, so it follows the slab, not only the board.
+[visits."task/tile/main/splash"]
+label = "Kitchen sink splash — after the counter"
+depends_on = ["task/drywall/basement", "task/drywall/main", "task/drywall/building",
+              "task/countertops/main", "task/countertops/building"]
 
 [visits."task/resilient/building/sheet"]
 label = "Sheet vinyl over SurePly with its flash cove and base, and the gym's rubber mats"

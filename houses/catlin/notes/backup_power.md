@@ -409,7 +409,7 @@ The raceways sit 0.495" apart (EMT axis x=16'-0", PVC 2 7/16" east: the pair spa
 to 195.625"), leaving 0.84" each side in a 6" sleeve centred on the pair at x=16'-1 7/16".
 At the EMT's own axis a 6" ID cannot hold the PVC (1.9425" + 1.1875" = 3.13" > 3.03" radius),
 so the sleeves moved 1 7/16" east and the EMT did not. The hole is a 6.625" circle through
-8" of pour (`W-B-N2`), 6" of ICF core (`W-GF-S2`) and the 3 1/2" slab: **the engineer / ICF
+8" of pour (`W-B-N2`), 6" of ICF core (`W-GF-S2`) and the 4" slab: **the engineer / ICF
 supplier must place the extra bars round the two wall boxouts before the pour** (open). Each
 sleeve end is sealed with link seal or foam and mastic. `CD-B-GARAGE` did not move.
 
