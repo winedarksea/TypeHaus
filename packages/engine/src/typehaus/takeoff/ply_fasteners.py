@@ -72,7 +72,7 @@ def ply_fastener_rows(model: ResolvedModel) -> list:
             continue
         faces = 2 if pattern.faces == "both" else 1
         inches = length / M_PER_IN
-        stations = math.floor(inches / pattern.spacing.inches + 1e-6) + 1
+        stations = math.ceil(inches / pattern.spacing.inches - 1e-6) + 1
         counts.setdefault(pattern.part, Counter())[storey] += stations * pattern.rows * faces
         notes.setdefault(pattern.part, []).append(
             f"{beam.tag} {pattern.rows} rows at {pattern.spacing.inches:g} in"
@@ -86,6 +86,6 @@ def ply_fastener_rows(model: ResolvedModel) -> list:
         rows.append(hardware_row(
             item, scope="built-up beam plies", count=sum(storeys.values()), part_number=part,
             by_storey=dict(sorted(storeys.items())), tags=tags[part],
-            basis="each beam's published row, one station at each end and every spacing "
-                  f"between: {'; '.join(notes[part])}"))
+            basis="each beam's published row, one station at each end and gaps no wider "
+                  f"than its spacing: {'; '.join(notes[part])}"))
     return rows

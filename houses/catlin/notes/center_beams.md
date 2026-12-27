@@ -186,20 +186,22 @@ out: the whole line is 3,205 plf / 2.083 + 163 = 1,702 psf, 0.85.
 
 ## 8. Ply fasteners to order
 
-Each row's own pattern (`PublishedSpan.ply_fastening`). Stations per row = whole spacings in the node
-length + 1; count = stations x rows x faces.
+Each row's own pattern (`PublishedSpan.ply_fastening`). An order count: one station at each end and
+gaps no wider than the spacing, so stations per row = ceil(node length / spacing) + 1; count =
+stations x rows x faces. TJ-9000 p.28 gives a 6" minimum end distance for bolts and screws (none for
+nails); setting the end screws in that far never needs more than this count.
 
 | Beam | Length | Pattern | Count |
 |---|---|---|---|
-| `BM-M-HALL` | 46" | SDW22500, 2 rows at 19.2" | 3 x 2 = 6 |
-| `BM-S-HALL` | 102" | the same | 6 x 2 = 12 |
-| `BM-S-BATH-E` | 51 1/2" | the same | 3 x 2 = 6 |
-| `BM-M-SPIRAL` | 213 1/2" | SDS25600, 2 rows at 24", both faces | 9 x 2 x 2 = 36 |
-| `BM-S-GALLERY` | 100 1/2" | 10d 0.131x3, 2 rows at 12" | 9 x 2 = 18 |
-| `BM-S-NOOK-E` | 63 3/4" | the same | 6 x 2 = 12 |
-| `BM-S-NOOK-N` | 23 1/4" | the same | 2 x 2 = 4 |
+| `BM-M-HALL` | 46" | SDW22500, 2 rows at 19.2" | (3 + 1) x 2 = 8 |
+| `BM-S-HALL` | 102" | the same | (6 + 1) x 2 = 14 |
+| `BM-S-BATH-E` | 51 1/2" | the same | (3 + 1) x 2 = 8 |
+| `BM-M-SPIRAL` | 213 1/2" | SDW22634, 2 rows at 24", one face (p.30, 4 plies) | (9 + 1) x 2 = 20 |
+| `BM-S-GALLERY` | 100 1/2" | 10d 0.131x3, 2 rows at 12" | (9 + 1) x 2 = 20 |
+| `BM-S-NOOK-E` | 63 3/4" | the same | (6 + 1) x 2 = 14 |
+| `BM-S-NOOK-N` | 23 1/4" | the same | (2 + 1) x 2 = 6 |
 
-SDW22500 24, SDS25600 36, 10d 34. Not counted, no published row: `BM-S-VOID-E`, `BM-S-LAND-N`. Not counted,
+SDW22500 30, SDW22634 20, 10d 40. Not counted, no published row: `BM-S-VOID-E`, `BM-S-LAND-N`. Not counted,
 treated: `BM-BW-FE`, `BM-BW-HOUSE-SEAT`, `BM-BW-GARAGE-SEAT` (the treated nail allowance does not read beams).
 
 ## Sources

@@ -25,6 +25,6 @@ PLY_FASTENERS = (
            f"{_TJ} p.28; strongtie.com/sdw (0.220 x 3-3/8, read 2026-12-27)."),
     _screw("simpson-sdw22500", "SDW22500", "Strong-Drive SDW EWP-Ply screw, 5in",
            f"{_TJ} p.28; strongtie.com/sdw (0.220 x 5, read 2026-12-27)."),
-    _screw("simpson-sds25600", "SDS25600", "Strong-Drive SDS connector screw, 1/4in x 6in",
-           f"{_TJ} p.30 (6 in SDS or SDW22); strongtie.com/sds (1/4 x 6)."),
+    _screw("simpson-sdw22634", "SDW22634", "Strong-Drive SDW EWP-Ply screw, 6-3/4in",
+           f"{_TJ} p.30 (6-3/4in SDW22, one face); maker's part SDW22634-R50 (0.220 x 6-3/4)."),
 )
