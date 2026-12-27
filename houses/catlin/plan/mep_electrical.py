@@ -81,7 +81,7 @@ ELECTRICAL_DEVICE_TYPES = (
 # --- Electrical: symbols-only (decision 1 — panel/circuit schedule deferred) -------
 # ** ALL FOUR PANEL TOPS ON ONE LINE, 6'-6" AFF (2026-10-31). ** NEC 240.24(A)/404.10(A)(2) cap
 # the top handle at 6'-7"; `electrical.panel_handle_height` grades the body top. Bottoms:
-# ED-B-PANEL 38.63" (QO154M200P, 39.37" can), PANEL-2 48.16" (HOM2040M200PC, 29.84" can),
+# ED-B-PANEL 38.63" (QO154L225PG, 39.37" can), PANEL-2 48.16" (HOM2040M200PC, 29.84" can),
 # BACKUP-PANEL 60.1" (QO112L125PG, 17.9" can), -ENCL 58" (plan/electrical.py). Both panels are 14.25" wide (Square D sheets).
 # Each panel's 110.26(A) working space is a ClearZone in plan/panel_working_space.py.
 PANEL = [

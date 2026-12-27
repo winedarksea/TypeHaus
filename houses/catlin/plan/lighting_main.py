@@ -46,7 +46,7 @@ MAIN_LIGHTING = [
                          normal_gap=inch(0.875), rotation_offset=deg(-180)))),
     # Their driver, surface-mounted over the case top above the strut post at 90" AFF:
     # reachable from the top shelf, ventilated, and under the 8'-4" cold-water crossing.
-    # 2 x 18 W x 1.25 = 45 W on a 96 W Class 2 HLG: oversized since the centre pair went,
+    # 2 x 18 W x 1.25 = 45 W on a 96 W Class 2 driver: oversized since the centre pair went,
     # kept as authored. On/off with the occupancy sensor (the pantry needs no dimming).
     ElectricalDevice(uid="DZVAFADH7Y", tag="ED-M-PANTRY-LT-PSU", kind=DeviceKind.LED_DRIVER,
                      type_ref="ED-T-LT-PSU-96-WE",

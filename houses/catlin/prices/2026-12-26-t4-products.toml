@@ -1,0 +1,23 @@
+# Main panel (N26), products (N27, N31), kitchen splash and strips (N35, N36). Format: docs/prices-toml-format.md.
+[sheet]
+kind = "list"
+date = 2026-12-26
+place = "US"
+
+[placeables]
+"ED-T-PANEL" = { material = { low = 1760, high = 2210 }, labour = { low = 1700, high = 3600 }, url = "https://crescentelectric.com/power-distribution-and-protection/load-centers-parts-and-accessories/load-centers/replacement-cover-qo-for-54-space-load-center-mono-flat-combination-flush-and-surface-gray", note = "Square D QO154L225PG ($1,248 list to $1,509) plus the QOCMF54UC cover ($513 to $703), search listings of 2026-12-26. A few sellers list the panel near $260; not used. Labour as before." }
+# LED driver (N27): Listed Class 2, wet rated, -40 C.
+"ED-T-LT-PSU-96-WE" = { material = { low = 149, high = 201 }, labour = { low = 45, high = 95 }, url = "https://auroraindustry.com/products/lotus-smt-024-096vthv2", note = "Lotus SMT-024-096VTHV2, Aurora Industry $148.65, Scout Lighting $201.39, search listings of 2026-12-26. Built-in junction box." }
+# Sump high-water alarm (N31).
+"ED-T-SUMP-ALARM-TAAB" = { material = { low = 121, high = 131 }, labour = { low = 40, high = 120 }, url = "https://zoro.com/sje-rhombus-tank-alert-ab-alarm-high-water-aux-taab-01haux/i/G1897697", note = "SJE TA AB-01HAUX: Zoro $120.99, SJE catalog list $130.38 (dated 12/17). Labour (a guess): hang the box, grommet the lid, set the float." }
+# Cabinet top strips (N36): one FORBATTRA 25 x 80 panel ($127) shared over six rows.
+"FT-KIT-TOP-STRIP-36" = { material = { low = 25, high = 25 }, labour = { low = 10, high = 30 }, note = "Share of the panel; labour (a guess) is scribe and hang." }
+"FT-KIT-TOP-STRIP-66" = { material = { low = 35, high = 35 }, labour = { low = 15, high = 45 }, note = "Share of the panel; labour a guess." }
+"FT-KIT-TOP-STRIP-DIAG" = { material = { low = 8, high = 8 }, labour = { low = 10, high = 30 }, note = "Share of the panel; mitred ends, labour a guess." }
+"FT-KIT-TOP-STRIP-12" = { material = { low = 7, high = 7 }, labour = { low = 5, high = 20 }, note = "Share of the panel; labour a guess." }
+"FT-KIT-TOP-STRIP-E72" = { material = { low = 40, high = 40 }, labour = { low = 20, high = 45 }, note = "Share of the panel; labour a guess." }
+"FT-KIT-TOP-STRIP-RETURN" = { material = { low = 12, high = 12 }, labour = { low = 10, high = 25 }, note = "Share of the panel; labour a guess." }
+
+[wood_surfaces]
+# Kitchen sink splash (N35), per SF of the takeoff.
+"tile-wall-1224" = { material = { low = 4, high = 8 }, labour = { low = 20, high = 55 }, kind = "guess", note = "Porcelain splash strip cut from 12x24, with silicone; about 5 SF, so the rate carries the setter's small-job time. A guess." }

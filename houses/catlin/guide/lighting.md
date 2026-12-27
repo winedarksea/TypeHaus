@@ -15,8 +15,8 @@ House facts that must stay true. Reasons and rejected options: `DESIGN-LOG.md`, 
 
 ## Tape and drivers
 
-- **Every tape segment is on a Class 2 driver <= 100 VA** (owner): 96 W HLG-100H-24A plus one controller
-  per segment, **split a run rather than upsize**. Each driver takes a RACO 232 splice box.
+- **Every tape segment is on a Class 2 driver <= 100 VA** (owner): 96 W Lotus SMT-024-096VTHV2 plus one controller
+  per segment, **split a run rather than upsize**. Each driver is its own junction box.
 - LED construction is derived (#137, `plan/led_construction.py`); 24 V leads off `LED-STANDARD`.
   **Every driver and controller must be reachable** (`electrical.led_gear_access`): the lounge/dining bank
   is surface-mounted on the study ceiling (owner). The hall cove is two legs (`LR-S-HALL-GAP`/`-GAP2`); a

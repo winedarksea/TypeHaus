@@ -212,7 +212,7 @@ GARAGE_LIGHTING = [
     # already use (10'-2", 10'-8", 11'-2"), same 76" over the slab, 48.8" over the top tread.
     # Same circuit as the loads it switches, so no NEC 210.7 two-circuit box.
     # Mark W is 24V RGBW (4.5 W/ft). ** CLASS 2 (owner, 2026-10-31): ** the tape is unlisted,
-    # so every segment is on a <=100 VA Class 2 supply, the certified part: an HLG-100 (96 W)
+    # so every segment is on a <=100 VA Class 2 supply, the certified part: a 96 W driver
     # per half run, 12' x 4.5 x 1.25 = 68 W (gable halves 72 W). Each driver is INDOORS at
     # 96" on the wall nearest its half, with its controller 12" along the wall. ** MATTER
     # SINCE 2026-11-07 ** (owner: moisture is the concern, Matter preferred): a GL-C-208M in a

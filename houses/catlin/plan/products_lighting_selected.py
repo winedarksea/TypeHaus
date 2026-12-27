@@ -181,13 +181,13 @@ SLL_COB_IP67 = Product(
            "class, 0.5 x 0.25 in. inside, caps and clips in the box). CONFIRM the tube "
            "fits the channel's 0.5 in. inside width.",
 )
-MEANWELL_HLG_100H_24A = Product(
-    tag="PROD-MEANWELL-HLG-100H-24A", brand="Mean Well", model="HLG-100H-24A",
-    name="24V LED driver, 96 W, IP65",
-    url="https://www.meanwell.com/Upload/PDF/HLG-100H/HLG-100H-SPEC.PDF",
-    source=_READ7 + "Mean Well HLG-100H-SPEC (2026-07-24) pp. 1-2: 'Class 2 power unit' "
-           "(series-wide), UL 8750 type HL, 24 V / 4 A / 96 W, A-type IP65 with Vo/Io pots, "
-           "Tcase -40..+80 C, 220 x 68 x 38.8 mm. The printed unit label was not seen.",
+LOTUS_SMT_096 = Product(
+    tag="PROD-LOTUS-SMT-024-096VTHV2", brand="Lotus LED Lights", model="SMT-024-096VTHV2",
+    name="24V LED driver, 96 W, Class 2, wet rated, built-in wiring chambers",
+    url="https://www.lotusledlights.com/resources/Spec-Sheet-SMT-024-096VTHV2.pdf",
+    source="Read 2026-12-26. Lotus spec sheet: 'cULus Listed file # E507826', 'Class 2, Class P "
+           "LED Driver, Type HL', 120-277 V, 24 V DC 96 W, dry, damp and wet, ambient -40..+60 C "
+           "(derate above 40 C), 8 3/4 x 3 1/2 x 1 3/4 in., 8.75 cu in per chamber.",
 )
 # --- Z: the attic's candle sconces -----------------------------------------------------------
 LIVEX_4451 = Product(
@@ -263,21 +263,6 @@ ENCLOSURE_VENT_GENERIC = Product(
            "(polyamide, pressure compensation, -40..+100 C; Rapid Electronics page). In the "
            "box's bottom wall, so the controller box neither sweats nor pumps water in.",
 )
-# The AC splice box on each HLG-100H-24A (PSU-96-WE): the A-type's AC side is a 3-conductor
-# SJOW 17 AWG cable lead, a bare driver case (220 x 68 x 38.8 mm) that cannot go in a 4 in.
-# box. One box, three parts, at every driver (owner, 2026-11-09).
-RACO_752_BLANK = Product(
-    tag="PROD-RACO-752", brand="RACO", model="752", name="4 in. square flat blank cover",
-    url="https://hubbellcdn.com/specsheet/RACO-752-SPEC-EN.pdf",
-    source=_READ7 + "Hubbell RACO 752 (distributor listings): 4 in. square flat blank cover, "
-           "0.063 in. steel, for the RACO 232 box (30.3 in3).")
-CORD_GRIP_GENERIC = Product(
-    tag="PROD-CORD-GRIP-GENERIC", brand="generic", model="1/2 in. cord connector",
-    name="1/2 in. knockout strain-relief cord connector, for 0.25-0.4 in. cord",
-    source=_READ7 + "Any listed screw-in cord connector (non-metallic) for the driver's SJOW "
-           "17 AWG x 3 lead. The lead enters one 1/2 in. KO; the branch NM enters the 3/4 in. KO "
-           "on a clamp. Fill, worst case (14 AWG through-fed): 4 hots/neutrals + 1 ground + 1 "
-           "clamp = 6 x 2.0 = 12 in3 of 30.3 in3. DC leads stay outside: no Class 2 in the box.")
 HALCO_LED_READY_STRIP = Product(
     tag="PROD-HALCO-90511", brand="Halco", model="90511",
     name="4 ft LED-ready 2-lamp strip, non-shunted, Type B double-ended T8",
@@ -348,12 +333,11 @@ WAVEFORM_MODERNVINTAGE_A19_30K = Product(
 )
 
 SELECTED_LIGHTING_PRODUCTS = (
-    RACO_752_BLANK, CORD_GRIP_GENERIC,
     NORA_NSIC_401QAT, NORA_NS_40P, NORA_NS_12, NORA_NS_76W, PAR20_90_30K, PAR20_90_27K,
     PAR20_90_40K, PAR20_90_50K, SORAA_VIVID_PAR20, SORAA_VIVID_PAR20_25, JUNO_WF4_DREG,
     WESTGATE_LP_2X4,
     SCHLUTER_SNLT, BARRON_VARIUS_AG90, WAC_LINE_24, WAC_ROLAND, WAC_STRETCH, NUVO_BOWMAN_36,
-    MODERN_FORMS_MYKONOS, WAC_TUBE_EXT, SLL_COB_IP67, MEANWELL_HLG_100H_24A, LIVEX_4451,
+    MODERN_FORMS_MYKONOS, WAC_TUBE_EXT, SLL_COB_IP67, LOTUS_SMT_096, LIVEX_4451,
     SLL_COB_RGBCCT, SLL_COB_RGBW_IP67, COB_TUNABLE_24V,
     GLEDOPTO_GL_C_208M, NEMA_4X_BOX_GENERIC, ENCLOSURE_VENT_GENERIC,
     HALCO_LED_READY_STRIP, WAVEFORM_T8_95,

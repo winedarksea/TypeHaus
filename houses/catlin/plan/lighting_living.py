@@ -53,7 +53,7 @@ LIVING_LIGHTING = [
              mount=Mount(kind=MountKind.CEILING, elevation=ft(8, 11))),
     # ** ONE CLASS 2 DRIVER PER COVE HALF (owner, 2026-10-31). ** The tape carries no
     # listing, so the listed part is the supply, and each segment gets a <=100 VA Class 2
-    # HLG-100H-24A (non-dimming) with its own GL-C-208M beside it, which dims and mixes; HA
+    # 96 W driver (fed undimmed) with its own GL-C-208M beside it, which dims and mixes; HA
     # groups each zone's pair. All channels on (20 W/m, 2026-11-07): lounge halves 12' x 6.1
     # W/ft = 73 W, x1.25 = 92 W; dining 8.5' = 52 W, x1.25 = 65 W; all on 96 W.
     # ** A VISIBLE BANK ON THE STUDY CEILING (owner, 2026-11-17). ** It was hidden above the

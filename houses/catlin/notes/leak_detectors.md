@@ -43,6 +43,17 @@ table and `SMART_HOME_PRODUCTS`. The estimate counts them: 16 x `ED-T-LEAK-SNZB0
 (`prices/2026-10-30-fixtures-1.toml`), so they take no `[allowances]` row. Positions are the nearest clear floor point to the
 fixture; shift on site to the lowest point of the floor.
 
+## Sump high water (not a Zigbee sensor)
+
+`AL-B-SUMP-HIGHWATER`: SJE Rhombus Tank Alert AB, order **TA AB-01HAUX** (the dry contacts are
+a factory option). Stand-alone: horn and float, no HA needed.
+
+- **Power:** 120 VAC cord into `ED-B-SUMP-RC`'s free half (`CKT-SUMP`), with a 9 V battery for a
+  GFCI trip or an outage. Buy the battery; change it when it chirps.
+- **Float:** through its own sealed grommet in the lid (radon), tethered above the pump's start
+  level and below the -123 7/16" relief. Set the height on site and lift it to test, each spring.
+- **HA:** the NO contact to a dry-contact input. Notify only.
+
 ## Not covered, on purpose
 
 - The dishwasher alone: the sink-base sensor shares its drain and inlet. LG's own float switch

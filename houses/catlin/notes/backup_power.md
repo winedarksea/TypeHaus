@@ -368,8 +368,8 @@ each. The battery's DC run is ~5 ft through `W-B-ESS-W`.
 
 **Panel heights, 2026-10-31.** All four `W-B-W1` enclosures top out on one line at 6'-6"
 AFF (NEC 240.24(A)/404.8(A): top handle ≤ 6'-7", graded by
-`electrical.panel_handle_height` on the body top): `ED-B-PANEL` 38.63"–78" (a 54-space
-200 A main can is 39.37", e.g. Square D QO154M200P), `ED-B-PANEL-2` 48"–78",
+`electrical.panel_handle_height` on the body top): `ED-B-PANEL` 38.63"–78" (the 54-space
+Square D QO154L225PG can is 39.37"), `ED-B-PANEL-2` 48"–78",
 `ED-B-BACKUP-PANEL` and `ED-B-BACKUP-ENCL` 58"–78". The two inverter raceways run the
 x=9 1/2" wall strip under the enclosures (22"/26") and rise into the panel bottoms; nothing
 crosses a 110.26(A) working space below 78" (`plan/panel_working_space.py`) except
@@ -481,8 +481,6 @@ Read: 12kPV spec sheet v1.0.9, 12kPV QSG v1.3.2, and the *18kPV & 12kPV + WallMo
 ## 13. Open
 
 - EG4's ETL/UL 9540 certificate naming **12kPV + WallMount Indoor** by model and count.
-- `ED-T-PANEL`'s 225 A bus: the QO154M200P sheet publishes only "Rated Current 200 A". At
-  200 A, 705.12(B)(2) allows 240 A < 241.25 A. Read the bus rating off the label.
 - What EG4 means by the WallMount's "fire arrestors".
 - Declare future storage on the Xcel interconnection application now.
 - St Paul DSI's position on a UL 9540 3rd-ed. DC ESS listing.

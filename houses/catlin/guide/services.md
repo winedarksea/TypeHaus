@@ -60,7 +60,7 @@ reconciles.
 
 - **Class 320 service**: one Class 320 HDLB meter-main `ED-M-METER` (320 A continuous, two 200 A mains
   outdoors, 2026 NEC 230.70(A)).
-- Feeder 1 `ED-B-PANEL` (225 A bus, 200 A main), feeder 2 `ED-B-PANEL-2` (200 A), south of
+- Feeder 1 `ED-B-PANEL` (QO154L225PG, 225 A bus, main lugs off a 200 A meter breaker), feeder 2 `ED-B-PANEL-2` (200 A), south of
   `ED-B-BACKUP-PANEL`. **Nothing grades device-on-device overlap or NEC 110.26 working space**
   (`plan/mep_electrical.py`). Feeder 2 carries `CKT-SPA`, `-SAUNA`, `-WORKSHOP-240`, `CKT-GAR-FEEDER`
   (90 A #2 Cu to `ED-G-PANEL`: EV, heater, bays, lights; `plan/circuits_garage.py`).

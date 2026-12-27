@@ -45,7 +45,7 @@ SECOND_LIGHTING = [
              soffit_ref="SF-S-DUCT", soffit_edge_offset=inch(0.3125),
              emission_side="left",
              mount=Mount(kind=MountKind.CEILING, elevation=inch(94.5))),
-    # Both Class 2 HLG-100 (96 W) drivers and their GL-C-208M controllers are in RM-S-NCLOSET,
+    # Both Class 2 96 W drivers and their GL-C-208M controllers are in RM-S-NCLOSET,
     # on the east wall (W-S-BW4's closet face), reachable from the closet floor. 12.75 ft / 17.9 ft at 3 W/ft x1.25 is 48 / 67 W. Each 24 V pair is
     # fed at its leg's NORTH end. East: straight out through the bulkhead, ~3 ft. West: 18 AWG
     # Class 2 through SF-S-DUCT along the east wall to y=22'-4", ~12 ft each way; at

@@ -127,7 +127,7 @@ MATERIALS = [
     # under the owner's 2026-10-22 selection; the earlier cement-floor preference is superseded.
     Material(tag="tile-wall-1224", name='Porcelain wall tile, 12x24 matte rectified',
              hatch="masonry", color="#f0eeea",
-             product_ref="PROD-TILEBAR-BRONX-WHITE",
+             product_ref="PROD-TILEBAR-BRONX-WHITE", trade="tile",
              source="TileBar Bronx White 12x24 matte rectified, DCOF 0.5 (owner selection 2026-09-06). Smooth matte deliberately: a DEEPLY textured matte holds soap film and a gloss glaze shows every drip. Grout is SPECTRALOCK PRO epoxy on the walls and in the pan. ** COLOUR-MATCHED 100% SILICONE AT EVERY CHANGE OF PLANE (TCNA EJ171), 5-6 tubes from one lot: ** grouting a perimeter hard defeats the uncoupling membrane you paid for, and sanded ACRYLIC caulk sits right beside the grout in matching colours and is not a movement joint. ** TRIMLESS EDGES, WITH THREE EXCEPTIONS: ** profile on the shower CURB only (the most abused edge in the house -- never mitre a curb); mitre the shower outside corner if the setter has a portfolio of them; and no profile where the wall tile stops -- use a drywall shadow-gap reveal, because a horizontal bead at eye level is a visible ledge and a dust-catcher. Return field tile into the niche rather than trimming it, size the niche to the 12x24 module so the back is full pieces, and SLOPE THE SILL: a flat niche sill is a permanent puddle and the most common niche failure."),
     # The EPS stay-in-place deck form (DECK_EPS_INT). Deliberately *not* `icf-eps`,
     # whose R-4.0/inch is the bead EPS on its own: this section is ribbed, and the concrete

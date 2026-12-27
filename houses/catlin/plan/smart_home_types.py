@@ -109,6 +109,14 @@ SONOFF_SNZB_05P = Product(
            "-10..60 C, Zigbee 3.0, probe contacts on the underside plus an optional cable "
            "probe. Pairs to ZHA on the Zigbee ZBT-2 with no SONOFF app or cloud; reports "
            "water_leak and battery. Retail, no quote." + _NOTE)
+SJE_TAAB = Product(
+    tag="PROD-SJE-TAAB-01HAUX", brand="SJE Rhombus", model="TA AB-01HAUX",
+    name="Tank Alert AB sump high-water alarm, float, horn, battery backup, dry contacts",
+    url="https://www.sjerhombus.com/wp-content/uploads/2018/12/9500183C-TAAB.pdf",
+    source="SJE Rhombus Tank Alert AB sheet 9500183C, read 2026-12-26: 120 VAC 2.4 W with 9 V "
+           "battery backup (battery not included), 87 dB horn, 6 x 4 x 2.25 in. NEMA 1 indoor "
+           "box, 6 ft cord, 15 ft float switch (2.74 dia. x 4.83 in.); auxiliary dry NO/NC "
+           "contacts are a factory option (AUX)." + _NOTE)
 ARRE_TEMP = Product(
     tag="PROD-ARRE-TEMP-SENSOR", brand="arre", model="Temperature Sensor (Matter over Thread)",
     name="Thread temperature sensor, -40 to 185 F",
@@ -144,7 +152,7 @@ KIDDE_HD135F = Product(
 
 SMART_HOME_PRODUCTS = (REOLINK_DOORBELL, REOLINK_OMVI_3I, REOLINK_DUO3, LIFTMASTER_87504,
                        GRIZZLE_SMART, KIDDE_SM120X, KIDDE_CO120X, AQARA_W200, WARMUP_7IE,
-                       SONOFF_SNZB_05P, ARRE_TEMP, KIDDE_30CUA10_V, KIDDE_20SA10,
+                       SONOFF_SNZB_05P, SJE_TAAB, ARRE_TEMP, KIDDE_30CUA10_V, KIDDE_20SA10,
                        KIDDE_HD135F)
 
 # --- low-voltage endpoints (DATA_OUTLET kind; PoE from the switch in ED-B-NET-PATCH) ----------
@@ -225,6 +233,13 @@ DEVICE_TYPES = (
         footprint=(inch(48 / 25.4), inch(48 / 25.4)), height=inch(21.6 / 25.4),
         needs=frozenset(), device_box=False,
         product_ref=SONOFF_SNZB_05P.tag, source=SONOFF_SNZB_05P.source),
+    # Drawn as the float on the pit lid; the horn box hangs on the wall above its receptacle.
+    ElectricalDeviceType(
+        tag="ED-T-SUMP-ALARM-TAAB",
+        name="Sump high-water alarm, stand-alone float and horn, dry contacts (SJE TA AB)",
+        footprint=(inch(2.74), inch(2.74)), height=inch(4.83), needs=frozenset(),
+        device_box=False, model_representation=ModelRepresentation(primitive="cylinder"),
+        product_ref=SJE_TAAB.tag, source=SJE_TAAB.source),
     ElectricalDeviceType(
         tag="ED-T-FREEZE-ARRE", name="Temperature sensor, Thread, battery (arre)",
         footprint=(inch(40 / 25.4), inch(40 / 25.4)), height=inch(10.2 / 25.4),

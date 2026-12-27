@@ -12,7 +12,7 @@ def test_every_alarm_head_reaches_the_glb_as_its_resolved_body(catlin_model_ro):
     from typehaus.emit.gltf.emitter import emit_gltf_dict
 
     heads = {h.uid: h for h in catlin_model_ro.alarm_heads}
-    assert len(heads) == 30 and all(h.body is not None for h in heads.values())
+    assert len(heads) == 31 and all(h.body is not None for h in heads.values())
     doc = emit_gltf_dict(catlin_model_ro, "core")
     doc = doc[0] if isinstance(doc, tuple) else doc
     nodes = [n for n in doc["nodes"] if (n.get("extras") or {}).get("kind") == "alarm"]
@@ -36,7 +36,7 @@ def test_alarm_heads_export_as_typed_ifc_sensors(catlin_model_ro):
     emit_alarms(f, body, catlin_model_ro, storeys, catlin_model_ro.plan.project.project_uuid)
     ll.flush_containers(f)
     sensors = {s.Name: s for s in f.by_type("IfcSensor")}
-    assert len(sensors) == 30
+    assert len(sensors) == 31
     assert all(s.ContainedInStructure for s in sensors.values())
     leak_type = sensors["AL-B-WH-LEAK"].IsTypedBy[0].RelatingType
     assert leak_type.PredefinedType == "MOISTURESENSOR"
