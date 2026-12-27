@@ -316,6 +316,8 @@ def find_screw(read: GirtWall, block: FramedMember, s: float) -> tuple[float, fl
         return None
     best: tuple[tuple[float, float], tuple[float, float]] | None = None
     for w in read.backing:
+        if w.s1 < low or w.s0 > high:  # no screw this block can take reaches it
+            continue
         x = _toward(s, w.s0, w.s1, read.edge, low, high)
         rise, along = w._rise(x), slope * (x - s)
         # Held to the block's height and, on a rake, to the nailer's line as well.

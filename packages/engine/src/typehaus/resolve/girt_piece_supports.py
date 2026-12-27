@@ -18,6 +18,7 @@ from dataclasses import replace
 
 from typehaus.quantities import M_PER_IN
 from typehaus.resolve.framing.girt_sill_course import sill_block_screws
+from typehaus.resolve.framing.girt_support_spacing import screw_reach
 from typehaus.resolve.framing.truss_common import BLOCK_CATEGORY
 from typehaus.resolve.framing.truss_girts import OUTER
 from typehaus.resolve.girt_runs import SCREW_REACH, STOCK_M, Board, boards_of, reach_of
@@ -198,6 +199,7 @@ def _on_wall(model: ResolvedModel, read: GirtWall, piece: Wood,
     low, high, wanted = short
     face = post_width(pattern)
     half, start = face / 2.0, read.station(pattern)
+    near = screw_reach(face, read.edge) + _TOL_M
     if piece.s1 - piece.s0 < face - _TOL_M:
         return None
     best = None
@@ -205,6 +207,8 @@ def _on_wall(model: ResolvedModel, read: GirtWall, piece: Wood,
         inset = min((wood.s1 - wood.s0) / 2.0, _STUD_HALF_M)
         aim = min(max(wanted, wood.s0 + inset), wood.s1 - inset)
         s = min(max(aim, piece.s0 + half), piece.s1 - half)
+        if s + near < low or s - near > high:  # its screw could not land where it is wanted
+            continue
         z0 = piece.height(s) - abs(piece.slope) * half  # its top corner under the board's
         d = read.frame.d
         x, y = (pattern.p0[i] + d[i] * (s - start) for i in (0, 1))
