@@ -19,6 +19,7 @@ from typehaus.emit.draw.detail_components.geometry import (
 from typehaus.emit.draw.lineweights import CUT, PROFILE
 from typehaus.emit.draw.scene import IRNode, Polyline
 from typehaus.quantities import M_PER_IN
+from typehaus.resolve.drain_tile import beside_offset_m, resolved_spec
 from typehaus.resolve.geometry_slice import CutPlane, ring_intervals
 
 
@@ -42,7 +43,8 @@ def soil_body(u0: float, u1: float, grade_z: float, z_bottom: float) -> list[IRN
 def french_drain(center_u: float, invert_z: float,
                  diameter_in: float | None = None,
                  rock_width_in: float | None = None,
-                 rock_depth_in: float | None = None) -> list[IRNode]:
+                 rock_depth_in: float | None = None,
+                 pipe_u: float | None = None) -> list[IRNode]:
     """Perforated drain tile in a washed-rock surround, sitting on the footing bedding.
 
     Drawn as its rock envelope plus the pipe bore — the reference's own construction. The
@@ -61,6 +63,7 @@ def french_drain(center_u: float, invert_z: float,
     )
     radius = (diameter_in if diameter_in is not None else cfg.drain_diameter_in) / 2.0
     center_z = invert_z + radius + cfg.pipe_bedding_in
+    center_u = center_u if pipe_u is None else pipe_u
     flat = radius * cfg.octagon_half_flat_ratio
     nodes.extend(closed_region(
         ((center_u - flat, center_z - radius), (center_u + flat, center_z - radius),
@@ -178,12 +181,17 @@ def build_below_grade_components(model, wall, crop, direction: str,
     rock_width_in = _spec_inches(spec, "rock_width") or PERIMETER_DRAIN.rock_width_in
     rock_depth_in = _spec_inches(spec, "rock_depth") or PERIMETER_DRAIN.rock_depth_in
     rock_depth_m = rock_depth_in * M_PER_IN
-    if footing is not None and cz0 <= footing.z0_m and footing.z0_m + rock_depth_m <= cz1:
-        offset = rock_width_in / 2.0 + PERIMETER_DRAIN.rock_offset_from_wall_in
+    base_m = footing.z0_m - bedding.undercut.meters
+    spans = ring_intervals(footing.outline, plane)
+    if spans and cz0 <= base_m and base_m + rock_depth_m <= cz1:
+        # Stone and pipe beside the footing's outer face, where the model lays them.
         sign = 1.0 if is_outboard_high else -1.0
-        nodes += french_drain(face_in + sign * offset, footing.z0_m / M_PER_IN,
+        edge = (max(hi for _, hi in spans) if is_outboard_high
+                else min(lo for lo, _ in spans)) / M_PER_IN
+        pipe = beside_offset_m(resolved_spec(spec)) / M_PER_IN
+        nodes += french_drain(edge + sign * rock_width_in / 2.0, base_m / M_PER_IN,
                               diameter_in=diameter_in, rock_width_in=rock_width_in,
-                              rock_depth_in=rock_depth_in)
+                              rock_depth_in=rock_depth_in, pipe_u=edge + sign * pipe)
     return nodes
 
 

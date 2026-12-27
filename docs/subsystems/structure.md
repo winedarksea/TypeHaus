@@ -119,6 +119,8 @@ These are ERRORs: `integrity.floor_outline`, `roof_crossing`, `diaphragm_joint`,
 
 A storey holding only foundation walls under 6'-8", with nothing placed and no slab at their feet, is not a floor (`resolve/foundation_storeys.py`). Slabs on grade come from `resolve/ground_slabs.py` and state `Slab.edge_insulation_r`; a floor heat on one leaves its edge loss UNKNOWN. `VentRun.tee_under_slab` vents radon when there is no sump.
 
+A footing bed's tile is laid beside the footing, not on its edge (`resolve/drain_tile.beside_offset_m`); what draws or bills the stone reads `drawn_outline` / `shoulder_stone`, bearing and frost read `outline`. A bed with no footing or pad keeps its own edge.
+
 ## Head restraint and anchors
 
 A non-moment cast column takes k = 1.0 only where `engineering/head_restraint.py` finds what holds its head (a wall of a closed loop, a tie to one, or knee braces both ways); else its record is INCOMPLETE. Stated anchorage: `ShearPanelSpec.holdown_anchor`, `Connector.anchor` (`CastInAnchor`), `Connector.saddle` (`BoltedSaddle`); unstated is INCOMPLETE. A deck's guards and fascia are read off its own sheet (`engineering/deck_edge.py`). A screw anchor's hole is read against the bars as drawn (`structural.anchor_hole_clear_of_bars`, advice only), its depth from an anchor authored at its ledger's centre.

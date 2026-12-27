@@ -83,6 +83,7 @@ def test_the_error_reaches_the_resolver():
 
 
 def test_the_course_is_billed_as_stone(soak_model):
+    from typehaus.resolve.drain_tile import shoulder_stone
     from typehaus.takeoff.sitework import footing_bedding_takeoff
 
     alone = copy.copy(soak_model)
@@ -90,9 +91,13 @@ def test_the_course_is_billed_as_stone(soak_model):
     row, = footing_bedding_takeoff(alone)
     assert row["drain_tile_discharge"] == "soakaway"
     area_sf = 16.0
-    assert row["volume_cubic_yards"] == pytest.approx(area_sf * 3.0 / 27.0, abs=0.01)
-    # Fabric lines the bottom and the full 36" of cut face.
-    assert row["geotextile_sqft"] == pytest.approx(area_sf + 16.0 * 3.0, abs=0.2)
+    ((shoulder_m2, depth_m),) = shoulder_stone(alone).values()  # the stone round the pipe
+    shoulder_cy = shoulder_m2 * depth_m / 0.764554857984
+    assert shoulder_cy > 0.0
+    assert row["volume_cubic_yards"] == pytest.approx(area_sf * 3.0 / 27.0 + shoulder_cy, abs=0.01)
+    # Fabric lines the bottom, under the shoulder too, and the full 36" of cut face.
+    assert row["geotextile_sqft"] == pytest.approx(
+        area_sf + shoulder_m2 * 10.7639 + 16.0 * 3.0, abs=0.2)
 
 
 def test_the_two_beds_are_one_body_of_stone(soak_model):

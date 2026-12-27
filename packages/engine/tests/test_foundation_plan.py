@@ -126,6 +126,9 @@ def test_bedding_drain_tile_resolves_as_a_ring_of_solids(catlin_model):
 
     ring = list(bedding.outline)
     perimeter = sum(math.dist(a, b) for a, b in zip(ring, ring[1:] + ring[:1], strict=True))
+    # The ring runs beside the footing, not on its edge: 8 offsets longer round a rectangle.
+    assert bedding.tile_offset_m > bedding.drain_tile_spec.diameter_m / 2.0
+    perimeter += 8.0 * bedding.tile_offset_m
     # Each band is the run's own length; the ends butt rather than mitre, which is the same
     # simplification the take-off's perimeter measure makes.
     length = sum(max(_span(s.outline)) for s in tile)

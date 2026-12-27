@@ -21,7 +21,14 @@ from typehaus.resolve.ceiling_over import (
     deck_structure_underside_m,
 )
 from typehaus.resolve.column_top import apply_column_top
-from typehaus.resolve.drain_tile import clear_of_pours, drain_tile_solids, resolved_spec
+from typehaus.resolve.drain_tile import (
+    beside_offset_m,
+    beside_ring,
+    clear_of_pours,
+    drain_tile_solids,
+    resolved_spec,
+    stone_reach_m,
+)
 from typehaus.resolve.framing.posts import sole_top_m, stands_on_sole
 from typehaus.resolve.framing.profiles import CrossSection, cross_section, post_outline
 from typehaus.resolve.framing.solver import band_axis
@@ -378,18 +385,24 @@ def _resolve_footing_bedding(
     # The tile is derived, not authored: nobody draws a perimeter ring by hand, it follows
     # the excavation. Emitted here so the drainage toggle and the IFC stormwater system see
     # the ring the take-off has always billed by the foot.
+    # Beside a footing or pad, not centred on its edge; a bed with neither keeps its own edge.
+    footed = any(s.tag == bedding.host_ref and s.category in ("footing", "pad")
+                 for s in model.solids)
+    offset = beside_offset_m(spec) if bedding.drain_tile and footed else 0.0
     if bedding.drain_tile:
-        pours = [s for s in model.solids
-                 if s.category == "footing" and s.tag != bedding.host_ref]
+        pours = [s for s in model.solids if s.category == "footing"
+                 and (offset or s.tag != bedding.host_ref)]
+        path = beside_ring(outline, offset) if offset else outline
         model.solids.extend(clear_of_pours(drain_tile_solids(
-            bedding.uid, bedding.tag, storey, outline, z0, spec), pours))
+            bedding.uid, bedding.tag, storey, path, z0, spec), pours))
     return ResolvedFootingBedding(
         bedding.uid, bedding.tag, storey, bedding.host_ref, outline,
         z0, z1, bedding.aggregate,
         bedding.geotextile, bedding.drain_tile, perimeter_m, bedding.cast_foam_in_aggregate,
         spec, bedding.non_frost_susceptible, soakaway_z0, bedding.void_ratio,
         bedding.infiltration_in_per_hr, bedding.infiltration_basis,
-        discharge_ref=bedding.discharge_ref,
+        discharge_ref=bedding.discharge_ref, tile_offset_m=offset,
+        stone_ring=beside_ring(outline, stone_reach_m(spec)) if offset else None,
     ), []
 
 

@@ -12,6 +12,7 @@ from collections.abc import Sequence
 from typing import TypedDict
 
 from typehaus.quantities import FT_PER_M, M_PER_IN, SF_PER_M2
+from typehaus.resolve.drain_tile import shoulder_stone
 from typehaus.resolve.geometry import polygon_area
 from typehaus.resolve.model import ResolvedFootingBedding, ResolvedModel
 
@@ -47,6 +48,7 @@ def footing_bedding_takeoff(model: ResolvedModel) -> list[dict[str, object]]:
     the bedding's perimeter.
     """
     groups: dict[tuple[str, bool, _DrainTileKey], _BeddingTotals] = {}
+    shoulders = shoulder_stone(model)
     for bedding in model.footing_beddings:
         area = abs(polygon_area(bedding.outline))
         depth = max(bedding.z1_m - bedding.stone_z0_m, 0.0)  # the flood course is stone too
@@ -55,11 +57,13 @@ def footing_bedding_takeoff(model: ResolvedModel) -> list[dict[str, object]]:
         entry = groups.setdefault(key, {
             "volume_m3": 0.0, "fabric_m2": 0.0, "tile_m": 0.0, "count": 0, "tags": [],
         })
-        entry["volume_m3"] += area * depth
+        side_area, side_depth = shoulders.get(bedding.tag, (0.0, 0.0))
+        entry["volume_m3"] += area * depth + side_area * side_depth
         # The fabric lines the bottom and the cut faces — a no-slip liner that stopped at the
         # bottom would let the stone migrate into the sidewall it is there to separate from.
-        entry["fabric_m2"] += area + perimeter * depth if bedding.geotextile else 0.0
-        entry["tile_m"] += perimeter if bedding.drain_tile else 0.0
+        entry["fabric_m2"] += area + side_area + perimeter * depth if bedding.geotextile else 0.0
+        # A mitred ring round the footing is 8 offsets longer than the footing's own.
+        entry["tile_m"] += (perimeter + 8 * bedding.tile_offset_m) if bedding.drain_tile else 0.0
         entry["count"] += 1
         entry["tags"].append(bedding.tag)
 

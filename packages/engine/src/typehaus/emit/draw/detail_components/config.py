@@ -45,8 +45,6 @@ class PerimeterDrainConfig:
     #: Rock bedding under the pipe invert: IRC R405.1's 2" of stone. Mirrors
     #: ``resolve/drain_tile.PIPE_BEDDING_M``.
     pipe_bedding_in: float = 2.0
-    #: Clear gap between the wall face and the near edge of the rock trench.
-    rock_offset_from_wall_in: float = 1.0
     #: tan(22.5°): the pipe bore is drawn as a square-cut octagon because the IR has no arc
     #: primitive that both writers render.
     octagon_half_flat_ratio: float = 0.4142

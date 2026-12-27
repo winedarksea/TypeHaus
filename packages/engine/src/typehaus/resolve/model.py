@@ -1708,6 +1708,14 @@ class ResolvedFootingBedding:
     infiltration_basis: str = "presumed"
     #: A pipeless bed's authored outlet: the soakaway bed its stone drains into.
     discharge_ref: str | None = None
+    #: A footing's face out to its pipe's centre; 0 where the bed has no footing to run beside.
+    tile_offset_m: float = 0.0
+    #: ``outline`` widened to hold that pipe, for what draws the stone; None = ``outline``.
+    stone_ring: Ring | None = None
+
+    @property
+    def drawn_outline(self) -> Ring:
+        return self.stone_ring or self.outline
 
     @property
     def in_drainage(self) -> bool:

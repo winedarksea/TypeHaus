@@ -14,7 +14,7 @@ from __future__ import annotations
 
 from dataclasses import replace
 
-from shapely.geometry import Polygon
+from shapely.geometry import JOIN_STYLE, Polygon
 
 from typehaus.resolve.geometry import rect_between
 from typehaus.resolve.model import ResolvedDrainTile, ResolvedSolid
@@ -28,6 +28,46 @@ DEFAULT_DIAMETER_M = 4.0 * 0.0254
 PIPE_BEDDING_M = 2.0 * 0.0254
 
 SOLID_CATEGORY = "drain_tile"
+
+#: Stone between a footing's side and the pipe beside it, and beyond the pipe.
+TILE_CLEAR_M = 1.0 * 0.0254
+_MITRE = JOIN_STYLE.mitre
+
+
+def beside_offset_m(spec: ResolvedDrainTile | None) -> float:
+    """From a footing's face out to the centre of the pipe laid beside it, under no bearing."""
+    return TILE_CLEAR_M + tile_diameter_m(spec) / 2.0
+
+
+def stone_reach_m(spec: ResolvedDrainTile | None) -> float:
+    """From a footing's face to the outer face of the stone round the pipe beside it."""
+    return beside_offset_m(spec) + tile_diameter_m(spec) / 2.0 + TILE_CLEAR_M
+
+
+def beside_ring(footprint, offset_m: float) -> list[tuple[float, float]]:
+    """``footprint`` grown by ``offset_m``: the tile's path round a footing, both sides."""
+    grown = Polygon(footprint).buffer(offset_m, join_style=_MITRE)
+    return [tuple(xy) for xy in grown.exterior.coords[:-1]]
+
+
+def shoulder_stone(model) -> dict[str, tuple[float, float]]:
+    """``{bed tag: (plan area m2, depth m)}`` of the stone beside a footing that holds its
+    pipe, less what other beds, footings, drain columns and earlier shoulders already are."""
+    from typehaus.resolve.overlay import difference, union_all
+
+    taken = [Polygon(b.outline) for b in model.footing_beddings if len(b.outline) > 2]
+    taken += [Polygon(s.outline) for s in model.solids
+              if s.category in ("footing", "pad", "drain_column") and len(s.outline) > 2]
+    out = {}
+    for bed in sorted(model.footing_beddings, key=lambda b: b.uid):
+        if not bed.tile_offset_m:
+            continue
+        diameter = tile_diameter_m(bed.drain_tile_spec)
+        piece = difference(Polygon(bed.drawn_outline), union_all(taken))
+        taken.append(piece)
+        out[bed.tag] = (piece.area, max(bed.z1_m - bed.z0_m,
+                                        PIPE_BEDDING_M + diameter + TILE_CLEAR_M))
+    return out
 
 
 def tile_diameter_m(spec: ResolvedDrainTile | None) -> float:

@@ -24,7 +24,7 @@ _LEAST_IN = 2.0   #: a scrap of ground between two things
 
 def stone_foot(model: ResolvedModel, plane: CutPlane, span: tuple[float, float]) -> float | None:
     """The bottom of the deepest stone bed or drain the cut meets between ``span``, metres."""
-    stone = [(bed.outline, bed.stone_z0_m) for bed in model.footing_beddings]
+    stone = [(bed.drawn_outline, bed.stone_z0_m) for bed in model.footing_beddings]
     stone += [(s.outline, s.z0_m) for s in model.solids if s.category == "french_drain"]
     return min((low for outline, low in stone if any(
         u1 > span[0] and u0 < span[1]

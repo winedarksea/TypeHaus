@@ -65,7 +65,7 @@ def beds(model: ResolvedModel, plane: CutPlane, crop, cut: Cut | None,
     for bed in model.footing_beddings:
         if bed.z1_m - bed.stone_z0_m < _MIN_BED_IN * M_PER_IN:
             continue
-        for u0, u1 in ring_intervals(tuple(map(tuple, bed.outline)), plane):
+        for u0, u1 in ring_intervals(tuple(map(tuple, bed.drawn_outline)), plane):
             shape = _cropped(box(u0, bed.stone_z0_m, u1, bed.z1_m), crop)
             if not shape.is_empty:
                 shapes.append(box(*(v / M_PER_IN for v in shape.bounds)))

@@ -313,7 +313,7 @@ def shell_json(model: ResolvedModel, provenance: Provenance | None) -> dict[str,
         "footing_beddings": [
             {"uid": bedding.uid, "tag": bedding.tag, "storey": bedding.storey,
              "host": bedding.host,
-             "outline": [list(point) for point in bedding.outline],
+             "outline": [list(point) for point in bedding.drawn_outline],
              "z0_m": bedding.z0_m, "z1_m": bedding.z1_m, "aggregate": bedding.aggregate,
              # Bottom of the flood course below the drained section (== z0_m without one).
              "stone_z0_m": bedding.stone_z0_m,

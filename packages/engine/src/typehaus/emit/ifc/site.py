@@ -96,7 +96,7 @@ def _emit_footing_bedding(f: Any, body: Any, bedding: Any, storeys: dict[str, An
     element = ll.create_entity(f, "IfcBuildingElementProxy", name=bedding.tag)
     element.GlobalId = derive_guid(project_uuid, bedding.uid)
     ll.assign_representation(f, element, ll.add_prism_from_profile(
-        f, body, bedding.outline, bedding.z1_m - bedding.stone_z0_m, bedding.stone_z0_m,
+        f, body, bedding.drawn_outline, bedding.z1_m - bedding.stone_z0_m, bedding.stone_z0_m,
     ))
     ll.ensure_pset(f, element, PSET_SOURCE, {"uid": bedding.uid, "tag": bedding.tag,
                                                "host": bedding.host})

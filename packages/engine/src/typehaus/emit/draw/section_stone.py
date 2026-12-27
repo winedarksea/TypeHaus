@@ -72,7 +72,7 @@ def to_the_stone(model: ResolvedModel, view: Slice) -> Slice:
             if low - _DEEPER_M < bed.stone_z0_m - _UNDER_M < low
             and abs(bed.z1_m - low) < _AT_FOOT_M
             and any(u0 < right and u1 > left
-                    for u0, u1 in ring_intervals(tuple(map(tuple, bed.outline)), plane))]
+                    for u0, u1 in ring_intervals(tuple(map(tuple, bed.drawn_outline)), plane))]
     if not feet:
         return view
     return view.model_copy(update={"crop": (pt(m(left), m(min(feet))),
@@ -86,7 +86,7 @@ def _beds(model: ResolvedModel, plane: CutPlane, crop) -> Iterator[Bed]:
     """``(bed, left, right)`` of each bed cut inside ``crop``, model inches."""
     (a, low), (b, _high) = crop
     for bed in model.footing_beddings:
-        for u0, u1 in ring_intervals(tuple(map(tuple, bed.outline)), plane):
+        for u0, u1 in ring_intervals(tuple(map(tuple, bed.drawn_outline)), plane):
             if a < u0 and u1 < b and low < bed.stone_z0_m < bed.z1_m:
                 yield bed, u0 / M_PER_IN, u1 / M_PER_IN
 
