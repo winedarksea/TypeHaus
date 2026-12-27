@@ -1,0 +1,15 @@
+# ERV stock tees in place of the four shop-made basement and level-2 boxes
+# (notes/erv_static_budget.md section 10.35). Before tax.
+[sheet]
+kind = "guess"
+date = 2026-12-27
+place = "US"
+
+[duct_parts]
+"PROD-DUCT-TEE-6-4" = { material = { low = 24, high = 32 }, kind = "retail", seller = "Busy Beaver", url = "https://busybeaver.com/p/full-flow-tee-inches-galvanized-steel-063467137405", note = "6 x 6 x 4 in. tee, material only. Read from the Imperial GV0890 listing, $27.29. The Spiral Manufacturing T-1 has no published price. A cross or double tee counts as two." }
+"PROD-DUCT-REDUCER-6-4" = { material = { low = 17, high = 20 }, kind = "retail", seller = "Zoro", url = "https://zoro.com/imperial-mfg-duct-reducer-6in-4in-30ga-gv0811/i/G207043227", note = "Imperial GV0811 6 to 4 in. reducer, material only. $17.95 at Zoro, $18.65 at Busy Beaver." }
+"cap-6in" = { material = { low = 5, high = 12 }, note = "6 in. round galvanized end cap, material only." }
+"reducer-6in-6x4" = { material = { low = 25, high = 60 }, note = "Shop-made 6x4 to 6 in. square-to-round on the level-2 extract neck, material only; make-up time is in the sheet-metal visit." }
+
+[allowances]
+"hvac-erv-stock-tee-make-up" = { installed = { low = 250, high = 650 }, tax_included = true, note = "Fitting the ERV's basement and level-2 tees, header, reducer and six branch dampers: about 14 pieces, a quarter to half an hour each, screwed, sealed and supported. The per-foot duct labour does not cover tees." }
