@@ -3214,7 +3214,7 @@ _BLOCKOUTS_TEXT = _court_face_text(
 # typehaus.model.ids.new_uid().
 TOP_BAR_NOTE = Annotation(
     uid="SZEHSY3FXR", tag="AN-SG-TOP-BAR", on_plan=True,
-    position=pt(inch(124), inch(-160)), leader_to=pt(inch(112), inch(-120)),
+    position=pt(inch(440), inch(-40)), leader_to=pt(inch(319), inch(-60)),
     text="COURT WALL TOP BAR: on the court face, tie it 6 in below the wall top. Mark the anchor "
          "spots on the forms, for the porch ledgers (3 1/8 and 8 1/8 in down) and the porch stair "
          "ledger; keep bars 1 in clear of them.")

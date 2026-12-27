@@ -228,13 +228,12 @@ _LP_COVERS = [
              material="frp-joint-cover"),
     Annotation(uid="P34MZZEAAX", tag="AN-SG-COVERS", on_plan=True,
                position=pt(inch(124), inch(-94)), leader_to=pt(inch(124), inch(-8.25)),
-               text="COURT FLOOR falls 1/8 in per ft, one plane, south to the strut. Tops: strut "
-                    "face -9'-1 7/16, mid porch -9'-0 13/16, house -9'-0 3/16. Strike the side "
-                    "footing tops to the same slope in the footing pour (placement 1), up to the "
-                    "footing board; never a later topping. On each board set a 1 1/4 in strip "
-                    "of its own XPS and sponge offcut, flush with those tops. JOINT COVERS: "
-                    "4 x 1/4 x 36 in gritted FRP on concrete and strip, fixed on the court side "
-                    "only, 1/4 in open at house and side wall."),
+               text="COURT FLOOR falls 1/8 in per ft south to the strut, one plane. Tops: house "
+                    "-9'-0 3/16, mid porch -9'-0 13/16, strut face -9'-1 7/16. Strike the side "
+                    "footing tops to the same slope in placement 1, never as a later topping. "
+                    "On each footing board set a 1 1/4 in strip of its own XPS and sponge, flush. "
+                    "JOINT COVERS: 4 x 1/4 x 36 in gritted FRP, fixed on the court side only, "
+                    "1/4 in open at house and side wall."),
 ]
 
 BASEMENT_ELEMENTS = ([*_NODES, *_WALLS, *_OPENINGS, *_BEAMS, *_FLASHINGS, *_JOINTS, *_TIES] if IS_BRICK

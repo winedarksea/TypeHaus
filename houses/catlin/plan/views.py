@@ -286,7 +286,7 @@ DETAIL_SLICES = [
          cut_origin=pt(ft(0), ft(17, 4)), cut_direction="x",
          dimensions=(
              _u("RF-HOUSE:right", "TR-RF-GUTTER-E-1:right", "TR-RF-GUTTER-E-1:top",
-                "{} gutter proj.", inch(2.5)),),
+                "{} past the roof edge", inch(2.5)),),
          crop=(pt(inch(_EAVE_FACE_E_IN - 7), inch(EAVE_DECK_IN - 9)),
                pt(inch(_EAVE_FACE_E_IN + 9.5), inch(EAVE_DECK_IN + 5))),
          scale="3\"=1'"),
