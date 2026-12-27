@@ -188,8 +188,8 @@ clear (checked by hand; `mep.air_handler_coordination` stays UNKNOWN).
   emergency pan (IMC 307.2.3) is declared (`secondary_drain_pan`, `float_switch_ref`), not drawn.
 - The attic floor boots stand on 6" rises (`plan/mep_hvac_branches.py`); each neck must be within 4" of
   its run's section.
-- Condensate goes to `FX-B-UTIL-SINK` (`plan/mep_condensate.py`): `PR-A-COND-HP1` and
-  `PR-M-COND-HP3`, both south of `RM-B-ESS`; **never `W-M-STRW`** (open mudroom bays).
+- Condensate goes to `FX-B-UTIL-SINK` (`plan/mep_condensate.py`): `PR-A-COND-HP1`,
+  south of `RM-B-ESS`; **never `W-M-STRW`** (open mudroom bays).
   `PR-B-COND-HP2-GYM` runs by gravity (owner), 28" exposed on the gym face over `D-B-SAUNA`.
 
 ### Returns and second floor

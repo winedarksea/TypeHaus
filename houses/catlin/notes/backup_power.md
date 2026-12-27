@@ -54,9 +54,18 @@ Both of the last two are authored as `inverter_idle_w=55`, `inverter_efficiency=
 both flatter a ~400 W outage load: 94% is the peak of the curve, and an islanded inverter
 may idle above its standby figure. Meter both at commissioning.
 
-The sheet also gives a 4,000 W maximum per line (leg). Every always-on circuit is 120 V and
-together they connect 2,329 VA (the sump running), so they fit one leg even unbalanced;
-balance them anyway, and put `CKT-WH` on the other leg.
+The sheet also gives a 4,000 W maximum per line (leg). With everything running (2026-12-26):
+
+| Leg | Circuits | VA |
+|---|---|---|
+| A | `CKT-WH` 1,440, `CKT-FREEZER` 340, `CKT-LT-BACKUP` 75, half of `CKT-HP2` 1,700 | **3,555** |
+| B | `CKT-SUMP` 1,164, `CKT-FRIDGE` 460, `CKT-HA` 300, half of `CKT-HP2` 1,700 | **3,624** |
+
+Moving a 120 V circuit to another slot can break this. Leg A is slots 1/2, 5/6, 9/10; leg B is 3/4, 7/8, 11/12.
+
+**A bigger inverter was looked at and not needed.** The FlexBOSS18 (10 kW, 5 kW a leg) wants a 70 A breaker
+and heavier wire, its built-in rapid-shutdown transmitter is unconfirmed, and one battery (140 A x 51.2 V x
+0.94 = 6.7 kW) still sets the limit after dark.
 
 ## 2. The listing reality, and the battery spec
 
@@ -196,13 +205,20 @@ lights, a charging outlet, the sump; heat and hot water only when there is sun t
 | Tier | Circuits | What it is |
 |---|---|---|
 | `ALWAYS_ON` | `CKT-FRIDGE`, `CKT-FREEZER`, `CKT-HA`, `CKT-LT-BACKUP`, `CKT-SUMP` | Food (one branch per appliance since 2026-11-19), network, the kitchen tape, the basement stair night light, the alarms, the sump |
-| `SURPLUS` | `CKT-HP3`, `CKT-WH` | Heat into the open stair; hot water — on battery only on solar surplus |
+| `SURPLUS` | `CKT-HP2`, `CKT-WH` | Heat for the basement and main floor; hot water — on battery only on solar surplus |
 
 **ALWAYS_ON is what the battery is graded on.** **SURPLUS replaced SHED** ("drop on low
 battery"): it runs on battery only when PV is strong and SOC is near full, so it is never
 counted against autonomy, the 48 h cycle or the bridge. HA switches it
-([smart_home.md](smart_home.md) rule 7); relays default OFF while islanded. The inverter
+([smart_home.md](smart_home.md) rule 7). The inverter
 carries it when it runs, so peak and surge still count both tiers.
+
+- **Heat pump 2** (2026-12-26, in place of heat pump 3). Its outdoor unit went from the MUL30 to the
+  MUL24, because the MUL30's 5.0 kW rated input overran the inverter. The load is Gree's **rated input,
+  3.4 kW** (Multi R32 service manual 05112026, p. 10). An inspector may use the nameplate MCA instead:
+  19.5 A x 240 V = 4,680 VA makes 8,459 VA in all, over 8 kW. Have that manual page ready.
+- **If the inverter fails**, slots 40/42 of `ED-B-PANEL` are held for `CKT-HP2` (25 A, 2-pole GFCI). With
+  the grid up, the 12kPV passes grid power through to this panel and moves to battery when the grid drops.
 
 - **Lighting.** `CKT-LT-BACKUP` keeps the kitchen under-cabinet tape (`ED-M-KITCH-LT-PSU`, its
   own switch `-SW-UC`), the basement stair night light `ED-M-STAIR-NIGHT-LT` (2 W, switched at
@@ -228,8 +244,8 @@ carries it when it runs, so peak and surge still count both tiers.
   panel there is nothing to share with. Rheem's Use & Care alarm table still says "heating
   source defaults to elements"; its wiring diagram lists none. Confirm with Rheem.
 
-**Winter outage**: HP3 is surplus heat only. At its 1,850 W maximum a cold morning is ~38
-kWh/day if it were the only heat, which no battery carries. **The battery cannot do freeze
+**Winter outage**: HP2 is surplus heat only. At its 1,020 W average it is ~24 kWh/day, which no
+battery here carries. **The battery cannot do freeze
 protection** — that needs a drain-down plan.
 
 ## 6. The numbers — the hand oracle for `takeoff/backup_calc.py`
@@ -248,9 +264,9 @@ with no idle or efficiency.
 | `CKT-LT-BACKUP` | 75 | 0.49 | 36.8 W |
 | `CKT-SUMP` | 1,164 (one M53, 9.7 A) | 0.025 | 29.1 W |
 | **always-on** | 2,339 | | **216.7 W** |
-| `CKT-HP3` | 1,850 (NEEP max, 17 °F) | 0.4 | 740.0 W |
+| `CKT-HP2` | 3,400 (Gree rated input) | 0.30 | 1,020.0 W |
 | `CKT-WH` | 1,440 (12.0 A, ENERGY STAR) | 0.05 | 72.0 W |
-| **surplus** | 3,290 | | **812.0 W** |
+| **surplus** | 4,840 | | **1,092.0 W** |
 
 `CKT-HA`'s shed: (12.95 + 20 + 12 + 15 + 15) / 0.88 = 74.95 / 0.88 = 85.2 W (the Omvi 3i's
 20 W since 2026-11-02; 76.1 W with the RLC-833A's 12).
@@ -267,7 +283,7 @@ relays at their rating, 12 x 0.75 = 9.0 W of alarms (AL-G-HEAT moved to the gara
   and 286.9 W with the furnace cans, before 2026-11-24; 296.6 W with the RLC-833A; 321.0 W with the second sump,
   retired 2026-11-02; 407.0 W before that day's trim: lighting 579 -> 65 VA, two APs shed; 280.3 W
   with one kitchen driver, before 2026-11-08).
-- surplus, added load only (the idle is already counted): 812.0 / 0.94 = **863.8 W**.
+- surplus, added load only (the idle is already counted): 1,092.0 / 0.94 = **1,161.7 W**.
 
 **Storage**: 14.3 kWh x 0.90 DoD = **12.87 kWh** usable.
 
@@ -286,10 +302,10 @@ Solar is counted at the DC side and all load at 94%, which errs heavy: PV-to-bat
 
 **Surplus** = strong day - 24 h of always-on (the day carries itself and refills the night):
 
-- summer: 22.14 - 0.28553 x 24 = 22.14 - 6.85 = **15.29 kWh** -> 15,290 / 863.8 = **17.7 h** of
+- summer: 22.14 - 0.28553 x 24 = 22.14 - 6.85 = **15.29 kWh** -> 15,290 / 1,161.7 = **13.2 h** of
   the surplus tier at its average;
-- December: 11.07 - 6.85 = **4.22 kWh** -> 4,220 / 863.8 = **4.9 h**. A December outage has
-  under five hours of surplus heat.
+- December: 11.07 - 6.85 = **4.22 kWh** -> 4,220 / 1,161.7 = **3.6 h**. A December outage has
+  under four hours of surplus heat, even after a sunny day.
 
 **Darkness bridge**: the battery alone must carry the always-on tier from one evening's last
 sun through a dark day and the longest night after it. St Paul (44.98 N) at the winter
@@ -298,15 +314,16 @@ solstice: cos H = (sin -0.833 - sin 44.98 sin -23.44) / (cos 44.98 cos -23.44)
 (`longest_night_hours`, from the site's own latitude). Needs 0.28553 x (24 + 15.23) =
 **11.20 kWh**; has 12.87. **Bridges**, with 1.67 kWh to spare.
 
-**Peak**: 5,629 VA connected on the microgrid (both tiers) against 8 kW continuous. Fits.
+**Peak**: 2,339 + 4,840 = **7,179 VA** connected on the microgrid (both tiers) against 8 kW continuous.
+Fits. After dark the battery gives about 6.7 kW, so HA sheds the water heater promptly.
 
 **Surge** (`Circuit.start_va`, else 3x running): each circuit's start with every other
 circuit running, the worst governing, against 16 kW:
 
-- `CKT-WH`, no published start: 3 x 1,440 + 5,629 - 1,440 = **8,509 VA** (governs);
+- `CKT-WH`, no published start: 3 x 1,440 + 7,179 - 1,440 = **10,059 VA** (governs);
 - `CKT-SUMP`: one start at the M98's 29.2 A (3,500 VA, so a 1/2 hp upsize stays covered;
-  the M53's own is 25.9 A): 3,500 + 5,629 - 1,164 = 7,965 VA;
-- `CKT-HP3`: an inverter compressor has no inrush, `start_va` = its 1,850 maximum.
+  the M53's own is 25.9 A): 3,500 + 7,179 - 1,164 = 9,515 VA;
+- `CKT-HP2`: an inverter compressor has no inrush, `start_va` = its 3,400.
 
 All fit. The old 6x figure for the sump was wrong: published starts run ~3x running.
 
@@ -374,7 +391,7 @@ MPPT; spec sheet v1.0.9). One 9-module string per roof side, one per MPPT: cold 
 ## 9. Wiring as built
 
 `CKT-ESS-GRID` (50 A 2-pole, #6 Cu, slots 51/53 of `ED-B-PANEL`, the last row of the
-top-fed can; `CKT-HP2` took 40/42) is the 12kPV's grid port; its load
+top-fed can; 40/42 are held for `CKT-HP2`, §5) is the 12kPV's grid port; its load
 port feeds the 12-space `ED-B-BACKUP-PANEL`. The three raceways (`CD-B-PV-INV`,
 `CD-B-INV-PANEL`, `CD-B-INV-BACKUP`) were re-laid 2026-10-30 onto the inverter where it
 hangs, on `W-B-N4` west of the closet: each rises into the case bottom at its own height
@@ -433,7 +450,7 @@ ISO 15118-20 are published. No shipping product is brand-agnostic, and none inte
 a 48 V hybrid inverter. Three futures:
 
 1. **EG4 as hub, car as tank.** A car's 240 V outlet into the GEN port; the car charges from
-   the backup panel as a surplus load. This is why HP3 stays off the GEN port.
+   the backup panel as a surplus load. This is why HP2 stays off the GEN port.
 2. **A DC-coupled box replacing the EG4 and its battery** (dcbel Ara-type; short car list).
 3. **A separate V2H system on one 200 A main of the CL320 meter-main.** Not `ED-B-PANEL`:
    705.12 gives 200 + 50 + 70 A > 270 A.
@@ -492,6 +509,7 @@ Read: 12kPV spec sheet v1.0.9, 12kPV QSG v1.3.2, and the *18kPV & 12kPV + WallMo
    Guide v1.0.3, factory jumper) on the current board?
 8. Does the WallMount's breaker open both + and - (706.15(D)(1): both are ungrounded)?
 9. The UL 9540 certificate naming 12kPV + one WallMount Indoor by model and count.
+10. If the 12kPV itself fails with the grid up, does the LOAD port stay live?
 
 ## 13. Open
 
@@ -507,8 +525,11 @@ Read: 12kPV spec sheet v1.0.9, 12kPV QSG v1.3.2, and the *18kPV & 12kPV + WallMo
 - Rheem: confirm the PROPH80 T0 RH120-M has no element (the Use & Care alarm table says
   "defaults to elements"; the wiring diagram lists none), and get a port drawing for the
   HydroBoost side connections (notes/water_service.md §1).
-- Is the Sapphire's Wi-Fi module reachable by HA's `gree` integration (HP3 commanded off
-  before its contactor opens)?
+- Do HP2's three heads pair with HA's `gree` integration with the internet blocked?
+- Gree: how long must the MUL24 warm up after a power cut before it runs? Do the 9k and 12k heads'
+  exact models suit it (the compatibility chart uses other names)?
+- Meter HP2's standby draw, and its draw with one head running.
+- Test on site: HA stops while HP2 is shed; the grid returns; the Shelly reboots; a 12-hour outage.
 - Xcel: the V2H interconnection exemption; CL320 meter-adjacent devices; declare V2H on the
   application.
 - DSI: is the permit under the **2026 NEC** (Minn. R. 1315.0200; 230.85 is gone in 2026)?

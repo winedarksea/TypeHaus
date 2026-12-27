@@ -1,0 +1,10 @@
+# HP2's smaller outdoor unit and the mudroom boot dryer. Format: docs/prices-toml-format.md.
+# The contactor and the Shelly relay HP2 needs are inside ED-T-BACKUP-ENCL's row.
+[sheet]
+kind = "retail"
+date = 2026-12-26
+place = "US"
+
+[placeables]
+"EQ-T-GREE-MULTI-U24" = { material = { low = 2629, high = 3527 }, labour = { low = 620, high = 1350 }, seller = "ShopAppliances / SupplyHouse", url = "https://www.shopappliances.com/products/gree-mul24hp230v1r32ao", note = "Gree MUL24HP230V1R32AO 24k R-32 multi-zone outdoor unit only; no heads, lineset or pad. Labour is the MUL30 row's, a guess." }
+"APPL-PEET-MULTI-M06" = { material = { low = 170, high = 180 }, seller = "CozyWinters", url = "https://cozywinters.com/shop/peet-multi.html", note = "PEET Multi M06 boot dryer at $130, plus an Eve Energy plug at about $40 (a guess)." }

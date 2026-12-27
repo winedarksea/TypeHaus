@@ -1,5 +1,11 @@
 # Heat pumps on a ground pad — siting, pad, stands, line sets
 
+**Heat pump 3 removed, heat pump 2 downsized (owner, 2026-12-26).** `EQ-M-HP2-OD` is the Gree
+`MUL24HP230V1R32AO` (submittal: 37 61/64" wide with the valve cover, 25 63/64" high, 15 53/64" deep, 112.5 lb;
+MCA 19.5 A, max breaker 25 A), so the pocket still has one unit, now smaller. The pad was not trimmed: its
+east edge is 5 3/64" past the cabinet. Everything below about `EQ-M-HP3-OD`, `SL-M-HP3PAD` and
+`params/hp3_pad.py` is history. The pad, stand, foot and line-set tables are current.
+
 **HP1 current siting, owner decision 2026-10-02:** moved 7'-10" west under the
 open-ended canopy, assuming Gree accepts that configuration. Centre
 (26'-9 1/2", 37'-8 17/32"), cabinet x 25'-2"..28'-5", pad x 24'-11 1/4"..28'-7 3/4".
@@ -13,9 +19,8 @@ The canopy siting study was never committed; this paragraph and `params/hp1_nort
 the record of the manufacturer-acceptance assumption and current geometry.
 
 Model: `params/sunken_garden.py` (`HP_PAD`, `_HP_STAND_AT`, `HP_STAND_LEGS`,
-`HP_STAND_ANCHORS`) for **system 2 alone in the pocket**, `params/hp3_pad.py` for system 3's
-slot pad and `params/hp1_north_pad.py` for **system 1's north-face pad** — both added
-2026-09-04, and each has its own section below. `plan/electrical.py` (all three units and
+`HP_STAND_ANCHORS`) for **system 2 alone in the pocket**, `params/hp1_north_pad.py` for **system 1's north-face pad**,
+with its own section below. `plan/electrical.py` (both units and
 their disconnects),
 `plan/assemblies.py` (`HP_PAD_ON_GRADE`, `EQUIP_STAND_ALUM`), `plan/site.py` (the pad's
 fall). Supersedes `notes/superseded/heat_pump_deck_mounting.md`, which is kept because the rule it
@@ -183,14 +188,12 @@ the three cabinets stand on three separate pads on three different sides of the 
 | service side (E) | 12" | **12"** to PT-BW-PE's west face (the cabinet moved 3 3/8" west with the pier, 2026-10-31) |
 | overhead | 40" | **64 3/16"** to canopy truss bottom |
 
-**HP3, in the slot**: unchanged, in its own section below.
-
 **The pocket went from three figures at a minimum to one**, and that is the clearest
 statement of what the 2026-09-04 move bought. The 12" service gap that used to be the row's
 governing dimension no longer exists — there is no second cabinet — and HP1's four
 clearances are all generous where three of them used to be scant.
 
-## The pads — FOUR pours on one specification
+## The pads — three pours on one specification
 
 `SL-SG-HPPAD` and `SL-SG-STAIRPAD`, both on assembly `HP_PAD_ON_GRADE`: 4" unreinforced
 concrete on 4" of open-graded stone. The equipment pad tops at **-2'-8"**, two inches proud
@@ -200,12 +203,10 @@ of the -2'-10" site grade — Gree's "install 2 in above the expected snow line"
 | | extent | area | volume |
 |---|---|---|---|
 | `SL-SG-HPPAD` | x 29'-0"..32'-7", y -3'-4"..-0'-10" | 8.96 sf | 0.11 cy |
-| `SL-SG-STAIRPAD` | x 27'-6"..36'-7 7/8", y -9'-0"..-6'-0" | 27.5 sf | 0.34 cy |
-| `SL-M-HP3PAD` | x 9'-9"..13'-1", y 36'-10 1/4"..38'-11" | 6.9 sf | 0.08 cy |
+| `SL-SG-STAIRPAD` | x 27'-6"..36'-7 15/16", y -9'-0"..-6'-9" and the walk's south end | 34.4 sf | 0.42 cy |
 | `SL-M-HP1PAD` | x 26'-3 1/4"..29'-11 3/4", y 36'-10"..39'-4" | 9.27 sf | 0.11 cy |
 
-**52.6 sf and 0.65 cy over the four** since 2026-09-23, when the stair pad ran east to walk
-leg D (`SL-WK-E` dropped). Before that, 45.4 sf / 0.56 cy, against 46.7 sf / 0.58 cy over three
+**52.6 sf and 0.65 cy over the three** since heat pump 3's went (2026-12-26). Before 2026-09-23, 45.4 sf / 0.56 cy, against 46.7 sf / 0.58 cy over three
 on 2026-09-04: HP1's crossing traded 10.6 sf of pocket pad for 9.27 sf of north-face pad and a fourth
 form. `prices.toml`'s labour band was re-solved for that form, because a $/cy rate that only
 follows the volume prices a whole extra pour at nothing. Each falls 2.5% away
@@ -221,8 +222,8 @@ opposite and was right at the time, when the flight and the cabinets shared one 
 **What decides each edge.** `SL-SG-STAIRPAD`'s west edge is `W-SG-E1`'s east face, where the
 stringers foot; the flight covers x 27'-6"..31'-2"; everything east of that is R311.7.6's
 bottom landing, 5'-6" against its 36"; and the east edge is walk leg D's, less a 1/2" joint.
-`SL-SG-HPPAD`'s west edge is HP2's own cabinet face and its east edge runs 2 3/4" past that
-same cabinet — the rule is unchanged, the cabinet it measures from is not. Its **north**
+`SL-SG-HPPAD`'s west edge is HP2's own cabinet face and its east edge runs 5 3/64" past that
+same cabinet (2 3/4" under the MUL30) — the rule is unchanged, the cabinet it measures from is not. Its **north**
 edge stops 3" short of the house cladding rather than butting it: a pad
 that never touches the house has no isolation joint to detail, and the 3" gap drops the
 wall's runoff into gravel instead of against a lip. The feet decide that edge as much as the
@@ -241,21 +242,18 @@ heaves an inch is still a flight of five risers.
 
 ## Stands and anchors
 
-**THREE 18" aluminium ground stands on three separate pads**, all on `EQUIP_STAND_ALUM`,
+**TWO 18" aluminium ground stands on two separate pads**, all on `EQUIP_STAND_ALUM`,
 each modelled as four legs, one 3/8" x 3" 316 stainless wedge anchor per leg (part
-`SS316-WEDGE-38x3` in `library/hardware/`) — **twelve anchors in the house**:
+`SS316-WEDGE-38x3` in `library/hardware/`) — **eight anchors in the house**:
 
 | unit | pad | legs | anchors | form |
 |---|---|---|---|---|
 | `EQ-M-HP2-OD` | `SL-SG-HPPAD` | `PT-SG-HPB1..4` | `CN-SG-HPB1..4` | leg under each published foot hole |
 | `EQ-M-HP1-OD` | `SL-M-HP1PAD` | `PT-M-HP1-L1..4` | `CN-M-HP1-A1..4` | leg under each published foot hole |
-| `EQ-M-HP3-OD` | `SL-M-HP3PAD` | `PT-M-HP3-L1..4` | `CN-M-HP3-A1..4` | two rails; no foot pattern published |
 
 `PT-SG-HPA1..4` and `CN-SG-HPA1..4` are gone — they were HP1's, and they moved to
 `params/hp1_north_pad.py` with the unit. The cross-rails are in the price row, not in the
-geometry — only the legs resolve as solids — except HP3's two rails, which are modelled
-(`BM-M-HP3-R1/R2` on 16 1/2" legs, 2026-09-25): its legs fall outside the casing, so without
-them `structural.equipment_support` finds nothing under the cabinet.
+geometry — only the legs resolve as solids.
 
 **On a pad the legs ARE the feet.** This is the one thing the move simplifies outright. On
 the balcony the leg positions belonged to the deck — bay centres, six inches off every beam
@@ -267,7 +265,10 @@ cantilever:
 | | part | feet, width x depth | weight |
 |---|---|---|---|
 | `EQ-M-HP1-OD` | `FXU24HP230V1R32AO` | 29 3/4" x 15 9/16" | 187.4 lb |
-| `EQ-M-HP2-OD` | `MUL30HP230V1R32AO` | 25" x 15 19/32" | 145.5 lb |
+| `EQ-M-HP2-OD` | `MUL24HP230V1R32AO` | 22 7/16" x 14 39/64" | 112.5 lb |
+
+The MUL24's feet are centred on its 35" case, 1 31/64" west of the middle of the overall width, because the
+valve cover is on the east end. Check the spacing on the delivered unit before setting the anchors.
 
 Both cabinets have their long axis in **x** — HP2 at `rotation=deg(0)` facing south since
 2026-09-03, HP1 at `deg(180)` facing north since 2026-09-04 — so the **width** pitch runs in
@@ -422,6 +423,8 @@ framing bumpers. And putting a second can on this wall is what surfaced
 
 ## System 3, and the pad it did not have (2026-09-04)
 
+**Removed 2026-12-26.** Kept for the reasoning.
+
 `EQ-M-HP3-OD` (Gree Sapphire R32 9k, 78 lb) has stood at grade on the north side since it
 was authored, and the paragraph above says so — "on exactly those terms". **It was standing
 on nothing.** No pad, no stand, and no `mount.elevation` at all, so a `FLOOR` mount put the
@@ -565,15 +568,10 @@ Gree's published limits, from the submittals (each "Pipe Length (Min - Max)" row
 | | line | min | total | per port | rise | precharge |
 |---|---|---|---|---|---|---|
 | FXU24 (HP1), `..._SUB_01272026` p.2 | 3/8"–3/4" | 10 ft | 164 ft | — | 49 ft | 31 ft + 0.323 oz/ft |
-| MUL30 (HP2), `..._SUB_04022026` p.3 | 1/4"–3/8" per port | 10 ft | 263 ft | 82 ft | 82 ft | 131 ft + 0.2 oz/ft |
-| Sapphire 9 (HP3), `..._SUB_07302025` p.2 | 1/4"–**1/2"** | 10 ft | 131 ft | — | 82 ft | 25 ft + 0.2 oz/ft |
+| MUL24 (HP2), submittal | 1/4"–3/8" per port | 10 ft | 197 ft | 66 ft | 49 ft | 98 ft + 0.2 oz/ft |
 
-- The MUL30's 10 ft is read **per port**, the stricter reading of a row that pairs it with the
-  263 ft total. The Multi R32 service manual (p.17) prints 82.02 ft as the total length too;
-  that contradicts both submittals and the per-port 82 ft, so it is read as a misprint.
-- The Sapphire 9's gas line is **1/2"**, not 3/8" as first modelled: the submittal and the
-  service manual (p.3, "Outer Diameter Gas Pipe 1/2") agree. `PR-M-RFG-HP3-STAIR` and the
-  type's ports are 1/2" since 2026-11-20.
+- The MUL24's 10 ft is read **per port**, the stricter reading of a row that pairs it with the
+  197 ft total.
 
 **Bend radius: 10 cm (3.94").** Gree's Sapphire R32 service manual (SAP09-24, Installation and
 Maintenance p.50, PDF p.53, "Neaten the Pipes"): "Min. semidiameter of bending the pipe is
@@ -584,8 +582,8 @@ max(4 x OD, 3.94"), so a 90° turn needs 3.94" of straight tube each side; the 4
 figure it replaces is retired.
 
 **Bundle.** The lagging is 1/2" wall, so the tubes are 1.75" and 1.375" OD (3/8 x 3/4), 1.375"
-and 1.25" (1/4 x 3/8), or 1.5" and 1.25" (1/4 x 1/2). Side by side, the enclosing circle is
-**3.125"**, **2.625"** or **2.75"**. A 1/2"
+and 1.25" (1/4 x 3/8). Side by side, the enclosing circle is
+**3.125"** or **2.625"**. A 1/2"
 cable fits the crotch, whose largest circle is r = 1/(1/r1 + 1/r2 - 1/(r1+r2)) = 0.51".
 
 **Hand lengths** (each leg's length, in path order; sloped legs are the hypotenuse):
@@ -593,10 +591,9 @@ cable fits the crotch, whose largest circle is r = 1/(1/r1 + 1/r2 - 1/(r1+r2)) =
 | set | legs (in.) | developed | +2 ft loop | kit | leftover |
 |---|---|---|---|---|---|
 | `PR-A-RFG-HP1` | 4.125, 12.53, 35, 13.375, 12.4, 74.5, 5.22, 123.5, 6.80, 7.63, 24.125, 29.5, 99.5, 21, 6.5 = 475.7 | **39.64 ft** | 41.64 | 50 | 8.4 |
-| `PR-B-RFG-HP2-GYM` | 7.84, 15.36, 20.1, 23.01, 169.36, 4.24, 10.5, 14.5, 10 = 274.9 | **22.91 ft** | 24.91 | 25 | 2.1 |
-| `PR-M-RFG-HP2-BED` | 7.76, 15.19, 8.1, 20, 185.75, 8.13, 92.85 = 337.8 | **28.15 ft** | 30.15 | 35 | 6.9 |
-| `PR-M-RFG-HP2-LIVING` | 3.94, 28.96, 20.7, 113.5, 7.06, 98.7, 7.06, 9.5 = 289.4 | **24.12 ft** | 26.12 | 35 | 8.9 |
-| `PR-M-RFG-HP3-STAIR` | 4, 20.26, 70, 10.8, 23.91, 55.5, 5.66, 7.9, 8.5, 8.59, 20, 4.41 = 239.5 | **19.96 ft** | 21.96 | 25 | 3.0 |
+| `PR-B-RFG-HP2-GYM` | 10.05, 14.65, 20.1, 23.01, 169.36, 4.24, 10.5, 13.5, 10 = 275.4 | **22.95 ft** | 24.95 | 25 | 0.05 |
+| `PR-M-RFG-HP2-BED` | 10.06, 14.47, 8.1, 20, 185.75, 8.13, 92.85 = 339.4 | **28.28 ft** | 30.28 | 35 | 4.7 |
+| `PR-M-RFG-HP2-LIVING` | 6.15, 28.22, 20.7, 113.5, 7.06, 98.7, 7.06, 9.5 = 290.9 | **24.24 ft** | 26.24 | 35 | 8.8 |
 
 - **HP1**: 39.64 of 164 ft. The rise is 251 - (-5) = 256" = 21.3 ft, unit below, against 49.
   Charge: (39.64 - 31) x 0.323 = **2.79 oz**. The route goes west off the valves, up beside the
@@ -607,10 +604,11 @@ cable fits the crotch, whose largest circle is r = 1/(1/r1 + 1/r2 - 1/(r1+r2)) =
   through the second floor into `FS-ATTIC`'s north bay. It comes up through the deck 4" off
   the wall, rises on a 4" westward diagonal (room for the 3.94" bend) and crosses over the air
   handler to drop onto its front ports. Exterior leg ~5.7 ft.
-- **HP2**: 75.18 ft over three ports, of 263 (re-spaced 2026-11-20, decision #142: one W-M-S2
-  batten bay each, LIVING x 380.1, BED 392.1, GYM 404.1, 12" c-c, each with its own wall inlet). Every port is far inside 82 ft and inside the
-  131 ft precharge, so no charge is added. The three sets leave the valves 3" apart in height
-  (ports A/B/C; D is spare on the four-port unit). **Outdoor legs regrouped 2026-12-14**
+- **HP2**: 75.47 ft over three ports, of 197 (re-spaced 2026-11-20, decision #142: one W-M-S2
+  batten bay each, LIVING x 380.1, BED 392.1, GYM 404.1, 12" c-c, each with its own wall inlet). Every port is far inside 66 ft and the total is inside
+  the 98 ft precharge, so no charge is added. The MUL24 is 2 1/4" shorter at the valves, so each first leg
+  grew by that much; the GYM drop stops 1" higher to keep its 25 ft kit, which has no slack beyond the loop. The three sets leave the valves 3" apart in height
+  (ports A/B/C; the MUL24 has no spare). **Outdoor legs regrouped 2026-12-14**
   (owner: three lines fanned out over the yard looked awkward). LIVING turns north at x 380.1
   and goes straight in. BED and GYM turn north together at x 384, 4" east of it, rise to the
   wall, and run east along it at y -11, level and stacked at -3.45 and -6.10 (2.65" c-c
@@ -631,8 +629,8 @@ cable fits the crotch, whose largest circle is r = 1/(1/r1 + 1/r2 - 1/(r1+r2)) =
     valve to -6.1 at y -11, then 0.6" more over 23" through the wall to -5.5 at y 12. It
     goes west there, 3" north of BED's leg (so it passes behind BED's corner rather than
     under it), falling 1.5" to -7 by x 234.75; a 45° jog back to y 9 (4.24" diagonal, then
-    10.5" to the drop for the 3.94" bend) puts it 3.65" under BED. It drops 14 1/2" in the 4"
-    gap between the head and the south wall, ending 6.5" off the ports. (Until 2026-11-20 it
+    10.5" to the drop for the 3.94" bend) puts it 3.65" under BED. It drops 13 1/2" in the 4"
+    gap between the head and the south wall, ending 7.5" off the ports. (Until 2026-11-20 it
     fell 1 3/4" inward through the wall to reach -7 under BED at y 9.)
   - BED climbs to -3.45 at the wall, then 0.1" more to -3.35 at y=9", crosses
     the x=18' bearing (two blocking bores) into `FS-M-WEST`, cuts a 45° corner to
@@ -640,25 +638,6 @@ cable fits the crotch, whose largest circle is r = 1/(1/r1 + 1/r2 - 1/(r1+r2)) =
   - LIVING runs level at -4 to y=3.1", west to `W-M-S2`'s 352-367 bay, rises into
     `FS-S-EAST`'s south bay on a 4" westward diagonal, runs west and comes down the same way
     through the plates onto `D-M-PORCH`'s header to 100".
-- **HP3** (re-routed 2026-12-14; it ran 23 ft outside, up the NW corner and above the entry
-  door, until then): 19.96 ft, of 131, inside the 25 ft precharge, so no charge is added. About
-  8.5 ft is outside.
-  - Off the west-end valves it drops to z -16 and runs east at y 442.5. The cover's top is at
-    the cabinet's -14 base, so Gree's 12" behind the coil stays open. That low run is also the
-    drip loop. It rises at x 66 and enters rising inward (-5.2 to -4.6), in the girt gap,
-    through `FS-M-MECH`'s rim. x 66 is a pan flat's centre and is east of `FO-M-ERV-OA`'s LVL
-    trimmers (to x 47.5), which take no 3" hole. In front of `ED-M-HP3-DISC` the cover stands
-    1.2" past the can's face, inside NEC 110.26(A)(3)'s 6".
-  - It bores joist-0-010 (TJI 230) at x 66. A 3" hole for the lagged bundle has its edge 20.0"
-    from the joist's end against the 18" ESR-1153 Table A asks. `mep.run_member_crossing`
-    reads the bare tubes (2"); the 3" column is checked here by hand.
-  - East at y 418.6 in the 406-420 bay, 2.3" over `PR-B-CW-TRUNK`. The bay north of it is
-    closed at x 120: the joist end and `FO-M-STAIR`'s trimmer leave 2.4" for a 2.75" bundle.
-  - Over `W-B-STR` in a 2x6 box, out of the stair well's west lining, then a 45 to y 422.6.
-    The lagging is 0.9" off the LVL pack, clamped to it, 6" or more above `PR-B-KITCH-DRAIN`, which is
-    already exposed on that strip (owner). About a foot shows, then it turns up and slants
-    into `W-M-N2`'s 128-144 bay at about z 7, above the bottom plate, and rises to the head.
-
 **Head ports are read left-rear** (`library/hvac_refrigerant.py`). The bed head's left end is
 the one clear of its window, and wall heads pipe either side. A head end stops within 12"
 (`LinesetStandard.port_tolerance`), because its factory pigtails reach into the wall.
@@ -721,18 +700,17 @@ of this.
 - ~~The line set sleeves.~~ **Modelled since 2026-11-20 (decision #142):** every set's wall
   crossing is a derived `WP-PR-*` record off `PENETRATION-STANDARD` (PVC sleeve to the ccSPF,
   the cover's wall inlet on a flat, the cover swept along the outdoor leg); each sleeve is one
-  size over the LAGGED bundle (HP1 4", HP2/HP3 3"); HP1's `AO-M-RFG-HP1`
+  size over the LAGGED bundle (HP1 4", HP2 3"); HP1's `AO-M-RFG-HP1`
   stays the 4" bore under its sheathing-face flange. HP2's three cross the rim one per W-M-S2 batten
-  bay, 12" c-c at x 380/392/404, and HP3's crosses it at x 66. The rim holes themselves are still not drawn.
+  bay, 12" c-c at x 380/392/404. The rim holes themselves are still not drawn.
 - **`CD-B-HP1`, a power raceway from the panel to the north pad.** Deliberately not added in
   the 2026-09-04 pass: no check requires one, and the omission got *cheaper* with the move
   (about 60 LF of unmodelled home run down to about 45). Adding it drags in a
   `SleevePenetration` through `W-B-N1` and a below-grade riser transition — a raceway design
   pass, not a geometry move. Named here as a sized gap rather than left implicit.
-- **The stands' cross-rails** — in `column:EQUIP_STAND_ALUM`'s price row, not in geometry
-  (HP3's two depthwise rails are geometry since 2026-09-25; still billed in that row).
+- **The stands' cross-rails** — in `column:EQUIP_STAND_ALUM`'s price row, not in geometry.
 - **Every pad's fall** — each `Slab` is flat at its high edge; the fall is the
-  `ImperviousSurface` in `plan/site.py`. Four of them now.
+  `ImperviousSurface` in `plan/site.py`.
 - **A discharge-side baffle on the north face.** The prevailing winter wind here is NW and
   HP1's coil now faces into it. The 24" the stand already gives is half the answer; a baffle
   on the discharge side is the other half, and it is a detailing item for the drawings, not

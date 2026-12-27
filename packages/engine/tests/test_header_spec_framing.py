@@ -13,7 +13,7 @@ from types import SimpleNamespace
 import pytest
 from _box_plan import box_library, box_plan
 
-from typehaus.model import PlanModel, ft, inch
+from typehaus.model import PlanModel, ft, inch, pt
 from typehaus.model.assembly import FramingSpec, Layer
 from typehaus.model.elements import Door
 from typehaus.model.enums import DoorOperation, LayerFunction
@@ -378,3 +378,32 @@ def test_narrow_headers_sit_flush_with_the_sheathing_face(catlin_model_ro) -> No
             assert (inner - band_inner) * outward >= -1e-6, (rw.tag, m.child_key)
             checked += 1
     assert checked >= 10
+
+
+# ------------------------------------------------------------------ authored point cripples
+def _with_cripples(*points):
+    door = Door(uid="DD50000001", tag="D-1", host="W-1", type_ref="DT-36",
+                position=from_node("N-1", ft(8)), point_cripples=points)
+    library = box_library(door_types=(DoorType(tag="DT-36", width=ft(3), height=ft(6, 8)),))
+    model, findings = resolve(box_plan(door, library=library))
+    wall = next(w for w in model.walls if w.tag == "W-1")
+    return wall, [f for f in findings if f.check_id == "integrity.point_cripple"]
+
+
+def test_a_point_cripple_stands_on_the_header_where_it_is_authored():
+    regular = _head_cripples(_with_cripples()[0].members)[0].p0
+    # Half an inch from a regular cripple, which gives way to it.
+    wall, errors = _with_cripples(pt(inch(regular[0] / 0.0254 + 0.5), inch(regular[1] / 0.0254)))
+    placed = [m for m in wall.members if m.child_key.startswith("cripple-point-")]
+    header = next(m for m in wall.members if m.category == "header")
+    assert not errors and len(placed) == 1
+    assert placed[0].p0[0] == pytest.approx(regular[0] + inch(0.5).meters)
+    assert placed[0].z0_m == pytest.approx(header.z1_m)
+    assert all(abs(m.p0[0] - placed[0].p0[0]) > inch(1.4).meters
+               for m in _head_cripples(wall.members))
+
+
+def test_a_point_cripple_off_the_opening_is_an_error():
+    wall, errors = _with_cripples(pt(ft(1), ft(0)))
+    assert len(errors) == 1 and errors[0].severity.value == "error"
+    assert not [m for m in wall.members if m.child_key.startswith("cripple-point-")]

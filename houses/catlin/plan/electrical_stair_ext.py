@@ -27,7 +27,7 @@ STAIR_BASEMENT = [
 ]
 
 STAIR_MAIN = [
-    # ST-M2S's level landing, east of EQ-M-HP3-STAIR (x 10'-7"..13'-5"); 42" is x=14'-6".
+    # ST-M2S's level landing; 42" is x=14'-6".
     ElectricalDevice(uid="9BNPRT11G5", tag="ED-M-STAIR-RC1", kind=DeviceKind.RECEPTACLE,
                      type_ref="ED-T-LEV-GUIDE", circuit="CKT-RC-MAIN",
                      mount=Mount(kind=MountKind.WALL, elevation=inch(73.2)),

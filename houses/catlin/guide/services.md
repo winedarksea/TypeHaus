@@ -12,9 +12,11 @@ no kWh cap or detection rule, so those grade advisory.
   two-layer Type X lid hung 3 1/2" below the joists so the kitchen drain stays above it, unrated 24" x 72" steel door with a tempered lite, **swinging out**. Its sweep clears the inverter, the
   kitchen drain's drop and `DU-ERV-EA` only at this height and place. The light switch is outside.
 - `FX-B-UTIL-SINK` (SE of the ERV, ASSE 1011 vacuum breaker on the hose) takes the ERV pan and drain
-  tee, the WH and HP1/HP3 condensate. `CKT-SUMP` rides ALWAYS_ON.
+  tee, the WH and HP1 condensate. `CKT-SUMP` rides ALWAYS_ON.
 - **Backup:** `CKT-LT-BACKUP` is the kitchen tape, the basement stair night light and every alarm.
-  `BackupTier.SURPLUS` (`CKT-HP3`, `CKT-WH`) runs on battery only on solar surplus. `Circuit.start_va`
+  `BackupTier.SURPLUS` (`CKT-HP2`, `CKT-WH`) runs on battery only on solar surplus, switched by HA.
+  Everything connected is 7,179 VA of the inverter's 8,000, 3,624 of 4,000 on the fuller leg: recheck both
+  before adding a load or moving a slot. A larger HP2 outdoor unit does not fit. `Circuit.start_va`
   sets a surge (else 3x). `notes/backup_power.md` §6.
 
 ## Electrical

@@ -22,7 +22,8 @@ carries all three at 0.36, or 0.34 of its moment with people standing at both po
   `BM-S-NOOK-E` runs over its post and a new header, `BM-S-NOOK-N`, hangs on it and the gallery beam.
   The posts touch, so angles hold their feet, not standoff bases; the header's two hangers have concealed flanges.
 - **The west end lands over `D-B-SAUNA`'s header**, between main-floor joists. It works (header 0.72, footing
-  0.91) with two LSL blocking panels and two cripples there (`notes/spiral_column_load.md` §5, `tasks.toml`).
+  0.91) with two LSL blocking panels and two cripples there (`notes/spiral_column_load.md` §5). Both
+  are in the model since 2026-12-27 (`bearing_panels`, `point_cripples`).
 - **Guards:** `RL-A-STAIR` stands on the new edges. `RL-A-STEPS` is gone: the nook's floor closes that side, and
   `RL-A-LAND-S`, an oak board, closes the slot beyond it.
 - **The desk stays under the south window for now**, tight to the west wall. The owner chose the west wall, but a
@@ -13784,6 +13785,27 @@ has no lower limit, so both are BEARING, as the house's gables are.
   only about 17 degrees; the east leaf is clear. `D-S-PLANT` keeps its swing into Study 2 (2026-11-12): reversing it
   needs an out-swing unit with its hinges in the humid room.
 - **Offered and kept as designed:** hood vent, snow rails, leak-closing main valve, main-storey studs.
+
+## Heat pump 3 removed; a smaller heat pump 2 on the backup panel (2026-12-26, owner)
+
+Heat pump 3 was a whole system for rooms that need 918 Btu/h, kept because it was the only heat on the backup panel.
+This settles D3 of the remaining-improvements list, which had been "keep for now".
+
+- **Heat pump 2** is now the Gree MUL24, not the MUL30, with the same three heads. The outdoor unit sets the rated input
+  (3.4 kW against 5.0), so smaller heads would not have helped. It gives up the spare port and some reserve: 18,438
+  Btu/h at -15 °F for a 15,223 Btu/h load.
+- **Backup panel:** heat pump 2 and the water heater both stay on it, 7,179 VA of 8,000 with everything running. The
+  freezer and refrigerator changed slots to balance the two 4,000 W legs. A bigger inverter was not needed.
+- **Switching:** Home Assistant, through the one Shelly and a contactor. No interlock and no generator inlet (owner). A
+  thermostat was considered as the switch and dropped: the heads restart in their last mode, so cutting and
+  restoring power alone does not bring heat back. Relays now power up on, not off.
+- **If the inverter fails:** main-panel slots 40/42 are held for heat pump 2. They may be given up.
+- **Mudroom:** a 72 W boot dryer that runs all year, on its own 20 A circuit. The house keeps the room near 60 °F
+  at -15 °F and each dryer adds 2-3 °F. `notes/mudroom_heat.md`.
+- **Spare conduit:** heat pump 3's condensate pipe had put a cheek under `W-M-C5`'s end stud, which carries
+  `BM-M-HALL`. With the pipe gone, `CD-B-PLAY-SPARE` moved one joist bay south, into `CD-B-DATA-MEDIA`'s lane, and
+  that conduit 7 1/2" south. The stud now stands on a solid block.
+- **Two heating zones counted a shared wall twice**, so heat pump 3's rooms add 807 Btu/h to heat pump 2, not 918.
 
 ## Battery closet: the door swings out (2026-12-26, owner)
 

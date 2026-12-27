@@ -436,7 +436,26 @@ DELONGHI_RIVELIA = ApplianceType(
 )
 
 
+# The mudroom's boot dryer and its only added heat (owner, 2026-12-26). notes/mudroom_heat.md.
+PEET_MULTI_M06 = ApplianceType(
+    tag="APPL-PEET-MULTI-M06", name="PEET Multi M06 boot dryer, 2 pairs, 72 W convection",
+    product_ref="PROD-PEET-MULTI-M06",
+    footprint=(inch(14), inch(9.5)), height=inch(24.5),
+    needs=frozenset({Service.POWER_120}),
+    ports=(ServicePort(tag="power", service=Service.POWER_120,
+                       position=(inch(0), inch(4.75), inch(0))),),
+    source="PEET Multi, model M06: 72 W, 120 V, two pairs, no fan, no timer, warms whenever it "
+           "has power. Size, watts and ETL listing are a retailer's (cozywinters.com, read "
+           "2026-12-26); confirm on the carton. PEET's manual: keep the back vents clear and "
+           "stand it away from other heat sources; 6 in. clear above. Safe for leather and "
+           "rubber (PEET). Continuous running is the retailer's report of PEET's advice; get "
+           "PEET's word for the M06. It plugs into an Eve Energy (Matter over Thread) left ON "
+           "all year; HA only alerts. Not credited as a heating system.",
+)
+
+
 APPLIANCE_TYPES = (
+    PEET_MULTI_M06,
     DELONGHI_RIVELIA, SEVERIN_TEA_KETTLE, LG_WASHTOWER, LG_INDUCTION_RANGE,
     LG_DISHWASHER, BROAN_HOOD_30, BADGER_5,
     FRIGIDAIRE_ALL_REFRIGERATOR, FRIGIDAIRE_ALL_FREEZER,

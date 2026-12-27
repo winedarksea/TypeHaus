@@ -29,6 +29,9 @@ A wall over a wall along the joists gets a ladder of blocks (``stacked_ladder.py
 Over a ROOF the same condition exists and is still unframed: this pass is a floor's, and
 blocking between rafters belongs to roof framing.
 
+A bay named in ``FloorSystem.bearing_panels`` takes that stock instead of the joists' own, for
+a point load an I-joist panel is not made for.
+
 Runs after ``resolve_mep`` (the boxes need the runs), and replaces each blocked
 ``ResolvedFloor`` whole.
 """
@@ -39,10 +42,11 @@ import dataclasses
 from collections.abc import Sequence
 from typing import cast
 
+from typehaus.findings import Finding, failed
 from typehaus.hardware.config import DEFAULT_HARDWARE_TAKEOFF_CONFIG
-from typehaus.model.floors import FloorSystem, JoistSpec
+from typehaus.model.floors import BearingPanel, FloorSystem, JoistSpec
 from typehaus.planmath import point_in_ring
-from typehaus.quantities import inch
+from typehaus.quantities import M_PER_IN, inch
 from typehaus.resolve.blocking_parts import (
     BASE_TOL_M,
     BAY_EDGES,
@@ -90,14 +94,16 @@ _PARTITION_TOP_WINDOW_M = inch(2).meters
 _MIN_PARTITION_BAY_M = inch(6).meters
 
 
-def resolve_bearing_blocking(model: ResolvedModel) -> None:
+def resolve_bearing_blocking(model: ResolvedModel) -> list[Finding]:
     runs = run_bands(model)
+    findings: list[Finding] = []
     for index, floor in enumerate(model.floors):
         system = model.plan.by_tag(floor.tag)
         if system is None or floor.ends is None:
             continue
         system = cast(FloorSystem, system)
-        members, conflicts = _floor_blocking(model, floor, system, runs)
+        members, conflicts, missed = _floor_blocking(model, floor, system, runs)
+        findings.extend(missed)
         if members or conflicts:
             model.floors[index] = dataclasses.replace(
                 floor, members=(*floor.members, *members),
@@ -128,6 +134,7 @@ def resolve_bearing_blocking(model: ResolvedModel) -> None:
     from typehaus.resolve.joist_end_blocks import resolve_joist_end_blocks
 
     resolve_joist_end_blocks(model, runs)  # last: only the ends nothing above holds
+    return findings
 
 
 @dataclasses.dataclass(frozen=True)
@@ -145,6 +152,7 @@ class BearingBay:
     z0: float
     z1: float
     width: float  #: the joist (and solid block) width
+    inward: float = 0.0  #: which way the block stands off a shared line's joist tips; 0 on centre
 
 
 def bearing_bays(model: ResolvedModel, floor: ResolvedFloor,
@@ -207,7 +215,8 @@ def bearing_bays(model: ResolvedModel, floor: ResolvedFloor,
             box = min(max(tip + inward * RAIL_W_M / 2.0, ends.tip_lo + RAIL_W_M / 2.0),
                       ends.tip_hi - RAIL_W_M / 2.0)
             out.append(BearingBay(f"bearing-block-{line_index}-{bay:03d}", along_x,
-                                  tip + inward * width / 2.0, box, gap, z0, z1, width))
+                                  tip + inward * width / 2.0, box, gap, z0, z1, width,
+                                  inward))
     return out
 
 
@@ -216,15 +225,24 @@ def _floor_blocking(
     floor: ResolvedFloor,
     system: FloorSystem,
     runs: list[RunBand],
-) -> tuple[list[FramedMember], list[BlockingConflict]]:
+) -> tuple[list[FramedMember], list[BlockingConflict], list[Finding]]:
     member = solid_block_profile(system.joists.member)
     members: list[FramedMember] = []
     conflicts: list[BlockingConflict] = []
+    missed: list[Finding] = []
+    unlaid = list(system.bearing_panels)
     for bay in bearing_bays(model, floor, system):
+        panel = next((p for p in unlaid if _in_bay(p, bay)), None)
         crossing = crossing_runs(runs, bay.along_x, bay.block_centre, bay.width, bay.gap,
                                  bay.z0, bay.z1)
         if not crossing:
-            members.append(block_member(floor, bay.key, member, bay.along_x, bay.block_centre,
+            profile, centre = member, bay.block_centre
+            if panel is not None:
+                unlaid.remove(panel)
+                profile = panel.member
+                # Flush with the joist tips, as the block it replaces.
+                centre -= bay.inward * (bay.width - cross_section(profile).width_m) / 2.0
+            members.append(block_member(floor, bay.key, profile, bay.along_x, centre,
                                         bay.gap, bay.z0, bay.z1))
             continue
         box, box_conflicts = pass_through_box(
@@ -232,7 +250,23 @@ def _floor_blocking(
             riser_cuts(runs, bay.along_x, bay.box_centre, bay.gap, bay.z0, bay.z1), runs)
         members.extend(box)
         conflicts.extend(box_conflicts)
-    return members, conflicts
+    for panel in unlaid:
+        x, y = (v / M_PER_IN for v in panel.at.xy_m)
+        missed.append(failed(
+            "integrity.bearing_panel",
+            f"{floor.tag}: no {panel.member} panel is laid at ({x:.4g}\", {y:.4g}\"): that point "
+            "is in no blocked bearing bay, or a run crosses the bay and it is boxed",
+            (floor.tag,), fix="put `at` between two joists on a bearing line with a wall over "
+                              "it, one panel a bay, or move the run"))
+    return members, conflicts, missed
+
+
+def _in_bay(panel: BearingPanel, bay: BearingBay) -> bool:
+    """``panel.at`` lies in the bay, on its bearing line (either side of a shared one)."""
+    axis_i, perp_i = (0, 1) if bay.along_x else (1, 0)
+    at = panel.at.xy_m
+    return (bay.gap[0] <= at[perp_i] <= bay.gap[1]
+            and abs(at[axis_i] - bay.block_centre) <= RAIL_W_M)
 
 
 def _partition_top_blocking(

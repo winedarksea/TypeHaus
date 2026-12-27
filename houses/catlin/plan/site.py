@@ -497,32 +497,6 @@ SITE = Site(
             far_elevation=ft(-2, -8.75),
             kind="equipment_pad",
         ),
-        # SL-M-HP3PAD, the north-side equipment pad under EQ-M-HP3-OD (params/hp3_pad.py),
-        # x -0'-3"..3'-1" by y 37'-2 1/4"..39'-3" — 6.9 sf.
-        #
-        # ** THIS RECORD FOLLOWED ITS SLAB 12'-4" WEST ON 2026-09-10, TWO REVISIONS LATE. **
-        # The pad went to the open north-west yard with EQ-M-HP3-OD (notes/
-        # hp3_north_relocation.md); this surface stayed at x 9'-9"..13'-1", in the slot
-        # between the house and the garage, describing a piece of ground that has had no
-        # pad on it since. Nothing caught it: `code.R401_3_impervious` grades an authored
-        # rectangle against the foundation, and a rectangle in the wrong place still grades.
-        # Cross-check an ImperviousSurface against its Slab after any equipment move — the
-        # two are separate records and only this comment ties them.
-        #
-        # Its fall straightened with the move, and the reason the old one was diagonal went
-        # with it: the pad ran its sheet to the NORTH-EAST only because the garage stem
-        # stood directly north of it and there was nowhere else for the water to go. In the
-        # open yard off the house's north-west corner there is nothing north of it at all,
-        # so it falls 1" straight north over 2'-0 3/4", 4.1% against R401.3's 2%, away from
-        # the wall it abuts.
-        ImperviousSurface(
-            label="hp3 pad",
-            outline=(pt(ft(0, -3), ft(37, 1.75)), pt(ft(3, 1), ft(37, 1.75)),
-                     pt(ft(3, 1), ft(39, 2.5)), pt(ft(0, -3), ft(39, 2.5))),
-            near_elevation=ft(-2, -8),
-            far_elevation=ft(-2, -9),
-            kind="equipment_pad",
-        ),
         # ** THE PASSAGE FLOOR, NEW 2026-09-10 — AND IT IS A PAVED SURFACE ON PURPOSE. **
         # The house's north foundation and the garage's south foundation face each other
         # across 6'-6 1/2" of ground, fully roofed by the canopy. Neither can fall 6" in 10'

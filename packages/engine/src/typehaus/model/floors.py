@@ -165,6 +165,16 @@ class JoistReinforcement(HausModel):
     filler: FillerBlock | None = None
 
 
+class BearingPanel(HausModel):
+    """The solid panel in one bay of a bearing line's blocking course, where a point load needs
+    a stock other than the joists' own. ``at`` is a plan point in that bay, on the line.
+    ``resolve/floor_blocking`` raises an ERROR where no such block is laid."""
+
+    at: Point2D
+    member: str  # e.g. "1.25x11.875 rim"
+    source: str | None = None
+
+
 class Strongback(HausModel):
     """A continuous on-edge member across an open-web field's bottom chords, through one web
     opening at ``at`` (a station along the joist axis); it stiffens the floor against bounce.
@@ -291,6 +301,7 @@ class FloorSystem(Element):
     # Empty is the ordinary case: a deck with no point load on it needs none.
     reinforcements: tuple[JoistReinforcement, ...] = ()
     strongbacks: tuple[Strongback, ...] = ()  # resolve/floor_strongbacks.py
+    bearing_panels: tuple[BearingPanel, ...] = ()  # resolve/floor_blocking.py
     subfloor: DeckLayer | None = None
     # The ceiling hung under this deck's joists, room side first (furring, membrane,
     # finish — same "interior -> exterior" convention as ``Assembly.default_lining``).
@@ -438,6 +449,7 @@ class FinishZone(HausModel):
 for _name, _obj in (
     ("JoistSpec", JoistSpec),
     ("JoistReinforcement", JoistReinforcement),
+    ("BearingPanel", BearingPanel),
     ("PlyFastening", PlyFastening),
     ("FillerBlock", FillerBlock),
     ("DeckLayer", DeckLayer),

@@ -79,7 +79,7 @@ CIRCUITS = (
                         "(NEC 230.67(B) Ex., 215.18)"),
 
     # --- electric space heating --------------------------------------------------------
-    # Supplemental only — the three heat-pump systems do the heating work, these five
+    # Supplemental only — the two heat-pump systems do the heating work, these five
     # take the chill off specific surfaces. The two floor zones are 120V mat at
     # 12 W/ft2 over polygons in storeys/main.py and storeys/second.py, so each circuit's
     # VA is zone area x 12. 15A (not 20A) since these are 4-6A loads, each zone on its own
@@ -169,6 +169,13 @@ CIRCUITS = (
             description="Plant room 1500 W fan heater, dedicated, on a weather-resistant GFCI "
                         "receptacle; switched by a plug-in smart outlet"),
 
+    # The mudroom's boot dryer (72 W; two later = 144 W), dedicated 20 A so a 1,000 W wall
+    # heater can follow without opening a wall (owner, 2026-12-26). notes/mudroom_heat.md.
+    Circuit(tag="CKT-MUD-HEAT", slot=4, panel_ref=_PANEL, breaker_amps=20, poles=1,
+            conductor_awg="12", egc_awg="12",
+            load_va=144, afci=True,
+            description="Mudroom boot dryer, dedicated, on a weather-resistant GFCI receptacle"),
+
     *BACKUP_CIRCUITS,
     *GARAGE_CIRCUITS,
 
@@ -253,7 +260,7 @@ CIRCUITS = (
     # The Broan B210E75RT is 120 V, 3.6 A, on a 6' factory cord (spec sheet p. 1; it was a
     # 2-pole 240 V circuit at 200 VA until 2026-11-19, design review §5). load_va is the
     # nameplate, 432 VA. Dedicated, GFCI at the breaker (210.8(A)(5) basement); the cord
-    # plugs into ED-B-ERV-RC on W-B-STR3B. Slot 2 alone: slot 4 is a spare now.
+    # plugs into ED-B-ERV-RC on W-B-STR3B. Slot 2 alone: slot 4 is CKT-MUD-HEAT.
     Circuit(uid="CKT008AAAA", tag="CKT-ERV", slot=2, panel_ref=_PANEL, breaker_amps=15, poles=1,
             conductor_awg="14", egc_awg="14", gfci=True,
             load_va=432, description="ERV, Broan B210E75RT, cord-and-plug"),

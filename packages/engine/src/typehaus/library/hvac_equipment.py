@@ -19,6 +19,7 @@ from typehaus import (
 )
 from typehaus.library.hvac_refrigerant import (
     FXU24_LIMITS,
+    MUL24_LIMITS,
     MUL30_LIMITS,
     SAPPHIRE9_LIMITS,
     head_refrigerant_ports,
@@ -332,6 +333,88 @@ GREE_MULTI_U30 = EquipmentType(
            *outdoor_refrigerant_ports(40.16, 16.81, 0.25, 0.375, ("A", "B", "C", "D"))),
 )
 
+GREE_MULTI_U24 = EquipmentType(
+    tag="EQ-T-GREE-MULTI-U24", kind=EquipmentKind.HEAT_PUMP,
+    name="Gree Multi R32 3-port outdoor unit, 24k (-22F)",
+    footprint=(inch(37.953125), inch(15.828125)),
+    height=inch(25.984375),
+    plan_symbol="heat-pump-outdoor",
+    heating_ratings=(
+        HeatPumpRating(
+            outdoor_db_f=-22.0,
+            minimum_btuh=7000,
+            maximum_btuh=17400,
+            cop_at_minimum=1.51,
+            cop_at_maximum=1.5,
+            return_db_f=70.0,
+            basis=RatingBasis.NEEP,
+            citation="NEEP ccASHP, AHRI 215218914 (MUL24HP230V1R32AO), 70 F, read 2026-12-26.",
+        ),
+        HeatPumpRating(
+            outdoor_db_f=-5.0,
+            maximum_btuh=19920,
+            cop_at_maximum=2.0,
+            return_db_f=70.0,
+            basis=RatingBasis.MANUFACTURER,
+            citation=("Gree Multi R32 Extended Ratings 05072026 p.27, 70 F return, 100-135% "
+                      "connected; no -15 F row is printed, so the design hour interpolates."),
+        ),
+        HeatPumpRating(
+            outdoor_db_f=5.0,
+            minimum_btuh=8200,
+            rated_btuh=21600,
+            maximum_btuh=21600,
+            cop_at_minimum=2.5,
+            cop_at_rated=2.0,
+            cop_at_maximum=2.0,
+            return_db_f=70.0,
+            basis=RatingBasis.NEEP,
+            citation="NEEP ccASHP, AHRI 215218914 (MUL24HP230V1R32AO), 70 F, read 2026-12-26.",
+        ),
+        HeatPumpRating(
+            outdoor_db_f=17.0,
+            minimum_btuh=8200,
+            rated_btuh=23600,
+            maximum_btuh=26600,
+            cop_at_minimum=3.2,
+            cop_at_rated=2.45,
+            cop_at_maximum=2.3,
+            return_db_f=70.0,
+            basis=RatingBasis.NEEP,
+            citation="NEEP ccASHP, AHRI 215218914 (MUL24HP230V1R32AO), 70 F, read 2026-12-26.",
+        ),
+        HeatPumpRating(
+            outdoor_db_f=47.0,
+            minimum_btuh=7500,
+            rated_btuh=24000,
+            maximum_btuh=28800,
+            cop_at_minimum=3.93,
+            cop_at_rated=3.91,
+            cop_at_maximum=3.22,
+            return_db_f=70.0,
+            basis=RatingBasis.NEEP,
+            citation="NEEP ccASHP, AHRI 215218914 (MUL24HP230V1R32AO), 70 F, read 2026-12-26.",
+        ),
+    ),
+    min_circuit_ampacity_a=19.5,  # GREE_MUL24HP_230V_R32_SUB_08052025, Electrical
+    max_overcurrent_a=25,
+    cooling_capacity_btuh=24000,
+    min_operating_temp_f=-22.0,
+    hspf2=10.0,
+    seer2=21.0,
+    source=("Gree MUL24HP230V1R32AO (Multi R32, 3-port), submittal 08052025. 37 61/64 x 25 63/64 "
+            "x 15 53/64 in over the valve cover and feet; the case is 35 x 13 25/64 in. Foot "
+            "holes 22 7/16 x 14 39/64 in, centred on the case, so 1.48 in off the overall width's "
+            "centre away from the valves. 112.5 lb. AHRI 215218914 non-ducted: SEER2 21, EER2 "
+            "13.3, HSPF2 10.0; MCA 19.5 A / MOCP 25 A; rated input 3.4 kW, 14.8 A (Multi R32 "
+            "service manual 05112026, p.10). Heating to -22 F. 9K+12K+12K heads are an allowed "
+            "combination (submittal p.4). A multi's minimum capacity is the whole outdoor "
+            "unit's, shared by every head."),
+    refrigerant_limits=MUL24_LIMITS,
+    ports=(ServicePort(tag="power", service=Service.POWER_240, position=(ft(0), ft(0), ft(0))),
+           *outdoor_refrigerant_ports(37.953125, 15.828125, 0.25, 0.375, ("A", "B", "C"))),
+)
+
 GREE_HEAD_9 = EquipmentType(
     tag="EQ-T-GREE-HEAD-9", kind=EquipmentKind.INDOOR_HEAD,
     name="Gree Multi R32 wall-mount head, 9k",
@@ -448,6 +531,7 @@ GREE_SAPPHIRE_9_OD = EquipmentType(
 HEAT_PUMP_TYPES = (
     GREE_FLEXX_ULTRA_24_AH,
     GREE_FLEXX_ULTRA_24_OD,
+    GREE_MULTI_U24,
     GREE_MULTI_U30,
     GREE_HEAD_9,
     GREE_HEAD_12,

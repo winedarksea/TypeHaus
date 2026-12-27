@@ -40,7 +40,7 @@ _FOOT_D_IN = 15.5625
 #: ``params/cladding.py::HOUSE_NS_OUTBOARD_IN``, 6 3/4".
 _CLADDING_Y_IN = 36 * 12 + HOUSE_NS_OUTBOARD_IN
 #: ** 6", NOT THE PUBLISHED 4". ** Gree's back clearance for this chassis is 4"; the
-#: `hp3_pad` idiom is "published plus two" where the ground has the room, and here it has.
+#: idiom is "published plus two" where the ground has the room, and here it has.
 #: The two extra inches are not comfort, they are what makes the pad buildable: at 4" the
 #: pad's south edge lands 3/4" off the cladding instead of the 3" convention SL-SG-HPPAD
 #: set, and forcing the 3" back would hang the 2" leg half an inch off the slab and fail
@@ -88,9 +88,8 @@ HP1_PAD = Slab(
 
 # --- the stand -------------------------------------------------------------------------
 # ** ON A PAD THE LEGS ARE THE FEET. ** This unit's foot pattern IS published, so it takes
-# `sunken_garden.py`'s form and not `hp3_pad.py`'s: a leg directly under each of the four
-# hole centres, no rail spanning two grids, no cantilever. `hp3_pad` runs rails only
-# because no mounting-hole drawing for the SAP09 chassis could be sourced.
+# `sunken_garden.py`'s form: a leg directly under each of the four hole centres, no rail
+# spanning two grids, no cantilever.
 #
 # `rotation=deg(180)` on the cabinet turns it end for end about its own centre, so the foot
 # pattern maps onto itself and these four positions are unchanged by it. The long axis is

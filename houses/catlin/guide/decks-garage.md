@@ -51,9 +51,7 @@ The north entry is in `site-north-entry.md`.
 
 ## Heat pumps on this side
 
-- `EQ-M-HP3-OD` on `SL-M-HP3PAD` in the open north yard, 12" off the cladding
-  (`params/hp3_pad.py::_BACK_CLEAR_IN`, `notes/hp3_north_relocation.md`).
-  **Nothing grades equipment against decks or clearances: check moves by hand.**
+- **Nothing grades equipment against decks or clearances: check moves by hand.**
 - `EQ-M-HP1-OD` under the canopy's open end (owner assumes Gree accepts it): north discharge, 6" rear,
   12" to `PT-BW-PE`; defrost onto the walk, 42¾" passage.
 

@@ -2,6 +2,8 @@
 Reminder: all items should design around clean export to Revit/Sketchup/IFC (follow industry standards where practical), and also be coded in accessible, "vibe code friendly" library configs.
 
 Sourcing quotes, construction todo doesn't belong in this document, this is just softwared and house design todo. Quotes, supplier confirmations, dry-fits, site measurements and commissioning go in `houses/catlin/notes/construction_holds.md`.
+The reverse too: `tasks.toml` is for bookings and site instructions. A piece the model does not draw, or a field the
+engine lacks, is an item here even while `tasks.toml` tells the crew about it.
 
 **Every open item is in this file or in one of these four:**
 - [construction_holds.md](../houses/catlin/notes/construction_holds.md): Catlin's quotes, suppliers, officials, site work.
@@ -188,7 +190,7 @@ Next steps for the routing tools (the first is approved, the rest are ranked):
   - [ ] DWV: `PR-M-BATH2-WC-VENT` runs level under the FS-M-WEST joist 016/017 + FS-M-MECH 000 seam at -13 1/2" (MN 905.3, under the bowl's real rim too; `mep.vent_connection` ADVISORY). A 45-degree climb is 0.21" short (7.69" of flange footprint vs 7.475" of web-zone travel), so no WC position along W-M-HS1 helps. Option 2 (WC to W-M-W3 bay 13-14) FAILS UPC 402.5: re-measured 2026-11-15, the bowl front stands 23.06" off the tub deck's Corian apron against 24" (0.94" short; the engine does not grade it, the deck is walls). No WASHLET+-ready bowl found at <= 27.34" deep ([note](../houses/catlin/notes/bath2_vent_move_options.md) addendum). The vent stays ADVISORY pending an engineered chase.
   - [ ] Header residue (decision #116, `houses/catlin/notes/header_spans_r602_7.md` §5): the `5.25x7 LVL` row in `prices.toml` is an estimate ($13-24/LF material, off the house's own LVL $/bf); replace it with a retail number, ordered as a beam (R/L, probably special order; sold as a column it runs about twice that). The moved FO-A-STAIR trimmer lands on the plate just past WIN-S-STUDY3's north king, ungraded. D-B-GYM's north king stands 1.2" past W-B-CS3's end on W-B-CS2's line.
   - [ ] D-M-LAUN after the 2026-11-07 move (review of 8b1cf155d). (1) Dry-fit the washer trap and its elbow, and measure the hoses to the moved box, before the wall closes. (2) **Tub access.** Preserve at least 8" of opening beside the tower and about 10 3/4" in front (owner, 2026-12-26) (pinned in `test_mep_plumbing.py`). (3) **W-S-SN3's line**: carried by `P-S-SN3-SQUASH` and the LSL rim sister in FS-S-WEST (`structural.stacked_line_ladder` PASS); the rim must go on TrimJoist's layout. `P-S-SN3-SQUASH` still carries BM-S-BATH-E's point.
-  - [ ] Pocket door head: the casing sits 2.04" over the leaf; get Eclisse's head-finish detail. Backing bands, settled: the owner kept BK-M-S1-HP2-BED, BK-M-S2-HP2-LIVING and BK-M-N2-HP3-STAIR.
+  - [ ] Pocket door head: the casing sits 2.04" over the leaf; get Eclisse's head-finish detail. Backing bands, settled: the owner kept BK-M-S1-HP2-BED and BK-M-S2-HP2-LIVING.
   - [ ] Fit residue after the 2026-11-06 fit pass: no readable DensShield price (`gwb-glass-mat` unpriced, ~99 SF billed since the review); Sterling drain 8 1/4" (kept by owner, 2026-11-08; `notes/framing_bore_limits.md` §12); FX-S-SUITE-WC tank 1.09" off (flange held); Uponor LF2821050 A 14.95" (submittal) vs 14.675" carried; seat beams: the LUS26-2Z now hangs on an 11/32" filler notched round the CBSTQ strap (end gap 0.1055" vs note m's 1/8"; `notes/canopy_west_band.md` 2026-11-06 (b)). Simpson publishes no filler installation, so ask Simpson to confirm. It does not gate gravity (the beam bears on the pack); the fallback is a cast-in HETA20Z pair.
   - [ ] SCONCE-CANDLE (Livex 4451-04) states no canopy: no published backplate (retail listings say 6" H x 4" W, 7" from centre, which `plan_box`'s mid-height centring would not handle). The Bantam's JB-0501 has no published volume: read it off the delivered box onto the `slim-fixture` row (`box_fill` UNKNOWN x4); its type's 6 W / 400 lm vs the spec sheet's 15.7 W / 393 lm. `plan/lighting_types.py` is over 500 lines.
   - [ ] TB-SG-W1/E1 closure boards 8" vs FT-B-S2/S3 at 10"; FB-B-CS drain-tile ring 1" into FT-B-S2/S3.
@@ -255,6 +257,11 @@ Next steps for the routing tools (the first is approved, the rest are ranked):
 
 ## Catlin: found with no list (2026-12-25)
 
+- **Lumber the framer is told about and the model does not draw** (`tasks.toml`, `task/framing/building/frame`). Draw each, then drop its line there:
+  - the joist offcut from `BM-S-NOOK-N` back to the y=60" joist at x=265", with that joist's web packed out (`notes/study_void.md` §2);
+  - the two solid blocks at the hoist, x=296", from the y=30" rafter to the ones at y=24" and y=48" (`notes/attic_hook.md` §3).
+- **Fasteners only `tasks.toml` and the notes carry,** so nothing bills or grades them: `BM-M-SPIRAL`'s ply screws (a `Beam` has no `PlyFastening`), the study guard blocks' SDWS22400DB, `BM-S-LAND-N`'s SDWS22800DB.
+- **A circuit has no conductor size.** The fireplace's #12 on 20 A is a comment in `tasks.toml` and its description; a sheet and a check should read it.
 - **TRADFRI LED driver:** find a UL listing that says Listed Class 2, or swap it; until then `electrical.limited_energy_source` stays UNKNOWN. The 96 W Lotus drivers' sheet states no isolated output (411.7(B)).
 - The takeoff files the attic air handler under plumbing, not mechanical.
 - About 220 sf of gypsum is billed through the joist band at storey lines (`notes/partition_top_deflection.md` §4).

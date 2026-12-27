@@ -82,15 +82,17 @@ BRANCH_RACEWAYS = [
     # PR-B-HW-BATH leg that has since moved, and now ducks nothing) and rising back over the
     # vent's x=9'-0" leg, 2.8" over CD-B-KITCHEN and CD-B-DATA-MEDIA: the
     # workshop has no lane beside those two, W-B-STR3's face is at x=9'-9 1/4"),
-    # through W-B-STR2's top plate and RM-B-BATH, then up the hall to a body at y=25'-6" (south
+    # through W-B-STR2's top plate and RM-B-BATH, then up the hall to a body at y=24'-8 1/2" (south
     # of FO-M-STAIR, which is open well from y=26'-0 3/8").
     #
     # ** OVER the theater ceiling since 2026-11-02 (decision #112). ** From that body a ramp
     # rises into FS-M-WEST's bay, over the x=18' plate (the framed W-B-CN is bearing; no bore),
-    # and rides FS-M-NE's truss bay y=25'-6" at -8 3/4" to x=25'-11 1/4", turns north through the
+    # and rides FS-M-NE's truss bay y=24'-8 1/2" at -8 3/4" to x=25'-11 1/4", turns north through the
     # 13" web opening of each truss to y=35'-3 1/2" and drops against the north wall (1/2" off
     # the face, as RC1's drop does) to the box's top knockout. 206 degrees after the hall
-    # body; pull boxes at 8 (RM-B-BATH) and 11 (the hall).
+    # body; pull boxes at 8 (RM-B-BATH) and 11 (the hall). One bay south since 2026-12-26,
+    # beside CD-B-DATA-MEDIA (y=24'-1"): no wall stands over this bay, so it needs no blocking box, and the solid
+    # block it leaves behind carries W-M-C5's end stud under BM-M-HALL.
     #
     # (2026-11-27) The first leg south runs on x=1'-9 5/8", not 3'-4": DU-ERV-OA's drop to its
     # basement leg passes at x=3'-8 3/8" and needs air beside it. West of x=2'-0" the line clears
@@ -105,8 +107,8 @@ BRANCH_RACEWAYS = [
                      pt(inch(82), inch(243.5)), pt(inch(95), inch(243.5)),
                      pt(inch(101), inch(243.5)), pt(inch(162.25), inch(243.5)),
                      pt(inch(162.25), inch(230.75)), pt(inch(194.75), inch(230.75)),
-                     pt(inch(194.75), inch(306)), pt(inch(208), inch(306)),
-                     pt(inch(311.25), inch(306)), pt(inch(311.25), inch(423.54)),
+                     pt(inch(194.75), inch(296.5)), pt(inch(208), inch(296.5)),
+                     pt(inch(311.25), inch(296.5)), pt(inch(311.25), inch(423.54)),
                      pt(inch(311.25), inch(423.54))),
                elevations=(inch(-31.4375), inch(-13.44), inch(-13.44), inch(-13.44), inch(-13.44),
                            inch(-15.05), inch(-15.05), inch(-13.44), inch(-13.44), inch(-13.44),

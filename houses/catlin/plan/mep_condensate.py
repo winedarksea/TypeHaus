@@ -4,9 +4,8 @@
 # Every line is 3/4" PVC, `sanitary=False`, falling at least 1/4"/ft (IMC 307.2.1 asks 1/8) to
 # an air gap over a receptor that sees water in normal use. The south heads keep the sauna
 # floor drain (plan/mep_drainage.py's PR-M-COND-HEADS / PR-B-COND), which their water keeps
-# primed. The two north units go to FX-B-UTIL-SINK in the workshop, beside the ERV and
-# water-heater lines: the laundry sink's rim is level with HP3's drain, and one receptor in
-# the room where exposed pipe is accepted beats a spout in the laundry. Hoses inside a head's
+# primed. The north air handler goes to FX-B-UTIL-SINK in the workshop, beside the ERV and
+# water-heater lines: one receptor in the room where exposed pipe is accepted. Hoses inside a head's
 # own body are drawn as its first leg. The AH's feeder, union, trap, capped cleanout and
 # downstream vent are installation parts on its equipment type; PR-A-COND-HP1 starts at the
 # outlet tee, east of the service zone. Its emergency pan uses float shutdown, no second line.
@@ -20,33 +19,6 @@ from typehaus import (
 
 # Filed on `main` (datum 0'-0"), like SECOND_DRAINS, so every elevation is absolute.
 CONDENSATE_NORTH = [
-    # EQ-M-HP3-STAIR (re-routed 2026-11-18 out of W-M-STRW, whose mudroom bays are open: a
-    # bored stud shows; its pan_drain_ref names this run). The hose leaves the head's east end
-    # at 37" (inside the body), bores the mounting plate's 2x8 backing into W-M-N2's cavity,
-    # drops to 26 1/2" and runs east, then south down W-M-C5B/C5 under
-    # PR-M-CW-COLDSTORE-STUB's 30" leg. It drops mid-plate in C5's south bay into FS-M-NE's
-    # bearing box, east out of it and south in the truss bay over CD-B-PLAY-SPARE, back west
-    # across the box at y=25'-2 3/4", south to y=25'-0" and west along the FS-M-STAIR/MECH
-    # bay over the under-stair closet (the old bath left 2026-11-25). The riser's hole leaves
-    # the box a cheek under W-M-C5's end stud (BM-M-HALL's bearing); a run along the box
-    # would strip both cheeks. Since the ERV moved to the sink (2026-11-21) it drops into the
-    # workshop at x=9'-3", between DU-B-ERV-R-GYM's and -PLAY's lanes, runs south to
-    # y=23'-11 3/8" (north of DU-B-ERV-R-BATH), drops again past the ERV's service gap and
-    # runs south to the sink, turning east over its bowl.
-    PipeRun(uid="XM4GM4VEZS", tag="PR-M-COND-HP3", system=PipeSystem.DRAIN, sanitary=False,
-            path=(pt(inch(158), inch(418)), pt(inch(158), inch(428.75)),
-                  pt(inch(158), inch(428.75)), pt(inch(216), inch(428.75)),
-                  pt(inch(216), inch(312.9)), pt(inch(216), inch(312.9)),
-                  pt(inch(223), inch(312.9)), pt(inch(223), inch(302.75)),
-                  pt(inch(214), inch(302.75)), pt(inch(214), inch(300)),
-                  pt(inch(111), inch(300)), pt(inch(111), inch(300)),
-                  pt(inch(111), inch(287.4)), pt(inch(111), inch(287.4)),
-                  pt(inch(111), inch(240)), pt(inch(111), inch(240)),
-                  pt(inch(114), inch(240))),
-            diameter=inch(0.75), material="pvc",
-            elevations=(inch(37.5), inch(37.25), inch(26.5), inch(25.05), inch(22.15), inch(-4.5),
-                        inch(-4.7), inch(-5), inch(-5.25), inch(-5.33), inch(-10), inch(-21.5),
-                        inch(-21.8), inch(-58), inch(-59.2), inch(-62), inch(-62.1))),
     # EQ-S-HP1-AH: from the modeled trap outlet east of the cabinet and service zone,
     # south on the deck at x=24'-11 1/2" (blocked
     # off the deck at 4' o.c.), down into FS-ATTIC's free y 208-224 bay, west along it over

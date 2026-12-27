@@ -302,10 +302,6 @@ MAIN_BACKING = [
                 start=inch(49.875), length=inch(38),
                 elevation=inch(82.75), height=inch(7.25), profile="2x8",
                 material_ref="spf", purpose="EQ-B-HP2-GYM mounting plate"),
-    # HP3's east end screws to D-M-ENTRY's jamb blocks in the last bay.
-    WallBacking(uid="YVDSY5S60P", tag="BK-M-N2-HP3-STAIR", wall_ref="W-M-N2", face="left",
-                start=inch(40.75), length=inch(46.5), elevation=inch(36), height=inch(7.25), profile="2x8",
-                material_ref="spf", purpose="EQ-M-HP3-STAIR mounting plate"),
 ]
 
 SECOND_BACKING = [

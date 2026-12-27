@@ -39,8 +39,7 @@ each trained 6' wide in the wire plane: 1'..7' and 8'..14' on the south run, 25'
 
 ## 4. Neighbours of the north run's extension (2026-09-23)
 
-TRL-W-N's end post at y=38 stands 4.6' west of SL-M-HP3PAD (x=−0.25'), 2.6' past HP3's
-24" side clearance; HP3 discharges north, not west. The west leader extension runs at x=−1.5', 3.5'
+TRL-W-N's end post at y=38 stands 4.6' west of where HP3's pad was (removed 2026-12-26), so nothing there limits it. The west leader extension runs at x=−1.5', 3.5'
 east. RG-W-BASIN starts at y=47.
 
 ## 5. What is NOT graded here

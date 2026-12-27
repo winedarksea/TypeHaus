@@ -128,7 +128,7 @@ def test_s100_schedules_size_bearing_elevation_and_thickness(catlin_model):
     slabs = tables["SLAB-ON-GRADE SCHEDULE"]
     # Eighths are kept: a 3 1/2" slab is not rounded to 4", nor a 6 5/8" step to 7".
     for tag, thick in (("SL-B-FLOOR", '3 1/2"'), ("SL-G-FLOOR", '4"'),
-                       ("SL-M-HP3PAD", '4"'), ("SL-BW-TIER1", '6 5/8"')):
+                       ("SL-M-HP1PAD", '4"'), ("SL-BW-TIER1", '6 5/8"')):
         assert slabs[marks.slab[tag]][2] == thick, tag
     # Foam wings, growing medium and framed decks are not pours.
     assert not {tag for tag in marks.slab

@@ -1745,8 +1745,8 @@ FROST_WINGS: list[Slab] = []
 #
 # ** IT SHRANK ON 2026-09-04 WHEN HP1 CROSSED TO THE NORTH FACE. ** It was 19.6 sf carrying
 # a two-unit row that oversailed the pocket's SE corner by 7 1/6"; the east edge is now
-# 2 3/4" past HP2's cabinet by the same rule that set the old one, and there is no oversail
-# left at all — HP2 alone stops 3'-7 27/32" short of the corner. What the pocket keeps is
+# 5 3/64" past HP2's valve cover (2 3/4" under the MUL30; the pour was not trimmed for the
+# smaller MUL24), and there is no oversail left at all. What the pocket keeps is
 # one condenser under WIN-M-LIV-S1 instead of two, and 10.6 sf less concrete.
 #
 # ** THE DISCONNECTS PAID FOR THE TUCK. ** At x 31'-0" the row left a 30" band of the house's
@@ -1775,7 +1775,7 @@ HP_PAD = Slab(
 # A flat slab has no grid, so each leg stands directly under a published foot hole and the
 # rails carry no cantilever at all. Gree's patterns, width x depth, from the submittals:
 #
-#   EQ-M-HP2-OD  MUL30HP230V1R32AO   25"      x 15 19/32"  145.5 lb
+#   EQ-M-HP2-OD  MUL24HP230V1R32AO   22 7/16" x 14 39/64"  112.5 lb
 #
 # (EQ-M-HP1-OD's FXU24HP230V1R32AO pattern, 29 3/4" x 15 9/16", now lives in
 # params/hp1_north_pad.py with the unit.)
@@ -1788,8 +1788,8 @@ HP_PAD = Slab(
 # The centre is the unit's own, authored in plan/electrical.py — the two files cannot
 # import each other, so a unit that moves must move here too.
 #
-# The published foot pattern is WIDER than the cabinet across the depth (15 19/32" of feet
-# under a 16 13/16" casing on this one; it was 15 9/16" under 14 9/16" on HP1), so a leg can
+# The published foot pattern is WIDER than the case across the depth (14 39/64" of feet
+# under a 13 25/64" case on this one; 15 9/16" under 14 9/16" on HP1), so a leg can
 # stand proud of a face — which is why the pad's north edge is a derived number rather than
 # "the cabinet line plus a bit".
 # `test_catlin_outdoor_structures.py` is what holds the two together now that the deck check
@@ -1798,11 +1798,16 @@ HP_PAD = Slab(
 # air handler (params/hp1_north_pad.py), taking PT-SG-HPA1..4 and CN-SG-HPA1..4 with it —
 # both are comprehensions over this table, so deleting four rows deletes eight elements.
 # What is left in the pocket is HP2 alone.
+# MUL24 since 2026-12-26: its feet are centred on the 35" case, which stands 1.4765625" west
+# of the 37 61/64" overall width's centre (the valve cover is on the east end).
+_HP2_CX = 29.0 + (6.9765625 - 1.4765625) / 12.0
+_HP2_CY = -1.0 - 9.1640625 / 12.0
+_HP2_FOOT_X, _HP2_FOOT_Y = 22.4375 / 24.0, 14.609375 / 24.0
 _HP_STAND_AT = (
-    ("B", 1, 29.67333333 - 25.0 / 24.0, -1.80458333 - 15.59375 / 24.0),
-    ("B", 2, 29.67333333 - 25.0 / 24.0, -1.80458333 + 15.59375 / 24.0),
-    ("B", 3, 29.67333333 + 25.0 / 24.0, -1.80458333 - 15.59375 / 24.0),
-    ("B", 4, 29.67333333 + 25.0 / 24.0, -1.80458333 + 15.59375 / 24.0),
+    ("B", 1, _HP2_CX - _HP2_FOOT_X, _HP2_CY - _HP2_FOOT_Y),
+    ("B", 2, _HP2_CX - _HP2_FOOT_X, _HP2_CY + _HP2_FOOT_Y),
+    ("B", 3, _HP2_CX + _HP2_FOOT_X, _HP2_CY - _HP2_FOOT_Y),
+    ("B", 4, _HP2_CX + _HP2_FOOT_X, _HP2_CY + _HP2_FOOT_Y),
 )
 #: 18", against the 12" the balcony stands carried. The owner's 12" was a balcony number —
 #: a deck swept by wind keeps its snow depth low in a way ground never does. At grade the

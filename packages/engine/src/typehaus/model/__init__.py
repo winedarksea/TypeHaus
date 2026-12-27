@@ -115,6 +115,7 @@ from typehaus.model.exterior_door import (
 from typehaus.model.fixture_class import FixtureClass
 from typehaus.model.flashing import FormedFlashingSection
 from typehaus.model.floors import (
+    BearingPanel,
     DeckLayer,
     FillerBlock,
     FinishZone,
@@ -519,7 +520,8 @@ __all__ = [
     "DuctProductType", "TerminalNeck",
     "TerminalNeckComponent", "TerminalNeckInlet", "ElectricalDeviceType",
     "LuminaireType", "MeshRef", "TrackHeadProduct", "TrackHeadSpec", "TrackLightingSpec",
-    "JoistSpec", "JoistReinforcement", "Strongback", "DeckLayer", "FloorSystem", "FloorOpening",
+    "JoistSpec", "JoistReinforcement", "BearingPanel", "Strongback", "DeckLayer",
+    "FloorSystem", "FloorOpening",
     "FloorOpeningEdgeInterval", "FloorOpeningLid", "FloorOpeningPocketClosure",
     "Slab", "SlabFall", "SlabThermalBreak", "DrainDish",
     "Soffit", "SoffitOpening",

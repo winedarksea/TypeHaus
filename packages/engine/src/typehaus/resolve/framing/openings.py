@@ -19,6 +19,11 @@ from typehaus.quantities import M_PER_IN
 from typehaus.quantities import m as _m
 from typehaus.resolve.framing.head_filler import head_filler
 from typehaus.resolve.framing.header_choice import HeaderChoice, ladder_header
+from typehaus.resolve.framing.point_cripples import (
+    POINT_CRIPPLE_PREFIX,
+    clear_of_points,
+    point_stations,
+)
 from typehaus.resolve.framing.short_members import MIN_STUD_LINE_M
 from typehaus.resolve.framing.stud_module import OpeningStudModule, opening_stud_module
 from typehaus.resolve.framing.tables import (
@@ -147,6 +152,8 @@ class WallOpening:
     #: Wall register boxes over the head / under the sill (``framing/terminal_bays.py``).
     head_box_spans: tuple[tuple[float, float], ...] = ()
     sill_box_spans: tuple[tuple[float, float], ...] = ()
+    #: ``Door.point_cripples`` as plan points (``framing/point_cripples.py``).
+    point_cripples: tuple[tuple[float, float], ...] = ()
 
 
 def pack_counts(opening: WallOpening) -> tuple[int, int]:
@@ -431,7 +438,7 @@ def frame_opening(rw, direction, wall_start, opening: WallOpening, member: str,
         # Cripples over the nailer back the sheathing joints a wide opening forces there.
         _append_head_cripples(out, rw.uid, opening_index, direction, wall_start, center,
                               half, header_bottom + _PLATE_THICKNESS_M, top_at, member,
-                              cripples_at, getattr(opening, "head_box_spans", ()))
+                              cripples_at, getattr(opening, "head_box_spans", ()), opening)
         return out
     header = getattr(opening, "header", None) or ladder_header(opening)
     size, depth, flat = header.profile, header.depth_m, header.flat
@@ -466,7 +473,7 @@ def frame_opening(rw, direction, wall_start, opening: WallOpening, member: str,
         out.append(filler)
     _append_head_cripples(out, rw.uid, opening_index, direction, wall_start, center,
                           half, cripple_bottom, top_at, member, cripples_at,
-                          getattr(opening, "head_box_spans", ()))
+                          getattr(opening, "head_box_spans", ()), opening)
     return out
 
 
@@ -679,16 +686,30 @@ def _append_head_cripples(out: list[FramedMember], parent_uid: str, opening_inde
                           center: float, half: float, header_top: float,
                           top_at: Callable[[float], float], member: str,
                           spacing: float,
-                          spans: tuple[tuple[float, float], ...] = ()) -> None:
+                          spans: tuple[tuple[float, float], ...] = (),
+                          opening: WallOpening | None = None) -> None:
     """Cripples between the header (or its track nailer) and the plate underside.
 
     Every opening with a jamb pack gets these, doors included: what governs is the
     arithmetic gap above the header, not the operation. An opening whose header runs to
     the plate line simply has no gap and emits none.
     """
-    for index, station in clear_of_spans(_cripple_stations(center, half, spacing), spans,
-                                         member_actual(member)[0] * M_PER_IN,
-                                         center - half, center + half):
+    thickness = member_actual(member)[0] * M_PER_IN
+    points = point_stations(getattr(opening, "point_cripples", ()), wall_start, direction)
+    for n, station in enumerate(points):
+        wall_top, reach = top_at(station), half - thickness / 2 + 1e-6
+        if (wall_top - header_top < _MIN_CRIPPLE_M - _MIN_CRIPPLE_TOL_M
+                or abs(station - center) > reach
+                or (n and station - points[n - 1] < thickness - 1e-6)):
+            continue  # ``point_cripple_findings`` reports it
+        position = add(wall_start, scale(direction, station))
+        out.append(FramedMember(parent_uid, f"{POINT_CRIPPLE_PREFIX}{opening_index}-{n:02d}",
+                                "cripple", member, position, position, header_top, wall_top,
+                                wall_top - header_top, orient=direction,
+                                opening_tag=opening.tag))
+    stations = clear_of_spans(_cripple_stations(center, half, spacing), spans, thickness,
+                              center - half, center + half)
+    for index, station in clear_of_points(stations, points, thickness):
         position = add(wall_start, scale(direction, station))
         wall_top = top_at(station)
         if wall_top - header_top < _MIN_CRIPPLE_M - _MIN_CRIPPLE_TOL_M:

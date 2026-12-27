@@ -55,6 +55,14 @@ from typehaus.library.electrical_leviton import R1450
 from typehaus.library.placeables import OPT_IN_FURNITURE_PRODUCTS, STARTER_FURNITURE_PRODUCTS
 from typehaus.model import Product
 
+PEET_MULTI_M06 = Product(
+    tag="PROD-PEET-MULTI-M06", brand="PEET", model="M06",
+    name="Multi boot and shoe dryer, two pairs, convection",
+    url="https://cozywinters.com/shop/peet-multi.html",
+    source="Retailer page read 2026-12-26: 72 W, 14 x 9.5 x 24.5 in., ETL listed, about $130.",
+)
+
+
 SEVERIN_WK3422 = Product(
     tag="PROD-SEVERIN-WK3422", brand="SEVERIN", model="WK 3422",
     name="Professional tea maker with automatic lift function, UK plug",
@@ -313,7 +321,7 @@ GCP_BITUTHENE_3000 = Product(
 # One catalog to every ``product_ref`` and to the manifest; two files only because of the
 # 500-line rule.
 PRODUCTS = (
-    SEVERIN_WK3422, DELONGHI_RIVELIA,
+    PEET_MULTI_M06, SEVERIN_WK3422, DELONGHI_RIVELIA,
     TREX_TIDE_POOL_PRODUCT, EXTRUTECH_P1600, GCP_BITUTHENE_3000,
     LG_WASHTOWER, LG_INDUCTION_RANGE, LG_DISHWASHER, ISE_BADGER_5, BROAN_BWP1304SS,
     KRAUS_KHU100_32, KRAUS_BOLDEN, DEARBORN_KITCHEN_TRAP,

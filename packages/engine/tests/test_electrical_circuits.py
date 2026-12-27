@@ -235,7 +235,7 @@ def test_catlin_panel_schedule_is_derived(catlin_model):
             if c.backup_tier is not None and c.backup_tier.value == tier} != set()
     assert all(rows[tag]["panel"] == "ED-B-BACKUP-PANEL" for tag in backup)
     # Only the SURPLUS tier buys switching gear — that is what the tier means. CKT-WH (15 A,
-    # 1-pole) takes a Pro 4PM channel; 2-pole CKT-HP3 a contactor that relay drives. The
+    # 1-pole) takes a Pro 4PM channel; 2-pole CKT-HP2 a contactor that relay drives. The
     # always-on tier contributes none.
     components = {row["component"]: row["count"] for row in backup_component_rows(catlin_model)}
     assert components["Shelly Pro 4PM 4-channel DIN relay"] == 1
@@ -503,9 +503,9 @@ def test_bill_of_materials_carries_the_electrical_sections(catlin_model):
     assert components[0]["component"].startswith("EG4 12kPV")
     assert any(row["component"].startswith("EG4 WallMount") for row in components)
     relays = next(row for row in components if "Pro 4PM" in row["component"])
-    assert relays["count"] == 1  # CKT-WH's channel, and the coil of CKT-HP3's contactor
+    assert relays["count"] == 1  # CKT-WH's channel, and the coil of CKT-HP2's contactor
     contactors = next(row for row in components if "contactor" in row["component"])
-    assert contactors["count"] == 1  # CKT-HP3, 2-pole
+    assert contactors["count"] == 1  # CKT-HP2, 2-pole
     assert bom["backup_power"]["runtime"]["modeled"] is True
 
 
@@ -612,7 +612,8 @@ def test_catlin_panel_spaces_fits_the_54_space_enclosure(catlin_model):
     # CKT-PLANT-HEAT took slot 41 (2026-11-12). 38 once the garage's three 1-pole circuits
     # left for its subpanel (2026-11-14); PANEL-2 traded EV + 6-20R for the feeder. 37 once
     # CKT-ERV went 1-pole 120 V (2026-11-19). 38 with CKT-RANGE-HOOD in slot 37 (2026-12-25).
-    assert main == (38, 54)
+    # 37 since 2026-12-26: CKT-HP2 (2-pole) went to the backup panel, CKT-MUD-HEAT took slot 4.
+    assert main == (37, 54)
     assert spaces("ED-B-PANEL-2", "ED-T-PANEL-2") == (10, 20)
     assert spaces("ED-G-PANEL", "ED-T-PANEL-GARAGE") == (9, 12)
     # 8 until CKT-WH went 1-pole (120 V HPWH, 2026-11-02); 10 with CKT-FREEZER (2026-11-19)

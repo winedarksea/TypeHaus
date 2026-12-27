@@ -208,12 +208,12 @@ def test_summer_and_the_bridge_carry_the_always_on_tier_and_december_does_not(su
 
 @pytest.mark.catlin
 def test_a_strong_day_leaves_hours_for_the_surplus_tier(summary):
-    """22.14 - 24 h x 285.5 W = 15.29 kWh over the surplus tier's 812 W / 0.94 = 863.8 W:
-    17.7 h in summer; December leaves 4.22 kWh (4.9 h)."""
+    """22.14 - 24 h x 285.5 W = 15.29 kWh over the surplus tier's 1,092 W / 0.94 = 1,161.7 W:
+    13.2 h in summer; December leaves 4.22 kWh (3.6 h)."""
     summer, winter = summary["cycle_48h"], summary["cycle_48h_winter"]
-    assert summary["tiers"]["surplus"]["average_w"] == pytest.approx(812.0, abs=0.1)
+    assert summary["tiers"]["surplus"]["average_w"] == pytest.approx(1092.0, abs=0.1)
     assert summer["surplus_kwh"] == pytest.approx(15.29, abs=0.02)
-    assert summer["surplus_hours"] == pytest.approx(17.7, abs=0.1)
+    assert summer["surplus_hours"] == pytest.approx(13.2, abs=0.1)
     assert winter["surplus_kwh"] == pytest.approx(4.22, abs=0.02)
 
 

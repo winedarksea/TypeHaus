@@ -1003,6 +1003,9 @@ OPENINGS = [
          position=from_node("N-B-SA-NE", inch(19.375)), hinge="north", swing="east",
          doorway=D_B_SAUNA_MAT_REDUCER,
          header_spec='5.25x7 LVL', header_jacks=2,
+         # Under BM-M-SPIRAL's west end (y 65 1/2"..72 1/2"), below the LSL panels of
+         # params/main_deck.py. notes/spiral_column_load.md section 5.
+         point_cripples=(pt(inch(216), inch(68)), pt(inch(216), inch(70))),
          published_span=PublishedSpan(
              source="Boise Cascade EWP, VERSA-LAM 1.7 2650 Header Guide (Eastern), 06/2009 r 07/21/2011, p.16, VERSA-LAM 1.7 2650 Floor Load Tables (100% Load Duration)",
              table="5-1/4\" width, 7\" depth, 3 ft span: Allowable Total Load 5395 plf, Allowable Live Load not shown so the Total Load controls, minimum bearing 2.1\" at end",
@@ -1011,7 +1014,7 @@ OPENINGS = [
              capacity_plf=5395.0,
              shear_lb=6983.0,
              min_bearing_in=2.1,
-             condition="read as a load table, not a header-type column: the guide's header columns stop at Roof + 2 Floors and this stack carries three floors; span is centre to centre of supports, read at the next tabulated span with no interpolation; Total Load limited by shear, moment or L/240, in addition to the beam's own weight, at 100% duration and compared with the governing ASD combination; 2.1\" of end bearing is the row's at its full 5395 plf, against 3\" on 2 jacks across the full 5-1/4\" width; lateral support assumed at each support and along the compression edge (plates and head cripples over it); dry use; a uniform-load row, read with BM-M-SPIRAL's end as the uniform load of equal moment, its shear against p.3's 6,983 lb; two cripples and LSL blocking stand under that end (tasks.toml); see notes/header_spans_r602_7.md section 5b")),
+             condition="read as a load table, not a header-type column: the guide's header columns stop at Roof + 2 Floors and this stack carries three floors; span is centre to centre of supports, read at the next tabulated span with no interpolation; Total Load limited by shear, moment or L/240, in addition to the beam's own weight, at 100% duration and compared with the governing ASD combination; 2.1\" of end bearing is the row's at its full 5395 plf, against 3\" on 2 jacks across the full 5-1/4\" width; lateral support assumed at each support and along the compression edge (plates and head cripples over it); dry use; a uniform-load row, read with BM-M-SPIRAL's end as the uniform load of equal moment, its shear against p.3's 6,983 lb; two cripples and LSL blocking stand under that end; see notes/header_spans_r602_7.md section 5b")),
     # The framed-wall datum is the curb top; the rough sill is recessed 1.75 inches
     # into the curb seat while the installed threshold remains above the court.
     #

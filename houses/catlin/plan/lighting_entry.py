@@ -225,8 +225,8 @@ ENTRY_LIGHTING = [
     # ST-B2M's night light (owner, 2026-11-24): the one basement light on CKT-LT-BACKUP, so an
     # outage still shows the way down. On W-M-N2 over the step between the two landings
     # (x=14'-2 1/4", the lower flight's west edge), lighting both decks; 36" here is ~7'-1"
-    # over the upper deck and under ST-M2S's landing ledger (50 1/2"), 11" east of
-    # EQ-M-HP3-STAIR. Switched only at the stair top, ED-M-STAIR-SW3.
+    # over the upper deck and under ST-M2S's landing ledger (50 1/2").
+    # Switched only at the stair top, ED-M-STAIR-SW3.
     ElectricalDevice(uid="DG8X1HEEXR", tag="ED-M-STAIR-NIGHT-LT", kind=DeviceKind.LIGHT,
                      type_ref="ED-T-LT-NIGHT-STAIR",
                      circuit="CKT-LT-BACKUP", room="RM-M-LIVING", serves_stair="ST-B2M",

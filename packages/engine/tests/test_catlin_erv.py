@@ -321,8 +321,8 @@ def test_the_hoods_are_stacked_with_the_discharge_on_top(catlin_plan, catlin_mod
     each run had to sweep the NW chase to reach its hood, and the two sweeps carried twelve
     measured interpenetrations between them. Out the north wall each leaves at its own
     station. The intake rose +4'-0" -> +5'-0" at the same time, and that foot is NEC 110.26:
-    ``ED-M-HP3-DISC`` is on this wall and its working space runs to the top of the can at
-    +4'-3 1/2", so a 12" hood box centred on +4'-0" sat inside it.
+    a disconnect then on this wall had working space to the top of its can at +4'-3 1/2",
+    so a 12" hood box centred on +4'-0" sat inside it (the can went with HP3).
 
     ** THE x IT PINS MOVED ON 2026-09-11, AND THE OLD VALUE WAS THE BUG. ** It used to
     require x = +0'-6" "at the wall". +6" is the middle of the stud cavity: W-M-W1B and

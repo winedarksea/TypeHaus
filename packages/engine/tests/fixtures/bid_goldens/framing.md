@@ -3,8 +3,8 @@
 **House:** Catlin House  
 **Trade:** Framing  
 **Engine:** 0.1.2  
-**Model hash:** e69deb9405d9bf94  
-**Lines:** 307
+**Model hash:** 47cb8dbb4600ec04  
+**Lines:** 305
 
 Sticks by size with piece counts, sheet goods by the sheet, the structural hardware, any decks and their boards, and the tape on every member top. Trusses and engineered wood are called out by the profile. Set the windows and exterior doors (supplied under Windows and doors).
 
@@ -18,7 +18,7 @@ Sticks by size with piece counts, sheet goods by the sheet, the structural hardw
 |---|---|---|---|---|---|
 | 0.75x3.5 Poplar trim, 1x4 S4S, paint grade, 8' (0.75x3.5:poplar-trim-paint) | 2 | pc | blocking | 16 LF | building |
 | 1.0x3.5 SPF No. 2 & Btr framing lumber, 8' (1.0x3.5:spf) | 1 | pc | blocking | 8 LF | building |
-| 1 1/4" x 11 7/8" LSL rim board 1.3E, 8' (1.25x11.875 rim) | 6 | pc | rim board, sister joist | 48 LF | building |
+| 1 1/4" x 11 7/8" LSL rim board 1.3E, 8' (1.25x11.875 rim) | 7 | pc | blocking, rim board, sister joist | 56 LF | building |
 | 1 1/4" x 11 7/8" LSL rim board 1.3E, 10' (1.25x11.875 rim) | 1 | pc | rim board | 10 LF | building |
 | 1 1/4" x 11 7/8" LSL rim board 1.3E, 14' (1.25x11.875 rim) | 2 | pc | rim board | 28 LF | building |
 | 1 1/4" x 11 7/8" LSL rim board 1.3E, 16' (1.25x11.875 rim) | 4 | pc | rim board | 64 LF | building |
@@ -265,7 +265,6 @@ Sticks by size with piece counts, sheet goods by the sheet, the structural hardw
 | SDWS Timber Screw (0.220 in shank), stringer through spacer to stud (SDWS22600DB:stair stringer spacers) | 8 | ea |  | building |
 | SP4Z stud plate tie (2x4, ZMAX) (SP4Z:framed exterior wall) | 6 | ea |  | building |
 | SP6 stud plate tie (2x6) (SP6:framed exterior wall) | 342 | ea |  | building |
-| 3/8 in Type 316 stainless through-bolt with nut and washer (SS316-BOLT-38:modeled connector) | 4 | ea |  | building |
 | 3-1/2 in square 316 stainless beam standoff shim pack, 1/2 in to 1 in (SS316-SHIM-35:modeled connector) | 13 | ea |  | building |
 | SCNR ring-shank connector nail, 0.148in x 3in, Type 316 (SSA10D:connector fasteners) | 192 | ea |  | building |
 | SCNR ring-shank connector nail, 0.131in x 2.5in, Type 316 (SSA8D:connector fasteners) | 100 | ea |  | building |
@@ -285,10 +284,9 @@ Sticks by size with piece counts, sheet goods by the sheet, the structural hardw
 | item | quantity | unit | detail | storeys |
 |---|---|---|---|---|
 | Beam (beam) | 10.8 | bf | 2 placed, 2.1 SF plan; 0.03 cy in the takeoff | second |
-| Beam — EQUIP_STAND_ALUM (beam:EQUIP_STAND_ALUM) | 2 | ea | 2 placed, 0.4 SF plan | main |
 | Column (column) | 1.2 | bf | 1 placed, 0.1 SF plan | second |
 | Column — ELM_TIMBER (column:ELM_TIMBER) | 56.4 | bf | 2 placed, 0.5 SF plan; 0.17 cy in the takeoff | second |
-| Column — EQUIP_STAND_ALUM (column:EQUIP_STAND_ALUM) | 12 | ea | 12 placed, 0.3 SF plan; 0.02 cy in the takeoff | main |
+| Column — EQUIP_STAND_ALUM (column:EQUIP_STAND_ALUM) | 8 | ea | 8 placed, 0.2 SF plan; 0.01 cy in the takeoff | main |
 | Column — POST_CONCEALED_SPF (column:POST_CONCEALED_SPF) | 46.8 | bf | 7 placed, 0.6 SF plan; 0.14 cy in the takeoff | basement, main |
 | Column — POST_PAINTED_SPF (column:POST_PAINTED_SPF) | 16.8 | bf | 2 placed, 0.2 SF plan; 0.05 cy in the takeoff | second |
 | Slab deck — AH_PLATFORM_PLY (slab_deck:AH_PLATFORM_PLY) | 9.4 | SF | 1 placed, 9.4 SF plan; 0.12 cy in the takeoff | attic |
@@ -622,7 +620,6 @@ Sticks by size with piece counts, sheet goods by the sheet, the structural hardw
 | SDWS Timber Screw (0.220 in shank), stringer through spacer to stud (SDWS22600DB:stair stringer spacers) | — |
 | SP4Z stud plate tie (2x4, ZMAX) (SP4Z:framed exterior wall) | — |
 | SP6 stud plate tie (2x6) (SP6:framed exterior wall) | — |
-| 3/8 in Type 316 stainless through-bolt with nut and washer (SS316-BOLT-38:modeled connector) | — |
 | 3-1/2 in square 316 stainless beam standoff shim pack, 1/2 in to 1 in (SS316-SHIM-35:modeled connector) | — |
 | SCNR ring-shank connector nail, 0.148in x 3in, Type 316 (SSA10D:connector fasteners) | — |
 | SCNR ring-shank connector nail, 0.131in x 2.5in, Type 316 (SSA8D:connector fasteners) | — |
@@ -637,10 +634,9 @@ Sticks by size with piece counts, sheet goods by the sheet, the structural hardw
 | Strong-Drive WSV SUBFLOOR screw, #9 x 2-1/2in (WSV212S:sheathing nails) | — |
 | WSWH5 washer head screw, 5 in, stair board to wall studs (WSWH5:stair boards on studs) | — |
 | Beam (beam) | BM-S-LAND-N, BM-S-LAND-S |
-| Beam — EQUIP_STAND_ALUM (beam:EQUIP_STAND_ALUM) | BM-M-HP3-R1, BM-M-HP3-R2 |
 | Column (column) | P-S-SN3-SQUASH |
 | Column — ELM_TIMBER (column:ELM_TIMBER) | P-S-TUDOR1, P-S-TUDOR2 |
-| Column — EQUIP_STAND_ALUM (column:EQUIP_STAND_ALUM) | PT-M-HP1-L1, PT-M-HP1-L2, PT-M-HP1-L3, PT-M-HP1-L4, PT-M-HP3-L1, PT-M-HP3-L2, PT-M-HP3-L3, PT-M-HP3-L4, PT-SG-HPB1, PT-SG-HPB2, PT-SG-HPB3, PT-SG-HPB4 |
+| Column — EQUIP_STAND_ALUM (column:EQUIP_STAND_ALUM) | PT-M-HP1-L1, PT-M-HP1-L2, PT-M-HP1-L3, PT-M-HP1-L4, PT-SG-HPB1, PT-SG-HPB2, PT-SG-HPB3, PT-SG-HPB4 |
 | Column — POST_CONCEALED_SPF (column:POST_CONCEALED_SPF) | P-B-CN-C3, P-B-CN-TRIM, P-B-STR-LAND, P-B-STR-TRIM, P-M-C3-SQUASH, P-M-STRWELL-S, P-M-STRWELL-SS |
 | Column — POST_PAINTED_SPF (column:POST_PAINTED_SPF) | P-S-LAND, P-S-NOOK |
 | Slab deck — AH_PLATFORM_PLY (slab_deck:AH_PLATFORM_PLY) | SL-A-HP1-PLATFORM |
