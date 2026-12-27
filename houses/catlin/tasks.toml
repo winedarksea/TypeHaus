@@ -220,7 +220,7 @@ constraints = [
 # when two visits claim one row, and the coating visit owns it and `depends_on` this one.
 [visits."task/masonry/building/masonry"]
 label = "Brick — the living-room firebox"
-rows = ["wall_structure:FIREPLACE_BRICK_WYTHE:brown-brick"]
+rows = ["wall_structure:FIREPLACE_BRICK_WYTHE:brown-brick", "allowances:masonry-mason-minimum-call-out"]
 element_tags = ["W-M-FIRE-*"]
 depends_on = ["task/concrete/basement/walls", "task/concrete/building/slabs"]
 blocks_successors = false
@@ -745,7 +745,10 @@ constraints = [
 # `task/millwork/building` (supply; the carpenter hangs them).
 [visits."task/flooring/building/hard"]
 label = "Hard floors — red oak and LVP"
-rows = ["allowances:finish-floor-prep-and-self-levelling",
+rows = ["allowances:finish-floor-prep-and-self-levelling", "allowances:finish-floor-prep-lvp",
+        "allowances:finish-floor-prep-oak", "allowances:finish-floor-prep-tile-limestone",
+        "allowances:finish-floor-prep-tile-brick", "allowances:finish-floor-prep-tile-onyx",
+        "allowances:finish-floor-prep-vinyl", "allowances:finish-floor-prep-vinyl-plant",
         "allowances:finish-transitions-and-stair-nosings",
         "floor_finishes:lvp", "floor_finishes:oak-floor-custom"]
 

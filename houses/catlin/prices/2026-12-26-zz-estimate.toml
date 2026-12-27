@@ -1,0 +1,81 @@
+# The estimate pass: lumps split, double billing removed, unpriced rows filled. "zz" so it wins
+# a same-day tie with the other 2026-12-26 sheets. p25 to p90, before tax.
+[sheet]
+kind = "guess"
+date = 2026-12-26
+place = "US-MN"
+
+[allowances]
+# --- the general conditions lump, split. Its key stays at zero. ---
+"site-general-conditions" = { installed = 0, note = "Zero: split into the site-* rows below it (toilet, fence, heat, tools, storage, supervision). Dumpsters, scaffolding and temporary power have their own rows." }
+"site-portable-toilet" = { installed = { low = 1750, high = 4200 }, kind = "guide", place = "US", url = "https://rentalhawk.com/equipment/portable-toilets/portable-toilets-cost-guide", note = "About 14 months at $125-300 a month with weekly service, national guide figures." }
+"site-temporary-fence" = { installed = { low = 1500, high = 5000 }, tax_included = true, note = "Rented 6 ft panel fence for the build, delivered, set and removed." }
+"site-temporary-heat" = { installed = { low = 2000, high = 8000 }, tax_included = true, note = "Heaters and fuel for one heating season before the heat pumps run." }
+"site-small-tools-and-consumables" = { installed = { low = 2000, high = 6000 }, tax_included = true, note = "Small tools, blades, fasteners not counted by the model, safety gear and site supplies." }
+"site-storage-and-snow-removal" = { installed = { low = 1500, high = 4500 }, tax_included = true, note = "Storage container rental and one winter of site snow removal." }
+"site-supervision" = { installed = 0, tax_included = true, note = "Zero: the owner is the general contractor (tasks.toml). Price it here if a paid superintendent is hired." }
+"site-delivery-and-freight" = { installed = { low = 2000, high = 7000 }, tax_included = true, note = "Delivery and freight that the material rows leave out: lumber drops, panels, windows, cabinets and parcel freight." }
+
+# --- the permits lump, split. Its key stays at zero. ---
+"permits-design-testing-and-insurance" = { installed = 0, note = "Zero: split into the permits-* rows below it. Trade permits are permits-mep; sewer charges have their own row." }
+"permits-building-and-plan-check" = { installed = { low = 13500, high = 19200 }, kind = "list", place = "US-MN", seller = "City of Saint Paul DSI", url = "https://www.stpaul.gov/sites/default/files/2023-02/DSI.BldgPermitFeeSchedule.2023_0_3.pdf", tax_included = true, note = "2023 schedule (latest found) at a $0.9M to $1.5M valuation: permit plus 65% plan check $12,700-18,100, state surcharge 0.0005 of valuation, $357 zoning design review." }
+"permits-engineer-seals" = { installed = { low = 3000, high = 12000 }, tax_included = true, note = "Sealing engineer's review and stamps on the engineered items (haus engineering). Truss seals come with the trusses." }
+"permits-special-inspection" = { installed = { low = 0, high = 2500 }, tax_included = true, note = "Third-party special inspection or concrete testing, only if the city or engineer asks." }
+"permits-builders-risk-insurance" = { installed = { low = 3000, high = 15000 }, kind = "guide", place = "US", url = "https://farmerbrown.com/e-book-2026-guide-to-builders-risk-insurance/", tax_included = true, note = "Published rates run $0.30 to $4 per $100 of completed value; taken as about 0.3% to 1% of $1-1.5M. Get a quote." }
+"permits-design-services" = { installed = { low = 0, high = 5000 }, tax_included = true, note = "Paid design or drafting beyond the owner's own, such as an energy rater." }
+"permits-soils-report" = { installed = { low = 2000, high = 5000 }, kind = "guide", place = "US", url = "https://www.angi.com/articles/geotechnical-report-cost.htm", tax_included = true, note = "Borings and lab work (site/soils-report). National figures: $1,000-5,000, typical 2-3 borings $2,000-3,500." }
+
+# --- floor prep by hard finish, in place of all conditioned floor. ---
+"finish-floor-prep-and-self-levelling" = { installed = 0, note = "Zero: split into finish-floor-prep-* by hard finish. Unfinished, sealed, matted and carpeted floors take none." }
+"finish-floor-prep-lvp" = { installed = { low = 0.8, high = 2.09 }, unit = "SF", driver = "floor_finishes.net_area_sqft[finish=lvp]", tax_included = true, note = "Floor prep and self-levelling under the LVP." }
+"finish-floor-prep-oak" = { installed = { low = 0.8, high = 2.09 }, unit = "SF", driver = "floor_finishes.net_area_sqft[finish=oak-floor-custom]", tax_included = true, note = "Floor prep under the oak." }
+"finish-floor-prep-tile-limestone" = { installed = { low = 0.8, high = 2.09 }, unit = "SF", driver = "floor_finishes.net_area_sqft[finish=catlin-tile-limestone]", tax_included = true, note = "Floor prep under the limestone-look tile." }
+"finish-floor-prep-tile-brick" = { installed = { low = 0.8, high = 2.09 }, unit = "SF", driver = "floor_finishes.net_area_sqft[finish=catlin-tile-kaleo-brick]", tax_included = true, note = "Floor prep under the brick tile." }
+"finish-floor-prep-tile-onyx" = { installed = { low = 0.8, high = 2.09 }, unit = "SF", driver = "floor_finishes.net_area_sqft[finish=catlin-tile-jume-onyx-blue]", tax_included = true, note = "Floor prep under the vanity tile." }
+"finish-floor-prep-vinyl" = { installed = { low = 0.8, high = 2.09 }, unit = "SF", driver = "floor_finishes.net_area_sqft[finish=catlin-vinyl-gatsby]", tax_included = true, note = "Floor prep under the sheet vinyl." }
+"finish-floor-prep-vinyl-plant" = { installed = { low = 0.8, high = 2.09 }, unit = "SF", driver = "floor_finishes.net_area_sqft[finish=catlin-plant-vinyl-raised]", tax_included = true, note = "Fill and prep of the plant room underlayment." }
+
+# --- other corrections ---
+"drywall-cased-openings" = { material = { low = 60, high = 165 }, labour = { low = 255, high = 630 }, tax_included = true, note = "The three cased openings finished as drywall returns: D-B-GYM, D-S-STUDY2, O-S-VANITY. Service holes, blockouts and the niche are not billed here." }
+"electrical-structured-low-voltage-drops" = { installed = { low = 200, high = 450 }, unit = "ea", driver = "data_devices.rows[type_ref!=ED-T-NET-ENCLOSURE,type_ref!=ED-T-DATA-JACK]", tax_included = true, note = "Cat 6A home run per data drop, with box, termination and test. Jacks carry their own pull in [placeables]; access points and the enclosure bill separately." }
+"masonry-mason-minimum-call-out" = { installed = { low = 1900, high = 2700 }, tax_included = true, note = "What a $2,500-4,000 mason minimum adds over the fireplace brick and lintel rows: the mason no longer shares a trip with the court." }
+"insulation-theater-ceiling-batts" = { installed = { low = 0.99, high = 1.93 }, unit = "SF", driver = "floor_finishes.net_area_sqft[finish=catlin-theater-carpet]", tax_included = true, note = "3 1/2 in. unfaced fiberglass in the truss bays over RM-B-PLAY-N, measured as that room's floor. The wall batt rate plus 10% waste." }
+"electrical-radon-fan-commissioning" = { installed = { low = 0, high = 1785 }, tax_included = true, note = "Radon fan, wiring and gauge, bought only if the test after move-in reads 4 pCi/L or more. The pipe's labelling is in radon-passive-pipe-and-stack." }
+"landscaping-seed-and-erosion-blanket" = { installed = { low = 500, high = 2000 }, tax_included = true, note = "Seed, straw or erosion blanket on disturbed ground outside the planting beds. The yard area depends on the lot." }
+
+[placeables]
+# Supersedes the 2026-12-26 row: that used list prices ($1,248-1,509 panel, $513-703 cover).
+"ED-T-PANEL" = { material = { low = 450, high = 1650 }, labour = { low = 1700, high = 3600 }, kind = "retail", labour_kind = "guess", seller = "Zoro; SupplyHouse; Steiner", place = "US", url = "https://www.supplyhouse.com/Square-D-QO154L225PG-QO-54-Space-64-Circuit-Indoor-Convertible-Load-Center-w-Main-Lugs-PoN-w-Ground-Bar-1-Phase-225A", note = "QO154L225PG plus its cover. Panel $260 (Zoro) to $1,144 (SupplyHouse); cover $50-190 retail for a plain QO 54 cover to $513 for QOCMF54UC. Search listings of 2026-12-26; shop it. Same make's 54-space main-breaker panel with cover sells at $423." }
+"ED-T-PANEL-GARAGE" = { material = { low = 130, high = 290 }, labour = { low = 450, high = 900 }, kind = "retail", labour_kind = "guess", seller = "Steiner; Home Depot", place = "US", url = "https://homedepot.com/p/Square-D-Homeline-100-Amp-12-Space-24-Circuit-Outdoor-Main-Breaker-Plug-On-Neutral-Load-Center-HOM1224M100PRB/204836340", note = "HOM1224M100PRB $130-170; high allows ground bar and fittings. Labour is the install; branch breakers bill on their own rows." }
+# Shower bodies with stops (R10000-UNWS): $20 more than UNBX at Ferguson ($72.90 against $52.90).
+"FX-SHOWER-36-THERMO-COMBO" = { material = { low = 1990, high = 4140 }, labour = { low = 560, high = 1300 }, note = "Thermostatic 36 in. shower: pan and kit surround, solid-surface base, thermostatic trim, combo head, glass, and the body with stops (+$20)." }
+"FX-SHOWER-36-NEO-COMBO" = { material = { low = 1870, high = 2540 }, labour = { low = 380, high = 820 }, note = "Neo-angle shower in one DreamLine kit with valve and head; body with stops (+$20)." }
+"FX-SHOWER-36-NEO-B-COMBO" = { material = { low = 1870, high = 2540 }, labour = { low = 380, high = 820 }, note = "Neo-angle shower, second position; body with stops (+$20)." }
+"FX-TUBSHOWER-60-DIVERTED" = { material = { low = 920, high = 2220 }, labour = { low = 450, high = 1050 }, kind = "retail", labour_kind = "guess", note = "Tub-shower insert with trim, head and handshower; body with stops (+$20)." }
+"FX-TUBSHOWER-60-DIVERTED-RH" = { material = { low = 920, high = 2220 }, labour = { low = 450, high = 1050 }, kind = "retail", labour_kind = "guess", note = "Right-drain tub-shower insert; body with stops (+$20)." }
+
+[openings]
+"None" = { installed = 0, note = "Zero: an untyped opening is a service hole, blockout or niche. The three cased openings are allowances drywall-cased-openings." }
+"PR-EZ-HATCH-R50" = { material = { low = 359, high = 440 }, labour = { low = 80, high = 200 }, kind = "list", labour_kind = "guess", seller = "Battic Door; Home Depot", place = "US", url = "https://batticdoor.com/product/ez-hatch-attic-access", note = "E-Z Hatch 22x30 R-50: maker $359-439 with shipping, Home Depot $398." }
+
+[conduit]
+"PVC 1.25" = { material = { low = 0.96, high = 1.76 }, labour = { low = 5.5, high = 11 }, kind = "retail", labour_kind = "guess", seller = "Elliott Electric; Home Depot", place = "US", url = "https://www.elliottelectric.com/P/Item/PVC/PVC114/", note = "1-1/4 in. Schedule 40 PVC: $9.64 to $17.57 per 10 ft. Fittings billed separately." }
+
+[planting]
+# Cultivars are potted stock; low is a plug or a tray price. Labour sets and mulches one plant.
+"PT-SCH-JAZZ" = { material = { low = 4.5, high = 15 }, labour = { low = 1.5, high = 4 }, note = "'Jazz' little bluestem: tray plug to #1 pot (little bluestem #1 $13-19, lurveys.com)." }
+"PT-PAN-OCTSKY" = { material = { low = 12, high = 20 }, labour = { low = 3, high = 9 }, note = "#1 pot switchgrass cultivar, as the Northwind row." }
+"PT-SPO-TARA" = { material = { low = 9, high = 18 }, labour = { low = 2, high = 6 }, note = "#1 pot prairie dropseed cultivar." }
+"PT-COR-MOONBEAM" = { material = { low = 8, high = 16 }, labour = { low = 2, high = 6 }, note = "#1 pot perennial." }
+"PT-HEU-CARAMEL" = { material = { low = 10, high = 19 }, labour = { low = 2, high = 6 }, note = "#1 pot perennial." }
+"PT-ALL-MILLENIUM" = { material = { low = 9, high = 18 }, labour = { low = 2, high = 6 }, note = "#1 pot perennial." }
+"PT-CAL-NEPETA" = { material = { low = 8, high = 16 }, labour = { low = 2, high = 6 }, note = "#1 pot perennial." }
+"PT-SAL-PURP" = { material = { low = 5, high = 14 }, labour = { low = 2, high = 6 }, note = "Purple sage, herb pot to #1." }
+"PT-SED-ANGELINA" = { material = { low = 4, high = 12 }, labour = { low = 1.5, high = 5 }, note = "Sedum, plug or small pot." }
+"PT-SOL-TOMATO" = { material = { low = 4, high = 8 }, labour = { low = 1, high = 3 }, note = "Tomato start; replaced every year, first year only here." }
+"PT-MAL-HARALSON" = { material = { low = 35, high = 120 }, labour = { low = 40, high = 110 }, note = "Apple, bare root ($35-60 at nurseries) to potted; planting with a trunk guard." }
+"PT-MAL-HONEYCRISP" = { material = { low = 35, high = 120 }, labour = { low = 40, high = 110 }, note = "Apple, as the Haralson row." }
+"PT-MAL-SNOWSWEET" = { material = { low = 35, high = 120 }, labour = { low = 40, high = 110 }, note = "Apple, as the Haralson row." }
+"PT-MAL-ZESTAR" = { material = { low = 35, high = 120 }, labour = { low = 40, high = 110 }, note = "Apple, as the Haralson row." }
+"trellis-post:4x4:kdat" = { material = { low = 18, high = 40 }, labour = { low = 40, high = 100 }, note = "Treated 4x4 trellis post, set in the ground with gravel." }
+"trellis-wire:12.5 ga high-tensile galvanized" = { material = { low = 0.25, high = 0.7 }, labour = { low = 0.5, high = 1.5 }, note = "High-tensile wire per LF with a share of tensioners and end hardware." }
