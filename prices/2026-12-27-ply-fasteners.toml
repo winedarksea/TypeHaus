@@ -1,0 +1,11 @@
+# Nails and screws joining built-up beam plies (PublishedSpan.ply_fastening). Material only:
+# driving them is inside the beam's own labour rate. Read 2026-12-27, before tax.
+[sheet]
+kind = "retail"
+date = 2026-12-27
+place = "US"
+
+[hardware]
+"10d 0.131x3" = { material = { low = 0.025, high = 0.03 }, labour = 0, seller = "Home Depot", url = "https://www.homedepot.com/p/205898087", note = "Per nail: 3 x 0.131 bright collated, 2,000 a box at $50.25 (Paslode) to $55.48 (DeWalt)." }
+"SDW22500" = { material = { low = 1.1, high = 1.48 }, labour = 0, seller = "ToolUp; Connectors Only", url = "https://toolup.com/products/simpson-sdw22500-r50-strong-tie-ewp-ply-structural-wood-screw-t40-6-lobe-e-coat-50-pack", note = "Per screw: SDW22500-R50 50-pack $54.93 to $74.16." }
+"SDS25600" = { material = { low = 1.09, high = 1.39 }, labour = 0, seller = "Home Depot", url = "https://homedepot.com/p/Simpson-Strong-Tie-1-4-in-x-6-in-Strong-Drive-SDS-Heavy-Duty-Connector-Screw-100-Pack-SDS25600MB/330454943", note = "Per screw: SDS25600MB 100-pack $109.09; SDS25600-R10 10-pack $13.88." }
