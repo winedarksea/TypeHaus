@@ -8,8 +8,6 @@ from collections import Counter
 from collections.abc import Sequence
 from typing import TYPE_CHECKING
 
-from shapely.geometry import LineString, Point
-
 from typehaus.emit.draw.beam_bearing_words import end_bearings
 from typehaus.emit.draw.foundation_marks import column_span
 from typehaus.emit.draw.framing_levels import (
@@ -34,6 +32,7 @@ from typehaus.emit.draw.stud_stack_note import stud_stack_notes
 from typehaus.emit.draw.typography import made_ft_in_m
 from typehaus.emit.draw.view_index import view_index
 from typehaus.findings import Finding, Result, Severity
+from typehaus.joints.joist_ends import loose_joist_ends
 from typehaus.resolve.model import ResolvedModel, ResolvedWall
 
 if TYPE_CHECKING:
@@ -43,9 +42,6 @@ NONE = "—"
 FLAT = "laid flat"
 _FLAT_M = 0.045  #: one 2x on its side
 _MEETS_M = 0.1   #: a stud's center this near a header's end holds it
-_HELD_M = 0.05    #: a joist end this near a rim's centerline, or a hanger's station, is on it
-#: What a joist end is fastened into that keeps it upright.
-_HOLDS_END = ("rim", "header", "ledger", "blocking")
 #: Where a member kind goes, for the kinds no spacing describes.
 _PLACE = {"trimmer": "At openings", "header": "At openings", "rim": "Floor edges",
           "blocking": "As drawn", "sister_joist": "As drawn", "strongback": "As drawn"}
@@ -286,37 +282,13 @@ def framing_sheet_findings(model: ResolvedModel, level: FramedLevel) -> list[Fin
             severity=Severity.WARN, check_id="sheet.framing.header_support",
             message="no jack stud or hanger is framed under this header",
             element_tags=tuple(bare), result=Result.UNKNOWN))
-    if not _blocked(level) and loose_joist_ends(model, level):
+    if loose := loose_joist_ends(model, [level.floor])[level.floor.tag]:
         findings.append(Finding(
             severity=Severity.WARN, check_id="sheet.framing.joist_blocking",
-            message=f"no blocking/bridging is generated for {level.floor.tag}, so the sheet "
-                    "shows none at its bearing lines", element_tags=(level.floor.tag,),
-            result=Result.UNKNOWN))
+            message=f"{len(loose)} joist end(s) of {level.floor.tag} meet no blocking, rim, header "
+                    "or hanger: " + ", ".join(dict.fromkeys(j.child_key for j, _p in loose)),
+            element_tags=(level.floor.tag,), result=Result.UNKNOWN))
     return findings
-
-
-def _blocked(level: FramedLevel) -> bool:
-    return any(member.category == "blocking" for member in level.floor.members)
-
-
-def loose_joist_ends(model: ResolvedModel, level: FramedLevel) -> list[str]:
-    """Joist ends with no rim, header, ledger or authored hanger to hold them upright
-    (IRC R502.7)."""
-    held = [LineString([m.p0[:2], m.p1[:2]]) for m in level.floor.members
-            if m.category in _HOLDS_END and math.dist(m.p0[:2], m.p1[:2]) > 1e-6]
-    hangers = [c.position.xy_m for c in model.plan.elements_of_kind("Connector")
-               if c.kind.value == "joist_hanger" and level.floor.tag in c.connects]
-    loose = []
-    for joist in (m for m in level.floor.members if m.category == "joist"):
-        (x0, y0), (x1, y1) = joist.p0[:2], joist.p1[:2]
-        run = math.hypot(x1 - x0, y1 - y0) or 1.0
-        for x, y in ((x0, y0), (x1, y1)):
-            if any(line.distance(Point(x, y)) < _HELD_M for line in held) or any(
-                    abs((hx - x) * (x1 - x0) + (hy - y) * (y1 - y0)) / run < _HELD_M
-                    for hx, hy in hangers):
-                continue
-            loose.append(joist.child_key)
-    return loose
 
 
 def storey_framing_findings(model: ResolvedModel,
@@ -349,9 +321,8 @@ def framing_open_items(model: ResolvedModel, levels: Sequence[FramedLevel]) -> l
         items.append(OpenItem(f"{joists(finding)}: what they bear on is not stated.",
                               "Designer"))
     if finding := raised.get("joist_blocking"):
-        items.append(OpenItem(f"{joists(finding)}: no blocking is specified at their "
-                              "bearing lines. Add blocking, or confirm the end ties, hangers "
-                              "and rims hold the joists upright.",
+        items.append(OpenItem(f"{joists(finding)}: some ends meet no blocking, rim or "
+                              "hanger that holds the joist upright. Block those ends.",
                               "Designer, before framing"))
     if finding := raised.get("header_support"):
         names = ", ".join(dict.fromkeys(marks[tag] for tag in finding.element_tags))
@@ -401,9 +372,9 @@ def storey_framing_notes(model: ResolvedModel, levels: Sequence[FramedLevel]) ->
         else:
             notes.append(f"Subfloor: {depth}{name}, glued and fastened "
                          "to the joists.")
-    if any(not _blocked(level) and not loose_joist_ends(model, level) for level in levels):
-        notes.append("Where no blocking is drawn, the rim or hanger at each joist end holds "
-                     "the joist upright (IRC R502.7).")
+    if not any(loose_joist_ends(model, [level.floor for level in levels]).values()):
+        notes.append("The blocking drawn, or the rim or hanger, at each joist end holds the joist "
+                     "upright (IRC R502.7; I-joists and trusses, also their maker's guide).")
     notes.append("Do not remove or cut a filled wall below: it is bearing.")
     notes.extend(stud_stack_notes(model, tuple({level.floor.storey for level in levels})))
     index = view_index(model)

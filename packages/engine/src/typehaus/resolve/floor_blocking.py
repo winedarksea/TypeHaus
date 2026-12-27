@@ -90,9 +90,6 @@ _PARTITION_TOP_WINDOW_M = inch(2).meters
 _MIN_PARTITION_BAY_M = inch(6).meters
 
 
-
-
-
 def resolve_bearing_blocking(model: ResolvedModel) -> None:
     runs = run_bands(model)
     for index, floor in enumerate(model.floors):
@@ -128,6 +125,9 @@ def resolve_bearing_blocking(model: ResolvedModel) -> None:
             model.floors[index] = dataclasses.replace(
                 model.floors[index],
                 members=(*model.floors[index].members, *members))
+    from typehaus.resolve.joist_end_blocks import resolve_joist_end_blocks
+
+    resolve_joist_end_blocks(model, runs)  # last: only the ends nothing above holds
 
 
 @dataclasses.dataclass(frozen=True)

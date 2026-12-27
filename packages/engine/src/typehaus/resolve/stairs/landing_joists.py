@@ -205,7 +205,8 @@ def _cleat(members, rim: FramedMember, axis: int, inward: float, post_key: str) 
     point = list(foot.p0)
     point[axis] += inward * (half_width(foot) + size.width_m / 2.0)
     along = (inward, 0.0) if axis == 0 else (0.0, inward)
-    return replace(foot, child_key=CLEAT_PREFIX + key.removeprefix("landing-post-"), profile=CLEAT_PROFILE, p0=tuple(point),
+    return replace(foot, child_key=CLEAT_PREFIX + key.removeprefix("landing-post-"),
+                   profile=CLEAT_PROFILE, p0=tuple(point),
                    p1=tuple(point), z1_m=rim.z0_m, length_m=rim.z0_m - foot.z0_m,
                    cut_length_m=None, orient=along)
 

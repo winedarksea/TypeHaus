@@ -35,5 +35,6 @@ resolve, preferences or checks raise.
 A plan `Annotation` prints only with `on_plan`. Sheet geometry facts come from `resolve/`:
 `garage_separation`, `roof_code_facts`, `roof_overhangs`, `bed_drops`, `building_outlines`,
 `guard_lines` and `setbacks`.
-A framing plan lists a deck with no blocking as open only where a joist end has no rim, header, ledger or
-authored hanger (`framing_schedule.loose_joist_ends`, IRC R502.7); otherwise a note says what holds it.
+A framing plan lists as open each joist end with no full-depth rim, header, ledger or block, no hanger of its
+own and no tight ply beside it (`joints/joist_ends.py`, IRC R502.7). `resolve/joist_end_blocks.py` blocks the ones
+over a wall that the bearing course leaves loose.

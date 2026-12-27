@@ -41,10 +41,8 @@ class FloorEnds:
     ``seat_*`` is ``None`` where the end cantilevers (nothing is seated) or where the
     bearing under it could not be resolved to a structure extent. ``rim_*`` is ``None`` on
     a *shared* line, where two decks' joists spend the whole plate between them and a band
-    across their ends has nowhere to sit. Nothing replaces it: what restrains those ends is
-    each member's own end detail — the tie the take-off already bills per bearing joint, a
-    truss's end vertical, an I-joist's squash block — and a course of blocking between one
-    deck's joist lines would land on the other deck's, whose spacing need not agree.
+    across their ends has nowhere to sit. Blocks between each deck's own joists hold those ends
+    upright, inside their own tips (``floor_blocking``, ``joist_end_blocks``).
     """
 
     tip_lo: float
