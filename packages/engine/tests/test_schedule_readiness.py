@@ -339,3 +339,14 @@ def test_an_extra_that_is_a_sink_cannot_close_a_cycle() -> None:
             depends_on=("insp/truss_mep_review",))},
         extra=(review,))
     assert not find_cycles(board.visits, board.inspections)
+
+
+def test_a_book_the_place_does_not_adopt_holds_no_inspection_but_silence_does() -> None:
+    def footing(not_run):
+        board = make_ready(_Model(), [work_item("earth")], TasksState(), InspectionsState(),
+                           PROFILE, [], not_run=not_run)
+        record = next(r for r in board.inspections if r.id == "footing")
+        return next(p for p in record.prerequisites if p.kind == "check")
+
+    assert footing((("structural.frost_depth", "irc-2018"),)).met
+    assert footing(()).met is False  # it did not answer, for whatever reason

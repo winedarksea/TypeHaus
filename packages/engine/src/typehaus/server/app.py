@@ -253,7 +253,7 @@ def create_app(house_dir: Path, ui_dist: Path | None = None, *,
         try:
             return JSONResponse(build_schedule_payload(
                 state.model, state.house_dir, state.findings, state.checks_pending,
-                state.set_aside))
+                state.set_aside, state.left_out))
         except ScheduleRequestError as exc:
             return JSONResponse({"error": str(exc)}, status_code=400)
 
@@ -270,7 +270,7 @@ def create_app(house_dir: Path, ui_dist: Path | None = None, *,
         try:
             return JSONResponse(build_inspections_payload(
                 state.model, state.house_dir, state.findings, state.checks_pending,
-                state.set_aside))
+                state.set_aside, state.left_out))
         except ScheduleRequestError as exc:
             return JSONResponse({"error": str(exc)}, status_code=400)
 
@@ -292,7 +292,8 @@ def create_app(house_dir: Path, ui_dist: Path | None = None, *,
         if state.model is None:
             return JSONResponse({"error": "model does not resolve"}, status_code=409)
         fresh = lambda: build_inspections_payload(  # noqa: E731 - one expression, used twice
-            state.model, state.house_dir, state.findings, state.checks_pending, state.set_aside)
+            state.model, state.house_dir, state.findings, state.checks_pending, state.set_aside,
+            state.left_out)
         try:
             apply_site_ops(state.house_dir, body, state.model)
             return JSONResponse(fresh())
@@ -314,7 +315,8 @@ def create_app(house_dir: Path, ui_dist: Path | None = None, *,
         if state.model is None:
             return JSONResponse({"error": "model does not resolve"}, status_code=409)
         fresh = lambda: build_schedule_payload(  # noqa: E731
-            state.model, state.house_dir, state.findings, state.checks_pending, state.set_aside)
+            state.model, state.house_dir, state.findings, state.checks_pending, state.set_aside,
+            state.left_out)
         try:
             apply_site_ops(state.house_dir, body, state.model)
             return JSONResponse(fresh())

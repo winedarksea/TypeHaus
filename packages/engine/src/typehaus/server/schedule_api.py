@@ -36,7 +36,8 @@ class ScheduleConflict(ValueError):
 
 def _board(model: Any, house_dir: Path, findings: list[Any],
            tasks_state: Any = None, inspections_state: Any = None,
-           set_aside: Sequence[Any] = ()) -> Any:
+           set_aside: Sequence[Any] = (),
+           not_run: Sequence[tuple[str, str]] = ()) -> Any:
     """The board, optionally against *candidate* site state rather than what is on disk.
 
     The two states are parameters so ``_validator`` can ask "what would this op batch make
@@ -68,20 +69,22 @@ def _board(model: Any, house_dir: Path, findings: list[Any],
     estimate = priced_estimate(bom, model, prices)
     items = build_work_items(model, bom, estimate, costs)
     board = make_ready(model, items, tasks, inspections, profile, list(findings), costs,
-                       set_aside=set_aside)
+                       set_aside=set_aside, not_run=not_run)
     return board, items, inspections
 
 
 def build_schedule_payload(model: Any, house_dir: Path, findings: list[Any],
                            checks_pending: bool = False,
-                           set_aside: Sequence[Any] = ()) -> dict[str, Any]:
+                           set_aside: Sequence[Any] = (),
+                           not_run: Sequence[tuple[str, str]] = ()) -> dict[str, Any]:
     """The build board: milestones, visits, readiness, handoff lists and proposals."""
     from typehaus.schedule.handoff import handoff_items
     from typehaus.schedule.propose import propose_all
     from typehaus.schedule.timing import visit_dates
     from typehaus.takeoff.task_state import load_tasks
 
-    board, items, _state = _board(model, house_dir, findings, set_aside=set_aside)
+    board, items, _state = _board(model, house_dir, findings, set_aside=set_aside,
+                                not_run=not_run)
     dates = visit_dates(board, load_tasks(house_dir))
     specs = tuple(type("_Spec", (), {"id": record.id, "gates": record.gates})()
                   for record in board.inspections)
@@ -113,12 +116,14 @@ def build_schedule_payload(model: Any, house_dir: Path, findings: list[Any],
 
 def build_inspections_payload(model: Any, house_dir: Path, findings: list[Any],
                               checks_pending: bool = False,
-                              set_aside: Sequence[Any] = ()) -> dict[str, Any]:
+                              set_aside: Sequence[Any] = (),
+                              not_run: Sequence[tuple[str, str]] = ()) -> dict[str, Any]:
     """Every inspection, its state, and everything between it and a phone call."""
     from typehaus.schedule.timing import inspection_dates
     from typehaus.takeoff.task_state import load_tasks
 
-    board, _items, state = _board(model, house_dir, findings, set_aside=set_aside)
+    board, _items, state = _board(model, house_dir, findings, set_aside=set_aside,
+                                not_run=not_run)
     dates = inspection_dates(board.inspections, state.authorities, load_tasks(house_dir),
                              board.profile.rules.notice_times)
     return {"profile": board.profile_name, "checks_pending": bool(checks_pending),

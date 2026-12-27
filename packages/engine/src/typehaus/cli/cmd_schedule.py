@@ -68,7 +68,8 @@ def _board(directory: Path) -> tuple[Any, Any, Any]:
     estimate = priced_estimate(bom, model, prices)
     items = build_work_items(model, bom, estimate, costs)
     board = make_ready(model, items, tasks, inspections, ctx.profile,
-                       list(report.findings), costs, set_aside=report.suppressed)
+                       list(report.findings), costs, set_aside=report.suppressed,
+                       not_run=report.not_run)
     return model, board, items
 
 

@@ -71,12 +71,12 @@ class ProjectState:
     findings: list[Finding] = field(default_factory=list)
     set_aside: list[Finding] = field(default_factory=list)  # what [checks] suppress took out
     not_run: list[str] = field(default_factory=list)  # one line per book the place lacks
+    left_out: tuple[tuple[str, str], ...] = ()  # the same as (check id, book), for readiness
     # Load-time findings from the last source load, for the fast path.
     _load_findings: list[Finding] = field(default_factory=list)
     _resolve_findings: list[Finding] = field(default_factory=list)
     ok: bool = False
-    # True from a resolve to its check job: `findings`/`ok` hold only the resolver's until then.
-    checks_pending: bool = False
+    checks_pending: bool = False  # `findings`/`ok` hold only the resolver's while True
     _checks_crashed: bool = False
     # As of the last rebuild or edit, so a bad save never breaks a GET /model.
     preferences: Preferences = field(default_factory=Preferences)
@@ -236,11 +236,11 @@ class ProjectState:
                 revision, plan, model, rfindings = self._checks_request
                 self._checks_request = None
             t0 = time.perf_counter()
-            crashed, not_run = False, []
+            crashed, not_run, left_out = False, [], ()
             try:
                 report = run_from_model(model, rfindings, self.house_dir)
                 findings, ok, set_aside = report.findings, report.ok, report.suppressed
-                not_run = report.not_run_lines()
+                not_run, left_out = report.not_run_lines(), report.not_run
             except BUILD_ERRORS as exc:
                 crashed, ok, set_aside = True, False, []
                 findings = [*rfindings, failure_finding(self.house_dir, exc, "running the checks")]
@@ -249,7 +249,7 @@ class ProjectState:
                 stale = revision != self._revision and revision not in self._revision_aliases
                 if not stale:
                     self.findings, self.ok, self.set_aside = findings, ok, set_aside
-                    self._checks_crashed, self.not_run = crashed, not_run
+                    self._checks_crashed, self.not_run, self.left_out = crashed, not_run, left_out
                     self.timings["run_checks"] = elapsed
                     self.checks_pending = False
                     self._payload.with_findings(revision, self.findings, self.ok, {
