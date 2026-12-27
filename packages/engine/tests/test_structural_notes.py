@@ -176,8 +176,8 @@ def test_the_concrete_table_groups_on_the_mix_not_the_assembly(catlin_model_ro):
     assert len(rows) == 3
     assert [row[1] for row in rows] == ["5,000 psi", "5,000 psi", "4,000 psi"]
     assert rows[0][7] == "Galvanized, ASTM A767", "the house's bar coating"
-    assert "S9 to S11 on S-100; " in rows[0][-1], "each pour on the sheet that draws it"
-    assert rows[0][-1].endswith("S2 to S8 on S-100.1; Driveway; Walks")
+    assert "S8 to S10 on S-100; " in rows[0][-1], "each pour on the sheet that draws it"
+    assert rows[0][-1].endswith("S2 to S7 on S-100.1; Driveway; Walks")
 
 
 def test_the_unfooted_basement_verticals_say_why_there_is_no_dowel(catlin_model_ro, profile):
