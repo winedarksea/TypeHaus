@@ -315,7 +315,9 @@ def _takeoff(house: Path | None, as_json: bool, summary: bool, csv: Path | None,
                              f" {row['backup_tier'].upper()}" if row["backup_tier"]
                              else "",
                              " SOURCE" if row["source"] else ""))
-            va = f"{row['connected_va']:>7,.0f} VA" if row["load_stated"] else "not stated"
+            va = f"{row['connected_va']:>7,.0f} VA"
+            if not row["load_stated"]:  # a partly stated circuit keeps its stated share
+                va = f"{va} + not stated" if row["connected_va"] else "not stated"
             console.print(f"  {row['circuit']:<16} {row['breaker_amps']:>3}A/{row['poles']}p "
                           f"{va}{flags} — {row['description']}")
     if payload["conduit"]:
