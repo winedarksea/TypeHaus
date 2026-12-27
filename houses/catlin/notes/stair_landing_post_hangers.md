@@ -96,9 +96,10 @@ earlier 647 + 412 lb, 15 lb more, at 55 psf.
 ## 5. Rim ends elsewhere
 
 ST-B2M's wall-side rims are fastened along W-B-CN / W-B-STR full length; the north rim ends
-frame into the wall-hung `landing-joist-*-004`. ST-M2S's partition rim bears 2.75" on
-`landing-post-000` (R502.6: 1 1/2"), its north end on the W-M-N2 joist. The check reads the
-wall-side rims geometrically. It does not grade their fastening to the studs.
+frame into the wall-hung `landing-joist-*-004`. ST-M2S's partition rim bears 2.5" on
+`landing-post-000` and its cleat (§9; R502.6: 1 1/2"), its north end on the W-M-N2 joist. The check reads the
+wall-side rims geometrically; `structural.stair_wall_fastening` grades their fastening
+(`stair_wall_fastening.md`).
 
 ## 6. Landing ledgers (Task B, 2026-11-20)
 
@@ -169,11 +170,24 @@ x 171.69 / 191.47 / 211": 137.1 x 0.087 + 253.3 x 0.543 + 136.1 x 0.994 = 284.8;
 Count: ST-B2M 13 LUC26Z + 1 L70Z, ST-M2S 9 + 1. With §2's seven, 29 LUC26Z in the house. The check is
 `structural.landing_rim_support`; a profile or part with no published row is UNKNOWN.
 
+## 9. ST-M2S's partition rim over the corner post (2026-12-27)
+
+`landing-post-000` is a 4x4, x 166.19..169.69, y 382.375..385.875. Three boards were drawn in the
+same corner: the LVL (from x 167.94) and `landing-joist-upper-000` (to x 167.94) meet end to end on
+the post, 1.75" of bearing each, and `landing-rim-lower-0` ran through both from y 383.125.
+- The rim now starts at the LVL's north face, **y 384.875**, and has 1.0" left on the post.
+- A flat 2x4 nailed to the post's north face (y 385.875..387.375) adds 1.5": **2.5"** of 1.5".
+- Rim end load: joists 119.6 / 112.4 / 98.0 / 105.7 lb at y 399.1 / 397.1 / 415.1 / 413.1, levers to
+  the north end over 39.75", + own 10.8 = **220 lb**; on 2.5 x 1.5 = 3.75 sq in, 59 psi of 425.
+- The well below is open, so nothing stands under the 2x4: its nails carry it. 10d common (0.148 x
+  3) into S-P-F by NDS mode IV: 0.148^2 / 2.2 x sqrt(2 x 3364 x 90,000 / 6) = 100 lb. (6) = 600 lb
+  against the whole 220 (**0.37**). Penetration 1.5" = 10D.
+- The rim is toe-nailed to the LVL, (3) 8d common (IRC Table R602.3(1), joist to girder).
+
+This is the resolver's rule wherever edge joists keep a corner post under a rim's end. A rim on a
+wall, or hung on an authored column (ST-B2M's), is not touched.
+
 ## Open
 
-- **Rim-on-wall fastening is ungraded.** The rim on a framed wall face is the ledger. Its
-  nails/screws into the studs have no catalogued part or published capacity here. The old
-  2x10 board was billed as one LUS each (a proxy, not its fastening), and that proxy left
-  with it.
 - **A rim's far end on the end joist.** At W-B-N2 and W-M-N2 the partition rims butt the end joist
   fastened along the wall, with no hanger. The check passes that corner as framed in.

@@ -13,6 +13,7 @@ from typehaus.joints.stair_ledger import stair_fastenings
 from typehaus.model.enums import ConnectorKind
 from typehaus.quantities import inch
 from typehaus.resolve.model import ResolvedModel, ResolvedStair
+from typehaus.resolve.stairs.landing_joists import CLEAT_NAILS, CLEAT_PREFIX, CLEAT_PROFILE
 from typehaus.resolve.stairs.straight_ends import CLEAT_SCREWS, FLIGHT, head_seats
 from typehaus.resolve.stairs.stringer_ends import FOOT, HEAD, LEDGER_NAILS, is_free
 from typehaus.resolve.walking_surface import surfaces_at
@@ -178,6 +179,12 @@ def _wall_lines(model: ResolvedModel) -> tuple[str, ...]:
                   "every stud it crosses."] = None
             if words := record.item.ledger.placement:
                 placed[f"{record.item.model}: {words}."] = None
+    for stair in model.stairs:
+        if any(m.child_key.startswith(CLEAT_PREFIX) for m in stair.members):
+            placed[f"{stair_name(model, stair)}: the landing rim over the corner post starts past "
+                   f"the edge joist. It bears on the post and on a flat {CLEAT_PROFILE} nailed to "
+                   f"the post's face, {CLEAT_NAILS}. Toe-nail the rim to the edge joist, "
+                   "(3) 8d common."] = None
     return (*lines, *placed)
 
 

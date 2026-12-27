@@ -14,6 +14,7 @@ from typehaus.checks.structural.stairs import stair_riser_uniformity
 from typehaus.emit.draw.stair_symbol import member_footprint
 from typehaus.findings import Result
 from typehaus.quantities import inch
+from typehaus.resolve.stairs.landing_joists import post_bearing_in, post_boxes
 from typehaus.resolve.stairs.walkline import intermediate_step_elevations, stair_walk_stations
 
 
@@ -91,6 +92,22 @@ def test_the_lower_stair_clears_the_level_landing_framing():
             if post.z0_m < surface.z1_m and post.z1_m > surface.z0_m:
                 assert not Polygon(member_footprint(post)).intersects(
                     Polygon(member_footprint(surface))), (post.child_key, surface.child_key)
+
+
+def test_a_rim_shares_no_corner_with_the_edge_joists_on_its_post():
+    """``notes/stair_landing_post_hangers.md`` §9: the rim starts past the joist, on a cleat."""
+    members = stair_of(stair_house(), "ST-LEVEL").members
+    boards = [m for m in members if m.category == "landing_framing"
+              and (m.p0 != m.p1 or m.child_key.startswith("cleat-"))]
+    for i, a in enumerate(boards):
+        for b in boards[i + 1:]:
+            assert Polygon(member_footprint(a)).intersection(
+                Polygon(member_footprint(b))).area < 1e-6 or a.z0_m >= b.z1_m - 1e-6 \
+                or b.z0_m >= a.z1_m - 1e-6, (a.child_key, b.child_key)
+    rim = next(m for m in members if m.child_key.startswith("landing-rim-lower")
+               and m.connection is None)
+    ends = [post_bearing_in(rim, end, post_boxes(members)) for end in (rim.p0, rim.p1)]
+    assert max(bearing for _, bearing in filter(None, ends)) >= 1.5 - 1e-6
 
 
 def test_a_split_turn_steps_one_riser_between_its_decks():

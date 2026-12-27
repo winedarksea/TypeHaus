@@ -21,6 +21,11 @@ from typehaus.resolve.stairs.stringer_ends import HEAD
 
 #: IRC R502.6: 1 1/2" of bearing on wood or metal.
 MIN_BEARING_IN = 1.5
+#: Stands flat on a corner post's face under a rim end the post alone cannot seat.
+CLEAT_PROFILE = "2x4"
+#: The nails carry it (nothing need stand under it): NDS mode IV, 100 lb each in S-P-F.
+CLEAT_NAILS = "(6) 10d common"
+CLEAT_PREFIX = "cleat-landing-post-"
 #: Closer than this to the end joist, a joist's hanger has no side a screw can be driven from.
 _CLOSING_BAY_M = inch(4).meters
 #: Hangers back to back on one rim stand this far apart: a seat is 1 9/16" wide, and screws
@@ -84,24 +89,36 @@ def _platform(members: Iterable[FramedMember], prefix: str) -> list[FramedMember
 
 def post_boxes(members: Iterable[FramedMember]) -> list[tuple[str, Box, float]]:
     """``(key, plan box, top)`` of the stair's own landing posts."""
-    return [(m.child_key, (m.p0[0] - half_width(m), m.p0[1] - half_width(m),
-                           m.p0[0] + half_width(m), m.p0[1] + half_width(m)), m.z1_m)
-            for m in members if m.p0 == m.p1 and m.category == "landing_framing"]
+    from typehaus.resolve.framing.footprint import member_footprint
+
+    out = []
+    for m in members:
+        if m.p0 == m.p1 and m.category == "landing_framing":
+            xs, ys = zip(*member_footprint(replace(m, plan_outline=None))[0], strict=True)
+            out.append((m.child_key, (min(xs), min(ys), max(xs), max(ys)), m.z1_m))
+    return out
 
 
 def post_bearing_in(member: FramedMember, end, boxes) -> tuple[str, float] | None:
-    """The best ``(label, bearing in)`` of a post topping out under this member end."""
+    """The best ``(label, bearing in)`` of a post topping out under this member end, with
+    whatever stands tight against it at the same height (a cleat)."""
     axis = run_axis(member)
     lo, hi = sorted((member.p0[axis], member.p1[axis]))
+    level = [(label, box) for label, box, top in boxes
+             if abs(top - member.z0_m) <= _LEVEL_M
+             and box[1 - axis] - _TOL <= end[1 - axis] <= box[3 - axis] + _TOL]
     best = None
-    for label, box, top in boxes:
-        if abs(top - member.z0_m) > _LEVEL_M:
-            continue
-        if not box[1 - axis] - _TOL <= end[1 - axis] <= box[3 - axis] + _TOL:
-            continue
+    for label, box in level:
         if not box[axis] - _TOL <= end[axis] <= box[axis + 2] + _TOL:
             continue
-        bearing = (min(hi, box[axis + 2]) - max(lo, box[axis])) / inch(1).meters
+        b0, b1 = box[axis], box[axis + 2]
+        for _, other in sorted(level, key=lambda row: row[1][axis]):
+            if abs(other[axis] - b1) <= _TOL:
+                b1 = other[axis + 2]
+        for _, other in sorted(level, key=lambda row: -row[1][axis]):
+            if abs(other[axis + 2] - b0) <= _TOL:
+                b0 = other[axis]
+        bearing = (min(hi, b1) - max(lo, b0)) / inch(1).meters
         if best is None or bearing > best[1]:
             best = (label, bearing)
     return best
@@ -133,7 +150,64 @@ def trim_landing_joists(model: ResolvedModel,
     columns = [("column", box, top) for box, _, top in _authored_post_spans(model)]
     rims, posts = landing_rims(members), post_boxes(members) + columns
     joists = {m.child_key for m in landing_joists(members)}
-    return tuple(_trimmed(m, rims, posts) if m.child_key in joists else m for m in members)
+    cut = tuple(_trimmed(m, rims, posts) if m.child_key in joists else m for m in members)
+    return _rims_past_edge_joists(cut)
+
+
+def _rims_past_edge_joists(members: tuple[FramedMember, ...]) -> tuple[FramedMember, ...]:
+    """A rim end on a corner post the edge joists keep starts at their far face: two boards
+    cannot share that corner. Where the post has under 1 1/2" left for the rim, a flat 2x4
+    nailed to its face takes the rest (houses/catlin/notes/stair_landing_post_hangers.md §9)."""
+    joists, posts = landing_joists(members), post_boxes(members)
+    out, cleats = [], []
+    for member in members:
+        if (not member.child_key.startswith("landing-rim-") or member.p0 == member.p1
+                or member.connection is not None):
+            out.append(member)
+            continue
+        axis = run_axis(member)
+        for name, end, other in (("p0", member.p0, member.p1), ("p1", member.p1, member.p0)):
+            post = post_bearing_in(member, end, posts)
+            inward = math.copysign(1.0, other[axis] - end[axis])
+            taken = [reach for joist in joists
+                     if (reach := _corner_reach(member, end, inward, joist)) is not None]
+            if post is None or not taken:
+                continue
+            moved = list(end)
+            moved[axis] = end[axis] + inward * max(taken)
+            member = replace(member, **{name: tuple(moved)})
+            member = replace(member, length_m=math.dist(member.p0, member.p1))
+            left = post_bearing_in(member, tuple(moved), posts)
+            if left is None or left[1] < MIN_BEARING_IN - 1e-6:
+                cleats.append(_cleat(members, member, axis, inward, post[0]))
+        out.append(member)
+    return (*out, *cleats)
+
+
+def _corner_reach(rim: FramedMember, end, inward: float, joist: FramedMember) -> float | None:
+    """How far into ``rim``'s run from ``end`` a joist lying across that corner reaches."""
+    axis = run_axis(rim)
+    if run_axis(joist) == axis or abs(joist.z1_m - rim.z1_m) > _LEVEL_M:
+        return None
+    lo, hi = sorted((joist.p0[1 - axis], joist.p1[1 - axis]))
+    half = half_width(rim)
+    if min(hi, rim.p0[1 - axis] + half) - max(lo, rim.p0[1 - axis] - half) <= _TOL:
+        return None  # it stops at the rim's face
+    at = (joist.p0[axis] - end[axis]) * inward
+    reach = at + half_width(joist)
+    return reach if at - half_width(joist) <= half and reach > _TOL else None
+
+
+def _cleat(members, rim: FramedMember, axis: int, inward: float, post_key: str) -> FramedMember:
+    key = post_key.removeprefix("slot-")
+    foot = next(m for m in members if m.child_key == key)
+    size = cross_section(CLEAT_PROFILE)
+    point = list(foot.p0)
+    point[axis] += inward * (half_width(foot) + size.width_m / 2.0)
+    along = (inward, 0.0) if axis == 0 else (0.0, inward)
+    return replace(foot, child_key=CLEAT_PREFIX + key.removeprefix("landing-post-"), profile=CLEAT_PROFILE, p0=tuple(point),
+                   p1=tuple(point), z1_m=rim.z0_m, length_m=rim.z0_m - foot.z0_m,
+                   cut_length_m=None, orient=along)
 
 
 def _trimmed(joist: FramedMember, rims, posts) -> FramedMember:
