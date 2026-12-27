@@ -13826,4 +13826,6 @@ swings out into the workshop, hinged north, 15 3/8" further south, and is 6'-0" 
 - **Loads:** a beam carries the stairs hung on it (`BM-S-GALLERY` 110 to 151 plf, a tenth of its row), a header its eave
   tail. No member changed.
 - **Estimate:** girt-block labour, the sump pump and beam ply fasteners are priced; the labour rates are guesses.
+  The whole campaign adds $804 to $1,586: girts +$2,000 to +$4,800, pump +$277 to +$446, gutter -$650 to -$1,700, ERV parts
+  -$800 to -$2,000, the rest small.
 - **Kept:** the TRADFRI drivers. No Class 2 listing was found, so that check stays UNKNOWN.
