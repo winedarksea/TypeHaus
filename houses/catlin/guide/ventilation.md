@@ -28,10 +28,11 @@ Read `notes/erv_static_budget.md` §10.31 before moving any of this.
   13" off W-B-STR3B), case y 24'-0 5/8"..26'-1 3/8", south of D-B-CLOSET's swing, bottom 40". It hangs
   on a strut trapeze from FS-M-MECH joists (`EQ-B-ERV.hangers`); a wall's blocking is no host.
 - The outdoor pair stands north-south on the east half: `DU-ERV-EA` drops onto the north port,
-  `DU-ERV-OA` comes in from the west (x=5'-10.8") onto the south one, so they never cross. MAN-SUP sits
-  straight over the supply port; MAN-EXH is south of OA's row. Both chase risers come down the west band.
+  `DU-ERV-OA` comes in from the west (x=5'-10.8") onto the south one, so they never cross. The supply
+  trunk turns at 89" over its port and the return's south of OA's row; each carries straight on into its
+  chase riser, down the west band. Branches leave on stock tees (§10.35).
 - **`DU-ERV-EA` falls back from its riser foot (82 1/2" AFF, the high point) to a drain tee by the
-  machine**; `PR-B-ERV-EA-DRAIN` (trapped) runs to `FX-B-UTIL-SINK`. The foot is capped by MAN-SUP, the
+  machine**; `PR-B-ERV-EA-DRAIN` (trapped) runs to `FX-B-UTIL-SINK`. The foot is capped by the supply trunk, the
   sump discharge and `PR-B-KITCH-DRAIN`.
 - OA and EA wear 1" AP Armaflex (10" OD).
 - `FO-M-ERV-OA` is lidded, so RM-M-MECH's LVP runs across it.
@@ -45,7 +46,9 @@ Read `notes/erv_static_budget.md` §10.31 before moving any of this.
   trunks and risers, 100 mm steel disc valves (125 mm on `REG-B-SUP2`; both basement supplies are
   sidewall valves; 2 1/4x10 aluminium grilles in the floors; types in `plan/air_terminal_types.py`,
   products in `notes/air_distribution_products.md`).
-- Manifolds and plenums are shop-fabricated galvanized (collars with butterfly dampers, mastic
+- One manifold is left, the attic's. The basement and level 2 use stock 6x6x4 and 6x6x6 tees with an
+  in-line damper on each branch (`notes/erv_static_budget.md` §10.35: parts, fit, where to reach each).
+- It is shop-fabricated galvanized (collars with butterfly dampers, mastic
   sealed), like `EQ-T-ERV-MIXING-BOX`. Price rows and goldens key on the `EQ-T-ERV-MANIFOLD-*` tags.
   4" not 3" is a catalogue choice: 3" dampers and grilles are thin.
 - **A ceiling valve takes its run's end on a derived stock elbow; a run ends level >= 2" over the
@@ -63,17 +66,18 @@ Read `notes/erv_static_budget.md` §10.31 before moving any of this.
   `notes/room_heat_loss_baths.md` (radiant arithmetic, `mep.room_heat_source`).
 - `DuctProductType` is keyed like `prices.toml`'s `[ducts]` (material, nominal diameter); a pair with
   no row is UNKNOWN.
-- Three manifolds map to cavities, not storeys: basement ceiling; RM-M-MECH (main ceilings and
+- The trunks map to cavities, not storeys: basement ceiling; RM-M-MECH (main ceilings and
   second floors, one FS-S-WEST/EAST cavity); the FS-ATTIC deck. Moving a terminal between cavities is a
   new radial.
 
 ### Basement routes
 
-- The plenums are house-local (`EQ-T-ERV-PLENUM-B-SUP/-EXH`), stations on their shop drawing. MAN-SUP
-  is 20" over the supply port; MAN-EXH is 36", riser into its north face.
+- No plenums (§10.35). `DU-B-ERV-SUP-HEADER` (6", 89" up, y=26'-8 1/2") feeds GYM and PLAY off a double
+  tee; the return's cross tee at (5'-10", 24'-4 1/2") takes SAUNA-EXH west and BATH east. The supply tee has
+  10.7" between two elbows and needs 8": use the short-pattern tee.
 - **FS-M-WEST's bays are not available**: they run east-west and every basement radial travels
   north-south.
-- Clear corridors: SAUNA-EXH on x=1'-7" at 82 1/4"; east of the plenums in the workshop, GYM on x=9'-0"
+- Clear corridors: SAUNA-EXH on x=1'-7" at 82 1/4"; east of the machine in the workshop, GYM on x=9'-0"
   at 84" and PLAY on x=9'-6" at 83 1/8", BATH east over both at 89". Both chase risers come down the
   west band (x 2'-3"/2'-8") and turn east south of the outdoor rows.
 - **Nothing crosses `ST-B2M`** (R311.7.2's 6'-8"; `code.R311_7_2_stair_headroom` counts runs and the

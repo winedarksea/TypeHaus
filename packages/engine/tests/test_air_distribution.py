@@ -149,9 +149,9 @@ def test_a_rectangular_return_neck_takes_a_drop_and_guards_its_section(
 
 
 def test_study_drops_on_the_adjustable_elbow_it_names(catlin_model_ro) -> None:
-    """``adjustable_elbows=(6, 9)`` makes those two turns the 4.75" adjustable 90: the 4.76"
+    """``adjustable_elbows=(8, 11)`` makes those two turns the 4.75" adjustable 90: the 4.76"
     drop onto REG-M-SUP4 fits it, and the radial is the note's hand figure (§10.16, re-worked
-    at 17 cfm in §10.33)."""
+    at 17 cfm in §10.33; off the feed's head on a rolled 45 pair since §10.35)."""
     from typehaus.checks.mep.erv_static import _duct_drop
     from typehaus.resolve.mep_fittings import fitting_records
 
@@ -159,8 +159,8 @@ def test_study_drops_on_the_adjustable_elbow_it_names(catlin_model_ro) -> None:
     duct = next(d for d in model.ducts if d.tag == "DU-M-ERV-R-STUDY")
     keys = {r.index: (r.order_key, r.adjustable) for r in fitting_records(model)
             if r.run_tag == duct.tag}
-    assert keys[6] == keys[9] == ("elbow-adj-90-4in", True)
-    assert keys[1] == ("elbow-90-4in", False)
+    assert keys[8] == keys[11] == ("elbow-adj-90-4in", True)
+    assert keys[1] == ("elbow-45-4in", False) and keys[3] == ("elbow-90-4in", False)
     assert (duct.z_m[-2] - duct.z_m[-1]) / M_PER_IN == pytest.approx(4.7625, abs=0.01)
     leg = _duct_drop(check_context(model=model), duct, 0)
-    assert leg.drop_in_wg == pytest.approx(0.010671, abs=2e-6)  # 17 cfm (§10.33)
+    assert leg.drop_in_wg == pytest.approx(0.012379, abs=1e-5)  # §10.35, its damper in

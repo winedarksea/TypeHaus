@@ -24,6 +24,7 @@ from typehaus.checks.mep.erv_static import (
     _delivered,
     _friction_factor,
     _interpolate,
+    delivered_flows,
     erv_static_budget,
 )
 from typehaus.findings import Result
@@ -285,12 +286,15 @@ def test_the_static_and_the_delivered_flow_are_the_notes(catlin_model_ro) -> Non
     # 2026-11-21, note §10.31: the ERV by the sink. Extract via SUITEBATH governs:
     # 0.554951 - 0.012159 + 0.000007 + 0.024127 = 0.566926, 199.66 cfm.
     # 2026-11-25, note §10.32: the bath replan moves no leg of that path; unchanged.
+    # 2026-12-27, note §10.35: stock tees for four plenums, every tee charged: 0.525657 of
+    # friction, fittings and terminals + 0.090239 of tees = 0.615896, 198.36 cfm.
     assert "extract side" in message
-    assert "0.567 in. w.g." in message
-    assert "DU-M-ERV-R-SUITEBATH 0.006\"" in message
-    assert "DU-M-ERV-EXH-TRUNK 0.018\"" in message
+    assert "via DU-M-ERV-R-SUITEBATH at 0.616 in. w.g." in message
     assert "terminal 11.5 Pa" in message
-    assert "delivering 200 cfm" in message
+    assert "delivering 198 cfm" in message
+    flow, static = delivered_flows(check_context(model=catlin_model_ro))["EQ-B-ERV"]
+    assert static == pytest.approx(0.615896, abs=5e-6)
+    assert flow == pytest.approx(198.36, abs=0.01)
 
 
 def test_the_bench_dampers_fully_open_charge_is_the_notes(catlin_model_ro) -> None:
@@ -312,13 +316,13 @@ def test_the_level2_supply_feed_is_the_notes(catlin_model_ro) -> None:
     """Note §10.25 addendum: 45 cfm through 6", 134.1375" and one stamped 90 is 0.002241
     friction + 0.000720 elbow, teed off the riser's basement corner. §10.30: at 50 cfm,
     0.002699 + 0.000889 = 0.003588. §10.31: teed off the riser's bay corner, 176.275" and
-    three stamped 90s, 0.003547 + 0.002668 = 0.006215."""
+    three stamped 90s, 0.003547 + 0.002668 = 0.006215. §10.35: its head stops 10.9" lower, 165.375"."""
     from typehaus.checks.mep.erv_static import _duct_drop
 
     ctx = check_context(model=catlin_model_ro)
     feed = next(d for d in catlin_model_ro.ducts if d.tag == "DU-M-ERV-SUP-FEED")
-    assert feed.length_m / 0.0254 == pytest.approx(176.275, abs=1e-3)
-    assert _duct_drop(ctx, feed, 3).drop_in_wg == pytest.approx(0.006215, abs=2e-6)
+    assert feed.length_m / 0.0254 == pytest.approx(165.375, abs=1e-3)
+    assert _duct_drop(ctx, feed, 3).drop_in_wg == pytest.approx(0.005995, abs=2e-6)
     tee = [p for p in catlin_model_ro.duct_parts
            if p.kind == "tee" and p.run_tag == "DU-ERV-RISER-SUP"]
     assert [t.product_ref for t in tee] == ["PROD-DUCT-TEE-6-6"]
@@ -337,10 +341,9 @@ def test_the_lengthened_straights_move_the_terms_the_notes_say(catlin_model_ro) 
     ducts = {d.tag: d for d in catlin_model_ro.ducts}
     for tag, elbows, drop in (("DU-M-ERV-EXH-NECK", 2, 0.0202898),  # §10.30: 91 cfm
                               ("DU-M-ERV-EXH-TRUNK", 2, 0.0175645),  # §10.30: -18.25"
-                              ("DU-M-ERV-EXH-FEED", 2, 0.0074689)):
+                              ("DU-M-ERV-EXH-FEED", 3, 0.0091562)):
         assert _duct_drop(ctx, ducts[tag], elbows).drop_in_wg == pytest.approx(drop, abs=2e-6)
     assert ducts["DU-M-ERV-EXH-NECK"].length_m / 0.0254 == pytest.approx(76.775, abs=1e-3)
-    assert "0.567 in. w.g." in _machine_finding(catlin_model_ro).message  # §10.31
     assert _delivered(_BROAN_CURVE, 0.546211) == pytest.approx(200.0758, abs=1e-3)
     assert _delivered(_BROAN_CURVE, 0.602426) == pytest.approx(198.9030, abs=1e-3)
     assert _delivered(_BROAN_CURVE, 0.579007) == pytest.approx(199.4199, abs=1e-3)
@@ -349,14 +352,18 @@ def test_the_lengthened_straights_move_the_terms_the_notes_say(catlin_model_ro) 
 
 def test_the_bath_replan_legs_are_the_notes(catlin_model_ro) -> None:
     """Note §10.32: GYM over the bath ceiling, SAUNA-SUP to the heater, BATH to its ceiling
-    valve. Lengths and drops are the note's hand sums; the governing path does not move."""
+    valve; and §10.35's legs off the stock tees, each with its in-line damper (C 0.34)."""
     from typehaus.checks.mep.erv_static import _duct_drop
 
     ctx = check_context(model=catlin_model_ro)
     ducts = {d.tag: d for d in catlin_model_ro.ducts}
-    for tag, elbows, length, drop in (("DU-B-ERV-R-GYM", 8, 289.294, 0.061584),
+    for tag, elbows, length, drop in (("DU-B-ERV-R-GYM", 7, 295.343, 0.064648),
+                                      ("DU-B-ERV-R-PLAY", 8, 233.605, 0.012843),
+                                      ("DU-B-ERV-RET-TRUNK", 4, 79.806, 0.079150),
+                                      ("DU-B-ERV-SUP-TRUNK", 2, 59.019, 0.047194),
+                                      ("DU-M-ERV-R-BED", 4, 396.247, 0.037745),
                                       ("DU-B-ERV-R-SAUNA-SUP", 5, 155.875, 0.022432),
-                                      ("DU-B-ERV-R-BATH", 7, 227.995, 0.010275)):
+                                      ("DU-B-ERV-R-BATH", 7, 269.048, 0.012539)):
         assert ducts[tag].length_m / 0.0254 == pytest.approx(length, abs=1e-3), tag
         assert _duct_drop(ctx, ducts[tag], elbows).drop_in_wg == pytest.approx(
             drop, abs=5e-6), tag
@@ -376,8 +383,9 @@ def test_sauna_radials_route_through_clear_stud_bays_without_plate_or_duct_confl
     # 44.33 since the 2026-10-31 move to x=1'-7" (note §10.7); 43.86 since its collar
     # step became a 30° ramp (2026-11-01); 43.69 without its 2" register-end jog (note §10.9);
     # 43.16 off the box's new collar at x=5'-10", y=26'-10 1/2" on a 45° ramp (note §10.22);
-    # 39.44 off the moved box's west end, over the drain (note §10.31).
-    assert exhaust["developed_ft"] == pytest.approx(39.44)
+    # 39.44 off the moved box's west end, over the drain (note §10.31);
+    # 40.59 off the cross tee (note §10.35).
+    assert exhaust["developed_ft"] == pytest.approx(40.59)
     assert exhaust["elbows"] == 6  # the jog took one off
 
     routed_stud_passes = [finding for finding in catlin_model_report.findings

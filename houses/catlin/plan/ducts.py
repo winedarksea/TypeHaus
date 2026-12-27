@@ -64,6 +64,7 @@ _RECT_ELBOW = "SMACNA HVAC DCS 1995 rectangular radius elbow, shop-fabricated, r
 _DAMPER = "In-line single-blade volume damper fully open (4 and 6 in.): no maker of either publishes a loss, so C is read off Greenheck VCDR-53 (Aug 2023) AMCA 500-D Fig. 5.3 fully ducted, 12 in.: 0.19 in. wg at 3000 fpm = 0.34 x VP (0.32-0.36 over the table), above the 0.30 ASHRAE butterfly term notes/erv_static_budget.md s.4 uses; body length unpublished (drawn at its diameter)"
 _REGBOX = "Master Flow (GAF) RB12X6X6 universal register box: a straight, in-line transition from 6 in. round to a 12 x 6 register, 30 ga galvanized (GAF 'Master Flow Register Box - Straight', Home Depot 100114412, Zoro; retailer pages refused automated reads, read through search listings 2026-11-16); depth unpublished, drawn at its envelope"
 _ENDBOOT = "Snappy P17C-204 Center End Register Boot, 2-1/4x10x4, galvanized, stamp-lock, hemmed collar, 2 in. throat (firstsupply.com SNAP17C204 listing, 2026-11-16): the collar on the boot's short end, for a run along the opening's long side; P13-204 is the 90 with the collar on the long side"
+_T1 = "Spiral Manufacturing Co. (Minneapolis) products catalog pp. 7-8 (read 2026-12-27): T-1 6x4 is D + 2 = 6 in. between beads with a 2 in. collar each end, branch 2 in. + 2 in. collar; T-2-180 6,4,4 the same body; T-2-P 6,4,4 is C + D + 4 = 12 in., branches on 6 in. centres. Collars slip inside the pipe"
 _KIT = "Broan B210E75RT manual pp. 10-11; transition C 0.22 is the sudden 6/8 in. bound"
 
 DUCT_PRODUCTS = (
@@ -94,7 +95,13 @@ DUCT_PRODUCTS = (
             name="6 in. spin collar with damper, 28 ga", source=_SPIN),
     Product(tag="PROD-DUCT-SADDLE-4", brand="Imperial", model="GV0979",
             name="4 in. wye saddle tap, 28 ga", source=_IMPERIAL),
-    Product(tag="PROD-DUCT-TEE-6-4", brand="Imperial", model="GV0890",
+    # The five 4" branches off the basement and level-2 mains (2026-12-27): T-1 singles, T-2-180
+    # at the return cross, T-2-P at the supply header. The model bills each branch as one tee.
+    Product(tag="PROD-DUCT-TEE-6-4", brand="Spiral Manufacturing Co.", model="T-1 6x4",
+            name="6 x 6 x 4 in. 90 degree tee (T-2-180 as a cross, T-2-P as a pair on 6 in. centres)",
+            url="https://www.spiralmfg.com/wp-content/uploads/2016/04/products.pdf",
+            source=_T1, equals=("PROD-DUCT-TEE-6-4-IMP",)),
+    Product(tag="PROD-DUCT-TEE-6-4-IMP", brand="Imperial", model="GV0890",
             name="6 x 6 x 4 in. full-flow tee, 30 ga", source=_IMPERIAL),
     Product(tag="PROD-DUCT-TEE-6-6", brand="Imperial", model="GV0893",
             name="6 x 6 x 6 in. full-flow tee, 30 ga", source=_IMP26),
@@ -216,6 +223,15 @@ DUCT_STANDARD = [
                         source="rectangular transition, shop-fabricated"),
             DuctPartRow(kind="reducer", size="8x4", branch="4in", fabricated=True,
                         source="end transition to the last branch, shop-fabricated"),
+            DuctPartRow(kind="takeoff", size="6in", branch="4in",
+                        product_ref="PROD-DUCT-TEE-6-4", source=_T1),
+            # DU-M-ERV-SUP-FEED's head onto STUDY; GV0811's length is unpublished:
+            # M&M's 7 in. less the 1.75 in. collar inside the damper.
+            DuctPartRow(kind="reducer", size="6in", branch="4in",
+                        product_ref="PROD-DUCT-REDUCER-6-4", length=inch(5.25), source=_MM400),
+            # No stock 6x4 to 6 in. straight boot was found (2026-12-27).
+            DuctPartRow(kind="reducer", size="6in", branch="6x4", fabricated=True,
+                        source="square-to-round on the level-2 extract neck's end, shop-fabricated with the neck"),
             DuctPartRow(kind="takeoff", size="8in", branch="4in",
                         product_ref="PROD-DUCT-SADDLE-4", source=_IMPERIAL),
             DuctPartRow(kind="takeoff", size="18x8", branch="6in",

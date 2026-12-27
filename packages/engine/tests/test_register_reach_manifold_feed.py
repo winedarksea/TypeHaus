@@ -70,11 +70,9 @@ def test_a_boot_must_reach_its_run_in_z_and_a_manifold_needs_a_feed(catlin_model
     assert found.result is Result.FAIL and "nothing connects them" in found.message
 
     verdicts = {f.element_tags[0]: f.result for f in manifold_feed(ctx)}
-    assert verdicts["EQ-B-ERV-MAN-SUP"] is Result.PASS
-    # Take the trunk and riser that feed it away: its two outlets are left unfed.
-    feeds = {"DU-B-ERV-SUP-TRUNK", "DU-ERV-RISER-SUP"}
-    catlin_model.ducts = [d for d in catlin_model.ducts if d.tag not in feeds]
+    assert verdicts["EQ-A-ERV-MAN-EXH"] is Result.PASS
+    # Take away the riser that empties it: its four inlets are left with nowhere to go.
+    catlin_model.ducts = [d for d in catlin_model.ducts if d.tag != "DU-ERV-RISER-EXH"]
     verdicts = {f.element_tags[0]: f.result
                 for f in manifold_feed(check_context(model=catlin_model))}
-    assert verdicts["EQ-B-ERV-MAN-SUP"] is Result.FAIL
-    assert verdicts["EQ-B-ERV-MAN-EXH"] is Result.PASS
+    assert verdicts["EQ-A-ERV-MAN-EXH"] is Result.FAIL

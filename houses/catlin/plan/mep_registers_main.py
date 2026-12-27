@@ -29,7 +29,7 @@ from .erv_balance import (
 )
 
 # Main-storey terminals are ceiling grilles fed from the FS-S-WEST bays overhead, each with
-# its own 75 mm radial back to EQ-M-ERV-MAN-SUP/EXH in RM-M-MECH. Every position below sits
+# its own 4" branch back to the feeds in RM-M-MECH. Every position below sits
 # on the bay centre its radial rides (8" + n*16"), which is what lets `mep.duct_joist_bay`
 # grade the run end to end rather than stopping at a trunk and leaving the last few feet
 # undrawn.

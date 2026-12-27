@@ -12,14 +12,14 @@ The 2,515-line original was split by system (AGENTS.md §1.1 keeps files under 5
 - ``plan/mep_supply_plant.py``   — RM-S-PLANT's watering stub and the balcony hydrant sleeve
 - ``plan/mep_hvac.py``           — System 1's conditioned-air chase, equipment, terminal types
 - ``plan/mep_hvac_branches.py``  — System 1's bedroom branches: a riser and a bay leg each
-- ``plan/mep_erv_l1.py``         — the ERV system header (the machine, the home-run
-  argument, the routing declarations), the basement plenums and their six radials
-- ``plan/mep_erv_l2.py``         — the two RM-M-MECH plenums and the thirteen FS-S-WEST radials
+- ``plan/mep_erv_l1.py``         — the ERV system header (the machine, the
+  routing declarations), the machine's trunks and the basement branches
+- ``plan/mep_erv_l2.py``         — the FS-S-WEST trunk and branches
 - ``plan/mep_erv_l3.py``         — the attic plenum, the mixing box and the FS-ATTIC radials
 - ``plan/mep_erv_outdoor.py``    — the two north-facade hoods and their wall penetrations
 - ``plan/mep_erv_risers.py``     — the two chase risers and their level-2 feeds
 - ``plan/mep_erv_outdoor_legs.py`` — the two outdoor legs, DU-ERV-OA and DU-ERV-EA
-- ``plan/mep_erv_types.py``      — the ERV catalog: the Broan, the two manifold sizes, the
+- ``plan/mep_erv_types.py``      — the ERV catalog: the Broan, the
   mixing box, the exterior hood, the over-bench capture hood
 - ``plan/mep_registers_<storey>.py`` — the air terminals themselves, one file per storey
 - ``plan/erv_balance.py``       — the ERV's 210/210 split, one constant per terminal
@@ -104,7 +104,6 @@ MAIN_ELEMENTS = [*mep_sleeves.SLEEVES,
                  *mep_supply.PENETRATIONS_HYDRANT_MAIN,
                  *mep_supply_devices.SUPPLY_DEVICES_MAIN,
                  *mep_hvac.DUCTS_MAIN,
-                 *mep_erv_l2.EQUIPMENT_ERV_MAIN,
                  # The outdoor-air INTAKE hood, on the west face of RM-M-MECH. Filed on a
                  # different storey from its EXHAUST partner because the pair is stacked,
                  # which is what makes it legal without ten feet of facade.
@@ -153,7 +152,6 @@ BASEMENT_ELEMENTS = [*mep_drainage.DRAINS,
                      *mep_venting.VENT_RISERS,
                      *mep_vent_clamps.VENT_CLAMPS,
                      *mep_hvac.DUCTS_BASEMENT,
-                     *mep_erv_l1.EQUIPMENT_ERV_BASEMENT,
                      *mep_erv_l1.DUCTS_ERV_BASEMENT,
                      *mep_registers_basement.REGISTERS_BASEMENT]
 SECOND_ELEMENTS = [*mep_hvac.DUCTS,

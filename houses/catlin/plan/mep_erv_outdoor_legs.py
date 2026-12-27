@@ -173,7 +173,7 @@ DUCTS_ERV_OUTDOOR_LEGS = [
             # 1/8"/ft back to a drain tee by the machine, which empties into FX-B-UTIL-SINK
             # (PR-B-ERV-EA-DRAIN). Off the north-east port up the kit lead (19", its flex bent
             # north, §10.28), 8 1/8" level to the tee (a fall there would bend the lead past 90;
-            # EQ-B-ERV-MAN-SUP over it sets the tee's height; its line drops south of
+            # DU-B-ERV-SUP-HEADER over it sets the tee's height; its line drops south of
             # D-B-CLOSET's swing), north on x=8'-0 5/8"
             # over the swing, west on y=29'-2 1/2", north on x=4'-7.2" between ED-B-BACKUP-ENCL's
             # working space and DU-M-ERV-SUP-FEED, over the lowered PR-B-KITCH-DRAIN, and west on

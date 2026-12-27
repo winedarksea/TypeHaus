@@ -361,7 +361,10 @@ stands in for `mep.fitting_pattern`, whose FAIL floor is two take-offs at R = D/
 PP1142 Aug 2026 p.17; the old 24 ga was wrong) (13: 12 collars, 1 take-off). The catalog says
 only "(With Damper)": under 603.18.3 the submittal or a sample must show a locking handle, or
 the collar is an **M&M 504MSD4** (28 ga, 5.50" overall, "damper with steel hardware & locking
-handle", mmmfg.com 504MSD submittal) (owner, 2026-11-07); the 8" trunk spigot is the plenum's own. Take-offs: GV0979 4" saddle on the 8"
+handle", mmmfg.com 504MSD submittal) (owner, 2026-11-07); the 8" trunk spigot is the plenum's own. (Since 2026-12-27 only
+the attic manifold has collars; the basement and level-2 branches leave on 6x6x4 tees: **Spiral
+Manufacturing T-1 6x4**, T-2-180 as the return cross, T-2-P at the supply header, or Imperial GV0890;
+`erv_static_budget.md` §10.35.) Take-offs: GV0979 4" saddle on the 8"
 level-2 extract trunk (9), GV0853 6" spin collar on the System 1 trunks (4). Boots: disc valves,
 the stair box, the three valve stack boxes (suite bath, study closet, student bath; notes/suitebath_extract.md) and neckless vents take the duct on their own collar; the
 2-1/4x10 floor grilles take a Snappy P13-204 90 (collar on the long side; or Imperial GV0602) or,

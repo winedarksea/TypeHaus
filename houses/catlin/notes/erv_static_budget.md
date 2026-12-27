@@ -2,7 +2,8 @@
 
 **House:** catlin
 **Structure:** `EQ-B-ERV` (Broan B210E75RT) and the whole balanced distribution system it
-drives — 5 fabricated plenums, 22 radials, 4 trunks/risers, 2 outdoor legs, 25 terminals.
+drives — one fabricated plenum (attic; the basement and level-2 boxes are stock tees since
+2026-12-27, §10.35), radials, trunks and risers, 2 outdoor legs, terminals.
 **Written:** 2026-09-12, by hand, before the calculation it oracles was encoded.
 **Oracle for:** `checks/mep/erv_static.py`, reported by `mep.erv_static_budget`; reproduced
 by `tests/test_erv_static_oracle.py`.
@@ -10,7 +11,7 @@ by `tests/test_erv_static_oracle.py`.
 BLD-08 pass; `notes/system1_return_path.md` — the *other* air system's return path, which
 shares none of this machine's duct.
 **What is asked of the reviewer:** redo §6's two column sums and §10.4/§10.6's additions, and
-check that 200.0 delivered (§10.22) against R403.5's 186.7 (4,836 sf CFA, five bedrooms, `conditioned_floor_area.md`) holds. Both of §7's 8" upsizes are now bought, so there
+check that 198.4 delivered (§10.35) against R403.5's 186.7 (4,836 sf CFA, five bedrooms, `conditioned_floor_area.md`) holds. Both of §7's 8" upsizes are now bought, so there
 is no cheap lever left in this note — what remains is `DU-ERV-RISER-EXH`, which is 58 % of the
 governing column on its own. The friction arithmetic in §2–§5 is ordinary Darcy–Weisbach and
 is offered for checking, not for deciding.
@@ -22,6 +23,10 @@ is offered for checking, not for deciding.
 > Every 2026-09/-10 figure below is the pre-hood reading, and every "205" below is the old
 > centreline-area target. **Since 2026-12-26 the requirement is 186.7 cfm** (4,836 sf, five bedrooms);
 > every "203.0" and "188.0" below is as it stood when written.
+
+> ⚠ **2026-12-27: THE TEES ARE COUNTED (§4.1, §10.35).** Extract via SUITEBATH governs at **0.6159 in.,
+> 198.4 cfm** against 186.7. Four shop-made boxes became stock tees in the same change; that part is
+> neutral. Figures below are as they stood on their dates.
 
 > ⚠ **`ventilation_cfm = 210` IS A DESIGN INTENT, NOT A PROMISE THE CURVE CAN KEEP.** 210 is
 > the model-name number and it is the curve's value at 0.2 in. w.g. No duct system this size
@@ -66,6 +71,8 @@ is offered for checking, not for deciding.
 ---
 
 ## 1. The system as built
+
+*This table is the 2026-09 build. Since 2026-12-27 only the attic plenum is left of the five (§10.35).*
 
 After the 2026-09-12 redesign (the buildability study BLD-08) there is no proprietary part
 anywhere in the distribution. The topology — one home run per terminal off a dampered
@@ -176,7 +183,9 @@ which is what the check uses. Nothing in this band can govern — a 5 cfm branch
 pressure is two orders below a 210 cfm trunk's — but the regime has to be named rather than
 reported as a gap in the model.
 
-## 4. The plenum, derived
+## 4. The plenum and the tees, derived
+
+*The box curve below now serves the attic manifold only.*
 
 There is no manufacturer, so there is no published curve. What is authored is worked here
 from ASHRAE fitting coefficients, at the house's **largest** port flow (25 cfm), which makes
@@ -199,6 +208,50 @@ term is the larger and the only one the trunk flow moves:
 
 `EQ-T-ERV-MANIFOLD-10` carries the same curve: the ten-port box is **longer, not fatter**,
 and neither the 8" inlet nor one 4" collar changes with its length.
+
+### 4.1 Tees and take-offs (2026-12-27)
+
+The basement and level-2 boxes gave way to stock tees (§10.35), so the joints carry the loss. No tee
+maker publishes a loss for both air sides, so it is derived: the one-dimensional momentum balance on a
+90 degree branch off a straight main. `m` is the main's velocity pressure on the machine side of
+the tap, `f` on the far side, `b` the branch's.
+
+| air side | path takes the branch | path runs straight through |
+|---|---|---|
+| extract | `m - 2f + b` | `m - f` |
+| supply | `m + b/2` | `(sqrt m - sqrt f)^2` |
+
+Never below zero: the balance can read a small gain, and no path is credited one. Velocity pressure
+is on the true flow area. Two taps at one station (a cross) are one junction.
+
+**Check against a published chart.** Spiral Manufacturing, *Engineering Data*, Chart 53-1 (p. 53,
+"Static pressure loss in 90 degree tee", supply side), reads a static loss of about 1.33 x the branch velocity
+pressure at 1,000 fpm and 1.25 at 6,000. Take out the branch's own velocity pressure and the entry costs
+0.25 to 0.33 of it. The 0.5 used here is on the safe side. No published chart for a converging (extract) tee
+was found that could be read; that side rests on the derivation alone.
+
+| junction | flows (cfm) | working | loss (in. w.g.) |
+|---|---|---|---|
+| return cross, straight through | 210 / 146 | 0.071314 - 0.034470 | **0.036844** |
+| return cross, SAUNA-EXH | 44 | 0.071314 - 0.068940 + 0.015849 | **0.018223** |
+| return cross, BATH | 20 | 0.071314 - 0.068940 + 0.003275 | **0.005649** |
+| EXH-FEED off the extract riser | 91 of 146 / 55 | 0.034470 - 0.009783 + 0.013391 | **0.038078** |
+| extract riser past EXH-FEED | 146 / 55 | 0.034470 - 0.004892 | **0.029578** |
+| neck past MUD | 91 / 81 | | 0.003860 |
+| trunk past BATH1, KITCH, LAUNDRY | 91 / 71 / 58 / 50 | 0.004090 + 0.002117 + 0.001091 | 0.007298 |
+| SUITEBATH off the trunk | 20 | | 0.004158 |
+| SAUNA-EXH past BENCH | 44 / 38 | 0.015849 - 0.011821 | 0.004028 |
+| supply tee, the header | 68 of 210 / 142 | 0.071314 + 0.007477 / 2 | **0.075053** |
+| supply tee, straight through | 210 / 142 | (0.267047 - 0.180574)^2 | 0.007477 |
+| GYM off the header | 48 of 68 | 0.007477 + 0.018862 / 2 | 0.016908 |
+| header past GYM | 68 / 20 | | 0.003726 |
+| PLAY off the header | 20 | 0.000647 + 0.003275 / 2 | 0.002284 |
+| SAUNA-SUP off GYM | 38 of 48 | 0.018862 + 0.011821 / 2 | 0.024772 |
+| SUP-FEED off the supply riser | 50 of 142 | 0.032607 + 0.004043 / 2 | 0.034628 |
+| BED off SUP-FEED | 33 of 50 | 0.004043 + 0.008915 / 2 | 0.008500 |
+| SUP-FEED past BED (STUDY) | 50 / 17 | | 0.001761 |
+
+End-to-end joints are not charged. The largest is the square-to-round at the neck, about 0.0004 in.
 
 ## 5. The terminals, derived
 
@@ -505,8 +558,8 @@ measured one.
 - **Measure the total across the core, not by summing terminals.** Sum 23 low-flow readings
   and the instrument error compounds; one measurement at the machine's supply and extract
   collars is one error.
-- **Then balance at the plenum, never at the grille.** Every port has a butterfly damper at
-  the start collar; that is the adjustment. Closing a grille face throttles the branch and
+- **Then balance at the plenum, never at the grille.** Every branch has a locking damper at
+  its take-off (§10.35 lists where each is reached; the attic's are in the collars). Closing a grille face throttles the branch and
   makes it whistle.
 - **Report per terminal**: tag, design cfm, measured cfm, damper position. 23 rows, one
   page, filed with the O&M.
@@ -598,6 +651,8 @@ measured one.
   hand-worked: whether the riser collar's pass-through loss is the box curve (an inlet
   expansion keyed on the trunk collar) or a smaller straight-through term is an owner/engineer
   question, recorded 2026-11-11.
+- **Reducers, end-to-end transitions and close-coupled fittings** (§10.35). Tees and take-offs are charged
+  since 2026-12-27 (§4.1).
 - **Leakage.** Sealed rigid pipe leaks; nothing here models it. A duct-leakage test is the
   only answer and it is a commissioning item, not a calculation.
 - **Filter loading and airflow indication.** This budget uses the clean-filter curve and does
@@ -1906,6 +1961,116 @@ leaves 12 cfm under `D-M-STUDY`: 0.6 Pa through the 1/2" undercut, against 3 Pa 
 - Commissioning: set the dampers at boost, then measure every terminal at both speeds. Set the
   everyday speed on the measured total, not on the control's number.
 
+### 10.35 Stock tees for the basement and level-2 boxes (2026-12-27)
+
+Owner, 2026-12-26: try stock parts for all four shop-made boxes (`EQ-B-ERV-MAN-SUP`, `EQ-B-ERV-MAN-EXH`,
+`EQ-M-ERV-MAN-SUP`, `EQ-M-ERV-MAN-EXH`). All four fit and are gone. The attic manifold, the return
+mixing box and the HP1 supply box stay. Room flows do not change: supply 210, extract 210.
+
+| was | is now |
+|---|---|
+| `EQ-B-ERV-MAN-SUP` | 6x6x6 tee on `DU-B-ERV-SUP-TRUNK`, 6" `DU-B-ERV-SUP-HEADER` (68 cfm), a double parallel 6x4x4 tee for GYM and PLAY, a cap; the trunk runs on into `DU-ERV-RISER-SUP` |
+| `EQ-B-ERV-MAN-EXH` | a 6x4x4 cross on `DU-B-ERV-RET-TRUNK`: SAUNA-EXH west, BATH east; the trunk runs on into `DU-ERV-RISER-EXH` |
+| `EQ-M-ERV-MAN-SUP` | on `DU-M-ERV-SUP-FEED`: a 6x6x4 tee at 83.6" for BED, a 6-to-4 reducer on the tee's top collar for STUDY |
+| `EQ-M-ERV-MAN-EXH` | a stock 90 and a square-to-round from `DU-M-ERV-EXH-FEED` onto the 6x4 neck |
+
+**Tees were free in this note until now.** A box was charged on its curve, a take-off nowhere. With
+the boxes gone the check has to charge the joints (`checks/mep/erv_junctions.py`, formulas in §4), and it
+does so on every path, the old take-offs on the level-2 trunk included.
+
+**Every changed run** (length in inches; C sums the elbows and dampers on the run, straight-through
+stretches past a tap are their own rows; total in in. w.g.):
+
+    run and stretch                length   cfm   VP         f        friction   C       fittings   total
+    SUP-TRUNK to the tee            38.869  210   0.0713138  0.02255  0.010416   0.2200  0.015689   0.026105
+    SUP-TRUNK past the tee          20.150  142   0.0326071  0.02408  0.002637   0.2200  0.007174   0.009810
+    SUP-HEADER to GYM               21.250   68   0.0074774  0.02787  0.000738   -       -          0.000738
+    SUP-HEADER GYM to PLAY           6.000   20   0.0006468  0.03764  0.000024   -       -          0.000024
+    GYM to SAUNA-SUP's tap         211.843   48   0.0188618  0.02811  0.028079   1.3520  0.025501   0.053580
+    GYM past it                     83.500   10   0.0008187  0.04081  0.000697   -       -          0.000697
+    PLAY                           233.605   20   0.0032746  0.03421  0.006543   1.9240  0.006300   0.012843
+    RET-TRUNK to the cross          70.306  210   0.0713138  0.02255  0.018840   0.8100  0.057764   0.076604
+    RET-TRUNK past the cross         9.500  146   0.0344700  0.02396  0.001308   -       -          0.001308
+    SAUNA-EXH to BENCH's tap       252.836   44   0.0158491  0.02861  0.028663   0.8240  0.013060   0.041722
+    SAUNA-EXH past it              234.250   38   0.0118214  0.02950  0.020426   0.6600  0.007802   0.028228
+    BATH                           269.048   20   0.0032746  0.03421  0.007535   1.5280  0.005004   0.012539
+    RISER-EXH below EXH-FEED       273.823  146   0.0344700  0.02396  0.037692   0.9240  0.031850   0.069543
+    EXH-FEED                        45.718   91   0.0133912  0.02622  0.002675   0.4840  0.006481   0.009156
+    RISER-SUP below SUP-FEED       124.683  142   0.0326071  0.02408  0.016316   0.6355  0.020723   0.037039
+    SUP-FEED to BED's tee          161.375   50   0.0040427  0.02986  0.003247   0.6600  0.002668   0.005915
+    SUP-FEED past it                 4.000   17   0.0004673  0.03937  0.000012   -       -          0.000012
+    BED to LIVING's tap            313.435   33   0.0089151  0.03042  0.021253   1.0000  0.008915   0.030169
+    BED past it                     82.812   20   0.0032746  0.03421  0.002319   0.2200  0.000720   0.003040
+    STUDY                          314.180   17   0.0023659  0.03564  0.006622   2.4591  0.005818   0.012440
+
+The level-2 trunk and neck did not move, but each stretch now pays its own flow:
+
+    NECK 91 to MUD 0.011852, 81 past it 0.006839            = 0.018691
+    TRUNK 91 / 71 / 58 / 50 to SUITEBATH's tap: 0.011390 + 0.001123 + 0.000431 + 0.000897 = 0.013841
+
+**The governing path, by hand.** Every path was re-found; extract via SUITEBATH still governs:
+
+    outdoor leg, hood, both port kits (§10.22, §10.31)      0.284230
+    REG-S-EXH3, 11.5 Pa                                     0.046168
+    RET-TRUNK 0.076604 + 0.001308                           0.077912
+    RISER-EXH below the feed                                0.069543
+    EXH-FEED                                                0.009156
+    NECK + TRUNK                                            0.032532
+    DU-M-ERV-R-SUITEBATH                                    0.006116
+                                            ducts and faces 0.525657
+    junctions (§4): cross, straight through                 0.036844
+                    EXH-FEED off the riser                  0.038078
+                    past MUD, BATH1, KITCH, LAUNDRY         0.011158
+                    SUITEBATH off the trunk                 0.004158
+                                                  junctions 0.090239
+                                                      total 0.615896 in.
+
+Delivered, off (0.6, 199)-(0.7, 195): 199 - 4 x 0.015896 / 0.1 = **198.36 cfm** against R403.5's
+186.6 (+11.8). Engine: 0.6159 in., 198.4 cfm.
+
+**Like for like the swap costs nothing.** The old layout, worked with the same junction charges and its
+boxes on their curves, reads **0.620318 in., 198.19 cfm**. The fall from the 0.567 in. / 199.7 cfm of
+§10.33 is the tees being counted, not the boxes going.
+
+**The other paths**, engine, in. w.g.: extract BATH2 0.598, BATH1 (main) 0.583, KITCH 0.573, STUBATH 0.565,
+LAUNDRY 0.562, RET3 0.560, SAUNA-EXH 0.549, BATH1 (attic manifold) 0.538, MUD 0.535, STAIR 0.516, ATTIC 0.511,
+BENCH 0.424, B-BATH 0.409. Supply SAUNA-SUP 0.558, BED 0.437, GYM 0.435, LIVING 0.431, STUDY 0.401, PLAY 0.379.
+SAUNA-SUP is the one path that really got dearer: 0.515 to 0.558 on the same rules, mostly the 6x6x6
+tee (0.0751 in.) that replaces the box's 0.0221 in.
+
+**The 0.4 in. rating point.** HVI rates this machine at 0.4 in.; the system was past it before
+(0.567) and is past it now. The curve is published to 1.2 in. and the code rate is met to about 0.93 in.
+
+**Dampers.** Each branch that left a dampered collar has an in-line locking damper instead:
+
+| branch | damper | how a hand gets to it |
+|---|---|---|
+| GYM, PLAY | 7 1/2" off the header, about 89" up, y=26'-1" | step stool in the strip east of the machine |
+| BATH | 7 1/2" off the cross, 90 3/4" up, x=6'-5 1/2" | step stool west of the machine |
+| SAUNA-EXH | 7" off the cross, 90 3/4" up, x=5'-3" | step stool west of the machine |
+| BED | on its rise in RM-M-MECH, about 93" up | step stool inside `D-M-MECH` |
+| STUDY | over its reducer in RM-M-MECH, about 95" up | step stool inside `D-M-MECH` |
+
+BENCH's damper (§10.24), HP-FEED's (§10.29) and the level-2 extract collars did not move.
+
+**Parts and fit.** Spiral Manufacturing catalog dimensions: T-1 6x4 is 6" between beads, T-1 6x6 8",
+T-2-180 6,4,4 6", T-2-P 6,4,4 12" with branches 6" apart; each end adds a 2" collar that slips inside the
+pipe, and each branch stands 2" plus its collar off the body. Commodity 30 ga tees do the same job: Imperial GV0890
+(6x6x4) and GV0893 (6x6x6), dimensions unpublished; Southwark SP54's are longer (11 3/4" and 15").
+**Buy the short pattern for the basement; Southwark's do not fit there.**
+- Supply trunk: 10.68" between its two elbows, 8" of tee. The sleeve is 2.7", so one tee collar is
+  trimmed. This is the tightest place in the layout.
+- Return cross: its bead stands 0.66" off the elbow, so that elbow slips straight onto the tee's collar.
+- BED leaves its tee toward the south-east: square south there is 7 3/4" and a tee plus a stamped 90 needs 9".
+  The riser then stands 0.1" off `W-M-MECH-S`'s face, over the door casing: strap it to the wall.
+- The maker advises against close-coupling elbows and fittings (catalog p. 10). These two basement joints are
+  close-coupled; that loss is not in the numbers above.
+- The square-to-round on the 6x4 neck is still shop work. No stock 6x4-to-6" straight boot was found; it
+  is one small piece, made with the neck.
+- Crimps point with the air: toward the machine on extract, away from it on supply. The Spiral collars slip
+  inside the pipe at both ends; an Imperial tee has one crimped end, so turn it to suit the side. Joints are screwed and sealed with mastic.
+- All of it carries room-temperature air inside conditioned space, so it is bare. The OA and EA wraps are untouched.
+
 ### 10.5 The thermal penalty of the legs (hand-worked)
 
 Both legs run through conditioned space in 2" of closed-cell elastomeric (two 1" layers of
@@ -1953,6 +2118,10 @@ it. `SP-M-ERV-OA-SEAL` / `SP-S-ERV-EA-SEAL` carry the detail and bill it.
 - Minnesota Rules **1322** (MN amendments to IRC Ch. 11), R403.5 — the 186.7 cfm whole-house
   rate this building requires on 4,836 sf of CFA and five bedrooms (`conditioned_floor_area.md`), graded against the delivered flow
   by `code.N1103_6_whole_house_ventilation`.
+- Spiral Manufacturing Co. (Minneapolis), **Engineering Data**, p. 53, Chart 53-1, 90 degree tee
+  (spiralmfg.com/wp-content/uploads/2015/09/engineering_data-1.pdf), and **Products** catalog pp. 7, 8, 10,
+  T-1, T-2-180, T-2-P (spiralmfg.com/wp-content/uploads/2016/04/products.pdf), read 2026-12-27 (§4.1, §10.35).
+- Southwark **SP54** full-flow tee submittal (cdn.bakerdist.com), read 2026-12-27 (§10.35).
 - RenewAire **Hoods and Dampers** sheet (renewaire.com, 2025-09) — FA8 supply/exhaust and BD8
   pressure-drop charts (§10.1).
 - TROX **LVS** product data sheet PD-02/2022 — LVS 100 and LVS 125 quick-sizing tables (§10.2).

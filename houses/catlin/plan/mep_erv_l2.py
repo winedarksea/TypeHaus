@@ -1,6 +1,7 @@
 # haus: editable
-# Catlin MEP — the ERV on LEVEL 2: the two RM-M-MECH plenums and the ten radials
-# that ride the FS-S-WEST truss field.
+# Catlin MEP — the ERV on LEVEL 2: the runs that ride the FS-S-WEST truss field. No plenum
+# stands in RM-M-MECH since 2026-12-27: stock tees and one square-to-round join them to the
+# feeds (plan/mep_erv_risers.py, notes/erv_static_budget.md §10.35).
 #
 # The system as a whole — the machine, the home-run argument, the fan curve, the static
 # budget — is documented once, in plan/mep_erv_l1.py's header. The routing declarations
@@ -9,15 +10,10 @@ from typehaus import (
     DuctRouting,
     DuctRun,
     DuctSystem,
-    Equipment,
-    EquipmentKind,
-    Mount,
-    MountKind,
     ft,
     inch,
     pt,
 )
-from typehaus.model import Location, WallAttachment, deg
 
 from .erv_balance import (
     DU_M_ERV_EXH_TRUNK,
@@ -33,59 +29,13 @@ from .erv_balance import (
     DU_M_ERV_R_SUITEBATH,
 )
 
-# LEVEL 2 — RM-M-MECH, the shaft closet (x 0'-0 5/8"..5'-11 3/8", y 33'-4 5/8"..35'-11 3/8").
-# Wall-hung at 8'-0", under the 9'-0" plate.
-#
-# **Both manifolds are east of x=2'-8", and that is the whole siting argument.** The closet's
-# west end is not free space. Measured off the resolved model on 2026-09-15, what stands
-# there is:
-#
-#     DU-ERV-RISER-SUP    x  9 5/8"   y 33'-10 1/4"  full height
-#     DU-S-ERV-HP-FEED    x 12"       y 33'-10 1/4"  attic standpipe off SUP's head
-#     DU-ERV-RISER-EXH    x 18 5/8"   y 33'-10 1/4"  full height
-#     DU-ERV-EA           x  2'-0"    y 35'-0"       full height, basement to +17'-0"
-#     VR-M-STACK     x  1'-0"    y 35'-1.3"     radon + plumbing vent (y 34'-6" till 09-23)
-#     six plumbing vents  x  1'-0"    y 35'-1.3"     all landing on that one riser
-#     nine conduits       x 1'-6"/2'-0"/2'-6", y 34'-6" (one at y=35'-3")
-#
-# What is left is a 39" x 31" bay along the closet's east end, and that is exactly where
-# these hang. DU-ERV-OA is no longer in that list: its riser moved east to x=3'-4" on
-# 2026-09-15 and now stands in the bay's own west edge, 5 1/2" clear of EQ-M-ERV-MAN-SUP's
-# west end and 3'-0" below it.
-#
-# ** THIS BLOCK CARRIED THE PRE-REPACK ROW FOR ONE COMMIT AND IT WAS STALE THE WHOLE TIME. **
-# It read "x=5", 12", 14" and 23", all on ONE line at y=33'-7 1/2"" and went on to say the
-# clash between the 12" standpipe and the 14" riser "is NOT fixed here ... it is the
-# re-pack's". The re-pack landed in the same session and this paragraph was never brought
-# forward with it, so the file described a defect it had already corrected. The row above is
-# the built one; 9 5/8"/12"/18 5/8" leaves 5/8" between HP-FEED and EXH, and HP-FEED overlaps
-# SUP only across the 3/4" of z where the two are joined, which is a joint and not a clash.
-#
-# The supply manifold is the smaller because the main storey wants three fresh outlets while
-# the extract side gathers eight wet and dry pickups off TWO storeys — the main storey's
-# ceiling grilles and the second storey's floor boots open into one floor cavity, which is
-# the finding that put a manifold here at all.
-EQUIPMENT_ERV_MAIN = [
-    Equipment(uid="NTBY655GF8", tag="EQ-M-ERV-MAN-SUP", kind=EquipmentKind.DUCT_MANIFOLD,
-              footprint=(inch(24), inch(11.5)),
-              room="RM-M-MECH", type_ref="EQ-T-ERV-PLENUM-M-SUP",
-              mount=Mount(kind=MountKind.WALL, elevation=ft(8)),
-              location=Location(attachment=WallAttachment(
-                  wall_ref="W-M-MECH-S", face="left", distance_from_start=inch(52),
-                  normal_gap=inch(1.625), rotation_offset=deg(0)))),
-    Equipment(uid="9D1KYBNJ12", tag="EQ-M-ERV-MAN-EXH", kind=EquipmentKind.DUCT_MANIFOLD,
-              footprint=(inch(34), inch(8)),
-              room="RM-M-MECH", type_ref="EQ-T-ERV-PLENUM-M-EXH",
-              mount=Mount(kind=MountKind.WALL, elevation=ft(8)),
-              location=Location(attachment=WallAttachment(
-                  wall_ref="W-M-MECH-E", face="left", distance_from_start=inch(20),
-                  normal_gap=inch(0.625), rotation_offset=deg(-90)))),
-]
+# RM-M-MECH, the shaft closet: 63" x 23" clear, its west end full of risers, vents and conduits
+# (table in plan/mep_erv_risers.py). The two feeds stand in its east half.
 # ============ LEVEL 2 — TRUNK AND BRANCH ============
 #
 # **Thirteen home-run lanes will not leave this closet** through FS-S-WEST's open-web trusses,
-# so the extract side is trunk-and-branch and the supply side is not: every fresh-air outlet
-# still leaves its own damper collar (BLD-08), and the seven extracts tee off one trunk.
+# so the seven extracts tee off one trunk. The supply is two runs off the feed's head, BED on a
+# 6x6x4 tee and STUDY on the reduced top, each with its own in-line damper in the closet.
 #
 # **The trunk is FLAT and runs in the D pockets at x=27" (owner, 2026-11-07; re-routed
 # 2026-11-08).** TrimJoist J12 (decision #117) gives each truss 5" D pockets with a 9x4 R2 and
@@ -106,9 +56,6 @@ EQUIPMENT_ERV_MAIN = [
 # **Filed on the second storey, not the main one.** These ducts run in FS-S-WEST's cavity;
 # `resolve/mep_ducts.py::_containing_floor` matches a segment to a FloorSystem on the duct's own
 # storey, so a run filed on `main` would be graded against FS-M-WEST's joists instead.
-#: The plenums' collar station: both boxes hang at 8'-0" and resolve to 97 1/4"..105 1/4", so
-#: a collar at mid-height is 101 1/4", second-relative -18 3/4" (`mep.erv_manifold_ports`).
-_PORT_Z = inch(-18.75)
 #: A 4" duct resting on FS-S-WEST's bottom chord (invert 109 5/8", centreline 111 5/8"): the
 #: low tier every extract takeoff rides along its bay.
 _BAY_Z = inch(-8.375)
@@ -142,7 +89,7 @@ DUCTS_ERV_LEVEL2 = [
     # 9x4 R2 do line up, at x=27" from y=0 to the chase, so an 8x4 runs straight south in
     # them. De 6.1" (Huebscher), 91 cfm since 2026-11-20: notes/erv_static_budget.md §10.14, §10.30.
     #
-    # The 6x4 NECK reaches it from the plenum: up into the 413 3/4"..427 1/8" bay, south
+    # The 6x4 NECK reaches it from DU-M-ERV-EXH-FEED: up into the 413 3/4"..427 1/8" bay, south
     # across the chase trimmers and the 32' truss (the only lane an R2 shares with their R1),
     # west in the 352"..368" bay, then the 6x4-to-8x4 transition and a 30-degree drop to the
     # D-pocket height. Every takeoff leaves the trunk's side on a 4" spin collar and rides its
@@ -163,36 +110,35 @@ DUCTS_ERV_LEVEL2 = [
             width=inch(8), depth=inch(4), routing=DuctRouting.JOIST_BAY,
             floor_ref="FS-S-WEST", material="galvanized", design_cfm=DU_M_ERV_EXH_TRUNK),
 
-    # --- THE THREE SUPPLY RADIALS -------------------------------------------------------
-    # Home-run, and BLD-08 survives intact on this side: every fresh-air outlet still leaves
-    # its own collar on its own damper. Three will lay and seven will not, and that asymmetry
-    # is the whole of why the level split.
-    #
-    # Each rises off its own collar into the chase-trimmer bay and takes its own pocket lane
-    # south on the upper tier (header table). STUDY and BED pass under the neck first.
+    # --- THE THREE SUPPLY RUNS ----------------------------------------------------------
+    # STUDY and BED leave DU-M-ERV-SUP-FEED's head in the closet and take their own pocket
+    # lanes south on the upper tier (header table); LIVING tees off BED. Both in-line dampers
+    # stand about 95" off the closet floor, reached from a step stool inside D-M-MECH.
     DuctRun(uid="2ZZ3MF5VAF", tag="DU-M-ERV-R-STUDY", system=DuctSystem.SUPPLY,
             # Under the neck to x 65", up at 25 deg to the upper tier, south in R1's x=106 7/8"
             # lane (the trusses' south chase, east of the vent string), over DU-M-ERV-R-LAUNDRY,
             # then a 45 down to the low tier in its own bay, north of LAUNDRY: the suite's pipes
             # fill the upper tier. Past the suite WC's closet bend (x=164 1/4") it climbs 4.8" (to
             # just under PR-A-HW-STUBATH at x=168.7") and drops 4.76" onto REG-M-SUP4. The
-            # stamped 90 needs 6"; the adjustable's 4.75" fits, there and at vertex 6
+            # stamped 90 needs 6"; the adjustable's 4.75" fits, there and at vertex 8
             # (2026-11-10, owner: "adjustable is fine"; notes/erv_static_budget.md §10.16).
-            path=(pt(inch(58), inch(408.5)), pt(inch(58), inch(408.5)),
+            # (2026-12-27) Its foot is the feed's own axis: a 6-to-4 reducer, the damper, then a
+            # 45 pair up to the old riser line at x=58".
+            path=(pt(inch(62), inch(412)), pt(inch(62), inch(412)),
+                  pt(inch(58), inch(408.5)), pt(inch(58), inch(408.5)),
                   pt(inch(65.125), inch(408.5)), pt(inch(74.5), inch(408.5)),
                   pt(inch(106.875), inch(408.5)), pt(inch(106.875), inch(254.25)),
                   pt(inch(106.875), inch(248.6)), pt(inch(164.7), inch(248.6)),
                   pt(inch(169.625), inch(248.6)), pt(ft(14, 8), inch(248.6))),
-            elevations=(_PORT_Z, _BAY_Z, _BAY_Z, _STUDY_Z, _STUDY_Z, _STUDY_Z, _LOW_Z, _LOW_Z,
-                        inch(-4.8), inch(-4.8)),
+            elevations=(inch(-32.4), inch(-21.2), inch(-15.885), _BAY_Z, _BAY_Z, _STUDY_Z,
+                        _STUDY_Z, _STUDY_Z, _LOW_Z, _LOW_Z, inch(-4.8), inch(-4.8)),
             diameter=inch(4), routing=DuctRouting.JOIST_BAY, floor_ref="FS-S-WEST",
-            material="galvanized", design_cfm=DU_M_ERV_R_STUDY, adjustable_elbows=(6, 9)),
+            material="galvanized", design_cfm=DU_M_ERV_R_STUDY, adjustable_elbows=(8, 11),
+            inline_dampers=(inch(7.35),)),
     DuctRun(uid="MRH0QZT6NN", tag="DU-M-ERV-R-LIVING", system=DuctSystem.SUPPLY,
             # A BRANCH OF BED since 2026-11-11 (owner): a 4x4 tee on BED's x=83 3/4" pocket lane
             # at the 12'-4 7/8" line, east in that bay, down 4" to the low tier under
-            # PR-M-CW-HYD-DIST's x=96.5" leg and back up to _DROP_Z for the valve. It had its own collar, the 42 1/4"
-            # lane south and a jog (46.6 ft, five turns); this is 20.7 ft. `collar-living` is
-            # gone from EQ-T-ERV-PLENUM-M-SUP: the shop cuts two collars, not three.
+            # PR-M-CW-HYD-DIST's x=96.5" leg and back up to _DROP_Z for the valve.
             # 3 1/8" south of 12'-8" (2026-11-19, owner): FS-S-WEST/EAST's boxes under W-S-C2B's
             # header jack (152 1/8") would have the duct where the squash block stands.
             path=(pt(inch(83.75), _LIVING_Y), pt(inch(88), _LIVING_Y), pt(inch(94), _LIVING_Y),
@@ -204,14 +150,17 @@ DUCTS_ERV_LEVEL2 = [
     # 1/4" south of 34'-1" (2026-10-30): CD-M-DATA-KITCH-TRUNK's 1" EMT needs the 1" between
     # this duct's face and the truss at y=34'-4".
     DuctRun(uid="83MA15Q308", tag="DU-M-ERV-R-BED", system=DuctSystem.SUPPLY,
-            # East under the neck, up over CD-M-DATA-KITCH, south in the D pockets at
-            # x=83 3/4" on the upper tier, and straight down onto the valve in its own bay.
-            path=(pt(inch(62), inch(404.125)), pt(inch(62), inch(404.125)),
-                  pt(inch(67.4), inch(404.125)), pt(inch(74.4), inch(404.125)),
-                  pt(inch(83.75), inch(404.125)), pt(inch(83.75), inch(71.25))),
-            elevations=(_PORT_Z, _BAY_Z, _BAY_Z, _UP_Z, _UP_Z, _UP_Z),
+            # (2026-12-27) Off the feed's 6x6x4 tee, 9" out at 83.6", over D-M-MECH's casing (the tee's 5" laying length
+            # and a stamped 90's 4"), so south-east and not square; straight up past the neck's
+            # east side to the upper tier, over CD-M-DATA-KITCH, south in the D pockets at
+            # x=83 3/4", and down onto the valve in its own bay.
+            path=(pt(inch(62), inch(412)), pt(inch(66.9), inch(404.35)),
+                  pt(inch(66.9), inch(404.35)),
+                  pt(inch(83.75), inch(404.35)), pt(inch(83.75), inch(71.25))),
+            elevations=(inch(-36.4), inch(-36.4), _UP_Z, _UP_Z, _UP_Z),
             diameter=inch(4), routing=DuctRouting.JOIST_BAY, floor_ref="FS-S-WEST",
-            material="galvanized", design_cfm=DU_M_ERV_R_BED),
+            material="galvanized", design_cfm=DU_M_ERV_R_BED,
+            inline_dampers=(inch(18.5),)),
 
     # --- THE EXTRACT TAKEOFFS -----------------------------------------------------------
     # Every one leaves the trunk (MUD the neck) on a 4x4 side tap at its own bay and rides that

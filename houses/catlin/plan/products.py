@@ -201,8 +201,8 @@ ERV_PLENUM_FABRICATED = Product(
 ERV_START_COLLAR_DAMPERED = Product(
     tag="PROD-ERV-COLLAR-4-DAMPER", brand="", model="",
     name="4\" start collar with integral butterfly damper",
-    source="Commodity bath-fan part, 28 across the five plenums (23 live). It is the ONLY "
-           "balancing adjustment in the system — notes/erv_static_budget.md §8 is explicit "
+    source="Commodity bath-fan part, on the attic plenum. Branches off tees take an in-line "
+           "damper (PROD-AIR-DAMPER-4-MANUAL). notes/erv_static_budget.md §8 is explicit "
            "that a terminal is never balanced at its grille face. Priced inside the plenum "
            "rows in prices.toml, not separately: fitting a collar is part of making the box.",
 )
@@ -210,8 +210,8 @@ ERV_VOLUME_DAMPER_4 = Product(
     tag="PROD-ERV-DAMPER-4", brand="", model="",
     name="4\" in-line volume damper",
     source="The in-line alternative to a start-collar damper, for a run a plenum cannot be "
-           "reached at. None is authored today; the row exists so the first one is a "
-           "selection rather than an invention.",
+           "reached at. The runs' own dampers bill as PROD-AIR-DAMPER-4-MANUAL "
+           "(plan/ducts.py); this row is unused.",
 )
 # The sauna's two closeable vents. Wood, not plastic: a sauna vent sits in 80-100 C air (the
 # supply is over the heater) and the trade makes them in aspen/alder/cedar for that. One

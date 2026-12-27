@@ -39,12 +39,9 @@
 # for the block load. It raises the ventilation term; `mep.heating_capacity` moves with it,
 # and that movement is a fact about a real machine rather than a regression.
 #
-# **It is a home-run install, not trunk-and-branch, and since 2026-09-12 every part of it
-# is a commodity.** Every rectangular ERV trunk is deleted. What replaces them is one **4"
-# galvanized snap-lock** radial per terminal off a **fabricated galvanized plenum**, which is
-# the whole labour argument: no tees to cut in, no branch takeoffs to seal, and every
-# terminal balanceable at a butterfly damper on its own start collar rather than at the
-# grille. Twenty-three radials at 5-30 cfm each, one run per terminal, nothing doubled.
+# **Commodity 4" galvanized snap-lock branches, joined on stock tees since 2026-12-27**
+# (notes/erv_static_budget.md §10.35). The basement and level 2 had four shop-made plenums;
+# only the attic's stays. Every branch that left a dampered collar has an in-line damper now.
 #
 # ** THE 75 mm SEMI-RIGID TUBE IS GONE AND IT WAS A SOURCING DECISION, NOT A PRESSURE ONE. **
 # (the buildability study BLD-08.) Radial semi-rigid at 75 mm has three US sellers — Zehnder,
@@ -105,10 +102,6 @@ from typehaus import (
     DuctRouting,
     DuctRun,
     DuctSystem,
-    Equipment,
-    EquipmentKind,
-    Mount,
-    MountKind,
     ft,
     inch,
     pt,
@@ -122,40 +115,22 @@ from .erv_balance import (
     DU_B_ERV_R_SAUNA_EXH,
     DU_B_ERV_R_SAUNA_SUP,
     DU_B_ERV_RET_TRUNK,
+    DU_B_ERV_SUP_HEADER,
     DU_B_ERV_SUP_TRUNK,
 )
 
-# The catalog — the Broan, the two manifold sizes, the mixing box, the hoods and the bench
-# hood — lives in plan/mep_erv_types.py. It is NOT re-exported from here: the editable
-# dialect forbids `from plan import ...` (that is why plan/mep.py exists and is not
-# editable), so the aggregator imports both modules and hands both to Library(...).
-# ==================================== EQUIPMENT ======================================
-#
-# LEVEL 1 — at the machine, RM-B-WORKSHOP. EQ-B-ERV itself stays in plan/electrical.py with
-# the rest of the equipment schedule. Both plenums hang beside it (2026-11-21, the move to
-# the sink, notes/erv_static_budget.md §10.31):
-#   * EQ-B-ERV-MAN-SUP straight over the supply port: the trunk is a vertical drop, no turn.
-#     20" long, between the north-west trapeze rod and the radial lanes at x=9'-0"/9'-6".
-#     DU-ERV-OA's row passes under its west end and DU-ERV-EA's under its east end.
-#   * EQ-B-ERV-MAN-EXH south of DU-ERV-OA's row, 13" south of the return port.
-# They stay south of EQ-B-ESS-BATT's separation zone (y >= 31'-6") as before.
-EQUIPMENT_ERV_BASEMENT = [
-    Equipment(uid="QGMYDXSMKH", tag="EQ-B-ERV-MAN-SUP", kind=EquipmentKind.DUCT_MANIFOLD,
-              position=pt(inch(92.25), inch(309.21875)), footprint=(inch(20), inch(8)),
-              room="RM-B-WORKSHOP", type_ref="EQ-T-ERV-PLENUM-B-SUP",
-              mount=Mount(kind=MountKind.CEILING, elevation=inch(86))),
-    Equipment(uid="CRN5GT0ECP", tag="EQ-B-ERV-MAN-EXH", kind=EquipmentKind.DUCT_MANIFOLD,
-              position=pt(inch(82.8), inch(282.84375)), footprint=(inch(36), inch(8)),
-              room="RM-B-WORKSHOP", type_ref="EQ-T-ERV-PLENUM-B-EXH",
-              mount=Mount(kind=MountKind.CEILING, elevation=inch(85))),
-]
+# The catalog — the Broan, the mixing box — lives in plan/mep_erv_types.py. It is NOT
+# re-exported from here: the editable dialect forbids `from plan import ...` (that is why
+# plan/mep.py exists and is not editable), so the aggregator imports both modules.
 # ============================== LEVEL 1 — BASEMENT RADIALS ============================
 #
-# Six 4" radials off the two plenums beside the machine, exposed under the basement ceiling
-# (four collars; SAUNA-SUP and BENCH are branches). Each leaves its own collar. They travel
-# north-south below FS-M-*'s east-west joists, in the corridors that are actually clear:
+# LEVEL 1, beside the machine: no plenums (2026-12-27, §10.35). Both trunks turn over the case
+# and carry straight on into the chase risers; the branches leave on stock 6x6x4 tees, exposed
+# under the basement ceiling, each with an in-line damper about 7'-6" up, reached from a step
+# stool: GYM and PLAY in the strip east of the machine, BATH and SAUNA-EXH west of it. They
+# travel north-south below FS-M-*'s east-west joists, in the corridors that are actually clear:
 #
-#   * x=9'-0" (GYM) and x=9'-6" (PLAY): the workshop's east strip, south from the plenum,
+#   * x=9'-0" (GYM) and x=9'-6" (PLAY): the workshop's east strip, south from the header,
 #     84"/83 1/8" under DU-B-ERV-R-BATH and over HW-SBATH; x=9'-0" sits under PR-B-SAUNA-VENT.
 #   * x=1'-7" (SAUNA-EXH): out of the panels' 110.26(E) space, south to y=3'-4".
 #
@@ -166,23 +141,35 @@ EQUIPMENT_ERV_BASEMENT = [
 # REG-B-SUP2's radial is the short one on purpose: it stops in the play room's west wall and
 # throws away from FURN-B-PLAY-TV on the east wall.
 DUCTS_ERV_BASEMENT = [
-    # ** THE MACHINE'S OWN TWO TRUNKS (2026-11-21, §10.31). ** Both 6", the full 210 cfm, off
-    # the west half of its top. The supply rises straight off Broan port 2 into
-    # EQ-B-ERV-MAN-SUP's underside. The return's kit flex bends at 69.6" (2" straight, R = 6")
-    # under DU-ERV-OA's row, runs 13" south and turns up into EQ-B-ERV-MAN-EXH.
+    # ** THE MACHINE'S OWN TWO TRUNKS (2026-11-21, §10.31; on tees 2026-12-27, §10.35). ** Both
+    # 6", the full 210 cfm, off the west half of its top. The supply rises off Broan port 2 to
+    # 89.2" (between DU-ERV-EA's wrap and PR-B-SAUNA-VENT), turns north, gives 68 cfm to the
+    # header on a 6x6x6 tee, turns west and ends on DU-ERV-RISER-SUP. The return's kit flex bends at 69.6"
+    # under DU-ERV-OA's row, runs 13" south, turns up to 90 3/4", west over the case and north
+    # through the cross tee at y=24'-4.5" (SAUNA-EXH west, BATH east) onto DU-ERV-RISER-EXH.
     DuctRun(uid="225MZ1YDWB", tag="DU-B-ERV-SUP-TRUNK", system=DuctSystem.SUPPLY,
-            path=(pt(inch(86.75), inch(309.21875)), pt(inch(86.75), inch(309.21875))),
-            elevations=(inch(61.6), inch(86)),
+            path=(pt(inch(86.75), inch(309.21875)), pt(inch(86.75), inch(309.21875)),
+                  pt(inch(86.75), inch(331.9)), pt(inch(78), inch(331.9))),
+            elevations=(inch(61.6), inch(89.1875), inch(89.1875), inch(89.1875)),
             diameter=inch(6), routing=DuctRouting.CHASE, material="galvanized",
             design_cfm=DU_B_ERV_SUP_TRUNK),
     DuctRun(uid="6BTCWW2S1V", tag="DU-B-ERV-RET-TRUNK", system=DuctSystem.RETURN,
             path=(pt(inch(88.5), inch(295.84375)), pt(inch(88.5), inch(295.84375)),
-                  pt(inch(88.5), inch(282.84375)), pt(inch(88.5), inch(282.84375))),
-            elevations=(inch(61.6), inch(69.6), inch(69.6), inch(85)),
+                  pt(inch(88.5), inch(282.84375)), pt(inch(88.5), inch(282.84375)),
+                  pt(inch(70), inch(282.84375)), pt(inch(70), inch(302))),
+            elevations=(inch(61.6), inch(69.6), inch(69.6), inch(90.75), inch(90.75),
+                        inch(90.75)),
             diameter=inch(6), routing=DuctRouting.CHASE, material="galvanized",
             design_cfm=DU_B_ERV_RET_TRUNK, adjustable_elbows=(2,)),
-    # GYM leaves MAN-SUP's east end over DU-ERV-EA's lane, turns south on x=9'-0" and drops
-    # on a 45 to 84" before DU-B-ERV-R-BATH. South under PR-B-SAUNA-VENT, the bath vent, and
+    # The supply header: 68 cfm east over DU-ERV-EA to a double parallel tee (two 4" branches on
+    # 6" centres, facing south) and a cap at x=9'-11".
+    DuctRun(uid="WYXD1Z4RJ8", tag="DU-B-ERV-SUP-HEADER", system=DuctSystem.SUPPLY,
+            path=(pt(inch(86.75), inch(320.5)), pt(inch(119), inch(320.5))),
+            elevations=(inch(89.1875), inch(89.1875)),
+            diameter=inch(6), routing=DuctRouting.CHASE, material="galvanized",
+            design_cfm=DU_B_ERV_SUP_HEADER),
+    # GYM leaves the header south on x=9'-0" and drops on a 45 to 84" before DU-B-ERV-R-BATH.
+    # South under PR-B-SAUNA-VENT, the bath vent, and
     # the HW-BATH and LSINK legs it crosses, then a 45 ramp to 90 1/8" by y=18'-2 3/8".
     # A 45 offset takes it 4" east, off the vent's x=9'-0" line, then south on x=9'-4" beside
     # W-B-HALL-W and under PR-M-S-SUITE-DRAIN's joist-bay leg.
@@ -193,20 +180,17 @@ DUCTS_ERV_BASEMENT = [
     # D-B-GYM's king. SAUNA-SUP tees off it.
     DuctRun(uid="CND5TE40W0", tag="DU-B-ERV-R-GYM", system=DuctSystem.SUPPLY,
             # Stock turns only: two 45 degree ramps and a 45 degree offset.
-            # x=9'-0 1/4" (2026-11-21): 2" of collar damper before the first elbow.
-            path=(pt(inch(102.25), inch(308.21875)), pt(inch(108.25), inch(308.21875)),
-                  pt(inch(108.25), inch(302)), pt(inch(108.25), inch(296)),
-                  pt(inch(108.25), inch(224.5)), pt(inch(108.25), inch(218.375)),
-                  pt(inch(108.25), inch(211.75)),
+            path=(pt(inch(108), inch(320.5)), pt(inch(108), inch(309)),
+                  pt(inch(108), inch(303.8125)),
+                  pt(inch(108), inch(224.5)), pt(inch(108), inch(218.375)),
+                  pt(inch(108), inch(212)),
                   pt(inch(112), inch(208)),
                   pt(inch(112), inch(135.5)), pt(ft(18), inch(135.5))),
-            elevations=(inch(90), inch(90), inch(90), inch(84), inch(84), inch(90.125),
+            elevations=(inch(89.1875), inch(89.1875), inch(84), inch(84), inch(90.125),
                         inch(90.125), inch(90.125), inch(90.125), inch(90.125)),
             diameter=inch(4), routing=DuctRouting.CHASE, material="galvanized",
-            design_cfm=DU_B_ERV_R_GYM),
-    # PLAY leaves MAN-SUP's north face, crosses the strip east at y=26'-7 1/4" (2" of collar
-    # damper before its first elbow, 2026-11-21) over DU-ERV-EA and
-    # D-B-CLOSET's swing, turns south on x=9'-6" and drops on a 45 to 83 1/8", under
+            design_cfm=DU_B_ERV_R_GYM, inline_dampers=(inch(7.5),)),
+    # PLAY leaves the header south on x=9'-6" and drops on a 45 to 83 1/8", under
     # DU-B-ERV-R-BATH. It rises to 91 1/4" at y=19'-7 1/4" and crosses W-B-STR2 in its
     # 19'-4"..20'-8" bay under the top plate (-15 5/8"), eases down 1/2" east to clear
     # PR-B-LSINK-DRAIN's riser, jogs south over PR-B-BATH-VENT at x=12'-3" and leaves through
@@ -216,18 +200,17 @@ DUCTS_ERV_BASEMENT = [
     # valve on the theater face. CHASE since SF-B-BATH retired (2026-11-25): the old bath it
     # crossed is the hall and its lobe, an exposed-service room.
     DuctRun(uid="DMEQ946YAX", tag="DU-B-ERV-R-PLAY", system=DuctSystem.SUPPLY,
-            path=(pt(inch(98.5), inch(313.21875)), pt(inch(98.5), inch(319.25)),
-                  pt(ft(9, 6), inch(319.25)), pt(ft(9, 6), inch(310)),
-                  pt(ft(9, 6), inch(303.15)),
+            path=(pt(ft(9, 6), inch(320.5)), pt(ft(9, 6), inch(309)),
+                  pt(ft(9, 6), inch(302.9625)),
                   pt(ft(9, 6), ft(19, 7.25)), pt(ft(9, 6), ft(19, 7.25)),
                   pt(ft(12, 3), ft(19, 7.25)), pt(ft(12, 3), ft(18, 6.75)),
                   pt(ft(16, 9), ft(18, 6.75)), pt(ft(16, 9), ft(20, 6)),
                   pt(ft(18), ft(20, 6))),
-            elevations=(inch(90), inch(90), inch(90), inch(90), inch(83.15), inch(83.15),
+            elevations=(inch(89.1875), inch(89.1875), inch(83.15), inch(83.15),
                         inch(91.25), inch(90.75), inch(90.75), inch(90.75), inch(90.75),
                         inch(90.75)),
             diameter=inch(4), routing=DuctRouting.CHASE, material="galvanized",
-            design_cfm=DU_B_ERV_R_PLAY),
+            design_cfm=DU_B_ERV_R_PLAY, inline_dampers=(inch(7.5),)),
     # ** THE SAUNA SUPPLY IS A BRANCH OFF GYM'S BATH-CEILING LEG (2026-11-25). ** It taps GYM
     # at x=11'-0 1/2" and rises on a 45 to 95" (1/2" under the joists) to pass over the
     # bath's supply band (PR-B-LAV-TERMINAL-CW at y=8'-7", top 91 13/16"; the hot stops 1" east
@@ -254,34 +237,36 @@ DUCTS_ERV_BASEMENT = [
             diameter=inch(4), routing=DuctRouting.CHASE, material="galvanized",
             design_cfm=DU_B_ERV_R_BENCH, inline_dampers=(inch(28),)),
     # The basement bath's extract (2026-11-25, the bath north of the sauna; first laid by
-    # `haus route`) leaves MAN-EXH's east end at 89", runs east to x=10'-8" and south over
+    # `haus route`) leaves the cross tee east at 90 3/4", runs to x=10'-8" (through W-B-STR3B's
+    # 280"..296" stud bay) and south over
     # the heater's niche and the lobe: a 45 down to 86 1/2" under DU-B-ERV-R-PLAY's y=19'-7 1/4" leg, a 45 up to
     # 91 1/8" (4" over the collar, two elbows' take-off), through W-B-BT-N's
     # stud bays, east on y=12'-1" (north of GYM's bath leg) and down into REG-B-EXH1's ceiling collar. Still its
-    # own collar-bath radial: the sauna extract it could tee onto is at 44 of 50 cfm.
+    # own radial: the sauna extract it could tee onto is at 44 of 50 cfm.
     DuctRun(uid="03883CKF0H", tag="DU-B-ERV-R-BATH", system=DuctSystem.EXHAUST,
-            path=(pt(inch(100.8), inch(282.84375)), pt(inch(128), inch(282.84375)),
-                  pt(inch(128), inch(245)), pt(inch(128), inch(242.5)),
+            path=(pt(inch(70), inch(292.5)), pt(inch(128), inch(292.5)),
+                  pt(inch(128), inch(246.4375)), pt(inch(128), inch(242.5)),
                   pt(inch(128), inch(230)), pt(inch(128), inch(225.375)),
                   pt(inch(128), inch(145)), pt(inch(184), inch(145)), pt(inch(184), inch(145))),
-            elevations=(inch(89), inch(89), inch(89), inch(86.5), inch(86.5), inch(91.125),
+            elevations=(inch(90.75), inch(90.4375), inch(90.4375), inch(86.5), inch(86.5),
+                        inch(91.125),
                         inch(91.125), inch(91.125), inch(87.125)),
             diameter=inch(4), routing=DuctRouting.CHASE, material="galvanized",
-            design_cfm=DU_B_ERV_R_BATH),
-    # It leaves MAN-EXH's west end at 90 1/2", passes OVER PR-M-S-BATH1-DRAIN's x=5'-0" fall
-    # (1/4" clear), drops on a 45 to 82 1/4" before ED-B-FURNACE-STRIP1 and runs west on
-    # y=23'-6 27/32" to x=1'-7" (out of the panels' 110.26(E) space), then
+            design_cfm=DU_B_ERV_R_BATH, inline_dampers=(inch(7.5),)),
+    # It leaves the cross tee west at 90 3/4", passes OVER PR-M-S-BATH1-DRAIN's x=5'-0" fall
+    # (1/2" clear), drops on a 45 pair to 82 1/4", rolled 1 1/4" south to clear the end of
+    # ED-B-FURNACE-STRIP1, and runs west on y=24'-3 1/4" to x=1'-7" (out of the panels' 110.26(E) space), then
     # south and east at y=3'-4" into the centre of W-B-SA-W's 5 1/2" cavity and down between
     # the studs to the low pickup 4" off the floor. W-B-SA-W uses SAUNA_2X6 so the 4" section
     # fits, 1/4" off the west stud face and 1 1/4" off the east.
     DuctRun(uid="1Y457X9DMH", tag="DU-B-ERV-R-SAUNA-EXH", system=DuctSystem.EXHAUST,
-            path=(pt(inch(64.8), inch(282.84375)), pt(inch(57.5), inch(282.84375)),
-                  pt(inch(49.25), inch(282.84375)),
-                  pt(ft(1, 7), inch(282.84375)), pt(ft(1, 7), inch(40)),
+            path=(pt(inch(70), inch(292.5)), pt(inch(57.5), inch(292.5)),
+                  pt(inch(49), inch(291.25)),
+                  pt(ft(1, 7), inch(291.25)), pt(ft(1, 7), inch(40)),
                   pt(inch(116), inch(40)), pt(inch(116), inch(40)),
                   pt(inch(122), inch(40))),
-            elevations=(inch(90.5), inch(90.5), inch(82.25), inch(82.25), inch(82.25),
+            elevations=(inch(90.75), inch(90.75), inch(82.25), inch(82.25), inch(82.25),
                         inch(82.25), inch(4), inch(4)),
             diameter=inch(4), routing=DuctRouting.CHASE, material="galvanized",
-            design_cfm=DU_B_ERV_R_SAUNA_EXH),
+            design_cfm=DU_B_ERV_R_SAUNA_EXH, inline_dampers=(inch(7),)),
 ]

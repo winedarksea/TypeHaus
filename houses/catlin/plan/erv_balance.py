@@ -94,20 +94,21 @@ DU_A_ERV_R_STAIR = REG_A_RET_STAIR
 DU_S_ERV_HP_FEED = EQ_S_ERV_MIX
 
 # --- trunks and risers: the legs each one gathers -----------------------------------------
-# Level 2 (the RM-M-MECH plenums): 50 supply, 91 extract.
+# Level 2: 50 supply, 91 extract.
 _LEVEL2_SUPPLY = DU_M_ERV_R_BED + DU_M_ERV_R_STUDY  # BED carries LIVING
-DU_M_ERV_SUP_FEED = _LEVEL2_SUPPLY  # the riser's basement tee up to EQ-M-ERV-MAN-SUP
+DU_M_ERV_SUP_FEED = _LEVEL2_SUPPLY  # the riser's basement tee up to BED and STUDY
 DU_M_ERV_EXH_TRUNK = (DU_M_ERV_R_BATH1 + DU_M_ERV_R_BATH2 + DU_M_ERV_R_LAUNDRY
                       + DU_M_ERV_R_KITCH + DU_M_ERV_R_MUD + DU_M_ERV_R_SUITEBATH)
 DU_M_ERV_EXH_FEED = DU_M_ERV_EXH_TRUNK
 # The attic plenum: the 92 System 1 feed out, 55 extract in.
 _ATTIC_EXTRACT = (DU_A_ERV_R_BATH1 + DU_A_ERV_R_ATTIC + DU_A_ERV_R_STUBATH
                   + DU_A_ERV_R_STAIR)
-# The chase risers carry everything above the basement plenums (142 / 146).
+# The chase risers carry everything above the basement (142 / 146).
 DU_ERV_RISER_SUP = _LEVEL2_SUPPLY + DU_S_ERV_HP_FEED
 DU_ERV_RISER_EXH = DU_M_ERV_EXH_FEED + _ATTIC_EXTRACT
 # The machine's own trunks and outdoor pair: the whole 210 each way.
-DU_B_ERV_SUP_TRUNK = DU_ERV_RISER_SUP + DU_B_ERV_R_GYM + DU_B_ERV_R_PLAY  # GYM: sauna
+DU_B_ERV_SUP_HEADER = DU_B_ERV_R_GYM + DU_B_ERV_R_PLAY  # 68; GYM carries the sauna
+DU_B_ERV_SUP_TRUNK = DU_ERV_RISER_SUP + DU_B_ERV_SUP_HEADER
 DU_B_ERV_RET_TRUNK = (DU_ERV_RISER_EXH + DU_B_ERV_R_BATH
                       + DU_B_ERV_R_SAUNA_EXH)  # SAUNA-EXH carries the bench valve
 DU_ERV_OA = DU_B_ERV_SUP_TRUNK

@@ -202,7 +202,8 @@ tail of single-use details.
   wrapped PVC at the stack). Audit each of the 13 against the advisory first.
 
 ### 2.9 Fabricated duct beyond the accepted plenums — W
-- The four plenums and the mixing box are accepted (owner). What remains is shop work:
+- The four plenums and the mixing box are accepted (owner). (The four plenums became stock tees
+  2026-12-27, `erv_static_budget.md` §10.35.) What remains is shop work:
   - the 18x8 trunk's takeoff, reducer and cap;
   - the 8x4/6x4 flat trunk in J12 D-pockets with shop side taps;
   - about 10 fabricated boots (e.g. `boot-6x4-12x12`, `boot-12x12-none`);

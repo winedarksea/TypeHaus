@@ -137,7 +137,7 @@ def test_catlin_ducts_are_swept_solids(catlin_model) -> None:
 def test_a_drawn_riser_bills_more_than_its_plan_projection(catlin_model) -> None:
     """``DU-ERV-RISER-SUP``'s last two vertices are one plan point at two elevations — the
     whole basement-to-attic rise — so its developed length exceeds its plan projection by
-    that much: the basement leg into ``EQ-B-ERV-MAN-SUP`` (`mep.duct_connectivity`) makes
+    that much: the basement leg from ``DU-B-ERV-SUP-TRUNK`` (`mep.duct_connectivity`) makes
     the plan projection nonzero, so the property under test is the difference rather than
     the total."""
     riser = next(d for d in catlin_model.ducts if d.tag == "DU-ERV-RISER-SUP")

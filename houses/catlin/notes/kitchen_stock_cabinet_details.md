@@ -331,7 +331,7 @@ living north-run bases have doors and shelves, including the north-hinged B24 be
 the slat partition. High frames use 50-inch lower and 30-inch upper fronts. S2's fronts ride its Rev-A-Shelf
 rack, linked by the connector; S1's are hinged over wire baskets.
 
-ERV trash-odour pickup (2026-11-03): a ~3-4 cfm return in the B18's floor is an option, but there is no clear path yet. `EQ-B-ERV-MAN-EXH` has no free collar, and `haus route`'s best route was 53 ft through `RM-B-ESS`, two bored top plates and the x=18' blocking.
+ERV trash-odour pickup (2026-11-03): a ~3-4 cfm return in the B18's floor is an option, but there is no clear path yet. The basement return is a full cross tee (`erv_static_budget.md` §10.35), and `haus route`'s best route was 53 ft through `RM-B-ESS`, two bored top plates and the x=18' blocking.
 
 Both cold-storage tops remain stock 30x24x20 frames with paired solid 15x20 fronts.
 Glass is deferred: IKEA US lists AXSTAD glass fronts at 30/40-inch heights, not 20.

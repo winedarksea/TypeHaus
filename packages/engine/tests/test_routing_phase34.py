@@ -152,30 +152,17 @@ def test_an_exact_port_states_a_rectangular_section_and_a_direction():
     assert port.section_m() == pytest.approx((inch(10).meters, inch(8).meters))
 
 
-def test_catlin_ports_are_approximate_EXCEPT_the_shop_drawn_collars(catlin_model):
+def test_catlin_ports_are_approximate_EXCEPT_what_this_house_dimensioned(catlin_model):
     """The ERV's datasheet gives a FACE, not coordinates, and the model says so: every port
-    on a catalog machine is approximate and reports itself that way.
+    on a catalog machine is approximate and reports itself that way. Nothing in
+    `library/hvac.py` dimensions one: a collar layout is a shop drawing. (The four plenums this
+    house had drawn went 2026-12-27, note §10.35.)
 
-    **The exception is a box THIS house has a shop drawing for** (2026-09-19). The two
-    level-2 plenums and the two basement ones are fabricated for catlin and dimension their
-    collars, so those ten are EXACT — which is what lets `mep.erv_manifold_ports` grade each
-    radial against the collar it lands on instead of against a tally. Nothing in
-    `library/hvac.py` dimensions one, and that is deliberate: a collar layout is a shop
-    drawing and a reusable part has none.
-
-    The basement pair (D3) states three 4" collars each and two SIX-inch ports — the trunk
-    from the machine and the riser from upstairs — and the 6" pair is deliberately NOT in
-    this list. A collar is an exact port whose section equals the type's `port_diameter`;
-    those two carry no `connection_size` at all, so `mep.equipment_port_service` grades them
-    at service level the way it grades the machine's own. The assertion below says the same
-    thing a second way: every exact port here is a branch collar.
-
-    ** AND THEN THE WATER HEATER STOPPED BEING ONE (2026-09-20). ** `EQ-B-WH`'s cold and hot
-    taps are EXACT and are not collars, which widens the rule rather than breaking it: what
+    ** THE WATER HEATER (2026-09-20). ** `EQ-B-WH`'s cold and hot taps are EXACT: what
     makes a port exact is that somebody has dimensioned it for THIS house, and a tap this
     house cuts in the field qualifies the same way a fabricated plenum's collar does. The
     PROPH80's sheets publish the heights (K, C 59", E 42 3/8") and a drawing the stations
-    are scaled from. (Its two air ports were removed on 2026-12-21: it is not ducted.) The collar assertion is scoped to the ERV boxes.
+    are scaled from. (Its two air ports were removed on 2026-12-21: it is not ducted.)
 
     The hot-water header (2026-11-04) is exact the same way: Uponor's LF2821050 submittal
     dimensions the sweat inlet and the eight outlets (A, B + C, D pitch, G). All four of the
@@ -185,11 +172,7 @@ def test_catlin_ports_are_approximate_EXCEPT_the_shop_drawn_collars(catlin_model
     ports = placed_ports(catlin_model)
     assert ports, "catlin places equipment declaring ServicePorts"
     exact = sorted(f"{p.equipment_tag}.{p.port_tag}" for p in ports if p.exact)
-    assert exact == ["EQ-B-ERV-MAN-EXH.collar-bath",
-                     "EQ-B-ERV-MAN-EXH.collar-sauna",
-                     "EQ-B-ERV-MAN-SUP.collar-gym",
-                     "EQ-B-ERV-MAN-SUP.collar-play",
-                     "EQ-B-ERV.exhaust",
+    assert exact == ["EQ-B-ERV.exhaust",
                      "EQ-B-ERV.outdoor",
                      "EQ-B-ERV.return",
                      "EQ-B-ERV.supply",
@@ -198,16 +181,7 @@ def test_catlin_ports_are_approximate_EXCEPT_the_shop_drawn_collars(catlin_model
                      "EQ-B-WH.cold",
                      "EQ-B-WH.condensate",
                      "EQ-B-WH.hot",
-                     "EQ-B-WH.relief",
-                     "EQ-M-ERV-MAN-EXH.collar-trunk",
-                     "EQ-M-ERV-MAN-SUP.collar-bed",
-                     "EQ-M-ERV-MAN-SUP.collar-study"]
-    # The supply sauna, bench and living collars are not cut since their runs tee off a neighbour
-    # (2026-11-11). The machine's own port 2 is Broan's drawing (2026-11-01), a spigot.
-    # EQ-M-ERV-MAN-EXH's 6x4 trunk collar (2026-11-08) is exact and rectangular, not a branch.
-    assert all(p.collar or (p.section_m and abs(p.section_m[0] - p.section_m[1]) > 1e-6)
-               for p in ports if p.exact and "ERV-MAN" in p.equipment_tag), (
-        "an exact round ERV plenum port IS a branch collar")
+                     "EQ-B-WH.relief"]
     assert all("approximate" in p.describe() for p in ports if not p.exact)
     assert all("exact" in p.describe() for p in ports if p.exact)
 

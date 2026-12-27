@@ -353,7 +353,7 @@ BASEMENT_EQUIPMENT = [
     # documentation; the TYPE's 24.8" x 21" is what resolves.
     #
     # Position (6'-8 7/16", 28'-8 3/4"), east of the dry-fire lane (west face 1.94" out of
-    # CZ-B-DRYFIRE). Every ERV branch is authored off the two manifolds (plan/mep_erv_l1.py).
+    # CZ-B-DRYFIRE). Every ERV branch is authored off its two trunks (plan/mep_erv_l1.py).
     Equipment(uid="CEE016AAAA", tag="EQ-B-ERV", kind=EquipmentKind.ERV,
               position=pt(inch(93.375), inch(301)), footprint=(inch(24.8), inch(21)),
               room="RM-B-WORKSHOP", type_ref="EQ-T-BROAN-B210E75RT", circuit="CKT-ERV",
@@ -364,15 +364,15 @@ BASEMENT_EQUIPMENT = [
               # stands in a north-south line on the east half: DU-ERV-EA drops straight down
               # the strip onto the north port, DU-ERV-OA comes in from the west onto the
               # south one, and the two never cross. Supply and return are on the west half:
-              # the supply trunk rises straight into EQ-B-ERV-MAN-SUP overhead, the return
-              # bends south under OA's row into EQ-B-ERV-MAN-EXH.
+              # the supply trunk rises to 89" and turns north, the return bends south under
+              # OA's row and comes back over the case.
               #
               # HUNG at 40" to the case bottom, ports at 61.6": the lead tops (port + 19")
               # are set by DU-ERV-EA, whose high point is now its riser foot (§10.31).
               # PR-B-ERV-COND falls along W-B-STR3B to FX-B-UTIL-SINK. Strut trapeze: two
               # P1000s under the short sides on four 3/8" rods, each from a strut bridge
               # lagged into two FS-M-MECH TJI flanges (`structural.equipment_hangers`).
-              # 2" overhang (2026-11-21): at 1 1/2" the north-west rod grazed EQ-B-ERV-MAN-SUP.
+              # 2" overhang (2026-11-21): at 1 1/2" the north-west rod grazed the old supply plenum.
               #
               # SERVICE ACCESS (notes/erv_service_access.md): exposed, 13" clear between the
               # east door and W-B-STR3B, 3" on the south box side. Filter/core from the floor.

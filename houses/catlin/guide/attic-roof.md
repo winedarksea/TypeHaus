@@ -97,9 +97,9 @@ hemmed round the eave lip, 6" black K-style gutter (lip 1/2" below the roof line
 - `RM-S-BED3` has no ERV pickup; it returns to System 1 (owner) through `REG-S-HP-BED3-RET`
   (`notes/system1_return_path.md`). `DU-A-ERV-R-ATTIC` is RETURN and serves the manifold's return port.
 - **Level-2 extract is a flat trunk in J12's D pockets** (owner): 8x4 at x=27", off a 6x4 neck from
-  `EQ-M-ERV-MAN-EXH`, five 4" side taps, one run per D pocket (`mep.open_web_panel`). LIVING shares BED's
+  `DU-M-ERV-EXH-FEED`, five 4" side taps, one run per D pocket (`mep.open_web_panel`). LIVING shares BED's
   lane (`plan/erv_balance.py`). Supply lanes: BED 83¾", STUDY 106⅞". `notes/erv_static_budget.md` §10.14,
-  §10.20-10.21, §10.30 (the static budget charges each path only its own trunks; junction losses ungraded).
+  §10.20-10.21, §10.30, §10.35 (the static budget charges each path its own trunks and every tee on it).
 
 ### Study void, spiral stair and posts
 

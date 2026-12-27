@@ -55,17 +55,16 @@ def test_the_erv_is_reached_on_all_four_of_its_sides(catlin_model):
         assert "exact connection" in exact[0].message
 
 
-def test_deleting_the_supply_trunk_orphans_the_manifold(catlin_model):
+def test_deleting_its_runs_orphans_a_manifold(catlin_model):
     """The point of the rule. Nothing lands on a manifold nobody drew a duct to, so no rule
-    that walks duct *ends* can report it — remove the two runs that reach EQ-B-ERV-MAN-SUP
+    that walks duct *ends* can report it — remove every run that reaches EQ-A-ERV-MAN-EXH
     and the manifold has to be the thing that speaks up."""
     keep = tuple(d for d in catlin_model.ducts
-                 if not d.tag.startswith(("DU-B-ERV-SUP-TRUNK", "DU-B-ERV-R-",
-                                          "DU-ERV-RISER-SUP")))
+                 if not d.tag.startswith(("DU-A-ERV-R-", "DU-ERV-RISER-EXH")))
     stripped = catlin_model.__class__(**{**catlin_model.__dict__, "ducts": keep})
     orphaned = [f.message for f in findings_of(stripped, "mep.equipment_port_service")
                 if f.result.value == "fail"]
-    assert any("EQ-B-ERV-MAN-SUP" in m for m in orphaned), orphaned
+    assert any("EQ-A-ERV-MAN-EXH" in m for m in orphaned), orphaned
 
 
 def test_the_discharge_hood_declares_the_direction_it_is_placed_in(catlin_model):
