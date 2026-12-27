@@ -45,7 +45,7 @@ Mid-pan section, house Extended Eave (no rib is cut here, so no plug is drawn):
   field membrane -> strip-in -> [6403899 tape] -> pan
                                                   pan folds round the lip,
                                                   continuous 64032XX bead inside the hem
-  eave leg (under the strip-in) -> lip; eave face over the gutter back
+  eave leg (under the strip-in) -> lip; eave face over the gutter apron
 ```
 
 Seam section, house Extended Eave (`SL-D-EAVE-RIB`):

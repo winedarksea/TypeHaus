@@ -24,7 +24,7 @@ is a 2x6 and not a 2x4 like the wall girts.
 | 3-2x6 standoff (4.5"), at each bay centre | 432.0–436.5 | 242.25–247.75 |
 | 2x6 girt, flat | 436.5–438.0 | 242.25–247.75 |
 | PBR cladding | 438.0–439.25 | |
-| K-style gutter back face / lip | 439.31 / 445.34 | 240.6–245.6 |
+| K-style gutter back face / lip | 439.31 / 445.34 | 243.1–248.1 |
 | top wall girt course 007 | 436.5–438.0 | 237.25–240.75 |
 
 TLOK08 through the stack: girt 1.5 + standoff 4.5 + sheathing 0.5 = 6.5", leaving 1.5" in

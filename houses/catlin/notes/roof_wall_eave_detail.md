@@ -152,7 +152,7 @@ reinstate, and each of them was load-bearing only for the stack it belonged to.
 
 - Wall: 2x6 studs (LSL on the main storey), 1/2" sheathing, then **4" of closed-cell spray foam around three-ply KDAT blocks**, a 1/2" vent gap, one tier of 1-1/2" KDAT girts at 24" courses, and 1-1/4" PBR panel screwed to the girts. Class III interior paint on drywall. **No WRB:** the foam is the water plane. The cladding face is 7-1/4" proud of the sheathing (`params/roof_trim.py::_WALL_OUTBOARD_IN`), and the eave water chain is set out from it.
 
-- Gutter support (`notes/eave_gutter_girt.md`): a flat 2x6 KDAT girt in the girt layer at the eave, on a 3-2x6 standoff at every rafter bay centre, two TLOK08 per standoff through girt, standoff and sheathing into the 2x6 eave block. The hanger (24" o.c., inside the usual 36" max) sits below the eave face, which blocks a p.46-style strap; its screw goes through the gutter back 4.7" below the crest into the girt (tight edge distance). **Provisional: pending bracket selection, sealed fastener. Drawn, not modelled or billed.**
+- Gutter support (`notes/eave_gutter_girt.md`): a flat 2x6 KDAT girt in the girt layer at the eave, on a 3-2x6 standoff at every rafter bay centre, two TLOK08 per standoff through girt, standoff and sheathing into the 2x6 eave block. Hidden hangers at 12" o.c., each with one 316 stainless screw 1-1/4" below the gutter's back top, through back and wall panel rib into the girt (`notes/box_gutter_sizing.md` section 5). No tested hanger rating was found. **Drawn, not modelled or billed.**
 
 - Foam interface: wall ccSPF sprayed tight to the oversailing deck underside. No high-expansion foams.
 

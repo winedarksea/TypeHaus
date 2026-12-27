@@ -81,7 +81,7 @@ Metal Sales PGI-18, one leader serves 1200 a / I sf: 3 x 4 = 12 sq in serves 120
 ## 6. Eave lap and isolation
 
 The kick of the Extended Eave ends 1.0 in above the back top, so a **gutter apron** carries the wall
-line down into the trough: 24 ga steel, 2-1/4 in up behind the eave face (laps it 1.4 in), 1/4 in out,
+line down into the trough: 24 ga steel, 2-1/4 in up behind the eave face (laps its foot 0.78 in), 1/4 in out,
 1/2 in down inside the back.
 
 - Pan drip (u = 1.48) and the kick tip (u = 0.47) fall inside the trough.

@@ -82,16 +82,17 @@ and the Flashing control are presentation decisions, independent of construction
 ## House eave: two-stage membrane
 
 Order, bottom to top at the east and west eaves: plywood; field membrane to the deck edge;
-box-gutter roof flange; Extended Eave pitched leg (7/8 in hem folded flat under); **strip-in**
-of the same membrane over both flanges, lapped onto the field membrane; Image II pan.
+Extended Eave pitched leg (7/8 in hem folded flat under), with the gutter apron behind its face;
+**strip-in** of the same membrane over the eave leg, lapped onto the field membrane; Image II pan.
+The K-style gutter has no roof flange (`box_gutter_sizing.md` section 6).
 This follows GCP [TL-15](https://ca.gcpat.com/sites/ca.gcpat.com/files/2018-02/RE0042_U-245-0316_Tech-Letter-15_1.pdf)
 ("metal drip edge ... should be placed over the membrane") and
 [IWSDET-102](https://ca.gcpat.com/sites/ca.gcpat.com/files/2017-07/IWSDET-102.pdf) option 2
 (drip edge stripped in). It **replaces** the earlier "flange on bare deck, membrane over"
-rule: without the strip, water on the membrane runs under the flanges and off the deck edge
+rule: without the strip, water on the membrane runs under the flange and off the deck edge
 onto the wall head.
 
-The strip is `roof-adhered-butyl-ht`, a **provisional 9 in width**, about 4 in past the flange
+The strip is `roof-adhered-butyl-ht`, a **provisional 9 in width**, about 4 in past the eave
 hem, scope `roof eave strip-in`: **55.9 SF** added to the membrane takeoff. Open: GCP
 confirmation of strip width and of this unvented full-coverage assembly, and Metal Sales
 acceptance of Image II over this deck-and-membrane stack. Cover the strip from UV (the pan does).

@@ -605,9 +605,10 @@ NEMA_CLAMP = []
 #
 # The ring is still catalogued and still priced, untouched, so reverting the cladding is a
 # `size=` change here and nothing more. The strap is sized on pipe OUTER diameter exactly
-# the way the ring was: a 4" round leader is 4.0" OD, hence **#13**, and `size` bills it
-# through `hardware_by_model`'s family-prefix match. ** THREE per leader at ~6' o.c.
-# (5'/11'/17'). ** The eave is 20'-10 3/8" (6:12 off a 1 1/2" rafter plate); the top strap
+# the way the ring was. **#13** (4" OD round) is a STAND-IN on the 3x4 rectangular leader:
+# order a 3x4 leader band in black. `size` bills it through `hardware_by_model`'s prefix.
+# ** THREE per leader at ~6' o.c. (5'/11'/17'). **
+# The eave is 20'-10 3/8" (6:12 off a 1 1/2" rafter plate); the top strap
 # at 17'-0" sits 3'-11" below the head, inside the same ~6' spacing the other three keep.
 # 6' apart is three 24" girt courses, so
 # every strap lands on a course and none of them needs its own blocking. Each on the wall

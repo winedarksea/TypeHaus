@@ -197,7 +197,7 @@ the treatment; none of these has been done.
   compatibility with PVDF/galvanized panel and the butyl membrane and tape.
 - **Rib fill depth:** the 1-1/2" is an allowance; the guide gives none.
 - **Mock-up before installation:** two adjacent panels, one joined seam, real plug, hem bead,
-  tape, strip-in and gutter back, at 6:12; add a 4:12 garage sample if its attachment differs.
+  tape, strip-in and gutter apron, at 6:12; add a 4:12 garage sample if its attachment differs.
   The eave is sealed with no secondary outlet by decision; this confirms it. Show pan runoff to
   the gutter. Put dyed water on the strip-in under the pan, upslope of the tape and beside a
   plugged seam, hold a day or two, then take it apart. **Pass:** deck edge, wall head and behind
