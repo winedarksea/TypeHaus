@@ -10,6 +10,8 @@
   one whose end stands over it through a wall (``beam_stack``). A point over the line's own
   lap is all that support's: it loads the plate and studs there, not the span.
 * A beam lying on walls from end to end (a ridge plate) hands down what bears on it.
+* A post or a spiral's column on it is a point, and the floor beside a flush beam that no floor
+  names is a strip (``beam_points``). A post in a wall over it is not walked.
 * An opening that names the beam, its edge along the beam from support to support, has no
   deck on its side: the joists it cuts bring the other side's half, and its trimmers land
   past the span.
@@ -17,7 +19,7 @@
 Any other floor opening, and an opening in a wall above, is read as if it were filled.
 Trimmers and jacks move that strip's load to the opening's edges, and the influence lines of
 a simple span's shear and moment are concave, so the strip bounds the points. Partitions
-crossing the beam are not counted: they stand on the joists. What this cannot walk (a post, a
+crossing the beam are not counted: they stand on the joists. What this cannot walk (a
 stair point, a cantilevered deck, joists along the line) returns the reason as a string.
 Oracle: ``houses/catlin/notes/center_beams.md``.
 """
@@ -38,6 +40,7 @@ from typehaus.model.structure import Post
 from typehaus.quantities import M_PER_FT
 from typehaus.resolve.assembly_weight import wall_line_plf
 from typehaus.resolve.beam_bearings import BeamLine, BeamSpan
+from typehaus.resolve.beam_points import beam_points
 from typehaus.resolve.beam_stack import beams_over, lies_on_walls, stands_on
 from typehaus.resolve.floor_shape import storey_points
 from typehaus.resolve.header_line_load import _roof_tributary
@@ -115,7 +118,10 @@ class BeamTakedown:
             tag = line.beam.tag
             self._bearers(line, [*self.index.on_beams.get(tag, ()), *self.index.on.get(tag, ())],
                           line.axis, whole, out)
-            self._posts(tag)
+            points = beam_points(self, line)
+            if isinstance(points, str):
+                raise _Underivable(points)
+            out.extend(Load(lo, hi, *parts, what) for lo, hi, parts, what in points)
             for wall in sorted(self.model.walls, key=lambda w: w.frame_base_z_m):
                 run = collinear_overlap(line.axis, wall.axis, _LINE_M)
                 up = wall.frame_base_z_m - line.top_z
@@ -150,6 +156,7 @@ class BeamTakedown:
             out.append(Load(s, s, *parts[end], tag))
 
     def _posts(self, tag: str) -> None:
+        """A post in or on a wall or a plate that the walk passes through."""
         for e in self.plan.all_elements():
             if isinstance(e, Post) and tag in (getattr(e, "supported_by", None),
                                                getattr(e, "within_wall", None)):
@@ -252,6 +259,8 @@ class BeamTakedown:
 
     def _floor(self, line, floor: FloorSystem, run, hole: int = 0) -> list[Load]:
         """``hole``: the side (+/-1) of the line that an opening leaves without deck."""
+        if floor.service == "deck":
+            raise _Underivable(f"{floor.tag} is an outdoor deck, whose snow this does not size")
         across = 0 if floor.joists.direction == "x" else 1
         if _across(line, floor.tag) != across:
             raise _Underivable(f"{floor.tag}'s joists run along the line")

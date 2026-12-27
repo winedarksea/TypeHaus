@@ -35,6 +35,8 @@ whole beam means no deck on that side); a beam hung in an opening's trimmers nam
 `FloorOpening`, and its hanger names both. `structural.floor_beam_span` grades them against the `PublishedSpan` row (total, live,
 `shear_lb`) and each end across the plate and on the studs under it. A beam end on a stud wall takes a derived pack
 (`load_studs.beam_landings`). No row is UNKNOWN.
+Posts and a spiral's column on the beam, and the floor beside a flush one, come from `resolve/beam_points.py`
+(#245); a beam end over an opening goes into its header's read (`resolve/header_points.py`).
 
 ## Cast-in straps (STHD)
 

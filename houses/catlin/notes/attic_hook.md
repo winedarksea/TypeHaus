@@ -96,11 +96,12 @@ on end. They are required, not optional, and are not in the model.
 
 - The raised hook stops about **51" above the attic floor** (ceiling 68" there). A load on a short
   sling clears the 36" guard line only when the guard is out.
-- `RL-A-HOIST` is the removable guard, x = 279.5, y 9 to 39.5. **Take it out only while lifting,
-  with the person on the nook tied back or standing behind the desk line, and refit both bases
+- `RL-A-HOIST` is the removable guard, x = 277, y 9 to 39.5. **Take it out only while lifting,
+  with the person on the nook tied back or standing west of x = 252, on the gallery, and refit both bases
   before anyone else comes up.** Fitted, it is a full 36" guard.
 - The hook is at (296, 30). ST-S2A's rail, a 30" circle about (311, 69), passes 41.8 − 30 = 11.8"
   from it. Guide a wide load by hand so it does not catch the rail.
+- Carry the desk (x 220 to 268, y 7 to 31) out first: loads land there.
 - Pull loads in by hand, west over the nook edge. The maker gives no side-pull rule; a hand pull of
   40 lb adds 40 lb to the tube and nothing worth computing to the bolts.
 - Keep it unplugged or switched off when idle. No safety listing was found for this hoist.

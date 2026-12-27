@@ -101,6 +101,7 @@ from typehaus.library.hardware.simpson_caps_bases import (
 )
 from typehaus.library.hardware.simpson_hangers import (
     HHUS410_SCL_FACE_MOUNT_HANGER,
+    HUCQ410_SCL_CONCEALED_HANGER,
     IUS237_TJI230_HANGER,
     IUS356_SCL_HANGER,
     IUS_FACE_MOUNT_HANGER,
@@ -207,6 +208,7 @@ STRUCTURAL_HARDWARE: tuple = (
     IUS_FACE_MOUNT_HANGER,
     IUS237_TJI230_HANGER,
     HHUS410_SCL_FACE_MOUNT_HANGER,
+    HUCQ410_SCL_CONCEALED_HANGER,
     THA_FLOOR_TRUSS_HANGER,
     HUC_CONCRETE_HANGER,
     APVB_BRACE_BOLT,

@@ -3,7 +3,9 @@
 * an MSTA flat strap between coplanar wall faces: length along ``axis``, width plumb,
   thickness off the face;
 * a DTT2Z pair on one horizontal rod across a wall (Simpson's deck lateral detail): each
-  body runs AWAY from the wall along ``axis``, width plumb.
+  body runs AWAY from the wall along ``axis``, width plumb;
+* an LS30 at a post's foot: one leg up the post, one on what it stands on, the heel along
+  ``axis``. Its position is the heel's end that is on the right, seen from outside the post.
 """
 
 from __future__ import annotations
@@ -19,6 +21,16 @@ def tie_frame(index: Any, part: str, references: Any, point: Any, axis: str | No
         return None
     if part.startswith("MSTA"):
         return (0.0, 0.0, 1.0), (*tangent, 0.0), (-tangent[1], tangent[0], 0.0)
+    if part in ("LS30", "LS30Z") and references:
+        post = index.solids.get(references[0])
+        if post is None or post.category != "column":
+            return None
+        normal = (tangent[1], tangent[0])
+        xs, ys = zip(*post.outline, strict=False)
+        centre = ((min(xs) + max(xs)) / 2, (min(ys) + max(ys)) / 2)
+        out = 1.0 if sum((point[i] - centre[i]) * normal[i] for i in range(2)) > 0 else -1.0
+        away = (out * normal[0], out * normal[1], 0.0)
+        return (0.0, 0.0, 1.0), away, (-away[1], away[0], 0.0)
     if part == "DTT2Z" and len(references) == 2:
         wall = index.model.wall(references[1])
         if wall is None:

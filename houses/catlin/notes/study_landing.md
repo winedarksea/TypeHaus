@@ -1,11 +1,11 @@
 # ST-S2A's landing and the three steps to the attic study: hand-worked basis
 
 **House:** catlin
-**Structure:** `FS-A-LAND`, `BM-S-LAND-N`, `BM-S-LAND-S`, `P-S-LAND`, `BM-M-LAND-BLK`, `ST-A-STEPS` and
+**Structure:** `FS-A-LAND`, `BM-S-LAND-N`, `BM-S-LAND-S`, `P-S-LAND`, `ST-A-STEPS` and
 their guards; `params/study_landing.py`
-**Written:** 2026-12-25, by hand.
+**Written:** 2026-12-25, by hand; the post and the south guard reworked 2026-12-26.
 **Oracle for:** nothing in the engine; it grades the joists, the steps, the guards and the headroom itself.
-**Companions:** `spiral_stair_basis.md` §3a (the kit), `spiral_column_load.md` (the pack under the post),
+**Companions:** `spiral_stair_basis.md` §3a (the kit), `spiral_column_load.md` (the beam under the post),
 `study_void.md` (the opening).
 **What is asked of the reviewer:** agree that the spiral ends at this landing and that the three steps are
 a separate, ordinary flight.
@@ -53,7 +53,7 @@ The column is still checked for the whole platform, so the plate's share is coun
 |---|---|---|
 | 2x6 joists, 26" clear | 300 lb mid-span: 163 lb-ft on S 7.56 = 258 psi against 875 × 1.3 | 0.23 |
 | Post, 4x4 SPF, 93" | l/d 26.5, about 5,000 lb | 0.09 |
-| Block `BM-M-LAND-BLK`, 6 3/8" long, IUS3.56/11.88 each end | 425 against 1,220 | 0.35 |
+| Its foot at (275.25, 70.75), whole on `BM-M-SPIRAL` | 425 / 12.25 = 35 psi against 425 | 0.08 |
 
 **The ledger** is four 2x6 on edge, 6" deep off the studs, so the joists and the kit's lags have
 solid wood. It meets studs at x = 279, 295 and 311; the west joist line at 271 is 8" from the first, and the
@@ -83,11 +83,13 @@ The feet stand on the landing's floor, over the west joist.
 
 ## 4. Guards, rail, light and edges
 
-- `RL-A-STEPS` guards the steps' and landing's open south side, 36", and starts from `RL-A-STAIR`'s north post.
-  The raked rail meets that post about 38" above the attic floor: **use the 42" post there and trim it.**
+- **South side:** the nook's floor runs along the steps and past the landing's west end, 19.6" above it, with
+  its header closing the face below. `RL-A-STAIR` stands on that edge. Where the nook stops, `RL-A-LAND-S`, a
+  3/4" oak board 36" high, closes the slot between it and the kit's plate (x 273.5 to 280).
 - `RL-A-LAND-E`, a 3/4" oak board 36" high, closes the 5 3/4" slot between the kit's east rail and the wall.
 - Three risers need no handrail (R311.7.8 starts at four). `RL-A-STEPS-HR` is there anyway, at 34 1/4".
-  It leaves 33.6" clear.
+  Its
+  two brackets screw to `RL-A-STAIR`'s posts, 3 1/2" south. It leaves 33.6" clear.
 - `ED-A-STUDY-STEP-SC` lights the steps from over the oak infill, on the stair's 3-way.
 - **Mark each step's edge** and the landing's: a 1 1/2" walnut strip let into the oak nosing, flush. A step
   down just inside a study door is easy to miss. Not in the model.
@@ -102,4 +104,4 @@ The feet stand on the landing's floor, over the west joist.
 
 - IRC 2018 R301.5, R311.7.5.1, R311.7.6, R311.7.8, R312.1, R502.4, as adopted by Minn. R. ch. 1309
 - IAPMO UES ER-192 rev. 09/08/2026 Table 7 (SDWS22 withdrawal, SPF), as held in `library/hardware/fasteners.py`
-- AWC NDS 2018 §3.7.1; Simpson IUS3.56/11.88 row (`study_void.md` §3)
+- AWC NDS 2018 §3.7.1

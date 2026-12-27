@@ -118,7 +118,7 @@ one: a material is `Wall.layer_materials`; base or height is `Wall.base_elevatio
 - Kitchen: B12 + DW24 + SINK-36 + B18, no filler; the sink sits 5/8" east to centre under the window
   (`notes/kitchen_stock_cabinet_details.md`). `CT-M-KIT-N` and `-NE` are seamed: **do not merge** (no
   slab fits the L; `advisory.countertop_fabrication`).
-- Knee-wall windows are gone (rafter plates); `RL-A-STAIR` has a 3'-0" east leg for `code.R312_1_guard`.
+- Knee-wall windows are gone (rafter plates); `RL-A-STAIR` turns south at x=277" for `code.R312_1_guard`.
 
 ### Gables (symmetry about the ridge governs)
 

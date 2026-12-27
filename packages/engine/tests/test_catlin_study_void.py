@@ -1,7 +1,12 @@
 """The study void: the pieces that only work together (notes/study_void.md, attic_hook.md)."""
 
+import dataclasses
+from types import SimpleNamespace
+
 import pytest
 
+from typehaus.checks.structural.spiral_column import _grade
+from typehaus.findings import Result
 from typehaus.library import MYLEN_CONDOR_60_RISE, mylen_condor_60
 from typehaus.library.placeables.appliances import ELECTRIC_HOIST_PA200
 from typehaus.library.symbols.electric_hoist import JOIST_OFFSET_IN
@@ -15,23 +20,27 @@ def _solid(model, tag):
 
 
 @pytest.mark.catlin
-def test_the_nook_post_stands_on_its_block_and_meets_the_beam(catlin_model_ro):
-    post, block, beam = (_solid(catlin_model_ro, tag)
-                         for tag in ("P-S-NOOK", "BM-M-NOOK-BLK", "BM-S-NOOK-E"))
-    assert post.z0_m == pytest.approx(block.z1_m)
+def test_the_nook_post_stands_whole_on_the_spirals_beam_and_meets_its_own(catlin_model_ro):
+    post, under, beam = (_solid(catlin_model_ro, tag)
+                         for tag in ("P-S-NOOK", "BM-M-SPIRAL", "BM-S-NOOK-E"))
+    assert post.z0_m == pytest.approx(under.z1_m)
     assert post.z1_m == pytest.approx(beam.z0_m)
+    (lo, hi), (south, north) = (
+        (min(y for _, y in s.outline), max(y for _, y in s.outline)) for s in (post, under))
+    assert south - 1e-6 <= lo and hi <= north + 1e-6
 
 
 @pytest.mark.catlin
-def test_the_spirals_base_plate_stands_inside_the_three_ply_pack(catlin_model_ro):
-    authored = catlin_model_ro.plan.by_tag("ST-S2A").spiral
-    x, y = (v / IN for v in authored.center.xy_m)
-    floor = next(f for f in catlin_model_ro.floors if f.tag == "FS-S-EAST")
-    pack = [m.p0[1] / IN for m in floor.members
-            if m.category in ("joist", "sister_joist") and abs(m.p0[1] / IN - y) < 3]
-    assert len(pack) == 3
-    half = authored.base_plate_diameter.meters / IN / 2
-    assert min(pack) - 2.3125 / 2 <= y - half and y + half <= max(pack) + 2.3125 / 2
+@pytest.mark.parametrize(("south_in", "result"), [(0, Result.PASS), (1, Result.FAIL)])
+def test_the_spirals_base_plate_stands_whole_on_its_beam(catlin_model_ro, south_in, result):
+    """6" of plate on 7" of BM-M-SPIRAL: 1" off its line, half an inch hangs over."""
+    stair = next(s for s in catlin_model_ro.stairs if s.tag == "ST-S2A")
+    x, y = stair.spiral.center
+    moved = dataclasses.replace(stair, spiral=dataclasses.replace(
+        stair.spiral, center=(x, y - south_in * IN)))
+    model = dataclasses.replace(catlin_model_ro, stairs=[moved])
+    finding = _grade(SimpleNamespace(plan=catlin_model_ro.plan, model=model), moved)
+    assert finding.result is result and "BM-M-SPIRAL" in finding.message, finding.message
 
 
 @pytest.mark.catlin

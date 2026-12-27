@@ -1,7 +1,7 @@
 """``structural.floor_beam_span`` - a floor beam's takedown against its published load row.
 
 The starter's numbers are hand-worked in ``houses/starter/notes/starter_basis.md`` §5, Catlin's
-in ``houses/catlin/notes/center_beams.md``.
+in ``houses/catlin/notes/center_beams.md`` and ``spiral_column_load.md``.
 """
 
 from __future__ import annotations
@@ -11,11 +11,12 @@ from types import SimpleNamespace
 
 import pytest
 
-from typehaus.checks.structural.floor_beam_span import _grade
+from typehaus.checks.structural import floor_beam_span
+from typehaus.checks.structural.floor_beam_span import _grade, _post_seats
 from typehaus.findings import Result
 from typehaus.model.refs import PublishedSpan
 from typehaus.quantities import ft
-from typehaus.resolve import beam_stack
+from typehaus.resolve import beam_points, beam_stack, header_points
 from typehaus.resolve.beam_bearings import BeamBearing, BeamLine, BeamSpan, beam_lines
 from typehaus.resolve.beam_stack import lies_on_walls
 from typehaus.resolve.beam_takedown import (
@@ -60,8 +61,9 @@ def test_catlin_beams_match_the_hand_takedown(catlin_ctx):
     lines = {line.beam.tag: line for line in beam_lines(catlin_ctx.plan, catlin_ctx.model)}
     takedown = BeamTakedown(catlin_ctx, lines)
     hand = {"BM-M-HALL": (3.55, 900, 720, 1598), "BM-S-HALL": (8.27, 1168, 742, 4829),
-            "BM-S-BATH-E": (4.06, 282, 200, 572), "BM-S-GALLERY": (8.375, 89.1, 71.3, 421),
-            "BM-S-NOOK-E": (2.92, 56.5, 45.2, 85.6)}
+            "BM-S-BATH-E": (4.06, 282, 200, 572), "BM-S-GALLERY": (8.375, 110, 87.9, 469),
+            "BM-S-NOOK-E": (5.17, 52.9, 42.3, 112), "BM-S-NOOK-N": (1.94, 23.6, 18.9, 22.9),
+            "BM-M-SPIRAL": (17.53, 227, 154, 1385)}
     for tag, (feet, total, live, shear) in hand.items():
         (span,) = lines[tag].spans()
         demand = takedown.demand(lines[tag])
@@ -69,6 +71,49 @@ def test_catlin_beams_match_the_hand_takedown(catlin_ctx):
         assert (demand.total_plf, demand.live_plf, demand.shear_lb) == pytest.approx(
             (total, live, shear), rel=0.01), tag
         assert [f.result for f in _grade(catlin_ctx, lines[tag], takedown)][0] is Result.PASS, tag
+
+
+def test_a_spiral_kit_with_no_weight_leaves_its_beam_unknown(catlin_ctx, monkeypatch):
+    lines = {line.beam.tag: line for line in beam_lines(catlin_ctx.plan, catlin_ctx.model)}
+    ((stair, resolved, centred),) = beam_points.spirals_on(
+        catlin_ctx.plan, catlin_ctx.model, lines["BM-M-SPIRAL"])
+    bare = stair.model_copy(update={
+        "spiral": stair.spiral.model_copy(update={"kit_weight_lb": None})})
+    monkeypatch.setattr(beam_points, "spirals_on", lambda *_: [(bare, resolved, centred)])
+    finding = _grade(catlin_ctx, lines["BM-M-SPIRAL"], BeamTakedown(catlin_ctx, lines))[0]
+    assert finding.result is Result.UNKNOWN and "kit_weight_lb" in finding.message
+
+
+def test_a_deck_outdoors_is_not_read_without_its_snow(catlin_ctx):
+    """A header or a beam it reaches would otherwise pass on dead and live load alone."""
+    lines = {line.beam.tag: line for line in beam_lines(catlin_ctx.plan, catlin_ctx.model)}
+    line, takedown = lines["BM-M-HALL"], BeamTakedown(catlin_ctx, lines)
+    deck = catlin_ctx.plan.by_tag("FS-S-WEST").model_copy(update={"service": "deck"})
+    with pytest.raises(_Underivable, match="snow"):
+        takedown._floor(line, deck, (0.0, line.length_m))
+
+
+def test_a_point_on_a_header_matches_the_hand_note():
+    """header_spans_r602_7.md section 5b: 2,281 lb, 20.74" along 29.24", on 3,201 plf."""
+    at = 20.74 * 0.0254
+    line = Load(0.0, 29.24 * 0.0254, 3201.0, 0.0, 0.0, "line")
+    demand, shear = header_points.with_points(line, (Load(at, at, 2281.0, 0.0, 0.0, "BM"),))
+    assert (demand, shear) == pytest.approx((4381, 5517), rel=0.005)
+
+
+def test_a_post_is_read_on_the_beam_under_it(catlin_ctx, monkeypatch):
+    """Too much on its end fails; not walked is UNKNOWN where no span would say so."""
+    lines = {line.beam.tag: line for line in beam_lines(catlin_ctx.plan, catlin_ctx.model)}
+    line, takedown = lines["BM-M-SPIRAL"], BeamTakedown(catlin_ctx, lines)
+
+    def seats(parts):
+        monkeypatch.setattr(floor_beam_span, "post_load", lambda *_: parts)
+        return [f.result for f in _post_seats(catlin_ctx, line, takedown)]
+
+    assert seats((6000.0, 0.0, 0.0)) == [Result.FAIL] * 2
+    assert seats("why") == []
+    monkeypatch.setattr(line, "spans", lambda: [])
+    assert seats("why") == [Result.UNKNOWN] * 2
 
 
 @pytest.mark.catlin

@@ -13,10 +13,13 @@ by authoring BOTH an LVL ``header_spec`` and the ``published_span`` that sizes i
 
 Either way the read is graded on the header's whole clear span (a pocket's cavity
 included), and refused while ``resolve/header_loads.py`` finds a point load inside it:
-header guides are uniform load only.
+header guides are uniform load only. A load-table row that also states the member's shear
+(``PublishedSpan.shear_lb``) takes a beam's end there, sized by ``resolve/header_points.py``.
 """
 
 from __future__ import annotations
+
+from dataclasses import replace
 
 from typehaus.checks._authoring import structural_advisory as _advisory
 from typehaus.checks.registry import CheckContext, Tier, check
@@ -67,7 +70,8 @@ def header_within_prescriptive(ctx: CheckContext) -> list[Finding]:
         if ctx.plan is not None:
             index = index or LoadIndex.of(ctx.plan, ctx.model)
             span_ft, points = published_read(ctx, op, index)
-            if points and published is not None:
+            if (points and published is not None
+                    and (published.capacity_plf is None or published.shear_lb is None)):
                 out.append(_advisory(
                     _CID, f"opening {op.tag}, headed with {spec}: the published row is "
                     f"uniform load only and point load(s) {', '.join(points)} bear inside "
@@ -138,7 +142,9 @@ def _structure_width_ft(ctx, op, index, published) -> float | None:
 
 def _line_load_read(ctx, op, index, spec, published, span_ft: float) -> Finding:
     """A load-table row: the demand is the derived plf and the span runs to the jack centres."""
+    from typehaus.resolve.beam_takedown import TOTAL_COMBOS, Load
     from typehaus.resolve.header_line_load import header_line_load
+    from typehaus.resolve.header_points import points_on_header, with_points
 
     wall = ctx.model.wall(op.host_wall)
     header = _framed_header(ctx, op)
@@ -150,16 +156,26 @@ def _line_load_read(ctx, op, index, spec, published, span_ft: float) -> Finding:
     jacks, _cripples = _pack(wall, header)
     bearing_in = jacks * _STUD_FACE_IN
     lo, hi = published_stations(ctx, op)
-    load = header_line_load(ctx, index, wall, index.condition(wall, lo, hi), (lo, hi))
+    condition = index.condition(wall, lo, hi)
+    points = points_on_header(ctx, wall, condition.point_loads, lo, hi)
+    load = points if isinstance(points, str) else header_line_load(
+        ctx, index, wall, replace(condition, point_loads=()), (lo, hi))
     if isinstance(load, str):
         return graded_against_published_line_load(_CID, f"opening {op.tag}, headed with {spec}",
                                                   (op.tag,), span_ft, published, spec, load,
                                                   bearing_in=bearing_in)
+    half = bearing_in / 2 * 0.0254
+    demand, shear = with_points(Load(lo - half, hi + half, load.dead_plf, load.live_plf,
+                                     load.snow_plf, "line"), points)
+    beams = "".join(f"with {p.what} {max(p.of(f) for f in TOTAL_COMBOS):,.0f} lb at "
+                    f"{(p.lo - lo + half) / 0.3048:.1f}', the uniform load of equal moment or "
+                    "deflection; " for p in points)
     return graded_against_published_line_load(
         _CID, f"opening {op.tag}, headed with {spec}", (op.tag,), span_ft + bearing_in / 12,
-        published, spec, load.governing_plf, bearing_in=bearing_in,
-        load_basis=f"D {load.dead_plf:,.0f} + L {load.live_plf:,.0f} + S {load.snow_plf:,.0f} "
-                   f"plf: {load.basis}")
+        published, spec, demand if points else load.governing_plf, bearing_in=bearing_in,
+        shear_lb=shear, points=bool(points),
+        load_basis=f"{beams}D {load.dead_plf:,.0f} + L {load.live_plf:,.0f} + "
+                   f"S {load.snow_plf:,.0f} plf: {load.basis}")
 
 
 def _wide_header_demand_psf(ctx: CheckContext) -> float | str:

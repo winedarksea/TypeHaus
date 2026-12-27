@@ -44,7 +44,7 @@ SECOND_LAMPS = [
 ATTIC_LAMPS = [
     # The study reads short by plan: its desk lamp is the task light.
     Furniture(uid="MM7RSXBVZF", tag="LAMP-A-STUDY-DESK", type_ref="FT-LAMP-DESK-TERTIAL", room="RM-A-STUDY",
-              position=pt(inch(266), inch(16.4)), rotation=deg(180),
+              position=pt(inch(261.7), inch(16.4)), rotation=deg(180),
               mount=Mount(kind=MountKind.FLOOR, elevation=inch(31.5))),
     # The studio's sloped ceiling takes no cans: two floor lamps on the centre-wall line.
     Furniture(uid="W2MXZGTG8H", tag="LAMP-A-STUDIO-FLOOR-S", type_ref="FT-LAMP-FLOOR-HEKTAR", room="RM-A-STUDIO",

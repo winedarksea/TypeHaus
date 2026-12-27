@@ -11,6 +11,25 @@ now eight evenly spaced rows a face from 6" down, the same bars in number and le
 - **A third note prints**, on the basement plan, because the main floor plan is read after the pour.
 - Engine: `structural.anchor_hole_clear_of_bars`, advice only.
 
+## Attic study: the notch filled, one LVL under the spiral (2026-12-26, owner)
+
+The attic study was a U round a 27" notch. `FS-A-NOOK` now runs to x=279 1/2", y=69", so the room is 56" x 59"
+inside its guards. Its corner post moves onto the line of the spiral's column and the landing's post, which
+three I-joists could not carry with any room (0.91, ungraded). `BM-M-SPIRAL`, a 4-ply LVL in the same slot,
+carries all three at 0.36, or 0.34 of its moment with people standing at both posts.
+
+- **Both posts stand whole on the beam**, so `BM-M-NOOK-BLK`, `BM-M-LAND-BLK` and their four hangers are gone.
+  `BM-S-NOOK-E` runs over its post and a new header, `BM-S-NOOK-N`, hangs on it and the gallery beam.
+  The posts touch, so angles hold their feet, not standoff bases; the header's two hangers have concealed flanges.
+- **The west end lands over `D-B-SAUNA`'s header**, between main-floor joists. It works (header 0.72, footing
+  0.91) with two LSL blocking panels and two cripples there (`notes/spiral_column_load.md` §5, `tasks.toml`).
+- **Guards:** `RL-A-STAIR` stands on the new edges. `RL-A-STEPS` is gone: the nook's floor closes that side, and
+  `RL-A-LAND-S`, an oak board, closes the slot beyond it.
+- **The desk stays under the south window for now**, tight to the west wall. The owner chose the west wall, but a
+  48" desk there leaves 11" to the guard's end post, the only way in (36" desk: 24"). Theirs to confirm.
+- **Not further east:** a floor to x=282" covers the spiral's top tread and fails headroom.
+- Engine: decision 245.
+
 ## Study spiral: up to a landing, then three steps (2026-12-25, owner)
 
 `ST-S2A` moves 34" east, to (311", 69"). It used to end at the attic floor, where the ceiling held it to

@@ -188,11 +188,10 @@ Row loads: 65 x 18 + 80; + 52 x 16; + 52 x 32 + 160 (two walls). The 2,994 back-
 term is 1,692 against the row's 1,664; the roof term (900 vs 1,170) covers it. The check grades
 span against the row and the load basis, so these numbers are the `condition`, not an input.
 
-**The spiral's point load** (`AO-M-FIRE-NICHE`, 2026-12-21). The winder's ledger on `W-S-E1` is gone, and
-so are the attic joists that ended over the niche (FS-ATTIC's 374 plf is kept: conservative). The spiral's
-three-ply joist line lands 830 lb on `W-M-E1` at y = 74", 4 1/2" from the header's south end
-(`spiral_column_load.md` §4). Nearly all of it is the south jack's: M = 830 x 4.5 x 29.5/34 = 3,240
-lb-in = 270 lb-ft, beside 1,472 x 2.83^2 / 8 = 1,474, still under half of the row's 3,761.
+**The spiral beam's end** (`AO-M-FIRE-NICHE`, 2026-12-26). `BM-M-SPIRAL` lands 1,623 lb on `W-M-E1` at y = 69"
+(`spiral_column_load.md` §5), on the two full-height kings south of the opening. The header starts at y =
+69.5: the beam's north 3" is over its end, on the jack, outside the span. The attic joists that ended over the niche are gone (FS-ATTIC's 374 plf is
+kept: conservative).
 
 ### 5b. D-B-SAUNA and D-B-GYM: a load table, not a header column
 
@@ -228,6 +227,18 @@ plf on each of the two storeys over it, **212 plf** at D-B-GYM: D 1,022, D + L *
 |---|---|---|---|---|---|
 | D-B-SAUNA | 26.24" | 2, 3" | 29.24" = 2.44' | 3 ft: 5,395 plf, min end bearing 2.1" | 0.60 |
 | D-B-GYM | 36.0" | 2, 3" | 39" = 3.25' | 4 ft: 3,632 plf, min end bearing 1.9" | 0.90 |
+
+**A point load over D-B-SAUNA (2026-12-26).** `BM-M-SPIRAL`'s west end (`spiral_column_load.md` §5) stands
+20.74" from the south jacks' centre, 8.5" from the north's. The row is a uniform load, so the read is the
+uniform load of the same moment or deflection, whichever is more, and the end shear against p.3's 6,983 lb
+(7" deep, 5 1/4" wide; moment 10,053 lb-ft). `resolve/header_points.py` does this.
+
+| on 3,201 plf | north reaction | moment | the uniform load of it | d/c, shear |
+|---|---|---|---|---|
+| the engine's 1,389 lb | 3,900 + 985 = 4,885 | 2,893 lb-ft | 3,898; deflection asks 3,909 | **0.72**, 0.70 |
+| the full 2,281 lb | 3,900 + 1,618 = 5,517 | 3,252 lb-ft | 4,381 | **0.81**, 0.79 |
+
+A row that states no shear still refuses a point load.
 
 Member: **5 1/4 x 7 VERSA-LAM** (p.3, p.16), 7" deep so its top stands where the old 2-2x8's did
 and the ERV duct and condensate line over `D-B-GYM` keep their crossing (a 9 1/2" header reached

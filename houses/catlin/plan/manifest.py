@@ -450,8 +450,7 @@ PLAN = (
          *bath_accessories.MAIN_BATH_ACCESSORIES, *backing_bath_accessories.MAIN_TP_BACKING,
          *braced_walls.MAIN_BRACED_WALLS, *braced_walls.MAIN_BRACED_CONNECTORS,
          *plate_ties.MAIN_PLATE_TIES,
-         *smart_home.MAIN_ELEMENTS, *study_gallery.MAIN_ELEMENTS,
-         *study_landing.MAIN_ELEMENTS],
+         *smart_home.MAIN_ELEMENTS, *second_deck.MAIN_ELEMENTS],
     )
     .with_elements("second", [*second.ELEMENTS, *attic_studio.SECOND_ELEMENTS,
                                 *fixtures.SECOND_FIXTURES,

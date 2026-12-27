@@ -49,8 +49,8 @@ from typehaus.geometry import rect
 from plan.framing_standards import SUBFLOOR_FASTENING
 from params.sill_seat_backers import BALCONY_SEAT_BACKERS
 from params.truss_orders import WEST_FLOOR_TRUSS_ORDER
-from typehaus import (DeckLayer, FloorSystem, JoistSpec, JoistReinforcement, Layer,
-                      LayerFunction, ft, inch, pt)
+from typehaus import (Beam, DeckLayer, FloorSystem, JoistReinforcement, JoistSpec, Layer,
+                      LayerFunction, Node, PublishedSpan, ft, inch, pt)
 from typehaus.library import joists
 
 # Both members share one depth, deliberately — see the module docstring. ``main_deck.py``
@@ -177,14 +177,27 @@ WEST_FLOOR = FloorSystem(
 
 # ST-S2A's column (params/study_gallery.py). At x=311" the kit's platform clears the finished
 # ceiling by 80.15"; each inch east costs 1/2" of that, each inch west narrows the desk side of the
-# study. y=69" leaves the landing 36 3/4" to the north wall. A joist line is laid so a three-ply
-# pack is centred on the column: three 2 5/16" flanges are 6 15/16", over the 6" base plate.
+# study. y=69" leaves the landing 36 3/4" to the north wall. One 7" LVL, flush with the joists,
+# carries it and the study's two posts: 1/2" past the 6" base plate each side.
 SPIRAL_CENTER = pt(inch(311), inch(69))
-COLUMN_LINE = inch(66.6875)
-COLUMN_PACK = JoistReinforcement(
-    at=SPIRAL_CENTER, plies=3, blocking=True, source="notes/spiral_column_load.md")
-#: The y=64" line would stand in the pack: it moves south, a whole joist offcut clear.
-COLUMN_NEIGHBOUR = (inch(64), inch(60))
+_SPIRAL_NODES = [
+    Node(uid="N8JNF2GNWG", tag="N-M-SPIRAL-W", position=pt(inch(216.75), SPIRAL_CENTER.y),
+         open_end=True),
+    Node(uid="TYZYPBKGCW", tag="N-M-SPIRAL-E", position=pt(inch(430.25), SPIRAL_CENTER.y),
+         open_end=True),
+]
+SPIRAL_BEAM = Beam(
+    uid="JD6ZNJ3CD8", tag="BM-M-SPIRAL", start_node="N-M-SPIRAL-W", end_node="N-M-SPIRAL-E",
+    size="4-1.75x11.875 LVL", bearing_refs=("W-M-C1", "W-M-E1"), assembly="BEAM_LVL",
+    top_elevation=ft(10),
+    published_span=PublishedSpan(
+        source="Weyerhaeuser TJ-9000 (July 2026), Beam, Header and Column Specifier's Guide, p.8, Floor Load Tables (100% load duration), 2.0E Microllam LVL",
+        table="3-1/2\" (2-ply) x 11-7/8\", 18'-6\" span: Total Load 316 plf, Live Load L/360 218 plf; twice that for four plies",
+        member="4-1.75x11.875 LVL", span=ft(18, 6), capacity_plf=632.0, live_capacity_plf=436.0,
+        shear_lb=15800.0, min_bearing_in=1.5, deflection_limit="L/360",
+        condition="the guide prints no 7 in LVL column, so this is two 2-ply rows side by side; span centre to centre of bearing, read at the next tabulated span; total load at L/240, net of the beam's weight; shear is p.4's 3,950 lb a ply; dry use; loaded on top across all four plies (p.30: 6-3/4 in SDW22 screws from one face, two rows at 24 in o.c.); notes/spiral_column_load.md"))
+#: The y=64" line would crowd the beam: it moves south, a whole joist offcut clear.
+BEAM_NEIGHBOUR = (inch(64), inch(60))
 
 # W-S-SS2 carries the landing's ledger and runs along the joists, so the y=112" joist is
 # tripled toward it: both sisters stand under its studs (R502.4). They bear on W-M-E1 and stop at
@@ -201,9 +214,8 @@ EAST_FLOOR = FloorSystem(
                      bearing_refs=("W-M-C2", "W-M-E1", "BM-M-HALL"),
                      # FURN-M-LIV-TRACK-S's ceiling track screws up into this line; it runs
                      # parallel to the joists, 6 1/2" off the y=16" line.
-                     # The second carries ST-S2A's column.
-                     extra_lines=(inch(9.5), COLUMN_LINE),
-                     line_overrides=(COLUMN_NEIGHBOUR,),
+                     extra_lines=(inch(9.5),),
+                     line_overrides=(BEAM_NEIGHBOUR,),
                      edge_rim_board="1.3E TimberStrand LSL",  # 1 1/4" (owner, 2026-11-18)
                      edge_rims=("lo", "hi"),
                      end_bearing=(("W-M-C2", _JOIST_BEARING),)),
@@ -215,7 +227,6 @@ EAST_FLOOR = FloorSystem(
     outline=_rect(_CENTRE_X, _ZERO, _HOUSE, _HOUSE),
     published_span=TJI_230_FLOOR_SPAN,
     reinforcements=(
-        COLUMN_PACK,  # ST-S2A's column (notes/spiral_column_load.md)
         LANDING_WALL_PAIR,
         # D-S-BALCONY's jamb packs stand on the y=0 LSL edge rim, which TJ-8000 rates for
         # vertical load: the squash plies a TJI needed are gone (note §5, 2026-11-18).
@@ -226,4 +237,6 @@ EAST_FLOOR = FloorSystem(
            "whole-floor FS-SECOND",
 )
 
+# On the main storey: it bears on that storey's walls.
+MAIN_ELEMENTS = [*_SPIRAL_NODES, SPIRAL_BEAM]
 SECOND_ELEMENTS = [WEST_FLOOR, EAST_FLOOR]

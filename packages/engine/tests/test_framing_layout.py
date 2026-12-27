@@ -60,8 +60,8 @@ def test_every_member_of_every_deck_can_be_set_out(catlin_model_ro):
             following = layout.first + layout.sign * layout.spacing
             assert any(f.axis == layout.axis and abs(s - following) < 0.013
                        for f in fields for s in f.stations), (name, layout.words)
-    # the entry deck beside no wall; the nook and the stair landing with no spacing
-    assert listed == 3
+    # the entry deck beside no wall; the stair landing with no spacing
+    assert listed == 2
 
 
 def test_a_deck_with_nothing_to_measure_from_is_reported_lost(catlin_model_ro):

@@ -1,0 +1,8 @@
+# The attic study's nook header (notes/study_void.md section 2). Format: docs/prices-toml-format.md.
+[sheet]
+kind = "guess"
+date = 2026-12-26
+place = "US"
+
+[hardware]
+"HUCQ410-SDS" = { material = { low = 35, high = 65 }, note = "Estimate. Concealed-flange hanger with its eighteen SDS screws; two, at the study nook." }

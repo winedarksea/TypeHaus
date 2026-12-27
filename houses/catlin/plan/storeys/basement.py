@@ -993,8 +993,9 @@ OPENINGS = [
              member='5.25x7 LVL',
              span=ft(3),
              capacity_plf=5395.0,
+             shear_lb=6983.0,
              min_bearing_in=2.1,
-             condition="read as a load table, not a header-type column: the guide's header columns stop at Roof + 2 Floors and this stack carries three floors; span is centre to centre of supports, read at the next tabulated span with no interpolation; Total Load limited by shear, moment or L/240, in addition to the beam's own weight, at 100% duration and compared with the governing ASD combination; 2.1\" of end bearing is the row's at its full 5395 plf, against 3\" on 2 jacks across the full 5-1/4\" width; lateral support assumed at each support and along the compression edge (plates and head cripples over it); dry use; uniform load only; see notes/header_spans_r602_7.md section 5b")),
+             condition="read as a load table, not a header-type column: the guide's header columns stop at Roof + 2 Floors and this stack carries three floors; span is centre to centre of supports, read at the next tabulated span with no interpolation; Total Load limited by shear, moment or L/240, in addition to the beam's own weight, at 100% duration and compared with the governing ASD combination; 2.1\" of end bearing is the row's at its full 5395 plf, against 3\" on 2 jacks across the full 5-1/4\" width; lateral support assumed at each support and along the compression edge (plates and head cripples over it); dry use; a uniform-load row, read with BM-M-SPIRAL's end as the uniform load of equal moment, its shear against p.3's 6,983 lb; two cripples and LSL blocking stand under that end (tasks.toml); see notes/header_spans_r602_7.md section 5b")),
     # The framed-wall datum is the curb top; the rough sill is recessed 1.75 inches
     # into the curb seat while the installed threshold remains above the court.
     #

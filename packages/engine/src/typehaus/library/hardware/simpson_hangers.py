@@ -213,6 +213,25 @@ HHUS410_SCL_FACE_MOUNT_HANGER = StructuralHardware(
                  "SPF/HF floor 4,845"),
 )
 
+#: The same LVL where the carrying face has no room past the seat: flanges turned in.
+HUCQ410_SCL_CONCEALED_HANGER = StructuralHardware(
+    tag="simpson-hucq410-scl-concealed-hanger",
+    name="HUCQ410-SDS concealed-flange hanger, 2-ply 1-3/4\" LVL",
+    role=ROLE_IJOIST_FACE_MOUNT_HANGER,
+    manufacturer=_SIMPSON,
+    model="HUCQ410-SDS",
+    exposure=EXPOSURE_DRY,
+    source="Simpson Strong-Tie HUCQ concealed-flange hanger, 14 ga, W 3-9/16\" H 9\" B 3\"; "
+           "ships with its SDS screws",
+    allowable=AllowableLoads(
+        uplift_lb=0.72 * 2265.0, download_lb=3240.0, load_duration_factor=1.0,
+        species="SPF/HF header column (DF/SP floor is 4,500)",
+        fasteners="(12) 1/4\" x 2-1/2\" SDS into the header face, (6) into the joist",
+        citation="Simpson Strong-Tie C-C-2026 p.160, Face-Mount Hangers - I-Joists, Glulam and "
+                 "SCL, read 2026-12-26, HUCQ410-SDS: uplift (160) DF/SP 2,265, x 0.72 for SPF/HF "
+                 "with screws (p.164 fn. 2); floor 4,500 DF/SP, 3,240 SPF/HF"),
+)
+
 #: Level open-web floor truss: THA422's 4" seat takes FS-S-WEST's flat 2x4 chord (3.5" x
 #: 1.5"), which the IUS, cut for an I-joist flange, does not. No table row read yet.
 THA_FLOOR_TRUSS_HANGER = StructuralHardware(

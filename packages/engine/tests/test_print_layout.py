@@ -261,6 +261,7 @@ def test_every_sheet_a_drawing_or_note_cites_is_in_the_set(house, request):
     """Both sets, off the printed text."""
     pytest.importorskip("matplotlib")
     from typehaus.emit.draw.house_layout import index_of
+    from typehaus.emit.draw.sheet_geometry import review_stamp_for, set_review_stamp
     from typehaus.emit.draw.sheet_writer import set_paper
     from typehaus.emit.draw.view_index import view_index
 
@@ -272,7 +273,8 @@ def test_every_sheet_a_drawing_or_note_cites_is_in_the_set(house, request):
         index = _index(model, report, prefs, sets=sets)
         numbers = {s.number for s in index}
         missing = {}
-        with set_paper(ARCH_D):
+        # as a print does: the stamp's corner decides how many schedule sheets there are
+        with set_paper(ARCH_D), set_review_stamp(review_stamp_for(prefs)):
             for sheet, text in _printed(index, model):
                 if lost := set(_CITED.findall(text)) - numbers:
                     missing.setdefault(sheet, set()).update(lost)

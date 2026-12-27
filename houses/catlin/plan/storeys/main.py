@@ -1534,7 +1534,7 @@ OPENINGS = [
                      member='2-ply 9.5" LVL',
                      span=ft(3, 2),
                      load_psf=65.0,
-                     condition="the row is 2,994 plf (65 psf x 18' + 2 x 52 psf x 16' + 160); W-M-E1 carries the roof (445 plf), FS-S-EAST (463), FS-ATTIC (374) and two walls (~190), 1,472 plf, plus 830 lb from ST-S2A's joist line 4-1/2\" from the south end; deflection L/360 live, L/240 total; dry use; uniform load only; see notes/header_spans_r602_7.md section 5a")),
+                     condition="the row is 2,994 plf (65 psf x 18' + 2 x 52 psf x 16' + 160); W-M-E1 carries the roof (445 plf), FS-S-EAST (463), FS-ATTIC (374) and two walls (~190), 1,472 plf, plus BM-M-SPIRAL's end, 1,620 lb on the two full-height kings south of the opening, not on this header; deflection L/360 live, L/240 total; dry use; uniform load only; see notes/header_spans_r602_7.md section 5a")),
 ]
 
 ROOMS = [

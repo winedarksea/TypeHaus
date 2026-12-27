@@ -1,24 +1,24 @@
-# ST-S2A's column on the second floor — hand-worked basis
+# BM-M-SPIRAL: the beam under ST-S2A's column and the study's two posts
 
 **House:** catlin
-**Structure:** the Mylen Condor 60" kit's 3 1/2" column at (311", 69"), on `FS-S-EAST`
-**Written:** 2026-12-21, reworked 2026-12-25 for the column's new place, by hand from the maker's
-sheets and the resolved joist lines.
-**Oracle for:** nothing in the engine. `structural.spiral_column_bearing` grades that the plate
-stands whole on a blocked pack; the strength is here.
-**Companions:** `spiral_stair_basis.md` (the stair itself), `study_landing.md` (the landing whose
-post shares this pack), `study_void.md` (the opening above).
-**What is asked of the reviewer:** agree with the loads in section 1. The rest is one beam.
+**Structure:** `BM-M-SPIRAL`, four plies of 1 3/4 × 11 7/8 LVL flush in `FS-S-EAST` at y = 69"; the Mylen
+Condor 60" kit's 3 1/2" column at (311", 69"); `P-S-NOOK`; `P-S-LAND`; what stands under the two ends
+**Written:** 2026-12-21; reworked 2026-12-26, when one LVL beam replaced three I-joists.
+**Oracle for:** `resolve/beam_points.py` and `structural.floor_beam_span` (posts, a spiral column and the
+floor beside a flush beam), and `resolve/header_points.py`; pinned by `tests/test_floor_beam_span.py`.
+**Companions:** `spiral_stair_basis.md` (the stair), `study_landing.md` and `study_void.md` (the posts),
+`header_spans_r602_7.md` §5b (the header under the west end).
+**What is asked of the reviewer:** section 1's loads, and section 5, the west end's way to the footing.
 
-> ⚠ Two plies under this column fail (ratio 1.13). Three are drawn. Do not drop a ply on
-> site.
+> ⚠ The west end stands over `D-B-SAUNA`'s header, not over a stud. It needs the two LSL panels and two
+> cripples of section 5, which the model cannot draw. They are in `tasks.toml` for the framer.
 
-> ⚠ The kit's weight is a reseller's figure for a 60" kit whose tread count is not stated. Weigh
-> the crates. Each extra 100 lb adds 0.035 to the bending ratio.
+> ⚠ The kit's weight is a reseller's figure for a 60" kit whose tread count is not stated. Weigh the
+> crates. The beam has room: each extra 100 lb adds 0.012 to its bending ratio.
 
 ---
 
-## 1. Loads on the pack
+## 1. Loads
 
 | term | working | value |
 |---|---|---|
@@ -28,69 +28,98 @@ post shares this pack), `study_void.md` (the opening above).
 | Kit | reseller's figure | 528 lb |
 | **P, the column** | the platform's lags to the landing are ignored | **1,450 lb** |
 | Base plate | the owner read it as 6" diameter; 28.3 sq in | 51 psi |
-| **Q, the landing's post** at x = 275.25 | `study_landing.md`; all of it, though its block hands some to the y = 80 joist | **425 lb** |
+| **N, `P-S-NOOK`** | `study_void.md` §3, a 500 lb person and box standing at it | **700 lb** |
+| **Q, `P-S-LAND`** | `study_landing.md` §2, a 300 lb foot on it | **425 lb** |
+| Floor carried | half the gap to y = 60, the beam, half the gap to y = 80: 2.17 + 7 + 3.17 = 12.3" × 50 psf | 51.4 plf |
+| The beam itself | 4 × 6.1 (TJ-9000 p.4) | 24.4 plf |
 
-## 2. The joist line
+The engine reads the same sheet and floor, but takes the posts from the floor each one holds: 133 lb and
+44 lb. It leaves out the person, the foot and the beam's own weight, which the maker's row is already net of.
 
-Three TJI 230 11 7/8, flanges touching, at y = 66.69, 69.00 and 71.31. The pack is 3 × 2.3125 =
-6.94" wide (y 65.53 to 72.47), so the 6" plate stands inside it with 0.47" each side.
+## 2. The beam
 
-| term | working | value |
+Bearing 2" on `W-M-C1` and 4 1/4" on `W-M-E1`; centre to centre, x 217.75 to 428.125, L = 210.4" = **17.53'**.
+From the west: P at 7.77', N at 5.00', Q at 4.79'.
+
+| | engine's loads | all of section 1 |
 |---|---|---|
-| Span L | x 216.75 to 430.25, full length, no bearing deducted | 213.5" = 17.79' |
-| P from the west end | 311 − 216.75 | 94.25" = 7.85' |
-| Q from the west end | 275.25 − 216.75 | 58.5" = 4.88' |
-| Floor carried by the pack | half the gap to y = 60, the pack, half the gap to y = 80 | 2.19 + 6.94 + 3.19 = 12.3" |
-| Floor load, 40 + 10 psf | 50 × 12.3 / 12 | 51 plf |
+| Point loads' west reaction | 933 | 1,617 |
+| … and the floor's, wL/2 | 451 | 664 |
+| **West reaction** (1,389 with the lap's own floor, as the check prints) | **1,384 lb** | **2,281 lb** |
+| **East reaction** | **1,143 lb** | **1,623 lb** |
+| Moment at P, shear zero there | 8,706 lb-ft | **12,230 lb-ft** |
+| The uniform load of the same moment, 8M/L² | 227 plf | 318 plf |
 
-| check | working | value | allowable, 3 plies | ratio |
-|---|---|---|---|---|
-| West reaction | P 810 + Q 309 + floor 456 | 1,575 lb | 3 × 1,060 | 0.50 |
-| East reaction | P 640 + Q 116 + floor 456 | 1,212 lb | 3 × 1,060 | 0.38 |
-| Shear | the west reaction | 1,575 lb | 3 × 1,655 | 0.32 |
-| **Moment at P** | 810 × 7.85 + 116 × 9.94 + 51 × 7.85 × 9.94/2 = 6,360 + 1,157 + 1,990 | **9,510 lb-ft** | 3 × 4,215 = 12,645 | **0.75** |
-| Deflection from P | Pa²b²/(3EIL), EI = 3 × 347 × 10⁶ | 0.28" | | |
-| Deflection from Q, at P | Qc(L−x)(L² − c² − (L−x)²)/(6EIL) | 0.06" | | |
-| Deflection from the floor | 5wL⁴/(384EI), w = 4.25 lb/in | 0.11" | | |
-| Deflection, all three | added at one point, bending only | 0.45" | L/360 = 0.59" | 0.76 |
+By hand, second column: R_W = 1,450 × 9.76/17.53 + 700 × 12.53/17.53 + 425 × 12.74/17.53 + 75.8 × 8.77 =
+807 + 500 + 309 + 664. M = 2,281 × 7.77 − 700 × 2.77 − 425 × 2.98 − 75.8 × 7.77²/2 = 17,720 − 1,940 −
+1,266 − 2,288.
 
-**Bending and deflection run level, at 0.75.** The column stood 60" from the west end before and
-gave 0.56; nearer midspan it asks more of the same pack. 1,060 lb is the maker's end bearing at
-1 3/4" with no stiffener; the west end has 2".
+**Against the table.** Weyerhaeuser TJ-9000 (July 2026) p.8, 3 1/2" × 11 7/8", 18'-6" span: Total 316 plf,
+Live 218. The guide prints no 7" LVL column, so two 2-ply rows side by side: **632 and 436**. Shear, p.4:
+4 × 3,950 = 15,800 lb.
 
-## 3. What makes three plies one
+| check | working | ratio |
+|---|---|---|
+| Engine, total | 227 / 632 | **0.36** |
+| Engine, live | 154 / 436 | 0.35 |
+| Engine, end shear | 1,385 / 15,800 | 0.09 |
+| All of section 1, moment | 12,230 / (4 × 8,925 = 35,700) | **0.34** |
+| … deflection, EI = 2.0 × 10⁶ × 976 | 0.31" = L/681 | 0.53 of L/360 |
 
-- **Filler blocks** between the webs, glued and nailed, 24" each way from the column. Tight under
-  the top flanges, so the plate's load goes into the webs and not through a flange's edge.
-- **Web panels** on the pack's two outer faces at the column, the same way.
-- **Blocking** to both neighbours at x = 311: a joist offcut in the 4 3/8" gap to the south and
-  another in the 6 3/8" gap to the north.
-- The maker's 3/8 × 3 lags go through the oak and plywood into flanges. Lay the plate so no lag
-  lands within 3/4" of a flange edge or on a joint between plies.
-- The y = 64 line moves to y = 60 so the pack fits beside it.
+The three I-joists this replaces would be at 0.91 with both posts on them, and nothing graded them.
 
-A squash block does nothing here: it needs a wall below, and this is midspan.
+## 3. On top of it
 
-## 4. Down to the foundation
+- **The column's plate** is 6" across on 7" of beam, y 65.5 to 72.5: whole, with 1/2" each side. 1,450 lb on
+  28.3 sq in is 51 psi against 750.
+- **Both posts stand whole on it**: `P-S-NOOK` y 65.5 to 69 and `P-S-LAND` y 69 to 72.5. 700 lb on 12.25 sq in is
+  57 psi. No block or hanger is needed beside the beam.
+- **Each post's foot is held by two LS30Z angles**, one on its west and one on its east face, (3) 0.148 x 1 1/2
+  nails a leg, on the LVL itself with the sheet cut out round them. A standoff base (ABU44) is made for concrete,
+  and two would overlap here: the posts touch at y = 69. No uplift; 200 lb of side load on one leg row is within
+  F1 = 275 lb (C-C-2026 p.313, SPF/HF).
+- **The posts' plies.** `P-S-NOOK` presses the south two and `P-S-LAND` the north two, so the screws share them.
 
-West: 1,575 lb on `W-M-C1`, whose studs stand at y = 64 and 78.75 (D-M-BED2's king). The pack's
-centre is exactly 5" from the stud, R602.3.3's limit for a joist on a double plate.
-**Add one full-height stud at y = 69** anyway: without it the plates bend. It is a site addition;
-the model has no way to author one stud.
+## 4. Four plies as one
 
-East: 1,212 lb on `W-M-E1`, straight over two full-height kings at y = 67 and 68.75, 3 sq in of
-bearing apiece and more. The fireplace niche's header starts at y = 69.5 and takes nothing from the
-column now, so the cripple once asked for over it is not needed.
+- TJ-9000 p.30, a 4-ply beam loaded on top: 6 3/4" SDW22 from one face, **two rows at 24"**.
+- P.29, Assembly F: four 6 3/4" SDW22 on one face carry a 1,600 lb point load brought to a side. **Four more
+  within 8" of the two posts**, 700 lb at most.
+- The maker's 3/8 × 3 lags go through the oak and plywood into LVL. Keep each 3/4" from a joint between plies.
 
-## 5. What is NOT graded here
+## 5. Down to the footings
+
+**West, 2,281 lb.** The model draws five studs in `W-M-C1` under this end. Below, `W-B-CS`'s plate runs over
+`D-B-SAUNA`'s opening, and the main floor's joists there stand at y = 64 and 80, so the load must cross a
+joist bay and then a header.
+
+| step | working | ratio |
+|---|---|---|
+| Plate under the beam | 2,281 / (7 × 2) = 163 psi of 425 | 0.38 |
+| **Two blocking panels, y 64 to 80, 1 1/4" LSL rim** | the point on two at 5,400 plf over 7" 0.36, and the wall's line 1,924 plf 0.18 | **0.54**; 0.90 if one takes the whole point |
+| Two 2x6 cripples at y = 68 and 70, on the header | 2,281 / 16.5 = 138 psi of 425 | 0.33 |
+| **`D-B-SAUNA`'s header** | `header_spans_r602_7.md` §5b: 4,381 / 5,395 plf; shear 5,517 / 6,983 lb | **0.81**, 0.79 |
+| North jacks, two | 5,517 / 16.5 = 334 psi on the 565 psi sill | 0.59 |
+
+An I-joist panel, which is what the model draws there, is not made for a point load like this.
+
+**The footing**, `FT-B-CS`, 25" wide on 2,000 psf. The north pack's 5,517 lb counts 7.5' of attic floor over
+the study's opening that is not there: without it 5,058. With the king's ~2,000 lb of line, 7,060 lb spreads
+to 24.5 × 25" = 4.25 sf: 1,661 psf, and 163 of wall and footing, **1,824 psf, 0.91**. Left in, the missing floor
+makes it (5,517 + 2,000) / 4.25 + 163 = 1,930, 0.97: that is the bound, not the load.
+
+**East, 1,623 lb** on `W-M-E1`, straight over two full-height kings at y = 67 and 68.75: 98 psi. The fireplace
+niche's header starts at y = 69.5, so the beam's north 3" lies over its end and the jack under that end. All of the load is
+put on the two kings here; what the jack takes comes off them and does not bend the header.
+
+## 6. What is NOT graded here
 
 - The kit's steel, its lags' withdrawal and its guard posts: the maker's.
-- Walking vibration. The pack's 0.20" under full load is the only number offered.
-- Shear deflection of the web, usually about a tenth more.
-- W-M-C1's wall, plates and footing under this extra 1,575 lb, beyond the stud above.
+- Walking vibration. L/681 under everything at once is the only number offered.
+- The panels and cripples of section 5: no engine check reads a point load crossing a floor.
 
 ## Sources
 
-- Weyerhaeuser TJ-4000 (July 2025) p.6; ICC-ES ESR-1153 Table 3: 4,215 lb-ft, 1,655 lb, EI 347 × 10⁶
+- Weyerhaeuser TJ-9000 (July 2026) pp. 4, 8, 26, 29, 30; link in `center_beams.md`
 - Mylen Condor 42"/60" installation instructions (lags, column); a reseller's listing (528 lb)
-- IRC 2018 Table R301.5 (40 psf), R602.3.3
+- IRC 2018 Table R301.5 (40 psf); AWC NDS 2018 §3.10.2
