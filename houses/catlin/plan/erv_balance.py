@@ -10,8 +10,8 @@ EQ-B-ERV is a BALANCED machine authored at 210 cfm, HVI-certified at 206 at 0.4"
 (plan/mep_erv_types.py::EQ-T-BROAN-B210E75RT explains which number is which). Supply is
 118 cfm across the six REG-*-SUP* terminals plus the 92 DU-S-ERV-HP-FEED puts into
 EQ-S-ERV-MIX (2026-11-20: the sauna 20 -> 38 for Harvia's 5 ACH, BED 15 -> 20 to match its
-ensuite's extract, both paid from the feed's 115). The STUDY booth runs +5 net under
-D-M-STUDY: 10 in against the 5 its return takes (``mep_registers_main.py``).
+ensuite's extract, both paid from the feed's 115). The STUDY booth runs +12 net under
+D-M-STUDY: 17 in against the 5 its return takes (``mep_registers_main.py``).
 
 MN R403.5 asks 186.6 cfm (5 bedrooms); the machine delivers ~199 off its curve
 (notes/erv_static_budget.md §10.30).
@@ -19,6 +19,12 @@ MN R403.5 asks 186.6 cfm (5 bedrooms); the machine delivers ~199 off its curve
 A shared leg carries every terminal beyond it over its whole length, the LAUNDRY
 precedent: GYM carries the sauna supply, SAUNA-EXH the bench valve, BED the living supply.
 A branch keeps its own terminal's constant; trunks sum the parents.
+
+TWO SPEEDS (owner, 2026-12-26). The flows below are the BOOST balance, about 200 cfm delivered,
+and it is all the model and checks state. Everyday running is ``EVERYDAY_CFM``; there the six
+bath pickups get about 10 cfm each and reach 20 only on boost, and the booth about 8, so booth use
+calls boost. If the official refuses the low-speed bath reading, the machine stays at full speed
+(notes/erv_static_budget.md §10.34).
 
 Extract is 210 on the dampers, holding every code minimum:
 
@@ -37,10 +43,14 @@ redistribution; this arithmetic is true against the machine the house has.
 REG_B_SUP1 = 10        # RM-B-GYM
 REG_B_SUP2 = 20        # RM-B-PLAY-N
 REG_B_SUP3 = 38        # RM-B-SAUNA (Harvia 5 ACH on 456 ft3)
-REG_M_SUP1 = 20        # RM-M-LIVING
+REG_M_SUP1 = 13        # RM-M-LIVING
 REG_M_SUP3 = 20        # RM-M-BED (matches the sealed ensuite's 20)
-REG_M_SUP4 = 10        # RM-M-STUDY-CLOSET
+REG_M_SUP4 = 17        # RM-M-STUDY-CLOSET (10 until 2026-12-26, taken from LIVING)
 EQ_S_ERV_MIX = 92      # into System 1's return plenum
+
+# --- commissioning speeds (notes/erv_static_budget.md §10.34) -----------------------------
+EVERYDAY_CFM = (95, 100)  # continuous, at or over the code's 93
+BOOST_CFM = 200           # baths, sauna, cooking, guests, booth calls, high CO2 or humidity
 
 # --- extract terminals --------------------------------------------------------------------
 REG_B_RET1 = 6         # RM-B-WORKSHOP bench valve

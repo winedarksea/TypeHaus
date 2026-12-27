@@ -20,6 +20,12 @@ the model goes back to `plans/TODO.md` as a design item.
   sheets), LP 440 3.50" smooth trim (2 sticks) and the KDAT 2x4 girts and nailers. The
   `prices.toml` rows are ESTIMATEs (`notes/court_face_lp_panel.md` §5).
 
+- **Bathroom privacy glass (owner, 2026-12-26).** Ask the window supplier for a factory obscure or
+  satin price on `WIN-M-BATH2`, `WIN-M-BATH1-W`, `WIN-S-BATH-W` and `WIN-S-VANITY-W` (the tempered
+  ones stay tempered). Buy factory glass or stick-on film, whichever the price favours. Upstairs
+  bedroom shades are decided after move-in and need no blocking: each of those windows has 3 to
+  4 1/2 in of solid studs per side and a header above.
+
 ## Supplier and manufacturer confirmations
 
 - **Gree FXU24HP230V1R32AH:** obtain the dimensioned drawing for the ordered cabinet
@@ -152,7 +158,9 @@ Each note has the detail.
 - **Court ladder:** the WLA6SS's stand-off (7" assumed), before ordering (`plan/court_ladder_types.py`).
 - **Basement carpet:** the dealer's word on stretch-in, a slab moisture test, samples, seam layout (`basement_carpet.md`).
 - **Backup power:** the Rheem's element and ports, the Sapphire's HA support, V2H with Xcel, DSI on the 2026 NEC and ESS listing (`backup_power.md`).
-- **Smart home:** does the Schluter cable's warranty survive the Warmup thermostat; the RS-485 adapter for the inverter; the 87504 opener's button colour on arrival (`smart_home.md`).
+- **Floor heat:** buy a second Warmup 10k sensor per floor with the cable, and read Schluter's
+  current warranty text (`smart_home.md`).
+- **Smart home:** the RS-485 adapter for the inverter; the 87504 opener's button colour on arrival (`smart_home.md`).
 - **Lutron MA-T51:** the neutral or the no-neutral one (`wiring_device_geometry.md`).
 - **IKEA:** four unread AXSTAD and combination articles, basket clearance, METOD fit (`ikea_sektion_order.md`, `kitchen_stock_cabinet_details.md`).
 - **Sauna cushions:** suitability for a hot sauna, in writing (`sauna_seating.md`).
@@ -161,6 +169,16 @@ Each note has the detail.
 - **Grounding** clamp and aluminium-to-copper connector brands (`plan/grounding_types.py`).
 - **Porch fan box:** its marked capacity and colour code (`porch_fan_box.md`).
 - **Plant room:** the chosen membrane's and KERDI-BOARD's published perms in place of the specified ones (`plant_room.md`).
+
+## Owner holds before work proceeds
+
+- **Soil report read against the design before any excavation** (`inspections.toml`
+  `soils_report`; `tasks.toml` `site/soils-report`). OSHA type B or C soil means shoring or an
+  easement; clay at the court bed means the `AN-SG-SOIL` lean wall; poor infiltration means the
+  18 in. stone course.
+- **Blower-door and hose test on the foamed shell, before siding, batts and drywall**
+  (`inspections.toml` `foam_air_water_test`). Compare the result with 1.0 ACH50 and write the final
+  result into `preferences.toml`.
 
 ## Image II eave sealing
 
@@ -196,6 +214,29 @@ Questions for the inspector (2026 NEC residue). An answer that changes the model
 - `CD-B-SPA`, EMT cast into `W-SG-W1` (300.7(A)(3)); a fire-rated assembly for 300.23.
 - 690.31(D)(2) label count on concealed PV dc lengths.
 - The laundry receptor and its cleanout behind the pulled-out tower (`pocket_door_at_laundry.md`).
+- **BATH2 toilet vent, before the joist order** (2026-12-26). Ask, with this sketch:
+
+  ```
+  section at FX-M-BATH2-WC, looking east (not to scale)
+
+          WC                          | W-M-HS1 |
+       __[   ]________ floor _________|    ^    |_____
+          |      FS-M-WEST / FS-M-MECH joist seam  |
+          |        1 1/2" vent, LEVEL, 16" north -13 1/2"
+          +----------------------------------------+
+          |
+          3" WC drain, south to the stack
+  ```
+
+  (a) Will you accept `PR-M-BATH2-WC-VENT`'s level leg at -13 1/2", laid with drainage fittings and
+  pitched back to the drain? The joist seam leaves no room for a 45-degree rise.
+  (b) If not, will you accept the shower and WC as a 3" horizontal wet vent under UPC 908.2, the WC
+  connected last? That deletes the WC's own vent.
+  Only if both are refused, have the joist supplier detail an opening at the seam.
+  Background: `bath2_vent_move_options.md`.
+- **ERV bath pickups** (at permit): may the six bathroom extracts meet 20 cfm on boost only? They
+  draw about 10 cfm each at the everyday speed (`erv_static_budget.md` §10.34). If refused, the ERV
+  stays at full speed.
 - Permit lead days, appointment window, reinspection fee and inspectors' numbers (`inspections.toml`).
 - Ufer earth contact: footings on 7 in. washed stone over geotextile (`code.NEC_250_52_ufer`), at
   the footing inspection.
@@ -253,6 +294,12 @@ Questions for the inspector (2026 NEC residue). An answer that changes the model
 
 ## Commissioning
 
+- **Radon, after move-in:** closed-house test in the basement, repeated in the first heating season
+  and every 2-5 years. At 4 pCi/L or more, fit the fan at `VR-M-RADON` on `ED-A-RADON-RC`.
+- **ERV at two speeds:** balance at full speed, then measure every terminal at both; booth use must
+  call boost (`erv_static_budget.md` §10.34).
+- **Floor-heat cable, both heated floors:** Schluter's four tests, a photo before thinset, then the
+  log and registration within 14 days; second floor sensor embedded, lead coiled in the stat box.
 - **Gym echo:** clap-test after move-in, before buying absorbers (`gym_acoustics.md`).
 - **Mechanical niche slab:** pour it to fall toward SM-B-RADON for the T&P discharge (`plan/mep_drainage.py`).
 - **Meter the EG4's real overhead.** `takeoff/backup_calc.py` counts the 12kPV's datasheet idle

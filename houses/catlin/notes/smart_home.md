@@ -74,8 +74,8 @@ session at setup is allowed. Instances: `plan/smart_home.py`; types and products
 | EVSE | `APPL-G-EVSE` | Grizzl-E Smart 40 A, hardwired | OCPP 1.6J to HACS `ocpp` (local push) | none | charges at the DIP-set amps | the Smart's own UL file; 1.6J vs 1.6 |
 | HP1 thermostat | `ED-S-HP-STAT` | Aqara W200 | Matter over Wi-Fi (local push) | Aqara app for firmware | runs its schedule standalone | aux staging in HA (below) |
 | HP2/HP3 heads | `EQ-*-HP2-*`, `EQ-M-HP3-STAIR` | Gree built-in Wi-Fi | core `gree` (local polling) | Gree+ once, then WAN blocked | IR remote | GCM-encrypted firmware may not pair |
-| ERV boost | `EQ-B-ERV` | Shelly relay on the Broan dry-contact aux input (manual §3.2.2) | Shelly core (local push) | none | Broan wall control | read the terminal names before wiring |
-| Floor heat (3 zones) | `ED-*-FH-STAT` | Warmup 7iE | Matter over Wi-Fi (local push) | Warmup app for firmware | own schedule, own sensor | Schluter warranty letter |
+| ERV boost | `EQ-B-ERV` | Shelly relay on the Broan dry-contact aux input (manual §3.2.2). Everyday 95-100 cfm, boost about 200 (below) | Shelly core (local push) | none | Broan wall control | read the terminal names before wiring |
+| Floor heat (2 zones) | `ED-*-FH-STAT` | Warmup 7iE | Matter over Wi-Fi (local push) | Warmup app for firmware | own schedule, own sensor (spare sensor in each floor) | none |
 | Water heater | `EQ-B-WH` | Rheem ProTerra Plug-in, EcoNet Wi-Fi + CTA-2045 port | none needed: power is switched by `CKT-WH`'s relay | Wi-Fi module never registered | tank controls | whether `esphome-econet` reaches the plug-in; not needed for backup |
 | Inverter/battery | `EQ-B-ESS-INV` | EG4 12kPV | EG4 web monitor, local Modbus (HACS) | none | inverter runs itself | firmware support for local mode |
 | Lighting (10) | `ED-T-LEV-MATTER`: exterior (entry, garage doors, porch, flood), plant photoperiod, gym x2, lounge A/C and peninsula | Leviton D315S-1BW, no companions | Matter (local push), ready out of the box | none | paddles; returns to its last state after an outage (Leviton DI-000-D315S-20A-M, read 2026-11-07) | none |
@@ -146,6 +146,13 @@ the ceiling to the camera base. The rail section, trolley and hanging hardware a
 The opener plugs into `ED-G-GDO-RC` on `CKT-LT-GARAGE` behind the blank-face GFCI
 `ED-G-GDO-GFCI` by the light switch.
 
+**ERV speeds.** Everyday about 95-100 cfm; boost about 200 cfm from the Broan wall control or the
+Shelly relay: baths, sauna, cooking, guests, the call booth, high CO2 or high humidity (the CO2 and
+humidity triggers need sensors, which are not modelled). **The model and checks still state about
+200 cfm.** At everyday speed the baths get about 10 cfm each and reach 20 only on boost, so **booth
+use calls boost** too. If the official refuses the low-speed bath reading, the ERV stays at full
+speed ([static §10.34](erv_static_budget.md)).
+
 **Smoke/CO/heat.** One Kidde hardwired line, every unit with a sealed backup, all on
 `CKT-LT-BACKUP`. Kidde wants every interconnected unit on one branch. The line is:
 - 30CUA10-V combos;
@@ -171,8 +178,13 @@ setpoint and mode, so bench one unit on the AH before buying more. It sits on th
 
 **Floor heat.** The Warmup 7iE has a 15 A load and an integral Class A GFCI, which meets NEC
 424.44 at the device; the breakers stay GFCI as well (`plan/circuits.py`). It replaces the
-library stat on all three zones and uses its own floor sensor. Ask Schluter in writing whether
-the cable warranty survives a non-Schluter thermostat.
+library stat on both zones (`FH-M-BATH2`, `FH-S-BATH1`) and uses its own floor sensor.
+
+- **Spare sensor (owner, 2026-12-26).** Embed a second Warmup 10k sensor beside the first in each
+  floor, its lead coiled in the thermostat box. A dead sensor otherwise means lifting tile.
+- **Test log.** Schluter's four tests (conductor resistance, ground continuity, insulation
+  resistance, floor sensor), a photo of the cable before thinset, then the log and registration
+  within 14 days. The 15-year cable warranty needs them. Check the current warranty text at order.
 
 **Plant-room leak shutoff revised 2026-11-11:** manual reservoir filling, a packaged wired
 WaterWatcher cutoff and automatic M8000-NO/RIBU1C low-water permission protect both circuits.
@@ -272,7 +284,8 @@ receptacles. Nothing battery-only, nothing for HA to run.
 - **Porch and garden flood**: `ED-M-PORCH-SW` (fan-light + landing sconce) at dusk, off at the curfew; leave the fan off at its own control so a dusk "on" lights only the lamp. `ED-M-PORCH-FLOOD-SW` on arrival from the garden side and by hand, timing out.
 - **Gym**: `ED-B-GYM-SW` (cans) and `-SW2` (T8 strips) for workout routines: strips on at a routine's start, all off after the gym is idle.
 - **Plant room photoperiod**: `ED-S-PLANT-SW-TIMER` (grow bars + spot, 185 W) on a fixed daily window the owner sets; in summer the window moves to night.
-- **Plant room climate** (2026-11-12, `plant_room_moisture_budget.md`): the room T/RH sensor drives the heater's Eve Energy plug (heater on below setpoint) and alerts at RH > 75% (open the transfer damper) and < 60% (close it). The heater's own thermostat, overheat and tip-over cutoffs stay the safety loop (rule 3). Shades `FURN-S-PLANT-SHADE-*` close only with sun on the glass, the room over setpoint and outdoors >= 63 F; otherwise open, and always open on heating-season nights.
+- **Plant room climate** (2026-11-12, `plant_room_moisture_budget.md`): the room T/RH sensor drives the heater's Eve Energy plug (heater on below setpoint). Humidity alerts follow the outdoor temperature (2026-12-26): above +10 F, open the transfer damper over 75% and close it under 60%; below +10 F, open it over 60% and close it only under 55%, so the window frames stay dry. The heater's own thermostat, overheat and tip-over cutoffs stay the safety loop (rule 3). Shades `FURN-S-PLANT-SHADE-*` close only with sun on the glass, the room over setpoint and outdoors >= 63 F; otherwise open, and always open on heating-season nights.
+- **Plant room, away in summer**: door on its hold-open, shades on automatic, grow lights at night.
 - **Basement stair at night**: no night lights (owner, 2026-10-31); the railing tape on the stair 3-way and the landing guide-light receptacles light it.
 
 

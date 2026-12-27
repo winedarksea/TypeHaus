@@ -98,6 +98,9 @@ covers the living-room blinds.
   open on heating-season nights. Roller, not cellular: a cell holds damp. Gate: the motor's
   humidity rating.
 - **Living east row**: the existing blinds, untouched.
+- **Upstairs bedrooms and the suite** (owner, 2026-12-26): shades decided after move-in. No
+  blocking needed: each window has 3 to 4 1/2 in of solid studs per side and a header above.
+- **Bathroom windows** take privacy glass, factory or film (`construction_holds.md`).
 
 ## Home Assistant
 
