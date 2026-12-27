@@ -77,7 +77,7 @@ sweep or automatic bottom closes its undercut (`DoorType.bottom_seal`).
 | D-B-SAUNA | sauna / gym | DT-INT-SAUNA24 | own handle and roller catch, no lock | insulated wood | sealed | supply and exhaust balanced 38/38 cfm (`plan/erv_balance.py`) |
 | D-B-PLAY | play / gym | DT-INT-DOUBLE60 | pair: passage (east, active) + dummy + flush bolts on the passive west leaf, which shelters ED-B-PLAY-N-SW (owner, 2026-11-22) | solid | jamb/head gaskets + astragal, 3/4" | 30 cfm supply exits under the pair |
 | D-B-BATH | bath / stair hall | DT-INT-SWING32-PRIV | privacy (a 32" swing, 2026-11-25; was a pocket) | hollow | 3/4" (relief undercut) | the bath's 20 cfm exhaust (`REG-B-EXH1`) makes up under it |
-| D-B-ESS | ESS closet | DT-INT-STEEL24-LITE | passage, spring hinges | steel | - | - |
+| D-B-ESS | ESS closet (24x72, swings out, 2026-12-26) | DT-INT-STEEL24-LITE | passage, spring hinges | steel | - | - |
 | D-B-CLOSET | under-stair storage | DT-INT-CLOSET32 | closet (dummy knob) | hollow | 1/2" (standard; the 3/4" heater undercut is retired, 2026-11-09) | - |
 
 **D-B-GYM** is not a door: a 36" rough opening with no leaf on `W-B-CS2` (moved 2026-11-25),

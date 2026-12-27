@@ -7,6 +7,7 @@
 "alarm_heads/AL-B-COMBO/z": -0.3175,
 "alarm_heads/AL-B-ESS-HEAT/z": -0.511175,
 "alarm_heads/AL-B-ESS-SMOKE/z": -0.511175,
+"alarm_heads/AL-B-ESS-TEMP/z": -0.511175,
 "alarm_heads/AL-B-HDR-LEAK/z": -2.7797125,
 "alarm_heads/AL-B-MAIN-LEAK/z": -2.7797125,
 "alarm_heads/AL-B-SUMP-HIGHWATER/z": -2.7797125,
@@ -13021,9 +13022,9 @@
 ],
 "geometry/BYAVBJKRS6-hanger-48/body": [
 -0.8083505,
--0.358775,
+-0.396875,
 16,
-"bea7dde2647f"
+"a15e374c16db"
 ],
 "geometry/BYAVBJKRS6-hanger-49/body": [
 -0.7926692,
@@ -22303,15 +22304,15 @@
 ],
 "geometry/CBD208AAAA/frame": [
 -2.7797125,
--0.7093125,
+-0.9125125,
 6,
-"cd1333f51a1e"
+"66284cedc989"
 ],
 "geometry/CBD208AAAA/glass": [
 -2.7670125,
--0.7377125,
+-0.9409125,
 2,
-"4c641cd278b4"
+"d26aa14c6aa2"
 ],
 "geometry/CBD208AAAA/hardware": [
 -1.8977125,
@@ -24483,37 +24484,37 @@
 -2.7797125,
 -0.3413125,
 6,
-"1c84dac3c894"
+"ba9116f7573a"
 ],
 "geometry/CBW124AAAA/layer:gwb-b": [
 -2.7797125,
 -0.3413125,
 6,
-"1c84dac3c894"
+"ba9116f7573a"
 ],
 "geometry/CBW124AAAA/layer:stud": [
 -2.7797125,
 -0.3413125,
 6,
-"1c84dac3c894"
+"ba9116f7573a"
 ],
 "geometry/CBW124AAAA::framing/member:header-0": [
--0.7093125,
--0.6712125,
+-0.9125125,
+-0.8744125,
 8,
-"b6b35f23f53e"
+"08df0e998582"
 ],
 "geometry/CBW124AAAA::framing/member:jack-0-l0": [
 -2.7416125,
--0.7093125,
+-0.9125125,
 8,
-"de50a190391e"
+"ba5545a26410"
 ],
 "geometry/CBW124AAAA::framing/member:jack-0-r0": [
 -2.7416125,
--0.7093125,
+-0.9125125,
 8,
-"de50a190391e"
+"ba5545a26410"
 ],
 "geometry/CBW124AAAA::framing/member:king-0-l0": [
 -2.7416125,
@@ -24563,6 +24564,12 @@
 8,
 "0710bbf2ecf0"
 ],
+"geometry/CBW124AAAA::framing/member:stud-002": [
+-2.7416125,
+-0.396875,
+8,
+"0710bbf2ecf0"
+],
 "geometry/CBW125AAAA/layer:gwb-a": [
 -2.7797125,
 -0.320675,
@@ -24580,12 +24587,6 @@
 -0.320675,
 2,
 "a1269395efc9"
-],
-"geometry/CBW125AAAA::framing/member:corner-start": [
--2.7416125,
--0.396875,
-8,
-"0710bbf2ecf0"
 ],
 "geometry/CBW125AAAA::framing/member:plate-bottom": [
 -2.7797125,
@@ -97903,22 +97904,22 @@
 "9b97ebb11206"
 ],
 "member/CBW124AAAA/header-0": [
--0.7093125,
--0.6712125,
+-0.9125125,
+-0.8744125,
 2,
-"d48207e7d893"
+"0a9c2972cbc2"
 ],
 "member/CBW124AAAA/jack-0-l0": [
 -2.7416125,
--0.7093125,
+-0.9125125,
 2,
-"c5c219038142"
+"48df97f61545"
 ],
 "member/CBW124AAAA/jack-0-r0": [
 -2.7416125,
--0.7093125,
+-0.9125125,
 2,
-"c5c219038142"
+"48df97f61545"
 ],
 "member/CBW124AAAA/king-0-l0": [
 -2.7416125,
@@ -97968,7 +97969,7 @@
 2,
 "acb389d9be3e"
 ],
-"member/CBW125AAAA/corner-start": [
+"member/CBW124AAAA/stud-002": [
 -2.7416125,
 -0.396875,
 2,
@@ -131399,7 +131400,7 @@
 "solids/DU-ERV-EA-HANGER-47/z0_m": -0.82018,
 "solids/DU-ERV-EA-HANGER-47/z1_m": -0.301625,
 "solids/DU-ERV-EA-HANGER-48/z0_m": -0.8083505,
-"solids/DU-ERV-EA-HANGER-48/z1_m": -0.358775,
+"solids/DU-ERV-EA-HANGER-48/z1_m": -0.396875,
 "solids/DU-ERV-EA-HANGER-49/z0_m": -0.7926692,
 "solids/DU-ERV-EA-HANGER-49/z1_m": -0.301625,
 "solids/DU-ERV-EA-HANGER-50/z0_m": 5.0763023,

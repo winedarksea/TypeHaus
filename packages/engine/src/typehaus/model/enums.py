@@ -258,10 +258,10 @@ class AlarmKind(Enum):
     differentiating by ``type_ref``. R314's bedroom rule filters on (SMOKE, COMBO), so a HEAT
     detector is correctly invisible to it.
 
-    ``LEAK`` (water sensor) and ``FREEZE`` (low-temperature sensor) are property-protection
-    devices, not life safety. They are members here because they are the same *thing* — a
+    ``LEAK`` (water sensor), ``FREEZE`` (low-temperature sensor) and ``TEMPERATURE`` (a
+    room thermometer that notifies, never a ``HEAT`` alarm) are property-protection devices, not life safety. They are members here because they are the same *thing* — a
     detector keyed to a room, drawn on the plan sheet, and scheduled — and because R314/R315
-    both filter on explicit tuples of (SMOKE, CO, COMBO), so neither becomes a phantom
+    both filter on explicit tuples of (SMOKE, CO, COMBO), so none becomes a phantom
     life-safety device by being added.
     """
 
@@ -271,6 +271,7 @@ class AlarmKind(Enum):
     HEAT = "heat"
     LEAK = "leak"
     FREEZE = "freeze"
+    TEMPERATURE = "temperature"
 
 
 class StructuralRole(Enum):

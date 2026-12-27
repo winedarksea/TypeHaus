@@ -35,7 +35,7 @@ place = "US"
 "DT-INT-ACCESS24" = { material = { low = 60, high = 190 }, labour = { low = 95, high = 200 }, date = 2026-08-29, note = "24x36 access door: flush hollow-core blank cut into a site-built jamb, no casing." }
 "DT-INT-CLOSET24" = { material = { low = 125, high = 410 }, labour = { low = 115, high = 240 }, date = 2026-09-05, note = "24 in by 6 ft finished closet door with casing-ready painted jamb, hung." }
 "DT-INT-CLOSET32" = { material = { low = 135, high = 430 }, labour = { low = 115, high = 240 }, date = 2026-11-09, note = "32 in prehung closet door cut down, hung." }
-"DT-INT-STEEL24-LITE" = { material = { low = 450, high = 1100 }, labour = { low = 150, high = 320 }, date = 2026-10-30, note = "24x80 hollow-metal door, knock-down steel frame, small tempered lite and spring hinges; special order, estimated." }
+"DT-INT-STEEL24-LITE" = { material = { low = 450, high = 1100 }, labour = { low = 150, high = 320 }, date = 2026-10-30, note = "24x72 hollow-metal door (24x80 until 2026-12-26, same estimate), knock-down steel frame, small tempered lite and spring hinges; special order, estimated." }
 "DT-INT-SWING30" = { material = { low = 150, high = 175 }, labour = { low = 115, high = 240 }, date = 2026-11-03, note = "30 in flush hollow-core prehung passage door, hung." }
 "DT-INT-SWING30-PRIV" = { material = { low = 150, high = 175 }, labour = { low = 115, high = 240 }, date = 2026-11-03, note = "30 in flush hollow-core prehung privacy door, hung." }
 "DT-INT-SWING30-PRIV-SOLID" = { material = { low = 340, high = 640 }, labour = { low = 140, high = 280 }, note = "30 in solid-core prehung privacy door with kerf seal set and door-bottom sweep." }

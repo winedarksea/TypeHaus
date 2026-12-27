@@ -37,7 +37,8 @@ _LEADER_FROM_IN = 0.30
 #: alarm kind -> the letter in its circle, and its words for the key
 ALARMS = {"smoke": ("S", "Smoke alarm"), "co": ("C", "Carbon monoxide alarm"),
           "combo": ("SC", "Smoke and carbon monoxide alarm"), "heat": ("H", "Heat alarm"),
-          "leak": ("L", "Water leak sensor"), "freeze": ("F", "Low temperature sensor")}
+          "leak": ("L", "Water leak sensor"), "freeze": ("F", "Low temperature sensor"),
+          "temperature": ("T", "Temperature sensor")}
 _ALARM_R_IN = 0.115
 
 

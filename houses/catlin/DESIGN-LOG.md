@@ -13762,3 +13762,15 @@ has no lower limit, so both are BEARING, as the house's gables are.
 - **Follow-up review, same day:** both main-lug panels' SCCR is authored at 10 kA, not the sheet's 65 kA enclosure
   maximum; the canopy glulams are bought with the roof trusses; the kitchen splash follows the counter.
 - **Offered and kept as designed:** hood vent, snow rails, leak-closing main valve, main-storey studs.
+
+## Battery closet: the door swings out (2026-12-26, owner)
+
+`D-B-ESS` swung into a closet about 3'-6" by 4', so leaving meant stepping toward the battery to clear the leaf. It now
+swings out into the workshop, hinged north, 15 3/8" further south, and is 6'-0" tall instead of 6'-8".
+
+- **Why it moved and shrank:** in its old place the leaf hit the inverter and `PR-B-KITCH-DRAIN`'s drop. Moved, an 80"
+  leaf still hit `DU-ERV-EA`. A 24" steel door was a special order already; the 72" leaf and frame want a quote.
+- **Light switch outside**, on the closet's south wall, so the lite shows a lit closet with the door shut.
+- **`AL-B-ESS-TEMP`:** the garage's arre sensor again, notify only. The wired smoke and heat heads are unchanged.
+- **Accepted:** a 6'-0" head, and the open leaf in the dry-fire lane.
+- Engine: `AlarmKind.TEMPERATURE`, so the drawings do not call it a freeze sensor.

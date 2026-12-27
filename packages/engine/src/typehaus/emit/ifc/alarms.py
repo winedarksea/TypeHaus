@@ -17,6 +17,7 @@ from typehaus.resolve.model import ResolvedModel
 SENSOR_PREDEFINED = {
     "smoke": "SMOKESENSOR", "combo": "SMOKESENSOR", "co": "COSENSOR",
     "heat": "HEATSENSOR", "leak": "MOISTURESENSOR", "freeze": "TEMPERATURESENSOR",
+    "temperature": "TEMPERATURESENSOR",
 }
 
 

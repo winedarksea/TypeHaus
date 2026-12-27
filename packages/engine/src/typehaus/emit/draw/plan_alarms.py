@@ -87,7 +87,7 @@ def _emit_alarms(b: SceneBuilder, model: ResolvedModel, storey: str,
         # Every AlarmKind must appear here — this is a hard index, so a new member without a
         # label KeyErrors the whole plan sheet rather than drawing an unlabelled symbol.
         label = {"smoke": "SD", "co": "CO", "combo": "SD/CO", "heat": "HD",
-                 "leak": "WD", "freeze": "FD"}[alarm.kind.value]
+                 "leak": "WD", "freeze": "FD", "temperature": "TS"}[alarm.kind.value]
         b.add(Symbol(name="alarm", insert=_in(at), layer="A-ANNO-SYMB"))
         others = [g for i, g in enumerate(glyphs) if i != index]
         anchor, box = _alarm_label_anchor(at, label, [*avoid, *others, *captions], scale)

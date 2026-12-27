@@ -178,16 +178,17 @@ DOOR_TYPES = (
 
 # D-B-ESS (owner 2026-10-30): a cheap steel leaf, NOT a rated fire door. The Type X box
 # is the containment; the door's job is to close itself and let someone look in first.
-# 24" steel is a special order (stock KD frames start at 32"): distributor item.
+# 24" steel is a special order (stock KD frames start at 32"): distributor item. 6'-0" tall
+# since 2026-12-26: the leaf swings out under DU-ERV-EA.
 ESS_STEEL_DOOR = DoorType(
-    tag="DT-INT-STEEL24-LITE", width=ft(2), height=ft(6, 8), function="passage",
+    tag="DT-INT-STEEL24-LITE", width=ft(2), height=ft(6), function="passage",
     # `glazed` so R308.4.1 grades the lite; the engine has no partial-lite leaf, so the
     # viewer draws it all glass and it takes no leaf_material_ref.
     glazed=True, tempered=True, self_closing=True, core="hollow", factory_frame=True,
     frame_material_ref="paint-enamel", product_ref="PROD-HOLLOW-METAL-24-LITE",
-    source="24x80 hollow-metal steel leaf in a knock-down steel frame, small tempered "
+    source="24x72 hollow-metal steel leaf in a knock-down steel frame, small tempered "
            "vision lite (R308.4.1), spring hinges. No fire_rating_minutes: unrated by "
-           "choice. Ceco/Steelcraft/Republic narrow-lite class; 24 in. is special order.")
+           "choice. Ceco/Steelcraft/Republic narrow-lite class; 24 x 72 in. is special order.")
 DOOR_TYPES = (*DOOR_TYPES, ESS_STEEL_DOOR)
 
 # D-B-SUNKEN and D-S-BALCONY; D-M-PORCH keeps DT-EXT-FRENCH60 for its own hardware and

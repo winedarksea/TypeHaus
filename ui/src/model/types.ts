@@ -656,7 +656,7 @@ export interface Alarm {
   uid: string;
   tag: string;
   storey: string;
-  kind: "smoke" | "co" | "combo" | "heat" | "leak" | "freeze";
+  kind: "smoke" | "co" | "combo" | "heat" | "leak" | "freeze" | "temperature";
   room: string;
   // The circuit that powers this detector, if any — the panel schedule names the alarms on
   // a circuit, so this is the reverse edge a reader needs to show it from the alarm's side.
