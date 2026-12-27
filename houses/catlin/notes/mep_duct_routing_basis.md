@@ -187,7 +187,7 @@ sum is UNKNOWN; short of the **floor** (the same sum at R = D/2, the tightest th
 (`mep.fitting_pattern`, 1/16" tolerance). `elbow_for_turn` picks the row: a stamped elbow within
 10 degrees of 45/90 first, else the adjustable 90 set down (angles to 100 degrees), else none.
 
-**What is read and what is not.** The stamped Linx E90/E45 rows carry **no `center_to_face`**
+**What is read and what is not.** The stamped Linx ER90/ER45 rows carry **no `center_to_face`**
 (`plan/ducts.py`: "The stamped laying length is unpublished: 1.5 D stands in"). The only
 published laying length is the C.L. Ward adjustable's dimension A, read as C2F: **4.75 / 6 / 7"**
 at 4 / 6 / 8" (`plan/ducts.py` `DuctElbowRow` rows, source `notes/air_distribution_products.md`

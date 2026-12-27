@@ -160,7 +160,7 @@ def test_study_drops_on_the_adjustable_elbow_it_names(catlin_model_ro) -> None:
     keys = {r.index: (r.order_key, r.adjustable) for r in fitting_records(model)
             if r.run_tag == duct.tag}
     assert keys[8] == keys[11] == ("elbow-adj-90-4in", True)
-    assert keys[1] == ("elbow-45-4in", False) and keys[3] == ("elbow-90-4in", False)
+    assert keys[1] == ("elbow-adj-90-4in", False) and keys[3] == ("elbow-90-4in", False)
     assert (duct.z_m[-2] - duct.z_m[-1]) / M_PER_IN == pytest.approx(4.7625, abs=0.01)
     leg = _duct_drop(check_context(model=model), duct, 0)
-    assert leg.drop_in_wg == pytest.approx(0.012379, abs=1e-5)  # §10.35, its damper in
+    assert leg.drop_in_wg == pytest.approx(0.013118, abs=1e-5)  # §10.35, its damper in

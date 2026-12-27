@@ -106,7 +106,7 @@ the model goes back to `plans/TODO.md` as a design item.
 - Duct and air-distribution submittals (`houses/catlin/plan/ducts.py`, decisions #114/#121/#124):
   Imperial laying lengths and boot heights (the 12.25" GV0821+GV0811 reducer is a stand-in);
   GV0772's length (drawn at M&M's 7" stand-in; confirm the SKU too, since listings name the 6x8
-  increaser GV1360, §10.28); Linx's dimensioned E90/E45 submittal (centre-to-face, which `radius_m()`
+  increaser GV1360, §10.28); Linx's dimensioned ER90/ER45 submittal (centre-to-face and which ends are crimped, which `radius_m()`
   reads first; 1.0 D assumed). Broan: insulated ducts "same diameter as the ports" vs its own
   6-to-8 transition advice, and top-port drainage (draft at
   `notes/air_distribution_products.md` :331).

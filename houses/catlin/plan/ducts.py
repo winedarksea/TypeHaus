@@ -8,7 +8,7 @@
 #     Minn. R. 1346.0050; MN deletes the IRC's mechanical chapters, Minn. R. 1309.0010 subp. 3.C).
 #     Minn. R. 1346.0603 subps. 1-7 and 9 are repealed; subp. 10 stands: IMC 603.18.3, volume
 #     dampers "adjusted ... and locked in place" (revisor.mn.gov, read 2026-11-07).
-#   * Elbows: a 90 or 45 turn is a DIE-STAMPED Linx E90/E45 (commercial, 3-12"), C 0.22 at
+#   * Elbows: a 90 or 45 turn is a DIE-STAMPED Linx ER90/ER45 (commercial, 3-12"), C 0.22 at
 #     r/D 1.0 (ASHRAE Fitting 3-1; Linx offers 1.0 or 1.5 radius, 1.0 taken): no retail
 #     stamped elbow exists, and the retail adjustable's C put R403.5 short (owner, 2026-11-05).
 #     Any other turn, or a vertex a run names in `adjustable_elbows` (the stamped laying
@@ -51,7 +51,7 @@ _IMP26 = "Imperial PP1142 Galvanized Duct, Pipe & Fittings, Aug 2026 (imperialgr
 _SPIN = "Imperial PP1142 Aug 2026 p.17 'Spin Collar - (With Damper)', 28 ga (read 2026-11-07); the catalog does not say the damper locks: the submittal or a sample must show a locking handle (Minn. R. 1346.0603 subp. 10 -> IMC 603.18.3 'locked in place'), otherwise M&M 504MSD4 (28 ga, 5.50 in., 'locking handle', mmmfg.com 504MSD submittal)"
 _MM400 = "M&M Mfg. 400 round reducer submittal (mmmfg.com/wp-content/themes/speedwagon/pdf/400_Model_(1).pdf, read 2026-11-07): 1.75 collar + 2.50-3.50 taper + 1.75 collar; a stand-in for the Imperial GV0821 + GV0811 set, whose length is unpublished"
 _INC68 = "Imperial GV0772 (28 ga, PP1142 Aug 2026 SKU and gauge only; no length in Imperial's catalog or the retailer listings reached; Zoro and Home Depot refused automated reads; searched 2026-11-12). Stand-in: M&M Mfg. 400 round reducer submittal (mmmfg.com/wp-content/themes/speedwagon/pdf/400_Model_(1).pdf, read 2026-11-12): 'Hemmed Collars' 1.75 + '2.50 to 3.50' + 1.75 = 6.0-7.0 in. overall, no per-size table; the 7.0 in. maximum is drawn, no collar engagement credited"
-_STAMPED = "li-hvac.com/product/sw-elbows (read 2026-11-05): die stamped, 3-12 in., 1.0 or 1.5 radius"
+_STAMPED = "li-hvac.com/product/sw-elbows (read 2026-11-05 and 2026-12-27): die stamped, 3-12 in.; ER90/ER45 are the 1.0 D radius (the ones used), E90/E45 the 1.5 D. Plain or crimped ends not stated"
 _STRAP = "DiversiTech TDS DOC134521 (cdn.shopify.com/s/files/1/0253/0852/8730/files/Specifications__710-004.pdf, a reseller-hosted copy of the maker's sheet), read 2026-11-07: 710-005 (DS-221) 1 in. x 100 ft, 22 ga; 710-001 is 26 ga, not this"
 _SADDLE = "House practice ((owner, 2026-11-07)): 1 in. x 22 ga strap band over the duct, screwed to the deck it bears on each side. SMACNA HVAC DCS 1995 has no figure for a duct supported from below; S4.1: supports 'installed as required to maintain alignment', attachments 'not limited to the specific methods shown'"
 _BRACKET = "SMACNA HVAC DCS 1995 Fig. 4-8 supports from wall: 'locate ducts against wall or maximum of 2 in. away'; 1 in. x 22 ga band to a wall anchor ((owner, 2026-11-07))"
@@ -61,7 +61,7 @@ _FLEX = "JP Lamborn Installation Guidelines Rev. 11-16 ((sylvane.com/cdn/shop/fi
 # Insulation specs: a run's `insulation` names one of these, and its row says what it is.
 INSULATION_ERV_WRAP = '1" closed-cell elastomeric (AP Armaflex), R-4.2, vapour-sealed'
 _RECT_ELBOW = "SMACNA HVAC DCS 1995 rectangular radius elbow, shop-fabricated, r/W 1.0, no vanes; Co 0.25 at r/W 1.0, H/W 0.5 (ASHRAE 'Fitting Loss Coefficients', online supplement to Principles of HVAC 9th ed., 2021, Fitting 3-5 p. 12, after Idelchik Diagram 6-1; read 2026-11-08, notes/erv_static_budget.md)"
-_DAMPER = "In-line single-blade volume damper fully open (4 and 6 in.): no maker of either publishes a loss, so C is read off Greenheck VCDR-53 (Aug 2023) AMCA 500-D Fig. 5.3 fully ducted, 12 in.: 0.19 in. wg at 3000 fpm = 0.34 x VP (0.32-0.36 over the table), above the 0.30 ASHRAE butterfly term notes/erv_static_budget.md s.4 uses; body length unpublished (drawn at its diameter)"
+_DAMPER = "In-line single-blade volume damper fully open (4 and 6 in.): no maker of either publishes a loss, so C is read off Greenheck VCDR-53 (Aug 2023) AMCA 500-D Fig. 5.3 fully ducted, 12 in.: 0.19 in. wg at 3000 fpm = 0.34 x VP (0.32-0.36 over the table), above the 0.30 ASHRAE butterfly term notes/erv_static_budget.md s.4 uses; body 6 in.: United Enertech RD round damper, PD-021 June 2025, 'Frame: 6 in. long', 4-24 in. (d1xglvva55rdzb.cloudfront.net/pdfs/RD-Submittal.pdf, read 2026-12-27); a blade set in cut pipe is cut to the same 6 in."
 _REGBOX = "Master Flow (GAF) RB12X6X6 universal register box: a straight, in-line transition from 6 in. round to a 12 x 6 register, 30 ga galvanized (GAF 'Master Flow Register Box - Straight', Home Depot 100114412, Zoro; retailer pages refused automated reads, read through search listings 2026-11-16); depth unpublished, drawn at its envelope"
 _ENDBOOT = "Snappy P17C-204 Center End Register Boot, 2-1/4x10x4, galvanized, stamp-lock, hemmed collar, 2 in. throat (firstsupply.com SNAP17C204 listing, 2026-11-16): the collar on the boot's short end, for a run along the opening's long side; P13-204 is the 90 with the collar on the long side"
 _T1 = "Spiral Manufacturing Co. (Minneapolis) products catalog pp. 7-8 (read 2026-12-27): T-1 6x4 is D + 2 = 6 in. between beads with a 2 in. collar each end, branch 2 in. + 2 in. collar; T-2-180 6,4,4 the same body; T-2-P 6,4,4 is C + D + 4 = 12 in., branches on 6 in. centres. Collars slip inside the pipe"
@@ -77,12 +77,12 @@ DUCT_PRODUCTS = (
     Product(tag="PROD-DUCT-ELBOW-8", brand="C.L. Ward", model="90 Adjustable Elbow 8in",
             name="8 in. adjustable 90 degree galvanized elbow", source=_READ,
             equals=("PROD-DUCT-ELBOW-8-30",)),
-    Product(tag="PROD-DUCT-ELBOW-S-4", brand="Linx (Li-HVAC)", model="E90/E45 4in",
-            name="4 in. die-stamped 90/45 degree galvanized elbow", source=_STAMPED),
-    Product(tag="PROD-DUCT-ELBOW-S-6", brand="Linx (Li-HVAC)", model="E90/E45 6in",
-            name="6 in. die-stamped 90/45 degree galvanized elbow", source=_STAMPED),
-    Product(tag="PROD-DUCT-ELBOW-S-8", brand="Linx (Li-HVAC)", model="E90/E45 8in",
-            name="8 in. die-stamped 90/45 degree galvanized elbow", source=_STAMPED),
+    Product(tag="PROD-DUCT-ELBOW-S-4", brand="Linx (Li-HVAC)", model="ER90/ER45 4in",
+            name="4 in. die-stamped 1.0 D 90/45 degree galvanized elbow", source=_STAMPED),
+    Product(tag="PROD-DUCT-ELBOW-S-6", brand="Linx (Li-HVAC)", model="ER90/ER45 6in",
+            name="6 in. die-stamped 1.0 D 90/45 degree galvanized elbow", source=_STAMPED),
+    Product(tag="PROD-DUCT-ELBOW-S-8", brand="Linx (Li-HVAC)", model="ER90/ER45 8in",
+            name="8 in. die-stamped 1.0 D 90/45 degree galvanized elbow", source=_STAMPED),
     Product(tag="PROD-DUCT-ELBOW-4-30", brand="Imperial", model="GV0286",
             name="4 in. adjustable 90 degree elbow, 30 ga", source=_IMPERIAL),
     Product(tag="PROD-DUCT-ELBOW-6-30", brand="Imperial", model="GV0296",
@@ -206,13 +206,11 @@ DUCT_STANDARD = [
             DuctPartRow(kind="collar_damper", size="4in", product_ref="PROD-DUCT-SPIN-4",
                         source=_IMPERIAL),
             DuctPartRow(kind="damper", size="4in", product_ref="PROD-AIR-DAMPER-4-MANUAL",
-                        loss_c=0.34, source=_DAMPER),
+                        length=inch(6), loss_c=0.34, source=_DAMPER),
             DuctPartRow(kind="damper", size="6in", product_ref="PROD-AIR-DAMPER-6-MANUAL",
-                        loss_c=0.34, source=_DAMPER),
+                        length=inch(6), loss_c=0.34, source=_DAMPER),
             DuctPartRow(kind="collar_damper", size="8in", integral=True,
-                        source="the plenum's own trunk spigot; a trunk is not balanced"),
-            DuctPartRow(kind="collar_damper", size="6in", integral=True,
-                        source="the level-2 extract plenum's own riser spigot; a riser is not balanced"),
+                        source="the outdoor hood's own collar; a trunk is not balanced"),
             # The flat level-2 extract (2026-11-08): a 4" spin collar does not fit a 4"-tall
             # side, so each branch leaves on a 4x4 tap with a square-to-round, made with the trunk.
             DuctPartRow(kind="takeoff", size="8x4", branch="4in", fabricated=True,
@@ -225,13 +223,14 @@ DUCT_STANDARD = [
                         source="end transition to the last branch, shop-fabricated"),
             DuctPartRow(kind="takeoff", size="6in", branch="4in",
                         product_ref="PROD-DUCT-TEE-6-4", source=_T1),
-            # DU-M-ERV-SUP-FEED's head onto STUDY; GV0811's length is unpublished:
-            # M&M's 7 in. less the 1.75 in. collar inside the damper.
+            # DU-M-ERV-SUP-FEED's head onto STUDY; GV0811's length is unpublished: M&M's longest,
+            # 7 in., less its 1.75 in. collar in the damper and the 1 in. that slips over the
+            # tee's collar below the run's drawn end.
             DuctPartRow(kind="reducer", size="6in", branch="4in",
-                        product_ref="PROD-DUCT-REDUCER-6-4", length=inch(5.25), source=_MM400),
+                        product_ref="PROD-DUCT-REDUCER-6-4", length=inch(4.25), source=_MM400),
             # No stock 6x4 to 6 in. straight boot was found (2026-12-27).
             DuctPartRow(kind="reducer", size="6in", branch="6x4", fabricated=True,
-                        source="square-to-round on the level-2 extract neck's end, shop-fabricated with the neck"),
+                        length=inch(4.5), source="square-to-round, 4 to 5 in. long, on the level-2 extract neck's end, shop-fabricated with the neck"),
             DuctPartRow(kind="takeoff", size="8in", branch="4in",
                         product_ref="PROD-DUCT-SADDLE-4", source=_IMPERIAL),
             DuctPartRow(kind="takeoff", size="18x8", branch="6in",

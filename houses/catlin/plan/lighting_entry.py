@@ -101,8 +101,8 @@ ENTRY_LIGHTING = [
     # ** ONLY HALF THIS CEILING IS USABLE, AND IT IS NOT THE HALF THE BENCH IS UNDER. **
     # The ceiling is FS-S-WEST — 11 7/8" open-web floor trusses at 16" o.c. running in x,
     # 5/8" gypsum under them. The room is an L. Its WEST BAND (x 6 5/8"..72", between the
-    # two closets, where the window and FURN-M-MUD-BENCH are) is where all THIRTEEN
-    # DU-M-ERV-R-* radials fan out of the manifolds in RM-M-MECH — every JOIST_BAY duct on
+    # two closets, where the window and FURN-M-MUD-BENCH are) is where all the
+    # DU-M-ERV-R-* branches leave the extract trunk, its neck and the supply feed by RM-M-MECH — every JOIST_BAY duct on
     # FS-S-WEST is in this band. The old 5"-tall 3" can (mark C, retired) did not go there. The EAST
     # STRIP (x 74"..116 1/8", the walk from D-M-ENTRY to D-M-MUD) carries no ERV radial at
     # all: only CD-M-DATA-KITCH at 9'-2 1/4" and PR-M-S-BATH1-LAV-DRAIN's leg at

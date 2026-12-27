@@ -122,19 +122,19 @@ DUCTS_ERV_LEVEL2 = [
             # just under PR-A-HW-STUBATH at x=168.7") and drops 4.76" onto REG-M-SUP4. The
             # stamped 90 needs 6"; the adjustable's 4.75" fits, there and at vertex 8
             # (2026-11-10, owner: "adjustable is fine"; notes/erv_static_budget.md §10.16).
-            # (2026-12-27) Its foot is the feed's own axis: a 6-to-4 reducer, the damper, then a
-            # 45 pair up to the old riser line at x=58".
+            # (2026-12-27) Its foot is the feed's own axis: a 6-to-4 reducer, 6" of damper
+            # pipe, then two adjustables at 60 degrees up to the old riser line at x=58".
             path=(pt(inch(62), inch(412)), pt(inch(62), inch(412)),
                   pt(inch(58), inch(408.5)), pt(inch(58), inch(408.5)),
                   pt(inch(65.125), inch(408.5)), pt(inch(74.5), inch(408.5)),
                   pt(inch(106.875), inch(408.5)), pt(inch(106.875), inch(254.25)),
                   pt(inch(106.875), inch(248.6)), pt(inch(164.7), inch(248.6)),
                   pt(inch(169.625), inch(248.6)), pt(ft(14, 8), inch(248.6))),
-            elevations=(inch(-32.4), inch(-21.2), inch(-15.885), _BAY_Z, _BAY_Z, _STUDY_Z,
+            elevations=(inch(-32.4), inch(-18.9537), inch(-15.885), _BAY_Z, _BAY_Z, _STUDY_Z,
                         _STUDY_Z, _STUDY_Z, _LOW_Z, _LOW_Z, inch(-4.8), inch(-4.8)),
             diameter=inch(4), routing=DuctRouting.JOIST_BAY, floor_ref="FS-S-WEST",
             material="galvanized", design_cfm=DU_M_ERV_R_STUDY, adjustable_elbows=(8, 11),
-            inline_dampers=(inch(7.35),)),
+            inline_dampers=(inch(7.25),)),
     DuctRun(uid="MRH0QZT6NN", tag="DU-M-ERV-R-LIVING", system=DuctSystem.SUPPLY,
             # A BRANCH OF BED since 2026-11-11 (owner): a 4x4 tee on BED's x=83 3/4" pocket lane
             # at the 12'-4 7/8" line, east in that bay, down 4" to the low tier under

@@ -116,9 +116,10 @@ XFER_SLEEVE_1006 = Product(
 ROUND_DAMPER_4_MANUAL = Product(
     tag="PROD-AIR-DAMPER-4-MANUAL", brand="Imperial",
     name="4in round manual volume damper, locking quadrant, galvanized",
-    source="The DuctStandard's in-line damper (DU-B-ERV-R-BENCH, over the bench valve): closing "
-           "the sauna hatches swings DU-B-ERV-R-SAUNA-EXH's flow to the valve. SKU picked at "
-           "order; any retail 4in round volume damper with a quadrant lock.",
+    source="The DuctStandard's in-line damper on DU-B-ERV-R-GYM, -PLAY, -BATH, -SAUNA-EXH, "
+           "-BENCH (the sauna hatches swing its flow) and DU-M-ERV-R-BED, -STUDY. 6in long at "
+           "most (STUDY and SAUNA-EXH have no more), e.g. United Enertech RD; or a quadrant kit's "
+           "blade in 6in of cut pipe. The quadrant must lock.",
 )
 ROUND_DAMPER_6_MANUAL = Product(
     tag="PROD-AIR-DAMPER-6-MANUAL", brand="Imperial",

@@ -48,8 +48,8 @@ run from above on a stock 90, `resolve/terminal_drops.py`).
   Holding the or-equal to the Trox ceiling is the spec; ask Vents-US (888-640-0925) for theirs.
   Below 10 L/s (most terminals here) the curve is the published row's own K, so it is an
   extrapolation and is labelled as one.
-- **Valves run near fully open**; balancing is at the plenum collar dampers (§8 of the
-  budget). A valve is cleaned by pulling it from its collar; the lock ring keeps the setting.
+- **Balance at the branch damper where there is one; at the valve where there is not** (level-2
+  extracts, LIVING, SAUNA-SUP, GYM: §10.35 of the budget). A valve is cleaned by pulling it from its collar; the lock ring keeps the setting.
 - **Wall valves** use the ceiling collar screwed to bay blocking. The clearance envelope
   retains 1 3/4" of projection. The 3D trim uses the
   [Vents-US AM 100 VRF drawing](https://images.thdstatic.com/catalog/pdfImages/01/01631271-ed42-4a7d-918a-0440ebcf5e0e.pdf)
@@ -204,10 +204,10 @@ effective; the aluminium A170's figure is unpublished. 20 cfm at 3 Pa needs 10.8
 
 | item | basis of design | or equal | note |
 |---|---|---|---|
-| plant extract, 4" 24 VAC | EWC 4RSD spring-return (~$177) | Duro Dyne NSPRD024-4, Zonefirst RDSC | **at `DU-M-ERV-R-PLANT`'s start collar on the level-2 plenum in RM-M-MECH**, not behind the valve: serviced with no access panel in the humid liner; RH sensor local |
+| plant extract, 4" 24 VAC | EWC 4RSD spring-return (~$177) | Duro Dyne NSPRD024-4, Zonefirst RDSC | **at `DU-M-ERV-R-PLANT`'s start collar on the level-2 plenum in RM-M-MECH** (that branch and that plenum are both gone, §10.27 and §10.35), not behind the valve: serviced with no access panel in the humid liner; RH sensor local |
 | plant HP supply, 6" round, 24 VAC | EWC 6RSD (family of the 4RSD; **not read**) | Duro Dyne NSPRD024-6, Zonefirst RDSC | in the register box's collar behind the A220V, reached by pulling the grille; no hatch in the liner ([connection](plant_supply_connection.md)) |
 | 4"/6" branch balancing | Imperial GV0851 / GV0853 spin collar with damper, 28 ga (DuctStandard) | M&M 504MSD4 (locking handle) | LSCD6 was a flanged starting collar, listed discontinued. **The damper must lock** (Minn. R. 1346.0603 subp. 10 → IMC 603.18.3): the GV085x submittal or a sample must show a locking handle, otherwise buy the M&M 504MSD4 |
-| 4"/6" in-line balancing | retail round volume damper, locking quadrant, galvanized (`PROD-AIR-DAMPER-4-MANUAL` / `-6-MANUAL`, DuctStandard `damper` rows); SKU at order | any locking-quadrant round damper | 4": `DU-B-ERV-R-BENCH`. 6": `DU-S-ERV-HP-FEED`'s north deck leg, set to 115 cfm into `EQ-S-ERV-MIX` with the AH running, then locked. Charged fully open at C 0.34 ([static §10.29](erv_static_budget.md)). No backdraft damper on that feed (owner, 2026-11-17) |
+| 4"/6" in-line balancing | retail round volume damper, locking quadrant, galvanized (`PROD-AIR-DAMPER-4-MANUAL` / `-6-MANUAL`, DuctStandard `damper` rows); SKU at order | any locking-quadrant round damper | 4": `DU-B-ERV-R-GYM`, `-PLAY`, `-BATH`, `-SAUNA-EXH`, `-BENCH`, `DU-M-ERV-R-BED`, `-STUDY`, in 6" of pipe ([static §10.35](erv_static_budget.md)). 6": `DU-S-ERV-HP-FEED`'s north deck leg, set to 115 cfm into `EQ-S-ERV-MIX` with the AH running, then locked. Charged fully open at C 0.34 ([static §10.29](erv_static_budget.md)). No backdraft damper on that feed (owner, 2026-11-17) |
 | air-handler connector | Duro Dyne MFN metal-fabric-metal | | NFPA 90A / 701 fabric; 3" fabric (suggested, not a code number) |
 | mastic / tape | Hardcast Versa-Grip 181 (UL 181A-M/B-M) | Nashua 324A tape (UL 181A-P/B-FX), 3M 3340 | Iron-Grip 601 is B-M only; 3M 3381 is not UL 181 |
 
@@ -349,7 +349,7 @@ proofread against codes.iccsafe.org before printing* (ICC returned 403 on 2026-1
 **Elbows.** No retail die-stamped elbow exists (Imperial, Speedi, Master Flow, H&C read: every
 round 90 is a 4-piece adjustable or corrugated). With the adjustable's ASHRAE Fitting 3-2 loss
 (4-piece: C 0.50 / 0.37 / 0.27 at r/D 0.75 / 1.0 / 1.5) R403.5 delivered 197.8 / 200.1 / 202.2
-cfm against 203.0, so (owner, 2026-11-05) a 90 or 45 turn is a commercial **Linx E90/E45
+cfm against 203.0, so (owner, 2026-11-05) a 90 or 45 turn is a commercial **Linx ER90/ER45
 die-stamped** elbow (li-hvac.com: "Die stamped", 3-12", "1.5-inch or 1.0-inch radius"; 1.0 D
 taken), Fitting 3-1 C 0.22 at r/D 1.0, and any other turn is a **C.L. Ward adjustable 90** set
 down (dimension A 4.75/6/7" read as centre-to-face: to the far side it would put the 8"

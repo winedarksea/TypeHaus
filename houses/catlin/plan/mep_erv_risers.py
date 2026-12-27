@@ -54,11 +54,10 @@ from .erv_balance import (
 # four ducts fit where four risers could not.
 #
 #
-# The supply and extract risers run the full height, basement manifolds to attic manifold.
+# The supply and extract risers run the full height, basement trunks to attic manifold.
 #
 # Filed on the MAIN storey so their authored elevations read as project-frame numbers
-# directly (the main datum is 0'-0"). -19 7/16" is the basement manifolds' port level;
-# +244" is 4" above the attic deck, the centreline of a 6" duct lying on it.
+# directly (the main datum is 0'-0"). +244" is 4" above the attic deck, the centreline of a 6" duct lying on it.
 DUCTS_ERV_RISERS = [
     # ** IT STOPS UNDER THE DECK, AND ONLY THIS ONE DOES. ** +244" is the
     # centreline of a 6" duct lying on the attic deck, and it is right for the three risers

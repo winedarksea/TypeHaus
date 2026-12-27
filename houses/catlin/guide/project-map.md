@@ -40,8 +40,8 @@ What each file holds and the traps in it. The short list is in `../CLAUDE.md`.
 `mep_sleeves`, `_drainage`, `_venting` (+`_vent_clamps`), `_supply` (+`_devices`), `_supply_plant`,
 `_hvac`, `_hvac_branches`, `_registers_<storey>` (+`erv_balance`), `_electrical`, `_condensate`.
 
-**ERV is split by cavity**: `mep_erv_l1` (system header, basement plenums and radials), `_l2`
-(RM-M-MECH plenums, FS-S-WEST radials), `_l3` (attic), `_outdoor` (hoods), `_outdoor_legs`,
+**ERV is split by cavity**: `mep_erv_l1` (system header, basement trunks, tees and branches), `_l2`
+(FS-S-WEST extract trunk and branches), `_l3` (attic), `_outdoor` (hoods), `_outdoor_legs`,
 `_risers`, `_types`. `DU-ERV-RISER-SUP`'s foot is one skewed leg 0.17" off `ED-B-BACKUP-ENCL`'s
 dedicated space: **don't move it**.
 

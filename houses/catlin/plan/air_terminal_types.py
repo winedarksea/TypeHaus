@@ -76,8 +76,8 @@ AIR_REGISTER_TYPES = (
                  footprint=(inch(5.0625), inch(5.0625)), height=inch(1), plan_symbol="register",
                  ventilation_terminal=True, product_ref="PROD-AIR-DISC-VALVE-100",
                  static_loss_pa_at_cfm=_VALVE_PA, neck=_VALVE_NECK,
-                 source=f"Face 5 1/16in round (Vents AM 100 VR); run near fully open, "
-                        f"balanced at the plenum collar dampers. {_NOTE} §2.",
+                 source=f"Face 5 1/16in round (Vents AM 100 VR); balanced at the "
+                        f"branch damper, or at the valve where there is none. {_NOTE} §2.",
                  ports=(_port("supply", Service.SUPPLY_AIR),)),
     # The house's one 30 cfm terminal (REG-B-SUP2, PLAY's outdoor-air supply, R303.1 Exc. 1):
     # a 100 mm valve loses 17 Pa there and governed the whole machine, so it takes the

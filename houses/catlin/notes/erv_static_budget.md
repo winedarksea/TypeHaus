@@ -12,8 +12,8 @@ BLD-08 pass; `notes/system1_return_path.md` — the *other* air system's return 
 shares none of this machine's duct.
 **What is asked of the reviewer:** redo §6's two column sums and §10.4/§10.6's additions, and
 check that 198.4 delivered (§10.35) against R403.5's 186.7 (4,836 sf CFA, five bedrooms, `conditioned_floor_area.md`) holds. Both of §7's 8" upsizes are now bought, so there
-is no cheap lever left in this note — what remains is `DU-ERV-RISER-EXH`, which is 58 % of the
-governing column on its own. The friction arithmetic in §2–§5 is ordinary Darcy–Weisbach and
+is no cheap lever left in this note: no single run is over about 13 % of the governing column
+(`DU-ERV-RISER-EXH` is 11 %). The friction arithmetic in §2–§5 is ordinary Darcy–Weisbach and
 is offered for checking, not for deciding.
 
 > ⚠ **2026-10-31: THE HOODS ARE COUNTED NOW, AND THE MACHINE DELIVERS 203.9 cfm** (§10.6):
@@ -558,9 +558,11 @@ measured one.
 - **Measure the total across the core, not by summing terminals.** Sum 23 low-flow readings
   and the instrument error compounds; one measurement at the machine's supply and extract
   collars is one error.
-- **Then balance at the plenum, never at the grille.** Every branch has a locking damper at
-  its take-off (§10.35 lists where each is reached; the attic's are in the collars). Closing a grille face throttles the branch and
-  makes it whistle.
+- **Then balance at a damper where there is one, at the disc valve where there is not.** The attic
+  branches (collar dampers), GYM, PLAY, BATH, SAUNA-EXH, BENCH, BED, STUDY and HP-FEED have a locking
+  damper a hand reaches (§10.35). The level-2 extract branches, RET3, LIVING and SAUNA-SUP have none:
+  they, and GYM's own end past SAUNA-SUP's tap, are set by turning the valve's disc and locking its nut. Five
+  of those valves have to close past their published range (§10.35). Never throttle a grille face; it whistles.
 - **Report per terminal**: tag, design cfm, measured cfm, damper position. 23 rows, one
   page, filed with the O&M.
 - **Balance and measure at both speeds** (§10.34): the dampers are set at full speed (boost);
@@ -2001,7 +2003,7 @@ stretches past a tap are their own rows; total in in. w.g.):
     SUP-FEED past it                 4.000   17   0.0004673  0.03937  0.000012   -       -          0.000012
     BED to LIVING's tap            313.435   33   0.0089151  0.03042  0.021253   1.0000  0.008915   0.030169
     BED past it                     82.812   20   0.0032746  0.03421  0.002319   0.2200  0.000720   0.003040
-    STUDY                          314.180   17   0.0023659  0.03564  0.006622   2.4591  0.005818   0.012440
+    STUDY                          315.047   17   0.0023659  0.03564  0.006641   2.7377  0.006477   0.013118
 
 The level-2 trunk and neck did not move, but each stretch now pays its own flow:
 
@@ -2026,7 +2028,7 @@ The level-2 trunk and neck did not move, but each stretch now pays its own flow:
                                                       total 0.615896 in.
 
 Delivered, off (0.6, 199)-(0.7, 195): 199 - 4 x 0.015896 / 0.1 = **198.36 cfm** against R403.5's
-186.6 (+11.8). Engine: 0.6159 in., 198.4 cfm.
+186.7 (+11.7). Engine: 0.6159 in., 198.4 cfm.
 
 **Like for like the swap costs nothing.** The old layout, worked with the same junction charges and its
 boxes on their curves, reads **0.620318 in., 198.19 cfm**. The fall from the 0.567 in. / 199.7 cfm of
@@ -2034,38 +2036,75 @@ boxes on their curves, reads **0.620318 in., 198.19 cfm**. The fall from the 0.5
 
 **The other paths**, engine, in. w.g.: extract BATH2 0.598, BATH1 (main) 0.583, KITCH 0.573, STUBATH 0.565,
 LAUNDRY 0.562, RET3 0.560, SAUNA-EXH 0.549, BATH1 (attic manifold) 0.538, MUD 0.535, STAIR 0.516, ATTIC 0.511,
-BENCH 0.424, B-BATH 0.409. Supply SAUNA-SUP 0.558, BED 0.437, GYM 0.435, LIVING 0.431, STUDY 0.401, PLAY 0.379.
+BENCH 0.424, B-BATH 0.409. Supply SAUNA-SUP 0.558, BED 0.437, GYM 0.435, LIVING 0.431, STUDY 0.402, PLAY 0.379.
 SAUNA-SUP is the one path that really got dearer: 0.515 to 0.558 on the same rules, mostly the 6x6x6
 tee (0.0751 in.) that replaces the box's 0.0221 in.
 
 **The 0.4 in. rating point.** HVI rates this machine at 0.4 in.; the system was past it before
 (0.567) and is past it now. The curve is published to 1.2 in. and the code rate is met to about 0.93 in.
 
-**Dampers.** Each branch that left a dampered collar has an in-line locking damper instead:
+**Dampers.** Each branch that left a dampered collar has an in-line locking damper instead. It is drawn
+as 6" of pipe, the frame length United Enertech publishes for its RD round damper (4" to 24"); a retail quadrant
+blade is set in 6" of cut pipe. The tee's 2" branch collar slips inside it, so the blade is at mid-length.
+A longer shell (8" ones are sold) fits only GYM, PLAY, BATH and BED:
 
 | branch | damper | how a hand gets to it |
 |---|---|---|
-| GYM, PLAY | 7 1/2" off the header, about 89" up, y=26'-1" | step stool in the strip east of the machine |
-| BATH | 7 1/2" off the cross, 90 3/4" up, x=6'-5 1/2" | step stool west of the machine |
-| SAUNA-EXH | 7" off the cross, 90 3/4" up, x=5'-3" | step stool west of the machine |
+| GYM, PLAY | 8" off the header, about 89" up, y=26'-0 1/2"; 8.1" from the tee's bead to the 45 | step stool in the strip east of the machine |
+| BATH | 8" off the cross, 90 3/4" up, x=6'-6" | step stool west of the machine |
+| SAUNA-EXH | 8" off the cross, 90 3/4" up, x=5'-2"; 6.1" from bead to 45, no spare | step stool west of the machine |
 | BED | on its rise in RM-M-MECH, about 93" up | step stool inside `D-M-MECH` |
-| STUDY | over its reducer in RM-M-MECH, about 95" up | step stool inside `D-M-MECH` |
+| STUDY | over its reducer in RM-M-MECH, about 95" up; 6.3" from the reducer to the elbow | step stool inside `D-M-MECH` |
 
-BENCH's damper (§10.24), HP-FEED's (§10.29) and the level-2 extract collars did not move.
+BENCH's damper (§10.24) and HP-FEED's (§10.29) did not move. STUDY's pair of 45s became two adjustables at
+60 degrees to make its 6" (C 0.37 x 0.733 each; +0.0007 in.).
+
+**No damper: the level-2 extract take-offs, RET3, LIVING, SAUNA-SUP and GYM past SAUNA-SUP's tap.** They had
+none before either. Every one of those take-offs is inside `FS-S-WEST`'s closed floor or over `RM-B-BATH`'s ceiling, with
+no panel, so a damper there could not be reached. They balance at the disc valve: turn the
+disc, lock the nut. Trox's LVS 100 table stops at a -5 mm gap (100 Pa at 10 L/s 30 Pa, at 15 L/s 67 Pa, at 20 L/s
+119 Pa, so about 0.30 x (L/s)^2). What each valve must lose to match its side's worst path, against that:
+
+| valve | cfm | needs, Pa | at -5 mm, Pa | |
+|---|---|---|---|---|
+| BATH2 | 20 | 12 | 27 | in range |
+| BATH1 | 20 | 16 | 27 | in range |
+| LIVING (BED's damper takes the rest) | 13 | 4.9 | 11 | in range |
+| KITCH | 13 | 14 | 11 | just past it |
+| MUD | 10 | 22 | 6.7 | past it |
+| GYM | 10 | 32 | 6.7 | past it |
+| LAUNDRY (`REG-M-RET-STUDY`) | 5 | 14 | 1.7 | far past it |
+| RET3 | 3 | 14 | 0.6 | far past it |
+
+The disc does close further, but what it loses or how it sounds there is not published. **Open, owner's choice:** set
+those by low-flow hood and accept them; put a drilled orifice disc behind the small ones; or add an access panel
+and a damper. Left alone, the small rooms run over their design flow and the far ones under; the total does not fall.
 
 **Parts and fit.** Spiral Manufacturing catalog dimensions: T-1 6x4 is 6" between beads, T-1 6x6 8",
 T-2-180 6,4,4 6", T-2-P 6,4,4 12" with branches 6" apart; each end adds a 2" collar that slips inside the
 pipe, and each branch stands 2" plus its collar off the body. Commodity 30 ga tees do the same job: Imperial GV0890
 (6x6x4) and GV0893 (6x6x6), dimensions unpublished; Southwark SP54's are longer (11 3/4" and 15").
 **Buy the short pattern for the basement; Southwark's do not fit there.**
-- Supply trunk: 10.68" between its two elbows, 8" of tee. The sleeve is 2.7", so one tee collar is
-  trimmed. This is the tightest place in the layout.
-- Return cross: its bead stands 0.66" off the elbow, so that elbow slips straight onto the tee's collar.
+**Order the elbows as Linx `ER90`/`ER45`**: `ER` is the 1.0 D radius drawn here, `E` is 1.5 D (3" longer at 6"),
+and it does not fit. Linx does not say whether the ends are plain or crimped; order one plain, one crimped. If they
+come otherwise, use the 6" adjustable at that joint (also 6" centre to face; C 0.37 for 0.22).
+- Supply trunk tee: 10.68" between two elbows, 8" of tee. Butt the tee to the downstream elbow, its collar inside that
+  elbow's plain end. The other side gets a 2.7" sleeve, with the tee collar cut to 1". This is the tightest place in
+  the layout; two crimped elbow ends facing the tee cannot be joined.
+- Return cross: its bead stands 0.66" off the elbow. The elbow's plain end slips over the collar, 1.3" engaged.
+- Header pair: the cap runs from x=117 1/8" to 119 1/4", into `W-B-STR3`'s stud pocket over `D-B-CLOSET`'s header, between the
+  cripples (1 3/4" to the nearest). Keep board, blocking and cripples out of that pocket.
+- EXH-FEED's tee on the riser: 0.6" from the branch bead to the 45. Air runs from the elbow into the tee, so the elbow's
+  crimp would meet the tee's male collar: turn the elbow round (plain end over the collar), or trim both.
+- SAUNA-EXH, BATH: turn the first elbow so its crimp does not enter the damper's 6"; the blade sweeps 2" each way.
+- STUDY: the reducer sits down on the tee's bead at 86.6"; at the 7" pattern length its top is at 91.9".
 - BED leaves its tee toward the south-east: square south there is 7 3/4" and a tee plus a stamped 90 needs 9".
-  The riser then stands 0.1" off `W-M-MECH-S`'s face, over the door casing: strap it to the wall.
+  Tee and elbow leave no spare. The riser then stands 0.1" off `W-M-MECH-S`'s face and
+  touches `D-M-MECH`'s casing: scribe the casing, and strap the riser to the wall.
 - The maker advises against close-coupling elbows and fittings (catalog p. 10). These two basement joints are
   close-coupled; that loss is not in the numbers above.
-- The square-to-round on the 6x4 neck is still shop work. No stock 6x4-to-6" straight boot was found; it
+- `DU-ERV-OA`'s hanger at x=7'-0" has BATH's pipe over its south strap leg: hang that one from a short strut across.
+- The square-to-round on the 6x4 neck is still shop work, 4" to 5" long (5 3/4" is free above the 90). No stock 6x4-to-6" straight boot was found; it
   is one small piece, made with the neck.
 - Crimps point with the air: toward the machine on extract, away from it on supply. The Spiral collars slip
   inside the pipe at both ends; an Imperial tee has one crimped end, so turn it to suit the side. Joints are screwed and sealed with mastic.
@@ -2121,6 +2160,10 @@ it. `SP-M-ERV-OA-SEAL` / `SP-S-ERV-EA-SEAL` carry the detail and bill it.
 - Spiral Manufacturing Co. (Minneapolis), **Engineering Data**, p. 53, Chart 53-1, 90 degree tee
   (spiralmfg.com/wp-content/uploads/2015/09/engineering_data-1.pdf), and **Products** catalog pp. 7, 8, 10,
   T-1, T-2-180, T-2-P (spiralmfg.com/wp-content/uploads/2016/04/products.pdf), read 2026-12-27 (§4.1, §10.35).
+- United Enertech **RD** round balancing damper, PD-021, June 2025 (d1xglvva55rdzb.cloudfront.net/pdfs/RD-Submittal.pdf):
+  frame 6" long, 4" to 24", about 1/8" undersize; read 2026-12-27 (§10.35).
+- TROX **LVS** PD-07/2026 p. 4, quick sizing, LVS 100 by gap (trox.be, `LVS_PD_2026_07_09_DE_en.pdf`), read 2026-12-27 (§10.35).
+- Li-HVAC (Linx) stamped elbows (li-hvac.com/product/sw-elbows), `E` and `ER` radii, read 2026-12-27 (§10.35).
 - Southwark **SP54** full-flow tee submittal (cdn.bakerdist.com), read 2026-12-27 (§10.35).
 - RenewAire **Hoods and Dampers** sheet (renewaire.com, 2025-09) — FA8 supply/exhaust and BD8
   pressure-drop charts (§10.1).
