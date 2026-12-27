@@ -74,6 +74,9 @@ def test_actual_finished_opening_and_outward_swing(catlin_model_ro):
     door = next(opening for opening in model.openings if opening.tag == "D-M-BATH2")
     assert sweep.distance(Polygon(vanity.footprint)) > 0
     assert sweep.distance(Polygon(door.swing_clearance)) > 0
+    # Hinged at the tub jamb: the leaf stands open well clear of the doorway wall (2026-12-26).
+    assert record.hinge[1] == pytest.approx(north_jamb[1] - dimensions.rail_width * INCH)
+    assert min(y for _, y in record.sector) - finished_south_face > 10 * INCH
     # Threshold footprint is sufficient, but the FLAT land still needs a dealer submittal.
     assert dimensions.threshold_depth >= dimensions.minimum_flat_threshold
 

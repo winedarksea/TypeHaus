@@ -249,14 +249,16 @@ TOTO_DRAKE = FixtureType(
 # are specified THREADED (IPS), never slip-fit: a slip-fit spout seals on an O-ring over a
 # bare copper stub and when it ages the leak is behind the tile.
 
-# The Flex door, hinged at the south end of the entry (seen from outside: right). The symbol
+# The Flex door, hinged at the tub end of the entry (seen from outside: left; owner 2026-12-26), so the
+# open leaf clears D-M-BATH2. The symbol
 # sweeps the same sector (`_swanstone_flex.door_swing_outline`), so these read BATH2_SHOWER.
 FLEX_DOOR = ShowerEnclosure(
-    kind="hinged", entry_edge="-y", hinge="right", fixed_glass_edges=("-x",),
+    kind="hinged", entry_edge="-y", hinge="left", fixed_glass_edges=("-x",),
     clear_opening=inch(BATH2_SHOWER.door_swing_radius),
     leaf_width=inch(BATH2_SHOWER.door_swing_radius),
     swing_radius=inch(BATH2_SHOWER.door_swing_radius + BATH2_SHOWER.handle_projection),
-    hinge_inset=inch(BATH2_SHOWER.rail_width), plane_inset=inch(BATH2_SHOWER.threshold_depth / 2),
+    hinge_inset=inch(BATH2_SHOWER.north_jamb_inset + BATH2_SHOWER.rail_width),
+    plane_inset=inch(BATH2_SHOWER.threshold_depth / 2),
     product_ref="PROD-DREAMLINE-FLEX-3272")
 # RM-M-BATH2's 36" shower — the primary, used daily and long. Thermostatic trim on the same
 # R10000 rough, one magnetic combo outlet (the diverter rough, second riser and slide bar of
@@ -293,12 +295,12 @@ SHOWER_36_THERMO_COMBO = SHOWER.model_copy(update={
               'ceiling; deck top sloped >= 1/4 in. into the stall, no joint under the glass '
               '(notes/bath2_tub_deck_finish.md); on '
               'the front (west), DreamLine Flex SHDR-22327200-01, chrome, 32-36 in. opening, '
-              '72 in. above the 4 1/2 in. threshold, with supplied rails, seals and south-side '
-              'pivot. PROD-DREAMLINE-FLEX-3272. The north post is a 1 1/2 x 2 1/2 in. aluminium '
+              '72 in. above the 4 1/2 in. threshold, with supplied rails, seals and '
+              'tub-side pivot (the kit flips for either hand). PROD-DREAMLINE-FLEX-3272. The north post is a 1 1/2 x 2 1/2 in. aluminium '
               'tube, deck to ceiling backing; its inside face forms the north jamb, its depth '
               'takes up the 36 in. pan the 32 in. panel does not, and the panel clips to it '
               'and the east wall. Buy the panel first and cut the post to its actual glass '
-              'width. DreamLine confirms the door-to-post mounting. Base bears on the 3/4 in. subfloor without '
+              'width. The post carries the door: DreamLine confirms the door-to-post mounting. Base bears on the 3/4 in. subfloor without '
               'room tile beneath it. Front rail top 77 1/4 in. above storey datum, '
               'leaving 28 3/4 in. open to the ceiling. No transom: the gap leads to REG-M-EXH2, '
               'which sits just outside it (notes/bath2_shower.md). WET WALLS: behind every '

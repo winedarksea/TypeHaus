@@ -26,11 +26,11 @@ def door_swing_outline(width: float, depth: float) -> tuple[tuple[float, float],
     """Conservative outward 90° leaf sweep; includes the projecting handle."""
     dimensions = BATH2_SHOWER
     sx, sy = width / dimensions.pan_width, depth / dimensions.pan_depth
-    _, south = front_opening_limits(width)
-    pivot = (south - dimensions.rail_width * sx,
+    north, _ = front_opening_limits(width)
+    pivot = (north + dimensions.rail_width * sx,
              -depth / 2 + dimensions.threshold_depth * sy / 2)
     radius = (dimensions.door_swing_radius + dimensions.handle_projection) * sx
-    return leaf_sector(pivot, (-1.0, 0.0), (0.0, -1.0), radius, 90.0,
+    return leaf_sector(pivot, (1.0, 0.0), (0.0, -1.0), radius, 90.0,
                        dimensions.swing_segments)
 
 
@@ -103,21 +103,21 @@ def swanstone_flex(width: float, depth: float, height: float):
         solid(x, front, z0, z1, rail, rail, "chrome")
     for z in (z0, z1 - rail):
         solid((north + south) / 2, front, z, z + rail, south - north, rail, "chrome")
-    pivot = south - rail
-    meeting = pivot - dimensions.door_swing_radius
-    for left, right in ((north + rail, meeting), (meeting, pivot)):
+    pivot = north + rail  # the kit flips; hinged at the tub, the open leaf clears the doorway
+    meeting = pivot + dimensions.door_swing_radius
+    for left, right in ((pivot, meeting), (meeting, south - rail)):
         solid((left + right) / 2, front, z0 + rail, z1 - rail,
               right - left, dimensions.front_glass_thickness, "clear-glass")
     solid(meeting, front, z0 + rail, z1 - rail,
           dimensions.seal_width, rail, "seal")
     solid((meeting + pivot) / 2, front, z0 + rail, z0 + rail + dimensions.seal_width,
-          pivot - meeting, rail, "seal")
+          meeting - pivot, rail, "seal")
     handle_z = z0 + dimensions.handle_center_height
-    solid(meeting + rail, front - dimensions.handle_projection,
+    solid(meeting - rail, front - dimensions.handle_projection,
           handle_z - dimensions.handle_height / 2, handle_z + dimensions.handle_height / 2,
           dimensions.seal_width * 2, dimensions.seal_width * 2, "chrome")
     for z in (handle_z - dimensions.handle_height / 2, handle_z + dimensions.handle_height / 2):
-        solid(meeting + rail, front - dimensions.handle_projection / 2,
+        solid(meeting - rail, front - dimensions.handle_projection / 2,
               z, z + dimensions.seal_width, dimensions.seal_width * 2,
               dimensions.handle_projection, "chrome")
     # The return stands on Corian, not on the pan: a stock panel clipped to the deck, the

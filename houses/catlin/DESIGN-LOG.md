@@ -13757,4 +13757,6 @@ has no lower limit, so both are BEARING, as the house's gables are.
 - **Drawings:** a hinged door never draws past 90 degrees, and a shower door draws as a door.
 - **Estimate:** the mason's own call-out (D17), theater batts (N34), plants, garage panel, attic hatch and seed (D26) are priced; supervision is
   zero because the owner is the general contractor (N6, N7). The main panel's row is corrected to retail prices.
+- **Master shower door (owner, same day):** hinged at the tub jamb, not the south wall, so the open leaf clears the
+  bathroom doorway. Same DreamLine kit, flipped; the aluminium post now carries the door.
 - **Offered and kept as designed:** hood vent, snow rails, leak-closing main valve, main-storey studs.

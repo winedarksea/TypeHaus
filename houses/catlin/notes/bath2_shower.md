@@ -125,10 +125,14 @@ Post and clip dimensions are preliminary visualization allowances, not a shop dr
 **Procurement confirms:** DreamLine requires finished solid jambs and at least **1⅜" of
 flat threshold**. The pan's modeled 2¾" threshold footprint is not certification of its flat
 bearing width: verify the top land and corner radii on the Swanstone dealer's submittal.
-Have DreamLine approve the post jamb connection; anchor the post into deck and ceiling
+The pivot side of the frame fastens to the post and, below the deck, to the Corian stall face, so the
+post now carries the door. Have DreamLine approve that connection; anchor the post into deck and ceiling
 backing, and clip the stock panel to it with the panel's own hardware. Do not transfer
 the door's load to the unsupported edge of the return. No glass drilling after tempering.
-The front pivots at the south wall and swings out toward the vanity; the integration test
+The front pivots at the tub (north) jamb and swings out toward the vanity (owner, 2026-12-26); it
+pivoted at the south wall before, where the open leaf stood across `D-M-BATH2`'s doorway. The Flex kit
+flips top to bottom for either hand: the [42-60" manual](https://cdn.rona.ca/webassets/manuals/330657246_InstallationManual.pdf)
+step 4 says so (read 2026-12-26). Confirm it in the 32-36" manual before ordering. The integration test
 checks its conservative sweep, including the handle, against the vanity and bathroom door.
 
 **Appearance:** the live viewer draws the panels as a white 6x24 running-bond relief
