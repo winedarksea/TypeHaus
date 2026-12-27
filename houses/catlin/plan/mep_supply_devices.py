@@ -51,17 +51,17 @@ SUPPLY_DEVICES_BASEMENT = [
                   room="RM-B-ESS", wall_ref="W-B-STR",
                   model="intumescent firestop sealant at a 2 in. PVC annulus (Hilti FS-ONE MAX or equal)"),
     # P2903.5. The washer slams two solenoids shut, so it needs an arrestor on each supply —
-    # cold alone would leave the hot line to hammer. Both sit in the washer box behind the
-    # tower on W-M-CLN, on the machine's own branches (PR-M-WASH-CW/-HW, plan/mep_supply.py)
-    # and 3" back from the valves, a few inches from the quick-closing valve it protects.
+    # cold alone would leave the hot line to hammer. Both sit in W-M-CLN beside the
+    # washer box, on the machine's own branches (PR-M-WASH-CW/-HW, plan/mep_supply.py)
+    # and just back from the valves, a few inches from the quick-closing valve it protects.
     PipeAccessory(uid="F3ZC6TWL9N", tag="PA-M-WASH-WHA-CW",
                   kind=PipeAccessoryKind.WATER_HAMMER_ARRESTOR, pipe_ref="PR-M-WASH-CW",
-                  position=pt(inch(142.5), inch(215)), elevation=inch(144.4375), room="RM-M-LAUNDRY",
+                  position=pt(inch(120.8), inch(214.7)), elevation=inch(149.4375), room="RM-M-LAUNDRY",
                   model="Sioux Chief MiniRester 660-G class, size A",
                   serves=("FX-M-LAUNDRY",)),
     PipeAccessory(uid="K7XB2VDR5H", tag="PA-M-WASH-WHA-HW",
                   kind=PipeAccessoryKind.WATER_HAMMER_ARRESTOR, pipe_ref="PR-M-WASH-HW",
-                  position=pt(inch(134.5), inch(215)), elevation=inch(146.9375), room="RM-M-LAUNDRY",
+                  position=pt(inch(122.8), inch(214.7)), elevation=inch(157.9375), room="RM-M-LAUNDRY",
                   model="Sioux Chief MiniRester 660-G class, size A",
                   serves=("FX-M-LAUNDRY",)),
     # The dishwasher's fill solenoid is the other quick-closing valve in the house. It takes
@@ -175,16 +175,16 @@ SUPPLY_STOPS = [
                   install_parts=("Kitchen hot PEX tee, dishwasher branch and 3/8-inch compression fixture stop",),
                   serves=("FX-M-KITCH-SINK", "APPL-M-DW")),
     # The laundry. The washer's stops are the recessed washer box's own, at the branch ends
-    # behind the inlets (x 145.5" cold, 137.5" hot); the tub's are in its cabinet at the
-    # main's terminals, 22" up, under the 34" rim.
+    # over the tub (x 123.8" cold, 125.8" hot); the tub's are in its cabinet at the
+    # main's terminals, 20"-22" up, under the 34" rim.
     PipeAccessory(uid="VCF71D18GJ", tag="PA-M-WASH-STOP-CW", kind=PipeAccessoryKind.SHUTOFF,
-                  pipe_ref="PR-M-WASH-CW", position=pt(inch(145.5), inch(218)),
-                  elevation=inch(144.4375), accessible=True, room="RM-M-LAUNDRY",
+                  pipe_ref="PR-M-WASH-CW", position=pt(inch(123.8), inch(218)),
+                  elevation=inch(155.4375), accessible=True, room="RM-M-LAUNDRY",
                   model='3/4" quarter-turn ball valve, in the recessed washer box',
                   serves=("FX-M-LAUNDRY",)),
     PipeAccessory(uid="D0DS71PB2J", tag="PA-M-WASH-STOP-HW", kind=PipeAccessoryKind.SHUTOFF,
-                  pipe_ref="PR-M-WASH-HW", position=pt(inch(137.5), inch(218)),
-                  elevation=inch(146.9375), accessible=True, room="RM-M-LAUNDRY",
+                  pipe_ref="PR-M-WASH-HW", position=pt(inch(125.8), inch(218)),
+                  elevation=inch(155.4375), accessible=True, room="RM-M-LAUNDRY",
                   model='3/4" quarter-turn ball valve, in the recessed washer box',
                   serves=("FX-M-LAUNDRY",)),
     PipeAccessory(uid="CTBS80A7G5", tag="PA-M-LSINK-STOP-CW", kind=PipeAccessoryKind.SHUTOFF,
@@ -193,8 +193,8 @@ SUPPLY_STOPS = [
                   model='1/2" quarter-turn fixture stop, in the tub cabinet',
                   serves=("FX-M-LAUNDRY-SINK",)),
     PipeAccessory(uid="XQ9VH9VHT0", tag="PA-M-LSINK-STOP-HW", kind=PipeAccessoryKind.SHUTOFF,
-                  pipe_ref="PR-B-HW-WASH", position=pt(inch(114), inch(217)),
-                  elevation=inch(131.4375), accessible=True, room="RM-M-LAUNDRY",
+                  pipe_ref="PR-B-HW-WASH", position=pt(inch(111.75), inch(218.3)),
+                  elevation=inch(129.4375), accessible=True, room="RM-M-LAUNDRY",
                   model='1/2" quarter-turn fixture stop, in the tub cabinet',
                   serves=("FX-M-LAUNDRY-SINK",)),
     # The water heater's cold inlet — the one stop in this list that IS at its branch's own

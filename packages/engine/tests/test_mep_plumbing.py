@@ -503,11 +503,13 @@ def test_laundry_goods_fit_the_alcove_and_clear_each_other(catlin_model):
     doorway_inside_face = max(y for _, y in room.exterior.coords)
     assert (doorway_inside_face - sink_front) / 0.0254 >= 24
     # The tub is reached through the opening's west end and along the strip in front of the
-    # tower (owner-accepted reduced access, 2026-11-07): pin it so it cannot shrink further.
+    # tower: 10 3/4" with LG's 4" behind the machine (owner accepts, 2026-12-26; 12" before).
     tub_xs = [x for x, _ in objects["FX-M-LAUNDRY-SINK"].footprint]
     assert (min(tower_xs) - max(opening_left, min(tub_xs))) / 0.0254 >= 8
     tower_front = max(y for _, y in objects["FX-M-LAUNDRY"].footprint)
-    assert (doorway_inside_face - tower_front) / 0.0254 >= 12
+    assert (doorway_inside_face - tower_front) / 0.0254 >= 10.74
+    tower_back = min(y for _, y in objects["FX-M-LAUNDRY"].footprint)
+    assert (tower_back - min(y for _, y in room.exterior.coords)) / 0.0254 >= 4 - 1e-6
     # The rack is the one pair that *does* overlap in plan, and must, since it hangs over the
     # tub. It is a shelf rather than a collision only because it starts above the tub's box.
     tub_height = next(t.height.meters for t in catlin_model.plan.library.fixture_types
@@ -520,12 +522,14 @@ def test_washer_has_its_own_vented_standpipe_and_branch(catlin_model):
     runs = {r.tag: r for r in catlin_model.pipe_runs}
     washer = next(a for a in catlin_model.plan.all_elements()
                   if getattr(a, "tag", None) == "FX-M-LAUNDRY")
-    wx, wy = washer.position.xy_m
+    tower = next(o for o in catlin_model.canvas_objects if o.tag == washer.tag)
+    tower_west = min(x for x, _ in tower.footprint)
     for tag in ("PR-M-WASH-CW", "PR-M-WASH-HW"):
         run = runs[tag]
         ex, ey = run.path[-1]
         assert "FX-M-LAUNDRY" in run.serves
-        assert abs(ex - wx) <= 12 * 0.0254 and abs(ey - wy) <= 24 * 0.0254, tag
+        # Reached without moving the tower (2026-12-26), on its 5' hoses.
+        assert ex < tower_west and ey < min(y for _, y in tower.footprint), tag
         # Keep the supply branches east of the tub's terminals in W-M-CLN.
         assert min(x for x, _ in run.path) >= 109 * 0.0254, tag
 
@@ -540,11 +544,14 @@ def test_washer_has_its_own_vented_standpipe_and_branch(catlin_model):
     assert parents[washer_drain.tag] == parents[tub_drain.tag] == "PR-B-MAIN-DRAIN"
 
     assert standpipe.diameter_m == washer_drain.diameter_m == pytest.approx(2 * M_PER_IN)
-    tower = next(o for o in catlin_model.canvas_objects if o.tag == washer.tag)
+    # Trap, arm and cleanout stand clear of the tower too, hub radius (1.45") included.
+    cleanout = next(c for c in catlin_model.drain_cleanouts if c.tag == "CO-M-WASH")
+    for x, _y in (*standpipe.path, *washer_drain.path, cleanout.cap_position):
+        assert x + 1.45 * M_PER_IN < tower_west
     # The trap arm is authored at its centreline, one inch above the weir.
     weir_z = washer_drain.z_m[0] - washer_drain.diameter_m / 2
-    assert (weir_z - tower.z_m) / M_PER_IN == pytest.approx(12, abs=0.01)
-    assert (standpipe.z_m[0] - weir_z) / M_PER_IN == pytest.approx(24)
+    assert (weir_z - tower.z_m) / M_PER_IN == pytest.approx(15, abs=0.01)
+    assert (standpipe.z_m[0] - weir_z) / M_PER_IN == pytest.approx(21)
     drain_row = next(row for row in rough_in_rows(catlin_model)
                      if row[0] == washer.tag and row[4] == "DRAIN")
     assert drain_row[3:] == ("receptor rim", "DRAIN", "3'-0\"", "fin. floor", standpipe.tag)

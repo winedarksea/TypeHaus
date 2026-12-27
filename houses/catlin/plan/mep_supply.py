@@ -365,12 +365,12 @@ SUPPLY = [
     # (west of the tower since 2026-11-07), and the tower's own branches
     # (PR-M-WASH-CW/-HW, below) tee off their terminal corners:
     #
-    #   riser top 40"/42"  ->  south inside W-M-BA2E  ->  east inside W-M-CLN  ->  drop to 20"
+    #   cold: riser top 40"  ->  south inside W-M-BA2E  ->  east inside W-M-CLN  ->  drop to 20"
     #
     # 20" is the stop height inside the tub's own cabinet (FX-LAUNDRY-SINK-24 is a 34" rim
     # in a cased base, 43" over the faucet), NOT the 35"-37 1/2" the washer box stands at — a
     # stub above the rim would come out of the wall in front of the basin. Cold lands 4" west of
-    # the bowl centre, hot 4" east: hot on the LEFT of someone facing the faucet, who is
+    # the bowl centre, hot 1 3/4" west: hot on the LEFT of someone facing the faucet, who is
     # standing north of a sink whose back is on the south wall.
     #
     # FOUR THINGS KEEP THE PAIR APART AND OFF THE CORNER, AND EVERY ONE IS LOAD-BEARING:
@@ -378,11 +378,8 @@ SUPPLY = [
     #     2" under the hot's 42". Both share the y=18'-1" lane, so a shared elevation would
     #     be one pipe inside the other; stacked is how the pair is actually run in a cavity.
     #     (32" until 2026-11-07.)
-    #   * the hot rides 42", over the cold riser's 40" head, on W-M-BA2E's axis (see
-    #     PR-B-HW-WASH).
-    #   * the cold stops 4 1/2" short of the hot (x=9'-1 1/2" against 9'-6", the tub's
-    #     port stations, hot on the LEFT of someone facing the faucet). So the hot's drop at
-    #     9'-6" comes down past 40" east of where the cold's leg ends, and misses it.
+    #   * the hot comes up inside W-M-CLN itself, 2 1/4" east of where the cold's leg ends
+    #     (see PR-B-HW-WASH), and the washer's hot crosses 8 1/2" over its cold.
     #   * THE CORNER SEGMENT NAMES NO WALL, DELIBERATELY. W-M-BA2E ends at y=18'-0" and
     #     W-M-CLN starts at x=8'-5 3/8": the two only TOUCH, so no point is inside both and a
     #     leg claiming either one leaves its structure footprint — `mep.wet_wall_occupancy` is
@@ -411,45 +408,42 @@ SUPPLY = [
             serves=("FX-M-LAUNDRY", "FX-M-LAUNDRY-SINK")),
     PipeRun(uid="CBPW38AAAA", tag="PR-B-HW-WASH", system=PipeSystem.WATER_HOT,
             # Header out-3 (2026-12-21), up between the trunk and the wall into the 208..224 joist bay,
-            # north to W-M-CLN and up inside it at x=9'-3 3/4", 1 1/2" east of the cold riser. In the
-            # wall it rides 42" (12'-7 7/16" basement-rel), 2" over the cold. Sink terminal at x=9'-6",
-            # well clear of PR-M-S-SUITE-DRAIN's stack at x=12'-6".
+            # north to W-M-CLN and up inside it at x=9'-3 3/4", 2 1/4" east of the cold drop. It ends
+            # at the tub's 20" stop; PR-M-WASH-HW rises from there (2026-12-26: its old last drop at
+            # x=9'-6" stood inside W-M-CLN's stud).
             path=(pt(inch(113), inch(208.811)), pt(inch(113), inch(208.811)),
                   pt(inch(115.75), inch(208.811)), pt(inch(115.75), inch(209.8)),
                   pt(inch(115.75), inch(209.8)), pt(inch(115.75), inch(217)),
                   pt(inch(111.75), inch(217)), pt(inch(111.75), inch(217)),
-                  pt(inch(111.75), inch(217)), pt(inch(114), inch(217)), pt(inch(114), inch(217))),
+                  pt(inch(111.75), inch(217)), pt(inch(111.75), inch(218.3))),
             diameter=inch(0.5), material="pex",
             elevations=(inch(84.149), inch(81.5), inch(81.5), inch(81.5), inch(103), inch(103),
-                        inch(103), inch(109.438), inch(151.438), inch(151.438), inch(129.438)),
-            wall_refs=(None, None, None, None, None, None, None, "W-M-CLN", "W-M-CLN", "W-M-CLN"),
+                        inch(103), inch(109.438), inch(129.438), inch(129.438)),
+            wall_refs=(None, None, None, None, None, None, None, "W-M-CLN", "W-M-CLN"),
             serves=("FX-M-LAUNDRY", "FX-M-LAUNDRY-SINK")),
-    # ** THE WASHER BOX IS BEHIND THE TOWER, ON W-M-CLN (owner, 2026-11-07). ** It stood on
-    # W-M-BA2E at y=20'-7", 4' of hose from the machine's rear inlets and against BATH2's tub
-    # wall; its valves are 8" apart about x=141.5" (hot 137.5", cold
-    # 145.5"; the WashTower's inlet stations are scaled, not dimensioned), on a branch that tees off the tub pair's terminal corner and
-    # runs east in the same staggered cavity, in the y=215" lane: 1" clear of PR-M-LSINK-VENT's
-    # riser at (124", 217.5"), 1 3/4" short of PR-M-S-SUITE-DRAIN's 3" barrel at x=12'-6", and 5.7" under the receptacle boxes ED-M-LAUNDRY-RC1/DR1
-    # (43" AFF, recessed 2.5"-4"). Cold rides 35", hot 37 1/2" and ends first, so the cold
-    # passes under it; the last 3" turn out to the box face. LG sells the hoses separately
-    # (5' pair, appliance_types.py), so each reaches with 4' to spare.
+    # ** THE WASHER BOX IS WEST OF THE TOWER, ON W-M-CLN OVER THE TUB (2026-12-26). ** It was behind
+    # the machine at x=141.5". Its valves (cold 123.8", hot 125.8") sit over the drain box in the
+    # same stud bay, reached without moving the tower, within its 5' hoses. Each branch tees off the
+    # tub pair and runs east at y=214.7": clear of the laundry-side studs, through the closet-side
+    # stud at x=122" near its centre, over the wire-shelf backing's 39 1/2" top. The hot crosses
+    # over the cold's valve and drops to its own.
     PipeRun(uid="B879Z3S3VC", tag="PR-M-WASH-CW", system=PipeSystem.WATER_COLD,
-            path=(pt(inch(109.5), inch(217)), pt(inch(109.5), inch(215)),
-                  pt(inch(109.5), inch(215)), pt(inch(145.5), inch(215)),
-                  pt(inch(145.5), inch(218)),),
+            path=(pt(inch(109.5), inch(217)), pt(inch(109.5), inch(214.7)),
+                  pt(inch(123.8), inch(214.7)), pt(inch(123.8), inch(214.7)),
+                  pt(inch(123.8), inch(218)),),
             diameter=inch(0.75), material="pex",
-            elevations=(inch(149.4375), inch(149.4375), inch(144.4375), inch(144.4375),
-                        inch(144.4375),),
+            elevations=(inch(149.4375), inch(149.4375), inch(149.4375), inch(155.4375),
+                        inch(155.4375),),
             wall_refs=("W-M-CLN", "W-M-CLN", "W-M-CLN", "W-M-CLN"),
             serves=("FX-M-LAUNDRY",)),
     PipeRun(uid="W4T0H24P8K", tag="PR-M-WASH-HW", system=PipeSystem.WATER_HOT,
-            path=(pt(inch(114), inch(217)), pt(inch(114), inch(215)),
-                  pt(inch(114), inch(215)), pt(inch(137.5), inch(215)),
-                  pt(inch(137.5), inch(218)),),
+            path=(pt(inch(111.75), inch(217)), pt(inch(111.75), inch(217)),
+                  pt(inch(111.75), inch(214.7)), pt(inch(125.8), inch(214.7)),
+                  pt(inch(125.8), inch(214.7)), pt(inch(125.8), inch(218)),),
             diameter=inch(0.5), material="pex",
-            elevations=(inch(151.4375), inch(151.4375), inch(146.9375), inch(146.9375),
-                        inch(146.9375),),
-            wall_refs=("W-M-CLN", "W-M-CLN", "W-M-CLN", "W-M-CLN"),
+            elevations=(inch(129.4375), inch(157.9375), inch(157.9375), inch(157.9375),
+                        inch(155.4375), inch(155.4375),),
+            wall_refs=("W-M-CLN", "W-M-CLN", "W-M-CLN", "W-M-CLN", "W-M-CLN"),
             serves=("FX-M-LAUNDRY",)),
     # ** IT STEPS NORTH AND UP TO CROSS RM-B-STAIR (2026-09-09; the heights re-derived
     # 2026-09-19). ** The original argument was a finished-volume one and it is worth

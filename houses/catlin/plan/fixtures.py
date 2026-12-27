@@ -157,10 +157,10 @@ MAIN_FIXTURES = (
     #
     # The washer supply box and independent standpipe are on W-M-CLN. LG's
     # connector sends the washer and dryer to the same standpipe (laundry_standpipe.py).
-    # The tower moves 1 1/2" forward to reserve room for the trap access panel while
-    # retaining the 12" approach to the tub. Final LG rear clearance remains a layout hold.
+    # The trap, washer box and cleanout stand west of the tower, so its back has LG's 4" clear
+    # (2026-12-26). That leaves 10 3/4" in front of it, the way to the tub (owner accepts).
     Appliance(uid="CMQ804AAAA", tag="FX-M-LAUNDRY", type_ref="APPL-LG-WASHTOWER",
-              room="RM-M-LAUNDRY", position=pt(m(3.63855), m(6.04869)), rotation=deg(180),
+              room="RM-M-LAUNDRY", position=pt(m(3.63855), inch(239.625)), rotation=deg(180),
               wall_ref="W-M-BA2E", drain_receptor_ref="PR-M-WASH-STANDPIPE",
               plugs_into=("ED-M-LAUNDRY-DR1", "ED-M-LAUNDRY-RC1")),
     # Utility tub, 4 1/4" west of the stack, 1/4" off W-M-BA2E. Its faucet's hose adapter is not used here

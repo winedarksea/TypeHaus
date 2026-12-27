@@ -4,46 +4,44 @@
 from typehaus import DrainCleanout, PipeRun, PipeSystem, inch, pt
 
 # Elevations are main-storey datum relative. Finished tile is 1 1/32" above that datum.
-# The drain box is recessed between studs. Below it, the trap is in a service pocket
-# at the laundry face to get past the closet-side stud at x=138" and its backing.
-# The unmodelled trap fitting bridges the end of the barrel and the start of the arm.
+# Everything stands in W-M-CLN's 122 3/4"..129 1/4" stud bay, west of the tower, so nothing is behind
+# the machine (notes/pocket_door_at_laundry.md). The P-trap lies diagonally between the barrel and the
+# arm: inlet in the wall, outlet in the 4" strip between tub and tower. The trap is not modelled.
 MAIN_LAUNDRY_DWV = [
     PipeRun(uid="P8A9ADNE6N", tag="PR-M-WASH-STANDPIPE", system=PipeSystem.DRAIN,
-            path=(pt(inch(133.25), inch(216.75)), pt(inch(133.25), inch(216.75)),
-                  pt(inch(133.25), inch(220)), pt(inch(133.25), inch(220))),
-            elevations=(inch(37.03125), inch(26), inch(23), inch(16.25)),
+            path=(pt(inch(124.9), inch(217.4)), pt(inch(124.9), inch(217.4))),
+            elevations=(inch(37.03125), inch(15)),
             diameter=inch(2), material="pvc"),
-    # Offset above the closet backing to pass the suite WC drain on its west side.
-    # In the upper floor truss bay, join the laundry sink's dry vent above both rims.
+    # Plumb to the upper floor's truss bay, then west onto the tub's dry vent, above both rims.
     PipeRun(uid="Z4WH2AMGT7", tag="PR-M-WASH-VENT", system=PipeSystem.VENT,
-            path=(pt(inch(143.625), inch(216.625)), pt(inch(143.625), inch(216.625)),
-                  pt(inch(140.75), inch(217.5)), pt(inch(140.75), inch(217.5)),
-                  pt(inch(140.75), inch(217.5)), pt(inch(124), inch(217.5))),
-            elevations=(inch(13.88), inch(99), inch(103), inch(107),
-                        inch(115.625), inch(115.85)),
-            wall_refs=("W-M-CLN", "W-M-CLN", "W-M-CLN", None, None),
+            path=(pt(inch(127.9), inch(216)), pt(inch(127.9), inch(216)),
+                  pt(inch(127.9), inch(216)), pt(inch(119.9), inch(216))),
+            elevations=(inch(16.94), inch(107), inch(115.8), inch(115.9)),
+            wall_refs=("W-M-CLN", None, None),
             diameter=inch(1.5), material="pvc",
             serves=("FX-M-LAUNDRY",)),
+    # The vent tee is a double one: its closet port, straight behind the arm, is the cleanout, capped
+    # behind a plate in RM-M-CLOSET under the wire shelf. Neither the tower nor the tub moves for it.
     DrainCleanout(uid="GY0KWQ6WXR", tag="CO-M-WASH", pipe_ref="PR-B-WASH-DRAIN",
-                  position=pt(inch(140.25), inch(220)), fitting_elevation=inch(14.01),
-                  cap_position=pt(inch(140.25), inch(221.625)), cap_elevation=inch(15.635),
+                  position=pt(inch(127.9), inch(217)), fitting_elevation=inch(16.96),
+                  cap_position=pt(inch(127.9), inch(212.25)), cap_elevation=inch(16.96),
                   access="wall", wall_ref="W-M-CLN",
                   clear_width=inch(18), clear_depth=inch(18)),
 ]
 
 BASEMENT_LAUNDRY_DWV = [
-    # The arm turns into W-M-CLN for its dry vent and deck drop. An offset under the
+    # The arm runs straight into W-M-CLN for its dry vent and deck drop. An offset under the
     # deck clears the wall below. Run high over the ERV ducts, then drop into the
     # workshop west of them to reach the collector wye.
     # These elevations are basement-relative so the branch prints on its plumbing plan.
     PipeRun(uid="CBPD06AAAA", tag="PR-B-WASH-DRAIN", system=PipeSystem.DRAIN,
-            path=(pt(inch(139.5), inch(220)), pt(inch(140.25), inch(220)),
-                  pt(inch(143.625), inch(216.625)), pt(inch(143.625), inch(216.625)),
-                  pt(inch(143.625), inch(219.5)), pt(inch(143.625), inch(219.5)),
+            path=(pt(inch(127.9), inch(220.3)),
+                  pt(inch(127.9), inch(216)), pt(inch(127.9), inch(216)),
+                  pt(inch(124.4), inch(219.5)), pt(inch(124.4), inch(219.5)),
                   pt(inch(94), inch(219.5)), pt(inch(94), inch(219.5)),
                   pt(inch(76), inch(219.5)), pt(inch(72), inch(215.5))),
-            elevations=(inch(123.46875), inch(123.4475), inch(123.3175), inch(108.6875),
-                        inch(105.8125), inch(100.1375), inch(98.8125), inch(87.0375),
+            elevations=(inch(126.46875), inch(126.3775), inch(108.6875),
+                        inch(103.7375), inch(99.6245), inch(98.8125), inch(87.0375),
                         inch(86.5375), inch(86.3125)),
             diameter=inch(2), material="pvc", serves=("FX-M-LAUNDRY",)),
 ]
