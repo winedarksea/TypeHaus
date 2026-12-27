@@ -292,7 +292,8 @@ def fortified_roof_drip_edge(ctx: CheckContext) -> list[Finding]:
             if side in interior or (roof.clip_planes and side not in present):
                 continue
             label = "eave" if side in eave_sides else "rake"
-            if side not in covered and side in derived:
+            # Measured geometry first: an authored flashing (a gutter apron) must not hide it.
+            if side in derived:
                 out.append(_derived_finding(roof, side, label, *derived[side]))
             elif side in covered:
                 out.append(Finding(

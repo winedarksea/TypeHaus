@@ -185,6 +185,7 @@ KEY_PATTERNS: tuple[tuple[str, str, CostCode], ...] = (
     ("allowances", "insulation-*", CostCode("2100", "07 21 00", "insulation")),
     ("allowances", "drywall-*", CostCode("4300", "09 29 00", "drywall")),
     ("allowances", "landscaping-*", CostCode("1100", "32 90 00", "landscaping")),
+    ("allowances", "gutter-*", CostCode("2600", "07 71 00", "gutters")),
     ("allowances", "roof-*", CostCode("2500", "07 60 00", "roofing")),
     ("allowances", "envelope-air-sealing-*", CostCode("2100", "07 27 00", "insulation")),
     ("allowances", "envelope-*", CostCode("2100", "07 46 00", "siding")),

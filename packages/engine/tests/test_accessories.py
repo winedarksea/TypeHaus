@@ -743,42 +743,28 @@ def test_catlin_house_roof_eave_trim_closes_the_eave(catlin_model) -> None:
                 and "GARAGE" in s.tag]
 
 
-def test_authored_gutters_resolve_as_open_top_channels(catlin_model) -> None:
-    """An authored gutter is a trough, not a billet: rain has to be able to fall into it.
-
-    Every authored ``Gutter`` run resolves into three bands per path segment — back, floor,
-    front — and the floor sits a shell's thickness above the bottom of the channel. What
-    makes it *open* is the negative: at the channel's own top elevation nothing spans the
-    full width, so a section cut at the rim is two thin sheets with air between them.
-    """
-    from typehaus.library.trim.metal_sales import FORMED_GUTTERS
+def test_authored_gutters_resolve_as_open_top_channels(catlin_plan) -> None:
+    """A gutter with no catalog product is a trough, not a billet: back, floor and front bands,
+    the floor one shell up, and at the rim nothing but the two thin sheets."""
+    from typehaus.resolve import resolve
     from typehaus.resolve.trim_bands import GUTTER_SHELL_M
 
-    # A catalog gutter with a transcribed section sweeps its formed piece instead.
-    runs = [el for el in catlin_model.plan.all_elements() if isinstance(el, Gutter)
-            and el.product not in FORMED_GUTTERS]
-    assert runs, "the catlin house authors gutter runs"
-    for run in runs:
-        segments = len(run.path) - 1
-        bands = [s for s in catlin_model.solids if s.tag.startswith(f"{run.tag}-")]
-        assert len(bands) == 3 * segments, f"{run.tag}: 3 bands per segment"
-        depth, thickness = run.depth.meters, run.thickness.meters
-        shell = min(GUTTER_SHELL_M, thickness / 3.0, depth / 3.0)
-        top = run.top_elevation.meters
-        for index in range(1, segments + 1):
-            keys = {s.tag.rsplit("-", 1)[1]: s for s in bands
-                    if s.tag.startswith(f"{run.tag}-{index}-")}
-            assert set(keys) == {"BACK", "BOTTOM", "FRONT"}
-            # The floor of the trough: its top is one shell above the channel's bottom.
-            assert keys["BOTTOM"].z0_m == pytest.approx(top - depth)
-            assert keys["BOTTOM"].z1_m == pytest.approx(top - depth + shell)
-            # Open at the rim: only the two thin sheets reach the top elevation, and
-            # neither is anywhere near the full channel width.
-            at_rim = [s for s in keys.values() if s.z1_m > top - 1e-9]
-            assert {s.tag.rsplit("-", 1)[1] for s in at_rim} == {"BACK", "FRONT"}
-            for sheet in at_rim:
-                width = min(_span(sheet.outline, axis) for axis in (0, 1))
-                assert width < thickness - shell
+    run = Gutter(uid="TSTGT00003", tag="TR-PLAIN-GUTTER",
+                 path=(pt(ft(60), ft(10)), pt(ft(70), ft(10))), top_elevation=ft(9),
+                 depth=inch(5), thickness=inch(5), material="aluminum")
+    model, _ = resolve(catlin_plan.with_elements(
+        "main", [*catlin_plan.storey_elements("main"), run]))
+    keys = {s.tag.rsplit("-", 1)[1]: s for s in model.solids
+            if s.tag.startswith(f"{run.tag}-")}
+    assert set(keys) == {"BACK", "BOTTOM", "FRONT"}
+    depth, thickness, top = run.depth.meters, run.thickness.meters, run.top_elevation.meters
+    shell = min(GUTTER_SHELL_M, thickness / 3.0, depth / 3.0)
+    assert keys["BOTTOM"].z0_m == pytest.approx(top - depth)
+    assert keys["BOTTOM"].z1_m == pytest.approx(top - depth + shell)
+    at_rim = {name for name, s in keys.items() if s.z1_m > top - 1e-9}
+    assert at_rim == {"BACK", "FRONT"}
+    for name in at_rim:
+        assert min(_span(keys[name].outline, axis) for axis in (0, 1)) < thickness - shell
 
 
 def _span(outline, axis: int) -> float:

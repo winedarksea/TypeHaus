@@ -247,7 +247,7 @@ def test_solid_voids_survive_into_the_ir(model, geometry) -> None:
         pytest.skip("house has no solids with voids")
     for solid in with_voids:
         body = geometry.by_uid(solid.uid).parts[0].solids[0]
-        if solid.body_mesh is None:
+        if hasattr(body, "voids"):
             assert body.voids == tuple(solid.voids)
             continue
         # A meshed pour cuts its own holes: its upward faces cover the outline less the voids.
