@@ -1281,8 +1281,8 @@ CONDUIT_TRUNKS = [
     # into the subpanel (plan/circuits_garage.py): the trench and sleeves are unchanged.
     #
     # THE INDOOR LEG is level at -17.6" from the feeder's panel to the wall it leaves through.
-    # y=35'-1 5/8" is the clear gap between the two end studs of W-B-ESS-W (35'-0 3/4"..35'-2 1/2") and is
-    # south of W-B-STR's; on 35'-3" it went through both walls' corner studs. The kitchen
+    # y=35'-1 5/8" is the clear gap between the two end studs of W-B-ESS-W (35'-0 3/4"..35'-2 1/2")
+    # and is south of W-B-STR's; on 35'-3" it went through both walls' corner studs. The kitchen
     # drain runs at y=34'-7" west of x=11'-8" (since 2026-12-25) and hugs the wall east of
     # x=12'-5", where the conduit passes under it and turns into its sleeve.
     ConduitRun(uid="CDT002AAAA", tag="CD-B-GARAGE", trade_size=inch(1.25),
@@ -1328,7 +1328,7 @@ CONDUIT_TRUNKS = [
     # in, capped: the owner's "see how the tech develops". It leaves EQ-B-ESS-INV's case top
     # (-3'-5 7/16") and rises 1'-6" to the ceiling lane, then runs straight east on y=34'-9" at
     # -1'-11" (haus route --alternatives 3: A, 12.8 ft, 3 bends, no new finding; B and C add
-    # 3 and 8 more bends). That lane is 2 ft south of CD-B-GARAGE's y=35'-1 5/8" and 5 3/8" below
+    # 3 and 8 more bends). That lane is 4 5/8" south of CD-B-GARAGE's y=35'-1 5/8" and 5 3/8" below
     # it, so the two never meet. It turns north at x=16'-2 7/16", 2 7/16" east of CD-B-GARAGE's
     # drop, and CD-B-V2H-GAP below carries it down, through the three CD-GAR sleeves and up.
     ConduitRun(uid="37TTJ40QC7", tag="CD-B-V2H-SPARE", trade_size=inch(2), material="pvc",
@@ -1841,7 +1841,7 @@ ATTIC_DATA_DEVICES = [
 # run's elevation; deck/slab crossings are vertical.
 CONDUIT_SLEEVES = [
     # CD-B-GARAGE / CD-B-GAP-EV: the indoor leg runs west to east at the basement ceiling
-    # on y=35'-1 5/8", 1 5/8" clear of W-B-N3/W-B-N2's inside face (35'-4"), and turns down at
+    # on y=35'-1 5/8", 1 1/2" clear of W-B-N3/W-B-N2's inside face (35'-4"), and turns down at
     # x=16' where it meets that wall; the buried leg goes on north under the house/garage
     # gap and up through the garage slab. The 2026-09-09 split moved no sleeve: the turn
     # lands on the same x=16' station the punch always used. W-B-STR at x=10' is framed, so

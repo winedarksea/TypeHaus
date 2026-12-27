@@ -122,7 +122,7 @@ MAIN_SUPPLY_BRANCHES = [
             elevations=(inch(214), inch(236), inch(236), inch(236), inch(150.75),),
             diameter=inch(0.75), material="pex",
             serves=("FX-S-BATH1-SH", "FX-S-BATH1-WC")),
-    # The valve's own 1/2" stub: in between the shower's vent and W-S-CH-W's stud at y=34'-4 7/8",
+    # The valve's own 1/2" stub: between the shower's vent and W-S-CH-W's stud at y=34'-4 7/8",
     # and down onto the north side hub.
     PipeRun(uid="DRBKRP9N92", tag="PR-S-BATH1-SH-CW-STUB", system=PipeSystem.WATER_COLD,
             path=(pt(inch(32.5), inch(410.25)), pt(inch(32.5), inch(411.7)),
@@ -203,7 +203,7 @@ MAIN_SUPPLY_BRANCHES = [
             path=(pt(inch(166.8), inch(267.3)), pt(inch(194.5), inch(267.3)),
                   pt(inch(198.625), inch(266.6)), pt(inch(198.625), inch(266.6)), pt(inch(198.625), inch(267.375)),
                   pt(inch(196.625), inch(267.375)),),
-            elevations=(inch(267.3), inch(267.3), inch(267.3), inch(288.75), inch(288.75), inch(288.75),),
+            elevations=(inch(267.05), inch(267.05), inch(267.05), inch(288.75), inch(288.75), inch(288.75),),
             diameter=inch(0.5), material="pex", serves=("FX-A-STUBATH-SH",)),
     # APPL-M-DW: tees off the kitchen hot riser 5 1/2" over the floor and runs west behind
     # the cold riser, along the cabinet backs, to the machine's inlet. Its stop is in the

@@ -327,8 +327,8 @@ SUPPLY = [
     # north wall, INT_2X6_STAGGERED_PLUMBING, 5 1/2" of continuous cavity — and splits at the
     # deck top so the upper leg names the wall it is inside.
     #
-    # The bay is x=1'-1 3/4", between the carrier bay's west stud (to 13.09") and its frame (14 5/8"). It is the WEST end of the wall deliberately — PR-B-WC1-DRAIN's 3" carrier
-    # drop occupies x=2'-2 3/8" in this same cavity (the bay the old x=2'-3" lane would have
+    # The bay is x=1'-1 3/4", between the carrier bay's west stud (to 13.09") and its frame
+    # (14 5/8"). It is the WEST end of the wall deliberately — PR-B-WC1-DRAIN's 3" carrier drop occupies x=2'-2 3/8" in this same cavity (the bay the old x=2'-3" lane would have
     # risen into), and FX-M-BATH2-SINK is the fixture nearest this end of the wall.
     PipeRun(uid="CBPW35AAAA", tag="PR-B-CW-BATH2", system=PipeSystem.WATER_COLD,
             # ESR-1153 Table A: the 1.12" hole is over 6.4" off the x=6" face (6" wanted). It tops out
@@ -374,20 +374,16 @@ SUPPLY = [
     # standing north of a sink whose back is on the south wall.
     #
     # FOUR THINGS KEEP THE PAIR APART AND OFF THE CORNER, AND EVERY ONE IS LOAD-BEARING:
-    #   * the cold tops out at 40" at its own riser head and travels the whole way at 40",
-    #     2" under the hot's 42". Both share the y=18'-1 1/4" lane, so a shared elevation would
-    #     be one pipe inside the other; stacked is how the pair is actually run in a cavity.
-    #     (32" until 2026-11-07.)
+    #   * the cold tops out at 40" at its own riser head and travels the whole way at 40", on
+    #     y=18'-1 1/4" in W-M-CLN. (32" until 2026-11-07.)
     #   * the hot comes up inside W-M-CLN itself, 2 1/4" east of where the cold's leg ends
     #     (see PR-B-HW-WASH), and the washer's hot crosses 8 1/2" over its cold.
     #   * THE CORNER SEGMENT NAMES NO WALL, DELIBERATELY. W-M-BA2E ends at y=18'-0" and
     #     W-M-CLN starts at x=8'-5 3/8": the two only TOUCH, so no point is inside both and a
     #     leg claiming either one leaves its structure footprint — `mep.wet_wall_occupancy` is
     #     an ERROR about exactly this. `None` is the honest answer, and it is the same `None`
-    #     the sleeved basement crossing already carries: the 4 1/2" from x=8'-2" to
-    #     x=8'-6 1/2" passes 1/16" north of the corner post. (Both numbers are +2" on where they
-    #     sat before 2026-09-09; for a few hours in between, a jogged W-M-BA2E2 put a SECOND
-    #     post in this bore's path, and taking the jog out took that back out with it.)
+    #     the sleeved basement crossing already carries: the 3 1/4" from x=8'-3 1/4"
+    #     to x=8'-6 1/2" passes 1/16" north of the corner post.
     # The wall this all rides in is why W-M-CLN was retyped (storeys/main.py). Through the
     # 2x4 partition that was there, this leg bores every stud between x=8'-0" and the sink
     # and `mep.wet_wall_occupancy` grades it `long_horizontal`; through the staggered pair it
@@ -495,10 +491,11 @@ SUPPLY = [
     # naming the host wall on each leg. Main-storey leg is in a 2x4 partition (3.5" cavity,
     # ample for 3/4" PEX); only the second-storey leg is in a staggered wet wall.
     PipeRun(uid="CBPW40AAAA", tag="PR-B-CW-SBATH", system=PipeSystem.WATER_COLD,
-            # y=26'-6 3/4", not the wall axis: FS-S-WEST's truss joist-0-020 starts at
-            # 26'-6 1/4", and on the axis the riser took 3/16" of it.
+            # y=26'-6 3/4", 3/4" south of W-S-BD-N's axis, in the bay south of FS-S-WEST's truss
+            # at y=27'-0".
             # x=5'-2 3/4": at 5'-3" the riser touched W-S-BD-N's stud at x=5'-4", and at 5'-7.2" it
-            # stood in DU-M-ERV-R-LIVING's lane through FS-S-WEST. The basement leg passes the BATH1 stack on y=26'-2" and turns
+            # stood in DU-M-ERV-R-LIVING's lane through FS-S-WEST.
+            # The basement leg passes the BATH1 stack on y=26'-2" and turns
             # north onto the riser east of it (west of it, the vanity arm lands on the stack).
             # Tees on the trunk's x=4'-9" leg at y=17'-0", 4" north of PR-B-CW-BATH2's tee
             # (2026-11-12; the y=16'-0" tee stood in joist 012's web).
@@ -508,7 +505,7 @@ SUPPLY = [
                   pt(inch(62.75), ft(26, 6.75)), pt(inch(62.75), ft(26, 6.75)), pt(inch(62.75), ft(26, 6.75)),
                   pt(inch(62.75), inch(318.75)),),
             diameter=inch(0.75), material="pex",
-            # Two inches OVER the band for the length of the branch: its y=26'-6" leg has to
+            # Two inches OVER the band for the length of the branch: its y=26'-2" leg has to
             # cross the cold trunk's own north-south lane, and two 3/4" pipes on one
             # elevation is a lap rather than a crossing.
             elevations=(ft(8, 4.6375), ft(8, 6.6375), ft(8, 6.6375), ft(8, 6.6375), ft(8, 6.6375), ft(9, 1.4375), inch(222.9375), ft(19, 1.4375), ft(21, 7.4375), inch(323.4375),),

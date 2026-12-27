@@ -128,7 +128,7 @@ the nearest other run in its height band.
 | ED-B-UTIL-RC1 | 45.9" | 1.08" to CD-B-DATA-SHOP |
 | ED-B-SUMP-RC | 45.9" | 5.1" to PR-B-SUMP-DISCH's riser |
 | ED-B-GYM-RC5 / RC6 / RC7 | 77.6" each | > 6 ft |
-| ED-B-STAIR-RC1 / RC2 | 24.6" / 17.2" | stop under CD-B-GARAGE at −1'-6 7/8" |
+| ED-B-STAIR-RC1 / RC2 | 30.6" / 23.2" | pass behind CD-B-GARAGE (centres 1.9" apart, 2026-12-27) |
 | ED-B-PLAY-N-SCONCE1..6 | 8.9" each | ≥ 9.6" |
 
 None qualifies for MC. Every drop is short and vertical with room around it, and no run is
@@ -138,14 +138,10 @@ orphaned. No MC is modelled.
 
 Where a trunk or duct hugs the wall across the drop's line, the sleeve stops 1/2" under it,
 and the NM above is off the sleeve. `electrical.nm_sleeve_reach` reports how far (an
-ADVISORY, not a grade):
-
-| Drop | Stops under | NM off the sleeve |
-|---|---|---|
-| ED-B-STAIR-RC1 / RC2 | CD-B-GARAGE | ~6" |
-
-Both are at the joists. ED-B-PLAY-N-SW moved to framed W-B-CE (a flush box, no sleeve). ED-B-SUMP-RC used to stop 2'-4" short under DU-ERV-EA. On
-2026-10-29 it moved along W-B-N4 to x=1'-2", west of the duct's wall leg, and its sleeve now
+ADVISORY, not a grade). None does now: ED-B-STAIR-RC1 / RC2 stopped about 6" short under
+CD-B-GARAGE until it moved off the wall to y=35'-1 5/8" (2026-12-27). ED-B-PLAY-N-SW
+moved to framed W-B-CE (a flush box, no sleeve). ED-B-SUMP-RC used to stop 2'-4" short under
+DU-ERV-EA. On 2026-10-29 it moved along W-B-N4 to x=1'-2", west of the duct's wall leg, and its sleeve now
 runs to the ceiling.
 
 ## Parts checked (2026-10-29)

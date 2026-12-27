@@ -116,7 +116,7 @@ left the house catalog; the library keeps them.
 plastic pipe inside it. The drain passes under `W-B-STR`'s top plate (2026-12-25), so the lid came
 down 3 1/2", from 7'-8 13/16". Joists: 2x4s on edge, 42" east to west, underside 90 9/16" AFF, at
 y 31'-3", 32'-7", 33'-11" and 35'-0 1/2", clear of the drain (y 34'-7"), the cold trunk (34'-10",
-at the east wall only) and `CD-B-GARAGE` (35'-3"), all of which run the same way. They land on a 2x4 ledger
+at the east wall only) and `CD-B-GARAGE` (35'-1 5/8"), all of which run the same way. They land on a 2x4 ledger
 screwed through the walls' Type X into the studs of `W-B-ESS-W` and `W-B-STR`, left out where
 those three pass. Board the walls to the plates first. Least gap, pipe to the back of the board:
 5/16". The lampholder and both alarms come down with the lid; the battery top is 35" below it.
@@ -404,7 +404,7 @@ data conduit, a reserved 2-pole space, 30 x 36" at the meter).
 
 **The route** (`haus route --alternatives 3`, A pasted: 12.8 ft, 3 bends, no new finding;
 B and C added 3 and 8 bends). The case-top stub (-3'-5 7/16") rises to -1'-11", runs east on
-y=34'-9" (2 ft south of `CD-B-GARAGE`, 5 3/8" below it) and turns north at x=16'-2 7/16",
+y=34'-9" (4 5/8" south of `CD-B-GARAGE`, 5 3/8" below it) and turns north at x=16'-2 7/16",
 2 7/16" east of `CD-B-GARAGE`'s drop. `CD-B-V2H-GAP` drops to -4'-5 1/4" (Table 300.7(A) cover, 2026-11-14), crosses `W-B-N2`,
 the gap and `W-GF-S2` beside `CD-B-GAP-EV`, and rises through the slab to a capped stub 2'-0"
 over it, beside `ED-G-EV-1450` where a charger would stand. The two runs carry 540 deg of

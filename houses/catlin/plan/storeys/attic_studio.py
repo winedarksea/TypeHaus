@@ -340,7 +340,7 @@ OPENINGS = [
     # off): a 2-2x8 ran 4.6" up through the raked plates, which `member_interference` now
     # grades. Near jamb 6'-11 1/2", not 7'-0": the east king then touches W-A-STU-W's free-end
     # stud at x 9'-4 3/4" instead of overlapping it 1/2", and the west header end clears the
-    # rake by 1/2". PR-A-STUBATH-LAV-HW turns at x=110 3/4", in the jack, clear of the RO.
+    # rake by 1/2". PR-A-STUBATH-LAV-HW turns at x=111", in the furring, clear of the RO.
     #
     # A DOOR, not a scuttle: the ERV manifold EQ-A-ERV-MAN-EXH, the outdoor-air hood and
     # VR-M-STACK's head are inside, and the appliance-access passage (IMC 306.3 via MN 1346)

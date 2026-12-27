@@ -174,8 +174,8 @@ here 3.2". The trunk's gate is not the hot's: the hot band is not a legal cold b
 
 **PEX turns, §11.** R = 6 x OD = 8.25" for the trunk; the 90-degree corners are PEX elbows
 (a catalogued pattern), and an off-stock turn is a bend needing R tan(theta/2) of tube each side,
-shared legs counting half (`resolve/mep_fittings._bend`). The trunk has no bend; the baseline's one
-PEX bend gap is `PR-S-VANITY-LAV2-CW`'s 108.5 degrees on a 2.9" leg, elsewhere.
+shared legs counting half (`resolve/mep_fittings._bend`). The trunk has no bend. (The baseline's
+one PEX bend gap, `PR-S-VANITY-LAV2-CW`'s, went on 2026-12-27: that run is now a tee.)
 
 ## 5a. Where a riser may stand (2026-11-11)
 
@@ -187,8 +187,8 @@ station is two consecutive authored vertices on one plan point at different heig
 
 | run | stations | end's body (x; y; top) |
 |---|---|---|
-| `PR-A-BAR-LAV-CW` | (113.5, 208.0), (155.5, 208.0) | BAR-SINK 143.5..161.5; 187.75..201.75; 283.12 |
-| `PR-A-STUBATH-SH-CW` | (198.62, 266.0) | STUBATH-SH 176.62..212.63; 229.62..265.62; 324.75 |
+| `PR-A-BAR-LAV-CW` | (114.75, 208.0), (155.5, 208.0) | BAR-SINK 143.5..161.5; 187.75..201.75; 283.12 |
+| `PR-A-STUBATH-SH-CW` | (198.62, 266.6) | STUBATH-SH 176.62..212.63; 229.62..265.62; 324.75 |
 | `PR-B-LAV-TERMINAL-CW` | none | B-BATH-LAV 125.5..162.5; 218.25..240.0; -67.07 |
 | `PR-B-CW-TRUNK` (kitchen end) | (357.6, 424.2), (357.6, 421.5) | KITCH-SINK 336..368; 402.5..424.5; 45.84 |
 

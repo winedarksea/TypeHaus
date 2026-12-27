@@ -112,8 +112,7 @@ def test_four_runs_clear_the_house_grade(catlin_model_ro) -> None:
     """Every vent clears 1/8 inch/ft but the attic bar's header, which MN 905.3's rim line and
     the stack tee pin to ~0.1 (2026-11-05), and PR-B-SAUNA-VENT north of y=19'-0", which has 2.6" under the joists for the 2.9" that 1/8"/ft
     wants (note §3, 2026-12-21). Its header over the bath, four fixtures' vent, does clear it.
-    The bath's WC vent is a plumb stub, and so is the suite tub's since
-    2026-11-28 (PR-S-SUITEBATH-TUB-VENT: no level leg)."""
+    The bath's WC vent is a plumb stub."""
     findings = _margin(catlin_model_ro)
     assert _MIN_VENT_GRADE_IN_PER_FT == 0.125
     plain = [f for f in findings if not f.message.startswith("ADVISORY — ")]
@@ -124,7 +123,8 @@ def test_four_runs_clear_the_house_grade(catlin_model_ro) -> None:
         "PR-A-STUBATH-WC-VENT", "PR-S-VANITY-VENT", "PR-S-BATH1-LAV-VENT",
         "PR-S-SUITEBATH-WC-VENT", "PR-S-SUITEBATH-LAV-VENT",
         "PR-S-BATH1-WC-VENT", "PR-S-BATH1-SH-VENT",
-        "PR-A-STUBATH-SH-TEE", "PR-M-WASH-VENT"}
+        "PR-A-STUBATH-SH-TEE", "PR-M-WASH-VENT",
+        "PR-S-SUITEBATH-TUB-VENT", "PR-M-BATH1-WC-VENT"}  # their offsets (2026-12-27)
     assert '1.518"/ft' in _for(findings, "PR-B-BATH-VENT").message
     assert '0.097"/ft' in _for(findings, "PR-A-STUBATH-VENT").message
     assert _for(findings, "PR-A-BAR-VENT").message.startswith("ADVISORY — ")

@@ -207,11 +207,11 @@ MAIN_LAV_CONNECTIONS = [
     # (plan/mep_supply_branches.py): 0.75 + 1.5 WSFU a side, inside a 1/2" branch's 4.
     PipeRun(uid="HY88AM9MS4", tag="PR-A-STUBATH-LAV-HW", system=PipeSystem.WATER_HOT,
             # Round DU-A-ERV-R-STUBATH's riser in the west furring, back between it and the wall's end
-            # stud, and through the corner; cold 2" under hot, both under the 270" mirror backing.
+            # stud, and through the corner; cold 2 1/4" under hot, both under the 270" mirror backing.
             path=(pt(inch(115.5), inch(250)), pt(inch(111), inch(250)), pt(inch(111), inch(263.6)),
                   pt(inch(114), inch(263.6)), pt(inch(114), inch(267.3)), pt(inch(161.625), inch(267.3)),
-                  pt(inch(161.625), inch(266.6)), pt(inch(161.625), inch(266.6)), pt(inch(161.625), inch(265.625)),),
-            elevations=(inch(270.0), inch(269.3), inch(269.3), inch(269.3), inch(269.3), inch(269.3), inch(269.3), inch(264.87), inch(264.87),),
+                  pt(inch(161.625), inch(265.625)),),
+            elevations=(inch(270.0), inch(269.3), inch(269.3), inch(269.3), inch(269.3), inch(269.3), inch(264.87),),
             diameter=inch(0.5), material="pex",
             serves=("FX-A-STUBATH-LAV", "FX-A-STUBATH-SH")),
     PipeAccessory(uid="9F9VTAPSHG", tag="PA-A-STUBATH-LAV-HW", kind=PipeAccessoryKind.SHUTOFF,
@@ -222,7 +222,7 @@ MAIN_LAV_CONNECTIONS = [
             path=(pt(inch(113.5), inch(246)), pt(inch(111), inch(246)), pt(inch(111), inch(263.6)),
                   pt(inch(114), inch(263.6)), pt(inch(114), inch(267.3)), pt(inch(166.8), inch(267.3)),
                   pt(inch(166.8), inch(265.625)),),
-            elevations=(inch(270.0), inch(267.3), inch(267.3), inch(267.3), inch(267.3), inch(267.3), inch(264.87),),
+            elevations=(inch(270.0), inch(267.05), inch(267.05), inch(267.05), inch(267.05), inch(267.05), inch(264.87),),
             diameter=inch(0.5), material="pex",
             serves=("FX-A-STUBATH-LAV", "FX-A-STUBATH-SH")),
     PipeAccessory(uid="Z2FTXP1AR6", tag="PA-A-STUBATH-LAV-CW", kind=PipeAccessoryKind.SHUTOFF,

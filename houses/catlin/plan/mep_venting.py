@@ -42,7 +42,7 @@ VENT_BRANCHES_MAIN = [
                   pt(inch(98.5), inch(268.9))),
             diameter=inch(1.5),
             # Match the 20 in. AFF drain arm across the main floor's 1.0255906 in. datum.
-            elevations=(inch(21.0255906), inch(88.46), inch(89.46), inch(89.51), inch(120), inch(120.2)),
+            elevations=(inch(21.0255906), inch(87.046), inch(89.46), inch(89.51), inch(120), inch(120.2)),
             serves=("FX-M-BATH1-LAV",)),
     # BATH1's fixtures are served from the overhead run at x=6' and W-M-BA2E (x=8'-2")
     # rises through W-S-SN2 to the hall-bath vent. 2" for the two water closets' worth of
@@ -208,11 +208,10 @@ VENT_BRANCHES_SECOND = [
             # ** IT MEETS THE STACK AT ITS JOG CORNER SINCE 2026-09-23. ** It ran on to y=35'-7.5"
             # — inside W-S-N3's framing — and back west to the chase. The stack now turns up at
             # (9'-7 1/2", 34'-4.9") at +19'-6", so this rises into that corner from the south.
-            # North on x=9'-0" onto the jog's crown just west of FO-A-VENT-STACK (a run
-            # inside that hole has nothing to strap to).
             # ** IT STARTS INSIDE W-S-SN3 SINCE 2026-11-05 **: the suite's three vents land on
-            # a 1 1/2" leg 1" south of the 2x6s' centre (0.8" of stud left at the edge), rising west from the tub riser to x=9'-5" in W-S-SN2, west of FO-A-HALL's
-            # trimmers; up there and west onto x=9'-0" at +19'-8", north of DU-S-ERV-HP-FEED.
+            # a 1 1/2" leg 1" south of the 2x6s' centre (0.8" of stud left at the edge), rising west
+            # to x=9'-5" in W-S-SN2, west of FO-A-HALL's trimmers; up there and west onto x=7'-6"
+            # at +19'-8", north of DU-S-ERV-HP-FEED.
             path=(pt(inch(185.5), inch(267)), pt(inch(113), inch(267)),
                   # 2026-11-06: the north leg is x=90" (was 108"): ESR-1153 Table A wants the 2.15"
                   # hole 18" off the 117.25" plate face and 5.25" clear of PR-M-WC-VENT's 2.62"

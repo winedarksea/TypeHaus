@@ -125,7 +125,7 @@ fabrication checks are in [kitchen_sink_installation.md](kitchen_sink_installati
 PASS (was 0.300"/ft off the old foot). Five trap-arm risers join the set
 (`plan/mep_vent_tees.py`): `PR-A-STUBATH-WC-VENT`, `PR-S-VANITY-VENT`,
 `PR-S-BATH1-LAV-VENT`, `PR-B-BATH-LAV-VENT` (flattest 0.25" over 23.25" = 0.129"/ft) and
-`PR-M-BATH1-WC-VENT` (one vertical, no horizontal to grade). The graded set is nineteen
+`PR-M-BATH1-WC-VENT` (one vertical, no horizontal to grade, until 2026-12-27). The graded set is nineteen
 runs (fourteen before).
 
 **2026-12-21 update (basement bath mirrored):** `PR-B-SAUNA-VENT`'s header over `W-B-SA-N` now takes
