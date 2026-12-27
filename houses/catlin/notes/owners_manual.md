@@ -37,7 +37,7 @@ Why: [interior_selections.md](interior_selections.md), Cleanability.
   ([garage_hydrant.md](garage_hydrant.md)).
 
 **Autumn**
-- Fill the ERV drain trap and the floor-drain traps.
+- Fill the ERV drain trap.
 - Take the hose off the yard hydrant and open its vents.
 - Clear the outdoor units, gutters and leaders.
 
@@ -54,8 +54,8 @@ Why: [interior_selections.md](interior_selections.md), Cleanability.
 - Radon: closed-house test in the basement after move-in, again in the first heating season, then
   every 2-5 years. At 4 pCi/L or more, fit the fan at `VR-M-RADON` (outlet `ED-A-RADON-RC`).
 - Sump pump: replace at 8-10 years. **Buy the spare pump now** and keep it beside this manual.
-- Smoke and CO alarms: replace at 10 years. Pine tar, oils and sealants: inspect yearly, renew
-  when worn.
+- Smoke and CO alarms: replace at 10 years.
+- Oil the outdoor KDAT treads and timber every 2-3 years. Renew exterior sealants at 10-20 years.
 
 ## Water valves
 
