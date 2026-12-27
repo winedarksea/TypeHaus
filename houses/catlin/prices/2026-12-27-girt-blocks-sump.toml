@@ -7,6 +7,7 @@ place = "US-MN"
 
 [framing]
 "3-2x4:kdat" = { labour = { low = 5, high = 12 }, note = "GUESS. Girt blocks: 376 LF is 1,216 loose blocks, 3.2 to the foot, each three cut pieces held while its girt screw goes in. 1 1/2 minutes a block at $60/h (low) to 3 minutes at $75/h (high) is $4.85 to $12.10 a foot. The old $0.50 to $1 came to 9 to 19 seconds a block." }
+"3-2x6:kdat" = { labour = { low = 2.4, high = 6 }, note = "GUESS. The eave's girt blocks, the same work: 38 loose blocks in 24 LF at the same $1.50 to $3.75 a block is $2.40 to $5.90 a foot." }
 
 [allowances]
 "plumbing-sump-pump" = { material = { low = 217, high = 256 }, labour = { low = 60, high = 190 }, kind = "retail", labour_kind = "guess", seller = "Core & Main; HD Supply", url = "https://hdsupplysolutions.com/p/zoeller-m53-automatic-submersible-sump-pump-030-hp-115v-1-phase-p424943", note = "Zoeller M53 0.3 hp cast-iron pump: $216.75 to $224.25 (Core & Main), $256 (HD Supply), read 2026-12-27. Labour is a GUESS: 45 to 90 minutes of a plumber to set it and join the discharge. The basin is in [concrete] sump; the check valve is with the daylight outlet allowance." }
