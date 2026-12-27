@@ -4887,7 +4887,7 @@ Unchanged: the one-tie, one-invert bridge (decision 6, -127 7/16") — it now sp
   (including the court's relief through the bridge). It overflows to daylight.
 - **Presumed soil.** The rate is presumed, like the soil class; a soils report closes it, and
   so does the 18" fallback.
-- **Flat court.** No fall to the grate is modelled, and the basin can ice.
+- **Flat court.** No fall to the grate is modelled, and the basin can ice. (Closed 2026-12-27: the slab falls 1/8" per ft; the basin can still ice.)
 - **Chlorides** now pool under the reinforced footings rather than in a separate well — the
   F3/C2 argument gets stronger (free-body note, updated).
 - **Deeper excavation** to ~-15' under four beds: shoring grows.
@@ -13796,3 +13796,25 @@ swings out into the workshop, hinged north, 15 3/8" further south, and is 6'-0" 
 - **`AL-B-ESS-TEMP`:** the garage's arre sensor again, notify only. The wired smoke and heat heads are unchanged.
 - **Accepted:** a 6'-0" head, and the open leaf in the dry-fire lane.
 - Engine: `AlarmKind.TEMPERATURE`, so the drawings do not call it a freeze sensor.
+
+## Second improvement campaign (2026-12-27, owner's rulings of 26 December)
+
+- **Court floor:** one plane falls 1/8" per ft south from the house to the strut. The house edge is 1 1/4" higher and the
+  step at `D-B-SUNKEN` is 6.3". Drain, strut, grass and threshold did not move. This closes the "Flat court" risk; the
+  basin can still ice.
+- **Balcony guard:** no bracket bears on PVC. The fascia stops at all nine and a 1" KDAT pad fills each gap. The tie back
+  to the joists, the rear end posts and the front corners are still open.
+- **House gutter:** 6" black aluminium K-style with 3x4 leaders replaces the 5x4 box. The lip sits 1/2" below the slide
+  line, a steel apron laps into it clear of the aluminium, and hangers stand 12" apart. The leaf guard is optional.
+- **Laundry:** the washer box, trap and cleanout moved west of the tower, which keeps LG's 4" behind it and about 10 3/4"
+  in front. The cleanout opens from the closet.
+- **Stud holes** are judged where the pipe crosses the stud. In a staggered wall a pipe runs on one row's centre. Baths,
+  vanities, vents and three conduits moved. The second vanity basin tees off the first's 1/2" lines.
+- **One top plate** on nonbearing partitions; bearing walls keep two, as do `W-S-WELL-KNEE` and `W-B-WELL-HEAD`. Their
+  screw is the SDPW14500. Two doors take a 2-2x6 header, because the space over them passed 24".
+- **ERV:** the four shop-made boxes in the basement and level 2 are stock tees. Tee losses are now counted: 0.616 in. and
+  198 cfm against 187 required. 0.4 in. is the fan's rating point, not a limit. Room flows did not change.
+- **Loads:** a beam carries the stairs hung on it (`BM-S-GALLERY` 110 to 151 plf, a tenth of its row), a header its eave
+  tail. No member changed.
+- **Estimate:** girt-block labour, the sump pump and beam ply fasteners are priced; the labour rates are guesses.
+- **Kept:** the TRADFRI drivers. No Class 2 listing was found, so that check stays UNKNOWN.

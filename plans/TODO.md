@@ -21,10 +21,8 @@ Note that many of the pinned decisions in the code base here aren't as fixed as 
 - **What the permit sheets show as open** (print redesign, #183). Each needs an owner choice or a source:
   - Footing drains are modelled centred on the footing edge and below bearing; the note says beside it.
   - Attic access is 2'-2" clear.
-  - Hangers HG2 (HUC) and HG8 (LUS) have no size. Beams BM1 on S-101.2 and BM4 on S-101.3 have no published load
-    row; BM1 and BM2 on S-101.3 record no bearings. J1's short joists have no blocking.
-  - Two vents have no material.
-  - A-501's gutter hanger, strip-in width and ridge screw spacing print as PROVISIONAL.
+  - Hangers HG2 (HUC) and HG8 (LUS) have no size. BM1 and BM2 on S-101.3 record no bearings. J1's short joists have no blocking.
+  - A-501's strip-in width prints as PROVISIONAL (waits on GCP).
   - Not stated: termite, flood, air-freezing index, mean annual temperature, unbalanced and sliding
     snow, roof wind by zone, water-heater efficiency. No Manual J/S/D.
   - The canopy heel tie passes at three nails (1.11) only if every truss nail lands.
@@ -188,14 +186,12 @@ Next steps for the routing tools (the first is approved, the rest are ranked):
 - Plant-room reservoir (2026-11-11): manual-fill tank, two independently timed shelf-pot circuits, one packaged wired WaterWatcher cutoff and automatic M8000-NO/RIBU1C low-water permission; shared geometry/BOM and 11.75-gal spill budget updated. Itemized provisional hardware $1,026.61 against $1,200 target/$1,500 ceiling. Still open: WaterWatcher revision/humidity/load/recovery qualification, commodity supplier SKUs/quotes and NPT/NPSM sealing interface, plumber-approved removable fill, supply-sizing basis, physical containment, electrical/hydraulic commissioning and ten-day trial. See `houses/catlin/notes/plant_reservoir.md` and its procurement CSV.
 - Maybe add a lighting view to the UI (lights generate cast lighting effect, background otherwise goes to full shadow/black)
 - Left from the November 2026 geometry review (closed; its files are in git before 2026-12-24):
-- The balcony backing's nail schedule back to the joists is undrawn (`houses/catlin/notes/balcony_fascia_mounts.md`).
   - [ ] DWV: `PR-M-BATH2-WC-VENT` runs level under the FS-M-WEST joist 016/017 + FS-M-MECH 000 seam at -13 1/2" (MN 905.3, under the bowl's real rim too; `mep.vent_connection` ADVISORY). A 45-degree climb is 0.21" short (7.69" of flange footprint vs 7.475" of web-zone travel), so no WC position along W-M-HS1 helps. Option 2 (WC to W-M-W3 bay 13-14) FAILS UPC 402.5: re-measured 2026-11-15, the bowl front stands 23.06" off the tub deck's Corian apron against 24" (0.94" short; the engine does not grade it, the deck is walls). No WASHLET+-ready bowl found at <= 27.34" deep ([note](../houses/catlin/notes/bath2_vent_move_options.md) addendum). The vent stays ADVISORY pending an engineered chase.
   - [ ] Header residue (decision #116, `houses/catlin/notes/header_spans_r602_7.md` §5): the `5.25x7 LVL` row in `prices.toml` is an estimate ($13-24/LF material, off the house's own LVL $/bf); replace it with a retail number, ordered as a beam (R/L, probably special order; sold as a column it runs about twice that). The moved FO-A-STAIR trimmer lands on the plate just past WIN-S-STUDY3's north king, ungraded. D-B-GYM's north king stands 1.2" past W-B-CS3's end on W-B-CS2's line.
-  - [ ] D-M-LAUN after the 2026-11-07 move (review of 8b1cf155d). (1) **Washer rough-in hold.** Dedicated standpipe, dry vent and collector tie are modeled on W-M-CLN. Resolve LG's 4" rear clearance and service access before authorizing the rough-in. The trap pocket and the existing door leave about 12 1/4" in front at the trial tower station. See the [laundry detail](../houses/catlin/notes/pocket_door_at_laundry.md) for the remaining depth, hose and inspection checks. (2) **Tub access.** Preserve at least 8" of opening beside the tower and a 12" approach strip in front (pinned in `test_mep_plumbing.py`). (3) **W-S-SN3's line**: carried by `P-S-SN3-SQUASH` and the LSL rim sister in FS-S-WEST (`structural.stacked_line_ladder` PASS); the rim must go on TrimJoist's layout. `P-S-SN3-SQUASH` still carries BM-S-BATH-E's point.
+  - [ ] D-M-LAUN after the 2026-11-07 move (review of 8b1cf155d). (1) Dry-fit the washer trap and its elbow, and measure the hoses to the moved box, before the wall closes. (2) **Tub access.** Preserve at least 8" of opening beside the tower and about 10 3/4" in front (owner, 2026-12-26) (pinned in `test_mep_plumbing.py`). (3) **W-S-SN3's line**: carried by `P-S-SN3-SQUASH` and the LSL rim sister in FS-S-WEST (`structural.stacked_line_ladder` PASS); the rim must go on TrimJoist's layout. `P-S-SN3-SQUASH` still carries BM-S-BATH-E's point.
   - [ ] Pocket door head: the casing sits 2.04" over the leaf; get Eclisse's head-finish detail. Backing bands, settled: the owner kept BK-M-S1-HP2-BED, BK-M-S2-HP2-LIVING and BK-M-N2-HP3-STAIR.
   - [ ] Fit residue after the 2026-11-06 fit pass: no readable DensShield price (`gwb-glass-mat` unpriced, ~99 SF billed since the review); Sterling drain 8 1/4" (kept by owner, 2026-11-08; `notes/framing_bore_limits.md` §12); FX-S-SUITE-WC tank 1.09" off (flange held); Uponor LF2821050 A 14.95" (submittal) vs 14.675" carried; seat beams: the LUS26-2Z now hangs on an 11/32" filler notched round the CBSTQ strap (end gap 0.1055" vs note m's 1/8"; `notes/canopy_west_band.md` 2026-11-06 (b)). Simpson publishes no filler installation, so ask Simpson to confirm. It does not gate gravity (the beam bears on the pack); the fallback is a cast-in HETA20Z pair.
   - [ ] SCONCE-CANDLE (Livex 4451-04) states no canopy: no published backplate (retail listings say 6" H x 4" W, 7" from centre, which `plan_box`'s mid-height centring would not handle). The Bantam's JB-0501 has no published volume: read it off the delivered box onto the `slim-fixture` row (`box_fill` UNKNOWN x4); its type's 6 W / 400 lm vs the spec sheet's 15.7 W / 393 lm. `plan/lighting_types.py` is over 500 lines.
-  - [ ] **Stud bores are graded as if centred.** `resolve/mep_bores.stud_bore` takes the wood left as half of (depth - hole), so a pipe off the stud's centre passes IRC R602.6's 5/8" edge rule unread. The November review counted 57 Catlin crossings with less than 5/8" left at the pipe's real place in the wall. Pass the offset in, then move only the runs that fail.
   - [ ] TB-SG-W1/E1 closure boards 8" vs FT-B-S2/S3 at 10"; FB-B-CS drain-tile ring 1" into FT-B-S2/S3.
 - **Max Light sill adaptor is PROVISIONAL** (2026-11-15): all twelve Max Light units carry a modelled 30 mm sill adaptor (Drutex's 54123 figure) that lifts the 1" stool about 6 mm over the 1 1/2" pan back dam; it costs the escape units 30 mm of estimated clear height (smallest 6.00 sf vs 5.7). Replace it with Słowińscy's sill section and back-dam detail (`notes/window_and_door_procurement.md` §2.6 item 11).
 - Improve the wainscot of the mudrooms (the wainscot should be tall—typically 54" to 66" high (or roughly two-thirds of the wall height), mid-to-dark tone (e.g., muddy green, slate blue, warm mushroom, or charcoal), Satin or Semi-Gloss finish using a high-end urethane alkyd enamel (like Sherwin-Williams Emerald Urethane or Benjamin Moore Scuff-X) (Scuff-X is held for this item; the house paint systems are decision #113, houses/catlin/notes/paint_selection.md), 1x6 or 1x8 Cellular PVC board for the bottom baseboard, smooth 1/4" MDF panel backers (if walls are textured) with 1x3 Primed Poplar (for impact resistance) or Primed MDF (for lowest cost) for the vertical battens (or shiplap))
@@ -208,10 +204,10 @@ Next steps for the routing tools (the first is approved, the rest are ranked):
   - **Supplier holds:** one prehung submittal, ZAI5625FN + XXXXW on the 4 9/16" jamb for the three pairs and the ENTRY single (installed sections, ratings), and Endura's confirmation that the nose bears on the beam; the self-adhered membrane pan under the sill (the prehanger's acceptance); the Endura adjustable cap's travel and factory setting (raising the cap raises the crest one for one); PORCH's cover product, slip rating and seat drawing; Trex's acceptance of the FRP plate under D-B-SUNKEN's tread; installed sweep/hinge sections; assembled-unit label/warranty; the 06-002 submittal (CPD, NFRC/NAFS, astragal, PanoLock+); Proglaze ETA flashing-end application; D-B-SUNKEN's PVC sheet / drainage board / sealant compatibility. Complete preferred/Tru-Defense prices remain unavailable publicly.
 - House K2 base flashing and wall-top closures now derive, bill and receive coverage checks; coordinate the garage Sill to Soffit panel break and installation order, which the fit check records UNKNOWN. See the trim note for the selected aluminium section, isolation and quantities.
 - [ ] House eave/gutter, remaining after the geometry pass ([note](../houses/catlin/notes/roof_wall_eave_detail.md)); the eave sealant product and its roof/membrane compatibility are also open:
-  - Supports: select the gutter bracket, draw a section through a support, seal or move the fixing above the crest (screw now 4.7" below it), rework the eave girt for edge distance.
-  - Joints: eave and gutter splices, thermal movement, sealant/fastener schedule.
   - Real outlet fitting and the north tail.
-  - Snow protection: gutter front is about 2" above the snow-slide line.
+  - Hangers: the maker's load sheet with its test named (none is published), and the 6 in black guard's price.
+  - Fall: the gutter is drawn level. Berger asks 1/16 in per ft, or a second leader. Width needed 3.80 in, 3.875 in there.
+  - `CN-A-LEADER-*` are round #13 straps standing in for a 3x4 leader band.
 - Pg 288 of the book has a roof eave detail where the roof and drip flashing alone extend out about an inch (no metal or sheathing).
 - Fixture connections (stations applied 2026-11-07, `houses/catlin/plan/fixture_types_wc.py`). Still open:
   - The floor-fed WC stops (FX-M-BATH2-WC, FX-S-BATH1-WC) are house setout, APPROXIMATE.
@@ -220,8 +216,7 @@ Next steps for the routing tools (the first is approved, the rest are ranked):
 - Block load residual (verified against the hand notes 2026-11-08: 30,183 Btu/h heating, 16,522 sensible + 6,076 latent, no engine bug): the wall load uses the card R-43.6 against the R-39.8 to 37.9 oracle, and the ERV SRE is rated at 83 cfm against about 204 delivered. Together about +3 to 4% heating, no equipment change (`houses/catlin/notes/block_load_basis.md` §10).
 - Fasteners still unauthored (decision #147 counts every authored schedule): Drutex install instructions -> author `WindowType.install_fastening` on the catlin types (19 types, 40 units listed as unmodelled procurement); a published fastening schedule for the metal fascia coil (`metal-dark-exterior` onto the SPF sub-fascia, Metal Sales trim-to-wood) and the Gibraltar 4PVS16 soffit in its F/J channel -> `Material.trim_fastening`.
 - Backup battery, still open (`houses/catlin/notes/backup_power.md` §11-§12): EG4's UL 9540 certificate naming 12kPV + WallMount Indoor; how the 12kPV's load port behaves on its "No Battery" setting (ask EG4); its GEN port rating; declare future storage and V2H on the Xcel application; DSI's position on a UL 9540 3rd-ed. DC ESS battery; a freeze drain-down plan; a small LFP UPS for Home Assistant, the router and the leak valve. After the 2026-11-02 trim the always-on tier passes summer's 48 h and the bridge (0.28 kWh margin) and still fails December's cycle (§6).
-- V2H spare raceway (routed 2026-11-07, `backup_power.md` §10): the ICF supplier/engineer details rebar round the three 6" CD-GAR sleeve boxouts in W-B-N2 and W-GF-S2. `CD-B-V2H-GAP`/`CD-B-V2H-SPARE` (2") are missing from the takeoff's conduit rows, and `[conduit]` has no PVC per-foot price (material reads $1.40/LF at 1 1/4", $2.15 at 2"; labour unknown). `CD-B-GAP-EV` now stops at ED-G-PANEL's bottom (16.9" abs); confirm the panel's knockouts.
-- `takeoff/cost_facts.py` files an Appliance's `install_parts` (dishwasher hose, disposer trap kit) under electrical, not plumbing.
+- V2H spare raceway (routed 2026-11-07, `backup_power.md` §10): the ICF supplier/engineer details rebar round the three 6" CD-GAR sleeve boxouts in W-B-N2 and W-GF-S2. `[conduit]` has no PVC per-foot price (material reads $1.40/LF at 1 1/4", $2.15 at 2"; labour unknown). `CD-B-GAP-EV` now stops at ED-G-PANEL's bottom (16.9" abs); confirm the panel's knockouts.
 - **2026 NEC residue (decision #120): moved to `plans/TODO-nec-2026.md`** (owner questions for the Catlin electrical, engine gaps, and the list still to read in print).
 - **Rapid-shutdown initiator** (`ED-M-RSD-INIT`, `backup_power.md` §8): confirm the IMO
   ESS-RSD01's UL 508i listing and file number, and its rating (IMO 48 VDC vs the Fronius
@@ -270,7 +265,16 @@ Next steps for the routing tools (the first is approved, the rest are ranked):
 - For the sealing engineer: how `column_support` takes the bearing block. The other reading puts the dowels near 0.93, over the accepted 0.92 (`notes/engineering_review_2026-11-22.md`).
 - Three November reviews hold ideas nobody has ruled on: ease of [construction](../houses/catlin/notes/review_ease_of_construction_2026-11.md), [cleaning](../houses/catlin/notes/review_ease_of_cleaning_2026-11.md) and [repair](../houses/catlin/notes/review_ease_of_repair_2026-11.md).
 
+- **`RL-SG-BALCONY`, before framing** (`notes/balcony_fascia_mounts.md`, "Not closed"): a tie of at least 1,113 lb from each bracket's backing to the joists; the two rear end posts' 5" blocks are too short for the screws' end distance; the two front corners have no worked load path.
+- **ERV balancing, owner:** KITCH, MUD, GYM, `REG-M-RET-STUDY` and RET3 must close past the valve's published range (`notes/erv_static_budget.md` §10.35). Accept and set with a flow hood, add orifice discs, or add panels and dampers.
+- **ERV:** buy the short tees (Spiral T-1 / T-2); Southwark SP54 is too long. `DU-ERV-OA`'s hanger at x 83.7 crosses `DU-B-ERV-R-BATH`: hang it from a strut.
+- **TRADFRI 30 W:** no certifier's listing found. IKEA's sheet AA-2056562-5 p.2 forbids concealing the driver or its cord; the two kitchen drivers sit inside `FURN-M-KIT-WE5`.
+- `CD-B-GARAGE` stands 1 5/8" off its wall: strut or standoffs. `PR-S-BATH1-SH-CW-STUB`'s last legs are 1.45" and 1.02", tight for PEX elbows.
+- Five beams have no published ply-fastening pattern: BM-BW-FE, BM-BW-GARAGE-SEAT, BM-BW-HOUSE-SEAT, BM-S-LAND-N, BM-S-VOID-E.
+- The brick court variant prints no floor-fall note (`AN-SG-COVERS` exists only for the LP face).
+
 ## Starter
+- Bath 3's WC and lav and the kitchen drain enter their collectors square; re-draw to a 45 wye. Drops of 3 to 5" into the collectors look too short for a quarter bend and a wye: check a maker's table.
 
 - Vinyl siding: lineal depth against the 3 1/2" stick, the coil line and the chip colours (`houses/starter/notes/vinyl_siding.md`).
 - ORRSJÖN tops and sink pages are unread, and the lavatory's 20" outlet has no source (`houses/starter/plan/mep_types.py`).
@@ -285,12 +289,8 @@ review's working files. The approved work is done; these are left.
 ### Wrong or missing answers
 
 #### Loads and structure
-- A published header row that states no load passes at any ground snow. `checks/structural/published.py`. S
 - Header and ridge rows run past their span read FAIL even where the row is for a heavier load than the site's; rafter rows read UNKNOWN there. S
-- A header's roof load stops at the wall and leaves out the eave tail (one eighth of it on a 7 ft roof with a 1 ft tail). `resolve/header_line_load.py`. S
-- A wall layer with no weight falls back to 10 psf without a word. `resolve/header_line_load.py`. S
 - A roof ledger's fasteners have no check, so a porch roof on a ledger leaves "Deck ledgers" open. A rafter's bearing length on a beam is not graded. M
-- A beam's load takedown leaves out the stairs hung on it: `BM-S-GALLERY` reads 89 plf without `ST-A-STEPS` (by hand 0.08 with it, `houses/catlin/notes/study_void.md` §2). `resolve/beam_takedown.py`. S
 - A cut-in dormer whose front wall stands mid-slope gets no lower header. `resolve/framing/roof_opening.py`. M
 - A sloped 2x rafter on a single 2x ledger gets a hanger that the seat check then fails. S
 - Thermal-break joint row: friction "mobilised" leaves out the graded snow, wind and retained-water cases. `engineering/retaining_system_cases.py`. S
@@ -303,6 +303,11 @@ review's working files. The approved work is done; these are left.
 - Lateral racking takes the plan's lowest ground for every braced structure. Conservative. S, low
 - Several checks answer N/A on an empty house from absence alone (jamb pack, point load, header, floor beam, footing size, braced wall). M, low
 
+- The uplift of a gable under a rake overhang is not compared with a demand: no overhang suction table. `checks/structural/_gable_joint.py`. S
+- A bearing header under a gable-end truss, where a coplanar rafter roof lands on the same frame, is sized as a placeholder. `resolve/framing/truss_gable_load.py`. S
+- A stair with a landing or second flight that names a floor beam leaves the beam UNKNOWN: only one straight flight hung on its face is walked. `resolve/beam_stairs.py`. S, low
+- A plate 3/4" below a trimmer pack counts as seated (1" tolerance), so `W-B-WELL-HEAD` keeps two plates. `structural.point_load_on_plate`. S
+
 #### Envelope, energy and rooms
 - A room that follows a roof from a storey below it gets no ceiling lining, and its flat is measured from two different floors. `resolve/ceiling_over.py`, `attic_regions.py`. M
 - The vapor-retarder check gives no credit for the foam in ZIP-R sheathing. S
@@ -312,22 +317,24 @@ review's working files. The approved work is done; these are left.
 - There is no library crawl-floor assembly, and a block foundation gets no derived corner hold-down. M, low
 
 #### Mechanical, electrical, take-off
-- A circuit with two loads, one of them unstated, counts as stated. `takeoff/unstated_loads.py`. S
 - Alarm, leak and freeze devices have no kind, so placing one from the catalog makes a receptacle. `model/enums.py`. M
 - The library has no generic heat-pump water heater, ERV, heat-pump dryer or range hood; a new house copies them from the starter. Two heat-pump registers are missing from the list of all registers. S
-- An inspection board still counts a check from a book the place does not adopt as unmet. `schedule/readiness.py`. S
+
+- A drain branch's real entry angle into its collector is not graded (a 45 wye is assumed), nor two turns closer than their fittings' laying length. M
+- Shield plates at holes near a stud's edge are named in the finding, not billed. S
+- ERV static: a main that turns at a tee is charged as an elbow plus straight-through, not as the branch (Catlin's HP-FEED about 0.03 in light); a hood type with no loss curve is charged zero with no gap (the starter's two). S
+- A junction box that lands a hardwired appliance is not counted as an unstated load. `takeoff/unstated_loads.py`. S
+- Treated beams' ply nails, multi-ply headers and joist-reinforcement screws are billed nowhere. The air handler placeable files under plumbing. `takeoff/cost_facts.py`. S
+- The court's footing-top strike and the filler strips under its joint covers are notes, not drawn or billed. S
 
 #### Found by the last sweep
 - The veneer beam and its joint still use Vc = 2√f'c without stirrups. Neither house has one. `engineering/veneer_beam_joint.py`, `retaining_court/veneer_beam.py`, `resolve/exterior_door_support.py`. S
 - The court corner's in-plane shear is a hand sum; ACI 318-19 11.5.4 has not been read. S
 - A retaining wall's own sheet puts no snow on the heel, though the court calculation does. By hand 1.4D still governs. S, low
 - An I-joist roof's rake overhang gets no ladder and nothing says so. `resolve/framing/roof_rakes.py`. S
-- Nothing tests a gable-end header under a rake overhang, or its uplift. `checks/structural/_opening_loads.py`. S
-- A bearing header under a gable is sized before the gable's strip is known, so a house must author the bigger one. `resolve/framing/header_choice.py`. S
 - A rafter roof with no framed gable overlaps its last two rafters when its length is under one flange over a multiple of the spacing (30'-2" at 24"). `resolve/framing/roof_lines.py`. S
 - Nothing grades a wall's point load where it crosses a floor (squash blocks). Catlin's one case, 6,486 lb under W-M-C3, is worked by hand in `houses/catlin/notes/center_beams.md` §6. M
 - FO-A-HALL's trimmers overlap the south ends of BM-S-BATH-E and BM-S-HALL (y 268 to 270.4). S
-- The bolts and nails that join a multi-ply beam appear only in the published row's conditions; check that the takeoff bills them. S
 - A screw anchor whose ledger is a stair's head board (CN-SG-STLDG-1 to -3) is drawn pointing away from the wall. `resolve/connector_geometry/placement.py`. S
 - `integrity.sheet_note_legibility` does not read plan annotations. S
 - The angles that hold a gable against wind out of plane (LS30) are placed, not graded. S
@@ -341,7 +348,6 @@ review's working files. The approved work is done; these are left.
 - Stair landings: how a rim is fastened to its wall is not graded, a partition rim that butts a wall joist end-on (W-B-N2, W-M-N2) has no hanger, and `Stair.carriage='box'` tiers have none either. M
 - A stair stud or plate is still excused from the clash check, because stairs are laid out to the wall's axis, not its finished face. `checks/structural/interference.py`. M
 - A cast sleeve is a solid, not a hole in the pour. `resolve/mep_sleeves.py`. M
-- The interior-partition screw's published spacing is not graded; the engine has no out-of-plane load for a partition. S, low
 - A wall can end in a stud 1 1/4" tall (Catlin's W-A-STU-N) and nothing says so. `resolve/framing/solver.py`. S
 - A turn written beside a wall attachment is ignored in silence (`FURN-S-SUITEBATH-MIRROR`). `resolve/placeables.py`. S
 - Base trim follows the bevel where two walls mitre and draws 2" to 5" scraps. `resolve/interior_trim_base.py`. S, low
