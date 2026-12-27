@@ -65,6 +65,8 @@ from typehaus.solids3d.recorder import drawn_placeables  # noqa: E402
 # 1/8" on site), railing|spiral_stair_rail the kit's two bars let into the gallery post,
 # duct_support|electrical_box a strap 1/32" into AL-S-HALL's box.
 # electrical_box_support|framing is one ceiling-box bar grazing the garage roof framing.
+# 2026-12-26: backwater_valve|pipe_drain is the valve in its own line; column|sub_slab is PT-BW-E/-GE
+# through the rock bed under the entry's bottom tier; conduit_power|wall grew by the hot tub's cast-in PVC.
 GOLDEN = Path(__file__).parent / "fixtures" / "solids3d_overlaps.json"
 #: The billed volume may differ from the exact solid by this much (relative, absolute m^3).
 VOLUME_TOLERANCE = (0.01, 1e-7)
