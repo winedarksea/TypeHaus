@@ -13,6 +13,7 @@ from typing import TYPE_CHECKING, Any
 from typehaus.planmath import nearest_on_segment
 from typehaus.quantities import M_PER_IN
 from typehaus.resolve.geometry import wall_frame
+from typehaus.resolve.mep_stud_crossing import StudCrossing, stud_crossing, within_framing
 
 if TYPE_CHECKING:  # pragma: no cover - typing only
     from typehaus.resolve.model import FramedMember, ResolvedWall
@@ -69,6 +70,9 @@ class MemberCut:
     #: A plate's: the full-thickness width the whole crossing takes, every leg together
     #: (``mep_plate_loss``). ``None`` where only one leg was read.
     lost_in: float | None = None
+    #: A STUD's: how the run passes through it and how far off its centre
+    #: (``mep_stud_crossing``). ``None`` where it was not or could not be measured.
+    crossing: StudCrossing | None = None
 
 
 def leg_crossings(wall: ResolvedWall, a: tuple[float, float], b: tuple[float, float],
@@ -133,8 +137,10 @@ def leg_crossings(wall: ResolvedWall, a: tuple[float, float], b: tuple[float, fl
                     or low - half_z >= top - _FACE_CONTACT_M):
                 continue
             z = min(max((member.z0_m + top) / 2.0, low), high)
+            rise_m = min(high, top) - max(low, member.z0_m)
         else:
             z = _z_at(a, b, za, zb, (centre.x, centre.y))
+            rise_m = zb - za
             if not (member.z0_m - half_z + _FACE_CONTACT_M < z
                     < top + half_z - _FACE_CONTACT_M):
                 continue
@@ -161,8 +167,28 @@ def leg_crossings(wall: ResolvedWall, a: tuple[float, float], b: tuple[float, fl
                              edge_clear_in=max(0.0, min(z - half_z - member.z0_m,
                                                         top - z - half_z)) / M_PER_IN,
                              member_height_m=top - member.z0_m,
-                             spans_width=_spans_width(swept, member, section)))
+                             spans_width=_spans_width(swept, member, section),
+                             crossing=_crossing(wall, member, section, a, b, rise_m, plan_half)))
     return out
+
+
+def _crossing(wall: ResolvedWall, member: FramedMember, section: Any, a: tuple[float, float],
+              b: tuple[float, float], rise_m: float, half_m: float) -> StudCrossing | None:
+    """How the leg meets one upright member; None for a plate, or a stud with no direction."""
+    from typehaus.resolve.framing.profiles import cross_section
+
+    if member.p0 != member.p1:
+        return None
+    found = stud_crossing(member.p0, member.orient, section.width_m, section.depth_m,
+                          a, b, rise_m, half_m)
+    if found is None or found.manner != "bore" or member.orient is None:
+        return found
+    ux, uy = member.orient
+    alike = [(m.p0, sized.depth_m / 2) for m in wall.members
+             if m.p0 == m.p1 and m.orient is not None
+             and abs(m.orient[0] * uy - m.orient[1] * ux) < 1e-3
+             and (sized := cross_section(m.profile)) is not None]
+    return within_framing(found, member.p0, member.orient, alike)
 
 
 def _riser_rect(wall: ResolvedWall, at: tuple[float, float], along: float,

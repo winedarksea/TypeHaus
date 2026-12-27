@@ -13,7 +13,6 @@ from typing import Any
 from typehaus.checks.mep.routing_bore_scope import lagging_at_framing, r602_6_role
 from typehaus.checks.mep.wall_cavity import CavityField, CavityVerdict
 from typehaus.checks.registry import CheckContext, shared
-from typehaus.quantities import M_PER_IN
 
 #: Categories that are a stud for R602.6's purposes. A king, a jack and a cripple are all
 #: studs; the section does not distinguish them and neither does the drill.
@@ -70,11 +69,10 @@ class WallField:
                 for wall in self.walls if wall.tag in found]
 
     def stud(self, wall_tag: str, cut: Any) -> Any:
-        """One stud bored for a run, against IRC R602.6."""
-        from typehaus.resolve.mep_bores import stud_bore
+        """One stud bored for a run, against IRC R602.6, where the run passes through it."""
+        from typehaus.resolve.mep_bores import stud_cut
 
-        return stud_bore(cut.profile, cut.diameter_in, bearing=wall_tag in self.roles,
-                         length_in=cut.member_height_m / M_PER_IN or None)
+        return stud_cut(cut, bearing=wall_tag in self.roles)
 
     def plate(self, tag: str, wall_tag: str, cut: Any) -> Any:
         """One top plate cut for a run, against IRC R602.6.1 and any tie across it."""

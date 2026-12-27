@@ -43,6 +43,13 @@ from typehaus.resolve.mep_bore_geometry import _CUTTABLE_CATEGORIES as _CUTTABLE
 from typehaus.resolve.mep_bore_geometry import MemberCut as MemberCut
 from typehaus.resolve.mep_bore_geometry import leg_crossings as leg_crossings
 from typehaus.resolve.mep_bore_verdict import BoreVerdict as BoreVerdict
+from typehaus.resolve.mep_stud_bore import (
+    STUD_BORE_DOUBLED_MAX_SUCCESSIVE as STUD_BORE_DOUBLED_MAX_SUCCESSIVE,
+)
+from typehaus.resolve.mep_stud_bore import STUD_NOTCH_BEARING, STUD_NOTCH_NONBEARING
+from typehaus.resolve.mep_stud_bore import engineered_member as engineered_member
+from typehaus.resolve.mep_stud_bore import stud_bore as stud_bore
+from typehaus.resolve.mep_stud_bore import stud_cut as stud_cut
 
 #: R502.8.1: a bored hole in a solid-sawn joist keeps 2" clear of top and bottom, and is no
 #: nearer than 2" to any other hole or notch.
@@ -55,21 +62,6 @@ JOIST_NOTCH_FRACTION = 1.0 / 6.0
 JOIST_END_NOTCH_FRACTION = 1.0 / 4.0
 JOIST_NOTCH_LENGTH_FRACTION = 1.0 / 3.0
 
-#: R602.6: fractions of the stud's DEPTH (its 5 1/2" dimension on a 2x6 wall).
-STUD_NOTCH_BEARING = 0.25
-STUD_BORE_BEARING = 0.40
-STUD_NOTCH_NONBEARING = 0.40
-STUD_BORE_NONBEARING = 0.60
-#: R602.6: a doubled stud may be bored to 60%, **and no more than two successive** doubled
-#: studs may be so bored. The count is the caller's to track; this module states the limit.
-STUD_BORE_DOUBLED = 0.60
-STUD_BORE_DOUBLED_MAX_SUCCESSIVE = 2
-#: R602.6: the edge of a bore or notch stays 5/8" from the edge of the stud.
-STUD_EDGE_CLEAR_IN = 0.625
-#: Not code: R602.6 is written about a stud running floor to plate. A member shorter than
-#: twice its depth (a cripple over a header) is a block, and a bore in it is UNKNOWN.
-STUD_MIN_LENGTH_DEPTHS = 2.0
-
 #: R602.6.1: a top plate cut or notched more than 50% of its width needs a galvanized metal
 #: tie **16 ga (0.054") x 1 1/2"** across and 6" past the opening each way, fastened with
 #: eight 10d nails each side.
@@ -78,35 +70,6 @@ PLATE_TIE_GAUGE_IN = 0.054
 PLATE_TIE_WIDTH_IN = 1.5
 PLATE_TIE_LAP_IN = 6.0
 PLATE_TIE_NAILS_EACH_SIDE = 8
-
-#: Section shapes no code table governs. A verdict about one of these is UNKNOWN, always.
-ENGINEERED_SHAPES = frozenset({"i_joist", "floor_truss", "roof_truss"})
-
-#: Products whose section resolves as a plain rectangle and which R502.8 still does not
-#: govern. ``cross_section`` reads ``1.75x11.875 LVL`` as a ``rect``, because for framing
-#: geometry it IS one — but a laminated veneer member is cut to Weyerhaeuser's chart and
-#: applying a solid-sawn table to it is exactly the mistake this module refuses to make.
-#: Matched on the profile string, which is where the product name lives.
-ENGINEERED_MARKERS = ("lvl", "lsl", "psl", "glulam", "i-joist", "truss", "rim")
-
-
-def _engineered(section: Any, profile: str, what: str) -> BoreVerdict | None:
-    if section is None:
-        return BoreVerdict(None, what, 0.0, None,
-                           f"{profile!r} resolves no cross-section, so nothing can be "
-                           "measured against it")
-    text = profile.lower()
-    if (section.shape in ENGINEERED_SHAPES
-            or any(marker in text for marker in ENGINEERED_MARKERS)):
-        return BoreVerdict(
-            None, what, 0.0, None,
-            f"{profile} is an engineered member: it is cut to the fabricator's chart and "
-            "no IRC table describes it. This engine does not hold that chart, and a "
-            "generic 'open webs are borable' is not evidence that THIS hole is",
-            remedy="get the hole's diameter and its allowable zone along the span from the "
-                   "manufacturer's literature and author it")
-    return None
-
 
 def joist_bore(profile: str, diameter_in: float, *, edge_clear_in: float | None = None,
                nearest_cut_in: float | None = None, chart: Any = None,
@@ -135,7 +98,7 @@ def joist_bore(profile: str, diameter_in: float, *, edge_clear_in: float | None 
                                    nearest_clear_in=nearest_cut_in,
                                    nearest_diameter_in=nearest_diameter_in,
                                    depth_in=section.depth_m / M_PER_IN)
-    engineered = _engineered(section, profile, "bore")
+    engineered = engineered_member(section, profile, "bore")
     if engineered is not None:
         return engineered
     depth_in = section.depth_m / M_PER_IN
@@ -163,7 +126,7 @@ def joist_notch(profile: str, depth_of_notch_in: float, *, length_in: float | No
     from typehaus.resolve.framing.profiles import cross_section
 
     section = cross_section(profile)
-    engineered = _engineered(section, profile, "notch")
+    engineered = engineered_member(section, profile, "notch")
     if engineered is not None:
         return engineered
     depth_in = section.depth_m / M_PER_IN
@@ -188,86 +151,13 @@ def joist_notch(profile: str, depth_of_notch_in: float, *, length_in: float | No
                        f'against the {limit:.2f}" limit')
 
 
-def stud_bore(profile: str, diameter_in: float, *, bearing: bool = True,
-              doubled: bool = False, length_in: float | None = None) -> BoreVerdict:
-    """IRC R602.6 on a bored hole through a stud.
-
-    ``bearing`` is the wall's own property and the caller must know it: the difference
-    between 40% and 60% of a 2x6 is nearly an inch of pipe, which is the whole question for
-    a 2" branch.
-
-    ``length_in`` is the member's own length. Under ``STUD_MIN_LENGTH_DEPTHS`` depths it is
-    UNKNOWN, never graded: the depth rules would PASS a 4" hole in a 6.56" cripple that
-    leaves two 1.28" slivers, and nothing published governs a block that short.
-    """
-    from typehaus.resolve.framing.profiles import cross_section
-
-    section = cross_section(profile)
-    engineered = _engineered(section, profile, "bore")
-    if engineered is not None:
-        return engineered
-    # A stud's DEPTH is the wall's thickness dimension — the 5 1/2" of a 2x6 — and that is
-    # what R602.6's percentages are of. `cross_section` puts the larger face in depth_m.
-    depth_in = max(section.depth_m, section.width_m) / M_PER_IN
-    if diameter_in >= depth_in - 1e-9:
-        # **Wider than the stud: this is not a bore at all.** A 6" duct does not go
-        # THROUGH a 2x6, it goes through a framed opening with a header over it, and
-        # R602.6 has nothing to say about that — the section is about holes drilled in
-        # members that stay whole. Reporting "a 6" bore exceeds 60% of 5 1/2"" is
-        # arithmetic about a hole nobody would drill. Nothing in this engine grades a
-        # header over a duct penetration, so the honest answer is UNKNOWN and the reason.
-        return BoreVerdict(
-            None, "bore", diameter_in, None,
-            f'a {diameter_in:.2f}" penetration is wider than the {depth_in:.2f}" depth of '
-            f"a {profile}, so it is a framed opening with a header over it and not a bore. "
-            "IRC R602.6 governs holes drilled in members that stay whole and does not "
-            "reach this; where a header resolves, `mep.run_through_header` names what the "
-            "run passes and why no table grades it",
-            remedy="draw the opening and its header, or take the run through a floor bay "
-                   "instead of across the wall")
-    if length_in is not None and length_in < STUD_MIN_LENGTH_DEPTHS * depth_in - 1e-9:
-        return BoreVerdict(
-            None, "bore", diameter_in, None,
-            f'a {diameter_in:.2f}" bore through a {length_in:.2f}" {profile} leaves '
-            f'{max(0.0, length_in - diameter_in):.2f}" of wood along it: the member is '
-            f'shorter than {STUD_MIN_LENGTH_DEPTHS:g} x its {depth_in:.2f}" depth = '
-            f'{STUD_MIN_LENGTH_DEPTHS * depth_in:.2f}", a block rather than a stud. IRC '
-            "R602.6 is written about a stud running floor to plate and publishes nothing "
-            "for this",
-            remedy="take the run through a full-height stud, or have the hole in this "
-                   "block designed and author it")
-    fraction = (STUD_BORE_DOUBLED if doubled
-                else STUD_BORE_BEARING if bearing else STUD_BORE_NONBEARING)
-    limit = depth_in * fraction
-    edge = (depth_in - diameter_in) / 2.0
-    label = ("a doubled stud" if doubled
-             else "a bearing-wall stud" if bearing else "a non-bearing stud")
-    extra = (f"; no more than {STUD_BORE_DOUBLED_MAX_SUCCESSIVE} successive doubled studs "
-             "may be bored to this" if doubled else "")
-    if diameter_in > limit + 1e-9:
-        return BoreVerdict(False, "bore", diameter_in, limit,
-                           f"IRC R602.6: a bore in {label} ({profile}) may not exceed "
-                           f'{fraction:.0%} of {depth_in:.2f}" = {limit:.2f}" and this is '
-                           f'{diameter_in:.2f}"{extra}',
-                           remedy=None if bearing else "none needed on a non-bearing wall "
-                                                       "beyond moving the run to a clear bay")
-    if edge < STUD_EDGE_CLEAR_IN - 1e-9:
-        return BoreVerdict(False, "bore", edge, STUD_EDGE_CLEAR_IN,
-                           f'IRC R602.6: 5/8" of stud must remain either side of a bore in '
-                           f'a {profile} and this leaves {edge:.3f}"')
-    return BoreVerdict(True, "bore", diameter_in, limit,
-                       f'IRC R602.6: {diameter_in:.2f}" through {label} ({profile}), '
-                       f'against the {fraction:.0%} = {limit:.2f}" limit, {edge:.3f}" of '
-                       f"stud either side{extra}")
-
-
 def stud_notch(profile: str, depth_of_notch_in: float, *,
                bearing: bool = True) -> BoreVerdict:
     """IRC R602.6 on a notch cut into the face of a stud."""
     from typehaus.resolve.framing.profiles import cross_section
 
     section = cross_section(profile)
-    engineered = _engineered(section, profile, "notch")
+    engineered = engineered_member(section, profile, "notch")
     if engineered is not None:
         return engineered
     depth_in = max(section.depth_m, section.width_m) / M_PER_IN
@@ -315,7 +205,7 @@ def top_plate_cut(profile: str, cut_in: float, *, tie: bool | None = None,
     from typehaus.resolve.framing.profiles import cross_section
 
     section = cross_section(profile)
-    engineered = _engineered(section, profile, "plate_cut")
+    engineered = engineered_member(section, profile, "plate_cut")
     if engineered is not None:
         return engineered
     width_in = max(section.depth_m, section.width_m) / M_PER_IN
@@ -396,7 +286,7 @@ def header_bore(profile: str, diameter_in: float, *,
     member collecting the whole tributary load over an opening into two jack studs, and what
     a hole does to it depends on where along the span it is and what it carries — which is
     an engineering question, not a table lookup. Grading a header against the joist row
-    because the section is also a rectangle is exactly the mistake ``_engineered`` exists to
+    because the section is also a rectangle is exactly the mistake ``engineered_member`` exists to
     refuse, one product family further along.
 
     So the verdict is **UNKNOWN with the numbers printed**, which is the actionable half: a
@@ -436,7 +326,7 @@ def header_bore(profile: str, diameter_in: float, *,
                              edge_clear_in=edge_clear_in,
                              nearest_cut_in=nearest_cut_in,
                              nearest_diameter_in=nearest_diameter_in)
-    engineered = _engineered(section, profile, what)
+    engineered = engineered_member(section, profile, what)
     if engineered is not None:
         return engineered
     if cut_in >= depth_in - 1e-9:

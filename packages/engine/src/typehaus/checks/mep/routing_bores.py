@@ -118,6 +118,11 @@ def _clearing(ctx: CheckContext, tag: str, wall_tag: str, part: str,
     return where, moves_text(ctx, moves, f"clear {wall_tag}'s {part}", [track])
 
 
+def _margin(verdict: Any) -> float:
+    """What ranks two cuts: a size over its limit and an edge short of 5/8" on one scale."""
+    return float("inf") if verdict.margin_in is None else verdict.margin_in
+
+
 @check(Tier.STRUCTURAL, _STUD)
 def run_through_stud(ctx: CheckContext) -> list[Finding]:
     """Every stud a run would have to bore, against IRC R602.6.
@@ -156,8 +161,7 @@ def run_through_stud(ctx: CheckContext) -> list[Finding]:
                  f"({roles.get(wall.tag, 'non-bearing')}"
                  f"{'; ' + lag[1] if lag else ''})")
         if bad:
-            cut, verdict = max(bad, key=lambda item: item[1].actual_in
-                               - (item[1].limit_in or 0.0))
+            cut, verdict = min(bad, key=lambda item: _margin(item[1]))
             place, moves = _clearing(ctx, tag, wall.tag, "studs", cut)
             out.append(_fail(
                 _STUD, f"{where}: the worst is {cut.member_key} — {verdict.basis}. That is "
@@ -173,8 +177,7 @@ def run_through_stud(ctx: CheckContext) -> list[Finding]:
                 _STUD, f"{where}: {cut.member_key} is not graded — {verdict.basis}",
                 (tag, wall.tag)))
         else:
-            worst = min(verdicts, key=lambda item: (item[1].limit_in or 0.0)
-                        - item[1].actual_in)
+            worst = min(verdicts, key=lambda item: _margin(item[1]))
             out.append(_pass(_STUD, f"{where}: the tightest is {worst[0].member_key} — "
                                     f"{worst[1].basis}", (tag, wall.tag)))
     for (tag, wall_tag), verdict in sorted(cavity.items()):

@@ -900,3 +900,52 @@ Hole: the check bores the BARE pipe (the sleeve stops at the framing, as in a st
 `PR-B-CW-SUITE`'s at x = 183 (1.125"): 197 - 183 - 1.125 = **12.875" >= 2 x 1.125 = 2.25**. A sleeve
 bored through (2.125" hole, 3" row 18") would stand 213.25 - 197 - 1.0625 = 15.19" < 18: the
 sleeve is cut each side of the web, not drilled through.
+
+## 17. Where the hole really is in the stud (2026-12-27)
+
+Until now the 5/8" rule was read as if every hole were centred: (depth - diameter) / 2. A run off the
+stud's centre passed with wood it does not have. The edge is now measured where the run crosses.
+`resolve/mep_stud_crossing.py`; reproduced by `packages/engine/tests/test_mep_stud_crossing.py`.
+
+Call the stud's 1 1/2" thickness (along the wall) `t`, its depth `d`, and the hole's axis `v` off the
+stud's centre across `d`. Pipe 0.875" OD (3/4" PEX) unless stated, r = 0.4375".
+
+| case | working | verdict |
+|---|---|---|
+| 2x4, v = 0 | 1.75 - 0.4375 = **1.3125"** each side | legal, no plate |
+| 2x4, v = 0.6" | 1.75 - 0.6 - 0.4375 = **0.7125"** | legal (5/8"), under 1 1/4": steel plate |
+| 2x4, v = 0.75" | 1.75 - 0.75 - 0.4375 = **0.5625"** | FAIL |
+| 2x6 bearing, v = 1.75" | 2.75 - 1.75 - 0.4375 = **0.5625"** (centred it read 2.3125") | FAIL |
+| 2x4, v = 2.0", one row | 1.75 - 2.0 - 0.4375 = **-0.6875"**: it breaks out of the edge | FAIL: the pipe stands 0.6875" out of the framing |
+
+**The other row of a staggered wall.** There the same cut stays inside the 5 1/2" cavity, so it is a
+notch, and R602.6 gives a notch its own depth: 40% of a nonbearing stud (0.40 x 3.5 = 1.40"), 25% of a
+bearing one (0.875"). Depth = 1.75 - (v - r).
+
+| run, v from the other row's centre | depth | nonbearing |
+|---|---|---|
+| 3/4" PEX, v = 2.0" | 1.75 - 1.5625 = **0.1875"** | legal |
+| 1 1/2" PVC (1.9" OD, r 0.95"), v = 2.0": centred on its own row | 1.75 - 1.05 = **0.70"** | legal |
+| the same, v = 1.0": midway between the rows | 1.75 - 0.05 = **1.70"** | FAIL, in both rows |
+
+So a 1 1/2" drain or vent runs along a staggered wall on ONE row's centre, never on the wall's axis.
+
+**At an angle.** A run 30° off the wall's line crosses `t` while moving 1.5 x tan 30° = 0.866" across
+the depth, so the axis is 0.433" further out at one face, and the hole's half-width on that face is
+r / cos 30° = 0.505". Centred in a 2x4: 1.75 - 0.433 - 0.505 = **0.812"**, legal; 0.25" off centre,
+**0.562"**, FAIL. Read at the stud's centre the second would show 1.062".
+
+**Across the wall, or up inside the stud.** A run square to the wall whose line falls on a stud goes
+through its 1 1/2" face: a 0.875" hole leaves (1.5 - 0.875) / 2 = 0.3125" each side, for the stud's whole
+depth. Any pipe over 1/4" OD fails 5/8" there. A riser standing in a stud is a slot up its length. Both are
+FAIL whatever the diameter. The one vertical that is only a hole is a hop no taller than the pipe plus
+`t`.
+
+**A touch is not a cut.** An envelope that reaches 1/8" or less into a stud is drawing tolerance, as in
+`wall_cavity`. **Insulation** counts where the run says it goes through the framing, as before. **A
+staggered stud** is measured from its own centre: y = 215" against rows at 215" and 217" (2x4, depth 3 1/2")
+is centred in one and cuts a 0.19" notch in the other.
+
+**The steel plate.** Concealed pipe under 1 1/4" from the stud's edge takes a 16 ga shield plate (IRC
+P2603.2.1). Minnesota's plumbing code asks 18 ga within 1" (4714.0312, 312.9). It is a site item, so the
+finding says it and still passes.

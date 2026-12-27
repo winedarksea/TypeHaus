@@ -22,6 +22,9 @@ class BoreVerdict:
     #: What a person has to do for an otherwise-illegal cut to become legal. Stated, never
     #: applied: introducing a strap to make a route legal is a structural redesign.
     remedy: str | None = None
+    #: How much room the tightest rule leaves, inches; negative is over. What ranks two cuts
+    #: graded by different rules (a hole too big, a hole too near the edge).
+    margin_in: float | None = None
 
     @property
     def unknown(self) -> bool:

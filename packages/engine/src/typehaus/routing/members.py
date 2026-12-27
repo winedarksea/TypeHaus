@@ -280,11 +280,10 @@ class Penetrations:
                 continue
             if abs(station - centre) >= half_depth + r:
                 continue  # a staggered row's stud on the other face
-            if abs(station - centre) > half_depth - r - _EDGE_M + 1e-9:
-                return None  # straddles the stud plane or leaves under 5/8" of stud
-            verdict = stud_bore(profile, 2 * r / M_PER_IN, bearing=wall.bearing)
+            verdict = stud_bore(profile, 2 * r / M_PER_IN, bearing=wall.bearing,
+                                offset_in=(station - centre) / M_PER_IN)
             if verdict.ok is not True:
-                return None
+                return None  # too big, straddling the stud plane, or under 5/8" from its edge
             count += 1
         return count
 
