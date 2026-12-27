@@ -824,3 +824,21 @@ def test_a_plate_framed_wall_does_not_trip_the_short_wall_finding():
     from typehaus.resolve.framing.solver import _short_wall_finding
 
     assert _short_wall_finding(_plan_plate(), _flat_plate_wall(inch(1.5).meters)) == []
+
+
+@pytest.mark.parametrize(("node", "host"), [
+    ((2.0, 0.0), "through"), ((2.0, 0.5), None), ((5.0, 0.0), None)])
+def test_a_free_end_inside_a_wall_running_square_past_it_butts_that_wall(node, host):
+    """The node may sit on the through wall's axis without splitting it; the end stud must not
+    then stand among that wall's own studs."""
+    from typehaus.resolve.framing.corners import through_wall_at
+
+    walls = [SimpleNamespace(tag="own", storey="main", axis=((2.0, 3.0), node)),
+             SimpleNamespace(tag="through", storey="main", axis=((0.0, 0.0), (4.0, 0.0)))]
+    band = ((0.0, -0.05), (4.0, -0.05), (4.0, 0.05), (0.0, 0.05))
+    junction = SimpleNamespace(storey="main", point=node, incidents=(
+        SimpleNamespace(wall_tag="own", direction=(0.0, 1.0)),))
+    model = SimpleNamespace(walls=walls)
+    assert through_wall_at(model, junction, {"own": band, "through": band}) == host
+    junction.incidents[0].direction = (1.0, 0.0)
+    assert through_wall_at(model, junction, {"own": band, "through": band}) is None

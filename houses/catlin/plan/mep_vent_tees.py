@@ -40,17 +40,17 @@ VENT_TEES = [
     # stepping to the axis under the grab-bar backing.
     PipeRun(uid="696MGSWX4F", tag="PR-S-SUITEBATH-WC-VENT", system=PipeSystem.VENT,
             path=(pt(inch(152), inch(266.25)), pt(inch(152), inch(266.25)), pt(inch(152), inch(268)),
-                  pt(inch(152), inch(268)), pt(inch(152), inch(266.25))),
+                  pt(inch(152), inch(268)), pt(inch(152), inch(267))),
             diameter=inch(1.5), material="pvc",
-            elevations=(inch(116.8), inch(150.5), inch(152.6), inch(213.1), inch(214.85)),
+            elevations=(inch(116.8), inch(150.5), inch(152.6), inch(213.9), inch(214.91)),
             serves=("FX-S-SUITEBATH-WC",)),
     # Lavatory: off the arm's tee in W-S-C2C, 5 1/2" south on a 45 past
     # ED-S-SUITEBATH-MIRROR's box, plumb to 7'-2 1/4" AFF (over the mirror backing), north in
     # C2C's cavity and west in W-S-SN3's to PR-S-SUITEBATH-VENT's east end.
     PipeRun(uid="PTQ78SF3NE", tag="PR-S-SUITEBATH-LAV-VENT", system=PipeSystem.VENT,
             path=(pt(inch(215.75), inch(234.5)), pt(inch(215.75), inch(234.5)), pt(inch(215.75), inch(229)),
-                  pt(inch(215.75), inch(229)), pt(inch(215.75), inch(266.25)), pt(inch(185.5), inch(266.25)),
-                  pt(inch(185.5), inch(266.25))),
+                  pt(inch(215.75), inch(229)), pt(inch(215.75), inch(267)), pt(inch(185.5), inch(267)),
+                  pt(inch(185.5), inch(267))),
             diameter=inch(1.5), material="pvc",
             elevations=(inch(141.4375), inch(176), inch(181.5), inch(207), inch(208.2), inch(209),
                         inch(213.8)),
@@ -58,14 +58,14 @@ VENT_TEES = [
     # Tub-shower (2026-12-26): off the arm's leg under W-S-SN3, plumb up the cavity at
     # x=11'-7 1/2" onto PR-S-SUITEBATH-VENT.
     PipeRun(uid="3N5Q44A8PA", tag="PR-S-SUITEBATH-TUB-VENT", system=PipeSystem.VENT,
-            path=(pt(inch(139.5), inch(266.25)), pt(inch(139.5), inch(266.25))),
+            path=(pt(inch(139.5), inch(266.25)), pt(inch(139.5), inch(266.25)), pt(inch(139.5), inch(267))),
             diameter=inch(1.5), material="pvc",
-            elevations=(inch(116.32), inch(215.35)),
+            elevations=(inch(116.32), inch(214.55), inch(215.32)),
             serves=("FX-S-SUITEBATH-TUBSH",)),
     # RM-S-VANITY: the stack vent. The double vanity's arm drops into PR-M-S-BATH1-DRAIN at
     # (5'-0", 26'-8") from a sanitary tee at the TOP of that drop (140.38", 1.12" under LAV1's
     # weir, inside the 1 1/2" arm diameter). The vent leaves it on a 45 deg leg 1 1/4" north
-    # (the lavatory supplies cross x=60" on y=318.75"/319.5" at 146"-150") and rises plumb in
+    # (the lavatory supplies cross x=60" on y=318.4"/318.75" at 144"-150") and rises plumb in
     # W-S-BD-N's cavity past rim+6" (172") to PR-S-BATH1-VENT's corner. Arms: LAV2 ~10",
     # LAV1 ~40" against 42".
     PipeRun(uid="AVXXWYAS1N", tag="PR-S-VANITY-VENT", system=PipeSystem.VENT,
@@ -89,7 +89,7 @@ VENT_TEES = [
             serves=("FX-S-BATH1-LAV",)),
     # RM-S-BATH1's WC: plumb from the sanitary tee that ends its arm in W-S-BD-N's cavity
     # (20.28", 320.5", 115.5"; arm 56"). A 45 deg+ leg moves it 3/4" north off the drop, clear
-    # of the vanity's hot (y=319.5") and the LAV1 drain, and it rises past rim+6" (157") to
+    # of the vanity's hot (y=318.4") and the LAV1 drain, and it rises past rim+6" (157") to
     # 231", then east 19 3/4" onto PR-S-BATH1-VENT's corner at x=40".
     PipeRun(uid="HJDACC7GS7", tag="PR-S-BATH1-WC-VENT", system=PipeSystem.VENT,
             path=(pt(inch(20.278), inch(320.5)), pt(inch(20.278), inch(321.25)),
@@ -107,13 +107,15 @@ VENT_TEES = [
             elevations=(inch(116.75), inch(231.0), inch(231.1), inch(233.2)),
             serves=("FX-S-BATH1-SH",)),
     # RM-M-BATH1's wall-hung WC: the DuoFit carrier's own vent outlet, straight up W-M-HS1
-    # from the fitting to PR-M-BATH2-LAV-VENT's horizontal at 7'-5 1/8" (6"+ over every rim
+    # from the fitting, 3 1/2" east on a 45 past the carrier bay's middle cripple, then on up to
+    # PR-M-BATH2-LAV-VENT's horizontal at 7'-5 1/8", 1" south at its top (6"+ over every rim
     # it serves). Common vent to the x=4'-10" riser: sink 1 + WC 3 + powder lav 1 = 5 DFU,
     # inside a 1 1/2" vent's 8 (MN 4714 Table 703.2). Arm 0".
     PipeRun(uid="28G1YA8JD0", tag="PR-M-BATH1-WC-VENT", system=PipeSystem.VENT,
-            path=(pt(inch(24.5), inch(268)), pt(inch(24.5), inch(268))),
+            path=(pt(inch(24.5), inch(268)), pt(inch(24.5), inch(268)), pt(inch(28), inch(268)),
+                  pt(inch(28), inch(268)), pt(inch(28), inch(267))),
             diameter=inch(1.5), material="pvc",
-            elevations=(inch(0.95), inch(89.148)),
+            elevations=(inch(0.95), inch(38), inch(41.5), inch(88.186), inch(89.186)),
             serves=("FX-M-BATH1-WC",)),
     # RM-M-BATH2's WC: a 45 wye on the closet drop 16" under the flange (2 1/2" over
     # CO-B-WC2-HEAD's fitting), north under joists 16/17 and the seam joist at -13 1/2" — between
@@ -123,9 +125,9 @@ VENT_TEES = [
     # the bend clears three joists, so the level leg sits below the rim (DESIGN-LOG).
     PipeRun(uid="TE1ZQ3VJ98", tag="PR-M-BATH2-WC-VENT", system=PipeSystem.VENT,
             path=(pt(inch(42), inch(252.24)), pt(inch(42), inch(253.22)),
-                  pt(inch(43), inch(268)), pt(inch(43), inch(268))),
+                  pt(inch(43), inch(268)), pt(inch(43), inch(268)), pt(inch(43), inch(267))),
             diameter=inch(1.5), material="pvc",
-            elevations=(inch(-14.5), inch(-13.5), inch(-13.45), inch(89.348)),
+            elevations=(inch(-14.5), inch(-13.5), inch(-13.45), inch(88.348), inch(89.348)),
             serves=("FX-M-BATH2-WC",)),
     # RM-M-BATH2's shower: a sanitary tee at the top of PR-B-SH2-DRAIN's drop under W-M-BA2E2
     # (8'-2", 15'-0 1/2"), 1/2" under the 3" under-floor weir; plumb in the cavity between the

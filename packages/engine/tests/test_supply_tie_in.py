@@ -40,11 +40,12 @@ def test_every_supply_run_gets_a_record_and_most_get_a_parent(catlin_model_ro) -
     records = list(_records(catlin_model_ro).values())
     # includes the powder basin tap, the service lateral, FX-B-UTIL-SINK's two stubs and the
     # 17 WC, valve, filler and dishwasher branches of 2026-10-31, and the washer's two
-    # branches behind the laundry tower (2026-11-07)
-    assert len(records) == 69
+    # branches behind the laundry tower (2026-11-07), and the hall-bath shower's 1/2" cold stub
+    # past its WC tee (2026-12-27)
+    assert len(records) == 70
     # PR-B-CW-TRUNK tees onto the lateral and PR-G-HYDRANT-CW onto the trunk (2026-10-29);
     # PR-B-HW-TRUNK is fed by the water heater's hot port.
-    assert sum(rec.accepted for rec in records) == 65
+    assert sum(rec.accepted for rec in records) == 66
     # Every basement branch, which is what a campaign needs to re-lane supply at all.
     basement = [rec for rec in records if rec.child.startswith("PR-B-")
                 and rec.child != "PR-B-CW-TRUNK"]

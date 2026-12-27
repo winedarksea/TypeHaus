@@ -76,6 +76,9 @@ stack on no wall and no floor plan draws them; its ridge stays under the host's 
 passes the through wall's room-face layers, which a late stage cuts over its stud band
 into `<layer>-tee-<i>` pieces sharing one slot. Walk a stack by slot, not by entry.
 
+A free wall end whose node lies inside a framed wall running square past it butts that wall's
+face (`framing/corners.through_wall_at`): its end stud never stands in the other wall's cavity.
+
 ## Pour slabs and rim bands
 
 **A pour slab stops at what it is cast against; a rim band has one wall** (decision #107):

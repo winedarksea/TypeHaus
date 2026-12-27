@@ -35,6 +35,7 @@ CORNER_ROLE_OPEN = "open"
 #: the backer is turned — a count would not distinguish them.
 CORNER_STYLE_CALIFORNIA = "california"
 
+_INSIDE_M = 0.001
 _MIDPOINT_FRACTION = 0.5  # framing may never be inset past the wall's own midpoint
 
 
@@ -285,6 +286,29 @@ def corner_junctions(model: ResolvedModel) -> CornerJunctions:
             other = next(o for o in junction.incidents if o is not item)
             neighbours[(item.wall_tag, item.endpoint)] = (other.wall_tag, other.endpoint)
     return CornerJunctions(owner=owner, butting=butting, neighbours=neighbours)
+
+
+def through_wall_at(model: ResolvedModel, junction, polygons: dict[str, Ring]) -> str | None:
+    """The framed wall a free end dies into without sharing a node with it, or None.
+
+    ``polygons`` is each stud-framed wall's structure band. The end lands inside one that runs
+    square past it, so it is a tee nobody split: the end stud stops at that wall's face, as a
+    tee's does.
+    """
+    x, y = junction.point
+    own, along = junction.incidents[0].wall_tag, junction.incidents[0].direction
+    for wall in model.walls:
+        ring = polygons.get(wall.tag)
+        if wall.tag == own or wall.storey != junction.storey or not ring:
+            continue
+        (ax, ay), (bx, by) = wall.axis[0], wall.axis[-1]
+        if abs((bx - ax) * along[0] + (by - ay) * along[1]) > _INSIDE_M:
+            continue
+        xs, ys = [p[0] for p in ring], [p[1] for p in ring]
+        if (min(xs) + _INSIDE_M < x < max(xs) - _INSIDE_M
+                and min(ys) + _INSIDE_M < y < max(ys) - _INSIDE_M):
+            return wall.tag
+    return None
 
 
 def _neighbour_band_insets(structure_polygon: Ring, axis_start, direction,

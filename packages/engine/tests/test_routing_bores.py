@@ -80,16 +80,18 @@ def test_an_over_size_bore_names_the_member_the_limit_and_the_actual(catlin_ctx)
     not an instruction.
 
     Catlin bores nothing past its limit, so the over-bore is made here by enlarging
-    PR-B-COND, which crosses two bearing 2x6 studs of W-B-CS3, to 2.5".
+    PR-S-SUITEBATH-LAV-VENT, which runs straight through the bearing 2x6 studs of W-S-SN3 and
+    W-S-C2C, to 2.5".
     """
     from dataclasses import replace
 
     model = catlin_ctx.model
-    runs = [replace(run, diameter_m=inch(2.5).meters) if run.tag == "PR-B-COND" else run
+    tag = "PR-S-SUITEBATH-LAV-VENT"
+    runs = [replace(run, diameter_m=inch(2.5).meters) if run.tag == tag else run
             for run in model.pipe_runs]
     ctx = replace(catlin_ctx, model=replace(model, pipe_runs=tuple(runs)))
     findings = [f for f in run_through_stud(ctx) if f.result.value == "fail"
-                and f.element_tags[0] == "PR-B-COND"]
+                and f.element_tags[0] == tag]
     assert findings, "a 2.5\" bore through a bearing 2x6 is over R602.6"
     for finding in findings:
         assert "the worst is" in finding.message

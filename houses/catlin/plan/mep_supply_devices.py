@@ -132,7 +132,7 @@ SUPPLY_STOPS = [
     # series with its angle stops (`advisory.redundant_isolation`).
     # RM-S-BATH1 — the second floor's hall bath plus the two vanity lavatories it feeds.
     PipeAccessory(uid="B20MFS2ZH2", tag="PA-S-BATH1-STOP-CW", kind=PipeAccessoryKind.SHUTOFF,
-                  pipe_ref="PR-B-CW-SBATH", position=pt(ft(5, 3), ft(26, 6.75)),
+                  pipe_ref="PR-B-CW-SBATH", position=pt(inch(62.75), ft(26, 6.75)),
                   accessible=True, room="RM-S-BATH1",
                   model='3/4" quarter-turn ball valve, chrome, at the riser head',
                   serves=("FX-S-BATH1-WC", "FX-S-BATH1-LAV", "FX-S-BATH1-SH",
@@ -188,7 +188,7 @@ SUPPLY_STOPS = [
                   model='3/4" quarter-turn ball valve, in the recessed washer box',
                   serves=("FX-M-LAUNDRY",)),
     PipeAccessory(uid="CTBS80A7G5", tag="PA-M-LSINK-STOP-CW", kind=PipeAccessoryKind.SHUTOFF,
-                  pipe_ref="PR-B-CW-WASH", position=pt(inch(109.5), inch(217)),
+                  pipe_ref="PR-B-CW-WASH", position=pt(inch(109.5), inch(217.25)),
                   elevation=inch(131.4375), accessible=True, room="RM-M-LAUNDRY",
                   model='1/2" quarter-turn fixture stop, in the tub cabinet',
                   serves=("FX-M-LAUNDRY-SINK",)),

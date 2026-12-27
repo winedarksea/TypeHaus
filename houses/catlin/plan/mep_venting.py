@@ -34,15 +34,15 @@ from typehaus import (
 # the I-joist webs, and fall ~1/8"/ft back toward the fixtures so condensate returns to the
 # drainage system rather than pooling in the horizontal leg.
 VENT_BRANCHES_MAIN = [
-    # Rise above the basin flood rim before offsetting in the wet wall. The x=58
-    # riser clears the study ERV branch; join WC-VENT on its upper service tier.
+    # Up its own bay to PR-M-BATH2-LAV-VENT's header, east with it on the south stud row's centre
+    # (y=22'-3"), then up at x=58, clear of the study ERV branch, to WC-VENT on its upper tier.
     PipeRun(uid="J79AT1ZHAV", tag="PR-M-BATH1-LAV-VENT", system=PipeSystem.VENT,
             path=(pt(inch(53.5), inch(268)), pt(inch(53.5), inch(268)),
-                  pt(inch(58), inch(268)), pt(inch(58), inch(268)),
+                  pt(inch(53.5), inch(267)), pt(inch(58), inch(267)), pt(inch(58), inch(267)),
                   pt(inch(98.5), inch(268.9))),
             diameter=inch(1.5),
             # Match the 20 in. AFF drain arm across the main floor's 1.0255906 in. datum.
-            elevations=(inch(21.0255906), inch(45), inch(45.05), inch(120), inch(120.2)),
+            elevations=(inch(21.0255906), inch(88.46), inch(89.46), inch(89.51), inch(120), inch(120.2)),
             serves=("FX-M-BATH1-LAV",)),
     # BATH1's fixtures are served from the overhead run at x=6' and W-M-BA2E (x=8'-2")
     # rises through W-S-SN2 to the hall-bath vent. 2" for the two water closets' worth of
@@ -211,17 +211,16 @@ VENT_BRANCHES_SECOND = [
             # North on x=9'-0" onto the jog's crown just west of FO-A-VENT-STACK (a run
             # inside that hole has nothing to strap to).
             # ** IT STARTS INSIDE W-S-SN3 SINCE 2026-11-05 **: the suite's three vents land on
-            # a 1 1/2" leg in the cavity's south half (1.9" bores 54% of the 2x4 south studs),
-            # rising west from the tub riser to x=9'-5" in W-S-SN2, west of FO-A-HALL's
+            # a 1 1/2" leg 1" south of the 2x6s' centre (0.8" of stud left at the edge), rising west from the tub riser to x=9'-5" in W-S-SN2, west of FO-A-HALL's
             # trimmers; up there and west onto x=9'-0" at +19'-8", north of DU-S-ERV-HP-FEED.
-            path=(pt(inch(185.5), inch(266.25)), pt(inch(113), inch(266.25)),
+            path=(pt(inch(185.5), inch(267)), pt(inch(113), inch(267)),
                   # 2026-11-06: the north leg is x=90" (was 108"): ESR-1153 Table A wants the 2.15"
                   # hole 18" off the 117.25" plate face and 5.25" clear of PR-M-WC-VENT's 2.62"
                   # hole at 97.8" (5.41" here). The west leg passes 4" over that vent's riser head.
-                  pt(inch(113), inch(268)), pt(inch(113), inch(268)),
-                  pt(inch(90), inch(268)), pt(inch(90), inch(412.9))),
+                  pt(inch(113), inch(267)),
+                  pt(inch(90), inch(267)), pt(inch(90), inch(412.9))),
             diameter=inch(1.5),
-            elevations=(inch(93.8), inch(96.2), inch(98.0), inch(114.0), inch(116.3),
+            elevations=(inch(93.8), inch(96.2), inch(114.0), inch(116.3),
                         inch(116.7)),
             serves=("FX-S-SUITEBATH-WC", "FX-S-SUITEBATH-LAV",
                     "FX-S-SUITEBATH-TUBSH")),
@@ -287,11 +286,11 @@ VENT_BRANCHES_ATTIC = [
             serves=("FX-A-STUBATH-WC", "FX-A-STUBATH-LAV", "FX-A-STUBATH-SH",
                     "FX-A-STUDIO-BAR-SINK")),
     # ** THE SHOWER'S TRAP-ARM VENT, IN W-A-HALL-S. ** From the pan's north edge (a 1'-8" arm)
-    # 30" west to the top of PR-A-STUBATH-LAV-REVENT's rise (13'-8 5/8", 22'-4", 3'-7 1/2").
+    # 32" west to the top of PR-A-STUBATH-LAV-REVENT's rise (13'-6 5/8", 22'-4", 3'-7 1/2").
     # P3105.1 asks 1 1/4" for a 2" drain. It rises 2 1/2" to drain back to the pan; its low
     # point is 41", 7" over the lav's rim. Named on both runs: `vent_path.py` wants a VentRun.
     PipeRun(uid="NNKECB8F9X", tag="PR-A-STUBATH-SH-VENT", system=PipeSystem.VENT,
-            path=(pt(ft(16, 2.625), ft(22, 4)), pt(inch(164.625), ft(22, 4))),
+            path=(pt(ft(16, 2.625), ft(22, 4)), pt(inch(162.6), ft(22, 4))),
             diameter=inch(1.5), material="pvc",
             elevations=(ft(3, 5), inch(43.5)),
             serves=("FX-A-STUBATH-SH",)),

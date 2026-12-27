@@ -94,8 +94,9 @@ MAIN_ELEMENTS = [
     ConduitRun(uid="REEA36N7AS", tag="CD-M-DATA-DOORBELL", cables=(RacewayCable(count=1, outside_diameter=inch(0.287), cable_type="CMR", role="indoor Cat 6A: doorbell", source="trueCABLE Cat6A Riser U/UTP 23AWG CMR spec sheet rev 3: OD 7.30 mm"),),
                trade_size=inch(0.75), service=Service.DATA,
                # 2026-11-06: lifted to 111" so it crosses the 413.75" truss inside its R1 chase.
-               path=(pt(ft(6), inch(411.5)), pt(ft(6), ft(35, 1.5)), pt(ft(10), ft(35, 1.5)),
-                     pt(ft(10), ft(35, 1.5)), pt(ft(10), ft(35, 9)), pt(ft(10, 3.5), ft(35, 9))),
+               # x=10'-1": between W-M-N3's king stud (to 10'-0") and the end of W-M-STRW's cavity.
+               path=(pt(ft(6), inch(411.5)), pt(ft(6), ft(35, 1.5)), pt(ft(10, 1), ft(35, 1.5)),
+                     pt(ft(10, 1), ft(35, 1.5)), pt(ft(10, 1), ft(35, 9)), pt(ft(10, 3.5), ft(35, 9))),
                start_elevation=inch(110.5), end_elevation=ft(3, 9),
                elevations=(inch(110.5), inch(111), inch(111), ft(3, 9), ft(3, 9), ft(3, 9)),
                from_ref="ED-B-NET-PATCH", to_ref="ED-M-DOORBELL"),

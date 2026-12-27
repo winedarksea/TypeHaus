@@ -327,19 +327,19 @@ SUPPLY = [
     # north wall, INT_2X6_STAGGERED_PLUMBING, 5 1/2" of continuous cavity — and splits at the
     # deck top so the upper leg names the wall it is inside.
     #
-    # The bay is x=1'-0", between the studs at 7.385" and 16": 3 1/8" of clear each side of a
-    # 7/8" tube. It is the WEST end of the wall deliberately — PR-B-WC1-DRAIN's 3" carrier
+    # The bay is x=1'-1 3/4", between the carrier bay's west stud (to 13.09") and its frame (14 5/8"). It is the WEST end of the wall deliberately — PR-B-WC1-DRAIN's 3" carrier
     # drop occupies x=2'-2 3/8" in this same cavity (the bay the old x=2'-3" lane would have
     # risen into), and FX-M-BATH2-SINK is the fixture nearest this end of the wall.
     PipeRun(uid="CBPW35AAAA", tag="PR-B-CW-BATH2", system=PipeSystem.WATER_COLD,
-            # ESR-1153 Table A: x=1'-1" puts the 1.12" hole 6.4" off the x=6" face (6" wanted).
+            # ESR-1153 Table A: the 1.12" hole is over 6.4" off the x=6" face (6" wanted). It tops out
+            # at the lavatory branch's 24".
             # Tees on the trunk's x=4'-9" leg in the 192..208 bay (y=16'-8"), not in joist 012.
-            path=(pt(ft(4, 9), ft(16, 8)), pt(ft(1, 1), ft(16, 8)),
-                  pt(ft(1, 1), ft(22, 4)), pt(ft(1, 1), ft(22, 4)),
-                  pt(ft(1, 1), ft(22, 4))),
+            path=(pt(ft(4, 9), ft(16, 8)), pt(inch(13.75), ft(16, 8)),
+                  pt(inch(13.75), ft(22, 4)), pt(inch(13.75), ft(22, 4)),
+                  pt(inch(13.75), ft(22, 4))),
             diameter=inch(0.75), material="pex",
             elevations=(ft(8, 4.6375), ft(8, 4.6375), ft(8, 4.6375),
-                        ft(9, 1.4375), ft(12, 1.4375)),
+                        ft(9, 1.4375), ft(11, 1.4375)),
             wall_refs=(None, None, None, "W-M-HS1"),
             serves=("FX-M-BATH2-WC", "FX-M-BATH2-SINK")),
     PipeRun(uid="CBPW36AAAA", tag="PR-B-HW-BATH2", system=PipeSystem.WATER_HOT,
@@ -375,7 +375,7 @@ SUPPLY = [
     #
     # FOUR THINGS KEEP THE PAIR APART AND OFF THE CORNER, AND EVERY ONE IS LOAD-BEARING:
     #   * the cold tops out at 40" at its own riser head and travels the whole way at 40",
-    #     2" under the hot's 42". Both share the y=18'-1" lane, so a shared elevation would
+    #     2" under the hot's 42". Both share the y=18'-1 1/4" lane, so a shared elevation would
     #     be one pipe inside the other; stacked is how the pair is actually run in a cavity.
     #     (32" until 2026-11-07.)
     #   * the hot comes up inside W-M-CLN itself, 2 1/4" east of where the cold's leg ends
@@ -385,25 +385,25 @@ SUPPLY = [
     #     leg claiming either one leaves its structure footprint — `mep.wet_wall_occupancy` is
     #     an ERROR about exactly this. `None` is the honest answer, and it is the same `None`
     #     the sleeved basement crossing already carries: the 4 1/2" from x=8'-2" to
-    #     x=8'-6 1/2" is the corner post, and it is bored. (Both numbers are +2" on where they
+    #     x=8'-6 1/2" passes 1/16" north of the corner post. (Both numbers are +2" on where they
     #     sat before 2026-09-09; for a few hours in between, a jogged W-M-BA2E2 put a SECOND
     #     post in this bore's path, and taking the jog out took that back out with it.)
     # The wall this all rides in is why W-M-CLN was retyped (storeys/main.py). Through the
     # 2x4 partition that was there, this leg bores every stud between x=8'-0" and the sink
     # and `mep.wet_wall_occupancy` grades it `long_horizontal`; through the staggered pair it
-    # threads between two offset stud rows and bores nothing but that one corner post.
+    # threads the stud rows and bores nothing but its own end stud.
     PipeRun(uid="CBPW37AAAA", tag="PR-B-CW-WASH", system=PipeSystem.WATER_COLD,
-            # ** 2" EAST OF THE WALL'S AXIS, NOT ON IT (P3, 2026-09-19). ** It kept clear of the
-            # former W-M-BA2E washer standpipe and still clears the hot riser on the axis:
-            # the wall is 6 3/4" (2x6), so a
-            # 3/4" PEX 2" off the axis is 3/10" clear of the stud face.
-            # The riser tops out at the run's own 40" and turns south inside the wall.
-            path=(pt(ft(8, 4), inch(176)), pt(ft(8, 4), m(6.22941)), pt(ft(8, 4), m(6.22941)), pt(ft(8, 4), m(6.22941)), pt(ft(8, 4), ft(18, 1)), pt(ft(8, 6.5), ft(18, 1)), pt(inch(109.5), ft(18, 1)), pt(inch(109.5), ft(18, 1)),),
+            # ** ON THE EAST STUD ROW'S CENTRE (x=99"), 1/4" OUT (2026-12-27). ** There the 7/8" tube
+            # bores that row with 5/8" and more at the edge and misses the west row. The riser stays on
+            # x=8'-4", clear of the two tub and shower drains below, tops out at the run's own 40"
+            # and turns south inside the wall. The corner is at y=217 1/4",
+            # past the corner post (to 216 3/4") and through W-M-CLN's end stud alone.
+            path=(pt(ft(8, 4), inch(176)), pt(ft(8, 4), m(6.22941)), pt(ft(8, 4), m(6.22941)), pt(ft(8, 4), m(6.22941)), pt(inch(99.25), inch(242)), pt(inch(99.25), inch(217.25)), pt(ft(8, 6.5), inch(217.25)), pt(inch(109.5), inch(217.25)), pt(inch(109.5), inch(217.25)),),
             diameter=inch(0.75), material="pex",
             elevations=(ft(8, 4.6375), ft(8, 4.6375), ft(9, 1.4375),
                         ft(12, 5.4375), ft(12, 5.4375), ft(12, 5.4375), ft(12, 5.4375),
-                        ft(10, 9.4375)),
-            wall_refs=(None, None, "W-M-BA2E", "W-M-BA2E", None,
+                        ft(12, 5.4375), ft(10, 9.4375)),
+            wall_refs=(None, None, "W-M-BA2E", "W-M-BA2E", "W-M-BA2E", None,
                        "W-M-CLN", "W-M-CLN"),
             serves=("FX-M-LAUNDRY", "FX-M-LAUNDRY-SINK")),
     PipeRun(uid="CBPW38AAAA", tag="PR-B-HW-WASH", system=PipeSystem.WATER_HOT,
@@ -428,7 +428,7 @@ SUPPLY = [
     # stud at x=122" near its centre, over the wire-shelf backing's 39 1/2" top. The hot crosses
     # over the cold's valve and drops to its own.
     PipeRun(uid="B879Z3S3VC", tag="PR-M-WASH-CW", system=PipeSystem.WATER_COLD,
-            path=(pt(inch(109.5), inch(217)), pt(inch(109.5), inch(214.7)),
+            path=(pt(inch(109.5), inch(217.25)), pt(inch(109.5), inch(214.7)),
                   pt(inch(123.8), inch(214.7)), pt(inch(123.8), inch(214.7)),
                   pt(inch(123.8), inch(218)),),
             diameter=inch(0.75), material="pex",
@@ -495,18 +495,18 @@ SUPPLY = [
     # naming the host wall on each leg. Main-storey leg is in a 2x4 partition (3.5" cavity,
     # ample for 3/4" PEX); only the second-storey leg is in a staggered wet wall.
     PipeRun(uid="CBPW40AAAA", tag="PR-B-CW-SBATH", system=PipeSystem.WATER_COLD,
-            # y=26'-5 1/4", not the wall axis: FS-S-WEST's truss joist-0-020 starts at
+            # y=26'-6 3/4", not the wall axis: FS-S-WEST's truss joist-0-020 starts at
             # 26'-6 1/4", and on the axis the riser took 3/16" of it.
-            # x=5'-3" since 2026-09-24: at 5'-7.2" the riser stood in DU-M-ERV-R-LIVING's lane
-            # through FS-S-WEST. The basement leg passes the BATH1 stack on y=26'-2" and turns
+            # x=5'-2 3/4": at 5'-3" the riser touched W-S-BD-N's stud at x=5'-4", and at 5'-7.2" it
+            # stood in DU-M-ERV-R-LIVING's lane through FS-S-WEST. The basement leg passes the BATH1 stack on y=26'-2" and turns
             # north onto the riser east of it (west of it, the vanity arm lands on the stack).
             # Tees on the trunk's x=4'-9" leg at y=17'-0", 4" north of PR-B-CW-BATH2's tee
             # (2026-11-12; the y=16'-0" tee stood in joist 012's web).
             path=(pt(ft(4, 9), ft(17)), pt(ft(4), ft(17)), pt(ft(4), ft(26, 2)),
-                  pt(ft(5, 3), ft(26, 2)), pt(ft(5, 3), ft(26, 6.75)),
-                  pt(ft(5, 3), ft(26, 6.75)),
-                  pt(ft(5, 3), ft(26, 6.75)), pt(ft(5, 3), ft(26, 6.75)), pt(ft(5, 3), ft(26, 6.75)),
-                  pt(inch(63), inch(318.75)),),
+                  pt(inch(62.75), ft(26, 2)), pt(inch(62.75), ft(26, 6.75)),
+                  pt(inch(62.75), ft(26, 6.75)),
+                  pt(inch(62.75), ft(26, 6.75)), pt(inch(62.75), ft(26, 6.75)), pt(inch(62.75), ft(26, 6.75)),
+                  pt(inch(62.75), inch(318.75)),),
             diameter=inch(0.75), material="pex",
             # Two inches OVER the band for the length of the branch: its y=26'-6" leg has to
             # cross the cold trunk's own north-south lane, and two 3/4" pipes on one

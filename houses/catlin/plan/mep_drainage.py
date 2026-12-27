@@ -487,12 +487,14 @@ SECOND_BRANCH_DRAINS = [
     # (UPC Table 703.2: 1 1/2" is 1 DFU), 2026-11-10. A 2" bore in a 2x4 breaks R602.6's 60%
     # (2.10"), so LAV2's arm runs east in its cabinet to enter the wall past that stud.
     PipeRun(uid="67KKJ3MBFA", tag="PR-M-S-VANITY-LAV1-DRAIN", system=PipeSystem.DRAIN,
-            path=(pt(inch(22.375), inch(318)), pt(inch(58.25), inch(318)),),
+            # y=26'-6 1/2" is the south stud row's centre: three bores with 0.8" of stud each side, and a
+            # 0.7" notch in the two north studs (1.4" allowed, nonbearing).
+            path=(pt(inch(22.375), inch(318.5)), pt(inch(58.25), inch(318.5)),),
             diameter=inch(1.5), material="pvc",
             elevations=(inch(141.2), inch(140.45),),
             serves=("FX-S-VANITY-LAV1",), wall_ref="W-S-BD-N"),
     PipeRun(uid="WJ1ZY1QTET", tag="PR-M-S-VANITY-DRAIN", system=PipeSystem.DRAIN,
-            path=(pt(inch(58.25), inch(318)), pt(inch(60), inch(320)), pt(inch(60), inch(320)),),
+            path=(pt(inch(58.25), inch(318.5)), pt(inch(60), inch(320)), pt(inch(60), inch(320)),),
             diameter=inch(2), material="pvc",
             elevations=(inch(140.45), inch(140.38), inch(122.5625),),
             serves=("FX-S-VANITY-LAV1", "FX-S-VANITY-LAV2"), wall_ref="W-S-BD-N"),

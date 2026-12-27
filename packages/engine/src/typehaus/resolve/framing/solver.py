@@ -42,6 +42,7 @@ from typehaus.resolve.framing.corners import (
     corner_stud_stations,
     invert_corner_role,
     neighbour_band_insets,
+    through_wall_at,
     wall_end_framing,
 )
 from typehaus.resolve.framing.frame_end_supports import (
@@ -868,9 +869,16 @@ def frame_model(plan: PlanModel, model: ResolvedModel) -> list[Finding]:
     tee_points: dict[str, list[tuple[tuple[float, float], str]]] = {}
     findings: list[Finding] = []
     open_endpoints: dict[str, set[str]] = {}
+    framed_bands = {wall.tag: _structure_polygon(wall) for wall in model.walls
+                    if frames_as_members(structure_layer(plan, wall.assembly))}
     for junction in model.junctions:
         if junction.kind == "open_end":
             for item in junction.incidents:
+                host = through_wall_at(model, junction, framed_bands)
+                if host is not None and item.wall_tag in framed_bands:
+                    butting_endpoints.setdefault(item.wall_tag, set()).add(item.endpoint)
+                    corner_neighbours[(item.wall_tag, item.endpoint)] = (host, "")
+                    continue
                 open_endpoints.setdefault(item.wall_tag, set()).add(item.endpoint)
         if junction.kind == "collinear":
             # A collinear neighbour that frames nothing (a pour, a face-only stair-well

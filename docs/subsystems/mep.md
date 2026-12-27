@@ -83,6 +83,10 @@ framing and rooms. Pass a new check's predicate to it; never write a second read
 still meets, and none makes a tee of a crossing. `mep.equipment_pipe_ports` advises where a machine's pipe
 port is not where its pipes end.
 
+A stud hole is judged where the run crosses the stud (`resolve/mep_stud_crossing.py`), not as if centred:
+5/8" to the edge, or it is a notch at the notch limits. In a staggered wall draw a pipe on one stud row's
+centre, never on the wall's axis.
+
 ## Equipment collisions
 
 **Equipment collides** (decision #84): only an authored relation pardons a contact.
