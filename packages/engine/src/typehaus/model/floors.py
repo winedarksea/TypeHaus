@@ -9,6 +9,7 @@ from pydantic import model_validator
 from typehaus.model.assembly import Layer
 from typehaus.model.base import Element, HausModel
 from typehaus.model.enums import FloorOpeningPurpose, LayerFunction, RadiantSystem
+from typehaus.model.ply_fastening import PlyFastening
 from typehaus.model.published_web import PublishedWebOpenings
 from typehaus.model.refs import Embed, PublishedHole, PublishedSpan
 from typehaus.model.registry import register_constructor, register_element
@@ -127,16 +128,6 @@ class JoistSpec(HausModel):
         if self.station_ties > 0 and not self.sill_tie:
             raise ValueError("station_ties names no part: set sill_tie")
         return self
-
-class PlyFastening(HausModel):
-    """How a multi-ply beam's plies are fastened together, read against the maker's
-    top-loaded schedule (``band_header``: Weyerhaeuser TJ-9000 p.30)."""
-
-    fastener: Literal["10d", "12d-16d", "screw"]
-    rows: int
-    spacing: Length
-    faces: Literal["one", "both"] = "one"
-
 
 class FillerBlock(HausModel):
     """The block filling an I-joist's web recess where a member is fastened to its side,

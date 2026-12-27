@@ -40,6 +40,7 @@ from typehaus import (
     Node,
     Occupancy,
     PanelingSpan,
+    PlyFastening,
     PublishedSpan,
     Room,
     StructuralRole,
@@ -90,7 +91,8 @@ SECOND_ELEMENTS = [
              table="5-1/4\" (3-ply) x 11-7/8\", 6' span: Total Load 4,272 plf, which controls (Live Load L/360 starred)",
              member="3-1.75x11.875 LVL", span=ft(6), capacity_plf=4272.0, live_capacity_plf=4272.0,
              shear_lb=11850.0, min_bearing_in=1.5, deflection_limit="L/360",
-             condition="span centre to centre of bearing, read at the next tabulated span; total load at L/240, net of the beam's weight; shear is p.4's 3,950 lb a ply; end bearing is p.26's 1-1/2 in at 4,000 lb or less; dry use; plies fastened with two rows of 5 in SDW22 screws at 19.2 in o.c. (p.28: 565 plf either outside member); notes/center_beams.md")),
+             condition="span centre to centre of bearing, read at the next tabulated span; total load at L/240, net of the beam's weight; shear is p.4's 3,950 lb a ply; end bearing is p.26's 1-1/2 in at 4,000 lb or less; dry use; plies fastened with two rows of 5 in SDW22 screws at 19.2 in o.c. (p.28: 565 plf either outside member); notes/center_beams.md",
+             ply_fastening=PlyFastening(fastener="screw", rows=2, spacing=inch(19.2), part="SDW22500"))),
     # IUS2.37/11.88 at every hung end of FS-ATTIC in this beam: a level I-joist face-mount
     # for the TJI 230's 2-5/16" flange (not the roof's sloped LSSR). One spec, count derived.
     Connector(uid="TBDEHJ6FCE", tag="CN-S-HGR-BATH-E", kind=ConnectorKind.JOIST_HANGER,

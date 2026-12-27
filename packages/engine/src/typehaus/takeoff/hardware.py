@@ -26,6 +26,7 @@ from typehaus.takeoff.glazing import glazing_fastener_rows
 from typehaus.takeoff.hangers import joist_hanger_rows, ridge_tie_strap_rows
 from typehaus.takeoff.panel_fasteners import concealed_panel_screw_rows
 from typehaus.takeoff.partition_fasteners import partition_deflection_screw_rows
+from typehaus.takeoff.ply_fasteners import ply_fastener_rows
 from typehaus.takeoff.sheathing_nails import sheathing_nail_rows
 from typehaus.takeoff.site_bolts import site_bolt_rows, tension_rod_rows
 from typehaus.takeoff.slat_braces import slat_brace_rows
@@ -73,6 +74,7 @@ def hardware_takeoff(model: ResolvedModel,
         *site_bolt_rows(model),
         *tension_rod_rows(model),
         *treated_framing_fastener_rows(model, config.treated_framing),
+        *ply_fastener_rows(model),
         *sheathing_nail_rows(model),
         *trim_fastener_rows(model),
         *window_fastener_rows(model),

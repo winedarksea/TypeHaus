@@ -17,6 +17,7 @@ from typehaus.model.diaphragm import DiaphragmDelivery as DiaphragmDelivery
 from typehaus.model.diaphragm import DiaphragmSpec as DiaphragmSpec
 from typehaus.model.diaphragm import ReceivingLine as ReceivingLine
 from typehaus.model.layer_extent import LayerExtent
+from typehaus.model.ply_fastening import PlyFastening
 from typehaus.model.post_joints import CastInAnchor
 
 # Re-exported, not defined here: refs.py is at the 500-line limit, so ``PublishedHole``
@@ -252,6 +253,8 @@ class PublishedSpan(HausModel):
     #: The building width the row is verified at, in feet (a header guide's "structure width"
     #: column). Increase-only like ``carried_span``: a wider building drifts, a narrower is fine.
     structure_width_ft: float | None = None
+    #: The row's own nails or screws joining a beam's plies (``takeoff/ply_fasteners``).
+    ply_fastening: PlyFastening | None = None
 
 
 class PublishedCapacity(HausModel):

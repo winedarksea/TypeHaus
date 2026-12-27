@@ -259,6 +259,7 @@ ROLE_CONNECTOR_NAIL = "connector_nail"
 ROLE_TREATED_FRAMING_NAIL = "treated_framing_nail"
 ROLE_STAINLESS_FRAMING_NAIL = "stainless_framing_nail"
 ROLE_SHEATHING_NAIL = "sheathing_nail"
+ROLE_PLY_FASTENER = "built_up_ply_fastener"  # a beam's plies
 # Site-length through-bolts and lags an HL angle is fixed with (decision #147); the length
 # is derived from the grip, so the role holds one family per diameter.
 ROLE_SITE_BOLT = "site_bolt"

@@ -50,7 +50,7 @@ from plan.framing_standards import SUBFLOOR_FASTENING
 from params.sill_seat_backers import BALCONY_SEAT_BACKERS
 from params.truss_orders import WEST_FLOOR_TRUSS_ORDER
 from typehaus import (Beam, DeckLayer, FloorSystem, JoistReinforcement, JoistSpec, Layer,
-                      LayerFunction, Node, PublishedSpan, ft, inch, pt)
+                      LayerFunction, Node, PlyFastening, PublishedSpan, ft, inch, pt)
 from typehaus.library import joists
 
 # Both members share one depth, deliberately — see the module docstring. ``main_deck.py``
@@ -195,7 +195,8 @@ SPIRAL_BEAM = Beam(
         table="3-1/2\" (2-ply) x 11-7/8\", 18'-6\" span: Total Load 316 plf, Live Load L/360 218 plf; twice that for four plies",
         member="4-1.75x11.875 LVL", span=ft(18, 6), capacity_plf=632.0, live_capacity_plf=436.0,
         shear_lb=15800.0, min_bearing_in=1.5, deflection_limit="L/360",
-        condition="the guide prints no 7 in LVL column, so this is two 2-ply rows side by side; span centre to centre of bearing, read at the next tabulated span; total load at L/240, net of the beam's weight; shear is p.4's 3,950 lb a ply; dry use; loaded on top across all four plies (p.30: 6-3/4 in SDW22 screws from one face, two rows at 24 in o.c.); notes/spiral_column_load.md"))
+        condition="the guide prints no 7 in LVL column, so this is two 2-ply rows side by side; span centre to centre of bearing, read at the next tabulated span; total load at L/240, net of the beam's weight; shear is p.4's 3,950 lb a ply; dry use; loaded on top across all four plies (p.30: 6-3/4 in SDW22 screws from one face, two rows at 24 in o.c.); notes/spiral_column_load.md",
+        ply_fastening=PlyFastening(fastener="screw", rows=2, spacing=inch(24), part="SDW22634", faces="one")))
 #: The y=64" line would crowd the beam: it moves south, a whole joist offcut clear.
 BEAM_NEIGHBOUR = (inch(64), inch(60))
 

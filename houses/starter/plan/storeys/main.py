@@ -30,6 +30,7 @@ from typehaus import (
     LayerFunction,
     Node,
     Occupancy,
+    PlyFastening,
     PublishedSpan,
     Railing,
     RailingKind,
@@ -299,7 +300,8 @@ BEAMS = [
              table="5-1/4\" (3-ply) x 11-7/8\", 12' span: Total Load 1,469 plf, Live Load L/360 1,137 plf, min. end bearing 2.3\"",
              member="3-1.75x11.875 LVL", span=ft(12), capacity_plf=1469.0, live_capacity_plf=1137.0,
              shear_lb=11850.0, min_bearing_in=2.3, deflection_limit="L/360",
-             condition="span centre to centre of bearing, read at the next tabulated span; total load at L/240, net of the beam's weight; shear is p.4's 3,950 lb a ply; dry use; the top edge held by the subfloor; plies nailed 3 rows 10d (0.131 x 3) at 12 in o.c. from BOTH faces for side load (p.28: 420 plf either outside member); notes/starter_basis.md section 5")),
+             condition="span centre to centre of bearing, read at the next tabulated span; total load at L/240, net of the beam's weight; shear is p.4's 3,950 lb a ply; dry use; the top edge held by the subfloor; plies nailed 3 rows 10d (0.131 x 3) at 12 in o.c. from BOTH faces for side load (p.28: 420 plf either outside member); notes/starter_basis.md section 5",
+             ply_fastening=PlyFastening(fastener="10d", rows=3, spacing=inch(12), part="10d 0.131x3", faces="both"))),
     Beam(uid="HFHGDVGAJR", tag="BM-MAIN-E", start_node="N-BM-EI", end_node="N-BM-E", size="2-1.75x11.875 LVL",
          bearing_refs=("W-B-STR-S", "W-B-E"), top_elevation=inch(0),
          published_span=PublishedSpan(
@@ -307,7 +309,8 @@ BEAMS = [
              table="3-1/2\" (2-ply) x 11-7/8\", 12' span: Total Load 979 plf, Live Load L/360 758 plf, min. end bearing 2.3\"",
              member="2-1.75x11.875 LVL", span=ft(12), capacity_plf=979.0, live_capacity_plf=758.0,
              shear_lb=7900.0, min_bearing_in=2.3, deflection_limit="L/360",
-             condition="span centre to centre of bearing, read at the next tabulated span; total load at L/240, net of the beam's weight; shear is p.4's 3,950 lb a ply; dry use; the top edge held by the subfloor; plies nailed 2 rows 10d (0.131 x 3) at 12 in o.c. for side load (p.28: 370 plf either outside member); notes/starter_basis.md section 5")),
+             condition="span centre to centre of bearing, read at the next tabulated span; total load at L/240, net of the beam's weight; shear is p.4's 3,950 lb a ply; dry use; the top edge held by the subfloor; plies nailed 2 rows 10d (0.131 x 3) at 12 in o.c. for side load (p.28: 370 plf either outside member); notes/starter_basis.md section 5",
+             ply_fastening=PlyFastening(fastener="10d", rows=2, spacing=inch(12), part="10d 0.131x3"))),
 ]
 
 # 15 risers of 7.36" main -> upper; 14 of 7.59" basement -> main (notes/starter_basis.md §1). Both climb west, the

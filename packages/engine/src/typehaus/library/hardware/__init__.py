@@ -67,6 +67,7 @@ from typehaus.library.hardware.nails import (
     SHEATHING_NAILS,
     TREATED_FRAMING_NAILS,
 )
+from typehaus.library.hardware.ply_fasteners import PLY_FASTENERS
 from typehaus.library.hardware.roof_ties import (
     H8_HURRICANE_TIE,
     H10ASS_HURRICANE_TIE,
@@ -185,6 +186,7 @@ STRUCTURAL_HARDWARE: tuple = (
     *CONNECTOR_NAILS,
     *TREATED_FRAMING_NAILS,
     *SHEATHING_NAILS,
+    *PLY_FASTENERS,
     CONCEALED_SIDING_PANEL_SCREW,
     CONCEALED_ROOFING_PANEL_SCREW,
     SDWS_TIMBER_SCREW,

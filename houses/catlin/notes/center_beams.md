@@ -184,6 +184,24 @@ out: the whole line is 3,205 plf / 2.083 + 163 = 1,702 psf, 0.85.
 - The engine reads none of section 6: nothing grades a wall's point load where it crosses a floor.
 - The hangers' capacity, the post and the trimmer packs: `study_void.md`.
 
+## 8. Ply fasteners to order
+
+Each row's own pattern (`PublishedSpan.ply_fastening`). Stations per row = whole spacings in the node
+length + 1; count = stations x rows x faces.
+
+| Beam | Length | Pattern | Count |
+|---|---|---|---|
+| `BM-M-HALL` | 46" | SDW22500, 2 rows at 19.2" | 3 x 2 = 6 |
+| `BM-S-HALL` | 102" | the same | 6 x 2 = 12 |
+| `BM-S-BATH-E` | 51 1/2" | the same | 3 x 2 = 6 |
+| `BM-M-SPIRAL` | 213 1/2" | SDS25600, 2 rows at 24", both faces | 9 x 2 x 2 = 36 |
+| `BM-S-GALLERY` | 100 1/2" | 10d 0.131x3, 2 rows at 12" | 9 x 2 = 18 |
+| `BM-S-NOOK-E` | 63 3/4" | the same | 6 x 2 = 12 |
+| `BM-S-NOOK-N` | 23 1/4" | the same | 2 x 2 = 4 |
+
+SDW22500 24, SDS25600 36, 10d 34. Not counted, no published row: `BM-S-VOID-E`, `BM-S-LAND-N`. Not counted,
+treated: `BM-BW-FE`, `BM-BW-HOUSE-SEAT`, `BM-BW-GARAGE-SEAT` (the treated nail allowance does not read beams).
+
 ## Sources
 
 - Weyerhaeuser TJ-9000 (July 2026), *Trus Joist Beam, Header and Column Specifier's Guide*, pp. 4, 5, 8, 9, 26, 28:

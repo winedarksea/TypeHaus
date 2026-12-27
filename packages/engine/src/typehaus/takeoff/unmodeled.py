@@ -11,6 +11,7 @@ from collections.abc import Callable
 from typehaus.model.enums import PipeSystem
 from typehaus.resolve.device_boxes import takes_box
 from typehaus.resolve.model import ResolvedModel
+from typehaus.takeoff.ply_fasteners import unbilled_ply_beams
 from typehaus.takeoff.roofing import shingled_roofs
 from typehaus.takeoff.trim_paint import painted_doors, painted_trim
 from typehaus.takeoff.window_fasteners import window_install_gaps
@@ -53,7 +54,11 @@ _STANDARDS: tuple[tuple[str, str, Callable[[ResolvedModel], int]], ...] = (
 def unmodeled_procurement(model: ResolvedModel) -> list[dict[str, object]]:
     """``{"item", "type", "units", "reason"}`` rows; ``units`` counts what goes without."""
     authored = {element.element_kind for element in model.plan.all_elements()}
-    return [*window_install_gaps(model),
+    beams = unbilled_ply_beams(model)
+    plies = [{"item": "nails or bolts joining built-up beam plies", "type": "PublishedSpan",
+              "units": len(beams), "reason": "no published ply pattern billed (none stated, the "
+              f"row is for another member, or treated): {', '.join(beams)}"}] if beams else []
+    return [*window_install_gaps(model), *plies,
             *({"item": item, "type": kind, "units": units, "reason": f"no {kind} authored"}
               for kind, item, needing in _STANDARDS
               if kind not in authored and (units := needing(model)))]

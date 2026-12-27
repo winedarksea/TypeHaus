@@ -20,6 +20,7 @@ from typehaus import (
     LayerFunction,
     Node,
     Occupancy,
+    PlyFastening,
     PublishedSpan,
     Room,
     SkinOverrun,
@@ -327,7 +328,8 @@ BEAMS = [
              table="3-1/2\" (2-ply) x 11-7/8\", 10' span: Total Load 1,415 plf, Live Load L/360 1,257 plf, min. end bearing 2.7\"",
              member="2-1.75x11.875 LVL", span=ft(10), capacity_plf=1415.0, live_capacity_plf=1257.0,
              shear_lb=7900.0, min_bearing_in=2.7, deflection_limit="L/360",
-             condition="span centre to centre of bearing, read at the next tabulated span; total load at L/240, net of the beam's weight; shear is p.4's 3,950 lb a ply; dry use; the top edge held by the subfloor; plies nailed 2 rows 10d (0.131 x 3) at 12 in o.c. for side load (p.28: 370 plf either outside member); notes/starter_basis.md section 5")),
+             condition="span centre to centre of bearing, read at the next tabulated span; total load at L/240, net of the beam's weight; shear is p.4's 3,950 lb a ply; dry use; the top edge held by the subfloor; plies nailed 2 rows 10d (0.131 x 3) at 12 in o.c. for side load (p.28: 370 plf either outside member); notes/starter_basis.md section 5",
+             ply_fastening=PlyFastening(fastener="10d", rows=2, spacing=inch(12), part="10d 0.131x3"))),
 ]
 
 ALARMS = [

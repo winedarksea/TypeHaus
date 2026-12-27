@@ -20,7 +20,8 @@ from params.second_deck import SPIRAL_CENTER, TJI_230_FLOOR_SPAN
 from library import MYLEN_CONDOR_60_CLEAR_WIDTH, MYLEN_CONDOR_60_TREAD_THICKNESS, mylen_condor_60
 from plan.framing_standards import SUBFLOOR_FASTENING
 from typehaus import (Beam, Connector, ConnectorKind, DeckLayer, FloorSystem, JoistSpec, Layer,
-                      LayerFunction, Node, Post, PublishedSpan, Railing, RailingKind, Stair, ft, inch,
+                      LayerFunction, Node, PlyFastening, Post, PublishedSpan, Railing, RailingKind, Stair,
+                      ft, inch,
                       pt)
 from typehaus.geometry import rect
 from typehaus.model.surface_mount import SurfacePostMount
@@ -70,7 +71,8 @@ _BEAMS = [
              table="3-1/2\" (2-ply) x 11-7/8\", 9'-6\" span: Total Load 1,569 plf, Live Load L/360 1,446 plf",
              member="3.5x11.875 LVL", span=ft(9, 6), capacity_plf=1569.0, live_capacity_plf=1446.0,
              shear_lb=7900.0, deflection_limit="L/360",
-             condition="span centre to centre of bearing, read at the next tabulated span; total load at L/240, net of the beam's weight; shear is p.4's 3,950 lb a ply; both ends hang in HHUS410 hangers; dry use; two 1-3/4 in plies nailed 2 rows 10d (0.131 x 3) at 12 in o.c. (p.28: 370 plf either outside member); notes/center_beams.md")),
+             condition="span centre to centre of bearing, read at the next tabulated span; total load at L/240, net of the beam's weight; shear is p.4's 3,950 lb a ply; both ends hang in HHUS410 hangers; dry use; two 1-3/4 in plies nailed 2 rows 10d (0.131 x 3) at 12 in o.c. (p.28: 370 plf either outside member); notes/center_beams.md",
+             ply_fastening=PlyFastening(fastener="10d", rows=2, spacing=inch(12), part="10d 0.131x3"))),
     Beam(uid="46PA2QDFQJ", tag="BM-S-NOOK-E", start_node="N-S-NOOK-S", end_node="N-S-NOOK-N",
          size=_LVL, bearing_refs=("FO-A-STAIR", "P-S-NOOK"), assembly="BEAM_LVL",
          top_elevation=_ATTIC,
@@ -79,7 +81,8 @@ _BEAMS = [
              table="3-1/2\" (2-ply) x 11-7/8\", 6' span: Total Load 2,848 plf, which controls (Live Load L/360 starred)",
              member="3.5x11.875 LVL", span=ft(6), capacity_plf=2848.0, live_capacity_plf=2848.0,
              shear_lb=7900.0, min_bearing_in=1.5, deflection_limit="L/360",
-             condition="span centre to centre of bearing, read at the next tabulated span; total load at L/240, net of the beam's weight; shear is p.4's 3,950 lb a ply; the south end hangs in an HHUS410; end bearing on the post is p.26's 1-1/2 in at 2,000 lb or less; dry use; two 1-3/4 in plies nailed 2 rows 10d (0.131 x 3) at 12 in o.c. (p.28: 370 plf either outside member); notes/center_beams.md")),
+             condition="span centre to centre of bearing, read at the next tabulated span; total load at L/240, net of the beam's weight; shear is p.4's 3,950 lb a ply; the south end hangs in an HHUS410; end bearing on the post is p.26's 1-1/2 in at 2,000 lb or less; dry use; two 1-3/4 in plies nailed 2 rows 10d (0.131 x 3) at 12 in o.c. (p.28: 370 plf either outside member); notes/center_beams.md",
+             ply_fastening=PlyFastening(fastener="10d", rows=2, spacing=inch(12), part="10d 0.131x3"))),
     # The nook's north edge, hung between the gallery beam and BM-S-NOOK-E.
     Beam(uid="TTDAY225H1", tag="BM-S-NOOK-N", start_node="N-S-NOOKHDR-W", end_node="N-S-NOOKHDR-E",
          size=_LVL, bearing_refs=("BM-S-GALLERY", "BM-S-NOOK-E"), assembly="BEAM_LVL",
@@ -89,7 +92,8 @@ _BEAMS = [
              table="3-1/2\" (2-ply) x 11-7/8\", 6' span: Total Load 2,848 plf, which controls (Live Load L/360 starred)",
              member="3.5x11.875 LVL", span=ft(6), capacity_plf=2848.0, live_capacity_plf=2848.0,
              shear_lb=7900.0, deflection_limit="L/360",
-             condition="as BM-S-NOOK-E; both ends hang in HUCQ410-SDS (C-C-2026 p.160: 3,240 lb); notes/study_void.md")),
+             condition="as BM-S-NOOK-E; both ends hang in HUCQ410-SDS (C-C-2026 p.160: 3,240 lb); notes/study_void.md",
+             ply_fastening=PlyFastening(fastener="10d", rows=2, spacing=inch(12), part="10d 0.131x3"))),
     # Spans nothing: it lies on W-S-E1's plate and stands in for the cut joist ends.
     Beam(uid="0HRSMMPQ36", tag="BM-S-VOID-E", start_node="N-S-VOID-SE", end_node="N-S-VOID-NE",
          size="2-1.75x11.875 LVL", bearing_refs=("W-S-E1",), assembly="BEAM_LVL",
