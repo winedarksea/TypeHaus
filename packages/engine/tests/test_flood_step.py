@@ -124,10 +124,22 @@ def test_only_a_pour_falling_away_from_the_wall_is_read_at_its_low_edge():
 
     from typehaus.checks.building_science.flood_step import _falling_away
 
-    # A wall along x with its outside at -y; a plane's gradient points uphill.
+    # A wall along x with its outside at -y; a plane's gradient points uphill, z1 is at the
+    # authored low_edge (y = -4). "away" stops at y = -1, short of it; "past" runs beyond it
+    # but is voided back to y = -1; "on" reaches beyond it.
     wall = SimpleNamespace(axis=((0.0, 0.0), (3.0, 0.0)))
-    pours = [SimpleNamespace(tag=tag, top_plane=SimpleNamespace(gradient=gradient))
-             for tag, gradient in (("away", (0.0, 0.01)), ("toward", (0.0, -0.01)),
-                                   ("along", (0.01, 0.0)))]
+
+    def pour(tag, gradient, south, voids=()):
+        gx, gy = gradient
+        return SimpleNamespace(
+            tag=tag, top_plane=SimpleNamespace(gradient=gradient), z1_m=0.0, voids=voids,
+            outline=((0.0, 0.0), (3.0, 0.0), (3.0, south), (0.0, south)),
+            top_at=lambda x, y: gx * x + gy * (y + 4.0))
+
+    hole = (((0.0, -1.0), (3.0, -1.0), (3.0, -6.0), (0.0, -6.0)),)
+    pours = [pour("away", (0.0, 0.01), -1.0), pour("past", (0.0, 0.01), -6.0, hole),
+             pour("on", (0.0, 0.01), -6.0), pour("toward", (0.0, -0.01), -1.0),
+             pour("along", (0.01, 0.0), -1.0)]
     ctx = SimpleNamespace(model=SimpleNamespace(solids=pours))
-    assert _falling_away(ctx, wall, box(0.0, -1.0, 3.0, 0.0)) == {"away"}
+    assert _falling_away(ctx, wall, box(0.0, -1.0, 3.0, 0.0)) == {
+        "away": pytest.approx(0.03), "past": pytest.approx(0.03), "on": 0.0}

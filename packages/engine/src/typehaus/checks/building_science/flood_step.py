@@ -24,14 +24,18 @@ clears the water carries every threshold above it with it.
 
 from __future__ import annotations
 
+from shapely.geometry import Polygon
+
 from typehaus.checks._authoring import defect, not_applicable, passed, unknown
 from typehaus.checks.code.residential._common import _rooms_by_storey
-from typehaus.checks.code.residential.egress import _landing_surfaces, tilted_decks
+from typehaus.checks.code.residential.egress import _landing_surfaces
+from typehaus.checks.code.residential.tilted import tilted_decks
 from typehaus.checks.registry import CheckContext, Tier, check
 from typehaus.findings import Finding
 from typehaus.quantities import inch
 from typehaus.resolve.geometry import wall_frame
 from typehaus.resolve.geometry_walls import cuts_layer
+from typehaus.resolve.overlay import difference, polygons, union_all
 
 _CHECK_ID = "building_science.flood_step_threshold"
 # How far out from the wall face a surface is still "the ground outside this wall". Three
@@ -46,7 +50,7 @@ _MIN_BAND_OVERLAP_M2 = 0.02
 
 def _outward_band(ctx: CheckContext, wall, rooms_by_storey):
     """The strip of plan just outside this wall, from its exterior face out 36"."""
-    from shapely.geometry import Point, Polygon
+    from shapely.geometry import Point
 
     (sx, sy), (ux, uy), (nx, ny), run = wall_frame(wall)
     if run <= 1e-9:
@@ -78,12 +82,20 @@ def _ring(part) -> list[tuple[float, float]]:
             for p in geom.exterior.coords]
 
 
-def _falling_away(ctx: CheckContext, wall, band) -> set[str]:
-    """Tags of pours whose plane drops going out from ``wall`` into ``band``."""
+def _net(solid) -> list:
+    """The pour's plan less its voids."""
+    holes = union_all([Polygon(v) for v in solid.voids])
+    return polygons(difference(Polygon(solid.outline), holes))
+
+
+def _falling_away(ctx: CheckContext, wall, band) -> dict[str, float]:
+    """Pours whose plane drops going out from ``wall`` into ``band``, each with the top it
+    ponds at: its authored low edge, or its own lowest concrete where it stops short of that."""
     (ax, ay), _along, (nx, ny), _run = wall_frame(wall)
     if (band.centroid.x - ax) * nx + (band.centroid.y - ay) * ny < 0:
         nx, ny = -nx, -ny
-    return {s.tag for s in ctx.model.solids if s.top_plane is not None
+    return {s.tag: max(s.z1_m, min(s.top_at(x, y) for part in _net(s) for x, y in _ring(part)))
+            for s in ctx.model.solids if s.top_plane is not None
             and s.top_plane.gradient[0] * nx + s.top_plane.gradient[1] * ny < -1e-6}
 
 
@@ -121,9 +133,10 @@ def flood_step_threshold(ctx: CheckContext) -> list[Finding]:
         reached = [(name, top, poly.intersection(band)) for name, poly, top in surfaces]
         shedding = _falling_away(ctx, wall, band)
         # A tilted deck or pour at the highest point of it the band reaches, except a pour
-        # falling away from this wall: that one ponds at its low edge, its authored top.
-        reached = [(name, tilted[name].deck_top_range(_ring(part))[1]
-                    if name in tilted and name not in shedding else top, part)
+        # falling away from this wall: that one ponds at its own low edge.
+        reached = [(name, shedding[name] if name in shedding
+                    else tilted[name].deck_top_range(_ring(part))[1] if name in tilted
+                    else top, part)
                    for name, top, part in reached if part.area >= _MIN_BAND_OVERLAP_M2]
         below = [(name, top) for name, top, _part in reached if top < wall.z1_m - 1e-6]
         if not below:

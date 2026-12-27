@@ -24,6 +24,7 @@ from typehaus.checks.code.residential._common import (
     opens,
 )
 from typehaus.checks.code.residential.egress_door import designated_egress_doors
+from typehaus.checks.code.residential.tilted import tilted_decks
 from typehaus.checks.registry import CheckContext, Tier, check
 from typehaus.findings import Finding
 from typehaus.jurisdictions.books import MINNESOTA
@@ -341,22 +342,6 @@ def landing_step_verdict(step_m: float, egress: bool, swings_over: bool) -> tupl
 #: How far a landing may stand ABOVE the threshold and still be the one it serves: a board
 #: over a sill, not a step up. R311.3.1 itself bounds only the step down.
 _MAX_STEP_UP_M = 0.05
-
-
-def tilted_decks(ctx: CheckContext) -> dict:
-    """Decks on tilted bearings, and falling pours, by tag. ``_landing_surfaces`` lists them at
-    their datum and never merges them; a caller reads one where it stands (``deck_top_at``)."""
-    from types import SimpleNamespace
-
-    out = {f.tag: f for f in ctx.model.floors if f.deck_plane is not None}
-    for s in ctx.model.solids:
-        if s.lifts:
-            def span(points, at=s.top_at):
-                tops = [at(x, y) for x, y in points]
-                return min(tops), max(tops)
-
-            out[s.tag] = SimpleNamespace(deck_top_at=s.top_at, deck_top_range=span)
-    return out
 
 
 # How much of the 36" patch a surface must cover to be its landing. Not 1.0: the patch is
