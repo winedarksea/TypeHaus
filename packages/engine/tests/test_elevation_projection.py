@@ -221,8 +221,8 @@ def test_a_window_and_a_door_are_told_apart(catlin_model):
 
 
 def test_the_south_gable_carries_four_openings_mirrored_about_the_ridge(catlin_model):
-    """``houses/catlin/guide/windows-facade.md``, Gables: WIN-A-S2/JUL-W/JUL-E/S3 at 11'-4", 16'-0",
-    20'-0", 24'-8" — every pair summing to 36'-0". If the drawing disagrees, one of the
+    """``houses/catlin/guide/windows-facade.md``, Gables: WIN-A-S2/JUL-W/JUL-E/S3 at 12'-0", 16'-0",
+    20'-0", 24'-0" — every pair summing to 36'-0". If the drawing disagrees, one of the
     two is wrong."""
     scene = build_elevation(catlin_model, "south")
     centres = {}
@@ -231,24 +231,23 @@ def test_the_south_gable_carries_four_openings_mirrored_about_the_ridge(catlin_m
         assert nodes, f"{tag} missing from the south gable"
         us = [point[0] for node in nodes for point in node.points]
         centres[tag] = (min(us) + max(us)) / 2.0
-    assert centres["WIN-A-S2"] == pytest.approx(11 * FT + 4, abs=1.0)
+    assert centres["WIN-A-S2"] == pytest.approx(12 * FT, abs=1.0)
     assert centres["WIN-A-S-JUL-W"] == pytest.approx(16 * FT, abs=1.0)
     assert centres["WIN-A-S-JUL-E"] == pytest.approx(20 * FT, abs=1.0)
-    assert centres["WIN-A-S3"] == pytest.approx(24 * FT + 8, abs=1.0)
+    assert centres["WIN-A-S3"] == pytest.approx(24 * FT, abs=1.0)
 
 
-def test_the_north_gable_pair_stacks_on_the_second_storey_pair(catlin_model):
+def test_the_north_gable_pair_stacks_over_the_middle_of_the_second_storey_row(catlin_model):
     """Same source, same section — and the north view is mirrored, so u = -x.
 
-    12'-0" / 24'-0" since 2026-09-06, mirrored on the 18'-0" ridge and stacked EXACTLY on
-    WIN-S-STAIR-N / WIN-S-HALL-N below, which moved to the same two stations. Both are
-    stud lines (16" multiples), which is what a 30" RO needs — it breaks studs and so
-    cannot sit on a bay centre the way the 14" family does. See attic.py's gable note.
+    Two over four since 2026-12-27, every centre a stud line 4'-0" from the next.
     """
     scene = build_elevation(catlin_model, "north")
-    for tag, station_ft in (("WIN-A-N1", 12.0), ("WIN-A-N2", 24.0)):
+    for tag, station_ft in (
+            ("WIN-A-N1", 16.0), ("WIN-A-N2", 20.0), ("WIN-S-STAIR-N", 12.0),
+            ("WIN-S-STAIR-N2", 16.0), ("WIN-S-LINEN-N", 20.0), ("WIN-S-HALL-N", 24.0)):
         nodes = [node for node in _polylines(scene) if node.tag == tag]
-        assert nodes, f"{tag} missing from the north gable"
+        assert nodes, f"{tag} missing from the north face"
         us = [point[0] for node in nodes for point in node.points]
         assert (min(us) + max(us)) / 2.0 == pytest.approx(-station_ft * FT, abs=1.0)
 

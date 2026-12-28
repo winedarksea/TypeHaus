@@ -135,6 +135,8 @@ WINDOW_TYPES = (
     _fix("WT-1424-FIX-T", inch(14), ft(2), tempered=True),
     _fix("WT-2736-FIX", inch(27.5), ft(3)),
     _fix("WT-2736-FIX-T", inch(27.5), ft(3), tempered=True),
+    _fix("WT-2730-FIX", inch(27.5), ft(2, 6)),  # WIN-A-S2/S3
+    _fix("WT-2748-FIX", inch(27.5), ft(4)),  # north face: WIN-A-N1/N2, WIN-S-LINEN-N
     _fix("WT-2748-FIX-T", inch(27.5), ft(4), tempered=True),
     _fix("WT-6348-FIX", inch(63), ft(4)),  # priced revert for WIN-M-DINING-E (DESIGN-LOG)
     _mulled_fix("WT-8448-FIX", inch(84.5), ft(4), 3),  # WIN-M-DINING-E, untempered, 33" sill

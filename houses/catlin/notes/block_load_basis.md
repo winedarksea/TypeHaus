@@ -432,3 +432,16 @@ sol-air = 16,522.
   30,182.8 / sensible 16,522.1 / latent 6,076.4 (`test_energy_envelope_scope.py` passes), the
   pins above stand. Bounds: heating +3..4 % (wall R, ERV SRE at flow, less the attic volume),
   cooling glass independent check in `solar_gain_basis.md`.
+
+## Revision 2026-12-27 — gable windows
+
+The north and south gable and second-storey north windows change (`DESIGN-LOG.md`). Glass 305.31 → **335.02 sf** (+29.71),
+taken from the walls, 3,150.98 → 3,121.28 sf.
+
+```
+window UA   51.223 → 55.610   (+4.387)
+wall UA     72.046 → 71.361   (−0.685)
+heating     +3.702 × 85 = +314.7      30,337.5 → 30,652.2 Btu/h
+sensible    17,083.9 → 17,717.4 Btu/h, of which glass 9,353.6 → 9,935.3 (+581.7) and conduction 3.702 × 14 = +51.8
+cooling     1.9135 → 1.9663 tons
+```

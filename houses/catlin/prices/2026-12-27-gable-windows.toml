@@ -1,0 +1,10 @@
+# The north and south gable windows' two new fixed sizes. Design allowances, no quote: scaled from
+# the fixed rows in 2026-11-03-openings.toml.
+
+[sheet]
+kind = "guess"
+place = "US"
+
+[openings]
+"WT-2748-FIX" = { material = { low = 510, high = 990 }, labour = { low = 158, high = 335 }, date = 2026-12-27, note = "27-1/2 x 48 fixed window: the tempered row less the flat tempered adder." }
+"WT-2730-FIX" = { material = { low = 415, high = 810 }, labour = { low = 136, high = 280 }, date = 2026-12-27, note = "27-1/2 x 30 fixed window: between the 14x24 and 27x36 fixed rows, by united inches." }

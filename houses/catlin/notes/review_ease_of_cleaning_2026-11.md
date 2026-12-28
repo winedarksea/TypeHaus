@@ -264,7 +264,7 @@ the local-only rule (`smart-home` notes): a model with local control.
 ### 3.6 Exterior
 
 **C-17. Fixed upper windows have no inside access to the outer pane.** `WIN-S-STAIR-N`,
-`WIN-A-N1`, `WIN-A-S2`, `WIN-A-S3` (and the triad `WIN-M-DINING-E`) are fixed
+`WIN-A-N1`, `WIN-A-S2`, `WIN-A-S3`, from 2026-12-27 also `WIN-S-STAIR-N2`, `WIN-S-LINEN-N` and `WIN-A-N2` (and the triad `WIN-M-DINING-E`) are fixed
 (`CLAUDE.md` "Fixed picture selection"). The attic and stair units are two storeys up.
 *Change:* either accept a pole-and-ladder or service wash once a year, or make the two attic
 south units tilt-turn like their neighbours. *Tradeoff:* the fixed units are cheaper, tighter

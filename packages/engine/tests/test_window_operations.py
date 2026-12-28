@@ -72,7 +72,7 @@ def test_catlin_has_no_casements_and_the_escape_units_are_max_light(catlin_plan)
         for element in catlin_plan.all_elements() if isinstance(element, Window)
     }
     assert not any(op is WindowOperation.CASEMENT for op in operations.values())
-    assert sum(op is WindowOperation.TILT_TURN for op in operations.values()) == 24
+    assert sum(op is WindowOperation.TILT_TURN for op in operations.values()) == 23
     products = {e.tag: window_types[e.type_ref].product_ref
                 for e in catlin_plan.all_elements() if isinstance(e, Window)}
     assert {products[tag] for tag in EGRESS_WINDOWS} == {"PROD-ALIPLAST-MAXLIGHT-TT"}

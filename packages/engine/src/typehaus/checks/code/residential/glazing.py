@@ -14,6 +14,13 @@ invent a hazardous location, and it will never assume ordinary glass is safety g
 from __future__ import annotations
 
 from typehaus.checks.code.residential._common import _fail, _pass, _unknown, floor_offset_m
+from typehaus.checks.code.residential.large_pane import (
+    CLAUSE as LARGE_PANE,
+)
+from typehaus.checks.code.residential.large_pane import (
+    RAIL_ALTERNATIVE,
+    large_pane_hazard,
+)
 from typehaus.checks.registry import CheckContext, Tier, check
 from typehaus.findings import Finding, not_applicable
 from typehaus.model.enums import Occupancy
@@ -24,9 +31,6 @@ from typehaus.resolve.ownership import children_of
 
 _ARC_OF_DOOR = inch(24)  # R308.4.2: within a 24" arc of either vertical door edge
 _DOOR_ARC_MAX_SILL = inch(60)  # ...with the bottom edge below 60" above the floor
-_LARGE_PANE_SF = 9.0  # R308.4.3
-_LARGE_PANE_MAX_SILL = inch(18)  # ...bottom edge below 18"
-_LARGE_PANE_MIN_HEAD = inch(36)  # ...top edge above 36"
 _WET_MAX_SILL = inch(60)  # R308.4.5: glazing in a wet area below 60" above the floor
 _STAIR_REACH = inch(60)  # R308.4.6/.7: within 60" of a stair or landing
 #: ...AND with the bottom exposed edge less than 36" above the plane of that walking
@@ -37,7 +41,6 @@ _STAIR_REACH = inch(60)  # R308.4.6/.7: within 60" of a stair or landing
 #: the live case — the nearest tread is 2'-1" below the window's own floor, so the sill is
 #: over 36" above it however low it sits in the wall.
 _STAIR_MAX_SILL_OVER_WALK = inch(36)
-_SF_PER_M2 = 10.7639
 
 # R308.4.5 wet locations: bathtubs, showers, saunas, steam rooms, hot tubs. Read off the
 # room, since the model puts the tub in a room rather than giving the tub a glazing wall.
@@ -55,7 +58,7 @@ def safety_glazing(ctx: CheckContext) -> list[Finding]:
     cid = "code.R308_4_safety_glazing"
     out: list[Finding] = []
     examined = list(_glazed_openings(ctx))
-    for opening, spec, reasons in examined:
+    for opening, spec, reasons, doubt in examined:
         if reasons is None:
             out.append(_unknown(cid, f"{opening.tag} resolves no window type, host wall and "
                                 "storey, so its hazardous-location status cannot be decided",
@@ -73,9 +76,13 @@ def safety_glazing(ctx: CheckContext) -> list[Finding]:
             if spec.tempered:
                 out.append(_pass(cid, f"{opening.tag} is safety glazed — {why}", clause))
             else:
+                rail = (f", or {RAIL_ALTERNATIVE}"
+                        if all(ref == LARGE_PANE for ref, _text in reasons) else "")
                 out.append(_fail(cid, f"{opening.tag} ({spec.tag}) sits in a hazardous "
                                  f"location ({why}) with ordinary glazing; R308.4 requires "
-                                 "tempered or laminated glass", (opening.tag,), clause))
+                                 f"tempered or laminated glass{rail}", (opening.tag,), clause))
+        elif doubt and not spec.tempered:
+            out.append(_unknown(cid, f"{opening.tag}: {doubt}", (opening.tag,), LARGE_PANE))
     if not examined:
         return [_unknown(cid, "no glazed door or window is drawn", (), "R308.4")]
     if not out:
@@ -86,15 +93,16 @@ def safety_glazing(ctx: CheckContext) -> list[Finding]:
 def safety_glazing_clauses(ctx: CheckContext) -> dict[str, str]:
     """Opening tag -> the first R308.4 clause that puts its glazing in a hazardous location:
     what must be ordered tempered or laminated, whatever the type says (the bid schedules)."""
-    return {opening.tag: reasons[0][0] for opening, _spec, reasons in _glazed_openings(ctx)
+    return {opening.tag: reasons[0][0] for opening, _spec, reasons, _doubt in _glazed_openings(ctx)
             if reasons}
 
 
 def _glazed_openings(ctx: CheckContext):
-    """``(opening, type, reasons)`` for every glazed door, then every typed window.
+    """``(opening, type, reasons, doubt)`` for every glazed door, then every typed window.
 
     ``reasons`` lists each ``(clause, why)`` that makes the location hazardous — empty for an
-    ordinary window, ``None`` where the window resolves no type, wall or storey.
+    ordinary window, ``None`` where the window resolves no type, wall or storey. ``doubt`` says
+    what keeps R308.4.3 from being decided.
     """
     from shapely.geometry import LineString, Point, Polygon
 
@@ -110,7 +118,7 @@ def _glazed_openings(ctx: CheckContext):
     for opening in ctx.model.openings:
         door_type = door_types.get(opening.type_ref) if opening.is_door else None
         if door_type is not None and door_type.glazed:
-            yield opening, door_type, [("R308.4.1", "glazing in a door")]
+            yield opening, door_type, [("R308.4.1", "glazing in a door")], None
 
     # Everything else is a window in a location. Group the doors per wall once so the
     # 24"-arc test is a scan rather than a cross product.
@@ -127,11 +135,15 @@ def _glazed_openings(ctx: CheckContext):
         wall = ctx.model.wall(opening.host_wall)
         storey = storeys.get(wall.storey) if wall else None
         if window_type is None or wall is None or storey is None:
-            yield opening, window_type, None
+            yield opening, window_type, None, None
             continue
-        yield opening, window_type, _hazard_reasons(
+        reasons = _hazard_reasons(
             ctx, opening, wall, storey, window_type, doors_by_wall.get(opening.host_wall, ()),
             rooms.get(wall.storey, ()), stair_lines, Point)
+        why, doubt = large_pane_hazard(ctx, wall, opening)
+        if why:
+            reasons = sorted([*reasons, (LARGE_PANE, why)], key=lambda reason: reason[0])
+        yield opening, window_type, reasons, doubt
 
 
 def _stair_lines(ctx: CheckContext, line_type):
@@ -146,11 +158,9 @@ def _stair_lines(ctx: CheckContext, line_type):
 
 def _hazard_reasons(ctx, opening, wall, storey, window_type, wall_doors, storey_rooms,
                     stair_lines, point_type):
-    """Every R308.4 clause that makes this opening's location hazardous."""
+    """Every R308.4 clause but .3 (``large_pane``) that makes this location hazardous."""
     reasons: list[tuple[str, str]] = []
     sill = opening.sill_m + floor_offset_m(ctx, wall)
-    head = sill + opening.height_m
-    area_sf = opening.width_m * opening.height_m * _SF_PER_M2
 
     # R308.4.2 — within a 24" arc of a door edge, bottom below 60".
     if sill < _DOOR_ARC_MAX_SILL.meters:
@@ -160,12 +170,6 @@ def _hazard_reasons(ctx, opening, wall, storey, window_type, wall_doors, storey_
             if gap <= _ARC_OF_DOOR.meters:
                 reasons.append(("R308.4.2", f"within 24\" of door {door.tag}"))
                 break
-
-    # R308.4.3 — a pane over 9 sf, bottom under 18", top over 36".
-    if (area_sf > _LARGE_PANE_SF and sill < _LARGE_PANE_MAX_SILL.meters
-            and head > _LARGE_PANE_MIN_HEAD.meters):
-        reasons.append(("R308.4.3", f"{area_sf:.0f} sf pane with its sill "
-                        f"{sill / .0254:.0f}\" above the floor"))
 
     # R308.4.5 — a wet location, bottom under 60" above the standing surface.
     if sill < _WET_MAX_SILL.meters:

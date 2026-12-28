@@ -68,6 +68,12 @@ SECOND_WINDOW_STOOLS = [
     WindowStool(uid="V36FYER5MV", tag="STOOL-WIN-S-STAIR-N", window_ref="WIN-S-STAIR-N",
                 material_ref="oak-stool", thickness=inch(1),
                 overhang=inch(0.75), horn=inch(1), profile="eased"),
+    WindowStool(uid="WPWYBS3STB", tag="STOOL-WIN-S-STAIR-N2", window_ref="WIN-S-STAIR-N2",
+                material_ref="oak-stool", thickness=inch(1),
+                overhang=inch(0.75), horn=inch(1), profile="eased"),
+    WindowStool(uid="QRVMXQNDME", tag="STOOL-WIN-S-LINEN-N", window_ref="WIN-S-LINEN-N",
+                material_ref="oak-stool", thickness=inch(1),
+                overhang=inch(0.75), horn=inch(1), profile="eased"),
 ]
 
 # WIN-B-SAUNA sits on SAUNA_LINER_ON_EXT_2X6_LP, outside MW-STANDARD's scope, so it is

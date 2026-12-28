@@ -794,85 +794,17 @@ OPENINGS = [
     # head lines): they head at 5'-6" and hold 4'-6" instead. The 27" units did NOT move.
     Window(uid="CSX312AAAA", tag="WIN-S-BATH-W", host="W-S-W1", type_ref="WT-1424-FIX-T",
            position=from_node("N-S-CH3", ft(1, 1.875)), sill_height=ft(3, 6)),
-    # ** MOVED 29'-4" -> 24'-0" ON 2026-09-06, AND THE THREE-STOREY COLUMN IS SPENT. **
-    # It was at 29'-4" to column with WIN-M-KITCH over the kitchen sink below; the 6:12 rake
-    # had already pulled WIN-A-N2 off that station in 2026-09-03, so what remained was a
-    # two-storey stack, and this move gives it up entirely. WIN-M-KITCH now stands alone on
-    # the main storey — it cannot follow, being dead-centred on the sink run.
-    #
-    # What is bought is the whole upper facade. The north face carried three units that
-    # almost made a rectangle with the lower-east corner empty. Rather than adding a fourth
-    # unit at 23'-4" — the only station the module and node N-S-B5 left, 8" off the ideal
-    # and off every column — the four windows already in the house moved onto ONE rectangle:
-    # this one and WIN-A-N2 to 24'-0", WIN-A-N1 and WIN-S-STAIR-N to 12'-0". Both stations
-    # are 16" multiples, which is what a 27" or 30" RO needs (either breaks studs and so
-    # cannot take a bay centre), and they mirror on the 18'-0" ridge, so each attic unit
-    # stacks EXACTLY on its second-storey partner.
-    #
-    # ** RETYPED WT-3036 -> WT-2748 ON 2026-09-10, AND THE SILL WENT TO 3'-4". **
-    # 30x36 is 1:1.2 and read too square in elev_north.png. 27x48 is 1:1.78, and it is a
-    # RETYPE plus a sill move — the centre stays on 24'-0", so the facade rectangle, the
-    # stud line and the stack on WIN-A-N2 are all untouched. The offset had to grow 1 1/2"
-    # to hold that centre: `from_node` resolves to the opening's near JAMB, not its centre
-    # (resolve/pipeline.py's `_opening_center`), so a 3" narrowing drags the centre 1 1/2"
-    # unless the offset absorbs it. Same arithmetic at all four north units.
-    #
-    # ** THE SILL IS 3'-4" BECAUSE THAT IS THE HIGH END OF THE GIRT-CLEAR BAND. ** The
-    # course module is 24" o.c. at phase zero off the framing base — 0/24/48/72/96 and a
-    # top course at 116 1/2" on both W-S-N1 and W-S-N2. A 48"-tall unit cannot put BOTH its
-    # sill datum (sill less the 3 1/2" stock face) and its head on a course: the head wants
-    # a 24" sill or a 48" one, the sill datum wants 27 1/2" or 51 1/2", and the two sets
-    # never meet. So neither half of guide/shell.md's new-opening rule is reachable here, and
-    # the next best thing is to be CLEAR of every course rather than near one. That band is
-    # 2'-10 1/2" .. 3'-5"; a sill in it casts no sliver at all, which nets the same board
-    # count as an exact hit that drags a sliver along with it (both 4'-0" and 2'-3 1/2" do
-    # exactly that). 3'-4" is the top even inch of the band, with 8" from the head at 88"
-    # to the 96" course and 11 1/2" from the sill datum at 36 1/2" to the 48" course.
-    # test_truss_girt_courses.py reads 12 exact hits and 31 slivers here, down from 33.
-    #
-    # An earlier pass on 2026-09-10 took 2'-3 1/2" for the exact hit and it sat too LOW on
-    # the facade. The height is a facade judgement and the girts only bound it; the sill is
-    # also well clear of R312.2's 24" fall-protection trigger, which matters because
-    # `sill_m` is measured off the storey datum (the joist tops, `ResolvedWall.base_ref_z_m`)
-    # and the finished floor is 15/16" higher — an authored 24" would be 23 1/16" to an
-    # inspector's tape. The head follows to 7'-4",
-    # which is 4" over the east row's 7'-0"; this pair
-    # deliberately heads higher than anything else on the storey.
-    #
-    # (The prose here and in the house guide claimed a 3'-0" sill and a 6'-0" head until
-    # 2026-09-10. Commit 5487fd79 had raised both north sills ft(3) -> ft(3, 6) in a silent
-    # hunk, putting the head at 6'-6"; nothing was updated to match. That is a doc
-    # correction, not a move — the move is the one above it.)
-    #
-    # 24'-0" clears node N-S-B5 (x 21'-11", the closet/BED3 partition): the RO runs
-    # 22'-10 1/4"..25'-1 3/4", so the west jamb has 11 1/4" to the node — enough for the
-    # jamb pack, which 22'-8" itself would not have had at any width. FURN-S-BED3-WARD stood
-    # 6'-6" tall right here (x 22'-1.5"..24'-1.5") and swaps slots with FURN-S-DESK3 in
-    # placeables.py. FURN-S-DESK3's top is 30", so it clears this 40" sill by 10" — a desk
-    # under a window, the way the study table sits under WIN-S-STUDY1, and nothing in the
-    # engine grades it either way.
-    # WT-2748-TT since 2026-12-26: BED3's escape is WIN-S-BED3.
+    # North row of four, 4'-0" apart on stud lines and mirrored about the ridge; the attic's pair
+    # stands over the middle two (guide/windows-facade.md). The sill is 3'-4" because a 48" unit
+    # cannot put both its sill and its head on the 24" girt courses; this is the top of the band
+    # that clears every course. FURN-S-DESK3 (30" top) stands under WIN-S-HALL-N, Bedroom 3's.
     Window(uid="CSX313AAAA", tag="WIN-S-HALL-N", host="W-S-N1", type_ref="WT-2748-TT",
            position=from_node("N-S-NE", ft(10, 10.25)), hinge="east", sill_height=ft(3, 4), header_spec="2-2x6"),  # ctr x 24'-0"
-    # Stairwell daylight (2026-07-30 facade pass): the north facade was blank from the
-    # entry column to x=21'-11". W-S-N2 runs 18'-0" -> 10'-0", so the offset is measured
-    # east-to-west and 4'-10 1/2" off N-S-N1 is a near jamb at 13'-1 1/2", a CENTRE at
-    # x 12'-0" and an RO of 10'-10 1/2"..13'-1 1/2" — a stud line, which is what a 27" or
-    # 30" RO must have. WIN-A-N1 on the gable above is at that same 12'-0", so the two are
-    # exactly stacked.
-    #
-    # ** RETYPED WT-3036-T -> WT-2748-T ON 2026-09-10 ** with WIN-S-HALL-N, sill and all —
-    # see that unit's note for the proportion, the 1 1/2" offset growth and why 3'-4" is
-    # the sill. The tempered twin is carried through the retype rather than dropped:
-    # code.R308_4_safety_glazing does not currently name this unit, and moving the sill
-    # over a stairwell is not the moment to find out why.
-    #
-    # ** MOVED 13'-4" -> 12'-0" ON 2026-09-06 **, one stud bay west, as the west half of
-    # the facade rectangle described at WIN-S-HALL-N above. The west jamb lands 10 1/2" off
-    # node N-S-N2 (x 10'-0"), which the jamb pack fits. (This note read "12'-8"" and claimed an
-    # 8" miss against WIN-A-N1 until 2026-09-06; the offset always resolved to 13'-4" and
-    # the prose was simply wrong. The move below is a real move; that correction was not.)
-    # Fixed since 2026-10-21, with the tempered glazing retained over the stairwell.
+    Window(uid="XX5K5P252K", tag="WIN-S-LINEN-N", host="W-S-N1B", type_ref="WT-2748-FIX",
+           position=from_node("N-S-B5", inch(9.25)), sill_height=ft(3, 4), header_spec="2-2x6"),  # ctr x 20'-0"
+    # The stairwell pair, tempered over the stair. W-S-N2 runs east to west.
+    Window(uid="EHK8TSX4ZW", tag="WIN-S-STAIR-N2", host="W-S-N2", type_ref="WT-2748-FIX-T",
+           position=from_node("N-S-N1", inch(10.25)), sill_height=ft(3, 4), header_spec="2-2x6"),  # ctr x 16'-0"
     Window(uid="CSX315AAAA", tag="WIN-S-STAIR-N", host="W-S-N2", type_ref="WT-2748-FIX-T",
            position=from_node("N-S-N1", ft(4, 10.25)), sill_height=ft(3, 4), header_spec="2-2x6"),  # ctr x 12'-0"
 ]

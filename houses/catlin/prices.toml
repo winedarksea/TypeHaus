@@ -65,6 +65,7 @@ wall_structure = false
 "envelope_layers:zip-r" = "named alternate to the ZIP + ccSPF garage wall; never specified here"
 "openings:WT-1424-T" = "catalog-only: all four tempered 14x24 units became fixed on 2026-10-21"
 "openings:WT-2736-T" = "catalog-only: WIN-M-BATH2 became fixed on 2026-10-21"
+"openings:WT-2736-FIX" = "catalog-only: the north gable window grew to WT-2748-FIX on 2026-12-27"
 "openings:WT-1448" = "catalog-only: superseded by WT-1436 under the 6:12 south rake"
 "openings:WT-1436" = "catalog-only: the south flankers moved out a bay to WT-1424 on 2026-09-22"
 "openings:WT-2464" = "catalog-only window size, kept per the retired-sizes-stay-priced convention"

@@ -829,17 +829,16 @@ def test_the_attic_south_juliet_pair_straddles_the_ridge_at_full_unclipped_heigh
     assert east.width_m == pytest.approx(inch(27.5).meters, abs=1e-6)
 
     for opening in (west, east):
-        # The storey-wide south sill line, held here deliberately — and 8" above the 24"
-        # R312.2 fall-protection trigger, which is why this pair reads as a juliet balcony
-        # while needing no guard.
-        assert opening.sill_m == pytest.approx(ft(2, 8).meters, abs=1e-6)
+        # The attic's one sill line: 2" over R312.2's 24" at the joists, about 1/2" at the
+        # finished floor. Do not lower it.
+        assert opening.sill_m == pytest.approx(ft(2, 2).meters, abs=1e-6)
         assert opening.sill_m > inch(24).meters
         # Unclipped: the rake did not silently eat the head. WT-2754, not WT-2764: the 6:12
-        # rake gives 7'-6 3/4" over the outer jambs and a 64" unit on this sill wants 8'-2".
+        # rake gives 7'-6 3/4" over the outer jambs and a 64" unit on this sill wants 7'-8".
         # Width-identical, so everything above about centres, jambs and the pier is
         # untouched.
         assert opening.height_m == pytest.approx(inch(54).meters, abs=1e-6)
-        assert opening.sill_m + opening.height_m == pytest.approx(ft(7, 2).meters, abs=1e-6)
+        assert opening.sill_m + opening.height_m == pytest.approx(ft(6, 8).meters, abs=1e-6)
 
     # The clear pier between the two ROs, centred on W-A-C1 / the RB-HOUSE south bearing
     # point: W-A-C1's 5-1/2" stud body plus a jack and king each side is 11-1/2", so 14"

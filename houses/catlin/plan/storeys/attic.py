@@ -299,164 +299,30 @@ OPENINGS = [
     Door(uid="CAD203AAAA", tag="D-A-STUDY", host="W-A-SN", type_ref="DT-INT-BOOKCASE30",
          position=from_node("N-A-C2", inch(6.25)), hinge="west", swing="north",
          doorway=D_A_STUDY_OAK_NOSING),
-    # South gable, FOUR openings west→east: S2, JUL-W, JUL-E, S3 — mirror-symmetric about
-    # the ridge (guide/windows-facade.md, Gables).
-    #
-    # ** REBUILT 2026-08-29 FOR THE 6:12 RAKE. ** The gable carried six until this pass: a
-    # corner pair (WIN-A-S1/S4, WT-1424 at x 3'-4"/32'-8"), a WT-1448 flanker pair at
-    # 10'-0"/26'-0", and the juliets. The rake is the whole story. The roof underside above
-    # the attic floor is now
-    #
-    #     H(x) = 1 1/2" + x/2,   mirrored past x = 18'-0"
-    #
-    # and a window's OUTER jamb is where that bites: a head at h needs h + 2" of rake (the
-    # raked plate plus a flat 2x4 nonbearing header), so the rule is
-    #
-    #     x_outer_jamb >= 2 x (head + 2")
-    #
-    # The corner pair dies outright — at x 3'-4" there is 21 1/2" of roof over the floor and
-    # nothing fits under it. The flankers survive by MOVING INWARD AND SHORTENING: WT-1448
-    # (head 6'-8" = 80", so it needs 164" = 13'-8" of jamb clearance) becomes WT-1436
-    # (head 5'-8" = 68", needing 140"), and the stations go 10'-0"/26'-0" -> 12'-8"/23'-4",
-    # where the outer jambs stand at 12'-1" (145") and 12'-0" from the east eave (144").
-    # Four inches of margin each, and still an exact mirror about x=18'-0"
-    # (12'-8" + 23'-4" = 36'-0"). Both are bay centres — 152" and 280", each = 8 mod 16 —
-    # so like every 14" RO in this house they break no stud and take no header.
-    #
-    # ** S3 REHOSTED FROM W-A-S4 TO W-A-S3, WHICH IS NOW THE WHOLE EAST HALF. ** W-A-S4 and
-    # node N-A-V1 went with the vestibule (see WALLS). `layout_origin="line"` means the merge
-    # re-phases nothing: the stud module runs through the old seam from the facade's own
-    # layout line, so 23'-4" is the same bay centre it would have been either way.
-    #
-    # TAGS AND UIDS: S2 keeps CAX302AAAA and S3 keeps CAX303AAAA through the retype and the
-    # move, so both keep their IFC GlobalIds. S1 (P411E2J64J) and S4 (BM8GAX9FBG) are gone.
-    # The west→east sequence is S2, JUL-W, JUL-E, S3 — a gap at S1/S4 rather than a
-    # renumbering, because renumbering would break the GlobalIds of the two that survive.
-    #
-    # ** MOVED OUT ONE BAY AND RETYPED WT-1436 -> WT-1424 (2026-09-22). ** Stations
-    # 12'-8"/23'-4" -> 11'-4"/24'-8" (136"/296", still bay centres, still a mirror). Outer
-    # jambs now 129" from each eave, which allows a 62 1/2" head; the 36" unit's 68" would
-    # hit the rake, the 24" unit's 56" clears it by 6 1/2" (13" of jamb run).
-    #
-    # WIN-A-S2 stands in RM-A-STUDIO and WIN-A-S3 in RM-A-STUDY. The old "the study needs
-    # 36"" reason read R303.1 off the whole 165 sf; R304.3 nets it to 79 sf (6.3 sf asked),
-    # and with its juliet the study has 12.5 sf at WT-1424.
-    # Fixed since 2026-10-21; the larger juliet casements remain operable.
-    Window(uid="CAX302AAAA", tag="WIN-A-S2", host="W-A-S2", type_ref="WT-1424-FIX",
-           position=from_node("N-A-S1", ft(2, 1)), sill_height=ft(2, 8)),   # ctr x 11'-4"
-    Window(uid="CAX303AAAA", tag="WIN-A-S3", host="W-A-S3", type_ref="WT-1424-FIX",
-           position=from_node("N-A-S2", ft(6, 1)), sill_height=ft(2, 8)),   # ctr x 24'-8"
-    # The blank middle of the same gable: a pair of 27x64 casements straddling the ridge,
-    # reading like a juliet balcony without being one (no door/guard/walking surface — the
-    # 2'-8" sill clears R312.2's 24" fall-protection trigger by 8"). Shrank from an initial
-    # 32x76 to 50x64 overall, grew 18" -> 24" each, and 24" -> 27"
-    # each (30" was offered and declined).
-    #
-    # The 2026-08-24 note that the inboard jambs "cannot move" was true of a 14" pier and is
-    # not true now. That pier only has to carry RB-HOUSE's south bearing point on W-A-C1, for
-    # which 11 1/2" of stud+jack+king is the arithmetic minimum; 14" was that number with
-    # margin. This pass spends the slack the other way: each unit grows 1 1/2" PER SIDE, so
-    # the CENTRES do not move (16'-0" and 20'-0", both stud lines) and the clear pier closes
-    # 24" -> 21" — still 7" over the 14" requirement, and still reading as the composition's
-    # mullion. from_node offsets are to the NEAR JAMB, not the centre
-    # (resolve/pipeline.py::_opening_center), which is why the offsets drop 1 1/2".
-    #
-    # Jambs now land at 14'-10 1/2"/17'-1 1/2" and 18'-10 1/2"/21'-1 1/2". Each RO still
-    # breaks exactly one stud (the 16'-8"/19'-4" lines), and the pair stays an exact mirror
-    # about x=18'-0", which is the gable rule that governs here. W-A-S2/W-A-S3 are
-    # BEARING (the roof edge, 2026-12-26), so the width cap is 27 1/2", which these fill.
-    # Tags are descriptive, not positional, since a mid-sequence insertion couldn't join the
-    # west→east WIN-A-S* numbering without renumbering (and breaking IFC GlobalIds) the rest.
-    # ** RETYPED WT-2764 -> WT-2754, 64" -> 54" TALL. ** Width-identical, so
-    # the centres, the from_node offsets and the 21" clear pier carrying RB-HOUSE's south
-    # bearing point are all untouched — this is a retype that moves no datum. The 6:12 rake
-    # is what asks for it: at the outer jambs (x 14'-10 1/2" / 21'-1 1/2", i.e. 178 1/2"
-    # from the nearer eave) the roof underside is 90 3/4" over the floor, and a 64" unit on
-    # the gable's 2'-8" sill wants 98". At 54" the head lands at 7'-2" and needs 88" —
-    # 2 3/4" of margin. If a framer wants air, WT-2748 buys another 6".
-    # 2026-10-23: WT-2754 widened to the 27 1/2" jack-to-jack RO for R310 clear width;
-    # offsets dropped 1/4" so the centres hold. Jambs 14'-10 1/4"/17'-1 3/4" and
-    # 18'-10 1/4"/21'-1 3/4"; the pier is 20 1/2" and the rake margin about 2 5/8".
+    # South gable, four openings west to east, mirrored about the ridge: every centre 4'-0" from
+    # the next, all on stud lines, all sills 26" (guide/windows-facade.md, Gables).
+    # The rake sets each head: an outer jamb needs 2 x (head + 2") of run from its eave. The
+    # outer pair has 130 1/4" against 116"; the 54" pair has 178 1/4" against 164".
+    # The 20 1/2" pier at the ridge carries RB-HOUSE. W-A-S2/W-A-S3 are BEARING, so 27 1/2" is
+    # the width cap. 26" is the lowest sill: R312.2 wants an operable one 24" above the FINISHED
+    # floor, and this is about 24 1/2". from_node offsets run to the near jamb.
+    Window(uid="CAX302AAAA", tag="WIN-A-S2", host="W-A-S2", type_ref="WT-2730-FIX",
+           position=from_node("N-A-S1", ft(2, 2.25)), sill_height=ft(2, 2), header_spec="2-2x6"),   # ctr x 12'-0"
+    # West jamb stands over D-S-BALCONY's header (notes/header_spans_r602_7.md).
+    Window(uid="CAX303AAAA", tag="WIN-A-S3", host="W-A-S3", type_ref="WT-2730-FIX",
+           position=from_node("N-A-S2", ft(4, 10.25)), sill_height=ft(2, 2), header_spec="2-2x6"),   # ctr x 24'-0"
     Window(uid="CAX311AAAA", tag="WIN-A-S-JUL-W", host="W-A-S2", type_ref="WT-2754",
-           # +16", and it is NOT a move: N-A-S1 went 10'-0" -> 8'-8" that day
-           # (see the node), and this offset is measured off it, so 4'-10 1/2" would have
-           # dragged the unit to 14'-8". 6'-2 1/4" holds the CENTRE on 16'-0" where it has
-           # always been. The pier, the jambs and the bearing arithmetic below are unchanged.
-           position=from_node("N-A-S1", ft(6, 2.25)), hinge="west", sill_height=ft(2, 8), header_spec="2-2x6"),  # ctr x 16'-0"
+           position=from_node("N-A-S1", ft(6, 2.25)), hinge="west", sill_height=ft(2, 2), header_spec="2-2x6"),  # ctr x 16'-0"
     Window(uid="CAX312AAAA", tag="WIN-A-S-JUL-E", host="W-A-S3", type_ref="WT-2754",
-           position=from_node("N-A-S2", ft(0, 10.25)), hinge="east", sill_height=ft(2, 8), header_spec="2-2x6"),  # ctr x 20'-0"
-    # NORTH GABLE, a mirrored pair. The source attic has no north opening at all; these two
-    # are kept for daylight and cross-ventilation.
-    #
-    # ** BOTH MOVED INWARD FOR THE 6:12 RAKE, NEITHER SHRANK. ** They were at
-    # x 6'-8" / 29'-4" — a mirror the 2026-08-26 kitchen-sink column had already spent, and
-    # a station the new roof cannot host: WT-3036 on the gable's 2'-0" sill puts the head at
-    # 5'-0" (60"), which needs 2 x (60 + 2) = 124" of clearance to the outer jamb, and at
-    # 6'-8" there are 65".
-    #
-    # They went to 12'-0" / 24'-0" first, then INBOARD ONE MORE BAY to 13'-4" / 22'-8"
-    # (2026-09-03) to stack the pair on WIN-S-STAIR-N below — and CAME BACK OUT to
-    # 12'-0" / 24'-0" on 2026-09-06, which is where they are.
-    #
-    # Both stations are stud lines on layout line LL-W-A-N1 (144" and 288", 16" multiples),
-    # which is what a 27" or 30" RO needs — either BREAKS studs, so neither can sit on a bay
-    # centre (8 mod 16) the way the 14" family does — and they mirror about the 18'-0" ridge.
-    # The return outboard is what finally squares the facade: WIN-S-STAIR-N moved to 12'-0"
-    # and WIN-S-HALL-N in from 29'-4" to 24'-0", so BOTH gable units stack EXACTLY on a
-    # second-storey partner and the north face reads as one rectangle of four rather than
-    # three units with a hole. The alternative on the table was a fourth window at 23'-4",
-    # the only station node N-S-B5 and the module left below; it was built, looked wrong,
-    # and was withdrawn in favour of moving what was already there. See second.py's
-    # WIN-S-HALL-N note.
-    #
-    # ** THE RAKE IS THE BINDING CONSTRAINT AT THIS STATION, AND IT HOLDS BY 6 1/2". ** A
-    # 36"-tall unit on the gable's 2'-0" sill puts the head at 5'-0" (60"), needing
-    # 2 x (60 + 2) = 124" of clearance from the outer jamb to the eave. At 12'-0" / 24'-0"
-    # the outer jambs land at 130 1/2" (the 145" quoted for 13'-4" / 22'-8" was the slack
-    # the inboard pair had). 130 1/2 > 124, and structural.truss_wall_opening_support
-    # confirms both jamb pairs still bear on an outrigger within 1" — but there is no third
-    # bay outboard, so this pair cannot move west/east again without a shorter unit.
-    #
-    # ** RETYPED WT-3036 -> WT-2736 ON 2026-09-10: 3" NARROWER, SAME HEIGHT. ** 30x36 read
-    # too square on the facade, and 27" is the width the second-storey pair took the same
-    # day (WT-2748 there), so the stack is now a two-storey column of ONE width with the
-    # attic unit simply 12" shorter under the rake. The offsets grew 1 1/2" to hold the
-    # centres — `from_node` resolves to the near JAMB, not the centre — so the ROs are
-    # 10'-10 1/2"..13'-1 1/2" and 22'-10 1/2"..25'-1 1/2", and the stations did not move.
-    #
-    # ** THE RAKE IS WHY THIS PAIR DID NOT GROW TALLER WITH THE ONE BELOW. ** The 3" of
-    # width buys 1 1/2" of run per jamb, so the margin goes 5" -> 6 1/2", worth about 3 1/4"
-    # of head. A 48" unit at this sill heads at 6'-0" and needs 148"; there is no version of
-    # this gable that has it. Dropping the sill to buy the height instead runs into R312.2 —
-    # at 20'-0" of storey elevation any sill under 24" is a fall-protection unit.
-    #
-    # (This paragraph read "12'-8"" for the stair window and argued an 8" miss until
-    # 2026-09-06; the offset in second.py always resolved to 13'-4". That was a prose
-    # correction and moved nothing. The move to 12'-0" is a real one.)
-    #
-    # ** WIN-A-N1 REHOSTS W-A-N2 -> W-A-N2B. ** x=12'-0" is east of N-A-N3 (x=10'-0"), where
-    # the north wall split, so the window is simply on the other piece now. Its RO runs
-    # 10'-10 1/2"..13'-1 1/2", clearing that node by 10 1/2" — all of it on W-A-N2B.
-    # W-A-N2's own comment spends a paragraph arguing that keeping the tag on the WEST piece
-    # is what preserves this window's host and its from_node offset verbatim — that argument
-    # is doubly spent (the offset moved 1 1/2" with the 2026-09-10 retype), and the tag
-    # stays on the west piece for the PV/NEMA boxes alone
-    # (test_catlin_outdoor_structures.py). W-A-N2B runs N-A-N1 (x=18') -> N-A-N3 (x=10'), so
-    # the offset is measured east-to-west: 18'-0" - 3'-5" - 15" = the 13'-4" centre.
-    #
-    # At x=12'-0" the west unit fronts FO-A-HALL, the stair void — it daylights a
-    # double-height space rather than a room. That is an amenity, not a code problem: the
-    # sill is 11'-0" above the floor below and nowhere near R312.2's 24" fall-protection
-    # trigger, and R303.1 asks nothing of a hall. The 2026-09-10 narrowing pulled its west
-    # jamb 1 1/2" east, so the radon riser's clearance went 9 5/8" -> 11 1/8"
-    # (mep_venting.py) and the PV junction box's 5" -> 6 1/2" (electrical.py). Both are
-    # hand-coordinated, not graded — a later WIDENING here spends that back.
-    # Only the west north-gable unit becomes fixed (2026-10-21); N2 remains operable.
-    Window(uid="CAX304AAAA", tag="WIN-A-N1", host="W-A-N2B", type_ref="WT-2736-FIX",
-           position=from_node("N-A-N1", ft(4, 10.25)), sill_height=ft(2), header_spec="2-2x6"),  # ctr x 12'-0"
-    Window(uid="CAX305AAAA", tag="WIN-A-N2", host="W-A-N1", type_ref="WT-2736-TT",
-           position=from_node("N-A-NE", ft(10, 10.25)), hinge="west",
-           sill_height=ft(2), header_spec="2-2x6"), # ctr x 24'-0"
+           position=from_node("N-A-S2", ft(0, 10.25)), hinge="east", sill_height=ft(2, 2), header_spec="2-2x6"),  # ctr x 20'-0"
+    # North gable: a fixed pair under the ridge, over the middle two of the second storey's
+    # row of four. The outer jambs have 178 1/4" of rake run against 152". W-A-N2B runs east to
+    # west, N-A-N1 to N-A-N3. WIN-A-N1 is over the stair void; WIN-A-N2 lights the storage loft.
+    Window(uid="CAX304AAAA", tag="WIN-A-N1", host="W-A-N2B", type_ref="WT-2748-FIX",
+           position=from_node("N-A-N1", ft(0, 10.25)), sill_height=ft(2, 2), header_spec="2-2x6"),  # ctr x 16'-0"
+    Window(uid="CAX305AAAA", tag="WIN-A-N2", host="W-A-N1", type_ref="WT-2748-FIX",
+           position=from_node("N-A-NE", ft(14, 10.25)),
+           sill_height=ft(2, 2), header_spec="2-2x6"), # ctr x 20'-0"
     # ** THE FOUR EAVE WINDOWS ARE GONE. ** WIN-A-W-S (CAX308AAAA), WIN-A-W-N
     # (CAX306AAAA), WIN-A-E-S (CAX309AAAA) and WIN-A-E-N (CAX310AAAA) were the knee-wall
     # pair on each side — WT-1424s chosen for HEIGHT rather than width, because a 5'-0" knee

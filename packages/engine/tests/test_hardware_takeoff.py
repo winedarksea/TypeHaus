@@ -360,7 +360,9 @@ def test_catlin_bills_no_through_foam_screw_on_wall_or_roof(catlin_model) -> Non
     # 1216 on 2026-12-25: over the fire niche a course takes a block on each cripple.
     # 1370 on 2026-12-27: every girt board, head and sill course takes a screw near both ends, and
     # a girt runs through a wall joint; the door sill beams stand on their seats alone.
-    assert row["count"] == 1368 and furring[0]["count"] == 198
+    # 1379 on 2026-12-27: the north face goes from four windows to six and the south gable's outer
+    # pair to 27 1/2"; the short girts between them are screwed to flat blocks.
+    assert row["count"] == 1379 and furring[0]["count"] == 198
 
 
 # --- hangers -------------------------------------------------------------------------

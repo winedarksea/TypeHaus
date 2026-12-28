@@ -1045,23 +1045,11 @@ GARAGE_EQUIPMENT = [
 PV_JBOX = [
     # Offset per the can's true 3 1/4" depth (see ED-M-HP1-DISC's note on this convention).
     #
-    # ** THE STATION HAS TO CLEAR BOTH THE RAKE AND A WINDOW, AND THE BAND IS NARROW. **
+    # ** THE STATION HAS TO CLEAR THE RAKE. **
     # The rake wants x >= 9'-3 1/4" (the gable plane is 20'-10 3/8" + x/2, and this box
-    # needs 25'-6" of cladding to grip); WIN-A-N1's rough opening (x 10'-9"..13'-3",
-    # framing bumper 10'-7"..13'-5", sill +22'-0", head +25'-0") wants x <= 10'-7" or
-    # x >= 13'-5". ** THE 2026-09-06 MOVE WEST CLOSED THE EASTWARD BAND AGAIN. ** The
-    # 2026-09-03 move east had opened 10'-10"..11'-11" between the roof underside's
-    # x >= 10'-10" (20'-1 1/2" + x/2, the plane `integrity.element_above_roof` reads, a foot
-    # below the cladding) and the old bumper at 11'-11"; the window has since come back a
-    # bay west and that band is inside the glass. None of it matters, because the box was
-    # LEFT at x=10'-2" through both moves: elevation 25'-0" where the underside is 25'-4",
-    # 4" of clearance, and 5" west of the bumper — wholly west of the window on the facade,
-    # which is the better elevation anyway. It is a tighter 5" than it was, and it is the
-    # number to re-check if this window is ever asked to move again.
-    #
-    # Going east instead (x >= 14'-11") clears the window at 25'-6" and costs 2'-6" of
-    # 1 1/2" EMT to reach a worse station: further from VR-M-STACK's riser, and out
-    # over the stair void's bay.
+    # needs 25'-6" of cladding to grip). At x=10'-2" and 25'-0" it stands 4" under the roof's
+    # underside and 4'-8" west of WIN-A-N1's rough opening (x 14'-10 1/4"..17'-1 3/4").
+    # Farther east is farther from VR-M-STACK's riser and over the stair void's bay.
     #
     # ** IT SITS ON W-A-N2B, NOT W-A-N2 ** — the north gable splits at x=10'-0", and
     # 10'-2" is 2" east of that. test_catlin_outdoor_structures.py names the wall it must

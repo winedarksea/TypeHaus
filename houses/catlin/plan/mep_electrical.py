@@ -475,19 +475,13 @@ SECOND_DEVICES = [
                      location=Location(attachment=WallAttachment(
                          wall_ref="W-S-SN3", face="left", distance_from_start=inch(22.125),
                          normal_gap=inch(0), rotation_offset=deg(0)))),
-    # ** IT MOVED, AND IT HAD TO. ** (20'-0", 33'-0") is inside EQ-S-HP1-AH's footprint
-    # since the 2026-09-04 HP1 move, and having no authored elevation it resolved against a
-    # 9'-0" ceiling that no longer exists in this room at all — SF-S-HP1 is the closet's
-    # ceiling now, at 7'-3". (18'-9", 33'-6") is west of the cabinet, in the closet's own
-    # west lane, with the elevation and the recess authored so it sets into the box face
-    # rather than hanging above it.
-    # It is 12 3/8" east of FO-S-STAIR's east edge — CLOSER to the stair than the old
-    # station, so `code.R303_7_stairway_illumination` still counts it for ST-M2S.
+    # Over the floor left clear by the west wall's shelves, so the top tier does not shade it, in a
+    # clear joist bay. Near enough to FO-S-STAIR to count for ST-M2S (code.R303_7_stairway_illumination).
     ElectricalDevice(uid="CED016K1AA", tag="ED-S-NCLOSET-LT", kind=DeviceKind.LIGHT,
-                     position=pt(ft(18, 9), ft(33, 6)), type_ref="ED-T-LT-WAFER4",
+                     position=pt(ft(20, 6), ft(32, 8)), type_ref="ED-T-LT-WAFER4",
                      circuit="CKT-LT-UPPER",
                      room="RM-S-NCLOSET", controlled_by=("ED-S-NCLOSET-SW",),
-                     mount=Mount(kind=MountKind.CEILING, elevation=ft(7, 3),
+                     mount=Mount(kind=MountKind.CEILING, elevation=ft(9),
                                  recessed_into_host_surface=True)),
     # Inside the closet, on W-S-BW4's west face by the door, beside stud-001 (2026-11-21): the
     # hall-face bay east of D-S-NCLOSET (2 1/4" between king and end stud) is narrower than a box.

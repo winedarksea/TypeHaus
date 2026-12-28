@@ -78,7 +78,7 @@ support over its whole through-length** — no gap, no foam and no standoff in t
 is the failure mode IRC Table R703.15.1 tabulates and the reason that table's geometry does
 not describe this wall. The foam is sprayed around it afterwards.
 
-As built by the model: **1,374 blocks** (4,122 plies) and **1,368 screws** across the house,
+As built by the model: **1,385 blocks** (4,155 plies) and **1,379 screws** across the house,
 one screw per station (6 blocks are door sill seats with their own screws), block on every OTHER stud and one near each end of every board (last section). The crossing tributary is
 **32" x 24" = 5.33 ft2**, and every load below moves with it.
 
@@ -1061,7 +1061,7 @@ T = 146.6 lb < 188.57 lb, d/c 0.654     (17.594" of height)
 
 so section 3.5's crossing, driven in the middle, still governs at 0.842.
 
-As built: **1,368 screws**, every one in framing the model shows: 1,188 in studs, plates, headers and
+As built: **1,379 screws**, every one in framing the model shows: 1,199 in studs, plates, headers and
 rough sills, 180 in a floor's rim (below). The other 6 blocks are the door sill seats, two each at
 `W-M-S2`, `W-M-N3` and `W-S-S2`, whose screws are `exterior_door_sill_beam.md`'s.
 
@@ -1110,9 +1110,11 @@ post does not hold either: its screw is in the post, 1.75" or more past the cour
 other three have one more, on the block grid. 66 joints, none with a block of its own; 54 are over a
 stud or other framing, the rest at mid-bay where the studs shift.
 
-**Two thin screws stay:** `W-A-S2`, 48" and 72" up, on the 13.5" pier between two attic windows. No
-stud is in the girt's reach there, only a partition's backing block, 0.21" inside its edge. Each
-carries 13.5" of girt.
+**Ten thin screws stay**, each 0.21" inside its framing's edge: 48" and 72" up at x 22'-0" (`W-S-N1`) and on the
+ridge at 18'-0" (`W-S-N1B`), and 24", 48" and 72" up on the ridge piers of `W-A-S2` and `W-A-N1`. The gable windows
+(2026-12-27) added all but two. Three other piers they made (`W-S-N2`, `W-A-S2`, `W-A-S3`) had no framing in reach, so each takes a
+flat 2x6 block per screw (`plan/backing.py`, `BK-*-GIRT-*`). The counts under "What it takes" and "Lumber" are
+the rule's own before and after, not today's.
 
 **Lumber:** the same 2,493 ft of 2x4 girt, courses and posts, in 349 pieces, not 440, from 2,790 ft of
 stock, not 2,876.
@@ -1156,7 +1158,7 @@ members", self-drilled at SG below or at and above 0.50 / predrilled, with D = 0
 | edge distance | 4D = 1.04" / 3D = 0.78" | **0.75" at most** in a 1-1/2" stud face; 0.21" at the least |
 | end distance | 10D = 2.60" / 7D = 1.82" | 1.75" at an ordinary girt end or post end; **1.05"** at the 16 rake-cut ends |
 
-1,080 of the 1,368 screws are under 4D and 196 under 10D. The rake-cut ends trade 0.70" of end
+1,081 of the 1,379 screws are under 4D and 188 under 10D. The rake-cut ends trade 0.70" of end
 distance for the stud's centreline. A lead hole does not close it: 0.75 < 0.78 and 1.75 < 1.82.
 Footnote 1: the distances "must be sufficient to prevent splitting of the wood, or as required by
 this table, whichever is the more restrictive". Footnote 3: "applicable to wood-to-wood

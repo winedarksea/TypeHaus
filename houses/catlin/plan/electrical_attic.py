@@ -67,7 +67,7 @@ NEC_FILL_ATTIC = [
                      circuit="CKT-RC-ATTIC",
                      mount=Mount(kind=MountKind.WALL, elevation=inch(16)),
                      location=Location(attachment=WallAttachment(
-                         wall_ref="W-A-S3", face="left", distance_from_start=inch(56),
+                         wall_ref="W-A-S3", face="left", distance_from_start=inch(48),
                          normal_gap=inch(0), rotation_offset=deg(180)))),
     ElectricalDevice(uid="NEC060AAAA", tag="ED-A-STUDY-RC5", kind=DeviceKind.RECEPTACLE,
                      type_ref="ED-T-LEV-DUPLEX-15",
@@ -84,7 +84,7 @@ NEC_FILL_ATTIC = [
                      controlled_by=("ED-A-STUDY-HOIST-SW",),
                      mount=Mount(kind=MountKind.WALL, elevation=inch(58)),
                      location=Location(attachment=WallAttachment(
-                         wall_ref="W-A-S3", face="left", distance_from_start=inch(67),
+                         wall_ref="W-A-S3", face="left", distance_from_start=inch(48),
                          normal_gap=inch(0), rotation_offset=deg(180)))),
     ElectricalDevice(uid="WEHFGSNQXR", tag="ED-A-STUDY-HOIST-SW", kind=DeviceKind.SWITCH,
                      type_ref="ED-T-HBL-SW1", plate="reggio-sungold",
@@ -117,7 +117,7 @@ NEC_FILL_ATTIC = [
                      circuit="CKT-RC-ATTIC",
                      mount=Mount(kind=MountKind.WALL, elevation=inch(16)),
                      location=Location(attachment=WallAttachment(
-                         wall_ref="W-A-S2", face="left", distance_from_start=inch(52),
+                         wall_ref="W-A-S2", face="left", distance_from_start=inch(64),
                          normal_gap=inch(0), rotation_offset=deg(180)))),
     # Two on the centre wall's west face.
     ElectricalDevice(uid="80A9PJCFAC", tag="ED-A-STUDIO-RC4", kind=DeviceKind.RECEPTACLE,

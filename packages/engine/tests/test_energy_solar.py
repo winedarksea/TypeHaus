@@ -134,7 +134,9 @@ def test_the_house_has_one_peak_hour_not_four(catlin_model_ro) -> None:
     # French pairs SHGC 0.33 -> 0.12 (2026-10-25; notes/solar_gain_basis.md).
     # Max Light retype (2026-10-31): kitchen SHGC .24 -> .40, BATH1-W .39 -> .40, +80.9.
     # East facade rebalance (2026-11-16): east triad and BED3's 27x48, north BED3-N gone, +964.
-    assert result.peak_btu_per_hour == pytest.approx(13_121.0, rel=0.01)
+    # Gable windows (2026-12-27): south +6.79 sf x 0.39 x 131.3 = +348; north +22.92 sf x 0.39 x
+    # 44.1, and WIN-A-N2 from SHGC 0.33 to 0.39, = +412.
+    assert result.peak_btu_per_hour == pytest.approx(13_852.4, rel=0.01)
     assert result.unknown_inputs == ()
     # Every facade contributes at the peak hour, and south leads it — but at 46% of the
     # total, not the 100% the weights implied by putting it at 1.00 alone.

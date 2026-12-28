@@ -711,7 +711,8 @@ def test_catlin_small_windows_have_no_header_and_keep_their_flanking_studs(catli
     # holes each inside one W-M-N1 / W-M-N2 bay — the hydrant pair's reason again.
     # 20 since 2026-11-20: AO-A-ERV-STAIR, the 4 1/2" stair-top ERV pickup in one W-A-BA-E bay.
     # 19 since 2026-12-14: HP3's lineset enters through the rim, so AO-M-RFG-HP3 is gone.
-    assert len(framed) == 19, [o.tag for o in framed]
+    # 17 since 2026-12-27: WIN-A-S2/-S3 grew to 27 1/2" and take headers.
+    assert len(framed) == 17, [o.tag for o in framed]
     for opening in framed:
         wall = walls[opening.host_wall]
         start, end = _framing_axis(wall)

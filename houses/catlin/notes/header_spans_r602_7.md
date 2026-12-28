@@ -327,26 +327,27 @@ and header over the opening are 15 psf.
 - Table: 8'-1" x 0.70 = 67.9", NJ 1, against 63.3". PASS. The 2-2x8 it was reads 6'-5" x 0.70 = 53.9".
 
 **D-S-BALCONY, 3-2x8**: D 139.2, L 6.2, S 61.8, and 30.6 over it. An attic window sends what is over its
-sill to its own jambs; the 32" of wall under the sill stays on the line. `W-A-S3` is 111.2 plf over 123.5", so
-82.4 above the sills, + 26.5 = 108.8 dead + 61.8 snow: `WIN-A-S-JUL-E` (27.5" RO) x 27.5/24 = **195 lb** at each
-jamb, `WIN-A-S3` (14") x 14/24 = **99 lb** at the one jamb over the door.
+sill to its own jambs; the 26" of wall under the sill stays on the line (sills and `WIN-A-S3` as of 2026-12-27).
+`W-A-S3` is 111.2 plf over 123.5", so 87.8 above the sills, + 26.5 = 114.3 dead + 61.8 snow = 176.1 plf.
+`WIN-A-S-JUL-E` and `WIN-A-S3` are both 27.5" ROs: x 27.5/24 = **202 lb** a jamb, two of the one and the west one
+of the other over the door.
 
-- From the left jack's centre, D + S: 231.6 plf, less 170.6 from 0.284' to 2.576', 195.5 lb at 0.159' and
-  2.701', 99.5 lb at 5.388'. Right end 737 lb, left 642. M at 2.701' = 1,735 - 497 - 845 + 497 = 890 lb-ft:
-  **271 of 1,208 psi, 0.22**; shear 34 of 155 psi, 0.22. Table as above. PASS.
+- From the left jack's centre, D + S: 231.6 plf, less 176.1 from 0.284' to 2.576' and from 4.284' to the end;
+  202 lb at 0.159', 2.701' and 4.159'. Left end 665 lb, right 598. Shear is zero at 2.87', M 955 lb-ft:
+  **291 of 1,208 psi, 0.24**; shear 31 of 155 psi, 0.20; bearing 51 of 425, 0.12. Table as above. PASS.
 
 **WIN-S-PLANT4, 2-2x6** (S 15.13 in3, A 16.5 in2; one jack, 31.5" = 2.625'): D 145.2, L 28.5, S 61.8, and 35.2
-over it; `WIN-A-S-JUL-W`'s jamb, **196 lb**, 16.5" from the left jack's centre. D + S: 242.2 plf less 170.9 from
-18" to 30.75". Left end 370 lb; M at the point 509 - 229 = 280 lb-ft: 222 of 875 x 1.3 x 1.15 = 1,308 psi,
-0.17; shear 34 of 155 psi, **0.22**. Table 5'-1" against 30". PASS. Laid flat (S 2.06 in3, C_fu 1.15) it bent
+over it; `WIN-A-S-JUL-W`'s jamb, **202 lb** (196 before the 26" sill), 16.5" from the left jack's centre. D + S: 242.2 plf
+less 176.4 from 18" to 30.75". Left end 372 lb; M at the point 512 - 229 = 283 lb-ft: 224 of 875 x 1.3 x 1.15 =
+1,308 psi, 0.17; shear 34 of 155 psi, **0.22**. Table 5'-1" against 30". PASS. Laid flat (S 2.06 in3, C_fu 1.15) it bent
 to 1,628 of 1,504 psi, 1.08.
 
 **WIN-M-BED-S2, 2-2x6**: D 295.4 + 35.2, L 57.1. 387.7 x 2.625^2 / 8 = 334 lb-ft: 265 of 1,138 psi, 0.23;
 shear 509 lb, 46 of 135 psi, **0.34**. PASS. Laid flat it bent to 1,943 of 1,308 psi, 1.49.
 
-**The other nine, 2-2x6** (owner, 2026-12-26; flat 2x6 nailers under the rim until then): WIN-M-BED-S1,
-WIN-M-LIV-S1 and -S2, WIN-S-PLANT1 and -PLANT2, WIN-S-STUDY1 and -STUDY2, WIN-S-HALL-N, WIN-S-STAIR-N. One jack
-each side; table 5'-1" against 27.5" or 30". The worst, WIN-M-BED-S1 (2.625'): D 245.1 (worked below) + 35.2, L
+**The other eleven, 2-2x6** (nine by owner, 2026-12-26; flat 2x6 nailers under the rim until then): WIN-M-BED-S1,
+WIN-M-LIV-S1 and -S2, WIN-S-PLANT1 and -PLANT2, WIN-S-STUDY1 and -STUDY2, WIN-S-HALL-N, WIN-S-STAIR-N, and from
+2026-12-27 WIN-S-STAIR-N2 and WIN-S-LINEN-N, whose rim was never read. One jack each side; table 5'-1" against 27.5" or 30". The worst, WIN-M-BED-S1 (2.625'): D 245.1 (worked below) + 35.2, L
 57.1, S 61.8.
 
 - D + L: 337.4 x 2.625^2 / 8 = 291 lb-ft: 231 of 1,138 psi, 0.20. V 443 lb: 40 of 135 psi, **0.30**.

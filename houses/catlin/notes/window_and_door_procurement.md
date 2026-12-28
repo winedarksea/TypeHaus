@@ -186,11 +186,11 @@ claimed.
 | Type | n | Line | RO → unit | CPD | U/SHGC/VT | Depth |
 |---|---|---|---|---|---|---|
 | WT-1424-TT(-T) | 2+1 | Max Light tilt-turn | 14x24 → 12.71" frame | STO-M-20 | 0.20/0.40/0.58 | 75 mm |
-| WT-1424-FIX(-T) | 5+3 | Drutex fixed | 14x24 → 13½x23½ | DRU-K-23-00001 | 0.15/0.39/0.57 | 93 mm |
-| WT-2736-FIX(-T), WT-2748-FIX-T | 1+1+1 | Drutex fixed | — | DRU-K-23-00001 | 0.15/0.39/0.57 | 93 mm |
+| WT-1424-FIX(-T) | 3+3 | Drutex fixed | 14x24 → 13½x23½ | DRU-K-23-00001 | 0.15/0.39/0.57 | 93 mm |
+| WT-2730-FIX, WT-2736-FIX-T, WT-2748-FIX(-T) | 2+1+3+2 | Drutex fixed | — | DRU-K-23-00001 | 0.15/0.39/0.57 | 93 mm |
 | WT-8448-FIX | 1 | Drutex fixed, 3 mulled lites | 84½x48 → 84x47½ | DRU-K-23-00001 | 0.15/0.39/0.57 | 93 mm |
 | WT-6348-FIX | 0 (revert) | Drutex fixed | 63x48 → 62½x47½ | DRU-K-23-00001 | 0.15/0.39/0.57 | 93 mm |
-| WT-2736-TT, WT-2748-TT(-T), WT-3048-TT(-T) | 4+3+1+1+3 | Drutex tilt-turn | — | DRU-K-24-00001 | 0.16/0.33/0.47 | 93 mm |
+| WT-2736-TT, WT-2748-TT(-T), WT-3048-TT(-T) | 3+3+1+1+3 | Drutex tilt-turn | — | DRU-K-24-00001 | 0.16/0.33/0.47 | 93 mm |
 | WT-2754-HP, WT-3048-HP | 1+3 | Drutex fixed, laminated | — | DRU-K-23-00010 | 0.14/0.39/0.56 | 93 mm |
 | WT-2748, WT-2754, WT-3048 | 3+4+2 | Max Light tilt-turn (escape) | 27½x48/54, 30x48 → 26.21/28.71 × 46.805/52.805 | STO-M-20 | 0.20/0.40/0.58 | 75 mm |
 
@@ -345,8 +345,8 @@ the same as east and west.
 
 ## 4. Operation
 
-- **24 tilt-turn, all inward (0 casements)**: Drutex `WIN-M-KITCH`, `WIN-M-LIV-E1`/`E2`/`S1`/`S2`, `WIN-M-BED-W1`/`W2`,
-  `WIN-S-STUDY1`/`2`/`3`, `WIN-S-HALL-N`, `WIN-A-N2`; Max Light `WIN-M-KITCH-N`, `WIN-M-KIT-E`,
+- **23 tilt-turn, all inward (0 casements)**: Drutex `WIN-M-KITCH`, `WIN-M-LIV-E1`/`E2`/`S1`/`S2`, `WIN-M-BED-W1`/`W2`,
+  `WIN-S-STUDY1`/`2`/`3`, `WIN-S-HALL-N`; Max Light `WIN-M-KITCH-N`, `WIN-M-KIT-E`,
   `WIN-M-BATH1-W` (the powder room's second ventilation path, still tempered).
 - **9 egress tilt-turns, Max Light** ([egress_window_review.md](egress_window_review.md)): `WIN-M-BED-S1`/`S2`, `WIN-S-BED1`, `WIN-S-BED2`,
   `WIN-S-BED3`, `WIN-S-SUITE1`/`2`, `WIN-A-S-JUL-W`/`E`. Both of each pair go, so a pair
@@ -356,16 +356,17 @@ the same as east and west.
 - **Two suppliers on one face.** The south, east and west faces each mix the two products
   (e.g. `WIN-M-BED-S1`/`S2` beside `WIN-M-LIV-S1`/`S2`). §3's colour, gloss and sightline
   match applies between suppliers, not only between materials.
-- **Fixed units (18).** Fixed-in-sash matches the operable sightlines on the dark facade.
+- **Fixed units (19).** Fixed-in-sash matches the operable sightlines on the dark facade.
   Fixed-in-frame is cheaper and has more glass. Pick one rule per elevation. Where a fixed
-  unit sits beside a tilt-turn on one face (north: `WIN-A-N1`/`N2`), fixed-in-sash.
+  unit sits beside a tilt-turn on one face (north: `WIN-S-HALL-N` opens, the other five above the main
+  floor are fixed), fixed-in-sash.
 - **Juliets** (`WIN-A-S-JUL-W`/`E`) are inward tilt-turns (2026-11-13): the studio's escape opening
   if it becomes a bedroom; a craft room today, so R310 is not graded.
 - **R312.2.** The engine grades all 23 operable units: none has a sill under 24" with more
   than 72" below (PASS). **It measures the sill from the storey datum, not the finished
-  floor.** The suite's 2'-3½" sill is 26" over its 1½" oak, so it holds. `WIN-A-N2` sits at
-  exactly 24" over the attic datum. Confirm against the finished floor; if it lands under
-  24", turn mode needs a WOCD (ASTM F2090: a lockable or limiting turn handle).
+  floor.** The suite's 2'-3½" sill is 26" over its 1½" oak, so it holds. The Juliet
+  pair is 26" over the attic joists, about 24½" over its finished floor. A floor build-up more than ½" thicker
+  would put it under 24", and turn mode would need a WOCD (ASTM F2090: a lockable or limiting turn handle).
 - **Screens.** An inward sash needs an exterior-mounted screen. It sits in the mount plane,
   so coordinate it with the J-receiver trim at the frame. On the 9 escape units it must release
   from inside without tools (R310.4): retractable or push-out (§2.6 item 12).
@@ -430,8 +431,7 @@ trim kit is ordered**.
   | `WIN-S-BED1` | south | less of the desk lamp |
   | `WIN-S-BED2`, `BED3` | north | over the bed either way; nearer end |
   | `WIN-S-HALL-N` | east | mostly clears the desk lamp |
-  | `WIN-A-S-JUL-W` / `JUL-E` | west / east | JUL-E mostly clears the desk chair; opens like a French pair |
-  | `WIN-A-N2` | west | clear either way; nearer end |
+  | `WIN-A-S-JUL-W` / `JUL-E` | west / east | opens like a French pair. JUL-E's 26" sill is under the 30" desk top: it tilts freely, but pull the desk out to turn it (owner, 2026-12-27) |
 - **Suite desk.** It moved ½" east so
   `WIN-S-SUITE1`'s stool (now ~29" AFF, under the 30" desk top) clears it by ⅛".
 - **Shades** (the cellular blinds on `WIN-M-LIV-E1`/`E2`/dining, and any others). The tilt

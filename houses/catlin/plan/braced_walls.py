@@ -161,7 +161,8 @@ SECOND_BRACED_WALLS = [
                     width=inch(50.25)),
     BracedWallPanel(uid="F7590W2VYT", tag="BWP-S-E4-0078", wall_ref="W-S-E4", start=inch(77.75),
                     width=inch(34.25), note="NE corner return"),
-    # BWL-W-A-N1 — 28'-11" provided.
+    # BWL-W-A-N1 — 21'-8" provided against 7.41 ft: a run at each end. The 20 1/2" piers
+    # between the four windows are too narrow to count.
     BracedWallPanel(uid="0BKQ0Y5079", tag="BWP-S-N2-0086", wall_ref="W-S-N2", start=inch(85.75),
                     width=inch(10.25)),
     BracedWallPanel(uid="2Q5HXNJ6MD", tag="BWP-S-N3-0000", wall_ref="W-S-N3", start=inch(0.0),
@@ -169,12 +170,6 @@ SECOND_BRACED_WALLS = [
     BracedWallPanel(uid="SAP7Y0TCGZ", tag="BWP-S-N3B-0000", wall_ref="W-S-N3B", start=inch(0.0),
                     width=inch(37.5),
                     note="AO-S-ERV-EA's 9\" port is a service penetration, not an opening"),
-    BracedWallPanel(uid="HPXGXK35XZ", tag="BWP-S-N1-0158", wall_ref="W-S-N1", start=inch(157.75),
-                    width=inch(11.25)),
-    BracedWallPanel(uid="1Q9FM8AC6Q", tag="BWP-S-N1B-0000", wall_ref="W-S-N1B", start=inch(0.0),
-                    width=inch(47.0)),
-    BracedWallPanel(uid="GEQAX9CJAC", tag="BWP-S-N2-0000", wall_ref="W-S-N2", start=inch(0.0),
-                    width=inch(58.25)),
     BracedWallPanel(uid="PYYCZERABX", tag="BWP-S-N1-0000", wall_ref="W-S-N1", start=inch(0.0),
                     width=inch(130.25), note="NE corner, sheathed through to the corner"),
     # BWL-W-A-S1 — 16'-9" provided against 7.41 ft.

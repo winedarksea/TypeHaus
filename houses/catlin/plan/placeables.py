@@ -731,32 +731,33 @@ SECOND_PLACEABLES = [
     # RM-S-NCLOSET is the odd one: 40 3/4" wide, so a 16" shelf plus a hang rod would leave
     # under 2' of standing room in front of it. It takes the 12"-deep LINEN shelf instead,
     # no rod — this closet is off the north hall and stores goods, not coats.
-    # Five tiers on the north wall (18-82 in.), screwed to studs; drivers stay on the east wall.
+    # Five tiers on the west wall (18-82 in.), held north but clear of WIN-S-LINEN-N's stool;
+    # screwed to blocking. The light drivers stay on the east wall.
     Furniture(uid="XBBM4XVJ8Q", tag="FURN-S-NCLOSET-SHELF", type_ref="FT-CLOSET-SHELF-36",
               room="RM-S-NCLOSET", mount=Mount(kind=MountKind.WALL, elevation=inch(66)),
               location=Location(attachment=WallAttachment(
-                  wall_ref="W-S-N1B", face="left", distance_from_start=inch(23.25),
-                  normal_gap=inch(0), rotation_offset=deg(-180)))),
+                  wall_ref="W-S-C4B", face="right", distance_from_start=inch(33.5),
+                  normal_gap=inch(0), rotation_offset=deg(0)))),
     Furniture(uid="60RAKN4FAC", tag="FURN-S-NCLOSET-SHELF-18", type_ref="FT-CLOSET-SHELF-36",
               room="RM-S-NCLOSET", mount=Mount(kind=MountKind.WALL, elevation=inch(18)),
               location=Location(attachment=WallAttachment(
-                  wall_ref="W-S-N1B", face="left", distance_from_start=inch(23.25),
-                  normal_gap=inch(0), rotation_offset=deg(-180)))),
+                  wall_ref="W-S-C4B", face="right", distance_from_start=inch(33.5),
+                  normal_gap=inch(0), rotation_offset=deg(0)))),
     Furniture(uid="5XVPM0YFBT", tag="FURN-S-NCLOSET-SHELF-34", type_ref="FT-CLOSET-SHELF-36",
               room="RM-S-NCLOSET", mount=Mount(kind=MountKind.WALL, elevation=inch(34)),
               location=Location(attachment=WallAttachment(
-                  wall_ref="W-S-N1B", face="left", distance_from_start=inch(23.25),
-                  normal_gap=inch(0), rotation_offset=deg(-180)))),
+                  wall_ref="W-S-C4B", face="right", distance_from_start=inch(33.5),
+                  normal_gap=inch(0), rotation_offset=deg(0)))),
     Furniture(uid="N08WR25MMX", tag="FURN-S-NCLOSET-SHELF-50", type_ref="FT-CLOSET-SHELF-36",
               room="RM-S-NCLOSET", mount=Mount(kind=MountKind.WALL, elevation=inch(50)),
               location=Location(attachment=WallAttachment(
-                  wall_ref="W-S-N1B", face="left", distance_from_start=inch(23.25),
-                  normal_gap=inch(0), rotation_offset=deg(-180)))),
+                  wall_ref="W-S-C4B", face="right", distance_from_start=inch(33.5),
+                  normal_gap=inch(0), rotation_offset=deg(0)))),
     Furniture(uid="K5WMK3076M", tag="FURN-S-NCLOSET-SHELF-82", type_ref="FT-CLOSET-SHELF-36",
               room="RM-S-NCLOSET", mount=Mount(kind=MountKind.WALL, elevation=inch(82)),
               location=Location(attachment=WallAttachment(
-                  wall_ref="W-S-N1B", face="left", distance_from_start=inch(23.25),
-                  normal_gap=inch(0), rotation_offset=deg(-180)))),
+                  wall_ref="W-S-C4B", face="right", distance_from_start=inch(33.5),
+                  normal_gap=inch(0), rotation_offset=deg(0)))),
     # BED1 stays in the southern part of its bay; its west-side wardrobe and north-side desk
     # leave the bed's modeled access zones open.
     Furniture(uid="3R2F3FARR7", tag="FURN-S-PLANT-POT2-COPY", type_ref="FURN-PLANT-18", position=pt(m(3.7592), m(0.600137)), room="RM-S-PLANT"),

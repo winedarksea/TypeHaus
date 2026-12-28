@@ -107,11 +107,10 @@ SECOND_WINDOW_COVERINGS = [
 ]
 
 ATTIC_WINDOW_COVERINGS = [
-    # WIN-A-S-JUL-E motorized. WIN-A-S3 stays bare: a 14" fixed light over the study void, out of
-    # reach, and under a motor's minimum width.
+    # WIN-A-S-JUL-E motorized. WIN-A-S3 stays bare: fixed, over the study void, out of reach.
     Furniture(uid="CRS8FD8CFD", tag="FURN-A-STUDY-SHADE-JUL-E", type_ref="FT-CELLULAR-SHADE-2754-MOTOR",
               room="RM-A-STUDY",
-              mount=Mount(kind=MountKind.WALL, elevation=inch(30.5)),
+              mount=Mount(kind=MountKind.WALL, elevation=inch(24.5)),
               location=Location(attachment=WallAttachment(
                   wall_ref="W-A-S3", face="left", distance_from_start=inch(24),
                   normal_gap=inch(0), rotation_offset=deg(-180)))),

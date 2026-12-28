@@ -3310,7 +3310,7 @@
       "offset": 0.0,
       "height_pt": 9.5,
       "layer": "A-ANNO-DIMS",
-      "text": "4'-0\" R.O. (W14 example)",
+      "text": "4'-0\" R.O. (W15 example)",
       "text_along": -21.344375000000003,
       "uid": null
     },
@@ -3347,7 +3347,7 @@
       "offset": 0.0,
       "height_pt": 9.5,
       "layer": "A-ANNO-DIMS",
-      "text": "3'-10 13/16\" frame (W14 example)",
+      "text": "3'-10 13/16\" frame (W15 example)",
       "text_along": -29.4209375,
       "uid": null
     },
@@ -3358,7 +3358,7 @@
         -16.592519685039367,
         4.283464566929133
       ],
-      "content": "Covers W1a, W3, W5, W7, W9, W10, W12, W14, W16, W17 (W14 drawn).",
+      "content": "Covers W3, W5, W7, W9, W10, W11, W13, W15, W17, W18 (W15 drawn).",
       "height": 3.0,
       "height_pt": 6.5,
       "rotation": 0.0,

@@ -28,11 +28,10 @@ Gypsum returns run on the buck's lining to the frame. The stud zone is furred wi
 - **RO position follows the RO width**: resize windows to the grid, never move the grid
   (`test_catlin_contract_m3.py::test_catlin_window_openings_follow_their_walls_framing_module`,
   exception list **empty**; keep it empty).
-- Five widths carry the house: WT-1424, WT-2736, WT-3036 (north gables/hall), WT-3048 (south, head
-  6'-8"), and 27½" in heights 36/48/54/64". The bearing cap bounds width, so **height is the only
-  dimension left to spend**: the extra heights (WT-1448, WT-1436, WT-3048, WT-2748, WT-2754) are each
-  that. Before moving a width cap for an R303.1 failure, check height (area is width x height).
-- Catalog-only, still priced (revert options): WT-2764, WT-1448, WT-1436, WT-2464,
+- Three widths carry the house: 14" (WT-1424), 27½" in heights 30/36/48/54", and 30" (WT-3048, south,
+  head 6'-8"). The bearing cap bounds width, so **height is the only dimension left to spend**: the
+  extra heights are each that. Before moving a width cap for an R303.1 failure, check height (area is width x height).
+- Catalog-only, still priced (revert options): WT-2764, WT-1448, WT-1436, WT-2464, WT-2736-FIX,
   `glazed-green-brick`, `EXT_2X6_SWINBURNE`.
 - `WIN-S-BED1`/`BED2` are WT-2748 on purpose: short of R303.1 glazing, both rooms use Exception 1.
   `WIN-S-SUITE1`/`2` (and `-HP` `WIN-S-PLANT3`) are WT-2754 for R310 escape.
@@ -42,10 +41,11 @@ Gypsum returns run on the buck's lining to the frame. The stud zone is furred wi
 
 ### Fixed or operable
 
-`WIN-S-STAIR-N`, `WIN-A-N1`, `WIN-A-S2`, `WIN-A-S3`, `WIN-M-BATH2` and every 14x24 outside the
+`WIN-S-STAIR-N`/`N2`, `WIN-S-LINEN-N`, `WIN-A-N1`/`N2`, `WIN-A-S2`/`S3`, `WIN-M-BATH2` and every 14x24 outside the
 kitchen and mudroom are fixed, except `WIN-M-BATH1-W` (opens: the powder room's second ventilation
-path). The kitchen pair opens; the mudroom is fixed. Bedroom windows, `WIN-S-HALL-N`, `WIN-A-N2` and
-`WIN-S-BED3` are operable.
+path). The kitchen pair opens; the mudroom is fixed. Bedroom windows are operable. On the
+north face above the main floor only `WIN-S-HALL-N` (Bedroom 3) opens (owner); on the south gable the 54" pair
+opens and the 30" outer pair is fixed (owner).
 
 ### Products (house-local, `plan/window_types.py`, `plan/door_types.py`)
 
@@ -104,10 +104,10 @@ one: a material is `Wall.layer_materials`; base or height is `Wall.base_elevatio
 - **Head lines.** West: main 27" heads 6'-0"; second 6'-9½". **A 14" unit on this face is dimensioned
   from the 4'-6" centre line, not the head** (owner): sill 3'-6". Pinned by
   `test_the_west_facade_stacks_five_two_storey_window_columns`. South shares a 2'-8" sill.
-- The north face has no column (deliberate): 12'-0" and 24'-0", attic over second, mirrored about the
-  ridge, all four 27½". `from_node` resolves to the near jamb, so shift offsets when retyping.
+- North, mirrored about the ridge, all 27½" x 48": four on the second storey at 12'-0"/16'-0"/20'-0"/
+  24'-0" (STAIR-N, STAIR-N2, LINEN-N, HALL-N), and the attic pair over the middle two. `from_node` resolves to the near jamb, so shift offsets when retyping.
   `WIN-M-KITCH` stands alone on the sink run. `RM-S-BED3` is lit by `WIN-S-HALL-N` and `WIN-S-BED3`.
-- North second storey is a **row**, not a head line: WT-2748 on a 3'-4" sill (a 48" unit cannot meet
+- North second storey is a **row**: WT-2748 on a 3'-4" sill (a 48" unit cannot meet
   both NEW-OPENING RULE halves on a 24" girt module; `test_truss_girt_courses.py`).
 - East second storey: 4'-0"/13'-4"/22'-8"/32'-0", mirrored about y=18'-0", 3'-0" sill, 7'-0" head.
   East main: E1/E2 4'-0"/10'-8", `WIN-M-DINING-E` 18'-0", `WIN-M-KIT-E` 34'-0" (14", 3'-6" sill).
@@ -122,13 +122,17 @@ one: a material is `Wall.layer_materials`; base or height is `Wall.base_elevatio
 
 ### Gables (symmetry about the ridge governs)
 
-- North: 12'-0"/24'-0" (stud lines). **The rake binds** (6¼" margin): the pair cannot move out again
-  without a shorter unit; WT-2736. Before moving, recheck the vent riser and PV box clearance to
-  `WIN-A-N1` (`mep_venting.py`, `electrical.py`).
-- South: four openings mirrored about x=18' (S2, JUL-W, JUL-E, S3): `WIN-A-S2`/`S3` WT-1424-FIX at
-  11'-4"/24'-8", head 4'-8"; `WIN-A-S-JUL-W`/`E` WT-2754 at 16'/20', head 7'-2"; one 2'-8" sill. A
-  20½" bearing pier stays under `RB-HOUSE` (14" required). Tags skip S1/S4 (GlobalIds).
-- The corner pair is deleted and **its 8" column miss is permanent**: do not move these two to fix it.
+- **Every attic sill is 26"** (owner), the lowest that holds: R312.2 wants an operable sill 24" above the
+  *finished* floor, and 26" over the joists is about 24½" there.
+- **The rake sets each head**: an outer jamb needs 2 x (head + 2") of run from its eave.
+- North: `WIN-A-N1`/`N2` WT-2748-FIX at 16'/20', head 6'-2"; 26¼" of rake to spare. Before moving,
+  recheck the PV box and the radon vent (`electrical.py`, `mep_venting.py`).
+- South: four at 4'-0" centres (S2, JUL-W, JUL-E, S3): `WIN-A-S2`/`S3` WT-2730-FIX at 12'/24', head
+  4'-8"; `WIN-A-S-JUL-W`/`E` WT-2754 at 16'/20', head 6'-8". 14¼" of rake to spare on each. A 20½" bearing
+  pier stays under `RB-HOUSE` (14" required). `WIN-A-S3`'s west jamb and both `JUL-E` jambs land on
+  `D-S-BALCONY`'s header (`notes/header_spans_r602_7.md`). Tags skip S1/S4 (GlobalIds).
+- The piers beside the ridge have no stud on some girt-block stations: flat 2x6s there take the screws
+  (`BK-S-N2-GIRT-*`, `BK-A-S2-GIRT-*`, `BK-A-S3-GIRT-*`).
 
 ### Dining window and counter
 

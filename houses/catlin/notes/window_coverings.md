@@ -60,7 +60,8 @@ this reason.
 **The balcony and porch doors (2026-12-21).** Their leaves swing in, and a curtain on a track stands in their sweep.
 One shade over the casing does not: raise it past the 80" leaves and the door is free. A shade per leaf
 would have been two parts screwed to a fiberglass door. `WIN-A-S3` lost its shade: the window
-is now over the open study, out of reach.
+is over the open study, out of reach, and it stays bare at 27½" wide (2026-12-27). `JUL-E`'s shade is set
+for its 26" sill.
 
 Inside mount, in the reveal. `advisory.wall_backing_present` now reads a body that sits
 wholly within an opening's rough opening as fixed into the opening (N/A), which also

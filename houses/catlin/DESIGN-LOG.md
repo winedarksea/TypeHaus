@@ -13867,3 +13867,20 @@ swings out into the workshop, hinged north, 15 3/8" further south, and is 6'-0" 
 - **Headboard:** `FURN-S-BED3` is capped at 36" (`FURN-BED-FULL-36`). A 40" one stopped `WIN-S-BED3`'s turn sash, the
   room's escape, at about 25°; the sash now passes 1-3/8" over it. Buy the frame to that height.
 - **Outlet:** `ED-M-LIVING-RC9` rises from 16" to 30", so its plug and reset stay reachable above a robot vacuum dock.
+
+## Gable windows (2026-12-27, owner)
+
+The gables were a loose scatter of three sizes. Now both gables and the north second
+storey sit on one 4'-0" rhythm, mirrored about the ridge.
+
+- **North:** four 27½" x 48" on the second storey at 12', 16', 20' and 24' (`WIN-S-STAIR-N2` and `WIN-S-LINEN-N` are
+  new), and the attic pair of the same size over the middle two. Only `WIN-S-HALL-N` opens, for Bedroom 3.
+- **South gable:** four at 4'-0" centres. The 54" pair opens; the outer pair grows from 14" x 24" to 27½" x 30", fixed.
+  A two-window row is the fallback if the outer pair ever has to go.
+- **Sills:** every attic sill is 26", the lowest that keeps an operable one 24" over the finished floor.
+- **Linen closet:** its north wall is now a window, so all five shelves go on the west wall and the light moves.
+- **Backing:** three new piers had no stud behind their girt screws, so six flat 2x6 blocks go in.
+- **Cost of it:** 29.7 sf more glass, +315 Btu/h heating and +633 Btu/h sensible cooling. North bracing falls from 4.24
+  to 2.93 times what is required.
+- **Large panes (engine):** R308.4.3's four conditions are now read per pane and against the walking surface actually beside
+  the glass, stairs and landings included. No finding on either house changed.

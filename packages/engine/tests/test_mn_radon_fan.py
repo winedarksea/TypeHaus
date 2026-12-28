@@ -56,9 +56,9 @@ def test_the_ten_feet_is_a_straight_tape_with_no_height_allowance(catlin_ctx) ->
     assert found.result is Result.FAIL and "WIN-A-N1" in found.message
     # As drawn: a rough-opening edge, and the duct holes nearer than it are not counted.
     tag, distance = nearest_opening_to_exhaust(catlin_ctx.model, _radon(catlin_ctx))
-    assert tag == "WIN-A-N1"
-    # 130.25" - 7.5" along; 444.7" - 438.75" off the siding; the top is level with the window.
-    assert distance == pytest.approx(inch((122.75**2 + 5.95**2) ** 0.5).meters, abs=1e-4)
+    assert tag == "WIN-S-BATH-W"  # WIN-A-N1 until it moved 4'-0" east (2026-12-27)
+    # 444.7" - 383" along; 295" - 186" up from its head; 7.5" - 6.5" off the wall's inner face.
+    assert distance == pytest.approx(inch((61.7**2 + 109**2 + 1.0**2) ** 0.5).meters, abs=1e-3)
 
 
 def _box_riser():

@@ -352,7 +352,7 @@ VENT_BRANCHES_ATTIC = [
 #
 # ** THE RADON VENT GOES OUT AT THE NORTHWEST CORNER (2026-12-24, owner). ** MN 1303.2402
 # subp. 5 asks 10'-0" from any window, with no height allowance; beside the vent it ended
-# 2'-10" from WIN-A-N1.
+# within 10 ft of WIN-A-N1.
 #   * CHASE (11.4", 34'-11.1"), straight up to 17'-9", under the attic joists: no jog, no attic
 #     floor hole. PR-B-RADON-LEG arrives at its foot.
 #   * THE EXIT RUNS 9 DEGREES WEST OF SQUARE (roll both elbows alike). It must pass W-S-N3B's
@@ -360,8 +360,8 @@ VENT_BRANCHES_ATTIC = [
 #     its hole would cut 1/2" of that batten.
 #   * OUTSIDE it stands on x=7 1/2", on one siding flat, so both straps take standard blocks. The
 #     boot's base still laps the batten: the engine sets it on a grooved block (BootBlockRow).
-#   * TOP 24'-7", about 2'-9" over the roof's north edge. WIN-A-N1's opening is the nearest,
-#     then WIN-S-BATH-W's; lower than about 24'-1" the second comes inside 10 ft.
+#   * TOP 24'-7", about 2'-9" over the roof's north edge. WIN-S-BATH-W's opening is the
+#     nearest, 10'-5 1/4"; lower than about 24'-1" it comes inside 10 ft.
 #   * FAN SPACE 17'-9" to 20'-9". ED-A-RADON-RC stays on W-A-N2, inside its 8 ft.
 VENT_RISERS = [
     VentRun(uid="CMVR01AAAA", tag="VR-M-STACK", systems=(PipeSystem.VENT,), diameter=inch(3),

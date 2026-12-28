@@ -202,6 +202,15 @@ _EDGE_GAP_TOL_M = 0.30
 _EDGE_WALL_FACE_TOL_M = 0.15
 #: A slab under a foot wide is a wall's cap, not a surface anyone walks on.
 _CAP_HALF_M = inch(6).meters - 1e-6
+
+
+def is_wall_cap(solid) -> bool:
+    """Whether a slab-family solid is too narrow to walk on."""
+    from shapely.geometry import Polygon
+
+    return Polygon(solid.outline).buffer(-_CAP_HALF_M).is_empty
+
+
 #: Steps outboard of an edge at which to ask what walking surface is beside it. Two floor
 #: systems of one storey abut across the wall or beam between them, so their deck outlines
 #: never touch; a foot of reach spans that and no more.
@@ -252,7 +261,7 @@ def raised_surface_guard_height(ctx: CheckContext) -> list[Finding]:
                  for solid in ctx.model.solids
                  if in_slab_family(solid.category) and len(solid.outline) >= 3
                  and solid.dish is None  # a dish is inside its slab's ring
-                 and not Polygon(solid.outline).buffer(-_CAP_HALF_M).is_empty]
+                 and not is_wall_cap(solid)]
     if not surfaces:
         return [_unknown(cid, "no floor decks or slabs resolve, so there is no raised "
                          "walking surface to measure", (), code)]

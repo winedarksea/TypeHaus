@@ -23,8 +23,8 @@ def return_bom(catlin_model_ro):
 @pytest.mark.catlin
 def test_catlin_returns_inherit_finishes_and_skip_other_liners(catlin_model_ro):
     model = catlin_model_ro
-    assert len(model.window_returns) == 39
-    assert len({r.uid for r in model.window_returns}) == 39
+    assert len(model.window_returns) == 41
+    assert len({r.uid for r in model.window_returns}) == 41
     walls = {w.tag: w for w in model.walls}
     for reveal in model.window_returns:
         if reveal.fabricated:
@@ -71,7 +71,7 @@ def test_returns_reach_viewer_and_glb_with_material_and_trade(catlin_model_ro):
     # the 37 bucked, and a sill lap per board under 33 gypsum stools and 4 liners' 4 layers
     # (279); and the paint's skin on each of the 35 gypsum reveals' jambs and head, and the
     # garage sills (107).
-    assert len(solids) == 386
+    assert len(solids) == 406
     payload = model_to_dict(model)
     rows = [row for row in payload['solids'] if row['category'] == 'window_return']
     assert {row['uid'] for row in rows} == set(solids)
@@ -109,7 +109,7 @@ def test_returns_export_as_ifc_coverings(catlin_model_ro, catlin_ifc_path):
                 if ifcopenshell.util.element.get_psets(p).get(PSET_SOURCE, {}).get(
                     'category') == 'window_return'}
     solids = [s for s in model.solids if s.category == 'window_return']
-    assert len(products) == len(solids) == 386
+    assert len(products) == len(solids) == 406
     for solid in solids:
         product = products[solid.tag]
         assert product.PredefinedType == 'CLADDING'
@@ -231,4 +231,4 @@ def test_a_stool_bears_on_a_packer_over_a_full_depth_buck_sill(catlin_model_ro):
         assert laps and all(s.z0_m == pytest.approx(ro_sill)
                             and s.z1_m == pytest.approx(underside) for s in laps), opening.tag
         checked += 1
-    assert checked == 37
+    assert checked == 39

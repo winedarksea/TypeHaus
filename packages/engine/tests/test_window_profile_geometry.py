@@ -71,7 +71,7 @@ def test_alucover_faces_and_stool_use_the_adaptor_sash_bottom(catlin_model_ro):
         raised_limit = replace(stool, inward_sash_bottom_m=.2)
         rail = opening_parts(wall, opening, None)[0].solids[-1]
         assert window_stool_prism(wall, opening, raised_limit).z1_m == pytest.approx(rail.z1_m)
-    assert count == 12
+    assert count == 11  # 12 until WIN-A-N2 became fixed (2026-12-27)
 
 
 @pytest.mark.parametrize("field, value", [

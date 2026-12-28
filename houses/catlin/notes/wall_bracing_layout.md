@@ -101,13 +101,15 @@ Garage, by hand: one story, 115 mph, 24'-0" spacing read at the 30-foot row, CS-
 | main | BWL-W-A-S1 | 11.5 | 1.15 × 0.95 | **12.56'** | 19.28' | 1.53× |
 | main | BWL-W-A-W1 | 11.5 | 1.15 × 0.95 | **12.56'** | 26.79' | 2.13× |
 | second | BWL-W-A-E1 | 6.0 | 1.30 × 0.95 | **7.41'** | 26.83' | 3.62× |
-| second | BWL-W-A-N1 | 6.0 | 1.30 × 0.95 | **7.41'** | 31.42' | 4.24× |
+| second | BWL-W-A-N1 | 6.0 | 1.30 × 0.95 | **7.41'** | 21.71' | 2.93× |
 | second | BWL-W-A-S1 | 6.0 | 1.30 × 0.95 | **7.41'** | 16.78' | 2.26× |
 | second | BWL-W-A-W1 | 6.0 | 1.30 × 0.95 | **7.41'** | 26.79' | 3.62× |
 | garage | BWL-W-G-N | 4.5 | 0.70 × 0.95 | **2.99'** | 8.00' | 2.67× |
 | garage | BWL-W-G-S | 4.5 | 0.70 × 0.95 | **2.99'** | 20.29' | 6.78× |
 | garage | BWL-W-G-E | 4.5 | 0.70 × 0.95 | **2.99'** | 24.00' | 8.02× |
 | garage | BWL-W-G-W | 4.5 | 0.70 × 0.95 | **2.99'** | 21.67' | 7.24× |
+
+Second N1 was 31.42' and 4.24× until its row of windows went from two to four (2026-12-27).
 
 Since the dining triad (2026-11-16) main E1 has two qualifying runs: 34 1/4" from the SE
 corner to E1's RO, and 142 3/4" from the triad's north jamb to the kitchen window. The 32"
@@ -146,7 +148,7 @@ and the second storey's south and west lines go back to 10.37'.
 | Line | Wall, plate to plate | Band above | 8' | 9' | 10' |
 |---|---|---|---|---|---|
 | main E1 / N1 / S1 / W1 | 107-3/8" (on the subfloor, #110) | 11-7/8" rim + 3/4" upper subfloor (to 120-3/4") | **0.59** / 1.11 / **0.77** / 1.07 | 1.17 / 2.22 / 1.53 / 2.13 | same |
-| second E1 / N1 / S1 / W1 | 107-3/8" | 11-7/8" attic rim + 3/4" attic subfloor | 1.81 / 2.12 / 1.13 / 1.81 | 3.62 / 4.24 / 2.26 / 3.62 | same |
+| second E1 / N1 / S1 / W1 | 107-3/8" | 11-7/8" attic rim + 3/4" attic subfloor | 1.81 / 1.46 / 1.13 / 1.81 | 3.62 / 2.93 / 2.26 / 3.62 | same |
 | garage N / E / W / S | 100.0" | none (trusses) | 1.34 / 4.01 / 3.62 / 3.39 | 2.67 / 8.02 / 7.24 / 6.78 | same |
 
 - **Not 4x9 on the house.** A "4x9" is sized for spacing, 107-7/8" actual (Menards 7/16
