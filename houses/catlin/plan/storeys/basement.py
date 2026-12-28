@@ -856,9 +856,9 @@ WALLS = [
     # one. Type X lid on RM-B-ESS (ROOMS). `advisory.ess_enclosure` grades walls and lid off
     # the resolved layers; the concrete north and the Type X W-B-STR leaf close the box.
     #
-    # W-B-ESS-W carries D-B-ESS (it swings OUT, into the workshop) and
-    # PR-B-KITCH-DRAIN's 2" crossing at y=34'-7", 91"-94 1/4" AFF, north of the door, where
-    # it bores no stud. A nonbearing 2x6 from the earlier crossing, which did. PA-B-ESS-SEAL-W/-E
+    # W-B-ESS-S carries D-B-ESS (it swings IN). W-B-ESS-W is unbroken but for
+    # PR-B-KITCH-DRAIN's 2" crossing at y=34'-7", 91"-94 1/4" AFF, where it bores no stud.
+    # A nonbearing 2x6 from the earlier crossing, which did. PA-B-ESS-SEAL-W/-E
     # firestop that drain where it passes both closet walls (mep_supply_devices.py).
     Wall(uid="CBW124AAAA", tag="W-B-ESS-W", start_node="N-B-ESS-N",
          end_node="N-B-ESS-SW", assembly="INT_2X6_PARTITION_SINGLE_PLATE", top=ft(8),
@@ -958,13 +958,12 @@ OPENINGS = [
     Door(uid="CBD207AAAA", tag="D-B-BATH", host="W-B-BT-N", type_ref="DT-INT-SWING32-PRIV",
          position=from_node("N-B-HALL-S", inch(7.25)), hinge="west", swing="north",
          header_spec="flat 2x4 nonbearing", doorway=D_B_BATH_VINYL_REDUCER),
-    # ESS closet door: a cheap 24x72 steel leaf with a small tempered vision lite in a KD
-    # frame, on spring hinges (DT-INT-STEEL24-LITE; owner 2026-10-30, not a rated door). It
-    # swings OUT into the workshop, hinged north (owner, 2026-12-26): nobody steps toward the
-    # battery to leave, and the way back south stays open. 3 1/2" off N-B-ESS-SW, so the sweep
-    # clears EQ-B-ESS-INV and PR-B-KITCH-DRAIN's drop; 6'-0" tall to pass under DU-ERV-EA.
-    Door(uid="CBD208AAAA", tag="D-B-ESS", host="W-B-ESS-W", type_ref="DT-INT-STEEL24-LITE",
-         position=from_node("N-B-ESS-SW", inch(3.5)), hinge="north", swing="west"),
+    # ESS closet door: a stock 32x80 steel half-lite prehung on spring hinges
+    # (DT-INT-STEEL32-HALFLITE; owner 2026-12-28, not a rated door), centred between the side
+    # walls. It swings IN, against the west wall, 8" short of the battery: swung out, an 80"
+    # leaf hits DU-ERV-EA. The glass shows the closet with the door shut.
+    Door(uid="CBD208AAAA", tag="D-B-ESS", host="W-B-ESS-S", type_ref="DT-INT-STEEL32-HALFLITE",
+         position=from_node("N-B-ESS-SW", inch(7.9375)), hinge="west", swing="north"),
     # ** The under-stair storage's door, new 2026-09-05 — the thing that makes the floor
     # under the arriving flight reachable without walking the well. ** In W-B-STR3, opening
     # WEST into RM-B-WORKSHOP: east is the space under a rake, where no leaf can open. It is
@@ -1307,6 +1306,9 @@ POSTS = [
     # nearest stud. notes/point_load_on_plate.md §3.
     Post(uid="SWM087E95C", tag="P-B-STR-TRIM", position=pt(inch(119.875), inch(399.75)), size="5.5x1.5",
          height=inch(93.0625), assembly="POST_CONCEALED_SPF", supported_by="W-B-STR", within_wall="W-B-STR"),
+    # The same pack where it crosses W-B-ESS-W, 4 1/4" off the nearest stud on a single plate.
+    Post(uid="E6NF49MFZP", tag="P-B-ESS-TRIM", position=pt(ft(6), inch(399.75)), size="5.5x1.5",
+         height=inch(93.8125), assembly="POST_CONCEALED_SPF", supported_by="W-B-ESS-W", within_wall="W-B-ESS-W"),
     # Beside the stud at y 376, which is 2.6" from ST-B2M's upper landing board's end and holds
     # half a row there. This one is 6 3/8" in. notes/stair_wall_fastening.md §2.
     Post(uid="RG6Y5MM188", tag="P-B-STR-LAND", position=pt(inch(119.875), inch(379.75)), size="5.5x1.5",

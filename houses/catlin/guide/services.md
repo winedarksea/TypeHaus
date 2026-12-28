@@ -9,8 +9,8 @@ Live numbers: `haus check houses/catlin --only all`.
 no kWh cap or detection rule, so those grade advisory.
 
 - EG4 12kPV. `RM-B-ESS` is UL U305 wood studs, 5/8" Type X both faces (`W-B-ESS-W` 2x6), a furred
-  two-layer Type X lid hung 3 1/2" below the joists so the kitchen drain stays above it, unrated 24" x 72" steel door with a tempered lite, **swinging out**. Its sweep clears the inverter, the
-  kitchen drain's drop and `DU-ERV-EA` only at this height and place. The light switch is outside.
+  two-layer Type X lid hung 3 1/2" below the joists so the kitchen drain stays above it, unrated stock 32" x 80" steel half-lite door in the south wall,
+  **swinging in**: swung out it hits `DU-ERV-EA`. The light switch is outside, right of the door.
 - `FX-B-UTIL-SINK` (SE of the ERV, ASSE 1011 vacuum breaker on the hose) takes the ERV pan and drain
   tee, the WH and HP1 condensate. `CKT-SUMP` rides ALWAYS_ON.
 - **Backup:** `CKT-LT-BACKUP` is the kitchen tape, the basement stair night light and every alarm.

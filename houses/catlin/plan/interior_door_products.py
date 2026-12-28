@@ -98,16 +98,18 @@ SC_SLAB_134 = Product(
     name="Flush primed hardboard solid-core slab, 1 3/4in, 32x80",
     source="D-M-BED2's push-set leaf. Trimlite 2868FSCPHB / JELD-WEN THDJW160700219 are the "
            "32in flush solid-core slabs read; their thickness is unread, so order the 1 3/4in.")
-HOLLOW_METAL_LITE = Product(
-    tag="PROD-HOLLOW-METAL-24-LITE", brand="Steelcraft",
-    name="Hollow-metal flush door, narrow tempered vision lite, KD frame, 24x72",
-    source="D-B-ESS. Basis of design, or equal Ceco / Republic: a distributor special order "
-           "(stock KD frames start at 32in), no retail SKU. CDF Distributors sells these makers "
-           "and offers cut-down and custom sizes with a lite kit (read 2026-12-26); no 72in "
-           "price is published. Frame for a 6 3/4in wall.")
+STEEL_HALF_LITE_PREHUNG = Product(
+    tag="PROD-MASTERCRAFT-HALF-LITE-STEEL-32", brand="Mastercraft (Menards)", model="4140321",
+    name="Primed steel half-lite prehung exterior door, 32x80, left inswing", sku="4140321",
+    url="https://www.menards.com/main/doors-windows-millwork/exterior-doors/front-doors/"
+        "mastercraft-reg-primed-steel-half-lite-prehung-exterior-door/4140321/"
+        "p-1500273188294-c-9356.htm",
+    source="D-B-ESS. 22x36in clear insulated glass, 4-9/16in primed wood frame (listing text, "
+           "2026-12-28). Tempered label, core and RO unread. Add three 4in, 5/8in-radius "
+           "spring hinges (Global CPS4040-R class).")
 
 INTERIOR_DOOR_PRODUCTS = (
     FLUSH_HC_PREHUNG, FLUSH_SC_PREHUNG, FLUSH_HC_SLAB_24, FLUSH_HC_SLAB_36, JOHNSON_138F482D,
     FLUSH_BIFOLD, STEEL_FLUSH_PREHUNG, STEEL_FULL_LITE_PREHUNG, SAUNA_DOOR, GLAZED_SLAB,
-    SC_SLAB_134, HOLLOW_METAL_LITE,
+    SC_SLAB_134, STEEL_HALF_LITE_PREHUNG,
 )

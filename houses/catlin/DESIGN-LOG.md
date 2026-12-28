@@ -13900,3 +13900,14 @@ over the slab".
 - **Declined:** floor drain, drain pan, automatic shutoff, a lock on the cold stop. Leaks stay alert-only.
 - **Engine:** the relief check now also passes a pipe that drops into a sink or floor drain through an air
   gap; it had graded only the 18" half of the rule.
+
+## Battery closet: a stock door in the south wall (2026-12-28, owner)
+
+Supersedes the 26 December out-swing door. `D-B-ESS` is a stock 32" x 80" steel half-lite entry door in
+`W-B-ESS-S`, swinging in: about $350 with spring hinges, against $1,000-1,600 for the made-to-size 24" x 72" leaf.
+
+- **Why it moved:** the west wall's drain and duct allowed only a custom size. The south wall takes a stock one.
+- **Looking in:** a 22" x 36" window; the light switch is right of the door, ganged with `D-B-CLOSET`'s.
+- **Accepted:** the in-swing, since an 80" leaf swinging out hits `DU-ERV-EA`, and no fire rating.
+- **Declined:** aluminum and glass (dearer, weaker in heat).
+- `P-B-ESS-TRIM` stands under `FO-M-ERV-OA`'s trimmer pack, where the old door's framing had carried it.

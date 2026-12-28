@@ -139,24 +139,21 @@ so does `CD-B-GARAGE`, above the lid now. A `ConduitRun` takes no accessory, so 
 counts) and the room's resolved ceiling; take the swap off `W-B-ESS-S`, or the lid off the
 room, and it fails (`test_energy_storage.py`).
 
-**The door**, `DT-INT-STEEL24-LITE`: a cheap 24x72 hollow-metal leaf in a knock-down steel
-frame, a small tempered vision lite (R308.4.1), spring hinges (`self_closing`), and no fire
-rating — the owner declined a rated door. 24" steel is a special order (stock KD frames
-start at 32"): a door distributor item. The engine has no partial-lite leaf, so the viewer
-draws it all glass.
+**The door**, `DT-INT-STEEL32-HALFLITE` in the south wall (owner, 2026-12-28): a stock 32x80 steel
+entry door with a 22x36 window (Menards Mastercraft, $329 listed), left inswing, on spring hinges
+(`self_closing`), with no fire rating. Its 4 9/16" frame is 3/16" shy of the 4 3/4" wall: shim or trim.
+Confirm the tempered label (R308.4.1) and the rough opening at order. The window is the weak
+point in a fire. The engine has no partial-lite leaf, so the viewer draws it all glass.
 
-**It swings out, hinged north** (owner, 2026-12-26; it swung in before). Nobody has to step
-toward the battery to get out, a person down inside cannot block it, gas pressure cannot hold
-it shut, and the way back south stays open. It sits 3 1/2" off the SW corner and is 6'-0" tall:
-further north the leaf hits the inverter and the kitchen drain's drop, and an 80" leaf hits
-`DU-ERV-EA`. No other size is cheaper there (2026-12-26): the drain holds the leaf to 24" and the
-duct to about 74", and Steelcraft's standard heights start at 6'-8". Order it made at 72", not an 80"
-leaf to trim on site, with a frame for the 6 3/4" wall; expect $1,000-1,600 delivered (an estimate).
-A solid-core wood slab cut to 72" would run about $500-700, but the cut is past the makers'
-published trims we found, and it is not steel. The open leaf stands in the dry-fire lane; the spring hinges close it.
+**It swings in**, against the west wall, and stops about 8" short of the battery. An 80" leaf swinging
+out hits `DU-ERV-EA`. Pulling it open from inside means stepping back toward the battery, so prop it
+open while working in there. It replaces a made-to-size 24x72 steel door in the west wall
+($1,000-1,600), and leaves the dry-fire lane clear. Aluminum and glass was declined: it costs more
+and weakens at a lower temperature. `P-B-ESS-TRIM` is the stud the west wall then needs under
+`FO-M-ERV-OA`'s trimmer pack.
 
-**Looking in without opening it**: the light switch, `ED-B-ESS-SW`, is outside on the closet's
-south wall, and `AL-B-ESS-TEMP` on the lid reports the closet's temperature to Home Assistant
+**Looking in without opening it**: the light switch, `ED-B-ESS-SW`, is outside, right of
+the door, and `AL-B-ESS-TEMP` on the lid reports the closet's temperature to Home Assistant
 (notify only, `smart_home.md`). On an alarm, smoke or vapor, leave the door shut, get everyone
 out and call 911: the closet nears the lower flammable limit on one cell's gas, and opening it
 adds air.
@@ -537,5 +534,5 @@ Read: 12kPV spec sheet v1.0.9, 12kPV QSG v1.3.2, and the *18kPV & 12kPV + WallMo
   The detached-garage feeder grounding.
 - EG4: is the GEN port rated 50 or 80 A? Neutral bonding with a truck's GFCI. Can a
   GridBOSS sit below a CL320 meter-main?
-- Confirm the QL033Y hose adapter's thread; price the 24" x 72" steel door,
-  its 6 3/4" frame and freight (CDF Distributors sells custom sizes).
+- Confirm the QL033Y hose adapter's thread; confirm the battery closet door's price,
+  tempered label and rough opening at Menards.

@@ -32,7 +32,7 @@ prints it with the core, function, leaf and bottom:
 | Finnleo all-wood sauna door, or equal (model unread) | `SAUNA24` |
 | Trimlite 1-lite tempered slab, 1 3/4" | `SWING30-GLAZED-TRIMLESS` (and catalog `SWING30-GLAZED`) |
 | Flush solid-core slab, 1 3/4" (Trimlite / JELD-WEN class) | `SWING32-TRIMLESS-PUSH` |
-| Steelcraft hollow metal, narrow lite, KD frame, or equal | `STEEL24-LITE` |
+| Mastercraft steel half-lite prehung, 32x80 (Menards 4140321) | `STEEL32-HALFLITE` |
 
 **D-M-MUDC (2026-11-20).** Two 24x80 flush HC slabs on a Johnson 138F482D 48" two-door set,
 cased like every other door. Johnson's IN183834: finished opening 2W - 1" = 47" (the leaves
@@ -77,7 +77,7 @@ sweep or automatic bottom closes its undercut (`DoorType.bottom_seal`).
 | D-B-SAUNA | sauna / gym | DT-INT-SAUNA24 | own handle and roller catch, no lock | insulated wood | sealed | supply and exhaust balanced 38/38 cfm (`plan/erv_balance.py`) |
 | D-B-PLAY | play / gym | DT-INT-DOUBLE60 | pair: passage (east, active) + dummy + flush bolts on the passive west leaf, which shelters ED-B-PLAY-N-SW (owner, 2026-11-22) | solid | jamb/head gaskets + astragal, 3/4" | 30 cfm supply exits under the pair |
 | D-B-BATH | bath / stair hall | DT-INT-SWING32-PRIV | privacy (a 32" swing, 2026-11-25; was a pocket) | hollow | 3/4" (relief undercut) | the bath's 20 cfm exhaust (`REG-B-EXH1`) makes up under it |
-| D-B-ESS | ESS closet (24x72, swings out, 2026-12-26) | DT-INT-STEEL24-LITE | passage, spring hinges | steel | - | - |
+| D-B-ESS | ESS closet (32x80, swings in, 2026-12-28) | DT-INT-STEEL32-HALFLITE | passage, spring hinges | steel | - | - |
 | D-B-CLOSET | under-stair storage | DT-INT-CLOSET32 | closet (dummy knob) | hollow | 1/2" (standard; the 3/4" heater undercut is retired, 2026-11-09) | - |
 
 **D-B-GYM** is not a door: a 36" rough opening with no leaf on `W-B-CS2` (moved 2026-11-25),
@@ -85,7 +85,7 @@ hall and gym being one circulation space. `D-B-BATH` swings out into the lobe, h
 and its open leaf crosses `D-B-SHOP` (owner accepts); its type is the one `D-M-BATH2` and `D-A-HALVES` use. `DT-POCKET-INT-36-PRIV`
 and the 2x6 Eclisse kit are catalog-only now (`pocket_frame_eclisse.md`).
 
-**Open at order.** `D-B-ESS`'s made-to-size 24x72 leaf and 6 3/4" frame (`backup_power.md` §3); the sauna door's maker and its RO against the 3/4 x 9 1/4 cedar flat jamb
+**Open at order.** `D-B-ESS`'s tempered label and rough opening (`backup_power.md` §3); the sauna door's maker and its RO against the 3/4 x 9 1/4 cedar flat jamb
 (the model keeps the 24" leaf's derived RO); the Halifax lever projection against the 3"
 holder at D-M-STUDY; Murphy's touch latch; Kwikset's 6x6-class grille free area is read off
 a reseller listing (`notes/air_distribution_products.md` §6).

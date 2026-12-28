@@ -33,6 +33,7 @@ from typehaus.resolve.framing.footprint import member_footprint
 from typehaus.resolve.framing.posts import post_bands, posts_by_wall, stands_on_sole
 from typehaus.resolve.framing.profiles import cross_section, post_outline
 from typehaus.resolve.layout_lines import collinear_overlap
+from typehaus.resolve.solid_categories import is_pour_slab
 
 _CLEAR_CID = "structural.wall_post_opening_clearance"
 _BEAR_CID = "structural.wall_post_bearing"
@@ -197,6 +198,15 @@ def _footing_under(ctx: CheckContext, wall_tag: str):
                  if isinstance(e, Footing) and e.under == wall_tag), None)
 
 
+def _slab_under(ctx: CheckContext, post, wall):
+    """The pour a wall with no footing stands on, at the post: its sole bears on that slab."""
+    centre = Point(post.position.xy_m)
+    return next((s for s in ctx.model.solids
+                 if is_pour_slab(s.category) and len(s.outline) >= 3
+                 and abs(s.z1_m - wall.z0_m) <= _AXIS_TOL_M
+                 and Polygon(s.outline).contains(centre)), None)
+
+
 @check(Tier.STRUCTURAL, _BEAR_CID)
 def wall_post_bearing(ctx: CheckContext) -> list[Finding]:
     """A within-wall post over a lower framed wall lands on one of its vertical members."""
@@ -217,7 +227,8 @@ def wall_post_bearing(ctx: CheckContext) -> list[Finding]:
         cross = _walls_crossing(ctx, post, wall, lower)
         lower = [*lower, *cross]
         if not lower:
-            support = (_footing_under(ctx, wall.tag) if stands_on_sole(post) else
+            support = ((_footing_under(ctx, wall.tag) or _slab_under(ctx, post, wall))
+                       if stands_on_sole(post) else
                        ctx.plan.by_tag(post.supported_by) if post.supported_by else None)
             if support is None or isinstance(support, FloorSystem):
                 out.append(unknown(
@@ -225,9 +236,10 @@ def wall_post_bearing(ctx: CheckContext) -> list[Finding]:
                     f"what carries it under {post.supported_by or 'its base'} is not graded",
                     tags, code=_BEAR_CODE))
             else:
+                kind = getattr(support, "category", None) or type(support).__name__
                 out.append(not_applicable(
                     _BEAR_CID, f"{post.tag} bears on {support.tag} "
-                    f"({type(support).__name__}), not through a framed floor", tags,
+                    f"({kind}), not through a framed floor", tags,
                     code=_BEAR_CODE))
             continue
         lower_tags = tuple(w.tag for w in lower)

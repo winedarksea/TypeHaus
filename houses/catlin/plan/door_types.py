@@ -176,19 +176,19 @@ DOOR_TYPES = (
                "(\"available on select models\"). Insulated garage, occasional spot heat, not a heated room: no NFRC rating is needed or claimed."),
 )
 
-# D-B-ESS (owner 2026-10-30): a cheap steel leaf, NOT a rated fire door. The Type X box
-# is the containment; the door's job is to close itself and let someone look in first.
-# 24" steel is a special order (stock KD frames start at 32"): distributor item. 6'-0" tall
-# since 2026-12-26: the leaf swings out under DU-ERV-EA.
+# D-B-ESS (owner 2026-12-28): a stock steel entry door, NOT a rated fire door. The Type X box
+# is the containment; the door closes itself and lets someone look in with it shut.
 ESS_STEEL_DOOR = DoorType(
-    tag="DT-INT-STEEL24-LITE", width=ft(2), height=ft(6), function="passage",
+    tag="DT-INT-STEEL32-HALFLITE", width=inch(32), height=inch(80), function="passage",
     # `glazed` so R308.4.1 grades the lite; the engine has no partial-lite leaf, so the
     # viewer draws it all glass and it takes no leaf_material_ref.
-    glazed=True, tempered=True, self_closing=True, core="hollow", factory_frame=True,
-    frame_material_ref="paint-enamel", product_ref="PROD-HOLLOW-METAL-24-LITE",
-    source="24x72 hollow-metal steel leaf in a knock-down steel frame, small tempered "
-           "vision lite (R308.4.1), spring hinges. No fire_rating_minutes: unrated by "
-           "choice. Ceco/Steelcraft/Republic narrow-lite class; 24 x 72 in. is special order.")
+    glazed=True, tempered=True, self_closing=True, leaf_thickness=inch(1.75),
+    frame_material_ref="paint-enamel", product_ref="PROD-MASTERCRAFT-HALF-LITE-STEEL-32",
+    rough_opening=OpeningSize(width=inch(34.25), height=inch(82)),
+    source="Stock 32x80 primed steel half-lite prehung, left inswing, 22x36 insulated glass, "
+           "4-9/16 wood frame (3/16 shy of the 4-3/4 wall: shim or trim). Swap its hinges for "
+           "spring hinges. No fire_rating_minutes: unrated by choice. RO is the Mastercraft "
+           "36 in. unit's less 4 in.; confirm it and the tempered label at order.")
 DOOR_TYPES = (*DOOR_TYPES, ESS_STEEL_DOOR)
 
 # D-B-SUNKEN and D-S-BALCONY; D-M-PORCH keeps DT-EXT-FRENCH60 for its own hardware and

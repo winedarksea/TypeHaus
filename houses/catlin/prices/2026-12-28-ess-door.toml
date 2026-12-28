@@ -1,0 +1,8 @@
+# The battery closet's stock 32x80 door. Format: docs/prices-toml-format.md.
+[sheet]
+kind = "guess"
+date = 2026-12-28
+place = "US"
+
+[openings]
+"DT-INT-STEEL32-HALFLITE" = { material = { low = 370, high = 480 }, labour = { low = 140, high = 300 }, seller = "Menards", url = "https://www.menards.com/main/doors-windows-millwork/exterior-doors/front-doors/mastercraft-reg-primed-steel-half-lite-prehung-exterior-door/4140321/p-1500273188294-c-9356.htm", note = "32x80 steel half-lite prehung, listed at $329 (search listing); three spring hinges $24 at Home Depot. A basic passage knob and tax are estimated." }
