@@ -85,7 +85,7 @@ The three I-joists this replaces would be at 0.91 with both posts on them, and n
 
 - TJ-9000 p.30, a 4-ply beam loaded on top: 6 3/4" SDW22 from one face, **two rows at 24"**.
 - P.29, Assembly F: four 6 3/4" SDW22 on one face carry a 1,600 lb point load brought to a side. **Four more
-  within 8" of the two posts**, 700 lb at most.
+  within 8" of the two posts**, 700 lb at most. `PlyFastening.at_point_loads` bills them: 20 in the rows and 4 here, 24.
 - The maker's 3/8 × 3 lags go through the oak and plywood into LVL. Keep each 3/4" from a joint between plies.
 
 ## 5. Down to the footings

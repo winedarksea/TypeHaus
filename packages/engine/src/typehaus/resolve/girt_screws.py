@@ -23,7 +23,7 @@ from shapely.geometry import Polygon
 
 from typehaus.quantities import M_PER_IN
 from typehaus.resolve.framing.furring import STRAPPING_CATEGORY
-from typehaus.resolve.framing.girt_sill_course import sill_block_screws
+from typehaus.resolve.framing.girt_sill_course import seated_sill_beams, sill_block_screws
 from typehaus.resolve.framing.girt_support_spacing import screw_reach
 from typehaus.resolve.framing.openings import framed_around
 from typehaus.resolve.framing.profiles import cross_section, plan_cross_section_m
@@ -53,6 +53,7 @@ class Wood:
     z1: float
     slope: float = 0.0
     stock: str = ""      #: a floor member's profile; empty for everything else
+    seated: bool = False  #: a door's sill beam: its two seats carry it, and it stands proud
     board: tuple = ()    #: a girt's ``FramedMember.board``: the wood is then all of that board
 
     def height(self, s: float) -> float:
@@ -242,8 +243,9 @@ def _girts(wall: ResolvedWall, frame: Frame, bands) -> tuple[Wood, ...]:
     from typehaus.resolve.girt_runs import whole_board  # reads this module
 
     names = tuple(f"strapping-{band.name}-" for band in bands if band is not None)
+    beams = seated_sill_beams(wall.members)
     runs = dict.fromkeys(
-        replace(wood, board=m.board or ()) for part in wall.members
+        replace(wood, board=m.board or (), seated=m.child_key in beams) for part in wall.members
         if (part.category == LADDER_CATEGORY or part.child_key.startswith(names))
         and part.p0 != part.p1
         for m in (whole_board(part),) for wood in _along(frame, m, [(m.z0_m, m.z1_m)]))

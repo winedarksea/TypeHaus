@@ -35,6 +35,8 @@ class StudCrossing:
     offset_in: float
     reach_m: tuple[float, float] = (0.0, 0.0)
     in_band: bool = False
+    #: How deep the cut goes from the edge it breaks out of; None where it stays inside.
+    notch_in: float | None = None
 
 
 def stud_crossing(centre: Point, orient: Point | None, thickness_m: float, depth_m: float,
@@ -80,8 +82,12 @@ def stud_crossing(centre: Point, orient: Point | None, thickness_m: float, depth
         near = far = 0.0 if abs(s0) < abs(s1) else 1.0
     across = [v0 + t * (v1 - v0) for t in (near, far)]
     out, wide = max(map(abs, across)), radius_m / along
-    return StudCrossing("bore", (out + wide - radius_m) / M_PER_IN,
-                        (min(across) - wide, max(across) + wide))
+    reach = min(across) - wide, max(across) + wide
+    # From the broken edge to the cut's far side, which at an angle is at the other face.
+    cuts = [half_d + side * v for side, v, past in
+            ((-1, reach[0], reach[1]), (1, reach[1], -reach[0])) if past > half_d]
+    return StudCrossing("bore", (out + wide - radius_m) / M_PER_IN, reach,
+                        notch_in=max(cuts) / M_PER_IN if cuts else None)
 
 
 def within_framing(crossing: StudCrossing, centre: Point, orient: Point,

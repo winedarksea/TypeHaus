@@ -98,7 +98,8 @@ def test_french_drain_tile_exports_its_round_section_and_full_fall(catlin_model_
     by_name = {element.Name: element for element in catlin_ifc.by_type("IfcPipeSegment")}
     drains = list(catlin_model_ro.plan.elements_of_kind("FrenchDrain"))
     assert {drain.tag for drain in drains} == {
-        "FD-SG-FIELD", "FD-SG-OVERFLOW", "FD-B-S-LEAD-W", "FD-B-S-LEAD-E"}
+        "FD-SG-FIELD", "FD-SG-OVERFLOW", "FD-B-S-LEAD-W", "FD-B-S-LEAD-E",
+        "FD-B-CS-LINK"}
     for drain in drains:
         pipe = by_name[f"{drain.tag}-DT-1"]
         items = [item for representation in pipe.Representation.Representations

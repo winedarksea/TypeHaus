@@ -47,7 +47,7 @@ it, so it lives here" — a modelled fact instead of a comment.
 
 | | SDPW14312 | SDPW14500 | SDPW19600 |
 |---|---|---|---|
-| length x shank | 3-1/2" x 0.140" | 5" x 0.140" | 6" x 0.195" |
+| length x shank | 3-1/2" x 0.205" | 5" x 0.205" | 6" x 0.195" |
 | sleeve | 1.38", blue | 2.88", orange | 3.10", gray |
 | drive | 6-lobe T-25 | 6-lobe T-25 | 6-lobe **T-40** |
 | min. penetration | 1/2" | 1/2" | 3/4" |
@@ -61,6 +61,12 @@ Two nonbearing walls keep two plates. `W-S-WELL-KNEE` is a 36" guard: its plate 
 stands 3/4" under `FO-M-STAIR`'s trimmer pack, 1.6" off a stud. The pack does not bear on it
 (it spans to `W-B-CN` and `W-B-STR3`), but `structural.point_load_on_plate` reads any plate
 within 1" as seated, and a second plate costs 6" of 2x4 (it takes the SDPW19600).
+
+Shanks are C-F-2023 p. 105 (§7.2).
+
+**Supporting member** (p. 100): "dimension lumber, trusses, I-joists, glulam, structural composite
+lumber, or cross-laminated timber", SG 0.42 or equivalent, at least as thick as the penetration.
+LVL and LSL are structural composite lumber, so the joints under LVL are covered.
 
 Source: Simpson C-F-2025TECHSUP pp. 100-101, read 2026-12-27,
 [PDF](https://ssttoolbox.widen.net/content/muhtrvjrzp/original/C-F-2025TECHSUP-p100-101.pdf?download=true).
@@ -206,9 +212,9 @@ number here is oracled.
 | Simpson **C-F-2023** Fastening Systems catalog p. 105 — the SDPW dimension table | [PDF](https://supplyhog.nyc3.cdn.digitaloceanspaces.com/orgill/docs/Simpson_Strong_Tie_103403162_Catalog.pdf) |
 | Simpson Strong-Tie (UK/EU) **SDPW technical data sheet** — the installation sequence and "The polymer sleeve shall not penetrate into the supporting member" | [PDF](https://pim.strongtie.eu/api/v1/public/download/gb/en/product/2163/SDPW.pdf) |
 
-**Not found, and stated rather than invented:** the text of **IAPMO UES ER-192 Table 37** and of
-**C-F-2025TECHSUP pp. 100–101** could not be retrieved (no public copy; `uniform-es.org` served
-an empty file, strongtie.com is JS-rendered). The "flange ≥ 1-1/8"" gate is corroborated only
+**Not found, and stated rather than invented:** the text of **IAPMO UES ER-192 Table 37** could not
+be retrieved (`uniform-es.org` served an empty file). C-F-2025TECHSUP pp. 100–101 was read
+2026-12-27 (§3). The "flange ≥ 1-1/8"" gate is corroborated only
 indirectly, by the Simpson AU data sheet's "I-Joist shall have minimum flange thickness of
 28.5 mm" (= 1.122"). **ICC-ES ESR-2236 is the wrong report** — it covers SDS/SDW screws; the
 SDPW is listed under ER-192. And **no floor-truss fabricator (MiTek, Alpine) publishes a
@@ -228,9 +234,9 @@ is wrong.** TB-808 Table 1 publishes **1.25"** for TJI 110/210/230 (1.375" is 36
 downstream breaks today (1.25" still clears both the 1-1/8" gate and the 3/4" penetration), but
 a guard answered off the resolved section would be answering off 1.5".
 
-**And the part is fatter than §3's table says.** C-F-2023 p. 105: SDPW19600 is **0.275" O.D.
-(thread outer) on a 0.195" shank**, thread length **3"**, sleeve 3.10", T-40. §3's "6" × 0.195"" is
-the shank. The 5" SDPW14500 is 0.205"/0.205", thread 2".
+**Dimensions**, C-F-2023 p. 105: SDPW19600 is **0.275" O.D. (thread outer) on a 0.195" shank**,
+thread length **3"**, sleeve 3.10", T-40. The 5" SDPW14500 is 0.205" O.D. on a 0.205" shank,
+thread 2".
 
 ### 7.3 Verdict per floor system
 
@@ -298,8 +304,8 @@ New, from this read, and the reason E6 was blocked on it:
    lists 16d common into a narrow edge as *"Not Recommended"*.
 10. **supporting member is a TJI flange or a floor-truss chord**, never a SIP, a web, or a plate
     connector.
-11. **a Weyerhaeuser spacing row may not be cited for this fastener** — 0.195" root exceeds every
-    nail in TB-206 Table 1 (max 0.162"). If the check ever tries to grade spacing against a
+11. **a Weyerhaeuser spacing row may not be cited for this fastener** — its length and diameter exceed every
+    nail in TB-206 Table 1 (max 3-1/2" x 0.162"). If the check ever tries to grade spacing against a
     Weyerhaeuser table, that is a drift UNKNOWN, not a PASS.
 
 Guard 11 is the one that makes the row honest: this joint is permitted by the joist maker's

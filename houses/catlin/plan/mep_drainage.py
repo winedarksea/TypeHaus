@@ -719,13 +719,13 @@ RADON_SUMP = [
                      "FB-B-W1", "FB-B-W2",
                      "FB-B-CS", "FB-B-CS2", "FB-B-CN", "FB-B-CN2",
                      "FB-B-STR", "FB-B-STR3", "FB-B-STR3B",
-                     "FD-SG-OVERFLOW"),
+                     "FD-SG-OVERFLOW", "FD-B-CS-LINK"),
          # The level water ARRIVES at, which is not the pit floor (-11'-4 15/16") and not
-         # the slab. The perimeter beds bottom at -10'-4 7/16" and the derived tile floats
-         # one course of bedding above that, so -10'-3 7/16" is the invert every ring
+         # the slab. The perimeter beds bottom at -10'-6 7/16" and the derived tile floats
+         # 2" of bedding above that, so -10'-4 7/16" is the invert every ring
          # presents. A literal because this file is `# haus: editable` and may hold only
          # literals; the derivation is here so the next reader can re-shoot it.
-         inlet_invert=inch(-123.4375),
+         inlet_invert=inch(-124.4375),
          # ** THE BRIDGE (owner decision 6, 2026-09-14): the pit and the court share overflow. **
          # This pit is a SEALED RADON sump with a 1/3 hp pump on the backup panel, and it is
          # the storm collector for the whole house perimeter. When the pump stops or is
@@ -734,12 +734,12 @@ RADON_SUMP = [
          # ** IT GOES BACK THROUGH THE HOUSE TILE, AT THIS PIT'S INLET INVERT (2026-09-23). **
          # This said "one tie at -10'-7 7/16", 4" below the inlet, so the pit relieves before it
          # backs up into the footing tile". No pipe leaves the pit at that level: the path is
-         # the house beds' own tile and stone to FB-B-S1, then FD-SG-OVERFLOW on the court's
-         # west heel into FB-SG-W1. So it relieves at -10'-3 7/16" and the house tile IS the
-         # path. The court relieves back the same way. A dedicated pit-to-court pipe would make
+         # the house beds' own tile and stone to FB-B-S1's stone, then FD-SG-OVERFLOW on the
+         # court's west heel into FB-SG-W1: stone to stone, accepted (owner, 2026-12-27). So it
+         # relieves at -10'-4 7/16" and the house tile IS the path. The court relieves back the same way. A dedicated pit-to-court pipe would make
          # it one invert (plans/TODO.md).
          overflow_ref="FB-SG-W1",
-         overflow_invert=inch(-123.4375)),
+         overflow_invert=inch(-124.4375)),
     # The pit to the riser: solid 3" PVC up out of the lid at (1'-2", 34'-3"), 3 7/16" over the
     # slab, north on x=1'-2" and west onto the radon riser's foot at (10", 34'-11.1") — a
     # soil-gas pipe on its own riser, never the plumbing vent beside it. It falls 1/4" back
@@ -758,22 +758,30 @@ RADON_SUMP = [
 # drains downhill with nothing to fail. The house stone stops 2.68" short of FB-SG-W1/E1, so
 # a lead carries it: from inside FB-B-S2/S3 at the tile line, south through W1/E1's stone,
 # 6" into W2/E2 (W2 spans y -132".."-270"). x = W1 axis + 2'-0" (FD-SG-OVERFLOW's mirror,
-# 4' apart); east mirrors about x = 18'. Invert -150 7/16" is the S-bed tile invert; 2" of
-# fall over ~11.5' to -152 7/16", inside W1/W2's drained band. 4" perforated, no sock: it
+# 4' apart); east mirrors about x = 18'. The trench floor is the S bed's own, -151 7/16", so
+# the tiles meet at -149 7/16"; 2" of fall over ~11.5' to -153 7/16", inside W1/W2's drained band. 4" perforated, no sock: it
 # lies in open-graded stone.
 S_BED_LEADS = [
     FrenchDrain(uid="863GX9DGNX", tag="FD-B-S-LEAD-W",
                 path=(pt(inch(132), inch(0)), pt(inch(132), inch(-138))),
-                invert=inch(-150.4375), end_invert=inch(-152.4375),
+                invert=inch(-151.4375), end_invert=inch(-153.4375),
                 trench_width=inch(6), trench_depth=inch(8),
                 tile=DrainTile(diameter=inch(4), sock=False, discharge="FB-SG-W2"),
                 discharge_ref="FB-SG-W2"),
     FrenchDrain(uid="ZMPTPHATRC", tag="FD-B-S-LEAD-E",
                 path=(pt(inch(300), inch(0)), pt(inch(300), inch(-138))),
-                invert=inch(-150.4375), end_invert=inch(-152.4375),
+                invert=inch(-151.4375), end_invert=inch(-153.4375),
                 trench_width=inch(6), trench_depth=inch(8),
                 tile=DrainTile(diameter=inch(4), sock=False, discharge="FB-SG-E2"),
                 discharge_ref="FB-SG-E2"),
+    # FT-B-CS and FT-B-CS2 stop 20" apart, leaving 10" between their beds' tile rings: one level
+    # stub on the west leg joins FB-B-CS to the ring that reaches SM-B-RADON.
+    FrenchDrain(uid="Y7PFCY1CH9", tag="FD-B-CS-LINK",
+                path=(pt(inch(200.5), inch(174)), pt(inch(200.5), inch(188))),
+                invert=inch(-126.4375),
+                trench_width=inch(6), trench_depth=inch(7),
+                tile=DrainTile(diameter=inch(4), sock=True, discharge="SM-B-RADON"),
+                discharge_ref="SM-B-RADON"),
 ]
 
 # --- the sump's pumped discharge (2026-09-22; re-routed 2026-11-05) ----------------------

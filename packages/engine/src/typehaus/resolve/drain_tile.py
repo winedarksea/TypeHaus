@@ -20,11 +20,10 @@ from typehaus.resolve.geometry import rect_between
 from typehaus.resolve.model import ResolvedDrainTile, ResolvedSolid
 
 #: Stock perimeter tile where a bedding carries the bare ``drain_tile: bool`` and no spec.
-#: The same 4" the perimeter-drain detail falls back to (``detail_components/config.py``).
 DEFAULT_DIAMETER_M = 4.0 * 0.0254
 
 #: The pipe floats in stone rather than sitting on the excavation floor: IRC R405.1 wants
-#: 2" of washed stone under it. Mirrors ``PerimeterDrainConfig.pipe_bedding_in``.
+#: 2" of washed stone under it.
 PIPE_BEDDING_M = 2.0 * 0.0254
 
 SOLID_CATEGORY = "drain_tile"
@@ -57,8 +56,12 @@ def beside_ring(footprint, offset_m: float) -> list[tuple[float, float]]:
 
 def shoulder_depth_m(bed) -> float:
     """The stone beside a footing, from the bed's bottom: at least the pipe and its cover."""
-    return max(bed.z1_m - bed.z0_m,
-               PIPE_BEDDING_M + tile_diameter_m(bed.drain_tile_spec) + TILE_CLEAR_M)
+    return max(bed.z1_m - bed.z0_m, cover_depth_m(bed.drain_tile_spec))
+
+
+def cover_depth_m(spec: ResolvedDrainTile | None) -> float:
+    """The least stone depth that holds the pipe: bedding, bore and cover."""
+    return PIPE_BEDDING_M + tile_diameter_m(spec) + TILE_CLEAR_M
 
 
 def shoulder_stone(model) -> dict[str, tuple[float, float]]:
@@ -156,7 +159,10 @@ def clear_of_pours(solids: list[ResolvedSolid], pours: list[ResolvedSolid]) -> l
             out.append(solid)
             continue
         rest = band.difference(union_all(cuts))
-        parts = [g for g in getattr(rest, "geoms", [rest]) if g.area > 1e-6]
+        # A strip under half a bore wide is a clipping remnant, not a pipe.
+        quarter_bore = (solid.z1_m - solid.z0_m) / 4.0
+        parts = [g for g in getattr(rest, "geoms", [rest])
+                 if not g.buffer(-quarter_bore, join_style=_MITRE).is_empty]
         for k, part in enumerate(parts):
             out.append(replace(solid, uid=solid.uid if k == 0 else f"{solid.uid}-{k}",
                                tag=solid.tag if k == 0 else f"{solid.tag}-{k}",

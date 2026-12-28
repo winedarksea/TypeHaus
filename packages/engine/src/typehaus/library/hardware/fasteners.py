@@ -203,7 +203,7 @@ _SDPW_ALLOWABLE_NOTE = (
 
 SDPW_DEFLECTOR_SCREW = StructuralHardware(
     tag="simpson-sdpw-deflector-screw",
-    name="Strong-Drive SDPW DEFLECTOR screw (0.140 in shank)",
+    name="Strong-Drive SDPW DEFLECTOR screw (0.205 in shank)",
     role=ROLE_PARTITION_DEFLECTION_SCREW,
     manufacturer=_SIMPSON,
     model="SDPW14___",

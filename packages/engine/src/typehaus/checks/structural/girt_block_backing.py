@@ -95,7 +95,7 @@ def _blocks_of(read: GirtWall) -> Backing:
         if not any(w.laps(s, half, block.z0_m, block.z1_m) for w in read.backing):
             (out.unread if past else out.bare).append((s, block))
         elif block.screw is None or not held or not any(
-                g.edge(*at) >= read.radius - _TOL_M for g in read.girts):
+                g.edge(*at) >= read.radius - _TOL_M for g in read.girts if not g.seated):
             out.missed.append((s, block))
     out.rim = len(rim_screws(read))
     return out

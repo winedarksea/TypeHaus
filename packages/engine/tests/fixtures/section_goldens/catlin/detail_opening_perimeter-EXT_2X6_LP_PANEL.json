@@ -2611,62 +2611,6 @@
     },
     {
       "space": "model",
-      "node": "polyline",
-      "points": [
-        [
-          -4.5,
-          -4.75
-        ],
-        [
-          -0.0,
-          -4.75
-        ],
-        [
-          -0.0,
-          -3.3459645669291227
-        ],
-        [
-          -4.5,
-          -3.3459645669291227
-        ]
-      ],
-      "layer": "S-FRAM",
-      "lineweight": 0.18,
-      "linetype": "CONTINUOUS",
-      "closed": true,
-      "uid": "CMW102AAAA",
-      "tag": "block-2-end-006"
-    },
-    {
-      "space": "model",
-      "node": "hatch",
-      "boundary": [
-        [
-          -4.5,
-          -4.75
-        ],
-        [
-          -0.0,
-          -4.75
-        ],
-        [
-          -0.0,
-          -3.3459645669291227
-        ],
-        [
-          -4.5,
-          -3.3459645669291227
-        ]
-      ],
-      "pattern": "lumber",
-      "scale": 1.0,
-      "angle": 0.0,
-      "layer": "A-WALL-PATT",
-      "uid": null,
-      "material": "kdat"
-    },
-    {
-      "space": "model",
       "node": "leader",
       "anchor": {
         "kind": "point",

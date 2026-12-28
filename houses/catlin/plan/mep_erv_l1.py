@@ -17,7 +17,7 @@
 # "210 at 0.2"" and "206 at 0.4"" were never two claims; they are two stations on one curve,
 # and `EQ-T-BROAN-B210E75RT.fan_curve` carries all ten published points (214 @ 0.1" down to
 # 176 @ 1.2", ceiling 1.3" where the core deforms). `mep.erv_static_budget` computes what
-# THIS duct system costs and reads the curve at it: **0.616" w.g. worst path, 198
+# THIS duct system costs and reads the curve at it: **0.612" w.g. worst path, 199
 # cfm delivered**, via DU-M-ERV-R-SUITEBATH on the EXTRACT side (2026-12-27; the tees are
 # counted now). The oracle is notes/erv_static_budget.md §10.35.
 #

@@ -513,7 +513,9 @@ def test_a_port_rooted_trunk_proposal_starts_on_the_port(runner, catlin_model_ro
     from typehaus.planmath import nearest_on_segment
 
     line, named = proposal["points_m"], " ".join(proposal["after_paste"])
-    for run in (r for r in model.pipe_runs if r.tag in ("PR-B-HW-SUITE", "PR-B-HW-SBATH")):
+    branches = [r for r in model.pipe_runs if r.tag in ("PR-B-HW-SUITE", "PR-B-HW-SBATH")]
+    assert len(branches) == 2
+    for run in branches:
         tee = (*run.path[0], run.z_m[0])
         off = min(nearest_on_segment(tee, a, b)[0] for a, b in zip(line, line[1:], strict=False)
                   if abs(a[2] - tee[2]) < 0.0254 and abs(b[2] - tee[2]) < 0.0254

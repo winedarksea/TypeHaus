@@ -66,7 +66,8 @@ FACE_IN = 1.5
 
 def stud_bore(profile: str, diameter_in: float, *, bearing: bool = True,
               doubled: bool = False, length_in: float | None = None,
-              offset_in: float | None = 0.0, in_band: bool = False) -> BoreVerdict:
+              offset_in: float | None = 0.0, in_band: bool = False,
+              notch_in: float | None = None) -> BoreVerdict:
     """IRC R602.6 on a bored hole through a stud.
 
     ``bearing`` is the wall's own property and the caller must know it: the difference
@@ -84,6 +85,8 @@ def stud_bore(profile: str, diameter_in: float, *, bearing: bool = True,
     ``in_band``: the run stays between the wall's framing faces, so where it breaks out of this
     stud's edge (the other row of a staggered wall) the cut is a notch and R602.6's notch depth
     governs. Out of band the pipe stands proud of the framing, and that is never a pass.
+    ``notch_in`` is that cut's measured depth, which an angled run makes deeper than its offset
+    says; without it the run is read as square to the stud.
     """
     from typehaus.resolve.framing.profiles import cross_section
 
@@ -125,12 +128,12 @@ def stud_bore(profile: str, diameter_in: float, *, bearing: bool = True,
                 else STUD_BORE_BEARING if bearing else STUD_BORE_NONBEARING)
     limit = depth_in * fraction
     edge = (depth_in - diameter_in) / 2.0 - abs(offset_in or 0.0)
+    deep = min(depth_in, diameter_in + edge if notch_in is None else notch_in)
     label = ("a doubled stud" if doubled
              else "a bearing-wall stud" if bearing else "a non-bearing stud")
     extra = (f"; no more than {STUD_BORE_DOUBLED_MAX_SUCCESSIVE} successive doubled studs "
              "may be bored to this" if doubled else "")
     if edge < 0.0 and in_band and not doubled:
-        deep = min(depth_in, diameter_in + edge)
         share = STUD_NOTCH_BEARING if bearing else STUD_NOTCH_NONBEARING
         most = depth_in * share
         return BoreVerdict(
@@ -151,7 +154,7 @@ def stud_bore(profile: str, diameter_in: float, *, bearing: bool = True,
     if edge < STUD_EDGE_CLEAR_IN - 1e-9:
         off = f', {abs(offset_in):.2f}" off the stud\'s centre,' if offset_in else ""
         left = (f"leaves {max(0.0, edge):.3f}\"" if edge > 1e-9 else
-                f'breaks out of its edge, a {min(depth_in, diameter_in + edge):.2f}" deep '
+                f'breaks out of its edge, a {deep:.2f}" deep '
                 "notch with the run standing out of the framing")
         return BoreVerdict(False, "bore", edge, STUD_EDGE_CLEAR_IN,
                            f'IRC R602.6: 5/8" of stud must remain either side of a bore in '
@@ -189,7 +192,8 @@ def stud_cut(cut: MemberCut, *, bearing: bool) -> BoreVerdict:
                            "drawing tolerance, nothing is cut")
     verdict = stud_bore(cut.profile, cut.diameter_in, bearing=bearing, length_in=height_in,
                         offset_in=None if crossing is None else crossing.offset_in,
-                        in_band=crossing is not None and crossing.in_band)
+                        in_band=crossing is not None and crossing.in_band,
+                        notch_in=None if crossing is None else crossing.notch_in)
     if crossing is None or crossing.manner == "bore":
         return verdict
     section = cross_section(cut.profile)

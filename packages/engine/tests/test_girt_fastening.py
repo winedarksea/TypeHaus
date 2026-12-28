@@ -103,8 +103,8 @@ def test_the_two_questions_the_report_leaves_open_are_asked_once(catlin_ctx):
     edge, rim = _open_questions(catlin_ctx)
     assert edge.result is Result.UNKNOWN and "10D = 2.60 in" in edge.message  # 10 x 0.260
     # Note, "The screws into the rim": 2850 x 0.50^2 x 0.189 = 134.66 lb/in, x 1.6 x thread.
-    assert rim.result is Result.UNKNOWN and "182 girt screws hold in a floor's rim" in rim.message
-    assert "152 into 1.25x11.875 rim, 1.25 in of thread with the point 0.25 in" in rim.message
+    assert rim.result is Result.UNKNOWN and "180 girt screws hold in a floor's rim" in rim.message
+    assert "150 into 1.25x11.875 rim, 1.25 in of thread with the point 0.25 in" in rim.message
     assert "269 lb against 101 lb" in rim.message and "323 lb against 104 lb" in rim.message
 
 

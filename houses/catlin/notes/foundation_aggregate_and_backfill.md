@@ -312,6 +312,15 @@ slab's stone (-118 15/16") down to each bed's floor.
 Against the model (cut 1,083.2, haul 794.4): cut +0.9%, haul +0.4%; its own step is +4.40 cy, against
 4.37 here. The thin gap between this stone and the slab's stone (about 1/2 cy) is not billed as fill.
 
+### 7h. Amended 2026-12-27: the south corner strips rise 5"
+
+FT-B-S1W and S4E are 10" deep now, not 15", so their beds sit at -126 7/16" with the rest of the
+perimeter, and their outside face stands 4" further south. In §7g's table the S1W/S4E row falls to
+the common 7 1/2" depth.
+
+The model's own step, old strips against new: cut -1.0 cy, backfill -0.8, column stone -0.4,
+haul -0.7. That is under 1% of each total, so the hand totals of §7g are kept, not re-dug.
+
 ## 8. What is NOT graded here
 
 The slope's stability and the soil's OSHA class (no soils report; Type A is presumed, §7a);

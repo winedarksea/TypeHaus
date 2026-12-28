@@ -206,7 +206,7 @@ def line_rows(result: dict, brk, edge_e: float, estimated: bool, psi_cap: tuple[
     phi_vn = PHI_PLAIN * 4.0 / 3.0 * root * b * h
     struts = ", ".join(f"{'+'.join(t)} at {x:.1f}\"" for x, _k, t in result["struts"]) or "none"
     carried = ", ".join(f"{x:.1f}\" {r:,.0f} lb" for x, r in result["reactions"].items()) \
-        or "none bear — the line's ends lift off them"
+        or ("none bear — the line's ends lift off them" if result["struts"] else "none")
     inputs += [Quantity("near_line_width", h, "in", 0.01),
                Quantity("near_line_fc", result["fc"], "psi", 1.0),
                Quantity("slab_edge_modulus", edge_e, "psi", 1.0)]

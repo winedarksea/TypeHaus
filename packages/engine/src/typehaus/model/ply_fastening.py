@@ -16,5 +16,7 @@ class PlyFastening(HausModel):
     rows: int
     spacing: Length
     faces: Literal["one", "both"] = "one"
+    # Screws the maker adds beside point loads, over the rows (TJ-9000 p.29), all of them.
+    at_point_loads: int = 0
     # The catalogued part the row names, e.g. "SDW22500". None: not billed.
     part: str | None = None

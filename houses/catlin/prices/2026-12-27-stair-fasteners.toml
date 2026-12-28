@@ -1,7 +1,7 @@
-# Stair boards along walls (N19): the one new part. Retail, US, read 2026-12-27.
+# Stair boards along walls (N19): the one new part. A guess: MiTek publishes no price (looked 2026-12-27).
 
 [sheet]
-kind = "retail"
+kind = "guess"
 place = "US"
 
 [hardware]

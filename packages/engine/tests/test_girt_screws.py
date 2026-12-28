@@ -144,6 +144,16 @@ def test_two_boards_butted_at_a_joint_are_each_held_by_their_own_screw():
     assert [round(b.parts[0][1].s0 / IN) for b in loose_boards(bare)] == [48]
 
 
+def test_a_doors_sill_beam_takes_no_field_block():
+    """Its two seats hold it, and it stands outboard of the girts where a block falls short."""
+    beam, model = _wood(16, 80, 24, 29.5), SimpleNamespace(openings=[], walls=[])
+    read = _driven(replace(_joint(16, 32, 48, 64, 80), girts=(beam,)), 16, 80)
+    assert len(support_pieces(model, [read])[0].wall.members) > 2
+    seated = replace(read, girts=(replace(beam, seated=True),))
+    assert support_pieces(model, [seated])[0].wall.members == read.wall.members
+    assert not list(loose_boards([seated]))
+
+
 def test_a_long_board_is_cut_on_the_stud_midway_between_two_blocks():
     """36 ft, blocks at 16, 48, 80 ... 400, 416: a 20 ft and a 16 ft stick is the least lumber, and
     16" x an even number is a stud between two blocks. No joint asks for a block."""

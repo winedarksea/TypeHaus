@@ -16,6 +16,7 @@ from typehaus import (
 )
 
 from .erv_balance import (
+    DU_M_ERV_EXH_NECK,
     DU_M_ERV_EXH_TRUNK,
     DU_M_ERV_R_BATH1,
     DU_M_ERV_R_BATH2,
@@ -87,7 +88,7 @@ DUCTS_ERV_LEVEL2 = [
     # round fit no published J12 opening. R1 does not line up: x 54-70" north of the stair,
     # 101-117" south of it, and the BATH1 stack stands in the bay between. The D pockets'
     # 9x4 R2 do line up, at x=27" from y=0 to the chase, so an 8x4 runs straight south in
-    # them. De 6.1" (Huebscher), 91 cfm since 2026-11-20: notes/erv_static_budget.md §10.14, §10.30.
+    # them. De 6.1" (Huebscher), 81 cfm (91 in the neck, past MUD's tap): notes/erv_static_budget.md §10.14, §10.30.
     #
     # The 6x4 NECK reaches it from DU-M-ERV-EXH-FEED: up into the 413 3/4"..427 1/8" bay, south
     # across the chase trimmers and the 32' truss (the only lane an R2 shares with their R1),
@@ -101,7 +102,7 @@ DUCTS_ERV_LEVEL2 = [
             # straight before the transition, and the trunk's ramp starts there.
             elevations=(inch(-14.75), _NECK_Z, _NECK_Z, _NECK_Z),
             width=inch(6), depth=inch(4), routing=DuctRouting.JOIST_BAY,
-            floor_ref="FS-S-WEST", material="galvanized", design_cfm=DU_M_ERV_EXH_TRUNK),
+            floor_ref="FS-S-WEST", material="galvanized", design_cfm=DU_M_ERV_EXH_NECK),
     DuctRun(uid="Y3G88SKSRG", tag="DU-M-ERV-EXH-TRUNK", system=DuctSystem.EXHAUST,
             # Capped 6" past BATH2's take-off since BED2's went (2026-11-20).
             path=(pt(inch(51.5), inch(360)), pt(inch(46), inch(360)), pt(inch(27), inch(360)),

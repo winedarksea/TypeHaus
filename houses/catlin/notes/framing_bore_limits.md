@@ -930,6 +930,11 @@ a 0.875" pipe at v = 1.75" there still reaches 1.75 + 0.4375 = 2.1875", past the
 | 1 1/2" PVC (1.9" OD, r 0.95"), v = 2.0": centred on its own row | 1.75 - 1.05 = **0.70"** | legal |
 | the same, v = 1.0": midway between the rows | 1.75 - 0.05 = **1.70"** | FAIL, in both rows |
 
+The depth is measured from the edge the run breaks out of to the cut's far side. At an angle that far side is
+at the stud's other face. 3/4" PEX at 40°, v = 2.0" at mid-stud, 1.371" and 2.629" at the two faces, half-width
+0.4375 / cos 40° = 0.571": 1.75 - (1.371 - 0.571) = **0.950"**, legal nonbearing, FAIL bearing (0.875").
+Measured back from the far edge it was 1.75 - (2.629 + 0.571) + 0.875 = -0.58", no cut at all.
+
 So a 1 1/2" drain or vent runs along a staggered wall on ONE row's centre, never on the wall's axis.
 
 **At an angle.** A run 30° off the wall's line crosses `t` while moving 1.5 x tan 30° = 0.866" across

@@ -61,8 +61,8 @@ craft room (`Occupancy.HOBBY`) since 2026-11-11:
     TVR = 0.02 x 4,835.664 + 15 x (5 + 1) = 96.713 + 90 = 186.7 cfm
     CVR = max(186.7 / 2, 40)                                = 93.3 cfm
 
-Against the ERV's **delivered 198.4 cfm** (`notes/erv_static_budget.md` §10.35):
-**+11.7 cfm, PASS.** The rated 210 is not what is graded. (With six bedrooms it was 203.0,
+Against the ERV's **delivered 198.5 cfm** (`notes/erv_static_budget.md` §10.35):
+**+11.8 cfm, PASS.** The rated 210 is not what is graded. (With six bedrooms it was 203.0,
 and the 200.0 was a FAIL.)
 
 ## 6. Sensitivities (none is the graded figure)

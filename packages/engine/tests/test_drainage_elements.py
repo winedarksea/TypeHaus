@@ -246,7 +246,7 @@ def test_the_house_perimeter_tile_falls_to_the_sump_it_can_actually_reach(catlin
     assert {b.drain_tile_spec.discharge for b in house} == {"SM-B-RADON", "FB-SG-W2",
                                                            "FB-SG-E2"}
     assert catlin_model.plan.by_tag("SM-B-RADON") is not None
-    # The four 34"-deep court-face beds float their tile at -150 7/16", under the radon pit's
+    # The four 34"-deep court-face beds float their tile at -149 7/16", under the radon pit's
     # floor but over the court soakaway, so they lead into it by gravity (C3-E10, 2026-11-02).
     deep = {b.tag for b in house if b.drain_tile_spec.discharge != "SM-B-RADON"}
     assert deep == {"FB-B-S1", "FB-B-S2", "FB-B-S3", "FB-B-S4"}
@@ -552,7 +552,7 @@ def test_the_sump_names_what_feeds_it(catlin_model):
     the pit and nothing named them back.
     """
     sump = catlin_model.plan.by_tag("SM-B-RADON")
-    assert len(sump.inlet_refs) == 18, sump.inlet_refs  # 17 beds + the court overflow
+    assert len(sump.inlet_refs) == 19, sump.inlet_refs  # 17 beds, the CS link, the court overflow
     assert "FD-SG-OVERFLOW" in sump.inlet_refs and "FD-B-SUMP-LEAD" not in sump.inlet_refs
     assert sum(1 for tag in sump.inlet_refs if tag.startswith("FB-B-")) == 17
     for tag in sump.inlet_refs:

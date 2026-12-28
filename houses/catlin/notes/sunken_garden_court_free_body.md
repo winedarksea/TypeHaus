@@ -2919,6 +2919,40 @@ Strut k = 4.0305e6 x 250 / 394 = 2.5576e6 lb/in, unchanged. Stiff-bed rows do no
 loads, bed and struts reads M **238,954.5** lb·in (engine 238,953.9; 0.832 of 287,262),
 struts 1,596 / 1,618 lb, peak 20.068 psi (1.338 of 15).
 
+#### 11q.1 Addendum 2026-12-27: the corner strips are 10" deep
+
+FT-B-S1W and FT-B-S4E (x 0..56", 376..432") do not face the court's footing. They drop the court
+strips' 15" depth and south face at -4" and become ordinary perimeter strips: 25" x 10", y -8..17",
+their drain tile level with the rest of the perimeter so it reaches the sump. Boards, area and T
+are unchanged.
+
+**D.** Strips -2 x 56 x 25 x 5 x 150 / 1728 = -1,215.3 lb; the slab, cast to their inside face,
+gains 305.2 in² x 3.5 x 150 / 1728 = +92.7 lb. Net **-1,122.6 lb** (model -1,122.5), so
+-280.6 lb of friction at mu 0.25. The at-rest depth already read the shallowest strip.
+
+| house global sliding FS | before | now |
+|---|---|---|
+| LP court face | 7.3417 | 101,745.5 / 13,896.75 = **7.3215** |
+| brick face, capped | 3.7442 | 101,996.5 / 27,315.75 = **3.7340** |
+| brick face, basis 8 | 2.2067 | 101,996.5 / 46,348.0 = **2.2007** |
+
+**The near line.** The corner strips are no longer flush with S1..S4, so the line is counted over
+x 56..376" only (320", 25" x 15") and no end chain is a strut. That is the safe reading: the
+corner pours still touch it. Every load falls inside 66..366". Same section, capacities and bed as
+§11p. Independent FE (numpy, consistent bed, 1/2" elements) on the engine's loads and bed:
+
+| case | M, lb·in | independent M | V, lb | peak on the slab edge |
+|---|---|---|---|---|
+| LP | 47,252 (was 62,147) | 47,253 | 1,107 (1,345) | 12.54 psi of 33.33 (7.67) |
+| brick, capped | 50,354 (72,809) | 50,359 | 1,670 (1,694) | 21.63 psi (22.54) |
+| brick, basis 8 | 95,017 (123,445) | 95,019 | 2,295 (2,317) | 48.23 psi, OVER as before (49.46) |
+| brick, slab grade unstated | 64,415 (238,954) | 64,416 | 2,007 | 20.59 psi of 15, OVER as before (20.07) |
+
+The FE's peaks agree to all printed figures. The LP peak rises because the line now ends at 56",
+close to the side wall's load at 66..150"; it is 0.376 of the limit. The average slab-edge rows
+still spread the load over 432"; over the line's own 320" LP reads 7.8 psi and brick 19.8, both
+under the peak row, which governs.
+
 ## 12. The court narrowed to 17'-0" clear (2026-09-22)
 
 The side walls came 1'-0" in each so both decks span wall to wall (DESIGN-LOG.md, "Sunken

@@ -196,7 +196,8 @@ SPIRAL_BEAM = Beam(
         member="4-1.75x11.875 LVL", span=ft(18, 6), capacity_plf=632.0, live_capacity_plf=436.0,
         shear_lb=15800.0, min_bearing_in=1.5, deflection_limit="L/360",
         condition="the guide prints no 7 in LVL column, so this is two 2-ply rows side by side; span centre to centre of bearing, read at the next tabulated span; total load at L/240, net of the beam's weight; shear is p.4's 3,950 lb a ply; dry use; loaded on top across all four plies (p.30: 6-3/4 in SDW22 screws from one face, two rows at 24 in o.c.); notes/spiral_column_load.md",
-        ply_fastening=PlyFastening(fastener="screw", rows=2, spacing=inch(24), part="SDW22634", faces="one")))
+        ply_fastening=PlyFastening(fastener="screw", rows=2, spacing=inch(24), part="SDW22634", faces="one",
+                                   at_point_loads=4)))  # by the two posts, spiral_column_load.md §4
 #: The y=64" line would crowd the beam: it moves south, a whole joist offcut clear.
 BEAM_NEIGHBOUR = (inch(64), inch(60))
 

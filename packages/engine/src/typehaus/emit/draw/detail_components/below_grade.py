@@ -19,7 +19,12 @@ from typehaus.emit.draw.detail_components.geometry import (
 from typehaus.emit.draw.lineweights import CUT, PROFILE
 from typehaus.emit.draw.scene import IRNode, Polyline
 from typehaus.quantities import M_PER_IN
-from typehaus.resolve.drain_tile import beside_offset_m, resolved_spec
+from typehaus.resolve.drain_tile import (
+    beside_offset_m,
+    shoulder_depth_m,
+    stone_reach_m,
+    tile_diameter_m,
+)
 from typehaus.resolve.geometry_slice import CutPlane, ring_intervals
 
 
@@ -49,9 +54,7 @@ def french_drain(center_u: float, invert_z: float,
 
     Drawn as its rock envelope plus the pipe bore — the reference's own construction. The
     pipe is a square-cut octagon rather than a circle because the IR has no arc primitive
-    that both writers render. Each dimension is the authored ``DrainTile`` field when the
-    bedding carries a spec; None falls back to the pinned reference numbers, which is what
-    every one of these was before the model had fields to hold them.
+    that both writers render. A dimension left None is the stock tile's (``PERIMETER_DRAIN``).
     """
     cfg = PERIMETER_DRAIN
     half_rock = (rock_width_in if rock_width_in is not None else cfg.rock_width_in) / 2.0
@@ -116,8 +119,7 @@ def drain_tile_spec_for(model, footing):
 
     ``FootingBedding.drain_tile_spec`` is the model field that says what the bare
     ``drain_tile: bool`` cannot — pipe size, sock, discharge. Read from plan source
-    (``host_ref`` names the footing) because the resolved bedding record does not carry
-    the spec; None keeps the pinned reference dimensions.
+    (``host_ref`` names the footing); None is the stock tile.
     """
     if footing is None:
         return None
@@ -176,26 +178,24 @@ def build_below_grade_components(model, wall, crop, direction: str,
     bedding = bedding_for(model, footing)
     if bedding is None or not bedding.drain_tile:
         return nodes  # no drain modelled (a pipeless bed's stone is the drain)
-    spec = drain_tile_spec_for(model, footing)
-    diameter_in = _spec_inches(spec, "diameter")
-    rock_width_in = _spec_inches(spec, "rock_width") or PERIMETER_DRAIN.rock_width_in
-    rock_depth_in = _spec_inches(spec, "rock_depth") or PERIMETER_DRAIN.rock_depth_in
-    rock_depth_m = rock_depth_in * M_PER_IN
-    base_m = footing.z0_m - bedding.undercut.meters
+    # Pipe and stone as resolved: the reach and depth the dig and take-off use.
+    bed = next((b for b in model.footing_beddings if b.tag == bedding.tag), None)
+    if bed is None:
+        return nodes
+    spec = bed.drain_tile_spec
+    rock_width_in = stone_reach_m(spec) / M_PER_IN
+    rock_depth_m = shoulder_depth_m(bed)
+    base_m = bed.z0_m
     spans = ring_intervals(footing.outline, plane)
     if spans and cz0 <= base_m and base_m + rock_depth_m <= cz1:
         # Stone and pipe beside the footing's outer face, where the model lays them.
         sign = 1.0 if is_outboard_high else -1.0
         edge = (max(hi for _, hi in spans) if is_outboard_high
                 else min(lo for lo, _ in spans)) / M_PER_IN
-        pipe = beside_offset_m(resolved_spec(spec)) / M_PER_IN
+        pipe = beside_offset_m(spec) / M_PER_IN
         nodes += french_drain(edge + sign * rock_width_in / 2.0, base_m / M_PER_IN,
-                              diameter_in=diameter_in, rock_width_in=rock_width_in,
-                              rock_depth_in=rock_depth_in, pipe_u=edge + sign * pipe)
+                              diameter_in=tile_diameter_m(spec) / M_PER_IN,
+                              rock_width_in=rock_width_in,
+                              rock_depth_in=rock_depth_m / M_PER_IN,
+                              pipe_u=edge + sign * pipe)
     return nodes
-
-
-def _spec_inches(spec, field: str) -> float | None:
-    """One optional ``Length`` off a ``DrainTile``, in the drawing's inches."""
-    length = getattr(spec, field, None) if spec is not None else None
-    return length.meters / M_PER_IN if length is not None else None

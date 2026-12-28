@@ -51,7 +51,7 @@ a factory option). Stand-alone: horn and float, no HA needed.
 - **Power:** 120 VAC cord into `ED-B-SUMP-RC`'s free half (`CKT-SUMP`), with a 9 V battery for a
   GFCI trip or an outage. Buy the battery; change it when it chirps.
 - **Float:** through its own sealed grommet in the lid (radon), tethered above the pump's start
-  level and below the -123 7/16" relief. Set the height on site and lift it to test, each spring.
+  level and below the -124 7/16" relief. Set the height on site and lift it to test, each spring.
 - **HA:** the NO contact to a dry-contact input. Notify only.
 
 ## Not covered, on purpose

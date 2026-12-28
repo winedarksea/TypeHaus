@@ -18,13 +18,13 @@ is a 2x6 and not a 2x4 like the wall girts.
 
 | Piece | x (in) | z (in) |
 |---|---|---|
-| rafter plate W-A-E1/E2 | 426.0–431.5 | top 242.25 |
-| 2x6 eave block, on edge, between flanges (21.69" clear) | 430.0–431.5 | 242.25–247.75 |
+| rafter plate W-A-E1/E2 | 426.0–431.5 | top 243.75 |
+| 2x6 eave block, on edge, between flanges (21.69" clear) | 430.0–431.5 | 243.75–249.25 |
 | closure sheathing | 431.5–432.0 | |
-| 3-2x6 standoff (4.5"), at each bay centre | 432.0–436.5 | 242.25–247.75 |
-| 2x6 girt, flat | 436.5–438.0 | 242.25–247.75 |
+| 3-2x6 standoff (4.5"), at each bay centre | 432.0–436.5 | 243.75–249.25 |
+| 2x6 girt, flat | 436.5–438.0 | 243.75–249.25 |
 | PBR cladding | 438.0–439.25 | |
-| K-style gutter back face / lip | 439.31 / 445.34 | 243.1–248.1 |
+| K-style gutter back face / lip | 439.28 / 445.33 | 244.6–249.6 |
 | top wall girt course 007 | 436.5–438.0 | 237.25–240.75 |
 
 TLOK08 through the stack: girt 1.5 + standoff 4.5 + sheathing 0.5 = 6.5", leaving 1.5" in
@@ -46,7 +46,7 @@ standoff-to-block joint. Hangers are at 12" o.c. (25 lb each) on the girt.
 ## 3. The girt screws (withdrawal and pull-through)
 
 The standoff tries to roll outward about its bottom edge, which bears on the sheathing at
-z 242.25. Two screws sit 1" in from the top and bottom (z 246.75 and 243.25), so their arms
+z 243.75. Two screws sit 1" in from the top and bottom (z 248.25 and 244.75), so their arms
 are d = 4.5" and 1.0". Screw forces grow linearly with arm:
 
     sum d^2 = 4.5^2 + 1.0^2 = 21.25 in^2

@@ -94,12 +94,13 @@ DU_A_ERV_R_STAIR = REG_A_RET_STAIR
 DU_S_ERV_HP_FEED = EQ_S_ERV_MIX
 
 # --- trunks and risers: the legs each one gathers -----------------------------------------
-# Level 2: 50 supply, 91 extract.
+# Level 2: 50 supply, 91 extract (81 in the trunk, 91 past MUD's tap on the neck).
 _LEVEL2_SUPPLY = DU_M_ERV_R_BED + DU_M_ERV_R_STUDY  # BED carries LIVING
 DU_M_ERV_SUP_FEED = _LEVEL2_SUPPLY  # the riser's basement tee up to BED and STUDY
 DU_M_ERV_EXH_TRUNK = (DU_M_ERV_R_BATH1 + DU_M_ERV_R_BATH2 + DU_M_ERV_R_LAUNDRY
-                      + DU_M_ERV_R_KITCH + DU_M_ERV_R_MUD + DU_M_ERV_R_SUITEBATH)
-DU_M_ERV_EXH_FEED = DU_M_ERV_EXH_TRUNK
+                      + DU_M_ERV_R_KITCH + DU_M_ERV_R_SUITEBATH)
+DU_M_ERV_EXH_NECK = DU_M_ERV_EXH_TRUNK + DU_M_ERV_R_MUD  # MUD joins at the neck
+DU_M_ERV_EXH_FEED = DU_M_ERV_EXH_NECK
 # The attic plenum: the 92 System 1 feed out, 55 extract in.
 _ATTIC_EXTRACT = (DU_A_ERV_R_BATH1 + DU_A_ERV_R_ATTIC + DU_A_ERV_R_STUBATH
                   + DU_A_ERV_R_STAIR)

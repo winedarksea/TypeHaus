@@ -1,3 +1,13 @@
+## South corner strips raised so their drains empty (2026-12-27, owner)
+
+`FT-B-S1W` and `FT-B-S4E` copied the court strips' 15" depth, but the court does not reach them. Their
+drain tile lay 5" under the sump's inlet with no way out. They are ordinary 10" perimeter strips now, and
+their tile joins the rest of the ring at the sump.
+
+- **Paid:** a little sliding margin against the court's push (7.34 to 7.32, needs 1.5). The governing ratio
+  stays 0.66 (`notes/sunken_garden_court_free_body.md` §11q.1).
+- **Overflow:** water reaches `FD-SG-OVERFLOW` through stone, not pipe to pipe. The owner accepts that.
+
 ## Court walls: the top bar 6" down, clear of the porch ledger anchors (2026-12-26, owner)
 
 The court walls' top horizontal stood 3 1/4" below the wall top, and the porch ledgers' upper anchors are
@@ -13835,14 +13845,14 @@ swings out into the workshop, hinged north, 15 3/8" further south, and is 6'-0" 
 - **One top plate** on nonbearing partitions; bearing walls keep two, as do `W-S-WELL-KNEE` and `W-B-WELL-HEAD`. Their
   screw is the SDPW14500. Two doors take a 2-2x6 header, because the space over them passed 24".
 - **ERV:** the four shop-made boxes in the basement and level 2 are stock tees. Tee losses are now counted: 0.616 in. and
-  198 cfm against 187 required. 0.4 in. is the fan's rating point, not a limit. Room flows did not change.
+  199 cfm against 187 required. 0.4 in. is the fan's rating point, not a limit. Room flows did not change.
 - **Stairs:** boards along walls are fastened by a maker's row, screws into studs and anchors into concrete, and graded
   past the last stud. `P-B-STR-LAND` is added in `W-B-STR` for ST-B2M's landing rim. ST-M2S's landing rim starts past the
   LVL, on the post and a 2x4 nailed to it.
 - **Footing drains** lie beside the footing in 6" more washed stone, and the dig holds it (+4.4 cy). Joist ends over a
   wall that nothing held upright now get blocks.
 - **Girts** run through wall joints as one board, up to a 20' stick, and splice midway between two blocks. Every board has
-  a screw within 17-3/4" of each end, on the stud's centreline: 1,376 blocks, 1,370 screws, none missing its framing (85
+  a screw within 17-3/4" of each end, on the stud's centreline: 1,374 blocks, 1,368 screws, none missing its framing (85
   did). Rake blocks sit 7/8" low to stay out of the roof deck. The screw's edge distance and its hold in a rim board are
   outside its report; they stay open on their own permit line, which does not stop the print.
 - **Loads:** a beam carries the stairs hung on it (`BM-S-GALLERY` 110 to 151 plf, a tenth of its row), a header its eave

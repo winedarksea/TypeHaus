@@ -78,7 +78,7 @@ support over its whole through-length** — no gap, no foam and no standoff in t
 is the failure mode IRC Table R703.15.1 tabulates and the reason that table's geometry does
 not describe this wall. The foam is sprayed around it afterwards.
 
-As built by the model: **1,376 blocks** (4,128 plies) and **1,370 screws** across the house,
+As built by the model: **1,374 blocks** (4,122 plies) and **1,368 screws** across the house,
 one screw per station (6 blocks are door sill seats with their own screws), block on every OTHER stud and one near each end of every board (last section). The crossing tributary is
 **32" x 24" = 5.33 ft2**, and every load below moves with it.
 
@@ -1061,8 +1061,8 @@ T = 146.6 lb < 188.57 lb, d/c 0.654     (17.594" of height)
 
 so section 3.5's crossing, driven in the middle, still governs at 0.842.
 
-As built: **1,370 screws**, every one in framing the model shows: 1,188 in studs, plates, headers and
-rough sills, 182 in a floor's rim (below). The other 6 blocks are the door sill seats, two each at
+As built: **1,368 screws**, every one in framing the model shows: 1,188 in studs, plates, headers and
+rough sills, 180 in a floor's rim (below). The other 6 blocks are the door sill seats, two each at
 `W-M-S2`, `W-M-N3` and `W-S-S2`, whose screws are `exterior_door_sill_beam.md`'s.
 
 ### One board runs through a wall joint (`resolve/girt_runs.py`)
@@ -1122,7 +1122,7 @@ Section 7's block term: 1,376 x 12.25 in^2 = 117 ft^2, C = 1.05 x 117 / 4 = 30.7
 
 ### The screws into the rim
 
-182 screws stand opposite a floor: 152 in the 1-1/4" x 11-7/8" rim board and 30 in 1-3/4" LSL. The
+180 screws stand opposite a floor: 150 in the 1-1/4" x 11-7/8" rim board and 30 in 1-3/4" LSL. The
 screw comes 8 - 6.5 = 1.5" past the sheathing, so in the rim board it has **1.25"** of thread and its
 point 1/4" out the back. **ESR-1078 covers neither.** Section 3.3: "Wood members may be sawn lumber or
 structural glued laminated timber (glulam)", the face of CLT too, and "engineered wood products
@@ -1156,7 +1156,7 @@ members", self-drilled at SG below or at and above 0.50 / predrilled, with D = 0
 | edge distance | 4D = 1.04" / 3D = 0.78" | **0.75" at most** in a 1-1/2" stud face; 0.21" at the least |
 | end distance | 10D = 2.60" / 7D = 1.82" | 1.75" at an ordinary girt end or post end; **1.05"** at the 16 rake-cut ends |
 
-1,080 of the 1,370 screws are under 4D and 196 under 10D. The rake-cut ends trade 0.70" of end
+1,080 of the 1,368 screws are under 4D and 196 under 10D. The rake-cut ends trade 0.70" of end
 distance for the stud's centreline. A lead hole does not close it: 0.75 < 0.78 and 1.75 < 1.82.
 Footnote 1: the distances "must be sufficient to prevent splitting of the wood, or as required by
 this table, whichever is the more restrictive". Footnote 3: "applicable to wood-to-wood

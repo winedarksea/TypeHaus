@@ -73,10 +73,13 @@ def ply_fastener_rows(model: ResolvedModel) -> list:
         faces = 2 if pattern.faces == "both" else 1
         inches = length / M_PER_IN
         stations = math.ceil(inches / pattern.spacing.inches - 1e-6) + 1
-        counts.setdefault(pattern.part, Counter())[storey] += stations * pattern.rows * faces
+        counts.setdefault(pattern.part, Counter())[storey] += (
+            stations * pattern.rows * faces + pattern.at_point_loads)
         notes.setdefault(pattern.part, []).append(
             f"{beam.tag} {pattern.rows} rows at {pattern.spacing.inches:g} in"
-            + (", both faces" if faces == 2 else ""))
+            + (", both faces" if faces == 2 else "")
+            + (f", {pattern.at_point_loads} more at its point loads"
+               if pattern.at_point_loads else ""))
         tags.setdefault(pattern.part, []).append(beam.tag)
     rows = []
     for part, storeys in sorted(counts.items()):

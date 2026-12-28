@@ -21,6 +21,14 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 
+from typehaus.quantities import M_PER_IN
+from typehaus.resolve.drain_tile import (
+    DEFAULT_DIAMETER_M,
+    PIPE_BEDDING_M,
+    cover_depth_m,
+    stone_reach_m,
+)
+
 #: The eave ice barrier's line, which the sheet's line key names.
 ICE = "detail-line:ice-barrier"
 LAYER = "A-DETL-CMPT"
@@ -30,21 +38,16 @@ LAYER = "A-DETL-CMPT"
 class PerimeterDrainConfig:
     """Perforated drain tile in its washed-rock surround at the footing.
 
-    Building facts, from ``basementconstruction.json`` ``foundation``. The model now owns
-    these — ``DrainTile.diameter`` / ``.rock_width`` / ``.rock_depth`` — and the detail reads
-    the authored spec whenever the bedding carries one. What remains here is the fallback for
-    a bedding that models the drain as the bare ``drain_tile: bool``: reference numbers, so a
-    tile with no spec still draws at a real size instead of not drawing at all.
+    The sizes are ``resolve/drain_tile``'s own, so the detail draws what is dug and billed.
+    These are the stock tile's; a drain on the cut is sized from its bedding.
     """
 
-    #: 4" perforated pipe (``foundation/french_drain_diameter_in``).
-    drain_diameter_in: float = 4.0
-    #: 10" x 8" washed-rock surround (``foundation/river_rock_width_in`` / ``_depth_in``).
-    rock_width_in: float = 10.0
-    rock_depth_in: float = 8.0
-    #: Rock bedding under the pipe invert: IRC R405.1's 2" of stone. Mirrors
-    #: ``resolve/drain_tile.PIPE_BEDDING_M``.
-    pipe_bedding_in: float = 2.0
+    drain_diameter_in: float = DEFAULT_DIAMETER_M / M_PER_IN
+    #: Footing face to the outer face of the stone, and the pipe's bedding plus cover.
+    rock_width_in: float = stone_reach_m(None) / M_PER_IN
+    rock_depth_in: float = cover_depth_m(None) / M_PER_IN
+    #: Stone under the pipe invert (IRC R405.1).
+    pipe_bedding_in: float = PIPE_BEDDING_M / M_PER_IN
     #: tan(22.5°): the pipe bore is drawn as a square-cut octagon because the IR has no arc
     #: primitive that both writers render.
     octagon_half_flat_ratio: float = 0.4142

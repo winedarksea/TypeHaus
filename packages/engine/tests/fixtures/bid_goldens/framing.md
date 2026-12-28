@@ -3,7 +3,7 @@
 **House:** Catlin House  
 **Trade:** Framing  
 **Engine:** 0.1.2  
-**Model hash:** 47cb8dbb4600ec04  
+**Model hash:** 878ef332a375678c  
 **Lines:** 305
 
 Sticks by size with piece counts, sheet goods by the sheet, the structural hardware, any decks and their boards, and the tape on every member top. Trusses and engineered wood are called out by the profile. Set the windows and exterior doors (supplied under Windows and doors).
@@ -252,14 +252,14 @@ Sticks by size with piece counts, sheet goods by the sheet, the structural hardw
 | HDG steel U-saddle on a 4 1/2 in (3-ply 2x) joist line, two 5/8 in through-bolts (SADDLE-4.5-2x58-HDG:suspension anchor) | 4 | ea |  | basement |
 | Strong-Drive SD connector screw, #10 x 1-1/2in (SD10112:connector fasteners) | 174 | ea |  | building |
 | Strong-Drive SD connector screw, #9 x 1-1/2in (SD9112:connector fasteners) | 1,644 | ea |  | building |
-| Strong-Drive SDPW DEFLECTOR screw (0.140 in shank) (SDPW14500:partition top plate, blocking between parallel members) | 171 | ea |  | building |
-| Strong-Drive SDPW DEFLECTOR screw (0.140 in shank) (SDPW14500:partition top plate, perpendicular framing above) | 80 | ea |  | building |
-| Strong-Drive SDPW DEFLECTOR screw (0.140 in shank) (SDPW14500:partition top plate, perpendicular framing above) | 9 | ea |  | building |
-| Strong-Drive SDPW DEFLECTOR screw (0.140 in shank) (SDPW14500:partition top plate, under a parallel member) | 19 | ea |  | building |
+| Strong-Drive SDPW DEFLECTOR screw (0.205 in shank) (SDPW14500:partition top plate, blocking between parallel members) | 171 | ea |  | building |
+| Strong-Drive SDPW DEFLECTOR screw (0.205 in shank) (SDPW14500:partition top plate, perpendicular framing above) | 80 | ea |  | building |
+| Strong-Drive SDPW DEFLECTOR screw (0.205 in shank) (SDPW14500:partition top plate, perpendicular framing above) | 9 | ea |  | building |
+| Strong-Drive SDPW DEFLECTOR screw (0.205 in shank) (SDPW14500:partition top plate, under a parallel member) | 19 | ea |  | building |
 | Strong-Drive SDPW DEFLECTOR screw (0.195 in shank) (SDPW19600:partition top plate, perpendicular framing above) | 2 | ea |  | building |
 | Strong-Drive SDPW DEFLECTOR screw (0.195 in shank) (SDPW19600:partition top plate, under a parallel member) | 8 | ea |  | building |
 | Strong-Drive SDW EWP-Ply screw, 5in (SDW22500:built-up beam plies) | 30 | ea |  | main, second |
-| Strong-Drive SDW EWP-Ply screw, 6-3/4in (SDW22634:built-up beam plies) | 20 | ea |  | main |
+| Strong-Drive SDW EWP-Ply screw, 6-3/4in (SDW22634:built-up beam plies) | 24 | ea |  | main |
 | slat brace plate screw (SDWS22400DB:slat brace plate screw) | 16 | ea |  | main |
 | SDWS Timber Screw (0.220 in shank), ridge plate to wall top plates (SDWS22600DB:ridge plate) | 38 | ea |  | building |
 | SDWS Timber Screw (0.220 in shank), stringer through spacer to stud (SDWS22600DB:stair stringer spacers) | 8 | ea |  | building |
@@ -275,7 +275,7 @@ Sticks by size with piece counts, sheet goods by the sheet, the structural hardw
 | Titen HD 1/2 in x 6 in Type 316 stainless screw anchor, deck ledger to concrete (THD50600H6SS:modeled connector) | 25 | ea |  | building |
 | Titen HD 1/2 in x 6 in Type 316 stainless screw anchor, deck ledger to concrete (THD50600H6SS:stair boards on concrete) | 6 | ea |  | building |
 | TimberLOK heavy-duty wood screw (0.189 in shank) (TLOK08:eave gutter girt standoffs) | 76 | ea |  | building |
-| TimberLOK heavy-duty wood screw (0.189 in shank) (TLOK08:girt wall blocks) | 1,370 | ea |  | building |
+| TimberLOK heavy-duty wood screw (0.189 in shank) (TLOK08:girt wall blocks) | 1,368 | ea |  | building |
 | Strong-Drive WSV SUBFLOOR screw, #9 x 2-1/2in (WSV212S:sheathing nails) | 4,708 | ea |  | building |
 | WSWH5 washer head screw, 5 in, stair board to wall studs (WSWH5:stair boards on studs) | 75 | ea |  | building |
 
@@ -607,10 +607,10 @@ Sticks by size with piece counts, sheet goods by the sheet, the structural hardw
 | HDG steel U-saddle on a 4 1/2 in (3-ply 2x) joist line, two 5/8 in through-bolts (SADDLE-4.5-2x58-HDG:suspension anchor) | HA-SG-DAYBED-NE, HA-SG-DAYBED-NW, HA-SG-DAYBED-SE, HA-SG-DAYBED-SW |
 | Strong-Drive SD connector screw, #10 x 1-1/2in (SD10112:connector fasteners) | — |
 | Strong-Drive SD connector screw, #9 x 1-1/2in (SD9112:connector fasteners) | — |
-| Strong-Drive SDPW DEFLECTOR screw (0.140 in shank) (SDPW14500:partition top plate, blocking between parallel members) | — |
-| Strong-Drive SDPW DEFLECTOR screw (0.140 in shank) (SDPW14500:partition top plate, perpendicular framing above) | — |
-| Strong-Drive SDPW DEFLECTOR screw (0.140 in shank) (SDPW14500:partition top plate, perpendicular framing above) | — |
-| Strong-Drive SDPW DEFLECTOR screw (0.140 in shank) (SDPW14500:partition top plate, under a parallel member) | — |
+| Strong-Drive SDPW DEFLECTOR screw (0.205 in shank) (SDPW14500:partition top plate, blocking between parallel members) | — |
+| Strong-Drive SDPW DEFLECTOR screw (0.205 in shank) (SDPW14500:partition top plate, perpendicular framing above) | — |
+| Strong-Drive SDPW DEFLECTOR screw (0.205 in shank) (SDPW14500:partition top plate, perpendicular framing above) | — |
+| Strong-Drive SDPW DEFLECTOR screw (0.205 in shank) (SDPW14500:partition top plate, under a parallel member) | — |
 | Strong-Drive SDPW DEFLECTOR screw (0.195 in shank) (SDPW19600:partition top plate, perpendicular framing above) | — |
 | Strong-Drive SDPW DEFLECTOR screw (0.195 in shank) (SDPW19600:partition top plate, under a parallel member) | — |
 | Strong-Drive SDW EWP-Ply screw, 5in (SDW22500:built-up beam plies) | BM-M-HALL, BM-S-BATH-E, BM-S-HALL |

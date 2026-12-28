@@ -286,15 +286,15 @@ def test_the_static_and_the_delivered_flow_are_the_notes(catlin_model_ro) -> Non
     # 2026-11-21, note §10.31: the ERV by the sink. Extract via SUITEBATH governs:
     # 0.554951 - 0.012159 + 0.000007 + 0.024127 = 0.566926, 199.66 cfm.
     # 2026-11-25, note §10.32: the bath replan moves no leg of that path; unchanged.
-    # 2026-12-27, note §10.35: stock tees for four plenums, every tee charged: 0.525657 of
-    # friction, fittings and terminals + 0.090239 of tees = 0.615896, 198.36 cfm.
+    # 2026-12-27, note §10.35: stock tees for four plenums, every tee charged, the trunk at its
+    # own 81 cfm: 0.522831 of friction, fittings and terminals + 0.089331 of tees = 0.612162, 198.51 cfm.
     assert "extract side" in message
-    assert "via DU-M-ERV-R-SUITEBATH at 0.616 in. w.g." in message
+    assert "via DU-M-ERV-R-SUITEBATH at 0.612 in. w.g." in message
     assert "terminal 11.5 Pa" in message
-    assert "delivering 198 cfm" in message
+    assert "delivering 199 cfm" in message
     flow, static = delivered_flows(check_context(model=catlin_model_ro))["EQ-B-ERV"]
-    assert static == pytest.approx(0.615896, abs=5e-6)
-    assert flow == pytest.approx(198.36, abs=0.01)
+    assert static == pytest.approx(0.612162, abs=5e-6)
+    assert flow == pytest.approx(198.51, abs=0.01)
 
 
 def test_the_bench_dampers_fully_open_charge_is_the_notes(catlin_model_ro) -> None:
@@ -340,7 +340,7 @@ def test_the_lengthened_straights_move_the_terms_the_notes_say(catlin_model_ro) 
     ctx = check_context(model=catlin_model_ro)
     ducts = {d.tag: d for d in catlin_model_ro.ducts}
     for tag, elbows, drop in (("DU-M-ERV-EXH-NECK", 2, 0.0202898),  # §10.30: 91 cfm
-                              ("DU-M-ERV-EXH-TRUNK", 2, 0.0175645),  # §10.30: -18.25"
+                              ("DU-M-ERV-EXH-TRUNK", 2, 0.0142556),  # §10.35: 81 cfm
                               ("DU-M-ERV-EXH-FEED", 3, 0.0091562)):
         assert _duct_drop(ctx, ducts[tag], elbows).drop_in_wg == pytest.approx(drop, abs=2e-6)
     assert ducts["DU-M-ERV-EXH-NECK"].length_m / 0.0254 == pytest.approx(76.775, abs=1e-3)

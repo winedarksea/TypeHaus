@@ -11,7 +11,7 @@ by `tests/test_erv_static_oracle.py`.
 BLD-08 pass; `notes/system1_return_path.md` — the *other* air system's return path, which
 shares none of this machine's duct.
 **What is asked of the reviewer:** redo §6's two column sums and §10.4/§10.6's additions, and
-check that 198.4 delivered (§10.35) against R403.5's 186.7 (4,836 sf CFA, five bedrooms, `conditioned_floor_area.md`) holds. Both of §7's 8" upsizes are now bought, so there
+check that 198.5 delivered (§10.35) against R403.5's 186.7 (4,836 sf CFA, five bedrooms, `conditioned_floor_area.md`) holds. Both of §7's 8" upsizes are now bought, so there
 is no cheap lever left in this note: no single run is over about 13 % of the governing column
 (`DU-ERV-RISER-EXH` is 11 %). The friction arithmetic in §2–§5 is ordinary Darcy–Weisbach and
 is offered for checking, not for deciding.
@@ -24,8 +24,8 @@ is offered for checking, not for deciding.
 > centreline-area target. **Since 2026-12-26 the requirement is 186.7 cfm** (4,836 sf, five bedrooms);
 > every "203.0" and "188.0" below is as it stood when written.
 
-> ⚠ **2026-12-27: THE TEES ARE COUNTED (§4.1, §10.35).** Extract via SUITEBATH governs at **0.6159 in.,
-> 198.4 cfm** against 186.7. Four shop-made boxes became stock tees in the same change; that part is
+> ⚠ **2026-12-27: THE TEES ARE COUNTED (§4.1, §10.35).** Extract via SUITEBATH governs at **0.6122 in.,
+> 198.5 cfm** against 186.7. Four shop-made boxes became stock tees in the same change; that part is
 > neutral. Figures below are as they stood on their dates.
 
 > ⚠ **`ventilation_cfm = 210` IS A DESIGN INTENT, NOT A PROMISE THE CURVE CAN KEEP.** 210 is
@@ -238,8 +238,8 @@ was found that could be read; that side rests on the derivation alone.
 | EXH-FEED off the extract riser | 91 of 146 / 55 | 0.034470 - 0.009783 + 0.013391 | **0.038078** |
 | extract riser past EXH-FEED | 146 / 55 | 0.034470 - 0.004892 | **0.029578** |
 | neck past MUD | 91 / 81 | | 0.003860 |
-| trunk past BATH1, KITCH, LAUNDRY | 91 / 71 / 58 / 50 | 0.004090 + 0.002117 + 0.001091 | 0.007298 |
-| SUITEBATH off the trunk | 20 | | 0.004158 |
+| trunk past BATH1, KITCH, LAUNDRY | 81 / 61 / 48 / 40 | 0.003585 + 0.001789 + 0.000889 | 0.006263 |
+| SUITEBATH off the trunk | 20 of 40 / 20 | 0.002020 - 2 x 0.000505 + 0.003275 | 0.004285 |
 | SAUNA-EXH past BENCH | 44 / 38 | 0.015849 - 0.011821 | 0.004028 |
 | supply tee, the header | 68 of 210 / 142 | 0.071314 + 0.007477 / 2 | **0.075053** |
 | supply tee, straight through | 210 / 142 | (0.267047 - 0.180574)^2 | 0.007477 |
@@ -2008,7 +2008,10 @@ stretches past a tap are their own rows; total in in. w.g.):
 The level-2 trunk and neck did not move, but each stretch now pays its own flow:
 
     NECK 91 to MUD 0.011852, 81 past it 0.006839            = 0.018691
-    TRUNK 91 / 71 / 58 / 50 to SUITEBATH's tap: 0.011390 + 0.001123 + 0.000431 + 0.000897 = 0.013841
+    TRUNK 81 / 61 / 48 / 40 to SUITEBATH's tap: 0.009244 + 0.000857 + 0.000309 + 0.000605 = 0.011015
+
+MUD's 10 cfm leaves on the neck, so the trunk carries 81. This section first charged it the neck's 91
+(0.013841 here, 0.007298 and 0.004158 at its taps, 0.6159 in. in all); `erv_balance.py` had one figure for both.
 
 **The governing path, by hand.** Every path was re-found; extract via SUITEBATH still governs:
 
@@ -2017,25 +2020,25 @@ The level-2 trunk and neck did not move, but each stretch now pays its own flow:
     RET-TRUNK 0.076604 + 0.001308                           0.077912
     RISER-EXH below the feed                                0.069543
     EXH-FEED                                                0.009156
-    NECK + TRUNK                                            0.032532
+    NECK + TRUNK                                            0.029706
     DU-M-ERV-R-SUITEBATH                                    0.006116
-                                            ducts and faces 0.525657
+                                            ducts and faces 0.522831
     junctions (§4): cross, straight through                 0.036844
                     EXH-FEED off the riser                  0.038078
-                    past MUD, BATH1, KITCH, LAUNDRY         0.011158
-                    SUITEBATH off the trunk                 0.004158
-                                                  junctions 0.090239
-                                                      total 0.615896 in.
+                    past MUD, BATH1, KITCH, LAUNDRY         0.010123
+                    SUITEBATH off the trunk                 0.004285
+                                                  junctions 0.089331
+                                                      total 0.612162 in.
 
-Delivered, off (0.6, 199)-(0.7, 195): 199 - 4 x 0.015896 / 0.1 = **198.36 cfm** against R403.5's
-186.7 (+11.7). Engine: 0.6159 in., 198.4 cfm.
+Delivered, off (0.6, 199)-(0.7, 195): 199 - 4 x 0.012162 / 0.1 = **198.51 cfm** against R403.5's
+186.7 (+11.8). Engine: 0.6122 in., 198.5 cfm.
 
 **Like for like the swap costs nothing.** The old layout, worked with the same junction charges and its
-boxes on their curves, reads **0.620318 in., 198.19 cfm**. The fall from the 0.567 in. / 199.7 cfm of
+boxes on their curves, reads **0.616584 in., 198.34 cfm**. The fall from the 0.567 in. / 199.7 cfm of
 §10.33 is the tees being counted, not the boxes going.
 
-**The other paths**, engine, in. w.g.: extract BATH2 0.598, BATH1 (main) 0.583, KITCH 0.573, STUBATH 0.565,
-LAUNDRY 0.562, RET3 0.560, SAUNA-EXH 0.549, BATH1 (attic manifold) 0.538, MUD 0.535, STAIR 0.516, ATTIC 0.511,
+**The other paths**, engine, in. w.g.: extract BATH2 0.593, BATH1 (main) 0.582, KITCH 0.570, STUBATH 0.565,
+LAUNDRY 0.558, RET3 0.557, SAUNA-EXH 0.549, BATH1 (attic manifold) 0.538, MUD 0.535, STAIR 0.516, ATTIC 0.511,
 BENCH 0.424, B-BATH 0.409. Supply SAUNA-SUP 0.558, BED 0.437, GYM 0.435, LIVING 0.431, STUDY 0.402, PLAY 0.379.
 SAUNA-SUP is the one path that really got dearer: 0.515 to 0.558 on the same rules, mostly the 6x6x6
 tee (0.0751 in.) that replaces the box's 0.0221 in.
@@ -2068,10 +2071,10 @@ disc, lock the nut. Trox's LVS 100 table stops at a -5 mm gap (100 Pa at 10 L/s 
 | valve | cfm | needs, Pa | at -5 mm, Pa | |
 |---|---|---|---|---|
 | BATH2 | 20 | 12 | 27 | in range |
-| BATH1 | 20 | 16 | 27 | in range |
+| BATH1 | 20 | 15 | 27 | in range |
 | LIVING (BED's damper takes the rest) | 13 | 4.9 | 11 | in range |
 | KITCH | 13 | 14 | 11 | just past it |
-| MUD | 10 | 22 | 6.7 | past it |
+| MUD | 10 | 21 | 6.7 | past it |
 | GYM | 10 | 32 | 6.7 | past it |
 | LAUNDRY (`REG-M-RET-STUDY`) | 5 | 14 | 1.7 | far past it |
 | RET3 | 3 | 14 | 0.6 | far past it |

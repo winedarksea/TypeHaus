@@ -217,7 +217,7 @@ authority = "building"
 check_ids = ["structural.frost_depth"]
 on_site = [
   "plan reviewer accepts ASCE 32 / R403.1.4.1 for the four court-face strips, in writing on the permit",
-  "engineer signs the bed: #57 NFS gradation (< 6% passing the #200), 34\" depth, geotextile, tile at -150 7/16\"",
+  "engineer signs the bed: #57 NFS gradation (< 6% passing the #200), 34\" depth, geotextile, tile at -149 7/16\"",
   "engineer signs the S-bed leads FD-B-S-LEAD-W/E into FB-SG-W2/E2 and the court soakaway taking their seepage",
   "bed excavated to -151 7/16\" and the tile and sock seen before any stone goes in",
 ]

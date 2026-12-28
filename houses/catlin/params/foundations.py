@@ -323,14 +323,16 @@ HOUSE_FOOTINGS = [
             cast_with_wall=t in _CAST_WITH_WALL)
     for i, t in _HOUSE_WALL_TAGS
 ] + [
-    # The outer 56" of S1 / S4 (x 0..56, x 376..432): unreached by the court, ordinary bed.
+    # The outer 56" of S1 / S4 (x 0..56, x 376..432): clear of the court's footings, so an ordinary
+    # perimeter strip. Its 10" depth puts its tile on W2's and E1's ring; at the court strips' 15"
+    # the tile lay 5" under the sump's inlet and could not drain.
     Footing(uid="CF031AAAAA", tag="FT-B-S1W", under="W-B-S1", width=_STRIP_WIDTH,
-            depth=_GARDEN_END_DEPTH,
-            center_on="axis", offset=_toe_offset("W-B-S1"), end_extension=inch(-62),
+            depth=_STRIP_DEPTH, center_on="wall", offset=_PROJECTION_TRIM + _INBOARD_GROWTH,
+            end_extension=inch(-62),
             assembly="FOOTING_EXPOSED_25"),
     Footing(uid="CF032AAAAA", tag="FT-B-S4E", under="W-B-S4", width=_STRIP_WIDTH,
-            depth=_GARDEN_END_DEPTH,
-            center_on="axis", offset=_toe_offset("W-B-S4"), start_extension=inch(-62),
+            depth=_STRIP_DEPTH, center_on="wall", offset=_PROJECTION_TRIM + _INBOARD_GROWTH,
+            start_extension=inch(-62),
             assembly="FOOTING_EXPOSED_25"),
 ]
 

@@ -260,7 +260,7 @@ Next steps for the routing tools (the first is approved, the rest are ranked):
 - **Lumber the framer is told about and the model does not draw** (`tasks.toml`, `task/framing/building/frame`). Draw each, then drop its line there:
   - the joist offcut from `BM-S-NOOK-N` back to the y=60" joist at x=265", with that joist's web packed out (`notes/study_void.md` §2);
   - the two solid blocks at the hoist, x=296", from the y=30" rafter to the ones at y=24" and y=48" (`notes/attic_hook.md` §3).
-- **Fasteners only `tasks.toml` and the notes carry,** so nothing bills or grades them: `BM-M-SPIRAL`'s ply screws (a `Beam` has no `PlyFastening`), the study guard blocks' SDWS22400DB, `BM-S-LAND-N`'s SDWS22800DB.
+- **Fasteners only `tasks.toml` and the notes carry,** so nothing bills or grades them: the study guard blocks' SDWS22400DB, `BM-S-LAND-N`'s SDWS22800DB.
 - **A circuit has no conductor size.** The fireplace's #12 on 20 A is a comment in `tasks.toml` and its description; a sheet and a check should read it.
 - **TRADFRI LED driver:** find a UL listing that says Listed Class 2, or swap it; until then `electrical.limited_energy_source` stays UNKNOWN. The 96 W Lotus drivers' sheet states no isolated output (411.7(B)).
 - The takeoff files the attic air handler under plumbing, not mechanical.
@@ -269,8 +269,8 @@ Next steps for the routing tools (the first is approved, the rest are ranked):
 - For the sealing engineer: how `column_support` takes the bearing block. The other reading puts the dowels near 0.93, over the accepted 0.92 (`notes/engineering_review_2026-11-22.md`).
 - Three November reviews hold ideas nobody has ruled on: ease of [construction](../houses/catlin/notes/review_ease_of_construction_2026-11.md), [cleaning](../houses/catlin/notes/review_ease_of_cleaning_2026-11.md) and [repair](../houses/catlin/notes/review_ease_of_repair_2026-11.md).
 
-- **Girt screw edge and end distance:** 1,080 of 1,370 screws stand under ESR-1078 Table 6's 4D edge distance (a 2x stud's face gives 0.75", it asks 1.04"), 196 under 10D from an end. Get an engineer's acceptance, FastenMaster's written distances, or the 8-1/2" HeadLOK with acceptance. `notes/catlin_truss_engineering.md`, last section.
-- **Girt screws in a rim board:** 182 (152 in 1-1/4" rim, 30 in 1-3/4" LSL) are outside ESR-1078 §3.3. Get an engineer's acceptance or FastenMaster's written withdrawal for the rim bought.
+- **Girt screw edge and end distance:** 1,080 of 1,368 screws stand under ESR-1078 Table 6's 4D edge distance (a 2x stud's face gives 0.75", it asks 1.04"), 196 under 10D from an end. Get an engineer's acceptance, FastenMaster's written distances, or the 8-1/2" HeadLOK with acceptance. `notes/catlin_truss_engineering.md`, last section.
+- **Girt screws in a rim board:** 180 (150 in 1-1/4" rim, 30 in 1-3/4" LSL) are outside ESR-1078 §3.3. Get an engineer's acceptance or FastenMaster's written withdrawal for the rim bought.
 - **`RL-SG-BALCONY`, before framing** (`notes/balcony_fascia_mounts.md`, "Not closed"): a tie of at least 1,113 lb from each bracket's backing to the joists; the two rear end posts' 5" blocks are too short for the screws' end distance; the two front corners have no worked load path.
 - **ERV balancing, owner:** KITCH, MUD, GYM, `REG-M-RET-STUDY` and RET3 must close past the valve's published range (`notes/erv_static_budget.md` §10.35). Accept and set with a flow hood, add orifice discs, or add panels and dampers.
 - **ERV:** buy the short tees (Spiral T-1 / T-2); Southwark SP54 is too long. `DU-ERV-OA`'s hanger at x 83.7 crosses `DU-B-ERV-R-BATH`: hang it from a strut.
@@ -280,7 +280,6 @@ Next steps for the routing tools (the first is approved, the rest are ranked):
 - The brick court variant prints no floor-fall note (`AN-SG-COVERS` exists only for the LP face).
 
 - Simpson's 2023 THDSS ledger letter expired 12/31/2024: get L-A-THDSSLDGR25 and re-read the rows. The stair boards on concrete and the porch ledgers use it.
-- The perimeter-drain detail draws 10" x 8" of stone beside the footing, the model and take-off 6". Choose one.
 - The closed ridge's Z-closure screws and cover rivets are not billed.
 
 ## Starter
@@ -316,6 +315,9 @@ review's working files. The approved work is done; these are left.
 - The uplift of a gable under a rake overhang is not compared with a demand: no overhang suction table. `checks/structural/_gable_joint.py`. S
 - A bearing header under a gable-end truss, where a coplanar rafter roof lands on the same frame, is sized as a placeholder. `resolve/framing/truss_gable_load.py`. S
 - A stair with a landing or second flight that names a floor beam leaves the beam UNKNOWN: only one straight flight hung on its face is walked. `resolve/beam_stairs.py`. S, low
+- `structural.girt_screw_edge` passes with nothing measured: it says nothing where no wall yields a placed screw. It should be UNKNOWN there. S
+- Joists and stairs: an end the blocking pass cannot reach stays loose, the landing cleat's nails are not graded, a stair board's anchors into concrete are not checked for uplift, and nothing says what fills the space behind a stair board. `resolve/joist_end_blocks.py`, `structural/stair_wall_fastening.py`. M
+- A stair board the engine cannot grade is not named on the drawing's schedule. `emit/draw/schedules/stringer_rows.py`. S
 - A plate 3/4" below a trimmer pack counts as seated (1" tolerance), so `W-B-WELL-HEAD` keeps two plates. `structural.point_load_on_plate`. S
 
 - `code.R506_2_1_slab_fill` takes the whole plan of a footing bed near the slab as stone and does not look for fill under that bed (Catlin: slivers of 0.5 sf or less). S, low

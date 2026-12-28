@@ -81,6 +81,7 @@ _LP_TAGS = (*_FOOT, *_STEM)        # the LP default's four
 # 69,950.0: 102,325.0 / 27,315.75 = 3.7460; basis 8 102,325.0 / 46,348.0 = 2.2078.
 # 2026-12-21 (the study under the spiral): W-A-GC-S gone, 78.375 x 44 / 18 = -191.6 lb, -47.9 of
 # friction: 102,277.1 / 27,315.75 = 3.7442; basis 8 / 46,348.0 = 2.2067.
+# §11q.1: corner strips 10" deep, -280.6: 101,996.5 -> 3.7340 and 2.2007.
 # 2026-11-04 (veneer note §6k, free body §11o): W-SG-BRKBM's board and TB-SG-W1/E1 moved onto
 # one plane flush on the house strips, -4..-6", and the footing boards went 2.5" -> 2".
 #   * court run off that plane: 328.0 − 5.0 = 323.0" (the stems stay at 322.565");
@@ -94,7 +95,7 @@ _PATH = {
     "house slab-edge bearing": (22_155.0, 151_200.0, 0.1465),
     "house slab-edge sustained load": (22_155.0, 50_394.96, 0.4396),
     "house slab strut compression": (14.6528, 2_040.0, 0.00718),
-    "house global sliding": (1.5, 3.744110, 0.40063),
+    "house global sliding": (1.5, 3.733981, 0.40172),
     "house far-wall soil bearing": (61_342.1, 153_355.2, 0.4000),
     "court sliding under break thrust": (0.0, 112_969.1, 0.0),
 }
@@ -113,9 +114,9 @@ _PATH = {
 # court sliding 0.43 x (377,384 + 16,695) / 1.5 = 112,969.
 _WINTER = {"court winter tension, side run": (64_653.0, 237_600.0, 0.27211),
            "court winter tension, spliced joint": (64_653.0, 338_040.0, 0.19126)}
-_LINE = {"house near-line plan flexure": (72_809.2, 287_262.1, 0.25346),
-         "house near-line plan shear": (1_694.09, 18_384.78, 0.09215),
-         "house slab-edge peak sustained load": (22.5404, 33.33, 0.67628), **_WINTER}
+_LINE = {"house near-line plan flexure": (50_354.3, 287_262.1, 0.17529),
+         "house near-line plan shear": (1_669.59, 18_384.78, 0.09081),
+         "house slab-edge peak sustained load": (21.6312, 33.33, 0.64900), **_WINTER}
 _CAP = {"compliant layer strain": (0.053223, 0.125, 0.4258),
         "board strain, pour + closing": (0.016667, 0.071429, 0.2333)}
 _CAP_2IN = {"compliant layer strain": (0.053295, 0.125, 0.42636),
@@ -147,14 +148,14 @@ _PATH_8 = {
     "house slab-edge bearing": (44_695.2, 151_200.0, 0.29560),
     "house slab-edge sustained load": (44_695.2, 50_394.96, 0.88690),
     "house slab strut compression": (29.5603, 2_040.0, 0.01449),
-    "house global sliding": (1.5, 2.206639, 0.67977),
+    "house global sliding": (1.5, 2.200667, 0.68161),
     "house far-wall soil bearing": (61_342.1, 153_355.2, 0.4000),
     # Net thrust less the retained soil is NEGATIVE, so the row is a force, not an FS.
     "court sliding under break thrust": (0.0, 112_969.1, 0.0),
     # §11m.1 uncapped: the peak stress is OVER the 1/3 rule — the cap carries this row too.
-    "house near-line plan flexure": (123_445.4, 287_262.1, 0.42973),
-    "house near-line plan shear": (2_316.65, 18_384.78, 0.12601),
-    "house slab-edge peak sustained load": (49.4562, 33.33, 1.48384),
+    "house near-line plan flexure": (95_016.6, 287_262.1, 0.33077),
+    "house near-line plan shear": (2_294.51, 18_384.78, 0.12480),
+    "house slab-edge peak sustained load": (48.2338, 33.33, 1.44716),
     **_WINTER,
 }
 # (demand, capacity, ratio) per row, hand-worked in §11j. No fresh-concrete pressure row on
@@ -205,23 +206,22 @@ _NOTE_RUN_IN = 323.0
 #     (+606 lb of 8 psf wall in the zone, +151.5 lb of friction at mu 0.25) = 102,315.5 /
 #     13,896.75 = 7.3625 (note §11l); 2026-12-21's opened basement takes 966.0 lb off D,
 #     241.5 lb of friction: 102,074.0 / 13,896.75 = 7.3452; the study's W-A-GC-S gone, -47.9:
-#     102,026.1 / 13,896.75 = 7.3417;
+#     102,026.1 / 13,896.75 = 7.3417; §11q.1 (corner strips 10" deep) -280.6: 7.3215;
 #   * winter: W-SG-BRKBM's 3,994 leaves the body, (129,306 − 3,994) / 2 = 62,656 lb;
-#   * the near-line rows are the line solver's: with only the side lines' point loads the
-#     ends push onto both struts (313 / 321 lb), where brick's mid-span board lifted them.
+#   * the near-line rows are the line solver's, cross-checked by an independent FE (§11q.1).
 _PATH_LP = {
     "house slab-edge bearing": (8_736.0, 151_200.0, 0.057778),
     "house slab-edge sustained load": (8_736.0, 50_394.96, 0.17335),
     "house slab strut compression": (5.77778, 2_040.0, 0.002832),
-    "house global sliding": (1.5, 7.341426, 0.20432),
+    "house global sliding": (1.5, 7.321532, 0.20488),
     "house far-wall soil bearing": (61_342.1, 153_355.2, 0.4000),
     "court sliding under break thrust": (0.0, 112_969.1, 0.0),
 }
 _WINTER_LP = {"court winter tension, side run": (62_656.1, 237_600.0, 0.26370),
               "court winter tension, spliced joint": (62_656.1, 338_040.0, 0.18535)}
-_LINE_LP = {"house near-line plan flexure": (62_147.4, 287_262.1, 0.21634),
-            "house near-line plan shear": (1_344.95, 18_384.78, 0.07316),
-            "house slab-edge peak sustained load": (7.67001, 33.33, 0.23012), **_WINTER_LP}
+_LINE_LP = {"house near-line plan flexure": (47_252.1, 287_262.1, 0.16449),
+            "house near-line plan shear": (1_106.62, 18_384.78, 0.06019),
+            "house slab-edge peak sustained load": (12.5418, 33.33, 0.37629), **_WINTER_LP}
 _NOTE_LP = {
     "foot": {**_CAP_2IN, **_PATH_LP, **_LINE_LP},
     "stem": {**{k: v for k, v in _NOTE["stem"].items() if k not in _PATH and k not in _LINE},
@@ -536,12 +536,11 @@ def test_the_slab_edge_reads_the_authored_grade(brick_ctx, monkeypatch) -> None:
     assert "grade unstated" in state.citation
     assert _state(record, "house slab-edge sustained load") is None  # no sheet, no rule
     # §11m.1: the unstated break's E is ESTIMATED 35 x 15 = 525, a bed 7x softer, and the near
-    # line goes OVER even capped — both struts bear (1,596 / 1,618 lb) and still do not save
-    # it. Since the 25" x 15" strips (free body §11p) it is the bearing that is over, not the
-    # flexure. 2026-11-05 (§11q): the east strut's station moved 422.5" -> 423.0" with the
-    # E footing; independent FE reads 238,954.5 / 20.068 psi.
-    for name, (demand, ratio) in {"house near-line plan flexure": (238_953.9, 0.83183),
-                                  "house slab-edge peak bearing": (20.0679, 1.33786)}.items():
+    # line goes OVER even capped. Since the 25" x 15" strips (free body §11p) it is the bearing
+    # that is over, not the flexure. §11q.1: independent FE reads 64,416.1 lb-in / 20.585 psi
+    # on the 320" line.
+    for name, (demand, ratio) in {"house near-line plan flexure": (64_415.5, 0.22424),
+                                  "house slab-edge peak bearing": (20.5853, 1.37235)}.items():
         assert _state(record, name).demand == pytest.approx(demand, rel=5e-4), name
         assert _state(record, name).ratio == pytest.approx(ratio, abs=6e-4), name
     assert "ESTIMATED" in _state(record, "house near-line plan flexure").citation
@@ -621,15 +620,35 @@ def test_site_inputs_carry_their_provenance() -> None:
 
 
 def test_the_near_line_floats_on_the_slab_edge(records, brick_records) -> None:
-    """§11m.1: the end chains are struts, the x = 18' line (gapped at D-B-GYM) is not, and at
-    the cap the brick variant's line lifts off both struts — the slab edge carries it all.
-    The LP default has no mid-span board, so its end loads seat the line on both struts."""
-    cite = _state(brick_records["TB-SG-W1"], "house near-line plan flexure").citation
-    assert "FT-B-W2+FT-B-W1" in cite and "FT-B-E1+FT-B-E2" in cite
-    assert "FT-B-CS" not in cite
-    assert "none bear" in cite and "E 3,700 x 3.5\" / 1.5\"" in cite
-    lp = _state(records["TB-SG-W1"], "house near-line plan flexure").citation
-    assert "none bear" not in lp and "struts carrying" in lp and "FT-B-CS" not in lp
+    """§11q.1: the corner strips stand 4" outboard of S1..S4, so the line ends at x 56"/376" and
+    no perpendicular chain meets it: the slab edge carries it all, in both variants."""
+    for group in (records, brick_records):
+        cite = _state(group["TB-SG-W1"], "house near-line plan flexure").citation
+        assert "FT-B-S1+FT-B-S2+FT-B-S3+FT-B-S4 (56..376" in cite
+        assert "struts [none]" in cite and "E 3,700 x 3.5\" / 1.5\"" in cite
+
+
+def test_a_line_flush_to_the_corners_bears_on_the_end_chains(ctx, monkeypatch) -> None:
+    """§11m.1 / §11p: with the corner strips flush and 15" deep the line runs 0..432" and the end
+    chains are struts; the x = 18' line (gapped at D-B-GYM) is not. The LP loads seat both."""
+    from typehaus.engineering import thermal_break as tb
+
+    s1 = next(s for s in ctx.model.solids if s.tag == "FT-B-S1")
+    y0, y1 = (f(p[1] for p in s1.outline) for f in (min, max))
+
+    def flush(s):
+        if s.tag not in ("FT-B-S1W", "FT-B-S4E"):
+            return s
+        x0, x1 = (f(p[0] for p in s.outline) for f in (min, max))
+        return dataclasses.replace(s, z0_m=s1.z0_m,
+                                   outline=[(x0, y0), (x1, y0), (x1, y1), (x0, y1)])
+
+    monkeypatch.setattr(ctx.model, "solids", [flush(s) for s in ctx.model.solids])
+    record = _boards_of(tb.compute(ctx))["TB-SG-W1"]
+    state = _state(record, "house near-line plan flexure")
+    assert "FT-B-W2+FT-B-W1" in state.citation and "FT-B-E1+FT-B-E2" in state.citation
+    assert "none bear" not in state.citation and "FT-B-CS" not in state.citation
+    assert state.demand == pytest.approx(62_147.4, rel=5e-4)
 
 
 def test_the_line_solver_is_hetenyi_far_from_its_ends() -> None:

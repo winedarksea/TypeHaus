@@ -8,6 +8,8 @@ in ``connection``, which the takeoff and the approach grade read.
 
 from __future__ import annotations
 
+from collections.abc import Iterable
+
 from typehaus.quantities import M_PER_FT
 from typehaus.resolve.framing.profiles import cross_section
 from typehaus.resolve.framing.truss_common import (  # noqa: F401 - sill_on_base re-exported
@@ -52,6 +54,14 @@ def sill_block_screws(member: FramedMember) -> int | None:
     """The screw count a door sill beam's seat carries, or ``None`` for any other block."""
     connection = member.connection or ""
     return int(connection[len(SILL_SCREWS):]) if connection.startswith(SILL_SCREWS) else None
+
+
+def seated_sill_beams(members: Iterable[FramedMember]) -> set[str]:
+    """The child keys of the sill beams that stand on two screwed end seats."""
+    members = tuple(members)
+    seated = {m.child_key.split("-")[3] for m in members if sill_block_screws(m) is not None}
+    return {m.child_key for m in members if m.child_key.startswith("ladder-sill-")
+            and m.child_key.rsplit("-", 1)[-1] in seated}
 
 
 def end_seat_sill_course(frame, tier: str, index: int, band: str,

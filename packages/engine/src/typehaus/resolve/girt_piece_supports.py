@@ -77,13 +77,16 @@ def shortfall(length: float, held: list[float], module: float, face: float,
 
 
 def _graded(reads: list[GirtWall]) -> tuple[float, list[Board]]:
-    """The board face, and the boards of the one-tier walls with blocks: the ones held here."""
+    """The board face, and the boards of the one-tier walls with blocks: the ones held here. A
+    door's sill beam is not one: its seats hold it (``girt_sill_connection``), and it stands
+    outboard of the girts, where a field block does not reach it."""
     blocks = [b for read in reads if read.one_tier for b in _blocks(read)[:1]]
     if not blocks:
         return 0.0, []
     face = post_width(blocks[0])
     return face, [b for b in boards_of(reads, face) if reads[b.parts[0][0]].one_tier
-                  and any(_blocks(reads[n]) for n, _w, _back in b.parts)]
+                  and any(_blocks(reads[n]) for n, _w, _back in b.parts)
+                  and not any(wood.seated for _n, wood, _back in b.parts)]
 
 
 def loose_boards(reads: list[GirtWall]) -> Iterator[Board]:

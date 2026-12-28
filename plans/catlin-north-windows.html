@@ -1,0 +1,282 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Catlin House · North window study</title><style>*{box-sizing:border-box}
+:root{--ink:#202f2d;--green:#225b50;--line:#c9d3cf;--muted:#4d5e59;--paper:#fff;--warn:#964421}
+body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif}
+main,.sheet{width:min(100%,1540px);margin:auto;padding:25px 4vw 18px}
+header,footer,.tools,nav,.bar,.count,.scope{display:flex;align-items:center;flex-wrap:wrap;gap:8px}
+header,footer,.tools,.scope,.count{justify-content:space-between}
+header{padding-bottom:14px;border-bottom:1px solid var(--line)}
+h1,h2,p{margin:0}
+h1{font:normal 38px/1.12 Georgia,serif;letter-spacing:-.8px;margin-top:5px}
+small,.kicker,.floor{font-size:11px;font-weight:650;color:var(--green);letter-spacing:1.65px;text-transform:uppercase}
+button,select{font:inherit;color:inherit;background:white;border:1px solid #b9c7c2;border-radius:5px;padding:7px 10px;cursor:pointer}
+button:hover,select:hover{background:#f3f6f5}
+button[aria-pressed=true]{background:var(--green);border-color:var(--green);color:#fff}
+nav{padding:15px 0 12px;gap:6px;font-size:14px}
+.tools{border-bottom:1px solid var(--line);padding-bottom:12px;font-size:13px}
+.bar{gap:13px 16px}
+.bar label{white-space:nowrap;display:flex;align-items:center;gap:5px}
+input{accent-color:var(--green);margin:0}
+#swap{border:none;color:var(--green);font-weight:600;padding:3px 4px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4%;margin:16px 0}
+.controls{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.controls label{min-width:0}
+select{display:block;width:100%;font-size:15px;font-weight:600;padding:8px 5px;margin-top:4px}
+figure{margin:10px auto 11px;width:100%;max-width:min(65vh,670px)}
+figure svg{display:block;width:100%;height:auto;overflow:hidden}
+figure text{font:bold 9.7px Arial,sans-serif}
+main.zoom figure{max-width:700px}
+.count{border-bottom:1px solid var(--line);padding:4px 0 7px;font-size:13px;color:var(--muted)}
+.count strong{color:var(--green);font-size:15px}
+p{margin-top:5px;color:var(--muted);line-height:1.43}
+p b{color:var(--ink);font-weight:600}
+.note{padding:14px 19px;background:#eef4f1;border-left:3px solid #367768;margin-top:19px}
+.note strong{font-size:17px;color:#185648}
+.caution{color:var(--warn);font-weight:600}
+details{border-top:1px solid var(--line);padding:10px 0 0;margin-top:15px}
+summary{font-weight:600;color:var(--green);cursor:pointer;font-size:14px}
+table{width:100%;font-size:13px;border-collapse:collapse;margin:8px 0}
+td,th{padding:4px 4px 4px 0;border-bottom:1px solid #e2e6e5;text-align:left}
+th{font-weight:600}td{font-variant-numeric:tabular-nums}
+footer{border-top:1px solid var(--line);margin-top:17px;padding-top:10px;font-size:12px;color:#52635e}
+.scope{margin-top:12px;align-items:flex-start;gap:12px;font-size:13px}
+.scope p{max-width:78ch;flex:1}
+#print{display:none}
+h2{font-size:20px;letter-spacing:-.3px}
+@media(max-width:1060px){.controls{grid-template-columns:1fr}.controls label{display:grid;grid-template-columns:90px 1fr;align-items:center}select{margin-top:0;font-size:14px}.floor{font-size:10px;letter-spacing:1px}}
+@media(max-width:740px){.grid{grid-template-columns:1fr;gap:24px}.scope{display:block}.scope p{margin-bottom:9px}main{padding:15px 4vw}h1{font-size:30px}button{font-size:12px;padding:6px 7px}header{gap:12px}.tools,.bar{gap:10px}figure{max-width:470px}footer{display:block}.grid article+article{padding-top:13px;border-top:1px solid var(--line)}}
+@page{size:14in 10.5in;margin:0}
+@media print{
+main{display:none}#print{display:block}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.sheet{padding:36px 54px 28px;height:10.5in;break-after:page;display:flex;flex-direction:column}
+.sheet:last-child{break-after:auto}header{padding-bottom:18px}.grid{margin:19px 0 12px;gap:47px}
+figure{max-width:594px;margin:10px auto 9px}footer{margin-top:auto}.note{margin:10px 0 14px}
+h1{font-size:36px}.sheet p{font-size:15px}.sheet .spec{font-size:14px;color:var(--muted)}.sheet .spec b{color:var(--ink)}
+}
+
+.detail{font-size:14px;color:#485f57}.note .detail{margin-top:7px} .sheet .detail{margin-top:0;max-width:110ch}
+
+.heading{display:flex;align-items:baseline;justify-content:space-between;gap:4px 12px;flex-wrap:wrap;margin-bottom:8px}
+.heading span{color:var(--green);font-size:13px;font-weight:500}.heading h2{font-size:19px}
+.bar label[hidden]{display:none}
+
+nav{display:grid;justify-content:stretch;padding:11px 0;gap:6px}
+.group{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.group .floor{width:144px;letter-spacing:1.2px}
+.group button{font-size:13px;padding:6px 9px}
+.tools{padding-top:5px}
+.ridgeTools{display:grid;grid-template-columns:1fr 1fr 1.65fr;align-items:end;gap:12px}
+.ridgeTools label{min-width:0}
+.ridgeTools select{padding:6px;font-size:15px;width:100%;margin:4px 0 0}
+.ridgeTools input{display:block;width:100%;height:33px;margin:4px 0 0;cursor:ew-resize}
+.ridgeTools output{float:right;font-size:15px;font-weight:600;color:var(--green)}
+[hidden]{display:none!important}
+.metrics{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;color:var(--muted);font-size:13px;margin:8px 0 2px}
+.metrics b{color:var(--ink)}
+main.ridgeStudy figure{max-width:min(59vh,630px)}
+main.ridgeStudy.zoom figure{max-width:680px}
+#fixedRow{margin:12px 0 0;color:var(--green);font-size:14px}
+@media(max-width:820px){.group .floor{width:100%;margin:4px 0}.group button{padding:5px 7px;font-size:12px}.ridgeTools{gap:8px}.ridgeTools label{font-size:13px}.ridgeTools select{font-size:14px}}
+@media print{.sheet .spec{font-size:14px}.sheet .note{margin-top:6px}figure{max-width:575px}}
+
+</style></head>
+<body><svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><linearGradient id="glass" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#859ba4"/><stop offset="1" stop-color="#526b78"/></linearGradient><g id="house" transform="translate(0,366) scale(1,-1)" fill-rule="evenodd"><path d="M376.32,88.08 376.01,87.16 376.00,87.16 216.00,140.49 56.00,87.16 55.99,87.16 55.68,88.08 216.00,141.51 376.32,88.08Z" fill="#494b49" stroke="#494b49" stroke-width=".2"/><path d="M68.19,-14.23 68.19,-34.00 -4.06,-34.00 -4.06,-14.23 68.19,-14.23ZM363.81,-16.19 360.30,-16.19 360.30,-14.46 361.26,-14.46 361.70,-14.90 361.72,-14.88 361.27,-14.44 361.02,-14.44 361.02,-14.23 373.75,-14.23 373.75,-18.00 376.75,-18.00 376.75,-14.23 436.06,-14.23 436.06,-34.00 363.81,-34.00 363.81,-16.19Z" fill="#aaa9a2" stroke="#aaa9a2" stroke-width=".2"/><path d="M437.85,-13.44 437.85,-12.44 438.00,-12.44 438.00,-12.41 439.25,-12.41 439.25,-13.44 437.85,-13.44Z" fill="#f3f1e9" stroke="#f3f1e9" stroke-width=".2"/><path d="M-4.00,-13.01 -4.00,-13.40 -5.92,-13.44 -7.25,-13.44 -7.25,-12.41 -6.00,-12.41 -6.00,-12.44 -4.94,-12.44 -4.94,-13.01 -4.00,-13.01ZM60.28,90.79 59.80,90.63 59.84,90.54 58.18,89.98 57.80,91.12 57.61,91.06 57.64,90.96 57.71,90.99 58.33,89.14 58.25,89.11 58.29,89.02 58.48,89.08 58.26,89.72 58.50,89.80 58.74,89.09 55.68,88.08 55.99,87.16 54.97,87.16 54.97,85.96 54.50,85.96 54.50,81.46 50.50,81.46 50.50,85.96 50.00,85.96 50.00,80.96 55.00,80.96 55.00,80.46 55.25,80.46 55.25,78.61 65.25,67.26 65.25,42.55 66.25,42.55 66.25,41.46 71.10,41.46 71.10,2.00 68.69,2.00 68.50,1.96 68.33,1.85 68.23,1.69 68.19,1.50 68.19,-0.50 68.44,-0.50 68.25,-0.54 68.08,-0.65 67.98,-0.81 67.94,-1.00 67.98,-1.19 68.08,-1.35 68.25,-1.46 68.44,-1.50 68.19,-1.50 68.19,-9.81 -1.75,-9.81 -1.75,122.91 160.19,122.91 60.63,89.73 60.28,90.79ZM54.47,85.96 53.72,85.21 53.75,85.21 54.50,85.96 54.47,85.96ZM13.50,66.86 16.00,66.86 16.00,42.55 17.00,42.55 17.00,41.46 31.00,41.46 31.00,42.55 32.00,42.55 32.00,66.86 34.50,66.86 34.50,71.56 13.50,71.56 13.50,66.86ZM65.25,78.86 65.25,71.74 58.25,79.69 58.25,80.96 62.75,80.96 62.75,78.86 65.25,78.86ZM-6.00,252.53 -6.00,253.16 -4.14,254.08 -4.14,252.63 216.00,362.70 329.00,306.20 329.00,284.00 329.07,284.00 329.07,283.00 329.59,283.00 329.59,282.27 330.48,282.27 330.48,282.00 331.52,282.00 331.52,282.27 332.41,282.27 332.41,283.00 332.93,283.00 332.93,284.00 333.00,284.00 333.00,304.20 423.00,259.20 423.00,214.50 420.22,214.50 420.22,214.30 419.55,214.30 419.55,213.75 419.17,213.75 419.17,212.25 419.55,212.25 419.55,211.70 420.22,211.70 420.22,211.50 424.88,211.50 424.88,211.70 425.55,211.70 425.55,212.25 425.93,212.25 425.93,213.00 426.00,213.00 426.00,257.70 436.14,252.63 436.14,254.15 438.00,253.22 438.00,252.53 433.77,252.53 433.77,230.59 433.75,230.59 433.75,127.50 258.05,127.50 222.63,139.30 222.64,139.33 216.00,141.54 209.36,139.33 209.37,139.30 173.95,127.50 -1.75,127.50 -1.75,230.59 -1.77,230.59 -1.77,252.53 -6.00,252.53ZM401.88,211.00 401.88,210.00 401.38,210.00 401.38,198.00 413.38,198.00 413.38,210.00 412.88,210.00 412.88,211.00 401.88,211.00ZM436.00,-13.01 436.94,-13.01 436.94,-12.44 437.85,-12.44 437.85,-13.44 436.00,-13.40 436.00,-13.01ZM364.77,80.94 364.77,80.96 373.75,80.96 373.75,-9.81 361.02,-9.81 361.02,0.75 362.50,0.75 362.50,80.94 364.77,80.94ZM382.00,85.96 381.50,85.96 381.50,81.46 377.50,81.46 377.50,85.96 377.03,85.96 377.03,87.16 376.01,87.16 376.32,88.08 271.81,122.91 433.75,122.91 433.75,-9.81 376.75,-9.81 376.75,80.46 377.00,80.46 377.00,80.96 382.00,80.96 382.00,85.96ZM378.25,85.21 378.28,85.21 377.53,85.96 377.50,85.96 378.25,85.21Z" fill="#f3f1e9" stroke="#f3f1e9" stroke-width=".2"/><path d="M122.95,-33.53 309.05,-33.53 309.05,-34.00 122.95,-34.00 122.95,-33.53Z" fill="#f3f1e9" stroke="#f3f1e9" stroke-width=".2"/><path d="M83.00,-33.89 83.63,-33.88 83.63,-13.50 120.00,-13.50 120.00,-34.00 83.00,-34.00 83.00,-33.89ZM312.00,-13.50 360.00,-13.50 360.00,-12.46 360.30,-12.46 360.30,-34.00 312.00,-34.00 312.00,-13.50Z" fill="#444746" stroke="#444746" stroke-width=".2"/><path d="M72.00,-13.50 75.50,-13.50 75.50,-18.00 78.50,-18.00 78.50,-13.50 83.63,-13.50 83.63,-33.88 83.00,-33.89 83.00,-34.00 71.70,-34.00 71.70,-12.46 72.00,-12.46 72.00,-13.50ZM76.63,87.34 216.00,133.79 355.38,87.34 355.38,-9.37 314.50,-9.37 314.50,50.00 313.00,50.00 313.00,53.03 119.00,53.03 119.00,50.00 117.50,50.00 117.50,-9.37 78.50,-9.37 78.50,56.70 76.63,58.83 76.63,87.34Z" fill="#e8e6df" stroke="#e8e6df" stroke-width=".2"/><path d="M439.27,148.05 439.27,161.45 439.33,161.45 439.33,162.00 439.27,162.00 439.27,162.55 439.42,162.55 439.42,148.05 439.27,148.05ZM439.74,200.67 439.74,200.63 439.52,200.85 439.42,200.85 439.42,185.38 439.27,185.38 439.27,200.88 439.53,200.88 439.74,200.67Z" fill="#333433" stroke="#333433" stroke-width=".2"/><path d="M439.27,36.55 439.27,41.45 439.33,41.45 439.33,42.00 439.27,42.00 439.27,42.55 439.42,42.55 439.42,36.55 439.27,36.55ZM439.74,71.17 439.74,71.13 439.52,71.36 439.42,71.36 439.42,65.38 439.27,65.38 439.27,71.38 439.53,71.38 439.74,71.17Z" fill="#333433" stroke="#333433" stroke-width=".2"/><path d="M-7.42,42.55 -7.27,42.55 -7.27,42.00 -7.33,42.00 -7.33,41.45 -7.27,41.45 -7.27,34.83 -7.42,34.83 -7.42,42.55ZM-7.74,81.41 -7.74,81.45 -7.53,81.66 -7.27,81.66 -7.27,65.38 -7.42,65.38 -7.42,81.64 -7.52,81.64 -7.74,81.41Z" fill="#333433" stroke="#333433" stroke-width=".2"/><path d="M439.74,12.00 442.74,12.00 442.74,18.00 451.25,18.00 451.25,6.00 439.27,6.00 439.27,18.00 439.74,18.00 439.74,12.00Z" fill="#858780" stroke="#858780" stroke-width=".2"/><path d="M439.74,65.17 439.74,65.13 439.52,65.36 439.42,65.36 439.42,42.55 439.27,42.55 439.27,65.38 439.53,65.38 439.74,65.17Z" fill="#333433" stroke="#333433" stroke-width=".2"/><path d="M439.74,185.17 439.74,185.13 439.52,185.35 439.42,185.35 439.42,162.55 439.27,162.55 439.27,185.38 439.53,185.38 439.74,185.17Z" fill="#333433" stroke="#333433" stroke-width=".2"/><path d="M299.87,328.21 299.29,327.05 238.74,357.33 239.32,358.49 299.87,328.21Z" fill="#434848" stroke="#434848" stroke-width=".2"/><path d="M192.68,358.49 193.26,357.33 132.71,327.05 132.13,328.21 192.68,358.49Z" fill="#434848" stroke="#434848" stroke-width=".2"/><path d="M-7.42,156.55 -7.42,203.36 -7.52,203.36 -7.74,203.13 -7.74,203.17 -7.53,203.38 -7.27,203.38 -7.27,156.55 -7.42,156.55Z" fill="#333433" stroke="#333433" stroke-width=".2"/><path d="M-7.42,42.55 -7.42,65.36 -7.52,65.36 -7.74,65.13 -7.74,65.17 -7.53,65.38 -7.27,65.38 -7.27,42.55 -7.42,42.55Z" fill="#333433" stroke="#333433" stroke-width=".2"/><path d="M-7.74,244.57 -7.74,12.00 -10.74,12.00 -10.74,244.57 -7.74,244.57Z" fill="#333433" stroke="#333433" stroke-width=".2"/><path d="M442.74,244.57 442.74,12.00 439.74,12.00 439.74,244.57 442.74,244.57Z" fill="#333433" stroke="#333433" stroke-width=".2"/><path d="M27.60,62.60 27.60,46.49 20.40,46.49 20.40,62.60 27.60,62.60Z" fill="url(#glass)" stroke="url(#glass)" stroke-width=".2"/><path d="M18.64,42.55 18.64,65.00 29.35,65.00 29.35,42.55 18.64,42.55ZM27.60,62.60 20.40,62.60 20.40,46.49 27.60,46.49 27.60,62.60Z" fill="#333433" stroke="#333433" stroke-width=".2"/><path d="M67.89,64.26 71.10,60.62 71.10,42.55 67.89,42.55 67.89,64.26ZM67.89,68.74 67.89,77.00 71.10,77.00 71.10,65.10 67.89,68.74Z" fill="#333433" stroke="#333433" stroke-width=".2"/><path d="M-8.75,252.10 -8.75,253.47 -4.14,255.78 -4.14,254.41 -8.75,252.10Z" fill="#333433" stroke="#333433" stroke-width=".2"/><path d="M436.14,254.41 436.14,255.78 440.75,253.47 440.75,252.10 436.14,254.41Z" fill="#333433" stroke="#333433" stroke-width=".2"/><path d="M394.50,127.50 433.75,127.50 433.75,122.91 394.50,122.91 394.50,127.50Z" fill="#c8c7be" stroke="#c8c7be" stroke-width=".2"/><path d="M312.00,127.50 394.50,127.50 394.50,122.91 312.00,122.91 312.00,127.50Z" fill="#c8c7be" stroke="#c8c7be" stroke-width=".2"/><path d="M312.00,122.91 271.81,122.91 258.05,127.50 312.00,127.50 312.00,122.91Z" fill="#c8c7be" stroke="#c8c7be" stroke-width=".2"/><path d="M173.95,127.50 169.00,125.85 169.00,127.50 173.95,127.50Z" fill="#c8c7be" stroke="#c8c7be" stroke-width=".2"/><path d="M169.00,127.50 169.00,125.85 160.19,122.91 -1.75,122.91 -1.75,127.50 169.00,127.50Z" fill="#c8c7be" stroke="#c8c7be" stroke-width=".2"/><path d="M-7.27,227.59 -7.30,227.59 -7.30,244.54 -7.25,244.54 -7.25,252.53 -1.77,252.53 -1.77,230.59 -1.75,230.59 -1.75,-9.81 -4.94,-9.81 -4.94,-11.40 -6.00,-11.40 -6.00,-12.41 -7.27,-12.41 -7.27,227.59ZM433.77,252.53 439.25,252.53 439.25,244.54 439.30,244.54 439.30,227.59 439.27,227.59 439.27,-12.41 438.00,-12.41 438.00,-11.40 436.94,-11.40 436.94,-9.81 433.75,-9.81 433.75,230.59 433.77,230.59 433.77,252.53Z" fill="#333433" stroke="#333433" stroke-width=".2"/><path d="M-4.14,255.78 216.00,365.85 216.00,362.70 -4.14,252.63 -4.14,255.78Z" fill="#333433" stroke="#333433" stroke-width=".2"/><path d="M436.14,252.63 426.00,257.70 426.00,260.85 436.14,255.78 436.14,252.63ZM333.00,307.35 423.00,262.35 423.00,259.20 333.00,304.20 333.00,307.35ZM216.00,365.85 329.00,309.35 329.00,306.20 216.00,362.70 216.00,365.85Z" fill="#333433" stroke="#333433" stroke-width=".2"/><path d="M-13.02,249.12 -7.28,249.60 -7.28,244.57 -11.19,244.57 -11.80,244.99 -11.80,246.39 -12.60,246.98 -13.33,247.84 -13.33,249.12 -13.02,249.12Z" fill="#333433" stroke="#333433" stroke-width=".2"/><path d="M439.28,249.60 445.02,249.12 445.33,249.12 445.33,247.84 444.60,246.98 443.80,246.39 443.80,244.99 443.19,244.57 439.28,244.57 439.28,249.60Z" fill="#333433" stroke="#333433" stroke-width=".2"/><path d="M361.02,-14.23 361.02,-12.02 361.26,-12.02 361.70,-12.46 361.72,-12.44 361.27,-12.00 361.02,-12.00 361.02,-9.81 373.75,-9.81 373.75,-14.23 361.02,-14.23ZM436.94,-11.40 438.00,-11.40 438.00,-12.44 436.94,-12.44 436.94,-13.01 436.00,-13.01 436.00,-13.40 438.00,-13.44 438.00,-14.23 376.75,-14.23 376.75,-9.81 436.94,-9.81 436.94,-11.40Z" fill="#333433" stroke="#333433" stroke-width=".2"/><path d="M361.02,46.81 361.28,46.81 361.28,48.06 361.25,48.06 361.25,48.09 360.90,48.10 360.90,53.73 361.52,53.73 361.87,53.38 361.89,53.39 361.53,53.75 360.90,53.75 360.90,80.94 362.50,80.94 362.50,0.75 361.02,0.75 361.02,46.81Z" fill="#333433" stroke="#333433" stroke-width=".2"/><path d="M-6.00,-13.44 -4.00,-13.40 -4.00,-13.01 -4.94,-13.01 -4.94,-12.44 -6.00,-12.44 -6.00,-11.40 -4.94,-11.40 -4.94,-9.81 68.19,-9.81 68.19,-14.23 -6.00,-14.23 -6.00,-13.44ZM0.10,-14.19 0.11,-14.19 0.11,-14.19 0.10,-14.19Z" fill="#333433" stroke="#333433" stroke-width=".2"/><path d="M412.88,211.00 412.88,210.00 401.88,210.00 401.88,211.00 412.88,211.00Z" fill="#333433" stroke="#333433" stroke-width=".2"/><path d="M31.00,41.46 17.00,41.46 17.00,42.55 16.00,42.55 16.00,66.86 13.50,66.86 13.50,71.56 34.50,71.56 34.50,66.86 32.00,66.86 32.00,42.55 31.00,42.55 31.00,41.46ZM29.35,42.55 29.35,65.00 18.64,65.00 18.64,42.55 29.35,42.55Z" fill="#333433" stroke="#333433" stroke-width=".2"/><path d="M66.25,42.55 65.25,42.55 65.25,67.26 67.89,64.26 67.89,42.55 71.10,42.55 71.10,41.46 66.25,41.46 66.25,42.55ZM65.25,78.86 62.75,78.86 62.75,80.96 67.23,80.96 67.23,80.94 71.10,80.94 71.10,77.00 67.89,77.00 67.89,68.74 65.25,71.74 65.25,78.86Z" fill="#333433" stroke="#333433" stroke-width=".2"/><path d="M419.17,213.75 419.55,213.75 419.55,214.30 420.22,214.30 420.22,214.50 423.00,214.50 423.00,295.00 426.00,295.00 426.00,213.00 425.93,213.00 425.93,212.25 425.55,212.25 425.55,211.70 424.88,211.70 424.88,211.50 420.22,211.50 420.22,211.70 419.55,211.70 419.55,212.25 419.17,212.25 419.17,213.75Z" fill="#706f6b" stroke="#706f6b" stroke-width=".2"/><path d="M329.07,284.00 329.00,284.00 329.00,319.84 333.00,319.84 333.00,284.00 332.93,284.00 332.93,283.00 332.41,283.00 332.41,282.27 331.52,282.27 331.52,282.00 330.48,282.00 330.48,282.27 329.59,282.27 329.59,283.00 329.07,283.00 329.07,284.00Z" fill="#706f6b" stroke="#706f6b" stroke-width=".2"/><path d="M413.38,210.00 413.38,198.00 401.38,198.00 401.38,210.00 413.38,210.00Z" fill="#858780" stroke="#858780" stroke-width=".2"/><path d="M59.84,90.54 59.80,90.63 60.28,90.79 60.63,89.73 58.74,89.09 58.48,89.87 58.24,89.79 58.48,89.08 58.29,89.02 58.25,89.11 58.33,89.14 57.70,91.01 57.71,90.99 57.64,90.96 57.61,91.06 57.80,91.12 58.18,89.98 59.84,90.54Z" fill="#333433" stroke="#333433" stroke-width=".2"/><path d="M68.19,-1.50 71.10,-1.50 71.10,-12.00 70.73,-12.00 70.28,-12.44 70.30,-12.46 70.74,-12.02 71.12,-12.02 71.12,-12.46 71.17,-12.46 71.17,-13.50 71.45,-13.50 71.45,-13.47 71.20,-13.47 71.20,-12.46 71.70,-12.46 71.70,-34.00 68.19,-34.00 68.19,-1.50ZM68.50,1.96 68.69,2.00 71.10,2.00 71.10,-0.50 68.19,-0.50 68.19,1.50 68.23,1.69 68.33,1.85 68.50,1.96Z" fill="#aaa8a1" stroke="#aaa8a1" stroke-width=".2"/><path d="M363.81,-16.19 363.81,-34.00 360.30,-34.00 360.30,-16.19 363.81,-16.19Z" fill="#aaa8a1" stroke="#aaa8a1" stroke-width=".2"/><path d="M67.98,-0.81 68.08,-0.65 68.25,-0.54 68.44,-0.50 71.10,-0.50 71.10,-1.50 68.44,-1.50 68.25,-1.46 68.08,-1.35 67.98,-1.19 67.94,-1.00 67.98,-0.81Z" fill="#333433" stroke="#333433" stroke-width=".2"/><path d="M361.72,-14.88 361.70,-14.90 361.26,-14.46 360.30,-14.46 360.30,-12.46 360.80,-12.46 360.80,-13.47 360.55,-13.47 360.55,-13.50 360.83,-13.50 360.83,-12.46 360.88,-12.46 360.88,-12.02 361.02,-12.02 361.02,-14.44 361.27,-14.44 361.72,-14.88ZM361.02,-12.00 360.90,-12.00 360.90,-0.94 361.02,-0.94 361.02,-12.00Z" fill="#333433" stroke="#333433" stroke-width=".2"/><path d="M361.02,48.00 361.02,-0.94 360.90,-0.94 360.90,29.46 360.96,29.46 360.96,30.01 360.90,30.01 360.90,48.00 361.02,48.00Z" fill="#333433" stroke="#333433" stroke-width=".2"/><path d="M360.00,-13.50 312.00,-13.50 312.00,-12.46 360.00,-12.46 360.00,-13.50Z" fill="#646360" stroke="#646360" stroke-width=".2"/><path d="M72.00,-12.46 75.50,-12.46 75.50,-13.50 72.00,-13.50 72.00,-12.46ZM78.50,-13.50 78.50,-12.46 120.00,-12.46 120.00,-13.50 78.50,-13.50Z" fill="#646360" stroke="#646360" stroke-width=".2"/><path d="M75.50,55.62 75.50,-9.38 71.12,-9.38 71.12,-12.00 71.10,-12.00 71.10,60.62 75.50,55.62ZM355.38,-9.38 355.38,87.34 360.88,85.50 360.88,80.96 360.90,80.96 360.90,-12.00 360.88,-12.00 360.88,-9.38 355.38,-9.38ZM71.12,80.96 71.12,85.50 76.62,87.34 76.62,58.83 71.10,65.10 71.10,80.96 71.12,80.96Z" fill="#333433" stroke="#333433" stroke-width=".2"/><path d="M360.88,85.50 373.94,81.15 373.75,81.15 373.75,80.96 360.88,80.96 360.88,85.50Z" fill="#333433" stroke="#333433" stroke-width=".2"/><path d="M119.00,53.03 313.00,53.03 313.00,50.00 119.00,50.00 119.00,53.03Z" fill="#333433" stroke="#333433" stroke-width=".2"/><path d="M58.25,80.96 58.25,81.15 58.06,81.15 71.12,85.50 71.12,80.96 58.25,80.96Z" fill="#333433" stroke="#333433" stroke-width=".2"/><path d="M120.00,-34.00 120.00,-12.00 120.02,-12.00 120.02,50.00 311.98,50.00 311.98,-12.00 312.00,-12.00 312.00,-34.00 309.05,-34.00 309.05,-33.53 122.95,-33.53 122.95,-34.00 120.00,-34.00Z" fill="#414444" stroke="#414444" stroke-width=".2"/><path d="M71.12,-9.38 75.50,-9.38 75.50,-12.46 71.12,-12.46 71.12,-9.38ZM120.02,50.00 120.02,-12.00 120.00,-12.00 120.00,-12.46 78.50,-12.46 78.50,-9.38 117.50,-9.38 117.50,50.00 120.02,50.00ZM360.88,-12.46 312.00,-12.46 312.00,-12.00 311.98,-12.00 311.98,50.00 314.50,50.00 314.50,-9.38 360.88,-9.38 360.88,-12.46Z" fill="#333433" stroke="#333433" stroke-width=".2"/><path d="M56.00,80.46 58.06,81.15 58.25,81.15 58.25,79.69 78.50,56.70 78.50,-18.00 75.50,-18.00 75.50,55.62 55.25,78.61 55.25,80.46 56.00,80.46Z" fill="#333433" stroke="#333433" stroke-width=".2"/><path d="M373.75,-18.00 373.75,81.15 373.94,81.15 376.00,80.46 376.75,80.46 376.75,-18.00 373.75,-18.00Z" fill="#333433" stroke="#333433" stroke-width=".2"/><path d="M216.00,138.21 216.00,133.79 56.00,80.46 56.00,84.88 216.00,138.21Z" fill="#333433" stroke="#333433" stroke-width=".2"/><path d="M376.00,84.88 376.00,80.46 216.00,133.79 216.00,138.21 376.00,84.88Z" fill="#333433" stroke="#333433" stroke-width=".2"/><path d="M381.50,85.96 382.00,85.96 382.00,80.96 381.50,80.96 381.50,85.96Z" fill="#333433" stroke="#333433" stroke-width=".2"/><path d="M381.50,81.46 381.50,80.96 377.50,80.96 377.50,81.46 381.50,81.46Z" fill="#333433" stroke="#333433" stroke-width=".2"/><path d="M377.00,85.96 377.50,85.96 377.50,80.96 377.00,80.96 377.00,85.96Z" fill="#333433" stroke="#333433" stroke-width=".2"/><path d="M377.00,84.54 377.00,80.46 376.00,80.46 376.00,84.88 377.00,84.54Z" fill="#333433" stroke="#333433" stroke-width=".2"/><path d="M50.50,85.96 50.50,80.96 50.00,80.96 50.00,85.96 50.50,85.96Z" fill="#333433" stroke="#333433" stroke-width=".2"/><path d="M54.50,81.46 54.50,80.96 50.50,80.96 50.50,81.46 54.50,81.46Z" fill="#333433" stroke="#333433" stroke-width=".2"/><path d="M55.00,85.96 55.00,80.96 54.50,80.96 54.50,85.96 55.00,85.96Z" fill="#333433" stroke="#333433" stroke-width=".2"/><path d="M56.00,84.88 56.00,80.46 55.00,80.46 55.00,84.54 56.00,84.88Z" fill="#333433" stroke="#333433" stroke-width=".2"/><path d="M55.00,86.79 216.00,140.46 216.00,138.96 55.00,85.29 55.00,86.79Z" fill="#333433" stroke="#333433" stroke-width=".2"/><path d="M216.00,140.46 377.00,86.79 377.00,85.29 216.00,138.96 216.00,140.46Z" fill="#333433" stroke="#333433" stroke-width=".2"/><path d="M56.00,87.16 216.00,140.49 216.00,140.46 56.00,87.13 56.00,87.16Z" fill="#333433" stroke="#333433" stroke-width=".2"/><path d="M216.00,140.49 376.00,87.16 376.00,87.13 216.00,140.46 216.00,140.49Z" fill="#333433" stroke="#333433" stroke-width=".2"/><path d="M55.00,85.29 216.00,138.96 216.00,138.21 55.00,84.54 55.00,85.29Z" fill="#333433" stroke="#333433" stroke-width=".2"/><path d="M216.00,138.96 377.00,85.29 377.00,84.54 216.00,138.21 216.00,138.96Z" fill="#333433" stroke="#333433" stroke-width=".2"/><path d="M85.35,-9.37 85.35,90.24" fill="none" stroke="#bcbab1" stroke-width=".63"/><path d="M120.01,53.03 120.01,101.80" fill="none" stroke="#bcbab1" stroke-width=".63"/><path d="M154.68,53.03 154.68,113.35" fill="none" stroke="#bcbab1" stroke-width=".63"/><path d="M189.34,53.03 189.34,124.91" fill="none" stroke="#bcbab1" stroke-width=".63"/><path d="M224.01,53.03 224.01,131.12" fill="none" stroke="#bcbab1" stroke-width=".63"/><path d="M258.67,53.03 258.67,119.57" fill="none" stroke="#bcbab1" stroke-width=".63"/><path d="M293.34,53.03 293.34,108.01" fill="none" stroke="#bcbab1" stroke-width=".63"/><path d="M328.00,-9.37 328.00,96.46" fill="none" stroke="#bcbab1" stroke-width=".63"/><path d="M0.00,-9.81 0.00,122.91" fill="none" stroke="#bcbab1" stroke-width=".63"/><path d="M0.00,127.50 0.00,254.70" fill="none" stroke="#bcbab1" stroke-width=".63"/><path d="M12.00,-9.81 12.00,122.91" fill="none" stroke="#bcbab1" stroke-width=".63"/><path d="M12.00,127.50 12.00,260.70" fill="none" stroke="#bcbab1" stroke-width=".63"/><path d="M24.00,-9.81 24.00,41.46" fill="none" stroke="#bcbab1" stroke-width=".63"/><path d="M24.00,71.56 24.00,122.91" fill="none" stroke="#bcbab1" stroke-width=".63"/><path d="M24.00,127.50 24.00,266.70" fill="none" stroke="#bcbab1" stroke-width=".63"/><path d="M36.00,-9.81 36.00,122.91" fill="none" stroke="#bcbab1" stroke-width=".63"/><path d="M36.00,127.50 36.00,272.70" fill="none" stroke="#bcbab1" stroke-width=".63"/><path d="M48.00,-9.81 48.00,122.91" fill="none" stroke="#bcbab1" stroke-width=".63"/><path d="M48.00,127.50 48.00,278.70" fill="none" stroke="#bcbab1" stroke-width=".63"/><path d="M60.00,-9.81 60.00,73.22" fill="none" stroke="#bcbab1" stroke-width=".63"/><path d="M60.00,77.70 60.00,80.96" fill="none" stroke="#bcbab1" stroke-width=".63"/><path d="M60.00,90.70 60.00,122.91" fill="none" stroke="#bcbab1" stroke-width=".63"/><path d="M60.00,127.50 60.00,284.70" fill="none" stroke="#bcbab1" stroke-width=".63"/><path d="M72.00,93.52 72.00,122.91" fill="none" stroke="#bcbab1" stroke-width=".63"/><path d="M72.00,127.50 72.00,290.70" fill="none" stroke="#bcbab1" stroke-width=".63"/><path d="M84.00,97.52 84.00,122.91" fill="none" stroke="#bcbab1" stroke-width=".63"/><path d="M84.00,127.50 84.00,296.70" fill="none" stroke="#bcbab1" stroke-width=".63"/><path d="M96.00,101.52 96.00,122.91" fill="none" stroke="#bcbab1" stroke-width=".63"/><path d="M96.00,127.50 96.00,302.70" fill="none" stroke="#bcbab1" stroke-width=".63"/><path d="M108.00,105.52 108.00,122.91" fill="none" stroke="#bcbab1" stroke-width=".63"/><path d="M108.00,127.50 108.00,308.70" fill="none" stroke="#bcbab1" stroke-width=".63"/><path d="M120.00,109.52 120.00,122.91" fill="none" stroke="#bcbab1" stroke-width=".63"/><path d="M120.00,127.50 120.00,314.70" fill="none" stroke="#bcbab1" stroke-width=".63"/><path d="M132.00,113.52 132.00,122.91" fill="none" stroke="#bcbab1" stroke-width=".63"/><path d="M132.00,127.50 132.00,320.70" fill="none" stroke="#bcbab1" stroke-width=".63"/><path d="M144.00,117.52 144.00,122.91" fill="none" stroke="#bcbab1" stroke-width=".63"/><path d="M144.00,127.50 144.00,326.70" fill="none" stroke="#bcbab1" stroke-width=".63"/><path d="M156.00,127.50 156.00,332.70" fill="none" stroke="#bcbab1" stroke-width=".63"/><path d="M168.00,127.50 168.00,338.70" fill="none" stroke="#bcbab1" stroke-width=".63"/><path d="M180.00,129.52 180.00,344.70" fill="none" stroke="#bcbab1" stroke-width=".63"/><path d="M192.00,133.52 192.00,350.70" fill="none" stroke="#bcbab1" stroke-width=".63"/><path d="M204.00,137.52 204.00,356.70" fill="none" stroke="#bcbab1" stroke-width=".63"/><path d="M216.00,141.54 216.00,362.70" fill="none" stroke="#bcbab1" stroke-width=".63"/><path d="M228.00,137.52 228.00,356.70" fill="none" stroke="#bcbab1" stroke-width=".63"/><path d="M240.00,133.52 240.00,350.70" fill="none" stroke="#bcbab1" stroke-width=".63"/><path d="M252.00,129.52 252.00,344.70" fill="none" stroke="#bcbab1" stroke-width=".63"/><path d="M264.00,127.50 264.00,338.70" fill="none" stroke="#bcbab1" stroke-width=".63"/><path d="M276.00,127.50 276.00,332.70" fill="none" stroke="#bcbab1" stroke-width=".63"/><path d="M288.00,117.52 288.00,122.91" fill="none" stroke="#bcbab1" stroke-width=".63"/><path d="M288.00,127.50 288.00,326.70" fill="none" stroke="#bcbab1" stroke-width=".63"/><path d="M300.00,113.52 300.00,122.91" fill="none" stroke="#bcbab1" stroke-width=".63"/><path d="M300.00,127.50 300.00,320.70" fill="none" stroke="#bcbab1" stroke-width=".63"/><path d="M312.00,109.52 312.00,122.91" fill="none" stroke="#bcbab1" stroke-width=".63"/><path d="M312.00,127.50 312.00,314.70" fill="none" stroke="#bcbab1" stroke-width=".63"/><path d="M324.00,105.52 324.00,122.91" fill="none" stroke="#bcbab1" stroke-width=".63"/><path d="M324.00,127.50 324.00,308.70" fill="none" stroke="#bcbab1" stroke-width=".63"/><path d="M336.00,101.52 336.00,122.91" fill="none" stroke="#bcbab1" stroke-width=".63"/><path d="M336.00,127.50 336.00,302.70" fill="none" stroke="#bcbab1" stroke-width=".63"/><path d="M348.00,97.52 348.00,122.91" fill="none" stroke="#bcbab1" stroke-width=".63"/><path d="M348.00,127.50 348.00,296.70" fill="none" stroke="#bcbab1" stroke-width=".63"/><path d="M360.00,93.52 360.00,122.91" fill="none" stroke="#bcbab1" stroke-width=".63"/><path d="M360.00,127.50 360.00,290.70" fill="none" stroke="#bcbab1" stroke-width=".63"/><path d="M372.00,-9.81 372.00,80.96" fill="none" stroke="#bcbab1" stroke-width=".63"/><path d="M372.00,89.52 372.00,122.91" fill="none" stroke="#bcbab1" stroke-width=".63"/><path d="M372.00,127.50 372.00,284.70" fill="none" stroke="#bcbab1" stroke-width=".63"/><path d="M384.00,-9.81 384.00,122.91" fill="none" stroke="#bcbab1" stroke-width=".63"/><path d="M384.00,127.50 384.00,278.70" fill="none" stroke="#bcbab1" stroke-width=".63"/><path d="M396.00,-9.81 396.00,122.91" fill="none" stroke="#bcbab1" stroke-width=".63"/><path d="M396.00,127.50 396.00,272.70" fill="none" stroke="#bcbab1" stroke-width=".63"/><path d="M408.00,-9.81 408.00,122.91" fill="none" stroke="#bcbab1" stroke-width=".63"/><path d="M408.00,127.50 408.00,198.00" fill="none" stroke="#bcbab1" stroke-width=".63"/><path d="M408.00,211.00 408.00,266.70" fill="none" stroke="#bcbab1" stroke-width=".63"/><path d="M420.00,-9.81 420.00,122.91" fill="none" stroke="#bcbab1" stroke-width=".63"/><path d="M420.00,127.50 420.00,211.70" fill="none" stroke="#bcbab1" stroke-width=".63"/><path d="M420.00,214.30 420.00,260.70" fill="none" stroke="#bcbab1" stroke-width=".63"/><path d="M432.00,-9.81 432.00,122.91" fill="none" stroke="#bcbab1" stroke-width=".63"/><path d="M432.00,127.50 432.00,254.70" fill="none" stroke="#bcbab1" stroke-width=".63"/><path d="M122.95,-33.53 122.95,-34.00 120.00,-34.00 120.00,50.00 312.00,50.00 312.00,-34.00 309.05,-34.00 309.05,-33.53" fill="none" stroke="#626462" stroke-width=".63"/><path d="M120.00,-13.00 312.00,-13.00" fill="none" stroke="#626462" stroke-width=".63"/><path d="M120.02,8.00 311.98,8.00" fill="none" stroke="#626462" stroke-width=".63"/><path d="M120.02,29.00 311.98,29.00" fill="none" stroke="#626462" stroke-width=".63"/><path d="M-26 -34H459" stroke="#888477" stroke-width="1.25"/></g></defs></svg><main>
+<header><div><div class="kicker">Catlin House &nbsp; / &nbsp; North elevation</div><h1>Windows above the garage</h1></div><button id="paper">Print 14 comparisons</button></header>
+<nav aria-label="Comparisons"><div class="group"><span class="floor">Under the ridge</span><button>Original vs. 48″</button><button>26″ or 32″ sills</button><button>48″ or 42″ tall</button><button>32″ or 40″ sills</button><button>24″ or 30″ wide</button><button>42″ or 36″ tall</button></div><div class="group"><span class="floor">Other layouts</span><button>Ls vs. M</button><button>Back-to-back Ls</button><button>Five-window M</button><button>South favorite</button><button>30″ or 36″</button><button>Taller below</button><button>Move below</button><button>Two above</button></div></nav><div class="tools"><div class="bar"><label><input type="checkbox" id="zoom">Upper floors only</label><label><input type="checkbox" id="pattern">Trace Ls and M</label><label><input type="checkbox" id="rooms">Second-floor rooms</label><label><input type="checkbox" id="guides">Window centers</label><label><input type="checkbox" id="ridge">Ridge wall</label><label><input type="checkbox" id="roof">Roof lining</label></div><button id="swap">⇄ &nbsp; Swap sides</button></div>
+<div class="grid"><article></article><article></article></div>
+<div class="note" aria-live="polite"></div>
+<div class="scope"><p><b>Reading the elevation</b> &nbsp; West is on the right. Centers are measured from the west end. Sill and head heights start at the top of the joists on each floor. The vertical gap runs from the lower window heads to the attic sills.</p>
+<p><b>Design notes</b> &nbsp; The ridge studies use a fixed window over the stair and a tilt-turn in the east loft. They assume the same frame profiles for comparison. These are visual comparisons. The new lower openings affect wall bracing and the linen shelving.</p></div>
+<footer><span>Catlin House &nbsp; / &nbsp; TypeHaus north elevation · Illustrative finishes</span><span>Glass area estimates cover the two upper floors. Dimensions are rough openings.</span></footer></main>
+<div id="print"></div><script>const attic={"base": ["Existing pair", [[144, 27.5, 36, 24, "F"], [288, 27.5, 36, 24, "T"]], "Two 36″ windows sit at the original 12′ and 24′ centers. One lights the stair hall and the other opens into the storage loft."], "south": ["Taller outer windows · 26″ sill", [[144, 27.5, 36, 26, "F"], [192, 27.5, 54, 26, "F"], [240, 27.5, 54, 26, "A"], [288, 27.5, 36, 26, "F"]], "The south favorite puts a 54″ pair between two 36″ windows. The two outer openings retain the original 12′ and 24′ centers."], "step": ["Four · steeper step", [[144, 27.5, 30, 26, "F"], [192, 27.5, 54, 26, "F"], [240, 27.5, 54, 26, "A"], [288, 27.5, 30, 26, "F"]], "The 24″ drop from the inner heads to the outer heads follows the roof pitch exactly over each 4′ interval."], "peak": ["Two under the ridge", [[192, 27.5, 54, 26, "F"], [240, 27.5, 54, 26, "A"]], "Two 54″ windows frame the ridge wall. The gap between them is 20½″."], "wide": ["Two · wider spacing", [[176, 27.5, 48, 26, "F"], [256, 27.5, 48, 26, "T"]], "The 48″ pair moves 32″ toward the ridge on each side. Its proportions match the current second floor."], "lposts": ["Two · shifted east", [[192, 27.5, 36, 26, "F"], [288, 27.5, 36, 26, "T"]], "The two 36″ windows sit at 16′ and 24′. Their midpoint sits 2′ east of the ridge."]};
+const second={"base": ["Existing pair", [[144, 27.5, 48, 40, "F"], [288, 27.5, 48, 40, "T"]], "The stair and bedroom windows sit 12′ apart. Their heads are 88″ above the joists."], "tall": ["Taller pair", [[144, 27.5, 54, 40, "F"], [288, 27.5, 54, 40, "T"]], "Grow both openings upward 6″. The 40″ sills keep the same clearance above the garage roof."], "down": ["Lower pair", [[144, 27.5, 54, 34, "F"], [288, 27.5, 54, 34, "T"]], "Hold the 88″ heads and drop both sills 6″. The windows reach closer to the garage roof."], "shift": ["Shift both east", [[160, 27.5, 48, 40, "F"], [304, 27.5, 48, 40, "T"]], "Both openings move 16″ east. The stair window gains wall beside the bath and the bedroom window moves away from the desk."], "ms": ["Three · slim stair window", [[144, 27.5, 48, 40, "F"], [200, 14, 36, 46, "F"], [288, 27.5, 48, 40, "T"]], "A slim second stair light sits 16″ west of the ridge. Its sill is 6″ higher so all three windows share a horizontal centerline."], "wideM": ["Three equal windows", [[144, 27.5, 48, 40, "F"], [192, 27.5, 48, 40, "F"], [288, 27.5, 48, 40, "T"]], "The stair gets two full windows. The middle opening moves 2′ west of the ridge to clear the wall beside the linen closet."], "ls": ["Four · stair and bedroom", [[144, 27.5, 48, 40, "F"], [192, 27.5, 48, 40, "F"], [288, 27.5, 48, 40, "T"], [336, 27.5, 48, 40, "F"]], "Two windows light the stair and two light Bedroom 3. The added bedroom window reaches the foot of the bed, so it is drawn fixed."], "linen": ["Four · includes linen", [[144, 27.5, 48, 40, "F"], [192, 27.5, 48, 40, "F"], [240, 27.5, 48, 40, "F"], [288, 27.5, 48, 40, "T"]], "Four 27½″ × 48″ openings line up at 12′, 16′, 20′ and 24′ from the west end. The third one lights the linen closet."]};
+const pages=[["Two under the ridge, four below", "Original vs. 48″", ["peak", "linen"], ["match", "linen"], "My pick is the 48″ pair on 32″ sills.", "Both pairs end 80″ above the attic joists. Raising the sills by 6″ gives all six openings the same proportions. The two center columns read clearly from the garage peak to the ridge.", ""], ["How much space between the rows?", "26″ or 32″ sills", ["low", "linen"], ["match", "linen"], "The 26″ sill keeps the rows closer together.", "Both attic pairs match the four windows below. Raising the pair 6″ increases the clear gap between rows from 58″ to 64″ and brings the window tops closer to the roof.", ""], ["A shorter pair at the same sill", "48″ or 42″ tall", ["match", "linen"], ["short", "linen"], "The 42″ pair makes the second floor more prominent.", "The jambs stay aligned and the sills stay at 32″. The shorter windows leave 6″ more siding above the pair. I like this option if the upper windows should look a little smaller as the gable narrows.", ""], ["Matching sill heights on both floors", "32″ or 40″ sills", ["match", "linen"], ["high", "linen"], "Matching the sills puts the attic pair close to the roof.", "At 40″, the attic sills and heads match the heights on the floor below. That leaves 72″ between rows. The 32″ sill keeps the pair closer to the garage and leaves more wall above the trim.", ""], ["Narrower or wider than the windows below?", "24″ or 30″ wide", ["narrow", "linen"], ["broad", "linen"], "Changing the width changes how the pair frames the ridge.", "Each design has 48″ windows on 32″ sills. The narrower pair leaves 24″ between openings. The wider pair leaves 18″. The original 27½″ width aligns both edges with the windows below.", ""], ["How short is too short?", "42″ or 36″ tall", ["short", "linen"], ["compact", "linen"], "I’d keep at least 42″ of height with four full windows below.", "The 36″ version brings back the proportions of the current north attic windows. At the new, closer spacing the pair looks nearly square. The extra 6″ gives the attic windows more of the vertical shape of the row below.", ""], ["Back-to-back Ls or a five-window M?", "Ls vs. M", ["lposts", "ls"], ["wide", "ms"], "Both patterns keep the hall bath and linen closet clear.", "The Ls put one attic window over the inner window of each pair below. The M alternates three second-floor windows with two attic peaks. I prefer the M here because the peaks frame the ridge evenly and the bedroom keeps its existing window.", ""], ["Back-to-back Ls across two floors", "Back-to-back Ls", ["peak", "linen"], ["lposts", "ls"], "The centered Ls put a window in the linen closet.", "Moving the east L by 4′ puts both lower windows in Bedroom 3. The group then sits 2′ east of the garage peak. The attic windows also shrink from 54″ to 36″ to fit the east roof slope.", "rooms"], ["The five-window M across two floors", "Five-window M", ["wide", "ms"], ["wide", "wideM"], "A second stair window makes the middle of the M.", "The center wall separates the stair from the linen closet. A 14″ light fits closer to that wall. A full-width light gives the stair pair more weight, but pulls the composition farther to the right.", ""], ["The south favorite on the north gable", "South favorite", ["base", "base"], ["south", "base"], "I’d keep the second floor and use the south favorite above it.", "The outer windows carry the two existing columns upward. The taller pair fills the space above the garage peak, leaving a strip of wall under the ridge. This adds one light over the stair and one in the storage loft.", ""], ["How tall should the outside pair be?", "30″ or 36″", ["step", "base"], ["south", "base"], "The 36″ outer pair makes the vertical alignment easier to see.", "The 30″ windows leave an even band of siding below the roof. The 36″ windows match the original proportions and make a stronger pair with the openings below. The dashed line shows the projected roof lining.", "roof"], ["Two ways to grow the second floor", "Taller below", ["south", "down"], ["south", "tall"], "Growing upward keeps the sills farther from the garage.", "Both versions use 54″ windows below. Lowering the sills keeps the 58″ gap between stories. Raising the heads brings that gap down to 52″ and makes the two rows look closer together.", ""], ["Where the lower pair belongs", "Move below", ["south", "base"], ["south", "shift"], "The original centerlines tie the two gables together.", "A 16″ shift to the east pulls the bedroom window away from the desk and toward the bed. It also moves both lower openings off their attic partners. The green guides mark the original 12′ and 24′ centers.", "guides"], ["A simpler four-window alternative", "Two above", ["wide", "base"], ["peak", "base"], "With only two attic windows, I’d use the wider spacing.", "The 48″ pair repeats the proportions below and steps inward toward the roof. The 54″ pair brings more light close to the ridge, but leaves a broad stretch of siding above each lower window.", ""]];
+const notes=["The second floor stays fixed for six comparisons. The linen window crosses shelves at 50″, 66″ and 82″. Those shelves and supports would need to move, and both new lower openings affect wall bracing.", "Compared with the original 54″ pair, the 26″ sill takes 6″ off the top. The 32″ sill takes the same 6″ off the bottom.", "The house already uses 27½″ × 48″ openings. The 42″ height is a proposed size and would need a quote.", "At the outer corners, the projected roof lining is about 10.7″ above the 80″ heads and 2.7″ above the 88″ heads. These distances are measured from the rough openings.", "The 24″ width needs product confirmation. The 30″ opening exceeds the house’s preferred width for a bearing wall by 2½″.", "All six openings are 27½″ wide. The attic pair sits on 32″ sills and the lower row on 40″ sills. Only the attic heads change.", "The Ls shift 2′ east of the garage peak to avoid the linen shelves. In the M, the slim middle window sits 16″ west of the ridge, on the stair side of the partition.", "West is on the right. The hall bath and chase occupy the first 10′ from that end. The linen closet runs from 18′ to 21′11″. The added bedroom window is fixed beside the bed.", "The smaller stair light is a proposed 14″ × 36″ fixed unit. With the full-size version, the stair gets a pair of fixed 27½″ × 48″ windows and the bedroom keeps its tilt-turn.", "The outer openings clear the projected roof lining by 4.7″ at their tightest corners. Keep the stair side fixed and move the opening sash to the taller east window in the storage loft.", "The orange points locate the rough-opening corners. The 36″ outer pair leaves 4.7″ to the projected lining, versus 10.7″ for the 30″ pair. The inner openings leave 10.7″ in both versions.", "The current second floor has 48″ windows at 40″ sills. The stair window is fixed and the bedroom sash opens inward. Check desk and shade clearance with the lower sill.", "The bath and closet stay clear in both versions. The shifted pair keeps the 12′ spacing between windows, while the center of the pair moves 16″ east of the garage peak.", "Both options preserve one fixed light over the stair and one opening window in the loft. Neither adds a window in the bath or the linen closet."];
+const ridgeVariants={"peak": [27.5, 54, 26], "match": [27.5, 48, 32], "low": [27.5, 48, 26], "short": [27.5, 42, 32], "high": [27.5, 48, 40], "compact": [27.5, 36, 32], "narrow": [24, 48, 32], "broad": [30, 48, 32]};
+const ridgePages=6;
+const main=document.querySelector('main'), articles=[...main.querySelectorAll('article')];
+const rows=[attic,second], floors=['Attic','Second'], buttons=[...document.querySelectorAll('nav button')];
+const marks=['pattern','rooms','guides','ridge','roof'], byId=id=>document.getElementById(id);
+const shown=()=>articles.map(a=>ridgeMode?readEditor(a):[...a.querySelectorAll('.controls select')].map(s=>s.value));
+const inches=n=>String(n).replace('.5','½')+'″';
+const feet=n=>Math.floor(n/12)+'′'+(n%12?inches(n%12):'');
+const numberOfWindows=([a,s])=>attic[a][1].length+second[s][1].length;
+const exposed=([x,w,h,s,op])=>{
+ const [dw,dh,top]={F:[7.12,7.02,3.56],T:[11.06,12.14,5.53],A:[6.8,7.89,3.4]}[op];
+ return [w-dw,h-dh,top];
+};
+function unit(windowData,base){
+ const [x,w,h,s]=windowData,[gw,gh,top]=exposed(windowData);
+ const cx=432-x,y=366-base-s-h,left=cx-w/2;
+ return `<g transform="translate(${left} ${y})">
+ <path d="M-3.5 -5.56H${w+3.5}V-.85H${w+1}V${h-.55}H${w}V${h+.54}H0V${h-.55}H-1V-.85H-3.5Z" fill="#333433"/>
+ <rect x="1.65" y="1" width="${w-3.3}" height="${h-1.55}" fill="#232727"/>
+ <rect x="${(w-gw)/2}" y="${top}" width="${gw}" height="${gh}" fill="url(#glass)"/></g>`;
+}
+function zone(x1,x2,label,color){
+ return `<rect x="${x1}" width="${x2-x1}" y="131" height="88" fill="${color}" opacity=".13"/>
+ <path d="M${x1} 131H${x2}V219H${x1}Z" fill="none" stroke="${color}" stroke-width=".7"/>
+ <text x="${(x1+x2)/2}" y="144" text-anchor="middle" fill="${color}" stroke="#f7f6f0" stroke-width="3" paint-order="stroke">${label}</text>`;
+}
+const patterns={
+ 'lposts/ls':'Back-to-back Ls · stair and bedroom',
+ 'peak/linen':'Back-to-back Ls · with linen closet',
+ 'wide/ms':'M · slim middle window',
+ 'wide/wideM':'M · full-width middle window'
+};
+const focusedKeys=new Map();
+const designLimit=88;
+let ridgeMode=false;
+function makeRidge(dimensions,key){
+ const [w,h,sill]=dimensions;
+ const size=inches(w)+' × '+inches(h)+' · '+inches(sill)+' sill';
+ const name=key||'study-'+dimensions.join('-');
+ const tag=dimensions.join('/');
+ if(focusedKeys.has(tag))return focusedKeys.get(tag);
+ focusedKeys.set(tag,name);
+ attic[name]=[size,[[192,w,h,sill,'F'],[240,w,h,sill,'A']], 'The '+inches(h)+' windows sit on '+inches(sill)+' sills at 16′ and 20′, centered on the ridge.'];
+ patterns[name+'/linen']=size;
+ return name;
+}
+Object.entries(ridgeVariants).forEach(([key,d])=>makeRidge(d,key));
+const banner=document.createElement('div');
+banner.id='fixedRow';
+banner.innerHTML='<b>Four including linen</b> &nbsp; The four second-floor openings stay at 27½″ × 48″ on 40″ sills. Adjust each attic pair independently.';
+main.querySelector('.grid').before(banner);
+function editor(i){
+ const side=i?'Right':'Left';
+ const dimension=(kind,values)=>`<label><span class="floor">${kind}</span><select aria-label="${side} attic ${kind.toLowerCase()}">${values.map(v=>'<option value="'+v+'">'+inches(v)+'</option>').join('')}</select></label>`;
+ return '<div class="ridgeTools" hidden>'+dimension('Width',[24,26,27.5,30])+dimension('Height',[36,39,42,45,48,51,54])+`<label><span class="floor">Sill</span><output></output><input type="range" min="26" max="40" step="1" aria-label="${side} attic sill height in inches"></label></div>`;
+}
+function setEditor(article,a){
+ const [[,width,height,sill]]=attic[a][1];
+ const fields=article.querySelectorAll('.ridgeTools select,.ridgeTools input');
+ fields[2].max=Math.min(40,designLimit-height);
+ [width,height,sill].forEach((value,i)=>fields[i].value=value);
+}
+function readEditor(article){
+ const [width,height,sill]=article.querySelectorAll('.ridgeTools select,.ridgeTools input');
+ const h=Number(height.value);
+ const maxSill=Math.min(40,designLimit-h);
+ if(Number(sill.value)>maxSill)sill.value=maxSill;
+ sill.max=maxSill;
+ article.querySelector('output').textContent=inches(sill.value);
+ return [makeRidge([Number(width.value),h,Number(sill.value)]),'linen'];
+}
+function metrics(a){
+ const [,width,h,sill]=attic[a][1][0];
+ const roofGap=109.55-(24+width/2)/2-h-sill;
+ return `<div class="metrics"><span>Head <b>${inches(h+sill)}</b></span><span>Gap between rows <b>${inches(32+sill)}</b></span><span>Height ÷ width <b>${(h/width).toFixed(2)}</b></span></div><p class="detail">The projected roof lining clears the outer corners by about ${roofGap.toFixed(1)}″.${width>27.5?' This width exceeds the preferred 27½″ for bearing walls.':''}</p>`;
+}
+function targetTitle([a,s]){
+ if(!ridgeMode)return a==='peak'&&s==='linen'?'Back-to-back Ls · with linen closet':heading([a,s]);
+ const name=a==='peak'?'Original':a==='match'?'Matching pair':'Under the ridge';
+ return name+' · '+attic[a][0].split(' · ')[0];
+}
+function printTitle(a,s,left,right,index){
+ if(index<ridgePages)return attic[a][0];
+ if(a==='peak'&&s==='linen')return 'Back-to-back Ls · with linen closet';
+ if(a==='peak')return 'Two under the ridge';
+ return patterns[a+'/'+s]||(left[0]===right[0]?second[s]:attic[a])[0];
+}
+
+
+function heading([a,s]){
+ return patterns[a+'/'+s] || (a==='base'&&s==='base'?'As drawn':a==='south'&&s==='base'?'South favorite':'Window layout');
+}
+function tracePattern(a,s){
+ if(!patterns[a+'/'+s])return '';
+ const centers=(data,level)=>data.map(([x,w,h,sill])=>[432-x,366-level-sill-h/2]);
+ const [west,east]=centers(attic[a][1],240), lower=centers(second[s][1],120);
+ const [one,two,three,four]=lower;
+ const strokes=four?[[west,two,one],[east,three,four]]:[[one,west,two,east,three]];
+ return strokes.map(points=>{
+ const path=points.map(p=>p.join(',')).join(' ');
+ return `<g fill="none" stroke-linejoin="round" stroke-linecap="round"><polyline points="${path}" stroke="#fff" stroke-width="3.7"/><polyline points="${path}" stroke="#007264" stroke-width="1.9"/></g>`;
+ }).join('');
+}
+function overlays([a,s],active){
+ let result='';
+ if(active.includes('rooms')) result+=zone(0,169,'Bedroom 3','#205849')+zone(169,216,'Linen','#945010')+zone(216,312,'Stair hall','#205849')+zone(312,432,'Bath / chase','#943b2d');
+ if(active.includes('guides')&&s==='linen')result+='<path d="M192 21V220 M240 21V220" fill="none" stroke="#00816b" stroke-width="1.4" stroke-dasharray="5 3"/>';
+ else if(active.includes('guides'))result+='<path d="M144 42V275 M288 42V275" fill="none" stroke="#00816b" stroke-width="1.4" stroke-dasharray="5 3"/>';
+ if(active.includes('ridge'))result+='<path d="M216 4V223" stroke="#a63f24" opacity=".27" stroke-width="5.5"/><path d="M216 4V223" stroke="#a63f24" stroke-width="1.1" stroke-dasharray="4 2"/>';
+ if(active.includes('roof'))result+='<path d="M48 100.45L216 16.45L384 100.45" stroke="#bd571c" stroke-width="1.65" stroke-dasharray="5 2" fill="none"/>'+attic[a][1].map(([x,w,h,sill])=>`<circle cx="${432-x+Math.sign(216-x)*w/2}" cy="${126-h-sill}" r="2.2" stroke="white" stroke-width=".7" fill="#bd571c"/>`).join('');
+ if(active.includes('pattern'))result+=tracePattern(a,s);
+ return result;
+}
+function drawing([a,s],active,zoom){
+ const desc='North elevation. Attic, '+attic[a][0]+'. Second floor, '+second[s][0]+'.';
+ return `<figure><svg role="img" aria-label="${desc}" viewBox="${zoom?'56 -7 320 242':'-29 -9 490 416'}"><use href="#house"/>${attic[a][1].map(w=>unit(w,240)).join('')}${second[s][1].map(w=>unit(w,120)).join('')}${overlays([a,s],active)}</svg></figure>`;
+}
+function summary([a,s]){
+ const windows=[...attic[a][1],...second[s][1]];
+ const glass=windows.reduce((area,w)=>{const [gw,gh]=exposed(w);return area+gw*gh/144},0);
+ const label=s==='linen'?'Four including linen':a==='base'&&s==='base'?'As drawn':a==='south'&&s==='base'?'South favorite':'';
+ return `<div class="count"><strong>${numberOfWindows([a,s])} windows · ≈ ${glass.toFixed(1)} ft² of glass</strong><span class="${s==='linen'?'ink':''}">${label}</span></div>`;
+}
+function description([a,s]){
+ return [attic[a],second[s]].map(([title,data,copy],i)=>`<p><b>${floors[i]}${i?' floor':''}</b> &nbsp;${copy}</p>`).join('');
+}
+function table([a,s]){
+ return '<table><thead><tr><th>Level</th><th>From west</th><th>Width × height</th><th>Sill</th><th>Type</th></tr></thead><tbody>'+[attic[a][1],second[s][1]].map((r,i)=>[...r].sort((x,y)=>x[0]-y[0]||x[3]-y[3]).map(([x,w,h,sill,op])=>`<tr><td>${floors[i]}</td><td>${feet(x)}</td><td>${inches(w)} × ${inches(h)}</td><td>${inches(sill)}</td><td>${op==='F'?'Fixed':'Tilt-turn'}</td></tr>`).join('')).join('')+'</tbody></table>';
+}
+function spec([a,s]){
+ return [attic[a],second[s]].map(([title,data],i)=>{
+ const groups={};
+ for(const [x,w,h,sill] of [...data].sort((a,b)=>a[3]-b[3]||a[0]-b[0])){
+ const k=inches(w)+' × '+inches(h)+' on '+inches(sill)+' sills';
+ (groups[k]??=[]).push(feet(x));
+ }
+ return '<p class="spec"><b>'+data.length+' '+(i?'on the second floor':'in the attic')+'</b> &nbsp;'+Object.entries(groups).map(([k,centers])=>k+' at '+centers.join(', ')).join(' · ')+'</p>';
+ }).join('');
+}
+function note(title,copy){return '<strong>'+title+'</strong><p>'+copy+'</p>'}
+function refresh(){
+ const selection=shown(), active=marks.filter(k=>byId(k).checked), zoom=byId('zoom').checked;
+ main.classList.toggle('zoom',zoom);
+ articles.forEach((article,i)=>{
+ const pair=selection[i];
+ const [a,s]=pair;
+ article.querySelector('.heading').innerHTML='<h2>'+targetTitle(pair)+'</h2><span>'+attic[a][1].length+' attic + '+second[s][1].length+' second floor</span>';
+ article.querySelector('.view').innerHTML=drawing(pair,active,zoom)+summary(pair)+(ridgeMode?metrics(a):description(pair));
+ article.querySelector('.sizes').innerHTML=table(pair);
+ });
+ const canTrace=selection.some(pair=>patterns[pair.join('/')]);
+ byId('pattern').closest('label').hidden=!canTrace;
+ if(!canTrace)byId('pattern').checked=false;
+ const matches=(p,v)=>p[2].join()===v[0].join()&&p[3].join()===v[1].join();
+ const index=pages.findIndex(p=>matches(p,selection)||matches(p,[...selection].reverse()));
+ buttons.forEach((b,i)=>b.setAttribute('aria-pressed',i===index));
+ const msg=main.querySelector('.note');
+ if(index>=0)msg.innerHTML=note(pages[index][4],pages[index][5])+'<p class="detail">'+notes[index]+'</p>';
+ else if(ridgeMode)msg.innerHTML=note('Two under the ridge, four below','The centers stay at 16′ and 20′ from the west end. The 27½″ width lines up with both jambs below. The 48″ height repeats the proportions of the four lower openings. The sill control stops at an 88″ head to leave room under the roof.');
+ else msg.innerHTML=note('Your comparison','The garage peak marks the middle of the house. Use the room overlay to locate the stair and Bedroom 3. The green guides mark the two middle centers in the linen layout and the original centers in other layouts.');
+}
+function setPair(pair){
+ main.classList.toggle('ridgeStudy',ridgeMode);
+ banner.hidden=!ridgeMode;
+ articles.forEach((article,i)=>{
+ article.querySelector('.controls').hidden=ridgeMode;
+ article.querySelector('.ridgeTools').hidden=!ridgeMode;
+ if(ridgeMode)setEditor(article,pair[i][0]);
+ else article.querySelectorAll('.controls select').forEach((s,j)=>s.value=pair[i][j]);
+ });
+ refresh()
+}
+function loadPage(i){ridgeMode=i<ridgePages;const p=pages[i];marks.forEach(k=>byId(k).checked=p[6]===k);setPair([p[2],p[3]])}
+articles.forEach((article,i)=>{
+ article.innerHTML='<div class="heading"></div>'+editor(i)+'<div class="controls">'+rows.map((row,j)=>`<label><span class="floor">${j?"Second floor":"Attic"}</span><select aria-label="${i?'Right':'Left'} ${floors[j]}">${Object.entries(row).map(([key,value])=>'<option value="'+key+'"> '+(key==='peak'?'Two under the ridge · 54″':value[0])+'</option>').join('')}</select></label>`).join('')+'</div><div class="view"></div><details><summary>Opening sizes and locations</summary><div class="sizes"></div></details>';
+});
+buttons.forEach((b,i)=>b.onclick=()=>loadPage(i));
+main.querySelectorAll('input,select').forEach(n=>n.onchange=refresh);
+main.querySelectorAll('input[type=range]').forEach(el=>el.oninput=refresh);
+byId('swap').onclick=()=>setPair(shown().reverse());
+byId('paper').onclick=()=>window.print();
+loadPage(0);
+byId('print').innerHTML=pages.map(([title,key,left,right,lead,body,overlay],i)=>
+ `<section class="sheet"><header><div><div class="kicker">Catlin House &nbsp; / &nbsp; North elevation</div><h1>${title}</h1></div><small>Window study &nbsp; / &nbsp; ${String(i+1).padStart(2,'0')} of ${pages.length}</small></header>
+ <div class="grid">${[left,right].map(([a,s])=>`<article><h2>${printTitle(a,s,left,right,i)}</h2>${drawing([a,s],[overlay],false)}${summary([a,s])}${spec([a,s])}</article>`).join('')}</div>
+ <div class="note">${note(lead,body)}</div><p class="detail">${notes[i]}</p><footer><span>Rough openings · Sills above joists · Centers from west (right) · Glass estimates for upper floors</span><span>Concept study · Illustrative finishes</span></footer></section>`).join('');
+</script></body></html>

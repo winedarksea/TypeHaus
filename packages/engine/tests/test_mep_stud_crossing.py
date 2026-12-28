@@ -84,6 +84,18 @@ def test_a_cut_from_a_staggered_studs_inner_edge_is_a_notch(radius, off, ok, dee
     assert stud_cut(alone, bearing=False).ok is False
 
 
+def test_an_angled_notch_is_as_deep_as_the_cut_reaches() -> None:
+    """At 40 degrees, 2" off one row: 1.75 - (2 - 0.629 - 0.571) = 0.950", over a bearing
+    stud's 0.875" and under a nonbearing one's 1.40"."""
+    dy = 8 * math.tan(math.radians(40))
+    for sign in (1, -1):
+        cut = _cut((-8, -sign * dy), (8, sign * dy), stud=_stud(centre=(0, 2.0)),
+                   others=[_stud(centre=(16, 0))])
+        verdict = stud_cut(cut, bearing=True)
+        assert cut.crossing.in_band and verdict.actual_in == pytest.approx(0.950, abs=0.001)
+        assert verdict.ok is False and stud_cut(cut, bearing=False).ok is True
+
+
 def test_a_deeper_jack_elsewhere_does_not_thicken_a_single_row_wall() -> None:
     """A pipe on the 2x4s' face stands half out of the wall, whatever a door's jacks are."""
     jack = _stud("2x6", centre=(48, 0), category="jack")

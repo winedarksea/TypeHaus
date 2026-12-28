@@ -125,10 +125,11 @@ COURT_AREA_DRAIN = AreaDrain(
 # footing's heel, across the joint into FB-B-S1's bedding. Almost no digging beyond the bed.
 #
 # ** -127 7/16" (the field profile's underside) is the COURT's lip; the PIT relieves at
-# -123 7/16". ** The court's stone fills and spills here, never backing up into the field's
-# gravel. The house end is higher: FB-B-S1's stone bottoms at -124 7/16" and SM-B-RADON takes
-# its tile at -123 7/16", so the house footing tile surcharges 3-4" over this invert before
-# the pit relieves. A true one-invert tie would be a dedicated pipe from the pit
+# -124 7/16". ** The court's stone fills and spills here, never backing up into the field's
+# gravel. No pipe joins the house end: the leg stops in FB-B-S1's deep stone, which meets
+# the perimeter beds' stone, and water passes stone to stone (accepted, owner, 2026-12-27).
+# SM-B-RADON takes its tile at -124 7/16", so that tile surcharges over this invert before the
+# pit relieves. A true one-invert tie would be a dedicated pipe from the pit
 # (plans/TODO.md). The trench's stone also joins the sub-slab radon stone to the
 # court's, which opens at AD-SG-COURT's grate — logged there too.
 _HOUSE_BED_FACE_Y_FT = -4.0 / 12.0   # FB-B-S1/S2's south face, measured

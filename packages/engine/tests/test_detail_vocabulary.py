@@ -483,22 +483,19 @@ def test_slab_thermal_break_and_sealant_match_the_reference(catlin_model):
     assert width == pytest.approx(float(slab["thermal_break_in"]), abs=1e-6)
 
 
-def test_perimeter_drain_config_matches_the_reference(catlin_model):
-    """The drain's own dimensions have no model field to live on yet — pin them here.
-
-    ``FootingBedding`` models drain tile as a bare ``drain_tile: bool``, so the 4" pipe and
-    its 10"x8" rock surround are configuration in the view. This is the test that keeps that
-    configuration honest against the reference until the model grows the fields.
-    """
+def test_perimeter_drain_detail_draws_the_resolved_stone(catlin_model):
+    """The stone beside a footing is the model's own, not a second size."""
     from typehaus.emit.draw.detail_components import PERIMETER_DRAIN
+    from typehaus.resolve.drain_tile import shoulder_depth_m, stone_reach_m
 
     foundation = _reference("basementconstruction")["foundation"]
     assert PERIMETER_DRAIN.drain_diameter_in == pytest.approx(
         float(foundation["french_drain_diameter_in"]))
+    bed = next(b for b in catlin_model.footing_beddings if b.tag == "FB-B-W1")
     assert PERIMETER_DRAIN.rock_width_in == pytest.approx(
-        float(foundation["river_rock_width_in"]))
+        stone_reach_m(bed.drain_tile_spec) / 0.0254)
     assert PERIMETER_DRAIN.rock_depth_in == pytest.approx(
-        float(foundation["river_rock_depth_in"]))
+        shoulder_depth_m(bed) / 0.0254)
 
 
 def test_french_drain_draws_its_configured_size():
