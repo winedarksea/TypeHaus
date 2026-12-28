@@ -1822,6 +1822,7 @@ export interface Catalog {
   trim_profiles?: { key: string; name: string; maker: string; custom: boolean; part_numbers: string[] }[];
   railings?: { tag: string; type_ref: string | null }[];
   railing_types?: { tag: string; name: string; product_ref: string | null }[];
+  plant_types?: PlantTypeSpec[]; // the planted ones only
   assemblies: AssemblySpec[];
   canvas_object_types?: CanvasObjectType[];
   // Product part meshes, shared across types (→ ModelPart.mesh_index).
@@ -1910,6 +1911,14 @@ export interface Paneling {
 // A procedural plant prototype (→ server/model_json_plants.py). Unit space for a catalog
 // type (spread 1, height 1), metres for an espalier; positions are integers of `quantum`,
 // flat [x, y, z, ...] in the plan frame, z up; `indices` are flat triangles.
+/** What a plant's `type_ref` names. `cultivar` and `common_name` are "" when unstated. */
+export interface PlantTypeSpec {
+  tag: string;
+  botanical_name: string;
+  cultivar: string;
+  common_name: string;
+}
+
 export interface PlantModelPart {
   role: "foliage" | "bloom" | "stem" | "fruit";
   two_sided: boolean;

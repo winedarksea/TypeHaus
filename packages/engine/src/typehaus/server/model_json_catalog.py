@@ -144,6 +144,7 @@ def _catalog(model: ResolvedModel, provenance: Provenance | None) -> dict[str, A
             {"tag": rt.tag, "name": rt.name, "product_ref": rt.product_ref}
             for rt in lib.railing_types
         ],
+        "plant_types": _used_plant_types(model),
         "occupancies": [o.value for o in Occupancy],
         # ``color``/``finish`` are the authored *appearance* of a material. Without them the
         # viewer can only guess a material's look from substrings in its tag (nordic/palette
@@ -189,6 +190,14 @@ def _used_trim_profiles(model: ResolvedModel) -> list[dict[str, Any]]:
              "custom": profiles[key].custom,
              "part_numbers": sorted({row[3] for row in profiles[key].part_numbers})}
             for key in keys]
+
+
+def _used_plant_types(model: ResolvedModel) -> list[dict[str, Any]]:
+    """Names of the plant types actually planted: what a plant's ``type_ref`` resolves to."""
+    planted = {plant.type_ref for plant in model.plants}
+    return [{"tag": pt.tag, "botanical_name": pt.botanical_name, "cultivar": pt.cultivar,
+             "common_name": pt.common_name}
+            for pt in model.plan.library.plant_types if pt.tag in planted]
 
 
 def _railing_type_refs(model: ResolvedModel) -> list[dict[str, Any]]:

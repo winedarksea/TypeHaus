@@ -103,6 +103,12 @@ export function trimProfileFor(catalog: Catalog | undefined, key: string | null 
   return key ? catalog?.trim_profiles?.find((profile) => profile.key === key) ?? null : null;
 }
 
+/** The plant type behind a `plant` solid, joined through the instance that shares its uid. */
+export function plantTypeFor(model: Model | null, solidUid: string) {
+  const ref = model?.plants?.find((plant) => plant.uid === solidUid)?.type_ref;
+  return model?.catalog?.plant_types?.find((type) => type.tag === ref) ?? null;
+}
+
 /** The product a railing's `RailingType` names, reached from the railing tag its solids carry. */
 export function railingProduct(model: Model | null, railingTag: string | null | undefined) {
   const catalog = model?.catalog;

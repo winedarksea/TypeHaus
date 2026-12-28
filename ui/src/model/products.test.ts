@@ -1,4 +1,4 @@
-import { pieceProduct, productFor, productForMaterial } from "./products";
+import { pieceProduct, plantTypeFor, productFor, productForMaterial } from "./products";
 import type { Catalog, MaterialSpec, Model, ProductSpec } from "./types";
 
 function assert(condition: unknown, message: string): asserts condition {
@@ -71,6 +71,13 @@ export function runProductTests() {
   "A casing leg takes its material's product and reads as the leg");
   assert(pieceProduct(withDoor, door, "exterior_trim:head").product === null,
     "Exterior casing is not the window's product");
+
+  const aster = { tag: "PT-A", botanical_name: "Symphyotrichum", cultivar: "Purple Dome",
+    common_name: "" };
+  const garden = { catalog: catalog({ plant_types: [aster] }),
+    plants: [{ uid: "P-1", type_ref: "PT-A" }] } as unknown as Model;
+  assert(plantTypeFor(garden, "P-1") === aster, "A plant solid's uid reaches its plant type");
+  assert(plantTypeFor(garden, "P-2") === null, "A solid that is no plant has no plant type");
 
   console.log("Product reference tests passed.");
 }

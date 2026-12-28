@@ -17,7 +17,7 @@ import { solidLabel, solidMaterialRef } from "../model/solidLabels";
 import { useStore } from "../state/store";
 import { Provenance } from "./Provenance";
 import { ProductRows } from "./ProductRows";
-import { productFor, productForMaterial, railingProduct, trimProfileFor } from "../model/products";
+import { plantTypeFor, productFor, productForMaterial, railingProduct, trimProfileFor } from "../model/products";
 
 // NB: construction returns (ConstructionRule laps) produce no solids — the resolver records
 // them on `Model.construction_returns`, and nothing in 3D draws them, so there is no selection
@@ -58,6 +58,7 @@ export function SolidInspector({ solid }: { solid: Solid }) {
   const siblings = solid.group ? (model?.solids ?? []).filter((one) => one.group === solid.group) : [];
   const railing = siblings.length > 1 && solid.host_ref ? railingProduct(model, solid.host_ref) : null;
   const profile = trimProfileFor(model?.catalog, solid.product);
+  const plant = solid.category === "plant" ? plantTypeFor(model, solid.uid) : null;
   return <div>
     <h3>{railing ? `Railing · ${solid.host_ref}` : `${solidLabel(solid)} · ${solid.tag}`}</h3>
     <div className="kv">
@@ -65,6 +66,11 @@ export function SolidInspector({ solid }: { solid: Solid }) {
           it is the key every palette, trade table and take-off is written against and a
           reader chasing one needs to see it spelled the way the code spells it. */}
       <span className="k">Category</span><span>{solid.category}</span>
+      {plant && <>
+        {plant.common_name && <><span className="k">Common name</span><span>{plant.common_name}</span></>}
+        <span className="k">Species</span><span><i>{plant.botanical_name}</i></span>
+        {plant.cultivar && <><span className="k">Cultivar</span><span>{plant.cultivar}</span></>}
+      </>}
       {solid.host_ref && <><span className="k">Host</span><span>
         {host ? <button type="button" className="btn" onClick={() => zoomToUid(host.uid)}>
           {solid.host_ref}
