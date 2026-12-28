@@ -533,7 +533,8 @@ SECOND_PLACEABLES = [
     # BED3 is a FULL (owner, 2026-10-02), tight to the east wall and 3/8" off the north: a
     # queen's 18" side zone ran 5 3/8" into the PAX sliders (plan/bedroom_wardrobes.py) and
     # neither could move. Its south side is 30'-8"; the zone stops 1 3/4" short of the doors.
-    Furniture(uid="CSB702AAAA", tag="FURN-S-BED3", type_ref="FURN-BED-FULL", room="RM-S-BED3",
+    # A 36" headboard at most (FURN-BED-FULL-36): WIN-S-BED3's turn sash swings over the head.
+    Furniture(uid="CSB702AAAA", tag="FURN-S-BED3", type_ref="FURN-BED-FULL-36", room="RM-S-BED3",
               position=pt(m(9.80100), m(10.07151)), rotation=deg(-90)),
     # BED1 and BED2 have desks on their north walls with chairs to the south. BED3's desk
     # stays on the west wall with its chair to the east. The dining chair keeps the lighter

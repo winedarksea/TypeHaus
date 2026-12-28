@@ -2281,10 +2281,11 @@ NEC_FILL_MAIN = [
     # 410.16 restricts closet luminaires, not receptacles, and RM-M-MUDROOM is
     # Occupancy.FOYER so `electrical.receptacle_spacing` never walks it anyway. Stays GFCI
     # for its 210.8(A)(9) sink-reach location (RM-M-BATH1's lav, through W-M-STOS).
+    # At 30" so the plug and reset stay reachable above a robot vacuum dock.
     ElectricalDevice(uid="NEC067AAAA", tag="ED-M-LIVING-RC9", kind=DeviceKind.RECEPTACLE_GFCI,
                      type_ref="ED-T-LEV-GFCI-20",
                      circuit="CKT-RC-MAIN",
-                     mount=Mount(kind=MountKind.WALL, elevation=inch(16)),
+                     mount=Mount(kind=MountKind.WALL, elevation=inch(30)),
                      location=Location(attachment=WallAttachment(
                          wall_ref="W-M-STOS", face="left", distance_from_start=inch(54.125),
                          normal_gap=inch(0), rotation_offset=deg(180)))),

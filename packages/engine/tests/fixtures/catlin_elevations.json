@@ -1022,9 +1022,9 @@
 "canvas_objects/ED-M-LIVING-RC8/body_z0_m": 0.43245,
 "canvas_objects/ED-M-LIVING-RC8/body_z1_m": 0.50103,
 "canvas_objects/ED-M-LIVING-RC8/z_m": 0.43245,
-"canvas_objects/ED-M-LIVING-RC9/body_z0_m": 0.43245,
-"canvas_objects/ED-M-LIVING-RC9/body_z1_m": 0.50103,
-"canvas_objects/ED-M-LIVING-RC9/z_m": 0.43245,
+"canvas_objects/ED-M-LIVING-RC9/body_z0_m": 0.78805,
+"canvas_objects/ED-M-LIVING-RC9/body_z1_m": 0.85663,
+"canvas_objects/ED-M-LIVING-RC9/z_m": 0.78805,
 "canvas_objects/ED-M-LIVING-SW-ACCENT/body_z0_m": 1.24525,
 "canvas_objects/ED-M-LIVING-SW-ACCENT/body_z1_m": 1.311544,
 "canvas_objects/ED-M-LIVING-SW-ACCENT/z_m": 1.24525,
@@ -2100,7 +2100,7 @@
 "canvas_objects/FURN-S-BED3-WARD/body_z1_m": 5.457825,
 "canvas_objects/FURN-S-BED3-WARD/z_m": 3.0988,
 "canvas_objects/FURN-S-BED3/body_z0_m": 3.09245,
-"canvas_objects/FURN-S-BED3/body_z1_m": 4.10845,
+"canvas_objects/FURN-S-BED3/body_z1_m": 4.00685,
 "canvas_objects/FURN-S-BED3/z_m": 3.09245,
 "canvas_objects/FURN-S-CLOSET-SHELF-LO/body_z0_m": 4.0767,
 "canvas_objects/FURN-S-CLOSET-SHELF-LO/body_z1_m": 4.1021,
@@ -3491,8 +3491,8 @@
 "device_boxes/NEC065AAAA-box/z1_m": 0.641365,
 "device_boxes/NEC066AAAA-box/z0_m": 0.419115,
 "device_boxes/NEC066AAAA-box/z1_m": 0.514365,
-"device_boxes/NEC067AAAA-box/z0_m": 0.419115,
-"device_boxes/NEC067AAAA-box/z1_m": 0.514365,
+"device_boxes/NEC067AAAA-box/z0_m": 0.774715,
+"device_boxes/NEC067AAAA-box/z1_m": 0.869965,
 "device_boxes/NEC068AAAA-box/z0_m": 0.419115,
 "device_boxes/NEC068AAAA-box/z1_m": 0.514365,
 "device_boxes/NEC070AAAA-box/z0_m": 0.419115,
@@ -76327,22 +76327,22 @@
 "e9fc8855926c"
 ],
 "geometry/NEC067AAAA-box-support/body": [
-0.419115,
-0.514365,
+0.774715,
+0.869965,
 10,
-"3867138860f2"
+"f4bfbea7beb9"
 ],
 "geometry/NEC067AAAA-box/body": [
-0.419115,
-0.514365,
+0.774715,
+0.869965,
 18,
-"927c23eb733f"
+"468f873dffc1"
 ],
 "geometry/NEC067AAAA-plate/body": [
-0.404764,
-0.528716,
+0.760364,
+0.884316,
 2,
-"e9fc8855926c"
+"d8acaa7d3c72"
 ],
 "geometry/NEC068AAAA-box-support/body": [
 0.419115,
@@ -134937,12 +134937,12 @@
 "solids/ED-M-LIVING-RC8-BOX/z1_m": 0.514365,
 "solids/ED-M-LIVING-RC8-PLATE/z0_m": 0.404764,
 "solids/ED-M-LIVING-RC8-PLATE/z1_m": 0.528716,
-"solids/ED-M-LIVING-RC9-BOX-SUPPORT/z0_m": 0.419115,
-"solids/ED-M-LIVING-RC9-BOX-SUPPORT/z1_m": 0.514365,
-"solids/ED-M-LIVING-RC9-BOX/z0_m": 0.419115,
-"solids/ED-M-LIVING-RC9-BOX/z1_m": 0.514365,
-"solids/ED-M-LIVING-RC9-PLATE/z0_m": 0.404764,
-"solids/ED-M-LIVING-RC9-PLATE/z1_m": 0.528716,
+"solids/ED-M-LIVING-RC9-BOX-SUPPORT/z0_m": 0.774715,
+"solids/ED-M-LIVING-RC9-BOX-SUPPORT/z1_m": 0.869965,
+"solids/ED-M-LIVING-RC9-BOX/z0_m": 0.774715,
+"solids/ED-M-LIVING-RC9-BOX/z1_m": 0.869965,
+"solids/ED-M-LIVING-RC9-PLATE/z0_m": 0.760364,
+"solids/ED-M-LIVING-RC9-PLATE/z1_m": 0.884316,
 "solids/ED-M-LIVING-SW-COVE-BOX-SUPPORT/z0_m": 1.230772,
 "solids/ED-M-LIVING-SW-COVE-BOX-SUPPORT/z1_m": 1.326022,
 "solids/ED-M-LIVING-SW-COVE-BOX/z0_m": 1.230772,

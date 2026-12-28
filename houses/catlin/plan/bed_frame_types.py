@@ -7,7 +7,7 @@ lives in prices.toml.
 from __future__ import annotations
 
 from typehaus.library.placeables._zones import front_zone, side_zone
-from typehaus.library.placeables.furniture import TWIN_BED
+from typehaus.library.placeables.furniture import FULL_BED, TWIN_BED
 from typehaus.model import FurnitureType, Product, inch
 
 NECTAR_JAPANESE_BAMBOO_KING_NATURAL = Product(
@@ -48,4 +48,11 @@ TWIN_BED_LOW_HEADBOARD = TWIN_BED.model_copy(update={
     "source": ("Library twin footprint and access zones; overall height capped at 36 in. so the "
                "headboard stays under WIN-S-BED1's inward-turning sash (37.36 in. AFF).")})
 
-BED_FRAME_TYPES = (NECTAR_JAPANESE_BAMBOO_KING, TWIN_BED_LOW_HEADBOARD)
+# RM-S-BED3's full, capped the same way: a 40" headboard stopped WIN-S-BED3's turn sash at
+# about 25 degrees, and that window is the room's escape.
+FULL_BED_LOW_HEADBOARD = FULL_BED.model_copy(update={
+    "tag": "FURN-BED-FULL-36", "name": "Full bed, headboard 36\" max", "height": inch(36),
+    "source": ("Library full footprint and access zones; overall height capped at 36 in. so the "
+               "headboard stays under WIN-S-BED3's inward-turning sash.")})
+
+BED_FRAME_TYPES = (NECTAR_JAPANESE_BAMBOO_KING, TWIN_BED_LOW_HEADBOARD, FULL_BED_LOW_HEADBOARD)

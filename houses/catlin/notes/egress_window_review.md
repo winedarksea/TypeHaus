@@ -83,6 +83,9 @@ An inward turn sash needs its swing clear, not just its opening. `WIN-S-BED1`'s 
 swing too. The suite's 30" desk overlaps `WIN-S-SUITE1`'s sash by ~7/8"; that is a usability
 note only (the suite has a second escape window): move the desk or use a 28" top.
 
+`WIN-S-BED3` is Bedroom 3's only escape, so BED3's full takes the same cap
+(`FURN-BED-FULL-36`, 2026-12-27). A 40" headboard stopped its sash at about 25°.
+
 ### HALL-N left the set (2026-12-26)
 
 `WIN-S-BED3` (WT-2748 since 2026-11-16) carries Bedroom 3's escape, so `WIN-S-HALL-N` is a

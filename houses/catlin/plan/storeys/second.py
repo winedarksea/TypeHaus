@@ -708,8 +708,8 @@ OPENINGS = [
     # 370 1/4"..397 3/4", a stud line) on the row's 3'-0" sill and 7'-0" head, so the row is
     # an exact mirror on an even 9'-4" beat: 4'-0"/13'-4"/22'-8"/32'-0". It replaced the
     # 14x24 at 34'-0" (2026-08-27..2026-11-16) and WIN-S-BED3-N its north twin; BED3 keeps
-    # WIN-S-HALL-N, ~18 sf of glass against ~10.3 sf required. The 40" headboard sits ~5"
-    # over the sill (accepted). History: DESIGN-LOG.md, "East facade rebalance 2026-11-16".
+    # WIN-S-HALL-N, ~18 sf of glass against ~10.3 sf required. The 36" headboard passes under
+    # the turn sash. History: DESIGN-LOG.md, "East facade rebalance 2026-11-16".
     Window(uid="CSX303AAAA", tag="WIN-S-BED3", host="W-S-E4", type_ref="WT-2748",
            position=from_node("N-S-E3", inch(50.25)), hinge="north", sill_height=ft(3)),   # y 32'-0"
     # West suite (bearing wall). SUITE1 moved 13'-0" -> 10'-8" for the third exact

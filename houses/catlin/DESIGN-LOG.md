@@ -13861,3 +13861,9 @@ swings out into the workshop, hinged north, 15 3/8" further south, and is 6'-0" 
   The whole campaign adds $804 to $1,586: girts +$2,000 to +$4,800, pump +$277 to +$446, gutter -$650 to -$1,700, ERV parts
   -$800 to -$2,000, the rest small.
 - **Kept:** the TRADFRI drivers. No Class 2 listing was found, so that check stays UNKNOWN.
+
+## Bedroom 3 headboard and the mud closet outlet (2026-12-27, owner)
+
+- **Headboard:** `FURN-S-BED3` is capped at 36" (`FURN-BED-FULL-36`). A 40" one stopped `WIN-S-BED3`'s turn sash, the
+  room's escape, at about 25°; the sash now passes 1-3/8" over it. Buy the frame to that height.
+- **Outlet:** `ED-M-LIVING-RC9` rises from 16" to 30", so its plug and reset stay reachable above a robot vacuum dock.
