@@ -3,8 +3,8 @@
 **House:** Catlin House  
 **Trade:** Framing  
 **Engine:** 0.1.2  
-**Model hash:** c73bab05128b0d03  
-**Lines:** 306
+**Model hash:** b9166f3168af98cf  
+**Lines:** 305
 
 Sticks by size with piece counts, sheet goods by the sheet, the structural hardware, any decks and their boards, and the tape on every member top. Trusses and engineered wood are called out by the profile. Set the windows and exterior doors (supplied under Windows and doors).
 
@@ -34,8 +34,7 @@ Sticks by size with piece counts, sheet goods by the sheet, the structural hardw
 | 1 3/4" x 11 7/8" LVL 2.0E, 20' (1.75x11.875 LVL) | 4 | pc | trimmer | 80 LF | building |
 | 11 7/8" TJI 230, 8' (11.875 TJI 230) | 33 | pc | blocking, joist, sister joist | 264 LF | building |
 | 11 7/8" TJI 230, 10' (11.875 TJI 230) | 19 | pc | joist | 190 LF | building |
-| 11 7/8" TJI 230, 16' (11.875 TJI 230) | 2 | pc | sister joist | 32 LF | building |
-| 11 7/8" TJI 230, 20' (11.875 TJI 230) | 92 | pc | joist, sister joist | 1840 LF | building |
+| 11 7/8" TJI 230, 20' (11.875 TJI 230) | 94 | pc | joist, sister joist | 1880 LF | building |
 | 11 7/8" TJI 230, 22' (11.875 TJI 230) | 36 | pc | rafter | 792 LF | building |
 | 11 7/8" floor truss, 8' (11.875 floor truss) | 1 | ea | joist | 8 LF | building |
 | 11 7/8" floor truss, 10' (11.875 floor truss) | 4 | ea | trimmer | 40 LF | building |
@@ -400,7 +399,6 @@ Sticks by size with piece counts, sheet goods by the sheet, the structural hardw
 | 1 3/4" x 11 7/8" LVL 2.0E, 20' (1.75x11.875 LVL) | — |
 | 11 7/8" TJI 230, 8' (11.875 TJI 230) | — |
 | 11 7/8" TJI 230, 10' (11.875 TJI 230) | — |
-| 11 7/8" TJI 230, 16' (11.875 TJI 230) | — |
 | 11 7/8" TJI 230, 20' (11.875 TJI 230) | — |
 | 11 7/8" TJI 230, 22' (11.875 TJI 230) | — |
 | 11 7/8" floor truss, 8' (11.875 floor truss) | — |

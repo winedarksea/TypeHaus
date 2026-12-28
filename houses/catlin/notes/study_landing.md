@@ -73,7 +73,7 @@ enough. Clamp the plies tight to the studs first: 1" of thread stands in the las
 **before the board does**.
 
 **Under the wall.** `W-S-SS2` stands between joists and nothing is under it on the main floor. The y = 112"
-joist is tripled toward it from x = 248 to the east wall, and both sisters stand under its studs (R502.4),
+joist is tripled toward it from the centre bearing wall to the east wall, and both sisters stand under its studs (R502.4),
 with blocking to y = 96 and y = 128 at x = 311. Extra on that pack, 586 lb near midspan: 586 × 7.85 × 9.94/17.79 =
 2,570 lb-ft against 3 × 4,215, **0.20** before its share of floor.
 

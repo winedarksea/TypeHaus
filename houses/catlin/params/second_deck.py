@@ -202,11 +202,10 @@ SPIRAL_BEAM = Beam(
 BEAM_NEIGHBOUR = (inch(64), inch(60))
 
 # W-S-SS2 carries the landing's ledger and runs along the joists, so the y=112" joist is
-# tripled toward it: both sisters stand under its studs (R502.4). They bear on W-M-E1 and stop at
-# x=248", clear of the hall alarm's box.
+# tripled toward it: both sisters stand under its studs (R502.4) and run
+# bearing to bearing, W-M-C1 to W-M-E1.
 LANDING_WALL_PAIR = JoistReinforcement(
-    at=pt(inch(311), inch(108)), plies=3, blocking=True,
-    extent=(inch(248), inch(430.25)), source="notes/study_landing.md")
+    at=pt(inch(311), inch(108)), plies=3, blocking=True, source="notes/study_landing.md")
 
 # East half: keeps FS-SECOND's original specification and uid — the half whose IFC
 # GlobalId should survive (decision #16).
