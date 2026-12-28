@@ -15,7 +15,8 @@ Minn. R. 4714.0608 rewrites UPC 608.5 whole; its (3) reads "discharge independen
 gravity through an air gap to a safe place of disposal or within 18 inches of the floor"
 (revisor.mn.gov/rules/4714.0608, verified 2026-09-23). The model UPC's 6"-24" band is
 gone: 18" is the ceiling and there is no 6" floor — only the air gap, so a termination at
-or below the floor fails.
+or below the floor fails. The "safe place of disposal" is read as a sink or floor drain the
+pipe drops into over its rim, with UPC 801.3's gap: two pipe diameters and at least 1".
 """
 
 from __future__ import annotations
@@ -25,15 +26,21 @@ from typehaus.checks.registry import CheckContext, Tier, check
 from typehaus.findings import Finding, Result
 from typehaus.jurisdictions.books import MINNESOTA, UPC
 from typehaus.model.enums import EquipmentKind
+from typehaus.model.fixture_class import SINKS, FixtureClass
+from typehaus.model.placeable_symbols.symbol_classes import classes_by_tag
 from typehaus.quantities import inch
+from typehaus.resolve.mep_trap_arm import fixture_rim_m
 from typehaus.resolve.placeables import placed_xy
 from typehaus.resolve.slab_clip import floor_outline
 from typehaus.resolve.solid_categories import in_slab_family
 
-# Minn. R. 4714.0608 (UPC 608.5)(3): within 18" of the floor, through an air gap; (5): no
-# part trapped — it runs downhill the whole way.
+# Minn. R. 4714.0608 (UPC 608.5)(3): through an air gap to a safe place of disposal, or within
+# 18" of the floor; (5): no part trapped — it runs downhill the whole way.
 _MAX_TERMINATION = inch(18)
 _FLOOR_TOL_M = inch(1).meters  # a slab's fall across a heater's own footprint
+_RECEPTORS = SINKS | {FixtureClass.FLOOR_DRAIN}
+_MIN_AIR_GAP_M = inch(1).meters  # and twice the pipe diameter
+_PLUMB_TOL_M = inch(0.5).meters
 _RISE_TOLERANCE_M = 0.005  # 5 mm of routing noise is not a trap
 
 #: Minnesota's own 608.5, and the model code's pan rule, which Minnesota keeps.
@@ -94,12 +101,20 @@ def water_heater_relief(ctx: CheckContext) -> list[Finding]:
                                  f"{heater.tag}'s relief discharge {ref} drains downhill and "
                                  f"terminates {above_floor / .0254:.0f}\" above the floor",
                                  (), _DISCHARGE))
+        elif (receptor := _receptor_under(ctx, run, elevations, storey.tag)) is not None:
+            tag, gap = receptor
+            out.append(by_result(cid, Result.PASS,
+                                 f"{heater.tag}'s relief discharge {ref} drains downhill and "
+                                 f"drops into {tag} through a {gap / .0254:.1f}\" air gap",
+                                 (), _DISCHARGE))
         else:
             out.append(by_result(cid, Result.FAIL,
                                  f"{heater.tag}'s relief discharge {ref} terminates "
                                  f"{above_floor / .0254:.0f}\" above the floor; Minn. R. "
-                                 "4714.0608 (UPC 608.5(3)) requires an air gap within 18\" "
-                                 "of the floor", (heater.tag, ref), _DISCHARGE))
+                                 "4714.0608 (UPC 608.5(3)) requires it to end within 18\" "
+                                 "of the floor, or to drop straight into a sink or floor "
+                                 "drain with an air gap of two pipe diameters (1\" minimum) "
+                                 "over the rim", (heater.tag, ref), _DISCHARGE))
     return out
 
 
@@ -129,6 +144,26 @@ def water_heater_pan(ctx: CheckContext) -> list[Finding]:
                                  "UPC 507.5 requires one where a leak causes damage",
                                  (heater.tag,), _PAN))
     return out
+
+
+def _receptor_under(ctx: CheckContext, run, elevations: list[float],
+                    storey: str) -> tuple[str, float] | None:
+    """The sink or floor drain on ``storey`` the run's last leg drops into, and the air gap."""
+    from shapely.geometry import Point, Polygon
+
+    (x0, y0), (x1, y1) = run.path[-2:]
+    if max(abs(x1 - x0), abs(y1 - y0)) > _PLUMB_TOL_M or elevations[-1] >= elevations[-2]:
+        return None
+    needed = max(_MIN_AIR_GAP_M, 2 * run.diameter_m)
+    classes = classes_by_tag(ctx.plan)
+    for obj in ctx.model.canvas_objects:
+        if (classes.get(obj.tag) not in _RECEPTORS or obj.storey != storey
+                or not Polygon(obj.footprint).contains(Point(x1, y1))):
+            continue
+        rim = fixture_rim_m(ctx.model, obj.tag)
+        if rim is not None and (gap := elevations[-1] - rim) >= needed - 1e-6:
+            return obj.tag, gap
+    return None
 
 
 def _heaters(ctx: CheckContext) -> list:

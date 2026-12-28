@@ -63,6 +63,9 @@ session at setup is allowed. Instances: `plan/smart_home.py`; types and products
    - **HA down**: a Shelly cannot tell that the house is islanded, so both relays power up **on**, and
      HA corrects them when it restarts. If HA is down in an outage, both loads keep running: turn off
      `CKT-HP2` and `CKT-WH` at the breakers.
+   - **Dead water heater**: alert when `CKT-WH`'s relay has been on for 24 h and its Pro 4PM channel
+     has drawn almost nothing (its GFCI is hidden behind the tank). Not while the relay is off on
+     battery, nor in vacation mode.
    - The EG4's GEN port is not a smart-load output here: it stays free for a generator or a
      car (backup_power.md §10).
 

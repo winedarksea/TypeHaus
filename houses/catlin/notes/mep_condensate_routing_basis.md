@@ -94,7 +94,7 @@ three places that read one owner, `resolve/mep_slope.py` (`CONDENSATE_FLOOR_IN_P
 * `mep.drain_slope_margin` skips `sanitary=False` runs; `mep.drain_slope`'s advisory owns them.
 
 (`sanitary=False` also covers the T&P relief line `PR-B-WH-TPR`, which IMC 307 does not govern; it
-passes either way at 1.48"/ft, and who grades a relief discharge's fall is an open owner question.)
+passes either way, at 0.33"/ft on its flattest leg since 2026-12-27, and who grades a relief discharge's fall is an open owner question.)
 
 ## 5. Fall available vs required
 

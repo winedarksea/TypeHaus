@@ -608,13 +608,15 @@ ERV_CONDENSATE = [
             elevations=(inch(75), inch(74.6), inch(74.45), inch(41), inch(39.6), inch(39.5))),
     # EQ-B-WH's primary condensate (3/4" NPT, 59" AFF, Rheem sheet C), 2026-12-21: the port
     # faces W-B-STR2, so an elbow, west along y=20'-0 1/2" through the wall into the workshop,
-    # and down to its own 13" air gap over FX-B-UTIL-SINK's rim (>= 1/4"/ft). Never into the tank's own pan; no trap to
-    # a non-sewer receptor (Rheem). It crosses no doorway or swing.
+    # down that wall, then west again over the bowl (2026-12-27; the old drop at x=115.6 was over
+    # the faucet deck) to a 6" air gap over FX-B-UTIL-SINK's 34" rim. >= 1/4"/ft. Never into the
+    # tank's own pan; no trap to a non-sewer receptor (Rheem). It crosses no doorway or swing.
     PipeRun(uid="V5TVMM2BN9", tag="PR-B-WH-COND", system=PipeSystem.DRAIN, sanitary=False,
             path=(pt(inch(130.419), inch(240.525)), pt(inch(115.6), inch(240.525)),
-                  pt(inch(115.6), inch(240.525))),
+                  pt(inch(115.6), inch(240.525)), pt(inch(109.5), inch(240.525)),
+                  pt(inch(109.5), inch(240.525))),
             diameter=inch(0.75), material="pvc",
-            elevations=(inch(59), inch(58.55), inch(44))),
+            elevations=(inch(59), inch(58.55), inch(44), inch(43.8), inch(40))),
 ]
 
 # ** THE COLLECTOR MOVED ONTO THE SERVICE BAND, AND THE HEAD CAME UP 2 5/8" (2026-09-09). **
@@ -656,25 +658,20 @@ CONDENSATE = [
 # The pipe that stops the tank exploding — `code.MN_4714_0608_water_heater_relief` grades
 # EQ-B-WH's `relief_discharge_ref`.
 #
-# 3/4" full-size copper (the valve's own outlet — UPC 608.5 forbids reducing it, or any
-# valve/trap/rise along the run). Falls from the valve to an air gap 6" over the floor — inside Minn. R. 4714.0608's "within 18 inches of the floor"
-# (its rewrite of UPC 608.5(3)). Discharges onto the niche's slab by design, with no
-# fixture below to damage — the same reason UPC 507.5 needs no pan under the tank. It ends
-# ~16' from SM-B-RADON — too far for "the floor
-# falls to SM-B-RADON" to be an argument on its own. The air gap is what UPC 608.5 actually
-# requires; the slope is a slab-pour question the pour has to be told to fall this way
-# rather than assumed to. Flagged in plans/TODO.md.
-# ** THE RELIEF LINE FOLLOWS THE TANK'S T&P PORT (2026-12-21). ** The valve outlet is the
-# type's `relief` port: front-left of the plug-in, ~46" up (scaled), 6" off W-B-STR2 and
-# facing it. A 2" stub pitched down, then straight down 4" off that wall, out of the way of the
-# hall, to its air gap 6" over the slab; never into the condensate line.
-# `test_water_heater_connections` grades its start against the `relief` port.
+# ** INTO THE WORKSHOP'S UTILITY SINK (owner, 2026-12-27). ** Rheem's manual wants it run "directly
+# to a suitable open drain" and away from people; it ended 6" over the hall slab, which Minnesota
+# also allows. 3/4" full-size copper, no valve, trap or rise (608.5): from the type's `relief`
+# port (front-left, ~46" up, SCALED) a stub to a stock 45, west on y=19'-7" through W-B-STR2's
+# clear y=232"-248" bay, over the 43" faucet, then down to 2 1/2" over FX-B-UTIL-SINK's 34" rim.
+# Never into the condensate line. Whether the inspector takes the sink is an open question
+# (notes/construction_holds.md); the fallback is the old ending.
+# `test_water_heater_connections` grades both ends.
 TPR_DISCHARGE = [
     PipeRun(uid="CBPT01AAAA", tag="PR-B-WH-TPR", system=PipeSystem.DRAIN, sanitary=False,
-            path=(pt(inch(129.499), inch(236.495)), pt(inch(127.686), inch(235.649)),
-                  pt(inch(127.686), inch(235.649))),
+            path=(pt(inch(129.499), inch(236.495)), pt(inch(128.004), inch(235)),
+                  pt(inch(108.5), inch(235)), pt(inch(108.5), inch(235))),
             diameter=inch(0.75), material="copper",
-            elevations=(inch(46), inch(45.75), inch(6))),
+            elevations=(inch(46), inch(45.93), inch(45.4), inch(36.5))),
 ]
 
 # --- Radon sump + shared radon/plumbing vent riser ---------------------------------

@@ -131,7 +131,8 @@ SUNNERSTA_BAR_SINK = FixtureType(
 # library's; the 34 in. rim is the cabinet top the listing sells it as.
 LAUNDRY_TUB = FixtureType(
     tag="FX-LAUNDRY-SINK-24", name="Glacier Bay QL033Y utility tub, white cabinet, bundled faucet",
-    footprint=(inch(24), inch(21)), height=inch(43), plan_symbol="laundry-sink",
+    footprint=(inch(24), inch(21)), height=inch(43), flood_rim_height=inch(34),
+    plan_symbol="laundry-sink",
     basin=False, needs=NEEDS,
     product_ref="PROD-GLACIER-BAY-QL033Y",
     parts=(ProductPart(role="faucet", product_ref="PROD-GLACIER-BAY-QL033Y-FAUCET"),),

@@ -72,6 +72,9 @@ dryer stand under it. Blinds go on the sash, not in the opening. Insect screens 
 escape window must release from inside without a key or tool (R310.4). Tempered:
 WIN-110 (R308.4.2), WIN-210 (R308.4.5), WIN-B-EGRESS (R308.4.7) and, by choice, WIN-208 over the bed.
 
+**Upper sills** are 26" over the joists (WIN-204 36", WIN-208 48", WIN-210 42"): 24 3/4" over the
+carpet, clear of R312.2's 24", which is read from the finished floor.
+
 **The north elevation** shares one glass centre per storey. Main: 64", set by
 the 36" counter and 4" splash under WIN-108 (sill 40"), so WIN-104 sits at 40" too (R310: <= 44").
 Upper: 60", WIN-204 at 36" and WIN-210 at 42". WIN-204 stacks on WIN-104 at x = 8'-8" (decision
@@ -82,10 +85,10 @@ window: their only outside wall is the shower's or tub's, and the ERV extracts f
 Every bedroom and the flex room has an
 R310 tilt-turn; the dormer's WT-2024-FIX pair lights the attic only and is no room's daylight.
 
-**Shade (P1 3).** 24" eave, soffit ~17'-3" over the main deck, upper glass 11'-1 3/4"..15'-1 3/4".
+**Shade (P1 3).** 24" eave, soffit ~17'-3" over the main deck, upper glass 11'-3 3/4"..15'-3 3/4".
 June 21 noon, altitude 90 - 45.0 + 23.4 = 68.5 deg: shadow drop 24 x tan 68.5 = 61", line at
 ~12'-2", so ~3/4 of the upper south glass is shaded and the main storey not at all. Sept 22,
-45 deg: drop 24", line at ~15'-3", above every head: no shade. The west child-room gable units
+45 deg: drop 24", line at ~15'-3", at the heads: no useful shade. The west child-room gable units
 (WIN-202, WIN-205) have only a 12" rake: afternoon sun is answered by SHGC 0.33 and blinds.
 
 **Review scenes (P1 2).**

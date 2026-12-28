@@ -193,7 +193,8 @@ hose bib. **Confirm the adapter's thread (3/4" GHT assumed) on the delivered car
 
 `PR-B-ERV-COND` now ends over this basin, 44 1/4" up — a 10" air gap over the 34" rim, above
 the faucet's 43" box. The W-B-STR2 bore and the bath-lavatory termination are gone;
-`PR-B-WH-COND` still tees in behind the tank. The TPR stays piped to the floor.
+`PR-B-WH-COND` and, since 2026-12-27, the relief pipe `PR-B-WH-TPR` end over it too, each at its own
+air gap ([water_service.md](water_service.md) §1, §2).
 
 No receptacle stands within 6' of the sink, so NEC 210.8(A)(9)'s sink rule adds nothing here.
 

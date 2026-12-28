@@ -56,7 +56,7 @@ EQUIPMENT_TYPES = (
     # no element (Use & Care, component codes). Its alarm table still says "heating source
     # defaults to elements", which reads as carried over from the 240 V manual: confirm with
     # Rheem. The cost is recovery: 12 GPH and no element boost; FHR 84 gal is the HydroBoost
-    # mixing valve at a 132 F tank. CKT-WH, 1-pole, surplus tier. See
+    # mixing valve at a 132 F tank, which is the setpoint (owner, 2026-12-26; valve at 120 F). CKT-WH, 1-pole, surplus tier. See
     # `code.MN_4714_0608_water_heater_relief` for the TPR.
     #
     # GEOMETRY: Rheem RH-PIHP-SC-SO Rev. 7 (03/25) p.2, PROPH80 T0 RH120-MSO, letters in the

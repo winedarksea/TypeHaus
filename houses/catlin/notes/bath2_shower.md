@@ -48,7 +48,7 @@ Assumptions:
 
 | # | term | value | why |
 |---|---|---|---|
-| B1 | tank setpoint | **120 °F** | the usual heat-pump setpoint; none is authored on `EQ-T-WATER-HEATER` |
+| B1 | hot water at the outlet | **120 °F** | the mixing valve's setting. The tank is at about 132 °F since 2026-12-26, so the 40 minutes below is conservative |
 | B2 | usable fraction before the outlet falls off | **0.70** × 80 gal = **56 gal** | the common stratified-tank figure; first-hour ratings imply about this |
 | B3 | mixed temperature at the head | **105 °F** | |
 | B4 | cold main | **50 °F** annual, **40 °F** February | as `dwhr_decision.md` A3 |

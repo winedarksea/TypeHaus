@@ -53,7 +53,8 @@ reconciles.
   tee before it at every lav, sink and appliance supply; WC stops are the owner's.
 - **Heater: 120 V PROPH80 T0 RH120-MSO** (Rheem RH-PIHP-SC-SO), in the hall niche un-ducted, rotation -45:
   side exhaust blows into the lobe, never at `W-B-BA-E`; nothing below 80 3/16" over the tank. Both risers
-  inside `W-B-BA-E`; shutoff and expansion tank on the cold's low leg. Cond and TPR run to air gaps. Cord
+  inside `W-B-BA-E`; shutoff and expansion tank on the cold's low leg. Cond and TPR run to
+  air gaps over `FX-B-UTIL-SINK`. Tank 132 F, mixing valve 120 F. Cord
   to `ED-B-WH-RC` (`CKT-WH`, AFCI + GFCI). No plinth or pan.
 - **`PR-G-SERVICE-CW`** is the lateral (1¼" PEX, 6' bury, x=11'-4"). **The hydrant is a branch of the
   trunk** (owner): `PR-G-HYDRANT-CW` tees off the riser above `PA-B-MAIN-SHUTOFF`. Street main, curb stop

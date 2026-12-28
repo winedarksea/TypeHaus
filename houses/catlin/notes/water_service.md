@@ -92,14 +92,25 @@ building; this tank stands on the slab with nothing below, and `AL-B-WH-LEAK` ((
   full-height drop is the heat trap. `PA-B-WH-STOP-CW` and then `PA-B-WH-XTANK` are on that low
   leg, in the open, reached from the hall. The tank is 11" across: at (155 1/2", 222 1/2") it clears the
   heater's body by 6" (Rheem's service room) and the riser cover by 3". No riser stands in the hall's or niche's open air.
-- `PR-B-WH-TPR` (3.5 ft): full-size 3/4" copper from the T&P port, a 2" stub pitched down,
-  then straight down 4" off `W-B-STR2` to an air gap 6" over the slab. Never into the condensate.
+- `PR-B-WH-TPR` (2.5 ft; 2026-12-27): full-size 3/4" copper from the T&P port, a 45, west on y=19'-7"
+  through `W-B-STR2` at about 45 1/2", over the utility sink's 43" faucet, and down to 36 1/2": a
+  2 1/2" air gap over `FX-B-UTIL-SINK`'s 34" rim. Never into the condensate. Minn. R. 4714.0608 (3)
+  takes "an air gap to a safe place of disposal or within 18 inches of the floor". The old end, 6"
+  over the hall slab, met the second half; Rheem's manual says the pipe "must go directly to a
+  suitable open drain" and must not reach people, and children use that hall. The inspector's
+  answer on the sink is open (`construction_holds.md`).
+
+**Settings (owner, 2026-12-26).** Tank about 132 F, the HydroBoost mixing valve at 120 F, so taps get
+120 F. No gate now; `BK-B-STR2-GATE` and `BK-B-BA-E-GATE` back one, 8" to 38" up. A gate may be open
+bars only, never a solid door (the air above), and must fit south of the expansion tank (its
+edge is at y=217"). Leaks stay alert-only.
 
 ## 2. Condensate
 
-`PR-B-WH-COND` (2.4 ft): 3/4" PVC off the port (59" AFF), an elbow, west along
-y=20'-0 1/2" through `W-B-STR2` into the workshop, and down 1" off that wall to its own air gap 13"
-over `FX-B-UTIL-SINK`'s rim. Every leg >= 1/4"/ft. Rheem: pitch >= 1/8"/ft, 3/4" minimum, never
+`PR-B-WH-COND` (3.3 ft): 3/4" PVC off the port (59" AFF), an elbow, west along
+y=20'-0 1/2" through `W-B-STR2` into the workshop, down 1" off that wall to 44", west 6" over the bowl
+and down to its own 6" air gap over `FX-B-UTIL-SINK`'s 34" rim (2026-12-27: it used to end over the
+sink's back edge, probably the faucet deck). Every sloped leg >= 1/4"/ft. Rheem: pitch >= 1/8"/ft, 3/4" minimum, never
 into the heater's own pan, trap only if it meets a sewer (it ends at an air gap). It crosses
 no doorway or swing. A heat-pump water heater makes roughly 1/2-1 gal a day in summer, a
 rounding error against the ERV core's.
@@ -196,8 +207,8 @@ The tank stays on the slab (`MountKind.FLOOR`, `elevation=None`).
   none. Rheem asks only for a floor that takes the filled weight (about 950 lb: 281 shipped + 80 gal) and a vibration
   kit only on non-concrete floors.
 - No pan: UPC/Rheem want a pan only where a leak damages the area below or adjacent. This
-  tank stands on the basement slab; nothing is below it. Its own T&P discharge and the
-  heater's LeakGuard sensor are the protection.
+  tank stands on the basement slab; nothing is below it. Its T&P discharge, into the
+  utility sink, and the heater's LeakGuard sensor are the protection.
   Condensate must **not** drain into a pan (Rheem), which is one more reason not to add one.
 - Flood: the exposure is a burst pipe or tank failure, not groundwater, and the room walks out
   onto a drained court with a 7 1/4" threshold. A 4" pad would buy a few inches against a

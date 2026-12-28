@@ -141,6 +141,21 @@ def test_the_relief_discharge_leaves_the_t_and_p_port(catlin_model, wh_ports) ->
         "relief line did not")
 
 
+@pytest.mark.parametrize("tag", ["PR-B-WH-TPR", "PR-B-WH-COND"])
+def test_the_heater_s_drains_end_over_the_utility_sink(catlin_model, tag) -> None:
+    """Both drop into FX-B-UTIL-SINK's bowl through UPC 801.3's air gap over its rim. The bowl
+    is taken 4" inside the body: the faucet deck is at the back and the spec sheet is not read."""
+    from shapely.geometry import Point, Polygon
+
+    from typehaus.resolve.mep_trap_arm import fixture_rim_m
+
+    run = next(r for r in catlin_model.pipe_runs if r.tag == tag)
+    sink = next(o for o in catlin_model.canvas_objects if o.tag == "FX-B-UTIL-SINK")
+    assert Polygon(sink.footprint).buffer(-4 * 0.0254).contains(Point(run.path[-1]))
+    gap = run.z_m[-1] - fixture_rim_m(catlin_model, sink.tag)
+    assert max(0.0254, 2 * run.diameter_m) <= gap <= 8 * 0.0254
+
+
 def test_the_tank_stands_inside_the_room_it_claims(catlin_model, water_heater) -> None:
     """A placeable that drifts out of its room takes its clearances and loads with it. The
     niche is part of the stair hall since 2026-12-21."""

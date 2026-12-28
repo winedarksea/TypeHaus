@@ -14,7 +14,7 @@ from typehaus.checks.code.residential._common import (
     _na,
     _pass,
     _unknown,
-    floor_offset_m,
+    finished_floor_range_m,
 )
 from typehaus.checks.code.residential.edge_coverage import (
     _GUARD_MIN_HEIGHT,
@@ -347,7 +347,7 @@ def raised_surface_guard_height(ctx: CheckContext) -> list[Finding]:
 def window_fall_protection(ctx: CheckContext) -> list[Finding]:
     """R312.2 — an operable window with a sill under 24" and a drop over 72" outside.
 
-    Applicability is geometry — sill height above the floor, fall height to the grade
+    Applicability is geometry — sill height above the finished floor, fall height to the grade
     outside — and both are resolved. R312.2 is then satisfied by a window opening control,
     a fall-prevention device, or a guard at the window.
 
@@ -363,7 +363,8 @@ def window_fall_protection(ctx: CheckContext) -> list[Finding]:
                          "exterior drop can be measured", (), code)]
     window_types = {t.tag: t for t in ctx.plan.library.window_types}
     storeys = {s.tag: s for s in ctx.plan.storeys}
-    triggered: list[tuple[str, str]] = []
+    triggered: list[tuple[str, float, str]] = []
+    unsettled: list[str] = []
     cleared = 0
     for opening in ctx.model.openings:
         if opening.is_door or opening.type_ref is None:
@@ -378,23 +379,30 @@ def window_fall_protection(ctx: CheckContext) -> list[Finding]:
         storey = storeys.get(wall.storey) if wall else None
         if storey is None:
             continue
-        sill_above_floor = opening.sill_m + floor_offset_m(ctx, wall)
-        sill_above_grade = wall.base_ref_z_m + opening.sill_m - grade.meters
-        if (sill_above_floor < _WINDOW_FALL_SILL.meters
-                and sill_above_grade > _WINDOW_FALL_DROP.meters):
-            triggered.append((opening.tag, window_type.fall_protection))
-        else:
+        sill_z = wall.base_ref_z_m + opening.sill_m
+        floor_least, floor_most = finished_floor_range_m(ctx, wall, opening)
+        if (sill_z - floor_most >= _WINDOW_FALL_SILL.meters - 1e-6
+                or sill_z - grade.meters <= _WINDOW_FALL_DROP.meters):
             cleared += 1
-    if not triggered:
+        elif (sill_z - floor_least >= _WINDOW_FALL_SILL.meters - 1e-6
+              and window_type.fall_protection == "none"):
+            unsettled.append(opening.tag)
+        else:
+            triggered.append((opening.tag, (sill_z - floor_least) / M_PER_IN,
+                              window_type.fall_protection))
+    out: list[Finding] = [
+        _unknown(cid, f"{tag}: the floor covering inside states no depth, and that depth "
+                 "decides whether its sill is under 24\" above the finished floor", (tag,), code)
+        for tag in sorted(unsettled)]
+    if not triggered and not unsettled:
         return [_pass(cid, f"no operable window has a sill under 24\" with more than 72\" of "
                       f"drop outside ({cleared} operable window(s) checked)", code)]
-    out: list[Finding] = []
-    for tag, protection in sorted(triggered):
+    for tag, sill_in, protection in sorted(triggered):
         if protection == "none":
-            out.append(_fail(cid, f"{tag} sits under 24\" above the floor with more than 72\" "
-                             "of fall outside and declares no fall protection; R312.2 "
-                             "requires an opening control, a fall-prevention device, or a "
-                             "guard", (tag,), code))
+            out.append(_fail(cid, f"{tag} sits {sill_in:.2f}\" above the finished floor, under "
+                             "24\", with more than 72\" of fall outside and declares no fall "
+                             "protection; R312.2 requires an opening control, a fall-prevention "
+                             "device, or a guard", (tag,), code))
         else:
             out.append(_pass(cid, f"{tag} triggers R312.2 and its type declares a "
                              f"{protection}", code))

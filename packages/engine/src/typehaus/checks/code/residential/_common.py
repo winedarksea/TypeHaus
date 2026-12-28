@@ -18,7 +18,11 @@ from typehaus.findings import Finding
 from typehaus.model.enums import Occupancy, WindowOperation
 from typehaus.quantities import inch
 from typehaus.resolve.building_enclosures import foundation_enclosures
+from typehaus.resolve.geometry import opening_center, wall_frame
+from typehaus.resolve.geometry_door_products import finish_faces
+from typehaus.resolve.room_floor import SLAB_MATCH_TOLERANCE_M
 from typehaus.resolve.room_openings import room_windows, rooms_by_storey, wall_is_exterior
+from typehaus.resolve.walking_surface import surfaces_at, underfoot
 
 #: R202's definition of habitable space — "a space in a building for living, sleeping, eating
 #: or cooking" — whose very next sentence excludes bathrooms, toilet rooms, closets, halls,
@@ -38,6 +42,8 @@ MIN_HABITABLE_AREA_M2 = 70.0 / SF_PER_M2
 MIN_STAIR_LANDING_DEPTH = inch(36)
 #: R311.7.5.1: the tallest riser.
 MAX_STAIR_RISER = inch(7.75)
+#: The deepest covering (tile on a mud bed) an unstated finish depth could hide.
+MAX_FINISH_M = inch(3).meters
 
 
 # Thin, signature-preserving adapters over ``checks._authoring``: every call site in this
@@ -133,6 +139,32 @@ def floor_offset_m(ctx: CheckContext, wall) -> float:
     if storey is None or wall.tag in deck_walls(ctx.plan):
         return 0.0
     return wall.base_ref_z_m - storey.elevation.meters
+
+
+def finished_floor_range_m(ctx: CheckContext, wall, opening) -> tuple[float, float]:
+    """``(least, most)`` elevation of the finished floor inside at ``opening``; the two differ
+    only where the covering states no depth. No floor drawn there: the wall's sill datum."""
+    datum = wall.base_ref_z_m - floor_offset_m(ctx, wall)
+    model = ctx.model
+    centre = opening_center(wall, opening)
+    drawn = getattr(model, "floors", None) or getattr(model, "solids", None)
+    if centre is None or not drawn:
+        return datum, datum
+    _origin, _along, (nx, ny), _length = wall_frame(wall)
+    faces = finish_faces(wall) or (-wall.thickness_m / 2.0, wall.thickness_m / 2.0)
+    found = []
+    for out in (min(faces) - 0.05, max(faces) + 0.05):
+        here = [s for s in underfoot(surfaces_at(model, (centre[0] + nx * out,
+                                                         centre[1] + ny * out)))
+                if abs(s.deck_top_m - datum) < SLAB_MATCH_TOLERANCE_M]
+        if here:
+            found.append(min(here, key=lambda s: abs(s.deck_top_m - datum)))
+    inside = [s for s in found if s.room_tag is not None] or found
+    if not inside:
+        return datum, datum
+    spans = [(s.deck_top_m, s.deck_top_m + MAX_FINISH_M) if s.finish_in is None
+             else (s.surface_m, s.surface_m) for s in inside]
+    return max(low for low, _ in spans), max(high for _, high in spans)
 
 
 def _foundation_enclosures(ctx: CheckContext) -> list:

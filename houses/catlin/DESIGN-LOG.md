@@ -12177,7 +12177,7 @@ The `advisory.ess_*` rules run because `preferences.toml` states `[standards] en
   taps on the riser: hot E 42 3/8" and cold K 5 1/16", x/y scaled. Both risers stand inside
   `W-B-BA-E`; `PA-B-WH-STOP-CW` and the expansion tank are on the cold's low leg. `PR-B-WH-COND`
   runs to its own air gap at `FX-B-UTIL-SINK`; `PR-B-WH-TPR` falls beside `W-B-STR2` to an
-  air gap 6" over the slab. The cord plugs into `ED-B-WH-RC` (`CKT-WH`, AFCI + GFCI) behind
+  air gap 6" over the slab (**superseded 2026-12-27**: into the utility sink). The cord plugs into `ED-B-WH-RC` (`CKT-WH`, AFCI + GFCI) behind
   the tank. On the slab, no plinth or pan (`notes/water_service.md` §1, §5).
 
 - **`PR-G-SERVICE-CW` is the service lateral** (1 1/4" PEX, 6' bury, x=11'-4"), drawn street
@@ -13884,3 +13884,19 @@ storey sit on one 4'-0" rhythm, mirrored about the ridge.
   to 2.93 times what is required.
 - **Large panes (engine):** R308.4.3's four conditions are now read per pane and against the walking surface actually beside
   the glass, stairs and landings included. No finding on either house changed.
+
+## Water heater: relief pipe to the sink, backing for a gate (2026-12-27, owner)
+
+Children use the hall the heater stands open to. This supersedes "falls beside `W-B-STR2` to an air gap 6"
+over the slab".
+
+- **Relief pipe:** through `W-B-STR2` to 2 1/2" over the workshop utility sink's rim. Minnesota allowed the
+  floor; Rheem wants an open drain, away from people. The inspector's reading is an open hold, and the
+  old ending is the fallback.
+- **Condensate:** it ended over the sink's back edge. It now ends over the bowl, 6" above the rim.
+- **No gate now,** but both sides of the opening get plywood backing. Any gate is open bars, never a solid
+  door: the heater needs the air.
+- **Settings:** tank about 132 F, taps 120 F through the heater's own mixing valve.
+- **Declined:** floor drain, drain pan, automatic shutoff, a lock on the cold stop. Leaks stay alert-only.
+- **Engine:** the relief check now also passes a pipe that drops into a sink or floor drain through an air
+  gap; it had graded only the 18" half of the rule.

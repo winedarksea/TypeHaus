@@ -234,24 +234,24 @@ OPENINGS = [
          position=from_node("N-2W15", inch(17.5)), swing="north"),
     # Child S: south and west.
     Window(uid="WN20AAAAAA", tag="WIN-201", host="W-201W", type_ref="WT-2748",
-           position=from_node("N-201", inch(50.25)), sill_height=ft(2), hinge="east"),
+           position=from_node("N-201", inch(50.25)), sill_height=ft(2, 2), hinge="east"),
     # West gable: WIN-202/205 over WIN-102/103, 6'-8" off each corner.
     Window(uid="WN21AAAAAA", tag="WIN-202", host="W-204S", type_ref="WT-3048",
-           position=from_node("N-2W11", inch(37)), sill_height=ft(2), hinge="south"),
+           position=from_node("N-2W11", inch(37)), sill_height=ft(2, 2), hinge="south"),
     # Child N: north and west. WIN-204 stacks on WIN-104 at x = 8'-8"; the north glass
     # centres sit at 60".
     Window(uid="WN23AAAAAA", tag="WIN-204", host="W-203W", type_ref="WT-2748",
            position=from_node("N-2N3", inch(18.25)), sill_height=ft(3), hinge="west"),
     Window(uid="26PGEG7QK2", tag="WIN-205", host="W-204", type_ref="WT-3048",
-           position=from_node("N-204", inch(65)), sill_height=ft(2), hinge="south"),
+           position=from_node("N-204", inch(65)), sill_height=ft(2, 2), hinge="south"),
     # The study.
     Window(uid="11GBAJ4YQH", tag="WIN-203", host="W-201", type_ref="WT-2748",
-           position=from_node("N-2S1", inch(10.25)), sill_height=ft(2), hinge="east"),
+           position=from_node("N-2S1", inch(10.25)), sill_height=ft(2, 2), hinge="east"),
     # The primary: two south over the dining pair, fixed glass above the east headboard.
     Window(uid="YQA3XVRQZY", tag="WIN-206", host="W-201E", type_ref="WT-2748",
-           position=from_node("N-2S2", inch(12.25)), sill_height=ft(2), hinge="east"),
+           position=from_node("N-2S2", inch(12.25)), sill_height=ft(2, 2), hinge="east"),
     Window(uid="68YP419RRN", tag="WIN-207", host="W-201E", type_ref="WT-2748",
-           position=from_node("N-2S2", inch(108.25)), sill_height=ft(2), hinge="east"),
+           position=from_node("N-2S2", inch(108.25)), sill_height=ft(2, 2), hinge="east"),
     Window(uid="XECCZA2PA8", tag="WIN-208", host="W-202", type_ref="WT-2736-FIX-T",
            position=from_node("N-202", inch(66.25)), sill_height=ft(4)),
     # DM-S's fixed attic windows, one per front-wall half, over the deck's vent cut; no

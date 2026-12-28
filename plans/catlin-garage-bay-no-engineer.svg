@@ -1,0 +1,379 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1400 2590" width="1400" height="2590" font-family="Helvetica, Arial, sans-serif">
+<defs><pattern id="hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="6" stroke="#9aa3ab" stroke-width="1.2"/></pattern></defs>
+<rect x="0.0" y="0.0" width="1400.0" height="2056.0" fill="#fff" stroke="none" stroke-width="1" />
+<text x="40.0" y="48.0" font-size="28" fill="#1f2933" text-anchor="start" font-weight="700">Catlin garage bay: the "no engineer" canopy</text>
+<text x="40.0" y="72.0" font-size="15" fill="#66707a" text-anchor="start" font-weight="400">The canopy becomes the garage's own open south bay, on walls instead of posts, braced under IRC R602.12.</text>
+<text x="40.0" y="92.0" font-size="15" fill="#66707a" text-anchor="start" font-weight="400">Study of 26 Dec 2026, fire notes 27 Dec, attached garage (D) 28 Dec. Not modelled, priced or checked. Existing geometry is from the model; new members are schematic.</text>
+<text x="40.0" y="128.0" font-size="16" fill="#1f2933" text-anchor="start" font-weight="700">PLAN</text>
+<text x="95.0" y="128.0" font-size="12" fill="#66707a" text-anchor="start" font-weight="400">north up</text>
+<rect x="130.0" y="768.6" width="592.0" height="54.8" fill="#e4e7ea" stroke="none" stroke-width="1" />
+<line x1="130.0" y1="768.6" x2="722.0" y2="768.6" stroke="#1f2933" stroke-width="2.5"/>
+<text x="472.2" y="804.9" font-size="15" fill="#66707a" text-anchor="middle" font-weight="700">HOUSE</text>
+<rect x="209.6" y="768.6" width="59.2" height="6.7" fill="#fff" stroke="#1f2933" stroke-width="1" />
+<text x="239.2" y="792.0" font-size="11" fill="#66707a" text-anchor="middle" font-weight="400">entry door</text>
+<rect x="614.7" y="768.6" width="42.6" height="5.7" fill="#bfdbfe" stroke="#1f2933" stroke-width="1" />
+<rect x="710.9" y="768.6" width="22.2" height="5.7" fill="#bfdbfe" stroke="#1f2933" stroke-width="1" />
+<text x="635.0" y="792.0" font-size="11" fill="#66707a" text-anchor="middle" font-weight="400">kitchen window</text>
+<rect x="179.3" y="176.8" width="493.3" height="579.6" fill="none" stroke="#66707a" stroke-width="1" stroke-dasharray="9 5" />
+<rect x="204.0" y="634.7" width="444.0" height="10.7" fill="#1f2933" stroke="none" stroke-width="1" />
+<rect x="204.0" y="201.4" width="444.0" height="10.7" fill="#1f2933" stroke="none" stroke-width="1" />
+<rect x="204.0" y="201.4" width="10.7" height="444.0" fill="#1f2933" stroke="none" stroke-width="1" />
+<rect x="637.3" y="201.4" width="10.7" height="444.0" fill="#1f2933" stroke="none" stroke-width="1" />
+<rect x="278.0" y="201.4" width="296.0" height="10.7" fill="#fff" stroke="#1f2933" stroke-width="1" />
+<line x1="278.0" y1="206.8" x2="574.0" y2="206.8" stroke="#1f2933" stroke-width="2" stroke-dasharray="8 4"/>
+<rect x="217.9" y="634.7" width="52.4" height="10.7" fill="#fff" stroke="#1f2933" stroke-width="1" />
+
+
+<line x1="272" y1="640" x2="648" y2="640" stroke="#f87171" stroke-width="3" stroke-dasharray="7 4"/>
+<rect x="357.5" y="628" width="26" height="6.5" fill="#b91c1c" stroke="none" stroke-width="1" />
+<rect x="481.7" y="628" width="18" height="6.5" fill="#b91c1c" stroke="none" stroke-width="1" />
+<text x="370.5" y="622" font-size="11" fill="#b91c1c" text-anchor="middle" font-weight="400">panel</text>
+<text x="490.7" y="622" font-size="11" fill="#b91c1c" text-anchor="middle" font-weight="400">car charger</text>
+<text x="426.0" y="390.5" font-size="18" fill="#1f2933" text-anchor="middle" font-weight="700">GARAGE 24 x 24</text>
+<text x="426.0" y="412.7" font-size="12" fill="#66707a" text-anchor="middle" font-weight="400">walls, roof and trusses unchanged</text>
+<text x="426.0" y="235.1" font-size="12" fill="#66707a" text-anchor="middle" font-weight="400">16 ft overhead door</text>
+<rect x="204.0" y="188.8" width="74.0" height="7.4" fill="#1d4ed8" stroke="none" stroke-width="1" />
+<text x="241.0" y="169.4" font-size="11" fill="#1d4ed8" text-anchor="middle" font-weight="400">48 in panel</text>
+<rect x="574.0" y="188.8" width="74.0" height="7.4" fill="#1d4ed8" stroke="none" stroke-width="1" />
+<text x="611.0" y="169.4" font-size="11" fill="#1d4ed8" text-anchor="middle" font-weight="400">48 in panel</text>
+<text x="223" y="626" font-size="11" fill="#66707a" text-anchor="start" font-weight="400">service door (swings out)</text>
+<circle cx="209.0" cy="751.2" r="11.5" fill="none" stroke="#98a1a9" stroke-dasharray="3 3"/>
+<circle cx="270.2" cy="751.2" r="11.5" fill="none" stroke="#98a1a9" stroke-dasharray="3 3"/>
+<circle cx="643.0" cy="751.2" r="11.5" fill="none" stroke="#98a1a9" stroke-dasharray="3 3"/>
+<circle cx="209.0" cy="659.1" r="11.5" fill="none" stroke="#98a1a9" stroke-dasharray="3 3"/>
+<circle cx="270.2" cy="659.1" r="11.5" fill="none" stroke="#98a1a9" stroke-dasharray="3 3"/>
+<circle cx="643.0" cy="659.1" r="11.5" fill="none" stroke="#98a1a9" stroke-dasharray="3 3"/>
+<rect x="197.5" y="645.4" width="22.2" height="115.1" fill="none" stroke="#c2410c" stroke-width="1.5" stroke-dasharray="5 3" />
+<rect x="632.3" y="645.4" width="22.2" height="115.1" fill="none" stroke="#c2410c" stroke-width="1.5" stroke-dasharray="5 3" />
+<rect x="214.2" y="646.7" width="56.1" height="108.2" fill="#f6efe2" stroke="#1f2933" stroke-width="1" />
+<line x1="217.9" y1="645.4" x2="217.9" y2="697.8" stroke="#1f2933" stroke-width="1.5"/>
+<path d="M 217.9 697.8 A 52.4 52.4 0 0 0 270.2 645.4" fill="none" stroke="#66707a"/>
+<text x="241.9" y="730" font-size="11" fill="#1f2933" text-anchor="middle" font-weight="400">landing</text>
+<rect x="270.2" y="651.4" width="27.8" height="103.6" fill="#f6efe2" stroke="#66707a" stroke-width="1" />
+<rect x="298.0" y="651.4" width="27.8" height="103.6" fill="#f6efe2" stroke="#66707a" stroke-width="1" />
+<rect x="325.7" y="651.4" width="27.8" height="103.6" fill="#f6efe2" stroke="#66707a" stroke-width="1" />
+<rect x="353.5" y="651.4" width="27.8" height="103.6" fill="#f6efe2" stroke="#66707a" stroke-width="1" />
+<text x="326.1" y="701.3" font-size="11" fill="#1f2933" text-anchor="middle" font-weight="400" stroke="#fff" stroke-width="4" paint-order="stroke">stair (down east)</text>
+<line x1="392.7" y1="688.4" x2="670.2" y2="688.4" stroke="#1f2933" stroke-width="1.5" stroke-dasharray="2 4"/>
+<polygon points="681.3,688.4 670.2,683.7 670.2,693.0" fill="#1f2933" stroke="#1f2933" stroke-width="1"/>
+<text x="453.8" y="679.1" font-size="11" fill="#1f2933" text-anchor="middle" font-weight="400" stroke="#fff" stroke-width="4" paint-order="stroke">walk at grade</text>
+<rect x="549.2" y="718.1" width="68.6" height="46.2" fill="none" stroke="#66707a" stroke-width="1" />
+<rect x="553.6" y="735.9" width="59.2" height="24.6" fill="#fff" stroke="#1f2933" stroke-width="1" />
+<text x="583.2" y="752.2" font-size="11" fill="#1f2933" text-anchor="middle" font-weight="700">HP1</text>
+<rect x="204.0" y="645.4" width="10.2" height="111.0" fill="#c2410c" stroke="#c2410c" stroke-width="1" />
+<rect x="638.8" y="735.5" width="9.2" height="20.9" fill="#c2410c" stroke="#c2410c" stroke-width="1" />
+<rect x="638.8" y="645.4" width="9.2" height="6.8" fill="#c2410c" stroke="#c2410c" stroke-width="1" />
+<rect x="639.7" y="645.4" width="7.4" height="111.0" fill="#fde4d3" stroke="#c2410c" stroke-width="1.5" stroke-dasharray="6 3" fill-opacity="0.45"/>
+<text x="463.0" y="719.8" font-size="12" fill="#c2410c" text-anchor="middle" font-weight="700" stroke="#fff" stroke-width="4" paint-order="stroke">OPEN BAY  24 x 6</text>
+<line x1="204.0" y1="845.6" x2="648.0" y2="845.6" stroke="#66707a" stroke-width="1"/>
+<line x1="204.0" y1="840.6" x2="204.0" y2="850.6" stroke="#66707a" stroke-width="1"/>
+<line x1="648.0" y1="840.6" x2="648.0" y2="850.6" stroke="#66707a" stroke-width="1"/>
+<text x="426.0" y="839.6" font-size="12" fill="#66707a" text-anchor="middle" font-weight="400">24 ft</text>
+<line x1="159.6" y1="645.4" x2="159.6" y2="201.4" stroke="#66707a" stroke-width="1"/>
+<line x1="154.6" y1="645.4" x2="164.6" y2="645.4" stroke="#66707a" stroke-width="1"/>
+<line x1="154.6" y1="201.4" x2="164.6" y2="201.4" stroke="#66707a" stroke-width="1"/>
+<text x="152.6" y="423.4" font-size="12" fill="#66707a" text-anchor="middle" font-weight="400" transform="rotate(-90 152.6 423.4)">24 ft</text>
+<line x1="159.6" y1="756.4" x2="159.6" y2="645.4" stroke="#66707a" stroke-width="1"/>
+<line x1="154.6" y1="756.4" x2="164.6" y2="756.4" stroke="#66707a" stroke-width="1"/>
+<line x1="154.6" y1="645.4" x2="164.6" y2="645.4" stroke="#66707a" stroke-width="1"/>
+<text x="152.6" y="700.9" font-size="12" fill="#66707a" text-anchor="middle" font-weight="400" transform="rotate(-90 152.6 700.9)">6 ft</text>
+<line x1="696.1" y1="735.5" x2="696.1" y2="652.3" stroke="#66707a" stroke-width="1"/>
+<line x1="691.1" y1="735.5" x2="701.1" y2="735.5" stroke="#66707a" stroke-width="1"/>
+<line x1="691.1" y1="652.3" x2="701.1" y2="652.3" stroke="#66707a" stroke-width="1"/>
+<text x="689.1" y="693.9" font-size="12" fill="#66707a" text-anchor="middle" font-weight="400" transform="rotate(-90 689.1 693.9)">about 4.5 ft</text>
+<line x1="710.9" y1="756.4" x2="710.9" y2="768.6" stroke="#1f2933" stroke-width="1"/>
+<text x="716.5" y="767.9" font-size="11" fill="#1f2933" text-anchor="start" font-weight="400">~7½ in</text>
+<circle cx="185.5" cy="701.3" r="10" fill="#1d4ed8"/>
+<text x="185.5" y="705.3" font-size="12" fill="#fff" text-anchor="middle" font-weight="700">1</text>
+<circle cx="664.6" cy="632.9" r="10" fill="#1d4ed8"/>
+<text x="664.6" y="636.9" font-size="12" fill="#fff" text-anchor="middle" font-weight="700">2</text>
+<circle cx="664.6" cy="743.9" r="10" fill="#1d4ed8"/>
+<text x="664.6" y="747.9" font-size="12" fill="#fff" text-anchor="middle" font-weight="700">3</text>
+<circle cx="185.5" cy="625.5" r="10" fill="#1d4ed8"/>
+<text x="185.5" y="629.5" font-size="12" fill="#fff" text-anchor="middle" font-weight="700">4</text>
+<circle cx="389.0" cy="664.3" r="10" fill="#1d4ed8"/>
+<text x="389.0" y="668.3" font-size="12" fill="#fff" text-anchor="middle" font-weight="700">5</text>
+<text x="860.0" y="128.0" font-size="16" fill="#1f2933" text-anchor="start" font-weight="700">WHAT CHANGES</text>
+<circle cx="870.0" cy="150.0" r="10" fill="#1d4ed8"/>
+<text x="870.0" y="154.0" font-size="12" fill="#fff" text-anchor="middle" font-weight="700">1</text>
+<text x="890.0" y="155.0" font-size="14" fill="#1f2933" text-anchor="start" font-weight="700">West side</text>
+<text x="890.0" y="173.0" font-size="12" fill="#1f2933" text-anchor="start" font-weight="400">Full-height 2x6 wall, sheathed and clad like the</text>
+<text x="890.0" y="189.0" font-size="12" fill="#1f2933" text-anchor="start" font-weight="400">garage. 5/8 in exterior-rated gypsum inside.</text>
+<circle cx="870.0" cy="214.0" r="10" fill="#1d4ed8"/>
+<text x="870.0" y="218.0" font-size="12" fill="#fff" text-anchor="middle" font-weight="700">2</text>
+<text x="890.0" y="219.0" font-size="14" fill="#1f2933" text-anchor="start" font-weight="700">East header</text>
+<text x="890.0" y="237.0" font-size="12" fill="#1f2933" text-anchor="start" font-weight="400">Triple 2x12 wall header, two jack studs each end.</text>
+<text x="890.0" y="253.0" font-size="12" fill="#1f2933" text-anchor="start" font-weight="400">Table R602.7(1). Plate needed: order says 5½ in bearing.</text>
+<circle cx="870.0" cy="278.0" r="10" fill="#1d4ed8"/>
+<text x="870.0" y="282.0" font-size="12" fill="#fff" text-anchor="middle" font-weight="700">3</text>
+<text x="890.0" y="283.0" font-size="14" fill="#1f2933" text-anchor="start" font-weight="700">East stub</text>
+<text x="890.0" y="301.0" font-size="12" fill="#1f2933" text-anchor="start" font-weight="400">Short stud pack, narrow to clear the kitchen window.</text>
+<text x="890.0" y="317.0" font-size="12" fill="#1f2933" text-anchor="start" font-weight="400">Strap header to studs; anchor to foundation.</text>
+<circle cx="870.0" cy="342.0" r="10" fill="#1d4ed8"/>
+<text x="870.0" y="346.0" font-size="12" fill="#fff" text-anchor="middle" font-weight="700">4</text>
+<text x="890.0" y="347.0" font-size="14" fill="#1f2933" text-anchor="start" font-weight="700">Foundation</text>
+<text x="890.0" y="365.0" font-size="12" fill="#1f2933" text-anchor="start" font-weight="400">Continuous footing both sides (dashed). Stem on the</text>
+<text x="890.0" y="381.0" font-size="12" fill="#1f2933" text-anchor="start" font-weight="400">west; on the east, stem under the stub only.</text>
+<circle cx="870.0" cy="406.0" r="10" fill="#1d4ed8"/>
+<text x="870.0" y="410.0" font-size="12" fill="#fff" text-anchor="middle" font-weight="700">5</text>
+<text x="890.0" y="411.0" font-size="14" fill="#1f2933" text-anchor="start" font-weight="700">Landing</text>
+<text x="890.0" y="429.0" font-size="12" fill="#1f2933" text-anchor="start" font-weight="400">Beams bear on the new west stem.</text>
+<text x="890.0" y="445.0" font-size="12" fill="#1f2933" text-anchor="start" font-weight="400">Not yet designed. If it needs a designed beam, stop.</text>
+<rect x="860.0" y="470.0" width="24.0" height="12.0" fill="#c2410c" stroke="#c2410c" stroke-width="1" />
+<text x="894.0" y="481.0" font-size="12" fill="#1f2933" text-anchor="start" font-weight="400">new bay structure</text>
+<circle cx="1050" cy="476" r="8" fill="none" stroke="#98a1a9" stroke-dasharray="3 3"/>
+<text x="1066.0" y="481.0" font-size="12" fill="#1f2933" text-anchor="start" font-weight="400">removed: posts and round piers</text>
+<rect x="860.0" y="492.0" width="24.0" height="12.0" fill="#1d4ed8" stroke="none" stroke-width="1" />
+<text x="894.0" y="503.0" font-size="12" fill="#1f2933" text-anchor="start" font-weight="400">bracing panel</text>
+<line x1="1038.0" y1="498.0" x2="1060.0" y2="498.0" stroke="#66707a" stroke-width="1" stroke-dasharray="9 5"/>
+<text x="1066.0" y="503.0" font-size="12" fill="#1f2933" text-anchor="start" font-weight="400">roof edge, one continuous roof</text>
+<text x="860.0" y="542.0" font-size="16" fill="#1f2933" text-anchor="start" font-weight="700">BRACING, R602.12 (rectangle 24 x 30 ft)</text>
+<text x="860.0" y="566.0" font-size="12" fill="#1f2933" text-anchor="start" font-weight="700">North</text>
+<text x="950.0" y="566.0" font-size="12" fill="#1f2933" text-anchor="start" font-weight="400">two 48 in panels beside the door</text>
+<text x="860.0" y="584.0" font-size="12" fill="#1f2933" text-anchor="start" font-weight="700">South</text>
+<text x="950.0" y="584.0" font-size="12" fill="#1f2933" text-anchor="start" font-weight="400">about 20 ft, on the garage's own south wall</text>
+<text x="860.0" y="602.0" font-size="12" fill="#1f2933" text-anchor="start" font-weight="700">East, West</text>
+<text x="950.0" y="602.0" font-size="12" fill="#1f2933" text-anchor="start" font-weight="400">at least 21 ft</text>
+<text x="860.0" y="620.0" font-size="12" fill="#1f2933" text-anchor="start" font-weight="700">Needed</text>
+<text x="950.0" y="620.0" font-size="12" fill="#1f2933" text-anchor="start" font-weight="400">two 4 ft units a side (115 mph, Exp. B)</text>
+<text x="860.0" y="646.0" font-size="13" fill="#1f2933" text-anchor="start" font-weight="700">Keep it valid</text>
+<text x="860.0" y="665.0" font-size="12" fill="#1f2933" text-anchor="start" font-weight="400">• Leave the south end open.</text>
+<text x="860.0" y="682.0" font-size="12" fill="#1f2933" text-anchor="start" font-weight="400">• Use R602.12 alone, not mixed with R602.10.</text>
+<text x="860.0" y="699.0" font-size="12" fill="#1f2933" text-anchor="start" font-weight="400">• Nail 7/16 in panels with 8d common; studs 24 in o.c.</text>
+<text x="860.0" y="716.0" font-size="12" fill="#1f2933" text-anchor="start" font-weight="400">• State Exposure B and why.</text>
+<text x="860.0" y="755.0" font-size="16" fill="#1f2933" text-anchor="start" font-weight="700">STILL OPEN</text>
+<text x="860.0" y="777.0" font-size="12" fill="#1f2933" text-anchor="start" font-weight="400">• What braces the 6 ft of roof past the last wall?</text>
+<text x="860.0" y="794.0" font-size="12" fill="#1f2933" text-anchor="start" font-weight="400">• South gable truss: supplier designs for wind.</text>
+<text x="860.0" y="811.0" font-size="12" fill="#1f2933" text-anchor="start" font-weight="400">• Uplift at header ends: about 435 to 675 lb.</text>
+<text x="860.0" y="828.0" font-size="12" fill="#1f2933" text-anchor="start" font-weight="400">• East stub: jacks, footing and anchor to show.</text>
+<text x="860.0" y="845.0" font-size="12" fill="#1f2933" text-anchor="start" font-weight="400">• House-side footing depth and step.</text>
+<text x="860.0" y="862.0" font-size="12" fill="#1f2933" text-anchor="start" font-weight="400">• Gree to confirm HP1 with the west end closed.</text>
+<text x="860.0" y="879.0" font-size="12" fill="#1f2933" text-anchor="start" font-weight="400">• Camera mount; snow and water in the narrow gap.</text>
+<text x="860.0" y="913.0" font-size="12" fill="#b91c1c" text-anchor="start" font-weight="700">• The fire gap to the house is lost. See FIRE below.</text>
+<text x="860.0" y="896.0" font-size="12" fill="#1f2933" text-anchor="start" font-weight="400">• See Figure R602.12.1 in print before relying on this.</text>
+<text x="40.0" y="878.0" font-size="16" fill="#1f2933" text-anchor="start" font-weight="700">EAST SIDE, looking west</text>
+<rect x="70.0" y="908.0" width="48.6" height="300.8" fill="#e4e7ea" stroke="none" stroke-width="1" />
+<line x1="118.6" y1="908.0" x2="118.6" y2="1208.8" stroke="#1f2933" stroke-width="2.5"/>
+<text x="94.7" y="1060.0" font-size="12" fill="#66707a" text-anchor="middle" font-weight="700" transform="rotate(-90 94.7 1060.0)">HOUSE</text>
+<polygon points="131.2,1018.0 726.4,1018.0 726.4,933.7 131.2,933.7" fill="#c9ced4" stroke="#1f2933" stroke-width="1"/>
+<line x1="245.2" y1="935" x2="245.2" y2="1016" stroke="#b91c1c" stroke-width="3" stroke-dasharray="7 4"/>
+<text x="256" y="957" font-size="12" fill="#b91c1c" text-anchor="start" font-weight="700">garage gable stays closed to the deck</text>
+<text x="470" y="997" font-size="12" fill="#1f2933" text-anchor="middle" font-weight="400">one continuous roof: same trusses</text>
+<rect x="245.2" y="1015.7" width="456.0" height="158.3" fill="#f1f3f5" stroke="#1f2933" stroke-width="1" />
+<text x="469.0" y="1098.0" font-size="13" fill="#66707a" text-anchor="middle" font-weight="400">existing garage wall</text>
+<rect x="245.2" y="1174.0" width="456.0" height="34.8" fill="url(#hatch)" stroke="#1f2933" stroke-width="1" />
+<rect x="131.2" y="1015.7" width="21.5" height="158.3" fill="#fde4d3" stroke="#c2410c" stroke-width="1.5" />
+<rect x="238.2" y="1015.7" width="7.0" height="158.3" fill="#fde4d3" stroke="#c2410c" stroke-width="1.5" />
+<rect x="131.2" y="1020.5" width="114.0" height="17.9" fill="#c2410c" stroke="#c2410c" stroke-width="1" />
+<rect x="131.2" y="1174.0" width="21.5" height="34.8" fill="url(#hatch)" stroke="#c2410c" stroke-width="1.5" />
+<rect x="127.0" y="1156.3" width="25.3" height="49.4" fill="none" stroke="#1f2933" stroke-width="1" stroke-dasharray="4 3" />
+<text x="139.3" y="1181.6" font-size="10" fill="#1f2933" text-anchor="middle" font-weight="400" stroke="#fff" stroke-width="4" paint-order="stroke">HP1</text>
+<line x1="70.0" y1="1208.8" x2="735.0" y2="1208.8" stroke="#1f2933" stroke-width="2"/>
+<text x="735.0" y="1203.8" font-size="11" fill="#66707a" text-anchor="end" font-weight="400">grade -2'-10"</text>
+<polygon points="127.0,1344.0 176.4,1344.0 176.4,1318.4 210.6,1318.4 210.6,1294.3 701.2,1294.3 701.2,1275.3 191.6,1275.3 191.6,1299.4 157.4,1299.4 157.4,1325.0 127.0,1325.0" fill="#fff" stroke="#c2410c" stroke-width="1.5" stroke-dasharray="5 3"/>
+<text x="260.0" y="1318.4" font-size="11" fill="#c2410c" text-anchor="start" font-weight="400">footing steps up from about house-footing depth to frost depth (step shape not designed)</text>
+<rect x="131.2" y="1208.8" width="21.5" height="116.3" fill="none" stroke="#c2410c" stroke-width="1.5" stroke-dasharray="5 3" />
+<rect x="245.2" y="1208.8" width="456.0" height="66.5" fill="none" stroke="#66707a" stroke-width="1" stroke-dasharray="5 3" />
+<text x="469.0" y="1246.2" font-size="11" fill="#66707a" text-anchor="middle" font-weight="400">garage stem, below grade</text>
+<text x="159.3" y="1246.2" font-size="11" fill="#c2410c" text-anchor="start" font-weight="400">stem under stub</text>
+<text x="195.4" y="1105.6" font-size="13" fill="#c2410c" text-anchor="middle" font-weight="700">open</text>
+<text x="195.4" y="1120.8" font-size="11" fill="#c2410c" text-anchor="middle" font-weight="400">about 4.5 ft</text>
+<text x="260.0" y="1042.9" font-size="12" fill="#c2410c" text-anchor="start" font-weight="700">triple 2x12 header</text>
+<line x1="256.2" y1="1038.9" x2="212.5" y2="1029.6" stroke="#c2410c" stroke-width="1"/>
+<text x="1030.0" y="975.0" font-size="16" fill="#1f2933" text-anchor="start" font-weight="700">OPEN SOUTH END, looking north</text>
+<polygon points="1040.0,1086.4 1194.7,1034.9 1349.3,1086.4" fill="#eef0f2" stroke="#1f2933" stroke-width="1.5"/>
+<rect x="1055.5" y="1085.0" width="278.4" height="96.6" fill="#f1f3f5" stroke="#1f2933" stroke-width="1" />
+<rect x="1064.2" y="1091.2" width="32.8" height="78.8" fill="#fff" stroke="#1f2933" stroke-width="1" />
+<rect x="1055.5" y="1085.0" width="6.4" height="117.9" fill="#c2410c" stroke="#c2410c" stroke-width="1" />
+<rect x="1327.5" y="1085.0" width="6.4" height="117.9" fill="#c2410c" stroke="#c2410c" stroke-width="1" />
+<rect x="1061.8" y="1170.0" width="35.1" height="7.0" fill="#f6efe2" stroke="#1f2933" stroke-width="1" />
+<rect x="1097.0" y="1176.4" width="17.4" height="26.4" fill="#f6efe2" stroke="#1f2933" stroke-width="1" />
+<rect x="1114.4" y="1182.8" width="17.4" height="20.1" fill="#f6efe2" stroke="#1f2933" stroke-width="1" />
+<rect x="1131.8" y="1189.1" width="17.4" height="13.7" fill="#f6efe2" stroke="#1f2933" stroke-width="1" />
+<rect x="1149.2" y="1195.5" width="17.4" height="7.3" fill="#f6efe2" stroke="#1f2933" stroke-width="1" />
+<rect x="1274.7" y="1171.2" width="37.1" height="30.2" fill="#fff" stroke="#1f2933" stroke-width="1" />
+<text x="1293.3" y="1190.9" font-size="10" fill="#1f2933" text-anchor="middle" font-weight="400">HP1</text>
+<line x1="1020.7" y1="1202.8" x2="1368.7" y2="1202.8" stroke="#1f2933" stroke-width="2"/>
+<text x="1194.7" y="1072.6" font-size="12" fill="#1f2933" text-anchor="middle" font-weight="400">gable truss: no wall under it</text>
+<text x="1194.7" y="1135.2" font-size="12" fill="#66707a" text-anchor="middle" font-weight="400">garage south wall (braces the bay)</text>
+<text x="1050.8" y="1135.2" font-size="11" fill="#c2410c" text-anchor="middle" font-weight="700" transform="rotate(-90 1050.8 1135.2)">solid wall</text>
+<text x="1348.9" y="1135.2" font-size="11" fill="#c2410c" text-anchor="middle" font-weight="700" transform="rotate(-90 1348.9 1135.2)">header side</text>
+<text x="1194.7" y="1224.8" font-size="12" fill="#c2410c" text-anchor="middle" font-weight="700">bay end stays open: interior walls do not count</text>
+<line x1="40" y1="1398" x2="1360" y2="1398" stroke="#d5dade" stroke-width="1"/>
+<text x="40" y="1428" font-size="16" fill="#1f2933" text-anchor="start" font-weight="700">FIRE: does the garage still stand apart from the house?</text>
+<text x="40" y="1450" font-size="13" fill="#66707a" text-anchor="start" font-weight="400">No, and it does not today either. Wood roof reaches to about 7½ in from the house in both covered versions. C needs a kit that can take the snow. D, below, is the attached version.</text>
+<text x="40" y="1486" font-size="14" fill="#1f2933" text-anchor="start" font-weight="700">A. Garage bay (this drawing)</text>
+<text x="40" y="1504" font-size="12" fill="#66707a" text-anchor="start" font-weight="400">Today's canopy has the same roof, on open posts</text>
+<rect x="40" y="1525.0" width="62" height="231.0" fill="#e4e7ea" stroke="none" stroke-width="1" />
+<line x1="102" y1="1525.0" x2="102" y2="1756" stroke="#1f2933" stroke-width="2.5"/>
+<text x="67" y="1696" font-size="11" fill="#66707a" text-anchor="middle" font-weight="700">HOUSE</text>
+<rect x="98" y="1534.13" width="8" height="44.0" fill="#bfdbfe" stroke="#1f2933" stroke-width="1" />
+<rect x="174.6" y="1644.24" width="265.4" height="111.75999999999999" fill="#f1f3f5" stroke="#1f2933" stroke-width="1" />
+<text x="307.29999999999995" y="1710" font-size="11" fill="#66707a" text-anchor="middle" font-weight="700">GARAGE</text>
+<rect x="109.15" y="1644.24" width="65.44999999999999" height="111.75999999999999" fill="#fde4d3" stroke="#c2410c" stroke-width="1" />
+<text x="141.6" y="1694" font-size="10" fill="#c2410c" text-anchor="middle" font-weight="400">wood</text>
+<text x="141.6" y="1706" font-size="10" fill="#c2410c" text-anchor="middle" font-weight="400">wall</text>
+<rect x="109.15" y="1596.94" width="330.85" height="47.3" fill="#c9ced4" stroke="#1f2933" stroke-width="1" />
+<line x1="174.6" y1="1596.94" x2="174.6" y2="1644.24" stroke="#b91c1c" stroke-width="3" stroke-dasharray="6 3"/>
+<path d="M 432 1623.3400000000001 L 118 1623.3400000000001" stroke="#b91c1c" stroke-width="3" fill="none"/><polygon points="107,1623.3400000000001 120,1617.3400000000001 120,1629.3400000000001" fill="#b91c1c"/>
+<text x="307.29999999999995" y="1617.3400000000001" font-size="11" fill="#b91c1c" text-anchor="middle" font-weight="700" stroke="#fff" stroke-width="4" paint-order="stroke">wood path</text>
+<line x1="40" y1="1756" x2="450" y2="1756" stroke="#1f2933" stroke-width="2"/>
+<text x="40" y="1778" font-size="12" fill="#1f2933" text-anchor="start" font-weight="700">Rain cover</text>
+<text x="132" y="1778" font-size="12" fill="#15803d" text-anchor="start" font-weight="700">Yes</text>
+<text x="40" y="1796" font-size="12" fill="#1f2933" text-anchor="start" font-weight="700">Fire gap</text>
+<text x="132" y="1796" font-size="12" fill="#b91c1c" text-anchor="start" font-weight="700">No: wood to 7½ in</text>
+<text x="40" y="1814" font-size="12" fill="#1f2933" text-anchor="start" font-weight="700">Engineer</text>
+<text x="132" y="1814" font-size="12" fill="#15803d" text-anchor="start" font-weight="700">None expected</text>
+<text x="495" y="1486" font-size="14" fill="#1f2933" text-anchor="start" font-weight="700">B. Open walk, no roof</text>
+<text x="495" y="1504" font-size="12" fill="#66707a" text-anchor="start" font-weight="400">Best for fire, and easiest to approve</text>
+<rect x="495" y="1525.0" width="62" height="231.0" fill="#e4e7ea" stroke="none" stroke-width="1" />
+<line x1="557" y1="1525.0" x2="557" y2="1756" stroke="#1f2933" stroke-width="2.5"/>
+<text x="522" y="1696" font-size="11" fill="#66707a" text-anchor="middle" font-weight="700">HOUSE</text>
+<rect x="553" y="1534.13" width="8" height="44.0" fill="#bfdbfe" stroke="#1f2933" stroke-width="1" />
+<rect x="667.0" y="1644.24" width="228.0" height="111.75999999999999" fill="#f1f3f5" stroke="#1f2933" stroke-width="1" />
+<text x="781.0" y="1710" font-size="11" fill="#66707a" text-anchor="middle" font-weight="700">GARAGE</text>
+<rect x="667.0" y="1596.94" width="228.0" height="47.3" fill="#c9ced4" stroke="#1f2933" stroke-width="1" />
+<line x1="557" y1="1732" x2="667.0" y2="1732" stroke="#66707a"/><line x1="558" y1="1727" x2="558" y2="1737" stroke="#66707a"/><line x1="667.0" y1="1727" x2="667.0" y2="1737" stroke="#66707a"/>
+<text x="612.0" y="1726" font-size="11" fill="#66707a" text-anchor="middle" font-weight="400">10 ft or more</text>
+<text x="612.0" y="1626.94" font-size="11" fill="#15803d" text-anchor="middle" font-weight="700">heat rises</text>
+<text x="612.0" y="1640.94" font-size="11" fill="#15803d" text-anchor="middle" font-weight="700">clear</text>
+<line x1="495" y1="1756" x2="905" y2="1756" stroke="#1f2933" stroke-width="2"/>
+<text x="495" y="1778" font-size="12" fill="#1f2933" text-anchor="start" font-weight="700">Rain cover</text>
+<text x="587" y="1778" font-size="12" fill="#b91c1c" text-anchor="start" font-weight="700">No</text>
+<text x="495" y="1796" font-size="12" fill="#1f2933" text-anchor="start" font-weight="700">Fire gap</text>
+<text x="587" y="1796" font-size="12" fill="#15803d" text-anchor="start" font-weight="700">Yes. 6.6 ft now; 10 ft or more is better</text>
+<text x="495" y="1814" font-size="12" fill="#1f2933" text-anchor="start" font-weight="700">Engineer</text>
+<text x="587" y="1814" font-size="12" fill="#15803d" text-anchor="start" font-weight="700">None for a canopy</text>
+<text x="950" y="1486" font-size="14" fill="#1f2933" text-anchor="start" font-weight="700">C. 2 ft overhang plus a metal kit</text>
+<text x="950" y="1504" font-size="12" fill="#66707a" text-anchor="start" font-weight="400">Kit stands alone, on its own sealed plans</text>
+<rect x="950" y="1525.0" width="62" height="231.0" fill="#e4e7ea" stroke="none" stroke-width="1" />
+<line x1="1012" y1="1525.0" x2="1012" y2="1756" stroke="#1f2933" stroke-width="2.5"/>
+<text x="977" y="1696" font-size="11" fill="#66707a" text-anchor="middle" font-weight="700">HOUSE</text>
+<rect x="1008" y="1534.13" width="8" height="44.0" fill="#bfdbfe" stroke="#1f2933" stroke-width="1" />
+<rect x="1084.6" y="1644.24" width="265.4000000000001" height="111.75999999999999" fill="#f1f3f5" stroke="#1f2933" stroke-width="1" />
+<text x="1217.3" y="1710" font-size="11" fill="#66707a" text-anchor="middle" font-weight="700">GARAGE</text>
+<rect x="1062.6" y="1596.94" width="287.4000000000001" height="47.3" fill="#c9ced4" stroke="#1f2933" stroke-width="1" />
+<line x1="1084.6" y1="1596.94" x2="1084.6" y2="1644.24" stroke="#b91c1c" stroke-width="3" stroke-dasharray="6 3"/>
+<rect x="1017.5" y="1647.24" width="39.6" height="6" fill="#6b7f92" stroke="#1f2933" stroke-width="1" />
+<rect x="1019.9" y="1653.24" width="4" height="102.75999999999999" fill="#6b7f92" stroke="none" stroke-width="1" />
+<rect x="1050.7" y="1653.24" width="4" height="102.75999999999999" fill="#6b7f92" stroke="none" stroke-width="1" />
+<text x="1037.3" y="1618.94" font-size="11" fill="#15803d" text-anchor="middle" font-weight="700">4.6 ft</text>
+<text x="1037.3" y="1631.94" font-size="10" fill="#15803d" text-anchor="middle" font-weight="700">no wood</text>
+<text x="1092.6" y="1588.94" font-size="11" fill="#66707a" text-anchor="middle" font-weight="400">2 ft overhang</text>
+<text x="1037.3" y="1698" font-size="10" fill="#66707a" text-anchor="middle" font-weight="400">metal</text>
+<text x="1037.3" y="1710" font-size="10" fill="#66707a" text-anchor="middle" font-weight="400">kit</text>
+<line x1="950" y1="1756" x2="1360" y2="1756" stroke="#1f2933" stroke-width="2"/>
+<text x="950" y="1778" font-size="12" fill="#1f2933" text-anchor="start" font-weight="700">Rain cover</text>
+<text x="1042" y="1778" font-size="12" fill="#15803d" text-anchor="start" font-weight="700">Mostly: two narrow open slots</text>
+<text x="950" y="1796" font-size="12" fill="#1f2933" text-anchor="start" font-weight="700">Fire gap</text>
+<text x="1042" y="1796" font-size="12" fill="#1f2933" text-anchor="start" font-weight="400">Partly: wood stops 4.6 ft away</text>
+<text x="950" y="1814" font-size="12" fill="#1f2933" text-anchor="start" font-weight="700">Engineer</text>
+<text x="1042" y="1814" font-size="12" fill="#b91c1c" text-anchor="start" font-weight="700">Open: kit must allow drifted snow, ~92 psf</text>
+<text x="40" y="1851" font-size="14" fill="#1f2933" text-anchor="start" font-weight="700">If the cover stays, buy time (A, and most of it for today's canopy too)</text>
+<text x="40" y="1875" font-size="12" fill="#1f2933" text-anchor="start" font-weight="400">1. Link the garage heat alarm to the house. It stands alone today.</text>
+<text x="640" y="1875" font-size="12" fill="#1f2933" text-anchor="start" font-weight="400">4. Move the car charger and panel off the south wall, which faces the house.</text>
+<text x="40" y="1894" font-size="12" fill="#1f2933" text-anchor="start" font-weight="400">2. Close the garage's south gable to the roof deck, in Type X gypsum.</text>
+<text x="640" y="1894" font-size="12" fill="#1f2933" text-anchor="start" font-weight="400">5. Line the bay ceiling with exterior-rated Type X, no vents. Tell the truss supplier.</text>
+<text x="40" y="1913" font-size="12" fill="#1f2933" text-anchor="start" font-weight="400">3. Type X gypsum on the garage's south wall and ceiling; cover the hatch to match.</text>
+<text x="640" y="1913" font-size="12" fill="#1f2933" text-anchor="start" font-weight="400">6. Tempered glass in the north windows nearest the walk.</text>
+<text x="40" y="1943" font-size="12" fill="#b91c1c" text-anchor="start" font-weight="700">These slow a fire. They do not replace a gap. NIST tests suggest 10 to 20 ft, from sheds smaller than this garage.</text>
+<line x1="40" y1="1969" x2="64" y2="1969" stroke="#b91c1c" stroke-width="3" stroke-dasharray="7 4"/>
+<text x="74" y="1973" font-size="12" fill="#1f2933" text-anchor="start" font-weight="400">on the drawings: line to keep closed against fire</text>
+<text x="40" y="1997" font-size="12" fill="#66707a" text-anchor="start" font-weight="400">Sections are schematic, looking west. Walls are to scale; roof shapes are simplified.</text>
+
+<line x1="40.0" y1="2022.0" x2="1360.0" y2="2022.0" stroke="#d5dade" stroke-width="1"/>
+<text x="40.0" y="2052.0" font-size="16" fill="#1f2933" text-anchor="start" font-weight="700">D. ATTACHED GARAGE: slide it to the house, with its own fire wall and a covered corner entry</text>
+<text x="40.0" y="2074.0" font-size="13" fill="#66707a" text-anchor="start" font-weight="400">First choice if the walk must be covered. Rain cover: yes. Canopy to engineer: none. Fire gap: gone, replaced by two separate walls with no door through them.</text>
+<text x="40.0" y="2106.0" font-size="14" fill="#1f2933" text-anchor="start" font-weight="700">Plan</text>
+<text x="76.0" y="2106.0" font-size="12" fill="#66707a" text-anchor="start" font-weight="400">north up</text>
+<rect x="50.0" y="2404.0" width="381.6" height="38.2" fill="#e4e7ea" stroke="none" stroke-width="1"/>
+<line x1="50.0" y1="2404.0" x2="431.6" y2="2404.0" stroke="#1f2933" stroke-width="2.5"/>
+<text x="262.0" y="2427.3" font-size="13" fill="#66707a" text-anchor="middle" font-weight="700">HOUSE</text>
+<path d="M 113.6 2145.36 L 368.0 2145.36 L 368.0 2399.76 L 160.24 2399.76 L 160.24 2336.16 L 113.6 2336.16 Z" fill="#f1f3f5" stroke="#1f2933" stroke-width="3"/>
+<rect x="113.6" y="2336.2" width="46.6" height="63.6" fill="#fde4d3" stroke="none" stroke-width="1"/>
+<line x1="113.6" y1="2336.2" x2="160.2" y2="2336.2" stroke="#1f2933" stroke-width="3"/>
+<line x1="160.2" y1="2336.2" x2="160.2" y2="2399.8" stroke="#1f2933" stroke-width="3"/>
+<line x1="156.0" y1="2145.4" x2="325.6" y2="2145.4" stroke="#fff" stroke-width="5"/>
+<line x1="156.0" y1="2145.4" x2="325.6" y2="2145.4" stroke="#66707a" stroke-width="1.5" stroke-dasharray="6 3"/>
+<text x="240.8" y="2138.4" font-size="12" fill="#66707a" text-anchor="middle" font-weight="400">16 ft overhead door</text>
+<line x1="160.2" y1="2399.8" x2="368.0" y2="2399.8" stroke="#b91c1c" stroke-width="5"/>
+<line x1="160.2" y1="2405.0" x2="368.0" y2="2405.0" stroke="#b91c1c" stroke-width="2"/>
+<line x1="113.6" y1="2399.8" x2="113.6" y2="2336.2" stroke="#c2410c" stroke-width="1.5" stroke-dasharray="4 3"/>
+<rect x="111.5" y="2394.5" width="5.3" height="6.4" fill="#c2410c" stroke="#c2410c" stroke-width="1"/>
+<rect x="170.8" y="2166.6" width="66.8" height="165.4" rx="10" fill="#fff" stroke="#66707a" stroke-dasharray="4 3"/>
+<text x="204.2" y="2251.4" font-size="11" fill="#66707a" text-anchor="middle" font-weight="400">car</text>
+<rect x="253.5" y="2166.6" width="66.8" height="165.4" rx="10" fill="#fff" stroke="#66707a" stroke-dasharray="4 3"/>
+<text x="286.9" y="2251.4" font-size="11" fill="#66707a" text-anchor="middle" font-weight="400">car</text>
+<line x1="117.8" y1="2333.0" x2="153.9" y2="2333.0" stroke="#66707a" stroke-width="1"/>
+<line x1="117.8" y1="2323.4" x2="153.9" y2="2323.4" stroke="#66707a" stroke-width="1"/>
+<line x1="117.8" y1="2313.9" x2="153.9" y2="2313.9" stroke="#66707a" stroke-width="1"/>
+<line x1="117.8" y1="2304.4" x2="153.9" y2="2304.4" stroke="#66707a" stroke-width="1"/>
+<line x1="117.8" y1="2294.8" x2="153.9" y2="2294.8" stroke="#66707a" stroke-width="1"/>
+<text x="135.9" y="2283.2" font-size="11" fill="#66707a" text-anchor="middle" font-weight="400">stair</text>
+<line x1="123.1" y1="2336.2" x2="151.8" y2="2336.2" stroke="#fff" stroke-width="5"/>
+<line x1="123.1" y1="2336.2" x2="123.1" y2="2363.7" stroke="#1f2933" stroke-width="1.5"/>
+<line x1="116.8" y1="2404.0" x2="150.7" y2="2404.0" stroke="#fff" stroke-width="5"/>
+<line x1="116.8" y1="2404.0" x2="116.8" y2="2435.8" stroke="#1f2933" stroke-width="1.5"/>
+<text x="130.0" y="2387.0" font-size="10" fill="#c2410c" text-anchor="middle" font-weight="700">entry</text>
+<rect x="71.2" y="2340.4" width="10.6" height="57.2" fill="#f6efe2" stroke="#1f2933" stroke-width="1"/>
+<rect x="81.8" y="2340.4" width="10.6" height="57.2" fill="#f6efe2" stroke="#1f2933" stroke-width="1"/>
+<rect x="92.4" y="2340.4" width="10.6" height="57.2" fill="#f6efe2" stroke="#1f2933" stroke-width="1"/>
+<rect x="103.0" y="2340.4" width="10.6" height="57.2" fill="#f6efe2" stroke="#1f2933" stroke-width="1"/>
+<text x="92.4" y="2334.0" font-size="11" fill="#66707a" text-anchor="middle" font-weight="400">steps</text>
+<line x1="348.9" y1="2404.0" x2="373.3" y2="2404.0" stroke="#93c5fd" stroke-width="5"/>
+<text x="378.6" y="2376.4" font-size="11" fill="#66707a" text-anchor="start" font-weight="400">kitchen window</text>
+<text x="378.6" y="2389.2" font-size="11" fill="#66707a" text-anchor="start" font-weight="400">must move or go</text>
+<text x="262.0" y="2361.6" font-size="12" fill="#b91c1c" text-anchor="middle" font-weight="700" stroke="#fff" stroke-width="4" paint-order="stroke">fire wall: no doors, no pipes</text>
+<path d="M 146.45999999999998 2320.26 L 146.45999999999998 2395.52" stroke="#15803d" stroke-width="2.5" fill="none"/><polygon points="146.45999999999998,2406.12 141.45999999999998,2394.46 151.45999999999998,2394.46" fill="#15803d"/>
+<text x="50.0" y="2460.2" font-size="12" fill="#66707a" text-anchor="start" font-weight="400">Green: the covered walk from garage to house. Car sizes and entry are schematic.</text>
+<text x="520.0" y="2106.0" font-size="14" fill="#1f2933" text-anchor="start" font-weight="700">Where they meet</text>
+<text x="640.0" y="2106.0" font-size="12" fill="#66707a" text-anchor="start" font-weight="400">looking west; widths stretched</text>
+<polygon points="728.3599999999999,2416.13 728.3599999999999,2376.23 854.3999999999999,2334.962 909.6000000000001,2334.962 909.6000000000001,2416.13" fill="#efe6d8"/>
+<rect x="540.7" y="2406.7" width="94.3" height="9.5" fill="url(#hatch)" stroke="#1f2933" stroke-width="1"/>
+<rect x="576.1" y="2314.1" width="29.9" height="92.6" fill="url(#hatch)" stroke="#1f2933" stroke-width="1"/>
+<rect x="578.4" y="2126.0" width="50.6" height="188.1" fill="#e4e7ea" stroke="#1f2933" stroke-width="1"/>
+<text x="603.7" y="2257.1" font-size="11" fill="#66707a" text-anchor="middle" font-weight="700" transform="rotate(-90 603.7 2257.1)">HOUSE WALL</text>
+<rect x="573.8" y="2126.0" width="59.8" height="24.7" fill="#bfdbfe" stroke="#1f2933" stroke-width="1"/>
+<text x="640.5" y="2140.8" font-size="11" fill="#b91c1c" text-anchor="start" font-weight="700">window, 2 to 4 ft above the garage roof</text>
+<rect x="638.2" y="2406.7" width="73.6" height="9.5" fill="url(#hatch)" stroke="#c2410c" stroke-width="1.5"/>
+<rect x="654.3" y="2314.1" width="41.4" height="92.6" fill="url(#hatch)" stroke="#c2410c" stroke-width="1.5"/>
+<rect x="652.0" y="2219.1" width="41.4" height="95.0" fill="#fde4d3" stroke="#c2410c" stroke-width="1.5"/>
+<text x="675.0" y="2273.1" font-size="10" fill="#c2410c" text-anchor="middle" font-weight="700" transform="rotate(-90 675.0 2273.1)">GARAGE WALL</text>
+<rect x="652.0" y="2172.7" width="257.6" height="46.4" fill="#c9ced4" stroke="#1f2933" stroke-width="1"/>
+<line x1="652.0" y1="2172.7" x2="909.6" y2="2172.7" stroke="#b91c1c" stroke-width="5"/>
+<line x1="672.7" y1="2219.1" x2="672.7" y2="2175.0" stroke="#b91c1c" stroke-width="3" stroke-dasharray="6 3"/>
+<text x="698.0" y="2189.8" font-size="11" fill="#b91c1c" text-anchor="start" font-weight="700">fire-treated deck, first 10 ft</text>
+<text x="698.0" y="2206.9" font-size="11" fill="#b91c1c" text-anchor="start" font-weight="400">wall runs up to the deck</text>
+<rect x="695.7" y="2335.0" width="213.9" height="3.9" fill="#9aa5b1" stroke="#1f2933" stroke-width="1"/>
+<text x="803.8" y="2327.8" font-size="11" fill="#66707a" text-anchor="middle" font-weight="400">garage floor</text>
+<line x1="728.4" y1="2416.1" x2="728.4" y2="2376.2" stroke="#1f2933" stroke-width="1.2" stroke-dasharray="5 3"/>
+<line x1="728.4" y1="2376.2" x2="854.4" y2="2336.3" stroke="#1f2933" stroke-width="1.2" stroke-dasharray="5 3"/>
+<text x="799.2" y="2389.3" font-size="11" fill="#66707a" text-anchor="start" font-weight="400">undisturbed soil</text>
+<text x="732.5" y="2354.0" font-size="11" fill="#66707a" text-anchor="start" font-weight="400">fill</text>
+<text x="652.0" y="2434.1" font-size="11" fill="#c2410c" text-anchor="start" font-weight="400">garage footing beside the house footing,</text>
+<text x="652.0" y="2448.1" font-size="11" fill="#c2410c" text-anchor="start" font-weight="400">same depth, same open hole</text>
+<text x="702.6" y="2238.9" font-size="11" fill="#1f2933" text-anchor="start" font-weight="400">about 5 in between the walls</text>
+<line x1="700.3" y1="2235.4" x2="640.5" y2="2235.4" stroke="#1f2933" stroke-width="1"/>
+<text x="950.0" y="2106.0" font-size="14" fill="#1f2933" text-anchor="start" font-weight="700">The two walls, garage to house</text>
+<text x="950.0" y="2126.0" font-size="12" fill="#1f2933" text-anchor="start" font-weight="400">1. Two layers of 5/8 in Type X, joints staggered</text>
+<text x="950.0" y="2144.0" font-size="12" fill="#1f2933" text-anchor="start" font-weight="400">2. 2x6 studs packed with mineral wool, no foam</text>
+<text x="950.0" y="2162.0" font-size="12" fill="#1f2933" text-anchor="start" font-weight="400">3. Structural sheathing (fire-treated is an upgrade)</text>
+<text x="950.0" y="2180.0" font-size="12" fill="#1f2933" text-anchor="start" font-weight="400">4. 5/8 in glass-mat Type X</text>
+<text x="950.0" y="2198.0" font-size="12" fill="#1f2933" text-anchor="start" font-weight="400">5. Gap, closed at the top and ends</text>
+<text x="950.0" y="2216.0" font-size="12" fill="#1f2933" text-anchor="start" font-weight="400">6. 5/8 in glass-mat Type X on the house</text>
+<text x="950.0" y="2234.0" font-size="12" fill="#1f2933" text-anchor="start" font-weight="400">7. Mineral wool board in place of the spray foam</text>
+<text x="950.0" y="2254.0" font-size="12" fill="#66707a" text-anchor="start" font-weight="400">The code asks only for 1/2 in gypsum. Do not label it "2-hour".</text>
+<text x="950.0" y="2286.0" font-size="14" fill="#1f2933" text-anchor="start" font-weight="700">Foundation</text>
+<text x="950.0" y="2306.0" font-size="12" fill="#1f2933" text-anchor="start" font-weight="400">• Pour beside the house while the basement hole is open.</text>
+<text x="950.0" y="2324.0" font-size="12" fill="#1f2933" text-anchor="start" font-weight="400">• Side footings step down about 3 ft near the house.</text>
+<text x="950.0" y="2342.0" font-size="12" fill="#1f2933" text-anchor="start" font-weight="400">• The garage's own stem keeps floor and cars</text>
+<text x="950.0" y="2360.0" font-size="12" fill="#1f2933" text-anchor="start" font-weight="400">  off the basement wall.</text>
+<text x="950.0" y="2378.0" font-size="12" fill="#1f2933" text-anchor="start" font-weight="400">• Deep fill under the floor needs approval over 24 in.</text>
+<text x="950.0" y="2410.0" font-size="14" fill="#b91c1c" text-anchor="start" font-weight="700">What it costs you</text>
+<text x="950.0" y="2430.0" font-size="12" fill="#1f2933" text-anchor="start" font-weight="400">• No open gap, and no way in between the buildings</text>
+<text x="950.0" y="2448.0" font-size="12" fill="#1f2933" text-anchor="start" font-weight="400">• A kitchen window, HP1's spot and the east approach</text>
+<text x="950.0" y="2466.0" font-size="12" fill="#1f2933" text-anchor="start" font-weight="400">• Money: about even with today, perhaps a little less</text>
+<text x="40.0" y="2508.0" font-size="12" fill="#b91c1c" text-anchor="start" font-weight="700">Still weak: the windows above the garage roof. A treated roof deck slows fire there; it does not stop it. For the least fire risk, choose B.</text>
+<text x="40.0" y="2532.0" font-size="12" fill="#66707a" text-anchor="start" font-weight="400">Not checked: car fit, footing steps, soil. No soil report exists yet.</text>
+<text x="40.0" y="2566.0" font-size="12" fill="#66707a" text-anchor="start" font-weight="400">Source: plans/catlin-garage-canopy-prescriptive-2026-12-26.md. A clean haus check would not prove this design: the engine has no R602.12 rule.</text>
+</svg>

@@ -10,7 +10,8 @@
 # access panel, hydrant, plant stand or handrail — and a grab-bar course only where a tub,
 # shower or WC stands (plan/backing_wet.py). Each run is trimmed to whole stud bays around
 # what it serves, ends on stud faces, and goes full length only when it would cover most of
-# the wall anyway. A future hang is not a body; it gets its blocking when it gets a model.
+# the wall anyway. A future hang is not a body; it gets its blocking when it gets a model. One
+# exception, by the owner (2026-12-26): the child gate at the water heater's niche.
 #
 # ** WHY THESE ARE ELEMENTS AND NOT `FramingSpec.blocking_heights`. ** That field emits a flat
 # course between studs for every wall of an assembly, so backing one wet wall would mean
@@ -116,6 +117,16 @@ BASEMENT_BACKING = [
                 start=inch(107.375), length=inch(14.5),
                 elevation=inch(84), datum="finished-floor", height=inch(7.25), profile="2x8",
                 material_ref="spf", purpose="RL-M-HANDRAIL-E upper wall return"),
+    # A future child gate across the water heater's niche: the last stud bay each side of the
+    # mouth, stud face to stud face. Starts at 8" to clear the cold line leaving W-B-BA-E at 5".
+    WallBacking(uid="GFQK45MTWW", tag="BK-B-STR2-GATE", wall_ref="W-B-STR2", face="left",
+                start=inch(30.125), length=inch(14.5),
+                elevation=inch(8), datum="finished-floor", height=inch(30), profile="0.75x30.0",
+                material_ref="struct-1-plywood", purpose="future child gate"),
+    WallBacking(uid="E02HGEZ3KP", tag="BK-B-BA-E-GATE", wall_ref="W-B-BA-E", face="right",
+                start=inch(32.75), length=inch(11.125),
+                elevation=inch(8), datum="finished-floor", height=inch(30), profile="0.75x30.0",
+                material_ref="struct-1-plywood", purpose="future child gate"),
 ]
 
 MAIN_BACKING = [

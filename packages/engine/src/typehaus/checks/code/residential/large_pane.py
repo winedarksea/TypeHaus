@@ -12,7 +12,7 @@ import math
 from collections.abc import Iterator
 from dataclasses import dataclass
 
-from typehaus.checks.code.residential._common import floor_offset_m
+from typehaus.checks.code.residential._common import MAX_FINISH_M, floor_offset_m
 from typehaus.checks.code.residential.fall_protection import is_wall_cap
 from typehaus.quantities import inch
 from typehaus.resolve.geometry import opening_center, wall_frame
@@ -31,8 +31,6 @@ _MAX_BOTTOM_M = inch(18).meters
 _MIN_TOP_M = inch(36).meters
 _REACH_M = inch(36).meters
 _SAMPLE_M = inch(6).meters
-#: The deepest covering (tile on a mud bed) an unstated finish depth could hide.
-_MAX_FINISH_M = inch(3).meters
 _SF_PER_M2 = 10.7639
 _EPS_M = 1e-6
 
@@ -61,7 +59,7 @@ def large_pane_hazard(ctx, wall, opening) -> tuple[str | None, str | None]:
             # Hazardous for any finish depth strictly between these two.
             low = pane.z0_m - top_m - _MAX_BOTTOM_M + _EPS_M
             high = pane.z1_m - top_m - _MIN_TOP_M - _EPS_M
-            least, most = (0.0, _MAX_FINISH_M) if finish_m is None else (finish_m, finish_m)
+            least, most = (0.0, MAX_FINISH_M) if finish_m is None else (finish_m, finish_m)
             if low < least and high > most:
                 bottom_in = (pane.z0_m - top_m - least) / 0.0254
                 return (f'{pane.area_sf:.1f} sf pane, bottom edge {bottom_in:.0f}" above '

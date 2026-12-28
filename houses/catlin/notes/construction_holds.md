@@ -243,6 +243,9 @@ Questions for the inspector (2026 NEC residue). An answer that changes the model
   connected last? That deletes the WC's own vent.
   Only if both are refused, have the joist supplier detail an opening at the seam.
   Background: `bath2_vent_move_options.md`.
+- **Water heater relief pipe** (at permit): will the inspector accept `PR-B-WH-TPR` ending 2 1/2" over
+  the rim of the workshop's utility sink as the "safe place of disposal" in Minn. R. 4714.0608 (3)?
+  If not, go back to the old ending: down beside `W-B-STR2` to 6" over the niche's slab.
 - **ERV bath pickups** (at permit): may the six bathroom extracts meet 20 cfm on boost only? They
   draw about 10 cfm each at the everyday speed (`erv_static_budget.md` §10.34). If refused, the ERV
   stays at full speed.
@@ -274,9 +277,13 @@ Questions for the inspector (2026 NEC residue). An answer that changes the model
   bottom must be at least 94.5 in. up and the top at least 15.8 in. below the ceiling; the drawn
   height leaves about 1/4 in.
 - **Confirm the delivered parts:** on the PROPH80 T0 RH120-MSO, the scaled T&P outlet (~46",
-  front-left, under the ERV case's 54" bottom), the HydroBoost riser's projection (r ~15", 2 1/4"
+  front-left; the relief pipe must fall from it and still pass over the sink's 43" faucet), the HydroBoost riser's projection (r ~15", 2 1/4"
   off `D-B-CLOSET`'s 75-degree sweep) and the cord's length (`notes/water_service.md` §1); and the
   ProSaunas vent hatch's cutout and free area (unpublished; (844) 565-1113).
+- **Water heater, child safety, on delivery:** try the button lock (UP+DOWN, 5 s); look at the exhaust
+  grille and fan guard for finger gaps; confirm the 132 F tank and 120 F mixing-valve settings; cap
+  the drain valve (3/4" hose cap, about $3); turn the cold stop's lever away from the hall. Then check
+  that every drain over the utility sink ends over its bowl, not the faucet deck.
 - Test-fit one A19 in the Soren 50910BK (P6) before ordering the set (`notes/smart_home.md`).
 - Before fabricating RM-M-STUDY-CLOSET: complete the 60-minute seating mock-up, verify occupied
   cushion height, lumbar fit and bracket/blocking connections, and record any dimensional
@@ -319,7 +326,8 @@ Questions for the inspector (2026 NEC residue). An answer that changes the model
 - **Floor-heat cable, both heated floors:** Schluter's four tests, a photo before thinset, then the
   log and registration within 14 days; second floor sensor embedded, lead coiled in the stat box.
 - **Gym echo:** clap-test after move-in, before buying absorbers (`gym_acoustics.md`).
-- **Mechanical niche slab:** pour it to fall toward SM-B-RADON for the T&P discharge (`plan/mep_drainage.py`).
+- **Mechanical niche slab:** pour it to fall toward SM-B-RADON, for a leak and for the T&P discharge if
+  the inspector refuses the sink (AHJ readings).
 - **Meter the EG4's real overhead.** `takeoff/backup_calc.py` counts the 12kPV's datasheet idle
   (<55 W standby) and 94% maximum efficiency; both flatter a ~250 W outage load. Measure
   islanded idle and low-load efficiency at commissioning, with the backup duty cycles and the 13

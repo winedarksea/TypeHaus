@@ -46,6 +46,8 @@ Why: [interior_selections.md](interior_selections.md), Cleanability.
 - Open the backwater valve's floor box in the workshop; clean the flapper and see that it seats.
 - Clean the ERV core and its discharge screen.
 - Flush the air handler's drain trap and test its float switch.
+- Water heater: lift the relief lever for a moment and see water reach the utility sink (warn
+  whoever is at the sink: it is hot). Measure the hot water at a tap: 120 F, no more.
 - Flush the water heater; check the expansion tank's charge. Inspect the anode in year 3, then
   every 2 years.
 - Look at exterior sealant joints and the roof (from its anchors). Lubricate the windows.
@@ -77,6 +79,16 @@ The hydrant's backflow device needs no yearly test.
 
 Which valve serves what: [supply_isolation_basis.md](supply_isolation_basis.md) and the plumbing
 sheets. Label each valve at rough-in and close each one once a year so it does not seize.
+
+## Water heater
+
+- **Settings:** tank about 132 F; the mixing valve on its side at 120 F, which is what the taps get.
+- **Lock the buttons against children:** hold UP and DOWN together for 5 seconds; the same again
+  unlocks them.
+- **The copper relief pipe ends over the workshop's utility sink. Never cap, plug or block it**, or
+  stand anything under it. If it drips or runs, call a plumber.
+- It stands open to the hall because it needs the air. A child gate may be open bars only, never a
+  solid door. The wall has backing for one each side of the opening, 8 to 38 inches up.
 
 ## Do not change (tag these at the equipment)
 

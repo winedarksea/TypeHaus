@@ -631,6 +631,34 @@ def test_a_window_s_sill_is_read_from_the_floor_not_the_wall_base():
     assert _results(safety_glazing(_ctx(24, -8))) == [Result.FAIL]
 
 
+@pytest.mark.parametrize(("sill_in", "finish_in", "expected"), [
+    (24, 0.5, Result.FAIL), (26, 0.5, Result.PASS), (26, None, Result.UNKNOWN)])
+def test_window_fall_protection_reads_the_finished_floor_not_the_joists(
+        monkeypatch, sill_in, finish_in, expected):
+    """3/4" subfloor and a covering stand on the joists the sill is authored from."""
+    from typehaus.checks.code.residential import _common
+    from typehaus.model.types import WindowType
+    from typehaus.resolve.walking_surface import FloorSurface
+
+    surface = FloorSurface("FS-1", inch(0.75).meters, "RM-1", "carpet", finish_in)
+    monkeypatch.setattr(_common, "surfaces_at", lambda model, point: [surface])
+    window = WindowType(tag="WT-1", width=ft(3), height=ft(4), operation="casement",
+                        fall_protection="none")
+    opening = SimpleNamespace(tag="WIN-1", is_door=False, type_ref="WT-1", host_wall="W-1",
+                              width_m=0.9, sill_m=inch(sill_in).meters, center_along_m=1.0)
+    wall = SimpleNamespace(tag="W-1", storey="main", thickness_m=0.2, base_ref_z_m=0.0,
+                           depth_layers=lambda: [], axis=[(0.0, 0.0), (3.0, 0.0)])
+    ctx = SimpleNamespace(
+        plan=SimpleNamespace(
+            library=SimpleNamespace(window_types=[window]),
+            storeys=[SimpleNamespace(tag="main", elevation=ft(0))],
+            instances_of=lambda kind: [],
+            project=SimpleNamespace(site=SimpleNamespace(grade=ft(-10)))),
+        model=SimpleNamespace(openings=[opening], floors=[surface], wall=lambda tag: wall))
+
+    assert _results(window_fall_protection(ctx)) == [expected]
+
+
 def test_safety_glazing_near_a_stair_measures_the_bottom_edge_over_the_TREAD():
     """R308.4.6/.7 have two conditions, not one: within 60" of the walking surface AND the
     bottom exposed edge less than 36" above the plane of *that* surface.
@@ -820,12 +848,14 @@ def test_water_heater_relief_fails_a_discharge_that_rises():
                                  position=pt(ft(1), ft(1)), storey="basement",
                                  relief_discharge_ref="PR-TPR", drain_pan=False)
         run = SimpleNamespace(tag="PR-TPR", z_m=tuple(z_profile),
-                              z_start_m=z_profile[0], z_end_m=z_profile[-1])
+                              z_start_m=z_profile[0], z_end_m=z_profile[-1],
+                              path=[(0.3, 0.3)] * len(z_profile), diameter_m=0.019)
         slab = SimpleNamespace(category="slab", tag="SL-B", voids=(), top_at=lambda x, y: 0.0,
                                outline=((0.0, 0.0), (5.0, 0.0), (5.0, 5.0), (0.0, 5.0)))
         return SimpleNamespace(
             plan=SimpleNamespace(all_elements=lambda: [heater],
                                  storey_elements=lambda tag: [heater],
+                                 library=SimpleNamespace(fixture_types=[], appliance_types=[]),
                                  storeys=[SimpleNamespace(tag="basement", elevation=ft(0))]),
             model=SimpleNamespace(pipe_runs=[run], solids=[slab], rooms=[], canvas_objects=[],
                                   floors=[]),
@@ -845,6 +875,43 @@ def test_water_heater_relief_fails_a_discharge_that_rises():
         got = [f for f in water_heater_relief(_ctx([1.0, z]))
                if f.code_ref == "MN Plumbing Code (ch. 4714) 608.5"]
         assert _results(got) == [want], z
+
+
+def test_water_heater_relief_may_drop_into_a_sink_through_an_air_gap():
+    """4714.0608(3)'s other half: a safe place of disposal, UPC 801.3's gap over its rim."""
+    from typehaus.model.enums import EquipmentKind
+    from typehaus.model.fixture_class import FixtureClass
+
+    def result(end_in, *, x_in=12, last_x_in=None, storey="basement"):
+        heater = SimpleNamespace(element_kind="Equipment", tag="EQ-WH", uid="EQWH",
+                                 kind=EquipmentKind.WATER_HEATER, relief_discharge_ref="PR-TPR")
+        sink = SimpleNamespace(element_kind="Fixture", tag="FX-SINK", uid="FXSINK",
+                               type_ref="FX-T-SINK")
+        ftype = SimpleNamespace(tag="FX-T-SINK", fixture_class=FixtureClass.LAUNDRY_SINK,
+                                flood_rim_height=inch(34))
+        points = [(inch(v).meters, inch(12).meters)
+                  for v in (60, x_in, x_in if last_x_in is None else last_x_in)]
+        z = tuple(inch(v).meters for v in (46, 45, end_in))
+        run = SimpleNamespace(tag="PR-TPR", z_m=z, z_start_m=z[0], z_end_m=z[-1],
+                              path=points, diameter_m=inch(0.75).meters)
+        side = inch(24).meters
+        body = SimpleNamespace(uid="FXSINK", tag="FX-SINK", storey=storey, body_z0_m=0.0,
+                               body_z1_m=inch(43).meters,
+                               footprint=((0.0, 0.0), (side, 0.0), (side, side), (0.0, side)))
+        plan = SimpleNamespace(
+            all_elements=lambda: [heater, sink], storey_elements=lambda tag: [heater, sink],
+            storeys=[SimpleNamespace(tag="basement", elevation=ft(0))],
+            library=SimpleNamespace(fixture_types=[ftype], appliance_types=[]),
+            by_tag=lambda tag: sink)
+        ctx = SimpleNamespace(plan=plan, model=SimpleNamespace(
+            plan=plan, pipe_runs=[run], canvas_objects=[body]))
+        return _results(water_heater_relief(ctx))
+
+    assert result(36.5) == [Result.PASS]
+    assert result(35.25) == [Result.FAIL]                 # 1 1/4": under two diameters
+    assert result(36.5, x_in=30) == [Result.FAIL]         # beside the sink
+    assert result(36.5, x_in=20, last_x_in=12) == [Result.FAIL]  # the last leg is not plumb
+    assert result(36.5, storey="main") == [Result.FAIL]   # a sink on another storey
 
 
 def test_a_heater_over_a_framed_floor_is_not_on_the_slab_below():

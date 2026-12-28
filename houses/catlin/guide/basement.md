@@ -88,7 +88,8 @@ North of the sauna. Clear x 120¼"..212¾", y 100"..153¾", ceiling 84 3/16" und
 - `EQ-B-WH` stands at (143½", 243"), part of `RM-B-STAIR`, open south. **Never put a door on the niche,
   the stairhead or `D-B-GYM`** without `notes/basement_winter_heat.md`: Rheem's 700 ft3 is met only by
   counting connected air (our reading). `ED-B-WH-RC` behind the tank; risers in `W-B-BA-E`;
-  `PA-B-WH-XTANK` SE corner.
+  `PA-B-WH-XTANK` SE corner. The relief pipe and condensate end over `FX-B-UTIL-SINK`. A child gate (backed
+  by `BK-B-STR2-GATE`/`-BA-E-GATE`) may be open bars only, south of the expansion tank's edge (y=217").
 - The hall runs from the stair foot to the bath door and widens west into a lobe: `W-B-HALL-W` on
   x=10'-0" (kept out of the stair line's module), `W-B-BT-NW` a 2" stub, `W-B-BA-E` hall face
   x=14'-2¼". Circulation: stair -> hall -> gym -> `D-B-PLAY`, and hall -> `D-B-SHOP` (3'-0", the

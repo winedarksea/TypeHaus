@@ -338,9 +338,8 @@ def test_drain_loads_roll_up_through_the_routed_geometry(catlin_model):
     assert load == 50.0
     # Every drain run discharges somewhere except the building drain itself and the runs
     # that terminate at an air gap — the condensate lines and the water heater's TPR
-    # relief discharge, which Minn. R. 4714.0608 (UPC 608.5) requires to end within 18" of the
-    # floor and forbids
-    # to be piped into a drain at all. A new run silently missing its tie-in would show up
+    # relief discharge, which Minn. R. 4714.0608 (UPC 608.5) sends through an air gap to a
+    # safe place (FX-B-UTIL-SINK here) or within 18" of the floor, never into a drain pipe. A new run silently missing its tie-in would show up
     # here as an extra terminal, understating every load downstream of it.
     #
     # PR-B-ERV-COND ends over FX-B-UTIL-SINK (since 2026-10-30), not on a drain run, so it
