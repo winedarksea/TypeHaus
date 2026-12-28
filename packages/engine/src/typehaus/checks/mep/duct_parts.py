@@ -37,7 +37,7 @@ def _missing(cid: str) -> list[Finding]:
 
 @check(Tier.ADVISORY, _ENDS, requires=IMC)
 def duct_terminations(ctx: CheckContext) -> list[Finding]:
-    from typehaus.resolve.duct_terminations import end_landings
+    from typehaus.resolve.duct_terminations import declared_caps, end_landings
 
     if not ctx.model.ducts:
         return [not_applicable(_ENDS, "no duct runs")]
@@ -56,6 +56,9 @@ def duct_terminations(ctx: CheckContext) -> list[Finding]:
     out.extend(unknown(_ENDS, f"{tag}: {'; '.join(items)}", (tag,), code=_CODE,
                        fix="add the row to the house's DuctStandard")
                for tag, items in sorted(gaps.items()))
+    out.extend(passed(_ENDS, f"{tag}'s end is capped for a future extension", code=_CODE,
+                      tags=(tag,))
+               for tag in sorted(declared_caps(ctx.plan)))
     named = sum(1 for part in ctx.model.duct_parts if part.gap is None)
     out.append(passed(_ENDS, f"{named} duct part(s) at ends and branches name a product, a "
                              "shop part or the terminal's own collar", code=_CODE))

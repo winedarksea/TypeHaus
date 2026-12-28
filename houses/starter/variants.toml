@@ -27,3 +27,10 @@ assembly_swaps = { HOUSE_WALL_2X6_ISS_VINYL = "HOUSE_WALL_2X4_CI_VINYL", HOUSE_W
 
 # LP NovaCore (the other WSP-listed insulated panel, notes/p0_reads.md) has no library
 # assembly yet, so it has no variant.
+
+# Finish only (plan/finish.py): bedroom, cinema and gym, mechanical, storage. Every duct, pipe
+# and fixture is the main house's.
+[[variant]]
+name = "finished-basement"
+description = "the basement finished: bedroom at the egress window, cinema and gym, mechanical, storage"
+parameters = { finished_basement = true }

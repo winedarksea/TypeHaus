@@ -303,6 +303,13 @@ AIR_TERMINAL_TYPES = (
                                    depth=inch(3.25), part="3 1/4 x 10 stack head",
                                    entry="bottom"),
                  source=_STOCK, ports=(_air("supply", Service.SUPPLY_AIR),)),
+    # The basement's: a ceiling boot on the end of an exposed branch.
+    RegisterType(tag="REG-T-SUP-CEIL-10X4", name="10 x 4 ceiling supply register on a 90 boot, 3 1/4 x 10 end entry",
+                 face_opening=(inch(10), inch(4)), face_style="rectangular_grille",
+                 footprint=(inch(11.75), inch(5.75)), height=inch(1), plan_symbol="register",
+                 neck=TerminalNeck(section="rectangular", width=inch(10), height=inch(4),
+                                   depth=inch(3.5), part="10x4 90 ceiling boot on 3 1/4 x 10 duct"),
+                 source=_STOCK, ports=(_air("supply", Service.SUPPLY_AIR),)),
     RegisterType(tag="REG-T-SUP-WALL-10X6", name="10 x 6 sidewall supply register on a straight boot",
                  face_opening=(inch(10), inch(6)), face_style="rectangular_grille",
                  footprint=(inch(11.75), inch(1)), height=inch(7.75), plan_symbol="register",

@@ -1,0 +1,11 @@
+# The two fittings the basement bathroom rough-in added (notes/starter_basis.md section 10).
+[sheet]
+kind = "guess"
+date = 2026-12-27
+place = "US-MN"
+
+[pipe_fittings]
+"increaser-4x3in" = { material = { low = 8, high = 17 }, labour = 0, note = "4 x 3in PVC DWV increaser at VR-STACK; material only, labour in pipe foot. Catlin's figure." }
+
+[plumbing_specialties]
+"cleanout_one_way:3.0" = { material = { low = 10, high = 28 }, labour = { low = 24.85, high = 59.85 }, note = "3in cleanout tee, plug, floor cover. 0.35-0.45 h as the 2in row; dearer parts." }

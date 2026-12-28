@@ -19,6 +19,7 @@ from typehaus.checks.mep.erv_static_terms import type_for
 from typehaus.checks.registry import CheckContext
 from typehaus.model.enums import EquipmentKind
 from typehaus.resolve.duct_sizing import effective_diameter_m
+from typehaus.resolve.duct_terminations import dead_legs
 
 
 def equipment_kinds(ctx: CheckContext) -> dict[str, str]:
@@ -294,7 +295,8 @@ def network(ctx: CheckContext, machine_tag: str, landings: dict[str, str]) -> li
         more = continuing_rectangles(ctx.model.ducts, members,
                                      lambda duct, index: _end_host(ctx, duct, index)[0])
         if not more:
-            return members
+            idle = dead_legs(ctx.model)  # capped, nothing off them: no air, no drop
+            return [duct for duct in members if duct.tag not in idle]
         seeds |= rectangular_chain(ctx.model.ducts, more).keys()
 
 

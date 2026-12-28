@@ -27,6 +27,7 @@ from typehaus.resolve.layer_bands import (
     resolve_band_spec,
 )
 from typehaus.resolve.layer_material_extent import split_extent_overrides
+from typehaus.resolve.midspan_butt import midspan_hosts
 from typehaus.resolve.model import (
     JunctionIncident,
     ResolvedJunction,
@@ -670,12 +671,16 @@ def classify_storey_junctions(plan: PlanModel, storey_tag: str) -> list[Resolved
             wall.tag, "end", (-direction[0], -direction[1]), wall.assembly, z0, z1,
         ))
 
+    hosts = midspan_hosts(plan, storey_tag)
     junctions: list[ResolvedJunction] = []
     for node_tag, raw_incidents in sorted(by_node.items()):
         incidents = sorted(raw_incidents, key=lambda item: (item.wall_tag, item.endpoint))
         for tier in _tiers(incidents):
-            junctions.append(
-                _classify_tier(plan, node_tag, storey_tag, nodes[node_tag], tier))
+            junction = _classify_tier(plan, node_tag, storey_tag, nodes[node_tag], tier)
+            if host := hosts.get(node_tag):
+                junction = replace(junction, kind="butt", through_walls=(host,),
+                                   branch_walls=(tier[0].wall_tag,), framing_owner=host)
+            junctions.append(junction)
     return junctions
 
 
@@ -950,8 +955,9 @@ def detect_gaps(plan: PlanModel, storey_tag: str) -> list[Finding]:
         for nt in (wall.start_node, wall.end_node):
             degree[nt] = degree.get(nt, 0) + 1
     findings: list[Finding] = []
+    hosts = midspan_hosts(plan, storey_tag)
     for node in (e for e in plan.storey_elements(storey_tag) if e.element_kind == "Node"):
-        if node.open_end:
+        if node.open_end or node.tag in hosts:
             continue
         d = degree.get(node.tag, 0)
         if d == 1:

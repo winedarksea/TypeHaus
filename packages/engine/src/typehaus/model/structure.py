@@ -412,6 +412,9 @@ class FootingBedding(Element):
     # footprint, which is always what a footing-hosted bedding wants.
     width: Length | None = None
     aggregate: str = "ASTM C33 #57 washed crushed stone"
+    #: How the crew prepares the ground and places the stone, printed on the foundation sheet
+    #: after the bed's marks. ``None`` prints nothing: the sheet never invents a method (#218).
+    placement: str | None = None
     # Is that aggregate section non-frost-susceptible? NFS is a *gradation* claim — under
     # an ASTM D422 sieve analysis, less than 6% by mass passing the #200 sieve — and it is
     # authored here rather than derived, because ``aggregate`` above is free text and

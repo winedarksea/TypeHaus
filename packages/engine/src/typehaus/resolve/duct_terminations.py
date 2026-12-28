@@ -119,6 +119,24 @@ def _side_caps(model: Any, joints: dict[str, TerminalJoint]) -> dict[tuple[str, 
     return {key: tag for key, (_, tag) in best.items()}
 
 
+def declared_caps(plan: Any) -> frozenset[str]:
+    """Runs whose author states the far end is capped (``DuctRun.end_capped``)."""
+    return frozenset(run.tag for run in plan.elements_of_kind("DuctRun") if run.end_capped)
+
+
+def dead_legs(model: Any) -> frozenset[str]:
+    """Declared-capped runs nothing takes off: they carry no air. A capped trunk with a
+    branch along it still does."""
+    caps = declared_caps(model.plan)
+    return frozenset(
+        run.tag for run in model.ducts
+        if run.tag in caps and not any(
+            math.dist(p, (*run.path[0], run.z_m[0])) > DUCT_JOINT_TOLERANCE_M
+            and end_joins(other, p[:2], p[2], run)
+            for other in model.ducts if other is not run and len(other.path) > 1
+            for _, p, _ in duct_ends(other)))
+
+
 def capped_by(model: Any, joints: dict[str, TerminalJoint] | None = None,
               ) -> dict[tuple[str, int], str]:
     """``{(run tag, end vertex index): what caps it}``: the register whose SIDE joint stands
@@ -140,17 +158,18 @@ def end_landings(model: Any, joints: dict[str, TerminalJoint] | None = None,
     by_end = {(j.run, j.end_index): j for j in joints.values()
               if j.kind in (END, DROP, INLET) and j.end_index is not None}
     side = _side_caps(model, joints)
+    caps = declared_caps(model.plan)
     out: list[EndLanding] = []
     for duct in sorted(model.ducts, key=lambda d: d.tag):
         for index, point, axis in duct_ends(duct):
             out.append(EndLanding(duct.tag, index, point, axis, *_classify(
                 model, duct, index, point, by_end.get((duct.tag, index)),
-                side.get((duct.tag, index)))))
+                side.get((duct.tag, index)), index != 0 and duct.tag in caps)))
     return out
 
 
 def _classify(model: Any, duct: Any, index: int, point: Point3, joint: TerminalJoint | None,
-              side_cap: str | None) -> tuple[str | None, str | None, Any]:
+              side_cap: str | None, declared: bool) -> tuple[str | None, str | None, Any]:
     port = port_at(model, point[:2], point[2], duct_system=duct.system,
                    tolerance_m=PORT_TOLERANCE_M)
     if port is not None:
@@ -174,7 +193,8 @@ def _classify(model: Any, duct: Any, index: int, point: Point3, joint: TerminalJ
             return "collar", case.tag, None
         return "equipment", case.tag, None
     cap = side_cap or _branch_stub(model, duct, index)
-    return ("cap", cap, None) if cap else (None, None, None)
+    # A declared cap has no ``other``: that is how a reader tells it from a served trunk's.
+    return ("cap", cap, None) if cap or declared else (None, None, None)
 
 
 def termination_parts(model: Any, standard: DuctStandard, landings: list[EndLanding],

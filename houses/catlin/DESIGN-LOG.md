@@ -13911,3 +13911,13 @@ Supersedes the 26 December out-swing door. `D-B-ESS` is a stock 32" x 80" steel 
 - **Accepted:** the in-swing, since an 80" leaf swinging out hits `DU-ERV-EA`, and no fire rating.
 - **Declined:** aluminum and glass (dearer, weaker in heat).
 - `P-B-ESS-TRIM` stands under `FO-M-ERV-OA`'s trimmer pack, where the old door's framing had carried it.
+
+## The footing stone bed stays, with its method and approvals (2026-12-28, owner)
+
+A reviewer asked for no gravel under the footings. Kept: washed #57, plated in lifts, replaces the soil the
+dig disturbs, drains, and stops capillary rise. It does not cure weak soil deeper down.
+
+- **On S-100:** the placement method, from `FootingBedding.placement` (`_BED_PLACEMENT`).
+- **Soil report:** one boring at the house, for 2,000 psf and settlement below the beds.
+- **Approval:** `footing_bed` in `inspections.toml`. R403.1 asks for undisturbed soil or engineered fill, and
+  no IRC line names this bed. If it is refused, the strips go on native soil; the deep S1-S4 beds stay.

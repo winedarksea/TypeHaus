@@ -80,8 +80,10 @@ Routes: `plan/plumbing.py` (DWV), `plan/mep.py` (radon), `plan/supply.py`, `plan
 `plan/ducts.py` (furnace supply and return, the one `DuctStandard`), `plan/ducts_erv.py` and
 `plan/lineset.py`.
 - **DWV:** 3" collectors run in FS-MAIN's 240-256" joist bay to one stack at (246,218), then a 4"
-  building drain south. The laundry takes a 2" standpipe with its own vent. Showers take curtains,
-  so the shower-door rule is N/A.
+  building drain south. The laundry takes a 2" standpipe; its 2" vent crosses the attic (in the
+  cellulose, truss drawings to confirm) onto VR-STACK, the one plumbing roof pipe, 4" at the top.
+  A basement 3/4 bath is roughed in, drains and a capped vent (`ROUGH_*` in `plan/plumbing.py`, §10).
+  Showers take curtains, so the shower-door rule is N/A.
 - **Radon:** the riser climbs from the north-wall sump lid diagonally through I-joist webs, then up
   W-131/W-255. Its fan sits in the vented attic, outside the envelope.
 - **Ducts:** the furnace supply and the 4" ERV feed rise to the primary in one corner chase,
@@ -99,6 +101,19 @@ Routes: `plan/plumbing.py` (DWV), `plan/mep.py` (radon), `plan/supply.py`, `plan
   ports, the primary's transfer grilles, and the six shower valve inlets until a valve is chosen
   (UNKNOWN is attention, not a red). The other water stubs are this house's setout, exact
   (`plan/mep_types.py`); move a drawn end with its port.
+
+## The basement is built to be finished later
+
+The main house carries every service: ducts at 6'-6" or higher (Minn. R. 1309.0305 allows 6'-4" in an
+altered basement), a small supply to each future room, a capped return and a capped ERV radial
+(`DuctRun.end_capped`), and the bath rough-in. The variant `finished-basement` adds only finish:
+`plan/storeys/basement_finish.py` (walls, doors, rooms, furniture) laid on by `plan/finish.py`,
+which re-rooms whatever names RM-Basement. Look at it with `haus check . --variant finished-basement`
+and `haus render . --view plan --variant finished-basement`.
+- It keeps three FAILs, all one cause: a fifth bedroom needs 145 cfm and the ERV gives 140. The owner
+  resolves it when finishing. Do not suppress them.
+- D-BF-STOR swings over the roughed-in shower drain: if the bath is built, move that door.
+- Move a basement duct, pipe or light and check the variant too.
 
 ## The kitchen
 
@@ -172,7 +187,7 @@ The wall is `HOUSE_WALL_2X6_ISS_VINYL`: unfaced batts behind a smart Class II me
 (Intello Plus, the Minn. R. 1309.0702 retarder; the monthly Glaser gate reads it), ZIP-R
 insulated sheathing, vinyl nailed through the foam. Bracing reads ZIP-R as Method WSP, so
 `plan/braced_walls.py` authors `method="WSP"` on every panel. `variants.toml` carries the
-familiar walls for `haus variants compare`. `plan/siding_selection.py` swaps the vinyl rows for
+familiar walls for `haus variants compare`, and `finished-basement` (below). `plan/siding_selection.py` swaps the vinyl rows for
 Monogram XL D4 20' in Colonial White carrying `VINYL_LINEAL_KIT` (`notes/vinyl_siding.md`):
 a 3-1/2" lineal frames every window and door (starter strip under it, undersill in the sill),
 6" SuperCorners, metal starter, roof-line J; soffit and coil match the siding. Change the

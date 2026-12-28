@@ -551,7 +551,7 @@ trade = "earth"
 milestone = "preconstruction"
 constraints = [
   { label = "scope sent to the geotechnical firm: Site.specified_soil.report_scope in plan/site.py", owner = "owner", next_action = "ask for it as a purchase condition; ask the engineer to confirm the specified values, not to design" },
-  { label = "answers written down with what each triggers: OSHA Type B or C cut = shoring or an easement; clay or silt at the court bed = the 4.2 cy lean wall (AN-SG-SOIL); poor infiltration = the 18 in. stone course", owner = "owner" },
+  { label = "answers written down with what each triggers: OSHA Type B or C cut = shoring or an easement; under 2,000 psf at the house footings = wider strips; stone bed refused = strips on native soil with tile beside, the four deep court-face beds staying; clay or silt at the court bed = the 4.2 cy lean wall (AN-SG-SOIL); poor infiltration = the 18 in. stone course", owner = "owner" },
   { label = "excavator asked for a shoring alternate in the same bid", owner = "owner", severity = "attention" },
 ]
 

@@ -381,19 +381,25 @@ WALL_COLUMN = DrainColumn(width=inch(16), cap_below_grade=inch(12))
 _DEEP_UNDERCUT = inch(27)
 _DEEP_STONE = {"W-B-S1": "FB-SG-W2", "W-B-S2": "FB-SG-W2",
                "W-B-S3": "FB-SG-E2", "W-B-S4": "FB-SG-E2"}
+# Printed on S-100. Open-graded stone takes no Proctor test, so acceptance is by eye.
+_BED_PLACEMENT = (
+    "Dig to undisturbed native soil and remove loose, wet or frozen material. Proof-roll, and "
+    "replace soft spots with the bed's stone. The bare soil is seen before the geotextile and stone go "
+    "in. Place the stone in lifts of 8\" or less, each consolidated with a vibratory plate until "
+    "it stops moving. Keep the excavation dewatered. Place no stone or concrete on frozen ground.")
 HOUSE_FOOTING_BEDDING = [
     FootingBedding(uid=f"CFB{i:03d}AAAA", tag=f"FB-{t[2:]}", host_ref=f"FT-{t[2:]}",
                    undercut=_DEEP_UNDERCUT if t in _DEEP_STONE
                    else inch(7),
                    non_frost_susceptible=True if t in _DEEP_STONE else None,
-                   perimeter_insulation=inch(4),
+                   perimeter_insulation=inch(4), placement=_BED_PLACEMENT,
                    drain_tile_spec=DrainTile(diameter=inch(4), sock=True,
                                              discharge=_DEEP_STONE.get(t, "SM-B-RADON")),
                    wall_column=WALL_COLUMN if t in _COLUMN_WALLS and t not in _DEEP_STONE else None)
     for i, t in _HOUSE_WALL_TAGS
 ] + [
     FootingBedding(uid=f"CFB{i:03d}AAAA", tag=f"FB-B-{n}", host_ref=f"FT-B-{n}",
-                   undercut=inch(7), perimeter_insulation=inch(4),
+                   undercut=inch(7), perimeter_insulation=inch(4), placement=_BED_PLACEMENT,
                    drain_tile_spec=DrainTile(diameter=inch(4), sock=True, discharge="SM-B-RADON"),
                    wall_column=WALL_COLUMN)
     for i, n in ((31, "S1W"), (32, "S4E"))

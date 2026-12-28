@@ -49,7 +49,7 @@ def duct_flows(model: ResolvedModel) -> dict[str, Flow]:
 
 
 def _flows(model: ResolvedModel) -> dict[str, Flow]:
-    from typehaus.resolve.duct_terminations import end_landings
+    from typehaus.resolve.duct_terminations import dead_legs, end_landings
 
     ends: dict[End, Meets] = {}
     for end in end_landings(model):
@@ -58,11 +58,12 @@ def _flows(model: ResolvedModel) -> dict[str, Flow]:
     system = {d.tag: d.system for d in model.ducts}
     kinds = {e.tag: e.kind.value for e in model.plan.elements_of_kind("Equipment")}
     enters = _settled(ends, system, kinds)
+    idle = dead_legs(model)
     out = {}
     for tag in system:
         first, last = enters.get((tag, 0)), enters.get((tag, 1))
         here = (ends.get((tag, 0), Meets(None, None)), ends.get((tag, 1), Meets(None, None)))
-        clash = first is not None and first == last
+        clash = (first is not None and first == last) or tag in idle  # idle: no air to draw
         out[tag] = Flow(here, None if clash or first is None else first)
     return out
 

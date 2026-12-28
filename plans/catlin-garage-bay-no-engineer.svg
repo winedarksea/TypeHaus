@@ -1,8 +1,8 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1400 2590" width="1400" height="2590" font-family="Helvetica, Arial, sans-serif">
 <defs><pattern id="hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="6" stroke="#9aa3ab" stroke-width="1.2"/></pattern></defs>
-<rect x="0.0" y="0.0" width="1400.0" height="2056.0" fill="#fff" stroke="none" stroke-width="1" />
-<text x="40.0" y="48.0" font-size="28" fill="#1f2933" text-anchor="start" font-weight="700">Catlin garage bay: the "no engineer" canopy</text>
-<text x="40.0" y="72.0" font-size="15" fill="#66707a" text-anchor="start" font-weight="400">The canopy becomes the garage's own open south bay, on walls instead of posts, braced under IRC R602.12.</text>
+<rect x="0.0" y="0.0" width="1400.0" height="2590.0" fill="#fff" stroke="none" stroke-width="1" />
+<text x="40.0" y="48.0" font-size="28" fill="#1f2933" text-anchor="start" font-weight="700">Catlin garage to house: a covered walk with no engineered canopy</text>
+<text x="40.0" y="72.0" font-size="15" fill="#66707a" text-anchor="start" font-weight="400">D (attached garage, at the bottom) is first choice if the walk must be covered. A, drawn first, is the fallback: an open south bay braced under IRC R602.12.</text>
 <text x="40.0" y="92.0" font-size="15" fill="#66707a" text-anchor="start" font-weight="400">Study of 26 Dec 2026, fire notes 27 Dec, attached garage (D) 28 Dec. Not modelled, priced or checked. Existing geometry is from the model; new members are schematic.</text>
 <text x="40.0" y="128.0" font-size="16" fill="#1f2933" text-anchor="start" font-weight="700">PLAN</text>
 <text x="95.0" y="128.0" font-size="12" fill="#66707a" text-anchor="start" font-weight="400">north up</text>
@@ -169,7 +169,7 @@
 <rect x="127.0" y="1156.3" width="25.3" height="49.4" fill="none" stroke="#1f2933" stroke-width="1" stroke-dasharray="4 3" />
 <text x="139.3" y="1181.6" font-size="10" fill="#1f2933" text-anchor="middle" font-weight="400" stroke="#fff" stroke-width="4" paint-order="stroke">HP1</text>
 <line x1="70.0" y1="1208.8" x2="735.0" y2="1208.8" stroke="#1f2933" stroke-width="2"/>
-<text x="735.0" y="1203.8" font-size="11" fill="#66707a" text-anchor="end" font-weight="400">grade -2'-10"</text>
+<text x="735.0" y="1197.8" font-size="11" fill="#66707a" stroke="#fff" stroke-width="4" paint-order="stroke" text-anchor="end" font-weight="400">grade -2'-10"</text>
 <polygon points="127.0,1344.0 176.4,1344.0 176.4,1318.4 210.6,1318.4 210.6,1294.3 701.2,1294.3 701.2,1275.3 191.6,1275.3 191.6,1299.4 157.4,1299.4 157.4,1325.0 127.0,1325.0" fill="#fff" stroke="#c2410c" stroke-width="1.5" stroke-dasharray="5 3"/>
 <text x="260.0" y="1318.4" font-size="11" fill="#c2410c" text-anchor="start" font-weight="400">footing steps up from about house-footing depth to frost depth (step shape not designed)</text>
 <rect x="131.2" y="1208.8" width="21.5" height="116.3" fill="none" stroke="#c2410c" stroke-width="1.5" stroke-dasharray="5 3" />
@@ -321,6 +321,7 @@
 <rect x="103.0" y="2340.4" width="10.6" height="57.2" fill="#f6efe2" stroke="#1f2933" stroke-width="1"/>
 <text x="92.4" y="2334.0" font-size="11" fill="#66707a" text-anchor="middle" font-weight="400">steps</text>
 <line x1="348.9" y1="2404.0" x2="373.3" y2="2404.0" stroke="#93c5fd" stroke-width="5"/>
+<line x1="363.8" y1="2401.9" x2="375.6" y2="2380.7" stroke="#66707a" stroke-width="1"/>
 <text x="378.6" y="2376.4" font-size="11" fill="#66707a" text-anchor="start" font-weight="400">kitchen window</text>
 <text x="378.6" y="2389.2" font-size="11" fill="#66707a" text-anchor="start" font-weight="400">must move or go</text>
 <text x="262.0" y="2361.6" font-size="12" fill="#b91c1c" text-anchor="middle" font-weight="700" stroke="#fff" stroke-width="4" paint-order="stroke">fire wall: no doors, no pipes</text>
@@ -347,13 +348,13 @@
 <rect x="695.7" y="2335.0" width="213.9" height="3.9" fill="#9aa5b1" stroke="#1f2933" stroke-width="1"/>
 <text x="803.8" y="2327.8" font-size="11" fill="#66707a" text-anchor="middle" font-weight="400">garage floor</text>
 <line x1="728.4" y1="2416.1" x2="728.4" y2="2376.2" stroke="#1f2933" stroke-width="1.2" stroke-dasharray="5 3"/>
-<line x1="728.4" y1="2376.2" x2="854.4" y2="2336.3" stroke="#1f2933" stroke-width="1.2" stroke-dasharray="5 3"/>
+<line x1="728.4" y1="2376.2" x2="842.9" y2="2338.8" stroke="#1f2933" stroke-width="1.2" stroke-dasharray="5 3"/>
 <text x="799.2" y="2389.3" font-size="11" fill="#66707a" text-anchor="start" font-weight="400">undisturbed soil</text>
 <text x="732.5" y="2354.0" font-size="11" fill="#66707a" text-anchor="start" font-weight="400">fill</text>
 <text x="652.0" y="2434.1" font-size="11" fill="#c2410c" text-anchor="start" font-weight="400">garage footing beside the house footing,</text>
 <text x="652.0" y="2448.1" font-size="11" fill="#c2410c" text-anchor="start" font-weight="400">same depth, same open hole</text>
-<text x="702.6" y="2238.9" font-size="11" fill="#1f2933" text-anchor="start" font-weight="400">about 5 in between the walls</text>
-<line x1="700.3" y1="2235.4" x2="640.5" y2="2235.4" stroke="#1f2933" stroke-width="1"/>
+<text x="702.6" y="2233.9" font-size="11" fill="#1f2933" text-anchor="start" stroke="#fff" stroke-width="4" paint-order="stroke" font-weight="400">about 5 in between the walls</text>
+<line x1="617.0" y1="2222.9" x2="629.0" y2="2222.9" stroke="#1f2933" stroke-width="1.5"/><line x1="652.0" y1="2222.9" x2="700.3" y2="2222.9" stroke="#1f2933" stroke-width="1.5"/><polygon points="629.0,2222.9 624.0,2219.9 624.0,2225.9" fill="#1f2933"/><polygon points="652.0,2222.9 657.0,2219.9 657.0,2225.9" fill="#1f2933"/>
 <text x="950.0" y="2106.0" font-size="14" fill="#1f2933" text-anchor="start" font-weight="700">The two walls, garage to house</text>
 <text x="950.0" y="2126.0" font-size="12" fill="#1f2933" text-anchor="start" font-weight="400">1. Two layers of 5/8 in Type X, joints staggered</text>
 <text x="950.0" y="2144.0" font-size="12" fill="#1f2933" text-anchor="start" font-weight="400">2. 2x6 studs packed with mineral wool, no foam</text>

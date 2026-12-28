@@ -186,7 +186,7 @@ class ResolvedJunction:
     node_tag: str
     storey: str
     point: tuple[float, float]
-    kind: str  # "open_end" | "collinear" | "l" | "t" | "x" | "complex"
+    kind: str  # "open_end" | "collinear" | "l" | "t" | "x" | "butt" | "complex"
     incidents: tuple[JunctionIncident, ...]
     through_walls: tuple[str, ...] = ()
     branch_walls: tuple[str, ...] = ()

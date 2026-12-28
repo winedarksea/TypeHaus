@@ -22,7 +22,7 @@ default needs it. Its hand-worked numbers are in `notes/starter_basis.md`.
     study with a door; the primary with a framed walk-in and a private 3/4 bath, each
     reached from the bedroom (the walk-in's wall sits on y=14', not over BM-FLUSH at y=13', so the
     primary's ducts can reach it); linen at the landing;
-  - basement: unfinished mechanical, with a 36 x 42 egress window (Minn. R. 1309.0310) that opens
+  - basement: unfinished mechanical, laid out to be finished later (variant `finished-basement`), with a 36 x 42 egress window (Minn. R. 1309.0310) that opens
     south onto a small sunken patio: room for a lounger and a chair, a steel stair up to a gate, no
     engineering (decision 191).
 - **Climate:** Minnesota, zone 6/7. Pg 50 psf; V_ult 115 mph, Exposure B, Risk Category II.

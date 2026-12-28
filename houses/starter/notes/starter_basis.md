@@ -307,17 +307,21 @@ reads the 10 ft row (x1.00), so its demand is higher, and every line still passe
 - Unit: **Broan B160E75RT**, 140 cfm at 0.2" and 133 at 0.4" (the B130E65 gives 119 at 0.4", short).
   `ventilation_cfm=133` is the 0.4" row, so the rating holds at the house budget.
 - Supply: a 6" riser into `EQ-B-ERV-MAN-SUP` (library 6-port box, 4" collars), then home-run
-  radials: flex 4" 26, child N 3" 27, child S 3" 27, study 3" 26, primary 4" 27 cfm (one spare
-  collar). The 3" round climbs a 2x4 stud bay, so no chase. Engine: worst path DU-B-ERV-STUDY at
-  0.210" w.g. (study 0.136", terminal 7 Pa, manifold 2.3 Pa, OA 0.021"); **139.7 cfm delivered**
-  off the fan curve. Every radial is inside its DUCT-T-GALV row's cfm cap.
-- Extract is trunk and branch, which the engine does not grade (`erv_static_budget` reads only a
-  manifold's radials). Worked by hand on a 6" galvanized trunk, friction off a ductulator, elbows at
+  radials: flex 4" 26, child N 3" 27, child S 3" 27, study 3" 26, primary 4" 27 cfm. The 3" round
+  climbs a 2x4 stud bay, so no chase. Engine: worst path the extract side via Bath 3 at 0.205"
+  w.g., the supply radials now under it (no dips at y=13'); **140 cfm delivered** off the fan
+  curve. Every radial is inside its DUCT-T-GALV row's cfm cap.
+- **Sixth collar:** a 3" radial (`DU-B-ERV-BED`, `end_capped`) runs from the manifold at y=255,
+  over the return and CHN runs at 90", to a cap at (102, 128) for a future basement bedroom; a
+  ceiling diffuser goes on at finishing and the system is rebalanced. It carries no air until
+  then. That bedroom would make the total 0.02 x 2,758 + 15 x 6 = **145.2 cfm**, over the 133
+  rating and the 140 delivered. The unit is kept and the gap settled when the basement is finished.
+- Extract is trunk and branch. Hand cross-check on a 6" galvanized trunk, friction off a ductulator, elbows at
   C = 0.4: laundry 26 to kitchen tap (15 ft, 133 fpm) 0.001"; +kitchen 52 (7 ft) 0.002"; +Bath 3
   79 (13.5 ft, 403 fpm) 0.007"; +Bath 1 106 (2.4 ft) 0.002"; +Bath 2 133 to the unit (7 ft, 677
   fpm) 0.010". Elbows about 0.029", converging tees about 0.01", the 4 x 10 grille about 0.03":
   **about 0.09"**. The EA leg (19 ft, 2 elbows, hood) adds about 0.08", so the exhaust side totals
-  **about 0.17"**, under the supply side's 0.21". The fan is balanced at the supply side's point.
+  **about 0.17"**, against the engine's 0.205". The fan is balanced at the worse side's point.
 - Stale air comes from Bath 1, 2 and 3 and the laundry (in the entry) at 26-27 cfm each, plus the kitchen
   floor pickup 13' from the range (`ventilation_distribution` wants a stale terminal there).
 
@@ -334,10 +338,23 @@ reads the 10 ft row (x1.00), so its demand is higher, and every line still passe
 
 ## 9. Ducts, returns and exhaust terminations
 <!-- air lane -->
-- **Supply** (16 x 8 trunk at 82"; the crossings at 76-79.6" clear the flush centre beams by a
-  foot): every conditioned room has a
-  register; the baths take ERV extract only. No duct is in the vented attic or in the x=20'-6" wet
-  wall. Child N/S and study rise as 3 1/4 x 10 stacks in W-120/W-210 and W-123/W-211N bays.
+- **Supply** (16 x 8 trunk at 82", 3 1/4 x 10 branches at 79 5/8" or 84"): every conditioned room
+  has a register; the baths take ERV extract only. No duct is in the vented attic or in the
+  x=20'-6" wet wall. Child N/S and study rise as 3 1/4 x 10 stacks in W-120/W-210 and
+  W-123/W-211N bays.
+- **Basement, finished later:** a dampered 3 1/4 x 10 branch off the trunk to a ceiling boot at
+  82" for the bedroom (35 cfm, north off the west leg), cinema (45) and gym (35). Open now: the
+  block load counts the basement. Lowest duct bottom: bedroom and cinema 78" (the trunk and the
+  main-floor branches), gym 81" (ERV extract), passage strip 81" (return), against the 76" a
+  finish needs. The centre beams are flush (joist bottoms 93 1/2"), so no run dips under them.
+- **Airflow** (a hand balance, not a Manual D): the total stays at **730 cfm**, matching the 730
+  of returns, 365 cfm/ton on the 2-ton coil (usual 350-450) and a 48.8 F furnace rise
+  (38,440 / (1.08 x 730)). The basement takes 115 and the floors above 615: living 95, flex 65,
+  kitchen 75, dining 75, entry 40, CHS 60, study 50, CHN 60, primary 95 (each about 0.84 of its
+  former figure, to 5 cfm). The basement has no return, so its 115 cfm goes up the open stair.
+- **Basement return:** a 10 x 6 stub (`DU-B-RET-BSMT`, `end_capped`) leaves DU-B-RET-N's east
+  face at (120, 140) and ends capped in the passage strip, to be opened when walls separate the
+  furnace (IMC 918.6).
 - **Stack walls:** W-120, W-120N and W-123 are 2x6, so each stack leaves 1 1/8" of plate a side
   (a 2x4 left 1/8"). The walls over them stay 2x4: only their bottom plates are cut, and those
   are nailed to the deck. `advisory.plate_remnant` asks 3/4" of top plate on one side, a house
@@ -349,21 +366,22 @@ reads the 10 ft row (x1.00), so its demand is higher, and every line still passe
   (supply) and 416-432 (ERV) bays, under the WIC, to floor registers in the 12" strip between
   BM-FLUSH (y=13') and W-253 (y=14'), so there is no hole in the upper deck. Both lie long side
   along x: the 4 x 10 at (408, 161 3/4); the ERV a 4 x 4 on a 4" round boot at (420, 161 3/4),
-  since a 10" boot in the 416-432 bay would cross joist 416. The supply runs north to the
-  chase and back south over the beam: 361" for a 154" straight line, 2.34x, under the default 2.5.
+  since a 10" boot in the 416-432 bay would cross joist 416. The supply leaves the trunk's top,
+  runs north at 90" (over the lineset) to the chase and back south over the beam: 349" for a 154"
+  straight line, 2.26x, under the default 2.5.
 - **Returns:** the living room has a 12 x 14 drop (450 cfm) and a 14 x 8 connector into the head
   of a 16 x 8 trunk on x=11'-4". That trunk takes the CHS/study wall-stack collars on its top
   face, then runs east and north into `EQ-B-RET-BOX`. Child N (70) and the flex room (80) share a
   10 x 6 that taps the connector's north side. The kitchen, gallery, hall and main room are open to
   the stair. The trunk goes round PR-B-WATER-SVC's riser (x=10', y=1'-2") and stays out of
   plumbing's FS-MAIN/FS-UPPER 240-256 bays.
-- **Primary transfer** (137 cfm: 110 furnace + 27 ERV): two offset pairs on W-215, each high in the
+- **Primary transfer** (122 cfm: 95 furnace + 27 ERV): two offset pairs on W-215, each high in the
   primary and low in the hall in one stud bay (262-278 and 246-262). A 10 x 8 stamped grille is
   about 56 in2 free; the 2x4 bay is 50.75 in2; in series, A_eff = 1/sqrt(2/56^2 + 1/50.75^2) =
   31.2 in2 a pair. With the 16 in2 undercut, A = 78.4 in2. On the check's orifice (1.07 cfm per
-  in2 per root Pa), dp = (137/(1.07 x 78.4))^2 = **2.7 Pa <= 3**. `door_transfer_air` stays
+  in2 per root Pa), dp = (122/(1.07 x 78.4))^2 = **2.1 Pa <= 3**. `door_transfer_air` stays
   UNKNOWN: it does not rate a transfer grille, and it does not solve the WIC chain.
-- **Other rooms**, graded by the engine: entry 2.0 Pa; flex 2.3; study 2.6; children 2.5; baths
+- **Other rooms**, graded by the engine: entry 0.7 Pa; flex 0.4; study 1.0; children 1.0; baths
   2.5-2.8 Pa in.
 - **Terminations:**
   - The ERV intake is on W-103 at x=12'-8", 41" over grade (>= 36" snow).
@@ -385,6 +403,7 @@ DFU (UPC Table 702.1, each fixture counted on its own, no bath-group discount):
 | Kitchen | sink 2 + DW 2 (through the sink's tailpiece) | 4 |
 | Laundry | washer standpipe 3 | 3 |
 | **Building drain** | | **25** |
+| Basement bath, roughed in only | WC 3 + shower 2 + lav 1 | (6) |
 
 - **Collectors.** Two 3" collectors, upper 12 DFU and main 10, run in the 240-256 bay under
   W-131/W-255. They sit in the bay, not under the joists, because the basement ceiling
@@ -437,12 +456,44 @@ DFU (UPC Table 702.1, each fixture counted on its own, no bath-group discount):
 - **Vents.**
   - Every vent rises plumb to 6" over its fixture's rim (a shower's is its 7' body top),
     then runs level as a 2" header under W-255's plates.
-  - The header ends on VR-STACK: 3" through the north slope (MN 4714.0906's 3" minimum).
-  - The washer is 3 DFU and far from the stack, so it has its own 1 1/2" vent, VR-LAUNDRY.
-    It rises in W-101/W-201's 176-192 bay (between WIN-110/WIN-203 and the door) through
-    FO-UP-LAUNDRY-VENT (a 1.9" pipe cannot clear the bearing block's flange; the opening cuts
-    joist 176 and its header replaces the block), jogs west over the chords to x=148, clear of
-    the dormer, and is increased to 3" in the attic. That is cheaper than a 20' horizontal back to the header.
+  - The header ends on VR-STACK, the one plumbing pipe through the roof (the other is
+    radon). The header carries 21 DFU by the table above, inside a 2" vent's 24.
+  - **Laundry vent** (PR-M-WASH-VENT, 2"): up W-101/W-201's 176-192 bay (between
+    WIN-110/WIN-203 and the door) through FO-UP-LAUNDRY-VENT (the opening cuts joist 176 and
+    its header replaces the bearing block), north over the bottom chords at x=182, then east at
+    y=218 onto VR-STACK at 215.75" (above main floor), 22" over the highest rim (an upper
+    shower's 7' body top, 193.75"). It rises about 1/8"/ft the whole way, so it drains back
+    (UPC 905.1). 23' of level run, inside the 40' (a third of 120') a 2" vent may have level.
+    Trusses span north-south, so the north leg runs between two and the east leg crosses
+    over their chords near a panel point: **the truss drawings must show no web or gusset
+    there**, or the leg moves. It lies in the cellulose; hang it at 4' o.c. and seal both
+    plate holes.
+  - **VR-STACK size.** 3" through its wall, increased to 4" at 220" in the cellulose, inside
+    and over 12" below the roof (MN 4714.0906 subp. 3). As built the required sewer is 3"
+    (25 DFU above; the engine counts 23, taking the dishwasher with the sink) and 3" would pass with nothing over. A basement water closet makes four, past
+    the three a 3" horizontal drain may carry, so the required sewer becomes the 4" drawn and
+    UPC 904.1 wants 12.57 in2 of vent: the 4" terminal.
+- **Basement bath rough-in** (owner: add it if cheap). A 3/4 bath at the gym's west end,
+  wet wall at x=206: closet at (221.25, 228), lav at y=253, 36" shower drain at (226.75, 282).
+  - PR-B-RI-BATH-DRAIN, 3", from the lav stub at 22.5 deg into the 4" building drain at
+    x=290.5, past the stack's 3" heel. The shower (2") then the closet (3") join it on 45s.
+  - UPC 908.2 horizontal wet vent: the lav's dry vent serves the group and the closet joins
+    last. 3" all the way back to the vent (MN Plumbing Board PB0225, 6 DFU).
+  - 3" closet limit (Table 703.2 note): "Only 4 water closets or 6-unit traps allowed on any
+    vertical pipe or stack; and not exceed 3 water closets or 6-unit traps on any horizon
+    branch or drain" ([King County's UPC excerpt](https://kingcounty.gov/en/dept/dph/health-safety/environmental-health/plumbing-gas-piping/installations/drainage-venting-fixture-unit-values),
+    no edition named; the printed 2018 table was not read).
+  - PR-B-RI-BATH-VENT, 1 1/2" dry (8 DFU, 60'; about 40' here), capped in FS-MAIN at
+    (200, 248), up the stair's north wall (y=198) to the attic and onto the laundry vent. It
+    skips W-255's header, which 6 more DFU would take past 24. W-140M bears: PTIE-W-140M.
+  - CO-B-RI-BATH is the upper terminal (707.4): the lav stub's floor cap now, a wall cleanout
+    later. Three cast sleeves. Cap every stub gas-tight and seal the sleeves (radon).
+  - **Price** (`haus takeoff` with and without, sub installed): $585 to $1,370; with the
+    contractor's markups and tax, $770 to $1,800 (likely $900 to $1,560). Rows: `drain:pvc`
+    2.0/3.0, `vent:pvc` 1.5/4.0, the wyes and elbows, `sleeves` 3.0/4.0,
+    `cleanout_one_way:3.0`, `increaser-4x3in`. Not priced: trenching under the slab, the tie.
+  - The fallback (one 3" stub for a wall-hung closet, one 2" for a utility sink) saves only
+    about $100 to $220, so the whole bath is roughed in.
 - **Radon (1303.2402).**
   - The pit is SM-RADON: sealed, 18", on the north wall between the stair well's LVL
     trimmers, on FB-B-N's tile.
@@ -452,7 +503,8 @@ DFU (UPC Table 702.1, each fixture counted on its own, no bath-group discount):
     through three I-joist webs (mid-web, over the water lines) to W-131's south bay. It
     then runs plumb in 2x6 W-131/W-255 into the attic, with a fireblocked FO at each deck,
     and out the roof.
-  - Its 3' attic leg is clear of VR-STACK's 24" circle (subp. 5.D).
+  - Its 3' attic leg keeps a 24" circle (subp. 5.D): VR-STACK's 4" edge is 12 1/4" from its
+    centre, the laundry vent's 13 1/4".
   - ED-RADON-FAN-JB stands on the chords 16" east of it (subp. 6). CKT-RADON is the
     electrical lane's.
   - Choice: the pit sits inside the trimmers, so no LVL is bored. An LVL bore has no chart

@@ -7,19 +7,22 @@
 # south on a 45, into a wye); the basement ceiling below is full of ductwork. Both
 # collectors fall south to one 3" soil stack at y=18'-2", plumb through FS-MAIN and the slab
 # to a 4" building drain that leaves south under FT-B-S. The stack's own vent (VR-STACK)
-# rises straight from the upper collector's head through the roof; every fixture vent ties
-# into a 2" header under W-255's top plates that ends on it.
+# rises straight from the upper collector's head and is the one plumbing pipe through the
+# roof: the fixture vents tie into a 2" header under W-255's top plates that ends on it, and
+# the laundry vent (plan/mep.py) joins it in the attic. A future basement bath is roughed in.
 
 from typehaus import (
     DrainCleanout,
     PipeRun,
     PipeSystem,
+    PlateTie,
     Service,
     SleevePenetration,
     VentRun,
     inch,
     pt,
 )
+from typehaus.model.vent_run import VentIncreaser
 
 # Basement datum (-8'-9 3/8"): the slab top is 0; the drain runs in the stone under the
 # XPS, falling 0.33"/ft (UPC 708.1's 1/4" plus the house's 1/16" margin). Every drain in
@@ -149,12 +152,15 @@ DRAINS_UPPER = [
             serves=("FX-Bath3-LAV",)),
 ]
 
-# The stack vent (UPC 904.1 counts it): straight up from the upper collector's head in
-# W-255's 214-230 bay and out the north slope; 3" all the way (MN 4714.0906).
+# The stack vent: straight up from the upper collector's head in W-255's 214-230 bay and out
+# the north slope. It is the only vent terminal, and steps from 3" to 4" in the cellulose
+# (MN 4714.0906 subp. 3): a fourth closet makes the required sewer 4", and UPC 904.1 wants
+# the vents to total its area.
 VENT_STACK = [
     VentRun(uid="7DM939V6XQ", tag="VR-STACK", systems=(PipeSystem.VENT,), diameter=inch(3),
             chase_position=pt(inch(246), inch(218)), start_elevation=inch(101.24),
-            exit_elevation=inch(272), exit_offset=pt(inch(0), inch(0))),
+            exit_elevation=inch(272), exit_offset=pt(inch(0), inch(0)),
+            vent_increaser=VentIncreaser(diameter=inch(4), elevation=inch(220))),
 ]
 
 # Vents rise plumb to 6" over the rim they serve (a shower's body top is 7 ft) before
@@ -224,4 +230,63 @@ VENTS_UPPER = [
                   pt(inch(246), inch(257.2))),
             elevations=(inch(-3.933), inch(90.01), inch(92.54)),
             serves=("FX-Bath3-WC",)),
+]
+
+# --- Basement bathroom rough-in: a future 3/4 bath at the gym's west end ------------------
+# Its 2x6 wet wall comes at x=206: lav at y=253, closet flange 12" off it at y=228, a 36"
+# shower in the north corner, drain (226.75, 282). Capped at the slab; no fixture until then.
+# UPC 908.2: the lav's dry vent wet-vents the shower and the closet joins last, 3" the whole
+# vented branch (MN PB0225). The branch runs straight at 22.5 deg into the 4" drain (turns to
+# the sewer stay under 135 deg, 707.4), past the stack's 3" heel: a 4th closet may not share
+# 3" horizontal pipe (Table 703.2). Basement-relative.
+ROUGH_DRAINS_BASEMENT = [
+    PipeRun(uid="5JFDF4PQG1", tag="PR-B-RI-BATH-DRAIN", system=PipeSystem.DRAIN, diameter=inch(3), material="pvc",
+            path=(pt(inch(206), inch(253)), pt(inch(206), inch(253)), pt(inch(232), inch(242.23)),
+                  pt(inch(243.85), inch(237.32)), pt(inch(290.5), inch(218))),
+            elevations=(inch(0), inch(-7.7), inch(-8.47), inch(-8.83), inch(-10.22))),
+    PipeRun(uid="94A4ZPYWCF", tag="PR-B-RI-SHOWER-DRAIN", system=PipeSystem.DRAIN, diameter=inch(2), material="pvc",
+            path=(pt(inch(226.75), inch(282)), pt(inch(226.75), inch(282)),
+                  pt(inch(226.75), inch(254.9)), pt(inch(232), inch(242.23))),
+            elevations=(inch(0), inch(-7.34), inch(-8.09), inch(-8.47))),
+    PipeRun(uid="K050GTWBCD", tag="PR-B-RI-WC-DRAIN", system=PipeSystem.DRAIN, diameter=inch(3), material="pvc",
+            path=(pt(inch(221.25), inch(228)), pt(inch(221.25), inch(228)),
+                  pt(inch(243.85), inch(237.32))),
+            elevations=(inch(0), inch(-8.16), inch(-8.83))),
+]
+
+# UPC 707.4: the rough-in's upper terminal. Today the lav stub's floor cap; with the wall up,
+# the wall cleanout.
+CLEANOUTS_ROUGH = [
+    DrainCleanout(uid="8MABN06500", tag="CO-B-RI-BATH", pipe_ref="PR-B-RI-BATH-DRAIN",
+                  position=pt(inch(206), inch(253)), fitting_elevation=inch(-7.7),
+                  cap_position=pt(inch(206), inch(253)), cap_elevation=inch(0),
+                  access="floor", clear_width=inch(24), clear_depth=inch(24)),
+]
+
+SLEEVES_ROUGH = [
+    SleevePenetration(uid="PZGFNCEV64", tag="SP-B-SLAB-RI-LAV", host_ref="SL-B-FLOOR",
+                      position=pt(inch(206), inch(253)), pipe_diameter=inch(3),
+                      sleeve_diameter=inch(4)),
+    SleevePenetration(uid="91TT2P0P6R", tag="SP-B-SLAB-RI-SHOWER", host_ref="SL-B-FLOOR",
+                      position=pt(inch(226.75), inch(282)), pipe_diameter=inch(2),
+                      sleeve_diameter=inch(3)),
+    SleevePenetration(uid="VM138NC2WV", tag="SP-B-SLAB-RI-WC", host_ref="SL-B-FLOOR",
+                      position=pt(inch(221.25), inch(228)), pipe_diameter=inch(3),
+                      sleeve_diameter=inch(4)),
+]
+
+# The vent's holes through W-140M's top plates (R602.6.1).
+PLATE_TIES_ROUGH = [
+    PlateTie(uid="RTCK9Q5QJF", tag="PTIE-W-140M", wall="W-140M", product="Simpson PSPN516Z"),
+]
+
+# Its dry vent, roughed now (main-filed, absolute): capped in FS-MAIN by the wet wall, south
+# in that joist bay, up the stair's north wall (y=198) on both floors and onto the laundry
+# vent in the attic. It stays out of W-255's header, which a 6 DFU load would take past a 2"
+# vent's 24 (Table 703.2). 1 1/2" carries its 6 DFU; W-140M bears, so its plates take a tie.
+ROUGH_VENTS_MAIN = [
+    PipeRun(uid="6HS167A9ZZ", tag="PR-B-RI-BATH-VENT", system=PipeSystem.VENT, diameter=inch(1.5), material="pvc",
+            path=(pt(inch(200), inch(248)), pt(inch(200), inch(198)), pt(inch(200), inch(198)),
+                  pt(inch(200), inch(218))),
+            elevations=(inch(-3.5), inch(-2.75), inch(214.6), inch(215.14))),
 ]

@@ -140,6 +140,7 @@ def test_s100_notes_state_frost_drainage_and_steps(catlin_model):
     assert '42" below the lowest adjacent finished grade' in notes
     assert "draining to the sump" in notes and "daylight" not in notes
     assert "not part of the frost-protected section" in notes
+    assert "Footing bed B1, B2: Dig to undisturbed native soil" in notes
     # Steps are real junctions, not every pair of elevations.
     steps = footing_steps(catlin_model)
     assert steps and all(lower.z0_m < upper.z0_m for lower, upper, _at in steps)

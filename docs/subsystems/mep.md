@@ -20,6 +20,11 @@ rectangular turn is the standard's shop-made `rect_elbow` (r/W × the side in th
 `resolve/rect_elbows.py`), else a coverage gap (#124). An in-line damper is a station on its
 run (`DuctRun.inline_dampers`), charged its row's fully-open `loss_c` (#128).
 
+**A stub for later is `DuctRun.end_capped`**: the last vertex lands on nothing by design, bills the
+standard's `cap` row, and, with nothing taking off the run, leaves the ERV static budget (no
+`design_cfm` needed). A register naming it, or a duct or machine at that end, FAILs
+`mep.duct_connectivity` (`checks/mep/duct_caps.py`).
+
 ## Registers and manifolds
 
 **A register's joint to its run is derived in 3D; a manifold needs a feed** (decisions #126,

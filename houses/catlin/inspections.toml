@@ -116,6 +116,8 @@ on_site = [
   "soluble sulfate",
   "field infiltration at the court course and each rain-garden floor",
   "ASTM D2487 class of the spoil to be reused as backfill",
+  "native under the house footing beds good for 2,000 psf, with settlement acceptable",
+  "geotechnical engineer accepts the 7\" #57 bed under the house strips (`footing_bed`)",
   "court values confirmed (AN-SG-SOIL), or the fallback wall chosen",
 ]
 milestone = "preconstruction"
@@ -220,5 +222,19 @@ on_site = [
   "engineer signs the bed: #57 NFS gradation (< 6% passing the #200), 34\" depth, geotextile, tile at -149 7/16\"",
   "engineer signs the S-bed leads FD-B-S-LEAD-W/E into FB-SG-W2/E2 and the court soakaway taking their seepage",
   "bed excavated to -151 7/16\" and the tile and sock seen before any stone goes in",
+]
+milestone = "preconstruction"
+
+[[extra]]
+# IRC R403.1 wants undisturbed natural soil or engineered fill under a footing, and no IRC line
+# names a thin stone bed under a concrete strip. The deep beds S1..S4 are `frost_soil_replacement`.
+# A sink like it: no `gates`. Placement method: `_BED_PLACEMENT` in params/foundations.py, on S-100.
+id = "footing_bed"
+label = "7\" washed-stone bed under the house strip footings accepted, and the bare soil seen before stone"
+authority = "building"
+on_site = [
+  "building official accepts the bed under R403.1 / R401.4, in writing, on the geotechnical engineer's letter",
+  "bare soil seen before the geotextile and stone: undisturbed, firm under the proof-roll, no standing water, not frozen",
+  "stone is ASTM C33 #57, washed and angular, plated in lifts of 8\" or less until it stops moving",
 ]
 milestone = "preconstruction"

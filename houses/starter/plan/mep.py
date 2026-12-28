@@ -1,6 +1,6 @@
 # haus: editable
-# The passive radon system MN 1303.2402 requires, the laundry's standpipe and its own
-# through-roof vent, and the heat-pump water heater's condensate.
+# The passive radon system MN 1303.2402 requires, the laundry's standpipe and its
+# vent, and the heat-pump water heater's condensate.
 #
 # Radon is three elements every new Minnesota house needs: a sealed collection point under
 # the slab, a pipe carrying the soil gas from it to above the roof, and an attic box so a
@@ -25,7 +25,6 @@ from typehaus import (
     inch,
     pt,
 )
-from typehaus.model.vent_run import VentIncreaser
 
 # The collection point (subpart 3/4.E), in the slab on the north wall inside the stair
 # opening's trimmers (no LVL to bore), its 18" basin on FB-B-N's stone so the tile drains in. `sealed_cover` is what 4.E grades.
@@ -89,14 +88,14 @@ DECK_HOLES_UPPER = [
                           pt(inch(249.5), inch(207)), pt(inch(242.5), inch(207))),
                  penetration_for=("VR-RADON-radon",), cuts_ceiling_below=False,
                  fireblock=_FIREBLOCK, fireblock_sealant="firestop-sealant"),
-    # VR-LAUNDRY through FS-UPPER under W-201's plates, in the 176-192 bay: the bearing block
-    # is cut there and headed by the opening (a 1 1/2" vent's 1.9" OD does not clear its flange);
-    # its west trimmer lands on WIN-110/WIN-203's jacks, so no header carries a point load.
+    # The laundry vent through FS-UPPER under W-201's plates, in the 176-192 bay: the bearing
+    # block is cut there and headed by the opening (a 2" vent does not clear its flange); its
+    # west trimmer lands on WIN-110/WIN-203's jacks, so no header carries a point load.
     FloorOpening(uid="BWMHERGC05", tag="FO-UP-LAUNDRY-VENT", purpose=FloorOpeningPurpose.CHASE,
-                 outline=(pt(inch(174), inch(3.6)), pt(inch(190), inch(3.6)),
+                 outline=(pt(inch(174), inch(3)), pt(inch(190), inch(3)),
                           pt(inch(190), inch(5.9)), pt(inch(174), inch(5.9))),
                  bearing_refs=("W-201",),
-                 penetration_for=("VR-LAUNDRY-vent",), cuts_ceiling_below=False,
+                 penetration_for=("PR-M-WASH-VENT",), cuts_ceiling_below=False,
                  fireblock=_FIREBLOCK, fireblock_sealant="firestop-sealant"),
 ]
 
@@ -104,9 +103,11 @@ DECK_HOLES_UPPER = [
 # A recessed washer box in W-101's 176-192 bay behind the washer, between WIN-110 and D-101:
 # the 2" standpipe (UPC 804.1: 24" over its trap) and the valves. The arm takes its vent tee in
 # the wall, drops into FS-MAIN, north in the 176-192 bay, down through the slab (clear of
-# DU-B-RET's legs) and east under it onto the building drain. The washer's 3 DFU are far from
-# the stack, so its 1 1/2" vent is its own roof vent (VR-LAUNDRY), increased to 3" in the
-# attic (MN 4714.0906).
+# DU-B-RET's legs) and east under it onto the building drain.
+# The 2" vent (PR-M-WASH-VENT) has no roof pipe of its own: up W-101/W-201 in the bay into the
+# attic, north on the bottom chords at x=182, east at y=218 (clear of VR-RADON's fan circle)
+# onto VR-STACK, rising all the way (about 1/8"/ft) so it drains back. Buried in the
+# cellulose; hang it at 4' o.c. The truss drawings must confirm no web or gusset is in the path.
 LAUNDRY_MAIN = [
     PipeRun(uid="23V246SSDM", tag="PR-M-WASH-STANDPIPE", system=PipeSystem.DRAIN,
             path=(pt(inch(187), inch(2.75)), pt(inch(187), inch(2.75))),
@@ -119,20 +120,11 @@ LAUNDRY_MAIN = [
             elevations=(inch(17.5), inch(17.4), inch(-4.5), inch(-5.1), inch(-112.875),
                         inch(-113.315), inch(-117.1), inch(-117.21), inch(-121.36)),
             serves=("AP-Entry-WASHER",)),
-    PipeRun(uid="WETHX3KJ1Z", tag="PR-M-WASH-VENT", system=PipeSystem.VENT, diameter=inch(1.5), material="pvc",
-            path=(pt(inch(182), inch(2.75)), pt(inch(182), inch(4.5)), pt(inch(182), inch(4.5))),
-            elevations=(inch(17.4), inch(19.5), inch(50)),
+    PipeRun(uid="WETHX3KJ1Z", tag="PR-M-WASH-VENT", system=PipeSystem.VENT, diameter=inch(2), material="pvc",
+            path=(pt(inch(182), inch(2.75)), pt(inch(182), inch(4.25)), pt(inch(182), inch(4.25)),
+                  pt(inch(182), inch(218)), pt(inch(246), inch(218))),
+            elevations=(inch(17.4), inch(19.5), inch(212.5), inch(214.9), inch(215.75)),
             serves=("AP-Entry-WASHER",)),
-]
-
-# Up W-101/W-201 in the 176-192 bay (between the windows and the door), over the bottom chords
-# west to x=148 and north to where the slope has height, out the south slope clear of the dormer.
-VENT_LAUNDRY = [
-    VentRun(uid="FEXDVPZSC2", tag="VR-LAUNDRY", systems=(PipeSystem.VENT,), diameter=inch(1.5),
-            chase_position=pt(inch(182), inch(4.5)), start_elevation=inch(50),
-            chase_offset=pt(inch(-35), inch(55.5)), chase_offset_elevation=inch(214),
-            exit_elevation=inch(250), exit_offset=pt(inch(0), inch(0)),
-            vent_increaser=VentIncreaser(diameter=inch(3), elevation=inch(230))),
 ]
 
 # UPC 707.4: the arm's upper-terminal cleanout, opened through the washer box's wall panel.

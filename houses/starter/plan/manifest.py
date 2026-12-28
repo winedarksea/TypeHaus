@@ -10,6 +10,7 @@ from __future__ import annotations
 import uuid
 
 from typehaus import Building, Library, PlanModel, Project, Storey, ft, inch
+from typehaus.source.parameter_overrides import parameter
 from typehaus.library import (
     DT_EXT_OVERHEAD108,
     GARAGE_ASSEMBLIES,
@@ -37,10 +38,14 @@ from plan import (assemblies, attic_access, braced_walls, circuits, ducts, ducts
                   furnace_vent, handrail_types, kitchen, kitchen_types, lighting_types, lineset, mep, mep_equipment, mep_types, millwork, placeables, plumbing, roof,
                   siding_selection, site, supply, views)
 from plan import basement_types, court, earthwork, landscape, window_types, window_wells
+from plan import finish, finish_types
 from plan.storeys import basement, garage, garage_foundation, main, upper
 
 format_version = 1
 requires_engine = ">=0.1,<0.2"
+
+# variants.toml `finished-basement`: rooms only; every service stays as authored.
+_FINISHED = parameter("finished_basement", False)
 
 # Generated once by `haus new`; retained in source forever.
 PROJECT_UUID = uuid.UUID("6f6e0000-0000-4000-8000-000000000001")
@@ -70,7 +75,8 @@ _library = Library(
                 *(t.model_copy(update={"tag": "DT-EXT-SWING36-GAR", "doorway": GARAGE_SWING_DOORWAY,
                                        "core": "solid", "self_closing": True})
                   for t in STANDARD_DOOR_TYPES if t.tag == "DT-EXT-SWING36"),
-                DT_EXT_OVERHEAD108),
+                DT_EXT_OVERHEAD108,
+                *(finish_types.DOOR_TYPES if _FINISHED else ())),
     window_types=_WINDOW_TYPES,
     railing_types=(RAILING_EXT_STEEL_HANDRAIL_KIT, *handrail_types.RAILING_TYPES),
     electrical_device_types=(*ALL_ELECTRICAL_DEVICE_TYPES, *circuits.PANEL_TYPES,
@@ -78,7 +84,8 @@ _library = Library(
                              *GROUNDING_DEVICE_TYPES),
     furniture_types=(*STARTER_FURNITURE_TYPES, *lighting_types.MIRROR_TYPES,
                      basement_types.STEP_UNIT, basement_types.PLATFORM_BED_QUEEN, CHAISE_NAMMARO,
-                     *kitchen_types.KITCHEN_FURNITURE_TYPES),
+                     *kitchen_types.KITCHEN_FURNITURE_TYPES,
+                     *(finish_types.FURNITURE_TYPES if _FINISHED else ())),
     products=(*STARTER_FURNITURE_PRODUCTS, *handrail_types.HANDRAIL_PRODUCTS, NAMMARO_CHAISE_PRODUCT, TREX_ENHANCE_BASICS_PRODUCT,
               *GROUNDING_PRODUCTS, *ducts.DUCT_PRODUCTS, *lineset.LINESET_PRODUCTS,
               *attic_access.ATTIC_HATCH_PRODUCTS, *WINDOW_WELL_PRODUCTS, *window_types.WINDOW_PRODUCTS, basement_types.GRAB_BAR,
@@ -119,26 +126,32 @@ _storeys = (
            default_ceiling_height=inch(97.125)),
 )
 
+_basement = [
+    *basement.NODES, *basement.WALLS, *basement.FOOTINGS,
+    *garage_foundation.NODES, *garage_foundation.WALLS, *garage_foundation.FOOTINGS, *earthwork.EXCAVATION, *basement.BEDDINGS, *basement.SLABS,
+    *basement.OPENINGS, *court.COURT, *window_wells.WINDOW_WELL_STANDARD,
+    *basement.STAIRS, *basement.RAILINGS, *basement.ROOMS, *basement.ALARMS,
+    *placeables.BASEMENT_PLACEABLES,
+    *mep.SUMP, *mep.SUMP_DISCHARGE, *mep.RISER, *plumbing.DRAINS_BASEMENT,
+    *plumbing.ROUGH_DRAINS_BASEMENT,
+    *plumbing.SLEEVES_BASEMENT,
+    *plumbing.SLEEVES_ROUGH, *plumbing.CLEANOUTS_ROUGH, *plumbing.PLATE_TIES_ROUGH,
+    *plumbing.CLEANOUTS_BASEMENT, *supply.PIPE_INSULATION,
+    *supply.SLEEVES_SUPPLY, *supply.SUPPLY_BASEMENT, *supply.SUPPLY_UPPER,
+    *supply.SUPPLY_DEVICES_BASEMENT, *supply.SUPPLY_DEVICES_MAIN,
+    *supply.SUPPLY_DEVICES_UPPER, *gas.GAS_BASEMENT, *gas.GAS_DEVICES_BASEMENT,
+    *mep.SLEEVES_LAUNDRY, *mep.CONDENSATE_BASEMENT,
+    *mep_equipment.BASEMENT_EQUIPMENT, *mep_equipment.PIPES, *ducts.DUCT_STANDARD,
+    *ducts.DUCTS_BASEMENT, *ducts.REGISTERS_BASEMENT, *ducts_erv.ERV_DUCTS, *lineset.LINESET_STANDARD,
+    *lineset.LINESETS_BASEMENT, *furnace_vent.FURNACE_VENT_BASEMENT,
+    *electrical.BASEMENT_DEVICES, *electrical_service.GROUNDING,
+]
+if _FINISHED:
+    _basement = finish.finish_basement(_basement)
+
 PLAN = (
     PlanModel(project=_project, library=_library, storeys=_storeys)
-    .with_elements(
-        "basement",
-        [*basement.NODES, *basement.WALLS, *basement.FOOTINGS,
-         *garage_foundation.NODES, *garage_foundation.WALLS, *garage_foundation.FOOTINGS, *earthwork.EXCAVATION, *basement.BEDDINGS, *basement.SLABS,
-         *basement.OPENINGS, *court.COURT, *window_wells.WINDOW_WELL_STANDARD,
-         *basement.STAIRS, *basement.RAILINGS, *basement.ROOMS, *basement.ALARMS,
-         *placeables.BASEMENT_PLACEABLES,
-         *mep.SUMP, *mep.SUMP_DISCHARGE, *mep.RISER, *plumbing.DRAINS_BASEMENT,
-         *plumbing.SLEEVES_BASEMENT, *plumbing.CLEANOUTS_BASEMENT, *supply.PIPE_INSULATION,
-         *supply.SLEEVES_SUPPLY, *supply.SUPPLY_BASEMENT, *supply.SUPPLY_UPPER,
-         *supply.SUPPLY_DEVICES_BASEMENT, *supply.SUPPLY_DEVICES_MAIN,
-         *supply.SUPPLY_DEVICES_UPPER, *gas.GAS_BASEMENT, *gas.GAS_DEVICES_BASEMENT,
-         *mep.SLEEVES_LAUNDRY, *mep.CONDENSATE_BASEMENT,
-         *mep_equipment.BASEMENT_EQUIPMENT, *mep_equipment.PIPES, *ducts.DUCT_STANDARD,
-         *ducts.DUCTS_BASEMENT, *ducts_erv.ERV_DUCTS, *lineset.LINESET_STANDARD,
-         *lineset.LINESETS_BASEMENT, *furnace_vent.FURNACE_VENT_BASEMENT,
-         *electrical.BASEMENT_DEVICES, *electrical_service.GROUNDING],
-    )
+    .with_elements("basement", _basement)
     .with_elements(
         "main",
         [*main.NODES, *main.WALLS, *main.OPENINGS, *main.ROOMS, *main.FLOOR,
@@ -148,7 +161,8 @@ PLAN = (
          *landscape.RAIN_GARDENS, *landscape.FRONT_PLANTS, *landscape.BACK_PLANTS,
          *landscape.DOOR_SHRUBS, *landscape.COURT_SHRUBS,
          *mep.DECK_HOLES_MAIN, *plumbing.DRAINS_MAIN, *plumbing.VENTS_MAIN,
-         *plumbing.CLEANOUTS_MAIN, *mep.LAUNDRY_MAIN, *mep.CLEANOUTS_LAUNDRY, *mep.VENT_LAUNDRY,
+         *plumbing.ROUGH_VENTS_MAIN,
+         *plumbing.CLEANOUTS_MAIN, *mep.LAUNDRY_MAIN, *mep.CLEANOUTS_LAUNDRY,
          *supply.HOSE_BIBS_MAIN, *supply.HOSE_BIB_SEALS_MAIN, *supply.HOSE_BIB_BACKING_MAIN,
          *mep_equipment.MAIN_EQUIPMENT, *mep_equipment.DUCTS, *exhaust.EXHAUST_MAIN,
          *exhaust.HOODS_MAIN, *ducts.REGISTERS_MAIN, *ducts.STACK_HOLES_MAIN,

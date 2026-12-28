@@ -39,6 +39,7 @@ than from a naming convention:
   COLLAR earns no reach either: the run must end on its top, arriving from above
   (``resolve/terminal_drops``), and a collar no run end reaches is mid-run.
 
+* **a declared cap** (``DuctRun.end_capped``, ``checks/mep/duct_caps.py``): a stub for later.
 * **a cap**, when the end is the stub past the last take-off on a served trunk: a side
   boot (a grille on the trunk's flank) or a branch taking off the end leg near the end
   (``resolve/duct_terminations.capped_by``). A trunk ends a few inches past its last grille
@@ -56,6 +57,7 @@ import math
 from typing import TYPE_CHECKING
 
 from typehaus.checks._authoring import failed, not_applicable, passed
+from typehaus.checks.mep.duct_caps import capped_end
 from typehaus.checks.registry import CheckContext, Tier, check, shared
 from typehaus.findings import Finding
 from typehaus.quantities import M_PER_IN
@@ -262,6 +264,12 @@ def duct_connectivity(ctx: CheckContext) -> list[Finding]:
         for point, label in ((duct.path[0], "start"), (duct.path[-1], "end")):
             z = z_by_end[label]
             authored = ctx.plan.by_tag(duct.tag)
+            if label == "end" and getattr(authored, "end_capped", False):
+                out.append(capped_end(ctx, duct.tag,
+                                      _meets_another_duct(ctx, duct, z, point)
+                                      or equipment_at_end(ctx, z, point)
+                                      or _boot(ctx, duct, point)))
+                continue
             terminal_ref = getattr(authored, "end_terminal_ref", None)
             if label == "end" and terminal_ref is not None:
                 from typehaus.resolve.terminal_connections import inlet_connection_error

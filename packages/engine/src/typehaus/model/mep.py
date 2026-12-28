@@ -316,6 +316,9 @@ class DuctRun(Element):
     #: In-line volume dampers, each the damper's centre as developed length along the
     #: resolved path from its first vertex; the DuctStandard's ``damper`` row is the part.
     inline_dampers: tuple[Length, ...] = ()
+    #: The last vertex is a site-installed cap, left for a future extension: it lands on
+    #: nothing by design, bills the standard's ``cap`` row, and no register may name the run.
+    end_capped: bool = False
     #: Drain taps at the run's low points; with ``slope_in_per_ft`` they opt the run into
     #: ``mep.duct_drainage``.
     drains: tuple[DuctDrain, ...] = ()

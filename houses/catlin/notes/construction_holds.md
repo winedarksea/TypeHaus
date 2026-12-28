@@ -178,7 +178,7 @@ Each note has the detail.
 
 - **Soil report read against the design before any excavation** (`inspections.toml`
   `soils_report`; `tasks.toml` `site/soils-report`). OSHA type B or C soil means shoring or an
-  easement; clay at the court bed means the `AN-SG-SOIL` lean wall; poor infiltration means the
+  easement; under 2,000 psf at the house footings means wider strips; clay at the court bed means the `AN-SG-SOIL` lean wall; poor infiltration means the
   18 in. stone course.
 - **Blower-door and hose test on the foamed shell, before siding, batts and drywall**
   (`inspections.toml` `foam_air_water_test`). Compare the result with 1.0 ACH50 and write the final
@@ -250,6 +250,9 @@ Questions for the inspector (2026 NEC residue). An answer that changes the model
   draw about 10 cfm each at the everyday speed (`erv_static_budget.md` §10.34). If refused, the ERV
   stays at full speed.
 - Permit lead days, appointment window, reinspection fee and inspectors' numbers (`inspections.toml`).
+- **Stone bed under the house footings** (`inspections.toml` `footing_bed`): will the official accept
+  7 in. of #57 on geotextile under R403.1 / R401.4, on the geotechnical engineer's letter? The bare
+  soil is seen before stone goes in.
 - Ufer earth contact: footings on 7 in. washed stone over geotextile (`code.NEC_250_52_ufer`), at
   the footing inspection.
 

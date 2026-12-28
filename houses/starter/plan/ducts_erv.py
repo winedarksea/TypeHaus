@@ -5,13 +5,16 @@
 # the joists, and one home-run radial per room: 4" to the flex room's floor and up the
 # fridge chase (SF-M-PRI-CHASE) to the primary's; 3" up the 2x4 partitions to a high wall
 # grille in Child S, the study (both W-120/W-210) and Child N (W-123/W-211N). The 3" pair to
-# the south rooms runs x=6'-8"/8'-0", clear of the furnace branches, under BM-MAIN-W.
+# the south rooms runs x=6'-5 1/2"/7'-9 1/2", clear of the furnace branches.
+# The sixth radial runs to the future basement bedroom and is capped there (DU-B-ERV-BED): it
+# carries no air until a ceiling diffuser goes on at finishing and the system is rebalanced.
 # Stale air: one 6" trunk from the laundry's floor grille, east and north round the stair to
 # the ERV, with the kitchen's floor pickup (13' from the range), Bath 1's floor grille and
 # 3" stacks from Bath 2 (W-143/W-250N) and Bath 3 (W-B-STR-N/W-140E/W-224E) teed in.
 # Outdoor legs, R-8 wrapped: the intake hood on the linen closet's north wall, 41" over grade;
 # the discharge low along the north wall and up through the rim at x=2', 10'-8" from the intake.
-# Elevations are basement-relative: 90" under the joists, 78" crossing under BM-MAIN-W.
+# Elevations are basement-relative: 90" under the joists, straight through the flush centre
+# beams' line; the extract drops to 84" for its north legs, under the primary's radial.
 
 from typehaus import (
     DuctRun,
@@ -40,7 +43,7 @@ _TOP = inch(295.125)  # a stack's head behind a grille 80" over the upper floor
 
 ERV_DUCTS = [
     Equipment(uid="4V6SGTBWY0", tag="EQ-B-ERV-MAN-SUP", kind=EquipmentKind.DUCT_MANIFOLD, room="RM-Basement",
-              position=pt(inch(150), inch(258)), rotation=deg(90), footprint=(inch(24), inch(8)),
+              position=pt(inch(150), inch(255)), rotation=deg(90), footprint=(inch(24), inch(8)),
               type_ref="EQ-T-ERV-MANIFOLD-6", mount=Mount(kind=MountKind.CEILING, elevation=inch(85.5))),
     # ---- outdoor legs ---------------------------------------------------------------------
     DuctRun(uid="VRBN80J671", system=DuctSystem.OUTDOOR_AIR, tag="DU-B-ERV-OA", diameter=inch(6),
@@ -67,37 +70,37 @@ ERV_DUCTS = [
             elevations=(inch(90), inch(90), _TOP)),
     DuctRun(uid="0YV2894A5F", system=_SUP, tag="DU-B-ERV-STUDY", diameter=inch(3), material="galvanized",
             design_cfm=26.0,
-            path=(pt(inch(148), inch(253)), pt(inch(80), inch(253)), pt(inch(80), inch(166)),
-                  pt(inch(80), inch(166)), pt(inch(80), inch(146)), pt(inch(80), inch(146)),
-                  pt(inch(80), inch(11.25)), pt(inch(136), inch(11.25)), pt(inch(136), inch(11.25))),
-            elevations=(inch(90), inch(90), inch(90), inch(78), inch(78), inch(90), inch(90),
-                        inch(90), _TOP)),
+            path=(pt(inch(148), inch(253)), pt(inch(77.5), inch(253)), pt(inch(77.5), inch(11.25)),
+                  pt(inch(136), inch(11.25)), pt(inch(136), inch(11.25))),
+            elevations=(inch(90), inch(90), inch(90), inch(90), _TOP)),
     DuctRun(uid="RF2XXYTF0X", system=_SUP, tag="DU-B-ERV-CHS", diameter=inch(3), material="galvanized",
             design_cfm=27.0,
-            path=(pt(inch(148), inch(248)), pt(inch(96), inch(248)), pt(inch(96), inch(166)),
-                  pt(inch(96), inch(166)), pt(inch(96), inch(146)), pt(inch(96), inch(146)),
-                  pt(inch(96), inch(60)), pt(inch(136), inch(60)), pt(inch(136), inch(60))),
-            elevations=(inch(90), inch(90), inch(90), inch(78), inch(78), inch(90), inch(90),
-                        inch(90), _TOP)),
+            path=(pt(inch(148), inch(248)), pt(inch(93.5), inch(248)), pt(inch(93.5), inch(60)),
+                  pt(inch(136), inch(60)), pt(inch(136), inch(60))),
+            elevations=(inch(90), inch(90), inch(90), inch(90), _TOP)),
     DuctRun(uid="XG905K8SMV", system=_SUP, tag="DU-B-ERV-PRIMARY", diameter=inch(4), material="galvanized",
             design_cfm=27.0,
             path=(pt(inch(152), inch(250)), pt(inch(152), inch(240)), pt(inch(420), inch(240)),
                   pt(inch(420), inch(215)), pt(inch(420), inch(215)), pt(inch(420), inch(161.75)),
                   pt(inch(420), inch(161.75))),
             elevations=(inch(90), inch(90), inch(90), inch(90), inch(209), inch(209), inch(215))),
+    # The sixth collar, for the future basement bedroom: over the return and CHN runs, capped.
+    DuctRun(uid="GVXSYDM525", system=_SUP, tag="DU-B-ERV-BED", diameter=inch(3), material="galvanized",
+            path=(pt(inch(148), inch(243.5)), pt(inch(102), inch(243.5)), pt(inch(102), inch(128))),
+            elevations=(inch(90), inch(90), inch(90)), end_capped=True),
     # ---- stale air ------------------------------------------------------------------------
     DuctRun(uid="W9D9HAFTXA", system=_RET, tag="DU-B-ERV-RET", diameter=inch(6),
             material="galvanized", design_cfm=133.0,
             path=(pt(inch(216), inch(80)), pt(inch(216), inch(80)), pt(inch(316), inch(80)),
-                  pt(inch(316), inch(120)), pt(inch(316), inch(120)), pt(inch(316), inch(164)),
-                  pt(inch(316), inch(170)), pt(inch(316), inch(226)), pt(inch(190), inch(226)),
+                  pt(inch(316), inch(208)), pt(inch(316), inch(214)), pt(inch(316), inch(226)),
+                  pt(inch(190), inch(226)),
                   pt(inch(190), inch(281)), pt(inch(157), inch(281)), pt(inch(157), inch(281))),
-            elevations=(inch(101), inch(90), inch(90), inch(90), inch(78), inch(78), inch(84),
-                        inch(84), inch(84), inch(84), inch(84), inch(21.5))),
+            elevations=(inch(101), inch(90), inch(90), inch(90), inch(84), inch(84), inch(84),
+                        inch(84), inch(84), inch(21.5))),
     DuctRun(uid="3PAX3E2PY9", tag="DU-B-ERV-RET-KITCH", system=_RET, diameter=inch(4), material="galvanized",
             design_cfm=26.0,
             path=(pt(inch(328), inch(140)), pt(inch(328), inch(140)), pt(inch(316), inch(140))),
-            elevations=(inch(101), inch(78), inch(78))),
+            elevations=(inch(101), inch(90), inch(90))),
     DuctRun(uid="V43YB77TK3", system=_EXH, tag="DU-B-ERV-RET-BATH1", diameter=inch(4),
             material="galvanized", design_cfm=27.0,
             path=(pt(inch(200), inch(256)), pt(inch(200), inch(256)), pt(inch(190), inch(256))),
@@ -230,7 +233,7 @@ ERV_REGISTERS_UPPER = [
                  wall_ref="W-224E", face="left", distance_from_start=inch(51.75),
                  normal_gap=inch(0), rotation_offset=deg(0)))),
     # The primary's return path: two offset pairs through W-215, each pair high and low in
-    # one stud bay (262-278 and 246-262), 2.7 Pa at 137 cfm with the undercut (starter_basis §9).
+    # one stud bay (262-278 and 246-262), 2.1 Pa at 122 cfm with the undercut (starter_basis §9).
     Register(uid="THYB8H4Z1X", kind=DuctSystem.TRANSFER, tag="REG-U-XFER-PRI-A", room="RM-Primary",
              type_ref="REG-T-TRANSFER-10X8", mount=_HIGH, location=Location(attachment=WallAttachment(
                  wall_ref="W-215", face="right", distance_from_start=inch(24),

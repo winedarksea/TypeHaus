@@ -28,6 +28,9 @@ max_window_ro_bearing_in = 27.5
 system = "imperial"
 
 [mep]
+# The head a run keeps in a room with exposed services: R305.1.1's exception for beams and
+# ducts in a basement, 6'-4" (the finish is a later alteration).
+exposed_service_headroom_ft = 6.333
 # A round hole clear of every member is drilled on the day, not framed: a hole saw takes a
 # 3" drain (3 1/2" OD) through a plate or subfloor without a drawing. A riser ON a member
 # still FAILs at any size (mep.riser_through_deck).

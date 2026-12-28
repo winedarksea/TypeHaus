@@ -387,7 +387,7 @@ def test_variant_catalog_threads_declared_variants_into_the_payload(catlin_model
     assert specs, "the starter house declares variants"
     payload = model_to_dict(catlin_model, variants=specs)
     names = [entry["name"] for entry in payload["variants"]]
-    assert names == ["as-authored", "zip-plain", "osb-housewrap", "2x4-ci-vinyl"]
+    assert names == ["as-authored", "zip-plain", "osb-housewrap", "2x4-ci-vinyl", "finished-basement"]
     swap = next(entry for entry in payload["variants"] if entry["name"] == "2x4-ci-vinyl")
     assert swap["assembly_swaps"] == {"HOUSE_WALL_2X6_ISS_VINYL": "HOUSE_WALL_2X4_CI_VINYL",
                                       "HOUSE_WALL_2X6_ISS_VINYL_S": "HOUSE_WALL_2X4_CI_VINYL"}

@@ -18,6 +18,8 @@ from rich.table import Table
 
 from typehaus.cli._shared import _detail, _print_findings, _resolve_house, app, console
 from typehaus.cli.print_summary import print_issues
+from typehaus.cli.variant_option import HELP as VARIANT_HELP
+from typehaus.cli.variant_option import load_selected, out_dir
 from typehaus.cli.write_set import write_issued_set, write_split
 from typehaus.findings import GATE_OK
 
@@ -93,6 +95,7 @@ def render(
         True, "--underlay/--no-underlay",
         help="draw the preferences.toml reference underlays behind the linework. On for "
              "the look-at-it loop; --no-underlay for anything anybody else reads"),
+    variant: str | None = typer.Option(None, "--variant", help=VARIANT_HELP),
 ) -> None:
     """Emit headless plan/section snapshots for the edit→build→check→look loop (#52).
 
@@ -106,10 +109,9 @@ def render(
     from typehaus.emit.draw.sheet_writer import LEDGER, resolve_paper
     from typehaus.preferences import load_preferences
     from typehaus.resolve import resolve
-    from typehaus.source import load_plan
 
     d = _resolve_house(house)
-    result = load_plan(d)
+    result = load_selected(d, variant)
     if result.plan is None:
         _print_findings(result.findings)
         raise typer.Exit(1)
@@ -125,7 +127,7 @@ def render(
     try:
         if paper is not None:
             size = resolve_paper(paper)
-        paths = render_views(model, d / "out" / "render", view=view, fmt=fmt,
+        paths = render_views(model, out_dir(d, variant) / "render", view=view, fmt=fmt,
                              underlays=underlays, dpi=dpi, paper=size, scale=scale,
                              long_edge=long_edge, slice_tag=slice_)
     except ValueError as exc:

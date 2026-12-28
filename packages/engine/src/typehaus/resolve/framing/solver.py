@@ -918,7 +918,7 @@ def frame_model(plan: PlanModel, model: ResolvedModel) -> list[Finding]:
                 findings.append(_framing_junction_finding(
                     junction, "incompatible corner_style values"
                 ))
-        elif junction.kind in ("t", "x") and junction.framing_owner:
+        elif junction.kind in ("t", "x", "butt") and junction.framing_owner:
             # A branch dies into the through wall: its framing stops at the through wall's
             # face, exactly like the butting side of an L. Without this the branch's end
             # stud sits on the through wall's centreline, inside its studs.

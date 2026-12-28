@@ -37,9 +37,9 @@ def starter_variants(starter_dir: Path):
     return load_variants(starter_dir)
 
 
-def test_starter_declares_a_baseline_and_three_overrides(starter_variants):
+def test_starter_declares_a_baseline_and_four_overrides(starter_variants):
     names = [spec.name for spec in starter_variants]
-    assert names == ["as-authored", "zip-plain", "osb-housewrap", "2x4-ci-vinyl"]
+    assert names == ["as-authored", "zip-plain", "osb-housewrap", "2x4-ci-vinyl", "finished-basement"]
     baseline = find_variant(starter_variants, "as-authored")
     assert baseline.override_count == 0
     assert find_variant(starter_variants, "osb-housewrap").assembly_swaps == {_ZIPR: _OSB, _ZIPR_S: _OSB}
@@ -199,7 +199,7 @@ def test_cli_lists_variants_and_writes_the_catalog(starter_dir: Path):
     result = _run("variants", "list", str(starter_dir), "--json")
     assert result.exit_code == 0, result.output
     catalog = json.loads((starter_dir / "out" / "variants.json").read_text())
-    assert {item["name"] for item in catalog} == {"as-authored", "zip-plain", "osb-housewrap", "2x4-ci-vinyl"}
+    assert {item["name"] for item in catalog} == {"as-authored", "zip-plain", "osb-housewrap", "2x4-ci-vinyl", "finished-basement"}
 
 
 def test_cli_assembly_compare_renders_the_delta_row(starter_dir: Path):

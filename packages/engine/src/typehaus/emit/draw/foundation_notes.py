@@ -76,6 +76,7 @@ def foundation_general_notes(model: ResolvedModel,
     notes.extend(_narrow_joint_notes(model, marks))
     notes.extend(_fiber_notes(model, marks))
     notes.extend(_joint_notes(model, marks))
+    notes.extend(_bed_placement_notes(model, marks))
     notes.extend(_drainage_notes(model))
     notes.extend(_waterproofing_notes(model, marks))
     notes.extend(court_notes(model))
@@ -144,6 +145,16 @@ def _joint_notes(model: ResolvedModel, marks: FoundationMarks) -> list[str]:
                      "edge. Cut no joint in it deeper than one quarter, and put no full-depth or "
                      "filled joint across it.")
     return notes
+
+
+def _bed_placement_notes(model: ResolvedModel, marks: FoundationMarks) -> list[str]:
+    """How the stone goes in, as the house states it, once per method."""
+    said: dict[str, set[str]] = {}
+    for bed in model.footing_beddings:
+        text = getattr(model.plan.by_tag(bed.tag), "placement", None)
+        if text:
+            said.setdefault(text, set()).add(marks.bed[bed.tag])
+    return [f"Footing bed {mark_list(on)}: {text}" for text, on in said.items()]
 
 
 def _drainage_notes(model: ResolvedModel) -> list[str]:
