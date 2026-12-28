@@ -3,7 +3,7 @@
 #
 # A 1" PEX service enters through W-B-S at x=14'-4", 12'-6" west of the sewer there (UPC
 # 609.2), at 5' of cover and 5' from the sunken patio's open side, which is as cold as grade. It
-# jogs west along the wall to the riser and main shutoff at x=10'. The basement ceiling's underside is ductwork, so the trunks
+# jogs west along the wall to the riser and main shutoff at x=12'-8", in the mechanical area. The basement ceiling's underside is ductwork, so the trunks
 # run IN FS-MAIN's joist bays (cold 9 1/2", hot 7 1/2" under the deck), crossing joists
 # through mid-web holes and dipping exposed under the stair well's LVL trimmers (no bore), to two lines either side of the wet wall: 220-240 (Bath 1) and
 # 256-272 (kitchen). A riser pair in W-131's north bay feeds the same layout in FS-UPPER.
@@ -51,12 +51,12 @@ SLEEVES_SUPPLY = [
 # sink 124.25", DW 111.375"; upper: lav 236", WC 221", tub 246", shower 264".
 SUPPLY_BASEMENT = [
     PipeRun(uid="CC3HWXDBGY", tag="PR-B-WATER-SVC", system=PipeSystem.WATER_COLD,
-            path=(pt(inch(172), inch(-120)), pt(inch(172), inch(14)), pt(inch(120), inch(14)),
-                  pt(inch(120), inch(14))),
+            path=(pt(inch(172), inch(-120)), pt(inch(172), inch(14)), pt(inch(152), inch(14)),
+                  pt(inch(152), inch(14))),
             diameter=inch(1), material="pex",
             elevations=(inch(21.375), inch(21.375), inch(21.375), inch(95.875))),
     PipeRun(uid="57AJ0P44HG", tag="PR-B-CW-TRUNK", system=PipeSystem.WATER_COLD,
-            path=(pt(inch(120), inch(14)), pt(inch(120), inch(55)), pt(inch(168), inch(55)),
+            path=(pt(inch(152), inch(14)), pt(inch(152), inch(55)), pt(inch(168), inch(55)),
                   pt(inch(168), inch(212)), pt(inch(168), inch(212)), pt(inch(180), inch(212)),
                   pt(inch(180), inch(212)), pt(inch(234), inch(212)), pt(inch(234), inch(302.5)),
                   pt(inch(266), inch(302.5)), pt(inch(266), inch(248))),
@@ -64,25 +64,25 @@ SUPPLY_BASEMENT = [
             elevations=(inch(95.875), inch(95.875), inch(95.875), inch(95.875), inch(92),
                         inch(92), inch(95.875), inch(95.875), inch(95.875), inch(95.875),
                         inch(95.875))),
-    # The heater's cold, copper: west out of the bay past the return ducts, under them to its
-    # top inlet.
+    # The heater's cold, copper: straight down off the trunk, then west under the ducts to its
+    # top inlet; the hot leaves lower and climbs beside it.
     PipeRun(uid="SWD7DC668J", tag="PR-B-CW-WH", system=PipeSystem.WATER_COLD,
-            path=(pt(inch(120), inch(40)), pt(inch(108), inch(40)), pt(inch(108), inch(40)),
-                  pt(inch(136), inch(40)), pt(inch(136), inch(36)), pt(inch(136), inch(36))),
+            path=(pt(inch(168), inch(88)), pt(inch(168), inch(88)), pt(inch(157), inch(88)),
+                  pt(inch(157), inch(84)), pt(inch(157), inch(84))),
             diameter=inch(0.75), material="copper",
-            elevations=(inch(95.875), inch(95.875), inch(78), inch(78), inch(78), inch(64.19))),
+            elevations=(inch(95.875), inch(77), inch(77), inch(77), inch(64.19))),
     PipeRun(uid="87RFNR57BS", tag="PR-B-HW-WH", system=PipeSystem.WATER_HOT,
-            path=(pt(inch(144), inch(36)), pt(inch(144), inch(36)), pt(inch(144), inch(60)),
-                  pt(inch(150), inch(60))),
+            path=(pt(inch(149), inch(84)), pt(inch(149), inch(84)), pt(inch(149), inch(80)),
+                  pt(inch(164), inch(80))),
             diameter=inch(0.75), material="copper", insulation=_R3,
-            elevations=(inch(64.19), inch(77.5), inch(77.5), inch(77.5))),
+            elevations=(inch(64.19), inch(75), inch(75), inch(75))),
     PipeRun(uid="XWZJ6GE4E0", tag="PR-B-HW-TRUNK", system=PipeSystem.WATER_HOT,
-            path=(pt(inch(150), inch(60)), pt(inch(150), inch(60)), pt(inch(164), inch(60)),
+            path=(pt(inch(164), inch(80)), pt(inch(164), inch(80)),
                   pt(inch(164), inch(216)), pt(inch(164), inch(216)), pt(inch(182), inch(216)),
-                  pt(inch(182), inch(216)), pt(inch(230), inch(216)), pt(inch(230), inch(297.5)),
-                  pt(inch(262), inch(297.5)), pt(inch(262), inch(229))),
+                  pt(inch(182), inch(216)), pt(inch(230), inch(216)), pt(inch(230), inch(297.8)),
+                  pt(inch(262), inch(297.8)), pt(inch(262), inch(229))),
             diameter=inch(0.75), material="pex", insulation=_R3,
-            elevations=(inch(77.5), inch(97.875), inch(97.875), inch(97.875), inch(91.5),
+            elevations=(inch(75), inch(97.875), inch(97.875), inch(91.5),
                         inch(91.5), inch(97.875), inch(97.875), inch(97.875), inch(97.875),
                         inch(97.875))),
     # --- Bath 1: stubs east through joist 240 into W-131's west half
@@ -135,13 +135,13 @@ SUPPLY_BASEMENT = [
     # --- laundry: along the south bays to the W-101 box behind the washer (176-192 bay), rising on the
     # cavity's warm (room) side, clear of the freeze plane
     PipeRun(uid="5RBYRE96A8", tag="PR-B-CW-WASH", system=PipeSystem.WATER_COLD,
-            path=(pt(inch(120), inch(14)), pt(inch(179), inch(14)), pt(inch(179), inch(5)),
+            path=(pt(inch(152), inch(14)), pt(inch(179), inch(14)), pt(inch(179), inch(5)),
                   pt(inch(179), inch(5))),
             diameter=inch(0.5), material="pex",
             elevations=(inch(95.875), inch(95.875), inch(95.875), inch(148.25)),
             serves=("AP-Entry-WASHER",)),
     PipeRun(uid="ZWXMWG1T4P", tag="PR-B-HW-WASH", system=PipeSystem.WATER_HOT,
-            path=(pt(inch(150), inch(60)), pt(inch(150), inch(17)), pt(inch(185), inch(17)),
+            path=(pt(inch(164), inch(80)), pt(inch(164), inch(17)), pt(inch(185), inch(17)),
                   pt(inch(185), inch(5)), pt(inch(185), inch(5))),
             diameter=inch(0.5), material="pex",
             elevations=(inch(97.875), inch(97.875), inch(97.875), inch(97.875), inch(148.25)),
@@ -151,7 +151,7 @@ SUPPLY_BASEMENT = [
     # east off its 168 leg, straight across the webs. The west one jogs to y=56 off the trunk,
     # so its web holes stand two diameters off the furnace flue's (y=48).
     PipeRun(uid="QPKKAN2S9D", tag="PR-B-CW-HB-WEST", system=PipeSystem.WATER_COLD,
-            path=(pt(inch(120), inch(55)), pt(inch(116), inch(55)), pt(inch(116), inch(56)),
+            path=(pt(inch(152), inch(55)), pt(inch(116), inch(55)), pt(inch(116), inch(56)),
                   pt(inch(9.0625), inch(56)), pt(inch(9.0625), inch(56))),
             diameter=inch(0.75), material="pex", insulation=_R3,
             elevations=(inch(95.875), inch(95.875), inch(95.875), inch(95.875), inch(98.875)),
@@ -177,12 +177,12 @@ SUPPLY_UPPER = [
             diameter=inch(0.75), material="pex",
             elevations=(inch(205.625), inch(205.625), inch(205.625))),
     PipeRun(uid="SASSDHMW15", tag="PR-B-HW-UPPER", system=PipeSystem.WATER_HOT,
-            path=(pt(inch(247.75), inch(297.5)), pt(inch(247.75), inch(297.5)),
-                  pt(inch(230), inch(297.5)), pt(inch(230), inch(221))),
+            path=(pt(inch(247.75), inch(297.8)), pt(inch(247.75), inch(297.8)),
+                  pt(inch(230), inch(297.8)), pt(inch(230), inch(221))),
             diameter=inch(0.75), material="pex", insulation=_R3,
             elevations=(inch(97.875), inch(207.625), inch(207.625), inch(207.625))),
     PipeRun(uid="G9K5ZSDCCT", tag="PR-B-HW-UPPER-E", system=PipeSystem.WATER_HOT,
-            path=(pt(inch(247.75), inch(297.5)), pt(inch(262), inch(297.5)), pt(inch(262), inch(206))),
+            path=(pt(inch(247.75), inch(297.8)), pt(inch(262), inch(297.8)), pt(inch(262), inch(206))),
             diameter=inch(0.75), material="pex", insulation=_R3,
             elevations=(inch(207.625), inch(207.625), inch(207.625))),
     PipeRun(uid="CF72EM6M9P", tag="PR-B-CW-TUB2", system=PipeSystem.WATER_COLD,
@@ -192,7 +192,7 @@ SUPPLY_UPPER = [
             elevations=(inch(205.625), inch(205.625), inch(246), inch(246)),
             serves=("FX-Bath2-TUB",)),
     PipeRun(uid="8MV1GHZZ9T", tag="PR-B-HW-TUB2", system=PipeSystem.WATER_HOT,
-            path=(pt(inch(244.25), inch(297.5)), pt(inch(244.25), inch(297.5)),
+            path=(pt(inch(244.25), inch(297.8)), pt(inch(244.25), inch(297.8)),
                   pt(inch(244.25), inch(292.75))),
             diameter=inch(0.5), material="pex",
             elevations=(inch(207.625), inch(246), inch(246)),
@@ -250,7 +250,7 @@ _VALVE = "pressure-balance valve integral stops, behind the trim access panel"
 SUPPLY_DEVICES_BASEMENT = [
     # UPC 606.2 / 606.6: on the service riser, 4' up, beside the stair.
     PipeAccessory(uid="AJ1ZV1A15Q", tag="PA-B-MAIN-SHUTOFF", kind=PipeAccessoryKind.MAIN_SHUTOFF,
-                  pipe_ref="PR-B-WATER-SVC", position=pt(inch(120), inch(14)),
+                  pipe_ref="PR-B-WATER-SVC", position=pt(inch(152), inch(14)),
                   elevation=inch(48), accessible=True, room="RM-Basement",
                   model='1" full-port ball valve, lever handle', serves=("PR-B-CW-TRUNK",)),
     # The hose bibs' stops sit in their bays behind a 12x12 ceiling access panel.
@@ -265,7 +265,7 @@ SUPPLY_DEVICES_BASEMENT = [
                   model='3/4" quarter-turn ball valve, behind a ceiling access panel',
                   serves=("FX-HB-EAST",)),
     PipeAccessory(uid="2HM29FT0RW", tag="PA-B-WH-CW-STOP", kind=PipeAccessoryKind.SHUTOFF,
-                  pipe_ref="PR-B-CW-WH", position=pt(inch(130), inch(40)), elevation=inch(78),
+                  pipe_ref="PR-B-CW-WH", position=pt(inch(162), inch(88)), elevation=inch(77),
                   accessible=True, room="RM-Basement", model='3/4" full-port ball valve',
                   serves=("EQ-B-WH",)),
 ]

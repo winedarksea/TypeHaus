@@ -2,8 +2,11 @@
 
 from __future__ import annotations
 
-from typehaus import FurnitureType, inch
+from typehaus import FurnitureType, ShowerEnclosure, inch
 from typehaus.library import STANDARD_DOOR_TYPES
+from typehaus.library.placeables import SHOWER_60X32_RIGHT
+
+from plan import mep_types
 
 DOOR_TYPES = tuple(
     t.model_copy(update={"tag": "DT-INT-LOUVRE32", "name": "32 in. full-louvre interior door"})
@@ -21,3 +24,13 @@ FURNITURE_TYPES = (
                   footprint=(inch(60), inch(48)), height=inch(36),
                   source="Generic envelope; not product-specific."),
 )
+
+# The bath's: a curtain, as every shower in the house.
+FIXTURE_TYPES = (
+    SHOWER_60X32_RIGHT.model_copy(update={"shower_enclosure": ShowerEnclosure(
+        kind="curtain", entry_edge="-y", clear_opening=inch(57))}),
+)
+REGISTER_TYPES = tuple(
+    t.model_copy(update={"tag": "REG-T-ERV-EXH-CEIL-2X10",
+                         "name": "ERV stale-air ceiling grille, 2 1/4 x 10, on a 4 in. boot"})
+    for t in mep_types.REGISTER_TYPES if t.tag == "REG-T-ERV-EXH-FLOOR-2X10")

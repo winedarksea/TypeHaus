@@ -92,8 +92,8 @@ ERV_DUCTS = [
     DuctRun(uid="W9D9HAFTXA", system=_RET, tag="DU-B-ERV-RET", diameter=inch(6),
             material="galvanized", design_cfm=133.0,
             path=(pt(inch(216), inch(80)), pt(inch(216), inch(80)), pt(inch(316), inch(80)),
-                  pt(inch(316), inch(208)), pt(inch(316), inch(214)), pt(inch(316), inch(226)),
-                  pt(inch(190), inch(226)),
+                  pt(inch(316), inch(192)), pt(inch(316), inch(198)), pt(inch(316), inch(210)),
+                  pt(inch(190), inch(210)),
                   pt(inch(190), inch(281)), pt(inch(157), inch(281)), pt(inch(157), inch(281))),
             elevations=(inch(101), inch(90), inch(90), inch(90), inch(84), inch(84), inch(84),
                         inch(84), inch(84), inch(21.5))),
@@ -111,9 +111,9 @@ ERV_DUCTS = [
             elevations=(_TOP, inch(84), inch(84))),
     DuctRun(uid="S4MKXG5JCK", tag="DU-B-ERV-RET-BATH3", system=_EXH, diameter=inch(3), material="galvanized",
             design_cfm=27.0,
-            path=(pt(inch(297.75), inch(198)), pt(inch(297.75), inch(198)), pt(inch(297.75), inch(212)),
-                  pt(inch(297.75), inch(212)), pt(inch(297.75), inch(226))),
-            elevations=(_TOP, inch(99.375), inch(99.375), inch(84), inch(84))),
+            path=(pt(inch(297.75), inch(198)), pt(inch(297.75), inch(198)), pt(inch(297.75), inch(210)),
+                  pt(inch(297.75), inch(210))),
+            elevations=(_TOP, inch(99.375), inch(99.375), inch(84))),
 ]
 
 # Every ERV hole is fireblocked: plywood over mineral wool packed round the round duct.

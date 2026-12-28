@@ -31,7 +31,7 @@ DRAINS_BASEMENT = [
     PipeRun(uid="2RGJ3ZE4QP", tag="PR-B-MAIN-DRAIN", system=PipeSystem.DRAIN,
             path=(pt(inch(252), inch(218)), pt(inch(322), inch(218)), pt(inch(322), inch(-18))),
             diameter=inch(4), material="pvc",
-            elevations=(inch(-9.165), inch(-11.09), inch(-17.58))),
+            elevations=(inch(-9.4), inch(-11.33), inch(-17.58))),
 ]
 
 # UPC 719.1 at the sewer connection, inside the wall: a two-way cleanout capped flush in the
@@ -73,7 +73,7 @@ DRAINS_MAIN = [
             diameter=inch(3), material="pvc",
             path=(pt(inch(246), inch(218)), pt(inch(246), inch(218)),
                   pt(inch(246), inch(218)), pt(inch(246), inch(218)), pt(inch(252), inch(218))),
-            elevations=(inch(101.24), inch(97.875), inch(0), inch(-114.375), inch(-114.54)),
+            elevations=(inch(101.24), inch(97.875), inch(0), inch(-114.61), inch(-114.775)),
             wall_refs=(None, "W-131", None, None)),
     PipeRun(uid="9HZ1HE2RG8", tag="PR-M-BATH1-COLLECTOR", system=PipeSystem.DRAIN,
             path=(pt(inch(246), inch(285.326)), pt(inch(246), inch(218))),
@@ -232,46 +232,48 @@ VENTS_UPPER = [
             serves=("FX-Bath3-WC",)),
 ]
 
-# --- Basement bathroom rough-in: a future 3/4 bath at the gym's west end ------------------
-# Its 2x6 wet wall comes at x=206: lav at y=253, closet flange 12" off it at y=228, a 36"
-# shower in the north corner, drain (226.75, 282). Capped at the slab; no fixture until then.
+# --- Basement bathroom rough-in: a future 3/4 bath under Bath 1 -----------------------------
+# The room will be x 160-243, y 200-260 (plan/storeys/basement_finish.py): its east wall, under
+# W-131, swallows the soil stack. Lav stub in the 2x6 north wall at (200.5, 263.5), a 60 x 32
+# shower across the west end, the closet on the stair wall at (227.5, 212.25). Capped at the slab.
 # UPC 908.2: the lav's dry vent wet-vents the shower and the closet joins last, 3" the whole
-# vented branch (MN PB0225). The branch runs straight at 22.5 deg into the 4" drain (turns to
-# the sewer stay under 135 deg, 707.4), past the stack's 3" heel: a 4th closet may not share
-# 3" horizontal pipe (Table 703.2). Basement-relative.
+# vented branch (MN PB0225). The branch runs straight at 22.5 deg into the 4" drain (turns to the
+# sewer stay under 135 deg, 707.4), past the stack's 3" heel: a 4th closet may not share 3"
+# horizontal pipe (Table 703.2).
+# Basement-relative.
 ROUGH_DRAINS_BASEMENT = [
     PipeRun(uid="5JFDF4PQG1", tag="PR-B-RI-BATH-DRAIN", system=PipeSystem.DRAIN, diameter=inch(3), material="pvc",
-            path=(pt(inch(206), inch(253)), pt(inch(206), inch(253)), pt(inch(232), inch(242.23)),
-                  pt(inch(243.85), inch(237.32)), pt(inch(290.5), inch(218))),
-            elevations=(inch(0), inch(-7.7), inch(-8.47), inch(-8.83), inch(-10.22))),
+            path=(pt(inch(200.5), inch(263.5)), pt(inch(200.5), inch(263.5)), pt(inch(224.5), inch(253.56)),
+                  pt(inch(259.27), inch(239.16)), pt(inch(310.3), inch(218))),
+            elevations=(inch(0), inch(-7.85), inch(-8.54), inch(-9.54), inch(-11))),
     PipeRun(uid="94A4ZPYWCF", tag="PR-B-RI-SHOWER-DRAIN", system=PipeSystem.DRAIN, diameter=inch(2), material="pvc",
-            path=(pt(inch(226.75), inch(282)), pt(inch(226.75), inch(282)),
-                  pt(inch(226.75), inch(254.9)), pt(inch(232), inch(242.23))),
-            elevations=(inch(0), inch(-7.34), inch(-8.09), inch(-8.47))),
+            path=(pt(inch(175.6), inch(249)), pt(inch(175.6), inch(249)),
+                  pt(inch(213.5), inch(249)), pt(inch(224.5), inch(253.56))),
+            elevations=(inch(0), inch(-7.22), inch(-8.22), inch(-8.54))),
     PipeRun(uid="K050GTWBCD", tag="PR-B-RI-WC-DRAIN", system=PipeSystem.DRAIN, diameter=inch(3), material="pvc",
-            path=(pt(inch(221.25), inch(228)), pt(inch(221.25), inch(228)),
-                  pt(inch(243.85), inch(237.32))),
-            elevations=(inch(0), inch(-8.16), inch(-8.83))),
+            path=(pt(inch(227.5), inch(212.25)), pt(inch(227.5), inch(212.25)),
+                  pt(inch(227.5), inch(226)), pt(inch(259.27), inch(239.16))),
+            elevations=(inch(0), inch(-8.28), inch(-8.64), inch(-9.54))),
 ]
 
 # UPC 707.4: the rough-in's upper terminal. Today the lav stub's floor cap; with the wall up,
 # the wall cleanout.
 CLEANOUTS_ROUGH = [
     DrainCleanout(uid="8MABN06500", tag="CO-B-RI-BATH", pipe_ref="PR-B-RI-BATH-DRAIN",
-                  position=pt(inch(206), inch(253)), fitting_elevation=inch(-7.7),
-                  cap_position=pt(inch(206), inch(253)), cap_elevation=inch(0),
+                  position=pt(inch(200.5), inch(263.5)), fitting_elevation=inch(-7.85),
+                  cap_position=pt(inch(200.5), inch(263.5)), cap_elevation=inch(0),
                   access="floor", clear_width=inch(24), clear_depth=inch(24)),
 ]
 
 SLEEVES_ROUGH = [
     SleevePenetration(uid="PZGFNCEV64", tag="SP-B-SLAB-RI-LAV", host_ref="SL-B-FLOOR",
-                      position=pt(inch(206), inch(253)), pipe_diameter=inch(3),
+                      position=pt(inch(200.5), inch(263.5)), pipe_diameter=inch(3),
                       sleeve_diameter=inch(4)),
     SleevePenetration(uid="91TT2P0P6R", tag="SP-B-SLAB-RI-SHOWER", host_ref="SL-B-FLOOR",
-                      position=pt(inch(226.75), inch(282)), pipe_diameter=inch(2),
+                      position=pt(inch(175.6), inch(249)), pipe_diameter=inch(2),
                       sleeve_diameter=inch(3)),
     SleevePenetration(uid="VM138NC2WV", tag="SP-B-SLAB-RI-WC", host_ref="SL-B-FLOOR",
-                      position=pt(inch(221.25), inch(228)), pipe_diameter=inch(3),
+                      position=pt(inch(227.5), inch(212.25)), pipe_diameter=inch(3),
                       sleeve_diameter=inch(4)),
 ]
 
@@ -286,7 +288,7 @@ PLATE_TIES_ROUGH = [
 # vent's 24 (Table 703.2). 1 1/2" carries its 6 DFU; W-140M bears, so its plates take a tie.
 ROUGH_VENTS_MAIN = [
     PipeRun(uid="6HS167A9ZZ", tag="PR-B-RI-BATH-VENT", system=PipeSystem.VENT, diameter=inch(1.5), material="pvc",
-            path=(pt(inch(200), inch(248)), pt(inch(200), inch(198)), pt(inch(200), inch(198)),
-                  pt(inch(200), inch(218))),
-            elevations=(inch(-3.5), inch(-2.75), inch(214.6), inch(215.14))),
+            path=(pt(inch(200.5), inch(262.2)), pt(inch(195), inch(256.7)), pt(inch(195), inch(242)), pt(inch(200), inch(237.5)),
+                  pt(inch(200), inch(198)), pt(inch(200), inch(198)), pt(inch(200), inch(218))),
+            elevations=(inch(-3.8), inch(-3.7), inch(-3.42), inch(-3.33), inch(-2.75), inch(214.6), inch(215.14))),
 ]

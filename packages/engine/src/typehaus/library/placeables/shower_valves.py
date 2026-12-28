@@ -30,5 +30,6 @@ def _valve(x_in: float, y_in: float, z_in: float, out: int, *,
 
 SHOWER_36_VALVE = _valve(18, 0, 48, 1)
 SHOWER_60X32_VALVE = _valve(-30, 0, 48, -1)  # at its drain end
+SHOWER_60X32_RIGHT_VALVE = _valve(30, 0, 48, 1)
 TUB_SHOWER_VALVE = _valve(-30, 0.375, 30, -1, spout=True)
 TUB_SHOWER_RIGHT_VALVE = _valve(30, 0.375, 30, 1, spout=True)  # on the drain's centreline

@@ -150,11 +150,11 @@ SLEEVES_LAUNDRY = [
 # an air break.
 CONDENSATE_BASEMENT = [
     PipeRun(uid="ZVRQXY38PW", tag="PR-B-WH-COND", system=PipeSystem.DRAIN, sanitary=False,
-            path=(pt(inch(140), inch(48)), pt(inch(140), inch(52)), pt(inch(140), inch(52))),
+            path=(pt(inch(153), inch(72)), pt(inch(153), inch(68)), pt(inch(153), inch(68))),
             diameter=inch(0.75), material="pvc",
             elevations=(inch(49), inch(48.9), inch(14))),
     PipeRun(uid="MYS5VYMA3Z", tag="PR-B-WH-COND-PUMP", system=PipeSystem.DRAIN, sanitary=False,
-            path=(pt(inch(140), inch(62)), pt(inch(140), inch(62)), pt(inch(180), inch(62)),
+            path=(pt(inch(148), inch(62)), pt(inch(148), inch(62)), pt(inch(180), inch(62)),
                   pt(inch(180), inch(2)), pt(inch(180), inch(2)), pt(inch(186.5), inch(2.25))),
             diameter=inch(0.5), material="pvc",
             elevations=(inch(10), inch(102.875), inch(101.595), inch(100.34), inch(149.525),
@@ -162,7 +162,7 @@ CONDENSATE_BASEMENT = [
     # Furnace: from its own factory trap, out the west panel, past the return box to the pump.
     PipeRun(uid="9377HCBH25", tag="PR-B-FURN-COND", system=PipeSystem.DRAIN, sanitary=False,
             path=(pt(inch(183), inch(52)), pt(inch(180.75), inch(52)), pt(inch(180.75), inch(53.5)),
-                  pt(inch(143), inch(53.5)), pt(inch(143), inch(57))),
+                  pt(inch(148), inch(53.5)), pt(inch(148), inch(57))),
             diameter=inch(0.75), material="pvc",
             elevations=(inch(9.5), inch(9.45), inch(9.4), inch(8.6), inch(8.5))),
     # Coil: over the furnace top, between the coil's face and the flue and intake stubs, and

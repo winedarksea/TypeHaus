@@ -34,10 +34,11 @@ BASEMENT_EQUIPMENT = [
               outdoor_ref="EQ-M-HP-OD", float_switch_ref="EQ-B-FURNACE",
               mount=Mount(kind=MountKind.FLOOR, elevation=inch(34.625))),
     Equipment(uid="1VHSKZ21P0", tag="EQ-B-WH", kind=EquipmentKind.WATER_HEATER,
-              position=pt(inch(140), inch(36)), rotation=deg(180), room="RM-Basement",
+              position=pt(inch(153), inch(84)), rotation=deg(0), room="RM-Basement",
               type_ref="EQ-T-RHEEM-PROPH65", footprint=(inch(24.25), inch(24.25)), circuit="CKT-WH",
               # On the slab: UPC 507.5's pan is not required (MN 4714 keeps 507.1-507.5).
-              # ~7,500 ft3 of open basement around it, ten times the maker's 700 ft3.
+              # ~7,500 ft3 of open basement around it, ten times the maker's 700 ft3; once the
+              # room is walled in (about 440 ft3) it breathes through a louvred door.
               relief_discharge_ref="PR-B-WH-TPR"),
     # Fully ducted (ducts_erv.py): its own fan, no interlock with the furnace blower.
     Equipment(uid="7BVKYG466N", tag="EQ-B-ERV", kind=EquipmentKind.ERV,
@@ -53,7 +54,7 @@ BASEMENT_EQUIPMENT = [
 # UPC 608.5 (MN 4714.0608): full size, down, ending within 18" of the floor.
 PIPES = [
     PipeRun(uid="MFD5Z26MZ9", tag="PR-B-WH-TPR", system=PipeSystem.DRAIN, sanitary=False,
-            path=(pt(inch(130.1), inch(32)), pt(inch(128.5), inch(32)), pt(inch(128.5), inch(32))),
+            path=(pt(inch(162.9), inch(88)), pt(inch(164.5), inch(88)), pt(inch(164.5), inch(88))),
             diameter=inch(0.75), material="copper",
             elevations=(inch(53.5), inch(53.3), inch(6))),
 ]

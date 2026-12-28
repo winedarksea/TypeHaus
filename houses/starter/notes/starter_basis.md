@@ -345,7 +345,7 @@ reads the 10 ft row (x1.00), so its demand is higher, and every line still passe
 - **Basement, finished later:** a dampered 3 1/4 x 10 branch off the trunk to a ceiling boot at
   82" for the bedroom (35 cfm, north off the west leg), cinema (45) and gym (35). Open now: the
   block load counts the basement. Lowest duct bottom: bedroom and cinema 78" (the trunk and the
-  main-floor branches), gym 81" (ERV extract), passage strip 81" (return), against the 76" a
+  main-floor branches), gym and bath 81" (ERV extract), bedroom 81" at its east side (return), against the 76" a
   finish needs. The centre beams are flush (joist bottoms 93 1/2"), so no run dips under them.
 - **Airflow** (a hand balance, not a Manual D): the total stays at **730 cfm**, matching the 730
   of returns, 365 cfm/ton on the 2-ton coil (usual 350-450) and a 48.8 F furnace rise
@@ -353,7 +353,7 @@ reads the 10 ft row (x1.00), so its demand is higher, and every line still passe
   kitchen 75, dining 75, entry 40, CHS 60, study 50, CHN 60, primary 95 (each about 0.84 of its
   former figure, to 5 cfm). The basement has no return, so its 115 cfm goes up the open stair.
 - **Basement return:** a 10 x 6 stub (`DU-B-RET-BSMT`, `end_capped`) leaves DU-B-RET-N's east
-  face at (120, 140) and ends capped in the passage strip, to be opened when walls separate the
+  face at (120, 140) and ends capped at x=146, outside the future bedroom, to be opened when walls separate the
   furnace (IMC 918.6).
 - **Stack walls:** W-120, W-120N and W-123 are 2x6, so each stack leaves 1 1/8" of plate a side
   (a 2x4 left 1/8"). The walls over them stay 2x4: only their bottom plates are cut, and those
@@ -370,10 +370,10 @@ reads the 10 ft row (x1.00), so its demand is higher, and every line still passe
   runs north at 90" (over the lineset) to the chase and back south over the beam: 349" for a 154"
   straight line, 2.26x, under the default 2.5.
 - **Returns:** the living room has a 12 x 14 drop (450 cfm) and a 14 x 8 connector into the head
-  of a 16 x 8 trunk on x=11'-4". That trunk takes the CHS/study wall-stack collars on its top
-  face, then runs east and north into `EQ-B-RET-BOX`. Child N (70) and the flex room (80) share a
-  10 x 6 that taps the connector's north side. The kitchen, gallery, hall and main room are open to
-  the stair. The trunk goes round PR-B-WATER-SVC's riser (x=10', y=1'-2") and stays out of
+  of a 16 x 8 trunk, one straight line east on y=3'-3 1/2" into `EQ-B-RET-BOX`. The trunk takes the
+  CHS wall stack on its top face and the study's by a 10 x 3 1/4 jog (`DU-B-RET-STUDY`). Child N (70)
+  and the flex room (80) share a 10 x 6 that taps its north side. The kitchen, gallery, hall and main room are open to
+  the stair. The trunk stays out of
   plumbing's FS-MAIN/FS-UPPER 240-256 bays.
 - **Primary transfer** (122 cfm: 95 furnace + 27 ERV): two offset pairs on W-215, each high in the
   primary and low in the hall in one stud bay (262-278 and 246-262). A 10 x 8 stamped grille is
@@ -473,10 +473,13 @@ DFU (UPC Table 702.1, each fixture counted on its own, no bath-group discount):
     (25 DFU above; the engine counts 23, taking the dishwasher with the sink) and 3" would pass with nothing over. A basement water closet makes four, past
     the three a 3" horizontal drain may carry, so the required sewer becomes the 4" drawn and
     UPC 904.1 wants 12.57 in2 of vent: the 4" terminal.
-- **Basement bath rough-in** (owner: add it if cheap). A 3/4 bath at the gym's west end,
-  wet wall at x=206: closet at (221.25, 228), lav at y=253, 36" shower drain at (226.75, 282).
+- **Basement bath rough-in** (owner: add it if cheap). A 3/4 bath under Bath 1, 6'-11" x 5'-0"
+  clear, clear of the sump and the ERV: its east wall lies under W-131 and swallows the soil stack.
+  Lav stub (200.5, 263.5) in a 2x6 north wall, closet (227.5, 212.25), 60 x 32 shower drain (175.6, 249).
   - PR-B-RI-BATH-DRAIN, 3", from the lav stub at 22.5 deg into the 4" building drain at
-    x=290.5, past the stack's 3" heel. The shower (2") then the closet (3") join it on 45s.
+    x=310, past the stack's 3" heel. The shower (2") then the closet (3") join it on 45s. The
+    building drain starts at -9.4" (was -9.165") so the branch keeps 0.31"/ft; its exit is unmoved.
+    Trap arms: shower 57" of 60", closet 56" of 72", drops included.
   - UPC 908.2 horizontal wet vent: the lav's dry vent serves the group and the closet joins
     last. 3" all the way back to the vent (MN Plumbing Board PB0225, 6 DFU).
   - 3" closet limit (Table 703.2 note): "Only 4 water closets or 6-unit traps allowed on any
@@ -484,7 +487,7 @@ DFU (UPC Table 702.1, each fixture counted on its own, no bath-group discount):
     branch or drain" ([King County's UPC excerpt](https://kingcounty.gov/en/dept/dph/health-safety/environmental-health/plumbing-gas-piping/installations/drainage-venting-fixture-unit-values),
     no edition named; the printed 2018 table was not read).
   - PR-B-RI-BATH-VENT, 1 1/2" dry (8 DFU, 60'; about 40' here), capped in FS-MAIN at
-    (200, 248), up the stair's north wall (y=198) to the attic and onto the laundry vent. It
+    (200.5, 262.2), up the stair's north wall (y=198) to the attic and onto the laundry vent. It
     skips W-255's header, which 6 more DFU would take past 24. W-140M bears: PTIE-W-140M.
   - CO-B-RI-BATH is the upper terminal (707.4): the lav stub's floor cap now, a wall cleanout
     later. Three cast sleeves. Cap every stub gas-tight and seal the sleeves (radon).
@@ -515,7 +518,7 @@ DFU (UPC Table 702.1, each fixture counted on its own, no bath-group discount):
 - **Service.** 1" PEX at 5' cover through W-B-S at x=14'-4", under the front walk's
   west leg and 5' east of the court's open side. The sewer is 12'-6" off at the wall, about 7'-11"
   out to the street and about 3' lower (UPC 609.2; confirm the city's separation). Inside, it jogs
-  west along the wall to the riser at x=10'. It has a 1" full-port main shutoff 4' up. The meter and backflow device are
+  west along the wall to the riser at x=12'-8", in the future mechanical room. It has a 1" full-port main shutoff 4' up. The meter and backflow device are
   the utility's.
 - **Trunks.** A 1" cold and a 3/4" hot trunk, the hot in R-3.1 sleeve (R403.4.2), run IN
   FS-MAIN's bays (cold 9 1/2" and hot 7 1/2" under the deck) through mid-web holes.
@@ -536,7 +539,8 @@ DFU (UPC Table 702.1, each fixture counted on its own, no bath-group discount):
   - These walls run parallel to the joists, so each barrel lies in a bay with a 2x6 rim
     block.
   - Each has a ball-valve stop behind a ceiling panel.
-- **HPWH (EQ-B-WH, ProPH65).**
+- **HPWH (EQ-B-WH, ProPH65).** At (153, 84), east of the future bedroom wall. Walled in, its room is
+  about 440 ft3 against the maker's 700 (450 at reduced efficiency), hence the louvred door.
   - Copper connections: PR-B-CW-WH and PR-B-HW-WH, bonded at BC-WATER (604.13).
   - The T&P discharge, PR-B-WH-TPR, is the AIR lane's.
   - The water heater takes no gas: the PR-B-GAS-WH branch is gone. The gas main serves only

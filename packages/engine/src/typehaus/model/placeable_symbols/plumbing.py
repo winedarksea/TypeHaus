@@ -335,6 +335,7 @@ GENERIC_SHOWERS: dict[str, dict] = {
     "shower-neo-angle": {"corner_cut_fraction": NEO_ANGLE_CUT_FRACTION},
     # The 60 x 32 alcove pan's left-end drain (its type's port).
     "shower-left-drain": {"drain": (-18.75 / 60, 0.75 / 32), "glass_end": 1},
+    "shower-right-drain": {"drain": (18.75 / 60, 0.75 / 32), "glass_end": -1},
 }
 
 

@@ -116,8 +116,8 @@ DUCT_STANDARD = [
                         source="3 in. manifold collar balancing damper, stock"),
             DuctPartRow(kind="collar_damper", size="6in", integral=True,
                         source="the wall hood's own 6 in. collar takes the duct"),
-            DuctPartRow(kind="takeoff", size="14x8", branch="10x6", fabricated=True,
-                        source="10 x 6 side take-off on the living connector, shop-made"),
+            DuctPartRow(kind="takeoff", size="16x8", branch="10x6", fabricated=True,
+                        source="10 x 6 side take-off on the return trunk, shop-made"),
             DuctPartRow(kind="reducer", size="12x14", branch="14x8", fabricated=True,
                         source="living drop to connector transition, shop-made"),
             DuctPartRow(kind="takeoff", size="16x8", branch="6in", fabricated=True,
@@ -259,33 +259,35 @@ DUCTS_BASEMENT = [
             material="galvanized",
             path=(pt(inch(88), inch(39.5)), pt(inch(88), inch(39.5))),
             elevations=(inch(101), inch(84))),
-    # From the living connector's corner, south on x=136 under the stacks' collars, east, north
-    # into the box (round PR-B-WATER-SVC's riser at x=10').
+    # One straight line on y=39.5 from the living room's drop, east under Child S's stack, down
+    # into the box.
     DuctRun(uid="G45VWT0PVT", system=_RET, tag="DU-B-RET", width=inch(16), depth=inch(8),
             material="galvanized",
-            path=(pt(inch(136), inch(53.5)), pt(inch(136), inch(12)), pt(inch(170), inch(12)),
-                  pt(inch(170), inch(36)), pt(inch(170), inch(36))),
-            elevations=(inch(84), inch(84), inch(84), inch(84), inch(20))),
-    # The living room's drop (south of PR-B-CW-HB-WEST), north, east into the trunk's head.
+            path=(pt(inch(106), inch(39.5)), pt(inch(170), inch(39.5)), pt(inch(170), inch(39.5))),
+            elevations=(inch(84), inch(84), inch(20))),
+    # The living room's drop, east into the trunk's head.
     DuctRun(uid="QR8N9MVPFB", system=_RET, tag="DU-B-RET-LIV", width=inch(14), depth=inch(8),
             material="galvanized",
-            path=(pt(inch(88), inch(39.5)), pt(inch(88), inch(53.5)), pt(inch(136), inch(53.5))),
-            elevations=(inch(84), inch(84), inch(84))),
+            path=(pt(inch(88), inch(39.5)), pt(inch(106), inch(39.5))),
+            elevations=(inch(84), inch(84))),
     DuctRun(uid="PXBQN8G9X0", system=_RET, tag="DU-B-RET-NECK", width=inch(16), depth=inch(8),
             material="galvanized",
             path=(pt(inch(175), inch(40)), pt(inch(186), inch(40))),
             elevations=(inch(9), inch(9))),
-    # Down W-210/W-120 onto the trunk's x=11'-4" leg.
+    # Down W-210/W-120 (x=11'-4"): Child S's lands on the trunk, the study's foot jogs to its side.
     DuctRun(uid="74YBMMMP21", system=_RET, tag="DU-B-RET-STUDY-STACK", width=inch(3.25), depth=inch(10),
             material="galvanized",
             path=(pt(inch(136), inch(24.75)), pt(inch(136), inch(24.75))),
             elevations=(inch(295.125), inch(84))),
+    DuctRun(uid="84ETKTM3B4", system=_RET, tag="DU-B-RET-STUDY", width=inch(10), depth=inch(3.25), material="galvanized",
+            path=(pt(inch(136), inch(24.75)), pt(inch(147), inch(24.75)), pt(inch(147), inch(39.5))),
+            elevations=(inch(84), inch(84), inch(84))),
     DuctRun(uid="CPHPWHNEZ5", system=_RET, tag="DU-B-RET-CHS-STACK", width=inch(3.25), depth=inch(10),
             material="galvanized",
             path=(pt(inch(136), inch(40.75)), pt(inch(136), inch(40.75))),
             elevations=(inch(295.125), inch(84))),
     # Child N and the flex room: a flat 10 x 6 on x=10' at 84, under the ERV radials, up over
-    # the supply trunk and the study branch, into the living connector's north side.
+    # the supply trunk and the study branch, into the return trunk's north side.
     DuctRun(uid="PRG10Z8MZZ", system=_RET, tag="DU-B-RET-CHN-STACK", width=inch(3.25), depth=inch(10),
             material="galvanized",
             path=(pt(inch(136), inch(276.75)), pt(inch(136), inch(276.75))),
@@ -294,11 +296,11 @@ DUCTS_BASEMENT = [
             material="galvanized",
             path=(pt(inch(136), inch(276.75)), pt(inch(120), inch(276.75)), pt(inch(120), inch(160)),
                   pt(inch(120), inch(154)), pt(inch(120), inch(72)), pt(inch(120), inch(66)),
-                  pt(inch(120), inch(53.5))),
+                  pt(inch(120), inch(39.5))),
             elevations=(inch(84), inch(84), inch(84), inch(90), inch(90), inch(84), inch(84))),
-    # For the basement, once walls separate the furnace (IMC 918.6): capped in the passage strip.
+    # For the basement, once walls separate the furnace (IMC 918.6): capped outside the future bedroom.
     DuctRun(uid="XSJWSDE20S", tag="DU-B-RET-BSMT", system=_RET, width=inch(10), depth=inch(6), material="galvanized",
-            path=(pt(inch(120), inch(140)), pt(inch(132), inch(140))),
+            path=(pt(inch(120), inch(140)), pt(inch(146), inch(140))),
             elevations=(inch(90), inch(90)), end_capped=True),
     DuctRun(uid="W7MR7PF5P6", system=_RET, tag="DU-B-RET-FLEX", width=inch(10), depth=inch(6),
             material="galvanized",

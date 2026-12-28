@@ -18,6 +18,7 @@ from typehaus.library.placeables.ports import (
 )
 from typehaus.library.placeables.shower_valves import (
     SHOWER_36_VALVE,
+    SHOWER_60X32_RIGHT_VALVE,
     SHOWER_60X32_VALVE,
     TUB_SHOWER_RIGHT_VALVE,
     TUB_SHOWER_VALVE,
@@ -190,6 +191,16 @@ SHOWER_60X32 = FixtureType(
            *SHOWER_60X32_VALVE.inlet_ports()),
     shower_assembly=SHOWER_60X32_VALVE,
 )
+
+
+# The same alcove with its plumbing wall on the right, facing it; opt-in.
+SHOWER_60X32_RIGHT = SHOWER_60X32.model_copy(update={
+    "tag": "FX-SHOWER-60X32-RIGHT", "name": "Alcove shower, 60 x 32, right drain",
+    "plan_symbol": "shower-right-drain", "shower_assembly": SHOWER_60X32_RIGHT_VALVE,
+    "ports": (*_drain(18.75, 0.75, 0.0, 2.0, True,
+                      "Nominal: the left-drain Kohler Rely K-8459 mirrored. "
+                      "Confirm on the base bought."),
+              *SHOWER_60X32_RIGHT_VALVE.inlet_ports())})
 
 
 def _enclosed(base: FixtureType, kind: str, words: str,

@@ -91,10 +91,10 @@ _library = Library(
               *attic_access.ATTIC_HATCH_PRODUCTS, *WINDOW_WELL_PRODUCTS, *window_types.WINDOW_PRODUCTS, basement_types.GRAB_BAR,
               *siding_selection.SIDING_PRODUCTS, *mep_types.VANITY_PRODUCTS, mep_types.HP_STAND_PRODUCT,
               *lighting_types.LIGHTING_PRODUCTS, *kitchen_types.KITCHEN_PRODUCTS),
-    fixture_types=mep_types.FIXTURE_TYPES,
+    fixture_types=(*mep_types.FIXTURE_TYPES, *(finish_types.FIXTURE_TYPES if _FINISHED else ())),
     appliance_types=mep_types.APPLIANCE_TYPES,
     equipment_types=mep_types.EQUIPMENT_TYPES,
-    register_types=mep_types.REGISTER_TYPES,
+    register_types=(*mep_types.REGISTER_TYPES, *(finish_types.REGISTER_TYPES if _FINISHED else ())),
     duct_product_types=(*ALL_DUCT_PRODUCT_TYPES, *ducts.DUCT_PRODUCT_TYPES),
     # Illustrative planting: counted in the takeoff, never priced (plan/landscape.py).
     plant_types=PLANT_TYPES,

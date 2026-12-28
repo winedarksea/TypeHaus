@@ -112,7 +112,10 @@ which re-rooms whatever names RM-Basement. Look at it with `haus check . --varia
 and `haus render . --view plan --variant finished-basement`.
 - It keeps three FAILs, all one cause: a fifth bedroom needs 145 cfm and the ERV gives 140. The owner
   resolves it when finishing. Do not suppress them.
-- D-BF-STOR swings over the roughed-in shower drain: if the bath is built, move that door.
+- The bedroom wall is at x=11'-4", under W-120: Child S's and the study's duct stacks stand in it. The
+  water heater, the main shutoff and the return box stay east of it.
+- The bath (`plan/storeys/basement_bath.py`) stands on the rough-in, behind the wall under W-131 that
+  hides the soil stack. The sump and the ERV fix its north wall. Storage is entered from the bedroom.
 - Move a basement duct, pipe or light and check the variant too.
 
 ## The kitchen

@@ -131,7 +131,7 @@ def test_a_machine_moved_off_its_pipes_is_said_once_with_the_distance(starter_di
     [found] = advice(8)
     assert found.result.value == "advisory" and '8" east' in found.message
     assert {"PR-B-CW-WH", "PR-B-HW-WH"} < set(found.element_tags)
-    assert "x 144" in found.fix_hint
+    assert "x 165" in found.fix_hint
 
 
 def test_a_move_says_what_the_run_still_meets_and_makes_no_fitting(starter_dir):
