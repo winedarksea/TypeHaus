@@ -117,7 +117,8 @@ def test_a_post_is_read_on_the_beam_under_it(catlin_ctx, monkeypatch):
         monkeypatch.setattr(floor_beam_span, "post_load", lambda *_: parts)
         return [f.result for f in _post_seats(catlin_ctx, line, takedown)]
 
-    assert seats((6000.0, 0.0, 0.0)) == [Result.FAIL] * 2
+    # Over 425 psi on both ends: P-S-NOOK is 12.25 sq in, P-S-LAND 19.25 (8,181 lb).
+    assert seats((9000.0, 0.0, 0.0)) == [Result.FAIL] * 2
     assert seats("why") == []
     monkeypatch.setattr(line, "spans", lambda: [])
     assert seats("why") == [Result.UNKNOWN] * 2
