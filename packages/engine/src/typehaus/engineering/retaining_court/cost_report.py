@@ -108,8 +108,11 @@ def cost_detail(results: tuple[LayoutResult, ...]) -> list[str]:
     reference = {line.item: line for line in results[0].costs}
     lines: list[str] = []
     for result in results:
-        lines += [f"### {result.name}", "",
-                  "| Price section | Quantity | Material | Labor | Merged | Installed | "
+        lines += [f"### {result.name}", ""]
+        if not result.costs:
+            lines += ["Unpriced.", ""]
+            continue
+        lines += ["| Price section | Quantity | Material | Labor | Merged | Installed | "
                   "vs reference |", "|---|---:|---:|---:|---:|---:|---:|"]
         for item in result.costs:
             base = reference.get(item.item)
@@ -151,7 +154,7 @@ def recommendation_lines(results: tuple[LayoutResult, ...]) -> list[str]:
 
     return [
         "## Pragmatic shortlist", "",
-        "1. **Yard-grade planting with fiber-cement is the pragmatic cost and engineering "
+        "1. **Yard-grade planting with fiber-cement is the pragmatic engineering "
         "choice.** It removes the planter surcharge; directly compared scope: "
         f"{delta('yard-grade-fiber-cement')}. It also removes masonry gravity support from "
         "the veneer beam, subject to a smaller transverse tie being confirmed by the coupled "
@@ -163,8 +166,8 @@ def recommendation_lines(results: tuple[LayoutResult, ...]) -> list[str]:
         "3. **If a raised bed is essential, use the separate 24-inch bed with fiber-cement as "
         "the engineering-led fallback** "
         f"({delta('setback-24-fiber-cement')}). The 36-inch clear strip sharply reduces "
-        "surcharge at the court, but the second planter ring and its bedding make this the "
-        "most expensive family and require a utility/circulation check.",
+        "surcharge at the court, but the second planter ring and its bedding add work "
+        "and require a utility/circulation check.",
         "",
         "The against-wall variants are not shortlisted. They retain most of the lateral load "
         f"and add a 42-inch metal guard ({delta('against-wall-24-brick')} for the 24-inch "

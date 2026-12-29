@@ -13,7 +13,6 @@ from typehaus.cli.retaining_court_costs import price_variants
 from typehaus.engineering.retaining_court.report import write_study
 
 
-
 def test_the_engineering_study_ships_no_dollar_figure() -> None:
     """Decision #28: no numeric literal may be handed to a CostRange inside the engine."""
 
@@ -48,17 +47,12 @@ def test_every_declared_variant_is_priced_from_its_own_model(catlin_costs) -> No
     from typehaus.diff.variants import load_variants
 
     assert set(catlin_costs.lines) == {spec.name for spec in load_variants(CATLIN)}
-    reference = _line(catlin_costs, "reference", "railings")
-    # The against-wall guard is real railing in that variant's model, not a formula.
-    assert _line(catlin_costs, "against-wall-24-brick", "railings").quantity != reference.quantity
-    # Removing the terrace removes block wall; the setback ring adds more than it had.
     ref_wall = _line(catlin_costs, "reference", "wall structure").installed.low
-    assert _line(catlin_costs, "yard-grade-brick", "wall structure").installed.low < ref_wall
-    assert _line(catlin_costs, "setback-24-brick", "wall structure").installed.low > ref_wall
-    # The cladding swap reaches the walkout wall, so the two finishes price differently.
-    brick = _line(catlin_costs, "yard-grade-brick", "wall structure").installed
-    screen = _line(catlin_costs, "yard-grade-fiber-cement", "wall structure").installed
-    assert screen != brick
+    # Removing the terrace removes block wall.
+    brick = _line(catlin_costs, "yard-grade-brick", "wall structure").installed.low
+    assert brick < _line(catlin_costs, "court-face-brick", "wall structure").installed.low
+    # The brick face adds its wythe and grade beam to the court's walls.
+    assert _line(catlin_costs, "court-face-brick", "wall structure").installed.low > ref_wall
 
 
 def test_whole_site_allowances_stay_outside_the_deltas(catlin_costs) -> None:

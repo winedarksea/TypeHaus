@@ -157,15 +157,17 @@ def test_the_beams_torsion_is_computed_and_is_above_the_threshold() -> None:
 def test_catlin_variants_are_isolated_and_keep_wall_identity() -> None:
     house = CATLIN
     variants = load_variants(house)
-    against = variant_plan(find_variant(variants, "against-wall-24-brick").selection(house))
+    yard = variant_plan(find_variant(variants, "yard-grade-brick").selection(house))
     reference = variant_plan(find_variant(variants, "reference").selection(house))
-    against_items = _items(against)
+    yard_items = _items(yard)
     reference_items = _items(reference)
-    assert any(item.tag == "RL-SG-COURT" for item in against_items)
-    assert not any(item.tag == "RL-SG-COURT" for item in reference_items)
-    against_wall = next(item for item in against_items if item.tag == "W-SG-W2")
+    assert any(item.tag == "W-B-BRICK" for item in yard_items)
+    assert not any(item.tag == "W-B-BRICK" for item in reference_items)
+    assert not any(item.tag == "W-RG-BLOCK" for item in yard_items)
+    assert any(item.tag == "W-RG-BLOCK" for item in reference_items)
+    yard_wall = next(item for item in yard_items if item.tag == "W-SG-W2")
     reference_wall = next(item for item in reference_items if item.tag == "W-SG-W2")
-    assert against_wall.uid == reference_wall.uid
+    assert yard_wall.uid == reference_wall.uid
     assert any(item.tag == "FD-SG-OVERFLOW" for item in reference_items)
 
 
@@ -179,15 +181,6 @@ def test_parameter_context_restores_and_unknown_house_parameter_fails() -> None:
     assert loaded.plan is None
     assert any(item.check_id == "loader.unknown_parameter_override"
                for item in loaded.findings)
-
-
-def test_setback_variant_builds_separate_closed_planter_and_fiber_screen() -> None:
-    house = CATLIN
-    variant = find_variant(load_variants(house), "setback-36-fiber-cement")
-    items = _items(variant_plan(variant.selection(house)))
-    assert len([item for item in items if item.tag.startswith("W-RGV-")]) == 8
-    walkout = next(item for item in items if item.tag == "W-B-BRICK")
-    assert walkout.assembly == "BASEMENT_FIBER_CEMENT_SCREEN"
 
 
 def _solvable_design():

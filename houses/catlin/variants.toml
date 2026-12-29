@@ -2,11 +2,24 @@
 # plan with parameter values applied before geometry is generated.
 
 # What the retaining-court study prices (`scripts/retaining_court_study.py`): tag substrings for
-# the court, the raised terrace and the comparison planter, and the whole-site allowances
-# reported beside the deltas. Every swapped assembly is in scope as well.
+# the court and the raised terrace, every swapped or named assembly, and the whole-site
+# allowances reported beside the deltas.
 [study]
-scope_tags = ["-SG-", "-RG-", "-RGV-"]
+scope_tags = ["-SG-", "-RG-"]
+# The walkout wythe, which no variant swaps.
+scope_assemblies = ["BASEMENT_BRICK_VENEER"]
 allowance_words = ["sunken-garden", "court"]
+
+# An `area` puts a variant in the app's Options panel, one pick per area; without one, CLI-only.
+[[area]]
+name = "court"
+label = "Sunken court"
+as_drawn = "LP panel face, raised garden"
+
+[[area]]
+name = "bath-metal"
+label = "Bath metal"
+as_drawn = "Chrome faucets and suite bath fittings"
 
 [[variant]]
 name = "reference"
@@ -16,6 +29,8 @@ description = "Existing 40-inch raised garden, LP SmartSide panel court face, 12
 # (notes/court_face_lp_panel.md, "Switching back to brick").
 [[variant]]
 name = "court-face-brick"
+area = "court"
+label = "Brick face"
 description = "The court's house face as the anchored brown brick wythe on its grade beam."
 assembly_swaps = { EXT_2X6_LP_PANEL = "GARDEN_FRAMED_2X6", SAUNA_LINER_ON_EXT_2X6_LP = "SAUNA_LINER_ON_GARDEN_FRAMED" }
 [variant.parameters]
@@ -23,6 +38,8 @@ assembly_swaps = { EXT_2X6_LP_PANEL = "GARDEN_FRAMED_2X6", SAUNA_LINER_ON_EXT_2X
 
 [[variant]]
 name = "yard-grade-brick"
+area = "court"
+label = "Yard grade, brick"
 description = "Planting at ordinary yard grade; full-depth brick."
 assembly_swaps = { EXT_2X6_LP_PANEL = "GARDEN_FRAMED_2X6", SAUNA_LINER_ON_EXT_2X6_LP = "SAUNA_LINER_ON_GARDEN_FRAMED" }
 [variant.parameters]
@@ -31,155 +48,9 @@ assembly_swaps = { EXT_2X6_LP_PANEL = "GARDEN_FRAMED_2X6", SAUNA_LINER_ON_EXT_2X
 "sunken_garden.cladding" = "brick"
 
 [[variant]]
-name = "yard-grade-fiber-cement"
-description = "Planting at ordinary yard grade; drained fiber-cement panel screen."
-assembly_swaps = { BASEMENT_BRICK_VENEER = "BASEMENT_FIBER_CEMENT_SCREEN", EXT_2X6_LP_PANEL = "GARDEN_FRAMED_2X6", SAUNA_LINER_ON_EXT_2X6_LP = "SAUNA_LINER_ON_GARDEN_FRAMED" }
-[variant.parameters]
-"sunken_garden.planting_layout" = "yard-grade"
-"sunken_garden.raised_soil_height_in" = 0
-"sunken_garden.cladding" = "fiber-cement"
-
-[[variant]]
-name = "against-wall-24-brick"
-description = "30-inch bed against the court wall, 24 inches clear; brick and metal guard."
-assembly_swaps = { EXT_2X6_LP_PANEL = "GARDEN_FRAMED_2X6", SAUNA_LINER_ON_EXT_2X6_LP = "SAUNA_LINER_ON_GARDEN_FRAMED" }
-[variant.parameters]
-"sunken_garden.planting_layout" = "against-wall"
-"sunken_garden.raised_soil_height_in" = 30
-"sunken_garden.planting_width_in" = 24
-"sunken_garden.cladding" = "brick"
-
-[[variant]]
-name = "against-wall-24-fiber-cement"
-description = "30-inch bed against the court wall, 24 inches clear; panel screen and guard."
-assembly_swaps = { BASEMENT_BRICK_VENEER = "BASEMENT_FIBER_CEMENT_SCREEN", EXT_2X6_LP_PANEL = "GARDEN_FRAMED_2X6", SAUNA_LINER_ON_EXT_2X6_LP = "SAUNA_LINER_ON_GARDEN_FRAMED" }
-[variant.parameters]
-"sunken_garden.planting_layout" = "against-wall"
-"sunken_garden.raised_soil_height_in" = 30
-"sunken_garden.planting_width_in" = 24
-"sunken_garden.cladding" = "fiber-cement"
-
-[[variant]]
-name = "against-wall-36-brick"
-description = "30-inch bed against the court wall, 36 inches clear; brick and metal guard."
-assembly_swaps = { EXT_2X6_LP_PANEL = "GARDEN_FRAMED_2X6", SAUNA_LINER_ON_EXT_2X6_LP = "SAUNA_LINER_ON_GARDEN_FRAMED" }
-[variant.parameters]
-"sunken_garden.planting_layout" = "against-wall"
-"sunken_garden.raised_soil_height_in" = 30
-"sunken_garden.planting_width_in" = 36
-"sunken_garden.cladding" = "brick"
-
-[[variant]]
-name = "against-wall-36-fiber-cement"
-description = "30-inch bed against the court wall, 36 inches clear; panel screen and guard."
-assembly_swaps = { BASEMENT_BRICK_VENEER = "BASEMENT_FIBER_CEMENT_SCREEN", EXT_2X6_LP_PANEL = "GARDEN_FRAMED_2X6", SAUNA_LINER_ON_EXT_2X6_LP = "SAUNA_LINER_ON_GARDEN_FRAMED" }
-[variant.parameters]
-"sunken_garden.planting_layout" = "against-wall"
-"sunken_garden.raised_soil_height_in" = 30
-"sunken_garden.planting_width_in" = 36
-"sunken_garden.cladding" = "fiber-cement"
-
-[[variant]]
-name = "setback-24-brick"
-description = "Separate 30-inch by 24-inch bed beyond a 36-inch clear strip; brick."
-assembly_swaps = { EXT_2X6_LP_PANEL = "GARDEN_FRAMED_2X6", SAUNA_LINER_ON_EXT_2X6_LP = "SAUNA_LINER_ON_GARDEN_FRAMED" }
-[variant.parameters]
-"sunken_garden.planting_layout" = "setback"
-"sunken_garden.raised_soil_height_in" = 30
-"sunken_garden.planting_width_in" = 24
-"sunken_garden.planter_setback_in" = 36
-"sunken_garden.cladding" = "brick"
-
-[[variant]]
-name = "setback-24-fiber-cement"
-description = "Separate 30-inch by 24-inch bed beyond a 36-inch clear strip; panel screen."
-assembly_swaps = { BASEMENT_BRICK_VENEER = "BASEMENT_FIBER_CEMENT_SCREEN", EXT_2X6_LP_PANEL = "GARDEN_FRAMED_2X6", SAUNA_LINER_ON_EXT_2X6_LP = "SAUNA_LINER_ON_GARDEN_FRAMED" }
-[variant.parameters]
-"sunken_garden.planting_layout" = "setback"
-"sunken_garden.raised_soil_height_in" = 30
-"sunken_garden.planting_width_in" = 24
-"sunken_garden.planter_setback_in" = 36
-"sunken_garden.cladding" = "fiber-cement"
-
-[[variant]]
-name = "setback-36-brick"
-description = "Separate 30-inch by 36-inch bed beyond a 36-inch clear strip; brick."
-assembly_swaps = { EXT_2X6_LP_PANEL = "GARDEN_FRAMED_2X6", SAUNA_LINER_ON_EXT_2X6_LP = "SAUNA_LINER_ON_GARDEN_FRAMED" }
-[variant.parameters]
-"sunken_garden.planting_layout" = "setback"
-"sunken_garden.raised_soil_height_in" = 30
-"sunken_garden.planting_width_in" = 36
-"sunken_garden.planter_setback_in" = 36
-"sunken_garden.cladding" = "brick"
-
-[[variant]]
-name = "setback-36-fiber-cement"
-description = "Separate 30-inch by 36-inch bed beyond a 36-inch clear strip; panel screen."
-assembly_swaps = { BASEMENT_BRICK_VENEER = "BASEMENT_FIBER_CEMENT_SCREEN", EXT_2X6_LP_PANEL = "GARDEN_FRAMED_2X6", SAUNA_LINER_ON_EXT_2X6_LP = "SAUNA_LINER_ON_GARDEN_FRAMED" }
-[variant.parameters]
-"sunken_garden.planting_layout" = "setback"
-"sunken_garden.raised_soil_height_in" = 30
-"sunken_garden.planting_width_in" = 36
-"sunken_garden.planter_setback_in" = 36
-"sunken_garden.cladding" = "fiber-cement"
-
-[[variant]]
 name = "brushed-nickel"
+area = "bath-metal"
+label = "Brushed nickel"
 description = "Themed bath metal in brushed nickel: the Genta LX faucets and the suite bath's fittings; utility Indy stays stainless."
 [variant.parameters]
 "finish.bath_theme" = "brushed-nickel"
-
-# ---- Court sliding study (notes/court_sliding_levers_study.md). ----
-# The drawn design is FT-SG-S +6 in with a #5 @ 9 in heel top bar (free body §15n); these
-# levers are measured on top of it. A grown heel grows outboard only, and every grown heel
-# takes the one heel_top_bar @ heel_top_spacing_in, sized at the 130 pcf end.
-[[variant]]
-name = "sliding-s-heel-12"
-description = "FT-SG-S heel +12 in (top-x #5 @ 7 in)."
-[variant.parameters]
-"sunken_garden.south_heel_extension_in" = 12
-"sunken_garden.heel_top_spacing_in" = 7
-
-[[variant]]
-name = "sliding-s-heel-18"
-description = "FT-SG-S heel +18 in (top-x #6 @ 8 in)."
-[variant.parameters]
-"sunken_garden.south_heel_extension_in" = 18
-"sunken_garden.heel_top_bar" = 6
-"sunken_garden.heel_top_spacing_in" = 8
-
-[[variant]]
-name = "sliding-side-heel-6"
-description = "FT-SG-W2/E2 heels +6 in (top-x #5 @ 9 in)."
-[variant.parameters]
-"sunken_garden.side_heel_extension_in" = 6
-"sunken_garden.heel_top_spacing_in" = 9
-
-[[variant]]
-name = "sliding-side-heel-12"
-description = "FT-SG-W2/E2 heels +12 in (top-x #5 @ 7 in)."
-[variant.parameters]
-"sunken_garden.side_heel_extension_in" = 12
-"sunken_garden.heel_top_spacing_in" = 7
-
-[[variant]]
-name = "sliding-side-heel-18"
-description = "FT-SG-W2/E2 heels +18 in (top-x #6 @ 8 in)."
-[variant.parameters]
-"sunken_garden.side_heel_extension_in" = 18
-"sunken_garden.heel_top_bar" = 6
-"sunken_garden.heel_top_spacing_in" = 8
-
-# Thicker pours about the same axes (toe and heel each lose 1"; the layout stays on 12").
-[[variant]]
-name = "sliding-stem-14-retaining"
-description = "W-SG-W2/E2/S cast 14 in."
-layer_thickness = [{ assembly = "SUNKEN_GARDEN_WALL_DRAINED", layer = "concrete", thickness_in = 14.0 }]
-
-[[variant]]
-name = "sliding-stem-14-all"
-description = "All five court walls cast 14 in."
-layer_thickness = [
-    { assembly = "SUNKEN_GARDEN_WALL_DRAINED", layer = "concrete", thickness_in = 14.0 },
-    { assembly = "SUNKEN_GARDEN_WALL", layer = "concrete", thickness_in = 14.0 },
-]

@@ -1,5 +1,7 @@
 # Court sliding: which lever buys margin cheapest (study, 2026-11-23)
 
+The `sliding-*` variants named below were removed from `variants.toml` (2026-12-28); they are in git history.
+
 A design study (branch `study-sliding`). **Adopted 2026-11-24:** the 3'-0" rule and FT-SG-S +6"
 with a #5 @ 9" heel bar are drawn; the current values are worked in
 `sunken_garden_court_free_body.md` §15e and §15n. The tables below are the study as run: each

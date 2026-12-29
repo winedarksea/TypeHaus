@@ -17,7 +17,8 @@ from typehaus.engineering.retaining_court.comparison import CostLine, CostRange
 #: ``variants.toml``'s optional ``[study]`` table names the scope. Its ``scope_tags`` are tag
 #: substrings (the court, its terrace, a comparison planter); ``allowance_words`` pick the
 #: whole-site allowances reported beside the deltas, never inside them. Every assembly a
-#: variant swaps is in scope too: a swap retypes an element the study compares.
+#: variant swaps is in scope too (a swap retypes an element the study compares), plus any
+#: named in ``scope_assemblies``.
 STUDY_TABLE = "study"
 
 
@@ -42,7 +43,9 @@ def study_scope(house: Path, specs) -> StudyScope:
     path = Path(house) / VARIANTS_FILENAME
     table = tomllib.loads(path.read_text()).get(STUDY_TABLE, {}) if path.exists() else {}
     swapped = {name for spec in specs for pair in spec.assembly_swaps.items() for name in pair}
-    return StudyScope(tuple(str(t) for t in table.get("scope_tags", ())), frozenset(swapped),
+    named = {str(a) for a in table.get("scope_assemblies", ())}
+    return StudyScope(tuple(str(t) for t in table.get("scope_tags", ())),
+                      frozenset(swapped | named),
                       tuple(str(w) for w in table.get("allowance_words", ())))
 
 
