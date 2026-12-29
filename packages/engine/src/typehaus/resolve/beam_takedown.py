@@ -55,7 +55,7 @@ _LINE_M = 2.0 * _IN  # a wall whose axis is this near the beam's stands on it
 _EDGE_M = 6.0 * _IN  # deck past its last bearing line by less is its own rim
 _STAND_M = (-0.5 * _IN, 2.5 * _IN)  # a wall's plate above the beam top: the subfloor
 _FLOOR_M = 48.0 * _IN  # a wall further above the beam than a floor is deep is over a room
-_MIN_M = 1.0 * _IN
+_MIN_M = 1.0 * _IN - 1e-6  # a shorter run only touches; an exact inch carries
 _STEPS = 400
 
 

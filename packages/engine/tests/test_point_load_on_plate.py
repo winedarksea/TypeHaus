@@ -121,7 +121,7 @@ def test_catlin_hand_numbers(catlin_ctx):
     # D-A-HALVES: the left pack's bay holds the plant transfer grilles, so its stud is a
     # sister on stud-001 (64"), 4.5" off the pack; the right one stands under its pack.
     assert studs["W-S-C1"] == [65.5, pytest.approx(105.74, abs=0.01)]
-    # Section 3: FO-A-STAIR's south pack passes, 4.5" at worst on its north corners.
+    # Section 3: every pack passes.
     (summary,) = [f for f in found if f.result is Result.PASS]
     assert "worst" in summary.message
 

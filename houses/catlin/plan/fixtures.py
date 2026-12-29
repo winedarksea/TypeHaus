@@ -364,12 +364,12 @@ GARAGE_FIXTURES = (
 # station missed on BOTH sides — 1" of its bowl stood inside the door's rough opening. The
 # north wall has neither stop.
 #
-#   LAV c/l (13'-8 5/8", 21'-4 5/8"), no rotation.  footprint x 12'-8 5/8"..14'-8 5/8",
-#       y 20'-7 5/8"..22'-1 5/8". ** THIS IS A 24" VANITY AS OF 2026-09-09, NOT A BARE
+#   LAV c/l (13'-8 5/8", 21'-5 5/8"), no rotation.  footprint x 12'-8 5/8"..14'-8 5/8",
+#       y 20'-8 5/8"..22'-2 5/8". ** THIS IS A 24" VANITY AS OF 2026-09-09, NOT A BARE
 #       BOWL ** — see the note on the fixture itself. The underside rises 1/2" per inch of
 #       x here, so the 2 5/8" it moved east buys 1 5/16" of headroom on top of the three
 #       inches the north wall already had over the south. It is boxed on three sides and
-#       every gap is deliberate: 5/8" west to ED-A-STUBATH-GFCI's plate, 5/8" south to the
+#       every gap is deliberate: 5/8" west to ED-A-STUBATH-GFCI's plate, 1 5/8" south to the
 #       WC's clearance zone, and its east end dies flat into the shower's west panel at
 #       14'-8 5/8" and is scribed to it. There is no slack left on this wall.
 #
@@ -378,7 +378,7 @@ GARAGE_FIXTURES = (
 # 0", bar 50" -> ~0 on its own revent, against limits of 72"/72"/72"/60". The lavatory's drop
 # followed its basin 2" north to y 21'-4 5/8" (plan/mep_drainage.py) and its arm is unchanged.
 #
-# The shower's bounding box did not move: 14'-8 5/8"..17'-8 5/8" x 19'-1 5/8"..22'-1 5/8",
+# The shower's bounding box did not move: 14'-8 5/8"..17'-8 5/8" x 19'-2 5/8"..22'-2 5/8",
 # flush into the NE corner, under 7'-6 11/16" and up. ** ITS SW CORNER IS CUT BACK 16" ON
 # EACH LEG AS OF 2026-09-09 ** (FX-SHOWER-36-NEO-COMBO), which is the corner a person walks
 # into coming through the door — the whole derivation is on the type in
@@ -400,7 +400,7 @@ ATTIC_FIXTURES = (
     # The north-wall port and local revent replace the old 49 in. undrawn trap arm.
     # The existing under-floor drop avoids the hall trimmer and beam.
     Fixture(uid="N2BDQ3T63Z", tag="FX-A-STUBATH-LAV", type_ref="FX-VANITY-24-SEKTION-SS", room="RM-A-STUBATH",
-            position=pt(inch(164.625), inch(256.625)),
+            position=pt(inch(164.625), inch(257.625)),
             wall_ref="W-A-STU-W"),
     # A 36" NEO-ANGLE pan in the NE corner — retyped from the 36" square 2026-09-09 to open
     # the diagonal a person walks on coming through D-A-STUBATH; the geometry, the P2708.1
@@ -415,8 +415,8 @@ ATTIC_FIXTURES = (
     # the derived convention put this shower's drain 6'-7" west, on W-A-STU-W's axis. A 36"
     # pan drains at its centre; its vent is PR-A-STUBATH-SH-VENT, off the pan's north edge.
     Fixture(uid="P63E8HB7WZ", tag="FX-A-STUBATH-SH", type_ref="FX-SHOWER-36-NEO-COMBO", room="RM-A-STUBATH",
-            position=pt(ft(16, 2.625), ft(20, 7.625)), wall_ref="W-A-STU-W",
-            drain_position=pt(ft(16, 2.625), ft(20, 7.625))),
+            position=pt(ft(16, 2.625), ft(20, 8.625)), wall_ref="W-A-STU-W",
+            drain_position=pt(ft(16, 2.625), ft(20, 8.625))),
     # SUNNERSTA's own integral sink, with fixed-stainless Indy and a tubular trap.
     # Bowl station is unpublished: APPROXIMATE ports remain explicit in the catalog.
     Fixture(uid="11TZJE81BZ", tag="FX-A-STUDIO-BAR-SINK", type_ref="FX-SUNNERSTA-BAR-SINK", room="RM-A-STUDIO",

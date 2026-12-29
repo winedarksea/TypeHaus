@@ -112,9 +112,9 @@ SECOND_ELEMENTS = [
 #   miny 271 1/4"   W-S-SN3's hall board; the trimmer pair stands on its plate.
 #   maxy 425 1/2"   W-S-N2's and W-A-N2B's board.
 #
-# Until 2026-12-28 the long edges were wall AXES and unlined, which left the joist ends bare
-# round the stair hall. W-A-BA-E and W-A-HALL-S, thinner than the walls below them, stand 1"
-# back from the lining: a 1" step at the attic deck.
+# W-A-BA-E and W-A-HALL-S are thinner than the walls below, so they stand 1" toward the void of
+# those lines, their board flush with the lining: W-A-BA-E by its alignment, W-A-HALL-S by its
+# nodes at y=22'-5", shared with W-A-STU-N (pipes run through both).
 #
 # purpose=STAIR, EXPLICITLY. `code.R312_1_guard` filters on exactly that, and
 # `code.R312_1_guard_height` walks only `deck_outline` and never `deck_voids` — so with CHASE this
@@ -140,7 +140,7 @@ SECOND_ELEMENTS = [
 #
 # The joists run in x, so the resolver clips them at x=10' and x=18' and generates the doubled
 # trimmer pair along both parallel edges by itself. THE SOUTH TRIMMER PAIR IS THE DOUBLE JOIST
-# W-A-HALL-S NEEDS, and that matters: 22'-4" = 268" is 12" off the 16" module, so nothing else in
+# W-A-HALL-S NEEDS, and that matters: 22'-5" = 269" is 13" off the 16" module, so nothing else in
 # the model would have put a joist under that sole plate. It is the same problem W-A-SN was
 # thickened to solve.
 FLOOR_OPENINGS = [
@@ -176,10 +176,10 @@ FLOOR_OPENINGS = [
 #       plate — which nothing else in the attic would have given it (see W-A-STU-N below for the
 #       case where there is no such luck).
 NODES = [
-    Node(uid="PYHBAEGXSH", tag="N-A-H1", position=pt(ft(10), ft(22, 4))),
-    Node(uid="7QWR9NMMP8", tag="N-A-C3", position=pt(ft(18), ft(22, 4))),
+    Node(uid="PYHBAEGXSH", tag="N-A-H1", position=pt(ft(10), ft(22, 5))),
+    Node(uid="7QWR9NMMP8", tag="N-A-C3", position=pt(ft(18), ft(22, 5))),
     Node(uid="TZSDYAK26N", tag="N-A-N3", position=pt(ft(10), ft(36))),
-    Node(uid="DA9SJ6F8NQ", tag="N-A-PK-W", position=pt(ft(0), ft(22, 4))),
+    Node(uid="DA9SJ6F8NQ", tag="N-A-PK-W", position=pt(ft(0), ft(22, 5))),
     # ** `open_end=True`, and it is the sanctioned escape rather than a shortcut. **
     # W-A-STU-W dies into W-A-STU-N's FACE 4 1/2" west of that wall's east end, so this node
     # carries one wall edge and `integrity.wall_loop_open` is an ERROR without the flag (its
@@ -188,7 +188,7 @@ NODES = [
     # nodes the linework with `unary_union` before `polygonize`, so an endpoint lying ON
     # another wall's line closes the polygon whether or not that wall is cut. Frame it as
     # W-A-VE/W-A-VN are framed — a free end tied to blocking in the through wall.
-    Node(uid="03RVD22JMV", tag="N-A-WW-N", position=pt(ft(9, 7.5), ft(22, 4)),
+    Node(uid="03RVD22JMV", tag="N-A-WW-N", position=pt(ft(9, 7.5), ft(22, 5)),
          open_end=True),
     Node(uid="AM6103KT7M", tag="N-A-WW-S", position=pt(ft(9, 7.5), ft(17, 4))),
     Node(uid="CJ7WYX7XT3", tag="N-A-BW-E", position=pt(ft(18), ft(17, 4))),
@@ -212,24 +212,14 @@ NODES = [
 WALLS = [
     # VOID | POCKET. Stands on W-S-BA-E1B / W-S-BA-E and, over the 4'-0" hall stub, on BM-S-BATH-E.
     #
-    # ** THE NODES ARE THE OTHER WAY ROUND SINCE 2026-08-30, AND THAT IS THE WHOLE EDIT. **
-    # The framing solver lays a segment out from its START node, so which end that is decides
-    # the grid. N-A-H1 sits at y=22'-4", a residue of 12" mod 16", and this wall was laying
-    # out from there toward N-A-N3, which is on the grid — so every stud on it stood 12" off
-    # the studs below. Starting from N-A-N3 instead puts the whole run in phase: **9 orphaned
-    # studs down to 3.** No geometry moves, no check changes, and the BOM is identical — a
-    # `from_node` offset is direction-independent, this wall hosts no openings, and
-    # the 2x4 partition stack is symmetric, so reversing it is free in every sense.
-    #
-    # It is the highest-value edit in the stud-grid workstream and it is one line. The node
-    # MOVES that were considered instead were all rejected on evidence (see
-    # `haus explain module`): N-S-B1..B5 governs three walls that appear in no stack edge at
-    # all, and N-S-D1..D4 is W-S-DC2's drain wall one storey down.
+    # Runs from N-A-N3, not N-A-H1: the framing lays out from the START node, and N-A-H1 is off the
+    # 16" grid the studs below stand on.
     # This wall carries the SDPW14500 row for the single-plate joints past the 3/4" gap (itself
     # and W-A-STU-W, 1-3/8"), as their lowest tag (structural.partition_deflection_spacing;
     # notes/partition_top_deflection.md §7.4). No Weyerhaeuser row may be quoted for this screw.
     Wall(uid="9WC345CCP1", tag="W-A-BA-E", start_node="N-A-N3", end_node="N-A-H1",
-         assembly="INT_2X4_PARTITION_HALF_SINGLE_PLATE", top=ToRoof(roof_ref="RF-HOUSE"),
+         assembly="INT_2X4_PARTITION_HALF_SINGLE_PLATE", alignment=face("center", inch(1)),
+         stacks_on="W-S-BA-E", top=ToRoof(roof_ref="RF-HOUSE"),
          structural_role=StructuralRole.NONBEARING,
          published_span=PublishedSpan(
              source="Simpson Strong-Tie Fastening Systems Technical Guide C-F-2025TECHSUP, SDPW maximum spacing (read 2026-12-27)",
@@ -260,21 +250,17 @@ WALLS = [
     Wall(uid="RV6PJZ6WWM", tag="W-A-HALL-S", start_node="N-A-H1", end_node="N-A-C3",
          assembly="INT_2X4_PARTITION_HALF_SINGLE_PLATE",
          layer_materials=(LayerMaterial(layer="gwb-b", material="gwb-mr"),), top=ToRoof(roof_ref="RF-HOUSE"),
-         structural_role=StructuralRole.NONBEARING),
-    # POCKET | STUDIO, y=22'-4", x 0..10'. With W-A-BA-E this is what makes the storage pocket a
-    # closed face rather than the north end of a bedroom.
-    #
-    # FRAMING NOTE, and it is W-A-SN's: y=22'-4" is 268", which is 12" off FS-ATTIC's 16" module, so
+         structural_role=StructuralRole.NONBEARING, stacks_on="W-S-SN3"),
+    # POCKET | STUDIO, y=22'-5", x 0..10'.
+    # FRAMING NOTE, and it is W-A-SN's: y=22'-5" is 269", which is 13" off FS-ATTIC's 16" module, so
     # there is no joist under this sole plate. East of x=10' the void's own trimmer pair solves
     # that; west of it nothing does. SOLID BLOCKING BETWEEN JOISTS under the full length of this
     # plate. (Contrast W-A-BATH-S, which was put on a joist line precisely to avoid this.)
     #
-    # N-A-WW-N stands on this wall 4 1/2" west of its east end, where W-A-STU-W tees in. It is a
-    # bare tee and the wall is NOT split for it: rooms polygonize off noded linework, so the face
-    # closes, and a 4 1/2" second segment would be a stick nobody can build.
+    # W-A-STU-W tees in at N-A-WW-N, 4 1/2" west of the east end: a bare tee, not a split.
     Wall(uid="3TKS0Y8EH7", tag="W-A-STU-N", start_node="N-A-PK-W", end_node="N-A-H1",
          assembly="INT_2X4_PARTITION_HALF_SINGLE_PLATE", top=ToRoof(roof_ref="RF-HOUSE"),
-         structural_role=StructuralRole.NONBEARING),
+         structural_role=StructuralRole.NONBEARING, stacks_on="W-S-SN2"),
     # ** THE WET WALL — the only 2x6 in this suite, and the reason the bath is where it is. **
     # Its 5.5" cavity is the plumbing chase. It stays NONBEARING.
     #
@@ -497,7 +483,7 @@ ALARMS = [
 # FX-A-STUBATH-SH's two closed sides, on WP-M-BATH2-SURR's pattern (plan/storeys/main.py): the
 # neo-angle's base and glass enclosure close the cut corner, not the walls. Stations are the pan's
 # 36" legs along each axis: W-A-HALL-S from x=10'-0" (pan x 14'-8 5/8"..17'-8 5/8") and W-A-C2M
-# from y=17'-4" (pan y 19'-1 5/8"..22'-1 5/8"); both end on the other wall's finish face.
+# from y=17'-4" (pan y 19'-2 5/8"..22'-2 5/8"); both end on the other wall's finish face.
 # Since 2026-11-05 the panels are DreamLine QWALL-2 acrylic/ABS (DL-6040C-01's kit height,
 # 75 5/8"), glued to greenboard: no membrane, no glass-mat backer. `spans` keeps the band
 # off the bath's other walls.
@@ -507,7 +493,7 @@ PANELING = [
                  replaces_wall_finish=True, thickness=inch(0.125),
                  spans=(PanelingSpan(wall_ref="W-A-HALL-S", start=ft(4, 8.625),
                                      length=ft(3)),
-                        PanelingSpan(wall_ref="W-A-C2M", start=ft(1, 9.625),
+                        PanelingSpan(wall_ref="W-A-C2M", start=ft(1, 10.625),
                                      length=ft(3)))),
 ]
 

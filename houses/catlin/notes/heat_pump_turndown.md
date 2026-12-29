@@ -180,6 +180,9 @@ both — on a PASS as well as on a FAIL — precisely so nobody reads 0.60 as "t
 > **2026-12-28.** The two 30" south attic windows leave the house as drawn (variant `attic-four-windows`): HP1
 > **13,646 Btu/h**, crossover **-14.5 °F**, cap **10,917 Btu/h**, factor **1.03**, margin 8,505. The battery
 > closet (variant `solar-battery`) leaving opens its volume to HP2's zone: 15,223 -> **15,230**, cap 12,184.
+>
+> **2026-12-29.** The attic stair hall's west and south walls move 1" toward the stair, so room volumes shift: HP1
+> 13,646 -> **13,650**, cap **10,920**, margin 8,503; HP2 15,230 -> **15,228**, cap **12,183**. Crossovers do not move.
 
 **HP3's difference is positive at every published temperature**: its minimum never reaches
 its load, and the check says so rather than extrapolating a crossover out of the table.

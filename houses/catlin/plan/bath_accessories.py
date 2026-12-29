@@ -62,11 +62,11 @@ SECOND_BATH_ACCESSORIES = [
 ATTIC_BATH_ACCESSORIES = [
     Furniture(uid="TPABATH001", tag="FURN-A-STUBATH-TP", type_ref="FT-MOEN-ALIGN-TP",
               room="RM-A-STUBATH", host_fixture_ref="FX-A-STUBATH-LAV",
-              position=pt(inch(150.955), inch(253)), rotation=deg(-90),
+              position=pt(inch(150.955), inch(254)), rotation=deg(-90),
               mount=Mount(kind=MountKind.WALL, elevation=_HOLDER_BASE)),
     Furniture(uid="TPABATH002", tag="FURN-A-STUBATH-TP-PAD", type_ref="FT-TP-CABINET-BACKING-12",
               room="RM-A-STUBATH", host_fixture_ref="FX-A-STUBATH-LAV",
-              position=pt(inch(153.75), inch(253.625)), rotation=deg(-90),
+              position=pt(inch(153.75), inch(254.625)), rotation=deg(-90),
               mount=Mount(kind=MountKind.WALL, elevation=_PAD_BASE,
                           recessed_into_host_surface=True)),
 ]

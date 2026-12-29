@@ -44,18 +44,34 @@ A pack over a lower header is that header's (`structural.header_span`). The load
 
 ## 3. FO-A-STAIR, by hand
 
-`FO-A-STAIR` trimmers (2 x 1.75" LVL per side, `trimmer-FO-A-STAIR-0-0/-0-1`) at y = 67.0 and 68.75",
-so the south pack spans y 66.125..69.625", centre 67.875".
+Reworked 2026-12-29. Until 2026-12-21 the opening's south edge stood at y ~70"; it now runs wall to
+wall, behind a 5/8" lining, so both packs moved. Each is 2 x 1 3/4" LVL = 3 1/2" wide.
 
-| wall | support | support centre | gap | verdict |
-|---|---|---|---|---|
-| `W-S-E1` (x 428.75") | `king-0-r0` (WIN-S-STUDY3's north king, 64.75..66.25") | y 65.5" | 2.375" | PASS (within 5", double 2x6 plate) |
-| `W-S-C1` (x 216") | `stud-001` | y 64.0" | 3.875" | PASS |
+- **South pack:** the board's face is y 6.5", the framed line 6.5 - 0.625 = 5.875". Plies centred at y 5.0"
+  and 3.25"; the pack is y 2.375..5.875", centre **4.125"**.
+- **North pack:** face 105.75", framed line 106.375". Plies at 107.25" and 109.0"; y 106.375..109.875", centre
+  **108.125"**.
 
-The pack stands beside the king, not on it: 1/8" of its face overlaps the king's. `notes/header_spans_r602_7.md`
-5c puts about 500 lb on it. On a double 2x6 plate 2.4" off the stud that is not an engineering question;
-the code simply gives no number. North pack (y 105.75..109.25", straddling `W-S-E1`/`W-S-E2` and
-`W-S-C1`/`W-S-C2`): 4.5" to the nearest stud on the far wall, PASS but 1/2" under the limit.
+| pack | end | nearest support | its centre | gap | verdict |
+|---|---|---|---|---|---|
+| south | `W-S-E1` (x 428.75") | `corner-start-2` | y 4.25" | 0.125" | PASS, on the stud (1") |
+| south | x 216" | see below | | | strip on `W-S-S2`'s plates |
+| north | `W-S-E1`/`W-S-E2` | `W-S-E2` `stud-000` | y 112.0" | 3.875" | PASS (5", double 2x6 plate) |
+| north | `W-S-C1`/`W-S-C2` | `W-S-C1` `stud-load-1` (§4) | y 105.74" | 2.39" | PASS |
+
+**The south pack's west end is not on `W-S-C1`**, whose top plate stops at y 6.54". The pack lies along `W-S-S2`'s
+double plate for its whole length, a strip and not a point, so the check does not grade it there. By hand: the
+first studs under that end are the balcony door's two kings, x 219.1" and 220.6", 3.1" and 4.6" from x 216".
+
+**What the ends carry** (`study_void.md` §2, the south pack taken alone, with no help from the wall under it):
+
+| pack | loads | west end | east end |
+|---|---|---|---|
+| south | 547 + 364 lb hung on it | 718 lb | 911 - 718 = 193 lb |
+| north | 737 lb, and 120 plf x 17.8' = 2,136 lb | 1,686 lb | 2,873 - 1,686 = 1,187 lb |
+
+The worst is the north pack's 1,686 lb, 2.39" off a stud. Bearing on the plate, 3 1/2" x 2 3/4" of lap (x 216 to
+218.75", the half that is on `W-S-C1`/`C2`) = 9.6 in2: 175 psi against SPF Fc-perp 425, **0.41**.
 
 **`FO-M-STAIR`'s south pack** (y 308 1/4 to 311 3/4, centre 310") lands 2" onto `W-B-CN`'s plate, 6"
 from `stud-002` at y 304: UNKNOWN until `P-B-CN-TRIM`, a stud added at y 310 on the wall's sole (gap 0).

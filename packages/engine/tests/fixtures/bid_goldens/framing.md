@@ -3,8 +3,8 @@
 **House:** Catlin House  
 **Trade:** Framing  
 **Engine:** 0.1.2  
-**Model hash:** cacd8b141327326a  
-**Lines:** 307
+**Model hash:** b5a81fb69beffb8b  
+**Lines:** 308
 
 Sticks by size with piece counts, sheet goods by the sheet, the structural hardware, any decks and their boards, and the tape on every member top. Trusses and engineered wood are called out by the profile. Set the windows and exterior doors (supplied under Windows and doors).
 
@@ -67,7 +67,7 @@ Sticks by size with piece counts, sheet goods by the sheet, the structural hardw
 | 2x2 SPF No. 2 & Btr framing lumber, 8' (2x2) | 22 | pc | blocking, plate, stud | 176 LF | building |
 | 2x2 SPF No. 2 & Btr framing lumber, 10' (2x2) | 2 | pc | plate | 20 LF | building |
 | 2x3 SPF No. 2 & Btr framing lumber, 8' (2x3) | 6 | pc | corner stud, plate, stud | 48 LF | building |
-| 2x4 SPF No. 2 & Btr framing lumber, 92 5/8" PET (2x4) | 37 | pc | corner stud, king stud, stud | 285.6 LF | building |
+| 2x4 SPF No. 2 & Btr framing lumber, 92 5/8" PET (2x4) | 36 | pc | corner stud, king stud, stud | 277.9 LF | building |
 | 2x4 SPF No. 2 & Btr framing lumber, 8' (2x4) | 158 | pc | attic access block, blocking, cripple stud, header, jack stud, king stud, landing framing, ledger, outlooker, partition backer, plate, raked top plate, sill, stud | 1264 LF | building |
 | 2x4 SPF No. 2 & Btr framing lumber, 104 5/8" PET (2x4) | 238 | pc | corner stud, king stud, stud | 2075.1 LF | building |
 | 2x4 SPF No. 2 & Btr framing lumber, 10' (2x4) | 21 | pc | partition backer, plate, raked top plate | 210 LF | building |
@@ -256,7 +256,8 @@ Sticks by size with piece counts, sheet goods by the sheet, the structural hardw
 | Strong-Drive SD connector screw, #9 x 1-1/2in (SD9112:connector fasteners) | 1,644 | ea |  | building |
 | Strong-Drive SDPW DEFLECTOR screw (0.205 in shank) (SDPW14500:partition top plate, blocking between parallel members) | 171 | ea |  | building |
 | Strong-Drive SDPW DEFLECTOR screw (0.205 in shank) (SDPW14500:partition top plate, perpendicular framing above) | 74 | ea |  | building |
-| Strong-Drive SDPW DEFLECTOR screw (0.205 in shank) (SDPW14500:partition top plate, perpendicular framing above) | 9 | ea |  | building |
+| Strong-Drive SDPW DEFLECTOR screw (0.205 in shank) (SDPW14500:partition top plate, perpendicular framing above) | 6 | ea |  | building |
+| Strong-Drive SDPW DEFLECTOR screw (0.205 in shank) (SDPW14500:partition top plate, perpendicular framing above) | 3 | ea |  | building |
 | Strong-Drive SDPW DEFLECTOR screw (0.205 in shank) (SDPW14500:partition top plate, under a parallel member) | 17 | ea |  | building |
 | Strong-Drive SDPW DEFLECTOR screw (0.195 in shank) (SDPW19600:partition top plate, perpendicular framing above) | 2 | ea |  | building |
 | Strong-Drive SDPW DEFLECTOR screw (0.195 in shank) (SDPW19600:partition top plate, under a parallel member) | 8 | ea |  | building |
@@ -612,6 +613,7 @@ Sticks by size with piece counts, sheet goods by the sheet, the structural hardw
 | Strong-Drive SD connector screw, #10 x 1-1/2in (SD10112:connector fasteners) | — |
 | Strong-Drive SD connector screw, #9 x 1-1/2in (SD9112:connector fasteners) | — |
 | Strong-Drive SDPW DEFLECTOR screw (0.205 in shank) (SDPW14500:partition top plate, blocking between parallel members) | — |
+| Strong-Drive SDPW DEFLECTOR screw (0.205 in shank) (SDPW14500:partition top plate, perpendicular framing above) | — |
 | Strong-Drive SDPW DEFLECTOR screw (0.205 in shank) (SDPW14500:partition top plate, perpendicular framing above) | — |
 | Strong-Drive SDPW DEFLECTOR screw (0.205 in shank) (SDPW14500:partition top plate, perpendicular framing above) | — |
 | Strong-Drive SDPW DEFLECTOR screw (0.205 in shank) (SDPW14500:partition top plate, under a parallel member) | — |

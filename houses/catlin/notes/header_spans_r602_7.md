@@ -39,8 +39,9 @@ printed table, 2026-11-06. `tests/test_header_spans.py` pins these numbers.
 - Load: `FS-S-EAST` names `W-M-E1` directly; its bearing refs also name `W-M-C2` (interior) and
   `BM-M-HALL`, so it is a **center-bearing** floor. Above the span, `W-S-E1` stands on the line
   and `W-A-E1` above it carries `RF-HOUSE`. `FS-ATTIC` (center-bearing on `W-S-C1`) lands on
-  `W-S-E1` at y 0..67" — the line rule above; `FO-A-STAIR`'s trimmers stand at y 66.3..69.6",
-  past the span's 61.75" — so this is **two center-bearing floors**.
+  `W-S-E1` by the line rule above — so this is read as **two center-bearing floors**. Conservative since
+  2026-12-21: `FO-A-STAIR` cuts the attic joists from y 5.9" to 106.4", so over this span only
+  `BM-S-VOID-E`'s own weight is left of that floor (§5c).
 - Row: **"Roof, ceiling and two center-bearing floors"**, 50 psf, 36': 2-2x8 = 3'-3" = 39" ×
   0.70 = 27.3" < 27.5" (short by 0.2"), so the solver takes **2-2x10**: 3'-10" = 46" × 0.70 =
   **32.2"** ≥ 27.5" → PASS (27.5 / 32.2 = 0.85), **NJ 3**. A 2-2x10 still leaves 105.125 −
@@ -76,7 +77,8 @@ when the hanger stood inside the span, is in git history at c47b14082).
 
 Neither floor frames onto this line: `FS-S-WEST`'s trusses and `FS-ATTIC`'s joists both run in
 x, parallel to it. What comes down is `FO-A-HALL`'s south trimmer, a 2-ply 1 3/4 x 11 7/8 LVL
-(y = 268.0"/269.75", x 120..216") lying on `W-S-SN3`'s plate over this wall:
+(y = 268.0"/269.75", x 120..216") lying on `W-S-SN3`'s plate over this wall. `W-A-HALL-S` stands on
+the pair's centre, y = 269" (268" until 2026-12-29), so no load below changes:
 
 - **Uniform**, per foot: trimmer strip (30+12) x 0.67' = 28; `W-A-HALL-S` on the trimmer,
   <= 7.7' x 8.4 psf = 65; `W-S-SN3` 9.0' x 10 psf = 90; `FS-S-WEST`'s subfloor strip
@@ -266,15 +268,30 @@ rafter row already was. Every wide row here is read there or states its load.
 
 ### 5c. WIN-S-STUDY3
 
-27.5" RO. Its load is 445 + 374 + 90 = 909 plf. `FO-A-STAIR`'s south trimmer pack (y 66 1/8..69
-5/8") brings ~500 lb (a 35 plf strip x 17.8' / 2 = 312, guard ~70, header and flight share ~95)
-inside the old span at y 64" +/- 13 3/4". Moved 16" south to y 4'-0" (RO 34 1/4..61 3/4", north
-pack to 66 1/4") it lands past the king, on the plate; R602.7(1) "Roof, ceiling and one
-center-bearing floor" reads the 2-2x8 at 31.5", NJ 2 (§2). `RL-A-HANDRAIL`'s bottom return moved
-to y 32 1/4" on the jack pack, clear of the corner bookcase (30 5/8"), its next bracket at
-y 65" on the north pack (both handrail backing blocks retired). `BWP-S-E1-0000` ends at the new south jamb and `-0062` starts at the north jamb: 34.25 +
-46.25 = 80.5", the same total. Since 2026-12-21 no attic floor lands on this wall south of y 105 3/4"
-and the handrail is gone, so the row carries less than it was read at.
+Reworked 2026-12-29. RO 27.5", y 34 1/4..61 3/4"; two jacks and a king each side, kings centred at y 30.5" and
+65.5"; 2-2x8 header, z 204.0..211.25".
+
+**No attic floor lands here.** `FO-A-STAIR` runs from the south wall to y 105 3/4" (since 2026-12-21), its joists
+stop at `BM-S-GALLERY`, x 252 3/4". Its two trimmer packs land at y 4.1" and 108.1" (`point_load_on_plate.md` §3):
+26" south of the south king and 43" north of the north one. No point load is in the span or on its jacks.
+
+| on the header | working | plf |
+|---|---|---|
+| `RF-HOUSE`, D 15 + S 35 | 18' span, 7 1/4" eave tail: 9 + 0.604 + 0.604^2/36 = 9.61' x 50 | 481 |
+| `BM-S-VOID-E`, 2 x 1 3/4 x 11 7/8 LVL, 42 pcf | 0.289 ft2 x 42 | 12 |
+| wall over the header, 211.25 to 228.13" | 1.41' x 10 psf | 14 |
+| attic rafter plate | 2 x 2x6 | 4 |
+| **total** | | **511** |
+
+It was 909 until the floor (374) went, on a roof strip that left out the eave tail (445).
+
+- **Row:** R602.7(1), "Roof, ceiling and one center-bearing floor", 50 psf, 36': 2-2x8 45" x 0.70 = **31.5"** >=
+  27.5", NJ 2, **0.87** (§2). The engine still counts `FS-ATTIC` by the line rule, a floor more than there is.
+- **The members alone:** 2-2x8, S 26.28 in3, A 21.75 in2, on 29" centre to centre of the jack pairs' inner
+  studs = 2.42'. M = 511 x 2.42^2 / 8 = 374 lb-ft: 171 psi against SPF No. 2 875 x 1.2 = 1,050, **0.16**.
+  V = 618 lb: 1.5 x 618 / 21.75 = 43 psi against 135, **0.32**. No duration bonus is taken for snow.
+
+`BWP-S-E1-0000` ends at the south jamb and `-0062` starts at the north: 34.25 + 46.25 = 80.5".
 
 ### 5d. 2026-11-25 basement replan: what moved
 

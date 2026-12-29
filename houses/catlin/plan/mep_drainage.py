@@ -904,7 +904,7 @@ STUDIO_DRAINS = [
                   pt(ft(9, 11), ft(21, 1.375)), pt(ft(9, 11), ft(19, 4))),
             diameter=inch(2), material="pvc",
             # The drop bottom is 19'-4 3/8" so PR-A-STUBATH-SH-DRAIN still enters the upper
-            # half at 20'-7 5/8" on the shorter leg.
+            # half at 20'-8 5/8" on the shorter leg.
             elevations=(ft(20, 0.75), ft(19, 4.375), ft(19, 4.25), ft(19, 3.625)),
             # No `wall_ref`, for the same reason as PR-M-S-BATH1-LAV-DRAIN: the leg runs
             # under W-A-STU-W's plan footprint but below its base, in the joist band, so a
@@ -913,16 +913,16 @@ STUDIO_DRAINS = [
     # The 36" pan's 2" waste. FS-ATTIC is I-joists, not the second floor's trusses, so this
     # leg buys its freedom by running WEST — parallel to the joists, in the 241 1/4"..254 3/4"
     # bay the pan's grate already sits in — and crosses nothing at all for 6'-7". It ties into
-    # the leg above at (9'-11", 20'-7 5/8"), just over that pipe's CENTRELINE there.
+    # the leg above at (9'-11", 20'-8 5/8"), just over that pipe's CENTRELINE there.
     PipeRun(uid="BVZG9VAP7M", tag="PR-A-STUBATH-SH-DRAIN", system=PipeSystem.DRAIN,
             # ** THE TEE IS AT THE TOP OF A DROP IN W-A-C2M'S CAVITY (2026-11-05). ** The trap
             # drops 3 3/4" to the weir (237"), a 20 3/8" arm runs east at 1/4"/ft to a sanitary
-            # tee at (17'-11", 20'-7 5/8") — the shower's vent rises plumb from it (905.2) — and
+            # tee at (17'-11", 20'-8 5/8") — the shower's vent rises plumb from it (905.2) — and
             # the drain drops 2 3/8" (a 2" OD is 2 3/8") and returns west under the arm. The tee
             # stands 0.45" under the weir (905.5); the return falls 0.253"/ft.
-            path=(pt(ft(16, 2.625), ft(20, 7.625)), pt(ft(16, 2.625), ft(20, 7.625)),
-                  pt(inch(215), ft(20, 7.625)), pt(inch(215), ft(20, 7.625)),
-                  pt(ft(9, 11), ft(20, 7.625))),
+            path=(pt(ft(16, 2.625), ft(20, 8.625)), pt(ft(16, 2.625), ft(20, 8.625)),
+                  pt(inch(215), ft(20, 8.625)), pt(inch(215), ft(20, 8.625)),
+                  pt(ft(9, 11), ft(20, 8.625))),
             diameter=inch(2), material="pvc",
             elevations=(ft(20, 0.75), inch(237.0), inch(236.55), inch(234.15), ft(19, 4.125)),
             serves=("FX-A-STUBATH-SH",)),

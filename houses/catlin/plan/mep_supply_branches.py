@@ -181,9 +181,9 @@ MAIN_SUPPLY_BRANCHES = [
             diameter=inch(0.5), material="pex", serves=("FX-S-SUITEBATH-TUBSH",)),
     # RM-A-STUBATH: the WC stop off the cold riser in W-A-STU-W, south in the cavity; the
     # shower pair carries on east from the lavatory branches' corners along the north wall
-    # (W-A-HALL-S) through the studs at y=267.3", and step to the cavity's front to rise past the
+    # (W-A-HALL-S) through the studs at y=268.3", and step to the cavity's front to rise past the
     # shower vent.
-    # Side-hub elbows move into y=267 3/8 only ABOVE both vent runs, at z=288 3/4.
+    # Side-hub elbows move into y=268 3/8 only ABOVE both vent runs, at z=288 3/4.
     PipeRun(uid="CXYTEY6C5D", tag="PR-A-STUBATH-WC-CW", system=PipeSystem.WATER_COLD,
             path=(pt(inch(113.5), inch(246)), pt(inch(114.25), inch(244.5)),
                   pt(inch(114.25), inch(227.6875)), pt(inch(122.188), inch(227.6875)),),
@@ -194,15 +194,15 @@ MAIN_SUPPLY_BRANCHES = [
                   elevation=inch(248.37), accessible=True, room="RM-A-STUBATH",
                   model=_ANGLE_STOP, serves=("FX-A-STUBATH-WC",)),
     PipeRun(uid="9DJH46T5SR", tag="PR-A-STUBATH-SH-HW", system=PipeSystem.WATER_HOT,
-            path=(pt(inch(161.625), inch(267.3)), pt(inch(186.5), inch(267.3)),
-                  pt(inch(190.625), inch(266.6)), pt(inch(190.625), inch(266.6)),
-                  pt(inch(190.625), inch(267.375)), pt(inch(192.625), inch(267.375)),),
+            path=(pt(inch(161.625), inch(268.3)), pt(inch(186.5), inch(268.3)),
+                  pt(inch(190.625), inch(267.6)), pt(inch(190.625), inch(267.6)),
+                  pt(inch(190.625), inch(268.375)), pt(inch(192.625), inch(268.375)),),
             elevations=(inch(269.3), inch(269.3), inch(269.3), inch(288.75), inch(288.75), inch(288.75),),
             diameter=inch(0.5), material="pex", serves=("FX-A-STUBATH-SH",)),
     PipeRun(uid="S8XSR4YYBZ", tag="PR-A-STUBATH-SH-CW", system=PipeSystem.WATER_COLD,
-            path=(pt(inch(166.8), inch(267.3)), pt(inch(194.5), inch(267.3)),
-                  pt(inch(198.625), inch(266.6)), pt(inch(198.625), inch(266.6)), pt(inch(198.625), inch(267.375)),
-                  pt(inch(196.625), inch(267.375)),),
+            path=(pt(inch(166.8), inch(268.3)), pt(inch(194.5), inch(268.3)),
+                  pt(inch(198.625), inch(267.6)), pt(inch(198.625), inch(267.6)), pt(inch(198.625), inch(268.375)),
+                  pt(inch(196.625), inch(268.375)),),
             elevations=(inch(267.05), inch(267.05), inch(267.05), inch(288.75), inch(288.75), inch(288.75),),
             diameter=inch(0.5), material="pex", serves=("FX-A-STUBATH-SH",)),
     # APPL-M-DW: tees off the kitchen hot riser 5 1/2" over the floor and runs west behind

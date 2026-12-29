@@ -107,7 +107,7 @@ ATTIC_LIGHTING = [
                      controlled_by=("ED-A-EAST-SW", "ED-A-EAST-SW2"),
                      mount=Mount(kind=MountKind.WALL, elevation=ft(6, 6)),
                      location=Location(attachment=WallAttachment(
-                         wall_ref="W-A-C2B", face="right", distance_from_start=inch(44),
+                         wall_ref="W-A-C2B", face="right", distance_from_start=inch(43),
                          normal_gap=inch(0), rotation_offset=deg(0)))),
     ElectricalDevice(uid="QTA0003AAA", tag="ED-A-EAST-SCONCE3", kind=DeviceKind.LIGHT,
                      type_ref="ED-T-LT-SCONCE-CANDLE",
@@ -438,8 +438,8 @@ ATTIC_LIGHTING = [
                      mount=Mount(kind=MountKind.CEILING, elevation=inch(48.5))),
     # ** IT SWITCHES THE POCKET AND IT LIVES IN THE STUDIO, 2026-09-09 — BOTH HALVES. **
     # `room=` names the room the device is IN, not the room it controls, and this box is
-    # 1 1/8" off W-A-STU-N's studio-side gypsum (axis y=268", INT_2X4_PARTITION); RM-A-POCKET
-    # does not start until y=268 5/8". `integrity.placeable_room_mismatch` said so. The
+    # 1 1/8" off W-A-STU-N's studio-side gypsum (axis y=269", INT_2X4_PARTITION); RM-A-POCKET
+    # does not start until y=271 1/4". `integrity.placeable_room_mismatch` said so. The
     # STUDIO side is also where it belongs: the pocket is entered through a 24x42 access
     # door, and IRC M1305.1.3 wants the light switched at the entrance to the appliance
     # passageway, not reached through the hatch. The `ED-A-POCKET-` tag family is unchanged,

@@ -4276,7 +4276,7 @@
 6.096,
 9.198652,
 20,
-"456e9d2c0644"
+"2099d852810d"
 ],
 "geometry/03GPR9ZAA5/layer:gwb-int-tee-1": [
 8.80745,
@@ -4285,10 +4285,10 @@
 "28170ef43e97"
 ],
 "geometry/03GPR9ZAA5/layer:gwb-int-tee-2": [
-7.629525,
-8.036602,
+7.642225,
+8.049302,
 6,
-"a851f689d305"
+"97a1796caf07"
 ],
 "geometry/03GPR9ZAA5/layer:outer-girt": [
 6.096,
@@ -5000,9 +5000,9 @@
 ],
 "geometry/17XB5CH977-ceiling/body": [
 6.2116012,
-7.648575,
+7.661275,
 16,
-"10c7714d55a0"
+"f1e6b9a338df"
 ],
 "geometry/1975K7T22B/body": [
 6.5083029,
@@ -8156,15 +8156,15 @@
 ],
 "geometry/3TKS0Y8EH7/layer:gwb-a-tee-0": [
 6.096,
-7.635875,
+7.648575,
 20,
-"5c84d168f1d7"
+"d9f3aefc7001"
 ],
 "geometry/3TKS0Y8EH7/layer:gwb-a-tee-1": [
-7.629525,
+7.642225,
 7.6581,
 6,
-"3aa333ed8430"
+"ae81ed0bb6c6"
 ],
 "geometry/3TKS0Y8EH7/layer:gwb-b": [
 6.096,
@@ -10870,7 +10870,7 @@
 6.11505,
 6.6451384,
 216,
-"0e612d6adc3a"
+"6681acea9c4c"
 ],
 "geometry/8VR7PGZWGT-run/body": [
 1.2446,
@@ -11234,21 +11234,21 @@
 ],
 "geometry/9WC345CCP1/layer:gwb-a": [
 6.096,
-7.629525,
+7.642225,
 20,
-"d062835ced9a"
+"85e0c68ddf61"
 ],
 "geometry/9WC345CCP1/layer:gwb-b": [
 6.096,
-7.629525,
+7.642225,
 20,
-"d062835ced9a"
+"85e0c68ddf61"
 ],
 "geometry/9WC345CCP1/layer:stud": [
 6.096,
-7.629525,
+7.642225,
 20,
-"d062835ced9a"
+"85e0c68ddf61"
 ],
 "geometry/9WC345CCP1::framing/member:plate-bottom": [
 6.11505,
@@ -11257,10 +11257,10 @@
 "8a5317cb78c0"
 ],
 "geometry/9WC345CCP1::framing/member:plate-top-0": [
-7.591425,
-7.629525,
+7.604125,
+7.642225,
 8,
-"5a943983aeda"
+"adbf54cef178"
 ],
 "geometry/9WC345CCP1::framing/member:roughhead-0": [
 7.42315,
@@ -11276,75 +11276,69 @@
 ],
 "geometry/9WC345CCP1::framing/member:stud-000": [
 6.15315,
-7.591425,
+7.604125,
 8,
-"97163dc91a0d"
+"591fbccd4efc"
 ],
 "geometry/9WC345CCP1::framing/member:stud-001": [
 6.15315,
-7.591425,
+7.604125,
 8,
-"97163dc91a0d"
+"591fbccd4efc"
 ],
 "geometry/9WC345CCP1::framing/member:stud-002": [
 6.15315,
-7.591425,
+7.604125,
 8,
-"97163dc91a0d"
+"591fbccd4efc"
 ],
 "geometry/9WC345CCP1::framing/member:stud-003": [
 6.15315,
-7.591425,
+7.604125,
 8,
-"97163dc91a0d"
+"591fbccd4efc"
 ],
 "geometry/9WC345CCP1::framing/member:stud-004": [
 6.15315,
-7.591425,
+7.604125,
 8,
-"97163dc91a0d"
+"591fbccd4efc"
 ],
 "geometry/9WC345CCP1::framing/member:stud-005": [
 6.15315,
-7.591425,
+7.604125,
 8,
-"97163dc91a0d"
+"591fbccd4efc"
 ],
 "geometry/9WC345CCP1::framing/member:stud-006": [
 6.15315,
-7.591425,
+7.604125,
 8,
-"97163dc91a0d"
+"591fbccd4efc"
 ],
 "geometry/9WC345CCP1::framing/member:stud-007": [
 6.15315,
-7.591425,
+7.604125,
 8,
-"97163dc91a0d"
+"591fbccd4efc"
 ],
 "geometry/9WC345CCP1::framing/member:stud-008": [
 6.15315,
-7.591425,
+7.604125,
 8,
-"97163dc91a0d"
+"591fbccd4efc"
 ],
 "geometry/9WC345CCP1::framing/member:stud-009": [
 6.15315,
-7.591425,
+7.604125,
 8,
-"97163dc91a0d"
+"591fbccd4efc"
 ],
 "geometry/9WC345CCP1::framing/member:stud-010": [
 6.15315,
-7.591425,
+7.604125,
 8,
-"97163dc91a0d"
-],
-"geometry/9WC345CCP1::framing/member:stud-011": [
-6.15315,
-7.591425,
-8,
-"97163dc91a0d"
+"591fbccd4efc"
 ],
 "geometry/9WYCKYE6FK-box-support/body": [
 7.319772,
@@ -14437,10 +14431,10 @@
 "220daffb4717"
 ],
 "geometry/CARF01AAAA-ceiling-1-1/body": [
-7.6879762,
+7.7006762,
 8.855075,
 8,
-"a7ffab92a83d"
+"71c6b21c14dd"
 ],
 "geometry/CARF01AAAA/layer:membrane": [
 6.4310384,
@@ -20426,15 +20420,15 @@
 ],
 "geometry/CAW105AAAA/layer:gwb-int-tee-0": [
 6.096,
-7.992152,
+8.004852,
 6,
-"1757c99e75e3"
+"4b81f6a442ae"
 ],
 "geometry/CAW105AAAA/layer:gwb-int-tee-1": [
-7.629525,
+7.642225,
 8.014377,
 6,
-"6afe915ae35c"
+"76067e685042"
 ],
 "geometry/CAW105AAAA/layer:outer-girt": [
 6.096,
@@ -79228,13 +79222,13 @@
 6.096,
 8.836025,
 6,
-"45a77def4014"
+"1b79c79917c9"
 ],
 "geometry/RV6PJZ6WWM/layer:gwb-a-tee-1": [
-7.629525,
-7.680325,
+7.642225,
+7.693025,
 6,
-"66a30c0d5166"
+"0fb2fa96d1f2"
 ],
 "geometry/RV6PJZ6WWM/layer:gwb-b": [
 6.096,
@@ -89400,10 +89394,10 @@
 "d5a76636d650"
 ],
 "member/9WC345CCP1/plate-top-0": [
-7.591425,
-7.629525,
+7.604125,
+7.642225,
 2,
-"8f2619b089fa"
+"4c2d17828499"
 ],
 "member/9WC345CCP1/roughhead-0": [
 7.42315,
@@ -89419,75 +89413,69 @@
 ],
 "member/9WC345CCP1/stud-000": [
 6.15315,
-7.591425,
+7.604125,
 2,
-"4ddd851a7b38"
+"076534191493"
 ],
 "member/9WC345CCP1/stud-001": [
 6.15315,
-7.591425,
+7.604125,
 2,
-"4ddd851a7b38"
+"076534191493"
 ],
 "member/9WC345CCP1/stud-002": [
 6.15315,
-7.591425,
+7.604125,
 2,
-"4ddd851a7b38"
+"076534191493"
 ],
 "member/9WC345CCP1/stud-003": [
 6.15315,
-7.591425,
+7.604125,
 2,
-"4ddd851a7b38"
+"076534191493"
 ],
 "member/9WC345CCP1/stud-004": [
 6.15315,
-7.591425,
+7.604125,
 2,
-"4ddd851a7b38"
+"076534191493"
 ],
 "member/9WC345CCP1/stud-005": [
 6.15315,
-7.591425,
+7.604125,
 2,
-"4ddd851a7b38"
+"076534191493"
 ],
 "member/9WC345CCP1/stud-006": [
 6.15315,
-7.591425,
+7.604125,
 2,
-"4ddd851a7b38"
+"076534191493"
 ],
 "member/9WC345CCP1/stud-007": [
 6.15315,
-7.591425,
+7.604125,
 2,
-"4ddd851a7b38"
+"076534191493"
 ],
 "member/9WC345CCP1/stud-008": [
 6.15315,
-7.591425,
+7.604125,
 2,
-"4ddd851a7b38"
+"076534191493"
 ],
 "member/9WC345CCP1/stud-009": [
 6.15315,
-7.591425,
+7.604125,
 2,
-"4ddd851a7b38"
+"076534191493"
 ],
 "member/9WC345CCP1/stud-010": [
 6.15315,
-7.591425,
+7.604125,
 2,
-"4ddd851a7b38"
-],
-"member/9WC345CCP1/stud-011": [
-6.15315,
-7.591425,
-2,
-"4ddd851a7b38"
+"076534191493"
 ],
 "member/A5K4RVWPWW/frame-support-D-M-PANTRY-start": [
 0.05715,
@@ -128194,7 +128182,7 @@
 6.11505,
 6.626098,
 10,
-"c809cab7cb48"
+"87d55368a6a6"
 ],
 "pipe_runs/PR-A-STUBATH-LAV-ARM/z_start_m": 6.626098,
 "pipe_runs/PR-A-STUBATH-LAV-CW/z_end_m": 6.727698,
@@ -130121,12 +130109,12 @@
 "solids/CD-M-DATA-PORCH-SPARE-RUN/z1_m": 3.0089094,
 "solids/CD-M-RSD-INIT-RUN/z0_m": 0.5625338,
 "solids/CD-M-RSD-INIT-RUN/z1_m": 0.5804662,
-"solids/CEIL-RF-HOUSE-1-1/z0_m": 7.6879762,
+"solids/CEIL-RF-HOUSE-1-1/z0_m": 7.7006762,
 "solids/CEIL-RF-HOUSE-1-1/z1_m": 8.855075,
 "solids/CEIL-RM-A-EAST-UNFIN/z0_m": 6.2116012,
 "solids/CEIL-RM-A-EAST-UNFIN/z1_m": 8.855075,
 "solids/CEIL-RM-A-POCKET/z0_m": 6.2116012,
-"solids/CEIL-RM-A-POCKET/z1_m": 7.648575,
+"solids/CEIL-RM-A-POCKET/z1_m": 7.661275,
 "solids/CEIL-RM-A-STUBATH/z0_m": 7.6435262,
 "solids/CEIL-RM-A-STUBATH/z1_m": 8.855075,
 "solids/CEIL-RM-A-STUDIO/z0_m": 6.2116012,
@@ -139662,10 +139650,10 @@
 "wall_penetrations/WP-VR-M-RADON-radon-W-S-N3B/z_m": 5.4102,
 "wall_penetrations/WP-VR-M-STACK-4in-vent-W-A-N2/z_m": 7.2136,
 "walls/W-A-BA-E/plate_seat_z_m": 6.11505,
-"walls/W-A-BA-E/top_z0_m": 7.629525,
-"walls/W-A-BA-E/top_z1_m": 7.629525,
+"walls/W-A-BA-E/top_z0_m": 7.642225,
+"walls/W-A-BA-E/top_z1_m": 7.642225,
 "walls/W-A-BA-E/z0_m": 6.096,
-"walls/W-A-BA-E/z1_m": 7.629525,
+"walls/W-A-BA-E/z1_m": 7.642225,
 "walls/W-A-BATH-S/plate_seat_z_m": 6.11505,
 "walls/W-A-BATH-S/top_z0_m": 7.60095,
 "walls/W-A-BATH-S/top_z1_m": 8.8773,

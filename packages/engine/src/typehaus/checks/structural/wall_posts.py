@@ -32,7 +32,7 @@ from typehaus.quantities import M_PER_IN as _IN
 from typehaus.resolve.framing.footprint import member_footprint
 from typehaus.resolve.framing.posts import post_bands, posts_by_wall, stands_on_sole
 from typehaus.resolve.framing.profiles import cross_section, post_outline
-from typehaus.resolve.layout_lines import collinear_overlap
+from typehaus.resolve.layout_lines import collinear_overlap, stack_tolerance
 from typehaus.resolve.solid_categories import is_pour_slab
 
 _CLEAR_CID = "structural.wall_post_opening_clearance"
@@ -158,7 +158,8 @@ def _walls_under(ctx: CheckContext, upper, stacked_on: list[str], station: float
     for wall in ctx.model.walls:
         if wall.storey not in storeys:
             continue
-        run = collinear_overlap(upper.axis, wall.axis, _AXIS_TOL_M)
+        run = collinear_overlap(upper.axis, wall.axis,
+                                stack_tolerance(ctx.plan, wall, upper, _AXIS_TOL_M))
         if run is not None and run[0] - 1e-9 <= station <= run[1] + 1e-9:
             out.append(wall)
     return out

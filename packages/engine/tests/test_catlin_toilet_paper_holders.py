@@ -77,7 +77,7 @@ def test_mounting_positions_are_referenced_to_actual_supports(catlin_model_ro):
     # 4 1/2" east with the chase wall since the tub end was furred (2026-11-08).
     assert objects["FURN-S-BATH1-TP"].position[0] / IN == pytest.approx(31.5)
     # (holder edge, vanity edge) that touch: bounds are (x0, y0, x1, y1).
-    for tag, y, sides in (("FURN-B-BATH-TP", 112.625, (0, 2)), ("FURN-A-STUBATH-TP", 253, (2, 0))):
+    for tag, y, sides in (("FURN-B-BATH-TP", 112.625, (0, 2)), ("FURN-A-STUBATH-TP", 254, (2, 0))):
         holder = objects[tag]
         vanity = objects[holder.host_fixture_ref]
         assert holder.position[1] / IN == pytest.approx(y)

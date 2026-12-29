@@ -36,8 +36,8 @@ def test_attic_pocket_is_not_134_square_feet(catlin_model_ro):
     a rounding error against 134, not that it is exactly 6.
     """
     pocket = _room(catlin_model_ro, "RM-A-POCKET")
-    # 120.1 between finish faces (134.2 when the clear face was axis-derived).
-    assert pocket.area_m2 * SF_PER_M2 == __import__("pytest").approx(120.1, abs=0.5)
+    # 120.8 between finish faces (134.2 when the clear face was axis-derived).
+    assert pocket.area_m2 * SF_PER_M2 == __import__("pytest").approx(120.8, abs=0.5)
     assert pocket.head_limited_area_m2 * SF_PER_M2 < 10.0
 
 
@@ -72,8 +72,8 @@ def test_summary_reconciles_usable_and_low_head(catlin_model_ro):
     summary = build_space_summary(catlin_model_ro)
     attic = next(row for row in summary["storeys"] if row["storey"] == "attic")
     assert attic["low_head_sf"] > 600.0
-    assert round(attic["usable_sf"] + attic["low_head_sf"], 0) == round(
-        attic["conditioned_sf"], 0)
+    assert attic["usable_sf"] + attic["low_head_sf"] == __import__("pytest").approx(
+        attic["conditioned_sf"], abs=0.15)  # each is printed to 0.1
 
 
 def test_headroom_region_is_all_or_nothing_at_the_extremes(catlin_model_ro):

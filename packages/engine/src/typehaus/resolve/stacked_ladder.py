@@ -38,7 +38,7 @@ from typehaus.resolve.blocking_parts import (
     pass_through_box,
 )
 from typehaus.resolve.intervals import merge
-from typehaus.resolve.layout_lines import collinear_overlap
+from typehaus.resolve.layout_lines import collinear_overlap, stack_tolerance
 from typehaus.resolve.model import FramedMember, ResolvedFloor, ResolvedModel
 
 LADDER_BLOCK_PREFIX = "ladder-block-"
@@ -90,8 +90,9 @@ def walls_over(plan, walls, wall) -> list[tuple[object, tuple[float, float]]]:
     for storey in above:
         runs = [(upper, run) for upper in walls if upper.storey == storey.tag
                 and upper.tag not in on_deck
-                and (run := collinear_overlap(wall.axis, upper.axis, _AXIS_TOL_M))
-                and run[1] - run[0] > _OVERLAP_M]
+                and (run := collinear_overlap(
+                    wall.axis, upper.axis, stack_tolerance(plan, wall, upper, _AXIS_TOL_M)))
+                and run[1] - run[0] > _OVERLAP_M - 1e-6]
         if runs:
             return runs
     return []

@@ -81,7 +81,8 @@ class Wall(Element):
     min_threshold_step: Length | None = None
     # Vertical stacking (#43).
     vertical_datum: FaceRef | None = None  # None => storey default
-    stacks_on: str | None = None  # tiebreaker: tag of the wall below
+    # Tag of a wall below: breaks a tie, and states a stack on that wall's line, set off it.
+    stacks_on: str | None = None
     bearing_refs: tuple[str, ...] = ()
     # Per-end corner-framing override ("3-stud" | "4-stud" | "california") consumed by the
     # corner solver; None follows the assembly's FramingSpec.corner_style. Authored per wall

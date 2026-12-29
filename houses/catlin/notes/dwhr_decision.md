@@ -29,7 +29,7 @@ attic 240". `VERT` is a segment whose plan position does not move.
 |---|---|---|---|---|
 | `FX-S-BATH1-SH` (60" tub-shower) | second | `PR-M-S-BATH1-TUB-DRAIN`, 1 1/2" | **3.75"** (z 120.75 → 117.00) at (3'-3 1/4", 34'-1 1/2") | 11" arm west to its vent tee, 13.2" down (116.7 → 103.5), then south inside the deck (2026-11-05) |
 | `FX-S-SUITEBATH-TUBSH` (60" tub-shower) | second | `PR-M-S-SUITE-TUB-DRAIN`, 1 1/2" | **3.81"** (120.75 → 116.94) at (11'-1 1/2", 20'-5 1/8") | 21" north to its vent tee, then into the WC's 3" branch (2026-12-26) |
-| `FX-A-STUBATH-SH` (36" neo) | attic | `PR-A-STUBATH-SH-DRAIN`, 2" | **3.75"** (240.75 → 237.00) at (16'-2 5/8", 20'-7 5/8") | 20 3/8" arm east to its vent tee, 2.4" down, then 8'-0" west inside the deck (2026-11-05) |
+| `FX-A-STUBATH-SH` (36" neo) | attic | `PR-A-STUBATH-SH-DRAIN`, 2" | **3.75"** (240.75 → 237.00) at (16'-2 5/8", 20'-8 5/8") | 20 3/8" arm east to its vent tee, 2.4" down, then 8'-0" west inside the deck (2026-11-05) |
 | `FX-M-BATH2-SH` (36" diverted) | main | `PR-B-SH2-DRAIN`, 2" | **3.00"** (0.00 → −3.00) at (6'-4 5/8", 14'-11") | 21 1/2" arm east to its vent tee, **18.50"** down (−3.5 → −22.0), then west to the collector (2026-11-05) |
 | `FX-B-BATH-SH` (the sauna's until 2026-11-25) | basement | `PR-B-BATH-SH-DRAIN`, 2" | 11.3", then under-slab | nothing below it — it is the bottom storey |
 

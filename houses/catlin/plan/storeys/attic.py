@@ -155,10 +155,10 @@ WALLS = [
          assembly="RAFTER_PLATE", alignment=face("plate-ext", inch(0.5)),
          base_elevation=ft(20, 0.75), top=inch(3.0),
          structural_role=StructuralRole.BEARING, stacks_on="W-S-E2"),
-    # SPLIT AT N-A-PK-W (y=22'-4") — the third split this change forces, and
+    # SPLIT AT N-A-PK-W (y=22'-5") — the third split this change forces, and
     # the third for one reason: W-A-STU-N (storeys/attic_studio.py) tees in here, and a
     # mid-span tee leaves `resolve/topology.py`'s junction solver without a shared endpoint.
-    # N-A-PK-W mirrors N-S-W2 below it exactly.
+    # N-A-PK-W mirrors N-S-W2 below it, 1" north.
     #
     # The split is SAFE for the two windows on this wall, and that is worth stating rather
     # than hoping: `EXT_2X6` sets `layout_origin="line"`, so the stud module runs
@@ -190,7 +190,7 @@ WALLS = [
     Wall(uid="CAW115AAAA", tag="W-A-C1B", start_node="N-A-C1", end_node="N-A-C2",
          assembly="INT_2X6_BRG_HALF", top=ToRoof(roof_ref="RF-HOUSE"),
          structural_role=StructuralRole.BEARING, stacks_on="W-S-C2"),
-    # SPLIT AT N-A-C3 (y=22'-4"), for the same reason W-A-N2 was: W-A-HALL-S
+    # SPLIT AT N-A-C3 (y=22'-5"), for the same reason W-A-N2 was: W-A-HALL-S
     # tees in there, and a mid-span tee leaves the junction solver without a shared
     # endpoint. The split is free on the stud grid — INT_2X6_BRG is
     # `layout_origin="line"`, so both segments lay out from the same global line rather
@@ -561,8 +561,8 @@ FLOOR_OPENINGS = [
     # PR-A-STUBATH-SH-TEE's drop bores the flat top rail of W-A-C2M's bearing block (a 2 1/8"
     # hole in a 5 1/2" face, between the cheeks); drawn so the framer sees it.
     FloorOpening(uid="T7PZJ9Y82W", tag="FO-A-STUBATH-SH-TEE", purpose=FloorOpeningPurpose.CHASE,
-                 outline=(pt(inch(213.75), inch(246.375)), pt(inch(216.25), inch(246.375)),
-                          pt(inch(216.25), inch(248.875)), pt(inch(213.75), inch(248.875))),
+                 outline=(pt(inch(213.75), inch(247.375)), pt(inch(216.25), inch(247.375)),
+                          pt(inch(216.25), inch(249.875)), pt(inch(213.75), inch(249.875))),
                  penetration_for=("PR-A-STUBATH-SH-TEE",)),
     # ...and where HP-FEED climbs back onto the deck at x=25'-10" (2026-11-11).
     FloorOpening(uid="S2EY02EB8Q", tag="FO-A-ERV-HPFEED-E", purpose=FloorOpeningPurpose.CHASE,

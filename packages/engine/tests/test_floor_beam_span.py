@@ -201,9 +201,9 @@ def _hall_from(ctx, node):
 
 def test_a_beam_standing_over_another_loads_its_plate_and_studs(catlin_ctx):
     """center_beams.md section 5. From the wall corner, a 2 3/4" lap: BM-S-HALL's 4,962 lb and
-    this beam's 1,683 are 6,309 lb together (437 psi), and the plate fails. 1" more takes it."""
+    this beam's 1,683 are 6,308 lb together (437 psi), and the plate fails. 1" more takes it."""
     row, south, north = _hall_from(catlin_ctx, "N-M-C2")
-    assert south.result is Result.FAIL and "BM-S-HALL standing over it: 6,309 lb" in south.message
+    assert south.result is Result.FAIL and "BM-S-HALL standing over it: 6,308 lb" in south.message
     assert (row.result, north.result) == (Result.PASS, Result.PASS)
     assert "end shear 1,580" in row.message  # over the lap, so not in the span
     _, south, _ = _hall_from(catlin_ctx, "N-M-C2-BM-S")

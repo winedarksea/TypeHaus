@@ -285,11 +285,11 @@ VENT_BRANCHES_ATTIC = [
             serves=("FX-A-STUBATH-WC", "FX-A-STUBATH-LAV", "FX-A-STUBATH-SH",
                     "FX-A-STUDIO-BAR-SINK")),
     # ** THE SHOWER'S TRAP-ARM VENT, IN W-A-HALL-S. ** From the pan's north edge (a 1'-8" arm)
-    # 32" west to the top of PR-A-STUBATH-LAV-REVENT's rise (13'-6 5/8", 22'-4", 3'-7 1/2").
+    # 32" west to the top of PR-A-STUBATH-LAV-REVENT's rise (13'-6 5/8", 22'-5", 3'-7 1/2").
     # P3105.1 asks 1 1/4" for a 2" drain. It rises 2 1/2" to drain back to the pan; its low
     # point is 41", 7" over the lav's rim. Named on both runs: `vent_path.py` wants a VentRun.
     PipeRun(uid="NNKECB8F9X", tag="PR-A-STUBATH-SH-VENT", system=PipeSystem.VENT,
-            path=(pt(ft(16, 2.625), ft(22, 4)), pt(inch(162.6), ft(22, 4))),
+            path=(pt(ft(16, 2.625), ft(22, 5)), pt(inch(162.6), ft(22, 5))),
             diameter=inch(1.5), material="pvc",
             elevations=(ft(3, 5), inch(43.5)),
             serves=("FX-A-STUBATH-SH",)),

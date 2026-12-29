@@ -41,15 +41,15 @@ generous per side and matches the code check.)
 | less FS-A-NOOK, floor again | x 252.75..279.5 = 26.75 x 62.5 | -1,671.9 | -11.61 |
 | less FS-A-LAND, the stair landing's wood floor | 9.5 x 36.75 + 31 x 5.75 | -527.4 | -3.66 |
 | RM-A-EAST-UNFIN | 97.25 x 315.25, less the bookcase pocket 44.63 x 10.63 | 30,184 | 209.61 |
-| RM-A-POCKET | x 115.5..117.75 = 2.25 x 155.25 | 349.3 | 2.43 |
+| RM-A-POCKET | x 115.5..118.75 = 3.25 x 154.25 | 501.3 | 3.48 |
 
 None of the cuts overlap: EAST-UNFIN starts at y = 110.25", north of FO-A-STAIR's 105.75",
-and the pocket stops at x = 117.75", short of FO-A-HALL's 123.25". The chases stay as floor.
+and the pocket stops at x = 118.75", short of FO-A-HALL's 123.25". The chases stay as floor.
 
-    attic finished = 603.00 − 95.87 − 43.94 + 11.61 + 3.66 − 209.61 − 2.43 = 266.42 sf
+    attic finished = 603.00 − 95.87 − 43.94 + 11.61 + 3.66 − 209.61 − 3.48 = 265.37 sf
 
-Check: attic CFA 1,096.34 − unfinished clear faces (449.33 + 120.48 = 569.81) − 266.42
-= 260.11 sf of finished floor under 5'-0". The 569.81 is carried as written; the note does not show
+Check: attic CFA 1,096.34 − unfinished clear faces (449.33 + 120.78 = 570.11) − 265.37
+= 260.86 sf of finished floor under 5'-0". The 449.33 is carried as written; the note does not show
 how it is built, so if it includes the well or the nook it moves too.
 
 ## 4. The house
@@ -64,7 +64,7 @@ main 0 + 23.62 > −34 is not.
 | basement | 1,296.00 | 1,296.00 | below |
 | main | 1,226.47 | 1,226.47 | above |
 | second | 1,225.59 | 1,225.59 | above |
-| attic | 1,096.34 | 266.42 | above |
-| **total** | **4,844.40** | **4,014.5** | 2,718.5 above + 1,296.0 below |
+| attic | 1,096.34 | 265.37 | above |
+| **total** | **4,844.40** | **4,013.4** | 2,717.4 above + 1,296.0 below |
 
-The engine reports 266.4 attic and 4,014.5 total (258.6 and 4,006.7 before the attic wells were redrawn, 2026-12-28).
+The engine reports 265.4 attic and 4,013.4 total (266.4 and 4,014.5 before the pocket's walls moved 1", 2026-12-29).

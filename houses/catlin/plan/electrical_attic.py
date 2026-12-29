@@ -34,7 +34,7 @@ NEC_FILL_ATTIC = [
                      circuit="CKT-RC-ATTIC",
                      mount=Mount(kind=MountKind.WALL, elevation=inch(16)),
                      location=Location(attachment=WallAttachment(
-                         wall_ref="W-A-C2B", face="right", distance_from_start=inch(21.875),
+                         wall_ref="W-A-C2B", face="right", distance_from_start=inch(20.875),
                          normal_gap=inch(0), rotation_offset=deg(0)))),
     ElectricalDevice(uid="NEC050AAAA", tag="ED-A-EAST-RC3", kind=DeviceKind.RECEPTACLE,
                      type_ref="ED-T-LEV-DUPLEX-15",
@@ -269,7 +269,7 @@ NEC_FILL_ATTIC = [
                      type_ref="ED-T-SQD-DU222RB", circuit="CKT-HP1-AH",
                      mount=Mount(kind=MountKind.WALL, elevation=ft(4)),
                      location=Location(attachment=WallAttachment(
-                         wall_ref="W-A-C2B", face="right", distance_from_start=inch(37),
+                         wall_ref="W-A-C2B", face="right", distance_from_start=inch(36),
                          normal_gap=inch(0), rotation_offset=deg(0)))),
     # Leak sensors (notes/leak_detectors.md): SONOFF SNZB-05P on the floor at each risk point,
     # Zigbee to ZHA, battery (no circuit). HA notifies; nothing depends on them. `position`

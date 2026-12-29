@@ -76,17 +76,17 @@ MAIN_LAV_CONNECTIONS = [
                   pt(inch(12), inch(182.375)), pt(inch(12), inch(182.375))),
             elevations=(inch(21.5), inch(21.44), inch(21.25), inch(0.0),),
             diameter=inch(1.5), material="pvc", serves=("FX-M-BATH2-SINK",)),
-    # The tee is the top of a 1 1/2" drop in the wall (y=267.2"), so the arm develops 3 1/16"
+    # The tee is the top of a 1 1/2" drop in the wall (y=268.2"), so the arm develops 3 1/16"
     # from the drain point (>= 2 x 1 1/2", MN 1002.2) and the trap weir stands 1.47" over it.
     PipeRun(uid="8THKM8NHG0", tag="PR-A-STUBATH-LAV-ARM", system=PipeSystem.DRAIN,
-            path=(pt(inch(164.625), inch(265.625)), pt(inch(164.625), inch(267.2)),
-                  pt(inch(164.625), inch(267.2)), pt(inch(164.625), inch(268)),
+            path=(pt(inch(164.625), inch(266.625)), pt(inch(164.625), inch(268.2)),
+                  pt(inch(164.625), inch(268.2)), pt(inch(164.625), inch(269)),
                   # In at the corner on the wall's axis, then west round DU-A-ERV-R-STUBATH's
                   # riser between it and the end stud: no jack or king of D-A-POCKET is cut.
-                  pt(inch(115.5), inch(268)), pt(inch(115.5), inch(263.6)),
+                  pt(inch(115.5), inch(269)), pt(inch(115.5), inch(263.6)),
                   pt(inch(111.5), inch(263.6)), pt(inch(111.5), inch(253.375)),
                   pt(inch(115.5), inch(253.375)), pt(inch(115.5), inch(253.375))),
-            elevations=(inch(260.87), inch(260.82), inch(259.35), inch(259.3), inch(258.195),
+            elevations=(inch(260.87), inch(260.82), inch(259.35), inch(259.3), inch(258.21),
                         inch(258.096), inch(258.006), inch(257.776), inch(257.686), inch(240.75),),
             diameter=inch(1.5), material="pvc", serves=("FX-A-STUBATH-LAV",)),
 
@@ -209,24 +209,24 @@ MAIN_LAV_CONNECTIONS = [
             # Round DU-A-ERV-R-STUBATH's riser in the west furring, back between it and the wall's end
             # stud, and through the corner; cold 2 1/4" under hot, both under the 270" mirror backing.
             path=(pt(inch(115.5), inch(250)), pt(inch(111), inch(250)), pt(inch(111), inch(263.6)),
-                  pt(inch(114), inch(263.6)), pt(inch(114), inch(267.3)), pt(inch(161.625), inch(267.3)),
-                  pt(inch(161.625), inch(265.625)),),
+                  pt(inch(114), inch(263.6)), pt(inch(114), inch(268.3)), pt(inch(161.625), inch(268.3)),
+                  pt(inch(161.625), inch(266.625)),),
             elevations=(inch(270.0), inch(269.3), inch(269.3), inch(269.3), inch(269.3), inch(269.3), inch(264.87),),
             diameter=inch(0.5), material="pex",
             serves=("FX-A-STUBATH-LAV", "FX-A-STUBATH-SH")),
     PipeAccessory(uid="9F9VTAPSHG", tag="PA-A-STUBATH-LAV-HW", kind=PipeAccessoryKind.SHUTOFF,
-                  pipe_ref="PR-A-STUBATH-LAV-HW", position=pt(inch(161.625), inch(265.625)), elevation=inch(264.87000000),
+                  pipe_ref="PR-A-STUBATH-LAV-HW", position=pt(inch(161.625), inch(266.625)), elevation=inch(264.87000000),
                   accessible=True, room="RM-A-STUBATH", model='1/2 in. quarter-turn fixture angle stop',
                   serves=("FX-A-STUBATH-LAV",)),
     PipeRun(uid="QDPECS9JMZ", tag="PR-A-STUBATH-LAV-CW", system=PipeSystem.WATER_COLD,
             path=(pt(inch(113.5), inch(246)), pt(inch(111), inch(246)), pt(inch(111), inch(263.6)),
-                  pt(inch(114), inch(263.6)), pt(inch(114), inch(267.3)), pt(inch(166.8), inch(267.3)),
-                  pt(inch(166.8), inch(265.625)),),
+                  pt(inch(114), inch(263.6)), pt(inch(114), inch(268.3)), pt(inch(166.8), inch(268.3)),
+                  pt(inch(166.8), inch(266.625)),),
             elevations=(inch(270.0), inch(267.05), inch(267.05), inch(267.05), inch(267.05), inch(267.05), inch(264.87),),
             diameter=inch(0.5), material="pex",
             serves=("FX-A-STUBATH-LAV", "FX-A-STUBATH-SH")),
     PipeAccessory(uid="Z2FTXP1AR6", tag="PA-A-STUBATH-LAV-CW", kind=PipeAccessoryKind.SHUTOFF,
-                  pipe_ref="PR-A-STUBATH-LAV-CW", position=pt(inch(166.8), inch(265.625)), elevation=inch(264.87000000),
+                  pipe_ref="PR-A-STUBATH-LAV-CW", position=pt(inch(166.8), inch(266.625)), elevation=inch(264.87000000),
                   accessible=True, room="RM-A-STUBATH", model='1/2 in. quarter-turn fixture angle stop',
                   serves=("FX-A-STUBATH-LAV",)),
     # The bar's supplies run east INSIDE W-A-BATH-S (2x6, axis y=208") and stub straight out to
@@ -251,12 +251,12 @@ MAIN_LAV_CONNECTIONS = [
                   pipe_ref="PR-A-BAR-LAV-CW", position=pt(inch(155.5), inch(201.74)), elevation=inch(264.87000000),
                   accessible=True, room="RM-A-STUDIO", model='1/2 in. quarter-turn fixture angle stop',
                   serves=("FX-A-STUDIO-BAR-SINK",)),
-    # From the arm's tee at the top of its drop (y=267.2") on a 45 deg+ leg into the cavity's
+    # From the arm's tee at the top of its drop (y=268.2") on a 45 deg+ leg into the cavity's
     # north side, plumb behind the two supplies, then on a rolled 45 onto the stud centres at
     # 283 1/2" (6" over the 36" rim, MN 905.3) and west to PR-A-STUBATH-VENT.
     PipeRun(uid="TQJNK78P3P", tag="PR-A-STUBATH-LAV-REVENT", system=PipeSystem.VENT,
-            path=(pt(inch(164.625), inch(267.2)), pt(inch(164.625), inch(268.75)),
-                  pt(inch(164.625), inch(268.75)), pt(inch(162.6), inch(268)), pt(inch(115.5), inch(268)),),
+            path=(pt(inch(164.625), inch(268.2)), pt(inch(164.625), inch(269.75)),
+                  pt(inch(164.625), inch(269.75)), pt(inch(162.6), inch(269)), pt(inch(115.5), inch(269)),),
             elevations=(inch(259.35), inch(260.95), inch(281.3), inch(283.5), inch(284.1213),),
             diameter=inch(1.5), material="pvc",
             serves=("FX-A-STUBATH-LAV",)),

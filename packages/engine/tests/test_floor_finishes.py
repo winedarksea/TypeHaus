@@ -308,10 +308,11 @@ def test_the_billed_finishes_are_one_lvp_field(catlin_model):
     # 34.5 SF room, 25.6 SF of it field once the 3x3 pan is cut out); +0.9 SF where the
     # neo-angle pan's 16" cut returns a corner to the field (2026-11-26); +0.7 SF since
     # D-B-BATH swings out (2026-12-21): the vinyl runs to the leaf, 3.31" into the 32.24" doorway
-    # instead of 0.19" (0.74 - 0.04 SF). The pan's own cut is the same mirrored.
+    # instead of 0.19" (0.74 - 0.04 SF). The pan's own cut is the same mirrored. +1.5 SF for the
+    # studio's and studio bath's north wall, 1" further north (2026-12-29).
     assert (float(rows["catlin-vinyl-gatsby"]["net_area_sqft"])
             + float(rows["catlin-plant-vinyl-raised"]["net_area_sqft"])) == pytest.approx(
-                521.7, abs=0.5)
+                523.0, abs=0.5)
     assignments = {
         "catlin-tile-limestone": ({"RM-M-BATH2", "RM-S-BATH1"}, "catlin-ditra-heat"),
         "catlin-tile-kaleo-brick": ({"RM-S-SUITEBATH"}, "catlin-ditra-xl"),

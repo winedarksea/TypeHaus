@@ -95,7 +95,7 @@ def test_the_attic_guest_bath_takes_the_one_vanity_its_wall_measures(catlin_mode
     x0, x1, y0, y1 = _bbox(obj)
     # North face of W-A-HALL-S, and 18" of depth is all there is before the WC envelope's
     # y = 20'-7" (247").
-    assert y1 == pytest.approx(265.625, abs=0.01)
+    assert y1 == pytest.approx(266.625, abs=0.01)
     assert y0 >= 247.0, f"the carcass reaches y={y0:.3f}, inside the water closet's envelope"
     # ED-A-STUBATH-GFCI centres a 4" plate at x=150", so its east edge is x=152".
     assert x0 >= 152.0, f"the carcass starts at x={x0:.3f}, over the GFCI plate"

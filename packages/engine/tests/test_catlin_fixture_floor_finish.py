@@ -73,7 +73,8 @@ def test_takeoff_and_membranes_bill_only_retained_floor(catlin_model_ro):
                    for row in companions)
     attic = next(room for room in catlin_model_ro.rooms if room.tag == "RM-A-STUBATH")
     # Less the WC chase; its door's stated leaf thickness moved the break (b90360591).
-    assert attic.field_area_m2 * 10.7639104 == pytest.approx(27.16, abs=0.05)
+    # +0.63: the north wall went 1" north over 7'-7" (2026-12-29).
+    assert attic.field_area_m2 * 10.7639104 == pytest.approx(27.79, abs=0.05)
 
 
 def test_existing_heat_zones_still_fit_and_uncut_rooms_remain_identical(catlin_model_ro):

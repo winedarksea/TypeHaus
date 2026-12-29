@@ -1,3 +1,14 @@
+## Stair hall: the attic walls flush with the boarded well (2026-12-29, owner)
+
+`W-A-BA-E` and `W-A-HALL-S` (2x4) stood 1" behind the well's new lining, a ledge at the attic floor. Both moved 1"
+toward the void, and the board now runs in one plane from the second floor to the roof.
+
+- `W-A-BA-E` by its `alignment`. `W-A-HALL-S` by its nodes, now y 22'-5", so `W-A-STU-N` came too: the bath's waste,
+  vent and supplies run through both. The vanity, shower and their pipes followed 1" north.
+- The two south walls are 1" off the lines below them; `stacks_on` states the stack, which keeps their LTP4s.
+- `point_load_on_plate.md` §3 and `header_spans_r602_7.md` §5c were still on the study opening of before 2026-12-21,
+  about 5' off. Reworked: nothing fails.
+
 ## Attic wells: the joist band boarded (2026-12-28, owner)
 
 The stair hall showed bare I-joist ends and beam faces between the second-floor board and the attic's.

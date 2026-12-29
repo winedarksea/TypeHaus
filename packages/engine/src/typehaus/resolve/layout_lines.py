@@ -225,6 +225,22 @@ def collinear_overlap(a: _Segment, b: _Segment, axis_tol: float, *,
     return max(0.0, lb0), min(span, lb1)
 
 
+def stack_tolerance(plan: PlanModel, lower: Any, upper: Any, tol: float) -> float:
+    """How far apart the two walls' axes may be and still be one stack: ``tol``, or, where
+    ``upper``'s ``stacks_on`` names ``lower`` or another wall of its line, half of ``lower``'s
+    thickness (a wall set flush with one face of the thicker wall below)."""
+    named = getattr(plan.by_tag(upper.tag), "stacks_on", None)
+    if named is None:
+        return tol
+    if named != lower.tag:
+        wall = next((e for e in plan.storey_elements(lower.storey) if e.tag == named), None)
+        ends = [plan.by_tag(getattr(wall, end, None) or "") for end in ("start_node", "end_node")]
+        if None in ends or collinear_overlap(
+                lower.axis, tuple(n.position.xy_m for n in ends), _JOIN_TOL) is None:
+            return tol
+    return max(tol, float(lower.thickness_m) / 2)
+
+
 def _collinear(a: _Segment, b: _Segment, tol: float) -> float:
     """Overlap length of ``b`` projected on ``a``'s line, or 0 if they are not collinear."""
     run = collinear_overlap(a, b, tol)

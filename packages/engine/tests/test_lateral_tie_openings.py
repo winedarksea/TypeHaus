@@ -4,11 +4,12 @@ from dataclasses import replace
 from types import SimpleNamespace
 
 import pytest
+from _box_plan import box_plan, box_shell, box_storey, resolved
 
 from typehaus.hardware.config import FT_TO_M, UpliftTieRules
 from typehaus.hardware.connector_dimensions import LATERAL_TIE_PLATE_DIMENSIONS
 from typehaus.joints.sills import tie_plate_stations
-from typehaus.quantities import M_PER_IN
+from typehaus.quantities import M_PER_IN, ft, inch
 from typehaus.resolve.model import ResolvedOpening
 from typehaus.takeoff.uplift import lateral_tie_plate_rows
 
@@ -88,3 +89,22 @@ def test_solid_segments_respect_pitch_with_multiple_or_overlapping_openings(cent
         # A void can exceed the pitch; the continuous solid plate cannot.
         if not any(left < center < right for center in centers):
             assert right - left <= RULES.tie_plate_pitch_ft * FT_TO_M + 1e-9
+
+
+@pytest.mark.parametrize("offset, stated, stacked", [
+    (0, False, True), (1, False, False), (1, True, True), (12, True, False)])
+def test_a_wall_off_the_line_below_stacks_where_stacks_on_says_so(offset, stated, stacked):
+    plan = box_plan()
+    nodes, walls = box_shell(key="U", prefix="U", depth=ft(14) + inch(offset), each={
+        "W-U3": {"stacks_on": "W-3"} if stated else {}})
+    plan = plan.model_copy(update={"storeys": (*plan.storeys,
+                                               box_storey("upper", elevation=ft(9)))})
+    model = resolved(plan.with_elements("upper", (*nodes, *walls)))
+    assert (("W-3", "W-U3") in {(e.lower_wall, e.upper_wall)
+                                for e in model.stack_edges}) is stacked
+
+
+def test_stacks_on_covers_the_named_walls_whole_line(catlin_model_ro):
+    """W-A-STU-N, 1" off the line, names W-S-SN2 and stands on W-S-SN1 as well."""
+    assert {e.lower_wall for e in catlin_model_ro.stack_edges
+            if e.upper_wall == "W-A-STU-N"} == {"W-S-SN1", "W-S-SN2"}

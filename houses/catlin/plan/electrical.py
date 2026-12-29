@@ -1489,7 +1489,7 @@ MAIN_DATA_TRUNKS = [
 
 ATTIC_DATA_TRUNKS = [
     # Out of the chase at (2'-0", 34'-6") on the attic deck at +20'-6", straight down the
-    # RM-A-POCKET side of the wall line at x=2'-0" to y=22'-6", then into W-A-STU-N's sole
+    # RM-A-POCKET side of the wall line at x=2'-0" to y=22'-7", then into W-A-STU-N's sole
     # plate and up its 3 1/2" cavity to the AP at +23'-0".
     #
     # The x=2'-0" lane is clear of both FS-ATTIC deck voids (x 22'-5 3/8"..35'-5 3/8" / y 5'-4"
@@ -1497,16 +1497,16 @@ ATTIC_DATA_TRUNKS = [
     # DU-A-ERV-R-ATTIC and -STUBATH, which take x=1'-0" at +20'-4" — 1'-0" of plan separation
     # and 2" of elevation. A 3/4" EMT in a 2x4 stud is a 1" bore, 29% of depth, inside R602.6
     # either way, and the cavity is mineral wool with no other service in it.
-    # The deck leg runs at 22'-6 7/8", clear of the wall's pocket-side face (on 22'-6" it
+    # The deck leg runs at 22'-7 7/8", clear of the wall's pocket-side face (a lane 1 7/8" south
     # stood 0.21" in the stud plane), and steps 2 7/8" south into the cavity to rise.
     ConduitRun(uid="CDT012AAAA", tag="CD-A-DATA-NE", cables=(RacewayCable(count=1, outside_diameter=inch(0.287), cable_type="CMR", role="indoor Cat 6A: studio AP", source="trueCABLE Cat6A Riser U/UTP 23AWG CMR spec sheet rev 3: OD 7.30 mm"),),
                trade_size=inch(0.75),
                service=Service.DATA,
                # Up 1" off the chase riser's head first: at +20'-6" the deck leg sat in the
                # crowns of the three radials it crosses (2026-09-24).
-               path=(pt(inch(22), inch(406.2)), pt(inch(22), inch(406.2)), pt(inch(22), ft(22, 6.875)), pt(ft(6, 6), ft(22, 6.875)), pt(ft(6, 6), ft(22, 4)), pt(ft(6, 6), ft(22, 4))),
+               path=(pt(inch(22), inch(406.2)), pt(inch(22), inch(406.2)), pt(inch(22), ft(22, 7.875)), pt(ft(6, 6), ft(22, 7.875)), pt(ft(6, 6), ft(22, 5)), pt(ft(6, 6), ft(22, 5))),
                start_elevation=ft(20, 6), end_elevation=ft(23), elevations=(ft(20, 6), ft(20, 7), ft(20, 7), ft(20, 7), ft(20, 7), ft(23)),
-               # Pull box at 3 (6'-6", 22'-6 7/8"), RM-A-POCKET deck at W-A-STU-N, before the
+               # Pull box at 3 (6'-6", 22'-7 7/8"), RM-A-POCKET deck at W-A-STU-N, before the
                # wall. Not 2: DU-A-ERV-R-STUBATH's lane. DATA-CHASE chains in.
                pull_points=(3,),
                from_ref="ED-B-NET-PATCH", to_ref="ED-A-STUDIO-AP"),

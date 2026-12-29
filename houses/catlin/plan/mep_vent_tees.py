@@ -23,13 +23,13 @@ VENT_TEES = [
             diameter=inch(1.5), material="pvc",
             elevations=(inch(231.555), inch(283.0), inch(283.55)),
             serves=("FX-A-STUBATH-WC",)),
-    # RM-A-STUBATH's shower: plumb from a sanitary tee on its drain at (17'-11", 20'-7 5/8") —
+    # RM-A-STUBATH's shower: plumb from a sanitary tee on its drain at (17'-11", 20'-8 5/8") —
     # the top of a drop in W-A-C2M's cavity, 20 3/8" east of the pan in the joist bay (the riser
     # cannot go north: hall trimmer, pan and room), then 20" along the cavity and 20" west in
     # W-A-HALL-S onto SH-VENT's low end.
     PipeRun(uid="S9JKFZ4JRT", tag="PR-A-STUBATH-SH-TEE", system=PipeSystem.VENT,
-            path=(pt(inch(215), inch(247.625)), pt(inch(215), inch(247.625)),
-                  pt(inch(215), inch(268)), pt(inch(194.625), inch(268))),
+            path=(pt(inch(215), inch(248.625)), pt(inch(215), inch(248.625)),
+                  pt(inch(215), inch(269)), pt(inch(194.625), inch(269))),
             diameter=inch(1.5), material="pvc",
             elevations=(inch(236.55), inch(279.5), inch(280.25), inch(281)),
             serves=("FX-A-STUBATH-SH",)),

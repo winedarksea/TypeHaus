@@ -6,7 +6,7 @@ from typehaus.findings import Finding, Result, Severity
 from typehaus.model.enums import ConditionKind
 from typehaus.quantities import ft, inch
 from typehaus.resolve.assembly_equivalence import drawn_assembly
-from typehaus.resolve.layout_lines import collinear_overlap
+from typehaus.resolve.layout_lines import collinear_overlap, stack_tolerance
 from typehaus.resolve.lining_openings import lining_assemblies
 from typehaus.resolve.model import BoundaryCondition, ResolvedModel, ResolvedWall, StackEdge
 from typehaus.resolve.roof_intersection import deck_walls
@@ -19,14 +19,18 @@ def _total_thickness(rw: ResolvedWall) -> float:
     return rw.thickness_m
 
 
-def _axis_match(lower: ResolvedWall, upper: ResolvedWall) -> float:
+def _shared_run(plan, lower: ResolvedWall, upper: ResolvedWall) -> tuple[float, float] | None:
+    return collinear_overlap(lower.axis, upper.axis, stack_tolerance(plan, lower, upper, _TOL))
+
+
+def _axis_match(plan, lower: ResolvedWall, upper: ResolvedWall) -> float:
     """Return overlap length in meters if the two wall axes are collinear, else 0.
 
     Measured on the **raw node axes** at ``_TOL``. ``layout_lines`` asks the same question
     of the same arithmetic but on the datum face, and the two answers differ by more than
     ``_TOL`` on real walls — the tolerance is not shared, only the arithmetic is.
     """
-    run = collinear_overlap(lower.axis, upper.axis, _TOL)
+    run = _shared_run(plan, lower, upper)
     return 0.0 if run is None else max(0.0, run[1] - run[0])
 
 
@@ -54,7 +58,7 @@ def resolve_stacking(model: ResolvedModel) -> list[Finding]:
                 uppers = walls_by_storey.get(upper_s.tag, [])
                 candidates = [
                     (uw, ov) for uw in uppers
-                    if (ov := _axis_match(lw, uw)) >= _MIN_OVERLAP
+                    if (ov := _axis_match(plan, lw, uw)) >= _MIN_OVERLAP
                 ]
                 if candidates:
                     break
@@ -68,7 +72,7 @@ def resolve_stacking(model: ResolvedModel) -> list[Finding]:
                 chosen = next((c for c in candidates
                                if getattr(plan.by_tag(c[0].tag), "stacks_on", None) == lw.tag),
                               None)
-                if chosen is None and stacks_on is None and _disjoint(lw, candidates):
+                if chosen is None and stacks_on is None and _disjoint(plan, lw, candidates):
                     chosen_all = candidates  # end to end along the lower wall: each stacks
                 elif chosen is None and stacks_on is None:
                     findings.append(
@@ -84,27 +88,27 @@ def resolve_stacking(model: ResolvedModel) -> list[Finding]:
                     continue
                 if chosen_all is None:
                     candidates = [chosen] if chosen else candidates[:1]
-            standing = _standing_on(lw, lowers)
+            standing = _standing_on(plan, lw, lowers)
             for uw, ov in candidates:
-                between = sum(_axis_match(sw, uw) for sw in standing)
+                between = sum(_axis_match(plan, sw, uw) for sw in standing)
                 _stack(model, plan, lw, uw, ov, conditions=ov - between >= _MIN_OVERLAP)
             for uw in standing:
                 _emit_conditions(model, plan, lw, uw, rim=False)
     return findings
 
 
-def _standing_on(lw: ResolvedWall, same_storey: list[ResolvedWall]) -> list[ResolvedWall]:
+def _standing_on(plan, lw: ResolvedWall, same_storey: list[ResolvedWall]) -> list[ResolvedWall]:
     """The framed walls of its own storey standing on a foundation curb. The curb meets those,
     not the storey above; they meet that one themselves."""
     if not lw.is_foundation:
         return []
     return [uw for uw in same_storey if not uw.is_foundation
-            and abs(uw.z0_m - lw.z1_m) <= _TOL and _axis_match(lw, uw) >= _MIN_OVERLAP]
+            and abs(uw.z0_m - lw.z1_m) <= _TOL and _axis_match(plan, lw, uw) >= _MIN_OVERLAP]
 
 
-def _disjoint(lower: ResolvedWall, candidates) -> bool:
+def _disjoint(plan, lower: ResolvedWall, candidates) -> bool:
     """Whether the candidates' runs on ``lower`` sit end to end, none overlapping another."""
-    runs = sorted(collinear_overlap(lower.axis, uw.axis, _TOL) or (0.0, 0.0)
+    runs = sorted(_shared_run(plan, lower, uw) or (0.0, 0.0)
                   for uw, _ov in candidates)
     return all(nxt[0] >= cur[1] - _TOL for cur, nxt in zip(runs, runs[1:], strict=False))
 
