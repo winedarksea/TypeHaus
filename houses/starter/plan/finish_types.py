@@ -18,7 +18,7 @@ DOOR_TYPES = tuple(
 
 FURNITURE_TYPES = (
     FurnitureType(tag="FURN-GYM-TREADMILL", name="Folding treadmill",
-                  footprint=(inch(34), inch(72)), height=inch(55),
+                  footprint=(inch(34), inch(72)), height=inch(55), plan_symbol="treadmill",
                   source="Generic envelope; not product-specific."),
     FurnitureType(tag="FURN-GYM-BENCH", name="Weight bench and dumbbell rack",
                   footprint=(inch(60), inch(48)), height=inch(36),

@@ -63,6 +63,7 @@ from typehaus.model.placeable_symbols._step_unit import step_unit
 from typehaus.model.placeable_symbols._tapestry import wall_tapestry
 from typehaus.model.placeable_symbols._tapestry_rod import tapestry_rod_clips
 from typehaus.model.placeable_symbols._towel_hardware import towel_bar, towel_hook
+from typehaus.model.placeable_symbols._treadmill import treadmill
 from typehaus.model.placeable_symbols._wardrobe import (
                                                         DOUBLE_HANG_INTERIOR,
                                                         DRESS_INTERIOR,
@@ -223,6 +224,7 @@ register_symbols({
     "towel-bar-chrome": partial(towel_bar, color="metal"),
     "towel-hook-chrome": partial(towel_hook, color="metal"),
     "solid-surface-access-leaf": solid_surface_access_leaf,
+    "treadmill": treadmill,
 }, ifc_parts=True)
 register_symbols({
     # The one base that is drawn hollow: its counter is cut and its carcass is a shell, so the
