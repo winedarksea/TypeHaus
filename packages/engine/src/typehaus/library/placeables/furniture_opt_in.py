@@ -1,4 +1,4 @@
-"""Furniture a house opts into: named products, a fitted pair and site-built sauna benches.
+"""Furniture a house opts into: named products, a fitted pair, gym gear and sauna benches.
 
 ``STARTER_FURNITURE_TYPES`` is general stock and holds none of these. A house that places one
 adds ``OPT_IN_FURNITURE_TYPES`` (or the one row) to its ``furniture_types`` and
@@ -77,6 +77,13 @@ CHESS_TABLE_315 = FurnitureType(
                               occupant_types=(DINING_CHAIR_TAG, CANTILEVER_CHAIR_TAG)),),
 )
 
+# --- Gym -------------------------------------------------------------------------------------
+
+FOLDING_TREADMILL = FurnitureType(
+    tag="FURN-GYM-TREADMILL", name="Folding treadmill",
+    footprint=(inch(34), inch(72)), height=inch(55), plan_symbol="treadmill",
+    source="Generic envelope; not product-specific.")
+
 # --- Sauna -----------------------------------------------------------------------------------
 #
 # Site-built joinery scribed to the room, of the wall liner's low-conductivity stock
@@ -113,6 +120,6 @@ SAUNA_BENCH_36 = _foot(36, "3'-0\"")
 OPT_IN_FURNITURE_TYPES = (
     PUZZLE_COFFEE_TABLE, SOFA_WITH_PUZZLE_COFFEE_TABLE, PORCH_LOUNGE_27, CHESS_TABLE_315,
     SAUNA_BENCH_TIERED_102, SAUNA_BENCH_TIERED_60, SAUNA_BENCH_TIERED_48,
-    SAUNA_BENCH_54, SAUNA_BENCH_48, SAUNA_BENCH_36,
+    SAUNA_BENCH_54, SAUNA_BENCH_48, SAUNA_BENCH_36, FOLDING_TREADMILL,
 )
 OPT_IN_FURNITURE_PRODUCTS = (PUZZLE_COFFEE_TABLE_PRODUCT,)

@@ -114,6 +114,7 @@ from typehaus.library.placeables.furniture import (
 )
 from typehaus.library.placeables.furniture_opt_in import (
     CHESS_TABLE_315,
+    FOLDING_TREADMILL,
     OPT_IN_FURNITURE_PRODUCTS,
     OPT_IN_FURNITURE_TYPES,
     PORCH_LOUNGE_27,
@@ -172,7 +173,7 @@ __all__ = [
     "DESK_CHAIR",
     "SAUNA_BENCH_TIERED_102", "SAUNA_BENCH_TIERED_60", "SAUNA_BENCH_TIERED_48",
     "SAUNA_BENCH_54", "SAUNA_BENCH_48", "SAUNA_BENCH_36", "WORKBENCH_60",
-    "MUDROOM_BENCH_36", "CLOSET_PEG_RAIL_42",
+    "MUDROOM_BENCH_36", "CLOSET_PEG_RAIL_42", "FOLDING_TREADMILL",
     # casework
     "BESTA_UNIT", "BASE_15", "BASE_24", "BASE_30", "BASE_36", "SINK_BASE_36",
     "WALL_18", "WALL_24", "WALL_30", "WALL_66",

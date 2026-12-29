@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from typehaus import FurnitureType, ShowerEnclosure, inch
 from typehaus.library import STANDARD_DOOR_TYPES
-from typehaus.library.placeables import SHOWER_60X32_RIGHT
+from typehaus.library.placeables import FOLDING_TREADMILL, SHOWER_60X32_RIGHT
 
 from plan import mep_types
 
@@ -17,9 +17,7 @@ DOOR_TYPES = tuple(
     for t in STANDARD_DOOR_TYPES if t.tag == "DT-INT-SWING30-SC")
 
 FURNITURE_TYPES = (
-    FurnitureType(tag="FURN-GYM-TREADMILL", name="Folding treadmill",
-                  footprint=(inch(34), inch(72)), height=inch(55), plan_symbol="treadmill",
-                  source="Generic envelope; not product-specific."),
+    FOLDING_TREADMILL,
     FurnitureType(tag="FURN-GYM-BENCH", name="Weight bench and dumbbell rack",
                   footprint=(inch(60), inch(48)), height=inch(36),
                   source="Generic envelope; not product-specific."),
