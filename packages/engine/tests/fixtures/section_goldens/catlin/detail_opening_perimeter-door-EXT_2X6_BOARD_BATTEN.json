@@ -1726,11 +1726,11 @@
       "points": [
         [
           415.65748031496065,
-          -16.966535433070867
+          -12.5
         ],
         [
           424.00000000000006,
-          -16.966535433070867
+          -12.5
         ],
         [
           424.00000000000006,
@@ -1745,8 +1745,8 @@
       "lineweight": 0.18,
       "linetype": "CONTINUOUS",
       "closed": true,
-      "uid": "CBR408AAAA-ceiling",
-      "tag": "CEIL-RM-B-ESS"
+      "uid": "CBR402AAAA-ceiling-2",
+      "tag": "CEIL-RM-B-WORKSHOP-2"
     },
     {
       "space": "model",
@@ -1754,11 +1754,11 @@
       "boundary": [
         [
           415.65748031496065,
-          -16.966535433070867
+          -12.5
         ],
         [
           424.00000000000006,
-          -16.966535433070867
+          -12.5
         ],
         [
           424.00000000000006,
@@ -1774,8 +1774,7 @@
       "angle": 0.0,
       "layer": "A-WALL-PATT",
       "uid": null,
-      "material": "gwb-x",
-      "fill": "#efeae2"
+      "material": "gwb"
     },
     {
       "space": "model",

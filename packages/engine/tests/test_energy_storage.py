@@ -204,8 +204,8 @@ def test_pv_installation_rules_pass_and_fail_when_spliced():
 
 
 @pytest.mark.catlin
-def test_catlins_storage_and_pv_rules_have_no_fail(catlin_plan, catlin_model):
-    ctx = check_context(catlin_plan, catlin_model, preferences=_ASKED)
+def test_catlins_storage_and_pv_rules_have_no_fail(catlin_solar_plan, catlin_solar_model):
+    ctx = check_context(catlin_solar_plan, catlin_solar_model, preferences=_ASKED)
     for rule in (*_CODE, *_ADVISORY, interconnection_busbar, rapid_shutdown, source_ocpd,
                  rsd_initiation_outdoors, pv.pv_not_in_bathroom, pv.pv_max_voltage,
                  pv.pv_dc_in_metal, pv.pv_egc_size):

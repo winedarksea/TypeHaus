@@ -1162,7 +1162,7 @@
       "offset": 4.0,
       "height_pt": 9.5,
       "layer": "A-ANNO-DIMS",
-      "text": "6'-9 5/8\" R.O. (D23a example)",
+      "text": "6'-9 5/8\" R.O. (D22a example)",
       "text_along": 0.0,
       "uid": null
     },
@@ -1173,7 +1173,7 @@
         143.90748031496065,
         -137.15403543307087
       ],
-      "content": "Covers D6, D7, D8, D9, D17a, D17b, D19a, D19b, D21, D22a, D22b, D23a, D23c, D24, D27 (D23a drawn).",
+      "content": "Covers D6, D7, D8, D9, D16a, D16b, D18a, D18b, D20, D21a, D21b, D22a, D22c, D23, D26 (D22a drawn).",
       "height": 3.0,
       "height_pt": 6.5,
       "rotation": 0.0,

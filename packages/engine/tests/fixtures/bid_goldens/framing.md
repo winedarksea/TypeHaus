@@ -3,7 +3,7 @@
 **House:** Catlin House  
 **Trade:** Framing  
 **Engine:** 0.1.2  
-**Model hash:** d08739556f3a17de  
+**Model hash:** 6f54cc0516206bf0  
 **Lines:** 306
 
 Sticks by size with piece counts, sheet goods by the sheet, the structural hardware, any decks and their boards, and the tape on every member top. Trusses and engineered wood are called out by the profile. Set the windows and exterior doors (supplied under Windows and doors).
@@ -47,7 +47,7 @@ Sticks by size with piece counts, sheet goods by the sheet, the structural hardw
 | 1 3/4" x 14" LVL 2.0E, 20' (2-1.75x14 LVL) | 2 | pc | header (2-ply) | 40 LF | building |
 | 1 3/4" x 9 1/2" LVL 2.0E, 8' (2-1.75x9.5 LVL) | 8 | pc | header (2-ply) | 64 LF | building |
 | 2x10 SPF No. 2 & Btr framing lumber, 8' (2-2x10) | 6 | pc | header (2-ply) | 48 LF | building |
-| 2x6 SPF No. 2 & Btr framing lumber, 8' (2-2x6) | 20 | pc | header (2-ply) | 160 LF | building |
+| 2x6 SPF No. 2 & Btr framing lumber, 8' (2-2x6) | 18 | pc | header (2-ply) | 144 LF | building |
 | 2x6 SPF No. 2 & Btr framing lumber, 8' (2-2x6:spf) | 6 | pc | blocking (2-ply) | 48 LF | building |
 | 2x8 SPF No. 2 & Btr framing lumber, 8' (2-2x8) | 8 | pc | header (2-ply) | 64 LF | building |
 | 2x8 SPF No. 2 & Btr framing lumber, 8' (2-2x8:spf) | 4 | pc | blocking (2-ply) | 32 LF | building |
@@ -72,16 +72,16 @@ Sticks by size with piece counts, sheet goods by the sheet, the structural hardw
 | 2x4 SPF No. 2 & Btr framing lumber, 10' (2x4) | 21 | pc | partition backer, plate, raked top plate | 210 LF | building |
 | 2x4 SPF No. 2 & Btr framing lumber, 12' (2x4) | 2 | pc | plate, raked top plate | 24 LF | building |
 | 2x4 SPF No. 2 & Btr framing lumber, 14' (2x4) | 9 | pc | plate | 126 LF | building |
-| 2x4 KDAT southern yellow pine No. 2 (treated exterior framing), 8' (2x4:kdat) | 181 | pc | blocking, girt strapping, truss ladder blocking | 1448 LF | building |
+| 2x4 KDAT southern yellow pine No. 2 (treated exterior framing), 8' (2x4:kdat) | 176 | pc | blocking, girt strapping, truss ladder blocking | 1408 LF | building |
 | 2x4 KDAT southern yellow pine No. 2 (treated exterior framing), 10' (2x4:kdat) | 20 | pc | girt strapping | 200 LF | building |
-| 2x4 KDAT southern yellow pine No. 2 (treated exterior framing), 12' (2x4:kdat) | 22 | pc | girt strapping | 264 LF | building |
+| 2x4 KDAT southern yellow pine No. 2 (treated exterior framing), 12' (2x4:kdat) | 24 | pc | girt strapping | 288 LF | building |
 | 2x4 KDAT southern yellow pine No. 2 (treated exterior framing), 14' (2x4:kdat) | 23 | pc | girt strapping | 322 LF | building |
 | 2x4 KDAT southern yellow pine No. 2 (treated exterior framing), 16' (2x4:kdat) | 35 | pc | girt strapping | 560 LF | building |
 | 2x4 KDAT southern yellow pine No. 2 (treated exterior framing), 20' (2x4:kdat) | 13 | pc | girt strapping | 260 LF | building |
 | 2x4 Pressure-treated southern yellow pine No. 2 (sill plate), 8' (2x4:pt-syp) | 3 | pc | plate | 24 LF | building |
 | 2x4 SPF No. 2 & Btr framing lumber, 8' (2x4:spf) | 15 | pc | blocking, girt strapping | 120 LF | building |
-| 2x6 SPF No. 2 & Btr framing lumber, 92 5/8" PET (2x6) | 62 | pc | corner stud, king stud, stud | 478.6 LF | building |
-| 2x6 SPF No. 2 & Btr framing lumber, 8' (2x6) | 437 | pc | blocking, corner stud, cripple stud, door blocking, header, jack stud, joist, king stud, plate, raked top plate, sill, strongback, stud | 3496 LF | building |
+| 2x6 SPF No. 2 & Btr framing lumber, 92 5/8" PET (2x6) | 64 | pc | corner stud, king stud, stud | 494 LF | building |
+| 2x6 SPF No. 2 & Btr framing lumber, 8' (2x6) | 430 | pc | blocking, corner stud, cripple stud, door blocking, header, jack stud, joist, king stud, plate, raked top plate, sill, strongback, stud | 3440 LF | building |
 | 2x6 SPF No. 2 & Btr framing lumber, 104 5/8" PET (2x6) | 216 | pc | corner stud, king stud, stud | 1883.2 LF | building |
 | 2x6 SPF No. 2 & Btr framing lumber, 116 5/8" PET (2x6) | 4 | pc | king stud | 38.9 LF | building |
 | 2x6 SPF No. 2 & Btr framing lumber, 10' (2x6) | 46 | pc | plate, raked top plate, strongback | 460 LF | building |
@@ -101,7 +101,7 @@ Sticks by size with piece counts, sheet goods by the sheet, the structural hardw
 | 2x6 Pressure-treated southern yellow pine No. 2 (sill plate), 8' (2x6:pt-syp) | 11 | pc | plate | 88 LF | building |
 | 2x6 Pressure-treated southern yellow pine No. 2 (sill plate), 10' (2x6:pt-syp) | 1 | pc | plate | 10 LF | building |
 | 2x6 Pressure-treated southern yellow pine No. 2 (sill plate), 14' (2x6:pt-syp) | 1 | pc | plate | 14 LF | building |
-| 2x6 SPF No. 2 & Btr framing lumber, 8' (2x6:spf) | 13 | pc | blocking | 104 LF | building |
+| 2x6 SPF No. 2 & Btr framing lumber, 8' (2x6:spf) | 12 | pc | blocking | 96 LF | building |
 | 2x8 KDAT southern yellow pine No. 2 (treated exterior framing), 8' (2x8:kdat) | 1 | pc | blocking | 8 LF | building |
 | 2x8 KDAT southern yellow pine No. 2 (treated exterior framing), 8' (2x8:kdat) | 8 | pc | joist, rim board, sister joist | 64 LF | building |
 | 2x8 Pressure-treated southern yellow pine No. 2 (sill plate), 8' (2x8:pt-syp) | 5 | pc | landing framing, plate | 40 LF | building |
@@ -109,7 +109,7 @@ Sticks by size with piece counts, sheet goods by the sheet, the structural hardw
 | 2x8 SPF No. 2 & Btr framing lumber, 8' (2x8:spf) | 38 | pc | blocking | 304 LF | building |
 | 2x12 KDAT southern yellow pine No. 2 (treated exterior framing), 20' (3-2x12:kdat) | 6 | pc | joist (3-ply) | 120 LF | building |
 | 2x4 SPF No. 2 & Btr framing lumber, 8' (3-2x4) | 3 | pc | header (3-ply) | 24 LF | building |
-| 2x4 KDAT southern yellow pine No. 2 (treated exterior framing), 8' (3-2x4:kdat) | 162 | pc | truss girt block (3-ply) | 1296 LF | building |
+| 2x4 KDAT southern yellow pine No. 2 (treated exterior framing), 8' (3-2x4:kdat) | 159 | pc | truss girt block (3-ply) | 1272 LF | building |
 | 2x6 KDAT southern yellow pine No. 2 (treated exterior framing), 8' (3-2x6:kdat) | 9 | pc | truss girt block (3-ply) | 72 LF | building |
 | 2x8 SPF No. 2 & Btr framing lumber, 8' (3-2x8) | 6 | pc | header (3-ply) | 48 LF | building |
 | 2x8 KDAT southern yellow pine No. 2 (treated exterior framing), 8' (4-2x8:kdat) | 4 | pc | truss girt block (4-ply) | 32 LF | building |
@@ -123,13 +123,13 @@ Sticks by size with piece counts, sheet goods by the sheet, the structural hardw
 | item | quantity | unit | detail | storeys |
 |---|---|---|---|---|
 | Aluminum deck board (Wahoo AridDek, Granite), 1 1/2" subfloor (aluminum-deck:subfloor) | 189.6 | SF | 6 sheets 4x8 over 189.6 SF net; 6.0 sheets in the takeoff | building |
-| CDX sheathing plywood, 4- or 5-ply, Exposure 1, 1/2" exterior wall (cdx-plywood:exterior wall) | 99 | sheets 4x10 | 99 sheets 4x10 over 3203.6 SF net | building |
+| CDX sheathing plywood, 4- or 5-ply, Exposure 1, 1/2" exterior wall (cdx-plywood:exterior wall) | 99 | sheets 4x10 | 99 sheets 4x10 over 3215.0 SF net | building |
 | CDX sheathing plywood, 4- or 5-ply, Exposure 1, 19/32" roof (cdx-plywood:roof) | 49 | sheets 4x8 | 49 sheets 4x8 over 1544.4 SF net | building |
 | LP SmartSide 38 Series 3/8" Brushed Smooth primed panel siding, 4x8, vertical, 3/8" cladding panel (lp-smartside-smooth-panel:cladding panel) | 5 | sheets 4x8 | 5 sheets 4x8 over 86.4 SF net | building |
 | 3/4" plywood subfloor, 3/4" fireblock (plywood-subfloor:fireblock) | 1 | sheets 4x8 | 1 sheets 4x8 over 10.6 SF net | building |
 | 3/4" plywood subfloor, 3/4" subfloor (plywood-subfloor:subfloor) | 110 | sheets 4x8 | 110 sheets 4x8 over 3499.7 SF net | building |
 | Structural 1 plywood, 7/8" bearing stiffener rip (struct-1-plywood:bearing stiffener rip) | 3 | sheets 4x8 | 3 sheets 4x8 over 67.2 SF net | building |
-| Structural 1 plywood, 3/8" buck rip (struct-1-plywood:buck rip) | 20 | sheets 4x8 | 20 sheets 4x8 over 498.4 SF net | building |
+| Structural 1 plywood, 3/8" buck rip (struct-1-plywood:buck rip) | 20 | sheets 4x8 | 20 sheets 4x8 over 480.0 SF net | building |
 | Structural 1 plywood, 1/2" ceiling furring rip (struct-1-plywood:ceiling furring rip) | 1 | sheets 4x8 | 1 sheets 4x8 over 13.9 SF net | building |
 | Structural 1 plywood, 1/2" interior wall (struct-1-plywood:interior wall) | 2 | sheets 4x8 | 2 sheets 4x8 over 27.4 SF net | building |
 | Structural 1 plywood, 19/32" roof (struct-1-plywood:roof) | 28 | sheets 4x8 | 28 sheets 4x8 over 882.8 SF net | building |
@@ -149,7 +149,7 @@ Sticks by size with piece counts, sheet goods by the sheet, the structural hardw
 | HDG smooth-shank strap nail, 0.148in x 2.5in (10d short common 0.148x2.5:connector fasteners) | 26 | ea |  | building |
 | HDG smooth-shank strap nail, 0.148in x 2.5in (10d short common 0.148x2.5:diaphragm joint strap nails) | 72 | ea |  | building |
 | HDG 16d common nail, 0.162in x 3.5in (16d common 0.162x3.5:connector fasteners) | 248 | ea |  | building |
-| Bright 8d common smooth-shank nail, 0.131in x 2.5in (8d common 0.131x2.5 bright:sheathing nails) | 7,547 | ea |  | building |
+| Bright 8d common smooth-shank nail, 0.131in x 2.5in (8d common 0.131x2.5 bright:sheathing nails) | 7,569 | ea |  | building |
 | HDG 8d common smooth-shank nail, 0.131in x 2.5in (8d common 0.131x2.5:connector fasteners) | 200 | ea |  | building |
 | HDG 8d common smooth-shank nail, 0.131in x 2.5in (8d common 0.131x2.5:diaphragm 8d nails) | 452 | ea |  | building |
 | HDG 8d common smooth-shank nail, 0.131in x 2.5in (8d common 0.131x2.5:sheathing nails) | 1,037 | ea |  | building |
@@ -265,7 +265,7 @@ Sticks by size with piece counts, sheet goods by the sheet, the structural hardw
 | SDWS Timber Screw (0.220 in shank), ridge plate to wall top plates (SDWS22600DB:ridge plate) | 38 | ea |  | building |
 | SDWS Timber Screw (0.220 in shank), stringer through spacer to stud (SDWS22600DB:stair stringer spacers) | 8 | ea |  | building |
 | SP4Z stud plate tie (2x4, ZMAX) (SP4Z:framed exterior wall) | 6 | ea |  | building |
-| SP6 stud plate tie (2x6) (SP6:framed exterior wall) | 338 | ea |  | building |
+| SP6 stud plate tie (2x6) (SP6:framed exterior wall) | 340 | ea |  | building |
 | 3-1/2 in square 316 stainless beam standoff shim pack, 1/2 in to 1 in (SS316-SHIM-35:modeled connector) | 13 | ea |  | building |
 | SCNR ring-shank connector nail, 0.148in x 3in, Type 316 (SSA10D:connector fasteners) | 192 | ea |  | building |
 | SCNR ring-shank connector nail, 0.131in x 2.5in, Type 316 (SSA8D:connector fasteners) | 100 | ea |  | building |
@@ -276,7 +276,7 @@ Sticks by size with piece counts, sheet goods by the sheet, the structural hardw
 | Titen HD 1/2 in x 6 in Type 316 stainless screw anchor, deck ledger to concrete (THD50600H6SS:modeled connector) | 25 | ea |  | building |
 | Titen HD 1/2 in x 6 in Type 316 stainless screw anchor, deck ledger to concrete (THD50600H6SS:stair boards on concrete) | 6 | ea |  | building |
 | TimberLOK heavy-duty wood screw (0.189 in shank) (TLOK08:eave gutter girt standoffs) | 76 | ea |  | building |
-| TimberLOK heavy-duty wood screw (0.189 in shank) (TLOK08:girt wall blocks) | 1,379 | ea |  | building |
+| TimberLOK heavy-duty wood screw (0.189 in shank) (TLOK08:girt wall blocks) | 1,365 | ea |  | building |
 | Strong-Drive WSV SUBFLOOR screw, #9 x 2-1/2in (WSV212S:sheathing nails) | 4,708 | ea |  | building |
 | WSWH5 washer head screw, 5 in, stair board to wall studs (WSWH5:stair boards on studs) | 75 | ea |  | building |
 
@@ -341,7 +341,7 @@ Sticks by size with piece counts, sheet goods by the sheet, the structural hardw
 
 | item | quantity | unit | detail | storeys |
 |---|---|---|---|---|
-| CDX sheathing plywood, 4- or 5-ply, Exposure 1, 1/2" — wall (cdx-plywood:0.5) | 3,203.6 | SF net |  | building |
+| CDX sheathing plywood, 4- or 5-ply, Exposure 1, 1/2" — wall (cdx-plywood:0.5) | 3,215 | SF net |  | building |
 | CDX sheathing plywood, 4- or 5-ply, Exposure 1, 19/32" — roof (cdx-plywood:0.594) | 1,544.4 | SF net |  | building |
 | 1/2" MDO plywood, two-sided overlay, painted white, 1/2" — wall (mdo-plywood-interior:0.5) | 80.8 | SF net |  | building |
 | SPF No. 2 & Btr framing lumber finish, 3/4" — window return (spf:0.75) | 2.5 | SF net |  | building |

@@ -295,7 +295,8 @@ def test_an_undriven_allowance_can_never_report_an_overlap(tmp_path) -> None:
 # ``finish-door-hardware`` joined on 2026-12-24: D-G-SERVICE, the last entry door without an
 # authored set, got one.
 _DRIVES_TO_ZERO: set[str] = {"finish-door-hardware-pocket-privacy", "finish-door-hardware",
-                             "finish-canopy-east-pvc-column-wrap"}
+                             "finish-canopy-east-pvc-column-wrap",
+                             "electrical-backfeed-breaker"}  # variant solar-battery only
 
 
 @pytest.mark.catlin

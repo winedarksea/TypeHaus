@@ -171,7 +171,7 @@ def test_solar_input_scales_the_verdict(house_summary):
 
 @pytest.fixture(scope="module")
 def summary(request):
-    return backup_runtime_summary(request.getfixturevalue("catlin_model_ro"),
+    return backup_runtime_summary(request.getfixturevalue("catlin_solar_model_ro"),
                                   load_preferences(CATLIN))
 
 

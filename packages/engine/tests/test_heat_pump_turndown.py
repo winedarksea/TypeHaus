@@ -74,7 +74,7 @@ _CATLIN = {
     # 13,513 / -15.2 °F before WIN-S-HALL-N took the Drutex tilt-turn (2026-12-26).
     # 13,482 / 1.04 / -15.4 °F before the gable windows grew (2026-12-27): +3.41 net UA x 85 F.
     # 13,772 / 1.02 / -13.8 °F with the south flankers, variant-only since 2026-12-28.
-    "EQ-M-HP1-OD": (13_648, 14_000, 5.0, 1.03, -14.5, _ADVISED),
+    "EQ-M-HP1-OD": (13_646, 14_000, 5.0, 1.03, -14.5, _ADVISED),
     # The living-east rework replaces two 27x48 windows with one 63x48 unit, adding 3 sf
     # of glass to System 2's main-storey zone (2026-10-16). 13,855 / 0.64 / 23.6 °F, and
     # HP3 910 / 3.08, before the 2026-10-21 bath 1 rework moved the powder room's walls.
@@ -105,7 +105,8 @@ _CATLIN = {
     # 14,403 / 26.1 °F before the study joined the stair void (2026-12-21), as HP1.
     # 14,416 / 8,800 / 0.61 / 26.2 °F before HP3 went and the MUL24 took over (2026-12-26): HP3's
     # rooms add 807, not its old 918: 57 sf of wall between the zones had been in both.
-    "EQ-M-HP2-OD": (15_223, 8_200, 5.0, 0.54, 34.4, not _ADVISED),
+    # 15,223 before the battery closet went variant-only (2026-12-28): its volume is in the zone.
+    "EQ-M-HP2-OD": (15_230, 8_200, 5.0, 0.54, 34.4, not _ADVISED),
 }
 
 
@@ -197,8 +198,8 @@ def test_the_binding_row_is_NOT_the_design_row(catlin_ctx) -> None:
 
 
 def test_the_cap_is_manual_s_and_is_stated_in_btu_per_hour_too(catlin_ctx) -> None:
-    """0.80 as a ratio is a number nobody can act on; ``10,919 Btu/h against this zone's
-    13,648`` is one an equipment selector can shop against."""
+    """0.80 as a ratio is a number nobody can act on; ``10,917 Btu/h against this zone's
+    13,646`` is one an equipment selector can shop against."""
     assert _MAX_MINIMUM_SIZING_FACTOR == 0.80
     finding = _findings(catlin_ctx)["EQ-M-HP1-OD"]
     assert "Manual S caps it at 0.80" in finding.message
@@ -206,8 +207,8 @@ def test_the_cap_is_manual_s_and_is_stated_in_btu_per_hour_too(catlin_ctx) -> No
     # ventilation share, under 1 Btu/h).
     # 10,810 before WIN-S-HALL-N's tilt-turn (2026-12-26).
     # 10,786 before the gable windows (2026-12-27).
-    # 11,018 with the south flankers, variant-only since 2026-12-28.
-    assert "10,919 Btu/h" in finding.message  # 0.80 x the unrounded design load
+    # 11,018 with the south flankers and the battery closet, variant-only since 2026-12-28.
+    assert "10,917 Btu/h" in finding.message  # 0.80 x the unrounded design load
 
 
 # --- §3. the crossover ------------------------------------------------------------------------

@@ -67,7 +67,7 @@ def test_a_garage_to_the_south_leaves_the_house_its_number(catlin_model_ro) -> N
 
 
 def test_an_inside_door_is_set_out_from_the_studs_beside_it(catlin_model_ro) -> None:
-    """D24: its rough opening starts 2 1/4" off the studs north of it, and the sheet says so."""
+    """D23: its rough opening starts 2 1/4" off the studs north of it, and the sheet says so."""
     from typehaus.emit.draw.floor_sheet.jambs import jambs
 
     model = model_at_level(catlin_model_ro, "main")
@@ -77,11 +77,11 @@ def test_an_inside_door_is_set_out_from_the_studs_beside_it(catlin_model_ro) -> 
     with set_paper(ARCH_D):
         scene = floorplan_sheet("main", view)(catlin_model_ro)
     at = jamb.point((jamb.edge + jamb.face) / 2.0)
-    # D22a's string is at the same corner, so each says which door it is.
+    # D21a's string is at the same corner, so each says which door it is.
     texts = {n.content for n in scene.nodes if isinstance(n, Text)}
-    assert 'D22a: 4"' in texts
+    assert 'D21a: 4"' in texts
     # Too short for a string beside that one: words on a line, which name what it is off.
-    near = [n for n in scene.nodes if isinstance(n, Text) and n.content == 'D24: RO 2 1/4"'
+    near = [n for n in scene.nodes if isinstance(n, Text) and n.content == 'D23: RO 2 1/4"'
             and abs(n.anchor[0] - at[0]) + abs(n.anchor[1] - at[1]) < 96.0]
     assert near and "OFF THE STUDS" in texts
 

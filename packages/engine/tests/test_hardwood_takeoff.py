@@ -123,10 +123,10 @@ def test_rough_stock_always_exceeds_the_finished_piece(rows):
 
 def test_a_stool_is_scheduled_at_its_rough_size_from_five_quarter_stock(rows):
     stools = [row for row in _use(rows, "window stool") if row["material"] == "oak-stool"]
-    # See test_millwork.py: 12 derive bought white oak (13 until WIN-S-BED3-N went,
-    # 2026-11-16) and four circulation stools use it too (two until 2026-12-27). The east row's three are 1 1/4"
+    # See test_millwork.py: 10 derive bought white oak (12 with variant
+    # attic-four-windows) and four circulation stools use it too (two until 2026-12-27). The east row's three are 1 1/4"
     # ash-stool-6q (test below).
-    assert stools and sum(row["pieces"] for row in stools) == 16
+    assert stools and sum(row["pieces"] for row in stools) == 14
     assert {row["species"] for row in stools} == {"oak"}
     for row in stools:
         assert row["nominal_stock"] == "5/4"

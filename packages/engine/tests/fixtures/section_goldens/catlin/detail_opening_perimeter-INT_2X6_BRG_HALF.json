@@ -1819,7 +1819,7 @@
       "offset": 4.0,
       "height_pt": 9.5,
       "layer": "A-ANNO-DIMS",
-      "text": "6'-9 13/16\" R.O. (D18 example)",
+      "text": "6'-9 13/16\" R.O. (D17 example)",
       "text_along": 0.0,
       "uid": null
     },
@@ -1830,7 +1830,7 @@
         202.90748031496065,
         -30.966535433070867
       ],
-      "content": "Covers D18, D23b (D18 drawn).",
+      "content": "Covers D17, D22b (D17 drawn).",
       "height": 3.0,
       "height_pt": 6.5,
       "rotation": 0.0,
@@ -1910,7 +1910,7 @@
         0.5,
         7.444444444444445
       ],
-      "content": "DETAIL 3/A-573",
+      "content": "DETAIL 2/A-573",
       "height": 3.0,
       "height_pt": 7.0,
       "rotation": 0.0,

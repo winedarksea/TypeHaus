@@ -129,20 +129,21 @@ def test_the_house_has_one_peak_hour_not_four(catlin_model_ro) -> None:
     """
     walls, openings = _house_glazing(catlin_model_ro)
     result = fenestration_gain(catlin_model_ro, walls, openings)
-    assert result.peak_hour == pytest.approx(10.0)
+    assert result.peak_hour == pytest.approx(9.5)
     # WIN-M-DINING-E replaces E3 and EAST-MID with 21 sf of fixed east glass, adding 3 sf net.
     # French pairs SHGC 0.33 -> 0.12 (2026-10-25; notes/solar_gain_basis.md).
     # Max Light retype (2026-10-31): kitchen SHGC .24 -> .40, BATH1-W .39 -> .40, +80.9.
     # East facade rebalance (2026-11-16): east triad and BED3's 27x48, north BED3-N gone, +964.
     # Gable windows (2026-12-27): south +6.79 sf x 0.39 x 131.3 = +348; north +22.92 sf x 0.39 x
     # 44.1, and WIN-A-N2 from SHGC 0.33 to 0.39, = +412.
-    assert result.peak_btu_per_hour == pytest.approx(13_852.4, rel=0.01)
+    # South attic flankers variant-only (2026-12-28): -11.46 sf x 0.39 x 131.3 = -587; the peak
+    # moves to 09:30.
+    assert result.peak_btu_per_hour == pytest.approx(13_265.9, rel=0.01)
     assert result.unknown_inputs == ()
-    # Every facade contributes at the peak hour, and south leads it — but at 46% of the
-    # total, not the 100% the weights implied by putting it at 1.00 alone.
+    # Every facade contributes at the peak hour. South is 38% of the total, not the 100% the
+    # weights implied by putting it at 1.00 alone.
     assert set(result.by_facade) == {"N", "E", "S", "W"}
-    # Lower-SHGC French pairs reduce south gain and move the coincident peak to 10:00.
-    assert result.by_facade["S"] / result.peak_btu_per_hour == pytest.approx(0.46, abs=0.02)
+    assert result.by_facade["S"] / result.peak_btu_per_hour == pytest.approx(0.38, abs=0.02)
 
 
 def test_a_missing_shgc_is_named_not_assumed(catlin_model_ro) -> None:
@@ -260,7 +261,8 @@ def test_the_glass_load_is_the_daily_average_plus_the_aed_excursion(catlin_model
         result.peak_btu_per_hour - _AED_DIVERSITY_FACTOR * result.average_btu_per_hour,
         abs=1.0)
     # 510.5 -> 929.4 (2026-11-16): the added east glass peaks in the morning.
-    assert result.excursion_btu_per_hour == pytest.approx(929.4, rel=0.02)
+    # -> 844.4 (2026-12-28): the south flankers are variant-only.
+    assert result.excursion_btu_per_hour == pytest.approx(844.4, rel=0.02)
     assert result.design_btu_per_hour == pytest.approx(
         result.average_btu_per_hour + result.excursion_btu_per_hour)
 

@@ -248,21 +248,21 @@ def test_a_rotation_stated_in_the_location_is_turned_there(starter_plan, tmp_pat
         assert bench.location is None and bench.rotation.degrees == pytest.approx(180)
 
 
-def test_equipment_kind_inference_matches_catlin(catlin_plan):
+def test_equipment_kind_inference_matches_catlin(catlin_solar_plan):
     """Placing equipment from the catalog must not file every machine as a furnace.
 
-    Catlin's 21 authored equipment types are the oracle: each one's authored kind is what a
+    Catlin's authored equipment types are the oracle: each one's authored kind is what a
     person chose for that product, and its stated kind, or the guess from its words, has to
     reproduce all of them. A new product whose name defeats the tokens states its ``kind``.
     """
     from typehaus.edit.macros_placeables import _infer_equipment_kind
 
-    authored = {el.type_ref: el.kind for el in catlin_plan.all_elements()
+    authored = {el.type_ref: el.kind for el in catlin_solar_plan.all_elements()
                 if type(el).__name__ == "Equipment"}
     assert len(authored) >= 20
-    wrong = {ref: (_infer_equipment_kind(catlin_plan, ref), kind)
+    wrong = {ref: (_infer_equipment_kind(catlin_solar_plan, ref), kind)
              for ref, kind in authored.items()
-             if _infer_equipment_kind(catlin_plan, ref) is not kind}
+             if _infer_equipment_kind(catlin_solar_plan, ref) is not kind}
     assert not wrong, f"inferred != authored: {wrong}"
 
 

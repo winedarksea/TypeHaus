@@ -28,13 +28,13 @@ def test_housings_wafers_psu_fittings_and_battery_sensors_take_none(catlin_model
     assert boxes["AL-M-BED"].box_use == "ceiling"  # the alarm row falls back to "ceiling"
 
 
-def test_keyless_lampholders_seat_against_flat_and_sloped_boxes(catlin_model_ro):
-    boxes = _boxes(catlin_model_ro)
-    solids = {solid.uid: solid for solid in catlin_model_ro.solids}
-    product = next(product for product in catlin_model_ro.plan.library.electrical_device_types
+def test_keyless_lampholders_seat_against_flat_and_sloped_boxes(catlin_solar_model_ro):
+    boxes = _boxes(catlin_solar_model_ro)
+    solids = {solid.uid: solid for solid in catlin_solar_model_ro.solids}
+    product = next(product for product in catlin_solar_model_ro.plan.library.electrical_device_types
                    if product.tag == "ED-T-LT-KEYLESS")
     tested_slopes = set()
-    for item in catlin_model_ro.canvas_objects:
+    for item in catlin_solar_model_ro.canvas_objects:
         if item.type_ref != product.tag or item.tag == "ED-B-WH-ALCOVE-LT":
             continue  # the niche's lampholder is wall-hosted (2026-11-25): a wall box
         box = boxes[item.tag]

@@ -82,6 +82,7 @@ _LP_TAGS = (*_FOOT, *_STEM)        # the LP default's four
 # 2026-12-21 (the study under the spiral): W-A-GC-S gone, 78.375 x 44 / 18 = -191.6 lb, -47.9 of
 # friction: 102,277.1 / 27,315.75 = 3.7442; basis 8 / 46,348.0 = 2.2067.
 # §11q.1: corner strips 10" deep, -280.6: 101,996.5 -> 3.7340 and 2.2007.
+# 2026-12-28 (battery closet variant-only, note §11l amendment): -145.7: 101,850.8 -> 3.7286, 2.1975.
 # 2026-11-04 (veneer note §6k, free body §11o): W-SG-BRKBM's board and TB-SG-W1/E1 moved onto
 # one plane flush on the house strips, -4..-6", and the footing boards went 2.5" -> 2".
 #   * court run off that plane: 328.0 − 5.0 = 323.0" (the stems stay at 322.565");
@@ -95,7 +96,7 @@ _PATH = {
     "house slab-edge bearing": (22_155.0, 151_200.0, 0.1465),
     "house slab-edge sustained load": (22_155.0, 50_394.96, 0.4396),
     "house slab strut compression": (14.6528, 2_040.0, 0.00718),
-    "house global sliding": (1.5, 3.733981, 0.40172),
+    "house global sliding": (1.5, 3.728647, 0.40229),
     "house far-wall soil bearing": (61_342.1, 153_355.2, 0.4000),
     "court sliding under break thrust": (0.0, 112_969.1, 0.0),
 }
@@ -148,7 +149,7 @@ _PATH_8 = {
     "house slab-edge bearing": (44_695.2, 151_200.0, 0.29560),
     "house slab-edge sustained load": (44_695.2, 50_394.96, 0.88690),
     "house slab strut compression": (29.5603, 2_040.0, 0.01449),
-    "house global sliding": (1.5, 2.200667, 0.68161),
+    "house global sliding": (1.5, 2.197525, 0.68259),
     "house far-wall soil bearing": (61_342.1, 153_355.2, 0.4000),
     # Net thrust less the retained soil is NEGATIVE, so the row is a force, not an FS.
     "court sliding under break thrust": (0.0, 112_969.1, 0.0),
@@ -206,14 +207,15 @@ _NOTE_RUN_IN = 323.0
 #     (+606 lb of 8 psf wall in the zone, +151.5 lb of friction at mu 0.25) = 102,315.5 /
 #     13,896.75 = 7.3625 (note §11l); 2026-12-21's opened basement takes 966.0 lb off D,
 #     241.5 lb of friction: 102,074.0 / 13,896.75 = 7.3452; the study's W-A-GC-S gone, -47.9:
-#     102,026.1 / 13,896.75 = 7.3417; §11q.1 (corner strips 10" deep) -280.6: 7.3215;
+#     102,026.1 / 13,896.75 = 7.3417; §11q.1 (corner strips 10" deep) -280.6: 7.3215; the battery closet
+#     variant-only (2026-12-28), -145.9: 7.3110;
 #   * winter: W-SG-BRKBM's 3,994 leaves the body, (129,306 − 3,994) / 2 = 62,656 lb;
 #   * the near-line rows are the line solver's, cross-checked by an independent FE (§11q.1).
 _PATH_LP = {
     "house slab-edge bearing": (8_736.0, 151_200.0, 0.057778),
     "house slab-edge sustained load": (8_736.0, 50_394.96, 0.17335),
     "house slab strut compression": (5.77778, 2_040.0, 0.002832),
-    "house global sliding": (1.5, 7.321532, 0.20488),
+    "house global sliding": (1.5, 7.311031, 0.20517),
     "house far-wall soil bearing": (61_342.1, 153_355.2, 0.4000),
     "court sliding under break thrust": (0.0, 112_969.1, 0.0),
 }

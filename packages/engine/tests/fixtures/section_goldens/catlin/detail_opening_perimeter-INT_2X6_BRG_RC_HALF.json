@@ -2004,7 +2004,7 @@
       "offset": 4.0,
       "height_pt": 9.5,
       "layer": "A-ANNO-DIMS",
-      "text": "6'-10 1/2\" R.O. (D26 example)",
+      "text": "6'-10 1/2\" R.O. (D25 example)",
       "text_along": 0.0,
       "uid": null
     },
@@ -2015,7 +2015,7 @@
         202.40748031496065,
         -30.966535433070867
       ],
-      "content": "Covers D25, D26 (D26 drawn).",
+      "content": "Covers D24, D25 (D25 drawn).",
       "height": 3.0,
       "height_pt": 6.5,
       "rotation": 0.0,
@@ -2095,7 +2095,7 @@
         0.5,
         7.444444444444445
       ],
-      "content": "DETAIL 5/A-573",
+      "content": "DETAIL 4/A-573",
       "height": 3.0,
       "height_pt": 7.0,
       "rotation": 0.0,

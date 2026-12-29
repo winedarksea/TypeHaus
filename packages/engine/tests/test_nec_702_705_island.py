@@ -91,8 +91,8 @@ def test_evse_connector_under_18_in_indoors_fails():
 
 
 @pytest.mark.catlin
-def test_catlins_island_rules_have_no_fail(catlin_plan, catlin_model):
-    ctx = check_context(catlin_plan, catlin_model)
+def test_catlins_island_rules_have_no_fail(catlin_solar_plan, catlin_solar_model):
+    ctx = check_context(catlin_solar_plan, catlin_solar_model)
     for rule in (standby_capacity, ess_emergency_shutdown):
         found = [f.result for f in rule(ctx)]
         assert Result.PASS in found and Result.FAIL not in found, rule.__name__

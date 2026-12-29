@@ -391,3 +391,6 @@ latent    = 6 × 200         = 1,200 Btu/h   (−200)
 
 Cooling sensible and latent each fall by exactly those amounts. Glass, roof and conduction
 are unchanged.
+
+**2026-12-28, south attic flankers variant-only.** -11.46 sf of south glass: 11.46 x 0.39 x 131.3 = -587 Btu/h,
+so the peak is **13,266 Btu/h** at **09:30** (S 5,099; E 6,177; W 975; N 1,015) and the excursion 844.

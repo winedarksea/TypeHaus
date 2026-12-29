@@ -2936,6 +2936,10 @@ gains 305.2 in² x 3.5 x 150 / 1728 = +92.7 lb. Net **-1,122.6 lb** (model -1,12
 | brick face, capped | 3.7442 | 101,996.5 / 27,315.75 = **3.7340** |
 | brick face, basis 8 | 2.2067 | 101,996.5 / 46,348.0 = **2.2007** |
 
+**Amendment 2026-12-28 (battery closet variant-only).** `W-B-ESS-W`/`-S`, about 9' of 8'-0" wall at
+8 psf, leave the house as drawn: D -583.7 lb, friction -145.9. LP 7.3215 -> **7.3110**, brick 3.7340 ->
+**3.7286**, basis 8 2.2007 -> **2.1975**. Variant `solar-battery` keeps the table's figures.
+
 **The near line.** The corner strips are no longer flush with S1..S4, so the line is counted over
 x 56..376" only (320", 25" x 15") and no end chain is a strut. That is the safe reading: the
 corner pours still touch it. Every load falls inside 66..366". Same section, capacities and bed as
