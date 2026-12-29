@@ -71,7 +71,9 @@ def _cut_covering(parts, excluded):
     # Avoid GEOS cycling a ring's first vertex when a repeated pass removes no material.
     if intersection(geometry, excluded).area == 0:
         return parts
-    return finish_parts(difference(geometry, excluded))
+    # Part by part: touching parts may lie at two levels (``room_finish._level_parts``).
+    return tuple(piece for part in parts
+                 for piece in finish_parts(difference(_geometry((part,)), excluded)))
 
 
 def _area(parts):

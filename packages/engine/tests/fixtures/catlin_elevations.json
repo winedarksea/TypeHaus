@@ -7444,6 +7444,12 @@
 96,
 "beb0120b74de"
 ],
+"geometry/3BDA3DN8FK/body": [
+5.4315192,
+5.53466,
+768,
+"40efcaa2a913"
+],
 "geometry/3BF9ZDQPT1-basez-0/body": [
 -2.6156706,
 -2.5437463,
@@ -132899,6 +132905,8 @@
 "solids/CN-S-HGR-NOOKN-E/z1_m": 6.02107,
 "solids/CN-S-HGR-NOOKN-W/z0_m": 5.79247,
 "solids/CN-S-HGR-NOOKN-W/z1_m": 6.02107,
+"solids/CN-S-STRAP-LAND/z0_m": 5.4315192,
+"solids/CN-S-STRAP-LAND/z1_m": 5.53466,
 "solids/CN-SG-DAYLDG-1/z0_m": -0.0889,
 "solids/CN-SG-DAYLDG-1/z1_m": -0.06985,
 "solids/CN-SG-DAYLDG-2/z0_m": -0.2159,

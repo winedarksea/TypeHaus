@@ -15,12 +15,14 @@ from typing import Any
 from shapely.geometry import Polygon
 
 from typehaus.resolve.model import FinishPart, ResolvedModel, ResolvedRoom
-from typehaus.resolve.overlay import difference, union_all
+from typehaus.resolve.overlay import difference, intersection, union_all
 from typehaus.resolve.room_floor import SLAB_MATCH_TOLERANCE_M, room_floor_elevation
 
 # Voids grow by this before the cut: a well authored flush with a room edge misregisters by
 # ~0.25 mm, which would otherwise leave a sliver strip of finish along the well.
 _VOID_GROWTH_M = 1e-3
+# Decks whose tops differ by more than this are two floors, though they touch in plan.
+_LEVEL_STEP_M = 3e-3
 # Parts under 1 cm2 are overlay noise, not floor anyone lays.
 _MIN_PART_M2 = 1e-4
 
@@ -32,9 +34,10 @@ def level_voids(model: ResolvedModel, structural: float) -> list[Polygon]:
             for ring in floor.open_voids if len(ring) >= 3]  # a lid carries finish
 
 
-def _decks_in_voids(model: ResolvedModel, structural: float, voids: Any) -> Any:
-    """The decks another floor frames inside ``voids`` near this level: a landing in a well,
-    a corner filled back in. They carry the room's finish too."""
+def _decks_in_voids(model: ResolvedModel, structural: float,
+                    voids: Any) -> list[tuple[float, Any]]:
+    """``(top, area)`` of each deck another floor frames inside ``voids`` near this level: a
+    landing in a well, a corner filled back in. They carry the room's finish too."""
     decks = []
     for floor in model.floors:
         if abs(floor.deck_z1_m - structural) >= SLAB_MATCH_TOLERANCE_M \
@@ -44,8 +47,18 @@ def _decks_in_voids(model: ResolvedModel, structural: float, voids: Any) -> Any:
         if not deck.intersects(voids) or deck.difference(voids).area > deck.area / 2:
             continue  # the holed deck itself, or one that only laps the hole's edge
         own = [Polygon(ring) for ring in floor.open_voids if len(ring) >= 3]
-        decks.append(difference(deck, union_all(own)) if own else deck)
-    return union_all(decks) if decks else None
+        decks.append((floor.deck_z1_m, difference(deck, union_all(own)) if own else deck))
+    return decks
+
+
+def _level_parts(geometry: Any, off_level: list[Any]) -> tuple[FinishPart, ...]:
+    """``finish_parts``, with each ``off_level`` region a part of its own: a part is drawn at
+    one height, so a landing touching the floor above it may not join that floor's part."""
+    parts: tuple[FinishPart, ...] = ()
+    for region in off_level:
+        parts += finish_parts(intersection(geometry, region))
+        geometry = difference(geometry, region)
+    return finish_parts(geometry) + parts
 
 
 def _ring(coords: Iterable[Sequence[float]]) -> list[tuple[float, float]]:
@@ -82,14 +95,16 @@ def with_field_finish(model: ResolvedModel, room: ResolvedRoom,
     voids = level_voids(model, structural)
     cut = (union_all([void.buffer(_VOID_GROWTH_M, join_style="mitre") for void in voids])
            if voids else None)
-    if cut is not None and (decks := _decks_in_voids(model, structural, cut)) is not None:
-        cut = difference(cut, decks)
+    off_level: list[Any] = []
+    if cut is not None and (decks := _decks_in_voids(model, structural, cut)):
+        cut = difference(cut, union_all([deck for _, deck in decks]))
+        off_level = [deck for top, deck in decks if abs(top - structural) > _LEVEL_STEP_M]
     zones = []
     for zone in room.finish_zones:
         net = _valid(zone.outline)
         if cut is not None:
             net = difference(net, cut)
-        parts = finish_parts(net)
+        parts = _level_parts(net, off_level)
         zones.append(replace(zone, parts=parts,
                              area_m2=sum(_area(part) for part in parts)))
     field = face
@@ -98,7 +113,7 @@ def with_field_finish(model: ResolvedModel, room: ResolvedRoom,
         blocked.append(cut)
     if blocked:
         field = difference(face, union_all(blocked))
-    parts = () if field.is_empty else finish_parts(field)
+    parts = () if field.is_empty else _level_parts(field, off_level)
     return replace(room, finish_zones=tuple(zones), field_finish=parts,
                    field_area_m2=sum(_area(part) for part in parts))
 

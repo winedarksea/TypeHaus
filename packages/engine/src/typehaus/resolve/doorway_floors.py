@@ -14,6 +14,15 @@ def _geometry(parts):
     return union_all([Polygon(outline, holes=list(holes)) for outline, holes in parts])
 
 
+def _with_patch(parts, patch):
+    """``(parts, area)`` with ``patch`` joined to the parts it meets; the rest stay apart,
+    since touching parts may lie at two levels (``room_finish._level_parts``)."""
+    met = [p for p in parts if Polygon(p[0], holes=list(p[1])).distance(patch) < 1e-9]
+    apart = tuple(p for p in parts if p not in met)
+    joined = union_all([_geometry(met), patch]) if met else patch
+    return finish_parts(joined) + apart, joined.area + (_geometry(apart).area if apart else 0.0)
+
+
 def extend_doorway_finishes(model):
     rooms = {room.tag: room for room in model.rooms}
     walls = {wall.tag: wall for wall in model.walls}
@@ -66,13 +75,11 @@ def extend_doorway_finishes(model):
                                <= DOORWAY.floor_probe_m), None)
             if zone_index is not None:
                 zone = zones[zone_index]
-                combined = union_all([_geometry(zone.parts), patch])
-                zones[zone_index] = replace(zone, parts=finish_parts(combined),
-                                            area_m2=combined.area)
+                parts, area = _with_patch(zone.parts, patch)
+                zones[zone_index] = replace(zone, parts=parts, area_m2=area)
                 room = replace(room, finish_zones=tuple(zones))
             elif floor.finish_ref == room.floor_finish:
-                combined = union_all([_geometry(room.field_finish), patch])
-                room = replace(room, field_finish=finish_parts(combined),
-                               field_area_m2=combined.area)
+                parts, area = _with_patch(room.field_finish, patch)
+                room = replace(room, field_finish=parts, field_area_m2=area)
             rooms[room.tag] = room
     model.rooms = [rooms[r.tag] for r in model.rooms]

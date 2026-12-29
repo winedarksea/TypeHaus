@@ -1,0 +1,431 @@
+<div id="catlin-court-study">
+  <style>
+    #catlin-court-study { display:grid; gap:18px; max-width:1380px; margin:auto; grid-template-columns:minmax(0,1fr) }
+    #catlin-court-study .court-preview, #catlin-court-study .court-options { display:grid; min-width:0; gap:12px; align-content:start }
+    #catlin-court-study fieldset { margin:0; padding:0; border:0; min-width:0 }
+    #catlin-court-study legend { padding:0; margin-bottom:8px; font-weight:500 }
+    #catlin-court-study fieldset:disabled { opacity:.6 }
+    @media (min-width:1100px) {
+      #catlin-court-study { grid-template-columns:minmax(0,1fr) minmax(340px,31%); gap:24px }
+    }
+    #catlin-court-study .sample { display:inline-block; width:1em; height:1em; border-radius:50%; vertical-align:middle; box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--foreground) 16%,transparent) }
+    #catlin-court-study svg { display:block; width:100%; height:auto; border-radius:8px }
+  </style>
+  <div class="court-preview">
+  <div aria-live="polite" class="viz-row">
+    <h3 id="court-name">Buxton Blue HC-149</h3>
+    <span class="text-small text-muted" id="court-light">LRV 45</span>
+    <span id="court-current">Columns + folk crest</span>
+    <span id="court-accent">White Dove OC-17</span>
+  </div>
+  <svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 1200 660" role="img" aria-label="Illustrated view of the walkout with the sauna window above the hanging daybed, black sliding door, timber deck edge and whitewashed side walls.">
+    <defs>
+      <linearGradient id="court-glass" x2=".2" y2="1">
+        <stop stop-color="#90a4a9"/><stop offset=".48" stop-color="#b2c5c8"/><stop offset="1" stop-color="#778d94"/>
+      </linearGradient>
+      <linearGradient id="court-slab" x2="0" y2="1">
+        <stop stop-color="#a19d96"/><stop offset="1" stop-color="#d9d6cf"/>
+      </linearGradient>
+      <linearGradient id="court-shade" x2="0" y2="1">
+        <stop stop-color="#111924" stop-opacity=".31"/><stop offset=".25" stop-color="#182539" stop-opacity=".115"/>
+        <stop offset=".7" stop-color="#252426" stop-opacity=".035"/><stop offset="1" stop-color="#302f2c" stop-opacity=".11"/>
+      </linearGradient>
+      <linearGradient id="court-return">
+        <stop stop-color="#e9e6df"/><stop offset=".8" stop-color="#d0ccc4"/><stop offset="1" stop-color="#b7b5ad"/>
+      </linearGradient>
+      <linearGradient id="court-oak" x2=".08" y2="1">
+        <stop stop-color="#daae72"/><stop offset=".48" stop-color="#c9975e"/><stop offset="1" stop-color="#b78149"/>
+      </linearGradient>
+      <linearGradient id="court-linen" x2="0" y2="1">
+        <stop stop-color="#e4ddcf"/><stop offset=".85" stop-color="#fffaf0"/><stop offset="1" stop-color="#f3efe5"/>
+      </linearGradient>
+      <pattern id="court-board" width="48" height="170" patternUnits="userSpaceOnUse">
+        <rect width="48" height="170" fill="#e8e8e2"/>
+        <rect width="3" height="170" fill="#cacac3"/><rect x="3" width="3" height="170" fill="#f6f6ee"/>
+      </pattern>
+      <pattern id="court-rails" width="29" height="160" patternUnits="userSpaceOnUse">
+        <rect width="4.4" height="160" fill="#191719"/>
+      </pattern>
+      <pattern id="court-grain" width="502" height="33" patternUnits="userSpaceOnUse">
+        <path d="M0 5 Q65 7 168 4T390 5T502 5 M0 20 Q112 16 180 20T370 22T502 20 M80 25Q180 22 266 26T462 24 M50 11Q115 8 189 11" fill="none" stroke="#7e4a1e" stroke-width="1.2" opacity=".11"/>
+      </pattern>
+      <g id="court-post" fill="#171518">
+        <rect width="17" height="143"/><path d="M-9 143h35v5H-9Z"/><rect width="4" height="143" fill="#353135"/>
+      </g>
+      <g id="court-batten">
+        <rect x="-8" width="18" height="320" opacity=".13" fill="#1f2029"/>
+        <rect x="-7" width="14" height="320"/>
+        <rect x="-7" width="2" height="320" fill="#fff" opacity=".28"/>
+      </g>
+      <g id="court-vine">
+        <path d="M-44 0 C-71 -37 -77 -102 -50 -141 Q-39 -155 -22 -157" fill="none" stroke="currentColor" stroke-width="3.4"/>
+        <path d="M-56 -25Q-82 -32 -82 -56Q-61 -51 -56 -25 M-61 -42Q-64 -67 -42 -78Q-40 -56 -61 -42
+                 M-65 -67Q-87 -79 -83 -101Q-64 -93 -65 -67 M-64 -84Q-61 -108 -41 -114Q-43 -93 -64 -84
+                 M-61 -112Q-76 -131 -64 -151Q-51 -137 -61 -112 M-49 -141Q-39 -133 -25 -143Q-34 -152 -49 -141
+                 M-42 -149Q-45 -168 -28 -177Q-23 -158 -42 -149" fill="currentColor"/>
+        <circle cx="-20" cy="-157" r="4.8" fill="currentColor"/>
+        <circle cx="-45" cy="-87" r="3.7" fill="currentColor"/>
+        <circle cx="-47" cy="-47" r="3.7" fill="currentColor"/>
+      </g>
+      <path id="court-star" d="M0-16L4-5 13-11 6-3 17 0 6 3 13 11 4 5 0 16 -4 5 -13 11 -6 3 -17 0 -6-3 -13-11 -4-5Z"/>
+      <pattern id="court-print" patternUnits="userSpaceOnUse" x="305" y="235" width="98" height="98">
+        <g fill="currentColor">
+          <use xlink:href="#court-star" transform="translate(24.5 24.5) scale(.88)"/>
+          <use xlink:href="#court-star" transform="translate(73.5 73.5) scale(.88)"/>
+          <path d="M73.5 17l4 7.5-4 7.5-4-7.5Z M24.5 66l4 7.5-4 7.5-4-7.5Z"/>
+        </g>
+      </pattern>
+      <path id="court-swallow" d="M32 -6L26 -5Q22 -11 13 -6L9 -5
+        Q-9 -29 -37 -26C-21 -20 -18 -10 -11 -4L-18 -1 -43 -8 -21 3 -38 18 -14 7 -6 7
+        C-3 22 7 29 27 33Q12 20 10 6Q21 4 25 -2Z"/>
+      <path id="court-banking" d="M31 -4L25 -5Q20 -11 13 -7L9 -6
+        Q-3 -35 -24 -40Q-11 -24 -10 -5L-35 -16 -20 -2 -39 5 -14 6
+        Q-14 16 -29 30Q-6 25 5 8Q22 5 25 -1Z"/>
+      <g id="court-rose-half">
+        <path d="M-3 11C-22 27 -32 -11 -51 -3C-63 2 -54 17 -46 10
+          C-41 5 -49 1 -50 6Q-51 10 -54 6C-54 -3 -39 -2 -42 10
+          C-45 23 -67 15 -61 0C-56 -13 -39 -11 -30 -3Q-10 15 -3 11Z"/>
+        <path d="M-58 -5Q-66 -19 -79 -12Q-72 -1 -58 -5
+          M-41 -12Q-46 -22 -57 -19Q-52 -10 -41 -12
+          M-64 2Q-73 -3 -84 8Q-69 12 -64 2
+          M-33 7Q-42 11 -36 20Q-29 15 -33 7
+          M-20 -1Q-35 -5 -34 -18Q-20 -16 -20 -1"/>
+        <circle cx="-67" cy="14" r="2.6"/>
+      </g>
+      <g id="court-bell">
+        <path d="M-3 0Q-7 0 -7 8T-12 19Q-9 24 -5 21Q0 26 4 21Q9 24 12 19Q7 15 7 8T3 0Z"/>
+      </g>
+      <g id="court-bluebell">
+        <path d="M-6 56C-12 29 14 -15 -4 -43C-16 -63 -34 -48 -31 -32
+          M-14 -52Q-27 -65 -16 -74T9 -68 M-5 -44Q-12 -42 -12 -28"
+          stroke="currentColor" fill="none" stroke-width="3.3"/>
+        <use xlink:href="#court-bell" transform="translate(-31 -36) rotate(9) scale(.9)"/>
+        <use xlink:href="#court-bell" transform="translate(-12 -32) rotate(-7) scale(.8)"/>
+        <use xlink:href="#court-bell" transform="translate(8 -70) rotate(-18) scale(.9)"/>
+        <path d="M-5 42Q-36 36 -33 8C-28 15 -8 11 -5 42
+          M-2 23Q-1 -13 33 -18C27 -9 37 10 -2 23
+          M1 -24Q7 -48 31 -44Q26 -23 1 -24
+          M-2 56Q17 23 33 29Q32 50 -2 56"/>
+      </g>
+      <path id="court-leaf" d="M0 0Q-12 0 -11 10L-13 10 -9 16 -11 16 -6 21 -7 22 0 30 7 22 6 21 11 16 9 16 13 10 11 10Q12 0 0 0Z"/>
+      <g id="court-birch">
+        <path d="M-35 0Q7 17 1 61T16 145 M-10 16Q-29 37 -29 75 M0 60Q-19 73 -24 108
+          M-2 35Q18 34 25 56 M1 98L30 116 M7 126L-9 152" fill="none" stroke="currentColor" stroke-width="2.5"/>
+        <use xlink:href="#court-leaf" transform="translate(-27 37) rotate(28) scale(.75)"/>
+        <use xlink:href="#court-leaf" transform="translate(-29 74) rotate(17) scale(.83)"/>
+        <use xlink:href="#court-leaf" transform="translate(-24 107) rotate(24) scale(.91)"/>
+        <use xlink:href="#court-leaf" transform="translate(25 55) rotate(-23)"/>
+        <use xlink:href="#court-leaf" transform="translate(2 68) rotate(-26) scale(.84)"/>
+        <use xlink:href="#court-leaf" transform="translate(29 115) rotate(-18) scale(.8)"/>
+        <use xlink:href="#court-leaf" transform="translate(-9 151) rotate(28) scale(.85)"/>
+        <use xlink:href="#court-leaf" transform="translate(16 144) rotate(-7)"/>
+        <use xlink:href="#court-leaf" transform="translate(1 35) rotate(-122) scale(.85)"/>
+      </g>
+      <g id="court-wave" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round">
+        <path d="M-17 -9.4A19.4 19.4 0 0 1 17 -9.4M-11 -7A13 13 0 0 1 11 -7M-5.8 -3.5A6.8 6.8 0 0 1 5.8 -3.5"/>
+      </g>
+      <g id="court-wave-foot" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round">
+        <path d="M-19.4 0A19.4 19.4 0 0 1 19.4 0M-13 0A13 13 0 0 1 13 0M-6.8 0A6.8 6.8 0 0 1 6.8 0"/>
+      </g>
+      <g id="court-wave-pair">
+        <use xlink:href="#court-wave" x="-22"/>
+        <use xlink:href="#court-wave" x="22"/>
+        <use xlink:href="#court-wave" y="13"/>
+        <use xlink:href="#court-wave-foot" x="-22" y="26"/>
+        <use xlink:href="#court-wave-foot" x="22" y="26"/>
+      </g>
+      <g id="court-tile-quarter">
+        <path d="M0 -5C-8 -12 -4 -18 0 -23C4 -18 8 -12 0 -5Z
+          M6 -7Q14 -7 17 -17Q7 -14 6 -7Z
+          M8 -23L22 -23 22 -9 19 -19Z"/>
+      </g>
+      <g id="court-tile">
+        <use xlink:href="#court-tile-quarter"/>
+        <use xlink:href="#court-tile-quarter" transform="rotate(90)"/>
+        <use xlink:href="#court-tile-quarter" transform="rotate(180)"/>
+        <use xlink:href="#court-tile-quarter" transform="rotate(270)"/>
+        <circle r="2.6"/>
+      </g>
+      <g id="court-tile-run">
+        <use xlink:href="#court-tile" y="288"/>
+        <use xlink:href="#court-tile" y="340"/>
+        <use xlink:href="#court-tile" y="392"/>
+        <use xlink:href="#court-tile" y="444"/>
+        <use xlink:href="#court-tile" y="496"/>
+        <path d="M-30 263V521M30 263V521" fill="none" stroke="currentColor" stroke-width="2.5"/>
+      </g>
+      <g id="court-crest" transform="translate(403 267)">
+        <use xlink:href="#court-rose-half"/>
+        <use xlink:href="#court-rose-half" transform="scale(-1 1)"/>
+        <path d="M0 -4Q-11 -10 0 -23Q11 -10 0 -4
+          M-2 8Q-16 6 -17 -11Q-5 -7 -2 8 M2 8Q16 6 17 -11Q5 -7 2 8"/>
+        <circle cy="16" r="3.5"/>
+      </g>
+      <!-- Inch coordinates keep both end templates and the taped shaft on the same centerline. -->
+      <g id="court-column">
+        <path id="court-capital" d="M-5 0H5V1.25H-5Z
+          M-4.75 1.75H4.75L3.5 3.75H-3.5Z M-3.875 4.25H3.875V5.5H-3.875Z"/>
+        <path id="court-shaft" d="M-3.625 6H-2.375V66H-3.625Z M-1.625 6H-.375V66H-1.625Z
+          M.375 6H1.625V66H.375Z M2.375 6H3.625V66H2.375Z"/>
+        <path id="court-plinth" transform="translate(0 66)" d="M-3.875 .5H3.875V1.5H-3.875Z
+          M-3.5 2H3.5L4.5 3.5H-4.5Z M-5 4H5V6H-5Z"/>
+      </g>
+      <!-- The 203.5-inch wall spans 832 drawing units. Equal bays clear both slider jambs. -->
+      <g id="court-colonnade" transform="translate(184 241.5) scale(4.08845)">
+        <use xlink:href="#court-column" x="8"/>
+        <use xlink:href="#court-column" x="97.5"/>
+        <use xlink:href="#court-column" x="187"/>
+      </g>
+      <filter id="court-blur" x="-30%" y="-50%" width="160%" height="200%"><feGaussianBlur stdDeviation="8"/></filter>
+    </defs>
+    <path fill="url(#court-slab)" d="M0 540H1200V660H0Z"/>
+    <path d="M555 584L1040 586 1055 591 560 589ZM573 608L1095 613 1108 620 605 614ZM590 638L1145 646 1156 653 607 644Z" fill="#f9f5e9" opacity=".5" filter="url(#court-blur)"/>
+    <path fill="url(#court-return)" d="M0 141H186V550L58 660H0Z"/>
+    <path fill="url(#court-return)" transform="translate(1200 0) scale(-1 1)" d="M0 141H186V550L58 660H0Z"/>
+    <path fill="#706c63" opacity=".09" d="M0 197H184V295L0 382ZM1200 197H1016V289L1200 391Z"/>
+    <path d="M180 541H1019V552H180Z" fill="#9e9c92"/>
+    <g id="court-finish" fill="#9db6ba">
+      <path d="M184 210H1016V541H184Z"/>
+      <g data-stencil="Columns + folk crest" color="#efeee5" fill="currentColor">
+        <use xlink:href="#court-colonnade"/>
+        <use xlink:href="#court-crest"/>
+      </g>
+      <use data-stencil="Columns" xlink:href="#court-colonnade" fill="currentColor" display="none"/>
+      <g id="court-swallows" data-stencil="Swallows" fill="currentColor" display="none">
+        <use xlink:href="#court-banking" transform="translate(239 369) rotate(-32) scale(.67)"/>
+        <use xlink:href="#court-swallow" transform="translate(279 306) rotate(-26) scale(.44)"/>
+        <use xlink:href="#court-swallow" transform="translate(349 265) rotate(-5) scale(.74)"/>
+        <use xlink:href="#court-banking" transform="translate(465 278) rotate(24) scale(.64)"/>
+        <use xlink:href="#court-swallow" transform="translate(549 333) rotate(33) scale(.95)"/>
+      </g>
+      <use id="court-rose" data-stencil="Folk crest" xlink:href="#court-crest" fill="currentColor" display="none"/>
+      <g id="court-bells" data-stencil="Woodland bells" fill="currentColor" display="none">
+        <use xlink:href="#court-bluebell" transform="translate(339 354) scale(-.54 .94)"/>
+        <use xlink:href="#court-bluebell" transform="translate(467 354) scale(.54 .94)"/>
+      </g>
+      <g id="court-birches" data-stencil="Birch boughs" fill="currentColor" display="none">
+        <use xlink:href="#court-birch" transform="translate(237 236) scale(.94 1.02)"/>
+        <use xlink:href="#court-birch" transform="translate(547 236) scale(-.76 .82)"/>
+        <use xlink:href="#court-birch" transform="translate(966 236) scale(-.92 1.12)"/>
+      </g>
+      <g id="court-waves" data-stencil="Wave border" display="none">
+        <use xlink:href="#court-wave-pair" x="241" y="260"/>
+        <use xlink:href="#court-wave-pair" x="359" y="260"/>
+        <use xlink:href="#court-wave-pair" x="447" y="260"/>
+        <use xlink:href="#court-wave" x="403" y="273"/>
+        <use xlink:href="#court-wave-pair" x="561" y="260"/>
+        <use xlink:href="#court-wave-pair" x="965" y="260"/>
+      </g>
+      <g id="court-tiles" data-stencil="Tile border" fill="currentColor" display="none">
+        <use xlink:href="#court-tile-run" x="561"/>
+        <use xlink:href="#court-tile-run" x="965"/>
+      </g>
+      <g id="court-sprigs" data-stencil="Window botanicals" transform="translate(403 427)" color="#efeee5" display="none">
+        <use xlink:href="#court-vine"/><use xlink:href="#court-vine" transform="scale(-1 1)"/>
+        <use xlink:href="#court-star" fill="currentColor" transform="translate(0 -164) scale(.85)"/>
+      </g>
+      <path id="court-stars" data-stencil="Star print" fill="url(#court-print)" d="M184 231H1016V541H184Z" display="none"/>
+      <use xlink:href="#court-batten" x="305" y="221"/>
+      <use xlink:href="#court-batten" x="501" y="221"/>
+    </g>
+    <path d="M184 224H1016V541H184Z" fill="url(#court-shade)"/>
+    <path d="M184 541H1016" stroke="#4d4c47" stroke-width="3"/>
+    <path d="M184 232V542M1016 232V542" stroke="#4d4c47" stroke-opacity=".32" stroke-width="4"/>
+    <g transform="translate(0 4.2)">
+      <rect x="372" y="294" width="65" height="109" fill="#19191a"/>
+      <path d="M365 289H441V295H365Z" fill="#1e1b1b"/>
+      <path d="M375 298H432V399H375Z" fill="#333333"/>
+      <path d="M383 306H425V391H383Z" fill="#101113"/>
+      <rect x="388" y="311" width="32" height="74" fill="url(#court-glass)"/>
+      <path d="M388 363H420V385H388Z" fill="#667579"/>
+      <path d="M389 311H419V335L389 352Z" fill="#dbe4e2" opacity=".47"/>
+      <path d="M376 398H433" stroke="#54504a" stroke-width="2"/>
+    </g>
+    <g>
+      <path d="M614 217H915V546H614Z" fill="#1a1819"/>
+      <path d="M620 224V540M908 224V540" stroke="#383436" stroke-width="3"/>
+      <rect x="633" y="224" width="262" height="308" fill="url(#court-glass)"/>
+      <path d="M633 367H895V532H633Z" fill="#51656c"/>
+      <path d="M633 228H728V367H633ZM774 228H885V365H774Z" fill="#d5e0df" opacity=".44"/>
+      <path d="M782 230V366H836V230M815 298H836" stroke="#758589" fill="none" stroke-width="2"/>
+      <path d="M633 500L895 287V324L641 532H633ZM674 532L895 347V355L688 532Z" fill="#e1eaeb" opacity=".085"/>
+      <path d="M762 219V533" stroke="#19181a" stroke-width="9"/>
+      <path d="M890 364H881V400H890" stroke="#2a2829" stroke-width="4" fill="none"/>
+      <path d="M630 532H899V541H630Z" fill="#aba9a5"/>
+      <path d="M614 543H914L931 560H606Z" fill="#bdb7af"/>
+      <path d="M606 560H931V567H606Z" fill="#817e79"/>
+    </g>
+    <g stroke="#8c9294" stroke-width="8" fill="none">
+      <path d="M1112 143L1075 660M1196 161L1158 660"/>
+      <path d="M1105 248L1188 274M1096 371L1178 407M1087 496L1169 543M1079 620L1143 660" stroke-width="6"/>
+      <path d="M1114 143L1077 660M1198 161L1160 660" stroke="#c6c9c8" stroke-width="2"/>
+    </g>
+    <ellipse cx="417" cy="606" rx="232" ry="29" fill="#4e4335" opacity=".29" filter="url(#court-blur)"/>
+    <g stroke="#d8d0bf" stroke-width="4">
+      <path d="M252 223L271 496M584 223L589 496M202 223L216 574M625 223L627 574"/>
+    </g>
+    <g>
+      <path fill="url(#court-oak)" d="M267 424H592V517L627 562V609H210V554L267 505Z"/>
+      <path fill="url(#court-grain)" d="M267 424H592V517H267Z"/>
+      <path fill="#e1bb81" d="M267 422H592V426H267Z"/>
+      <path fill="#98642f" d="M218 550L268 482V529L218 593ZM590 482L622 545V590L590 526Z"/>
+      <path fill="#deb478" d="M210 548L267 479V487L218 554ZM592 479L627 545L621 550L589 486Z"/>
+      <path fill="url(#court-linen)" d="M221 558L271 506Q272 503 278 503H583Q587 503 591 508L618 558Z"/>
+      <rect x="220" y="555" width="399" height="36" rx="4" fill="#eee8dd"/>
+      <path d="M221 559H618M223 588H616" stroke="#e2d8c7" fill="none" stroke-width="1.5"/>
+      <path d="M210 592H627V610H210Z" fill="url(#court-oak)"/>
+      <path d="M210 592H627V610H210Z" fill="url(#court-grain)"/>
+      <path d="M214 540V580M624 540V580M270 423V499M589 423V499" stroke="#f3ebd6" stroke-width="4"/>
+    </g>
+    <path d="M0 0H1200V155H0Z" fill="url(#court-board)"/>
+    <path d="M143 0H411V60H143ZM615 0H916V144H615ZM1000 0H1170V60H1000Z" fill="#201f20"/>
+    <path d="M157 0H397V46H157ZM636 0H757V137H636ZM767 0H894V137H767ZM1013 0H1157V46H1013Z" fill="#b4c7cc"/>
+    <path d="M0 141H1200V173H0Z" fill="#ac9b8b"/>
+    <path d="M0 145H1200M0 152H1200M0 161H1200" stroke="#887869" stroke-width="1.8"/>
+    <path d="M0 0H1200V139H0Z" fill="url(#court-rails)"/>
+    <path d="M0 133H1200V142H0Z" fill="#151316"/>
+    <use xlink:href="#court-post" x="42"/><use xlink:href="#court-post" x="356"/>
+    <use xlink:href="#court-post" x="670"/><use xlink:href="#court-post" x="985"/>
+    <path d="M0 167H1080V233H0Z" fill="url(#court-oak)"/>
+    <path d="M0 167H1080V233H0Z" fill="url(#court-grain)"/>
+    <path d="M0 231H1080V237H0Z" fill="#77512e"/>
+    <path d="M1080 0H1161V163L1080 167Z" fill="#cfcdc6"/>
+    <path d="M1080 0H1101V166H1080Z" fill="#a5a39f"/>
+    <path d="M1080 167L1200 184V226L1080 233Z" fill="#d8d4cb"/>
+  </svg>
+  <div class="viz-row">
+    <label class="form-check form-switch">
+      <input type="checkbox" class="form-check-input" id="court-closeup">
+      <span class="form-check-label">Closer view</span>
+    </label>
+    <span class="text-small text-muted">Illustrative shade · LRV = light reflectance value</span>
+  </div>
+  </div>
+  <div class="court-options">
+  <fieldset>
+  <legend>Design</legend>
+  <div class="viz-controls">
+    <button class="btn" type="button" data-design="Columns + folk crest" aria-pressed="true">Columns + folk crest</button>
+    <button class="btn" type="button" data-design="Columns" aria-pressed="false">Columns</button>
+    <button class="btn" type="button" data-design="Folk crest" aria-pressed="false">Folk crest</button>
+    <button class="btn" type="button" data-design="Swallows" aria-pressed="false">Swallows</button>
+    <button class="btn" type="button" data-design="Woodland bells" aria-pressed="false">Woodland bells</button>
+    <button class="btn" type="button" data-design="Birch boughs" aria-pressed="false">Birch boughs</button>
+    <button class="btn" type="button" data-design="Wave border" aria-pressed="false">Wave border</button>
+    <button class="btn" type="button" data-design="Tile border" aria-pressed="false">Tile border</button>
+    <button class="btn" type="button" data-design="Window botanicals" aria-pressed="false">Window botanicals</button>
+    <button class="btn" type="button" data-design="Star print" aria-pressed="false">Star print</button>
+    <button class="btn" type="button" data-design="Solid" aria-pressed="false">Solid</button>
+  </div>
+  </fieldset>
+  <hr>
+  <fieldset>
+  <legend>Siding color</legend>
+  <div class="viz-controls">
+    <button class="btn" type="button" data-color="#9db6ba" data-label="Buxton Blue HC-149" data-lrv="45" aria-pressed="true"><span class="sample"></span> Buxton Blue</button>
+    <button class="btn" type="button" data-color="#bac8c9" data-label="Smoke 2122-40" data-lrv="56" aria-pressed="false"><span class="sample"></span> Smoke</button>
+    <button class="btn" type="button" data-color="#6f898b" data-label="Aegean Teal 2136-40" data-lrv="25" aria-pressed="false"><span class="sample"></span> Aegean Teal</button>
+    <button class="btn" type="button" data-color="#627885" data-label="Philipsburg Blue HC-159" data-lrv="19" aria-pressed="false"><span class="sample"></span> Philipsburg Blue</button>
+    <button class="btn" type="button" data-color="#e8e8e2" data-label="Linen White match" aria-pressed="false"><span class="sample"></span> House white</button>
+    <button class="btn" type="button" data-color="#b98766" data-label="Potters Clay 1221" data-lrv="28" aria-pressed="false"><span class="sample"></span> Current clay</button>
+  </div>
+  </fieldset>
+  <hr>
+  <fieldset id="court-details">
+  <legend>Detail color</legend>
+  <div class="viz-controls">
+    <button class="btn" type="button" data-detail="auto" aria-pressed="true"><span class="sample"></span> Auto</button>
+    <button class="btn" type="button" data-detail="White Dove OC-17" data-ink="#efeee5" aria-pressed="false"><span class="sample"></span> White Dove</button>
+    <button class="btn" type="button" data-detail="Buxton Blue HC-149" data-ink="#9db6ba" aria-pressed="false"><span class="sample"></span> Buxton Blue</button>
+    <button class="btn" type="button" data-detail="Philipsburg Blue HC-159" data-ink="#627885" aria-pressed="false"><span class="sample"></span> Philipsburg Blue</button>
+    <button class="btn" type="button" data-detail="Hale Navy HC-154" data-ink="#434b56" aria-pressed="false"><span class="sample"></span> Hale Navy</button>
+    <button class="btn" type="button" data-detail="Essex Green HC-188" data-ink="#27362e" aria-pressed="false"><span class="sample"></span> Essex Green</button>
+    <button class="btn" type="button" data-detail="Stuart Gold HC-10" data-ink="#deb866" aria-pressed="false"><span class="sample"></span> Stuart Gold</button>
+    <button class="btn" type="button" data-detail="Potters Clay 1221" data-ink="#b98766" aria-pressed="false"><span class="sample"></span> Potters Clay</button>
+    <div class="viz-row">
+      <button class="btn" type="button" data-detail="custom" aria-pressed="false">Custom</button>
+      <input class="form-control form-control-color" type="color" id="court-picker" value="#803e36" aria-label="Custom detail color">
+    </div>
+  </div>
+  </fieldset>
+  <span class="text-small text-muted" id="court-notice" aria-live="polite" hidden></span>
+  </div>
+</div>
+<script>
+(() => {
+  const root = document.getElementById("catlin-court-study")
+  const colors = Array.from(root.querySelectorAll("[data-color]"))
+  const designs = Array.from(root.querySelectorAll("[data-design]"))
+  const details = Array.from(root.querySelectorAll("[data-detail]"))
+  const stencils = Array.from(root.querySelectorAll("[data-stencil]"))
+  const element = id => root.querySelector("#court-" + id)
+  const closeup = element("closeup")
+  const picker = element("picker")
+  const auto = root.querySelector('[data-detail="auto"]')
+  const custom = root.querySelector('[data-detail="custom"]')
+  const lightDetail = root.querySelector('[data-detail="White Dove OC-17"]')
+  const darkDetail = root.querySelector('[data-detail="Philipsburg Blue HC-159"]')
+  let color, design, detail
+  function show() {
+    for (const button of [...colors, ...designs, ...details]) {
+      button.setAttribute("aria-pressed", String(button === color || button === design || button === detail))
+    }
+    const {label, lrv} = color.dataset
+    const automaticChoice = color.dataset.color === "#e8e8e2" ? darkDetail : lightDetail
+    auto.querySelector(".sample").style.backgroundColor = automaticChoice.dataset.ink
+    const selected = detail === auto ? automaticChoice : detail
+    const ink = selected === custom ? picker.value : selected.dataset.ink
+    const solid = design.dataset.design === "Solid"
+    element("details").disabled = solid
+    element("name").textContent = label
+    element("current").textContent = design.dataset.design
+    element("accent").textContent = solid ? "" : "in " + (selected === custom ? ink.toUpperCase() : selected.dataset.detail)
+    element("light").textContent = lrv ? "LRV " + lrv : "Upper siding reference"
+    element("finish").setAttribute("fill", color.dataset.color)
+    element("print").setAttribute("color", ink)
+    for (const stencil of stencils) {
+      stencil.setAttribute("color", ink)
+      stencil.setAttribute("display", stencil.dataset.stencil === design.dataset.design ? "inline" : "none")
+    }
+    root.querySelector("svg").setAttribute("viewBox", closeup.checked ? "153 204 894 357" : "0 0 1200 660")
+    const notice = element("notice")
+    notice.textContent = solid ? "Select a stencil to use the detail color." :
+      ink === color.dataset.color ? "The siding and detail colors match." : ""
+    notice.hidden = !notice.textContent
+  }
+  function save() {
+    show()
+    window.openai?.setWidgetState?.({
+      modelContent: { siding: color.dataset.label, pattern: design.dataset.design, detail: detail.dataset.detail, customColor: picker.value },
+      privateContent: { closeup: closeup.checked }
+    }).catch(() => {})
+  }
+  function restore(state) {
+    const saved = state?.modelContent
+    closeup.checked = state?.privateContent?.closeup === true
+    color = colors.find(button => button.dataset.label === saved?.siding) || colors[0]
+    design = designs.find(button => button.dataset.design === saved?.pattern) || designs[0]
+    detail = details.find(button => button.dataset.detail === saved?.detail) || auto
+    picker.value = /^#[0-9a-f]{6}$/i.test(saved?.customColor) ? saved.customColor : picker.defaultValue
+    show()
+  }
+  for (const button of [...colors, ...designs, ...details]) {
+    const paint = button.dataset.color || button.dataset.ink
+    if (paint) button.querySelector(".sample").style.backgroundColor = paint
+    button.addEventListener("click", () => {
+      if (button.dataset.color) color = button
+      if (button.dataset.design) design = button
+      if (button.dataset.detail) detail = button
+      save()
+    })
+  }
+  picker.addEventListener("input", () => { detail = custom; show() })
+  picker.addEventListener("change", () => { detail = custom; save() })
+  closeup.addEventListener("change", save)
+  restore(window.openai?.widgetState)
+  window.addEventListener("openai:set_globals", event => {
+    const globals = event.detail?.globals
+    if (globals && "widgetState" in globals) restore(globals.widgetState)
+  })
+})()
+</script>

@@ -102,9 +102,10 @@ def cut_run_holes_from_finish(model, storey: str, rect: Polygon, holes: list) ->
     cut = union_all(holes)
 
     def net(parts):
-        whole = union_all([Polygon(outline, holes=list(inner)) for outline, inner in parts])
-        trimmed = difference(whole, cut)
-        return finish_parts(trimmed), trimmed.area
+        trimmed = [difference(Polygon(outline, holes=list(inner)), cut)  # one part, one level
+                   for outline, inner in parts]
+        return (tuple(p for piece in trimmed for p in finish_parts(piece)),
+                sum(piece.area for piece in trimmed))
 
     for index, room in enumerate(model.rooms):
         if room.storey != storey or len(room.clear_face) < 3 \

@@ -52,8 +52,13 @@ The column is still checked for the whole platform, so the plate's share is coun
 | part | working | ratio |
 |---|---|---|
 | 2x6 joists, 26" clear | 300 lb mid-span: 163 lb-ft on S 7.56 = 258 psi against 875 × 1.3 | 0.23 |
-| Post, 4x4 SPF, 93" | l/d 26.5, about 5,000 lb | 0.09 |
-| Its foot at (275.25, 70.75), whole on `BM-M-SPIRAL` | 425 / 12.25 = 35 psi against 425 | 0.08 |
+| Post, 4x6 SPF, 94.9", 5 1/2" east-west | l/d 27.1; a 4x4 carries about 5,000 lb | under 0.10 |
+| Its foot at (276.75, 70.75), whole on `BM-M-SPIRAL` | (425 + 260) / 19.25 = 36 psi against 425 | 0.08 |
+| Stub tipping west: all 425 lb on the joist at x = 271.25, the post's edge at 274 | 425 × 2.75 = 1,169 lb-in; over 4.5" to the screws at 278.5 | 260 lb, 130 a screw |
+
+**The two posts line up**: `P-S-LAND` stands against `P-S-NOOK`'s north face, east faces flush at x = 279.5. A
+4x4 wholly in line would leave the steps' joist 4 3/4" outside it. **Two SDWS22800DB hold the stub down**, through its
+5 1/2" into the nook post's side grain, 2 1/2" deep, 1 1/2" from the stub's top and bottom.
 
 **The ledger** is four 2x6 on edge, 6" deep off the studs, so the joists and the kit's lags have
 solid wood. It meets studs at x = 279, 295 and 311; the west joist line at 271 is 8" from the first, and the

@@ -4,7 +4,7 @@
 **Trade:** Framing  
 **Engine:** 0.1.2  
 **Model hash:** b9166f3168af98cf  
-**Lines:** 305
+**Lines:** 306
 
 Sticks by size with piece counts, sheet goods by the sheet, the structural hardware, any decks and their boards, and the tape on every member top. Trusses and engineered wood are called out by the profile. Set the windows and exterior doors (supplied under Windows and doors).
 
@@ -194,7 +194,8 @@ Sticks by size with piece counts, sheet goods by the sheet, the structural hardw
 | IUS2.37/11.88 face-mount I-joist hanger (IUS2.37/11.88:hung framing) | 7 | ea |  | building |
 | IUS2.37/11.88 face-mount I-joist hanger (IUS2.37/11.88:hung framing) | 4 | ea |  | building |
 | IUS2.37/11.88 face-mount I-joist hanger (IUS2.37/11.88:hung framing) | 2 | ea |  | building |
-| KBS1Z knee-brace / beam strap (ZMAX) (KBS1Z:beam on post) | 2 | ea |  | building |
+| KBS1Z knee-brace / beam strap (ZMAX) (KBS1Z:beam on post) | 1 | ea |  | building |
+| KBS1Z knee-brace / beam strap (ZMAX) (KBS1Z:modeled connector) | 1 | ea |  | building |
 | KBS1Z knee-brace stabilizer (ZMAX), two per brace end (KBS1Z:slat brace connector) | 8 | ea |  | main |
 | L70Z reinforcing angle, 7 in (ZMAX), landing edge to rim (L70Z:hung framing) | 1 | ea |  | building |
 | L70Z reinforcing angle, 7 in (ZMAX), landing edge to rim (L70Z:hung framing) | 1 | ea |  | building |
@@ -288,7 +289,7 @@ Sticks by size with piece counts, sheet goods by the sheet, the structural hardw
 | Column — ELM_TIMBER (column:ELM_TIMBER) | 56.4 | bf | 2 placed, 0.5 SF plan; 0.17 cy in the takeoff | second |
 | Column — EQUIP_STAND_ALUM (column:EQUIP_STAND_ALUM) | 8 | ea | 8 placed, 0.2 SF plan; 0.01 cy in the takeoff | main |
 | Column — POST_CONCEALED_SPF (column:POST_CONCEALED_SPF) | 52.8 | bf | 8 placed, 0.7 SF plan; 0.16 cy in the takeoff | basement, main |
-| Column — POST_PAINTED_SPF (column:POST_PAINTED_SPF) | 16.8 | bf | 2 placed, 0.2 SF plan; 0.05 cy in the takeoff | second |
+| Column — POST_PAINTED_SPF (column:POST_PAINTED_SPF) | 21.6 | bf | 2 placed, 0.2 SF plan; 0.07 cy in the takeoff | second |
 | Slab deck — AH_PLATFORM_PLY (slab_deck:AH_PLATFORM_PLY) | 9.4 | SF | 1 placed, 9.4 SF plan; 0.12 cy in the takeoff | attic |
 | Slab platform — KNEE_WALL_OAK_CAP (slab_platform:KNEE_WALL_OAK_CAP) | 2.6 | SF | 1 placed, 2.6 SF plan; 0.01 cy in the takeoff | second |
 | Slab platform — TUBDECK_INT_PLY_CAP (slab_platform:TUBDECK_INT_PLY_CAP) | 4.3 | SF | 1 placed, 4.3 SF plan; 0.03 cy in the takeoff | main |
@@ -550,6 +551,7 @@ Sticks by size with piece counts, sheet goods by the sheet, the structural hardw
 | IUS2.37/11.88 face-mount I-joist hanger (IUS2.37/11.88:hung framing) | — |
 | IUS2.37/11.88 face-mount I-joist hanger (IUS2.37/11.88:hung framing) | — |
 | KBS1Z knee-brace / beam strap (ZMAX) (KBS1Z:beam on post) | — |
+| KBS1Z knee-brace / beam strap (ZMAX) (KBS1Z:modeled connector) | — |
 | KBS1Z knee-brace stabilizer (ZMAX), two per brace end (KBS1Z:slat brace connector) | SB-BW-BAND |
 | L70Z reinforcing angle, 7 in (ZMAX), landing edge to rim (L70Z:hung framing) | — |
 | L70Z reinforcing angle, 7 in (ZMAX), landing edge to rim (L70Z:hung framing) | — |

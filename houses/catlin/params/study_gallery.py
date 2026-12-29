@@ -104,13 +104,14 @@ _BEAMS = [
 _POST = Post(uid="E6HD1PZ01W", tag="P-S-NOOK", position=pt(_NOOK_X, _HDR_Y), size="4x4",
              height=inch(108.125), supported_by="BM-M-SPIRAL", assembly="POST_PAINTED_SPF")
 
-def foot_angles(post: str, name: str, x, y, uids: tuple[str, str]) -> list[Connector]:
+def foot_angles(post: str, name: str, x, y, uids: tuple[str, str],
+                half=inch(1.75)) -> list[Connector]:
     """Two LS30Z angles, heel on the beam, on the post's west and east faces.
     Each position is the 3 3/8" heel's end (``connector_geometry/tie_frames``)."""
     return [Connector(uid=uid, tag=f"CN-S-FOOT-{name}-{side}", kind=ConnectorKind.TENSION_TIE,
-                      position=pt(x + inch(dx), y - inch(dy)), elevation=ft(10), size="LS30Z", axis="y",
+                      position=pt(x + half * side_x, y - inch(dy)), elevation=ft(10), size="LS30Z", axis="y",
                       connects=(post, "BM-M-SPIRAL"), source="notes/spiral_column_load.md section 3")
-            for uid, side, dx, dy in zip(uids, "WE", (-1.75, 1.75), (-1.6875, 1.6875), strict=True)]
+            for uid, side, side_x, dy in zip(uids, "WE", (-1, 1), (-1.6875, 1.6875), strict=True)]
 
 
 # The three beam ends hung in the well's packs, and the header's two on the beams. Where a guard's

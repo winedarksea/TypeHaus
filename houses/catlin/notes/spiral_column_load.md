@@ -73,8 +73,8 @@ The three I-joists this replaces would be at 0.91 with both posts on them, and n
 
 - **The column's plate** is 6" across on 7" of beam, y 65.5 to 72.5: whole, with 1/2" each side. 1,450 lb on
   28.3 sq in is 51 psi against 750.
-- **Both posts stand whole on it**: `P-S-NOOK` y 65.5 to 69 and `P-S-LAND` y 69 to 72.5. 700 lb on 12.25 sq in is
-  57 psi. No block or hanger is needed beside the beam.
+- **Both posts stand whole on it**: `P-S-NOOK` y 65.5 to 69 and `P-S-LAND` y 69 to 72.5 (a 4x6, 5 1/2" along the beam).
+  700 lb on 12.25 sq in is 57 psi. No block or hanger is needed beside the beam.
 - **Each post's foot is held by two LS30Z angles**, one on its west and one on its east face, (3) 0.148 x 1 1/2
   nails a leg, on the LVL itself with the sheet cut out round them. A standoff base (ABU44) is made for concrete,
   and two would overlap here: the posts touch at y = 69. No uplift; 200 lb of side load on one leg row is within

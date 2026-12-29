@@ -123,3 +123,18 @@ def test_a_deck_framed_inside_a_well_keeps_the_rooms_finish(catlin_model_ro):
         deck = next(Polygon(f.deck_outline) for f in catlin_model_ro.floors if f.tag == tag)
         laid = deck.intersection(Polygon(study.clear_face))
         assert laid.difference(field).area < 1e-3, tag
+
+
+def test_a_landing_below_the_floor_it_touches_is_drawn_at_its_own_height(catlin_model_ro):
+    """FS-A-LAND meets FS-A-NOOK's edge 19.6" lower: one part would float the landing's oak."""
+    from typehaus.resolve.room_floor import finish_part_top
+
+    study = _room(catlin_model_ro, "RM-A-STUDY")
+    for tag in ("FS-A-NOOK", "FS-A-LAND"):
+        floor = next(f for f in catlin_model_ro.floors if f.tag == tag)
+        deck = Polygon(floor.deck_outline)
+        parts = [p for p in study.field_finish
+                 if Polygon(p[0], p[1]).intersection(deck).area > 1e-3]
+        assert len(parts) == 1, tag
+        top = finish_part_top(catlin_model_ro, study, study.floor_finish, *parts[0], 0.0)
+        assert top == pytest.approx(floor.deck_z1_m + 0.75 * 0.0254), tag

@@ -474,10 +474,11 @@ depends_on = [
 # model. The two marked NOT DRAWN are owed there (plans/TODO.md) and leave this list when they are.
 # Each is hidden once the board is on (notes/spiral_column_load.md §4, attic_hook.md §3, study_landing.md §3-4).
 constraints = [
-  { label = "BM-M-SPIRAL, four LVL plies: two rows of 6 3/4 in. SDW22 screws at 24 in. from one face, and four more within 8 in. of the posts at x=275 and 278 in. (TJ-9000 p.29-30)", owner = "framer" },
+  { label = "BM-M-SPIRAL, four LVL plies: two rows of 6 3/4 in. SDW22 screws at 24 in. from one face, and four more within 8 in. of the posts at x=277 and 278 in. (TJ-9000 p.29-30)", owner = "framer" },
   { label = "NOT DRAWN — study nook: a joist offcut from BM-S-NOOK-N back to the y=60 in. joist at x=265 in., that joist's web packed out there, so the guard cannot roll the header", owner = "framer" },
   { label = "study guard blocking: every 2x12 backing block fixed to its LVL with four SDWS22400DB (notes/study_void.md section 2)", owner = "framer" },
   { label = "study landing's ledger BM-S-LAND-N through-screwed to W-S-SS2's studs before the board: two SDWS22800DB a stud, clamped tight", owner = "framer" },
+  { label = "study landing's post stub BM-S-LAND-S screwed to P-S-NOOK beside it: two SDWS22800DB at x=278 1/2 in., 1 1/2 in. from its top and bottom", owner = "framer" },
   { label = "NOT DRAWN — two solid blocks at the hoist, x=296 in., from the y=30 in. rafter to the rafters at y=24 and y=48 in.", owner = "framer" },
 ]
 checkpoints = [

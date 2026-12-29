@@ -5,14 +5,14 @@ The kit's 31" platform is the landing's southeast corner; one L-shaped wood deck
 and north strips, and ``ST-A-STEPS`` climbs west from it to BM-S-GALLERY. Hand note:
 ``notes/study_landing.md``.
 
-It all stands on the north wall and one 4x4 on the column's beam. There is no east post:
+It all stands on the north wall and one 4x6 on the column's beam. There is no east post:
 it would stand on the kit's base plate. Uids came from ``new_uid()``, as in ``study_gallery``.
 """
 
 from params.second_deck import SPIRAL_CENTER
 from params.study_gallery import GUARD_W, LANDING, foot_angles
 from plan.framing_standards import SUBFLOOR_FASTENING
-from typehaus import (Beam, DeckLayer, FloorSystem, JoistSpec, Layer,
+from typehaus import (Beam, Connector, ConnectorKind, DeckLayer, FloorSystem, JoistSpec, Layer,
                       LayerFunction, Node, Post, Railing, RailingKind, Stair, ft, inch, pt)
 from typehaus.geometry import rect
 
@@ -26,8 +26,9 @@ _FOOT, _WEST, _PLATE_W, _EAST = inch(270.5), inch(273.5), inch(280), SPIRAL_CENT
 _SOUTH, _PLATE_N, _NORTH = SPIRAL_CENTER.y, inch(100), inch(105.75)
 
 # --- landing framing ----------------------------------------------------------------------
-# Wholly on BM-M-SPIRAL (y 65 1/2"-72 1/2"), north of P-S-NOOK.
-_POST_X, _POST_Y = inch(275.25), inch(70.75)
+# Wholly on BM-M-SPIRAL (y 65 1/2"-72 1/2"), north of P-S-NOOK and touching it,
+# their east faces flush at x 279 1/2". Its 5 1/2" runs west, toward the steps' feet.
+_POST_X, _POST_Y, _POST_HALF = inch(276.75), inch(70.75), inch(2.75)
 
 _NODES = [
     Node(uid="16NAFG720F", tag="N-S-LAND-NW", position=pt(_FOOT, inch(103.25)), open_end=True),
@@ -41,14 +42,21 @@ _BEAMS = [
     # more nailed to it, out to 1/4" off the kit's plate. The plate's north lags go in here.
     Beam(uid="DVHG6W5FTB", tag="BM-S-LAND-N", start_node="N-S-LAND-NW", end_node="N-S-LAND-NE",
          size="4-2x6", bearing_refs=("W-S-SS2",), top_elevation=_JOIST_TOP),
-    # A 9 1/2" stub on the post's head: 6x6, or four 2x6 offcuts nailed up.
+    # A 9 1/2" stub on the post's head: 6x6, or four 2x6 offcuts nailed up. Two
+    # SDWS22800DB into P-S-NOOK beside it hold it from tipping west over the post.
     Beam(uid="9HBAFN5SQ5", tag="BM-S-LAND-S", start_node="N-S-LAND-SW", end_node="N-S-LAND-SE",
          size="6x6", bearing_refs=("P-S-LAND",), top_elevation=_JOIST_TOP),
 ]
 
-_POST = Post(uid="FJ3207MM9N", tag="P-S-LAND", position=pt(_POST_X, _POST_Y), size="4x4",
+_POST = Post(uid="FJ3207MM9N", tag="P-S-LAND", position=pt(_POST_X, _POST_Y),
+             size="5.5x3.5",  # a 4x6, its 5 1/2" in x
              height=_JOIST_TOP - inch(5.5) - _LEVEL_2, supported_by="BM-M-SPIRAL",
              assembly="POST_PAINTED_SPF")
+
+# Authored: the engine straps a beam only to a post size its base catalog stocks.
+_STRAP = Connector(uid="3BDA3DN8FK", tag="CN-S-STRAP-LAND", kind=ConnectorKind.HOLD_DOWN,
+                   position=pt(_POST_X, _POST_Y), elevation=_JOIST_TOP - inch(5.5), size="KBS1Z",
+                   axis="x", connects=("BM-S-LAND-S", "P-S-LAND"), source="notes/study_landing.md")
 
 DECK = FloorSystem(
     uid="6D5AEPE666", tag="FS-A-LAND", top_elevation=_JOIST_TOP,
@@ -105,6 +113,7 @@ GUARDS = [
             start_termination="newel", end_termination="newel"),
 ]
 
-SECOND_ELEMENTS = [*_NODES, *_BEAMS, _POST,
-                   *foot_angles("P-S-LAND", "LAND", _POST_X, _POST_Y, ("668K7VPY0J", "DQF0T79ET6"))]
+SECOND_ELEMENTS = [*_NODES, *_BEAMS, _POST, _STRAP,
+                   *foot_angles("P-S-LAND", "LAND", _POST_X, _POST_Y, ("668K7VPY0J", "DQF0T79ET6"),
+                                _POST_HALF)]
 ATTIC_ELEMENTS = [DECK, STEPS, *GUARDS]
