@@ -68,6 +68,7 @@ GRAB_24_VERTICAL_CHROME = FurnitureType(
     tag="FT-GRAB-24-V-CH", name='Moen Align YG0424CH 24" grab bar, vertical',
     footprint=(inch(3.25), inch(3)), height=inch(27.25),
     product_ref=MOEN_ALIGN_GRAB_24_CHROME.tag,
+    plan_symbol="grab-bar-vertical-chrome",
     wall_fixing_points=((inch(0), inch(1.625)), (inch(0), inch(25.625))),
     source="Hung vertical: flange centres 1 5/8 in. and 25 5/8 in. above the base (24 in. "
            "apart), 3 1/4 in. flanges, 3 in. off the finish face.",
@@ -75,6 +76,7 @@ GRAB_24_VERTICAL_CHROME = FurnitureType(
 GRAB_24_VERTICAL_THEME = GRAB_24_VERTICAL_CHROME.model_copy(update={
     "tag": "FT-GRAB-24-V-THEME", "name": 'Moen Align 24" grab bar, vertical, bath theme finish',
     "product_ref": themed(MOEN_ALIGN_GRAB_24_CHROME, MOEN_ALIGN_GRAB_24_NICKEL).tag,
+    "plan_symbol": themed("grab-bar-vertical-chrome", "grab-bar-vertical"),
 })
 
 # The factory-backer entry bar for RM-S-BATH1's Sterling tub-shower, a part of its type.

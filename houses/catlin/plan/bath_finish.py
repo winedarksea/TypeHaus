@@ -17,7 +17,8 @@ def themed(chrome, nickel):
 
 _SUFFIX = themed("", "BN")
 THEME_FAUCET_PART = ProductPart(role="faucet", product_ref=f"PROD-MOEN-6702{_SUFFIX}")
-THEME_MATERIAL_REFS = {"faucet": f"faucet-{THEME}"}
+# The 6702 ships its metal pop-up, so the drain takes the faucet's finish.
+THEME_MATERIAL_REFS = {role: f"faucet-{THEME}" for role in ("faucet", "metal")}
 UTILITY_FAUCET_PART = ProductPart(role="faucet", product_ref="PROD-KRAUS-KBF-1401-SFS")
 UTILITY_MATERIAL_REFS = {"faucet": "faucet-stainless"}
 FAUCET_MATERIALS = (

@@ -18,6 +18,7 @@ from typehaus.emit.gltf.palette import (
 from typehaus.emit.gltf.scene import _SceneBuilder
 from typehaus.model.canvas import (
     MATERIAL_COLOR_ROLES,
+    MATERIAL_METAL_ROLES,
     MATERIAL_WOOD_ROLES,
     canvas_object_types,
     wood_material,
@@ -178,8 +179,8 @@ def _add_canvas_parts(mb: _MeshBuilder, item: ResolvedCanvasObject,
                      else wood_color or _color("furniture"))
         elif part.get("material_coloured"):
             color = srgb_material_color(material)
-        elif material is not None and (part["color"] == "faucet" or (
-                part["color"] in MATERIAL_COLOR_ROLES and material.color)):
+        elif material is not None and material.color and (
+                part["color"] in MATERIAL_COLOR_ROLES | MATERIAL_METAL_ROLES):
             color = _authored_material_color(material)
         if "mesh" in part:
             mesh = part["mesh"]

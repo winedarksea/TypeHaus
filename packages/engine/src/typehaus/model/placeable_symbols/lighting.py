@@ -433,9 +433,9 @@ register_symbols({
     "mirror-light": mirror_light(),
     "halo-mirror-light": halo_mirror_light(),
     "socketed-vanity-2-nickel": socketed_vanity_light(2, "brushed-nickel"),
-    "socketed-vanity-2-chrome": socketed_vanity_light(2, "metal"),
+    "socketed-vanity-2-chrome": socketed_vanity_light(2, "chrome"),
     "socketed-vanity-3-nickel": socketed_vanity_light(3, "brushed-nickel"),
-    "socketed-vanity-3-chrome": socketed_vanity_light(3, "metal"),
+    "socketed-vanity-3-chrome": socketed_vanity_light(3, "chrome"),
 
     "round-mirror-light": mirror_light(round_face=True),
     "mirror-light-bar": mirror_light_bar(),

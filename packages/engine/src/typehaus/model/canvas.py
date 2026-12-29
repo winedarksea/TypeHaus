@@ -38,6 +38,8 @@ _TYPE_COLLECTIONS = (
 MATERIAL_WOOD_ROLES = frozenset({"wood", "sauna-wood", "sauna-wood-dark"})
 # Roles whose ``material_refs`` material, when it states a colour, replaces the palette.
 MATERIAL_COLOR_ROLES = frozenset({"fabric", "device-face", "painted-finish"})
+# Plated-metal roles: a named material gives the colour and the sheen.
+MATERIAL_METAL_ROLES = frozenset({"faucet", "chrome", "metal"})
 
 
 def wood_material(item: Any, materials: dict[str, Any]) -> Any | None:
@@ -116,7 +118,7 @@ def _wood_part(role: str, wood: Any | None) -> dict[str, Any]:
 def _generated_part_appearance(part, wood, materials):
     appearance = _wood_part(part["color"], wood)
     material = (materials or {}).get(part.get("material_ref"))
-    if part["color"] == "faucet" and material is not None:
+    if part["color"] in MATERIAL_METAL_ROLES and material is not None:
         if material.color:
             appearance.update(color=material.color[:7], material_ref=material.tag)
         polished = material.finish == "polished"

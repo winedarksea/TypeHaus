@@ -38,6 +38,8 @@ KOHLER_UNDERSCORE_6032 = FixtureType(
     height=inch(21),
     excludes_floor_finish=True,
     plan_symbol="kohler-underscore-6032",
+    model_representation=ModelRepresentation(  # the Clearflo drain and overflow
+        symbol="kohler-underscore-6032", material_refs={"metal": f"faucet-{THEME}"}),
     basin=False,
     product_ref="PROD-KOHLER-1130-W1-0",
     needs=frozenset({Service.WATER_HOT, Service.WATER_COLD, Service.DRAIN, Service.VENT,

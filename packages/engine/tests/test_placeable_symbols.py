@@ -551,8 +551,8 @@ def test_chrome_accessories_keep_their_geometry_with_a_silver_finish(base):
     nickel = model_parts(base, *size)
     chrome = model_parts(base + "-chrome", *size)
     assert len(nickel) == len(chrome)
-    assert {p["color"] for p in chrome} == {"metal"}
-    assert [{**p, "color": "metal"} for p in nickel] == list(chrome)
+    assert {p["color"] for p in chrome} == {"chrome"}
+    assert [{**p, "color": "chrome"} for p in nickel] == list(chrome)
 
 
 def test_countertop_microwave_door_window_and_control_column() -> None:

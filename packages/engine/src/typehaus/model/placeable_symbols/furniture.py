@@ -62,7 +62,11 @@ from typehaus.model.placeable_symbols._slat_partition import slat_partition
 from typehaus.model.placeable_symbols._step_unit import step_unit
 from typehaus.model.placeable_symbols._tapestry import wall_tapestry
 from typehaus.model.placeable_symbols._tapestry_rod import tapestry_rod_clips
-from typehaus.model.placeable_symbols._towel_hardware import towel_bar, towel_hook
+from typehaus.model.placeable_symbols._towel_hardware import (
+    grab_bar_vertical,
+    towel_bar,
+    towel_hook,
+)
 from typehaus.model.placeable_symbols._treadmill import treadmill
 from typehaus.model.placeable_symbols._wardrobe import (
                                                         DOUBLE_HANG_INTERIOR,
@@ -155,7 +159,7 @@ register_symbols({
     "peg-rail": peg_rail(pegs=6),
     "peg-rail-2": peg_rail(pegs=2),
     "floor-paper-stand": floor_paper_stand,
-    "floor-paper-stand-chrome": partial(floor_paper_stand, color="metal"),
+    "floor-paper-stand-chrome": partial(floor_paper_stand, color="chrome"),
     # A plain mirror is a furnishing, not a luminaire: no lamp, no housing.
     "arch-shelf-mirror": arch_shelf_mirror(),
     "plain-round-mirror-nickel": plain_mirror("round", "brushed-nickel"),
@@ -220,9 +224,11 @@ register_symbols({
     "pivoting-paper-holder": pivoting_paper_holder,
     "towel-bar": towel_bar,
     "towel-hook": towel_hook,
-    "pivoting-paper-holder-chrome": partial(pivoting_paper_holder, color="metal"),
-    "towel-bar-chrome": partial(towel_bar, color="metal"),
-    "towel-hook-chrome": partial(towel_hook, color="metal"),
+    "grab-bar-vertical": grab_bar_vertical,
+    "grab-bar-vertical-chrome": partial(grab_bar_vertical, color="chrome"),
+    "pivoting-paper-holder-chrome": partial(pivoting_paper_holder, color="chrome"),
+    "towel-bar-chrome": partial(towel_bar, color="chrome"),
+    "towel-hook-chrome": partial(towel_hook, color="chrome"),
     "solid-surface-access-leaf": solid_surface_access_leaf,
     "treadmill": treadmill,
 }, ifc_parts=True)

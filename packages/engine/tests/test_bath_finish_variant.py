@@ -2,6 +2,7 @@
 
 from _helpers import CATLIN
 
+from typehaus.model.canvas import canvas_object_types
 from typehaus.source import load_plan
 
 SWAPS = {
@@ -41,7 +42,7 @@ def test_brushed_nickel_changes_only_the_themed_products(catlin_plan):
     before = {entry.tag: entry for entry in catlin_plan.library.fixture_types}
     after = {entry.tag: entry for entry in variant.library.fixture_types}
     changed = {tag for tag in before if before[tag] != after[tag]}
-    assert len(changed) == 7  # four vanity types, the suite's tub-shower, Bath2's filler and shower
+    assert len(changed) == 8  # four vanity types, both tubs, Bath2's filler and shower
     assert "FX-TUBSHOWER-60-DIVERTED-RH" in changed
     for tag in changed:
         assert after[tag].model_dump() == _swapped(before[tag].model_dump())
@@ -58,3 +59,15 @@ def test_brushed_nickel_changes_only_the_themed_products(catlin_plan):
     assert {tag: (before[tag].product_ref, after[tag].product_ref)
             for tag in before if before[tag] != after[tag]} == THEMED_FURNITURE
     assert tuple(variant.all_elements()) == tuple(catlin_plan.all_elements())
+
+    # The colours the 3D view is served: nothing placed keeps a chrome or grey finish.
+    placed = {getattr(e, "type_ref", None) for e in variant.all_elements()}
+    themed = changed | set(THEMED_FURNITURE) | {"ED-T-LT-MIRROR-DAY", "ED-T-LT-KARLIE-3-THEME"}
+    themed &= placed  # FX-CHULTON-30 is catalog only
+    assert set(THEMED_FURNITURE) <= themed and "FX-SHOWER-36-THERMO-COMBO" in themed
+    before, after = ({t["tag"]: t["model_parts"] for t in canvas_object_types(p, parts_for=themed)}
+                     for p in (catlin_plan, variant))
+    for tag in themed:
+        assert [p["color"] for p in before[tag]] != [p["color"] for p in after[tag]], tag
+        stale = {p["color"] for p in after[tag] if p.get("material_ref", "").startswith("faucet-")}
+        assert stale <= {"#aaa79e"}, tag

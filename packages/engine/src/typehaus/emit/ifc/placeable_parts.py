@@ -1,6 +1,6 @@
 """IFC tessellation of shared box/mesh parts, without re-measuring their geometry."""
 
-from typehaus.model.canvas import MATERIAL_COLOR_ROLES
+from typehaus.model.canvas import MATERIAL_COLOR_ROLES, MATERIAL_METAL_ROLES
 from typehaus.model.placeable_symbols import PART_COLORS, place_local
 from typehaus.model.type_parts import draws_ifc_parts, type_parts
 from typehaus.triangulation import planar_ring_triangles
@@ -58,7 +58,7 @@ def parts_representation(f, body, parts, center, rotation, z_base, *, materials=
         material = (materials or {}).get(part.get("material_ref"))
         if material and material.color and (
                 part.get("material_coloured")
-                or part["color"] in {"faucet", *MATERIAL_COLOR_ROLES}):
+                or part["color"] in MATERIAL_COLOR_ROLES | MATERIAL_METAL_ROLES):
             color = tuple(int(material.color[i:i + 2], 16) / 255 for i in (1, 3, 5)) + (1.0,)
         rgb = f.createIfcColourRgb(None, *color[:3])
         shading = f.create_entity("IfcSurfaceStyleShading", SurfaceColour=rgb,

@@ -62,3 +62,20 @@ def towel_hook(width: float, depth: float, height: float, *, color: str = "brush
         round_cylinder((0, -depth / 2 + lip / 2, radius), radius, lip, axis=1, color=color),
     )
     return (rect(0, 0, width, depth, fill="metal"),), parts
+
+
+def grab_bar_vertical(width: float, depth: float, height: float, *, color: str = "brushed-nickel"
+                      ) -> tuple[tuple[Stroke, ...], tuple[Part, ...]]:
+    """Two round flanges on the wall (+y), a post out from each, and the bar between them."""
+    flange_r = min(width, height / 2) / 2
+    bar_r = flange_r * (1.25 / 3.25)
+    plate = depth * 0.15
+    bar_y = -depth / 2 + bar_r
+    parts = [round_cylinder((0, bar_y, height / 2), bar_r, height - 2 * flange_r,
+                            axis=2, color=color)]
+    for z in (flange_r, height - flange_r):
+        parts.append(round_cylinder((0, depth / 2 - plate / 2, z), flange_r, plate,
+                                    axis=1, color=color))
+        parts.append(round_cylinder((0, bar_r / 2, z), bar_r, depth - bar_r,
+                                    axis=1, color=color))
+    return (rect(0, 0, width, depth, fill="metal"),), tuple(parts)
