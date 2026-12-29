@@ -68,9 +68,9 @@ B&B heads keep 58114XX (58720XX does not fit the window-first outie).
 
 ## Court house face: LP panel, brick as a variant
 
-- Default: LP SmartSide 38 smooth panel on `W-B-S2-FR`/`S3-FR` (`EXT_2X6_LP_PANEL`), painted Potters
-  Clay. Girts stay 24" off LP's 16" table (owner), so `structural.cladding_wind` is UNKNOWN.
-  `notes/court_face_lp_panel.md`; `test_court_face_variants.py`.
+- Default: LP SmartSide 38 smooth panel on `W-B-S2-FR`/`S3-FR` (`EXT_2X6_LP_PANEL`), painted Black
+  Beauty with a Stuart Gold stencil (`plan/court_stencil.py`). Girts are at 16" (owner), so
+  `structural.cladding_wind` PASSes. `notes/court_face_lp_panel.md`; `test_court_face_variants.py`.
 - **Variant `court-face-brick`** (`sunken_garden.cladding = "brick"` plus two assembly swaps). The bullets
   below describe it.
 - `W-B-BRICK` (top -13⅓" so porch 2x12s pass with 2" air, ungraded) stands on `W-SG-BRKBM`, a 12"x17¾"

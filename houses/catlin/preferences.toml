@@ -608,6 +608,11 @@ suppress = [
   # The west tapestry is clipped to FURN-B-PLAY-TAPESTRY-W-ROD, not fastened at its bottom.
   # BK-B-PLAY-TAPESTRY-ROD backs the rod brackets; no backing belongs behind the loose hem.
   "advisory.wall_backing_present:FURN-B-PLAY-TAPESTRY-W",
+  # The court face's stencils are paint: nothing hangs, so nothing needs backing (2026-12-28).
+  "advisory.wall_backing_present:ST-SG-COLUMN-W",
+  "advisory.wall_backing_present:ST-SG-COLUMN-C",
+  "advisory.wall_backing_present:ST-SG-COLUMN-E",
+  "advisory.wall_backing_present:ST-SG-CREST",
   # FURN-M-LIV-SHADE-PORCH, 2026-12-21: its brackets land over D-M-PORCH's header, which the
   # engine sets 1 1/4" behind the stud face and no backing band may cross; EQ-M-HP2-LIVING
   # leaves no room above it, as BALCONY's band has. Field item: a ripped 2x nailer on the

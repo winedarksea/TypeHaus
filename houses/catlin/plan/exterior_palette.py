@@ -13,6 +13,8 @@ from __future__ import annotations
 from dataclasses import dataclass
 from typing import Literal
 
+from plan.interior_palette import Colour
+
 
 @dataclass(frozen=True)
 class Finish:
@@ -86,3 +88,16 @@ UNA_CLAD_MATTE_BLACK = Finish(maker="Una-Clad", line="PVDF aluminium", colour="M
 # Clopay Classic Steel: Charcoal until a dealer confirms Black at R-12.9 (clopaydoor.com
 # says only "available on select models"; Home Depot sells Black as R-6.5 GDU266).
 CLOPAY = Finish(maker="Clopay Classic Steel", colour="Charcoal", hex="#535353", family="grey")
+
+# The sunken court's painted LP face (plan/assemblies/materials_lp.py) and the stencil on it
+# (plan/court_stencil.py). The study's hexes: match the paint to a chip, not to these.
+_STUDY = "hex (and LRV, rounded) as drawn in work/court-paint-study.html"
+BM_POTTERS_CLAY = Colour("Benjamin Moore", "Potters Clay", "1221", "#b98766", 28.25,
+                         "benjaminmoore.com, read 2026-11-24 (also CC-360)")
+BM_BLACK_BEAUTY = Colour("Benjamin Moore", "Black Beauty", "2128-10", "#393736", 5.0, _STUDY)
+BM_STUART_GOLD = Colour("Benjamin Moore", "Stuart Gold", "HC-10", "#deb866", None, _STUDY)
+
+# ---- the court's switch (owner, 2026-12-28; Potters Clay until then) -----------------
+COURT_FACE = BM_BLACK_BEAUTY       # panel, battens and the sealant caps at its ends
+COURT_STENCIL = BM_STUART_GOLD     # three columns and the folk crest
+# -------------------------------------------------------------------------------------

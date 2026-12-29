@@ -1,8 +1,8 @@
 # Court face: LP SmartSide 38 Series smooth panel (W-B-S2-FR, W-B-S3-FR)
 
 **Decided 2026-11-24 (owner).** The sunken court's house face (behind D-B-SUNKEN and WIN-B-SAUNA)
-is LP SmartSide 38 Series 3/8" smooth panel, 4x8 vertical, field-painted Benjamin Moore Potters
-Clay (1221 / CC-360), on the house's own EXT_2X6 girt stack (`plan/assemblies/lp_panel.py`,
+is LP SmartSide 38 Series 3/8" smooth panel, 4x8 vertical, field-painted Benjamin Moore Black
+Beauty (2128-10; Potters Clay 1221 until 2026-12-28) with a Stuart Gold stencil (section 2b), on the house's own EXT_2X6 girt stack (`plan/assemblies/lp_panel.py`,
 `materials_lp.py`). It replaces the brick wythe W-B-BRICK on the grade beam W-SG-BRKBM, which
 stays one switch away (variant `court-face-brick`, section 6). The study that chose it is
 `court_face_cladding_study.md` (option B, re-skinned in LP).
@@ -28,7 +28,7 @@ replace; no warranty cover wanted):
 the `metal-dark-exterior` wrap, and the dark custom door head (`DOOR_HEAD_CUSTOM`); the panel
 butts the casing with LP's 3/16" gap and sealant, so there is no jamb trim. WIN-B-SAUNA takes
 the house's generic Z drip head (`OPENING_HEAD_DRIP_FLASHING`), membrane and sill pan. **A
-Potters Clay picture-frame of LP trim at the window was not simple:** the engine's window casing
+painted picture-frame of LP trim at the window was not simple:** the engine's window casing
 is a palette part with no material, no bill and no casing-material setting, so it would need a
 new engine path. The window keeps the dark head, by the owner's rule (only if simple and cheap).
 
@@ -222,6 +222,25 @@ only above -40" as if buried. Now (`Wall.skin_overrun`, engine):
   whose end laps the slab 1/2" (x 281.5); the door names it (`drain_cover_ref`), and
   `integrity.doorway_assembly` credits it by its material and extent. The bed's underside, the
   door's lowest part, is 2.98" above the cover; the tread's nose is 3.75".
+
+## 2b. Colour and stencil (owner, 2026-12-28)
+
+From `work/court-paint-study.html`: the face, battens and stem caps are Benjamin Moore Black Beauty
+2128-10 (LRV about 5), with "columns + folk crest" in Stuart Gold HC-10. Both colours are switches in
+`plan/exterior_palette.py` (`COURT_FACE`, `COURT_STENCIL`); Potters Clay stays there as
+`BM_POTTERS_CLAY`. LP's instructions state no colour or LRV limit. The hexes are the study's.
+
+Set out from the panel's west end (x 114.25") and foot (z -101.1555"):
+
+| Stencil | Size | Centre from west end | Foot above panel foot |
+|---|---|---|---|
+| ST-SG-COLUMN-W / -C / -E | 10" x 72" | 8" / 97 1/2" / 187" | 1 1/4" |
+| ST-SG-CREST | 41 1/8" x 10 1/2" | 53 3/4" (WIN-B-SAUNA's centre) | 62 1/8" |
+
+- Column C ends 3 1/8" short of D-B-SUNKEN's trim (x 219.84") and E starts 4 1/8" past it (292.16").
+- The crest is 33 3/16" to 74 5/16" from the west end, 1 11/16" clear of each batten's face.
+- Paint area 3 x 2.63 + 1.06 = 8.9 SF. Cutting template: `assets/placeables/court-stencil.svg`, 1 unit = 1".
+- The model draws the paint 1/8" thick so the viewer shows it. The brick variant has no stencil.
 
 ## 3. Base and clearances (AI 2024, confirmed for panel)
 

@@ -315,7 +315,8 @@ constraints = [
   { label = "court backfilled, forms gone, and >=40 F with no blazing sun for the run of the work" },
   { label = "firebox: the Amantii BI-30-XTRASLIM is TRIMLESS, so wash before the appliance is set or mask it, and stop at the reveal returns", owner = "owner" },
   { label = "walnut mantel goes on AFTER the wash cures — its hold-down blocking is still pre-brick" },
-  { label = "the court face's LP panel and battens: 100% acrylic, Benjamin Moore Potters Clay 1221, two coats, within 180 days of the siding going up (LP's instructions); every field-cut edge sealed by the siding crew first", owner = "owner" },
+  { label = "the court face's LP panel and battens: 100% acrylic, Benjamin Moore Black Beauty 2128-10, two coats, within 180 days of the siding going up (LP's instructions); every field-cut edge sealed by the siding crew first", owner = "owner" },
+  { label = "the court face's stencil, after the black has cured: three fluted columns and the folk crest in Benjamin Moore Stuart Gold HC-10, two thin coats, set out from notes/court_face_lp_panel.md section 2b", owner = "owner", next_action = "cut the templates full size from assets/placeables/court-stencil.svg (1 unit = 1 inch); approve both colours on a painted panel offcut first" },
   { label = "wall TOPS and SL-SG-FLOOR stay uncoated — a walked mineral coating wears and is a slip question" },
 ]
 

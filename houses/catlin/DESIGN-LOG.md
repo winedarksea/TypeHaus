@@ -12942,7 +12942,7 @@ As it stood before the guide was cut to live rules. History, not instruction.
 
 - **The court's house face is LP SmartSide 38 Series smooth panel since 2026-11-24**, on
   `W-B-S2-FR`/`W-B-S3-FR` (`EXT_2X6_LP_PANEL`, `SAUNA_LINER_ON_EXT_2X6_LP`: the house's girt
-  stack, field-painted Benjamin Moore Potters Clay; `notes/court_face_lp_panel.md`). The girts
+  stack, field-painted Benjamin Moore Black Beauty since 2026-12-28; `notes/court_face_lp_panel.md`). The girts
   stay at 24", off LP's 16" table, by the owner's call (sheltered, small, cheap to replace), so
   `structural.cladding_wind` is an UNKNOWN carrying the scaled estimate, not a PASS. **Brick is one
   switch away**: variant `court-face-brick` (`sunken_garden.cladding = "brick"` plus the two
@@ -13921,3 +13921,12 @@ dig disturbs, drains, and stops capillary rise. It does not cure weak soil deepe
 - **Soil report:** one boring at the house, for 2,000 psf and settlement below the beds.
 - **Approval:** `footing_bed` in `inspections.toml`. R403.1 asks for undisturbed soil or engineered fill, and
   no IRC line names this bed. If it is refused, the strips go on native soil; the deep S1-S4 beds stay.
+
+## Court face: Black Beauty with a gold stencil (2026-12-28, owner)
+
+Supersedes Potters Clay on the LP panel, its battens and the stem caps. From `work/court-paint-study.html`.
+
+- **Taken:** Benjamin Moore Black Beauty 2128-10, with three fluted columns and a folk crest over
+  `WIN-B-SAUNA` in Stuart Gold HC-10 (`plan/court_stencil.py`; `notes/court_face_lp_panel.md` section 2b).
+- **Kept:** Potters Clay, as `BM_POTTERS_CLAY` in `plan/exterior_palette.py`; `COURT_FACE` switches back.
+- **Not taken:** any stencil on the whitewashed side walls.

@@ -4,7 +4,7 @@ Built only under ``sunken_garden.cladding`` = brick / fiber-cement (variant ``co
 the fiber-cement variants swap the wythe's assembly and keep its geometry). The default face
 is LP SmartSide panel on W-B-S2-FR/S3-FR (notes/court_face_lp_panel.md), which needs none of
 this, only its sealant joints and board covers at the court walls (``_LP_JOINTS``,
-``_LP_COVERS``, below). The beam-side half
+``_LP_COVERS``, below) and the painted stencil (plan/court_stencil.py). The beam-side half
 (W-SG-BRKBM, its bed, board and slab void) is gated in place in params/sunken_garden.py.
 Not ``# haus: editable``: the switch is the point, and the elements keep the uids and tags
 they had in plan/storeys/basement.py, masonry_joints.py and transitions.py. The oracles stay
@@ -14,6 +14,7 @@ live: notes/sunken_garden_veneer_beam.md, notes/veneer_opening_detail.md.
 from __future__ import annotations
 
 from params.sunken_garden_options import OPTION
+from plan.court_stencil import COURT_STENCIL
 from typehaus import (Annotation, Beam, Flashing, FormedFlashingSection, FoundationWall, MovementJoint, Node,
                       RoughOpening, Slice, SliceKind, Transition, TrimKind, VeneerTieStandard, face,
                       from_node, ft, inch, pt)
@@ -237,6 +238,6 @@ _LP_COVERS = [
 ]
 
 BASEMENT_ELEMENTS = ([*_NODES, *_WALLS, *_OPENINGS, *_BEAMS, *_FLASHINGS, *_JOINTS, *_TIES] if IS_BRICK
-                     else [*_LP_JOINTS, *_LP_COVERS])
+                     else [*_LP_JOINTS, *_LP_COVERS, *COURT_STENCIL])
 MAIN_ELEMENTS = [*_SLICES] if IS_BRICK else []
 TRANSITIONS = _TRANSITIONS if IS_BRICK else ()

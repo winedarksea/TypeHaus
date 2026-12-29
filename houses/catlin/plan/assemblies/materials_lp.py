@@ -10,9 +10,7 @@ from typehaus import Material, inch
 from typehaus.model.cladding_trim import TrimCondition
 from typehaus.model.published_cladding import PublishedCladdingLoad
 
-#: Benjamin Moore Potters Clay, 1221 (CC-360): hex B98766, LRV 28.25 (benjaminmoore.com, read
-#: 2026-11-24). The panel and its trim are field-painted in it.
-POTTERS_CLAY = "#b98766"
+from plan.exterior_palette import COURT_FACE, COURT_STENCIL
 
 #: The panel's own trim kit; the court's two walls have no outside corner, eave or rake.
 #: D-B-SUNKEN takes D-M-PORCH's dark custom door head; no door jamb trim, since the panel butts
@@ -60,7 +58,7 @@ _LP_WIND_ROW = PublishedCladdingLoad(
 MATERIALS_LP = [
     Material(tag="lp-smartside-smooth-panel",
              name='LP SmartSide 38 Series 3/8" Brushed Smooth primed panel siding, 4x8, vertical',
-             r_per_inch=0.0, hatch="siding", color=POTTERS_CLAY, finish="paint",
+             r_per_inch=0.0, hatch="siding", color=COURT_FACE.hex, finish="paint",
              trim_kit=LP_PANEL_KIT, published_cladding=_LP_WIND_ROW,
              panel_fastener="0.092 in HDG plain shank nail, 2 in, 6 in edge / 6 in field "
                             "(ESR-1301 Table 3B's 87 psf row; 1-1/2 in into the girt)",
@@ -79,7 +77,7 @@ MATERIALS_LP = [
                     "R-value read, so r_per_inch 0: outboard of the vented cavity it is credited nothing."),
     Material(tag="lp-smartside-trim-smooth",
              name='LP SmartSide 440 Series 3/4" Brushed Smooth primed trim',
-             density=570.0, hatch="wood", color=POTTERS_CLAY, finish="paint",
+             density=570.0, hatch="wood", color=COURT_FACE.hex, finish="paint",
              source="CAT 2025 p.43: 440 Series Brushed Smooth trim, 3/4 nominal, 0.675 in actual, "
                     "primed widths 1.50/2.50/3.50/5.50/7.21/9.21/11.21 in, 16 ft; AI 2024 p.2: 440 or "
                     "540 trim so the panel does not stand past the trim face; 3/16 in gap and sealant "
@@ -87,8 +85,8 @@ MATERIALS_LP = [
     # The court-face joints (params/court_face.py `_LP_JOINTS`). Generic by spec, not product.
     Material(tag="lp-joint-sealant",
              name="Paintable polyurethane or hybrid sealant, ASTM C920 Type S Grade NS Class 50, "
-                  "XPS-compatible, painted Potters Clay with the panel",
-             r_per_inch=0.0, color=POTTERS_CLAY, finish="paint",
+                  f"XPS-compatible, painted {COURT_FACE.name} with the panel",
+             r_per_inch=0.0, color=COURT_FACE.hex, finish="paint",
              source="LP AI 2024 p.11: 3/16 in gap and sealant where the panel meets another "
                     "material; Class 50 for the court's isolation joint (the board moves)."),
     Material(tag="slab-joint-sealant",
@@ -96,9 +94,14 @@ MATERIALS_LP = [
              r_per_inch=0.0, color="#9a9a94",
              source="ASTM C920 Grade P (pourable, traffic) for the court slab's joint to the curb."),
     Material(tag="lp-panel-paint-exterior",
-             name="100% acrylic exterior paint, Benjamin Moore Potters Clay 1221, 2 coats",
-             r_per_inch=0.0, coating=True, color=POTTERS_CLAY, finish="paint",
+             name=f"100% acrylic exterior paint, {COURT_FACE.label}, 2 coats",
+             r_per_inch=0.0, coating=True, color=COURT_FACE.hex, finish="paint",
              source="AI 2024: LP SmartSide is painted within 180 days of installation with a 100% "
-                    "acrylic exterior paint (flat, satin or semi-gloss on smooth); colour Benjamin "
-                    "Moore Potters Clay 1221 / CC-360 (owner, 2026-11-24)."),
+                    "acrylic exterior paint (flat, satin or semi-gloss on smooth); no colour or LRV "
+                    "limit stated. Colour: plan/exterior_palette.py COURT_FACE (owner, 2026-12-28)."),
+    Material(tag="court-stencil-paint",
+             name=f"100% acrylic exterior paint, {COURT_STENCIL.label}, stencilled",
+             r_per_inch=0.0, coating=True, color=COURT_STENCIL.hex, finish="paint",
+             source="plan/exterior_palette.py COURT_STENCIL (owner, 2026-12-28), over the cured "
+                    "face coats; notes/court_face_lp_panel.md section 2b."),
 ]

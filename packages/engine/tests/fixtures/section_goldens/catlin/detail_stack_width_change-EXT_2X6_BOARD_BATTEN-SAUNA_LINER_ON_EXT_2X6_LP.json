@@ -508,7 +508,7 @@
       "layer": "A-WALL-PATT",
       "uid": null,
       "material": "lp-smartside-smooth-panel",
-      "fill": "#b98766"
+      "fill": "#393736"
     },
     {
       "space": "model",
@@ -3566,7 +3566,7 @@
       "layer": "A-DETL-CMPT",
       "uid": null,
       "material": "lp-smartside-smooth-panel",
-      "fill": "#b98766"
+      "fill": "#393736"
     },
     {
       "space": "paper",
@@ -3639,7 +3639,7 @@
       "layer": "A-DETL-CMPT",
       "uid": null,
       "material": "lp-panel-paint-exterior",
-      "fill": "#b98766"
+      "fill": "#393736"
     },
     {
       "space": "paper",
