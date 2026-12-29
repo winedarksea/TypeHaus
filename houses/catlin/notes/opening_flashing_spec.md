@@ -218,7 +218,8 @@ the foam was sprayed in (60-80 F, `ccspf_spec.md` §3) and set the windows behin
 
 ## 4. What is NOT covered here
 
-- **The sealant at the cladding-to-frame joint (`[K7]`)**: a different trade, billed as
+- **The sealant at the cladding-to-frame joint (`[K7]`)**: a different trade. Where trim takes
+  the joint it bills with the trim (`tube-sealant`); door and LP window casings are in
   `[allowances] envelope-exterior-sealants-and-caulking`.
 - **The metal head (`[K6]`)** is billed apart: on a metal-wall window it is the head cap of
   §3 step 4a, a custom brake billed by the foot (`[cladding_trim] OPENING_HEAD_CAP`); a door

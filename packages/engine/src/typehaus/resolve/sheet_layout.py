@@ -83,7 +83,7 @@ def resolve_sheet_layouts(plan: Any, model: Any) -> None:
             if function == "sheathing":
                 structure = next((ly for ly in wall.layers
                                   if ly.function == "structure" and not ly.is_cavity), None)
-            else:  # a panel stands on its base strip, over a screened rainscreen foot
+            else:  # a panel stands over its base trim, on a screened rainscreen foot
                 structure = cladding_backing(wall, layer)
                 nailer = nailer_spec(plan, wall, structure)
                 z0 = panel_bottom_z(model, wall, layer)

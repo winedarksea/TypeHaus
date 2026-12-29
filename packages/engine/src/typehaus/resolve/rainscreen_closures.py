@@ -6,7 +6,7 @@ a cavity is its inlet: a perforated aluminium inverted U on the base Z, captive 
 raised steel base trim, so air and water pass and insects do not
 (``notes/metal_trim_kit.md`` "Wall base stack"). Window and door heads are drained, not
 vented: a head cap floors the cavity above each one (``opening_flashing``), and the panel end
-hangs over a window's trim seat or sits on a perforated strip (``rainscreen_strips``).
+hangs over solid trim on a metal wall or sits on a perforated strip (``rainscreen_strips``).
 The cavity TOP stays closed by the roof deck oversailing the girt face (``roof_layer_setbacks``), so
 nothing is derived there.
 """
@@ -470,10 +470,19 @@ def screens_rainscreen_base(model: ResolvedModel, wall) -> bool:
 
 def panel_bottom_z(model: ResolvedModel, wall, layer) -> float:
     """Where a cladding panel's bottom edge stands: the layer band's z0, or over a screened
-    base the top of the perforated strip it sits on (the trim foot, ``trim_rise`` off the
-    seat, plus the strip's sheet), so the panel never passes through the foot or strip."""
+    base the trim foot (``trim_rise`` off the seat) plus what it stands on there: a metal
+    panel's 1/8" hang, else the perforated strip's sheet."""
     z0 = layer.band(wall)[0]
     spec = base_flashing_spec(model, wall)
     if spec is None or not screens_rainscreen_base(model, wall):
         return z0
-    return z0 + spec.trim_rise.meters + BUG_SCREEN_SHEET_IN * M_PER_IN
+    from typehaus.resolve.rainscreen_strips import (
+        PANEL_END_GAP_IN,
+        base_foot_drop_m,
+        panel_hangs,
+    )
+
+    over = BUG_SCREEN_SHEET_IN * M_PER_IN
+    if panel_hangs(model, wall):
+        over = PANEL_END_GAP_IN * M_PER_IN - base_foot_drop_m(model, layer)
+    return z0 + spec.trim_rise.meters + over

@@ -314,7 +314,7 @@ def resolve_profiled_metal_surfaces(model) -> list[Finding]:
     def joint_segments(wall, layer, profile, z0, z1):
         """(bottom, top) panel runs, broken at each joint the material's kit details.
 
-        The bottom is raised onto the base strip over a screened base."""
+        The bottom is raised onto the base trim over a screened base."""
         from typehaus.resolve.cladding_trim.band_joint import band_joint
         from typehaus.resolve.rainscreen_closures import panel_bottom_z
 

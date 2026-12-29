@@ -173,7 +173,7 @@ applicator reaches the whole plane from outside through the 20-1/2" between cour
    invites two trades onto one opening. One arrival, one opening finished. Spec, qualifying
    products and the open substrate item: `notes/opening_flashing_spec.md`.
    Then, in order: jamb trim, window, 58114XX head trim, K6 head cap (face leg over the
-   58114XX back leg) and its strip-in, the perforated strip, cladding.
+   58114XX back leg) and its strip-in, cladding.
 
 **Inspect the screw pattern from the ground before the sprayer arrives.** It is a single load
 path and this is the last moment it can be seen.
@@ -408,9 +408,7 @@ closed by the Wide Outside Corner, over girt courses that butt at the corner (th
 sheathing-through wall's course runs to the outer face, the other butts its back; no added
 block or fastener); every crossing and exterior mount per `PENETRATION-STANDARD`
 (decision #142, `integrity.wall_penetration_closure`);
-`D-S-BALCONY`'s head is its catalog unit's (no kit head trim, so no strip): a hold point.
-
-The base (inlet), the band (outlet) and the panel-end strips are in `metal_trim_kit.md`,
+The base (inlet), the band (outlet) and the other panel ends are in `metal_trim_kit.md`,
 "Wall base stack" and "Band outlet".
 
 ## Why the change, honestly

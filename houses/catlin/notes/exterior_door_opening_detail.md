@@ -26,7 +26,7 @@ source:
 - [K1 @ host#layer:outer-girt:out:jamb] Jamb post: KDAT 2x4 flat, inner face on the R.O. edge, 3-1/2" past each end.
 - [K2] Membrane pan on subfloor and buck: back dam, end dams 6" up the jambs, over the beam top and 1/2" down its face to a drip.
 - [K3 @ host#layer:spray-foam:out:head] Head: site-brake 24 ga steel drip cap, 1" past each casing end, end dams. Upstand stripped in.
-- [K4] Panel end above the head on a perforated strip. Keep the pan outlet open: never caulk or shim across it.
+- [K4] Metal hung 1/8in over head cap; LP on a strip. Never caulk the pan outlet.
 - [K5 @ host#layer:cladding:out:head] Sealant at the cladding-to-frame joint, at the mount plane, under the drip.
 
 ### Spec 07 92 00
@@ -42,7 +42,7 @@ drip cap (`DOOR_HEAD_CUSTOM`, `opening_flashing_spec.md` §4), so the two cannot
 Model values at the cut (2026-11-06):
 
 - D-M-ENTRY: `DT-EXT-SWING36`, RO 38.375" x 82.875", `sill_m` 0.75" (seated on the subfloor since
-  ad946621f), `skin_sill_m` 0.0. Owned pieces: `DOOR_HEAD_CUSTOM`, `PANEL_END_STRIP`, two
+  ad946621f), `skin_sill_m` 0.0. Owned pieces: `DOOR_HEAD_CUSTOM`, two
   `BBD_PANEL_STARTER`, two sill-pan solids, the perimeter membrane.
 - Thresholds (2026-11-18): all three doors take the catalog ZAI sill, so no `threshold`
   profile string is drawn; the crests are in `exterior_door_sill_beam.md` §6 (ENTRY 1.20" over

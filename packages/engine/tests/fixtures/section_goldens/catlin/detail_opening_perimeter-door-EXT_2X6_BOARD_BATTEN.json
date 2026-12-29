@@ -4968,94 +4968,6 @@
       "node": "hatch",
       "boundary": [
         [
-          438.71875677947736,
-          87.18460923376092
-        ],
-        [
-          438.37500000000006,
-          87.19177083333336
-        ],
-        [
-          438.03124322052287,
-          87.19893243290578
-        ],
-        [
-          438.0309099595039,
-          87.18293590399813
-        ],
-        [
-          438.030576698485,
-          87.16693937509048
-        ],
-        [
-          438.3743334779623,
-          87.15977777551804
-        ],
-        [
-          438.71809025743954,
-          87.15261617594561
-        ],
-        [
-          438.71842351845845,
-          87.16861270485326
-        ]
-      ],
-      "pattern": "metal",
-      "scale": 1.0,
-      "angle": 0.0,
-      "layer": "A-DETL-CMPT",
-      "uid": null,
-      "material": "perforated-aluminum-insect-closure"
-    },
-    {
-      "space": "model",
-      "node": "polyline",
-      "points": [
-        [
-          438.71875677947736,
-          87.18460923376092
-        ],
-        [
-          438.37500000000006,
-          87.19177083333336
-        ],
-        [
-          438.03124322052287,
-          87.19893243290578
-        ],
-        [
-          438.0309099595039,
-          87.18293590399813
-        ],
-        [
-          438.030576698485,
-          87.16693937509048
-        ],
-        [
-          438.3743334779623,
-          87.15977777551804
-        ],
-        [
-          438.71809025743954,
-          87.15261617594561
-        ],
-        [
-          438.71842351845845,
-          87.16861270485326
-        ]
-      ],
-      "layer": "A-DETL-CMPT",
-      "lineweight": 0.35,
-      "linetype": "CONTINUOUS",
-      "closed": true,
-      "uid": null,
-      "tag": "detail-component:panel-end-strip"
-    },
-    {
-      "space": "model",
-      "node": "hatch",
-      "boundary": [
-        [
           437.40000000000003,
           83.025
         ],
@@ -6714,7 +6626,7 @@
     "• Factory jambs anchor to the stud opening. The buck is a flashing substrate, not anchorage or threshold bearing.",
     "• The sill is a digitized catalog outline until the prehanger's installed section is in hand.",
     "• Membrane pan on subfloor and buck: back dam, end dams 6\" up the jambs, over the beam top and 1/2\" down its face to a drip.",
-    "• Panel end above the head on a perforated strip. Keep the pan outlet open: never caulk or shim across it.",
+    "• Metal hung 1/8in over head cap; LP on a strip. Never caulk the pan outlet.",
     "",
     "KEYED NOTES:",
     "K1  Jamb post: KDAT 2x4 flat, inner face on the R.O. edge, 3-1/2\" past each end.",

@@ -1,19 +1,14 @@
-"""Perforated strips under the cladding's panel ends: base, door heads, the band.
+"""Panel ends over the cladding's trim, and the perforated strips some of them still need.
 
-A window head takes none (owner, 2026-12-28): the head trim's solid seat already covers the
-panel's voids, so the end hangs ``PANEL_HEAD_GAP_IN`` over it, shut to insects and free to drain.
+A metal panel takes no strip at a window, door head or base (owner, 2026-12-28): the trim's solid
+seat already covers its voids, so the end hangs ``PANEL_END_GAP_IN`` over it, shut to insects and
+free to drain.
 
-A panel end over a rainscreen opens its rib (PBR) or batten (BBD75) voids into the cavity.
-Instead of a foam or polyethylene closure (chewable, and it holds water against the panel
-end) the end sits on a flat perforated aluminium strip, seated directly on the trim leg:
-painted aluminium against Galvalume, as Metal Sales' PBR vented ridge bears (owner,
-2026-10-29; no EPDM pads). At the BBD75 band the lower panel stops 1" under the Transition
-Trim's seat and a strip across that slot is the cavity's vented outlet; the upper panel hangs
-1/4" over the seat on no strip, as Metal Sales draws it (``notes/metal_trim_kit.md``).
-Derived from the trim each one lands on.
-
-Over a non-metal rainscreen's generic Z head flashing the strip closes the cavity's foot
-under the cladding's bottom edge, 1/4" up off the flashing (``opening_head_drip``).
+A strip stays where the gap is wider than insects allow or spans a slot: at the BBD75 band the
+lower panel stops 1" under the Transition Trim's seat and a strip across it is the cavity's
+vented outlet (the upper panel hangs 1/4" over on none, ``notes/metal_trim_kit.md``). Over a
+non-metal rainscreen's head flashing the cladding stands off as its maker asks, and a flat
+perforated aluminium strip closes the cavity's foot under it (``opening_head_drip``).
 """
 
 from __future__ import annotations
@@ -45,8 +40,23 @@ BAND_OUTLET_PRODUCT = "BAND_OUTLET_STRIP"
 #: A strip is cut this short of each edge of its seat, so its aluminium edge stands off the
 #: steel legs (and the band girt's KDAT) it lies between; the gap is under the 1/8" hole.
 STRIP_EDGE_CLEAR_IN = 1.0 / 32.0
-#: A window head's panel end over its trim seat: at the 1/8" insect limit.
-PANEL_HEAD_GAP_IN = 0.125
+#: A metal panel end over its trim's seat: at the 1/8" insect limit.
+PANEL_END_GAP_IN = 0.125
+
+
+def base_foot_drop_m(model, layer) -> float:
+    """How far the base trim's foot has fallen under the panel's outer face (BBD75's 5 deg),
+    where the slot over it is widest; 0 for a level foot or no kit base."""
+    from typehaus.library.trim.catalog import kit_part, trim_profiles
+    from typehaus.model.cladding_trim import TrimCondition
+
+    material = next((m for m in model.plan.library.materials if m.tag == layer.material_ref),
+                    None)
+    key = material and kit_part(material, TrimCondition.BASE, model.plan)
+    if not key:
+        return 0.0
+    (x1, z1), (x2, z2) = trim_profiles(model.plan)[key].section_in[1:3]
+    return max(0.0, z1 - z2) / (x2 - x1) * min(layer.thickness_m, (x2 - x1) * M_PER_IN)
 
 
 def hung_head_z(wall, opening) -> float | None:
@@ -56,7 +66,22 @@ def hung_head_z(wall, opening) -> float | None:
             or rainscreen_band(wall.layers) is None):
         return None
     return (wall.base_ref_z_m + opening.sill_m + opening.height_m - seat.head_drop_m
-            + SHEET_24_GA_M + PANEL_HEAD_GAP_IN * M_PER_IN)
+            + SHEET_24_GA_M + PANEL_END_GAP_IN * M_PER_IN)
+
+
+def panel_hangs(model, wall) -> bool:
+    """Whether ``wall`` is skinned in profiled metal, whose ends hang over solid trim."""
+    from typehaus.resolve.board_batten import PANEL_PROFILES
+
+    metals = {m.tag for m in model.plan.library.materials if m.finish in PANEL_PROFILES}
+    return any(layer.function == "cladding" and layer.material_ref in metals
+               for layer in wall.layers)
+
+
+def hung_bases(model) -> set[str]:
+    """Walls whose panel ends hang over the screened base's trim: no strip, no closure."""
+    return {wall.tag for wall in model.walls
+            if screens_rainscreen_base(model, wall) and panel_hangs(model, wall)}
 
 
 def hung_heads(model) -> set[str]:
@@ -133,7 +158,7 @@ def _base_strips(model) -> None:
     from typehaus.resolve.cladding_trim.base import base_trim_spans
 
     for face, key, span, lo, hi, z, depth in base_trim_spans(model):
-        if not screens_rainscreen_base(model, face.wall):
+        if not screens_rainscreen_base(model, face.wall) or panel_hangs(model, face.wall):
             continue
         section = trim_profiles(model.plan)[key].section_in
         seat = tuple((b - a) * M_PER_IN for a, b in zip(section[1], section[2], strict=True))
@@ -145,7 +170,7 @@ def _base_strips(model) -> None:
 
 
 def _head_strips(model) -> None:
-    """Door heads, and the generic Z over a non-metal rainscreen."""
+    """Door heads and the generic Z over a non-metal rainscreen."""
     from typehaus.library.trim.generic import HEAD_FLASHING_CLADDING_CLEARANCE_IN
     from typehaus.resolve.flashing_config import FLASHING
     from typehaus.resolve.opening_flashing import head_flashing_section, opening_flashing_frame
@@ -154,6 +179,8 @@ def _head_strips(model) -> None:
     heads = {s.host_ref: s.product for s in model.solids if s.category == "cladding_trim"
              and s.product in ("DOOR_HEAD_CUSTOM", DRIP_HEAD_PRODUCT)}
     for wall in model.walls:
+        if panel_hangs(model, wall):
+            continue
         for opening, _s0, _s1, _z in opening_head_spans(model, wall):
             product = heads.get(opening.tag)
             frame = opening_flashing_frame(model, wall, opening) if product else None

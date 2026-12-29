@@ -13939,3 +13939,12 @@ The flat perforated strip under the panel end lay on the 58114XX's solid seat: n
 passed it, and the seat already covered the rib voids. The end now hangs 1/8" over the seat (the
 insect limit), with no strip, closure or foam. 95.8 LF less strip. Door heads and the wall base
 keep theirs. Integral J-channel windows: none found for Drutex or Aliplast; the trim stays.
+
+## 2026-12-28 — No strips at metal door heads or the base; sealant allowance cut
+
+The same call as the window heads: a metal panel now hangs 1/8" over its drip cap or base foot,
+with no strip or closure. BBD75's foot slopes, so the 1/8" is at the batten face. The LP panel
+keeps its strip (door and sauna window): it stands further off its flashing. 7.6 LF of
+panel-end strip is left. The exterior sealant allowance ($0.35-0.85 per SF of cladding, about
+$1,440-3,490) double-billed itemized sealant; it is now a $100-250 lump for casing beads. Kept:
+the EPDM under the base trim and the garage closure under the boxed eaves.

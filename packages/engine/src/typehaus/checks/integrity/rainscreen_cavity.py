@@ -4,11 +4,10 @@ Base: an open air and water path under the raised steel trim, through a screen o
 at the net free area DIN 18516-1 asks of an inlet; no KDAT on the aluminium; the Z, screen
 and EPDM where the detail puts them. Heads: a cap floors the cavity and drains over the head
 trim; a non-metal rainscreen's head takes a Z drip flashing instead (``rainscreen_drip_head``).
-Band: the BBD75 outlet strip's net free area. Everywhere a panel end opens its voids into the
-cavity, it sits on a perforated strip, or hangs over a window head trim's solid seat
-(``notes/metal_trim_kit.md``). Hole size and
-open fraction are read off the screen's Material. The slot is graded off the trim and EPDM;
-a panel bottom is graded against the base strip it sits on.
+Band: the BBD75 outlet strip's net free area. A panel end hangs at most 1/8" over solid metal
+trim, or sits on a perforated strip (``notes/metal_trim_kit.md``). Hole size and open fraction
+are read off the screen's Material. The slot is graded off the trim and EPDM; a panel bottom is
+graded against the trim or strip under it.
 """
 
 from __future__ import annotations
@@ -34,8 +33,11 @@ from typehaus.resolve.rainscreen_closures import (
 )
 from typehaus.resolve.rainscreen_strips import (
     BAND_OUTLET_PRODUCT,
+    PANEL_END_GAP_IN,
     STRIP_PRODUCT,
     band_screen_spans,
+    base_foot_drop_m,
+    panel_hangs,
 )
 
 CAVITY = "integrity.rainscreen_cavity"
@@ -284,9 +286,8 @@ def _heads(model):
                                            "lap the head trim by 1 in", (tag,), code=_HEAD_CITE))
             if DRIP_HEAD_PRODUCT in head:
                 findings += grade_drip_head(model, wall, opening, frame, CAVITY)
-            # A window trim's solid seat closes the panel end; any other head needs the strip.
-            if (not any(is_window_head(product, model.plan) for product in head)
-                    and not _mine(model, tag, {STRIP_PRODUCT})):
+            # Solid metal trim closes a hung panel end; over any other siding it takes a strip.
+            if not panel_hangs(model, wall) and not _mine(model, tag, {STRIP_PRODUCT}):
                 findings.append(failed(CAVITY, f"{tag}: the panel end over the head opens its "
                                        "voids to insects (no perforated strip)", (tag,),
                                        code=_HEAD_CITE))
@@ -310,37 +311,51 @@ def _heads(model):
     return findings
 
 
-def _panel_end_strips(model):
-    """Every free panel end over a screened base sits on a strip, and no panel passes it."""
+def _panel_ends(model):
+    """Every free panel end over a screened base is closed to insects: a metal panel hangs
+    over its trim by at most the 1/8" limit, any other sits on a strip; none passes through."""
     from typehaus.resolve.cladding_trim.base import base_trim_spans
 
     findings, graded, checked = [], 0, set()
-    for face, _key, span, lo, hi, _z, _depth in base_trim_spans(model):
+    for face, _key, span, lo, hi, z, _depth in base_trim_spans(model):
         wall = face.wall
         if not screens_rainscreen_base(model, wall):
             continue
         graded += 1
-        strips = [s for s in _mine(model, wall.tag, {STRIP_PRODUCT})
-                  if s.tag.startswith(f"{wall.tag}-BASESTRIP-S{span}-")]
-        if not spans_cover([_along(p, face.d) for p in strips], lo, hi):
+        hangs = panel_hangs(model, wall)
+        if hangs:
+            under = [s for s in model.solids
+                     if s.tag.startswith(f"TRIM-{wall.tag}-BASE-S{span}-")]
+        else:
+            under = [s for s in _mine(model, wall.tag, {STRIP_PRODUCT})
+                     if s.tag.startswith(f"{wall.tag}-BASESTRIP-S{span}-")]
+        if not spans_cover([_along(p, face.d) for p in under], lo, hi):
             findings.append(failed(CAVITY, f"{wall.tag}: the panel end at the base opens its "
-                                   "voids to insects (no perforated strip)", (wall.tag,),
-                                   code=_CITE))
+                                   f"voids to insects (no {'trim' if hangs else 'perforated strip'}"
+                                   " under it)", (wall.tag,), code=_CITE))
         if wall.tag in checked:
             continue
         checked.add(wall.tag)
-        every = [s for s in _mine(model, wall.tag, {STRIP_PRODUCT}) if "-BASESTRIP-" in s.tag]
-        if every and (low := _panel_bottom(wall)) is not None:
-            top = max(z for s in every for *_, z in s.body_mesh.positions)
-            if low < top - _TOL:
-                findings.append(failed(
-                    CAVITY, f"{wall.tag}: the panel bottom is {(top - low) / M_PER_IN:.3f} in "
-                    "below the base strip's top, so it passes through the strip and trim foot",
-                    (wall.tag,), code=_CITE,
-                    fix="seat the panel on the strip (resolve.rainscreen_closures.panel_bottom_z)"))
+        if (low := _panel_bottom(wall)) is None:
+            continue
+        if hangs:
+            layer = next(ly for ly in wall.layers if ly.function == "cladding")
+            top, slot = z, (low - z + base_foot_drop_m(model, layer)) / M_PER_IN
+            if slot > PANEL_END_GAP_IN + 1e-4:
+                findings.append(failed(CAVITY, f"{wall.tag}: the panel end stands {slot:.3f} in "
+                                       "clear of the base trim, over the 1/8 in insect limit",
+                                       (wall.tag,), code=_CITE))
+        else:
+            top = max((v for s in under for *_, v in s.body_mesh.positions), default=low)
+        if low < top - _TOL:
+            findings.append(failed(
+                CAVITY, f"{wall.tag}: the panel bottom is {(top - low) / M_PER_IN:.3f} in below "
+                "what it stands over, so it passes through the trim foot", (wall.tag,),
+                code=_CITE, fix="set the panel end (resolve.rainscreen_closures.panel_bottom_z)"))
     if graded and not findings:
-        findings.append(passed(CAVITY, f"{graded} base panel-end runs seat on a perforated "
-                               "strip, with the panel bottom on its top", code=_CITE))
+        findings.append(passed(CAVITY, f"{graded} base panel-end runs are closed: hung at most "
+                               "1/8 in over solid trim, or seated on a perforated strip",
+                               code=_CITE))
     return findings
 
 
@@ -409,5 +424,5 @@ def rainscreen_cavity(ctx: CheckContext) -> list:
     if not any(screens_rainscreen_base(model, wall) or opening_head_spans(model, wall)
                for wall in model.walls):
         return [not_applicable(CAVITY, _no_rainscreen_reason(model))]
-    return [*_base(model), *_kdat(model), *_panel_end_strips(model), *_heads(model),
+    return [*_base(model), *_kdat(model), *_panel_ends(model), *_heads(model),
             *_band(model)]

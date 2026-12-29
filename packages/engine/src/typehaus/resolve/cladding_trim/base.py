@@ -37,8 +37,8 @@ def base_trim_spans(model):
             continue
         cuts = [(a, b) for opening, a, b in face.openings(model)
                 if face.wall.base_ref_z_m + opening.sill_m < face.z0 + _DOOR_REACH_M]
-        # Stop at a wide outside corner, which lands on the strip top: the run and its strip
-        # no longer reach into the corner trim or the adjoining wall's base.
+        # Stop at a wide outside corner, which lands at the panel end: the run no longer
+        # reaches into the corner trim or the adjoining wall's base.
         cuts += corner_end_cuts(model, face, _CLOSURE_GAP_M)
         spec = _base_spec(model, face)
         rise = spec.trim_rise.meters if spec and screens_rainscreen_base(model, face.wall) \

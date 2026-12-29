@@ -87,7 +87,7 @@ edges from `DiaphragmSpec`); W-BW-SCREEN's ZIP 304 S8ACN at 4". Every authored s
 `integrity.rainscreen_cavity`.
 
 - Base: K2 Z, perforated aluminium inverted U, steel base trim raised 1" (EPDM where it laps the U),
-  panel end on a perforated strip; starter girt at S+2¼" so no KDAT touches aluminium.
+  panel end hung 1/8" over its foot; starter girt at S+2¼" so no KDAT touches aluminium.
 - Heads: steel cap floors the cavity over each metal-wall window; heads are **not** outlets. Band: 1"
   outlet strip under the Transition Trim at +10'-5½". Sills, eaves, rakes and corners stay closed; jamb
   buck returns are a hold point.

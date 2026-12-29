@@ -23,8 +23,8 @@ otherwise stated; standard stock is 10 ft 2 in unless a different length is stat
 
 | Condition | Selected termination | Basis |
 |---|---|---|
-| PBR base | 1.25 in Base 58138XX raised 1 in over the K2 Z-flashing; panel end on a perforated strip (6460800 is the fallback, taped both faces) | PBR p. 69, adapted (wall base stack) |
-| BBD75 base | Vertical Base Trim 55545XX raised 1 in over the K2 Z-flashing; panel end on a perforated strip, no C-Closure | BBD75 p. 22, open and drained |
+| PBR base | 1.25 in Base 58138XX raised 1 in over the K2 Z-flashing; panel end hung 1/8 in over the foot, no closure | PBR p. 69, adapted (wall base stack) |
+| BBD75 base | Vertical Base Trim 55545XX raised 1 in over the K2 Z-flashing; panel end hung 1/8 in over the foot, no C-Closure | BBD75 p. 22, open and drained |
 | Corrugated base | 1.25 in Base over the aluminium stem Z (`TR-G-STEMZ-*`), profile-matched vented closure | Corrugated P7/8-3 |
 | House outside corner | Wide Outside Corner 58132XX (10 ft 2 in) or 58136XX (20 ft 3 in), 5.5 in legs; PBR-to-BBD75, one leg on each face. The BBD75 panel ends in a C-Closure 55548XX (base on the girt plane, web on the PBR back plane, return 1 in out); the corner's BBD75 leg rides the C's face 1 in off the panel back, riveted to it, the fold on the PBR rib tops. The C runs the BBD75 side's full height, lapped sticks (3 per corner) | PBR and BBD75 corner details, BBD75 pp. 30–31 |
 | Garage corner | Corrugated Outside Corner | Corrugated manual |
@@ -35,7 +35,7 @@ otherwise stated; standard stock is 10 ft 2 in unless a different length is stat
 | Screen open ends | Corrugated Jamb candidate; 2.5 in back leg, 1 in throat and 1 in return; check against the actual two-face screen thickness | Corrugated manual p. P7/8-4 |
 
 The north and south BBD75 band is at +19 ft 0 in, supported by an added girt course.
-The lower panel runs 19 ft 11-7/16 in (base strip to 1 in under the trim) and the upper about
+The lower panel runs 19 ft 11-7/16 in (base trim foot to 1 in under the trim) and the upper about
 11 ft 3 in, within the 20 ft recommended maximum. The band clears every N/S opening head
 (highest 17 ft 4-1/2 in), so each opening keeps its own head detail (owner, 2026-10-31). PBR east and west panel runs are approximately 22 ft 2 in,
 within the 45 ft maximum. Garage corners are approximately 8 ft 4 in high.
@@ -67,12 +67,10 @@ On a house wall, bottom to top, S = the bearing seat at −1'-1 7/16":
    aluminium. There is no EPDM on the drip leg.
 4. **Starter girt and blocks raised to S+2-1/4 in ... S+5-3/4 in**, clear of the Z upstand and
    the U top (S+2.04 in). No KDAT touches the Z or the screen.
-5. **Panel end on a flat perforated aluminium strip** on the trim foot, cut 1/32 in short of
-   each leg so its edges touch no steel (at a door head or the band, no KDAT girt either). The panel
-   end bears on the strip directly, painted aluminium against Galvalume, with **no EPDM pads**
-   (owner, 2026-10-29; see "Strip bearing" below). It replaces 6460800 on PBR (polyethylene, chewable,
-   and it holds water against the panel end); BBD75 publishes none. The fallback is 6460800
-   taped on both faces.
+5. **Panel end hung 1/8 in over the trim foot**, with no strip or closure (owner, 2026-12-28).
+   The solid foot covers the rib voids from below, and the slot is at the insect limit. On BBD75
+   the foot falls 5 deg, so the 1/8 in is measured at the batten face, where the slot is widest.
+   The flat perforated strip it replaces passed no air and held water under the cut edge.
 
 Net free area, by hand: the U's outer leg is open from the pan (S−0.002 in at the girt plane)
 to the EPDM at S+1 in, 1.002 in. 1.002 in x 2.54 cm x 0.326 x 100 cm/m = **83 cm2/m**, against
@@ -83,7 +81,7 @@ fails: the band needs 21.1%, so order the 33% sheet and ask the supplier for at 
 
 Hand count, W-M-W4: the U runs 162 in (mitred at the corners), cut 120 + 44 in with a 2 in
 lap; the Z the same. The base trim runs 164.75 in as two sticks (122 + 42.75 in), foot at
-−12 7/16" (S+1), hem kick to −12.90". The strip runs 164.75 in (120 + 44.75), seated on the foot. The
+−12 7/16" (S+1), hem kick to −12.90". The
 starter girt is −11 3/16" to −7 11/16".
 
 The garage has no separate cavity, because the corrugation is the rainscreen. There the
@@ -112,21 +110,21 @@ sills and heads are not outlets (owner, 2026-10-28).
   The stock trim yields to it (`cladding_trim.bands.trim_spans`); the strip and girt run on.
   Seven walls, 67.8 LF of outlet: trim and strip stop 1/16 in short of each corner C-Closure.
 
-### Strip bearing (owner, 2026-10-29)
+### Band strip bearing (owner, 2026-10-29)
 
-Panel ends bear on the perforated aluminium strip with no EPDM pads, and the strip lies
-directly on the trim leg. Basis: Metal Sales puts painted aluminium against Galvalume at its
-PBR vented ridge, so the pairing is the manufacturer's own. EPDM stays where the steel base
-trim's leg laps the U (item 3). The model draws and bills no pads
+The band strip lies directly on the trim leg with no EPDM pads. Basis: Metal Sales puts painted
+aluminium against Galvalume at its PBR vented ridge, so the pairing is the manufacturer's own.
+EPDM stays where the steel base trim's leg laps the U (item 3). The model draws and bills no pads
 (`resolve/rainscreen_strips.py`).
 
 ### Closure inventory
 
 | Condition | State |
 |---|---|
-| Base | Screened inlet (above) |
+| Base | Screened inlet (above); panel end hung 1/8 in over the foot |
 | Window heads | Capped and drained; panel end hung 1/8 in over the 58114XX seat, no strip (2026-12-28) |
-| Door heads | Capped and drained; panel end on a strip (`opening_flashing_spec.md` §3 step 4a) |
+| Metal-wall door heads | Drip cap; panel end hung 1/8 in over it, no strip (2026-12-28) |
+| LP panel door head and sauna window | Panel clear of the flashing on a perforated strip |
 | BBD75 band | Vented outlet (above) |
 | Jamb buck returns | Hold point |
 | Sills | Closed (6460800 / 55548XX) |
@@ -141,7 +139,7 @@ trim's leg laps the U (item 3). The model draws and bills no pads
 | Who | Question |
 |---|---|
 | Metal Sales | Hole size on 6013981 |
-| Metal Sales | Panel end on a perforated strip (base, door heads) or hung 1/8 in (window heads), instead of the 1/4 in gap and closure |
+| Metal Sales | Panel end hung 1/8 in over solid trim (base and heads), instead of the 1/4 in gap and closure |
 | Metal Sales | Raising the base trim 1 in off the Z |
 | Metal Sales | K6 braked from their coil |
 | Membrane maker | The substrate letter covers the Z and K6 strip-ins |

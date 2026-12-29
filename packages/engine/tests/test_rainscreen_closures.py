@@ -113,7 +113,7 @@ def test_every_base_screen_stands_at_least_six_inches_above_grade(catlin_model_r
 def test_base_stack_on_a_house_wall(catlin_model_ro):
     """W-M-W4 by hand, S = the seat at -1'-1 7/16": the 2x2 U spans the 2" cavity on the pan;
     the trim foot stands at S+1" with its back leg on the girt plane, lapping the U 1" on the
-    EPDM; the strip sits on the foot; the starter girt runs S+2-1/4" to S+5-3/4"."""
+    EPDM; no strip on the foot; the starter girt runs S+2-1/4" to S+5-3/4"."""
     model = catlin_model_ro
     wall = model.wall("W-M-W4")
     run = cavity_base_run(model, wall)
@@ -136,8 +136,7 @@ def test_base_stack_on_a_house_wall(catlin_model_ro):
     epdm = _of(model, "W-M-W4", "EPDM_BASE_ISOLATION")[0]
     assert (epdm.z0_m - seat) / _IN == pytest.approx(1.0, abs=1e-6)
     assert epdm.z1_m == pytest.approx(max(s.z1_m for s in screen))
-    strips = [s for s in _of(model, "W-M-W4", STRIP_PRODUCT) if "-BASESTRIP-" in s.tag]
-    assert strips and min(s.z0_m for s in strips) == pytest.approx(foot)
+    assert not _of(model, "W-M-W4", STRIP_PRODUCT)  # metal hangs over the solid foot
     starter = min((m for m in wall.members if m.child_key.startswith("strapping-outer-girt")),
                   key=lambda m: m.z0_m)
     assert ((starter.z0_m - seat) / _IN, (starter.z1_m - seat) / _IN) \
@@ -157,7 +156,7 @@ def _grade(model, part):
 
 @pytest.mark.catlin
 def test_cavity_grades_pass_catlin(catlin_model_ro):
-    for part in ("_base", "_kdat", "_heads", "_band", "_panel_end_strips"):
+    for part in ("_base", "_kdat", "_heads", "_band", "_panel_ends"):
         findings = _grade(catlin_model_ro, part)
         assert any(f.result.name == "PASS" for f in findings), part
         assert [f.element_tags for f in findings if f.result.name != "PASS"] == [], \
@@ -213,7 +212,7 @@ def test_cavity_grade_fails(catlin_model_ro, monkeypatch, case):
         model.walls = [replace(w, layers=tuple(sunk(ly) for ly in w.layers))
                        if w.tag == "W-M-W4" else w for w in model.walls]
         model.index_by_tag()
-        assert _failing(model, "_panel_end_strips", "W-M-W4: the panel bottom is")
+        assert _failing(model, "_panel_ends", "W-M-W4: the panel bottom is")
     elif case == "no head cap":
         model.solids = [s for s in model.solids
                         if not (s.host_ref == "WIN-M-BED-S1" and s.product == "OPENING_HEAD_CAP")]
@@ -224,16 +223,21 @@ def test_cavity_grade_fails(catlin_model_ro, monkeypatch, case):
         assert _failing(model, "_band", "W-S-S1: the band has no vented outlet")
 
 
-def test_panel_bottom_sits_on_the_base_strip(catlin_model_ro):
-    """Over a screened base the panel stands on the strip, not at the seat."""
+def test_panel_bottom_hangs_an_eighth_over_the_base_trim(catlin_model_ro):
+    """Level PBR foot, and BBD75's 5 degree one read at the panel's outer face."""
+    from typehaus.resolve.cladding_trim.base import base_trim_spans
     from typehaus.resolve.rainscreen_closures import panel_bottom_z
+    from typehaus.resolve.rainscreen_strips import base_foot_drop_m
 
     model = catlin_model_ro
-    wall = model.wall("W-M-W4")
-    layer = next(ly for ly in wall.layers if ly.function == "cladding")
-    strips = [s for s in _of(model, "W-M-W4", STRIP_PRODUCT) if "-BASESTRIP-" in s.tag]
-    assert panel_bottom_z(model, wall, layer) == pytest.approx(max(s.z1_m for s in strips))
-    assert panel_bottom_z(model, wall, layer) - layer.band(wall)[0] > _IN
+    foot = {face.wall.tag: z for face, _k, _s, _lo, _hi, z, _d in base_trim_spans(model)}
+    for tag, falls in (("W-M-W4", False), ("W-M-S1", True)):
+        wall = model.wall(tag)
+        layer = next(ly for ly in wall.layers if ly.function == "cladding")
+        drop = base_foot_drop_m(model, layer)
+        assert (drop > 0) is falls
+        assert panel_bottom_z(model, wall, layer) - foot[tag] + drop \
+            == pytest.approx(0.125 * _IN)
 
 
 def test_base_z_matches_screen_and_follows_stock_laps(catlin_model_ro):
