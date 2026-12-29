@@ -41,7 +41,7 @@ source:
 - [K3] Block each course the post crosses, at 24" max, and across the RO.
 - [K4] Field courses stop 3-1/2" clear of each RO; splice midway between blocks.
 - [K5] Fluid-applied pan on the buck: dam on a strip, 1/4"/ft, over the sill course.
-- [K6 @ host#layer:spray-foam:out:head] Steel head cap from the foam face over the course, face leg over 58114XX; panel end on a perforated strip. Strip in.
+- [K6 @ host#layer:spray-foam:out:head] Steel head cap from the foam face over the course, face leg over 58114XX; panel end hung 1/8in over it. Strip in.
 - [K7 @ host#layer:cladding:out:head] Sealant at the cladding-to-frame joint, at the mount plane, under the drip.
 
 ### Spec 06 10 00
@@ -333,7 +333,7 @@ from the sheathing face, and on this wall neither piece is anywhere near it.
   leg down the girt plane lapping the 58114XX back leg by 1" (`opening_flashing_spec.md`
   §3 step 4a, the hand count there). It floors the cavity above the window, so what runs
   down the cavity leaves over the 58114XX and the 1/2" pocket behind the course stays dry.
-  The panel ends in the 58114XX channel on a bare perforated strip. Brake-formed
+  The panel ends in the 58114XX channel, hung 1/8" over its seat, with no strip. Brake-formed
   steel in the house dark, bedded on the membrane over the course top and face, 3/4" end dams,
   RO + 7" long, its upstand stripped in. Lap order, outward: course-face membrane, 58114XX
   back leg, cap face leg (2026-11-16). Sealant at the cladding-to-frame joint sits at the
@@ -355,7 +355,7 @@ depth — the recipe already read off the resolved stack and needed no telling.
   inside the panel's $/SF rate (TRIM IS PARITY), and `[basis_notes] envelope_layers` forbids
   counting a piece against a concealed row. The build order is in "Sequence" step 9: the
   opening is flashed in one continuous pass, then jamb trim, window, head trim, head cap,
-  strip, cladding. (The trim now bills by part under `[cladding_trim]`, 2026-10-27.)
+  cladding. (The trim now bills by part under `[cladding_trim]`, 2026-10-27.)
 
   **Not yet a keyed callout.** A `[K8]` row would put the detail's notes onto a second sheet
   (`integrity.sheet_note_legibility`, 36 rows to a page, and this sheet sits on 36). Drawing
@@ -376,10 +376,10 @@ with corrosion-proof perforation (3 mm holes, under 1/8"; 33% open) or with soli
 The cavity breathes in at the base and, on the N/S walls, out at the band; heads drain and
 are not outlets (owner, 2026-10-28). At an opening that means:
 
-- **Head (derived, billed).** The K6 cap floors the cavity above the head; the panel end
-  sits on a perforated strip in the 58114XX channel (`resolve/rainscreen_strips.py`), billed
-  in `[bug_screens] PANEL_END_STRIP`. There is no head screen any more: the head drains
-  through the strip, and its vent area is negligible, as intended.
+- **Head (no part; 2026-12-28).** The K6 cap floors the cavity above the head, and the panel
+  end hangs **1/8"** over the 58114XX seat. The solid seat covers the rib voids from below and
+  the slot is at the insect limit, so it takes no strip, closure or foam. A flat strip on that
+  seat passed no air and held water under the cut edge; foam would dam the cap's drain.
 - **Jamb (HOLD POINT).** The 1/2" gap behind each jamb post is closed by the raccooned buck
   return, which the foam laps. Walk every jamb before the cladding goes on: the foam must meet
   the raccoon on the buck's wall side with no daylight, and any gap gets low-expansion foam —

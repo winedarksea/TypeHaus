@@ -12,7 +12,6 @@ from dataclasses import replace
 
 import pytest
 
-from typehaus.model.enums import TrimKind
 from typehaus.quantities import inch
 from typehaus.resolve.geometry import wall_frame
 from typehaus.resolve.rainscreen_closures import (
@@ -35,7 +34,7 @@ def _of(model, host, product):
     return [s for s in model.solids if s.host_ref == host and s.product == product]
 
 
-def test_every_metal_window_head_is_capped_and_every_head_seats_on_a_strip(catlin_model_ro):
+def test_every_metal_window_head_is_capped_and_takes_no_strip(catlin_model_ro):
     model = catlin_model_ro
     walls = {w.tag: w for w in model.walls}
     assert not [s for s in model.solids if s.tag.endswith("-HEADSCREEN")]
@@ -47,8 +46,7 @@ def test_every_metal_window_head_is_capped_and_every_head_seats_on_a_strip(catli
         wall = walls[opening.host_wall]
         caps = _of(model, opening.tag, "OPENING_HEAD_CAP")
         assert caps and all(c.category == "cladding_trim" for c in caps), opening.tag
-        assert [s.category for s in _of(model, opening.tag, STRIP_PRODUCT)] \
-            == [TrimKind.BUG_SCREEN.value]
+        assert not _of(model, opening.tag, STRIP_PRODUCT)  # hung 1/8in over its trim seat
         # On the head course, over both jamb posts: the RO plus a 3-1/2" face each side.
         head = wall.base_ref_z_m + opening.sill_m + opening.height_m
         origin, tangent, _across, _length = wall_frame(wall)

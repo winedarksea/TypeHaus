@@ -10366,12 +10366,6 @@
 32,
 "06fb0abf331c"
 ],
-"geometry/82WVR597PA-headstrip-0/body": [
-1.6606241,
-1.6614369,
-8,
-"70014e51c98a"
-],
 "geometry/82WVR597PA-trim-head-0/body": [
 1.6510368,
 1.723517,
@@ -10593,12 +10587,6 @@
 2.2312333,
 32,
 "fae7c157ba0a"
-],
-"geometry/83YR1VW00D-headstrip-0/body": [
-2.0741678,
-2.0749806,
-8,
-"716d097072b2"
 ],
 "geometry/83YR1VW00D-trim-head-0/body": [
 2.0645805,
@@ -21490,12 +21478,6 @@
 32,
 "e09a92a8acbc"
 ],
-"geometry/CAX302AAAA-headstrip-0/body": [
-7.5026241,
-7.5034369,
-8,
-"feac4707e365"
-],
 "geometry/CAX302AAAA-stool/body": [
 6.8199594,
 6.8453594,
@@ -21621,12 +21603,6 @@
 7.6596896,
 32,
 "e09a92a8acbc"
-],
-"geometry/CAX303AAAA-headstrip-0/body": [
-7.5026241,
-7.5034369,
-8,
-"feac4707e365"
 ],
 "geometry/CAX303AAAA-stool/body": [
 6.8199594,
@@ -21754,12 +21730,6 @@
 32,
 "bc6d77d05c29"
 ],
-"geometry/CAX304AAAA-headstrip-0/body": [
-7.9598241,
-7.9606369,
-8,
-"03791035d79b"
-],
 "geometry/CAX304AAAA-stool/body": [
 6.8199594,
 6.8453594,
@@ -21886,12 +21856,6 @@
 32,
 "bc6d77d05c29"
 ],
-"geometry/CAX305AAAA-headstrip-0/body": [
-7.9598241,
-7.9606369,
-8,
-"03791035d79b"
-],
 "geometry/CAX305AAAA-stool/body": [
 6.8199594,
 6.8453594,
@@ -22017,12 +21981,6 @@
 8.2692896,
 32,
 "60b450d0741c"
-],
-"geometry/CAX311AAAA-headstrip-0/body": [
-8.1122241,
-8.1130369,
-8,
-"ef7c391a1854"
 ],
 "geometry/CAX311AAAA-stool/body": [
 6.8099594,
@@ -22155,12 +22113,6 @@
 8.2692896,
 32,
 "60b450d0741c"
-],
-"geometry/CAX312AAAA-headstrip-0/body": [
-8.1122241,
-8.1130369,
-8,
-"ef7c391a1854"
 ],
 "geometry/CAX312AAAA-stool/body": [
 6.8099594,
@@ -48700,12 +48652,6 @@
 32,
 "1924b3fce619"
 ],
-"geometry/CMX301AAAA-headstrip-0/body": [
-1.8130241,
-1.8138369,
-8,
-"0e196f25ab78"
-],
 "geometry/CMX301AAAA-trim-head-0/body": [
 1.8034368,
 1.875917,
@@ -48831,12 +48777,6 @@
 1.9700896,
 32,
 "1924b3fce619"
-],
-"geometry/CMX302AAAA-headstrip-0/body": [
-1.8130241,
-1.8138369,
-8,
-"0e196f25ab78"
 ],
 "geometry/CMX302AAAA-trim-head-0/body": [
 1.8034368,
@@ -48964,12 +48904,6 @@
 32,
 "45bfb6004c06"
 ],
-"geometry/CMX303AAAA-headstrip-0/body": [
-2.0162241,
-2.0170369,
-8,
-"3c42ad660554"
-],
 "geometry/CMX303AAAA-trim-head-0/body": [
 2.0066368,
 2.079117,
@@ -49095,12 +49029,6 @@
 2.1732896,
 32,
 "45bfb6004c06"
-],
-"geometry/CMX304AAAA-headstrip-0/body": [
-2.0162241,
-2.0170369,
-8,
-"3c42ad660554"
 ],
 "geometry/CMX304AAAA-trim-head-0/body": [
 2.0066368,
@@ -49228,12 +49156,6 @@
 32,
 "1924b3fce619"
 ],
-"geometry/CMX305AAAA-headstrip-0/body": [
-1.8130241,
-1.8138369,
-8,
-"0e196f25ab78"
-],
 "geometry/CMX305AAAA-trim-head-0/body": [
 1.8034368,
 1.875917,
@@ -49354,12 +49276,6 @@
 32,
 "06fb0abf331c"
 ],
-"geometry/CMX306AAAA-headstrip-0/body": [
-1.6606241,
-1.6614369,
-8,
-"70014e51c98a"
-],
 "geometry/CMX306AAAA-trim-head-0/body": [
 1.6510368,
 1.723517,
@@ -49479,12 +49395,6 @@
 2.1732896,
 32,
 "45bfb6004c06"
-],
-"geometry/CMX307AAAA-headstrip-0/body": [
-2.0162241,
-2.0170369,
-8,
-"3c42ad660554"
 ],
 "geometry/CMX307AAAA-trim-head-0/body": [
 2.0066368,
@@ -49612,12 +49522,6 @@
 32,
 "45bfb6004c06"
 ],
-"geometry/CMX308AAAA-headstrip-0/body": [
-2.0162241,
-2.0170369,
-8,
-"3c42ad660554"
-],
 "geometry/CMX308AAAA-trim-head-0/body": [
 2.0066368,
 2.079117,
@@ -49743,12 +49647,6 @@
 2.2312333,
 32,
 "fae7c157ba0a"
-],
-"geometry/CMX309AAAA-headstrip-0/body": [
-2.0741678,
-2.0749806,
-8,
-"716d097072b2"
 ],
 "geometry/CMX309AAAA-trim-head-0/body": [
 2.0645805,
@@ -49876,12 +49774,6 @@
 32,
 "fae7c157ba0a"
 ],
-"geometry/CMX310AAAA-headstrip-0/body": [
-2.0741678,
-2.0749806,
-8,
-"716d097072b2"
-],
 "geometry/CMX310AAAA-trim-head-0/body": [
 2.0645805,
 2.1370608,
@@ -50007,12 +49899,6 @@
 2.1224896,
 32,
 "7ea02654c5e8"
-],
-"geometry/CMX313AAAA-headstrip-0/body": [
-1.9654241,
-1.9662369,
-8,
-"f4aa489f0519"
 ],
 "geometry/CMX313AAAA-trim-head-0/body": [
 1.9558368,
@@ -68512,12 +68398,6 @@
 32,
 "ee4e67e18819"
 ],
-"geometry/CSX301AAAA-headstrip-0/body": [
-5.1658241,
-5.1666369,
-8,
-"82889f43bfd1"
-],
 "geometry/CSX301AAAA-stool/body": [
 4.0159594,
 4.0413594,
@@ -68649,12 +68529,6 @@
 5.3228896,
 32,
 "ee4e67e18819"
-],
-"geometry/CSX302AAAA-headstrip-0/body": [
-5.1658241,
-5.1666369,
-8,
-"82889f43bfd1"
 ],
 "geometry/CSX302AAAA-stool/body": [
 4.0159594,
@@ -68788,12 +68662,6 @@
 32,
 "ee4e67e18819"
 ],
-"geometry/CSX303AAAA-headstrip-0/body": [
-5.1658241,
-5.1666369,
-8,
-"82889f43bfd1"
-],
 "geometry/CSX303AAAA-stool/body": [
 4.0159594,
 4.0413594,
@@ -68926,12 +68794,6 @@
 32,
 "07628f643cf7"
 ],
-"geometry/CSX304AAAA-headstrip-0/body": [
-5.1023241,
-5.1031369,
-8,
-"fba5f664428d"
-],
 "geometry/CSX304AAAA-trim-head-0/body": [
 5.0927368,
 5.165217,
@@ -69057,12 +68919,6 @@
 5.2593896,
 32,
 "07628f643cf7"
-],
-"geometry/CSX305AAAA-headstrip-0/body": [
-5.1023241,
-5.1031369,
-8,
-"fba5f664428d"
 ],
 "geometry/CSX305AAAA-trim-head-0/body": [
 5.0927368,
@@ -69190,12 +69046,6 @@
 32,
 "38cd8e88a37e"
 ],
-"geometry/CSX306AAAA-headstrip-0/body": [
-5.0642241,
-5.0650369,
-8,
-"822e98ac6b9f"
-],
 "geometry/CSX306AAAA-trim-head-0/body": [
 5.0546368,
 5.127117,
@@ -69315,12 +69165,6 @@
 5.2212896,
 32,
 "38cd8e88a37e"
-],
-"geometry/CSX307AAAA-headstrip-0/body": [
-5.0642241,
-5.0650369,
-8,
-"822e98ac6b9f"
 ],
 "geometry/CSX307AAAA-trim-head-0/body": [
 5.0546368,
@@ -69442,12 +69286,6 @@
 32,
 "07628f643cf7"
 ],
-"geometry/CSX308AAAA-headstrip-0/body": [
-5.1023241,
-5.1031369,
-8,
-"fba5f664428d"
-],
 "geometry/CSX308AAAA-trim-head-0/body": [
 5.0927368,
 5.165217,
@@ -69567,12 +69405,6 @@
 5.2212896,
 32,
 "38cd8e88a37e"
-],
-"geometry/CSX309AAAA-headstrip-0/body": [
-5.0642241,
-5.0650369,
-8,
-"822e98ac6b9f"
 ],
 "geometry/CSX309AAAA-stool/body": [
 3.9173594,
@@ -69706,12 +69538,6 @@
 32,
 "38cd8e88a37e"
 ],
-"geometry/CSX310AAAA-headstrip-0/body": [
-5.0642241,
-5.0650369,
-8,
-"822e98ac6b9f"
-],
 "geometry/CSX310AAAA-stool/body": [
 3.9173594,
 3.9427594,
@@ -69844,12 +69670,6 @@
 32,
 "c4fce8fbaecb"
 ],
-"geometry/CSX312AAAA-headstrip-0/body": [
-4.7086241,
-4.7094369,
-8,
-"b2700d0b6493"
-],
 "geometry/CSX312AAAA-trim-head-0/body": [
 4.6990368,
 4.771517,
@@ -69969,12 +69789,6 @@
 5.4244896,
 32,
 "b49a90cebb01"
-],
-"geometry/CSX313AAAA-headstrip-0/body": [
-5.2674241,
-5.2682369,
-8,
-"f8b588ba3997"
 ],
 "geometry/CSX313AAAA-trim-head-0/body": [
 5.2578368,
@@ -70101,12 +69915,6 @@
 5.3228896,
 32,
 "ee4e67e18819"
-],
-"geometry/CSX314AAAA-headstrip-0/body": [
-5.1658241,
-5.1666369,
-8,
-"82889f43bfd1"
 ],
 "geometry/CSX314AAAA-stool/body": [
 4.0189594,
@@ -70239,12 +70047,6 @@
 5.4244896,
 32,
 "b49a90cebb01"
-],
-"geometry/CSX315AAAA-headstrip-0/body": [
-5.2674241,
-5.2682369,
-8,
-"f8b588ba3997"
 ],
 "geometry/CSX315AAAA-trim-head-0/body": [
 5.2578368,
@@ -71182,12 +70984,6 @@
 32,
 "b49a90cebb01"
 ],
-"geometry/EHK8TSX4ZW-headstrip-0/body": [
-5.2674241,
-5.2682369,
-8,
-"f8b588ba3997"
-],
 "geometry/EHK8TSX4ZW-trim-head-0/body": [
 5.2578368,
 5.330317,
@@ -71608,12 +71404,6 @@
 32,
 "06fb0abf331c"
 ],
-"geometry/FGWPV572DB-headstrip-0/body": [
-1.6606241,
-1.6614369,
-8,
-"70014e51c98a"
-],
 "geometry/FGWPV572DB-trim-head-0/body": [
 1.6510368,
 1.723517,
@@ -71841,12 +71631,6 @@
 1.8176896,
 32,
 "06fb0abf331c"
-],
-"geometry/G0Y75W9ZS1-headstrip-0/body": [
-1.6606241,
-1.6614369,
-8,
-"70014e51c98a"
 ],
 "geometry/G0Y75W9ZS1-trim-head-0/body": [
 1.6510368,
@@ -80080,12 +79864,6 @@
 32,
 "c4fce8fbaecb"
 ],
-"geometry/RGC7QGVF7Y-headstrip-0/body": [
-4.7086241,
-4.7094369,
-8,
-"b2700d0b6493"
-],
 "geometry/RGC7QGVF7Y-trim-head-0/body": [
 4.6990368,
 4.771517,
@@ -84544,12 +84322,6 @@
 32,
 "38cd8e88a37e"
 ],
-"geometry/T84MSZYSVQ-headstrip-0/body": [
-5.0642241,
-5.0650369,
-8,
-"822e98ac6b9f"
-],
 "geometry/T84MSZYSVQ-trim-head-0/body": [
 5.0546368,
 5.127117,
@@ -86331,12 +86103,6 @@
 5.4244896,
 32,
 "b49a90cebb01"
-],
-"geometry/XX5K5P252K-headstrip-0/body": [
-5.2674241,
-5.2682369,
-8,
-"f8b588ba3997"
 ],
 "geometry/XX5K5P252K-trim-head-0/body": [
 5.2578368,
@@ -140605,8 +140371,6 @@
 "solids/WIN-A-N1-FLASH-SILL/z1_m": 6.918325,
 "solids/WIN-A-N1-HEADCAP-1/z0_m": 7.997317,
 "solids/WIN-A-N1-HEADCAP-1/z1_m": 8.1168896,
-"solids/WIN-A-N1-HEADSTRIP-1/z0_m": 7.9598241,
-"solids/WIN-A-N1-HEADSTRIP-1/z1_m": 7.9606369,
 "solids/WIN-A-N1-TRIM-HEAD-1/z0_m": 7.9502368,
 "solids/WIN-A-N1-TRIM-HEAD-1/z1_m": 8.022717,
 "solids/WIN-A-N1-TRIM-JAMB-LEFT-1/z0_m": 6.7703594,
@@ -140643,8 +140407,6 @@
 "solids/WIN-A-N2-FLASH-SILL/z1_m": 6.918325,
 "solids/WIN-A-N2-HEADCAP-1/z0_m": 7.997317,
 "solids/WIN-A-N2-HEADCAP-1/z1_m": 8.1168896,
-"solids/WIN-A-N2-HEADSTRIP-1/z0_m": 7.9598241,
-"solids/WIN-A-N2-HEADSTRIP-1/z1_m": 7.9606369,
 "solids/WIN-A-N2-TRIM-HEAD-1/z0_m": 7.9502368,
 "solids/WIN-A-N2-TRIM-HEAD-1/z1_m": 8.022717,
 "solids/WIN-A-N2-TRIM-JAMB-LEFT-1/z0_m": 6.7703594,
@@ -140681,8 +140443,6 @@
 "solids/WIN-A-S-JUL-E-FLASH-SILL/z1_m": 6.918325,
 "solids/WIN-A-S-JUL-E-HEADCAP-1/z0_m": 8.149717,
 "solids/WIN-A-S-JUL-E-HEADCAP-1/z1_m": 8.2692896,
-"solids/WIN-A-S-JUL-E-HEADSTRIP-1/z0_m": 8.1122241,
-"solids/WIN-A-S-JUL-E-HEADSTRIP-1/z1_m": 8.1130369,
 "solids/WIN-A-S-JUL-E-TRIM-HEAD-1/z0_m": 8.1026368,
 "solids/WIN-A-S-JUL-E-TRIM-HEAD-1/z1_m": 8.175117,
 "solids/WIN-A-S-JUL-E-TRIM-JAMB-LEFT-1/z0_m": 6.7703594,
@@ -140719,8 +140479,6 @@
 "solids/WIN-A-S-JUL-W-FLASH-SILL/z1_m": 6.918325,
 "solids/WIN-A-S-JUL-W-HEADCAP-1/z0_m": 8.149717,
 "solids/WIN-A-S-JUL-W-HEADCAP-1/z1_m": 8.2692896,
-"solids/WIN-A-S-JUL-W-HEADSTRIP-1/z0_m": 8.1122241,
-"solids/WIN-A-S-JUL-W-HEADSTRIP-1/z1_m": 8.1130369,
 "solids/WIN-A-S-JUL-W-TRIM-HEAD-1/z0_m": 8.1026368,
 "solids/WIN-A-S-JUL-W-TRIM-HEAD-1/z1_m": 8.175117,
 "solids/WIN-A-S-JUL-W-TRIM-JAMB-LEFT-1/z0_m": 6.7703594,
@@ -140757,8 +140515,6 @@
 "solids/WIN-A-S2-FLASH-SILL/z1_m": 6.918325,
 "solids/WIN-A-S2-HEADCAP-1/z0_m": 7.540117,
 "solids/WIN-A-S2-HEADCAP-1/z1_m": 7.6596896,
-"solids/WIN-A-S2-HEADSTRIP-1/z0_m": 7.5026241,
-"solids/WIN-A-S2-HEADSTRIP-1/z1_m": 7.5034369,
 "solids/WIN-A-S2-TRIM-HEAD-1/z0_m": 7.4930368,
 "solids/WIN-A-S2-TRIM-HEAD-1/z1_m": 7.565517,
 "solids/WIN-A-S2-TRIM-JAMB-LEFT-1/z0_m": 6.7703594,
@@ -140795,8 +140551,6 @@
 "solids/WIN-A-S3-FLASH-SILL/z1_m": 6.918325,
 "solids/WIN-A-S3-HEADCAP-1/z0_m": 7.540117,
 "solids/WIN-A-S3-HEADCAP-1/z1_m": 7.6596896,
-"solids/WIN-A-S3-HEADSTRIP-1/z0_m": 7.5026241,
-"solids/WIN-A-S3-HEADSTRIP-1/z1_m": 7.5034369,
 "solids/WIN-A-S3-TRIM-HEAD-1/z0_m": 7.4930368,
 "solids/WIN-A-S3-TRIM-HEAD-1/z1_m": 7.565517,
 "solids/WIN-A-S3-TRIM-JAMB-LEFT-1/z0_m": 6.7703594,
@@ -140903,8 +140657,6 @@
 "solids/WIN-M-BATH1-W-FLASH-SILL/z1_m": 1.228725,
 "solids/WIN-M-BATH1-W-HEADCAP-1/z0_m": 1.698117,
 "solids/WIN-M-BATH1-W-HEADCAP-1/z1_m": 1.8176896,
-"solids/WIN-M-BATH1-W-HEADSTRIP-1/z0_m": 1.6606241,
-"solids/WIN-M-BATH1-W-HEADSTRIP-1/z1_m": 1.6614369,
 "solids/WIN-M-BATH1-W-TRIM-HEAD-1/z0_m": 1.6510368,
 "solids/WIN-M-BATH1-W-TRIM-HEAD-1/z1_m": 1.723517,
 "solids/WIN-M-BATH1-W-TRIM-JAMB-LEFT-1/z0_m": 1.0807594,
@@ -140941,8 +140693,6 @@
 "solids/WIN-M-BATH2-FLASH-SILL/z1_m": 1.076325,
 "solids/WIN-M-BATH2-HEADCAP-1/z0_m": 1.850517,
 "solids/WIN-M-BATH2-HEADCAP-1/z1_m": 1.9700896,
-"solids/WIN-M-BATH2-HEADSTRIP-1/z0_m": 1.8130241,
-"solids/WIN-M-BATH2-HEADSTRIP-1/z1_m": 1.8138369,
 "solids/WIN-M-BATH2-TRIM-HEAD-1/z0_m": 1.8034368,
 "solids/WIN-M-BATH2-TRIM-HEAD-1/z1_m": 1.875917,
 "solids/WIN-M-BATH2-TRIM-JAMB-LEFT-1/z0_m": 0.9283594,
@@ -140979,8 +140729,6 @@
 "solids/WIN-M-BED-S1-FLASH-SILL/z1_m": 0.974725,
 "solids/WIN-M-BED-S1-HEADCAP-1/z0_m": 2.053717,
 "solids/WIN-M-BED-S1-HEADCAP-1/z1_m": 2.1732896,
-"solids/WIN-M-BED-S1-HEADSTRIP-1/z0_m": 2.0162241,
-"solids/WIN-M-BED-S1-HEADSTRIP-1/z1_m": 2.0170369,
 "solids/WIN-M-BED-S1-TRIM-HEAD-1/z0_m": 2.0066368,
 "solids/WIN-M-BED-S1-TRIM-HEAD-1/z1_m": 2.079117,
 "solids/WIN-M-BED-S1-TRIM-JAMB-LEFT-1/z0_m": 0.8267594,
@@ -141017,8 +140765,6 @@
 "solids/WIN-M-BED-S2-FLASH-SILL/z1_m": 0.974725,
 "solids/WIN-M-BED-S2-HEADCAP-1/z0_m": 2.053717,
 "solids/WIN-M-BED-S2-HEADCAP-1/z1_m": 2.1732896,
-"solids/WIN-M-BED-S2-HEADSTRIP-1/z0_m": 2.0162241,
-"solids/WIN-M-BED-S2-HEADSTRIP-1/z1_m": 2.0170369,
 "solids/WIN-M-BED-S2-TRIM-HEAD-1/z0_m": 2.0066368,
 "solids/WIN-M-BED-S2-TRIM-HEAD-1/z1_m": 2.079117,
 "solids/WIN-M-BED-S2-TRIM-JAMB-LEFT-1/z0_m": 0.8267594,
@@ -141055,8 +140801,6 @@
 "solids/WIN-M-BED-W1-FLASH-SILL/z1_m": 1.076325,
 "solids/WIN-M-BED-W1-HEADCAP-1/z0_m": 1.850517,
 "solids/WIN-M-BED-W1-HEADCAP-1/z1_m": 1.9700896,
-"solids/WIN-M-BED-W1-HEADSTRIP-1/z0_m": 1.8130241,
-"solids/WIN-M-BED-W1-HEADSTRIP-1/z1_m": 1.8138369,
 "solids/WIN-M-BED-W1-TRIM-HEAD-1/z0_m": 1.8034368,
 "solids/WIN-M-BED-W1-TRIM-HEAD-1/z1_m": 1.875917,
 "solids/WIN-M-BED-W1-TRIM-JAMB-LEFT-1/z0_m": 0.9283594,
@@ -141093,8 +140837,6 @@
 "solids/WIN-M-BED-W2-FLASH-SILL/z1_m": 1.076325,
 "solids/WIN-M-BED-W2-HEADCAP-1/z0_m": 1.850517,
 "solids/WIN-M-BED-W2-HEADCAP-1/z1_m": 1.9700896,
-"solids/WIN-M-BED-W2-HEADSTRIP-1/z0_m": 1.8130241,
-"solids/WIN-M-BED-W2-HEADSTRIP-1/z1_m": 1.8138369,
 "solids/WIN-M-BED-W2-TRIM-HEAD-1/z0_m": 1.8034368,
 "solids/WIN-M-BED-W2-TRIM-HEAD-1/z1_m": 1.875917,
 "solids/WIN-M-BED-W2-TRIM-JAMB-LEFT-1/z0_m": 0.9283594,
@@ -141131,8 +140873,6 @@
 "solids/WIN-M-DINING-E-FLASH-SILL/z1_m": 1.0326688,
 "solids/WIN-M-DINING-E-HEADCAP-1/z0_m": 2.1116608,
 "solids/WIN-M-DINING-E-HEADCAP-1/z1_m": 2.2312333,
-"solids/WIN-M-DINING-E-HEADSTRIP-1/z0_m": 2.0741678,
-"solids/WIN-M-DINING-E-HEADSTRIP-1/z1_m": 2.0749806,
 "solids/WIN-M-DINING-E-TRIM-HEAD-1/z0_m": 2.0645805,
 "solids/WIN-M-DINING-E-TRIM-HEAD-1/z1_m": 2.1370608,
 "solids/WIN-M-DINING-E-TRIM-JAMB-LEFT-1/z0_m": 0.8847032,
@@ -141169,8 +140909,6 @@
 "solids/WIN-M-KIT-E-FLASH-SILL/z1_m": 1.228725,
 "solids/WIN-M-KIT-E-HEADCAP-1/z0_m": 1.698117,
 "solids/WIN-M-KIT-E-HEADCAP-1/z1_m": 1.8176896,
-"solids/WIN-M-KIT-E-HEADSTRIP-1/z0_m": 1.6606241,
-"solids/WIN-M-KIT-E-HEADSTRIP-1/z1_m": 1.6614369,
 "solids/WIN-M-KIT-E-TRIM-HEAD-1/z0_m": 1.6510368,
 "solids/WIN-M-KIT-E-TRIM-HEAD-1/z1_m": 1.723517,
 "solids/WIN-M-KIT-E-TRIM-JAMB-LEFT-1/z0_m": 1.0807594,
@@ -141207,8 +140945,6 @@
 "solids/WIN-M-KITCH-FLASH-SILL/z1_m": 1.228725,
 "solids/WIN-M-KITCH-HEADCAP-1/z0_m": 2.002917,
 "solids/WIN-M-KITCH-HEADCAP-1/z1_m": 2.1224896,
-"solids/WIN-M-KITCH-HEADSTRIP-1/z0_m": 1.9654241,
-"solids/WIN-M-KITCH-HEADSTRIP-1/z1_m": 1.9662369,
 "solids/WIN-M-KITCH-N-FLASH-PERIMETER/z0_m": 0.9652,
 "solids/WIN-M-KITCH-N-FLASH-PERIMETER/z1_m": 1.8684896,
 "solids/WIN-M-KITCH-N-FLASH-SILL-SUPPORT/z0_m": 1.076325,
@@ -141217,8 +140953,6 @@
 "solids/WIN-M-KITCH-N-FLASH-SILL/z1_m": 1.228725,
 "solids/WIN-M-KITCH-N-HEADCAP-1/z0_m": 1.698117,
 "solids/WIN-M-KITCH-N-HEADCAP-1/z1_m": 1.8176896,
-"solids/WIN-M-KITCH-N-HEADSTRIP-1/z0_m": 1.6606241,
-"solids/WIN-M-KITCH-N-HEADSTRIP-1/z1_m": 1.6614369,
 "solids/WIN-M-KITCH-N-TRIM-HEAD-1/z0_m": 1.6510368,
 "solids/WIN-M-KITCH-N-TRIM-HEAD-1/z1_m": 1.723517,
 "solids/WIN-M-KITCH-N-TRIM-JAMB-LEFT-1/z0_m": 1.0807594,
@@ -141283,8 +141017,6 @@
 "solids/WIN-M-LIV-E1-FLASH-SILL/z1_m": 1.0326688,
 "solids/WIN-M-LIV-E1-HEADCAP-1/z0_m": 2.1116608,
 "solids/WIN-M-LIV-E1-HEADCAP-1/z1_m": 2.2312333,
-"solids/WIN-M-LIV-E1-HEADSTRIP-1/z0_m": 2.0741678,
-"solids/WIN-M-LIV-E1-HEADSTRIP-1/z1_m": 2.0749806,
 "solids/WIN-M-LIV-E1-TRIM-HEAD-1/z0_m": 2.0645805,
 "solids/WIN-M-LIV-E1-TRIM-HEAD-1/z1_m": 2.1370608,
 "solids/WIN-M-LIV-E1-TRIM-JAMB-LEFT-1/z0_m": 0.8847032,
@@ -141321,8 +141053,6 @@
 "solids/WIN-M-LIV-E2-FLASH-SILL/z1_m": 1.0326688,
 "solids/WIN-M-LIV-E2-HEADCAP-1/z0_m": 2.1116608,
 "solids/WIN-M-LIV-E2-HEADCAP-1/z1_m": 2.2312333,
-"solids/WIN-M-LIV-E2-HEADSTRIP-1/z0_m": 2.0741678,
-"solids/WIN-M-LIV-E2-HEADSTRIP-1/z1_m": 2.0749806,
 "solids/WIN-M-LIV-E2-TRIM-HEAD-1/z0_m": 2.0645805,
 "solids/WIN-M-LIV-E2-TRIM-HEAD-1/z1_m": 2.1370608,
 "solids/WIN-M-LIV-E2-TRIM-JAMB-LEFT-1/z0_m": 0.8847032,
@@ -141359,8 +141089,6 @@
 "solids/WIN-M-LIV-S1-FLASH-SILL/z1_m": 0.974725,
 "solids/WIN-M-LIV-S1-HEADCAP-1/z0_m": 2.053717,
 "solids/WIN-M-LIV-S1-HEADCAP-1/z1_m": 2.1732896,
-"solids/WIN-M-LIV-S1-HEADSTRIP-1/z0_m": 2.0162241,
-"solids/WIN-M-LIV-S1-HEADSTRIP-1/z1_m": 2.0170369,
 "solids/WIN-M-LIV-S1-TRIM-HEAD-1/z0_m": 2.0066368,
 "solids/WIN-M-LIV-S1-TRIM-HEAD-1/z1_m": 2.079117,
 "solids/WIN-M-LIV-S1-TRIM-JAMB-LEFT-1/z0_m": 0.8267594,
@@ -141397,8 +141125,6 @@
 "solids/WIN-M-LIV-S2-FLASH-SILL/z1_m": 0.974725,
 "solids/WIN-M-LIV-S2-HEADCAP-1/z0_m": 2.053717,
 "solids/WIN-M-LIV-S2-HEADCAP-1/z1_m": 2.1732896,
-"solids/WIN-M-LIV-S2-HEADSTRIP-1/z0_m": 2.0162241,
-"solids/WIN-M-LIV-S2-HEADSTRIP-1/z1_m": 2.0170369,
 "solids/WIN-M-LIV-S2-TRIM-HEAD-1/z0_m": 2.0066368,
 "solids/WIN-M-LIV-S2-TRIM-HEAD-1/z1_m": 2.079117,
 "solids/WIN-M-LIV-S2-TRIM-JAMB-LEFT-1/z0_m": 0.8267594,
@@ -141435,8 +141161,6 @@
 "solids/WIN-M-MUD-FLASH-SILL/z1_m": 1.228725,
 "solids/WIN-M-MUD-HEADCAP-1/z0_m": 1.698117,
 "solids/WIN-M-MUD-HEADCAP-1/z1_m": 1.8176896,
-"solids/WIN-M-MUD-HEADSTRIP-1/z0_m": 1.6606241,
-"solids/WIN-M-MUD-HEADSTRIP-1/z1_m": 1.6614369,
 "solids/WIN-M-MUD-TRIM-HEAD-1/z0_m": 1.6510368,
 "solids/WIN-M-MUD-TRIM-HEAD-1/z1_m": 1.723517,
 "solids/WIN-M-MUD-TRIM-JAMB-LEFT-1/z0_m": 1.0807594,
@@ -141473,8 +141197,6 @@
 "solids/WIN-S-BATH-W-FLASH-SILL/z1_m": 4.276725,
 "solids/WIN-S-BATH-W-HEADCAP-1/z0_m": 4.746117,
 "solids/WIN-S-BATH-W-HEADCAP-1/z1_m": 4.8656896,
-"solids/WIN-S-BATH-W-HEADSTRIP-1/z0_m": 4.7086241,
-"solids/WIN-S-BATH-W-HEADSTRIP-1/z1_m": 4.7094369,
 "solids/WIN-S-BATH-W-TRIM-HEAD-1/z0_m": 4.6990368,
 "solids/WIN-S-BATH-W-TRIM-HEAD-1/z1_m": 4.771517,
 "solids/WIN-S-BATH-W-TRIM-JAMB-LEFT-1/z0_m": 4.1287594,
@@ -141511,8 +141233,6 @@
 "solids/WIN-S-BED1-FLASH-SILL/z1_m": 4.124325,
 "solids/WIN-S-BED1-HEADCAP-1/z0_m": 5.203317,
 "solids/WIN-S-BED1-HEADCAP-1/z1_m": 5.3228896,
-"solids/WIN-S-BED1-HEADSTRIP-1/z0_m": 5.1658241,
-"solids/WIN-S-BED1-HEADSTRIP-1/z1_m": 5.1666369,
 "solids/WIN-S-BED1-TRIM-HEAD-1/z0_m": 5.1562368,
 "solids/WIN-S-BED1-TRIM-HEAD-1/z1_m": 5.228717,
 "solids/WIN-S-BED1-TRIM-JAMB-LEFT-1/z0_m": 3.9763594,
@@ -141549,8 +141269,6 @@
 "solids/WIN-S-BED2-FLASH-SILL/z1_m": 4.124325,
 "solids/WIN-S-BED2-HEADCAP-1/z0_m": 5.203317,
 "solids/WIN-S-BED2-HEADCAP-1/z1_m": 5.3228896,
-"solids/WIN-S-BED2-HEADSTRIP-1/z0_m": 5.1658241,
-"solids/WIN-S-BED2-HEADSTRIP-1/z1_m": 5.1666369,
 "solids/WIN-S-BED2-TRIM-HEAD-1/z0_m": 5.1562368,
 "solids/WIN-S-BED2-TRIM-HEAD-1/z1_m": 5.228717,
 "solids/WIN-S-BED2-TRIM-JAMB-LEFT-1/z0_m": 3.9763594,
@@ -141587,8 +141305,6 @@
 "solids/WIN-S-BED3-FLASH-SILL/z1_m": 4.124325,
 "solids/WIN-S-BED3-HEADCAP-1/z0_m": 5.203317,
 "solids/WIN-S-BED3-HEADCAP-1/z1_m": 5.3228896,
-"solids/WIN-S-BED3-HEADSTRIP-1/z0_m": 5.1658241,
-"solids/WIN-S-BED3-HEADSTRIP-1/z1_m": 5.1666369,
 "solids/WIN-S-BED3-TRIM-HEAD-1/z0_m": 5.1562368,
 "solids/WIN-S-BED3-TRIM-HEAD-1/z1_m": 5.228717,
 "solids/WIN-S-BED3-TRIM-JAMB-LEFT-1/z0_m": 3.9763594,
@@ -141625,8 +141341,6 @@
 "solids/WIN-S-HALL-N-FLASH-SILL/z1_m": 4.225925,
 "solids/WIN-S-HALL-N-HEADCAP-1/z0_m": 5.304917,
 "solids/WIN-S-HALL-N-HEADCAP-1/z1_m": 5.4244896,
-"solids/WIN-S-HALL-N-HEADSTRIP-1/z0_m": 5.2674241,
-"solids/WIN-S-HALL-N-HEADSTRIP-1/z1_m": 5.2682369,
 "solids/WIN-S-HALL-N-TRIM-HEAD-1/z0_m": 5.2578368,
 "solids/WIN-S-HALL-N-TRIM-HEAD-1/z1_m": 5.330317,
 "solids/WIN-S-HALL-N-TRIM-JAMB-LEFT-1/z0_m": 4.0779594,
@@ -141663,8 +141377,6 @@
 "solids/WIN-S-LINEN-N-FLASH-SILL/z1_m": 4.225925,
 "solids/WIN-S-LINEN-N-HEADCAP-1/z0_m": 5.304917,
 "solids/WIN-S-LINEN-N-HEADCAP-1/z1_m": 5.4244896,
-"solids/WIN-S-LINEN-N-HEADSTRIP-1/z0_m": 5.2674241,
-"solids/WIN-S-LINEN-N-HEADSTRIP-1/z1_m": 5.2682369,
 "solids/WIN-S-LINEN-N-TRIM-HEAD-1/z0_m": 5.2578368,
 "solids/WIN-S-LINEN-N-TRIM-HEAD-1/z1_m": 5.330317,
 "solids/WIN-S-LINEN-N-TRIM-JAMB-LEFT-1/z0_m": 4.0779594,
@@ -141701,8 +141413,6 @@
 "solids/WIN-S-PLANT1-FLASH-SILL/z1_m": 4.022725,
 "solids/WIN-S-PLANT1-HEADCAP-1/z0_m": 5.101717,
 "solids/WIN-S-PLANT1-HEADCAP-1/z1_m": 5.2212896,
-"solids/WIN-S-PLANT1-HEADSTRIP-1/z0_m": 5.0642241,
-"solids/WIN-S-PLANT1-HEADSTRIP-1/z1_m": 5.0650369,
 "solids/WIN-S-PLANT1-TRIM-HEAD-1/z0_m": 5.0546368,
 "solids/WIN-S-PLANT1-TRIM-HEAD-1/z1_m": 5.127117,
 "solids/WIN-S-PLANT1-TRIM-JAMB-LEFT-1/z0_m": 3.8747594,
@@ -141739,8 +141449,6 @@
 "solids/WIN-S-PLANT2-FLASH-SILL/z1_m": 4.022725,
 "solids/WIN-S-PLANT2-HEADCAP-1/z0_m": 5.101717,
 "solids/WIN-S-PLANT2-HEADCAP-1/z1_m": 5.2212896,
-"solids/WIN-S-PLANT2-HEADSTRIP-1/z0_m": 5.0642241,
-"solids/WIN-S-PLANT2-HEADSTRIP-1/z1_m": 5.0650369,
 "solids/WIN-S-PLANT2-TRIM-HEAD-1/z0_m": 5.0546368,
 "solids/WIN-S-PLANT2-TRIM-HEAD-1/z1_m": 5.127117,
 "solids/WIN-S-PLANT2-TRIM-JAMB-LEFT-1/z0_m": 3.8747594,
@@ -141777,8 +141485,6 @@
 "solids/WIN-S-PLANT3-FLASH-SILL/z1_m": 3.908425,
 "solids/WIN-S-PLANT3-HEADCAP-1/z0_m": 5.139817,
 "solids/WIN-S-PLANT3-HEADCAP-1/z1_m": 5.2593896,
-"solids/WIN-S-PLANT3-HEADSTRIP-1/z0_m": 5.1023241,
-"solids/WIN-S-PLANT3-HEADSTRIP-1/z1_m": 5.1031369,
 "solids/WIN-S-PLANT3-TRIM-HEAD-1/z0_m": 5.0927368,
 "solids/WIN-S-PLANT3-TRIM-HEAD-1/z1_m": 5.165217,
 "solids/WIN-S-PLANT3-TRIM-JAMB-LEFT-1/z0_m": 3.7604594,
@@ -141815,8 +141521,6 @@
 "solids/WIN-S-PLANT4-FLASH-SILL/z1_m": 4.022725,
 "solids/WIN-S-PLANT4-HEADCAP-1/z0_m": 5.101717,
 "solids/WIN-S-PLANT4-HEADCAP-1/z1_m": 5.2212896,
-"solids/WIN-S-PLANT4-HEADSTRIP-1/z0_m": 5.0642241,
-"solids/WIN-S-PLANT4-HEADSTRIP-1/z1_m": 5.0650369,
 "solids/WIN-S-PLANT4-TRIM-HEAD-1/z0_m": 5.0546368,
 "solids/WIN-S-PLANT4-TRIM-HEAD-1/z1_m": 5.127117,
 "solids/WIN-S-PLANT4-TRIM-JAMB-LEFT-1/z0_m": 3.8747594,
@@ -141853,8 +141557,6 @@
 "solids/WIN-S-STAIR-N-FLASH-SILL/z1_m": 4.225925,
 "solids/WIN-S-STAIR-N-HEADCAP-1/z0_m": 5.304917,
 "solids/WIN-S-STAIR-N-HEADCAP-1/z1_m": 5.4244896,
-"solids/WIN-S-STAIR-N-HEADSTRIP-1/z0_m": 5.2674241,
-"solids/WIN-S-STAIR-N-HEADSTRIP-1/z1_m": 5.2682369,
 "solids/WIN-S-STAIR-N-TRIM-HEAD-1/z0_m": 5.2578368,
 "solids/WIN-S-STAIR-N-TRIM-HEAD-1/z1_m": 5.330317,
 "solids/WIN-S-STAIR-N-TRIM-JAMB-LEFT-1/z0_m": 4.0779594,
@@ -141891,8 +141593,6 @@
 "solids/WIN-S-STAIR-N2-FLASH-SILL/z1_m": 4.225925,
 "solids/WIN-S-STAIR-N2-HEADCAP-1/z0_m": 5.304917,
 "solids/WIN-S-STAIR-N2-HEADCAP-1/z1_m": 5.4244896,
-"solids/WIN-S-STAIR-N2-HEADSTRIP-1/z0_m": 5.2674241,
-"solids/WIN-S-STAIR-N2-HEADSTRIP-1/z1_m": 5.2682369,
 "solids/WIN-S-STAIR-N2-TRIM-HEAD-1/z0_m": 5.2578368,
 "solids/WIN-S-STAIR-N2-TRIM-HEAD-1/z1_m": 5.330317,
 "solids/WIN-S-STAIR-N2-TRIM-JAMB-LEFT-1/z0_m": 4.0779594,
@@ -141929,8 +141629,6 @@
 "solids/WIN-S-STUDY1-FLASH-SILL/z1_m": 4.022725,
 "solids/WIN-S-STUDY1-HEADCAP-1/z0_m": 5.101717,
 "solids/WIN-S-STUDY1-HEADCAP-1/z1_m": 5.2212896,
-"solids/WIN-S-STUDY1-HEADSTRIP-1/z0_m": 5.0642241,
-"solids/WIN-S-STUDY1-HEADSTRIP-1/z1_m": 5.0650369,
 "solids/WIN-S-STUDY1-TRIM-HEAD-1/z0_m": 5.0546368,
 "solids/WIN-S-STUDY1-TRIM-HEAD-1/z1_m": 5.127117,
 "solids/WIN-S-STUDY1-TRIM-JAMB-LEFT-1/z0_m": 3.8747594,
@@ -141967,8 +141665,6 @@
 "solids/WIN-S-STUDY2-FLASH-SILL/z1_m": 4.022725,
 "solids/WIN-S-STUDY2-HEADCAP-1/z0_m": 5.101717,
 "solids/WIN-S-STUDY2-HEADCAP-1/z1_m": 5.2212896,
-"solids/WIN-S-STUDY2-HEADSTRIP-1/z0_m": 5.0642241,
-"solids/WIN-S-STUDY2-HEADSTRIP-1/z1_m": 5.0650369,
 "solids/WIN-S-STUDY2-TRIM-HEAD-1/z0_m": 5.0546368,
 "solids/WIN-S-STUDY2-TRIM-HEAD-1/z1_m": 5.127117,
 "solids/WIN-S-STUDY2-TRIM-JAMB-LEFT-1/z0_m": 3.8747594,
@@ -142005,8 +141701,6 @@
 "solids/WIN-S-STUDY3-FLASH-SILL/z1_m": 4.124325,
 "solids/WIN-S-STUDY3-HEADCAP-1/z0_m": 5.203317,
 "solids/WIN-S-STUDY3-HEADCAP-1/z1_m": 5.3228896,
-"solids/WIN-S-STUDY3-HEADSTRIP-1/z0_m": 5.1658241,
-"solids/WIN-S-STUDY3-HEADSTRIP-1/z1_m": 5.1666369,
 "solids/WIN-S-STUDY3-TRIM-HEAD-1/z0_m": 5.1562368,
 "solids/WIN-S-STUDY3-TRIM-HEAD-1/z1_m": 5.228717,
 "solids/WIN-S-STUDY3-TRIM-JAMB-LEFT-1/z0_m": 3.9763594,
@@ -142043,8 +141737,6 @@
 "solids/WIN-S-SUITE1-FLASH-SILL/z1_m": 3.908425,
 "solids/WIN-S-SUITE1-HEADCAP-1/z0_m": 5.139817,
 "solids/WIN-S-SUITE1-HEADCAP-1/z1_m": 5.2593896,
-"solids/WIN-S-SUITE1-HEADSTRIP-1/z0_m": 5.1023241,
-"solids/WIN-S-SUITE1-HEADSTRIP-1/z1_m": 5.1031369,
 "solids/WIN-S-SUITE1-TRIM-HEAD-1/z0_m": 5.0927368,
 "solids/WIN-S-SUITE1-TRIM-HEAD-1/z1_m": 5.165217,
 "solids/WIN-S-SUITE1-TRIM-JAMB-LEFT-1/z0_m": 3.7604594,
@@ -142081,8 +141773,6 @@
 "solids/WIN-S-SUITE2-FLASH-SILL/z1_m": 3.908425,
 "solids/WIN-S-SUITE2-HEADCAP-1/z0_m": 5.139817,
 "solids/WIN-S-SUITE2-HEADCAP-1/z1_m": 5.2593896,
-"solids/WIN-S-SUITE2-HEADSTRIP-1/z0_m": 5.1023241,
-"solids/WIN-S-SUITE2-HEADSTRIP-1/z1_m": 5.1031369,
 "solids/WIN-S-SUITE2-TRIM-HEAD-1/z0_m": 5.0927368,
 "solids/WIN-S-SUITE2-TRIM-HEAD-1/z1_m": 5.165217,
 "solids/WIN-S-SUITE2-TRIM-JAMB-LEFT-1/z0_m": 3.7604594,
@@ -142119,8 +141809,6 @@
 "solids/WIN-S-VANITY-W-FLASH-SILL/z1_m": 4.276725,
 "solids/WIN-S-VANITY-W-HEADCAP-1/z0_m": 4.746117,
 "solids/WIN-S-VANITY-W-HEADCAP-1/z1_m": 4.8656896,
-"solids/WIN-S-VANITY-W-HEADSTRIP-1/z0_m": 4.7086241,
-"solids/WIN-S-VANITY-W-HEADSTRIP-1/z1_m": 4.7094369,
 "solids/WIN-S-VANITY-W-TRIM-HEAD-1/z0_m": 4.6990368,
 "solids/WIN-S-VANITY-W-TRIM-HEAD-1/z1_m": 4.771517,
 "solids/WIN-S-VANITY-W-TRIM-JAMB-LEFT-1/z0_m": 4.1287594,

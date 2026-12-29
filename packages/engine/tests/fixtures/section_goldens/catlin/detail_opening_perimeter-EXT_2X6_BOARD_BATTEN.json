@@ -2874,94 +2874,6 @@
       "node": "hatch",
       "boundary": [
         [
-          -7.488750000000001,
-          79.41090000000001
-        ],
-        [
-          -6.770000000000001,
-          79.41090000000001
-        ],
-        [
-          -6.051250000000001,
-          79.41090000000001
-        ],
-        [
-          -6.051250000000001,
-          79.39490000000002
-        ],
-        [
-          -6.051250000000001,
-          79.37890000000002
-        ],
-        [
-          -6.770000000000001,
-          79.37890000000002
-        ],
-        [
-          -7.488750000000001,
-          79.37890000000002
-        ],
-        [
-          -7.488750000000001,
-          79.3949
-        ]
-      ],
-      "pattern": "metal",
-      "scale": 1.0,
-      "angle": 0.0,
-      "layer": "A-DETL-CMPT",
-      "uid": null,
-      "material": "perforated-aluminum-insect-closure"
-    },
-    {
-      "space": "model",
-      "node": "polyline",
-      "points": [
-        [
-          -7.488750000000001,
-          79.41090000000001
-        ],
-        [
-          -6.770000000000001,
-          79.41090000000001
-        ],
-        [
-          -6.051250000000001,
-          79.41090000000001
-        ],
-        [
-          -6.051250000000001,
-          79.39490000000002
-        ],
-        [
-          -6.051250000000001,
-          79.37890000000002
-        ],
-        [
-          -6.770000000000001,
-          79.37890000000002
-        ],
-        [
-          -7.488750000000001,
-          79.37890000000002
-        ],
-        [
-          -7.488750000000001,
-          79.3949
-        ]
-      ],
-      "layer": "A-DETL-CMPT",
-      "lineweight": 0.35,
-      "linetype": "CONTINUOUS",
-      "closed": true,
-      "uid": null,
-      "tag": "detail-component:panel-end-strip"
-    },
-    {
-      "space": "model",
-      "node": "hatch",
-      "boundary": [
-        [
           -5.999999999999997,
           79.4
         ],
@@ -4720,7 +4632,7 @@
     "",
     "KEYED NOTES:",
     "K1  Jamb post: KDAT 2x4 flat, inner face on the RO edge, 3-1/2\" past each end.",
-    "K6  Steel head cap from the foam face over the course, face leg over 58114XX; panel end on a perforated strip. Strip in.",
+    "K6  Steel head cap from the foam face over the course, face leg over 58114XX; panel end hung 1/8in over it. Strip in.",
     "K7  Sealant at the cladding-to-frame joint, at the mount plane, under the drip."
   ],
   "frame": {

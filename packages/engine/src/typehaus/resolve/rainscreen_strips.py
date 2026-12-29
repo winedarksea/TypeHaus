@@ -1,4 +1,7 @@
-"""Perforated strips under the cladding's panel ends: base, window and door heads, the band.
+"""Perforated strips under the cladding's panel ends: base, door heads, the band.
+
+A window head takes none (owner, 2026-12-28): the head trim's solid seat already covers the
+panel's voids, so the end hangs ``PANEL_HEAD_GAP_IN`` over it, shut to insects and free to drain.
 
 A panel end over a rainscreen opens its rib (PBR) or batten (BBD75) voids into the cavity.
 Instead of a foam or polyethylene closure (chewable, and it holds water against the panel
@@ -26,6 +29,7 @@ from typehaus.resolve.cladding_trim.band_joint import (
 )
 from typehaus.resolve.cladding_trim.members import split_stock_run
 from typehaus.resolve.cladding_trim.section import folded_section_mesh
+from typehaus.resolve.metal_skin_profiles import SHEET_24_GA_M
 from typehaus.resolve.model import ResolvedSolid
 from typehaus.resolve.rainscreen_closures import (
     BUG_SCREEN_MATERIAL,
@@ -41,6 +45,24 @@ BAND_OUTLET_PRODUCT = "BAND_OUTLET_STRIP"
 #: A strip is cut this short of each edge of its seat, so its aluminium edge stands off the
 #: steel legs (and the band girt's KDAT) it lies between; the gap is under the 1/8" hole.
 STRIP_EDGE_CLEAR_IN = 1.0 / 32.0
+#: A window head's panel end over its trim seat: at the 1/8" insect limit.
+PANEL_HEAD_GAP_IN = 0.125
+
+
+def hung_head_z(wall, opening) -> float | None:
+    """Where the panel ends over a metal-trimmed window on a rainscreen, else ``None``."""
+    seat = getattr(opening, "window_seat", None)
+    if (opening.kind != "window" or seat is None or not seat.metal_trim
+            or rainscreen_band(wall.layers) is None):
+        return None
+    return (wall.base_ref_z_m + opening.sill_m + opening.height_m - seat.head_drop_m
+            + SHEET_24_GA_M + PANEL_HEAD_GAP_IN * M_PER_IN)
+
+
+def hung_heads(model) -> set[str]:
+    """Openings whose panel end hangs over a window head trim: no strip, no closure."""
+    return {o.tag for wall in model.walls for o in model.openings
+            if o.host_wall == wall.tag and hung_head_z(wall, o) is not None}
 
 
 def apply_band_joints(model) -> None:
@@ -123,53 +145,36 @@ def _base_strips(model) -> None:
 
 
 def _head_strips(model) -> None:
-    from typehaus.library.trim.catalog import trim_profiles
+    """Door heads, and the generic Z over a non-metal rainscreen."""
     from typehaus.library.trim.generic import HEAD_FLASHING_CLADDING_CLEARANCE_IN
-    from typehaus.resolve.cladding_trim.openings import is_window_head
     from typehaus.resolve.flashing_config import FLASHING
-    from typehaus.resolve.metal_skin_profiles import SHEET_24_GA_M
     from typehaus.resolve.opening_flashing import head_flashing_section, opening_flashing_frame
     from typehaus.resolve.opening_head_drip import DRIP_HEAD_PRODUCT
 
     heads = {s.host_ref: s.product for s in model.solids if s.category == "cladding_trim"
-             and (is_window_head(s.product, model.plan)
-                  or s.product in ("DOOR_HEAD_CUSTOM", DRIP_HEAD_PRODUCT))}
+             and s.product in ("DOOR_HEAD_CUSTOM", DRIP_HEAD_PRODUCT)}
     for wall in model.walls:
         for opening, _s0, _s1, _z in opening_head_spans(model, wall):
             product = heads.get(opening.tag)
             frame = opening_flashing_frame(model, wall, opening) if product else None
             if frame is None:
                 continue
-            if is_window_head(product, model.plan):
-                # The strip lies on the receiver's seat, read off its catalog section.
-                section = trim_profiles(model.plan)[product].section_in
-                lo = opening.center_along_m - opening.width_m / 2 - M_PER_IN
-                z = (wall.base_ref_z_m + opening.sill_m + opening.height_m
-                     - opening.window_seat.head_drop_m)
-                seat = tuple((b - a) * M_PER_IN for a, b in zip(section[1], section[2],
-                                                                strict=True))
-                start, length = lo, opening.width_m + 2 * M_PER_IN
-                # The head's sheet stands on its membrane, thickened up from its seat.
-                origin = frame.point(lo, frame.mount + FLASHING.perimeter_membrane_m,
-                                     z + SHEET_24_GA_M)
-            else:
-                head = head_flashing_section(wall, opening, frame, FLASHING)
-                (water, bend), (front, seat_z) = head.points[1], head.points[2]
+            head = head_flashing_section(wall, opening, frame, FLASHING)
+            (water, bend), (front, seat_z) = head.points[1], head.points[2]
 
-                def line(depth, water=water, bend=bend, front=front, seat_z=seat_z):
-                    return bend + (seat_z - bend) * (depth - water) / (front - water)
+            def line(depth, water=water, bend=bend, front=front, seat_z=seat_z):
+                return bend + (seat_z - bend) * (depth - water) / (front - water)
 
-                # Over a generic Z the cladding stands clear of the flashing (James Hardie:
-                # 1/4", uncaulked), and the strip under its bottom edge with it.
-                lift = (HEAD_FLASHING_CLADDING_CLEARANCE_IN * M_PER_IN
-                        if product == DRIP_HEAD_PRODUCT else 0.0)
-                start, length = head.start, head.span
-                origin = frame.point(start, frame.mount, line(frame.mount) + lift)
-                seat = (frame.clad - frame.mount, line(frame.clad) - line(frame.mount))
+            # Over a generic Z the cladding stands clear of the flashing (James Hardie:
+            # 1/4", uncaulked), and the strip under its bottom edge with it.
+            lift = (HEAD_FLASHING_CLADDING_CLEARANCE_IN * M_PER_IN
+                    if product == DRIP_HEAD_PRODUCT else 0.0)
             add_strip_run(model, uid=f"{opening.uid}-headstrip", tag=f"{opening.tag}-HEADSTRIP",
                           storey=wall.storey, host=opening.tag, product=STRIP_PRODUCT,
-                          origin=origin, outward=frame.outward, along=frame.along, seat=seat,
-                          length=length)
+                          origin=frame.point(head.start, frame.mount, line(frame.mount) + lift),
+                          outward=frame.outward, along=frame.along,
+                          seat=(frame.clad - frame.mount, line(frame.clad) - line(frame.mount)),
+                          length=head.span)
 
 
 def band_screen_spans(model, wall) -> list[tuple[float, float, float]]:

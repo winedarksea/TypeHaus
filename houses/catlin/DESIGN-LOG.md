@@ -13932,3 +13932,10 @@ Supersedes Potters Clay on the LP panel, its battens and the stem caps. From `wo
   `WIN-B-SAUNA` in Stuart Gold HC-10 (`plan/court_stencil.py`; `notes/court_face_lp_panel.md` section 2b).
 - **Kept:** Potters Clay, as `BM_POTTERS_CLAY` in `plan/exterior_palette.py`; `COURT_FACE` switches back.
 - **Not taken:** any stencil on the whitewashed side walls.
+
+## 2026-12-28 — No insect strip at window heads
+
+The flat perforated strip under the panel end lay on the 58114XX's solid seat: no air or water
+passed it, and the seat already covered the rib voids. The end now hangs 1/8" over the seat (the
+insect limit), with no strip, closure or foam. 95.8 LF less strip. Door heads and the wall base
+keep theirs. Integral J-channel windows: none found for Drutex or Aliplast; the trim stays.

@@ -5,7 +5,8 @@ at the net free area DIN 18516-1 asks of an inlet; no KDAT on the aluminium; the
 and EPDM where the detail puts them. Heads: a cap floors the cavity and drains over the head
 trim; a non-metal rainscreen's head takes a Z drip flashing instead (``rainscreen_drip_head``).
 Band: the BBD75 outlet strip's net free area. Everywhere a panel end opens its voids into the
-cavity, it sits on a perforated strip (``notes/metal_trim_kit.md``). Hole size and
+cavity, it sits on a perforated strip, or hangs over a window head trim's solid seat
+(``notes/metal_trim_kit.md``). Hole size and
 open fraction are read off the screen's Material. The slot is graded off the trim and EPDM;
 a panel bottom is graded against the base strip it sits on.
 """
@@ -283,7 +284,9 @@ def _heads(model):
                                            "lap the head trim by 1 in", (tag,), code=_HEAD_CITE))
             if DRIP_HEAD_PRODUCT in head:
                 findings += grade_drip_head(model, wall, opening, frame, CAVITY)
-            if not _mine(model, tag, {STRIP_PRODUCT}):
+            # A window trim's solid seat closes the panel end; any other head needs the strip.
+            if (not any(is_window_head(product, model.plan) for product in head)
+                    and not _mine(model, tag, {STRIP_PRODUCT})):
                 findings.append(failed(CAVITY, f"{tag}: the panel end over the head opens its "
                                        "voids to insects (no perforated strip)", (tag,),
                                        code=_HEAD_CITE))
@@ -297,7 +300,7 @@ def _heads(model):
                                 "is a hold point)", tuple(bare), code=_HEAD_CITE))
     if graded and not any(f.result.name == "FAIL" for f in findings):
         findings.append(passed(CAVITY, f"{graded} window and door heads are capped, drain "
-                               "over their trim, and seat their panel end on a strip",
+                               "over their trim, and close their panel end on its seat or a strip",
                                code=_HEAD_CITE))
     if dripped and not any(f.result.name == "FAIL" for f in findings):
         findings.append(passed(CAVITY, f"{dripped} window and door heads on a non-metal "

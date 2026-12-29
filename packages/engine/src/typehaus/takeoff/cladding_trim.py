@@ -34,6 +34,7 @@ from typehaus.quantities import M_PER_FT, M_PER_IN
 from typehaus.resolve.cladding_trim.members import split_stock_run
 from typehaus.resolve.cladding_trim.openings import is_window_head
 from typehaus.resolve.model import ResolvedModel
+from typehaus.resolve.rainscreen_strips import hung_heads
 from typehaus.resolve.roof_edge_geometry import roof_edge_runs
 from typehaus.resolve.roof_image_ii import (
     image_ii_covering,
@@ -132,10 +133,12 @@ def _wall_trim_rows(model: ResolvedModel, rows: TrimRows) -> None:
         for layer in wall.layers:
             if layer.function == "cladding" and layer.material_ref in materials:
                 panels[wall.tag] = materials[layer.material_ref]
-    # A panel end on a perforated strip takes no closure; the strip bills with the screens.
-    on_strip = {(s.host_ref, "head" if "-HEADSTRIP-" in s.tag else "base")
+    # A panel end on a perforated strip, or hung over a window head, takes no closure; the
+    # strip bills with the screens.
+    open_end = {(s.host_ref, "head" if "-HEADSTRIP-" in s.tag else "base")
                 for s in model.solids
                 if s.category == "bug_screen" and s.product == "PANEL_END_STRIP"}
+    open_end |= {(tag, "head") for tag in (hung_heads(model) if plan else ())}
     for solid in model.solids:
         if solid.category != "cladding_trim":
             continue
@@ -180,7 +183,7 @@ def _wall_trim_rows(model: ResolvedModel, rows: TrimRows) -> None:
             closure = kit_part(panel, TrimCondition.PANEL_END, model.plan)
         end = ("head" if is_window_head(solid.product, model.plan)
                else "base" if solid.tag.startswith(f"TRIM-{host}-BASE-") else None)
-        closed = closure and (host, end) not in on_strip
+        closed = closure and (host, end) not in open_end
         if closed:
             _supply(rows, closure, length, solid.tag)
         if profile.sill_insert and "-TRIM-SILL" in solid.tag:

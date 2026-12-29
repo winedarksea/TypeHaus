@@ -6,8 +6,9 @@ a cavity is its inlet: a perforated aluminium inverted U on the base Z, captive 
 raised steel base trim, so air and water pass and insects do not
 (``notes/metal_trim_kit.md`` "Wall base stack"). Window and door heads are drained, not
 vented: a head cap floors the cavity above each one (``opening_flashing``), and the panel end
-sits on a perforated strip (``rainscreen_strips``). The cavity TOP stays closed by the roof
-deck oversailing the girt face (``roof_layer_setbacks``), so nothing is derived there.
+hangs over a window's trim seat or sits on a perforated strip (``rainscreen_strips``).
+The cavity TOP stays closed by the roof deck oversailing the girt face (``roof_layer_setbacks``), so
+nothing is derived there.
 """
 
 from __future__ import annotations
@@ -356,8 +357,7 @@ def opening_head_spans(model: ResolvedModel, wall
     """``(opening, s0, s1, z)`` for the cavity over each window/door head on a rainscreen wall.
 
     The head cap's span: the RO plus one stock face past each jamb, over the jamb posts, at
-    the top of the head course (the RO head where there is none). The head strip under the
-    panel end runs only the 58114XX channel, RO + 2".
+    the top of the head course (the RO head where there is none).
     Stations are along the wall axis from its start. A rough opening is a penetration and
     takes a seal, not a cap.
     """

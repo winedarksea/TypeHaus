@@ -68,7 +68,7 @@ On a house wall, bottom to top, S = the bearing seat at −1'-1 7/16":
 4. **Starter girt and blocks raised to S+2-1/4 in ... S+5-3/4 in**, clear of the Z upstand and
    the U top (S+2.04 in). No KDAT touches the Z or the screen.
 5. **Panel end on a flat perforated aluminium strip** on the trim foot, cut 1/32 in short of
-   each leg so its edges touch no steel (at a head or the band, no KDAT girt either). The panel
+   each leg so its edges touch no steel (at a door head or the band, no KDAT girt either). The panel
    end bears on the strip directly, painted aluminium against Galvalume, with **no EPDM pads**
    (owner, 2026-10-29; see "Strip bearing" below). It replaces 6460800 on PBR (polyethylene, chewable,
    and it holds water against the panel end); BBD75 publishes none. The fallback is 6460800
@@ -125,7 +125,8 @@ trim's leg laps the U (item 3). The model draws and bills no pads
 | Condition | State |
 |---|---|
 | Base | Screened inlet (above) |
-| Window and door heads | Capped and drained; panel end on a strip (`opening_flashing_spec.md` §3 step 4a) |
+| Window heads | Capped and drained; panel end hung 1/8 in over the 58114XX seat, no strip (2026-12-28) |
+| Door heads | Capped and drained; panel end on a strip (`opening_flashing_spec.md` §3 step 4a) |
 | BBD75 band | Vented outlet (above) |
 | Jamb buck returns | Hold point |
 | Sills | Closed (6460800 / 55548XX) |
@@ -140,7 +141,7 @@ trim's leg laps the U (item 3). The model draws and bills no pads
 | Who | Question |
 |---|---|
 | Metal Sales | Hole size on 6013981 |
-| Metal Sales | Panel end on a perforated strip, instead of the 1/4 in gap and closure |
+| Metal Sales | Panel end on a perforated strip (base, door heads) or hung 1/8 in (window heads), instead of the 1/4 in gap and closure |
 | Metal Sales | Raising the base trim 1 in off the Z |
 | Metal Sales | K6 braked from their coil |
 | Membrane maker | The substrate letter covers the Z and K6 strip-ins |
@@ -154,8 +155,8 @@ The outie window frame face is on the panel back plane. Rib depths are 1.25 in P
 rough opening occupy 0.645 in, or 0.6875 in at the Andersen sizes.
 
 - Head: 1.5 in Sill/Head 58114XX at every window head, with 2.5 in back leg and 1.5 in throat.
-  On a rainscreen wall the panel end sits in it on a perforated strip, not a closure, under the
-  K6 head cap's face leg (`opening_flashing_spec.md` §3 step 4a). Rough-opening heads keep the
+  On a rainscreen wall the panel end hangs 1/8 in over its seat, with no strip or closure, under
+  the K6 head cap's face leg (`opening_flashing_spec.md` §3 step 4a). Rough-opening heads keep the
   closure. PBR pp. 68–72 and BBD75 pp. 24–29 show
   trim-first installations; this head accommodates the window-first outie. BBD75 windows take the
   same head. The BBD75 Head Trim 58720XX (4 in return, BBD75 p. 28) is the open alternative, not billed.

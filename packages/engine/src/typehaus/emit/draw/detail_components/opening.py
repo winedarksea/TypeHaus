@@ -225,9 +225,8 @@ def window_head_jamb_sill(model, wall, opening, crop, direction, station) -> lis
 def outie_window_truss(model, wall, opening, crop, direction, station) -> list[IRNode]:
     """Head flashing + sill pan at an OUTIE window or door in a truss wall.
 
-    On a metal wall the head is cut from the resolved pieces: the 58114XX head trim, the K6
-    cap over the head course, and the perforated strip on its pads that the panel end sits
-    on (``resolve/opening_head_cap.py``, ``resolve/rainscreen_strips.py``). The drawn drip
+    On a metal wall the head is cut from the resolved pieces: the 58114XX head trim and the
+    K6 cap over the head course (``resolve/opening_head_cap.py``). The drawn drip
     path below is only for an opening no trim reaches.
 
     The innie recipe above measures both pieces from ``sheath_out``, because that is where an

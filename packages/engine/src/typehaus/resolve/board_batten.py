@@ -82,7 +82,11 @@ def _opening_cut(wall, opening, project):
         )
     )[0]
     half = opening.width_m / 2
+    from typehaus.resolve.rainscreen_strips import hung_head_z
+
     top = wall.base_ref_z_m + opening.sill_m + opening.height_m
+    if not opening.arch_rise_m and (hung := hung_head_z(wall, opening)) is not None:
+        top = hung  # the panel comes down into the RO, just clear of the head trim's seat
     # A cladding is a skin: under a seated exterior door it stops at the datum, as in
     # ``geometry_walls.layer_solids``.
     skin_sill = getattr(opening, "skin_sill_m", None)
