@@ -2,7 +2,7 @@ import { useStore } from "../state/store";
 import { variantLabel } from "../state/variants";
 import { picksSummary } from "../model/variantPrice";
 
-/** On the canvas while options show or are being built, so neither view passes for as drawn. */
+/** On the canvas while a variant shows or is being built, so neither view passes for the base house. */
 export function VariantPill() {
   const model = useStore((s) => s.model);
   const picks = useStore((s) => s.variantPicks);
@@ -18,12 +18,12 @@ export function VariantPill() {
     <>
       {pending ? (
         <div className="variant-pill" role="status">
-          <span>Building {summary(added.length ? added : pending) || "the house as drawn"}…</span>
+          <span>Building {summary(added.length ? added : pending) || "the base house"}…</span>
         </div>
       ) : picks.length > 0 && (
         <div className="variant-pill">
           <span className="variant-pill-text"><span className="variant-pill-lead">Showing: </span>{summary(picks)}</span>
-          <button className="btn" onClick={() => void show([])}>Back to as drawn</button>
+          <button className="btn" onClick={() => void show([])}>Back to base house</button>
         </div>
       )}
       {failed && !panelOpen && (

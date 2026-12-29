@@ -18,7 +18,7 @@ commands as `.venv/bin/haus <cmd> houses/catlin`. House-specific material is in
 | Doc | What it covers |
 |---|---|
 | [prices-toml-format.md](prices-toml-format.md) | Price sheets and `prices.toml`: format, and which price wins (dollars are opt-in) |
-| [variants.md](variants.md) | `variants.toml`: alternatives by area, combining them, the app's Options panel |
+| [variants.md](variants.md) | `variants.toml`: alternatives by area, combining them, the app's Variants panel |
 | [bid-package-format.md](bid-package-format.md) | `haus bids`: one unpriced RFQ per crew, summary schedules |
 | [order-list-format.md](order-list-format.md) | `haus order`: a retailer's shopping list in packs |
 | [countertop-fabrication-format.md](countertop-fabrication-format.md) | `haus countertops`: DXF per piece, shop PDF, piece list |

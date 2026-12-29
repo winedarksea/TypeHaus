@@ -52,10 +52,10 @@ export const PANELS: PanelSpec[] = [
     hint: "What changed since the last reviewed model, and what the checks say now",
   },
   {
-    // Off the rail: the top bar (More on a phone) opens it, and only when the house has options.
+    // Off the rail: the top bar (More on a phone) opens it, and only when the house has variants.
     id: "options",
-    label: "Options",
+    label: "Variants",
     icon: "component",
-    hint: "Choose options for this house",
+    hint: "Choose variants of this house",
   },
 ];

@@ -1,4 +1,4 @@
-// Words for the Options panel: price changes against the house as drawn. Pure.
+// Words for the Variants panel: price changes against the house as drawn. Pure.
 import type { VersusBase } from "./types";
 
 const money = (v: number) =>
@@ -21,5 +21,5 @@ export function picksSummary(labels: string[]): string {
 }
 
 export function optionsCount(count: number): string {
-  return count === 0 ? "As drawn" : count === 1 ? "1 option" : `${count} options`;
+  return count === 0 ? "Variants" : count === 1 ? "1 variant" : `${count} variants`;
 }

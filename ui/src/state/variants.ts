@@ -101,6 +101,17 @@ export function arrived(model: Model): Model {
     ? withChecks(ready, checks) : ready;
 }
 
+/** Picks the served house does not declare: an old link, or a server restarted on another house. */
+export function dropUnknownPicks(get: () => StoreState, set: (partial: Partial<StoreState>) => void): void {
+  const { model, variantError, variantPicks } = get();
+  if (!variantError || variantPicks.length || !model?.variants || model.variants.error) return;
+  const names = new Set(declared(model).map((v) => v.name));
+  const unknown = variantError.picks.filter((p) => !names.has(p));
+  if (!unknown.length) return;
+  set({ variantError: null });
+  get().toast(`Showing the base house: it has no variant ${unknown.join(", ")}`);
+}
+
 export const createVariantsSlice: StateCreator<StoreState, [], [], VariantsSlice> = (set, get) => ({
   ...noVariants(),
 
@@ -132,7 +143,7 @@ export const createVariantsSlice: StateCreator<StoreState, [], [], VariantsSlice
       if (running !== mine) return;
       const failure = buildFailureOf(model);
       if (failure) {
-        throw new Error(`The house as drawn does not build: ${failure.errors[0]?.message ?? "see the terminal"}`);
+        throw new Error(`The base house does not build: ${failure.errors[0]?.message ?? "see the terminal"}`);
       }
       running = null;
       if (get().client !== from) return; // another house was opened meanwhile

@@ -5,7 +5,7 @@ import { formatChange } from "../model/variantPrice";
 import type { Variant, VariantArea, VariantPrices } from "../model/types";
 import { Icon } from "../icons/Icon";
 
-/** The house's options, one radio group per area (variants.toml), and what each would cost. */
+/** The house's variants, one radio group per area (variants.toml), and what each would cost. */
 export function OptionsPanel() {
   const open = useStore((s) => s.activePanel === "options");
   const setActivePanel = useStore((s) => s.setActivePanel);
@@ -32,17 +32,17 @@ export function OptionsPanel() {
     .map((v) => v.name);
 
   return (
-    <div className="options-panel" role="region" aria-label="Options">
+    <div className="options-panel" role="region" aria-label="Variants">
       <div className="drawer-header">
-        <h3>Options</h3>
-        <button className="btn icon-btn" onClick={() => setActivePanel(null)} title="Close options">
+        <h3>Variants</h3>
+        <button className="btn icon-btn" onClick={() => setActivePanel(null)} title="Close variants">
           <Icon name="close" />
         </button>
       </div>
       {block?.error && <p className="options-error" role="alert">{block.error}</p>}
       {block?.notes.map((note) => <p key={note} className="options-note">{note}</p>)}
       {failed && !failedRows.length && <SwitchError message={failed.message} />}
-      {!areas.length && <p className="muted">This house has no options.</p>}
+      {!areas.length && <p className="muted">This house has no variants.</p>}
       {areas.map((area) => (
         <AreaGroup key={area.name} area={area} variants={rows.filter((v) => v.area === area.name)}
           failedRows={failedRows} />
@@ -91,7 +91,7 @@ function AreaGroup({ area, variants, failedRows }: {
       </label>
       {switching && chosen === name && (
         <p className="options-building" role="status">
-          Building {name ? variantLabel(model, name) : "as drawn"}…
+          Building {name ? variantLabel(model, name) : "the base house"}…
         </p>
       )}
       {name && failed && failedRows.includes(name) && <SwitchError message={failed.message} />}
@@ -101,7 +101,7 @@ function AreaGroup({ area, variants, failedRows }: {
   return (
     <fieldset className="options-area">
       <legend>{area.label}</legend>
-      {row(null, "As drawn", area.as_drawn)}
+      {row(null, "Base house", area.as_drawn)}
       {variants.map((v) => row(v.name, v.label, v.description,
         <Price entry={results?.variants[v.name]} stale={!!results?.stale} />))}
     </fieldset>
@@ -133,15 +133,15 @@ function PriceControls({ prices }: { prices: VariantPrices | null }) {
   return (
     <div className="options-pricing">
       <button className="btn" disabled={prices?.running} onClick={() => void price()}>
-        {prices?.running ? "Pricing…" : "Price options"}
+        {prices?.running ? "Pricing…" : "Price variants"}
       </button>
-      {prices?.error && <p className="options-error" title={prices.error}>Could not price the options.</p>}
+      {prices?.error && <p className="options-error" title={prices.error}>Could not price the variants.</p>}
       {results && !results.priced && (
-        <p className="muted">This house has no price book, so options have no prices.</p>
+        <p className="muted">This house has no price book, so variants have no prices.</p>
       )}
       {results?.priced && (
         <p className="muted">
-          Each priced alone against the house as drawn.{results.stale && " Out of date."}
+          Each priced alone against the base house.{results.stale && " Out of date."}
         </p>
       )}
     </div>

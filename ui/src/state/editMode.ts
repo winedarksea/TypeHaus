@@ -24,7 +24,7 @@ type EditInputs = Pick<StoreState, "editing"> & EngineInputs;
 export const EDIT_NEEDS_LOCAL = "Editing needs the local install: type-haus.com/#install";
 
 /** Every write lands in the house as drawn, which is not what a picked option shows. */
-export const EDIT_NEEDS_DRAWN = "Viewing options. Go back to as drawn to edit.";
+export const EDIT_NEEDS_DRAWN = "Viewing a variant. Go back to the base house to edit.";
 
 /**
  * Writes need the server (the in-browser engine's edit path is dormant: it would reach only the

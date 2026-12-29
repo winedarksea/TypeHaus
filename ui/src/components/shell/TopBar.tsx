@@ -68,7 +68,7 @@ export function TopBar({ pwa }: { pwa: PwaState }) {
       {!isCompact && options && (
         <button className={`btn options-trigger${picked || optionsOpen ? " active" : ""}`}
           onClick={() => setActivePanel("options")} aria-expanded={optionsOpen}
-          title="Choose options for this house">
+          title="Choose variants of this house">
           {optionsCount(picked)}
         </button>
       )}

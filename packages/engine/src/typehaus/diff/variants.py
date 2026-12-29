@@ -19,7 +19,7 @@ description = "3in exterior polyiso instead of 2in"
   thickness_in = 3.0
 ```
 
-An ``area`` puts a variant in the app's Options panel, one pick per area; picks from different
+An ``area`` puts a variant in the app's Variants panel, one pick per area; picks from different
 areas build together (→ :mod:`typehaus.diff.variant_combine`). Without one it is CLI-only.
 
 Every variant resolves from the same authored source, so nothing drifts: building one is

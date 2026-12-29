@@ -14,7 +14,7 @@ import { markSavedIfDrained } from "./mutations";
 import { resetReview } from "./review";
 import { emptySessionEdits, hasSessionEdits } from "./sessionEdits";
 import {
-  arrived, drawnClient, drawnRevision, foldVariantChecks, noteMissedRevision, noVariants, withChecks,
+  arrived, drawnClient, drawnRevision, dropUnknownPicks, foldVariantChecks, noteMissedRevision, noVariants, withChecks,
 } from "./variants";
 import { picksFromSearch } from "./viewUrl";
 import { houseFromSearch, houseHref, PWA_STANDALONE } from "./houseUrl";
@@ -100,10 +100,11 @@ export const createEngineSessionSlice: StateCreator<StoreState, [], [], EngineSe
       if (drawnClient(get().client) === drawnClient(client)) set({ project });
     }).catch(() => undefined);
     if (!client.withPicks) set(noVariants());
-    // A link that names options opens on them; if they do not build, on the house as drawn.
+    // A link that names options opens on them; if they do not build, on the base house.
     const linked = client.withPicks && !get().model ? picksFromSearch(window.location.search) : [];
     if (linked.length) await get().showVariants(linked);
     if (!linked.length || !get().model) await get().reload();
+    dropUnknownPicks(get, set);
     void get().refreshReview();
   },
 
@@ -188,7 +189,15 @@ export const createEngineSessionSlice: StateCreator<StoreState, [], [], EngineSe
       if (get().client !== client) return;
       const { message } = err as Error;
       const picks = get().variantPicks;
-      // The options stopped building (the base house may be fine): the last good view stays.
+      // The server knows no such picks (edited out, or it now serves another house): to the base.
+      if (picks.length && err instanceof EngineError && err.status === 400) {
+        set({ client: drawnClient(client), variantPicks: [], variantPending: null,
+          variantError: { picks, message } });
+        await get().reload();
+        dropUnknownPicks(get, set);
+        return;
+      }
+      // The variant stopped building (the base house may be fine): the last good view stays.
       if (picks.length && err instanceof EngineError && err.status < 500) {
         set({ loading: false, variantError: { picks, message } });
       } else set({ loading: false, error: message });

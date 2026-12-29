@@ -11,7 +11,7 @@ as_drawn = "LP panel face, raised garden"
 
 [[variant]]
 name = "court-face-brick"   # no comma or slash; it also names a folder in out/
-area = "court"              # puts it in the app's Options panel; without one it is CLI-only
+area = "court"              # puts it in the app's Variants panel; without one it is CLI-only
 label = "Brick face"
 description = "The court's house face as brown brick."
 assembly_swaps = { EXT_2X6_LP_PANEL = "GARDEN_FRAMED_2X6" }
@@ -48,12 +48,13 @@ haus check houses/catlin --variant court-face-brick,brushed-nickel   # exactly w
 
 ## In the app
 
-**Options**, beside the house name, lists the areas. Editing is off while an option shows; every
-write belongs to the house as drawn. Drawings, packets, schedule, tasks and review always show the
-house as drawn. The browser-only engine has no options.
+**Variants**, beside the house name, lists the areas. Editing is off while one shows; every
+write belongs to the base house (the plan as drawn). Drawings, packets, schedule, tasks and review always show the
+base house. The browser-only engine has no variants.
 
 - The picks travel on each read (`?variants=a,b`, `server/read_api.py`), never as a server setting,
-  so one tab cannot switch another's house. They are also in the page URL.
+  so one tab cannot switch another's house. They are also in the page URL; picks the served house
+  does not declare fall back to the base house.
 - `server/variant_views.py` builds a view when asked, one at a time, keeps the last 3, and drops
   them when the base house changes. On Catlin a first switch takes 13 to 20 s of server time and a
   return to a kept one is immediate. Checks, the base house's too, pause while a view builds
@@ -62,5 +63,5 @@ house as drawn. The browser-only engine has no options.
   payload also carries `baseRevision`; compare that one (`drawnRevision` in `ui/src/state/variants.ts`).
 - `/costs?variants=` adds `versus_base`: the change in bid total, and what only the variant leaves
   unpriced. A missing price would otherwise read as a saving.
-- **Price options** runs `haus variants costs` in its own process. Saved prices are stale once any
+- **Price variants** runs `haus variants costs` in its own process. Saved prices are stale once any
   plan, setting or price file changes, or the engine does.

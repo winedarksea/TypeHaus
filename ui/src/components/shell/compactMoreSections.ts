@@ -25,8 +25,8 @@ export function compactMoreSections(s: StoreState): MenuSection[] {
         hint: "House setup, hierarchy, assemblies, roof, details",
         selected: s.activePanel === "project", onSelect: () => s.setActivePanel("project"),
       }, ...(hasOptions(s) ? [{
-        id: "panel-options", label: "Options", icon: "component" as IconName,
-        hint: "Choose options for this house",
+        id: "panel-options", label: "Variants", icon: "component" as IconName,
+        hint: "Choose variants of this house",
         trailing: s.variantPicks.length || undefined,
         selected: s.activePanel === "options", onSelect: () => s.setActivePanel("options"),
       }] : []), ...(s.offline ? [] : [{

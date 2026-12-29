@@ -12,7 +12,7 @@ export function VariantEstimateNote({ versus }: { versus: VersusBase | null | un
     <div className="variant-note">
       <p>
         Showing: {picks.map((p) => variantLabel(model, p)).join(", ")}.
-        {versus && <> <strong>{formatChange(versus.bid_total)}</strong> vs as drawn</>}
+        {versus && <> <strong>{formatChange(versus.bid_total)}</strong> vs the base house</>}
       </p>
       {versus && versus.unpriced.length > 0 && (
         <p className="estimate-warn" title={versus.unpriced.join("\n")}>
@@ -26,5 +26,5 @@ export function VariantEstimateNote({ versus }: { versus: VersusBase | null | un
 /** For pages that only ever read the base house: drawings, notes, the site board. */
 export function AsDrawnNote({ className = "muted" }: { className?: string }) {
   const showing = useStore((s) => s.variantPicks.length > 0);
-  return showing ? <p className={className}>Shows the house as drawn.</p> : null;
+  return showing ? <p className={className}>Shows the base house.</p> : null;
 }

@@ -3,7 +3,7 @@
 Four questions, four subcommands:
 
 * ``haus variants list`` — what variants does this house declare, and what do they change?
-* ``haus variants costs`` — what does each variant in the app's Options panel do to the bid?
+* ``haus variants costs`` — what does each variant in the app's Variants panel do to the bid?
 * ``haus variants compare A B`` — build both and show what choosing B over A does: element
   changes, framing quantities, envelope R-value/thickness, and every check whose result moved.
 * ``haus variants assemblies EXT_A EXT_B [EXT_C]`` — the assembly delta compare (#53): two or
@@ -81,7 +81,7 @@ def list_variants(
 def variant_costs_command(
     house: Path | None = typer.Argument(None, help="House directory (default: cwd)"),
 ) -> None:
-    """Price every variant the app's Options panel offers, each alone against the plan as drawn."""
+    """Price every variant the app's Variants panel offers, each alone against the plan as drawn."""
     from typehaus.diff.variant_costs import price_picker_variants, results_path
     from typehaus.pricing.prices import PriceRange
     from typehaus.server.engine_stamp import engine_stamp

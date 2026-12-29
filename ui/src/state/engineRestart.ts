@@ -48,6 +48,12 @@ export const createEngineRestartSlice: StateCreator<StoreState, [], [], EngineRe
       try {
         const project = await client.getProject();
         if (drawnClient(get().client) !== drawnClient(client)) return;
+        const before = get().project?.house_dir;
+        if (before && project.house_dir && before !== project.house_dir) {
+          // `haus serve` came back on another house: nothing on this page belongs to it.
+          window.location.replace(window.location.pathname);
+          return;
+        }
         set({ project });
         await get().reloadIfStale(project.revision);
       } catch {

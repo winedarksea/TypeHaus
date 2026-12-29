@@ -110,6 +110,18 @@ export async function runVariantStoreTests(): Promise<void> {
   await s().showVariants([]);
   assert(s().selection.uid === null && s().client === drawn && canEnterEdit(s()), "as drawn again, editable");
 
+  // The server comes back on a house without these picks: the base house, not an error that stays.
+  const toasts: string[] = [];
+  set({ toast: (message: string) => { toasts.push(message); } });
+  const other = { ...house("r4", [], ["W9"]), variants: { areas: [], declared: [], picks: [], notes: [] } } as unknown as Model;
+  const otherDrawn = { getModel: async () => other, withPicks: () => gone } as unknown as EngineClient;
+  const gone = { getModel: async () => { throw new EngineError("no variant named 'nickel'", 400); },
+    withPicks: () => otherDrawn } as unknown as EngineClient;
+  set({ client: gone, variantPicks: ["nickel"] });
+  await s().reloadIfStale("r4");
+  assert(s().variantPicks.length === 0 && s().client === otherDrawn && s().model?.revision === "r4", "back to the base house");
+  assert(s().variantError === null && toasts.length === 1, "said once, not left on screen");
+
   const params = viewParamsFor({ ...s(), variantPicks: ["brick", "nickel"] });
   assert(params.includes("variants=brick,nickel"), params);
   assert(picksFromSearch(mergeSearch("?variants=grass&x=1", params)).join() === "brick,nickel", "the URL round-trips");

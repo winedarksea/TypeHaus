@@ -99,7 +99,7 @@ will hit: `docs/authoring-traps.md`.
 | `docs/subsystems/electrical-lighting.md` | device boxes (#93), NEC labels (#134), LED runs (#137), luminaire placement (#151) |
 | `docs/subsystems/site.md` | ground and frost facts (#212), falling slabs (#138, #148), grade, compass, plants (#189) |
 | `docs/subsystems/engineering.md` | an engineered item: retaining walls, trussed roofs, seals, the calc package (#65) |
-| `docs/variants.md` | `variants.toml`, the app's Options panel, `?variants=` reads and the views behind them (#247) |
+| `docs/variants.md` | `variants.toml`, the app's Variants panel, `?variants=` reads and the views behind them (#247) |
 | `docs/subsystems/drawings.md` | section and detail views, `haus render`, the print set (#183, #192) |
 
 ## Commands worth knowing

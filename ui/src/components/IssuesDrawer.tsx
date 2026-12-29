@@ -102,7 +102,7 @@ export function IssuesDrawer() {
       <div className="issues-body" ref={bodyRef}>
         {picks.length > 0 && (
           <div className="muted issues-pending">
-            Findings are for the options shown: {picks.map((p) => variantLabel(model, p)).join(", ")}.
+            Findings are for the variants shown: {picks.map((p) => variantLabel(model, p)).join(", ")}.
           </div>
         )}
         {grouped.length === 0 && <div className="muted" style={{ padding: 12 }}>{empty}</div>}
