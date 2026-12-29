@@ -13977,3 +13977,14 @@ The house keeps `WIN-A-S-JUL-W`/`E`. `WIN-A-S2`/`S3` and their four girt blocks 
 - **Saves:** two WT-2730-FIX, their headers, trim and stools: about $1,900-3,500.
 - **Daylight:** `RM-A-STUDIO` has 10.3 sf of glass against 10.7, so R303.1 now rests on Exception 2 (its fixtures,
   8.3 fc against 6) as well as Exception 1. With the variant it passes on glass.
+
+## Second floor oak is store-bought (2026-12-29, owner)
+
+The hall, linen closet, suite, walk-in and `RM-S-STUDY2` go from owner-milled red oak to bought 3/4 x 3 1/4"
+Select strip, unfinished (`oak-floor-bought`). The attic study keeps `oak-floor-custom`.
+
+- **Finish kept:** A/B peroxide bleach, Bona NordicSeal, waterborne topcoat, on both oaks. NordicSeal alone can
+  leave red oak's pink showing. No pale prefinished red oak turned up in the search.
+- **Landings too:** `ST-M2S`'s two landing fields come from the same order, 3 1/4" coverage (was 3 1/8").
+  Treads, risers and nosings stay owner-milled; the nosing groove is cut to the bought board's tongue.
+- **Heights unchanged:** 3/4" either way, so no doorway or riser moves.

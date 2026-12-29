@@ -1544,14 +1544,14 @@ ROOMS = [
     # living room, old hall band and stair well, so a second seed in the same face would
     # bill the floor twice. Removing W-M-STRS outright only widens that same
     # face — the seed and the claim are unchanged. 768 sf is the honest walkable area, stair included.
-    # Main-floor finishes revised 2026-08-02 (plans/TODO.md §Hardwood): solid oak is the
-    # studies' floor (RM-A-STUDY + RM-S-STUDY2) — living/study here go LVP, bed/closet carpet.
+    # Main-floor finishes revised 2026-08-02 (plans/TODO.md §Hardwood): solid oak is
+    # upstairs (the attic study and the second floor) — living/study here go LVP, bed/closet carpet.
     #
     # Since 2026-11-01 (decision #112) the whole main floor is wood (FS-M-NE replaced the
     # SL-M-DECK concrete band); the hard floors are LVP on the subfloor: one plane, no
     # polished band, no FinishZone. The hall, entry, closets, RM-M-BATH1 and RM-M-LAUNDRY
-    # share it without thresholds; D-M-ENTRY keeps its own weather sill. Oak stays the two
-    # studies' floor (RM-A-STUDY, RM-S-STUDY2). Doorway heights: notes/floor_heights.md.
+    # share it without thresholds; D-M-ENTRY keeps its own weather sill. Oak stays
+    # upstairs. Doorway heights: notes/floor_heights.md.
     Room(uid="CMR401AAAA", tag="RM-M-LIVING", name="Great room", seed=pt(ft(27), ft(12)),
          occupancy=Occupancy.LIVING, floor_finish="lvp"),
     Room(uid="CMR402AAAA", tag="RM-M-BED", seed=pt(ft(9), ft(6)),

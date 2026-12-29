@@ -338,22 +338,9 @@ def test_the_landing_decks_are_scheduled_and_flagged(rows):
     # are scribed to W-M-STRW's and W-M-WELL's faces; 41.125 until the partition centred.
     assert nosings[("stairhead", ("ST-M2S",))]["finished_length_in"] == pytest.approx(41.062)
 
-    boards = {row["location"]: row for row in _use(rows, "stair landing board")}
-    closers = {row["location"]: row for row in _use(rows, "stair landing closing board")}
-    # Both halves are 41 1/2" deep, standing a riser board past their flights. The lip
-    # spends 3/4" riser + 1" nosing of the tread's 3 1/2" in front of the edge, so it covers
-    # 1 3/4" of the lower deck: 39 3/4" of field, 12 x 3 1/8" = 37 1/2" and a 2 1/4" rip.
-    # The upper is 13 courses (40 5/8") and a 7/8" rip.
-    assert {loc: row["pieces"] for loc, row in boards.items()} == {
-        "landing-lower": 12, "landing-upper": 13}
-    assert "2.250\" coverage" in closers["landing-lower"]["stock_note"]
-    assert "0.875\" coverage" in closers["landing-upper"]["stock_note"]
-    for row in (*boards.values(), *closers.values()):
-        assert row["material"] == "oak-floor-custom"
-        assert row["finished_thickness_in"] == pytest.approx(0.75)
-        assert row["finished_width_in"] == pytest.approx(3.5)
-        assert row["finished_length_in"] == pytest.approx(44.812)  # 44.687 before the 2026-10-30 partition centring
-        assert row["milling_profile"] == "T&G"
+    # The field is bought strip (`oak-floor-bought`), so no board of it reaches the sawyer.
+    assert not _use(rows, "stair landing board")
+    assert not _use(rows, "stair landing closing board")
     assert not _use(rows, "stair landing deck")
 
 
@@ -394,7 +381,7 @@ def test_the_csv_and_the_markdown_carry_the_same_rows_and_the_species(rows, tmp_
         str(entry["species"]) for entry in flat]
     landing_indexes = [index for index, row in enumerate(rows)
                        if str(row["use"]).startswith("stair landing ")]
-    assert len(landing_indexes) == 6
+    assert len(landing_indexes) == 2  # two nosings; the field is bought strip
     for index in landing_indexes:
         for column in ("use", "location", "milling_profile", "stock_note", "element_tags"):
             expected = "" if flat[index][column] is None else str(flat[index][column])
@@ -408,7 +395,7 @@ def test_the_csv_and_the_markdown_carry_the_same_rows_and_the_species(rows, tmp_
         assert species in text
     assert "Rough board feet by species" in text
     assert "sawn timber" in text and "edge-glued panel" in text
-    assert "landing-lower" in text and "landing-upper" in text
+    assert "landing-lower" in text and "stairhead" in text
     assert "rip to 1.00\" face" not in text
 
 

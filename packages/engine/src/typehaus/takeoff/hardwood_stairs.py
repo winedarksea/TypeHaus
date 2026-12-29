@@ -151,6 +151,9 @@ def _landing_deck_rows(stair_tag: str, landing_key: str, landing_depth_in: float
             (lip.z1_m - lip.z0_m) * _M_TO_IN, spec.nosing_depth.inches, landing_width_in,
             max_board_width_in, [stair_tag], also, profile=spec.nosing_profile))
         rows[0]["location"] = landing_key
+    field = materials.get(field_material_ref)
+    if field is not None and not getattr(field, "requires_custom_milling", False):
+        return rows  # bought flooring: ``stair_treads`` orders the field, not the sawyer
     if field_depth_in <= 1e-9:
         return rows
     full_courses = int(math.floor(field_depth_in / board_coverage_width_in + 1e-9))

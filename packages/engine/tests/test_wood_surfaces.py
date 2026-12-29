@@ -295,8 +295,8 @@ def test_a_custom_actual_profile_parses_as_stated_dimensions() -> None:
 # --- the species floors --------------------------------------------------------------------
 
 def test_the_oak_floor_mirrors_floor_finishes_room_for_room(catlin_model, bom):
-    """Solid oak is the two studies plus RM-S-SUITE and its walk-in (2026-09-05) — and
-    the mirror row must equal the floor_finishes oak row to the digit, whichever way the
+    """Bought oak is the second floor's, owner-milled oak the attic study's (2026-12-29) —
+    and each mirror row must equal its floor_finishes row to the digit, whichever way the
     area got there.
 
     ** "WHICHEVER WAY" IS NOT DECORATION, and it was a real gap. ** Oak reached this house
@@ -308,16 +308,18 @@ def test_the_oak_floor_mirrors_floor_finishes_room_for_room(catlin_model, bom):
     about the two studies and nothing else. The bay is LVP again and no authored species zone
     is left in the house, so the fix is unexercised here; it is still the correct behaviour
     and the next species zone anyone authors will need it."""
-    oak = next(row for row in bom["wood_surfaces"] if row["material"] == "oak-floor-custom")
-    assert oak["kind"] == "floor"
-    assert oak["tags"] == ["RM-A-STUDY", "RM-S-CLOSET", "RM-S-HALL",
-                           "RM-S-NCLOSET", "RM-S-STUDY2", "RM-S-SUITE"]
-    assert oak["also_in_floor_finishes"] is True
-    primary = next(row for row in bom["floor_finishes"] if row["finish"] == "oak-floor-custom")
-    assert set(primary["rooms"]) == {"RM-A-STUDY", "RM-S-STUDY2",
-                                     "RM-S-SUITE", "RM-S-CLOSET", "RM-S-HALL", "RM-S-NCLOSET"}
-    assert float(oak["net_area_sqft"]) == pytest.approx(
-        float(primary["net_area_sqft"]), abs=0.05)
+    for tag, rooms in {
+            "oak-floor-custom": {"RM-A-STUDY"},
+            "oak-floor-bought": {"RM-S-STUDY2", "RM-S-SUITE", "RM-S-CLOSET", "RM-S-HALL",
+                                 "RM-S-NCLOSET"}}.items():
+        oak = next(row for row in bom["wood_surfaces"] if row["material"] == tag)
+        assert oak["kind"] == "floor"
+        assert set(oak["tags"]) == rooms
+        assert oak["also_in_floor_finishes"] is True
+        primary = next(row for row in bom["floor_finishes"] if row["finish"] == tag)
+        assert set(primary["rooms"]) == rooms
+        assert float(oak["net_area_sqft"]) == pytest.approx(
+            float(primary["net_area_sqft"]), abs=0.05)
 
 
 # --- UNKNOWN rows --------------------------------------------------------------------------

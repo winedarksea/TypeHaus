@@ -19,6 +19,16 @@ _LARGE_FORMAT = ("Large format: substrate flat to 1/8 inch in 10 ft (ANSI A108.0
 _RUBBER_COVE_4 = inch(4)
 
 MATERIALS_FLOORING = [
+    # The second floor's oak and ST-M2S's landings (owner 2026-12-29). Bought, so no
+    # `requires_custom_milling` and no rough-stock fields: it stays out of `haus millwork`.
+    Material(tag="oak-floor-bought", name='3/4" x 3 1/4" red oak strip flooring, Select, unfinished',
+             hatch="lumber", color="#d6c9b3", species="red-oak", finish="plank-floor",
+             milling_profile="T&G", finish_thickness_in=0.75,
+             product_ref="PROD-BEASLEY-RED-OAK-314-SELECT",
+             source='Store-bought unfinished solid strip, nailed down, sanded and finished in '
+                    'place with the house red-oak system: two-part A/B bleach, neutralised and '
+                    'dried; Bona NordicSeal; Bona Traffic HD (waterborne). Approve a sample '
+                    'beside a finished stair tread before the floor is bleached.'),
     Material(tag="catlin-plant-vinyl-raised", name="Plant-room sheet vinyl over SurePly",
              hatch="membrane", color="#e2e1e0", finish="tile-gatsby-grid",
              surface=TileSurface(pattern="grid", size_in=(9, 9), joint_in=0.0625,

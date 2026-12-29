@@ -22,13 +22,16 @@ MATERIALS_HARDWOOD = [
     # (`#d6c9b3`) beside the bleached white-oak stools. It is a look, not moisture
     # resistance.
     #
+    # The second floor and ST-M2S's landings are store-bought strip in the same finish since
+    # 2026-12-29 (`oak-floor-bought`, materials_flooring.py). This row is the attic study's.
+    #
     # These are PIECE goods, not coverage goods: each one is cut to a finished T x W x L, so
     # they carry `nominal_quarters` and no `stock_bf_per_sqft`. `haus millwork` orders them.
     Material(tag="oak-floor-custom", name='3/4" red-oak strip flooring, site-milled',
              hatch="lumber", color="#d6c9b3", species="red-oak", finish="plank-floor",
              stock_bf_per_sqft=1.0, nominal_quarters=4, milling_profile="T&G",
              finish_thickness_in=0.75, requires_custom_milling=True,
-             source="Catlin owner-milled red oak floor. Two-part A/B bleach, Bona NordicSeal, then Bona Traffic HD (waterborne). Local rather than the factory library product so only this house enters the custom milling schedule."),
+             source="Catlin owner-milled red oak floor, RM-A-STUDY only since 2026-12-29. Two-part A/B bleach, Bona NordicSeal, then Bona Traffic HD (waterborne). Local rather than the factory library product so only this house enters the custom milling schedule."),
     # 4/4 dressed to 3/4" (2026-10-16, was 5/4 to 1"): Finnish panel is 1/2"-5/8", the foil
     # polyiso does the insulating, and less board is less heat store to warm. 1.0 x 1.1 bf/sf.
     # The WALLS: basswood, made up from one more owner log. The ceiling is aspen (below).

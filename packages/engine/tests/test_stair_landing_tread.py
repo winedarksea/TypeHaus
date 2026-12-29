@@ -4,8 +4,10 @@ landing tread lips down to tread depth (``_stair_house``)."""
 import pytest
 from _stair_house import stair_house, stair_of
 
+from typehaus.model.millwork import MillworkStandard
 from typehaus.quantities import inch
 from typehaus.server.model_json_fabric import framing_json
+from typehaus.takeoff.hardwood_stairs import stair_rows
 
 
 def _member(stair, key):
@@ -48,3 +50,18 @@ def test_the_lip_reaches_the_viewer():
     stairs = framing_json(stair_house(), None)["stairs"]
     stair = next(s for s in stairs if s["tag"] == "ST-LEVEL")
     assert [part["role"] for part in stair["finish_parts"]] == ["landing-nosing"] * 2
+
+
+def test_a_bought_landing_field_stays_off_the_milling_schedule():
+    """A milled field is cut-list boards; a bought one leaves only the milled landing treads."""
+    model = stair_house()
+    standard = model.plan.standard(MillworkStandard)
+    materials = {m.tag: m for m in model.plan.library.materials}
+    milled = stair_rows(model, materials, standard, 18.0)
+    assert {r["material"] for r in milled if r["use"] == "stair landing board"} == {"floor-oak"}
+    materials["floor-oak"] = materials["floor-oak"].model_copy(
+        update={"requires_custom_milling": False})
+    bought = stair_rows(model, materials, standard, 18.0)
+    assert not [r for r in bought if r["material"] == "floor-oak"]
+    assert [r for r in bought if r["use"] == "stair landing nosing"] == [
+        r for r in milled if r["use"] == "stair landing nosing"]

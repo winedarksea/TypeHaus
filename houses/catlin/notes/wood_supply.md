@@ -20,7 +20,7 @@ the sauna.
 
 | species | logs (DBH) | gross bf | usable bf | demand bf | flag |
 |---|---|---|---|---|---|
-| red oak | many | unlimited | — | ~1,490 | none; all oak window stools use bought white oak since 2026-10-18 |
+| red oak | many | unlimited | — | ~420 (re-read 2026-12-29, was ~1,490: the second floor and stair landings are store-bought strip) | none; all oak window stools use bought white oak since 2026-10-18 |
 | ash | 15", 12", 16" | ~144 | ~108 | ~113 (table 52, counter 37, five living-room stools 25) | **short by ~5 bf: one more ash log still advised.** Boards run to ~11" (quartered ~4–6"), so the counter (three boards since 2026-10-20), table and stools are all glue-ups; the one 114 5/8" slab needs a 10'+ log, not 14' |
 | locust | 12", 14" | ~73 | ~44 | ~18 (sauna base 3: 6.8 LF along the aisle since 2026-11-25; four stools 7; bath shelf nosings and face strips 8) | covered without the extra logs: bath shelves use plywood with locust nosings, and all kitchen stools are quartz (2026-10-18). Fallback for the nosings: `cherry-shelf-4q`, then bought white oak |
 | elm | 20", 20" (lengths unconfirmed) + ~24" DBH being harvested 2026-11 | ~218 + ~205-225 (24" tree, one 10'-6" butt log) | ~164 + ~155-170 | ~190 (slats and plates 91.5 on 6/4, mantel 13, posts 85), plus ~22 slat overage | **covered once the 24" tree is milled**, provided the logs are long enough. Slats need logs bucked 10'-0"-10'-6" (103 11/16" finished, ~108" rough; an 8' log yields none), the posts 10'+. The 24" butt log covers the screen and mantel; the posts take the 20" logs only if they are 10'+. 6/4 rough since 2026-11-27 for straightening margin; mill ~25% extra slats to reject movers |

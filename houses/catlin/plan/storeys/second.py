@@ -835,7 +835,7 @@ ROOMS = [
          floor_finish="catlin-plant-vinyl-raised",
          ceiling_lining_ref="LIN-HUMID"),
     Room(uid="CSR402AAAA", tag="RM-S-STUDY2", name="Study", seed=pt(ft(27), ft(4)),
-         occupancy=Occupancy.OFFICE, floor_finish="oak-floor-custom"),
+         occupancy=Occupancy.OFFICE, floor_finish="oak-floor-bought"),
     # BED1's east wall is the house's one painted accent (spruce green-blue): swaps the
     # lining for LIN-GWB-ACCENT (same film/gypsum/thickness, only paint differs).
     Room(uid="CSR403AAAA", tag="RM-S-BED1", seed=pt(ft(29), ft(13, 6)),
@@ -862,8 +862,9 @@ ROOMS = [
     #     boards — the most demanding cut off a log pile — for the one surface that lives
     #     under a bed and a rug.
     # None of that applies to a vertical surface at eye level, so the walnut moved to
-    # WP-S-SUITE-HEADBOARD (see PANELING below; white painted MDF/poplar since 2026-10-20) and the floor is `oak`, matching RM-S-STUDY2
-    # and RM-A-STUDY. That also puts the second storey's oak on one sand-and-finish set-up
+    # WP-S-SUITE-HEADBOARD (see PANELING below; white painted MDF/poplar since 2026-10-20) and the floor is oak, matching RM-S-STUDY2
+    # and RM-A-STUDY; this storey's is store-bought strip since 2026-12-29 (`oak-floor-bought`).
+    # That also puts the second storey's oak on one sand-and-finish set-up
     # (~340 SF here) instead of a trip for a single room; prices.toml [floor_finishes] `oak`
     # carries the mobilisation arithmetic. The walk-in follows the suite for the same reason
     # it followed the walnut: a species change in a 27 SF doorway buys a reducer strip and a
@@ -872,9 +873,9 @@ ROOMS = [
     # REG-S-HP-SUITE, so no run hangs in the suite's open air and the declaration graded
     # nothing (DESIGN-LOG, "Suite branch ends at its grille").
     Room(uid="CSR406AAAA", tag="RM-S-SUITE", seed=pt(ft(5), ft(16)),
-         occupancy=Occupancy.BEDROOM, floor_finish="oak-floor-custom"),
+         occupancy=Occupancy.BEDROOM, floor_finish="oak-floor-bought"),
     Room(uid="CSR407AAAA", tag="RM-S-CLOSET", seed=pt(ft(14), ft(10, 8)),
-         occupancy=Occupancy.CLOSET, floor_finish="oak-floor-custom"),
+         occupancy=Occupancy.CLOSET, floor_finish="oak-floor-bought"),
     # The nonheated suite bath uses DITRA-XL; Jume vanity porcelain uses the thinner
     # 1/8-inch membrane. Both assemblies target the adjacent 3/4-inch oak plane.
     Room(uid="CSR412AAAA", tag="RM-S-SUITEBATH", name="Suite bath", seed=pt(ft(14), ft(19)),
@@ -919,7 +920,7 @@ ROOMS = [
     # landing and open stair well, so RM-S-LANDING/RM-S-STAIR were retired into this claim
     # rather than billing the same face three times. RL-S-STAIR guards the well's east edge.
     Room(uid="CSR409AAAA", tag="RM-S-HALL", seed=pt(ft(20), ft(20)),
-         occupancy=Occupancy.HALLWAY, floor_finish="oak-floor-custom",
+         occupancy=Occupancy.HALLWAY, floor_finish="oak-floor-bought",
          wall_lining_exceptions=(
              WallLiningException(
                  uid="N4J17KNJFP", tag="LX-S-HALL-N2", wall_ref="W-S-N2",
@@ -927,7 +928,7 @@ ROOMS = [
          )),
     # The linen closet continues the hall oak through D-S-NCLOSET.
     Room(uid="CSR415AAAA", tag="RM-S-NCLOSET", name="Linen closet", seed=pt(ft(20), ft(33)),
-         occupancy=Occupancy.CLOSET, floor_finish="oak-floor-custom"),
+         occupancy=Occupancy.CLOSET, floor_finish="oak-floor-bought"),
 ]
 
 # Off their room seeds by an inch or three since 2026-11-20: each ceiling box clears its joist

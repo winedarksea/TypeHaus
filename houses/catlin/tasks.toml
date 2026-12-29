@@ -35,7 +35,7 @@ note = "The brick veneer and the fireplace wythe."
 
 [crews.flooring]
 trades = ["flooring"]
-note = "Plank is the site-milled oak and the LVP."
+note = "Plank is the LVP, the store-bought red oak (second floor and stair landings) and the site-milled red oak (attic study). Both oaks get one finish: A/B bleach, NordicSeal, waterborne topcoat."
 
 [crews.electrical]
 trades = ["electrical"]
@@ -750,11 +750,13 @@ constraints = [
 [visits."task/flooring/building/hard"]
 label = "Hard floors — red oak and LVP"
 rows = ["allowances:finish-floor-prep-and-self-levelling", "allowances:finish-floor-prep-lvp",
-        "allowances:finish-floor-prep-oak", "allowances:finish-floor-prep-tile-limestone",
+        "allowances:finish-floor-prep-oak", "allowances:finish-floor-prep-oak-bought",
+        "allowances:finish-floor-prep-tile-limestone",
         "allowances:finish-floor-prep-tile-brick", "allowances:finish-floor-prep-tile-onyx",
         "allowances:finish-floor-prep-vinyl", "allowances:finish-floor-prep-vinyl-plant",
         "allowances:finish-transitions-and-stair-nosings",
-        "floor_finishes:lvp", "floor_finishes:oak-floor-custom"]
+        "floor_finishes:lvp", "floor_finishes:oak-floor-custom",
+        "floor_finishes:oak-floor-bought"]
 
 # Names no rows and no depends_on, so it keeps the whole tile package and its predecessors.
 [visits."task/tile/building/all"]

@@ -492,7 +492,7 @@ def test_catalog_wood_appearance_preserves_species_and_finish_exceptions(catlin_
         material = materials[tag]
         assert material["color"] == NATURAL_WOOD_COLORS[material["species"]]
     # The owner's oak is red oak under one bleached Nordic finish, not its natural colour.
-    for tag in ("oak-floor-custom", "oak-trim", "oak-tread", "oak-riser", "oak-8q"):
+    for tag in ("oak-floor-custom", "oak-floor-bought", "oak-trim", "oak-tread", "oak-riser", "oak-8q"):
         assert materials[tag]["species"] == "red-oak"
         assert materials[tag]["color"] == "#d6c9b3"
     assert materials["catlin-sauna-shiplap"]["wood_surface"] == "unfinished"

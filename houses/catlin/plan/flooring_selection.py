@@ -1,4 +1,4 @@
-"""Catlin's Cotton Oak selection; shared library defaults stay generic."""
+"""Catlin's Cotton Oak and bought red oak selections; shared library defaults stay generic."""
 
 from params.flooring import LVP_THICKNESS_IN
 
@@ -32,6 +32,18 @@ COTTON_OAK_LVP = Material(
            '3/16 in. (5 mm) perimeter and fixed-object gap, 5/16 in. past 1000 SF; fixed '
            'cabinets stand on the subfloor, never on the plank. Grain and print repeat are '
            'schematic, not verified product artwork. notes/lvp_flooring.md.',
+)
+
+# Second floor and ST-M2S landings (owner 2026-12-29). Its Material is `oak-floor-bought`.
+RED_OAK_STRIP_PRODUCT = Product(
+    tag="PROD-BEASLEY-RED-OAK-314-SELECT", brand="Beasley", model="RO314-SBSE",
+    name='Unfinished solid red oak strip, Select, 3/4 x 3-1/4 in., random length',
+    url="https://www.homedepot.com/p/Beasley-3-4-in-W-Thick-x-3-25-in-Wide-x-Random-Length-"
+        "Select-Unfinished-Solid-Red-Oak-Hardwood-Flooring-21-4-sq-ft-case-RO314-SBSE/320053119",
+    source='Owner choice of board 2026-12-29: store-bought 3/4 x 3-1/4 in. Select, unfinished. '
+           'This listing is the reference: 21.4 SF/case, $4.23/SF. Any Select red oak strip of '
+           'this size will do; Floor & Decor lists it at $3.39/SF. Prices from a search on '
+           '2026-12-29, not read off a cart. Order the floor and landings as one lot.',
 )
 
 

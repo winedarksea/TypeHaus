@@ -1,0 +1,14 @@
+# Store-bought red oak for the second floor and ST-M2S's landings. Format: docs/prices-toml-format.md.
+[sheet]
+kind = "guess"
+date = 2026-12-29
+place = "US"
+
+[floor_finishes]
+"oak-floor-bought" = { material = { low = 3.45, high = 4.25 }, labour = { low = 7.5, high = 12.5 }, kind = "retail", labour_kind = "guess", seller = "Floor & Decor; Home Depot", note = "Unfinished Select red oak strip, 3/4 x 3-1/4 in, per SF before tax: listings at $3.39-4.23, from a search. Labour as the owner-milled oak: nail-down, sanding, bleach and site finish." }
+
+[stair_treads]
+"oak-floor-bought:landing" = { material = { low = 49, high = 60 }, labour = { low = 76, high = 200 }, note = "Oak landing, each: 14.2 SF of bought strip with waste (12.9 SF deck) over ply. The grooved nosing is owner-milled stock; labour as the owner-milled landing." }
+
+[allowances]
+"finish-floor-prep-oak-bought" = { installed = { low = 0.8, high = 2.09 }, unit = "SF", driver = "floor_finishes.net_area_sqft[finish=oak-floor-bought]", tax_included = true, note = "Floor prep under the store-bought oak." }

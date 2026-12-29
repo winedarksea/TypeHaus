@@ -66,7 +66,7 @@ MILLWORK = [
         stool_assemblies=("EXT_2X6", "EXT_2X6_BOARD_BATTEN"),
         # 14 oak treads, all ST-M2S; ST-S2A is a steel kit. ST-B2M is the
         # basement flight and is carpeted, ST-G-SERVICE is the garage's. This scope is also
-        # what stamps the resolved treads red oak and the landings `oak-floor-custom` (the 3D and
+        # what stamps the resolved treads red oak and the landings `oak-floor-bought` (the 3D and
         # `haus takeoff`'s [stair_treads]); no Stair repeats it.
         tread_material_ref="oak-tread",
         tread_stairs=("ST-M2S",),
@@ -74,14 +74,15 @@ MILLWORK = [
         riser_material_ref="oak-riser",
         landing_deck=StairLandingMillwork(
             stair_refs=("ST-M2S",),
-            field_material_ref="oak-floor-custom",
-            # 3/4" red oak T&G on 3/4" subfloor, like the halls either end of the flight.
+            field_material_ref="oak-floor-bought",
+            # 3/4" bought red oak T&G on 3/4" subfloor: the second floor hall's own boards, from
+            # its order (owner 2026-12-29). 3 1/4" coverage is the stock strip; face adds the tongue.
             field_thickness=inch(0.75),
             subfloor_thickness=inch(0.75),
             board_face_width=inch(3.5),
-            board_coverage_width=inch(3.125),
+            board_coverage_width=inch(3.25),
             # A landing tread off the tread stock: 3/4" behind the nose, grooved for the
-            # field's tongue, its bullnose lip the flights' 1" over the riser below.
+            # bought field's tongue (cut it to the delivered board), its bullnose lip the flights' 1" over the riser below.
             nosing_material_ref="oak-tread",
             nosing_depth=inch(3.5),
         ),

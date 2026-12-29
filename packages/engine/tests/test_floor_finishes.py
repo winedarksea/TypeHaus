@@ -22,14 +22,15 @@ from typehaus.resolve.solid_categories import in_slab_family
 # authored on Rooms plus the zone finishes (none is derived from a Slab since the main deck
 # went to wood trusses, decision #112). Kept explicit rather
 # than derived so that adding a finish to a storey without adding its material trips here.
-_CATLIN_FINISHES = {"oak-floor-custom", "lvp", "catlin-theater-carpet", "sealed-concrete",
+_CATLIN_FINISHES = {"oak-floor-custom", "oak-floor-bought", "lvp", "catlin-theater-carpet", "sealed-concrete",
                     "catlin-rubber-stall-mat", "catlin-plant-vinyl-raised",
                     "catlin-vinyl-gatsby", "catlin-carpet-raised",
                     "catlin-tile-limestone", "catlin-tile-kaleo-brick",
                     "catlin-tile-jume-onyx-blue"}
 # One printed sheet under two tags (the plant room's carries a SurePly companion): they
 # share a colour by design, so the distinct-colour checks count the pair once.
-_SAME_SHEET = {"catlin-plant-vinyl-raised"}
+# The bought and the owner-milled oak take one finish, so they pair the same way.
+_SAME_SHEET = {"catlin-plant-vinyl-raised", "oak-floor-bought"}
 
 
 def _library(catlin_model):
@@ -104,7 +105,7 @@ def test_an_unfinished_or_unknown_finish_falls_back_rather_than_raising(catlin_m
 def test_second_storey_finishes_match_the_doorway_assemblies(catlin_model):
     finishes = {room.tag: room.floor_finish for room in catlin_model.rooms
                 if room.storey == "second"}
-    assert {tag for tag, finish in finishes.items() if finish == "oak-floor-custom"} == {
+    assert {tag for tag, finish in finishes.items() if finish == "oak-floor-bought"} == {
         "RM-S-HALL", "RM-S-NCLOSET", "RM-S-SUITE", "RM-S-CLOSET", "RM-S-STUDY2"}
     assert {tag for tag, finish in finishes.items()
             if finish == "catlin-carpet-raised"} == {
@@ -290,7 +291,7 @@ def test_the_billed_finishes_are_one_lvp_field(catlin_model):
     assert "RM-M-MUDROOM" in rows["lvp"]["rooms"]
     assert {"RM-M-MECH", "RM-M-MUD-CLOSET"} <= set(rows["lvp"]["rooms"])
     assert "lvp-underlayment" not in rows
-    assert {"RM-S-HALL", "RM-S-NCLOSET"} <= set(rows["oak-floor-custom"]["rooms"])
+    assert {"RM-S-HALL", "RM-S-NCLOSET"} <= set(rows["oak-floor-bought"]["rooms"])
     assert "vinyl-sheet" not in rows
     assert set(rows["catlin-vinyl-gatsby"]["rooms"]) == {
         "RM-A-STUBATH", "RM-A-STUDIO", "RM-B-BATH"}

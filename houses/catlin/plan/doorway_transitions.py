@@ -54,7 +54,7 @@ def _zbar(sign):
         CARPET_ZBAR, "carpet tucked flush with the hard floor; 1/4 in. field rise",
         "Fasten to the subfloor against the oak/tile edge; cushion stops at the bar",
         sign=sign, rise_in=0.25, max_in=0.25,
-        pairs=(("catlin-carpet-raised", "oak-floor-custom"),
+        pairs=(("catlin-carpet-raised", "oak-floor-bought"),
                ("catlin-carpet-raised", "catlin-tile-limestone")), **_FROM_NOTE)
 
 
@@ -78,9 +78,9 @@ D_M_BED2_SADDLE = DoorwayTreatment(transition=_bevel(
 TILE_EDGE_FLUSH = DoorwayTreatment(transition=stock.flush_edge(
     SCHIENE, "aluminium, height to the tile", "Anchoring leg in the tile bed under the "
     "door; oak butts it over a 1/4 in. silicone joint", sign=1,
-    pairs=(("oak-floor-custom", "catlin-tile-kaleo-brick"),
-           ("oak-floor-custom", "catlin-tile-limestone"),
-           ("oak-floor-custom", "catlin-tile-jume-onyx-blue")),
+    pairs=(("oak-floor-bought", "catlin-tile-kaleo-brick"),
+           ("oak-floor-bought", "catlin-tile-limestone"),
+           ("oak-floor-bought", "catlin-tile-jume-onyx-blue")),
     url=SCHIENE.url, drawing="Schluter-SCHIENE product page; "
     "profile height to the delivered tile"))
 
@@ -103,7 +103,7 @@ def _plant_reducer():
         "water-stop riser", "Vinyl butts the toe; toe, ends and jamb returns take one "
         "silicone bead; anchor from the dry side", "solid-surface-fabricated", sign=-1,
         rise_in=PLANT_RISER_IN, run_in=run, depth_in=depth, land_in=land, min_in=0.3,
-        max_in=0.4, pairs=(("oak-floor-custom", "catlin-plant-vinyl-raised"),))
+        max_in=0.4, pairs=(("oak-floor-bought", "catlin-plant-vinyl-raised"),))
     x_riser = -PLANT_RISER_RUN_IN
     slope_top = PLANT_RISER_IN * (run + x_riser) / run
     material = "solid-surface-fabricated"

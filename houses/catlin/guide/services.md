@@ -105,7 +105,8 @@ reconciles.
 - Pantry S2/S1 (y 271⅜..319⅜) with 24x24x15 tops finishing 98½".
 - **Living east run** (dining side only): 24" SEKTION y 156¾"..271¼", 1¼" white ash slab, ash stools
   (DINING-E flush). The dining table's chair band laps fronts ~5" (accepted advisory, owner).
-- **Oak is red oak** (tags keep names). Nothing wet gets it; stool species in `plan/window_stools.py`
+- **Oak is red oak** (tags keep names). The second floor and stair landings are store-bought strip
+  (`oak-floor-bought`), the attic study owner-milled (`oak-floor-custom`), in one finish. Nothing wet gets it; stool species in `plan/window_stools.py`
   and `plan/countertops.py`; `Material.max_board_width_in` caps species widths
   (`notes/wood_supply.md`).
 - Headboard `WP-S-SUITE-HEADBOARD`: painted MDF with poplar battens on `W-S-SN1`/`SN2`; no STC credit;

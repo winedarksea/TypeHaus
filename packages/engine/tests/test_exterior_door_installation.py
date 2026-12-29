@@ -244,7 +244,7 @@ def test_study_door_uses_oak_floor_and_sloping_balcony(catlin_model_ro):
     opening = next(o for o in catlin_model_ro.openings if o.tag == "D-S-BALCONY")
     exterior, interior = opening.doorway.adjacent_floors
     assert exterior.deck_tag == "FS-SG-BALCONY" and exterior.room_tag is None
-    assert interior.room_tag == "RM-S-STUDY2" and interior.finish_ref == "oak-floor-custom"
+    assert interior.room_tag == "RM-S-STUDY2" and interior.finish_ref == "oak-floor-bought"
     deck = next(f for f in catlin_model_ro.floors if f.tag == exterior.deck_tag)
     low, high = deck.deck_top_range()
     assert high > low

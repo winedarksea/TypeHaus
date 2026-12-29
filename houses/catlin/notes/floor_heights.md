@@ -26,7 +26,8 @@ no cap), so no doorway spends the 1/32 in. The model keeps the nominal.
 
 | Tag / location | Build-up above subfloor | Finished height |
 | --- | --- | ---: |
-| `oak-floor-custom`, second hall/linen/suite/study | 3/4-in site-milled oak | +1.5000 |
+| `oak-floor-bought`, second hall/linen/suite/walk-in/study | 3/4-in store-bought red oak strip (2026-12-29; was site-milled) | +1.5000 |
+| `oak-floor-custom`, attic study | 3/4-in site-milled red oak | +1.5000 |
 | `catlin-carpet-raised`, east bedrooms and main bedroom/closet | Sweet Spot I Romano (0.56-in pile + 1/16-in backing allowance) over 3/8-in rebond cushion; no plywood | +1.7500 |
 | `catlin-tile-kaleo-brick`, suite bath | 5/16-in nominal DITRA-XL + provisional 5/16-in Kaleo Brick + nominal 1/8-in combined mortar beds | +1.5000 |
 | `catlin-tile-jume-onyx-blue`, vanity | 1/8-in uncoupling membrane + 10.5 mm Jume Onyx Blue porcelain + ~0.212-in combined mortar beds | +1.5000 |

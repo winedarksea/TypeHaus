@@ -208,7 +208,8 @@ what bills elsewhere, and what was once counted twice. Row keys follow each poin
 ## `[floor_finishes]`
 
 - Concrete finish rows price only the finish scope because the slab is billed in concrete. Polish and coating are mobilisation-dominated, so small areas behave like lumps; polish is kept as a live fallback to the coating. (`sealed-concrete`, `polished-concrete`, `coated-concrete`)
-- The oak is owner-milled, so material is kiln, moulder and cull waste only. If site-milled flooring is revisited, kiln drying to 6-8% MC is mandatory and 25-30% over net is the real stock order. (`oak-floor-custom`)
+- The attic study's oak is owner-milled, so material is kiln, moulder and cull waste only. If site-milled flooring is revisited, kiln drying to 6-8% MC is mandatory and 25-30% over net is the real stock order. (`oak-floor-custom`)
+- The second floor and stair landings are store-bought strip since 2026-12-29: material is the board at retail, and labour is the owner-milled row's, because the site work is the same. (`oak-floor-bought`)
 
 ## `[furnishings]`
 

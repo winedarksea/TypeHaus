@@ -267,9 +267,9 @@ def test_the_house_declares_exactly_one_millwork_standard(catlin_plan) -> None:
     assert standard.max_board_width.inches == pytest.approx(18.0)
     assert standard.tread_stairs == ("ST-M2S",)
     assert standard.landing_deck.stair_refs == ("ST-M2S",)
-    assert standard.landing_deck.field_material_ref == "oak-floor-custom"
+    assert standard.landing_deck.field_material_ref == "oak-floor-bought"
     assert standard.landing_deck.board_face_width.inches == pytest.approx(3.5)
-    assert standard.landing_deck.board_coverage_width.inches == pytest.approx(3.125)
+    assert standard.landing_deck.board_coverage_width.inches == pytest.approx(3.25)
     assert standard.landing_deck.nosing_material_ref == "oak-tread"
     assert standard.landing_deck.nosing_depth.inches == pytest.approx(3.5)
     assert standard.landing_deck.stack_thickness_m == pytest.approx(1.5 * 0.0254)
