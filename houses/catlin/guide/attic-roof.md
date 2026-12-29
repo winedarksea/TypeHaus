@@ -64,7 +64,7 @@ hemmed round the eave lip, 6" black K-style gutter (lip 1/2" below the roof line
 ### Rooms
 
 - **`FO-A-HALL`** (stair well + hall run open to the roof): `purpose=STAIR` must be explicit (else no
-  guard check at all). **Never add x=10' to `FS-ATTIC.joists.bearing_refs`** (global; it would cut every
+  guard check at all). Both attic wells are drawn to the finished faces and lined (`gwb-well`). **Never add x=10' to `FS-ATTIC.joists.bearing_refs`** (global; it would cut every
   joist line).
 - **`RM-A-STUDIO`**: `HOBBY` (owner's craft room), `catlin-vinyl-gatsby`, uid `CAR401AAAA`. **Retyping it
   BEDROOM** raises the R403.5 requirement and brings back R310 and the R314 pair; `WIN-A-S-JUL-W`,

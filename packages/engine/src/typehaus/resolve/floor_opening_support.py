@@ -54,7 +54,7 @@ def header_blocking_spans(model, coord: float, z0: float, z1: float,
 
 def edge_header_runs(model, opening, carriers, *, across: int, edge: float,
                      sign: float, finished_lo: float, finished_hi: float,
-                     setback: float, profile_for_span: Callable[[float], str],
+                     setbacks: tuple[float, float], profile_for_span: Callable[[float], str],
                      rules: OpeningHeaderSupportRules = SUPPORT_RULES
                      ) -> tuple[OpeningHeaderRun, ...]:
     """Subtract axis support; extend each remaining gap only enough to obtain a seat.
@@ -66,7 +66,7 @@ def edge_header_runs(model, opening, carriers, *, across: int, edge: float,
     if not gaps:
         return ()
     if gaps == [(finished_lo, finished_hi)]:
-        lo, hi = finished_lo - setback, finished_hi + setback
+        lo, hi = finished_lo - setbacks[0], finished_hi + setbacks[1]
         return (OpeningHeaderRun(lo, hi, profile_for_span(hi - lo)),)
 
     # An island shorter than two seats cannot separate two boards without overlap.
@@ -80,7 +80,7 @@ def edge_header_runs(model, opening, carriers, *, across: int, edge: float,
 
     while True:
         runs = [_seated_run(model, opening, carriers, gap, across, edge, sign,
-                            finished_lo, finished_hi, setback, profile_for_span, rules)
+                            finished_lo, finished_hi, setbacks, profile_for_span, rules)
                 for gap in gaps]
         # Two seats sharing a tiny support island must be one board, not intersecting
         # headers. Recompute its section and outer seats after joining those gaps.
@@ -98,12 +98,12 @@ def edge_header_runs(model, opening, carriers, *, across: int, edge: float,
 
 
 def _seated_run(model, opening, carriers, gap, across, edge, sign, finished_lo,
-                finished_hi, setback, profile_for_span, rules) -> OpeningHeaderRun:
+                finished_hi, setbacks, profile_for_span, rules) -> OpeningHeaderRun:
     low, high = gap
     low_terminal = abs(low - finished_lo) < _EPS
     high_terminal = abs(high - finished_hi) < _EPS
-    estimated_span = high - low + (setback if low_terminal else rules.wall_seat_m)
-    estimated_span += setback if high_terminal else rules.wall_seat_m
+    estimated_span = high - low + (setbacks[0] if low_terminal else rules.wall_seat_m)
+    estimated_span += setbacks[1] if high_terminal else rules.wall_seat_m
     profile = profile_for_span(estimated_span)
     visited = set()
     while profile not in visited:
@@ -111,9 +111,9 @@ def _seated_run(model, opening, carriers, gap, across, edge, sign, finished_lo,
         width = cross_section(profile).width_m
         band = sorted((edge, edge + sign * width))
         seats = _bearing_seats(model, opening, carriers, across, *band)
-        start = low - setback if low_terminal else _seat_end(
+        start = low - setbacks[0] if low_terminal else _seat_end(
             seats, low, rules.wall_seat_m, at_low_end=True)
-        end = high + setback if high_terminal else _seat_end(
+        end = high + setbacks[1] if high_terminal else _seat_end(
             seats, high, rules.wall_seat_m, at_low_end=False)
         sized = profile_for_span(end - start)
         if sized == profile:

@@ -68,8 +68,8 @@ def test_catlin_beams_match_the_hand_takedown(catlin_ctx):
     lines = {line.beam.tag: line for line in beam_lines(catlin_ctx.plan, catlin_ctx.model)}
     takedown = BeamTakedown(catlin_ctx, lines)
     hand = {"BM-M-HALL": (3.55, 900, 720, 1598), "BM-S-HALL": (8.27, 1168, 742, 4829),
-            "BM-S-BATH-E": (4.06, 282, 200, 572), "BM-S-GALLERY": (8.375, 151, 126, 741),
-            "BM-S-NOOK-E": (5.17, 52.9, 42.3, 112), "BM-S-NOOK-N": (1.94, 23.6, 18.9, 22.9),
+            "BM-S-BATH-E": (4.06, 282, 200, 572), "BM-S-GALLERY": (8.375, 152, 127, 737),
+            "BM-S-NOOK-E": (5.11, 53.1, 42.5, 114), "BM-S-NOOK-N": (1.94, 23.6, 18.9, 22.9),
             "BM-M-SPIRAL": (17.53, 227, 154, 1385)}
     for tag, (feet, total, live, shear) in hand.items():
         (span,) = lines[tag].spans()
@@ -125,7 +125,7 @@ def test_a_post_is_read_on_the_beam_under_it(catlin_ctx, monkeypatch):
 
 
 def test_a_stair_hung_on_a_beams_face_loads_it(catlin_ctx):
-    """ST-A-STEPS on BM-S-GALLERY, center_beams.md §1: 433 lb at 6.84', and every stringer the
+    """ST-A-STEPS on BM-S-GALLERY, center_beams.md §1: 433 lb at 6.79', and every stringer the
     hangers find on a beam is in that beam's load."""
     lines = {line.beam.tag: line for line in beam_lines(catlin_ctx.plan, catlin_ctx.model)}
     line, takedown = lines["BM-S-GALLERY"], BeamTakedown(catlin_ctx, lines)
@@ -133,11 +133,11 @@ def test_a_stair_hung_on_a_beams_face_loads_it(catlin_ctx):
     pounds = [(x.dead + x.live) * (1 if x.point else (x.hi - x.lo) / _FT) for x in steps]
     assert sum(pounds) == pytest.approx(433, abs=1)
     middle = sum(p * (x.lo + x.hi) / 2 for p, x in zip(pounds, steps, strict=True)) / sum(pounds)
-    assert middle / _FT == pytest.approx(6.84, abs=0.01)
+    assert middle / _FT == pytest.approx(6.79, abs=0.01)
     # Bending alone: study_void.md §2 adds the loads' own peaks and finds 0.08.
     (span,) = line.spans()
     moment = max(_moments(takedown.loads(line), (1.0, 1.0, 0.0), span))
-    assert moment == pytest.approx(1296, rel=0.005) and moment / 17800 < 0.08
+    assert moment == pytest.approx(1302, rel=0.005) and moment / 17800 < 0.08
 
     model = catlin_ctx.model
     hung = {(c.carrier_tag, c.member_key) for c in hung_connections(

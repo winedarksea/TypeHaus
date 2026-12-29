@@ -34,10 +34,10 @@ under the plates is 2 x 36' x 1/2" / 12 = 3.0 sf, 0.06 cfm.)
 |---|---|---|---|---|---|
 | main | `FO-M-STAIR` (basement stair) | 10'-3 1/4" .. 17'-8 3/4" | 26'-0 3/8" .. 35'-4 1/4" | 89 1/2" x 111 7/8" | **69.533** |
 | second | `FO-S-STAIR` (main stair) | 10'-3 1/8" .. 17'-8 3/4" | 26'-0 3/8" .. 35'-5 1/2" | 89 5/8" x 113 1/8" | **70.409** |
-| attic | `FO-A-STAIR` (the study, open to the roof) | 21'-0 3/4" .. 35'-5 1/2" | 5 1/4" .. 8'-9 3/4" | 172 3/4" x 100 1/2" | **120.565** |
-| attic | less `FS-A-NOOK`, the deck laid back in its corner | 21'-0 3/4" .. 23'-3 1/2" | 5 1/4" .. 5'-9" | 26 3/4" x 63 3/4" | **-11.842** |
+| attic | `FO-A-STAIR` (the study, open to the roof) | 21'-0 3/4" .. 35'-5 1/2" | 6 1/2" .. 8'-9 3/4" | 172 3/4" x 99 1/4" | **119.066** |
+| attic | less `FS-A-NOOK`, the deck laid back in its corner | 21'-0 3/4" .. 23'-3 1/2" | 6 1/2" .. 5'-9" | 26 3/4" x 62 1/2" | **-11.610** |
 | attic | less `FS-A-LAND`, the stair landing's wood floor (the kit's steel plate is stair) | 22'-6 1/2" .. 25'-11" | 5'-9" .. 8'-9 3/4" | 9 1/2" x 36 3/4" + 31" x 5 3/4" | **-3.662** |
-| attic | `FO-A-HALL` (well + hall open to the roof) | 10'-0" .. 18'-0" | 22'-6 3/8" .. 35'-5 3/8" | 96" x 155" | **103.333** |
+| attic | `FO-A-HALL` (well + hall open to the roof) | 10'-3 1/4" .. 17'-8 3/4" | 22'-7 1/4" .. 35'-5 1/2" | 89 1/2" x 154 1/4" | **95.871** |
 
 The basement has no well: it is the lowest floor under every stair.
 
@@ -48,21 +48,21 @@ The basement has no well: it is the lowest floor under every stair.
 | basement | 1,296.000 | 0 | 1,296.000 |
 | main | 1,296.000 | 69.533 | 1,226.467 |
 | second | 1,296.000 | 70.409 | 1,225.591 |
-| attic | 1,296.000 | 208.394 | 1,087.606 |
-| **total** | | | **4,835.664** |
+| attic | 1,296.000 | 199.665 | 1,096.335 |
+| **total** | | | **4,844.393** |
 
-The engine reports 1,296 / 1,226 / 1,226 / 1,088, total 4,836.
+The engine reports 1,296 / 1,226 / 1,226 / 1,096, total 4,844 (4,836 before the attic wells were redrawn, 2026-12-28). The deduction rows are the printed sums: 119.066 + 95.871 - 11.610 - 3.662 = 199.665.
 
 ## 5. The R403.5 rate
 
 Five bedrooms (`RM-M-BED`, `RM-S-BED1`, `-BED2`, `-BED3`, `RM-S-SUITE`); `RM-A-STUDIO` is a
 craft room (`Occupancy.HOBBY`) since 2026-11-11:
 
-    TVR = 0.02 x 4,835.664 + 15 x (5 + 1) = 96.713 + 90 = 186.7 cfm
-    CVR = max(186.7 / 2, 40)                                = 93.3 cfm
+    TVR = 0.02 x 4,844.393 + 15 x (5 + 1) = 96.888 + 90 = 186.9 cfm
+    CVR = max(186.9 / 2, 40)                                = 93.4 cfm
 
 Against the ERV's **delivered 198.5 cfm** (`notes/erv_static_budget.md` §10.35):
-**+11.8 cfm, PASS.** The rated 210 is not what is graded. (With six bedrooms it was 203.0,
+**+11.6 cfm, PASS.** The rated 210 is not what is graded. (With six bedrooms it was 203.0,
 and the 200.0 was a FAIL.)
 
 ## 6. Sensitivities (none is the graded figure)

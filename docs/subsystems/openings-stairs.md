@@ -111,3 +111,11 @@ tilt-turn sash: `turn` or `tilt`, one at a time, changed only from closed). `nom
 limit: the tilt angle, and the default 90 degrees where no stop is authored. Boxes are square-edged and
 gapless, so do not collide a leaf with its own frame, a French pair with the drawn centre `mullion`, or
 slider panels with a drawn centre `sliding_stile`. Overhead doors carry `not_modelled`.
+
+## Stair well linings
+
+A wall's board stops at its plate, so a stair well shows bare joist ends unless `FloorOpening.lining` closes
+the band (`resolve/opening_lining.py`). Draw the outline on the finished faces of the walls below; the framing
+steps back by the lining. `unlined_edges` skips an edge that another deck or a stair fills, and a level deck
+filled into the well cuts the board by itself. `integrity.stair_well_lining` FAILs a STAIR opening left
+bare in a floor that has a `ceiling_below`.

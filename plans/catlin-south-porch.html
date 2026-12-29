@@ -1,0 +1,452 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Catlin House · South porch roofs</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#1c302f;--green:#225e54;--rust:#ae4a23;--rule:#c7d0ca}
+body{margin:0;background:white;color:var(--ink);font:15px/1.45 -apple-system,BlinkMacSystemFont,Arial,sans-serif}
+main,.sheet{margin:auto;padding:24px 3.3vw;max-width:1660px}
+header,footer,nav,.controls,.switches,.heading{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+header{border-bottom:1px solid var(--ink);padding-bottom:15px;align-items:end}
+h1,h2{font:normal 38px/1.05 Georgia,serif;letter-spacing:-.9px;margin:8px 0 0}
+h2{font-size:26px;letter-spacing:-.4px;margin:0}
+.kicker,.folio,.badge{font-size:11px;letter-spacing:1.8px;font-weight:650;text-transform:uppercase;color:var(--green)}
+nav{padding:15px 0;border-bottom:1px solid var(--rule)}
+.controls{gap:5px}
+button,select{font:inherit;font-size:14px;padding:7px 12px;background:#fff;border:1px solid #bccac3;border-radius:5px;color:inherit;cursor:pointer}
+button:hover,select:hover{background:#eff5f1}
+button[aria-pressed=true]{background:var(--green);border-color:var(--green);color:white}
+.switches{font-size:14px;gap:15px}
+label:not([hidden]){display:flex;align-items:center;gap:6px;cursor:pointer}
+input{accent-color:var(--green);width:15px;height:15px;margin:0}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:4%;margin:20px 0 16px}
+article{min-width:0}
+select{font-size:18px;font-weight:550;padding:5px 26px 5px 8px;max-width:100%}
+.badge{letter-spacing:1.1px}
+figure{margin:8px auto 10px;max-width:min(100%,69vh)}
+figure svg{display:block;width:100%;height:auto}
+b{font-weight:620}
+p{margin:4px 0 0;color:#42504e;max-width:82ch}
+aside{background:#f1f5f2;border-left:3px solid var(--green);padding:12px 17px}
+aside p{max-width:none}
+.supports{border-top:1px solid var(--rule);padding-top:18px;margin-top:22px}
+.supports .pair{align-items:center;margin:0}
+.supports svg{width:100%;display:block;max-height:310px;margin:10px auto;text-anchor:middle;font:11px Arial,sans-serif;fill:var(--ink)}
+.supports p{margin:8px 0}
+.supports h2{margin:8px 0 12px}
+.support-sheet figure{max-width:450px;margin:4px auto}
+.support-sheet .supports{margin-top:0;padding-top:6px}
+.support-sheet .supports svg{max-height:260px}
+footer{font-size:12px;color:#52615e;border-top:1px solid var(--rule);padding-top:11px;margin-top:17px}
+.drawing{--trim:#2c2829;--sash:#252626;--boards:url(#boards);--glass:url(#sky);--edge:#3b3836;
+  --concrete:url(#round);--roof:url(#metal);--shade:#313736;--post:#efece3;--masonry:#ddd9ce;--base:#a29f97}
+.drawing.linework{--trim:white;--sash:white;--boards:url(#inkboards);--glass:#dfe7eb;--edge:#283c43;
+  --concrete:white;--roof:white;--post:white;--masonry:white;--base:white}
+.linework .tone{display:none}
+.linework .rail{stroke:#465e64}
+.solar{--cells:url(#solarGlass);--grid:#63778a;--rim:#16222b;--rail:#8a9ca8}
+.linework .solar{--cells:#edf1f2;--grid:#8b9ca3;--rim:#293c46;--rail:white}
+#print{display:none}
+@media screen and (max-width:900px){.badge{display:none}.pair{gap:3%}select{font-size:16px}}
+@media screen and (max-width:670px){
+  main{padding:16px}h1{font-size:31px}.folio{display:none}
+  .pair{grid-template-columns:100%;gap:25px}
+  .controls,.switches{gap:8px 12px}button{font-size:13px;padding:6px 8px}
+  .badge{display:block;font-size:10px}.switches{font-size:13px}figure{max-width:100%}
+}
+@page{size:14in 10.5in;margin:0}
+@media print{
+  *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  main{display:none}#print{display:block}
+  .sheet{height:10.5in;padding:36px 48px 26px;display:flex;flex-direction:column;break-after:page}
+  .sheet:last-child{break-after:auto}footer{margin-top:auto}
+  figure{max-width:100%;margin:12px auto 15px}.pair{margin:24px 0 20px;gap:52px}
+  header{padding-bottom:18px}aside{padding:14px 18px}
+}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+<defs>
+  <linearGradient id="sky" x2="0" y2="1">
+    <stop stop-color="#9aacb5"/><stop offset=".57" stop-color="#81979f"/><stop offset="1" stop-color="#596f76"/>
+  </linearGradient>
+  <linearGradient id="round">
+    <stop stop-color="#aaa69d"/><stop offset=".26" stop-color="#d1cfc4"/><stop offset=".58" stop-color="#bcb9af"/><stop offset="1" stop-color="#918e85"/>
+  </linearGradient>
+  <linearGradient id="metal" x2="0" y2="1">
+    <stop stop-color="#cfcec6"/><stop offset=".2" stop-color="#e5e4da"/><stop offset="1" stop-color="#faf8ef"/>
+  </linearGradient>
+  <linearGradient id="porchShade" x2="0" y2="1">
+    <stop stop-color="#272f30" stop-opacity=".29"/><stop offset="1" stop-color="#313c3c" stop-opacity=".05"/>
+  </linearGradient>
+  <linearGradient id="solarGlass" x2=".15" y2="1">
+    <stop stop-color="#334a5c"/><stop offset="1" stop-color="#152430"/>
+  </linearGradient>
+  <pattern id="boards" patternUnits="userSpaceOnUse" width="12" height="12">
+    <rect width="12" height="12" fill="#f5f2ea"/>
+    <path d="M.35 0V12" stroke="#bebcb4" stroke-width=".65"/>
+    <path class="tone" d="M1 0V12" stroke="white" stroke-width=".55"/>
+  </pattern>
+  <pattern id="inkboards" patternUnits="userSpaceOnUse" width="12" height="12">
+    <rect width="12" height="12" fill="white"/>
+    <path d="M.35 0V12" stroke="#818786" stroke-width=".5"/>
+  </pattern>
+</defs>
+</svg>
+<main>
+<header><div><div class="kicker">Catlin House &nbsp; / &nbsp; South elevation</div><h1>Roofing the south porch</h1></div>
+<div class="folio">36 ft façade &nbsp; / &nbsp; Looking north</div></header>
+<nav aria-label="Comparison tools">
+  <div class="controls"></div>
+  <div class="switches">
+    <label><input type="checkbox" id="zoom">Porch detail</label>
+    <label><input type="checkbox" id="datum">Sill line</label>
+    <label><input type="checkbox" id="wide">Paired window</label>
+    <label><input type="checkbox" id="lines">Linework</label>
+    <label><input type="checkbox" id="concrete" checked>Concrete shed columns</label>
+  </div>
+</nav>
+<div class="pair"></div>
+<aside aria-live="polite"></aside>
+<section class="supports"></section>
+<footer><span>Catlin &nbsp; / &nbsp; South porch study · Approximate elevations, no engine or structural checks</span>
+<span>Both views use the same scale. Select either heading to change the comparison.</span></footer>
+</main>
+<div id="print"></div>
+<script>
+'use strict';
+// Inches above the main joists, measured east from the west wall. The south
+// drawing is the reference for the visible trim and the court at grade.
+const house = {width:432, ridge:365.375, sill:152, atticSill:266, grade:-34, doorAxis:256};
+const axis = house.width / 2;
+const porch = {span:216, run:120, overhang:12, depthOfBeam:11.875, balconyJoist:11.25, balconyLevel:117,
+  gableAboveSill:12, bearingDrop:8, shedBelowSill:11, shedHeadroom:90, shedBeam:14, deck:1};
+const halfSpan = porch.span / 2;
+const columns = [axis-halfSpan,axis+halfSpan];
+const eave = halfSpan + porch.overhang;
+const frame = 'var(--trim)', outline = 'var(--edge)';
+const versions = {
+  gable:{name:'Gable · 6:12',pitch:6,drop:0,tag:'Concrete columns'},
+  shed:{name:'South-facing shed · 3:12',shed:true},
+  four:{name:'Shed · 4 solar panels',shed:true,array:{columns:4,rows:1}},
+  six:{name:'Shed · 6 solar panels',shed:true,array:{columns:3,rows:2,landscape:true}},
+  existing:{name:'Current balcony',tag:'Concrete columns'},
+  lower:{name:'Gable · 6:12, lowered 8″',pitch:6,drop:porch.bearingDrop,tag:'Concrete columns'},
+  shallow:{name:'Gable · 4:12',pitch:4,drop:0,tag:'Concrete columns'}
+};
+const presets = [
+  ['Two roofs','gable','shed'],['Before / gable','existing','gable'],['Before / shed','existing','shed'],
+  ['Lower gables','lower','shallow'],['Shed / solar','shed','four'],['4 vs 6 panels','four','six']
+];
+const wideWindow = 60, singleWindow = 30;
+const columnDiameter=12, postWidth=5.5;
+const supportLabel=(v,concrete=true)=>v.shed?(concrete?'12″ round concrete':'6 × 6 wood posts'):v.tag;
+const bearingRoofHeight = house.sill + porch.gableAboveSill - halfSpan * versions.gable.pitch / 12;
+const peak = v => bearingRoofHeight - v.drop + halfSpan * v.pitch / 12;
+const shedTop = house.sill - porch.shedBelowSill;
+const shedFront = shedTop - porch.run * 3/12;
+// Aptos DNA-108-BF10-410W dimensions and standoff from houses/catlin/params/solar.py.
+const moduleSpec={short:44.6,long:67.7,thickness:1.3,standoff:3,watts:410,columnGap:.25,rowGap:1.5};
+function arrayLayout({columns,rows,landscape}){
+  const {short,long,columnGap,rowGap,watts}=moduleSpec;
+  const [width,depth]=landscape?[long,short]:[short,long];
+  const span=columns*width+(columns-1)*columnGap;
+  const length=rows*depth+(rows-1)*rowGap;
+  const slopeLength=Math.hypot(porch.run,shedTop-shedFront);
+  return {width,depth,span,length,slopeLength,sideMargin:eave-span/2,endMargin:(slopeLength-length)/2,
+    power:(columns*rows*watts/1000).toFixed(2)};
+}
+
+const repeat = (count,draw) => Array.from({length:count},(_,i)=>draw(i)).join('');
+function rect(x,z,w,h,fill,stroke='none',weight=.55){
+  return `<rect x="${x}" y="${-z-h}" width="${w}" height="${h}" fill="${fill}" stroke="${stroke}" stroke-width="${weight}"/>`;
+}
+function path(points,fill,stroke='none',width=.6,closed=true){
+  const d = points.map(([x,z])=>[x,-z].join(',')).join(' ');
+  return `<path d="M${d}${closed?'Z':''}" fill="${fill}" stroke="${stroke}" stroke-width="${width}"/>`;
+}
+const line = (x,z,x2,z2,color=outline,width=.65)=>path([[x,z],[x2,z2]],'none',color,width,false);
+const shade = (content,opacity)=>`<g class="tone" opacity="${opacity}">${content}</g>`;
+function windowUnit(x,z,w,h,paired=false) {
+  const left=x-w/2, top=z+h, inset=h===30?3.25:4;
+  return shade(rect(left-1,z-3,w+5,h+6,'var(--shade)'),.12)
+    +rect(left-2.5,z-1,w+5,h+3,frame,outline)
+    +rect(left-3.5,top+1.8,w+7,4.5,frame,outline)
+    +rect(left,z,w,h,'var(--sash)',outline)
+    +rect(left+inset,z+inset,w-inset*2,h-inset*2,'var(--glass)',outline,.55)
+    +shade(rect(left+inset,z+h-inset-2,w-inset*2,2,'#142628'),.18)
+    +(paired?rect(x-2.6,z,5.2,h,frame,outline):'')
+    +line(left-2,z-1,x+w/2+2,z-1,outline,1.05);
+}
+function frenchDoor(z){
+  const x=house.doorAxis;
+  return rect(x-38,z,76,87,frame,outline)
+    +rect(x-36,z,72,84,'var(--sash)',outline)
+    +[-16,16].map(offset=>rect(x+offset-11.8,z+5,23.6,74.5,'var(--glass)',outline)).join('')
+    +line(x,z,x,z+82,'#555451',.8)+rect(x-5,z+36,3.8,1,'#93928a');
+}
+function facade(existing,paired){
+  const ridge=house.ridge, rake=225, end=ridge-rake/2;
+  const wall=[[-4,-12],[-4,ridge-110],[axis,ridge],[436,ridge-110],[436,-12]];
+  let drawing=path(wall,'var(--boards)',outline)+rect(-4,house.grade,440,22,'var(--base)',outline)
+    +rect(-5,-14,442,4.5,frame,outline)+rect(-4,123,440,4.5,frame,outline);
+  for(const side of [-1,1]){
+    const edge=axis+side*rake;
+    drawing+=rect(side===-1?-9:437,-13,4,end+13,frame,outline)
+      +rect(edge-3,end-6,6,6,frame,outline)
+      +line(axis+side*23,ridge-8,axis+side*84,ridge-38.5,'#384344',2.3);
+  }
+  const gable=[[-9,end],[axis,ridge],[441,end]];
+  drawing+=path(gable,'none',outline,2.4,false)
+    +shade(path(gable.map(([x,z])=>[x,z-3]),'none','#313633',3.5,false),.15);
+  for(const x of [144,192,240,288])drawing+=windowUnit(x,house.atticSill,27.5,x===144||x===288?30:54);
+  for(const x of [48,112,176,320,384]){
+    drawing+=windowUnit(x,house.sill,30,48);
+    if(x!==112)drawing+=windowUnit(x,32,30,48);
+  }
+  return drawing+frenchDoor(0)+(existing?frenchDoor(120):windowUnit(house.doorAxis,house.sill,paired?wideWindow:singleWindow,48,paired));
+}
+function guard(left,right,base,top,bays){
+  const width=(right-left)/bays, pickets=Math.round(width/4.55);
+  return '<g class="rail" stroke="var(--edge)">'+repeat(bays,i=>repeat(pickets-1,j=>{
+    const x=left+width*(i+(j+1)/pickets);
+    return `<path d="M${x} ${-base-3}V${-top}" stroke-width="1.05"/>`;
+  })) +repeat(bays+1,i=>rect(left+i*width-1.25,base,2.5,top-base+.8,frame,outline,.65))
+    +rect(left,top-1.4,right-left,1.4,frame,outline)+rect(left,base+2.5,right-left,1.4,frame,outline)+'</g>';
+}
+function porchBase(shed,drop,concrete){
+  const timber=shed&&!concrete;
+  const bottom=shed?porch.deck+porch.shedHeadroom:porch.balconyLevel-porch.balconyJoist-porch.depthOfBeam-drop;
+  let drawing=shade(rect(108,0,216,bottom+10,'url(#porchShade)'),1);
+  for(const x of columns){
+    if(timber){
+      drawing+=rect(x-postWidth/2,0,postWidth,bottom,'var(--post)',outline)
+        +shade(rect(x+.75,0,2,bottom,'#747268'),.33)+rect(x-3,0,6,3,frame,outline);
+    }else{
+      drawing+=rect(x-columnDiameter/2,0,columnDiameter,bottom,'var(--concrete)',outline)
+        +rect(x-columnDiameter/2,bottom-1.5,columnDiameter,1.5,'#aaa79e',outline);
+      if(!shed)drawing+=rect(x-1.75,bottom,3.5,porch.depthOfBeam,'#827463',outline);
+    }
+  }
+  const start=timber?114:117;
+  drawing+=guard(start,house.width-start,porch.deck,43,4);
+  const stairTop=333, stairEnd=379, rail=z=>37-(z-stairTop)*.63;
+  drawing+=repeat(10,i=>line(stairTop+4.5*i,0,stairTop+4.5*i,rail(stairTop+4.5*i),outline,1.1))
+    +line(stairTop,0,stairTop,rail(stairTop),outline,2.4)
+    +line(stairEnd,0,stairEnd,rail(stairEnd),outline,2.4)
+    +line(stairTop,rail(stairTop),stairEnd,rail(stairEnd),outline,1.9);
+  return drawing+rect(54,house.grade,324,-house.grade,'var(--masonry)',outline,.9)
+    +repeat(4,i=>line(54,-8*i-2,378,-8*i-2,'#afaca4',.6))
+    +rect(54,-2,324,2,'var(--masonry)',outline)
+    +line(-26,house.grade,458,house.grade,'#6a6c65',1);
+}
+function balcony(){
+  return rect(97,104,238,13,frame,outline)+rect(96,117,240,3,'#f5f2ea',outline)
+    +guard(96,336,116,158,4);
+}
+function gableRoof(v){
+  const z=peak(v), end=z-eave*v.pitch/12, left=axis-eave, right=axis+eave;
+  const base=bearingRoofHeight-v.drop-7;
+  const rake=[[left,end],[axis,z],[right,end]];
+  return path([...rake,[right,base],[left,base]],'var(--boards)',outline)
+    +shade(path(rake.map(([x,y])=>[x,y-4]),'none','#45443b',3.5,false),.18)
+    +path(rake.map(([x,y])=>[x,y-1.6]),'none',outline,3.5,false)
+    +rect(left,base-3,2*eave,3,frame,outline)
+    +[left,right].map(x=>rect(x-2.5,end-5,5,4.8,frame,outline)).join('');
+}
+function solarPanels(array){
+  const {columns,rows,landscape}=array;
+  const {width,depth,span,length,slopeLength,endMargin}=arrayLayout(array);
+  const {standoff,thickness,columnGap,rowGap}=moduleSpec;
+  // The south view shows only the vertical rise of each module and the
+  // vertical component of its offset normal to the roof.
+  const sin=(shedTop-shedFront)/slopeLength, cos=porch.run/slopeLength;
+  const height=depth*sin, faceBottom=shedFront+endMargin*sin+(standoff+thickness)*cos;
+  const left=axis-span/2;
+  const [across,down]=landscape?[18,6]:[6,18];
+  const shadow=shade(rect(left,shedFront+endMargin*sin,span,length*sin,'#24303b'),.25);
+  return '<g class="solar">'+shadow+repeat(rows,row=>repeat(columns,column=>{
+    const x=left+column*(width+columnGap), z=faceBottom+row*(depth+rowGap)*sin;
+    const face=rect(x,z,width,height,'var(--cells)','var(--rim)',.6);
+    const grid=repeat(across-1,i=>{
+      const u=x+width*(i+1)/across;
+      return line(u,z,u,z+height,'var(--grid)',.25);
+    })+repeat(down-1,i=>{
+      const v=z+height*(i+1)/down;
+      return line(x,v,x+width,v,'var(--grid)',.13);
+    });
+    return '<g class="module">'+rect(x,z-thickness*cos,width,thickness*cos,'var(--rim)')
+      +face+grid+rect(x+.45,z+.3,width-.9,height-.6,'none','var(--rail)',.45)+'</g>';
+  }))+'</g>';
+}
+function shedRoof(array,concrete){
+  const beamBottom=porch.deck+porch.shedHeadroom;
+  const beamWidth=porch.span+(concrete?columnDiameter:6);
+  const left=axis-eave, width=2*eave, fall=shedTop-shedFront;
+  return rect(axis-beamWidth/2,beamBottom,beamWidth,porch.shedBeam,'var(--post)',outline)
+    +shade(rect(axis-beamWidth/2,beamBottom,beamWidth,porch.shedBeam,'#453f34'),.15)
+    +rect(left,shedFront,width,fall,'var(--roof)',outline)
+    +repeat(14,i=>{
+      const x=left+16*(i+1);
+      return line(x,shedFront,x,shedTop,'#8d918c',1.1)+shade(line(x-1,shedFront,x-1,shedTop,'#fff',1),.88);
+    })
+    +rect(left,shedTop-1,width,1,frame,outline)
+    +(array?solarPanels(array):'')
+    +rect(left-1,shedFront-7,width+2,7,frame,outline)
+    +line(left,shedFront-1.5,left+width,shedFront-1.5,'#737573',.7);
+}
+function sillGuide(v){
+  const z=house.sill, high=v.pitch?peak(v):shedTop;
+  const guide=`<path d="M-8 ${-z}H440" stroke="white" stroke-width="2.4" opacity=".9"/>
+    <path d="M-8 ${-z}H440" stroke="var(--rust)" stroke-width="1.4" stroke-dasharray="5 3"/>`;
+  if(v===versions.existing)return guide;
+  return guide+line(axis,z,axis,high,'var(--rust)',1.7)
+    +`<circle cx="${axis}" cy="${-high}" r="2.6" stroke="white" stroke-width=".9" fill="var(--rust)"/>`;
+}
+function elevation(id,{paired,zoom,datum,lines,concrete=true}){
+  const v=versions[id], existing=id==='existing', shed=v.shed;
+  const viewBox=zoom?'70 -220 292 259':'-26 -378 484 421';
+  return `<svg viewBox="${viewBox}" class="drawing ${lines?'linework':''}" role="img"
+    aria-label="South elevation, ${v.name}, ${supportLabel(v,concrete)}" stroke-linejoin="round">
+    ${facade(existing,paired)}${porchBase(shed,v.drop||0,concrete)}
+    ${existing?balcony():shed?shedRoof(v.array,concrete):gableRoof(v)}
+    ${datum?sillGuide(v):''}</svg>`;
+}
+function caption(id){
+  const array=versions[id].array;
+  if(array){
+    const {power,sideMargin,endMargin}=arrayLayout(array);
+    const layout=array.landscape?'Two rows of three landscape panels':'One row of four portrait panels';
+    return [`${layout} · ${power} kW DC`,
+      `The centered array leaves about ${Math.round(sideMargin)}″ on each side and ${Math.round(endMargin)}″ along the slope at both the wall and gutter.`];
+  }
+  if(id==='existing')return ['Walkable balcony over the porch',
+    'The upper French doors open onto the deck. Four round concrete columns carry the two side beams.'];
+  if(id==='shed')return ['High edge about 11″ below the sills',
+    'The roof falls 30″ over 10 ft to the south gutter. The 14″ front beam leaves about 7′ 6″ below it. Sliding snow lands in the court.'];
+  const difference=peak(versions[id])-house.sill;
+  const detail={
+    gable:'The porch echoes the main roof, with its ridge directly under the house ridge. Rain and snow shed to the east and west.',
+    lower:'Dropping both side beams 8″ keeps the pitches parallel. The ridge still crosses the sill line, and the porch loses headroom.',
+    shallow:'The shallower pitch lowers the ridge 18″ while keeping the original beam height. The porch rake no longer parallels the main roof.'
+  };
+  return [`Ridge about ${Math.abs(difference)}″ ${difference>0?'above':'below'} the sills`,detail[id]];
+}
+const solarNote='The panels match the main roof’s Aptos DNA-108-BF10-410W modules. The gaps shown are geometric margins. Mounting, required clearances, snow loads, shading and inverter compatibility remain unchecked.';
+function description(ids,{paired,datum}){
+  const highest=Math.max(...ids.map(id=>versions[id].pitch?peak(versions[id]):0));
+  const guide=datum?'The dashed line marks the upper sills at 12′ 8″. ':'';
+  const windowNote=paired?'A 60″ pair fills the former door bay.':'A 30″ × 48″ window replaces the upper doors and lines up with the porch doors below.';
+  let fit='The upper windows stay on the same sill line.';
+  if(highest>house.sill){
+    if(paired)fit=highest===peak(versions.gable)?'The 6:12 roof crosses the lower left corner of the paired opening.':'The lowered gable still comes close to the paired window trim.';
+    else fit=highest===peak(versions.gable)?'The ridge sits between windows. At the original 6:12 height, the roof nearly touches both inner sill corners.':'Lowering the 6:12 gable leaves about 8½″ below the inner corners of the two rough openings.';
+  }
+  if(ids.every(id=>id==='existing'))return ['Current elevation','The balcony covers the porch and provides outdoor access from the study.'];
+  if(ids.some(id=>versions[id].array))return [windowNote,guide+(highest>house.sill?fit+' ':'')+solarNote];
+  return [windowNote,guide+fit+' Flashing and trim clearances need a separate detail.'];
+}
+function shedSupports(concrete){
+  const name=concrete?'four 12″ round concrete columns':'four 6 × 6 wood posts';
+  const mark=(x,y)=>concrete
+    ?`<circle cx="${x}" cy="${y}" r="${columnDiameter/2}"/>`
+    :`<rect x="${x-postWidth/2}" y="${y-postWidth/2}" width="${postWidth}" height="${postWidth}"/>`;
+  // Schematic row spacing follows the 88″ between balcony column axes.
+  const planX=[-halfSpan,halfSpan], planY=[63,151];
+  return `<div class="pair"><article>
+    <svg viewBox="-147 0 294 194" role="img" aria-label="Plan of two shed beams spanning between ${name}">
+      <path d="M-140 36H140" stroke="#344743" stroke-width="5"/>
+      <text y="24">House · north</text>
+      <rect x="-120" y="40" width="240" height="120" fill="#f6f6f0" stroke="#6e7873" stroke-dasharray="3 3"/>
+      ${planX.map(x=>`<rect x="${x-6}" y="44" width="12" height="122" fill="#d0cec6"/>`).join('')}
+      ${planY.map(y=>`<path d="M-114 ${y}H114" stroke="#936441" stroke-width="3.5"/>
+        <g fill="#225e54" stroke="white" stroke-width="1">${planX.map(x=>mark(x,y)).join('')}</g>`).join('')}
+      <text y="56">Rear beam · high</text><text y="144">Front beam · low</text>
+      <path d="M-102 96H102M-102 92v8M102 92v8" stroke="#687875" fill="none"/>
+      <rect x="-42" y="86" width="84" height="20" fill="#f6f6f0"/>
+      <text y="100">18 ft span</text>
+      <text y="184">Court · south</text>
+    </svg></article>
+    <article><div class="kicker">Shed support plan &nbsp; / &nbsp; Roof outline dashed</div>
+    <h2>Four supports, no house ledger</h2>
+    <p>The two 3½″ × 14″ treated glulams bear on ${name} on the porch side walls. The rear pair stands directly behind the front pair in the south view.</p>
+    <p>The higher rear beam carries the rafters near the house. The wall joint needs flashing. The original proposal also allows a lateral tie to the house.</p>
+    <p>${concrete?'The rounds match the balcony column diameter. The shed needs different column heights.':'The wood posts follow the original shed proposal.'} Bracing, connections and loads remain unchecked.</p>
+    </article></div>`;
+}
+const panels=document.querySelector('main .pair');
+panels.innerHTML=['Left','Right'].map(side=>`<article>
+  <div class="heading"><select aria-label="${side} elevation">${Object.entries(versions).map(([id,v])=>
+    `<option value="${id}">${v.name}</option>`).join('')}</select><span class="badge"></span></div>
+  <figure></figure><b></b><p></p></article>`).join('');
+const selects=[...panels.querySelectorAll('select')];
+const inputs=[...document.querySelectorAll('input')];
+const buttons=presets.map(([name,...ids])=>{
+  const button=document.createElement('button');
+  button.textContent=name;
+  button.onclick=()=>{selects.forEach((select,i)=>select.value=ids[i]);refresh()};
+  document.querySelector('.controls').append(button);
+  return button;
+});
+function refresh(){
+  const ids=selects.map(select=>select.value);
+  const [zoom,datum,paired,lines,concrete]=inputs.map(input=>input.checked);
+  const settings={zoom,datum,paired,lines,concrete};
+  const hasShed=ids.some(id=>versions[id].shed);
+  document.querySelector('#concrete').parentElement.hidden=!hasShed;
+  const supportPlan=document.querySelector('main .supports');
+  supportPlan.hidden=!hasShed;
+  supportPlan.innerHTML=hasShed?shedSupports(concrete):'';
+  buttons.forEach((button,i)=>button.setAttribute('aria-pressed',ids.every((id,n)=>id===presets[i][n+1])));
+  ids.forEach((id,i)=>{
+    const article=panels.children[i], [label,detail]=caption(id);
+    article.querySelector('.badge').textContent=supportLabel(versions[id],concrete);
+    article.querySelector('figure').innerHTML=elevation(id,settings);
+    article.querySelector('b').textContent=label;
+    article.querySelector('p').textContent=detail;
+  });
+  const [title,note]=description(ids,settings);
+  document.querySelector('main aside').innerHTML=`<b>${title}</b><p>${note}</p>`;
+}
+[...inputs,...selects].forEach(control=>control.onchange=refresh);
+buttons[1].click();
+
+const sheets=[
+  ['Roofing the south porch',['gable','shed'],{},
+    'A 30″ × 48″ window replaces the upper French doors in both views.',
+    'The gable uses six 18 ft trusses on the side beams. The shed uses 2 × 8 rafters at 16″ on center over front and rear glulams. Both roofs stand on four 12″ round concrete columns without a house ledger.'],
+  ['The balcony and a lower pitch',['existing','shallow'],{datum:true},
+    'The dashed line marks the second-floor window sills, 12′ 8″ above the main-floor joists.',
+    'A 4:12 pitch over the same 18 ft span brings the whole roof below the sill line in this sketch. The new window shares the centerline of the doors below.'],
+  ['Lowering the 6:12 gable',['gable','lower'],{zoom:true,datum:true},
+    'The inner sill corners matter more than the ridge height alone.',
+    'With the nearest windows centered 40″ each side of the ridge, their inner edges are 25″ out. A 6:12 roof drops 12½″ there, leaving only about ½″ to the rough openings at the original height. Trim and flashing take space too.'],
+  ['Keeping a wider study window',['gable','shed'],{zoom:true,datum:true,paired:true},
+    'The wider window reaches into the 6:12 roof profile.',
+    'A 60″ pair centered on the former balcony doors brings its left edge within 10″ of the ridge axis. The original gable overlaps that opening by about 7″. The shed leaves the same gap along the full width.'],
+  ['Solar on the south-facing shed',['four','six'],{},
+    'Each 410 W panel measures 44.6″ × 67.7″ and follows the 3:12 roof slope.',solarNote],
+  ['Supporting the shed roof',['shed','shed'],{supports:true}]
+];
+document.querySelector('#print').innerHTML=sheets.map(([title,ids,settings,lead,note],index)=>
+  `<section class="sheet ${settings.supports?'support-sheet':''}">
+    <header><div><div class="kicker">Catlin House &nbsp; / &nbsp; South ${settings.zoom?'porch detail':'elevation'}</div><h1>${title}</h1></div>
+      <div class="folio">Porch roofs &nbsp; / &nbsp; 0${index+1} of 0${sheets.length}</div></header>
+    <div class="pair">${ids.map((id,i)=>{
+      const v=versions[id], [label,text]=caption(id);
+      if(settings.supports)return `<article><h2>${i?'12″ round concrete columns':'6 × 6 wood posts'}</h2>
+        <figure>${elevation(id,{concrete:i===1})}</figure></article>`;
+      return `<article><div class="heading"><h2>${v.name}</h2><span class="badge">${supportLabel(v)}</span></div>
+        <figure>${elevation(id,settings)}</figure><b>${label}</b><p>${text}</p></article>`;
+    }).join('')}</div>
+    ${settings.supports?`<section class="supports">${shedSupports(true)}</section>`:`<aside><b>${lead}</b><p>${note}</p></aside>`}
+    <footer><span>Catlin &nbsp; / &nbsp; Concept study · Approximate heights from the roof reviews · No engine or structural checks</span>
+    <span>Looking north &nbsp; / &nbsp; Matched scale</span></footer>
+  </section>`).join('');
+</script>
+</body>
+</html>

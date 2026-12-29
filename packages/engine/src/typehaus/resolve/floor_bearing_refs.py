@@ -3,7 +3,9 @@
 from __future__ import annotations
 
 from typehaus.model.structure import Beam
+from typehaus.resolve.coatings import layer_depth_m
 from typehaus.resolve.framing.profiles import cross_section
+from typehaus.resolve.layout_lines import collinear_overlap
 from typehaus.resolve.model import ResolvedModel
 
 
@@ -56,3 +58,17 @@ def _bearing_footprint_span(model: ResolvedModel, tag: str,
     half = cross_section(beam.size).width_m / 2.0
     centre = axis[0][across]
     return (centre - half, centre + half)
+
+
+def bears_under_edge(model: ResolvedModel, opening, tag: str, edge, tol: float) -> bool:
+    """Whether ``tag`` lies under an opening edge, which may be drawn on the finished face:
+    the reach is the bearer's own plan width, plus the lining and the 1" a flush beam may
+    stand behind the framed line."""
+    axis = _bearing_axis(model, tag)
+    across = 0 if abs(edge[0][0] - edge[1][0]) < 1e-9 else 1
+    span = _bearing_footprint_span(model, tag, across)
+    if axis is None or span is None:
+        return False
+    reach = max(abs(face - axis[0][across]) for face in span) + 0.0254
+    reach += sum(layer_depth_m(model.plan.library, layer) for layer in opening.lining)
+    return collinear_overlap(edge, axis, max(tol, reach)) is not None

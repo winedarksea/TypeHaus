@@ -94,7 +94,7 @@ will hit: `docs/authoring-traps.md`.
 | `docs/subsystems/envelope.md` | sheathing sheets (#146), wall skin above the plate (#184), skin past axis ends, open-wall outdoor side, metal-wall penetrations and mounts (#142), roof against a wall (#174), shingle ridge (#175), trim kits (#221), drip-edge sections, window wells (#172) |
 | `docs/subsystems/structure.md` | wall headers (#116), floor beams (#178), STHD straps (#141), dormers, subfloor and sill datum (#110), tee branches, pour slabs and rim bands (#107), attached garage (#171), framing standards, braced walls, knee braces, fixed-base columns, head restraint, anchors, footings and ground, retaining walls (#220), roof trusses, owner judgements (#215), calc credits (#219), post tops |
 | `docs/subsystems/finishes.md` | base and door casing (#85), drywall accessories (#103), paint (#113) |
-| `docs/subsystems/openings-stairs.md` | shower and bypass doors (#152, #187), leaf sides (#182), attic access (#169), stair undersides, stringer ends (#201), landing joists (#237), spiral stairs (#177, #242) |
+| `docs/subsystems/openings-stairs.md` | shower and bypass doors (#152, #187), leaf sides (#182), attic access (#169), stair undersides, stringer ends (#201), landing joists (#237), stair well linings, spiral stairs (#177, #242) |
 | `docs/subsystems/mep.md` | ducts (#114), registers and manifolds (#126), drains and trapezes (#131, #132), lidded chases (#130), linesets (#139), burner vents (#179), condensate (#127) |
 | `docs/subsystems/electrical-lighting.md` | device boxes (#93), NEC labels (#134), LED runs (#137), luminaire placement (#151) |
 | `docs/subsystems/site.md` | ground and frost facts (#212), falling slabs (#138, #148), grade, compass, plants (#189) |

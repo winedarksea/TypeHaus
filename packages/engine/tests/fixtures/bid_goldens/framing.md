@@ -3,8 +3,8 @@
 **House:** Catlin House  
 **Trade:** Framing  
 **Engine:** 0.1.2  
-**Model hash:** 6f54cc0516206bf0  
-**Lines:** 306
+**Model hash:** cacd8b141327326a  
+**Lines:** 307
 
 Sticks by size with piece counts, sheet goods by the sheet, the structural hardware, any decks and their boards, and the tape on every member top. Trusses and engineered wood are called out by the profile. Set the windows and exterior doors (supplied under Windows and doors).
 
@@ -33,7 +33,8 @@ Sticks by size with piece counts, sheet goods by the sheet, the structural hardw
 | 1 3/4" x 11 7/8" LVL 2.0E, 10' (1.75x11.875 LVL) | 2 | pc | trimmer | 20 LF | building |
 | 1 3/4" x 11 7/8" LVL 2.0E, 20' (1.75x11.875 LVL) | 4 | pc | trimmer | 80 LF | building |
 | 11 7/8" TJI 230, 8' (11.875 TJI 230) | 33 | pc | blocking, joist, sister joist | 264 LF | building |
-| 11 7/8" TJI 230, 10' (11.875 TJI 230) | 19 | pc | joist | 190 LF | building |
+| 11 7/8" TJI 230, 10' (11.875 TJI 230) | 12 | pc | joist | 120 LF | building |
+| 11 7/8" TJI 230, 12' (11.875 TJI 230) | 7 | pc | joist | 84 LF | building |
 | 11 7/8" TJI 230, 20' (11.875 TJI 230) | 94 | pc | joist, sister joist | 1880 LF | building |
 | 11 7/8" TJI 230, 22' (11.875 TJI 230) | 36 | pc | rafter | 792 LF | building |
 | 11 7/8" floor truss, 8' (11.875 floor truss) | 1 | ea | joist | 8 LF | building |
@@ -127,7 +128,7 @@ Sticks by size with piece counts, sheet goods by the sheet, the structural hardw
 | CDX sheathing plywood, 4- or 5-ply, Exposure 1, 19/32" roof (cdx-plywood:roof) | 49 | sheets 4x8 | 49 sheets 4x8 over 1544.4 SF net | building |
 | LP SmartSide 38 Series 3/8" Brushed Smooth primed panel siding, 4x8, vertical, 3/8" cladding panel (lp-smartside-smooth-panel:cladding panel) | 5 | sheets 4x8 | 5 sheets 4x8 over 86.4 SF net | building |
 | 3/4" plywood subfloor, 3/4" fireblock (plywood-subfloor:fireblock) | 1 | sheets 4x8 | 1 sheets 4x8 over 10.6 SF net | building |
-| 3/4" plywood subfloor, 3/4" subfloor (plywood-subfloor:subfloor) | 110 | sheets 4x8 | 110 sheets 4x8 over 3499.7 SF net | building |
+| 3/4" plywood subfloor, 3/4" subfloor (plywood-subfloor:subfloor) | 110 | sheets 4x8 | 110 sheets 4x8 over 3508.5 SF net | building |
 | Structural 1 plywood, 7/8" bearing stiffener rip (struct-1-plywood:bearing stiffener rip) | 3 | sheets 4x8 | 3 sheets 4x8 over 67.2 SF net | building |
 | Structural 1 plywood, 3/8" buck rip (struct-1-plywood:buck rip) | 20 | sheets 4x8 | 20 sheets 4x8 over 480.0 SF net | building |
 | Structural 1 plywood, 1/2" ceiling furring rip (struct-1-plywood:ceiling furring rip) | 1 | sheets 4x8 | 1 sheets 4x8 over 13.9 SF net | building |
@@ -277,7 +278,7 @@ Sticks by size with piece counts, sheet goods by the sheet, the structural hardw
 | Titen HD 1/2 in x 6 in Type 316 stainless screw anchor, deck ledger to concrete (THD50600H6SS:stair boards on concrete) | 6 | ea |  | building |
 | TimberLOK heavy-duty wood screw (0.189 in shank) (TLOK08:eave gutter girt standoffs) | 76 | ea |  | building |
 | TimberLOK heavy-duty wood screw (0.189 in shank) (TLOK08:girt wall blocks) | 1,365 | ea |  | building |
-| Strong-Drive WSV SUBFLOOR screw, #9 x 2-1/2in (WSV212S:sheathing nails) | 4,708 | ea |  | building |
+| Strong-Drive WSV SUBFLOOR screw, #9 x 2-1/2in (WSV212S:sheathing nails) | 4,720 | ea |  | building |
 | WSWH5 washer head screw, 5 in, stair board to wall studs (WSWH5:stair boards on studs) | 75 | ea |  | building |
 
 ## Other structural solids
@@ -301,7 +302,7 @@ Sticks by size with piece counts, sheet goods by the sheet, the structural hardw
 | Beam — BEAM_GLULAM_TREATED (beam:BEAM_GLULAM_TREATED) | 67.2 | bf | 2 placed, 5.6 SF plan; 0.21 cy in the takeoff | second |
 | Beam — BEAM_GLULAM_TREATED_DF (beam:BEAM_GLULAM_TREATED_DF) | 58.8 | bf | 2 placed, 5.0 SF plan; 0.18 cy in the takeoff | main |
 | Beam — BEAM_KDAT (beam:BEAM_KDAT) | 57.6 | bf | 6 placed, 6.8 SF plan; 0.18 cy in the takeoff | main |
-| Beam — BEAM_LVL (beam:BEAM_LVL) | 292.8 | bf | 8 placed, 24.7 SF plan; 0.9 cy in the takeoff | main, second |
+| Beam — BEAM_LVL (beam:BEAM_LVL) | 292.8 | bf | 8 placed, 24.6 SF plan; 0.9 cy in the takeoff | main, second |
 | Column — POST_KDAT (column:POST_KDAT) | 68.4 | bf | 4 placed, 0.8 SF plan; 0.21 cy in the takeoff | main |
 
 ## Member protection tape
@@ -400,6 +401,7 @@ Sticks by size with piece counts, sheet goods by the sheet, the structural hardw
 | 1 3/4" x 11 7/8" LVL 2.0E, 20' (1.75x11.875 LVL) | — |
 | 11 7/8" TJI 230, 8' (11.875 TJI 230) | — |
 | 11 7/8" TJI 230, 10' (11.875 TJI 230) | — |
+| 11 7/8" TJI 230, 12' (11.875 TJI 230) | — |
 | 11 7/8" TJI 230, 20' (11.875 TJI 230) | — |
 | 11 7/8" TJI 230, 22' (11.875 TJI 230) | — |
 | 11 7/8" floor truss, 8' (11.875 floor truss) | — |

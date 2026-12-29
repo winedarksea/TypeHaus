@@ -40,6 +40,7 @@ from dataclasses import dataclass, field
 from typehaus.model.floors import FloorOpening, FloorSystem
 from typehaus.model.spatial import Roof, Stair
 from typehaus.model.structure import Beam
+from typehaus.resolve.floor_bearing_refs import bears_under_edge
 from typehaus.resolve.floor_shape import storey_points
 from typehaus.resolve.layout_lines import collinear_overlap
 from typehaus.resolve.mep_bore_scope import outdoor_wall_tags
@@ -236,7 +237,7 @@ class LoadIndex:
                 continue
             bearers = [ref for ref in opening.bearing_refs
                        if (axis := self._axis_of(ref)) is not None
-                       and collinear_overlap(cross, axis, _AXIS_TOL_M) is not None
+                       and bears_under_edge(self.model, opening, ref, cross, _AXIS_TOL_M)
                        and _covers(axis, corner)]
             if not bearers:
                 hung.append((opening.tag, corner))

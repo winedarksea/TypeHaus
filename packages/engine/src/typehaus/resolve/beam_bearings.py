@@ -15,6 +15,7 @@ from shapely.geometry import Polygon
 
 from typehaus.model.floors import FloorOpening, FloorSystem
 from typehaus.model.structure import Beam, Post
+from typehaus.resolve.floor_openings import edge_setbacks
 from typehaus.resolve.framing.profiles import cross_section, post_outline
 
 _IN = 0.0254
@@ -164,7 +165,8 @@ def _beam_ring(plan, beam: Beam) -> tuple:
 
 
 def _trimmer_rings(plan, opening: FloorOpening) -> list[tuple]:
-    """The first ply outside each edge along the joists: the pack is framed after this runs."""
+    """The first ply outside each framed edge (behind any lining) along the joists: the pack
+    is framed after this runs."""
     floor = next((e for e in plan.all_elements() if isinstance(e, FloorSystem)
                   and e.joists is not None and opening.tag in e.openings), None)
     if floor is None:
@@ -173,6 +175,9 @@ def _trimmer_rings(plan, opening: FloorOpening) -> list[tuple]:
     points = [p.xy_m for p in opening.outline]
     (a0, a1), (b0, b1) = ((min(p[i] for p in points), max(p[i] for p in points))
                           for i in (along, 1 - along))
+    backs = edge_setbacks(plan.library, opening)
+    b0 -= backs["south" if along == 0 else "west"]
+    b1 += backs["north" if along == 0 else "east"]
     rings = []
     for lo, hi in ((b0 - _PLY_M, b0), (b1, b1 + _PLY_M)):
         ring = ((a0, lo), (a1, lo), (a1, hi), (a0, hi))

@@ -285,9 +285,13 @@ FLOOR_OPENINGS = [
     # The basement stair's well, under the main stair: head at the passage, foot 8 3/8" short
     # of the main stair's first riser so that riser stands on deck.
     FloorOpening(uid="9EEH6YYWF9", tag="FO-BSMT-STAIR",
-                 outline=(pt(inch(174.375), inch(158.5)), pt(inch(306), inch(158.5)),
+                 outline=(pt(inch(174.375), inch(159.375)), pt(inch(306), inch(159.375)),
                           pt(inch(306), inch(195.625)), pt(inch(174.375), inch(195.625))),
-                 bearing_refs=("W-B-STR-N", "W-B-STR-S", "BM-MAIN-E")),
+                 bearing_refs=("W-B-STR-N", "W-B-STR-S", "BM-MAIN-E"),
+                 lining=(
+                     Layer(name="gwb-well", material_ref="gwb", thickness=inch(0.625),
+                           function=LayerFunction.FINISH),
+                 )),
 ]
 
 BEAMS = [

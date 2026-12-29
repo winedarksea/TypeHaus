@@ -5,5 +5,5 @@ date = 2026-12-28
 place = "US"
 
 [placeables]
-"FT-STENCIL-COLUMN" = { material = { low = 10, high = 25 }, labour = { low = 45, high = 120 }, note = "Stencilled fluted column, 2.6 SF of paint. A third of one reusable template sheet and a shared quart of exterior acrylic; one to two hours to set out, tape and paint two coats." }
+"FT-STENCIL-COLUMN" = { material = { low = 10, high = 25 }, labour = { low = 45, high = 120 }, note = "Stencilled fluted column, 3.1 SF of paint. A third of one reusable template sheet and a shared quart of exterior acrylic; one to two hours to set out, tape and paint two coats." }
 "FT-STENCIL-CREST" = { material = { low = 20, high = 45 }, labour = { low = 60, high = 160 }, note = "Stencilled folk crest, 1.1 SF of paint. Includes a cut template and a share of the quart." }

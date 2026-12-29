@@ -16,6 +16,7 @@ Split out of ``resolve/floors.py``. Two rules the old inline block got wrong:
 
 from __future__ import annotations
 
+import math
 import re
 from dataclasses import dataclass, replace
 
@@ -109,7 +110,7 @@ class OpeningFrame:
     headers: tuple[bool, bool]
     #: Each pack's run, (lo-perp pack, hi-perp pack), as (axis lo, axis hi).
     runs: tuple[tuple[float, float], tuple[float, float]]
-    #: Per axis edge, the declared walls under it: ``(line, along lo, along hi)``.
+    #: Per axis edge, the declared bearings under it (:func:`_edge_carriers`).
     carriers: tuple[tuple, tuple]
     #: Each pack's perpendicular extent, lo side then hi side, inside the deck.
     packs: tuple[tuple[float, float], tuple[float, float]]
@@ -120,8 +121,6 @@ class OpeningFrame:
     trim_band: float
     #: Local headers, including their seats; empty on an entirely wall-borne edge.
     header_runs: tuple[tuple[OpeningHeaderRun, ...], tuple[OpeningHeaderRun, ...]] = ((), ())
-    #: The lining's total thickness between the authored and the framed lines.
-    setback: float = 0.0
     #: Half the deck's own joist width: a line closer than this to the pack would lap it.
     line_half_width: float = 0.0
 
@@ -143,7 +142,12 @@ class OpeningFrame:
                             if run.start_m - self.line_half_width - 1e-9 <= perp
                             <= run.end_m + self.line_half_width + 1e-9), default=0.0)
                        if self.plies else 0.0 for runs in self.header_runs]
-            return cut(segments, self.axis0 - reaches[0], self.axis1 + reaches[1])
+            # A joist hung on a beam ends at its axis, as at any bearing: the framed line of
+            # a lined well may be the beam's far face.
+            lines = [[c[0] for c in found if c[5] and c[3] - 1e-9 <= perp <= c[4] + 1e-9]
+                     for found in self.carriers]
+            return cut(segments, min(self.axis0 - reaches[0], *lines[0], math.inf),
+                       max(self.axis1 + reaches[1], *lines[1], -math.inf))
         if not self.plies:
             return segments
         reach = self.trim_band + self.line_half_width
@@ -152,6 +156,13 @@ class OpeningFrame:
             return cut(segments, *run)
         return segments
 
+
+
+def edge_setbacks(library, opening: FloorOpening) -> dict[str, float]:
+    """The lining's thickness between the authored and the framed line, per edge."""
+    depth = sum(layer_depth_m(library, layer) for layer in opening.lining)
+    return {edge: 0.0 if edge in opening.unlined_edges else depth
+            for edge in ("south", "north", "west", "east")}
 
 
 def opening_frames(model: ResolvedModel, system: FloorSystem, along_x: bool,
@@ -180,19 +191,22 @@ def opening_frames(model: ResolvedModel, system: FloorSystem, along_x: bool,
             ))
             continue
         minx, maxx, miny, maxy = box
-        setback = sum(layer_depth_m(model.plan.library, layer) for layer in opening.lining)
+        south, north, west, east = edge_setbacks(model.plan.library, opening).values()
+        perp_back, axis_back = ((south, north), (west, east)) if along_x \
+            else ((west, east), (south, north))
         perp0, perp1 = (miny, maxy) if along_x else (minx, maxx)
         axis0, axis1 = (minx, maxx) if along_x else (miny, maxy)
-        perp0, perp1, axis0, axis1 = perp0 - setback, perp1 + setback, axis0 - setback, \
-            axis1 + setback
+        perp0, perp1 = perp0 - perp_back[0], perp1 + perp_back[1]
+        axis0, axis1 = axis0 - axis_back[0], axis1 + axis_back[1]
         edges = _header_edges(box, along_x)
-        carriers = tuple(_edge_carriers(model, opening, p0, p1) for p0, p1 in edges)
+        carriers = tuple(_edge_carriers(model, opening, p0, p1, line)
+                         for (p0, p1), line in zip(edges, (axis0, axis1), strict=True))
         finished_lo, finished_hi = (miny, maxy) if along_x else (minx, maxx)
         try:
             header_runs = tuple(edge_header_runs(
                 model, opening, found, across=0 if along_x else 1, edge=edge,
                 sign=sign, finished_lo=finished_lo, finished_hi=finished_hi,
-                setback=setback,
+                setbacks=perp_back,
                 profile_for_span=lambda span: opening_header_profile(span, depth_m, member),
             ) for found, edge, sign in zip(carriers, (axis0, axis1), (-1, 1), strict=True))
         except ValueError as error:
@@ -219,7 +233,7 @@ def opening_frames(model: ResolvedModel, system: FloorSystem, along_x: bool,
                                                                               strict=True))
         frames.append(OpeningFrame(
             opening, minx, maxx, miny, maxy, perp0, perp1, axis0, axis1, headers, runs,
-            carriers, packs, plies, trimmer_profile, band, header_runs, setback,
+            carriers, packs, plies, trimmer_profile, band, header_runs,
             cross_section(member).width_m / 2.0))
     return [_stop_at_neighbour_bearing(frame, frames) for frame in frames], findings
 
@@ -358,10 +372,10 @@ def _rectangular_opening_box(opening: FloorOpening) -> tuple[float, float, float
 
 
 def _edge_carriers(model: ResolvedModel, opening: FloorOpening,
-                   p0: tuple[float, float], p1: tuple[float, float]) -> tuple:
-    """The declared bearing walls under an opening edge: ``(line, axis lo, axis hi, reach
-    lo, reach hi)`` — the axis extent says whether the EDGE is carried, the reach whether a
-    trimmer pack beside it is.
+                   p0: tuple[float, float], p1: tuple[float, float], framed: float) -> tuple:
+    """The declared bearings under an opening edge: ``(line, axis lo, axis hi, reach lo,
+    reach hi, is a beam)`` — the axis extent says whether the EDGE is carried, the reach
+    whether a trimmer pack beside it is. A beam's gap is measured from the ``framed`` line.
 
     Tested against each wall's plan *footprint*, not its centreline: an opening drawn to the
     finished well never coincides with a wall axis (plans/TODO.md D3).
@@ -386,19 +400,21 @@ def _edge_carriers(model: ResolvedModel, opening: FloorOpening,
         footprint = _bearing_footprint_span(model, tag, across)
         if footprint is None:
             continue
-        past = max(footprint[0] - p0[across], p0[across] - footprint[1])
+        wall = model.wall(tag)
+        past = min(max(footprint[0] - at, at - footprint[1])
+                   for at in ((p0[across], framed) if wall is None else (p0[across],)))
         behind = abs(a0[across] - centre[across]) > abs(p0[across] - centre[across])
-        if past > (_BEAM_GAP_M if model.wall(tag) is None and behind else 1e-9) + 1e-9:
+        if past > (_BEAM_GAP_M if wall is None and behind else 1e-9) + 1e-9:
             continue
         # Its real reach along the edge: a wall's polygons carry its junctions, and a beam
         # runs onto its bearings by half its own width.
         lo, hi = min(a0[along], a1[along]), max(a0[along], a1[along])
-        wall = model.wall(tag)
         reach = _wall_footprint_span(wall, along) if wall is not None else None
         if reach is None:
             half = (footprint[1] - footprint[0]) / 2.0
             reach = (lo - half, hi + half)
-        found.append((a0[across], lo, hi, min(lo, reach[0]), max(hi, reach[1])))
+        found.append((a0[across], lo, hi, min(lo, reach[0]), max(hi, reach[1]),
+                      wall is None))
     return tuple(sorted(found, key=lambda entry: entry[1]))
 
 

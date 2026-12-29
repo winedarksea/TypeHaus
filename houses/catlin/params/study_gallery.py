@@ -1,6 +1,6 @@
 """The study void: spiral stair, gallery beam, hoist nook, ties and guards, in one place.
 
-``FO-A-STAIR`` (storeys/attic.py) opens the study to the roof, x 252 3/4"-425 3/8", wall to wall in
+``FO-A-STAIR`` (storeys/attic.py) opens the study to the roof, x 252 3/4"-425 1/2", wall to wall in
 y. What stands in or round it is here, because the pieces only work together:
 
 * ``BM-S-GALLERY`` carries the attic joists cut at x=252 3/4" and is the well's west rim.
@@ -46,8 +46,9 @@ SPIRAL = Stair(
 # --- gallery beam, nook, ties ---------------------------------------------------------------
 _LVL = "3.5x11.875 LVL"
 _GALLERY_X, _NOOK_X, _EAST_X = inch(251), inch(277.75), inch(428)
-#: FO-A-STAIR's south and north edges, and the nook's north one, the steps' south side.
-_SOUTH, _NORTH, _NOOK_Y = inch(5.25), inch(105.75), inch(69)
+#: FO-A-STAIR's south and north pack faces, 5/8" behind its board, and the nook's north edge,
+#: the steps' south side.
+_SOUTH, _NORTH, _NOOK_Y = inch(5.875), inch(106.375), inch(69)
 #: The line of the nook's north header and of the post under its corner; the nook's east edge.
 _HDR_Y, _NOOK_E = inch(67.25), inch(279.5)
 
@@ -120,11 +121,11 @@ _HANGERS = [
     *(Connector(uid=uid, tag=tag, kind=ConnectorKind.JOIST_HANGER, position=pt(x, y),
                 elevation=top - inch(5.9375), size=size, connects=joins)
       for uid, tag, x, y, top, size, joins in (
-          ("FTTR0R8Y11", "CN-S-HGR-GAL-S", _GALLERY_X, inch(6.75), _ATTIC, "HHUS410",
+          ("FTTR0R8Y11", "CN-S-HGR-GAL-S", _GALLERY_X, inch(7.375), _ATTIC, "HHUS410",
            ("BM-S-GALLERY", "FO-A-STAIR")),
-          ("1N7S0PK8E1", "CN-S-HGR-GAL-N", _GALLERY_X, inch(104.25), _ATTIC, "HHUS410",
+          ("1N7S0PK8E1", "CN-S-HGR-GAL-N", _GALLERY_X, inch(104.875), _ATTIC, "HHUS410",
            ("BM-S-GALLERY", "FO-A-STAIR")),
-          ("0Z02S1N73P", "CN-S-HGR-NOOK-S", _NOOK_X, inch(6.75), _ATTIC, "HHUS410",
+          ("0Z02S1N73P", "CN-S-HGR-NOOK-S", _NOOK_X, inch(7.375), _ATTIC, "HHUS410",
            ("BM-S-NOOK-E", "FO-A-STAIR")))),
     *(Connector(uid=uid, tag=tag, kind=ConnectorKind.JOIST_HANGER, position=pt(x, _HDR_Y),
                 elevation=_ATTIC - inch(5.9375), size="HUCQ410-SDS",
@@ -150,7 +151,7 @@ NOOK_FLOOR = FloorSystem(
                          function=LayerFunction.FINISH),),
     # Lines at y=12", 28", 44" and 60"; ends on the two beams' faces. BM-S-NOOK-N is the north edge.
     outline=rect(inch(252.75), inch(12), inch(276), inch(60)),
-    subfloor_outline=rect(inch(252.75), _SOUTH, _NOOK_E, _NOOK_Y),
+    subfloor_outline=rect(inch(252.75), inch(6.5), _NOOK_E, _NOOK_Y),
     published_span=TJI_230_FLOOR_SPAN,
     source="fills the void's southwest corner beside the hoist; notes/study_void.md")
 

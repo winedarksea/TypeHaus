@@ -11,7 +11,7 @@ by `tests/test_erv_static_oracle.py`.
 BLD-08 pass; `notes/system1_return_path.md` — the *other* air system's return path, which
 shares none of this machine's duct.
 **What is asked of the reviewer:** redo §6's two column sums and §10.4/§10.6's additions, and
-check that 198.5 delivered (§10.35) against R403.5's 186.7 (4,836 sf CFA, five bedrooms, `conditioned_floor_area.md`) holds. Both of §7's 8" upsizes are now bought, so there
+check that 198.5 delivered (§10.35) against R403.5's 186.9 (4,844 sf CFA, five bedrooms, `conditioned_floor_area.md`) holds. Both of §7's 8" upsizes are now bought, so there
 is no cheap lever left in this note: no single run is over about 13 % of the governing column
 (`DU-ERV-RISER-EXH` is 11 %). The friction arithmetic in §2–§5 is ordinary Darcy–Weisbach and
 is offered for checking, not for deciding.
@@ -21,17 +21,17 @@ is offered for checking, not for deciding.
 > the structural face (owner, 2026-10-31; `notes/conditioned_floor_area.md`), and
 > `code.N1103_6_whole_house_ventilation` grades the delivered 203.9 against it: +0.9 cfm.
 > Every 2026-09/-10 figure below is the pre-hood reading, and every "205" below is the old
-> centreline-area target. **Since 2026-12-26 the requirement is 186.7 cfm** (4,836 sf, five bedrooms);
+> centreline-area target. **Since 2026-12-28 the requirement is 186.9 cfm** (4,844 sf, five bedrooms);
 > every "203.0" and "188.0" below is as it stood when written.
 
 > ⚠ **2026-12-27: THE TEES ARE COUNTED (§4.1, §10.35).** Extract via SUITEBATH governs at **0.6122 in.,
-> 198.5 cfm** against 186.7. Four shop-made boxes became stock tees in the same change; that part is
+> 198.5 cfm** against 186.9. Four shop-made boxes became stock tees in the same change; that part is
 > neutral. Figures below are as they stood on their dates.
 
 > ⚠ **`ventilation_cfm = 210` IS A DESIGN INTENT, NOT A PROMISE THE CURVE CAN KEEP.** 210 is
 > the model-name number and it is the curve's value at 0.2 in. w.g. No duct system this size
 > lands under 0.2 in. w.g., so the delivered figure will always read short of 210. What
-> governs is MN 1322 R403.5's **186.7 cfm** (`conditioned_floor_area.md`), which `code.N1103_6_whole_house_ventilation`
+> governs is MN 1322 R403.5's **186.9 cfm** (`conditioned_floor_area.md`), which `code.N1103_6_whole_house_ventilation`
 > grades against the delivered figure. `mep.erv_static_budget` reports the shortfall against 210 as UNKNOWN and never as
 > a FAIL, for exactly that reason — see §8.
 
@@ -567,7 +567,7 @@ measured one.
   page, filed with the O&M.
 - **Balance and measure at both speeds** (§10.34): the dampers are set at full speed (boost);
   then record every terminal again at the everyday speed.
-- **The number to hit is 187 cfm net supply** (MN 1322 R403.5 on 4,836 sf and five bedrooms, §10.23), not 210.
+- **The number to hit is 187 cfm net supply** (MN 1322 R403.5 on 4,844 sf and five bedrooms, §10.23), not 210.
 - **Set the mixing-box feed with the air handler running.** `DU-S-ERV-HP-FEED`'s 6" locking
   damper (§10.29) sets 92 cfm (115 until §10.30) into `EQ-S-ERV-MIX` with `EQ-S-HP1-AH` at its interlocked fan
   speed (the box is negative, so the reading moves with the AH), then lock the quadrant.
@@ -2031,7 +2031,7 @@ MUD's 10 cfm leaves on the neck, so the trunk carries 81. This section first cha
                                                       total 0.612162 in.
 
 Delivered, off (0.6, 199)-(0.7, 195): 199 - 4 x 0.012162 / 0.1 = **198.51 cfm** against R403.5's
-186.7 (+11.8). Engine: 0.6122 in., 198.5 cfm.
+186.9 (+11.6). Engine: 0.6122 in., 198.5 cfm.
 
 **Like for like the swap costs nothing.** The old layout, worked with the same junction charges and its
 boxes on their curves, reads **0.616584 in., 198.34 cfm**. The fall from the 0.567 in. / 199.7 cfm of
@@ -2157,8 +2157,8 @@ it. `SP-M-ERV-OA-SEAL` / `SP-S-ERV-EA-SEAL` carry the detail and bill it.
 - Broan **AI Series installation manual** — quarterly filter and intake-hood inspection,
   unit-door access, and low-airflow troubleshooting (W22/W32).
 - HVI **Certified Products Directory**, HVI ID 2004940 — 206 cfm net supply at 0.4 in. w.g.
-- Minnesota Rules **1322** (MN amendments to IRC Ch. 11), R403.5 — the 186.7 cfm whole-house
-  rate this building requires on 4,836 sf of CFA and five bedrooms (`conditioned_floor_area.md`), graded against the delivered flow
+- Minnesota Rules **1322** (MN amendments to IRC Ch. 11), R403.5 — the 186.9 cfm whole-house
+  rate this building requires on 4,844 sf of CFA and five bedrooms (`conditioned_floor_area.md`), graded against the delivered flow
   by `code.N1103_6_whole_house_ventilation`.
 - Spiral Manufacturing Co. (Minneapolis), **Engineering Data**, p. 53, Chart 53-1, 90 degree tee
   (spiralmfg.com/wp-content/uploads/2015/09/engineering_data-1.pdf), and **Products** catalog pp. 7, 8, 10,

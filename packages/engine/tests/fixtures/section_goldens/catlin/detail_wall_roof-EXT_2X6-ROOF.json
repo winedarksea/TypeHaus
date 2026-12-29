@@ -620,6 +620,119 @@
       "node": "polyline",
       "points": [
         [
+          425.50000000000006,
+          227.50000000000003
+        ],
+        [
+          426.125,
+          227.50000000000003
+        ],
+        [
+          426.125,
+          240.0
+        ],
+        [
+          425.50000000000006,
+          240.0
+        ]
+      ],
+      "layer": "S-FNDN",
+      "lineweight": 0.18,
+      "linetype": "CONTINUOUS",
+      "closed": true,
+      "uid": "CAF601AAAA-LN0E",
+      "tag": "FO-A-STAIR-lining-east-gwb-well"
+    },
+    {
+      "space": "model",
+      "node": "hatch",
+      "boundary": [
+        [
+          425.50000000000006,
+          227.50000000000003
+        ],
+        [
+          426.125,
+          227.50000000000003
+        ],
+        [
+          426.125,
+          240.0
+        ],
+        [
+          425.50000000000006,
+          240.0
+        ]
+      ],
+      "pattern": "gypsum",
+      "scale": 1.0,
+      "angle": 0.0,
+      "layer": "A-WALL-PATT",
+      "uid": null,
+      "material": "gwb"
+    },
+    {
+      "space": "model",
+      "node": "polyline",
+      "points": [
+        [
+          425.4803149606299,
+          227.50000000000003
+        ],
+        [
+          425.50000000000006,
+          227.50000000000003
+        ],
+        [
+          425.50000000000006,
+          240.0
+        ],
+        [
+          425.4803149606299,
+          240.0
+        ]
+      ],
+      "layer": "S-FNDN",
+      "lineweight": 0.18,
+      "linetype": "CONTINUOUS",
+      "closed": true,
+      "uid": "CAF601AAAA-LNPE",
+      "tag": "FO-A-STAIR-lining-east-paint"
+    },
+    {
+      "space": "model",
+      "node": "hatch",
+      "boundary": [
+        [
+          425.4803149606299,
+          227.50000000000003
+        ],
+        [
+          425.50000000000006,
+          227.50000000000003
+        ],
+        [
+          425.50000000000006,
+          240.0
+        ],
+        [
+          425.4803149606299,
+          240.0
+        ]
+      ],
+      "pattern": "paint-wall",
+      "scale": 1.0,
+      "angle": 0.0,
+      "layer": "A-WALL-PATT",
+      "uid": null,
+      "material": "paint-wall",
+      "fill": "#f4f6f1"
+    },
+    {
+      "space": "model",
+      "node": "polyline",
+      "points": [
+        [
           413.68897637795277,
           251.4055118110237
         ],

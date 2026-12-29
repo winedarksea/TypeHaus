@@ -1,3 +1,12 @@
+## Attic wells: the joist band boarded (2026-12-28, owner)
+
+The stair hall showed bare I-joist ends and beam faces between the second-floor board and the attic's.
+`FO-A-HALL` and `FO-A-STAIR` had no `lining`, which `FO-M-STAIR` and `FO-S-STAIR` do. Both now carry the 5/8"
+`gwb-well`, and their outlines are the finished faces: `FO-A-HALL` had been drawn to the wall axes. The framing
+stands 5/8" behind, on `BM-S-BATH-E`'s and `BM-S-HALL`'s faces. In the study the packs moved 5/8" north with their
+three hangers; the nook and `ST-A-STEPS` fill the west edge (`unlined_edges`). `integrity.stair_well_lining`
+now FAILs a finished well left bare.
+
 ## No solar or battery in the base house; a variant adds them (2026-12-28, owner)
 
 The house as drawn drops the PV array, inverter, battery, its closet, the rapid-shutdown switch, the PV
@@ -13939,7 +13948,7 @@ dig disturbs, drains, and stops capillary rise. It does not cure weak soil deepe
 Supersedes Potters Clay on the LP panel, its battens and the stem caps. From `work/court-paint-study.html`.
 
 - **Taken:** Benjamin Moore Black Beauty 2128-10, with three fluted columns and a folk crest over
-  `WIN-B-SAUNA` in Stuart Gold HC-10 (`plan/court_stencil.py`; `notes/court_face_lp_panel.md` section 2b).
+  `WIN-B-SAUNA` in Stuart Gold HC-10; the columns run the panel's full height (`plan/court_stencil.py`; `notes/court_face_lp_panel.md` section 2b).
 - **Kept:** Potters Clay, as `BM_POTTERS_CLAY` in `plan/exterior_palette.py`; `COURT_FACE` switches back.
 - **Not taken:** any stencil on the whitewashed side walls.
 
@@ -13949,6 +13958,7 @@ The flat perforated strip under the panel end lay on the 58114XX's solid seat: n
 passed it, and the seat already covered the rib voids. The end now hangs 1/8" over the seat (the
 insect limit), with no strip, closure or foam. 95.8 LF less strip. Door heads and the wall base
 keep theirs. Integral J-channel windows: none found for Drutex or Aliplast; the trim stays.
+
 
 ## 2026-12-28 — No strips at metal door heads or the base; sealant allowance cut
 

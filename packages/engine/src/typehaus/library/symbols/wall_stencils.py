@@ -77,10 +77,15 @@ def _dot(x: float, y: float, r: float) -> str:
             f"C{x + k} {y - r} {x + r} {y - k} {x + r} {y}Z")
 
 
-def template_rings(name: str) -> list[Ring]:
-    """The template's closed shapes with its top-left corner at the origin, y down."""
+def template_rings(name: str, length: float = 72.0) -> list[Ring]:
+    """The template's closed shapes with its top-left corner at the origin, y down.
+
+    A column's ``length`` runs its flutes out; the capital and plinth keep their shape.
+    """
     if name == "column":
-        rings = _rings(_COLUMN)
+        extra = length - 72.0
+        rings = [tuple((x, y + extra if y > 36 else y) for x, y in ring)
+                 for ring in _rings(_COLUMN)]
     else:
         half = _rings(_CREST_HALF)
         rings = [*half, *(tuple((-x, y) for x, y in ring) for ring in half),
@@ -104,7 +109,8 @@ def _film(ring: Ring, depth: float) -> Part:
 
 
 def _stencil(name: str, width: float, depth: float, height: float) -> Geometry:
-    rings = template_rings(name)
+    # The column template is 10 wide, so its length follows the type's own proportion.
+    rings = template_rings(name, 10 * height / width)
     span_x = max(x for ring in rings for x, _ in ring)
     span_y = max(y for ring in rings for _, y in ring)
     placed = [tuple(((x / span_x - 0.5) * width, (1 - y / span_y) * height) for x, y in ring)

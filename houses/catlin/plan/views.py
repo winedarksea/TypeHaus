@@ -192,13 +192,13 @@ DETAIL_SLICES = [
          # Stops over the canopy roof: the bath above is not this section's subject.
          crop=(pt(ft(34), ft(-11)), pt(ft(52), ft(8, 11)))),
     # ** THE DRAWING THAT PROVES THE ATTIC CHANGE, AND THE ONE THAT WOULD CATCH IT COMING
-    # UNDONE. ** FO-A-HALL takes the attic deck away over x 10'-0"..18'-0", so the stair
+    # UNDONE. ** FO-A-HALL takes the attic deck away over x 10'-3 1/4"..17'-8 3/4", so the stair
     # hall runs open from the second floor to the roof underside. Nothing about that is
     # visible in plan — a hole in a deck and a deck look identical from above — and a
     # single number in `FS-ATTIC.openings` is all that stands between this volume and a
     # gypsum lid at 9'-0". This cut is where that shows.
     #
-    # y=30'-0" is chosen, not rounded to: it is inside the void (y 22'-6 3/8"..35'-5 3/8")
+    # y=30'-0" is chosen, not rounded to: it is inside the void (y 22'-7 1/4"..35'-5 1/2")
     # and clear of both trimmer pairs, north of BM-S-HALL's end at 30'-10" and south of the
     # north gable, so the cut crosses open air rather than framing at both x=10' and x=18'.
     #

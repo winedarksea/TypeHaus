@@ -46,20 +46,20 @@ Table R301.5) stands at the flight's middle. Feet from the south end, on 8.375':
 | load | lb | at | to the south | to the north |
 |---|---|---|---|---|
 | Floor, 72.92 plf throughout | 611 | 4.19 | 305 | 305 |
-| Nook, 55.73 plf from 0.56 to 4.56 | 223 | 2.56 | 155 | 68 |
-| `BM-S-NOOK-N`'s end | 23 | 5.17 | 9 | 14 |
-| Steps, 43.33 plf x 3.0625' + 300 | 433 | 6.84 | 79 | 354 |
-| **Reactions** | 1,289 | | **548** | **741** |
+| Nook, 55.73 plf from 0.51 to 4.51 | 223 | 2.51 | 156 | 67 |
+| `BM-S-NOOK-N`'s end | 23 | 5.11 | 9 | 14 |
+| Steps, 43.33 plf x 3.0625' + 300 | 433 | 6.79 | 82 | 351 |
+| **Reactions** | 1,289 | | **552** | **737** |
 
-- Shear is zero in the nook: (548 + 55.73 x 0.5625) / (72.92 + 55.73) = 4.50'.
-- M = 548 x 4.50 - 72.92 x 4.50²/2 - 55.73 x 3.94²/2 = 2,468 - 739 - 433 = **1,296 lb-ft**, or 8M/L² = 148 plf.
+- Shear is zero in the nook: (552 + 55.73 x 0.51) / (72.92 + 55.73) = 4.51'.
+- M = 552 x 4.51 - 72.92 x 4.51²/2 - 55.73 x 4.00²/2 = 2,490 - 742 - 446 = **1,302 lb-ft**, or 8M/L² = 149 plf.
 - Sag at midspan, each load as the uniform one that sags as much, a point as P b (3L² - 4b²) x 8 / 5L⁴: floor 72.9,
   nook 31.2, the 23 lb 4.0, the strip 12.7, the foot 30.0: **151 plf**, which governs. Live alone 58.3 + 25.0 +
   3.2 + 9.8 + 30.0 = **126 plf**.
-- Bending 1,296 / 17,800 = 0.07. `study_void.md` §2 adds each load's own peak and gets 1,428, 0.08, a little over.
+- Bending 1,302 / 17,800 = 0.07. `study_void.md` §2 adds each load's own peak and gets 1,428, 0.08, a little over.
 
-`BM-S-NOOK-E`, 5.17': south 223 x 2.60/5.17 = 112 lb; zero shear at 0.5625 + 112.4/55.73 = 2.58'; M = 290 - 113 =
-176 lb-ft, **53 plf**, live 42.
+`BM-S-NOOK-E`, 5.11': south 223 x 2.604/5.115 = 113.5, 114 lb; zero shear at 0.51 + 113.5/55.73 = 2.55'; M = 289.3 - 115.7 =
+173.6, 174 lb-ft, **53 plf**, live 42.
 
 ## 2. The rows
 
@@ -72,8 +72,8 @@ of the beam's weight. A star in the live row means the total load controls.
 | `BM-M-HALL`, 3-ply | `W-M-C3`, `W-M-C5` | 3.55' | p.9, 6': 4,272 / * | 900 | **0.21** | 1,598 / 11,850 |
 | `BM-S-HALL`, 3-ply | `W-S-C2C`, `W-S-C4B` | 8.27' | p.9, 9'-6": 2,354 / 2,170 | 1,168 / 742 | **0.50** | 4,829 / 11,850 |
 | `BM-S-BATH-E`, 3-ply | `W-S-SN3`, `W-S-BA-E1B` | 4.06' | p.9, 6': 4,272 / * | 282 | **0.07** | 572 / 11,850 |
-| `BM-S-GALLERY`, 3 1/2" | `FO-A-STAIR`'s two trimmer packs | 8.38' | p.8, 9'-6": 1,569 / 1,446 | 151 / 126 | **0.10** | 741 / 7,900 |
-| `BM-S-NOOK-E`, 3 1/2" | south pack, `P-S-NOOK` | 5.17' | p.8, 6': 2,848 / * | 53 | **0.02** | 112 / 7,900 |
+| `BM-S-GALLERY`, 3 1/2" | `FO-A-STAIR`'s two trimmer packs | 8.38' | p.8, 9'-6": 1,569 / 1,446 | 152 / 127 | **0.10** | 737 / 7,900 |
+| `BM-S-NOOK-E`, 3 1/2" | south pack, `P-S-NOOK` | 5.11' | p.8, 6': 2,848 / * | 53 | **0.02** | 114 / 7,900 |
 | `BM-S-NOOK-N`, 3 1/2" | `BM-S-GALLERY`, `BM-S-NOOK-E` | 1.94' | p.8, 6': 2,848 / * | 24 | **0.01** | 23 / 7,900 |
 
 The tables' own bearing lengths are for the full row load. P.26 gives the length for a reaction
@@ -198,7 +198,7 @@ nails); setting the end screws in that far never needs more than this count.
 | `BM-S-BATH-E` | 51 1/2" | the same | (3 + 1) x 2 = 8 |
 | `BM-M-SPIRAL` | 213 1/2" | SDW22634, 2 rows at 24", one face (p.30, 4 plies) | (9 + 1) x 2 = 20 |
 | `BM-S-GALLERY` | 100 1/2" | 10d 0.131x3, 2 rows at 12" | (9 + 1) x 2 = 20 |
-| `BM-S-NOOK-E` | 63 3/4" | the same | (6 + 1) x 2 = 14 |
+| `BM-S-NOOK-E` | 63 1/8" | the same | (6 + 1) x 2 = 14 |
 | `BM-S-NOOK-N` | 23 1/4" | the same | (2 + 1) x 2 = 6 |
 
 SDW22500 30, SDW22634 20, 10d 40. Not counted, no published row: `BM-S-VOID-E`, `BM-S-LAND-N`. Not counted,

@@ -37,7 +37,7 @@ from typehaus.resolve.model import (
     Ring,
 )
 from typehaus.resolve.open_web import attach_open_web_shapes
-from typehaus.resolve.opening_lining import lining_solids
+from typehaus.resolve.opening_lining import filled_decks, lining_solids
 from typehaus.resolve.room_paint import lining_coating
 from typehaus.resolve.suspension_anchors import anchor_targets, lay_anchor_lines, unframed
 from typehaus.resolve.through_deck import through_deck_cuts, through_deck_walls
@@ -336,7 +336,8 @@ def _resolve_floor(model: ResolvedModel, system: FloorSystem, storey, anchors=()
         centre = ((frame.minx + frame.maxx) / 2.0, (frame.miny + frame.maxy) / 2.0)
         coating = lining_coating(model.plan, storey.tag, frame.opening.lining, centre)
         solids, area = lining_solids(frame, storey.tag, z0 - ceiling_m + lo, z1 + hi,
-                                     coating, model.walls, model.stairs)
+                                     coating, model.walls, model.stairs,
+                                     filled_decks(model.plan, system, storey))
         model.solids.extend(solids)
         linings.append((frame.opening.tag, area, coating))
 

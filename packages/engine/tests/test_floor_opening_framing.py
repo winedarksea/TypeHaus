@@ -382,3 +382,38 @@ def test_a_lining_steps_the_framing_back_and_closes_every_edge():
     assert floor.linings == (("FO-1", pytest.approx(area), None),)  # no Room paints it
     row = next(r for r in sheet_goods_takeoff(model) if r["scope"] == "opening lining")
     assert row["net_area_sqft"] == pytest.approx(area * 10.7639104, abs=0.05)
+
+
+def _lined_well(**opening):
+    """The lined deck's well as a finished STAIR well, graded and resolved."""
+    from _floor_opening_fixtures import _deck_plan
+
+    from typehaus.checks.integrity.stair_well_lining import stair_well_lining
+    from typehaus.model import FloorOpeningPurpose
+
+    plan = _deck_plan(lining=True)
+    hole, floor = plan.by_tag("FO-1"), plan.by_tag("FS-1")
+    second = [hole.model_copy(update={"purpose": FloorOpeningPurpose.STAIR, **opening}),
+              floor.model_copy(update={"ceiling_below": hole.lining})]
+    plan = plan.model_copy(update={"elements": {**plan.elements, "second": tuple(second)}})
+    context, _ = build_context(plan)
+    return context.model, stair_well_lining(context)
+
+
+def test_a_finished_stair_well_must_be_lined():
+    _, (finding,) = _lined_well()
+    assert finding.result is Result.PASS
+    _, (finding,) = _lined_well(lining=())
+    assert finding.result is Result.FAIL and "band bare" in finding.message
+
+
+def test_an_unlined_edge_keeps_its_framing_and_must_be_filled():
+    model, (finding,) = _lined_well(unlined_edges=("south",))
+    members = {m.child_key: m for m in model.floors[0].members}
+    t = inch(0.625).meters
+    for key, sign, face in (("trimmer-FO-1-0-0", 1, ft(4).meters),
+                            ("trimmer-FO-1-1-0", -1, ft(7, 4).meters + t)):
+        half = cross_section(members[key].profile).width_m / 2
+        assert members[key].p0[1] + sign * half == pytest.approx(face)
+    assert not [s for s in model.solids if "-lining-south-" in (s.tag or "")]
+    assert finding.result is Result.FAIL and "south" in finding.message  # nothing stands there

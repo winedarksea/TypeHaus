@@ -2532,13 +2532,13 @@
 "canvas_objects/REG-S-XFER-VANITY/body_z1_m": 5.36575,
 "canvas_objects/REG-S-XFER-VANITY/z_m": 5.1689,
 "canvas_objects/ST-SG-COLUMN-C/body_z0_m": -2.5384125,
-"canvas_objects/ST-SG-COLUMN-C/body_z1_m": -0.7096125,
+"canvas_objects/ST-SG-COLUMN-C/body_z1_m": -0.3730625,
 "canvas_objects/ST-SG-COLUMN-C/z_m": -2.5384125,
 "canvas_objects/ST-SG-COLUMN-E/body_z0_m": -2.5384125,
-"canvas_objects/ST-SG-COLUMN-E/body_z1_m": -0.7096125,
+"canvas_objects/ST-SG-COLUMN-E/body_z1_m": -0.3730625,
 "canvas_objects/ST-SG-COLUMN-E/z_m": -2.5384125,
 "canvas_objects/ST-SG-COLUMN-W/body_z0_m": -2.5384125,
-"canvas_objects/ST-SG-COLUMN-W/body_z1_m": -0.7096125,
+"canvas_objects/ST-SG-COLUMN-W/body_z1_m": -0.3730625,
 "canvas_objects/ST-SG-COLUMN-W/z_m": -2.5384125,
 "canvas_objects/ST-SG-CREST/body_z0_m": -0.9921875,
 "canvas_objects/ST-SG-CREST/body_z1_m": -0.7254875,
@@ -2619,8 +2619,6 @@
 "ceilings/CEIL-RM-S-HALL-4/z1_m": 5.794375,
 "ceilings/CEIL-RM-S-HALL-5/z0_m": 5.7785,
 "ceilings/CEIL-RM-S-HALL-5/z1_m": 5.794375,
-"ceilings/CEIL-RM-S-HALL-6/z0_m": 5.7785,
-"ceilings/CEIL-RM-S-HALL-6/z1_m": 5.794375,
 "ceilings/CEIL-RM-S-HALL/z0_m": 5.7785,
 "ceilings/CEIL-RM-S-HALL/z1_m": 5.794375,
 "ceilings/CEIL-RM-S-NCLOSET/z0_m": 5.7785,
@@ -11678,6 +11676,54 @@
 96,
 "8cfcb247b4e7"
 ],
+"geometry/ASQ865WVJK-LN0E/body": [
+5.7785,
+6.096,
+2,
+"6dba053123d3"
+],
+"geometry/ASQ865WVJK-LN0N/body": [
+5.7785,
+6.096,
+2,
+"6dba053123d3"
+],
+"geometry/ASQ865WVJK-LN0S/body": [
+5.7785,
+6.096,
+2,
+"6dba053123d3"
+],
+"geometry/ASQ865WVJK-LN0W/body": [
+5.7785,
+6.096,
+2,
+"6dba053123d3"
+],
+"geometry/ASQ865WVJK-LNPE/body": [
+5.7785,
+6.096,
+2,
+"6dba053123d3"
+],
+"geometry/ASQ865WVJK-LNPN/body": [
+5.7785,
+6.096,
+2,
+"6dba053123d3"
+],
+"geometry/ASQ865WVJK-LNPS/body": [
+5.7785,
+6.096,
+2,
+"6dba053123d3"
+],
+"geometry/ASQ865WVJK-LNPW/body": [
+5.7785,
+6.096,
+2,
+"6dba053123d3"
+],
 "geometry/AVTBXKVZWX-box/body": [
 -1.0092055,
 -0.9076055,
@@ -13363,6 +13409,42 @@
 6.1341,
 10,
 "8d8f613a71ce"
+],
+"geometry/CAF601AAAA-LN0E/body": [
+5.7785,
+6.096,
+2,
+"6dba053123d3"
+],
+"geometry/CAF601AAAA-LN0N/body": [
+5.775325,
+6.096,
+2,
+"7075857fdacf"
+],
+"geometry/CAF601AAAA-LN0S/body": [
+5.7785,
+6.096,
+2,
+"6dba053123d3"
+],
+"geometry/CAF601AAAA-LNPE/body": [
+5.7785,
+6.096,
+2,
+"6dba053123d3"
+],
+"geometry/CAF601AAAA-LNPN/body": [
+5.775325,
+6.096,
+2,
+"7075857fdacf"
+],
+"geometry/CAF601AAAA-LNPS/body": [
+5.7785,
+6.096,
+2,
+"6dba053123d3"
 ],
 "geometry/CAF602AAAA/deck": [
 6.096,
@@ -51885,12 +51967,6 @@
 "f6453ae16db5"
 ],
 "geometry/CSR409AAAA-ceiling-5/body": [
-5.7785,
-5.794375,
-2,
-"f6453ae16db5"
-],
-"geometry/CSR409AAAA-ceiling-6/body": [
 5.7785,
 5.794375,
 2,
@@ -130133,8 +130209,6 @@
 "solids/CEIL-RM-S-HALL-4/z1_m": 5.794375,
 "solids/CEIL-RM-S-HALL-5/z0_m": 5.7785,
 "solids/CEIL-RM-S-HALL-5/z1_m": 5.794375,
-"solids/CEIL-RM-S-HALL-6/z0_m": 5.7785,
-"solids/CEIL-RM-S-HALL-6/z1_m": 5.794375,
 "solids/CEIL-RM-S-HALL/z0_m": 5.7785,
 "solids/CEIL-RM-S-HALL/z1_m": 5.794375,
 "solids/CEIL-RM-S-NCLOSET/z0_m": 5.7785,
@@ -134507,6 +134581,34 @@
 "solids/FO-A-ERV-CHASE-fireblock-sheet/z1_m": 6.11505,
 "solids/FO-A-ERV-CHASE-fireblock-wool/z0_m": 6.0071,
 "solids/FO-A-ERV-CHASE-fireblock-wool/z1_m": 6.096,
+"solids/FO-A-HALL-lining-east-gwb-well/z0_m": 5.7785,
+"solids/FO-A-HALL-lining-east-gwb-well/z1_m": 6.096,
+"solids/FO-A-HALL-lining-east-paint/z0_m": 5.7785,
+"solids/FO-A-HALL-lining-east-paint/z1_m": 6.096,
+"solids/FO-A-HALL-lining-north-gwb-well/z0_m": 5.7785,
+"solids/FO-A-HALL-lining-north-gwb-well/z1_m": 6.096,
+"solids/FO-A-HALL-lining-north-paint/z0_m": 5.7785,
+"solids/FO-A-HALL-lining-north-paint/z1_m": 6.096,
+"solids/FO-A-HALL-lining-south-gwb-well/z0_m": 5.7785,
+"solids/FO-A-HALL-lining-south-gwb-well/z1_m": 6.096,
+"solids/FO-A-HALL-lining-south-paint/z0_m": 5.7785,
+"solids/FO-A-HALL-lining-south-paint/z1_m": 6.096,
+"solids/FO-A-HALL-lining-west-gwb-well/z0_m": 5.7785,
+"solids/FO-A-HALL-lining-west-gwb-well/z1_m": 6.096,
+"solids/FO-A-HALL-lining-west-paint/z0_m": 5.7785,
+"solids/FO-A-HALL-lining-west-paint/z1_m": 6.096,
+"solids/FO-A-STAIR-lining-east-gwb-well/z0_m": 5.7785,
+"solids/FO-A-STAIR-lining-east-gwb-well/z1_m": 6.096,
+"solids/FO-A-STAIR-lining-east-paint/z0_m": 5.7785,
+"solids/FO-A-STAIR-lining-east-paint/z1_m": 6.096,
+"solids/FO-A-STAIR-lining-north-gwb-well/z0_m": 5.775325,
+"solids/FO-A-STAIR-lining-north-gwb-well/z1_m": 6.096,
+"solids/FO-A-STAIR-lining-north-paint/z0_m": 5.775325,
+"solids/FO-A-STAIR-lining-north-paint/z1_m": 6.096,
+"solids/FO-A-STAIR-lining-south-gwb-well/z0_m": 5.7785,
+"solids/FO-A-STAIR-lining-south-gwb-well/z1_m": 6.096,
+"solids/FO-A-STAIR-lining-south-paint/z0_m": 5.7785,
+"solids/FO-A-STAIR-lining-south-paint/z1_m": 6.096,
 "solids/FO-M-ERV-OA-fireblock-sheet/z0_m": 0.0,
 "solids/FO-M-ERV-OA-fireblock-sheet/z1_m": 0.01905,
 "solids/FO-M-ERV-OA-fireblock-wool/z0_m": -0.0889,

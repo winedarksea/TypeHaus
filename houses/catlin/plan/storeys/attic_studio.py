@@ -36,6 +36,8 @@ from typehaus import (
     FloorOpening,
     FloorOpeningPurpose,
     FollowRoof,
+    Layer,
+    LayerFunction,
     LayerMaterial,
     Node,
     Occupancy,
@@ -104,17 +106,15 @@ SECOND_ELEMENTS = [
 # One FloorOpening, and every one of its four edges is on a line chosen against the resolver rather
 # than the obvious one:
 #
-#   minx 10'-0"     the wall AXIS. This is a header edge where joists are cut, and every bearing cut
-#                   in the house is at an axis (resolve/floors.py). W-A-BA-E is 4.5" wide and
-#                   centred on x=10', leaving the cut joist 2.25" of plate against
-#                   `_MIN_BEARING_IN` = 1.5".
-#   maxx 18'-0"     the centreline axis; W-A-C2B stands on it and BM-S-HALL is under it.
-#   miny 22'-6 3/8" the NORTH FACE of W-A-HALL-S, not its 22'-4" axis. A trimmer edge follows the
-#                   finished face — FO-S-STAIR's own idiom — and on the axis the partition would
-#                   hang 1.15" out over the hole.
-#   maxy 35'-5 3/8" W-A-N2's inside gwb face, the same line FO-S-STAIR uses. At 36'-0" the opening
-#                   swallows the last joist line and throws the trimmer pair outside the sheathing
-#                   plane (structural.member_interference).
+#   minx 123 1/4"   W-S-BA-E1B / W-S-BA-E's hall board. Behind the 5/8" lining the framed line is
+#                   BM-S-BATH-E's east face, so the cut joists take nearly all of the 2x6 plate.
+#   maxx 212 3/4"   W-S-C4B's and W-A-C2B's board; the framed line is BM-S-HALL's west face.
+#   miny 271 1/4"   W-S-SN3's hall board; the trimmer pair stands on its plate.
+#   maxy 425 1/2"   W-S-N2's and W-A-N2B's board.
+#
+# Until 2026-12-28 the long edges were wall AXES and unlined, which left the joist ends bare
+# round the stair hall. W-A-BA-E and W-A-HALL-S, thinner than the walls below them, stand 1"
+# back from the lining: a 1" step at the attic deck.
 #
 # purpose=STAIR, EXPLICITLY. `code.R312_1_guard` filters on exactly that, and
 # `code.R312_1_guard_height` walks only `deck_outline` and never `deck_voids` — so with CHASE this
@@ -145,13 +145,19 @@ SECOND_ELEMENTS = [
 # thickened to solve.
 FLOOR_OPENINGS = [
     FloorOpening(uid="ASQ865WVJK", tag="FO-A-HALL",
-                 outline=(pt(ft(10), ft(22, 6.375)),
-                          pt(ft(18), ft(22, 6.375)),
-                          pt(ft(18), ft(35, 5.375)),
-                          pt(ft(10), ft(35, 5.375))),
+                 outline=(pt(inch(123.25), inch(271.25)),
+                          pt(inch(212.75), inch(271.25)),
+                          pt(inch(212.75), inch(425.5)),
+                          pt(inch(123.25), inch(425.5))),
                  purpose=FloorOpeningPurpose.STAIR,
                  bearing_refs=("W-S-SN3", "BM-S-BATH-E", "W-S-BA-E1B", "W-S-BA-E",
-                               "BM-S-HALL", "W-S-C4B")),
+                               "BM-S-HALL", "W-S-C4B"),
+                 # The joist band closed in the ceiling's 5/8" board on all four edges, as
+                 # FO-S-STAIR; the framing steps back behind it.
+                 lining=(
+                     Layer(name="gwb-well", material_ref="gwb", thickness=inch(0.625),
+                           function=LayerFunction.FINISH),
+                 )),
 ]
 
 # ============================== NODES =================================================

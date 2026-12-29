@@ -16,6 +16,7 @@ from dataclasses import replace
 
 from shapely.geometry import LineString, Polygon
 
+from typehaus.model.floors import FloorSystem
 from typehaus.resolve.coatings import COATING_SKIN_M
 from typehaus.resolve.floor_openings import OpeningFrame
 from typehaus.resolve.framing.footprint import member_footprint
@@ -67,12 +68,14 @@ def _film_boxes(frame: OpeningFrame) -> tuple[tuple[float, float, float, float],
 
 def lining_solids(frame: OpeningFrame, storey: str, z0: float, z1: float,
                   coating: str | None = None, walls: Iterable[ResolvedWall] = (),
-                  stairs: Iterable[ResolvedStair] = ()) -> tuple[list[ResolvedSolid], float]:
+                  stairs: Iterable[ResolvedStair] = (), decks: Iterable[Polygon] = ()
+                  ) -> tuple[list[ResolvedSolid], float]:
     """``(solids, well-face area m²)``: one solid per edge per layer, corners lapped.
 
     Layer ``i`` sits at offset ``o`` outboard of the outline. The south/north strips run
     the full outer corner; the west/east strips stop at the inner face of those, so no two
-    strips of one layer overlap.
+    strips of one layer overlap. ``unlined_edges`` get none, and a strip stops at each of
+    ``decks``: a smaller deck filled into the well, whose own floor closes that run.
     """
     opening = frame.opening
     x0, x1, y0, y1 = frame.minx, frame.maxx, frame.miny, frame.maxy
@@ -82,7 +85,8 @@ def lining_solids(frame: OpeningFrame, storey: str, z0: float, z1: float,
     for layer_index, layer in enumerate(opening.lining):
         t = layer.thickness.meters
         o, ot = offset, offset + t
-        boxes = ((x0 - ot, x1 + ot, y0 - ot, y0 - o), (x0 - ot, x1 + ot, y1 + o, y1 + ot),
+        w, e = (0.0 if side in opening.unlined_edges else ot for side in ("west", "east"))
+        boxes = ((x0 - w, x1 + e, y0 - ot, y0 - o), (x0 - w, x1 + e, y1 + o, y1 + ot),
                  (x0 - ot, x0 - o, y0 - o, y1 + o), (x1 + o, x1 + ot, y0 - o, y1 + o))
         for edge, (bx0, bx1, by0, by1) in zip(_EDGES, boxes, strict=True):
             solids.append(ResolvedSolid(
@@ -100,8 +104,16 @@ def lining_solids(frame: OpeningFrame, storey: str, z0: float, z1: float,
                 material=coating))
     if not opening.lining:
         return solids, 0.0
-    solids = _cut_for_stairs(solids, stairs)
-    area = sum(line.length * (z1 - bases[edge]) for edge, line in _edge_lines(frame).items())
+    skipped = tuple(f"{opening.tag}-lining-{edge}-" for edge in opening.unlined_edges)
+    solids = [solid for solid in solids if not solid.tag.startswith(skipped)]
+    decks = tuple(deck.buffer(_FACE_TOLERANCE_M, join_style="mitre") for deck in decks)
+    solids = _cut_for_stairs(solids, stairs, decks)
+    lines = {edge: line for edge, line in _edge_lines(frame).items()
+             if edge not in opening.unlined_edges}
+    if decks:
+        filled = union_all(list(decks))
+        lines = {edge: line.difference(filled) for edge, line in lines.items()}
+    area = sum(line.length * (z1 - bases[edge]) for edge, line in lines.items())
     return solids, area
 
 
@@ -137,17 +149,29 @@ def _landing_boxes(solid: ResolvedSolid, stairs: Iterable[ResolvedStair], along:
              min(solid.z1_m, max(b[3] for b in boxes))) for boxes in found.values()]
 
 
-def _cut_for_stairs(solids: list[ResolvedSolid],
-                   stairs: Iterable[ResolvedStair]) -> list[ResolvedSolid]:
-    """The lining cut where a flight's stringers land on the framing behind it
-    (``stairs/stringer_ends.py``): one rectangle a flight. The board area is left whole."""
+def filled_decks(plan, system, storey) -> list[Polygon]:
+    """The sheets of the storey's other decks level with ``system``'s."""
+    top = system.top_elevation or storey.elevation
+    return [Polygon([p.xy_m for p in ring]) for other in plan.storey_elements(storey.tag)
+            if isinstance(other, FloorSystem) and other.tag != system.tag
+            and len(ring := other.subfloor_outline or other.outline) >= 3
+            and abs((other.top_elevation or storey.elevation).meters - top.meters) < 1e-6]
+
+
+def _cut_for_stairs(solids: list[ResolvedSolid], stairs: Iterable[ResolvedStair],
+                    decks: tuple[Polygon, ...] = ()) -> list[ResolvedSolid]:
+    """The lining cut over each deck filled in beside it, and where a flight's stringers
+    land on the framing behind it (``stairs/stringer_ends.py``): one rectangle a flight."""
     stairs = tuple(stairs)
     out: list[ResolvedSolid] = []
     for solid in solids:
         xs, ys = [p[0] for p in solid.outline], [p[1] for p in solid.outline]
         along = 0 if max(xs) - min(xs) > max(ys) - min(ys) else 1
         pieces = [(min((xs, ys)[along]), max((xs, ys)[along]), solid.z0_m, solid.z1_m)]
-        for lo, hi, z0, z1 in _landing_boxes(solid, stairs, along):
+        fills = [hit.bounds for deck in decks
+                 if (hit := deck.intersection(Polygon(solid.outline))).area > 1e-6]
+        cuts = [(b[along], b[along + 2], solid.z0_m, solid.z1_m) for b in fills]
+        for lo, hi, z0, z1 in (*cuts, *_landing_boxes(solid, stairs, along)):
             pieces = [part for a, b, c, d in pieces for part in (
                 ((a, b, c, d),) if hi <= a or lo >= b or z1 <= c or z0 >= d else
                 ((a, max(a, lo), c, d), (min(b, hi), b, c, d),

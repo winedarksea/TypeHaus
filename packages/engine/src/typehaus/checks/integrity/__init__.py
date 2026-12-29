@@ -34,6 +34,7 @@ from typehaus.checks.integrity import (  # noqa: F401 - registers checks
     sheet_notes,
     siding_roof_clearance,
     slab_kind,
+    stair_well_lining,
     suppressions,
     transition_binding,
     wall_layer_material,

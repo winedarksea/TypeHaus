@@ -26,8 +26,11 @@ from shapely.geometry import Polygon, box
 from typehaus.model.floors import FloorOpening, FloorSystem
 from typehaus.model.spatial import Stair
 from typehaus.quantities import inch
-from typehaus.resolve.coatings import layer_depth_m
-from typehaus.resolve.floor_openings import opening_header_profile, opening_trimmer_profile
+from typehaus.resolve.floor_openings import (
+    edge_setbacks,
+    opening_header_profile,
+    opening_trimmer_profile,
+)
 from typehaus.resolve.framing.footprint import member_footprint
 from typehaus.resolve.framing.profiles import cross_section
 from typehaus.resolve.model import FramedMember, ResolvedModel
@@ -77,7 +80,9 @@ def opening_edge(model: ResolvedModel, storey: str, point: tuple[float, float], 
             xs, ys = zip(*(p.xy_m for p in opening.outline), strict=True)
             if not (min(xs) <= point[0] <= max(xs) and min(ys) <= point[1] <= max(ys)):
                 continue
-            setback = sum(layer_depth_m(model.plan.library, x) for x in opening.lining)
+            backs = edge_setbacks(model.plan.library, opening)
+            setback = backs[("west", "east")[toward > 0] if axis == 0 else
+                            ("south", "north")[toward > 0]]
             along, cross = (xs, ys) if axis == 0 else (ys, xs)
             member = system.joists.member
             depth = cross_section(member).depth_m

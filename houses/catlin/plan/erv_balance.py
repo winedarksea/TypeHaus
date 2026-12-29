@@ -13,7 +13,7 @@ EQ-S-ERV-MIX (2026-11-20: the sauna 20 -> 38 for Harvia's 5 ACH, BED 15 -> 20 to
 ensuite's extract, both paid from the feed's 115). The STUDY booth runs +12 net under
 D-M-STUDY: 17 in against the 5 its return takes (``mep_registers_main.py``).
 
-MN R403.5 asks 186.7 cfm (5 bedrooms); the machine delivers ~199 off its curve
+MN R403.5 asks 186.9 cfm (5 bedrooms); the machine delivers ~199 off its curve
 (notes/erv_static_budget.md §10.30).
 
 A shared leg carries every terminal beyond it over its whole length, the LAUNDRY

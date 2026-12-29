@@ -36,20 +36,21 @@ generous per side and matches the code check.)
 
 | cut | inside the strip | in2 | sf |
 |---|---|---|---|
-| FO-A-HALL (stair well) | 96 x 155 | 14,880.0 | 103.33 |
-| FO-A-STAIR (open to the study) | x 252.75..316.5 = 63.75 x 100.5 | 6,406.9 | 44.49 |
-| less FS-A-NOOK, floor again | x 252.75..279.5 = 26.75 x 63.75 | -1,705.3 | -11.84 |
+| FO-A-HALL (stair well) | 89.5 x 154.25 | 13,805.4 | 95.87 |
+| FO-A-STAIR (open to the study) | x 252.75..316.5 = 63.75 x 99.25 | 6,327.2 | 43.94 |
+| less FS-A-NOOK, floor again | x 252.75..279.5 = 26.75 x 62.5 | -1,671.9 | -11.61 |
 | less FS-A-LAND, the stair landing's wood floor | 9.5 x 36.75 + 31 x 5.75 | -527.4 | -3.66 |
 | RM-A-EAST-UNFIN | 97.25 x 315.25, less the bookcase pocket 44.63 x 10.63 | 30,184 | 209.61 |
 | RM-A-POCKET | x 115.5..117.75 = 2.25 x 155.25 | 349.3 | 2.43 |
 
 None of the cuts overlap: EAST-UNFIN starts at y = 110.25", north of FO-A-STAIR's 105.75",
-and the pocket stops at x = 117.75", short of FO-A-HALL's 120". The chases stay as floor.
+and the pocket stops at x = 117.75", short of FO-A-HALL's 123.25". The chases stay as floor.
 
-    attic finished = 603.00 − 103.33 − 44.49 + 11.84 + 3.66 − 209.61 − 2.43 = 258.64 sf
+    attic finished = 603.00 − 95.87 − 43.94 + 11.61 + 3.66 − 209.61 − 2.43 = 266.42 sf
 
-Check: attic CFA 1,087.61 − unfinished clear faces (449.33 + 120.48 = 569.81) − 258.64
-= 259.16 sf of finished floor under 5'-0".
+Check: attic CFA 1,096.34 − unfinished clear faces (449.33 + 120.48 = 569.81) − 266.42
+= 260.11 sf of finished floor under 5'-0". The 569.81 is carried as written; the note does not show
+how it is built, so if it includes the well or the nook it moves too.
 
 ## 4. The house
 
@@ -63,7 +64,7 @@ main 0 + 23.62 > −34 is not.
 | basement | 1,296.00 | 1,296.00 | below |
 | main | 1,226.47 | 1,226.47 | above |
 | second | 1,225.59 | 1,225.59 | above |
-| attic | 1,087.61 | 258.64 | above |
-| **total** | **4,835.67** | **4,006.7** | 2,710.7 above + 1,296.0 below |
+| attic | 1,096.34 | 266.42 | above |
+| **total** | **4,844.40** | **4,014.5** | 2,718.5 above + 1,296.0 below |
 
-The engine reports 258.6 attic and 4,006.7 total.
+The engine reports 266.4 attic and 4,014.5 total (258.6 and 4,006.7 before the attic wells were redrawn, 2026-12-28).

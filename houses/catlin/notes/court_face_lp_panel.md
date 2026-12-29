@@ -234,12 +234,13 @@ Set out from the panel's west end (x 114.25") and foot (z -101.1555"):
 
 | Stencil | Size | Centre from west end | Foot above panel foot |
 |---|---|---|---|
-| ST-SG-COLUMN-W / -C / -E | 10" x 72" | 8" / 97 1/2" / 187" | 1 1/4" |
+| ST-SG-COLUMN-W / -C / -E | 10" x 85 1/4" | 8" / 97 1/2" / 187" | 1 1/4" |
 | ST-SG-CREST | 41 1/8" x 10 1/2" | 53 3/4" (WIN-B-SAUNA's centre) | 62 1/8" |
 
 - Column C ends 3 1/8" short of D-B-SUNKEN's trim (x 219.84") and E starts 4 1/8" past it (292.16").
 - The crest is 33 3/16" to 74 5/16" from the west end, 1 11/16" clear of each batten's face.
-- Paint area 3 x 2.63 + 1.06 = 8.9 SF. Cutting template: `assets/placeables/court-stencil.svg`, 1 unit = 1".
+- The columns run the panel's full height, 1 1/4" clear of its foot and of its top (-13 7/16").
+- Paint area 3 x 3.09 + 1.06 = 10.3 SF. Cutting template: `assets/placeables/court-stencil.svg`, 1 unit = 1".
 - The model draws the paint 1/8" thick so the viewer shows it. The brick variant has no stencil.
 
 ## 3. Base and clearances (AI 2024, confirmed for panel)

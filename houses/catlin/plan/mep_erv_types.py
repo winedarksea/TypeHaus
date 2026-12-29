@@ -34,7 +34,7 @@ EQUIPMENT_TYPES_ERV = (
     #
     # ** `ventilation_cfm` IS DELIBERATELY LEFT AT 210. ** code.N1103_6_whole_house_ventilation
     # grades the fan-curve flow (~200 cfm at this house's static) against MN 1322 R403.5's
-    # 186.7 required (5 bedrooms since 2026-11-11), and the rating only as a floor; and
+    # 186.9 required (5 bedrooms since 2026-11-11), and the rating only as a floor; and
     # tests/test_catlin_erv.py asserts 210. Changing it is a ventilation decision with a test
     # behind it, not a prose fix. The name and the source string below carry the real
     # number so nobody re-derives 0.2" from this row.

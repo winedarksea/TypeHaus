@@ -1,11 +1,11 @@
 # The study open to the roof — hand-worked basis
 
 **House:** catlin
-**Structure:** `FO-A-STAIR` (x 252.75–425.5, y 5.25–105.75), `BM-S-GALLERY`, `BM-S-NOOK-E`,
+**Structure:** `FO-A-STAIR` (x 252.75–425.5, y 6.5–105.75), `BM-S-GALLERY`, `BM-S-NOOK-E`,
 `BM-S-NOOK-N`,
 `P-S-NOOK`, `BM-S-VOID-E`, `FS-A-NOOK`, the guards; `params/study_gallery.py`
-**Written:** 2026-12-21, by hand; reworked 2026-12-25 (west edge from 246 to 252.75) and
-2026-12-26 (the nook runs north to the steps).
+**Written:** 2026-12-21, by hand; reworked 2026-12-25 (west edge from 246 to 252.75),
+2026-12-26 (the nook runs north to the steps) and 2026-12-28 (south edge 5.25 to 6.5, with the 5/8" lining).
 **Oracle for:** nothing in the engine; the joists and the three beams read their published rows
 (`center_beams.md`), the rest is here.
 **Companions:** `study_landing.md`, `spiral_column_load.md`, `attic_hook.md`,
@@ -49,22 +49,22 @@ M allowed 17,800 lb-ft.
 | member | working | value | ratio |
 |---|---|---|---|
 | Gallery beam, joists cut at x 252.75 | 50 × 1.46 = 73 plf on 8.38' | 641 lb-ft | |
-| … plus the nook, 56 plf on y 12 to 60 | 223 lb at 2.56' | |
-| … plus `BM-S-NOOK-N` | 23 lb at 5.17' | |
+| … plus the nook, 56 plf on y 12 to 60 | 223 lb at 2.51' | |
+| … plus `BM-S-NOOK-N` | 23 lb at 5.11' | |
 | Those three | R_S 469, shear zero at 3.89' | 963 lb-ft | |
-| … plus `ST-A-STEPS`, half its 5.1 sf and one 300 lb foot | 428 lb at 1.53' from the north | |
-| **Gallery beam** | shear zero at 4.50' | **1,291 lb-ft** | **0.07** |
+| … plus `ST-A-STEPS`, half its 5.1 sf and one 300 lb foot | 428 lb at 1.59' from the north | |
+| **Gallery beam** | shear zero at 4.48' | **1,291 lb-ft** | **0.07** |
 | … with 500 lb of people and boxes mid-length | | 2,332 lb-ft | 0.13 |
 | Its south end, hung in the pack | | 547 lb | |
 | Its north end | | 737 lb; 987 with the 500 | |
-| Nook beam, 56 plf on 4' of its 5.17' | 176 lb-ft; + 500 lb mid-span | 822 lb-ft | 0.05 |
-| Its south end | 112 lb, + 250 | 362 lb | |
+| Nook beam, 56 plf on 4' of its 5.11' | 174 lb-ft; + 500 lb mid-span | 813 lb-ft | 0.05 |
+| Its south end | 114 lb, + 250 | 364 lb | |
 | Nook header `BM-S-NOOK-N`, 1.94' | 24 plf of floor, half the gap to y = 60 | 23 lb an end | tiny |
 | Nook joists, 26" | published row 19'-10" | | tiny |
 
 **South pack over the balcony door**, on its own, ignoring the wall under it: 547 lb at 2.92' and
-362 lb at 5.15' from `W-S-C1`, on 18'. R_w = (547 × 15.08 + 362 × 12.85)/18 = 717 lb. M at 5.15' =
-717 × 5.15 − 547 × 2.23 = **2,471 lb-ft against 17,800: 0.14.** So the door's header still carries
+364 lb at 5.15' from `W-S-C1`, on 18'. R_w = (547 × 15.08 + 364 × 12.85)/18 = 718 lb. M at 5.15' =
+718 × 5.15 − 547 × 2.23 = **2,478 lb-ft against 17,800: 0.14.** So the door's header still carries
 nothing but wall, which is what keeps it nonbearing.
 
 **North pack**, 17.8' from the centre wall to `W-S-E1`, touching nothing between: 737 lb from the gallery
@@ -94,7 +94,7 @@ used to fill, so the rafter plate above and the wall below stay tied.
 
 | term | working | value |
 |---|---|---|
-| Load | 112 + 23 + 500, all 500 standing at the post | 635, take 700 lb |
+| Load | 114 + 23 + 500, all 500 standing at the post | 637, take 700 lb |
 | 4 × 4 SPF, 108" | l/d = 30.9; F_cE = 0.822 × 440,000 / 30.9² = 379 psi, × 12.25, × 0.85 | 3,950 lb |
 | Post | 700 / 3,950 | 0.18 |
 | Its foot, whole on `BM-M-SPIRAL` | 700 / 12.25 = 57 psi | tiny |
@@ -134,7 +134,7 @@ landing's ledger hangs on `W-S-SS2`'s studs, `study_landing.md`), so they stop 3
 
 ## 5. What is NOT graded here
 
-- The house's lateral system. The attic deck loses about 110 sf out of 1,296 beside the south wall.
+- The house's lateral system. The attic deck loses about 107 sf out of 1,296 beside the south wall.
   `structural.braced_wall_panels` still passes, but the prescriptive rule does not look at the hole.
 - The guard posts' screws. They follow the type's published base; the lift-out section must meet
   the same 200 lb when fitted.

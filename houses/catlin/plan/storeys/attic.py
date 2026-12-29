@@ -599,11 +599,17 @@ FLOOR_OPENINGS = [
                  penetration_for=("VR-M-STACK-vent",)),
     # North edge on W-A-SN's study face, 8'-9 3/4" since the 1/2" board (2026-10-23).
     FloorOpening(uid="CAF601AAAA", tag="FO-A-STAIR",
-                 outline=(pt(inch(252.75), inch(5.25)),
-                          pt(inch(425.5), inch(5.25)),
+                 # South edge on W-S-S2's board. The nook and ST-A-STEPS fill the west one.
+                 outline=(pt(inch(252.75), inch(6.5)),
+                          pt(inch(425.5), inch(6.5)),
                           pt(inch(425.5), ft(8, 9.75)),
                           pt(inch(252.75), ft(8, 9.75))),
-                 bearing_refs=("W-S-E1", "BM-S-GALLERY")),
+                 bearing_refs=("W-S-E1", "BM-S-GALLERY"),
+                 unlined_edges=("west",),
+                 lining=(
+                     Layer(name="gwb-well", material_ref="gwb", thickness=inch(0.625),
+                           function=LayerFunction.FINISH),
+                 )),
     FloorOpeningPocketClosure(
         uid="P8A4POCK01", tag="PC-A-STAIR-BOOKCASE", opening_ref="FO-A-STAIR",
         edge_interval=FloorOpeningEdgeInterval(edge="north", start=inch(15.875), end=inch(52.25)),

@@ -76,7 +76,7 @@ when the hanger stood inside the span, is in git history at c47b14082).
 
 Neither floor frames onto this line: `FS-S-WEST`'s trusses and `FS-ATTIC`'s joists both run in
 x, parallel to it. What comes down is `FO-A-HALL`'s south trimmer, a 2-ply 1 3/4 x 11 7/8 LVL
-(y = 267.75"/269.5", x 120..216") lying on `W-S-SN3`'s plate over this wall:
+(y = 268.0"/269.75", x 120..216") lying on `W-S-SN3`'s plate over this wall:
 
 - **Uniform**, per foot: trimmer strip (30+12) x 0.67' = 28; `W-A-HALL-S` on the trimmer,
   <= 7.7' x 8.4 psf = 65; `W-S-SN3` 9.0' x 10 psf = 90; `FS-S-WEST`'s subfloor strip

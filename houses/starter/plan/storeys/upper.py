@@ -316,7 +316,11 @@ FLOOR_OPENINGS = [
     FloorOpening(uid="2WV90TBYVQ", tag="FO-UP-STAIR",
                  outline=(pt(inch(174.375), inch(159.375)), pt(inch(314.375), inch(159.375)),
                           pt(inch(314.375), inch(195.625)), pt(inch(174.375), inch(195.625))),
-                 bearing_refs=("W-140", "W-140M", "W-140E", "W-111", "W-112", "W-113")),
+                 bearing_refs=("W-140", "W-140M", "W-140E", "W-111", "W-112", "W-113"),
+                 lining=(
+                     Layer(name="gwb-well", material_ref="gwb", thickness=inch(0.625),
+                           function=LayerFunction.FINISH),
+                 )),
 ]
 
 BEAMS = [

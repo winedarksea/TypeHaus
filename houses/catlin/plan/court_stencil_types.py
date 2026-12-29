@@ -18,8 +18,8 @@ def _stencil(tag, name, symbol, width, height):
 
 
 COURT_STENCIL_TYPES = (
-    _stencil("FT-STENCIL-COLUMN", 'Painted stencil, fluted column, 10" x 72"',
-             "stencil-fluted-column", inch(10), inch(72)),
+    _stencil("FT-STENCIL-COLUMN", 'Painted stencil, fluted column, 10" x 85 1/4"',
+             "stencil-fluted-column", inch(10), inch(85.25)),
     # The study draws the crest 168 x 43 units at 4.08845 units per inch.
     _stencil("FT-STENCIL-CREST", 'Painted stencil, folk crest, 41 1/8" x 10 1/2"',
              "stencil-folk-crest", inch(41.125), inch(10.5)),
