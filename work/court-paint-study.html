@@ -401,6 +401,23 @@ html > body { padding: clamp(10px, 2.4vw, 32px); }
         <use xlink:href="#court-column" x="97.5"/>
         <use xlink:href="#court-column" x="187"/>
       </g>
+      <pattern id="court-side-print" patternUnits="userSpaceOnUse" x="25" y="251" width="98" height="98">
+        <g fill="currentColor">
+          <use xlink:href="#court-star" transform="translate(24.5 24.5) scale(.88)"/>
+          <use xlink:href="#court-star" transform="translate(73.5 73.5) scale(.88)"/>
+          <path d="M73.5 17l4 7.5-4 7.5-4-7.5Z M24.5 66l4 7.5-4 7.5-4-7.5Z"/>
+        </g>
+      </pattern>
+      <g id="court-art-0"><g transform="translate(0 241.5) scale(4.08845)"><use xlink:href="#court-column" x="12"/><use xlink:href="#court-column" x="68"/></g><use xlink:href="#court-crest" x="-239"/></g>
+      <g id="court-art-1"><g transform="translate(0 241.5) scale(4.08845)"><use xlink:href="#court-column" x="12"/><use xlink:href="#court-column" x="68"/></g></g>
+      <g id="court-art-2"><use xlink:href="#court-crest" x="-239"/></g>
+      <g id="court-art-3"><use xlink:href="#court-banking" transform="translate(70 390) rotate(-32) scale(.67)"/><use xlink:href="#court-swallow" transform="translate(95 320) rotate(-26) scale(.48)"/><use xlink:href="#court-swallow" transform="translate(160 278) rotate(-5) scale(.74)"/><use xlink:href="#court-banking" transform="translate(245 300) rotate(24) scale(.64)"/><use xlink:href="#court-swallow" transform="translate(270 370) rotate(33) scale(.85)"/></g>
+      <g id="court-art-4"><use xlink:href="#court-bluebell" transform="translate(100 354) scale(-.54 .94)"/><use xlink:href="#court-bluebell" transform="translate(228 354) scale(.54 .94)"/></g>
+      <g id="court-art-5"><use xlink:href="#court-birch" transform="translate(80 250) scale(.94 1.02)"/><use xlink:href="#court-birch" transform="translate(250 250) scale(-.92 1.12)"/></g>
+      <g id="court-art-6"><use xlink:href="#court-wave-pair" x="76" y="260"/><use xlink:href="#court-wave-pair" x="164" y="260"/><use xlink:href="#court-wave-pair" x="252" y="260"/></g>
+      <g id="court-art-7"><use xlink:href="#court-tile-run" x="50"/><use xlink:href="#court-tile-run" x="278"/></g>
+      <g id="court-art-8"><g transform="translate(164 427)"><use xlink:href="#court-vine" transform="scale(1)"/><use xlink:href="#court-vine" transform="scale(-1 1)"/><use xlink:href="#court-star" transform="translate(0 -164) scale(.85)"/></g></g>
+      <g id="court-art-9"><path fill="url(#court-side-print)" d="M25 251H325V520H25Z"/></g>
       <filter id="court-blur" x="-30%" y="-50%" width="160%" height="200%"><feGaussianBlur stdDeviation="8"/></filter>
     </defs>
     <path fill="url(#court-slab)" d="M0 540H1200V660H0Z"/>
@@ -408,6 +425,7 @@ html > body { padding: clamp(10px, 2.4vw, 32px); }
     <path fill="url(#court-return)" d="M0 141H186V550L58 660H0Z"/>
     <path fill="url(#court-return)" transform="translate(1200 0) scale(-1 1)" d="M0 141H186V550L58 660H0Z"/>
     <path fill="#706c63" opacity=".09" d="M0 197H184V295L0 382ZM1200 197H1016V289L1200 391Z"/>
+    <g id="court-side" fill="currentColor"></g>
     <path d="M180 541H1019V552H180Z" fill="#9e9c92"/>
     <g id="court-finish" fill="#9db6ba">
       <path id="court-field" d="M184 210H1016V541H184Z"/>
@@ -555,6 +573,7 @@ html > body { padding: clamp(10px, 2.4vw, 32px); }
     <button class="btn" type="button" data-color="#627885" data-label="Philipsburg Blue HC-159" data-lrv="19" aria-pressed="false"><span class="sample"></span> Philipsburg Blue</button>
     <button class="btn" type="button" data-color="#e8e8e2" data-label="Linen White match" aria-pressed="false"><span class="sample"></span> House white</button>
     <button class="btn" type="button" data-color="#b98766" data-label="Potters Clay 1221" data-lrv="28" aria-pressed="false"><span class="sample"></span> Current clay</button>
+    <button class="btn" type="button" data-color="#393736" data-label="Black Beauty 2128-10" data-lrv="5" aria-pressed="false"><span class="sample"></span> Black Beauty</button>
   </div>
   </fieldset>
   <hr>
@@ -585,10 +604,28 @@ html > body { padding: clamp(10px, 2.4vw, 32px); }
     <button class="btn" type="button" data-detail="Essex Green HC-188" data-ink="#27362e" aria-pressed="false"><span class="sample"></span> Essex Green</button>
     <button class="btn" type="button" data-detail="Stuart Gold HC-10" data-ink="#deb866" aria-pressed="false"><span class="sample"></span> Stuart Gold</button>
     <button class="btn" type="button" data-detail="Potters Clay 1221" data-ink="#b98766" aria-pressed="false"><span class="sample"></span> Potters Clay</button>
+    <button class="btn" type="button" data-detail="Black Beauty 2128-10" data-ink="#393736" aria-pressed="false"><span class="sample"></span> Black Beauty</button>
     <div class="viz-row">
       <button class="btn" type="button" data-detail="custom" aria-pressed="false">Custom</button>
       <input class="form-control form-control-color" type="color" id="court-picker" value="#803e36" aria-label="Custom detail color">
     </div>
+  </div>
+  </fieldset> 
+  <hr>
+  <fieldset>
+  <legend>Side wall design</legend>
+  <div class="viz-controls">
+    <button class="btn" type="button" data-side="None" aria-pressed="true">None</button>
+    <button class="btn" type="button" data-side="Columns + folk crest" data-art="0" aria-pressed="false">Columns + folk crest</button>
+    <button class="btn" type="button" data-side="Columns" data-art="1" aria-pressed="false">Columns</button>
+    <button class="btn" type="button" data-side="Folk crest" data-art="2" aria-pressed="false">Folk crest</button>
+    <button class="btn" type="button" data-side="Swallows" data-art="3" aria-pressed="false">Swallows</button>
+    <button class="btn" type="button" data-side="Woodland bells" data-art="4" aria-pressed="false">Woodland bells</button>
+    <button class="btn" type="button" data-side="Birch boughs" data-art="5" aria-pressed="false">Birch boughs</button>
+    <button class="btn" type="button" data-side="Wave border" data-art="6" aria-pressed="false">Wave border</button>
+    <button class="btn" type="button" data-side="Tile border" data-art="7" aria-pressed="false">Tile border</button>
+    <button class="btn" type="button" data-side="Window botanicals" data-art="8" aria-pressed="false">Window botanicals</button>
+    <button class="btn" type="button" data-side="Star print" data-art="9" aria-pressed="false">Star print</button>
   </div>
   </fieldset>
   <span class="text-small text-muted" id="court-notice" aria-live="polite" hidden></span>
@@ -609,23 +646,91 @@ html > body { padding: clamp(10px, 2.4vw, 32px); }
   const custom = root.querySelector('[data-detail="custom"]')
   const lightDetail = root.querySelector('[data-detail="White Dove OC-17"]')
   const darkDetail = root.querySelector('[data-detail="Philipsburg Blue HC-159"]')
+  const goldDetail = root.querySelector('[data-detail="Stuart Gold HC-10"]')
   const bare = root.querySelector('[data-design="Solid"]')
-  let color, design, detail, mortar
+  const sides = Array.from(root.querySelectorAll("[data-side]"))
+  let color, design, detail, mortar, side
+
+  // Side walls run toward the viewer. SVG has no perspective transform, so the art is
+  // drawn through a mesh of small affine triangles.
+  const horizon = 194, focal = 1270 // Vanishing point height and eye distance, drawing units.
+  const project = (hand, u, v) => {
+    const k = focal / (focal - u)
+    return [600 + hand * 416 * k, horizon + (v - horizon) * k]
+  }
+  const svgNode = (name, attributes) => {
+    const node = document.createElementNS("http://www.w3.org/2000/svg", name)
+    for (const [key, value] of Object.entries(attributes)) node.setAttribute(key, value)
+    return node
+  }
+  const sideArt = []
+  const buildSides = () => {
+    const wall = "M0 141H186V550L58 660H0Z"
+    const columns = 10, rows = 4, width = 400 / columns, height = 420 / rows
+    for (const hand of [-1, 1]) {
+      const clip = svgNode("clipPath", {id: `court-wall${hand}`})
+      clip.append(svgNode("path", hand < 0 ? {d: wall} : {d: wall, transform: "translate(1200 0) scale(-1 1)"}))
+      element("side").append(clip)
+      const panel = svgNode("g", {"clip-path": `url(#court-wall${hand})`})
+      element("side").append(panel)
+      for (let i = 0; i < columns; i++) for (let j = 0; j < rows; j++) {
+        const u = i * width, v = 200 + j * height
+        const corners = [[u, v], [u + width, v], [u + width, v + height], [u, v + height]]
+        for (const [half, triangle] of [[0, 1, 2], [0, 2, 3]].entries()) {
+          const [a, b, c] = triangle.map(index => corners[index])
+          const [p, q, r] = [a, b, c].map(point => project(hand, ...point))
+          const det = (b[0] - a[0]) * (c[1] - a[1]) - (c[0] - a[0]) * (b[1] - a[1])
+          const row = n => {
+            const x = ((q[n] - p[n]) * (c[1] - a[1]) - (r[n] - p[n]) * (b[1] - a[1])) / det
+            const y = ((r[n] - p[n]) * (b[0] - a[0]) - (q[n] - p[n]) * (c[0] - a[0])) / det
+            return [x, y, p[n] - x * a[0] - y * a[1]]
+          }
+          const [m, n] = [row(0), row(1)]
+          // Grown slightly so no hairline shows between neighbors.
+          const middle = [0, 1].map(k => (a[k] + b[k] + c[k]) / 3)
+          const points = [a, b, c].map(point => {
+            const reach = 1 + .9 / Math.hypot(point[0] - middle[0], point[1] - middle[1])
+            return [0, 1].map(k => middle[k] + (point[k] - middle[k]) * reach).join(",")
+          }).join(" ")
+          const id = `court-cell${hand}-${i}-${j}-${half}`
+          const cell = svgNode("clipPath", {id})
+          cell.append(svgNode("polygon", {points}))
+          const group = svgNode("g", {transform: `matrix(${m[0]} ${n[0]} ${m[1]} ${n[1]} ${m[2]} ${n[2]})`})
+          const clipped = svgNode("g", {"clip-path": `url(#${id})`})
+          const art = svgNode("use", {})
+          clipped.append(art)
+          group.append(cell, clipped)
+          panel.append(group)
+          sideArt.push(art)
+        }
+      }
+    }
+  }
+  const pale = hex => [1, 3, 5].reduce((sum, at, n) => sum + parseInt(hex.slice(at, at + 2), 16) * [.299, .587, .114][n], 0) > 170
   let paintDesign // The stencil to bring back when leaving brick.
   function show() {
-    for (const button of [...colors, ...designs, ...details, ...mortars]) {
-      button.setAttribute("aria-pressed", String(button === color || button === design || button === detail || button === mortar))
+    for (const button of [...colors, ...designs, ...details, ...mortars, ...sides]) {
+      button.setAttribute("aria-pressed", String(button === color || button === design || button === detail || button === mortar || button === side))
     }
     const {label, lrv, brick, note} = color.dataset
-    const automaticChoice = color.dataset.color === "#e8e8e2" ? darkDetail : lightDetail
+    const automaticChoice = design.dataset.design === "Birch boughs" ? goldDetail :
+      color.dataset.color === "#e8e8e2" ? darkDetail : lightDetail
     auto.querySelector(".sample").style.backgroundColor = automaticChoice.dataset.ink
     const selected = detail === auto ? automaticChoice : detail
     const ink = selected === custom ? picker.value : selected.dataset.ink
     const solid = design.dataset.design === "Solid"
-    element("details").disabled = solid
+    const plainSides = side.dataset.side === "None"
+    element("details").disabled = solid && plainSides
     element("name").textContent = label
     element("current").textContent = solid && brick ? "Bare brick" : design.dataset.design
-    element("accent").textContent = solid ? "" : "in " + (selected === custom ? ink.toUpperCase() : selected.dataset.detail)
+    const inkName = selected === custom ? ink.toUpperCase() : selected.dataset.detail
+    // The side walls are whitewashed: Auto uses the siding color there, or blue if that is pale.
+    const sideInk = detail !== auto ? ink : side.dataset.side === "Birch boughs" ? goldDetail.dataset.ink : pale(color.dataset.color) ? darkDetail.dataset.ink : color.dataset.color
+    element("accent").textContent = (solid ? "" : "in " + inkName) + (plainSides ? "" : " · side walls: " + side.dataset.side)
+    element("side").setAttribute("color", sideInk)
+    element("side").setAttribute("display", plainSides ? "none" : "inline")
+    element("side-print").setAttribute("color", sideInk)
+    for (const art of sideArt) art.setAttribute("href", plainSides ? "" : "#court-art-" + side.dataset.art)
     element("light").textContent = note || (lrv ? "LRV " + lrv : "Upper siding reference")
     element("finish").setAttribute("fill", color.dataset.color)
     element("field").setAttribute("fill", brick ? `url(#court-brick-${brick}-${mortar.dataset.mortar})` : color.dataset.color)
@@ -639,14 +744,14 @@ html > body { padding: clamp(10px, 2.4vw, 32px); }
     }
     root.querySelector("svg").setAttribute("viewBox", closeup.checked ? "153 204 894 357" : "0 0 1200 660")
     const notice = element("notice")
-    notice.textContent = solid ? "Select a stencil to use the detail color." :
-      ink === color.dataset.color ? "The siding and detail colors match." : ""
+    notice.textContent = solid && plainSides ? "Select a stencil to use the detail color." :
+      !solid && ink === color.dataset.color ? "The siding and detail colors match." : ""
     notice.hidden = !notice.textContent
   }
   function save() {
     show()
     const settings = {
-      modelContent: { siding: color.dataset.label, pattern: design.dataset.design, detail: detail.dataset.detail, mortar: mortar.dataset.mortar, paintPattern: paintDesign?.dataset.design, customColor: picker.value },
+      modelContent: { siding: color.dataset.label, pattern: design.dataset.design, detail: detail.dataset.detail, mortar: mortar.dataset.mortar, paintPattern: paintDesign?.dataset.design, customColor: picker.value, sides: side.dataset.side },
       privateContent: { closeup: closeup.checked }
     }
     try { localStorage.setItem(storageKey, JSON.stringify(settings)) } catch { /* Storage may be unavailable for local files. */ }
@@ -659,10 +764,11 @@ html > body { padding: clamp(10px, 2.4vw, 32px); }
     detail = details.find(button => button.dataset.detail === saved?.detail) || auto
     mortar = mortars.find(button => button.dataset.mortar === saved?.mortar) || mortars[0]
     paintDesign = designs.find(button => button.dataset.design === saved?.paintPattern)
+    side = sides.find(button => button.dataset.side === saved?.sides) || sides[0]
     picker.value = /^#[0-9a-f]{6}$/i.test(saved?.customColor) ? saved.customColor : picker.defaultValue
     show()
   }
-  for (const button of [...colors, ...designs, ...details, ...mortars]) {
+  for (const button of [...colors, ...designs, ...details, ...mortars, ...sides]) {
     const paint = button.dataset.color || button.dataset.ink
     if (paint) button.querySelector(".sample").style.backgroundColor = paint
     button.addEventListener("click", () => {
@@ -675,6 +781,7 @@ html > body { padding: clamp(10px, 2.4vw, 32px); }
       if (button.dataset.mortar) mortar = button
       if (button.dataset.design) design = button
       if (button.dataset.detail) detail = button
+      if (button.dataset.side) side = button
       save()
     })
   }
@@ -684,6 +791,7 @@ html > body { padding: clamp(10px, 2.4vw, 32px); }
   const storageKey = "court-paint-study:" + location.pathname
   let previous
   try { previous = JSON.parse(localStorage.getItem(storageKey)) } catch { /* New or private session. */ }
+  buildSides()
   restore(previous)
 })()
 </script>
