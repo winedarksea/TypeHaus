@@ -32,7 +32,7 @@ from library.placeables.ports import floor_drain_port, floor_wc_ports
 from library.symbols.swanstone_flex_config import BATH2_SHOWER
 
 from plan.shower_assemblies import (ATTIC_SHOWER, BASEMENT_NEO_SHOWER, BASEMENT_SHOWER,
-                                   BATH2_SHOWER_ASSEMBLY, TUB_SHOWER_ASSEMBLY)
+                                   BATH2_SHOWER_ASSEMBLY, THERMO_TRIM, TUB_SHOWER_ASSEMBLY)
 from typehaus.model import (
     FixtureType,
     Footprint2D,
@@ -273,9 +273,10 @@ SHOWER_36_THERMO_COMBO = SHOWER.model_copy(update={
     "height": inch(BATH2_SHOWER.model_height),
     "flood_rim_height": inch(4.5),  # the base's threshold
     "model_representation": ModelRepresentation(
-        symbol="swanstone-flex-3636", material_refs={"solid-surface": "solid-surface-base"}),
+        symbol="swanstone-flex-3636", material_refs={
+            "solid-surface": "solid-surface-base", "chrome": f"faucet-{BATH2_SHOWER_ASSEMBLY.finish}"}),
     "name": 'Shower, 36", thermostatic valve with a two-in-one rainshower combo',
-    "product_ref": "PROD-DELTA-T17T",
+    "product_ref": THERMO_TRIM,
     # Swan form 200-06-10 p.12: pipe centered in the molded drain, top 1/4" below subfloor.
     # Keep approximate until the delivered base is measured; the valve hubs remain estimated.
     "ports": (floor_drain_port(0, 0, -0.25, note="SS-3636 molded centre drain; Fit-Flo 2 in. "
@@ -290,13 +291,14 @@ SHOWER_36_THERMO_COMBO = SHOWER.model_copy(update={
               '(PROD-SOLID-SURFACE-SHOWER) under floor-to-ceiling Modern Subway panels '
               '(WP-M-BATH2-SURR), White (.010), owner 2026-10-29. '
               'GLASS: on the tub (north) side, a STOCK 32 x 80 in. 3/8 in. clear frameless '
-              'fixed panel, chrome clips (owner 2026-11-05), on 1/4 in. setting blocks on the '
+              'fixed panel, clips (owner 2026-11-05), on 1/4 in. setting blocks on the '
               'Corian deck\'s S leg over W-M-TUBDK-S, top at 103 in., 3 in. open to the '
               'ceiling; deck top sloped >= 1/4 in. into the stall, no joint under the glass '
               '(notes/bath2_tub_deck_finish.md); on '
-              'the front (west), DreamLine Flex SHDR-22327200-01, chrome, 32-36 in. opening, '
+              'the front (west), DreamLine Flex SHDR-22327200, 32-36 in. opening, '
               '72 in. above the 4 1/2 in. threshold, with supplied rails, seals and '
-              'tub-side pivot (the kit flips for either hand). PROD-DREAMLINE-FLEX-3272. The north post is a 1 1/2 x 2 1/2 in. aluminium '
+              'tub-side pivot (the kit flips for either hand). PROD-DREAMLINE-FLEX-3272. All metal '
+              'follows finish.bath_theme. The north post is a 1 1/2 x 2 1/2 in. aluminium '
               'tube, deck to ceiling backing; its inside face forms the north jamb, its depth '
               'takes up the 36 in. pan the 32 in. panel does not, and the panel clips to it '
               'and the east wall. Buy the panel first and cut the post to its actual glass '

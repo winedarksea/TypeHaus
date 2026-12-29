@@ -57,6 +57,10 @@ wall_structure = false
 
 # Prices kept on purpose though nothing bills them, so a revert is one line.
 [retired]
+"placeables:FT-MOEN-ALIGN-TOWEL-HOOK-CH" = "RM-M-BATH2 took the themed row FT-MOEN-ALIGN-TOWEL-HOOK-THEME on 2026-12-28"
+"placeables:FT-MOEN-ALIGN-BATH-TOWEL-CH" = "RM-M-BATH2 took the themed row FT-MOEN-ALIGN-BATH-TOWEL-THEME on 2026-12-28"
+"placeables:FT-MOEN-ALIGN-TP-CH" = "RM-M-BATH2 took the themed row FT-MOEN-ALIGN-TP-THEME on 2026-12-28"
+"placeables:FT-GRAB-24-V-CH" = "RM-M-BATH2 took the themed row FT-GRAB-24-V-THEME on 2026-12-28"
 "envelope_layers:corrugated-panel-26" = "the 26 ga gauge revert; every metal face went 24 ga PVDF on 2026-09-14"
 "envelope_layers:pbr-panel-26" = "the 26 ga gauge revert, with corrugated-panel-26"
 "envelope_layers:standing-seam-nailstrip-26" = "kept with the garage's green revert (standing-seam-nailstrip-26-green)"

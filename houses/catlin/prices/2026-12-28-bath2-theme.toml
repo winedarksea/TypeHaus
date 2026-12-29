@@ -1,0 +1,10 @@
+# The master bath's themed accessories: one row covers either finish. Format: docs/prices-toml-format.md.
+[sheet]
+kind = "retail"
+date = 2026-10-22
+place = "US"
+
+[placeables]
+"FT-MOEN-ALIGN-BATH-TOWEL-THEME" = { material = { low = 75.2, high = 103.8 }, labour = { low = 20, high = 45 }, seller = "Moen", note = "Moen Align bath towel bar, chrome at the low end and brushed nickel to list. Labour is an install allowance." }
+"FT-MOEN-ALIGN-TP-THEME" = { material = { low = 62.76, high = 86.8 }, labour = { low = 20, high = 45 }, seller = "Moen", note = "Moen Align paper holder, chrome at the low end and brushed nickel to list. Labour is an install allowance." }
+"FT-GRAB-24-V-THEME" = { material = { low = 55, high = 120 }, labour = { low = 30, high = 60 }, date = 2026-12-28, note = "Moen Align 24 in. grab bar, chrome retail estimate to the brushed nickel's big-store listing (searched, not read off a cart). Labour is a stud or backer mount." }

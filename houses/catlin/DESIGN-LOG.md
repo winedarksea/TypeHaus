@@ -13755,6 +13755,8 @@ has no lower limit, so both are BEARING, as the house's gables are.
 
 - **Finishes:** the suite's metal is all chrome, and `finish.bath_theme` turns it and the vanity faucets nickel in one
   edit. The table is in `notes/bathroom_lavatories_spec.md`.
+- **Master bath follows too (2026-12-28, owner):** `RM-M-BATH2`'s filler, drain trim, shower, door, accessories and
+  mirror light take the theme; Delta trim goes stainless. Table in `notes/bath2_shower.md` §5.
 - **Tub valve:** the suite's alcove shelf has no side panel or face strip on the valve wall, so its screwed base front
   opens a clear 6" onto the valve (3 3/4" before).
 - **Counter:** the suite's top runs 1" past the doors, as the master bath's does.

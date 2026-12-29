@@ -138,9 +138,13 @@ def _karlie(model, count, finish, type_tag, mark, *, daylight=False):
 _KARLIE_SELECTIONS = (
     _karlie("54622BN", 2, "brushed nickel", "ED-T-LT-KARLIE-2-BN", "P1"),
     _karlie("54622CM", 2, "chrome", "ED-T-LT-KARLIE-2-CM", "P2"),
-    _karlie("54623CM", 3, "chrome", "ED-T-LT-MIRROR-DAY", "P3", daylight=True),
     _karlie("54623BN", 3, "brushed nickel", "ED-T-LT-KARLIE-3-BN", "P5"),
 )
+# RM-M-BATH2's bar and RM-S-SUITEBATH's follow finish.bath_theme. P3's chrome product is listed
+# here; both brushed nickel ones are P5's.
+_DAY_CHROME = _karlie("54623CM", 3, "chrome", "ED-T-LT-MIRROR-DAY", "P3", daylight=True)
+_DAY = themed(_DAY_CHROME, _karlie("54623BN", 3, "brushed nickel", "ED-T-LT-MIRROR-DAY", "P3",
+                                   daylight=True))[1]
 # RM-S-SUITEBATH's bar follows finish.bath_theme; both products are in the selections above.
 _KARLIE_THEME = _karlie(*themed(("54623CM", 3, "chrome"), ("54623BN", 3, "brushed nickel")),
                         "ED-T-LT-KARLIE-3-THEME", "P8")[1]
@@ -173,8 +177,8 @@ _ATTIC_KARLIE = _KARLIE_SELECTIONS[0][1].model_copy(update={
 MIRROR_PRODUCTS = (
     *(product for product, _ in _KOHLER_SELECTIONS), _UMBRA_PRODUCT,
     _FLEURCO_PRODUCT, _BULB_5000,
-    *(product for product, _ in _KARLIE_SELECTIONS),
+    *(product for product, _ in _KARLIE_SELECTIONS), _DAY_CHROME[0],
 )
 MIRROR_FURNITURE_TYPES = (*(kind for _, kind in _KOHLER_SELECTIONS), _UMBRA_MIRROR)
-MIRROR_LIGHT_TYPES = (*(kind for _, kind in _KARLIE_SELECTIONS), _ATTIC_KARLIE, _KARLIE_THEME, _HALO_TYPE,
+MIRROR_LIGHT_TYPES = (*(kind for _, kind in _KARLIE_SELECTIONS), _DAY, _ATTIC_KARLIE, _KARLIE_THEME, _HALO_TYPE,
                       VALLMORA_VANITY)

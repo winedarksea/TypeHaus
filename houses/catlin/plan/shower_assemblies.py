@@ -6,17 +6,20 @@ from typehaus.model import ShowerAssemblySpec, ShowerComponent, inch
 
 # The rough valve in every shower here (``products_showering.py``).
 VALVE_ROUGH = "PROD-DELTA-R10000-UNWS"
+# RM-M-BATH2's trim and head follow finish.bath_theme.
+THERMO_TRIM = themed("PROD-DELTA-T17T", "PROD-DELTA-T17T-SS")
+_THERMO_HEAD = themed("PROD-MOEN-26008", "PROD-MOEN-26008SRN")
 
 
 def combo(valve_face, wall_direction, *, thermo=False, standing=2):
-    head_ref = "PROD-MOEN-26008" if thermo else "PROD-MOEN-26010SRN"
-    controls = ((ShowerComponent(name="volume", kind="volume", product_ref="PROD-DELTA-T17T"),
+    head_ref = _THERMO_HEAD if thermo else "PROD-MOEN-26010SRN"
+    controls = ((ShowerComponent(name="volume", kind="volume", product_ref=THERMO_TRIM),
                  ShowerComponent(name="temperature", kind="temperature", vertical_offset=inch(1.5),
-                                 product_ref="PROD-DELTA-T17T")) if thermo else
+                                 product_ref=THERMO_TRIM)) if thermo else
                 (ShowerComponent(name="control", kind="control"),))
     return ShowerAssemblySpec(
         valve_face=tuple(inch(value) for value in valve_face), wall_direction=wall_direction,
-        standing_surface_height=inch(standing), finish="chrome" if thermo else "brushed-nickel",
+        standing_surface_height=inch(standing), finish=THEME if thermo else "brushed-nickel",
         valve_product_ref=VALVE_ROUGH,
         components=(*controls, ShowerComponent(name="head", kind="head", product_ref=head_ref),
                     ShowerComponent(name="handheld", kind="handheld", lateral_offset=inch(3.5),

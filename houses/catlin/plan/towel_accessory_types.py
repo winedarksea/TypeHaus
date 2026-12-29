@@ -1,4 +1,4 @@
-"""Moen Align hardware: brushed nickel generally, chrome in Bath2, themed in the suite bath."""
+"""Moen Align hardware: brushed nickel generally, themed in Bath2 and the suite bath."""
 
 from plan.bath_finish import themed
 
@@ -110,12 +110,16 @@ TOWEL_HOOK_CHROME = TOWEL_HOOK.model_copy(update={
     "tag": TOWEL_HOOK.tag + "-CH", "name": "Moen Align YB0403CH bath towel hook",
     "product_ref": TOWEL_HOOK_PRODUCT_CHROME.tag, "plan_symbol": "towel-hook-chrome",
 })
-# RM-S-SUITEBATH's hooks follow finish.bath_theme.
+# RM-M-BATH2's and RM-S-SUITEBATH's hooks, and Bath2's tub bars, follow finish.bath_theme.
 TOWEL_HOOK_THEME = themed(TOWEL_HOOK_CHROME, TOWEL_HOOK).model_copy(update={
     "tag": TOWEL_HOOK.tag + "-THEME", "name": "Moen Align bath towel hook, bath theme finish",
+})
+BATH_TOWEL_BAR_THEME = themed(BATH_TOWEL_BAR_CHROME, BATH_TOWEL_BAR).model_copy(update={
+    "tag": BATH_TOWEL_BAR.tag + "-THEME", "name": "Moen Align 24 in. bath towel bar, bath theme finish",
 })
 
 TOWEL_PRODUCTS = (HAND_TOWEL_PRODUCT, BATH_TOWEL_PRODUCT, TOWEL_HOOK_PRODUCT,
                   HAND_TOWEL_PRODUCT_CHROME, BATH_TOWEL_PRODUCT_CHROME, TOWEL_HOOK_PRODUCT_CHROME)
 TOWEL_TYPES = (HAND_TOWEL_BAR, BATH_TOWEL_BAR, TOWEL_HOOK, TOWEL_CABINET_PAD,
-               HAND_TOWEL_BAR_CHROME, BATH_TOWEL_BAR_CHROME, TOWEL_HOOK_CHROME, TOWEL_HOOK_THEME)
+               HAND_TOWEL_BAR_CHROME, BATH_TOWEL_BAR_CHROME, TOWEL_HOOK_CHROME, TOWEL_HOOK_THEME,
+               BATH_TOWEL_BAR_THEME)

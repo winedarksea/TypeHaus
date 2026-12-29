@@ -76,7 +76,7 @@ MAIN_TOWEL_ACCESSORIES = [
     Furniture(
         uid="TWMBHAND02",
         tag="FURN-M-BATH2-HAND-TOWEL",
-        type_ref="FT-MOEN-ALIGN-TOWEL-HOOK-CH",
+        type_ref="FT-MOEN-ALIGN-TOWEL-HOOK-THEME",
         room="RM-M-BATH2",
         mount=Mount(kind=MountKind.WALL, elevation=inch(63.33)),
         location=Location(
@@ -92,7 +92,7 @@ MAIN_TOWEL_ACCESSORIES = [
     Furniture(
         uid="TWMBHOOK01",
         tag="FURN-M-BATH2-BATH-TOWEL",
-        type_ref="FT-MOEN-ALIGN-TOWEL-HOOK-CH",
+        type_ref="FT-MOEN-ALIGN-TOWEL-HOOK-THEME",
         room="RM-M-BATH2",
         mount=Mount(kind=MountKind.WALL, elevation=inch(63.33)),
         location=Location(
@@ -106,14 +106,14 @@ MAIN_TOWEL_ACCESSORIES = [
     ),
     # A matched pair centred along the tub. The south post is on the continuous BA2E2 face.
     Furniture(
-        uid="VT1XT3DST9", tag="FURN-M-BATH2-TUB-TOWEL-S", type_ref="FT-MOEN-ALIGN-BATH-TOWEL-CH",
+        uid="VT1XT3DST9", tag="FURN-M-BATH2-TUB-TOWEL-S", type_ref="FT-MOEN-ALIGN-BATH-TOWEL-THEME",
         room="RM-M-BATH2", mount=Mount(kind=MountKind.WALL, elevation=inch(53.33)),
         location=Location(attachment=WallAttachment(
             wall_ref="W-M-BA2E", face="right", distance_from_start=inch(49.385),
             rotation_offset=deg(0))),
     ),
     Furniture(
-        uid="RDPJANWDRK", tag="FURN-M-BATH2-TUB-TOWEL-N", type_ref="FT-MOEN-ALIGN-BATH-TOWEL-CH",
+        uid="RDPJANWDRK", tag="FURN-M-BATH2-TUB-TOWEL-N", type_ref="FT-MOEN-ALIGN-BATH-TOWEL-THEME",
         room="RM-M-BATH2", mount=Mount(kind=MountKind.WALL, elevation=inch(53.33)),
         location=Location(attachment=WallAttachment(
             wall_ref="W-M-BA2E", face="right", distance_from_start=inch(21.385),

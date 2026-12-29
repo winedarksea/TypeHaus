@@ -50,6 +50,6 @@ assembly_swaps = { EXT_2X6_LP_PANEL = "GARDEN_FRAMED_2X6", SAUNA_LINER_ON_EXT_2X
 name = "brushed-nickel"
 area = "bath-metal"
 label = "Brushed nickel"
-description = "Themed bath metal in brushed nickel: the Genta LX faucets and the suite bath's fittings; utility Indy stays stainless."
+description = "Themed bath metal in brushed nickel: the Genta LX faucets and both the master and suite baths' fittings, with Delta trim in stainless."
 [variant.parameters]
 "finish.bath_theme" = "brushed-nickel"

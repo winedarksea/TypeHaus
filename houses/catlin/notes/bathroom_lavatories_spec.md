@@ -38,7 +38,8 @@ hole spacing and 3/16 in. drilled holes.
 [IKEA handle listing](https://www.ikea.com/us/en/p/bagganaes-handle-black-80338413/)
 
 The theme parameter `finish.bath_theme` (`plan/bath_finish.py`) accepts `chrome` or `brushed-nickel`.
-It swaps the five Genta LX 6702 faucets and all of the suite bath's metal in one edit (owner, 2026-12-26):
+It swaps the five Genta LX 6702 faucets, all of the suite bath's metal (owner, 2026-12-26) and the master bath's
+(owner, 2026-12-28) in one edit. The master bath's table is in [bath2_shower.md](bath2_shower.md) §5.
 
 | Suite bath | `chrome` (built) | `brushed-nickel` |
 |---|---|---|
@@ -49,7 +50,7 @@ It swaps the five Genta LX 6702 faucets and all of the suite bath's metal in one
 | Paper stand | Kingston Brass CC2101 | CC2108 |
 | Mirror light | Hinkley 54623CM | 54623BN |
 
-The suite's gold mirror frame and the other rooms' accessories do not follow it.
+The suite's gold mirror frame and the other rooms' accessories, brushed nickel already, do not follow it.
 The three utility Indy KBF-1401SFS faucets remain stainless; B.2 remains chrome. The declared
 `brushed-nickel` variant demonstrates the switch. Invalid values raise `KeyError` at import.
 

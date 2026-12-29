@@ -23,6 +23,7 @@ saying a model number twice would churn every schedule and its tests for no gain
 
 from __future__ import annotations
 
+from plan.bath_finish import themed
 from plan.bath1_storage_types import BATH1_STORAGE_PRODUCTS
 from plan.products_air import AIR_PRODUCTS
 from plan.products_trim_stock import TRIM_STOCK_PRODUCTS
@@ -281,17 +282,22 @@ KOHLER_UNDERSCORE_1130_W1 = Product(
 # box behind a 14x14 panel where nobody will ever see it. This is what sets the branch at
 # 1 1/2": the spec sheet's drawing labels a 1 1/2 in. bath drain, and the run was authored
 # at 2" against the FX-TUB-60 allowance.
-KOHLER_CLEARFLO_7272 = Product(
+_CLEARFLO_CHROME = Product(
     tag="PROD-KOHLER-7272", brand="Kohler", model="K-7272-CP",
     name="Clearflo slotted overflow bath drain, PVC with polished chrome trim",
     source="Kohler specification sheet K-7272_spec_US-CA, read 2026-08-29 - 1 1/2 in. PVC "
            "tee with 18 in. supply pipes cut to fit. Listed by K-1130-W1's spec sheet as a "
            "required product (K-7271 brass is the alternate), with no change to its "
            "drawn measurements. "
-           "Bath2 chrome trim K-7272-CP selected 2026-10-22; PVC body remains. "
+           "Bath2 chrome trim K-7272-CP selected 2026-10-22, -BN by finish.bath_theme; PVC "
+           "body remains. "
            "https://www.kohler.com/en/products/bathtubs/shop-bathtubs-shower-drains/"
            "clearflo-slotted-overflow-bath-drain-7272?skuId=7272-CP",
 )
+KOHLER_CLEARFLO_7272 = themed(_CLEARFLO_CHROME, _CLEARFLO_CHROME.model_copy(update={
+    "model": "K-7272-BN",
+    "name": "Clearflo slotted overflow bath drain, PVC with brushed nickel trim",
+}))
 
 
 # --- the 14-50R ----------------------------------------------------------------------------

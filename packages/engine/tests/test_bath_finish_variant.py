@@ -10,10 +10,16 @@ SWAPS = {
     "PROD-DELTA-52535": "PROD-DELTA-52535-SS",
     "PROD-MOEN-YG0412CH": "PROD-MOEN-YG0412BN",
     "PROD-KINGSTON-CC2101": "PROD-KINGSTON-CC2108",
+    "PROD-MOEN-T393": "PROD-MOEN-T393BN",
+    "PROD-DELTA-T17T": "PROD-DELTA-T17T-SS",
+    "PROD-MOEN-26008": "PROD-MOEN-26008SRN",
 }
 THEMED_FURNITURE = {
     "FT-MOEN-ALIGN-TOWEL-HOOK-THEME": ("PROD-MOEN-YB0403CH", "PROD-MOEN-YB0403BN"),
     "FT-TP-FLOOR-THEME": ("PROD-KINGSTON-CC2101", "PROD-KINGSTON-CC2108"),
+    "FT-MOEN-ALIGN-BATH-TOWEL-THEME": ("PROD-MOEN-YB0424CH", "PROD-MOEN-YB0424BN"),
+    "FT-MOEN-ALIGN-TP-THEME": ("PROD-MOEN-YB0408CH", "PROD-MOEN-YB0408BN"),
+    "FT-GRAB-24-V-THEME": ("PROD-MOEN-YG0424CH", "PROD-MOEN-YG0424BN"),
 }
 
 
@@ -25,7 +31,8 @@ def _swapped(value, key=""):
     if key == "product_ref":
         return SWAPS.get(value, value)
     return {("finish", "chrome"): "brushed-nickel",
-            ("faucet", "faucet-chrome"): "faucet-brushed-nickel"}.get((key, value), value)
+            **{(role, "faucet-chrome"): "faucet-brushed-nickel"
+               for role in ("faucet", "metal", "chrome")}}.get((key, value), value)
 
 
 def test_brushed_nickel_changes_only_the_themed_products(catlin_plan):
@@ -34,12 +41,17 @@ def test_brushed_nickel_changes_only_the_themed_products(catlin_plan):
     before = {entry.tag: entry for entry in catlin_plan.library.fixture_types}
     after = {entry.tag: entry for entry in variant.library.fixture_types}
     changed = {tag for tag in before if before[tag] != after[tag]}
-    assert len(changed) == 5  # four vanity types and the suite's tub-shower
+    assert len(changed) == 7  # four vanity types, the suite's tub-shower, Bath2's filler and shower
     assert "FX-TUBSHOWER-60-DIVERTED-RH" in changed
     for tag in changed:
         assert after[tag].model_dump() == _swapped(before[tag].model_dump())
-    products = {entry.tag for entry in variant.library.products}
-    assert set(SWAPS) | set(SWAPS.values()) <= products
+    products = {entry.tag: entry for entry in variant.library.products}
+    assert set(SWAPS) | set(SWAPS.values()) <= set(products)
+    # Named by one tag in both finishes: the model under it changes.
+    assert products["PROD-KOHLER-7272"].model == "K-7272-BN"
+    assert products["PROD-DREAMLINE-FLEX-3272"].model == "SHDR-22327200-04"
+    lights = {entry.tag: entry for entry in variant.library.electrical_device_types}
+    assert lights["ED-T-LT-MIRROR-DAY"].product_ref == "PROD-HINKLEY-54623BN"
 
     before, after = ({entry.tag: entry for entry in plan.library.furniture_types}
                      for plan in (catlin_plan, variant))

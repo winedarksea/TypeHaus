@@ -25,9 +25,8 @@ HAND = "FT-MOEN-ALIGN-HAND-TOWEL"
 BATH = "FT-MOEN-ALIGN-BATH-TOWEL"
 HOOK = "FT-MOEN-ALIGN-TOWEL-HOOK"
 PAD = "FT-TOWEL-CABINET-BACKING-12"
-BATH_CH, HOOK_CH = (tag + "-CH" for tag in (BATH, HOOK))
-HOOK_TH = HOOK + "-THEME"  # the suite bath, by finish.bath_theme
-HARDWARE = {HAND, BATH, HOOK, BATH_CH, HOOK_CH, HOOK_TH}
+BATH_TH, HOOK_TH = (tag + "-THEME" for tag in (BATH, HOOK))  # by finish.bath_theme
+HARDWARE = {HAND, BATH, HOOK, BATH_TH, HOOK_TH}
 # Sink identities make omissions visible, including both basins in the separate alcove.
 SINK_HOLDERS = {
     "FX-B-BATH-LAV": "FURN-B-BATH-HAND-TOWEL",
@@ -60,7 +59,7 @@ def _loaded_towel(holder, types):
         width, projection, drop = 12 * IN, 6 * IN, 55 * IN
     else:
         projection = 4.5 * IN
-        drop = (18 if holder.type_ref.removesuffix("-CH") == HAND else 28) * IN
+        drop = (18 if holder.type_ref.removesuffix("-THEME") == HAND else 28) * IN
     polygon = Polygon(
         place_local(
             [
@@ -80,7 +79,7 @@ def test_each_sink_and_shower_has_reachable_selected_hardware(catlin_plan, catli
     model = catlin_model_ro
     objects = {o.tag: o for o in model.canvas_objects}
     assert Counter(o.type_ref for o in _hardware(model)) == {
-        HAND: 6, BATH: 3, BATH_CH: 2, HOOK: 1, HOOK_CH: 2, HOOK_TH: 2}
+        HAND: 6, BATH: 3, BATH_TH: 2, HOOK: 1, HOOK_TH: 4}
     bathroom_rooms = {
         r.tag for r in model.rooms if any(word in r.tag for word in ("BATH", "VANITY", "SAUNA"))
     }
@@ -115,10 +114,10 @@ def test_each_sink_and_shower_has_reachable_selected_hardware(catlin_plan, catli
         "YB0403BN", "YB0424CH", "YB0403CH",
     }
     for holder in _hardware(model):
-        assert holder.type_ref.endswith("-CH") == (holder.room == "RM-M-BATH2")
-        assert holder.type_ref.endswith("-THEME") == (holder.room == "RM-S-SUITEBATH")
+        assert holder.type_ref.endswith("-THEME") == (
+            holder.room in {"RM-M-BATH2", "RM-S-SUITEBATH"})
         room = next(r for r in model.rooms if r.tag == holder.room)
-        expected = 48 if holder.type_ref.removesuffix("-CH") == HAND else 54 if holder.type_ref.removesuffix("-CH") == BATH else 64
+        expected = 48 if holder.type_ref.removesuffix("-THEME") == HAND else 54 if holder.type_ref.removesuffix("-THEME") == BATH else 64
         if holder.host_fixture_ref:
             expected = 30
         if holder.tag == "FURN-A-STUBATH-BATH-TOWEL":
@@ -258,7 +257,7 @@ def test_takeoff_and_ifc_include_all_towel_hardware(catlin_model_ro, catlin_ifc_
     import ifcopenshell
     from ifcopenshell.util.element import get_psets
 
-    expected = {HAND: 6, BATH: 3, BATH_CH: 2, HOOK: 1, HOOK_CH: 2, HOOK_TH: 2, PAD: 1}
+    expected = {HAND: 6, BATH: 3, BATH_TH: 2, HOOK: 1, HOOK_TH: 4, PAD: 1}
     rows = placeables_takeoff(catlin_model_ro)
     assert {t: sum(r["count"] for r in rows if r["type"] == t) for t in expected} == expected
     model = ifcopenshell.open(str(catlin_ifc_path))
@@ -290,7 +289,7 @@ def test_bath2_tub_bars_are_centred_separate_and_above_the_rim(catlin_model_ro):
     assert sum(bar.position[1] for bar in bars) / 2 == pytest.approx(tub.position[1])
     assert Polygon(bars[0].footprint).distance(Polygon(bars[1].footprint)) / IN == pytest.approx(2.66)
     for bar in bars:
-        assert bar.type_ref == BATH_CH
+        assert bar.type_ref == BATH_TH
         assert bar.z_m + 0.67 * IN - 28 * IN > tub.body_z1_m
     assert bars[0].attachment_wall == "W-M-BA2E"
     assert any(tag == "W-M-BA2E2" for finding in wall_fixing_support(

@@ -43,8 +43,11 @@ PAPER_HOLDER_CHROME = PAPER_HOLDER.model_copy(update={
     "tag": "FT-MOEN-ALIGN-TP-CH", "name": "Moen Align YB0408CH pivoting paper holder",
     "product_ref": MOEN_ALIGN_PAPER_HOLDER_CHROME.tag, "plan_symbol": "pivoting-paper-holder-chrome",
 })
+PAPER_HOLDER_THEME = themed(PAPER_HOLDER_CHROME, PAPER_HOLDER).model_copy(update={
+    "tag": PAPER_HOLDER.tag + "-THEME", "name": "Moen Align pivoting paper holder, bath theme finish",
+})
 
-# BATH2's shared WC/tub-head bar (2026-12-06), Align to match the chrome TP holder.
+# BATH2's shared WC/tub-head bar (2026-12-06), Align to match the TP holder.
 MOEN_ALIGN_GRAB_24_CHROME = Product(
     tag="PROD-MOEN-YG0424CH", brand="Moen", model="YG0424CH",
     name='Align 24" designer grab bar, chrome',
@@ -55,6 +58,12 @@ MOEN_ALIGN_GRAB_24_CHROME = Product(
            "spc14389: 24 nominal = 24 in. centres, 27 1/4 in. overall).",
 )
 
+MOEN_ALIGN_GRAB_24_NICKEL = MOEN_ALIGN_GRAB_24_CHROME.model_copy(update={
+    "tag": "PROD-MOEN-YG0424BN", "model": "YG0424BN",
+    "name": 'Align 24" designer grab bar, brushed nickel',
+    "url": "https://www.moen.com/products/YG0424BN",
+})
+
 GRAB_24_VERTICAL_CHROME = FurnitureType(
     tag="FT-GRAB-24-V-CH", name='Moen Align YG0424CH 24" grab bar, vertical',
     footprint=(inch(3.25), inch(3)), height=inch(27.25),
@@ -63,6 +72,10 @@ GRAB_24_VERTICAL_CHROME = FurnitureType(
     source="Hung vertical: flange centres 1 5/8 in. and 25 5/8 in. above the base (24 in. "
            "apart), 3 1/4 in. flanges, 3 in. off the finish face.",
 )
+GRAB_24_VERTICAL_THEME = GRAB_24_VERTICAL_CHROME.model_copy(update={
+    "tag": "FT-GRAB-24-V-THEME", "name": 'Moen Align 24" grab bar, vertical, bath theme finish',
+    "product_ref": themed(MOEN_ALIGN_GRAB_24_CHROME, MOEN_ALIGN_GRAB_24_NICKEL).tag,
+})
 
 # The factory-backer entry bar for RM-S-BATH1's Sterling tub-shower, a part of its type.
 STERLING_GRAB_18_NICKEL = Product(
@@ -115,7 +128,8 @@ FLOOR_PAPER_HOLDER = FurnitureType(
 
 BATH_ACCESSORY_PRODUCTS = (KINGSTON_FLOOR_PAPER_HOLDER_CHROME, KINGSTON_FLOOR_PAPER_HOLDER_NICKEL,
                            MOEN_ALIGN_PAPER_HOLDER, MOEN_ALIGN_PAPER_HOLDER_CHROME,
-                           MOEN_ALIGN_GRAB_24_CHROME, STERLING_GRAB_18_NICKEL,
+                           MOEN_ALIGN_GRAB_24_CHROME, MOEN_ALIGN_GRAB_24_NICKEL,
+                           STERLING_GRAB_18_NICKEL,
                            MOEN_ALIGN_GRAB_12_CHROME, MOEN_ALIGN_GRAB_12_NICKEL)
 BATH_ACCESSORY_TYPES = (FLOOR_PAPER_HOLDER, PAPER_HOLDER, PAPER_HOLDER_CHROME, CABINET_BACKING_PAD,
-                        GRAB_24_VERTICAL_CHROME)
+                        GRAB_24_VERTICAL_CHROME, PAPER_HOLDER_THEME, GRAB_24_VERTICAL_THEME)

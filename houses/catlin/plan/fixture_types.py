@@ -18,10 +18,11 @@ from __future__ import annotations
 from library.placeables import front_zone
 from library.placeables.ports import floor_drain_port
 from plan.fixture_types_wc import TUBSHOWER_60_DIVERTED, WC_AND_SHOWER_TYPES
-from plan.bath_finish import themed
+from plan.bath_finish import THEME, themed
 from plan.shower_assemblies import THEME_TUB_TRIM, TUB_SHOWER_ASSEMBLY_RH
 from plan.kitchen_sink_types import KITCHEN_SINK_32_SINGLE
 from typehaus.model import FixtureType, Mount, MountKind, PortCertainty, ProductPart, Service, ServicePort, inch, m
+from typehaus.model.placeables import ModelRepresentation
 
 # The Kohler K-1130-W1-0 Underscore, RM-M-BATH2 (plan/products.py carries brand + model).
 # A DROP-IN, not FX-TUB-60's alcove box: it drops through a framed deck onto a 1"-2" mortar
@@ -57,12 +58,14 @@ KOHLER_UNDERSCORE_6032 = FixtureType(
 # The trim shares the tub's services; its host relation permits the spout over the rim.
 MOEN_ALIGN_ROMAN = FixtureType(
     tag="FX-MOEN-ALIGN-ROMAN",
-    name="Align T393 three-hole Roman tub filler, chrome",
+    name="Align T393 three-hole Roman tub filler",
     footprint=(inch(15.9375), inch(9.03125)),
     height=inch(6.40625),
     plan_symbol="roman-tub-filler",
     basin=False,
-    product_ref="PROD-MOEN-T393",
+    product_ref=themed("PROD-MOEN-T393", "PROD-MOEN-T393BN"),
+    model_representation=ModelRepresentation(
+        symbol="roman-tub-filler", material_refs={"metal": f"faucet-{THEME}"}),
     # The 4794 rough's two valve inlets, 1/2" PEX pointing down under the deck, on the hole
     # line at the 10" handle centres; hot on the bather's left. The 4794 sheet gives no inlet
     # depth, so z (5 1/4" under the trim base) is an allowance. Its demand is the bath's row.

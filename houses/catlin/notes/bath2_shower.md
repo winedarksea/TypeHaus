@@ -180,9 +180,24 @@ BATH2's 20 cfm, so the grille's position is the only lever.
 
 ### Closed confirms (owner, 2026-10-22)
 
-1. **Finish: all chrome.** The 26008 head (no stainless exists), the 17T trim and the tub
-   filler, now Moen Align `T393` on a `4794` rough (2026-10-22). The Align accessories,
-   Arvo lavatory faucet, and Clearflo drain are chrome too.
+1. **Finish: chrome as built, brushed nickel by `finish.bath_theme`** (owner, 2026-12-28; all
+   chrome only until then). The tub filler is Moen Align `T393` on a `4794` rough (2026-10-22).
+   Delta makes no brushed nickel, so the trim goes stainless, as on the suite's tub.
+
+   | Master bath | `chrome` (built) | `brushed-nickel` |
+   |---|---|---|
+   | Vanity faucet | Moen 6702 | 6702BN |
+   | Tub filler | Moen T393 | T393BN, same 4794 rough |
+   | Tub drain trim | Kohler K-7272-CP | K-7272-BN |
+   | Shower trim | Delta T17T059 | T17T059-SS, stainless |
+   | Shower head | Moen 26008 | 26008SRN |
+   | Shower door | DreamLine SHDR-22327200-01 | -04; post and clips to match |
+   | Grab bar | Moen YG0424CH | YG0424BN |
+   | Towel bars and hooks | Moen YB0424CH, YB0403CH | YB0424BN, YB0403BN |
+   | Paper holder | Moen YB0408CH | YB0408BN |
+   | Mirror light | Hinkley 54623CM | 54623BN |
+
+   The WC's flush lever is not modelled and does not follow.
 2. **17T trim: Delta T17T059**, the Trinsic valve-only 17T trim on the R10000 rough. No
    Ashlyn 17T exists (T17264 is Monitor 17 pressure-balance), and Trinsic remains the
    selected thermostatic shower trim alongside the Align tub filler.

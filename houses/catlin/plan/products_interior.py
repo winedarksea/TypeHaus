@@ -130,6 +130,12 @@ MOEN_ALIGN_FILLER = Product(
            "mounts on the constructed foot deck, not the Kohler shell. Final holes "
            "follow delivered trim and the actual tub template.",
 )
+MOEN_ALIGN_FILLER_NICKEL = MOEN_ALIGN_FILLER.model_copy(update={
+    "tag": "PROD-MOEN-T393BN", "model": "T393BN",
+    "name": "Align three-hole Roman tub trim, brushed nickel, without handshower",
+    "url": "https://www.moen.com/products/T393BN",
+    "source": "The brushed nickel of PROD-MOEN-T393, on the same 4794 rough. Finish variant confirmed in retail listings, searched 2026-12-28.",
+})
 MOEN_4794_ROUGH = Product(
     tag="PROD-MOEN-4794", brand="Moen", model="4794",
     name="M-PACT adjustable three-hole Roman tub rough, cold-expansion PEX adapters",
@@ -367,7 +373,7 @@ INTERIOR_PRODUCTS = (
     TOTO_WASHLET_S5, KOHLER_CACHET_SEAT,
     DELTA_ARVO_LAV,
     *SHOWERING_PRODUCTS,
-    MOEN_ALIGN_FILLER, MOEN_4794_ROUGH, DELTA_ARVO_LAV_CHROME,
+    MOEN_ALIGN_FILLER, MOEN_ALIGN_FILLER_NICKEL, MOEN_4794_ROUGH, DELTA_ARVO_LAV_CHROME,
     KOHLER_CAXTON_BASIN, SWAN_CONTOUR_TOP, CORIAN_GLACIER_WHITE,
     HARVIA_CILINDRO_PC110E, HARVIA_XENIO_CX170, CARIITTI_FIBRE_KIT,
     TOPKNOBS_BAR_PULL,

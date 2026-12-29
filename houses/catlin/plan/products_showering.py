@@ -10,6 +10,7 @@ field and nothing would read one, so the rating lives here, on each head's recor
 
 from __future__ import annotations
 
+from plan.bath_finish import themed
 from typehaus.model import Product
 
 DELTA_MULTICHOICE_ROUGH = Product(
@@ -81,12 +82,15 @@ MOEN_ATTRACT_MAGNETIX = Product(
     source="Moen product page and 26008 spec sheet, read 2026-10-12. RM-M-BATH2's one "
            "outlet: a 6 3/4\" rainshower with a magnetically docked handshower on a 60\" "
            "metal hose. 1.75 gpm at 80 psi for units made after 3/1/2018 (2.0 before), "
-           "WaterSense. ** FINISH: ONLY CHROME AND 26008SRN (Spot Resist Brushed Nickel) "
-           "WERE FOUND -- NO SPOT RESIST STAINLESS. ** Brushed nickel beside Delta Lumicoat "
-           "stainless in one room is the mix this house rules out, so BATH2's showering parts "
-           "go CHROME together: this head, the 17T trim and the Moen Align T393 filler "
-           "(2026-10-22)."
+           "WaterSense."
+           " Chrome or 26008SRN by finish.bath_theme; no Spot Resist Stainless was found.",
 )
+MOEN_ATTRACT_MAGNETIX_NICKEL = MOEN_ATTRACT_MAGNETIX.model_copy(update={
+    "tag": "PROD-MOEN-26008SRN", "model": "26008SRN",
+    "name": "Attract Magnetix six-function rainshower combo, Spot Resist Brushed Nickel",
+    "url": "https://moen.com/products/26008SRN",
+    "source": "The brushed nickel of PROD-MOEN-26008, the same combo. Finish variant confirmed in retail listings, searched 2026-12-28.",
+})
 DELTA_17T_THERMO_TRIM = Product(
     tag="PROD-DELTA-T17T", brand="Delta", model="T17T059",
     name="Trinsic TempAssure 17T Series valve-only thermostatic trim, Chrome",
@@ -98,6 +102,13 @@ DELTA_17T_THERMO_TRIM = Product(
            "Chrome, with the 26008 head. The cartridge "
            "carries the ASSE 1016 mark the rough-in argument in fixture_types_wc.py requires.",
 )
+# Delta makes no brushed nickel: stainless stands in, as on the suite's tub trim.
+DELTA_17T_THERMO_TRIM_STAINLESS = DELTA_17T_THERMO_TRIM.model_copy(update={
+    "tag": "PROD-DELTA-T17T-SS", "model": "T17T059-SS",
+    "name": "Trinsic TempAssure 17T Series valve-only thermostatic trim, Stainless",
+    "url": "https://www.deltafaucet.com/bathroom/product/T17T059-SS.html",
+    "source": "The stainless of PROD-DELTA-T17T, the same trim and rough. Finish variant confirmed in retail listings, searched 2026-12-28.",
+})
 DELTA_UNIVERSAL_HEAD = Product(
     tag="PROD-DELTA-52535-SS", brand="Delta", model="52535-SS",
     name="Universal Showering 5-setting showerhead, Stainless",
@@ -141,18 +152,23 @@ SWAN_TRIM_KIT = Product(
            "(.010) kit, its contents and the price with the dealer.",
 )
 
-BATH2_FLEX_FRONT = Product(
+_FLEX_FRONT_CHROME = Product(
     tag="PROD-DREAMLINE-FLEX-3272", brand="DreamLine", model="SHDR-22327200-01",
     name="Flex 32-36 x 72 in. pivot shower door, clear glass, chrome",
     url="https://dreamline.com/product/dreamline-flex-32-36-inch-w-x-72-inch-h-semi-frameless-pivot-shower-door/shdr-22327200/shdr-22327200-01",
     source="Owner selection 2026-10-22: stock FRONT ONLY, not the enclosure/base kit. "
            "DreamLine Flex manual: 32-36 in. finished opening, 72 in. above threshold; "
            "minimum 1 3/8 in. FLAT threshold, finished solid jambs. Supplied top/bottom "
-           "rails, pivot hardware and seals. Chrome with the room's plumbing. North "
+           "rails, pivot hardware and seals. Finish with the room's plumbing. North "
            "jamb is a preliminary supported post on the Corian deck, not a bare glass "
            "edge; confirm the hybrid mounting with DreamLine. The stock 32 x 80 north "
            "panel and post are separately budgeted. See notes/bath2_shower.md §3.",
 )
+BATH2_FLEX_FRONT = themed(_FLEX_FRONT_CHROME, _FLEX_FRONT_CHROME.model_copy(update={
+    "model": "SHDR-22327200-04",
+    "name": "Flex 32-36 x 72 in. pivot shower door, clear glass, brushed nickel",
+    "url": "https://www.homedepot.com/p/307669731",
+}))
 
 # Retained library option; the BATH2 installation was removed 2026-11-02.
 # The stall-drying fan (notes/bath2_shower.md §7). A CLASS record: the WhisperLine
@@ -190,5 +206,5 @@ SHOWERING_PRODUCTS = (
     DELTA_MULTICHOICE_ROUGH, DELTA_T14459_TRIM, DELTA_T14459_TRIM_CHROME,
     DELTA_UNIVERSAL_HEAD_CHROME, SPEAKMAN_HOTEL_HEAD, MOEN_ENGAGE_MAGNETIX,
     MOEN_ATTRACT_MAGNETIX, DELTA_17T_THERMO_TRIM, DELTA_UNIVERSAL_HEAD, SOLID_SURFACE_SHOWER,
-    SWAN_TRIM_KIT,
+    SWAN_TRIM_KIT, MOEN_ATTRACT_MAGNETIX_NICKEL, DELTA_17T_THERMO_TRIM_STAINLESS,
 )
