@@ -99,6 +99,7 @@ will hit: `docs/authoring-traps.md`.
 | `docs/subsystems/electrical-lighting.md` | device boxes (#93), NEC labels (#134), LED runs (#137), luminaire placement (#151) |
 | `docs/subsystems/site.md` | ground and frost facts (#212), falling slabs (#138, #148), grade, compass, plants (#189) |
 | `docs/subsystems/engineering.md` | an engineered item: retaining walls, trussed roofs, seals, the calc package (#65) |
+| `docs/variants.md` | `variants.toml`, the app's Options panel, `?variants=` reads and the views behind them (#247) |
 | `docs/subsystems/drawings.md` | section and detail views, `haus render`, the print set (#183, #192) |
 
 ## Commands worth knowing
@@ -112,6 +113,7 @@ will hit: `docs/authoring-traps.md`.
 .venv/bin/haus fmt houses/catlin          # mints uids, formats plan source
 .venv/bin/haus serve houses/catlin        # the app: rebuilds ui/dist if stale, prints HAUS_READY; does NOT reload engine code
 .venv/bin/haus serve houses/catlin --dev  # the same plus Vite hot reload, for editing ui/src
+.venv/bin/haus check houses/catlin --variant a,b   # the house with variants.toml options picked
 .venv/bin/haus takeoff houses/catlin      # BOM (+ costs when prices.toml exists)
 .venv/bin/haus render houses/catlin --view plan --fmt png|svg|psd   # docs/review-exports.md
 .venv/bin/haus render houses/catlin --view section --slice SL-S-FIRE  # a house-AUTHORED cut

@@ -25,5 +25,6 @@
 @import "./review-mode.css";
 /* The review loop's Changes panel and plan overlay. */
 @import "./review.css";
+@import "./options.css";
 /* Visual direction: level selector, zoom/Fit, extents, Views drawer, rail density. */
 @import "./plan-chrome.css";

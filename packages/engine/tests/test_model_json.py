@@ -372,10 +372,10 @@ def test_catalog_assembly_editability_requires_editable_provenance(catlin_proven
     assert any(a["editable"] for a in assemblies)
 
 
-def test_variant_catalog_defaults_to_an_empty_list(catlin_payload):
-    """Absent-catalog story: a house with no variants.toml still serializes ``variants``
-    (as []), so the UI's variant picker reads one stable key instead of probing for it."""
-    assert catlin_payload["variants"] == []
+def test_variant_catalog_defaults_to_an_empty_block(catlin_payload):
+    """A house with no variants.toml still serializes ``variants``, so the UI's picker reads
+    one stable key instead of probing for it."""
+    assert catlin_payload["variants"] == {"areas": [], "declared": [], "picks": [], "notes": []}
 
 
 def test_variant_catalog_threads_declared_variants_into_the_payload(catlin_model, starter_dir):
@@ -384,11 +384,11 @@ def test_variant_catalog_threads_declared_variants_into_the_payload(catlin_model
     from typehaus.server.model_json import load_variant_catalog
 
     specs = load_variant_catalog(starter_dir)
-    assert specs, "the starter house declares variants"
+    assert specs["declared"], "the starter house declares variants"
     payload = model_to_dict(catlin_model, variants=specs)
-    names = [entry["name"] for entry in payload["variants"]]
+    names = [entry["name"] for entry in payload["variants"]["declared"]]
     assert names == ["as-authored", "zip-plain", "osb-housewrap", "2x4-ci-vinyl", "finished-basement"]
-    swap = next(entry for entry in payload["variants"] if entry["name"] == "2x4-ci-vinyl")
+    swap = next(entry for entry in payload["variants"]["declared"] if entry["name"] == "2x4-ci-vinyl")
     assert swap["assembly_swaps"] == {"HOUSE_WALL_2X6_ISS_VINYL": "HOUSE_WALL_2X4_CI_VINYL",
                                       "HOUSE_WALL_2X6_ISS_VINYL_S": "HOUSE_WALL_2X4_CI_VINYL"}
     # The payload must stay JSON-serializable end to end (specs are dataclasses upstream).
@@ -396,14 +396,15 @@ def test_variant_catalog_threads_declared_variants_into_the_payload(catlin_model
 
 
 def test_load_variant_catalog_degrades_gracefully(tmp_path):
-    """Neither an absent nor a malformed variants.toml may break model.json emission —
-    ``haus variants list`` is where a broken catalog reports loudly."""
+    """Neither an absent nor a malformed variants.toml may break model.json emission; a
+    malformed one says why."""
     from typehaus.server.model_json import load_variant_catalog
 
-    assert load_variant_catalog(None) == ()
-    assert load_variant_catalog(tmp_path) == ()  # no variants.toml
+    empty = {"areas": [], "declared": [], "picks": [], "notes": []}
+    assert load_variant_catalog(None) == load_variant_catalog(tmp_path) == empty
     (tmp_path / "variants.toml").write_text("[[variant]]\n# no name -> loader error\n")
-    assert load_variant_catalog(tmp_path) == ()
+    broken = load_variant_catalog(tmp_path)
+    assert "needs a name" in broken.pop("error") and broken == empty
 
 
 def test_stairs_payload_carries_landing_depth(catlin_payload):

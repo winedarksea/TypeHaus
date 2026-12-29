@@ -10,7 +10,7 @@ import type { IconName } from "../icons/names";
  * aria-selected needs a single source of truth rather than three booleans to re-derive from.
  */
 // "changes" is the review loop (the front-end design review §5), under Issues in the rail.
-export type PanelId = "project" | "views" | "issues" | "changes";
+export type PanelId = "project" | "views" | "issues" | "changes" | "options";
 
 export interface PanelSpec {
   id: PanelId;
@@ -50,5 +50,12 @@ export const PANELS: PanelSpec[] = [
     label: "Changes",
     icon: "checklist",
     hint: "What changed since the last reviewed model, and what the checks say now",
+  },
+  {
+    // Off the rail: the top bar (More on a phone) opens it, and only when the house has options.
+    id: "options",
+    label: "Options",
+    icon: "component",
+    hint: "Choose options for this house",
   },
 ];

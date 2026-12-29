@@ -28,11 +28,19 @@ from typehaus.diff.compare import (
 from typehaus.diff.matcher import Match, match_elements
 from typehaus.diff.model import DiffElem
 from typehaus.diff.report import ChangeKind, DiffReport, build_report
+from typehaus.diff.variant_combine import (
+                                            CombinedVariant,
+                                            combine_variants,
+                                            load_combined,
+                                            select_variants,
+)
 from typehaus.diff.variants import (
                                             LayerThicknessOverride,
+                                            VariantCatalog,
                                             VariantSpec,
                                             apply_layer_thickness,
                                             find_variant,
+                                            load_catalog,
                                             load_variants,
 )
 
@@ -44,5 +52,6 @@ __all__ = [
     "envelope_deltas", "quantity_deltas", "resolve_variant", "variant_plan",
     "AssemblyComparison", "MetricDelta", "compare_assemblies",
     "LayerThicknessOverride", "VariantSpec", "apply_layer_thickness", "find_variant",
-    "load_variants",
+    "load_variants", "VariantCatalog", "load_catalog",
+    "CombinedVariant", "combine_variants", "load_combined", "select_variants",
 ]

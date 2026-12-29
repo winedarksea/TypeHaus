@@ -29,7 +29,8 @@ export function OverflowMenu({ pwa, compact = false }: { pwa: PwaState; compact?
   const { density, setDensity } = useDensity();
   const connected = useStore((s) => s.connected);
   // Subscribed only so the phone's Project/Edit rows re-render when these change.
-  useStore((s) => [s.editing, s.offline, s.engineReady, s.tool, s.activePanel].join("|"));
+  useStore((s) => [s.editing, s.offline, s.engineReady, s.tool, s.activePanel,
+    s.variantPicks.join(), !!s.model?.variants].join("|"));
   useStore((s) => s.reviewChanges); // the Changes row's unreviewed badge
   useStore((s) => s.reviewDecisions);
 

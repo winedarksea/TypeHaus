@@ -20,27 +20,35 @@ from typehaus.server.model_json_shared import _enum_value, _provenance
 from typehaus.source.provenance import Provenance
 
 if TYPE_CHECKING:
-    from collections.abc import Sequence
+    from typehaus.diff.variant_combine import CombinedVariant
+    from typehaus.diff.variants import VariantCatalog
 
-    from typehaus.diff.variants import VariantSpec
 
+def load_variant_catalog(house_dir: Path | str | None) -> dict[str, Any]:
+    """The payload's ``variants`` block for ``house_dir`` as drawn: what the picker offers.
 
-def load_variant_catalog(house_dir: Path | str | None) -> tuple[VariantSpec, ...]:
-    """The declared variant specs for ``house_dir`` — the graceful model.json entry point.
-
-    A house without a ``variants.toml`` simply declares no variants, and a *malformed*
-    catalog must degrade the same way here rather than take down model.json emission (the
-    server's GET /model and the offline PWA both ride through this): ``haus variants list``
-    is the surface that reports catalog errors loudly.
+    A house without a ``variants.toml`` declares none. A malformed one says why in ``error``
+    rather than take down model.json emission (GET /model and the offline PWA ride on it).
     """
-    if house_dir is None:
-        return ()
-    from typehaus.diff.variants import load_variants
+    from typehaus.diff.variants import VariantCatalog, load_catalog
 
+    if house_dir is None:
+        return variants_json(VariantCatalog())
     try:
-        return load_variants(Path(house_dir))
-    except Exception:  # noqa: BLE001 — degrade to "no catalog", never break the payload
-        return ()
+        return variants_json(load_catalog(Path(house_dir)))
+    except Exception as exc:  # noqa: BLE001 — reported in the payload, never breaks it
+        return {**variants_json(VariantCatalog()), "error": str(exc)}
+
+
+def variants_json(catalog: VariantCatalog,
+                  selected: CombinedVariant | None = None) -> dict[str, Any]:
+    """What ``variants.toml`` declares, plus the picks this model was built with."""
+    return {
+        "areas": [area.as_dict() for area in catalog.areas],
+        "declared": [spec.as_dict() for spec in catalog.variants],
+        "picks": list(selected.picks) if selected else [],
+        "notes": list(selected.notes) if selected else [],
+    }
 
 
 def _catalog(model: ResolvedModel, provenance: Provenance | None) -> dict[str, Any]:
@@ -211,15 +219,13 @@ def _railing_type_refs(model: ResolvedModel) -> list[dict[str, Any]]:
 def catalog_json(
     model: ResolvedModel,
     provenance: Provenance | None,
-    variants: Sequence[VariantSpec] | None,
+    variants: dict[str, Any] | None,
     types: list[dict[str, Any]] | None = None,
 ) -> dict[str, Any]:
     """The payload's catalog tail: the declared variants plus the authoring palette."""
     return {
-        # The declared variant catalog (variants.toml): what named
-        # alternatives this house can build, so the UI's variant picker never shells out.
-        # Always present — an empty list *is* the absent-catalog story.
-        "variants": [spec.as_dict() for spec in (variants or ())],
+        # Always present, so the UI reads one stable key (→ load_variant_catalog).
+        "variants": variants if variants is not None else load_variant_catalog(None),
         "catalog": {**_catalog(model, provenance), **_placed_types(model, types)},
     }
 

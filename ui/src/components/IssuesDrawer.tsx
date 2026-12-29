@@ -1,6 +1,7 @@
 import { useLayoutEffect, useMemo, useRef, useState } from "react";
 import { useStore } from "../state/store";
 import { visibleFindings } from "../state/locate";
+import { variantLabel } from "../state/variants";
 import type { Finding, Severity } from "../model/types";
 import { formatFinding } from "../model/findings";
 import { Icon } from "../icons/Icon";
@@ -22,6 +23,7 @@ export function IssuesDrawer() {
   const openIssues = useStore((s) => s.openIssues);
   const model = useStore((s) => s.model);
   const toast = useStore((s) => s.toast);
+  const picks = useStore((s) => s.variantPicks);
   // Dispositions are UI metadata over the engine's findings, kept per house (model/issueStates).
   const project = useStore((s) => s.project);
   const houseId = houseIdentity(model, project)?.id ?? null;
@@ -98,6 +100,11 @@ export function IssuesDrawer() {
         </div>
       )}
       <div className="issues-body" ref={bodyRef}>
+        {picks.length > 0 && (
+          <div className="muted issues-pending">
+            Findings are for the options shown: {picks.map((p) => variantLabel(model, p)).join(", ")}.
+          </div>
+        )}
         {grouped.length === 0 && <div className="muted" style={{ padding: 12 }}>{empty}</div>}
         {grouped.length > 0 && pending && (
           <div className="muted issues-pending" role="status">Checking · more findings may arrive</div>

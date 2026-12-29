@@ -1,8 +1,9 @@
 """``haus variants`` — declared house variants and the compare surfaces (WP2.14).
 
-Three questions, three subcommands:
+Four questions, four subcommands:
 
 * ``haus variants list`` — what variants does this house declare, and what do they change?
+* ``haus variants costs`` — what does each variant in the app's Options panel do to the bid?
 * ``haus variants compare A B`` — build both and show what choosing B over A does: element
   changes, framing quantities, envelope R-value/thickness, and every check whose result moved.
 * ``haus variants assemblies EXT_A EXT_B [EXT_C]`` — the assembly delta compare (#53): two or
@@ -60,16 +61,52 @@ def list_variants(
     if as_json:
         console.print_json(json.dumps(payload))
     else:
-        table = Table("variant", "overrides", "description")
+        table = Table("variant", "area", "overrides", "description")
         for spec in specs:
             overrides = [f"{old} → {new}" for old, new in sorted(spec.assembly_swaps.items())]
             overrides += [item.label() for item in spec.layer_thickness]
-            table.add_row(spec.name, "\n".join(overrides) or "—", spec.description)
+            overrides += [f"{name} = {value}"
+                          for name, value in sorted(spec.parameter_overrides.items())]
+            table.add_row(spec.name, spec.area or "—", "\n".join(overrides) or "—",
+                          spec.description)
         console.print(table)
     out = directory / "out"
     out.mkdir(exist_ok=True)
     path = out / "variants.json"
     path.write_text(json.dumps(payload, indent=2, sort_keys=True))
+    console.print(f"wrote {path}")
+
+
+@variants_app.command("costs")
+def variant_costs_command(
+    house: Path | None = typer.Argument(None, help="House directory (default: cwd)"),
+) -> None:
+    """Price every variant the app's Options panel offers, each alone against the plan as drawn."""
+    from typehaus.diff.variant_costs import price_picker_variants, results_path
+    from typehaus.pricing.prices import PriceRange
+    from typehaus.server.engine_stamp import engine_stamp
+    from typehaus.takeoff.atomic import atomic_write_text
+
+    directory = _house(house)
+    _declared(directory)
+    try:
+        results = price_picker_variants(
+            directory, engine_stamp()["imported_mtime"],
+            lambda name: console.print(f"pricing {name}"))
+    except ValueError as exc:
+        typer.echo(str(exc), err=True)
+        raise typer.Exit(1) from exc
+    table = Table("variant", "change in bid", "left unpriced")
+    for name, row in results["variants"].items():
+        if row is None or "error" in row:
+            table.add_row(name, "no price book" if row is None else row["error"], "")
+            continue
+        change = PriceRange(*sorted(row["bid_total"].values()))
+        table.add_row(name, change.fmt(signed=True), "\n".join(row["unpriced"]))
+    console.print(table)
+    path = results_path(directory)
+    path.parent.mkdir(exist_ok=True)
+    atomic_write_text(path, json.dumps(results, indent=2, sort_keys=True))
     console.print(f"wrote {path}")
 
 

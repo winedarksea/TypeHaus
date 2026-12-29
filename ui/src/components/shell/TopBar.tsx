@@ -1,4 +1,6 @@
 import { useStore } from "../../state/store";
+import { hasOptions } from "../../state/variants";
+import { optionsCount } from "../../model/variantPrice";
 import { useIsCompact } from "../../hooks/useBreakpoint";
 import { useCanEdit } from "../../hooks/useCanEdit";
 import { Icon } from "../../icons/Icon";
@@ -34,6 +36,10 @@ export function TopBar({ pwa }: { pwa: PwaState }) {
   const canEdit = useCanEdit();
   const undo = useStore((s) => s.undo);
   const redo = useStore((s) => s.redo);
+  const options = useStore(hasOptions);
+  const picked = useStore((s) => s.variantPicks.length);
+  const optionsOpen = useStore((s) => s.activePanel === "options");
+  const setActivePanel = useStore((s) => s.setActivePanel);
 
   const activeReport = REPORTS.find((r) => r.id === detailView);
 
@@ -57,6 +63,15 @@ export function TopBar({ pwa }: { pwa: PwaState }) {
           <span className="crumb-current">{model?.project.name ?? "—"}</span>
         )}
       </nav>
+
+      {/* A phone reaches this through More; the canvas pill says what is showing. */}
+      {!isCompact && options && (
+        <button className={`btn options-trigger${picked || optionsOpen ? " active" : ""}`}
+          onClick={() => setActivePanel("options")} aria-expanded={optionsOpen}
+          title="Choose options for this house">
+          {optionsCount(picked)}
+        </button>
+      )}
 
       {/* The standalone app always runs here, so on a phone the house name takes the room. */}
       {offline && !(PWA_STANDALONE && isCompact) && (

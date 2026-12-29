@@ -4,6 +4,7 @@ import type { IconName } from "../../icons/names";
 import type { MenuSection } from "../ui/Menu";
 import { EDIT_TOOL_GROUPS } from "./navigationConfig";
 import { hasBaseline } from "../../state/review";
+import { hasOptions } from "../../state/variants";
 import { countUnreviewed } from "../../model/reviewDecisions";
 
 const unreviewedCount = (s: StoreState) =>
@@ -23,7 +24,12 @@ export function compactMoreSections(s: StoreState): MenuSection[] {
         id: "panel-project", label: "Project", icon: "folder" as IconName,
         hint: "House setup, hierarchy, assemblies, roof, details",
         selected: s.activePanel === "project", onSelect: () => s.setActivePanel("project"),
-      }, ...(s.offline ? [] : [{
+      }, ...(hasOptions(s) ? [{
+        id: "panel-options", label: "Options", icon: "component" as IconName,
+        hint: "Choose options for this house",
+        trailing: s.variantPicks.length || undefined,
+        selected: s.activePanel === "options", onSelect: () => s.setActivePanel("options"),
+      }] : []), ...(s.offline ? [] : [{
         // The review loop's Changes panel: the five-slot bottom bar has no room for it.
         id: "panel-changes", label: "Changes", icon: "checklist" as IconName,
         hint: "What changed since the last reviewed model",

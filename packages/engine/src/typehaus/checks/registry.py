@@ -211,11 +211,15 @@ def shared(ctx: CheckContext, key: str, fn: Callable[[], _T]) -> _T:
 
 
 def run_checks(ctx: CheckContext, tier: Tier | None = None, *,
-               only: str | Iterable[str] | None = None) -> CheckReport:
+               only: str | Iterable[str] | None = None,
+               pause: Callable[[], object] | None = None) -> CheckReport:
     """Run every registered check (of the given tier) plus resolve-time findings.
 
     ``only`` restricts the run to those *registered* ids (``ran`` says which ran). An id not
     registered in the tier raises: a typo would otherwise make an absence assertion pass.
+
+    ``pause`` is called before each check: a server holds a background run there while
+    someone waits for a build, since both want the one interpreter.
 
     A check whose book the place does not adopt is left out and named in ``not_run``. A
     finding's ``code_ref`` is put in the place's own words (``JurisdictionProfile.cite``).
@@ -252,6 +256,8 @@ def run_checks(ctx: CheckContext, tier: Tier | None = None, *,
                 not_run.append((check_id, book))
                 continue
             ran.append(check_id)
+            if pause is not None:
+                pause()
             try:
                 found = list(fn(ctx))
             except HouseInputError:

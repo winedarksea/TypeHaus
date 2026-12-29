@@ -53,7 +53,7 @@ const SHELL_ASSETS = [
 const API_PREFIXES = [
   "/model", "/checks", "/details", "/detail", "/plan", "/preview", "/macro",
   "/build", "/undo", "/redo", "/events", "/underlay", "/underlays", "/sheets", "/notes", "/packets",
-  "/renders", "/bom", "/costs", "/tasks", "/schedule", "/inspections", "/asset", "/project",
+  "/renders", "/bom", "/costs", "/variants", "/tasks", "/schedule", "/inspections", "/asset", "/project",
   "/storeys", "/restart", "/model.glb", "/model.ifc", "/reports", "/review",
 ];
 

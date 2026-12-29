@@ -3,6 +3,7 @@
 import type { StateCreator } from "zustand";
 import { EngineError } from "../engine/EngineClient";
 import type { StoreState } from "./store";
+import { drawnClient } from "./variants";
 
 // A large house takes about 15 s to load, plus an editor rebuild. Past this, it is not coming back.
 const RESTART_PATIENCE_MS = 120_000;
@@ -46,7 +47,7 @@ export const createEngineRestartSlice: StateCreator<StoreState, [], [], EngineRe
       const { client } = get();
       try {
         const project = await client.getProject();
-        if (get().client !== client) return;
+        if (drawnClient(get().client) !== drawnClient(client)) return;
         set({ project });
         await get().reloadIfStale(project.revision);
       } catch {

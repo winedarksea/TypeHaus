@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import { useStore } from "../state/store";
 import { BuildFailureBanner, UiBuildBanner } from "./BuildFailure";
 import { ConflictBanner, EngineStaleBanner, LoadErrorBanner } from "./ConflictBanner";
+import { VariantPill } from "./VariantPill";
 
 // Mounted once over the whole stage rather than inside the plan pane: a stale engine, an
 // incomplete model or a lost edit is just as true in 3D-only mode, and in split it must not
@@ -14,6 +15,7 @@ export function BannerStack({ children }: { children?: ReactNode }) {
       <UiBuildBanner />
       <BuildFailureBanner />
       <LoadErrorBanner />
+      <VariantPill />
       {children}
       <LocatorBackChip />
     </div>

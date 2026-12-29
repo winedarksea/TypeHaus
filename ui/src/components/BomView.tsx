@@ -3,6 +3,8 @@ import { useStore } from "../state/store";
 import type { CostsOp, EngineBom, EngineCosts } from "../engine/EngineClient";
 import { formatCell, groupBom } from "../model/engineBom";
 import { localIsoDate } from "../model/localDate";
+import { EDIT_NEEDS_DRAWN } from "../state/editMode";
+import { VariantEstimateNote } from "./VariantNotes";
 import { HIDDEN_BOM_COLUMNS, IS_PUBLIC_SITE } from "../state/public";
 import {
   buildExtraTable,
@@ -35,7 +37,11 @@ interface CostActions {
   editProduct: (rc: RowCost) => void;
 }
 
-function BomTableView({ table, actions }: { table: CostedTable; actions?: CostActions }) {
+function BomTableView({ table, actions, locked }: {
+  table: CostedTable;
+  actions?: CostActions;
+  locked?: string; // why check-offs cannot be changed
+}) {
   if (!table.rows.length) return <p className="muted">No rows.</p>;
   const paidIndex = table.rowCosts ? table.columns.indexOf("paid") : -1;
   const productIndex = table.rowCosts ? table.columns.indexOf("product") : -1;
@@ -61,6 +67,8 @@ function BomTableView({ table, actions }: { table: CostedTable; actions?: CostAc
                         <input
                           type="checkbox"
                           checked={rc.entry?.paid ?? false}
+                          disabled={!!locked}
+                          title={locked}
                           onChange={(event) => actions.togglePaid(rc, event.target.checked)}
                           aria-label={`Paid: ${rc.entryKey}`}
                         />
@@ -81,9 +89,10 @@ function BomTableView({ table, actions }: { table: CostedTable; actions?: CostAc
                         <button
                           className="btn-link"
                           onClick={() => actions.editProduct(rc)}
-                          title={specified && !bought
+                          disabled={!!locked}
+                          title={locked ?? (specified && !bought
                             ? `Specified: ${specified}. Record what was actually bought.`
-                            : "Record the exact product bought"}
+                            : "Record the exact product bought")}
                         >
                           {bought ?? (specified
                             ? <span className="muted">{specified}</span>
@@ -124,11 +133,15 @@ export function BomView() {
   const model = useStore((s) => s.model);
   const client = useStore((s) => s.client);
   const closeReader = useStore((s) => s.closeReader);
+  // Check-offs are records of the house as drawn.
+  const locked = useStore((s) => s.variantPicks.length ? EDIT_NEEDS_DRAWN : undefined);
   const [filter, setFilter] = useState("");
   const [bom, setBom] = useState<EngineBom | null>(null);
   const [costs, setCosts] = useState<EngineCosts | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [costsError, setCostsError] = useState<string | null>(null);
+
+  useEffect(() => { setBom(null); setCosts(null); }, [client]);
 
   // Re-fetch whenever the model changes: an edit that lands is an edit the BOM has to see.
   useEffect(() => {
@@ -162,6 +175,7 @@ export function BomView() {
   // their own optimistic paint and revert when this reports failure (the DetailsNavigator
   // star pattern).
   const applyCostsOps = useCallback(async (ops: CostsOp[]): Promise<boolean> => {
+    if (useStore.getState().variantPicks.length) return false;
     try {
       const fresh = await client.patchCosts(ops);
       setCosts(fresh);
@@ -304,7 +318,10 @@ export function BomView() {
       {costsError !== null && costs !== null && (
         <p className="muted" role="alert">Cost update failed: {costsError}</p>
       )}
-      {stale.length > 0 && (
+      <VariantEstimateNote versus={costs?.versus_base} />
+      {locked && <p className="muted">{locked}</p>}
+      {/* A check-off with no row in an option is not stale. */}
+      {!locked && stale.length > 0 && (
         <div className="bom-stale-alert" role="alert">
           <strong>Stale cost entries</strong> — these check-offs match no current BOM row
           (the plan moved on under them):
@@ -338,6 +355,7 @@ export function BomView() {
               <BomTableView
                 table={section.table}
                 actions={section.table.rowCosts ? actions : undefined}
+                locked={locked}
               />
             </div>
           ))}
@@ -371,6 +389,8 @@ export function BomView() {
                               <input
                                 type="checkbox"
                                 checked={item.paid}
+                                disabled={!!locked}
+                                title={locked}
                                 onChange={(event) =>
                                   toggleExtraPaid(item.id, event.target.checked)}
                                 aria-label={`Paid: ${item.name}`}
@@ -383,9 +403,11 @@ export function BomView() {
                         );
                       })}
                       <td>
-                        <button className="btn" onClick={() => editExtra(item.id)}>edit</button>
+                        <button className="btn" disabled={!!locked} title={locked}
+                          onClick={() => editExtra(item.id)}>edit</button>
                         {" "}
-                        <button className="btn" onClick={() => deleteExtra(item.id)}>
+                        <button className="btn" disabled={!!locked} title={locked}
+                          onClick={() => deleteExtra(item.id)}>
                           delete
                         </button>
                       </td>
@@ -397,7 +419,9 @@ export function BomView() {
           ) : (
             <p className="muted">No extra line items.</p>
           )}
-          <button className="btn" onClick={addExtra}>Add line item…</button>
+          <button className="btn" disabled={!!locked} title={locked} onClick={addExtra}>
+            Add line item…
+          </button>
         </ReaderSection>
       )}
     </ReaderShell>

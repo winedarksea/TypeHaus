@@ -17,6 +17,7 @@ import { locateUid } from "./locate";
 import { DERIVED_SELECTION_KINDS } from "./vocabulary";
 import { foldMacroResult, foldPatchOps } from "./sessionEdits";
 import type { SaveState } from "./pending";
+import { drawnRevision } from "./variants";
 import type { StoreState } from "./store";
 import { canEdit } from "./editMode";
 
@@ -79,7 +80,7 @@ export function markSavedIfDrained(
 ): void {
   const state = get();
   if (mutationQueueIdle() && state.saveState === "saving" && state.savedRevision !== null
-      && state.savedRevision === state.model?.revision) {
+      && state.savedRevision === drawnRevision(state.model)) {
     set({ saveState: "saved" });
   }
 }

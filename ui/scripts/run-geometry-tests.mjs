@@ -72,6 +72,7 @@ try {
   const { runPlaceableDragTests, runObjectDragMathTests } = await server.ssrLoadModule("/src/components/plan/objectDrag.test.ts");
   const { runStoreEventTests } = await server.ssrLoadModule("/src/state/storeEvents.test.ts");
   const { runBuildFailureTests } = await server.ssrLoadModule("/src/state/buildFailure.test.ts");
+  const { runVariantStoreTests } = await server.ssrLoadModule("/src/state/variants.test.ts");
   const { runHandoffTests } = await server.ssrLoadModule("/src/model/handoff.test.ts");
   const { runReviewDecisionTests } = await server.ssrLoadModule("/src/model/reviewDecisions.test.ts");
   const { runAddFloorTests } = await server.ssrLoadModule("/src/model/addFloor.test.ts");
@@ -89,6 +90,8 @@ try {
   const { runTradeVisibilityFacetTests } = await server.ssrLoadModule("/src/model/tradeVisibility.test.ts");
   const { runCalculationNavigationTests } = await server.ssrLoadModule("/src/model/calculationNavigation.test.ts");
   const { runEngineeringCacheTests } = await server.ssrLoadModule("/src/engine/engineeringCache.test.ts");
+  const { runVariantPriceTests } = await server.ssrLoadModule("/src/model/variantPrice.test.ts");
+  runVariantPriceTests();
   runCalculationNavigationTests();
   await runEngineeringCacheTests();
   runScheduleTests();
@@ -188,6 +191,7 @@ try {
   runObjectDragMathTests();
   runStoreEventTests();
   await runBuildFailureTests();
+  await runVariantStoreTests();
   await runMutationQueueTests();
   await runPendingTransformTests();
   runHandoffTests();

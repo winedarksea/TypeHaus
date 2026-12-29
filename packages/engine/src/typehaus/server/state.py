@@ -13,9 +13,8 @@ Two mutation paths (→ responsiveness plan, Phase 2b):
 * **Slow path** (ops that can't be applied in memory, or a load failure): the classic
   writeback-then-``rebuild`` from source.
 
-The client-facing *revision* is a monotonic token, not the source content hash, so the push
-need not wait for the write to land. The content hash is used only to detect *external*
-edits in the watcher.
+The client-facing *revision* is a monotonic token, so the push need not wait for the write to
+land. The content hash is used only to detect *external* edits in the watcher.
 """
 
 from __future__ import annotations
@@ -123,7 +122,8 @@ class ProjectState:
     _checks_request: tuple[str, PlanModel, ResolvedModel, list[Finding]] | None = None
     _checks_worker: threading.Thread | None = None
     _checks_idle: threading.Event = field(default_factory=threading.Event)
-    # Optional callback (app-provided) notifying clients that async check-tier results landed.
+    checks_gate: threading.Event = field(default_factory=threading.Event)  # clear: checks wait
+    # Set by the app: tells clients the checks landed.
     _notify_checks: Callable[[], None] | None = None
 
     @classmethod
@@ -132,6 +132,7 @@ class ProjectState:
         state = cls(house_dir=house_dir, coordinator=ProjectCoordinator(house_dir))
         state._idle.set()
         state._checks_idle.set()
+        state.checks_gate.set()
         state.rebuild()
         return state
 
@@ -214,8 +215,7 @@ class ProjectState:
     def _queue_checks(
         self, revision: str, plan: PlanModel, model: ResolvedModel, rfindings: list[Finding]
     ) -> None:
-        """Replace any pending check job with this one — only the latest resolve matters,
-        so an edit that lands mid-check makes the in-flight result moot, not queued work."""
+        """Replace any pending check job: only the latest resolve matters."""
         with self._checks_cv:
             self._checks_request = (revision, plan, model, rfindings)
             self._checks_idle.clear()
@@ -238,7 +238,8 @@ class ProjectState:
             t0 = time.perf_counter()
             crashed, not_run, left_out = False, [], ()
             try:
-                report = run_from_model(model, rfindings, self.house_dir)
+                report = run_from_model(
+                    model, rfindings, self.house_dir, pause=self.checks_gate.wait)
                 findings, ok, set_aside = report.findings, report.ok, report.suppressed
                 not_run, left_out = report.not_run_lines(), report.not_run
             except BUILD_ERRORS as exc:
@@ -419,7 +420,7 @@ class ProjectState:
                 self._saved()
 
     def _flush_writes(self) -> None:
-        """Block until all queued writebacks have landed on disk (used before undo/external)."""
+        """Block until all queued writebacks have landed on disk."""
         if self._worker is not None:
             self._write_q.join()
 
@@ -480,8 +481,7 @@ class ProjectState:
                 provenance=self.provenance,
                 findings=self.findings,
                 preferences=self.preferences,
-                # Graceful: absent or malformed variants.toml serves an empty catalog
-                # rather than failing the GET /model contract.
+                # Graceful: a malformed variants.toml serves an empty catalog and its error.
                 variants=load_variant_catalog(self.house_dir),
             ), {"ok": self.ok, "perf": dict(self.timings), "notRun": self.not_run,
                 "checksPending": self.checks_pending})

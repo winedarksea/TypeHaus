@@ -6,6 +6,7 @@ import { ViewsPanel } from "../ViewsPanel";
 import { ProjectDrawer } from "../ProjectDrawer";
 import { IssuesDrawer } from "../IssuesDrawer";
 import { ChangesPanel } from "../review/ChangesPanel";
+import { OptionsPanel } from "../OptionsPanel";
 
 /**
  * Renders whichever left panel is active, as a docked panel on laptop/tablet and as a bottom
@@ -27,6 +28,7 @@ export function PanelHost() {
       <ProjectDrawer />
       <IssuesDrawer />
       <ChangesPanel />
+      <OptionsPanel />
     </>
   );
 

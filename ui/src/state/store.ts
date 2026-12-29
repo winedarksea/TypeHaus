@@ -30,6 +30,7 @@ import { createReaderViewSlice, type ReaderViewSlice } from "./readerView";
 import { canEdit, createEditModeSlice, EDIT_TOOLS, type EditModeSlice } from "./editMode";
 import { createLocatorSlice, type LocatorSlice } from "./locator";
 import { createPlanOverlaysSlice, type PlanOverlaysSlice } from "./planOverlays";
+import { createVariantsSlice, type VariantsSlice } from "./variants";
 import { createReviewSlice, type ReviewSlice } from "./review";
 import { markViewsDiscovered, viewsDiscovered } from "./viewsDiscovered";
 import { emptySessionEdits, type SessionEdits } from "./sessionEdits";
@@ -43,7 +44,8 @@ import {
 
 export interface StoreState
   extends MutationActions, SiteSlice, PendingSlice, PlacementSlice, ReaderViewSlice, EditModeSlice,
-  LocatorSlice, SiteNavSlice, ReviewSlice, PlanOverlaysSlice, EngineSessionActions, EngineRestartSlice {
+  LocatorSlice, SiteNavSlice, ReviewSlice, PlanOverlaysSlice, EngineSessionActions, EngineRestartSlice,
+  VariantsSlice {
   client: EngineClient;
   offline: boolean; // true once running against the in-browser pyodide engine
   offlineHouse: string | null;
@@ -192,6 +194,7 @@ export const useStore = create<StoreState>((set, get, store) => ({
   // init / reload / the WebSocket event fold (→ state/engineSession.ts).
   ...createEngineSessionSlice(set, get, store),
   ...createEngineRestartSlice(set, get, store),
+  ...createVariantsSlice(set, get, store),
 
   client: new HttpEngineClient(),
   offline: false,

@@ -48,6 +48,7 @@ export default defineConfig({
       // status 200, dying in res.json() as "Unexpected token '<'".
       "/bom": ENGINE,
       "/costs": ENGINE,
+      "/variants": ENGINE,
       "/tasks": ENGINE,
       "/schedule": ENGINE,
       "/inspections": ENGINE,

@@ -10,9 +10,8 @@ the project/site preamble, the building-science rollup, and — the load-bearing
 from __future__ import annotations
 
 import json
-from collections.abc import Sequence
 from pathlib import Path
-from typing import TYPE_CHECKING, Any
+from typing import Any
 from urllib.parse import quote
 
 from typehaus.findings import Finding
@@ -33,9 +32,6 @@ from typehaus.server.model_json_spaces import spaces_json
 from typehaus.server.model_json_systems import systems_json
 from typehaus.source.provenance import Provenance
 from typehaus.vocabulary.trade_rules import CANVAS_DOMAIN_TRADE
-
-if TYPE_CHECKING:
-    from typehaus.diff.variants import VariantSpec
 
 
 def _document_header(
@@ -183,7 +179,7 @@ def model_to_dict(
     provenance: Provenance | None = None,
     findings: list[Finding] | None = None,
     preferences: Preferences | None = None,
-    variants: Sequence[VariantSpec] | None = None,
+    variants: dict[str, Any] | None = None,
 ) -> dict[str, Any]:
     """The whole UI contract, composed from the per-domain serializers.
 
@@ -245,7 +241,7 @@ def write_model_json(
     provenance: Provenance | None = None,
     findings: list[Finding] | None = None,
     preferences: Preferences | None = None,
-    variants: Sequence[VariantSpec] | None = None,
+    variants: dict[str, Any] | None = None,
 ) -> Path:
     path.parent.mkdir(parents=True, exist_ok=True)
     payload = model_to_dict(

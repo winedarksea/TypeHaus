@@ -2,17 +2,21 @@
 // fetching the model (reload, reloadIfStale) and folding the WebSocket's pushed events back
 // into the store (handleEvent). Split out of store.ts; the state these write lives there.
 import type { StateCreator } from "zustand";
-import type { EngineEvent } from "../engine/EngineClient";
+import { EngineError, type EngineClient, type EngineEvent } from "../engine/EngineClient";
 import { PyodideEngineClient } from "../engine/PyodideEngineClient";
 import { pickHouseDirectory, type OpenedHouse } from "../engine/openHouse";
 import { createBundledClient } from "../engine/bundledClient";
 import { buildFailureOf } from "../model/buildFailure";
-import { normalizeFindings, withNormalizedFindings } from "../model/findings";
+import { withNormalizedFindings } from "../model/findings";
 import { defaultStorey } from "../model/levels";
 import type { StoreState } from "./store";
 import { markSavedIfDrained } from "./mutations";
 import { resetReview } from "./review";
 import { emptySessionEdits, hasSessionEdits } from "./sessionEdits";
+import {
+  arrived, drawnClient, drawnRevision, foldVariantChecks, noteMissedRevision, noVariants, withChecks,
+} from "./variants";
+import { picksFromSearch } from "./viewUrl";
 import { houseFromSearch, houseHref, PWA_STANDALONE } from "./houseUrl";
 
 export interface EngineSessionActions {
@@ -49,7 +53,7 @@ function closeOfflineClient(get: () => StoreState): void {
 // One in-flight GET /model at a time, tagged with the revision it targets. A second caller
 // asking for the same (or an already-loaded) revision rides the existing promise instead of
 // firing a duplicate fetch — this is what collapses the old action+WS double reload (1a).
-let inflightReload: { revision: string | null; promise: Promise<void> } | null = null;
+let inflightReload: { client: EngineClient; revision: string | null; promise: Promise<void> } | null = null;
 
 export const createEngineSessionSlice: StateCreator<StoreState, [], [], EngineSessionActions> = (
   set, get,
@@ -93,9 +97,13 @@ export const createEngineSessionSlice: StateCreator<StoreState, [], [], EngineSe
     );
     set({ project: null });
     void client.getProject().then((project) => {
-      if (get().client === client) set({ project });
+      if (drawnClient(get().client) === drawnClient(client)) set({ project });
     }).catch(() => undefined);
-    await get().reload();
+    if (!client.withPicks) set(noVariants());
+    // A link that names options opens on them; if they do not build, on the house as drawn.
+    const linked = client.withPicks && !get().model ? picksFromSearch(window.location.search) : [];
+    if (linked.length) await get().showVariants(linked);
+    if (!linked.length || !get().model) await get().reload();
     void get().refreshReview();
   },
 
@@ -132,6 +140,7 @@ export const createEngineSessionSlice: StateCreator<StoreState, [], [], EngineSe
         engineReady: false,
         error: null,
         model: null,
+        ...noVariants(),
         buildFailure: null,
         // Everything that names something inside the house just closed.
         activeStorey: null,
@@ -167,7 +176,8 @@ export const createEngineSessionSlice: StateCreator<StoreState, [], [], EngineSe
         return;
       }
       set({
-        model: withNormalizedFindings(model),
+        model: arrived(model),
+        variantError: get().variantPicks.length ? null : prev.variantError,
         buildFailure: null,
         loading: false,
         engineReady: true,
@@ -175,19 +185,28 @@ export const createEngineSessionSlice: StateCreator<StoreState, [], [], EngineSe
         activeStorey: prev.activeStorey ?? defaultStorey(model),
       });
     } catch (err) {
-      if (get().client === client) set({ loading: false, error: (err as Error).message });
+      if (get().client !== client) return;
+      const { message } = err as Error;
+      const picks = get().variantPicks;
+      // The options stopped building (the base house may be fine): the last good view stays.
+      if (picks.length && err instanceof EngineError && err.status < 500) {
+        set({ loading: false, variantError: { picks, message } });
+      } else set({ loading: false, error: message });
     }
   },
 
   reloadIfStale: (revision) => {
     // Already showing this exact revision and nothing in flight → nothing to do.
-    const current = (get().buildFailure ?? get().model)?.revision;
-    if (revision !== undefined && current === revision && !inflightReload) {
+    // The server speaks of the base house's revision, which a variant's model also carries.
+    noteMissedRevision(revision);
+    const { client } = get();
+    const current = get().buildFailure?.revision ?? drawnRevision(get().model);
+    if (revision !== undefined && current === revision && inflightReload?.client !== client) {
       return Promise.resolve();
     }
     // A fetch targeting this revision (or an untargeted one) is already running → join it.
     if (
-      inflightReload &&
+      inflightReload?.client === client &&
       (revision === undefined || inflightReload.revision === revision ||
         inflightReload.revision === null)
     ) {
@@ -198,7 +217,7 @@ export const createEngineSessionSlice: StateCreator<StoreState, [], [], EngineSe
       .finally(() => {
         if (inflightReload?.promise === promise) inflightReload = null;
       });
-    inflightReload = { revision: revision ?? null, promise };
+    inflightReload = { client, revision: revision ?? null, promise };
     return promise;
   },
 });
@@ -237,12 +256,19 @@ export function handleEvent(
       void get().reloadIfStale(e.revision).then(() => markSavedIfDrained(get, set));
       break;
     }
+    case "variant-costs":
+      void get().loadVariantPrices();
+      break;
     case "checks": {
+      if (e.variants) {
+        foldVariantChecks(get, set, e);
+        break;
+      }
       // Same revision → patch the findings in place (no reload, no 3D rebuild); otherwise
       // the model is behind and a fetch brings findings with it.
       const model = get().model;
       if (model && model.revision === e.revision) {
-        set({ model: { ...model, findings: normalizeFindings(e.findings, model), ok: e.ok, notRun: e.notRun, checksPending: false } });
+        set({ model: withChecks(model, e) });
       } else {
         void get().reloadIfStale(e.revision);
       }

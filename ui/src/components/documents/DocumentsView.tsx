@@ -5,6 +5,7 @@ import type { DocumentsTab } from "../../state/vocabulary";
 import { DrawingsTab } from "./DrawingsTab";
 import { NotesTab } from "./NotesTab";
 import { ReportsTab } from "./ReportsTab";
+import { AsDrawnNote } from "../VariantNotes";
 
 /**
  * The Documents hub — one destination for everything the house has to *read*, as opposed to
@@ -83,6 +84,8 @@ export function DocumentsView() {
       }
     >
       <div role="tabpanel" id={`doc-panel-${tab}`} aria-labelledby={`doc-tab-${tab}`}>
+        {/* Reports follow the option shown; the set and the notes are the base house. */}
+        {tab !== "reports" && <AsDrawnNote />}
         {tab === "drawings" && <DrawingsTab />}
         {tab === "notes" && (engineReady ? <NotesTab filter={filter} /> :
           <div className="muted" role="status">Starting the engine for notes…</div>)}

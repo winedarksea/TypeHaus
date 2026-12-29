@@ -9,6 +9,7 @@ import { statusOf } from "../../model/reviewDecisions";
 import { labelWithoutTag, rowKey } from "../../model/reviewRows";
 import { ChangeRow } from "./ChangeRow";
 import { ReviewFindingList } from "./ReviewFindingList";
+import { AsDrawnNote } from "../VariantNotes";
 import { ReviewSummary } from "./ReviewSummary";
 import { copyReviewBrief } from "./copyReviewBrief";
 import { useReviewRows } from "./useReviewRows";
@@ -143,6 +144,7 @@ export function ChangesPanel() {
         <h3>Changes{changes ? ` · ${ordered.length}` : ""}</h3>
         <button className="btn" onClick={() => setActivePanel(null)} title="Close changes"><Icon name="close" /></button>
       </div>
+      <AsDrawnNote />
       {body}
     </div>
   );

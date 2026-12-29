@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from collections.abc import Iterable
+from collections.abc import Callable, Iterable
 from dataclasses import replace
 from pathlib import Path
 
@@ -104,8 +104,9 @@ def run_from_model(model: ResolvedModel, resolve_findings: list[Finding],
                    house_dir: Path | None = None, profile: str | None = None,
                    tier: Tier | None = None,
                    preferences: Preferences | None = None,
-                   only: str | Iterable[str] | None = None) -> CheckReport:
-    """Run the registry against an already-resolved model (``only``: see ``run_checks``).
+                   only: str | Iterable[str] | None = None,
+                   pause: Callable[[], object] | None = None) -> CheckReport:
+    """Run the registry against an already-resolved model (``only``, ``pause``: ``run_checks``).
 
     ``preferences`` wins over ``house_dir`` for callers that have already loaded them and
     hold no directory — the cover sheet is exactly that caller. Passing neither would
@@ -113,4 +114,4 @@ def run_from_model(model: ResolvedModel, resolve_findings: list[Finding],
     other authored preference from the gate.
     """
     ctx = build_context_from_model(model, resolve_findings, house_dir, profile, preferences)
-    return run_checks(ctx, tier, only=only)
+    return run_checks(ctx, tier, only=only, pause=pause)

@@ -57,7 +57,7 @@ const DEFAULTS = {
 /** Every query key this module owns; anything else in the search string is left alone. */
 const OWN_KEYS = [
   "preset", "mode", "three", "show", "group", "storey", "hideLevels", "labels", "lens", "ws", "reader",
-  "egroup", "esort", "tab", "sheet", "note",
+  "egroup", "esort", "tab", "sheet", "note", "variants",
 ];
 
 const structure = () => expandRolePreset(ROLE_PRESETS.Structure);
@@ -122,6 +122,11 @@ export function parseViewParams(search: string): ViewParams {
   return out;
 }
 
+/** The options a link names. Read by the engine session, before the first model is fetched. */
+export function picksFromSearch(search: string): string[] {
+  return list(new URLSearchParams(search).get("variants"));
+}
+
 export interface ViewSnapshot {
   viewMode: ViewMode;
   threeMode: ThreeMode;
@@ -137,6 +142,8 @@ export interface ViewSnapshot {
   /** Printed only while the Documents hub is open. */
   documentsTab?: DocumentsTab;
   documentsSelection?: { sheet: string | null; note: string | null };
+  /** The variants on screen (→ variants.ts). */
+  variantPicks?: string[];
   model: Model | null;
 }
 
@@ -154,6 +161,7 @@ export function viewParamsFor(state: ViewSnapshot): string {
   }
   if (state.hiddenLevels.length) q.set("hideLevels", state.hiddenLevels.join(","));
   if (state.activeStorey) put("storey", state.activeStorey, defaultStorey(state.model));
+  if (state.variantPicks?.length) q.set("variants", state.variantPicks.join(","));
   put("labels", state.labelMode, DEFAULTS.labelMode);
   put("lens", state.activeLens, DEFAULTS.activeLens);
   put("ws", state.activeWorkspace, DEFAULTS.activeWorkspace);

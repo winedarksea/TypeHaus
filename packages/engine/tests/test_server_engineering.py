@@ -25,7 +25,7 @@ def client(context, starter_dir):
         _resolve_findings=context.resolve_findings, token="r1")
     state.revision = lambda: state.token
     app = fastapi.FastAPI()
-    register_engineering_routes(app, state)
+    register_engineering_routes(app, fastapi.Depends(lambda: state))
     with testclient.TestClient(app) as client:
         yield client, state
 

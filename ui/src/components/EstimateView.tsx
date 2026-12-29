@@ -157,6 +157,8 @@ export function EstimateView() {
   // Collapsed groups by path id; separate from `opened`, so closing a trade keeps its panels.
   const [collapsed, setCollapsed] = useState<ReadonlySet<string>>(() => new Set());
 
+  // Another house (an option switch) never shows under the last one's figures.
+  useEffect(() => setCosts(null), [client]);
   useEffect(() => {
     let cancelled = false;
     setError(null);
@@ -280,7 +282,7 @@ export function EstimateView() {
       )}
       {estimate && ctx && (
         <>
-          <SummaryStrip estimate={estimate} />
+          <SummaryStrip estimate={estimate} versus={costs?.versus_base} />
           <ReaderSection
             title="Rows"
             note="The bar on a group is its share of the total, on one scale. Under a row, the

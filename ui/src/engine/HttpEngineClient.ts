@@ -5,7 +5,7 @@ import type { EngineeringCalculations } from "./engineeringTypes";
 // (server/app.py). Same-origin relative paths — the Vite dev proxy and the wheel-served
 // production build both route these to the engine.
 
-import type { Model, RebarPayload } from "../model/types";
+import type { Model, RebarPayload, VariantPrices } from "../model/types";
 import {
   type BuildResult,
   type CostsOp,
@@ -64,16 +64,39 @@ interface RequestOptions {
   revisionChecked?: boolean;
 }
 
+/** The reads that answer for the picked variants (server/read_api.py); the rest is always the
+ *  house as drawn. */
+const VARIANT_READS = new Set([
+  "/model", "/model/rebar", "/details", "/detail", "/bom", "/costs", "/reports/engineering",
+  "/model.glb", "/model.ifc",
+]);
+
 export class HttpEngineClient implements EngineClient {
-  constructor(private readonly base = "") {}
+  constructor(
+    private readonly base = "",
+    private readonly picks: readonly string[] = [],
+    private readonly drawn: HttpEngineClient | null = null,
+  ) {}
+
+  withPicks(picks: string[]): HttpEngineClient {
+    const drawn = this.drawn ?? this;
+    return picks.length ? new HttpEngineClient(this.base, picks, drawn) : drawn;
+  }
 
   private url(path: string): string {
     return `${this.base}${path}`;
   }
 
-  async getModel(): Promise<Model> {
+  /** `path` with the picks, when it is a read of the house itself. */
+  private forPicks(path: string, init?: RequestOptions): string {
+    if (init || !this.picks.length || !VARIANT_READS.has(path.split("?", 1)[0])) return path;
+    const picks = this.picks.map(encodeURIComponent).join(",");
+    return `${path}${path.includes("?") ? "&" : "?"}variants=${picks}`;
+  }
+
+  async getModel(signal?: AbortSignal): Promise<Model> {
     const t0 = performance.now();
-    const bytes = await (await this.send("/model")).arrayBuffer();
+    const bytes = await (await this.send("/model", undefined, signal)).arrayBuffer();
     bootMark("modelFetch", performance.now() - t0);
     return decodeModel(bytes);
   }
@@ -104,6 +127,14 @@ export class HttpEngineClient implements EngineClient {
 
   patchCosts(ops: CostsOp[]): Promise<EngineCosts> {
     return this.json("/costs", { method: "PUT", body: { ops } });
+  }
+
+  getVariantPrices(): Promise<VariantPrices> {
+    return this.json("/variants/costs");
+  }
+
+  async priceVariants(): Promise<void> {
+    await this.send("/variants/costs", { method: "POST" });
   }
 
   getSchedule(): Promise<SchedulePayload> {
@@ -230,10 +261,11 @@ export class HttpEngineClient implements EngineClient {
   }
 
   /** One request: a non-2xx answer throws, a 409 as RevisionConflict when `revisionChecked`. */
-  private async send(path: string, init?: RequestOptions): Promise<Response> {
-    const res = await fetch(this.url(path), init && {
-      method: init.method,
-      ...(init.body === undefined ? {} : {
+  private async send(path: string, init?: RequestOptions, signal?: AbortSignal): Promise<Response> {
+    const res = await fetch(this.url(this.forPicks(path, init)), {
+      signal,
+      method: init?.method,
+      ...(init?.body === undefined ? {} : {
         headers: { "content-type": "application/json" }, body: JSON.stringify(init.body) }),
     });
     if (init?.revisionChecked && res.status === 409) {

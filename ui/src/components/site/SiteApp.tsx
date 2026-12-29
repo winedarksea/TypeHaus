@@ -1,6 +1,7 @@
 import { useEffect } from "react";
 import { useStore } from "../../state/store";
 import { BuildBoard } from "./BuildBoard";
+import { AsDrawnNote } from "../VariantNotes";
 import { InspectionsList } from "./InspectionsList";
 import { SiteAppBar } from "./SiteAppBar";
 import { SiteNav } from "./SiteNav";
@@ -43,6 +44,7 @@ export function SiteApp() {
   return (
     <div className="site-app">
       <SiteAppBar title={TITLES[sitePage]} />
+      <AsDrawnNote className="site-banner" />
       {stale && (
         <p className="site-banner" role="status">
           Offline snapshot from {syncAge(cachedAt)} — nothing can be recorded until the engine

@@ -5,7 +5,7 @@ import type { EngineeringCalculations } from "./engineeringTypes";
 // offline PWA.
 
 import type { EnginePriceSource, EngineProvenance } from "./priceSources";
-import type { Model, RebarPayload, WireFinding } from "../model/types";
+import type { Model, RebarPayload, WireFinding, VariantPrices, VersusBase } from "../model/types";
 // The site surface's payloads. They live in model/scheduleTypes.ts rather than here
 // because that file is the frozen contract the engine was built against, and it deliberately
 // imports nothing.
@@ -111,8 +111,9 @@ export type EngineEvent =
   | { type: "writeback-failed"; revision: string; detail: string }
   // The source writeback queue drained: every accepted edit is on disk.
   | { type: "saved"; revision: string }
-  // The background check tier landed for `revision`.
-  | { type: "checks"; revision: string; ok: boolean; findings: WireFinding[]; notRun?: string[] }
+  // The background check tier landed for `revision`; `variants` names the picks of a variant view.
+  | { type: "checks"; revision: string; ok: boolean; findings: WireFinding[]; notRun?: string[]; variants?: string }
+  | { type: "variant-costs" } // a pricing run ended
   | { type: "review-baseline"; baseline_id: string | null }; // marked or cleared
 
 export type EngineArtifact = "ifc" | "glb" | "permit_pdf";
@@ -404,6 +405,7 @@ export interface EngineCosts {
   // Entries whose (section, key) matches no current BOM row — surfaced, never dropped.
   stale: { section: string; key: string }[];
   totals: Record<string, unknown>;
+  versus_base?: VersusBase | null; // only with variants picked; null without a price book
 }
 
 export type CostsOp =
@@ -433,7 +435,12 @@ export interface MacroResult extends PatchResult {
 }
 
 export interface EngineClient {
-  getModel(): Promise<Model>;
+  getModel(signal?: AbortSignal): Promise<Model>;
+  // The same engine reading the house with these variants picked; [] is the house as drawn.
+  // Every write still reaches the base house. Absent where variants cannot be built.
+  withPicks?(picks: string[]): EngineClient;
+  getVariantPrices?(): Promise<VariantPrices>;
+  priceVariants?(): Promise<void>;
   getEngineeringCalculations(): Promise<EngineeringCalculations>;
   // Transition details — read-only scene JSON, rendered client-side.
   getDetailIndex(): Promise<DetailIndexEntry[]>;

@@ -724,9 +724,44 @@ export interface VariantLayerThicknessOverride {
 
 export interface Variant {
   name: string;
+  area: string | null; // null: only the command line builds it
+  label: string;
   description: string;
   assembly_swaps: Record<string, string>;
   layer_thickness: VariantLayerThicknessOverride[];
+  parameter_overrides: Record<string, boolean | number | string>;
+}
+
+/** One part of the house with a choice of variants (variants.toml `[[area]]`). */
+export interface VariantArea {
+  name: string;
+  label: string;
+  as_drawn: string;
+}
+
+export interface VariantsBlock {
+  areas: VariantArea[];
+  declared: Variant[];
+  picks: string[]; // what this model was built with
+  notes: string[]; // one line per setting two picks both change
+  error?: string; // why variants.toml could not be read
+}
+
+/** The change in bid total from the house as drawn, and what only the variant leaves unpriced. */
+export interface VersusBase {
+  bid_total: { low: number; high: number };
+  unpriced: string[];
+}
+
+/** `GET /variants/costs`: each option priced alone by the last `haus variants costs`. */
+export interface VariantPrices {
+  running: boolean;
+  error: string | null;
+  results: {
+    stale: boolean;
+    priced: boolean; // false: the house has no price book
+    variants: Record<string, VersusBase | { error: string } | null>;
+  } | null;
 }
 
 export interface Fixture {
@@ -2327,7 +2362,8 @@ export interface Model {
   furniture?: Furniture[];
   alarms?: Alarm[];
   floor_heat?: FloorHeat[];
-  variants?: Variant[];
+  variants?: VariantsBlock;
+  baseRevision?: string; // only with variants picked: the revision of the house as drawn
   canvas_objects?: CanvasObject[];
   rooms: Room[];
   space_summary?: SpaceSummary;

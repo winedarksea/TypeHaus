@@ -6,22 +6,38 @@
 # Each entry is the *difference* from the plan as authored — never a copy of it. Overrides
 # are applied before resolve, so every variant is built from this same source.
 
+[[area]]
+name = "basement"
+label = "Basement"
+as_drawn = "Unfinished"
+
+[[area]]
+name = "exterior-wall"
+label = "Exterior wall"
+as_drawn = "2x6 wall, insulated sheathing, vinyl"
+
 [[variant]]
 name = "as-authored"
 description = "the plan exactly as written — the baseline every other variant is read against"
 
 [[variant]]
 name = "zip-plain"
-description = "plain taped 7/16in ZIP and kraft R-20 batts: the code-minimum wall, no exterior foam (decision 163)"
+area = "exterior-wall"
+label = "Plain ZIP"
+description = "plain taped 7/16in ZIP and kraft R-20 batts: the code-minimum wall, no exterior foam"
 assembly_swaps = { HOUSE_WALL_2X6_ISS_VINYL = "HOUSE_WALL_2X6_ZIP_VINYL", HOUSE_WALL_2X6_ISS_VINYL_S = "HOUSE_WALL_2X6_ZIP_VINYL" }
 
 [[variant]]
 name = "osb-housewrap"
+area = "exterior-wall"
+label = "OSB and housewrap"
 description = "7/16in OSB under taped housewrap: the common baseline"
 assembly_swaps = { HOUSE_WALL_2X6_ISS_VINYL = "HOUSE_WALL_2X6_OSB_WRAP_VINYL", HOUSE_WALL_2X6_ISS_VINYL_S = "HOUSE_WALL_2X6_OSB_WRAP_VINYL" }
 
 [[variant]]
 name = "2x4-ci-vinyl"
+area = "exterior-wall"
+label = "2x4 with foam"
 description = "2x4 studs with R-13 batts and 1in polyiso over the ZIP (the R-13+5 wall)"
 assembly_swaps = { HOUSE_WALL_2X6_ISS_VINYL = "HOUSE_WALL_2X4_CI_VINYL", HOUSE_WALL_2X6_ISS_VINYL_S = "HOUSE_WALL_2X4_CI_VINYL" }
 
@@ -32,5 +48,7 @@ assembly_swaps = { HOUSE_WALL_2X6_ISS_VINYL = "HOUSE_WALL_2X4_CI_VINYL", HOUSE_W
 # and fixture is the main house's.
 [[variant]]
 name = "finished-basement"
+area = "basement"
+label = "Finished"
 description = "the basement finished: bedroom at the egress window, cinema and gym, mechanical, storage"
 parameters = { finished_basement = true }

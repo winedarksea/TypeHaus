@@ -7,6 +7,8 @@
 // says why rather than smoothing it over: an estimate you cannot check is not reviewable.
 
 import type { EngineEstimate, EnginePerSf } from "../engine/EngineClient";
+import type { VersusBase } from "../model/types";
+import { VariantEstimateNote } from "./VariantNotes";
 import { formatRange } from "../model/engineCosts";
 import {
   basisSlices,
@@ -198,7 +200,10 @@ export function LadderBlock({ estimate }: { estimate: EngineEstimate }) {
  * One line above the rows: bid total, $/gsf, net, contingency and the material/labour bar.
  * The three full blocks sit behind a disclosure so the rows start above the fold.
  */
-export function SummaryStrip({ estimate }: { estimate: EngineEstimate }) {
+export function SummaryStrip({ estimate, versus }: {
+  estimate: EngineEstimate;
+  versus?: VersusBase | null;
+}) {
   const stages = ladderStages(estimate);
   const net = stages.find((stage) => stage.key === "subtotal_net");
   const contingency = stages.find((stage) => stage.key === "contingency");
@@ -206,6 +211,7 @@ export function SummaryStrip({ estimate }: { estimate: EngineEstimate }) {
   const slices = basisSlices(estimate);
   return (
     <section className="estimate-strip-wrap">
+      <VariantEstimateNote versus={versus} />
       <div className="estimate-strip">
         <div className="estimate-strip-item is-lead">
           <span className="muted">{estimate.bid ? "Bid total" : "Construction total"}</span>

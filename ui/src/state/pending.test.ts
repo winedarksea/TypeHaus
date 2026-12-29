@@ -18,7 +18,7 @@ const REQUEST: MacroRequest = { macro: "move_placeable", storey: "main", tag: "F
 function harness() {
   const replies: ReturnType<typeof deferred<MacroResult | null>>[] = [];
   const reloads: string[] = [];
-  const state: Record<string, unknown> = { model: { revision: "r0" }, editing: true, engineReady: true };
+  const state: Record<string, unknown> = { model: { revision: "r0" }, editing: true, engineReady: true, variantPicks: [] };
   const set = (partial: Record<string, unknown> | ((s: Record<string, unknown>) => Record<string, unknown>)) =>
     Object.assign(state, typeof partial === "function" ? partial(state) : partial);
   const get = () => state as never;

@@ -180,7 +180,7 @@ export function App() {
         // it names, which is exactly the case the other two panels are not.
         if (useStore.getState().detailView !== "none") {
           useStore.getState().closeReader(); // honours the reader's return target
-        } else if (activePanel === "views" || activePanel === "project") {
+        } else if (activePanel === "views" || activePanel === "project" || activePanel === "options") {
           setActivePanel(null);
         } else if (subOperation) {
           setSubOperation(false);

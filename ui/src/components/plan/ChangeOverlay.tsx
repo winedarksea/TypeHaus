@@ -55,6 +55,8 @@ export function ChangeOverlay({ project, activeStorey }: { project: Project; act
   const payload = useStore((s) => s.reviewChanges);
   const focus = useStore((s) => s.reviewFocus);
   const panelOpen = useStore((s) => s.activePanel === "changes");
+  // The comparison is of the house as drawn; it would not line up on an option.
+  const optionShown = useStore((s) => s.variantPicks.length > 0);
   // Re-filtered only when the comparison, storey or focus moves, not on every pan frame.
   const shown = useMemo(() => {
     if (!hasBaseline(payload) || (!focus && !panelOpen)) return [];
@@ -64,7 +66,7 @@ export function ChangeOverlay({ project, activeStorey }: { project: Project; act
     // Focused last, so it paints over its neighbours.
     return rows.sort((a, b) => Number(rowKey(a) === focus) - Number(rowKey(b) === focus));
   }, [payload, activeStorey, focus, panelOpen]);
-  if (!shown.length) return null;
+  if (!shown.length || optionShown) return null;
   return (
     <g className="change-overlay" pointerEvents="none" aria-label="Changes since the baseline">
       {shown.map((c) => <ChangeShape key={rowKey(c)} change={c} project={project} focused={rowKey(c) === focus} />)}

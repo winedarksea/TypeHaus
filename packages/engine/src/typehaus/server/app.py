@@ -1,6 +1,6 @@
 """FastAPI server — ``haus serve``.
 
-Endpoints: ``GET /model``, ``GET /model.ifc``, ``GET /checks``, ``PATCH /plan``,
+The reads are in ``read_api``. Here: ``PATCH /plan``, ``PUT /costs``, tasks, schedule,
 ``POST /build|/undo|/redo``, ``WS /events``. ``watchfiles`` watches plan source so edits
 by VSCode/Claude hot-reload the UI — the two-screen workflow is symmetric by design. Every
 mutation flows through the :class:`ProjectCoordinator` (revision precondition + undo journal).
@@ -17,12 +17,20 @@ from typing import Any
 from typehaus.server.documents_api import register_documents_routes
 from typehaus.server.engineering_api import register_engineering_routes
 from typehaus.server.events import EventBus
-from typehaus.server.model_response import ModelResponse
+from typehaus.server.read_api import register_read_routes
 from typehaus.server.restart_api import ServeLaunch, register_restart_route
 from typehaus.server.review_api import register_review_routes
 from typehaus.server.state import ProjectState
 from typehaus.server.storeys_api import register_storeys_routes
 from typehaus.server.underlay_calibration import write_underlay_calibration
+from typehaus.server.variant_views import VariantView, VariantViews
+from typehaus.server.variants_api import (
+    VariantPricing,
+    checks_event,
+    house_dependency,
+    register_variant_errors,
+    register_variant_routes,
+)
 from typehaus.server.watch import watch_house
 from typehaus.source.coordinator import ExternalEdit, RevisionMismatch
 from typehaus.source.ops import PatchOp
@@ -43,14 +51,15 @@ def create_app(house_dir: Path, ui_dist: Path | None = None, *,
     """
     from contextlib import asynccontextmanager
 
-    from fastapi import FastAPI, Request, WebSocket, WebSocketDisconnect
-    from fastapi.responses import FileResponse, JSONResponse, Response
+    from fastapi import FastAPI, WebSocket, WebSocketDisconnect
+    from fastapi.responses import FileResponse, JSONResponse
 
     state = ProjectState.open(house_dir)
     if warm_payload:  # the first GET /model is then a cache hit
         threading.Thread(target=state.model_json_bytes, name="haus-warm", daemon=True).start()
-    model_response = ModelResponse()
     bus = EventBus()
+    views = VariantViews(state)
+    pricing = VariantPricing(state, bus)
 
     @asynccontextmanager
     async def lifespan(app: Any):  # watchfiles reloader lives for the server's lifetime
@@ -72,6 +81,12 @@ def create_app(house_dir: Path, ui_dist: Path | None = None, *,
             loop.call_soon_threadsafe(lambda: asyncio.create_task(_broadcast()))
 
         state._notify_checks = _notify_checks
+
+        def _notify_variant_checks(view: VariantView) -> None:
+            loop.call_soon_threadsafe(
+                lambda: asyncio.create_task(bus.broadcast(checks_event(view))))
+
+        views.notify_checks = _notify_variant_checks
 
         def _notify_writeback_failed(detail: str) -> None:
             async def _broadcast() -> None:
@@ -99,76 +114,20 @@ def create_app(house_dir: Path, ui_dist: Path | None = None, *,
             # call `loop.call_soon_threadsafe` on an already-closed loop.
             state._notify_diverged = None
             state._notify_checks = None
+            views.notify_checks = None
+            await pricing.stop()
             state._notify_writeback_failed = None
             state._notify_saved = None
 
     app = FastAPI(title="Type:Haus serve", lifespan=lifespan)
     app.state.project = state
     app.state.bus = bus
+    app.state.variant_views = views
 
-    def get_model(request) -> Any:
-        body, headers = model_response.body(
-            state.model_json_bytes(), request.headers.get("accept-encoding", ""),
-            request.client.host if request.client else None)
-        return Response(body, media_type="application/json", headers=headers)
-
-    # The deferred-import ForwardRef trap `events` below explains: bind the class itself.
-    get_model.__annotations__["request"] = Request
-    app.get("/model")(get_model)
-
-    @app.get("/model/rebar")
-    def get_model_rebar() -> Any:
-        """Every laid-out bar (decision #75), fetched lazily — see server/model_json_rebar."""
-        from typehaus.server.model_json_rebar import rebar_bars_json
-
-        if state.model is None:
-            return JSONResponse({"error": "model does not resolve"}, status_code=409)
-        return JSONResponse(rebar_bars_json(state.model, state.provenance))
-
-    @app.get("/checks")
-    def get_checks() -> Any:
-        return JSONResponse({"findings": state.findings_json(), "notRun": state.not_run})
-
-    @app.get("/details")
-    def get_details() -> Any:
-        from typehaus.emit.draw.details import detail_index
-
-        if state.model is None:
-            return JSONResponse({"error": "model does not resolve"}, status_code=409)
-        return JSONResponse({"details": detail_index(state.model)})
-
-    @app.get("/bom")
-    def get_bom() -> Any:
-        """The bill of materials as ``bill_of_materials`` builds it, less its private row marks.
-
-        Served raw rather than remapped: the browser used to keep a second, partial BOM
-        implementation of its own (``ui/src/model/bom.ts``) that billed some families the
-        engine did not and missed others, with nothing testing that the two agreed. This
-        endpoint is what retires it — one implementation, one set of numbers.
-        """
-        from typehaus.takeoff.bom import bill_of_materials
-        from typehaus.takeoff.solid_sections import exported
-
-        if state.model is None:
-            return JSONResponse({"error": "model does not resolve"}, status_code=409)
-        bom = bill_of_materials(state.model, preferences=state.preferences)
-        return JSONResponse(exported(bom))
-
-    @app.get("/costs")
-    def get_costs() -> Any:
-        """The cost-tracking payload: BOM join, price estimate, entries, extras, staleness.
-
-        Re-read per request (prices.toml/costs.toml are hand-editable) and deliberately
-        outside the PatchOp/undo journal — paying a bill is not a plan edit.
-        """
-        from typehaus.server.costs_api import CostsRequestError, build_costs_payload
-
-        if state.model is None:
-            return JSONResponse({"error": "model does not resolve"}, status_code=409)
-        try:
-            return JSONResponse(build_costs_payload(state.model, state.house_dir))
-        except CostsRequestError as exc:
-            return JSONResponse({"error": str(exc)}, status_code=400)
+    register_variant_errors(app)
+    house_dep = house_dependency(state, views)
+    register_read_routes(app, state, house_dep)
+    register_variant_routes(app, pricing)
 
     @app.put("/costs")
     def put_costs(body: dict[str, Any]) -> Any:
@@ -325,17 +284,6 @@ def create_app(house_dir: Path, ui_dist: Path | None = None, *,
         except ScheduleRequestError as exc:
             return JSONResponse({"error": str(exc)}, status_code=400)
 
-    @app.get("/detail")
-    def get_detail(key: str) -> Any:  # key carries '|'/':' — a query param, not a path seg
-        from typehaus.emit.draw.details import detail_payload
-
-        if state.model is None:
-            return JSONResponse({"error": "model does not resolve"}, status_code=409)
-        payload = detail_payload(state.model, key)
-        if payload is None:
-            return JSONResponse({"error": f"no detail {key!r}"}, status_code=404)
-        return JSONResponse(payload)
-
     @app.post("/detail/notes")
     def append_detail_note(body: dict[str, Any]) -> Any:
         """Append a construction note to the detail's ``Transition.notes`` markdown.
@@ -372,19 +320,6 @@ def create_app(house_dir: Path, ui_dist: Path | None = None, *,
         target.write_text(f"{existing}{sep}- {text}\n", encoding="utf-8")
         return JSONResponse({"ok": True,
                              "notes_markdown": target.read_text(encoding="utf-8")})
-
-    @app.get("/model.ifc")
-    def get_ifc() -> Any:
-        out = state.house_dir / "out" / "model.ifc"
-        if state.model is None:
-            return JSONResponse({"error": "model does not resolve"}, status_code=409)
-        try:
-            from typehaus.emit.ifc import emit_ifc
-
-            emit_ifc(state.model, out, lod="core")
-        except RuntimeError as exc:  # ifcopenshell absent
-            return JSONResponse({"error": str(exc)}, status_code=503)
-        return FileResponse(out, media_type="application/x-step")
 
     @app.patch("/plan")
     async def patch_plan(body: dict[str, Any]) -> Any:
@@ -489,28 +424,6 @@ def create_app(house_dir: Path, ui_dist: Path | None = None, *,
             "impacts": [impact.to_json() for impact in result.impacts],
         })
 
-    # Revision the glb sitting in out/model.glb was emitted from, so a repeat request for an
-    # unchanged model serves the file instead of re-running the whole emitter. Same key GET
-    # /model caches on (``ProjectState._payload``); kept here rather than on ProjectState
-    # because the artifact lives on disk, not in the payload the state object serializes.
-    emitted_glb_revision: str | None = None
-
-    @app.get("/model.glb")
-    def get_glb() -> Any:
-        nonlocal emitted_glb_revision
-        out = state.house_dir / "out" / "model.glb"
-        if state.model is None:
-            return JSONResponse({"error": "model does not resolve"}, status_code=409)
-        from typehaus.emit.gltf import emit_glb
-
-        revision = state.revision()
-        # is_file() as well as the revision: `haus build` and hand-cleaning out/ both remove
-        # the artifact without touching the revision.
-        if emitted_glb_revision != revision or not out.is_file():
-            emit_glb(state.model, out)
-            emitted_glb_revision = revision
-        return FileResponse(out, media_type="model/gltf-binary")
-
     @app.get("/underlay/{asset_path:path}")
     def get_underlay(asset_path: str) -> Any:
         """Serve only configured project-reference files, never arbitrary local paths."""
@@ -580,7 +493,7 @@ def create_app(house_dir: Path, ui_dist: Path | None = None, *,
     # The contractor reference — `/sheets`, `/notes` — lives in its own module: read-only,
     # sharing nothing with the editing loop, and this file is at its size limit.
     register_documents_routes(app, state)
-    register_engineering_routes(app, state)
+    register_engineering_routes(app, house_dep)
     register_storeys_routes(app, state, bus, launch)
     register_restart_route(app, state, launch)
     register_review_routes(app, state, bus)
