@@ -75,6 +75,14 @@ CAST_WELL_ROW = WellConstructionRow(
         bar_centre_from_soil=inch(2.25), lintel_bars=(2, 4), jamb_bars=(1, 6),
         bar_lap=inch(24), lintel_cover=inch(2)))
 
+#: The same court with 10" walls, Table R404.1.1(6): up to 6' of wall holding 5' or 6', for a
+#: floor set lower under its window. #5 @ 48" is the table's clay cell, so any listed soil passes.
+CAST_WELL_ROW_10 = CAST_WELL_ROW.model_copy(update={
+    "wall_thickness": inch(10),
+    "cast": CAST_WELL_ROW.cast.model_copy(update={
+        "vertical_bar": 5, "vertical_spacing": inch(48), "bar_centre_from_soil": inch(2.3125)}),
+    "source": "Minn. R. 1309.0404 Table R404.1.1(6), 10 in. wall, 6 ft tall, 5 ft of backfill"})
+
 WINDOW_WELL_ROWS = (
     WellConstructionRow(kind="segmental_block", material_ref="retaining-block",
                         product_ref="PROD-WELL-BLOCK", source=_PAVESTONE,

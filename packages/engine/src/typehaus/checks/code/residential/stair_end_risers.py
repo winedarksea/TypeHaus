@@ -60,6 +60,7 @@ def stair_end_risers(ctx: CheckContext) -> list[Finding]:
     meeting its floor badly, it is a floor nobody drew. The one earned NOT_APPLICABLE is a
     flight with fewer than two walking surfaces, which has no riser to measure.
     """
+    from typehaus.checks.code.residential.court_notch_step import MIN_TREAD_M, notch_step
     from typehaus.checks.code.residential.stair_arrival import head_threshold
     from typehaus.resolve.stairs.spiral_landing import spiral_landing
     from typehaus.resolve.walking_surface import (
@@ -92,6 +93,7 @@ def stair_end_risers(ctx: CheckContext) -> list[Finding]:
         band = _END_SURFACE_BAND_RISERS * stair.riser_height_m
         met: dict[str, tuple[float, str]] = {}
         gap: str | None = None
+        step = notch_step(ctx.model, stair)
         for at_top in (False, True):
             label = "head" if at_top else "foot"
             storey = stair.to_storey if at_top else stair.storey
@@ -155,6 +157,11 @@ def stair_end_risers(ctx: CheckContext) -> list[Finding]:
                        f"({wanted / .0254:+.1f}\" in the project frame), so the surface it "
                        "meets there is unmeasured")
                 break
+            if at_top and step is not None and max(
+                    row[1] for row in near) - step.top_m > stair.riser_height_m / 2:
+                wanted = step.top_m + stair.riser_height_m  # one more riser, off the notch
+            elif at_top:
+                step = None  # the ground outside is level with the notch: no step of its own
             deck_tag, deck_top, room_tag, finish_ref, finish_in = min(
                 near, key=lambda row: abs(row[1] + (row[4] or 0.0) * 0.0254 - wanted))
             falling = next((s for s in ctx.model.solids
@@ -173,15 +180,24 @@ def stair_end_risers(ctx: CheckContext) -> list[Finding]:
             continue
         first = walking[0] - met["foot"][0]
         last = met["head"][0] - walking[-1]
+        onto = met["head"][1]
         risers = [first, stair.riser_height_m, last]
+        if step is not None:
+            last, beyond = step.top_m - walking[-1], met["head"][0] - step.top_m
+            risers = [first, stair.riser_height_m, last, beyond]
+            onto = f"{step.tag}'s notch, {beyond / .0254:.2f}\" onto {onto}"
         spread = max(risers) - min(risers)
         tallest = max(risers)
         detail = (f"{first / .0254:.2f}\" off {met['foot'][1]}, "
                   f"{stair.riser_height_m / .0254:.2f}\" typical, "
-                  f"{last / .0254:.2f}\" onto {met['head'][1]}")
+                  f"{last / .0254:.2f}\" onto {onto}")
         limit, rule = ((MAX_STAIR_RISER, "R311.7.5.1") if stair.spiral is None
                        else (_MAX_SPIRAL_RISER, "R311.7.10.1"))
-        if tallest > limit.meters + 1e-6:
+        if step is not None and step.depth_m < MIN_TREAD_M:
+            out.append(_fail(cid, f"{stair.tag}'s top step is {step.tag}'s notched wall, "
+                             f"{step.depth_m / .0254:.2f}\" deep; R311.7.5.2 asks 10\"",
+                             (stair.tag, step.tag), "R311.7.5.2"))
+        elif tallest > limit.meters + 1e-6:
             out.append(_fail(cid, f"{stair.tag} has a {tallest / .0254:.2f}\" riser "
                              f"({detail}); {rule} caps a riser at {limit.inches:g}\"",
                              (stair.tag,), code))

@@ -160,10 +160,11 @@ the soil test for both, and the front's 9' to the street line.
 
 `WW-B-EGRESS` in `plan/court.py` is a `cast_concrete` `WindowWell` (decision 191,
 `notes/starter_basis.md` §18), poured with W-B-S. Do not author its walls as `Wall`s.
-`structural.cast_well_wall` reads it against Minn. R. 1309.0404 Table R404.1.1(5): keep the slab, its
+`structural.cast_well_wall` reads it against Minn. R. 1309.0404 Table R404.1.1(6), 10" walls: keep the slab, its
 openings 8" off the walls, the bars at the **soil** face, and no wall longer than 2x its height.
 Its note f (2,000 psf) rests on the owner's assumption, `Site.cast_well_soil_bearing_psf`; a soils
-report replaces it. Keep clear: 36" in front of the window,
+report replaces it. The floor is as low as the table, the stock stringers and frost allow; the window stays
+put (§18). Keep clear: 36" in front of the window,
 the sash's inward sweep over `FU-B-STEPS` (loose furniture, `plan/basement_types.py`), and vents,
 duct terminals and buried lines off the patio. The gate never locks. The old covered
 block well is `BLOCK_WELL_STANDARD` in the library.

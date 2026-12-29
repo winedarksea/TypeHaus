@@ -768,45 +768,52 @@ Files: `plan/court.py` (the well, stair, gate, walk), `plan/storeys/basement.py`
 `plan/landscape.py` (dogwoods, chokeberry). Inches; main floor = 0. It replaces decision 172's
 covered block well, which stays in the library as `BLOCK_WELL_STANDARD`.
 
-- **Shape.** A `cast_concrete` window well: three 8" walls poured with W-B-S on the same 20 x 8
-  footing. Clear 104 x 78 (x 8 to 112, y 0 to -78); 56.3 sf, about 46 clear of the stair. Walls -13
+- **Shape.** A `cast_concrete` window well: three 10" walls poured with W-B-S on the same 20 x 8
+  footing. Clear 100 x 78 (x 10 to 110, y 0 to -78); 54.2 sf, about 44 clear of the stair. Walls -13
   3/8 to -109 3/8, 11" to 17" over the lawn as a curb. The west wall runs on in line with W-B-W.
 
-| Table R404.1.1(5), no top support, 8" wall, 5' x 4' row | Limit | Drawn |
+| Table R404.1.1(6), no top support, 10" wall, 6' x 5' row | Limit | Drawn |
 |---|---|---|
-| Wall top to slab bottom | 60" | 57 1/2" |
-| Highest grade (-24, at the house) to slab top | 48" | 42 7/8" |
+| Wall top to slab bottom | 72" | 65" |
+| Highest grade (-24, at the house) to slab top | 60" | 50 3/8" |
 | Grade under the wall top (note e) | 6" min | 10 5/8" |
-| Vertical bars, soil group ML | #4 @ 56 | #4 @ 40, Grade 60 (8 bars) |
-| Bar centre to the **soil** face (note c) | 2 1/2" max | 2 1/4" |
-| Footing top under the slab (note g) | 16" min | 38 1/2" |
-| Longest wall, for no footing dowels (note h) | 115" (2 x 57 1/2) | 104" |
+| Vertical bars, soil group ML | #4 @ 40 (#5 @ 48 in clay) | #5 @ 48, Grade 60 (7 bars) |
+| Bar centre to the **soil** face (note c) | 2 1/2" max | 2 5/16" |
+| Footing top under the slab (note g) | 16" min | 31" |
+| Longest wall, for no footing dowels (note h) | 130" (2 x 65) | 100" |
+
+- **Floor depth (owner, 2026-12-28).** As low as it goes without a design, for flood depth under the
+  sill. 8" walls stop at 60" of wall, 2 1/2" lower than before, which fits no stock stringer. 10"
+  walls stop at 72", so the floor went down one 7 1/2" riser: 2 11/16" under the sill became 10 3/16".
+  Another riser would leave 35 1/2" of frost cover (42" needed).
+- **Sill height.** The rough sill is 42" over the slab, 44" at most (R310.2.2). The bottom of the
+  clear opening is about 45". Ask the inspector which one counts; do not raise the window.
 
 - **Why there is a slab.** The table (Minn. R. 1309.0404) measures to an interior slab poured tight
   to the wall. Without one, the fill counts down to the footing, about 7', and the walls need a
   design. Both slab openings stay 8" off the walls for the same reason.
-- **At the notch** the wall stops at the stair's top step, so note e's 6" is not there. That stretch
+- **At the notch** the wall stops at the stair's fifth step, so note e's 6" is not there. That stretch
   holds back less soil than the rest; note e keeps soil off framing, and nothing is framed on it.
 - **Soil.** Note f assumes 2,000 psf. The owner assumes it for this court's footing
   (`Site.cast_well_soil_bearing_psf`, not a soils report); every other footing stays on 1,500. By
-  hand the footing puts down (800 + 167 plf) / 1.667' = 580 psf, about 910 with the soil and stone
+  hand the footing puts down (1,000 + 167 plf) / 1.667' = 700 psf, about 970 with the soil and stone
   over its toes. `structural.cast_well_wall` passes on that assumption.
-- **Frost.** The court footing's bottom is 50 1/2" under the court floor (42" needed).
+- **Frost.** The court footing's bottom is 43" under the court floor (42" needed).
 - **Order of work.** Outside backfill and the stone inside rise **together**, and the slab goes in
   before the last of the outside fill: the table covers only the finished state.
-- **Floor and water.** 4" slab, top -66 1/16 at the window to -66 7/8 at the south, 1/8"/ft away
-  from the house, 2 11/16" under the sill at the window. Two gravel openings, 36 x 24 under the
+- **Floor and water.** 4" slab, top -73 9/16 at the window to -74 3/8 at the south, 1/8"/ft away
+  from the house, 10 3/16" under the sill at the window. Two gravel openings, 36 x 24 under the
   window (its width) and 30 x 24 under the stair, drain to #57 stone. The tile lies lower than that
   stone, beside the house footing, so a 12" trench of the same stone runs down to it, clear of the
-  court's footings; then SM-RADON. The stone's voids (40%) hold about 15" of rain over the court.
-- **Clogging.** The openings are 11 sf, a fifth of the floor. Rain at 3"/hr over 56.3 sf needs only
+  court's footings; then SM-RADON. The stone's voids (40%) hold about 12" of rain over the court.
+- **Clogging.** The openings are 11 sf, a fifth of the floor. Rain at 3"/hr over 54.2 sf needs only
   15"/hr through them, 31"/hr with half of it clogged; clean #57 passes far more. Keep it clean:
   rake off leaves, and wash or replace the top 4" when it silts up. No fabric over the stone, which
-  clogs first. If both blocked, water would reach the sill about 3" up, so this is the thing to look
+  clogs first. If both blocked, water would reach the sill about 10" up, so this is the thing to look
   after.
 - **Snow.** Nothing covers the court, and the south eave hangs over about the first 24", so roof
   snow can land by the window: shovel the floor, the stair and the window.
-- **House wall.** The pour cuts W-B-S's dimple board and waterproofing at two 8" strips; its foam is
+- **House wall.** The pour cuts W-B-S's dimple board and waterproofing at two 10" strips; its foam is
   inboard and runs through. The west strip is at the house corner: turn the membrane 6" onto the
   court wall and lap the W-B-W board over it.
 - **Window.** WT-3642-TT tilt-and-turn, 36 x 42, tempered (R308.4.7), hinged west, centred on the
@@ -819,12 +826,12 @@ covered block well, which stays in the library as `BLOCK_WELL_STANDARD`.
   that load and not on top of it: WIN-101's jack stack lands as a 2,200 lb point load, 1,860 ft-lb
   and 2,030 lb. h is under 10", so no stirrups.
 - **Stair** (ST-COURT). Pylex 13904 4-step steel stringers and 2x6 treads against the south wall: 5
-  risers x 7 1/2", 4 treads x 10 1/4" + 3/4" nose, 36" wide, down west from the notch in the east
-  wall (sill -29 3/16 with the pad). The top open tread is 30" up, so no guard (R312.1.1). Handrail
+  risers x 7 1/2" to the notch, whose 10" wall top is the fifth step, and a sixth to SL-GATE-SILL; 4 treads x 10 1/4" + 3/4" nose, 36" wide, down west from the notch in the east
+  wall (-36 11/16). The top open tread is 30" up, so no guard (R312.1.1). Handrail
   on two posts, 1 3/4" clear of the wall. 42" clear from the window to the stair, 36" at its foot.
   Maker's table: 100 psf at up to 66" between stringers. Its guide shows lags into wood only:
   **confirm the anchors into concrete**.
-- **Water at the top.** The pad sits 1/8" to 1/2" under the stair's sill and falls south, past the
+- **Water at the top.** The pad sits 1/8" to 1/2" under SL-GATE-SILL, its thickened edge at the stair, and falls south, past the
   gate; it can go no lower without breaking R311.7.5.1's 3/8" riser match. The lawn between the walk
   and the house is filled level with the walk, so water crosses it and goes on: watch for ice in a
   thaw.
@@ -838,8 +845,8 @@ covered block well, which stays in the library as `BLOCK_WELL_STANDARD`.
 - **Setback.** The court passes the old 25' front line, so the placeholder's street line is 5'
   further south. A real lot needs about 32' in front.
 - **Seating.** `FU-Patio-CHAISE`, IKEA NÄMMARÖ (495.760.29, 76 x 26 3/8 x 30 3/4), lies on the west
-  wall (78" long), head to the house: x 8 5/16 to 34 11/16, y -1 to -77, so 5/16" off the wall and
-  short of the stair landing (x 35), 7 5/16" off the window's clear square (x 42). It is modelled
+  wall (78" long), head to the house: x 10 5/16 to 36 11/16, y -1 to -77, so 5/16" off the wall,
+  about 32" short of the stair and 5 5/16" off the window's clear square (x 42). It is modelled
   level at the slab's mid-length height, so the 1/8"/ft fall shows as about 3/8" sunk at the head
   legs and 3/8" clear at the foot legs; the real one just follows the slab. A 27" chair fits the
   north-east corner, by dimension only.

@@ -9,6 +9,7 @@ from types import SimpleNamespace
 
 import pytest
 
+from typehaus.checks.code.residential.stair_end_risers import stair_end_risers
 from typehaus.checks.code.residential.window_well import _grade, well_drainage, well_ladder
 from typehaus.checks.structural._mn_r404_cantilever_table import row_for
 from typehaus.checks.structural.cast_well import cast_well_wall
@@ -47,21 +48,21 @@ def test_the_court_is_poured_with_the_basement(starter, well):
     house = model.wall(well.wall_tag)
     assert well.rim_z_m == pytest.approx(house.z1_m)
     assert cast.wall_base_z_m == pytest.approx(house.z0_m)
-    assert cast.slab_top_z_m / IN == pytest.approx(-66.875)
-    assert cast.wall_height_m / IN == pytest.approx(57.5)
-    assert cast.backfill_m / IN == pytest.approx(42.9, abs=0.05)
+    assert cast.slab_top_z_m / IN == pytest.approx(-74.375)
+    assert cast.wall_height_m / IN == pytest.approx(65.0)
+    assert cast.backfill_m / IN == pytest.approx(50.4, abs=0.05)
     slab = next(s for s in model.solids if s.category == "window_well_slab")
-    assert len(slab.voids) == 2 and slab.z1_m / IN == pytest.approx(-66.0625, abs=0.01)
+    assert len(slab.voids) == 2 and slab.z1_m / IN == pytest.approx(-73.5625, abs=0.01)
     assert _grade(well, "R310.2.3").result is Result.PASS
 
 
 def test_the_table_row(starter, well):
-    """8 in. wall, 5' x 4' row, ML: #4 @ 56 needed, #4 @ 40 drawn. Note f is the owner's word."""
-    (_t, height, fill), cells = row_for(8.0, 57.5 / 12, 42.9 / 12)
-    assert (height, fill) == (5, 4)
-    assert cells[1][:2] == (4, 56)
+    """10 in. wall, 6' x 5' row, ML: #4 @ 40 needed, #5 @ 48 drawn. Note f is the owner's word."""
+    (_t, height, fill), cells = row_for(10.0, 65.0 / 12, 50.4 / 12)
+    assert (height, fill) == (6, 5)
+    assert cells[1][:2] == (4, 40)
     passed, bearing = cast_well_wall(_ctx(starter, well))
-    assert passed.result is Result.PASS and "#4 @ 40\"" in passed.message
+    assert passed.result is Result.PASS and "#5 @ 48\"" in passed.message
     assert bearing.result is Result.PASS and "owner's assumption" in bearing.message
     plan, model, profile = starter
     site = plan.project.site.model_copy(update={"cast_well_soil_bearing_psf": None})
@@ -74,7 +75,7 @@ def test_the_table_row(starter, well):
     ({"slab_thickness_m": 0.0}, Result.UNKNOWN, "no floor slab"),
     ({"wall_height_m": 120 * IN, "backfill_m": 110 * IN}, Result.FAIL, "outside the table"),
     ({"slab_edge_m": 0.0}, Result.FAIL, "touches a wall"),
-    ({"vertical_spacing_m": 60 * IN}, Result.FAIL, "less steel"),
+    ({"vertical_spacing_m": 66 * IN}, Result.FAIL, "less steel"),
     ({"bar_centre_from_soil_m": 3 * IN}, Result.FAIL, "note c"),
     ({"bar_grade_ksi": 40}, Result.FAIL, "Grade 60"),
 ])
@@ -92,9 +93,26 @@ def test_the_stair_stands_clear_of_the_escape_opening(starter, well):
 def test_the_notch_opens_the_wall_down_to_the_stair_head(starter, well):
     model = starter[1]
     rim = [s for s in model.solids if s.tag.startswith(f"{well.tag}-RIM")]
-    assert len(rim) == 2 and well.cast.notch_sill_m / IN == pytest.approx(-29.1875)
+    assert len(rim) == 2 and well.cast.notch_sill_m / IN == pytest.approx(-36.6875)
     stair = next(s for s in model.stairs if s.tag == well.cast.steps_ref)
     assert stair.riser_count == 5
+
+
+@pytest.mark.parametrize("thin, gap, expected, words", [
+    (None, 0.0, Result.PASS, "notch, 7.50\" onto SL-GATE-SILL"),
+    (8.0, 0.0, Result.FAIL, "R311.7.5.2 asks 10"),
+    (None, 1.0, Result.FAIL, "riser"),
+])
+def test_the_notched_wall_is_a_graded_step(starter, well, thin, gap, expected, words):
+    """The wall top is the fifth step: its own depth and the riser past it are both read."""
+    plan, model, profile = starter
+    moved = replace(well.cast, thickness_m=thin * IN if thin else well.cast.thickness_m,
+                    notch_sill_m=well.cast.notch_sill_m - gap * IN)
+    ours = copy.copy(model)
+    ours.window_wells = [replace(well, cast=moved)]
+    ours.stairs = [s for s in model.stairs if s.tag == well.cast.steps_ref]
+    found = stair_end_risers(SimpleNamespace(plan=plan, model=ours, profile=profile))
+    assert [f.result for f in found] == [expected] and words in found[0].message
 
 
 def test_rain_reaches_the_drain_tile(starter, well):

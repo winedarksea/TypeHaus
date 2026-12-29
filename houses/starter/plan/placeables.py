@@ -15,11 +15,11 @@ BASEMENT_PLACEABLES = [
 ]
 
 MAIN_PLACEABLES = [
-    # The sunken patio's chaise, along the west wall (8"), head to the house, facing the open
+    # The sunken patio's chaise, along the west wall (10"), head to the house, facing the open
     # south sky and the stair. Its elevation is the falling slab's at mid-length (1/8"/ft
     # over 76", so modelled level each end is 3/8" off); the floor is no room, so it is authored here.
-    Furniture(uid="3P34K7XSPD", tag="FU-Patio-CHAISE", type_ref="FT-CHAISE-NAMMARO", position=pt(inch(21.5), inch(-39)),
-              rotation=deg(0), mount=Mount(kind=MountKind.FLOOR, elevation=inch(-66.47))),
+    Furniture(uid="3P34K7XSPD", tag="FU-Patio-CHAISE", type_ref="FT-CHAISE-NAMMARO", position=pt(inch(23.5), inch(-39)),
+              rotation=deg(0), mount=Mount(kind=MountKind.FLOOR, elevation=inch(-73.97))),
     # Bath 1 (3/4): the shower at the north end, WC and lavatory on the wet wall W-131.
     Fixture(uid="TNB1GH33DQ", tag="FX-Bath1-SHOWER", type_ref="FX-SHOWER-36", room="RM-Bath1",
             position=pt(inch(224.75), inch(288)), rotation=deg(0), wall_ref="W-131",

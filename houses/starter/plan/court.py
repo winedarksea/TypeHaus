@@ -3,12 +3,13 @@
 # window opens onto it, a steel-stringer stair climbs out east to a gate, and a walk joins the
 # gate pad to the front walk and the drive.
 #
-# Clear 104" x 78", x 8-112, y 0 to -78, centred on the window at x=60: the chaise lies along the
+# Clear 100" x 78", x 10-110, y 0 to -78, centred on the window at x=60: the chaise lies along the
 # west wall (plan/placeables.py) and a chair fits the northeast corner. The west wall runs on from
 # W-B-W. Walls and footing are one pour with W-B-S, derived by the WindowWell off
 # plan/window_wells.py.
-# The floor falls 1/8"/ft south, away from the window, to -5'-6 7/8": falling toward it would put
-# the top tread over 30" up and call for a guard. Two holes in the slab, filled with the stone
+# The floor sits 10 3/16" under the sill, for flood depth: one 7 1/2" step lower than 8" walls allow.
+# The 10" walls stay on Table R404.1.1(6), and no lower step does: frost cover is 43" of 42".
+# It falls 1/8"/ft south, away from the window, to -6'-2 3/8". Two holes in the slab, filled with the stone
 # below, drain it: under the window at its width, and under the stair (screed the last 8" back to
 # that one). They are a fifth of the floor, so they can half clog and still drain. Both stay 8"
 # off the walls, so the slab props them, and clear of the stringers' feet.
@@ -31,24 +32,25 @@ from typehaus.model import SurfacePostMount, WellNotch
 COURT = [
     WindowWell(uid="7FKA7GA80D", tag="WW-B-EGRESS", serves_opening="WIN-B-EGRESS",
                printed_name="Sunken patio",
-               projection=inch(78), width=inch(104), drain="stone_to_footing_drain", cover=False,
+               projection=inch(78), width=inch(100), drain="stone_to_footing_drain", cover=False,
                slab_openings=(
                    (pt(inch(42), inch(-32)), pt(inch(78), inch(-32)),
                     pt(inch(78), inch(-8)), pt(inch(42), inch(-8))),
-                   (pt(inch(74), inch(-70)), pt(inch(104), inch(-70)),
-                    pt(inch(104), inch(-46)), pt(inch(74), inch(-46)))),
-               # The stair's way through the east wall, level with its top step.
+                   (pt(inch(72), inch(-70)), pt(inch(102), inch(-70)),
+                    pt(inch(102), inch(-46)), pt(inch(72), inch(-46)))),
+               # The stair's way through the east wall. Its 10" top is a step, one riser under the gate sill.
                notch=WellNotch(side="east", start=inch(-78), end=inch(-42),
-                               sill_elevation=inch(-29.1875)),
+                               sill_elevation=inch(-36.6875)),
                steps_ref="ST-COURT"),
 ]
 
 # Five 7 1/2" risers, four 10 1/4" treads on the stringers' own notches; two 2x6 a tread, with a
-# 3/4" nose. The notch's concrete is the top riser. Tread 4 is 30" over its base, so no guard.
+# 3/4" nose. The notch's concrete is the fifth step, walled both sides, and SL-GATE-SILL the sixth riser.
+# Tread 4 is 30" over its base, so no guard.
 COURT_STAIRS = [
     Stair(uid="795KPQCYD5", tag="ST-COURT", from_storey="main", to_storey="main",
-          base_elevation=inch(-66.6875), top_elevation=inch(-29.1875), width=inch(36),
-          start=pt(inch(71), inch(-78)), run_direction="x", tread_depth=inch(11),
+          base_elevation=inch(-74.1875), top_elevation=inch(-36.6875), width=inch(36),
+          start=pt(inch(69), inch(-78)), run_direction="x", tread_depth=inch(11),
           nosing_depth=inch(0.75), material="kdat", stringer_profile="1.5x9.25",
           stringer_material="steel-black-powder",
           published_stringer_span=PublishedSpan(
@@ -61,13 +63,13 @@ COURT_STAIRS = [
 # R311.7.8: one rail on two posts, at the patio floor and on the notch's sill, 1 3/4" clear of
 # the court wall. A wall rail would not do: that wall's top is below the rail's upper half.
 COURT_RAILS = [
-    Railing(uid="5RMAS03779", tag="RL-COURT", path=(pt(inch(68), inch(-75.5)), pt(inch(115), inch(-75.5))),
-            kind=RailingKind.METAL_SURFACE_MOUNT, height=inch(36), base_elevation=inch(-66.6875),
+    Railing(uid="5RMAS03779", tag="RL-COURT", path=(pt(inch(66), inch(-75.5)), pt(inch(113), inch(-75.5))),
+            kind=RailingKind.METAL_SURFACE_MOUNT, height=inch(36), base_elevation=inch(-74.1875),
             post_spacing=inch(47), post_size="2x2", rail_count=1, mount="surface",
             role="handrail", serves_stair="ST-COURT", top_height=inch(36), extend_stair_rake=True,
             graspable_profile="1.5in round — Type I", type_ref="RAILING-EXT-STEEL-HANDRAIL-KIT",
-            surface_post_mounts=(SurfacePostMount(elevation=inch(-66.6875), substrate="concrete"),
-                                 SurfacePostMount(elevation=inch(-29.1875), substrate="concrete")),
+            surface_post_mounts=(SurfacePostMount(elevation=inch(-74.1875), substrate="concrete"),
+                                 SurfacePostMount(elevation=inch(-36.6875), substrate="concrete")),
             start_termination="newel", end_termination="newel"),
     # The gate: an adjustable steel frame with a weathering-steel skin, on two 4x4s anchored to
     # the outside of the wall. Hinged north, it swings out over the pad; a latch, never a lock,
@@ -82,7 +84,8 @@ COURT_RAILS = [
 # The walk, on SL-WALK-S's line and 3'-0" wide. East, it climbs 4 5/8" to the drive. West, it
 # drops 2 1/2" to the gate pad in 2'-6", 1:12, and 1/8" more at the joint. The pad falls south,
 # across the gate, 1/8" to 1/2" under the stair's sill, so no water runs down the stair. It can go
-# no lower: the top riser may differ from the rest by 3/8" (R311.7.5.1).
+# no lower: the top riser may differ from the rest by 3/8" (R311.7.5.1). SL-GATE-SILL is its
+# thickened west edge, level, and that lip.
 COURT_WALK = [
     Slab(uid="E9TXD09MNK", tag="SL-WALK-E", kind="pour", assembly="WALK_PAD_4", thickness=inch(4),
          outline=(pt(inch(246), inch(-107.75)), pt(inch(444), inch(-107.75)),
@@ -96,9 +99,14 @@ COURT_WALK = [
          fall=SlabFall(toward="west", rate_in_per_ft=1.0, low_edge=inch(156))),
     Slab(uid="8P6SRS0X6S", tag="SL-GATE-PAD", kind="pour", assembly="WALK_PAD_4", thickness=inch(4),
          outline=(pt(inch(120), inch(-107.75)), pt(inch(156), inch(-107.75)),
-                  pt(inch(156), inch(-42)), pt(inch(120), inch(-42))),
+                  pt(inch(156), inch(-42)), pt(inch(126), inch(-42)),
+                  pt(inch(126), inch(-78)), pt(inch(120), inch(-78))),
          top_elevation=inch(-30),
          fall=SlabFall(toward="south", rate_in_per_ft=0.125, low_edge=inch(-107.75))),
+    Slab(uid="7CCZT23HZS", tag="SL-GATE-SILL", kind="pour", assembly="WALK_PAD_4", thickness=inch(8),
+         outline=(pt(inch(120), inch(-78)), pt(inch(126), inch(-78)),
+                  pt(inch(126), inch(-42)), pt(inch(120), inch(-42))),
+         top_elevation=inch(-29.1875)),
 ]
 
 COURT_SECTIONS = [
