@@ -46,7 +46,7 @@ _OWN_WORDS = (
     ("preferences.toml", '"mn-2020"', ""),
     ("plan/circuits.py", " (MN 1303.2402 subp. 6)", ""),
     ("plan/ducts.py", " (Minn. R. 1346)", ""),
-    ("plan/window_wells.py", "; Minn. R. 1309.0404 Table R404.1.1(5)", ""),
+    ("plan/window_wells.py", "; Minn. R. 1309.0404 Table R404.1.1(6)", ""),
 )
 
 

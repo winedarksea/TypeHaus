@@ -39,8 +39,8 @@ unit test (§7f of the cast frame's V 1,189.4 lb)                           = 59
 ```
 
 The engine prints it as `chord_force_y` on `lateral_system/RF-BW-CANOPY` (`diaphragm_chord.py`) and the order asks
-every canopy truss for it. The garage gable truss (y 43.281) is not named as the north chord: it would take a canopy
-force through a nailed deck edge (505 lb at its 5.95' spacing, if it were). The E-W chords are the glulam headers,
+every canopy truss for it. The garage gable truss (y 43.318) is not named as the north chord: it would take a canopy
+force through a nailed deck edge (466 lb at its 5.985' spacing, if it were). The E-W chords are the glulam headers,
 88.07 lb, which is nothing.
 
 A truss chord is not a member this engine may size: its axial capacity comes out of the fabricator's own plate,

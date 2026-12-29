@@ -131,15 +131,16 @@ def test_canopy_joint_nailers_fill_the_resolved_truss_gap(catlin_model_ro):
     garage_gable_y = min(m.p0[1] for m in roofs["RF-GARAGE"].members
                          if m.category == "roof_truss")
     strap_y = catlin_model_ro.plan.by_tag("CN-BW-JOINT-6").position.xy_m[1]
-    # The joint bay is 1'-11 3/8" since truss 1 moved 3/4" onto the flush header ends.
+    # Last truss y 496", garage wall line 518 5/8" (the strap). The gable frame stands behind
+    # its 7/16" ZIP: centre 518.625 + 0.4375 + 0.75 = 519.8125" (canopy_garage_diaphragm.md 3b).
     assert strap_y - last_canopy_y == pytest.approx(22.625 * M_PER_IN)
-    assert garage_gable_y - last_canopy_y == pytest.approx(23.375 * M_PER_IN)
+    assert garage_gable_y - last_canopy_y == pytest.approx(23.8125 * M_PER_IN)
     assert strap_y - 12 * M_PER_IN > last_canopy_y
     nailers = [m for m in roofs["RF-BW-CANOPY"].members
                if m.child_key == "joint-nailer-CN-BW-JOINT-6-south"]
     assert len(nailers) == 1
     assert nailers[0].p0[1] == pytest.approx(last_canopy_y + 0.75 * M_PER_IN)
-    assert nailers[0].p1[1] == pytest.approx(strap_y)
+    assert nailers[0].p1[1] == pytest.approx(garage_gable_y - 0.75 * M_PER_IN)
 
 
 def test_canopy_eave_plates_share_header_and_blocking_attachment_faces(catlin_model_ro):

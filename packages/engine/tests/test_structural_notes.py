@@ -144,7 +144,9 @@ def test_flat_roof_snow_reads_ct_per_roof(catlin_model_ro, profile):
     assert "73.7" not in garage, "the canopy beams' average is not a truss load"
     # The drift reaches S-102 the way truss_reactions reads it (C5 #3).
     design = [row[-1] for row in truss_schedule(catlin_model_ro, frame).rows]
-    assert design == ["58.0", "48.0", "42.0", "42.0"]
+    # Gable truss at y 43.318 ft: 42 + 31.7 + 50.3 / 9.8 x (40.219 - 43.318) = 57.8
+    # (notes/canopy_truss_criteria.md §1).
+    assert design == ["57.8", "48.0", "42.0", "42.0"]
     roofs = {roof.tag: roof for roof in catlin_model_ro.roofs}
     assert roof_snow_drift(catlin_model_ro, roofs["RF-HOUSE"], prefs) is None
     # ...and one plan of both roofs marks where the drift ends.

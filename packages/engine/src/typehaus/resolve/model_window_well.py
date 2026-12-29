@@ -15,7 +15,7 @@ from typehaus.resolve.model import Ring
 @dataclass(frozen=True)
 class ResolvedCastWell:
     """A ``cast_concrete`` well as drawn (``window_well_cast.py``): what Minn. R. 1309.0404
-    Table R404.1.1(5) reads, what the drawings letter and what the takeoff bills."""
+    Table R404.1.1(5)-(7) reads, what the drawings letter and what the takeoff bills."""
 
     thickness_m: float
     #: Table note j: rim to slab underside; note e: highest outside grade to slab top. Both at

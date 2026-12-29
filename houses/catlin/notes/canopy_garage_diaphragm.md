@@ -131,8 +131,8 @@ face, oversailing the beam end by the same 6 1/8" (LS30Z both ends, deck nailed)
 
 Install **six OUTERMOST nails per strap leg**, 12 per strap, in existing holes, one hole line in each ply, directly
 into the nailers **before the sheathing**: 0.148" x 2.5" HDG nails. Omit the middle six holes. The selected holes
-start at least 4.5" from the centre, so the north group's nearest nail is >= 3" from its wood end (catalog end
-distance 2-3/8"). Neither the hole positions nor the 4.5" inset are printed in the catalog: **field-verify them on
+start at least 4.5" from the centre, so the north group's nearest nail is 2-9/16" from its wood end (523.125 -
+520.5625; catalog end distance 2-3/8"). Neither the hole positions nor the 4.5" inset are printed in the catalog: **field-verify them on
 the delivered strap**. Simpson C-C-2021 p.269 rates the LSTA24 at 1,235 lb with 18 nails in both the DF/SP and
 SPF/HF columns, and its notes reduce the load for fewer fasteners. The whole rating, steel limit included, is
 reduced in proportion to the smaller group:

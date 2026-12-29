@@ -223,8 +223,8 @@ For a uniform stock length, pieces = ceil((run − lap)/(stock − lap)); a run 
 longer than stock takes one piece. Compare available stock combinations on waste,
 including laps, rather than assuming uniform lengths.
 
-- One 22 ft 4.4 in house corner: one 20 ft 3 in plus one 10 ft 2 in, with 3 in
-  lap, covers 30 ft 2 in; 7 ft 9.6 in of purchased length remains after coverage
+- One 22 ft 0.8 in house corner (-12-5/16 in to the eave head cap, +252.5 in): one 20 ft 3 in plus one 10 ft 2 in, with 3 in
+  lap, covers 30 ft 2 in; 8 ft 1.2 in of purchased length remains after coverage
   and lap. One piece cannot cover the run.
 - South band: the nominal 36 ft wall line needs four 10 ft 2 in lengths with three
   2 in laps, covering 40 ft 2 in. Exact cut lengths depend on resolved face endpoints
