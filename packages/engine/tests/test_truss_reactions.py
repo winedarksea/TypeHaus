@@ -105,7 +105,7 @@ def test_a_quote_on_ground_snow_alone_is_refused_under_the_drift(ctx) -> None:
 
 def test_the_canopy_drift_reaches_the_garages_two_southern_trusses(ctx) -> None:
     """notes/north_entry_piers.md §3a: 9.8 ft from the canopy's south edge is 3.80 ft into
-    RF-GARAGE, over truss-000 (y 43.281) and truss-001 (45.219); truss-002 (47.219) is out."""
+    RF-GARAGE, over truss-000 (y 43.318) and truss-001 (45.219); truss-002 (47.219) is out."""
     garage = next(r for r in ctx.model.roofs if r.tag == "RF-GARAGE")
     reach = drift_reach(ctx.model, ctx.preferences, ctx.engineering, garage)
     assert reach.trusses == {"truss-000", "truss-001"} and reach.source == "RF-BW-CANOPY"

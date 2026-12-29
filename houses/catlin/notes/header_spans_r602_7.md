@@ -392,14 +392,14 @@ Oracle for `resolve/framing/truss_gable_load.py` on Catlin; the small fixture is
 A gable-end truss has verticals at stud spacing and no engineered web, so it stands on its wall and does not span.
 It hands the wall half the bay to the next truss and half of any bay of the next roof whose deck lands on it. Under
 a rake ladder the outlookers span from the next truss over the frame to the barge rafter, so by statics the frame takes
-(a + L)^2 / 2L, a the overhang past it and L the bay. y in inches; roof 15 psf dead + 0.7 x 50 = 35 psf snow, no thermal factor (section 5, decision 228).
+(a + L)^2 / 2L, a the overhang past it and L the bay. The frame's outer face is the stud face, behind the 7/16" sheathing. y in inches; roof 15 psf dead + 0.7 x 50 = 35 psf snow, no thermal factor (section 5, decision 228).
 
 | wall | from | to | strip | D | S | total |
 |---|---|---|---|---|---|---|
-| `W-G-S`, `RF-GARAGE` | bay middle (519.375 + 542.625)/2 = 531.0 | deck edge 517.75 | 13.25" = 1.104' | 16.6 | 38.6 | |
-| `W-G-S`, `RF-BW-CANOPY` | 517.75 | bay middle (496.0 + 519.375)/2 = 507.69 | 10.06" = 0.839' | 12.6 | 29.4 | |
+| `W-G-S`, `RF-GARAGE` | bay middle (519.8125 + 542.625)/2 = 531.22 | deck edge 517.75 | 13.47" = 1.122' | 16.8 | 39.3 | |
+| `W-G-S`, `RF-BW-CANOPY` | 517.75 | bay middle (496.0 + 519.8125)/2 = 507.91 | 9.84" = 0.820' | 12.3 | 28.7 | |
 | **`W-G-S`** | | | **1.943'** | 29.1 | 68.0 | **97 plf** |
-| **`W-G-N`**, `RF-GARAGE` | ladder: L = 805.875 - 782.625 = 23.25, a = 822.625 - 805.875 = 16.75 | 40.0^2 / (2 x 23.25) | 34.41" = **2.867'** | 43.0 | 100.4 | **143 plf** |
+| **`W-G-N`**, `RF-GARAGE` | ladder: L = 805.4375 - 782.625 = 22.8125, a = 822.625 - 805.4375 = 17.1875 | 40.0^2 / (2 x 22.8125) | 35.07" = **2.922'** | 43.8 | 102.3 | **146 plf** |
 
 R202 calls a wall under any vertical load but its own weight load-bearing, so both are BEARING. They stand on the
 ICF stem: no joist runs under them for R502.4 to double.
@@ -414,7 +414,7 @@ span 35.5" = 2.958'). The rough head is 93 1/2" and the plates' underside 97", s
 - **With the canopy's engineered snow** (73.7 psf: open-air factor and the drift off the house) over the whole strip,
   and 15 plf of gable frame and skin: 1.943 x 88.7 + 23 = 195 plf, 279 psi, 0.19.
 
-**D-G-OVERHEAD** keeps its published row (`garage_door_header.md`): the 143 plf, with 4.3' of gable frame and skin at the ridge (43) and the header and plates (25), 211 plf against the row's
+**D-G-OVERHEAD** keeps its published row (`garage_door_header.md`): the 146 plf, with 4.3' of gable frame and skin at the ridge (43) and the header and plates (25), 214 plf against the row's
 12' x 55 = 660: 0.32.
 
 ## Cross-checks of the table read (not catlin openings)

@@ -213,7 +213,7 @@ conservative by the 0.62 ft between them:
 | drift limit | 37.219 + 9.8 | y = 47.019 ft |
 | reach past the canopy | 47.019 − 43.219 | **3.80 ft** into the garage |
 | (from the cladding face instead) | 36.604 + 9.8 | y = 46.404 ft — the same two trusses |
-| `truss-000` (gable) | y = 43.281 | inside |
+| `truss-000` (gable) | y = 43.318 | inside |
 | `truss-001` | y = 45.219 | inside |
 | `truss-002` | y = 47.219 | outside, by 0.20 ft |
 
@@ -245,7 +245,7 @@ heel** (`Roof.specified_reactions`); the table is `canopy_truss_criteria.md` §1
 
 | term | working | value |
 |---|---|---|
-| bearings per header | 3 truss stations (T1 1.115', T2 2.0', T3 1.974' tributary) | 3 |
+| bearings per header | 3 truss stations (T1 1.115', T2 2.0', T3 1.992' tributary) | 3 |
 | gross wind uplift, widest truss | 21.3 psf x 26.67 sf | 568 lb |
 | 0.6W, no dead relief | 0.6 (568) | **341 lb** |
 | 0.6W - 0.6D | 0.6 (568 - 10 x 26.67) | 181 lb |

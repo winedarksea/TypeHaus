@@ -116,7 +116,7 @@ WALLS = [
     # ** THE TRUSS REACTIONS LAND ON E/W SINCE 2026-09-07. ** The ridge turned with the overhead
     # door, so the trusses span east-west onto W-G-E/W-G-W. W-G-S and W-G-N are the gable ends,
     # and BEARING too (owner, 2026-12-26): each gable-end truss stands on its wall and hands it a
-    # strip of roof, 97 plf south and 143 north, and IRC R202 sets no lower limit
+    # strip of roof, 97 plf south and 146 north, and IRC R202 sets no lower limit
     # (notes/header_spans_r602_7.md §7). All four keep `top=ft(8, 4)` — the two gable triangles are closed by
     # resolve/roof_edge.py's wall→roof closure, whichever pair they fall on.
     Wall(uid="CGW101AAAA", tag="W-G-S", start_node="N-G-SW", end_node="N-G-SE",
@@ -304,7 +304,7 @@ OPENINGS = [
     # supplier's own header table answers a 16' rough opening under this roof load, and a
     # reviewer opens the document and closes the question — see notes/garage_door_header.md.
     # The row is read for an eave wall under half the roof and this is a gable end under a strip
-    # of it (143 plf); the condition names it, because a conservative read is still a read of a
+    # of it (146 plf); the condition names it, because a conservative read is still a read of a
     # row that assumes something else.
     Door(uid="CGD201AAAA", tag="D-G-OVERHEAD", host="W-G-N",
          type_ref="DT-EXT-OVERHEAD192", position=from_node("N-G-NE", OVERHEAD_DOOR_OFFSET), swing="south",
@@ -752,11 +752,11 @@ ROOFS = [
          # its own gravity to its own piers (notes/north_entry_structure.md Sec 1a), and it
          # is also what drops the truss that used to stand 1 1/2" off the garage wall --
          # right where the fire/draft closure and the south cladding want a clear plane.
-         # The current deck bridges 1'-11 3/8" from the last canopy truss to RF-GARAGE's
+         # The current deck bridges 1'-11 13/16" from the last canopy truss to RF-GARAGE's
          # gable (resolved geometry, 2026-10-28). That last bay's sheathing lands on the
          # garage's gable truss, so canopy deck load does cross: half that bay over 24 feet,
-         # ~1,960 lb under 73.7 psf drift snow plus 10 psf dead load. It lands on a
-         # frame bearing continuously on W-G-S, so it spreads to ~82 plf on a 2x6 wall already
+         # ~1,990 lb under 73.7 psf drift snow plus 10 psf dead load. It lands on a
+         # frame bearing continuously on W-G-S, so it spreads to ~83 plf on a 2x6 wall already
          # carrying half a garage bay -- trivial, but real. Sec 1a's "never gravity" is about
          # the STRAP line, not the deck edge; the drawings say so.
          gable_ends=(),

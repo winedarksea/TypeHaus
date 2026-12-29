@@ -23,7 +23,7 @@ is a table lookup; the judgement is the substitution in §3.
 |---|---|---|
 | Rough opening | authored width of `D-G-OVERHEAD` | **16'-0"** |
 | Host wall | `W-G-N`, the garage's north wall, BEARING (R202, 2026-12-26) | gable end |
-| What it carries | `RF-GARAGE`'s field trusses bear on `W-G-E`/`W-G-W` only; over the door the gable-end truss stands on the wall and hands it the rake ladder's reaction | **143 plf** of roof, no floor (`header_spans_r602_7.md` §7) |
+| What it carries | `RF-GARAGE`'s field trusses bear on `W-G-E`/`W-G-W` only; over the door the gable-end truss stands on the wall and hands it the rake ladder's reaction | **146 plf** of roof, no floor (`header_spans_r602_7.md` §7) |
 | Header authored | `Door.header_spec` | **2-ply 14" LVL** |
 | Jacks each end | framed by the solver | **3** |
 | Ground snow | `Site.ground_snow_load_psf` | 50 psf |
@@ -46,8 +46,8 @@ The opening is 16'-0" against the row's 16'-3", so the read is inside the row an
 **The row is for an EAVE wall carrying half the roof. `W-G-N` is a GABLE END with a strip of it.**
 `RF-GARAGE`'s truss reactions land on `W-G-E` and `W-G-W`. The north wall stands under the
 gable-end truss, which bears on it continuously and hands it the reaction of the rake ladder's
-outlookers, 2.867', 143 plf at 50 psf, which makes the wall load-bearing (IRC R202) and rules out R602.7.4's
-flat header at any width. With the gable frame and skin over the door it is at most 211 plf against the row's 12' x 55 psf = 660, 0.32
+outlookers, 2.922', 146 plf at 50 psf, which makes the wall load-bearing (IRC R202) and rules out R602.7.4's
+flat header at any width. With the gable frame and skin over the door it is at most 214 plf against the row's 12' x 55 psf = 660, 0.32
 (`header_spans_r602_7.md` §7). The overhead door also hangs its track and operator off the head
 (owner, 2026-11-05).
 

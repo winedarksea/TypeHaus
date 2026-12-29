@@ -27,12 +27,12 @@ def by_roof(tables):
 
 
 def test_roof_reactions_follow_the_drift_triangle(tables) -> None:
-    """§1: 1,464 / 2,353 / 2,052 lb on the canopy trusses; the first garage truss 1,916 lb."""
+    """§1: 1,464 / 2,353 / 2,071 lb on the canopy trusses; the first garage truss 1,911 lb."""
     rows = next(t for t in tables if t.title == "ROOF TRUSS LOADS").rows
     found = [(row[1], row[8], row[9]) for row in rows]
     assert found[:3] == [("Canopy roof", "88.5", "1,464"), ("Canopy roof", "78.2", "2,353"),
-                         ("Canopy roof", "68.0", "2,052")]
-    assert found[3:5] == [("Garage roof", "58.0", "1,916"), ("Garage roof", "48.0", "1,681")]
+                         ("Canopy roof", "68.0", "2,071")]
+    assert found[3:5] == [("Garage roof", "57.8", "1,911"), ("Garage roof", "48.0", "1,665")]
 
 
 def test_a_wall_drawn_in_segments_is_one_bearing_line(catlin_ctx) -> None:

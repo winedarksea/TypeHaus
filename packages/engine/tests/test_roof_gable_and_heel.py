@@ -226,7 +226,8 @@ def test_an_off_module_end_station_that_is_not_a_gable_line_carries_no_truss() -
     assert len(_trusses(on_module)) == 16, "20' of bearing is exactly fifteen 16-in bays"
     assert len(_trusses(past_module)) == 16, "the extra foot buys no seventeenth truss"
     stations = [m.p0[0] for m in _trusses(past_module)]
-    gaps = [b - a for a, b in itertools.pairwise(stations)]
+    # The first is the west gable frame, on its wall's stud face and not on the module.
+    gaps = [b - a for a, b in itertools.pairwise(stations[1:])]
     assert max(gaps) == pytest.approx(spacing, abs=1e-9), "every bay stays on the module"
 
 

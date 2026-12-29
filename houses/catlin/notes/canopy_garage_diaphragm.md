@@ -119,13 +119,13 @@ no fastener goes through a truss plate. Cuts, inches on the project's N-S datum:
 | member | south face | north face | clear length |
 |---|---:|---:|---:|
 | last canopy truss | 495.250 | 496.750 | 1.500 |
-| canopy nailer | 496.750 | 518.625 | **21.875** |
-| garage gable truss | 518.625 | 520.125 | 1.500 |
-| garage nailer | 520.125 | 541.875 | **21.750** |
+| canopy nailer | 496.750 | 519.0625 | **22.3125** |
+| garage gable truss | 519.0625 | 520.5625 | 1.500 |
+| garage nailer | 520.5625 | 541.875 | **21.3125** |
 | next garage truss | 541.875 | 543.375 | 1.500 |
 
-The joint bay is 1'-11 3/8" (truss 3 at y 41.333 to RF-GARAGE's gable truss at 43.281). Its deck lands on the gable
-frame, half the bay over 24' at 83.7 psf: 1.948/2 x 24 x 83.7 = 1,956 lb, ~82 plf on W-G-S. The headers do not
+The joint bay is 1'-11 13/16" (truss 3 at y 41.333 to RF-GARAGE's gable truss at 43.318). Its deck lands on the gable
+frame, half the bay over 24' at 83.7 psf: 1.984/2 x 24 x 83.7 = 1,993 lb, ~83 plf on W-G-S. The headers do not
 reach the garage: the deck oversails 6 1/8" past them and the joint-bay collector blocks span truss face to gable
 face, oversailing the beam end by the same 6 1/8" (LS30Z both ends, deck nailed).
 
@@ -169,9 +169,9 @@ III_s  k_3 = -1 + sqrt(2(1+R_e)/R_e + 2 F_yb (2+R_e) D²/(3 F_em l_s²)) = 1.717
 Nails in one row: ceil(usable / 3") + 1, usable = length - 0.75":
 
 ```
-canopy nailer, SPF   21.875 - 0.75 = 21.125" -> 9 nails x 119.933 = 1,079.395 lb
+canopy nailer, SPF   22.3125 - 0.75 = 21.5625" -> 9 nails x 119.933 = 1,079.395 lb
 canopy end block     the same nails into the same species        = 1,079.395 lb
-garage nailer, SPF   21.750 - 0.75 = 21.000" -> 8 nails x 119.933 =   959.462 lb
+garage nailer, SPF   21.3125 - 0.75 = 20.5625" -> 8 nails x 119.933 =   959.462 lb
 ```
 
 **The joint rows, kdat.** The E-W resultant stands south of the joint (y_V from each band at its own centroid:
@@ -574,7 +574,7 @@ is kept (every row on it is under 0.16).
 **12b. The N-S chord force.** The screen at 100% closes only as a simple span: the end straps return a couple, and
 the deck is a deep beam from the screen to the east end strap with the first and last truss as its chords. The
 strap line is x 6.3698..29.6302 = 23.2604'; the chords are the canopy's first and last trusses, y 37.3333' and
-41.3333' = **4.000'** apart (the drawing builds these; the garage gable truss at y 43.281 is NOT named as the north
+41.3333' = **4.000'** apart (the drawing builds these; the garage gable truss at y 43.318 is NOT named as the north
 chord because it would carry a canopy force through a nailed deck edge, and the deck stays continuous over it):
 
 ```

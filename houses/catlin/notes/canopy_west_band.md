@@ -501,7 +501,7 @@ fb = 3,857.7 x 12 / 129.26 = 358.1 psi vs 2,400 x 0.80 x 1.15 = 2,208 (C_V cappe
 ```
 
 Shear (0.161) and deflection (0.053) are the engine's own readings of the same load. The shorter run raises w a
-little; bearing on the post is 0.326 on this uniform load, and 0.333 with each truss placed (§7c), which governs.
+little; bearing on the post is 0.326 on this uniform load, and 0.334 with each truss placed (§7c), which governs.
 
 ### 7c. The trusses' chord bearing on the header
 
@@ -509,34 +509,34 @@ little; bearing on the post is 0.326 on this uniform load, and 0.333 with each t
 the deck's 6.0' over the 5.375' bearing run (x 1.116) and puts the drift's average on each truss. Each truss now takes
 the load at ITS station, on its own tributary, with NDS 2018 §3.10.4's bearing-area factor.
 
-Trusses at y 37.3333 / 39.3333 / 41.3333; the garage's gable truss stands at 43.2812 and shares the joint bay. Tributary
-widths: T1 (37.3333 - 37.2188) + 1.0 = 1.1146'; T2 2.0'; T3 1.0 + (43.2812 - 41.3333)/2 = 1.974'. The drift triangle is
+Trusses at y 37.3333 / 39.3333 / 41.3333; the garage's gable truss stands at 43.3177 and shares the joint bay. Tributary
+widths: T1 (37.3333 - 37.2188) + 1.0 = 1.1146'; T2 2.0'; T3 1.0 + (43.3177 - 41.3333)/2 = 1.992'. The drift triangle is
 the preferences' own: design snow 73.7 = balanced 42 + a mean surcharge 31.7, slope 50.3 / 9.8 = 5.133 psf/ft, so the
 surcharge at a truss is 31.7 + 5.133 (40.219 - y) (the canopy's mid-depth y 40.219):
 
 ```
 T1  surcharge 46.5   snow 88.5 psf   R = (88.5 + 10) x 1.1146 x 13.333 = 1,464 lb   1,464 / (1.5 x 5.5) = 177.5 psi
 T2  surcharge 36.2   snow 78.2 psf   R = (78.2 + 10) x 2.0    x 13.333 = 2,353 lb   2,353 / 8.25       = 285.2 psi
-T3  surcharge 26.0   snow 68.0 psf   R = (68.0 + 10) x 1.974  x 13.333 = 2,052 lb   2,052 / 8.25       = 248.8 psi
+T3  surcharge 26.0   snow 68.0 psf   R = (68.0 + 10) x 1.992  x 13.333 = 2,071 lb   2,071 / 8.25       = 251.1 psi
 Fc-perp 650 x C_M 0.53 = 344.5 psi.  C_b = (1.5 + 0.375) / 1.5 = 1.25 where the chord face is >= 3" from the beam
 end (T2, T3); T1's chord is flush with the end, C_b 1.0.
-T1 177.5 / 344.5 = 0.515    T2 285.2 / 430.6 = 0.662 (governs)    T3 248.8 / 430.6 = 0.578
+T1 177.5 / 344.5 = 0.515    T2 285.2 / 430.6 = 0.662 (governs)    T3 251.1 / 430.6 = 0.583
 ```
 
-It governs both headers at **0.662** (was 0.877), ahead of the post bearing's 0.333. The fabricator's own chord check
+It governs both headers at **0.662** (was 0.877), ahead of the post bearing's 0.334. The fabricator's own chord check
 (SPF Fc-perp 425 psi, dry, under the roof) is the supplier's and is in the criteria schedule. A chord that stopped at
 the header centreline, 2.75", would read 570.5 / 430.6 = 1.325 on T2
 (`test_a_chord_stopped_at_the_header_centreline_is_over`): that is why the heel is at the outside face of bearing and
 the bottom chord crosses the full 5 1/2". The beam's own bending and shear keep the uniform 80 sf load, which bounds the three truss lines and the
 joint bay's strip that lands on the garage gable truss. The POSTS take the larger of the uniform model and the truss
-reactions by statics (posts at y 37.5 / 42.479): with R = 1,464 / 2,353 / 2,052 at y 37.333 / 39.333 / 41.333,
+reactions by statics (posts at y 37.5 / 42.479): with R = 1,464 / 2,353 / 2,071 at y 37.333 / 39.333 / 41.333,
 
 ```
-north post = (-1,464 x 0.167 + 2,353 x 1.833 + 2,052 x 3.833) / 4.979
-           = (-244 + 4,313 + 7,865) / 4.979                            = 2,397 lb
-south post = 5,869 - 2,397                                             = 3,472 lb   (uniform model 3,393)
-  check, about the north post: (1,464 x 5.146 + 2,353 x 3.146 + 2,052 x 1.146) / 4.979 = 3,472
-bearing      3,472 / 30.25 = 114.8 psi vs 344.5                                                    0.333
+north post = (-1,464 x 0.167 + 2,353 x 1.833 + 2,071 x 3.833) / 4.979
+           = (-244 + 4,313 + 7,938) / 4.979                            = 2,412 lb
+south post = 5,888 - 2,412                                             = 3,476 lb   (uniform model 3,393)
+  check, about the north post: (1,464 x 5.146 + 2,353 x 3.146 + 2,071 x 1.146) / 4.979 = 3,476
+bearing      3,476 / 30.25 = 114.9 psi vs 344.5                                                    0.334
 ```
 
 **Amended 2026-12-24.** This line read 2,471 / 3,398 lb (0.326): the engine had put the first post at the 0.1667'

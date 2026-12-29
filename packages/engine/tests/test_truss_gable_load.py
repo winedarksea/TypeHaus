@@ -1,14 +1,15 @@
 """The strip of roof a gable-end truss hands its wall, against hand sums.
 
 A 20' x 14' box, ridge along x, trusses at 24" from the west wall's line. Each end frame is a 2x4
-set inside that line, so its centre is 3/4" in. 50 psf ground snow: 0.7 x 50 = 35, + 15 dead.
+with its outer face on the wall's stud face, 2 1/2" outside that line, so its
+centre is 1 3/4" out. 50 psf ground snow: 0.7 x 50 = 35, + 15 dead.
 
-* West, a 16" rake ladder: the next truss is at 24", so L = 23.25" and a = 16.75". The outlookers
-  lever the end frame up to (16.75 + 23.25)^2 / (2 x 23.25) = 34.41" = 2.867' x 50 = 143 plf.
+* West, a 16" rake ladder: the next truss is at 24", so L = 25.75" and a = 14.25". The outlookers
+  lever the end frame up to (14.25 + 25.75)^2 / (2 x 25.75) = 31.07" = 2.589' x 50 = 129 plf.
 * East, flush, where a porch roof in the same plane runs on: the last truss is at 216", the frame
-  at 239.25", the deck's edge on the wall's outer face at 243", the porch's first truss inside
-  its own wall line at 264.75". Own: 243 - (216 + 239.25) / 2 = 15.375". Porch:
-  (264.75 + 239.25) / 2 - 243 = 9.0", its 3" lap over the box's own deck counted once. Together
+  at 241.75", the deck's edge on the wall's outer face at 243", the porch's first truss inside
+  its own wall line at 264.75". Own: 243 - (216 + 241.75) / 2 = 14.125". Porch:
+  (264.75 + 241.75) / 2 - 243 = 10.25", its 3" lap over the box's own deck counted once. Together
   24.375", half of the 48.75" from truss to truss: 2.031' x 50 = 102 plf.
 """
 
@@ -91,11 +92,11 @@ def _line(ctx, tag):
 
 
 def test_each_gable_wall_takes_its_strip_and_the_roof_that_runs_on(box) -> None:
-    assert _strips(box) == {("W-4", "RF"): pytest.approx(34.409, abs=0.001),
-                            ("W-2", "RF"): pytest.approx(15.375),
-                            ("W-2", "RF-PORCH"): pytest.approx(9.0)}
+    assert _strips(box) == {("W-4", "RF"): pytest.approx(31.068, abs=0.001),
+                            ("W-2", "RF"): pytest.approx(14.125),
+                            ("W-2", "RF-PORCH"): pytest.approx(10.25)}
     west, east = _line(box, "W-4"), _line(box, "W-2")
-    assert (west.dead_plf, west.snow_plf) == pytest.approx((43.01, 100.36), abs=0.01)
+    assert (west.dead_plf, west.snow_plf) == pytest.approx((38.83, 90.61), abs=0.01)
     assert (east.dead_plf, east.snow_plf) == pytest.approx((30.47, 71.09), abs=0.01)
 
 
@@ -111,7 +112,7 @@ def test_a_nonbearing_gable_under_a_truss_is_said() -> None:
             if f.result is Result.ADVISORY]
     assert {tag for f in said for tag in f.element_tags} == {"W-2", "W-4"}
     assert all("under a gable-end truss" in f.message for f in said)
-    assert any("143 plf" in f.message for f in said)
+    assert any("129 plf" in f.message for f in said)
 
 
 def test_a_roof_in_another_plane_hands_the_frame_nothing() -> None:

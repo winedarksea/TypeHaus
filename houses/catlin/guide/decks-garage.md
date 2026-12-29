@@ -22,7 +22,7 @@ The north entry is in `site-north-entry.md`.
   solid at head. **Do not author a 7/8" airgap layer.**
 - Do not recess the sheathing to hold the cladding face: `alignment` puts it on the node line.
 - **All four garage walls are BEARING.** The truss reactions land on `W-G-E`/`-W`; the gable-end trusses stand
-  on `W-G-S` (97 plf, with the canopy deck's last bay) and `W-G-N` (143 plf), and IRC R202 sets no lower limit.
+  on `W-G-S` (97 plf, with the canopy deck's last bay) and `W-G-N` (146 plf), and IRC R202 sets no lower limit.
   So no flat header in either (R602.7.4); `notes/header_spans_r602_7.md` §7.
 - No 16" stud zone at the overhead door (2-ply 14" LVL on jamb packs).
 - The garage is white (`corrugated-panel-24` Linen White, 34⅔" wall coverage); the green nail-strip tag

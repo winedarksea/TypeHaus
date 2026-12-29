@@ -239,8 +239,8 @@ def test_the_glulam_header_reproduces_section_7(catlin_ctx) -> None:
     assert inputs["overhang_a"] == pytest.approx(2 / 12)
     assert inputs["overhang_b"] == pytest.approx(2.75 / 12)
     states = {s.name: s for s in found.limit_states}
-    # §7c: each truss placed puts 3,472 lb on the south post, over the uniform 3,393.
-    assert states["bearing on the post"].demand == pytest.approx(3_472 / 30.25, abs=0.1)
+    # §7c: each truss placed puts 3,476 lb on the south post, over the uniform 3,393.
+    assert states["bearing on the post"].demand == pytest.approx(3_476 / 30.25, abs=0.1)
     assert states["bearing on the post"].capacity == pytest.approx(344.5, abs=0.1)
     assert states["bending"].demand / states["bending"].capacity == pytest.approx(0.162,
                                                                                 abs=0.002)

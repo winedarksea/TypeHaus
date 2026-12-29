@@ -15,15 +15,15 @@ reaction schedule is quoted into `Roof.published_reactions` — one of the two t
 Loads: TCDL 10 psf; BCDL canopy 0, garage 6 psf (5/8" gypsum 2.2 + 14.5" loose-fill R-38 ~1.8 + 2.0 for lights and
 services, stated on the order); ground snow 50, flat 0.7 C_e C_t I_s p_g = 0.7(1.0)(1.2)(1.0)(50) = 42 psf; the
 ASCE 7-16 §7.7 step drift of `north_entry_piers.md` §3 (surcharge 31.7 + 5.133 (40.219 - y) psf on both roofs, 0 past the
-9.8' width: canopy 46.5 / 36.2 / 26.0 on trusses 000..002; garage truss-000 (y 43.281) 16.0, truss-001 (45.219) 6.0,
+9.8' width: canopy 46.5 / 36.2 / 26.0 on trusses 000..002; garage truss-000 (y 43.318) 15.8, truss-001 (45.219) 6.0,
 truss-002 (47.219) none). Unbalanced snow (§7.6.1) is NOT computed here and is the supplier's. Wind V_ult 115 mph,
 Exposure B, RC II; the canopy is an open free roof, the garage enclosed.
 
 Gravity reaction at each bearing, (snow + TCDL + BCDL) x tributary x 13.333' (half the 26.667' footprint reach):
 
 ```
-canopy  T1 (88.5+10) x 1.1146 x 13.333 = 1,464 lb    T2 (78.25+10) x 2.0 x 13.333 = 2,353 lb    T3 (68.0+10) x 1.974 x 13.333 = 2,052 lb
-garage  truss-000  (58.0 + 16.0 + 6.0 + 10 ... ) 1,916 lb (joint-bay half 0.974' + 1.0')   truss-001 1,681   002..010 1,547   011 1,523   012 1,829
+canopy  T1 (88.5+10) x 1.1146 x 13.333 = 1,464 lb    T2 (78.25+10) x 2.0 x 13.333 = 2,353 lb    T3 (68.0+10) x 1.992 x 13.333 = 2,071 lb
+garage  truss-000  (57.8 + 10 + 6) x 1.943 x 13.333 = 1,911 lb (joint-bay half 0.992' + 0.951')   truss-001 1,665   002..010 1,547   011 1,508   012 1,843
 ```
 
 **Uplift: 450 lb net per heel, every truss, both roofs (specified).** The widest truss is 2.0' x 13.333' = 26.67 sf. The engine's
@@ -73,7 +73,7 @@ supplier to confirm both doubled pairs.
 
 The truss's own bottom chord bearing on `BM-BW-RW`/`-RE` (SPF Fc-perp) is the fabricator's. The schedule prints the maximum
 reaction and the bearing it must accept: T2 2,353 lb on 1.5" x 5.5" = 285 psi (the glulam's side of it is `roof_beam`, 0.662). On the
-garage plates the same check is the supplier's at 1,916 lb. The end-strap couple row (0.798) is a conservative bound: an elastic
+garage plates the same check is the supplier's at 1,911 lb. The end-strap couple row (0.798) is a conservative bound: an elastic
 distribution over the six straps puts 362 lb on an end strap (0.55 with the chord force).
 
 ## 4. Catalog routes to close the canopy heel without the five-nail condition: none found (2026-11-23)

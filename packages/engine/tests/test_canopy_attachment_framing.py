@@ -57,7 +57,7 @@ def test_standard_sheet_edges_have_backing_in_every_bay_the_sheets_reach(catlin_
     stations_in = (81, 126, 171, 216, 261, 306, 351)
     # Three canopy bays, and RF-GARAGE's first bay, where the continuous first course ends.
     bays_in = (("RF-BW-CANOPY", 448.75, 471.25), ("RF-BW-CANOPY", 472.75, 495.25),
-               ("RF-BW-CANOPY", 496.75, 518.625), ("RF-GARAGE", 520.125, 541.875))
+               ("RF-BW-CANOPY", 496.75, 519.0625), ("RF-GARAGE", 520.5625, 541.875))
     for station in stations_in:
         for tag, lo, hi in bays_in:
             assert any(

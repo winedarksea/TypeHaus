@@ -120,6 +120,8 @@ class TrussLayout:
     #: ``Roof.gable_ends``. A False end takes a field truss, and if its station is off the
     #: spacing module it takes no truss at all — see ``build_truss_layout``.
     gable_ends: tuple[bool, bool] = (True, True)
+    #: ``(lo, hi)`` — how far each end wall's framing face stands inboard of its station.
+    end_insets_m: tuple[float, float] = (0.0, 0.0)
     #: The rake ladder's stock. The gable truss drops by the outlookers' depth so they pass
     #: over it; they bear on the first interior truss, so the back-span is one truss bay.
     stock: RoofFramingStandard = DEFAULT_ROOF_FRAMING
@@ -166,6 +168,24 @@ def walls_under_station(model: ResolvedModel, ridge_direction: str, along: float
             continue
         out.append(wall)
     return out
+
+
+def _framing_inset_m(walls: list[ResolvedWall], ridge_direction: str, along: float,
+                     outward: float) -> float:
+    """How far inboard of ``along`` the end walls' outer stud face stands.
+
+    A station is a wall axis, which an assembly may align to its sheathing's outer face. The
+    sheathing laps the truss, so the truss stands on the stud face behind it. Walls that
+    disagree take the inmost face, which keeps the truss behind every one's sheathing.
+    """
+    ridge_ax = 0 if ridge_direction == "x" else 1
+    insets = []
+    for wall in walls:
+        faces = [outward * (point[ridge_ax] - along) for layer in wall.depth_layers()
+                 if layer.function == "structure" for point in layer.polygon]
+        if faces:
+            insets.append(-max(faces))
+    return max(insets, default=0.0)
 
 
 def _wall_supports(model: ResolvedModel, ridge_direction: str, along: float,
@@ -252,10 +272,15 @@ def build_truss_layout(
     # A field truss set against a wall on the end line stands inside the line, as a gable frame
     # does: centred on it, it would run half its chord off the plates and into that wall.
     half = cross_section(chord).width_m / 2.0
+    insets = [0.0, 0.0]
     for end, line, inward in ((0, along_lo, 1.0), (-1, along_hi, -1.0)):
-        if (not gable_ends[end] and abs(positions[end] - line) <= _TOL_M and len(positions) > 1
-                and walls_under_station(model, roof.ridge_direction, line,
-                                        max(z for _, z in bearings))):
+        walls = walls_under_station(model, roof.ridge_direction, line,
+                                    max(z for _, z in bearings))
+        if not walls or abs(positions[end] - line) > _TOL_M:
+            continue
+        if gable_ends[end]:
+            insets[end] = _framing_inset_m(walls, roof.ridge_direction, line, -inward)
+        elif len(positions) > 1:
             positions[end] = line + inward * half
     web = spec.web_member or "2x4"
     return TrussLayout(
@@ -270,7 +295,8 @@ def build_truss_layout(
         chord_depth_m=truss_chord_depth_m(spec),
         heel_m=truss_heel_height_m(spec, element.pitch),
         positions=tuple(positions),
-        gable_ends=gable_ends, stock=roof_framing_stock(model.plan),
+        gable_ends=gable_ends, end_insets_m=(insets[0], insets[1]),
+        stock=roof_framing_stock(model.plan),
     )
 
 
@@ -327,9 +353,10 @@ def truss_member(layout: TrussLayout, pos: float, key: str,
 
 
 def gable_frame_line(layout: TrussLayout, index: int) -> float:
-    """The centre of the gable-end frame at truss station ``index``, its outer face on it."""
+    """The centre of the gable-end frame at station ``index``, outer face on the stud face."""
     outward = -1.0 if index == 0 else 1.0
-    return layout.positions[index] - outward * cross_section(layout.chord).width_m / 2.0
+    inset = layout.end_insets_m[0 if index == 0 else 1]
+    return layout.positions[index] - outward * (inset + cross_section(layout.chord).width_m / 2.0)
 
 
 def has_rake_ladder(layout: TrussLayout, index: int) -> bool:
@@ -344,9 +371,8 @@ def gable_end_members(layout: TrussLayout, index: int, key: str) -> tuple[Framed
     rake_edge = layout.rake_lo if index == 0 else layout.rake_hi
     ladder = has_rake_ladder(layout, index)
     drop = cross_section(layout.stock.outlooker_member).depth_m if ladder else 0.0
-    # Truss stations come from the bearing walls' axes, which lie on the sheathing plane.
-    # An interior truss straddles its station, but the gable truss's *outboard face* is that
-    # plane — it is what the gable sheathing lands on — so it sits half a chord inboard.
+    # An interior truss straddles its station; the gable truss's outboard face is the end
+    # wall's stud face, which is what the gable sheathing lands on.
     pos = gable_frame_line(layout, index)
     members: list[FramedMember] = [_drop_truss(layout, pos, key, drop)]
     if ladder:
