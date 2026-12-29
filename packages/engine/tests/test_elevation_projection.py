@@ -220,21 +220,19 @@ def test_a_window_and_a_door_are_told_apart(catlin_model):
     assert "D-M-PORCH" not in _tags(scene, "A-GLAZ-SASH")
 
 
-def test_the_south_gable_carries_four_openings_mirrored_about_the_ridge(catlin_model):
-    """``houses/catlin/guide/windows-facade.md``, Gables: WIN-A-S2/JUL-W/JUL-E/S3 at 12'-0", 16'-0",
-    20'-0", 24'-0" — every pair summing to 36'-0". If the drawing disagrees, one of the
-    two is wrong."""
+def test_the_south_gable_pair_is_mirrored_about_the_ridge(catlin_model):
+    """``houses/catlin/guide/windows-facade.md``, Gables: WIN-A-S-JUL-W/E at 16'-0" and 20'-0".
+    The flankers S2/S3 are variant-only."""
     scene = build_elevation(catlin_model, "south")
     centres = {}
-    for tag in ("WIN-A-S2", "WIN-A-S-JUL-W", "WIN-A-S-JUL-E", "WIN-A-S3"):
+    for tag in ("WIN-A-S-JUL-W", "WIN-A-S-JUL-E"):
         nodes = [node for node in _polylines(scene) if node.tag == tag]
         assert nodes, f"{tag} missing from the south gable"
         us = [point[0] for node in nodes for point in node.points]
         centres[tag] = (min(us) + max(us)) / 2.0
-    assert centres["WIN-A-S2"] == pytest.approx(12 * FT, abs=1.0)
     assert centres["WIN-A-S-JUL-W"] == pytest.approx(16 * FT, abs=1.0)
     assert centres["WIN-A-S-JUL-E"] == pytest.approx(20 * FT, abs=1.0)
-    assert centres["WIN-A-S3"] == pytest.approx(24 * FT, abs=1.0)
+    assert not [n for n in _polylines(scene) if n.tag in ("WIN-A-S2", "WIN-A-S3")]
 
 
 def test_the_north_gable_pair_stacks_over_the_middle_of_the_second_storey_row(catlin_model):

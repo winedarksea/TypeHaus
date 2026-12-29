@@ -17,6 +17,7 @@ import uuid
 from pathlib import Path
 
 from typehaus import Building, Library, PlanModel, Project, Storey, ft, load_basemap_geojson
+from typehaus.source.parameter_overrides import parameter
 
 from library import (
     ALL_DUCT_PRODUCT_TYPES, ALL_ELECTRICAL_DEVICE_TYPES, ALL_RAILING_TYPES, RAILING_PRODUCTS,
@@ -47,7 +48,8 @@ from plan import (air_terminal_types, appliance_types, assemblies, attic_access,
                   landscape, lighting_basement, lighting_basement_stair, lighting_entry, lighting_garage,
                   lighting_living, lighting_main, lighting_second, living_east_run, living_east_run_types,
                   living_puzzle_table_types, media_types,
-                  lighting_attic, lighting_types, mep, mep_lavatories, mep_supply_branches, millwork,
+                  attic_south_flankers, lighting_attic, lighting_types, mep, mep_lavatories,
+                  mep_supply_branches, millwork,
                   millwork_vanities, placeables,
                   plant_reservoir, plant_reservoir_types, plant_room, plant_room_types, plant_types, plate_ties, porch_lighting,
                   opening_products, paint, products, products_paint, smart_home, smart_home_types,
@@ -387,6 +389,11 @@ _storeys = (
            default_ceiling_height=main_deck.BASEMENT_CEILING_HEIGHT),
 )
 
+# Variant "attic-four-windows" (variants.toml): the small south attic windows and their girt blocks.
+_attic_flankers = ((*attic_south_flankers.SOUTH_FLANKER_WINDOWS,
+                    *attic_south_flankers.SOUTH_FLANKER_BACKING)
+                   if parameter("attic.south_flankers", False) else ())
+
 PLAN = (
     PlanModel(project=_project, library=_library, storeys=_storeys)
     # --- house -----------------------------------------------------------------------------
@@ -481,7 +488,8 @@ PLAN = (
                                 *backing_bath_accessories.SECOND_TP_BACKING,
                                 *braced_walls.SECOND_BRACED_WALLS,
                                 *plate_ties.SECOND_PLATE_TIES, *smart_home.SECOND_ELEMENTS])
-    .with_elements("attic", [*attic.ELEMENTS, *study_gallery.ATTIC_ELEMENTS, *study_landing.ATTIC_ELEMENTS, *attic_studio.ATTIC_ELEMENTS,
+    .with_elements("attic", [*_attic_flankers,
+                             *attic.ELEMENTS, *study_gallery.ATTIC_ELEMENTS, *study_landing.ATTIC_ELEMENTS, *attic_studio.ATTIC_ELEMENTS,
                              *fixtures.ATTIC_FIXTURES, *lamps.ATTIC_LAMPS,
                              *roof_trim.ATTIC_ELEMENTS,
                              *mep.ATTIC_ELEMENTS, *electrical.ATTIC_ELEMENTS,

@@ -176,6 +176,9 @@ both — on a PASS as well as on a FAIL — precisely so nobody reads 0.60 as "t
 > **2026-12-27.** The gable windows (`block_load_basis.md`) add 29.71 sf of glass, all in HP1's zone: HP1 13,482 ->
 > **13,772 Btu/h**, crossover **-13.8 °F**, cap **11,018 Btu/h**, factor 1.04 -> **1.02**. Its 21,000 plus the
 > 1,153 strip still covers the load by 8,381. HP2 is unchanged.
+>
+> **2026-12-28.** The two 30" south attic windows leave the house as drawn (variant `attic-four-windows`): HP1
+> **13,648 Btu/h**, crossover **-14.5 °F**, cap **10,919 Btu/h**, factor **1.03**, margin 8,505. HP2 is unchanged.
 
 **HP3's difference is positive at every published temperature**: its minimum never reaches
 its load, and the check says so rather than extrapolating a crossover out of the table.

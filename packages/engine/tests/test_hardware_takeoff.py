@@ -362,7 +362,8 @@ def test_catlin_bills_no_through_foam_screw_on_wall_or_roof(catlin_model) -> Non
     # a girt runs through a wall joint; the door sill beams stand on their seats alone.
     # 1379 on 2026-12-27: the north face goes from four windows to six and the south gable's outer
     # pair to 27 1/2"; the short girts between them are screwed to flat blocks.
-    assert row["count"] == 1379 and furring[0]["count"] == 198
+    # 1365 on 2026-12-28: the south flankers are variant-only.
+    assert row["count"] == 1365 and furring[0]["count"] == 198
 
 
 # --- hangers -------------------------------------------------------------------------

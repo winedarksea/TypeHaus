@@ -330,7 +330,8 @@ and header over the opening are 15 psf.
 sill to its own jambs; the 26" of wall under the sill stays on the line (sills and `WIN-A-S3` as of 2026-12-27).
 `W-A-S3` is 111.2 plf over 123.5", so 87.8 above the sills, + 26.5 = 114.3 dead + 61.8 snow = 176.1 plf.
 `WIN-A-S-JUL-E` and `WIN-A-S3` are both 27.5" ROs: x 27.5/24 = **202 lb** a jamb, two of the one and the west one
-of the other over the door.
+of the other over the door. `WIN-A-S3` is variant-only
+(`attic-four-windows`); its jamb stays in the figures below as the heavier case. As drawn: 269 psi, 0.22.
 
 - From the left jack's centre, D + S: 231.6 plf, less 176.1 from 0.284' to 2.576' and from 4.284' to the end;
   202 lb at 0.159', 2.701' and 4.159'. Left end 665 lb, right 598. Shear is zero at 2.87', M 955 lb-ft:

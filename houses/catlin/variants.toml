@@ -10,7 +10,7 @@ scope_tags = ["-SG-", "-RG-"]
 scope_assemblies = ["BASEMENT_BRICK_VENEER"]
 allowance_words = ["sunken-garden", "court"]
 
-# An `area` puts a variant in the app's Options panel, one pick per area; without one, CLI-only.
+# An `area` puts a variant in the app's Variants panel, one pick per area; without one, CLI-only.
 [[area]]
 name = "court"
 label = "Sunken court"
@@ -20,6 +20,11 @@ as_drawn = "LP panel face, raised garden"
 name = "bath-metal"
 label = "Bath metal"
 as_drawn = "Chrome faucets and suite bath fittings"
+
+[[area]]
+name = "attic-south"
+label = "South attic windows"
+as_drawn = "Two tall windows"
 
 [[variant]]
 name = "reference"
@@ -53,3 +58,12 @@ label = "Brushed nickel"
 description = "Themed bath metal in brushed nickel: the Genta LX faucets and both the master and suite baths' fittings, with Delta trim in stainless."
 [variant.parameters]
 "finish.bath_theme" = "brushed-nickel"
+
+# The two small flankers (plan/attic_south_flankers.py), left out of the plan as drawn.
+[[variant]]
+name = "attic-four-windows"
+area = "attic-south"
+label = "Four windows"
+description = "A small fixed window on each side of the tall pair."
+[variant.parameters]
+"attic.south_flankers" = true

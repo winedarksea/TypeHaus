@@ -28,7 +28,7 @@ Gypsum returns run on the buck's lining to the frame. The stud zone is furred wi
 - **RO position follows the RO width**: resize windows to the grid, never move the grid
   (`test_catlin_contract_m3.py::test_catlin_window_openings_follow_their_walls_framing_module`,
   exception list **empty**; keep it empty).
-- Three widths carry the house: 14" (WT-1424), 27½" in heights 30/36/48/54", and 30" (WT-3048, south,
+- Three widths carry the house: 14" (WT-1424), 27½" in heights 30 (variant only)/36/48/54", and 30" (WT-3048, south,
   head 6'-8"). The bearing cap bounds width, so **height is the only dimension left to spend**: the
   extra heights are each that. Before moving a width cap for an R303.1 failure, check height (area is width x height).
 - Catalog-only, still priced (revert options): WT-2764, WT-1448, WT-1436, WT-2464, WT-2736-FIX,
@@ -41,11 +41,11 @@ Gypsum returns run on the buck's lining to the frame. The stud zone is furred wi
 
 ### Fixed or operable
 
-`WIN-S-STAIR-N`/`N2`, `WIN-S-LINEN-N`, `WIN-A-N1`/`N2`, `WIN-A-S2`/`S3`, `WIN-M-BATH2` and every 14x24 outside the
+`WIN-S-STAIR-N`/`N2`, `WIN-S-LINEN-N`, `WIN-A-N1`/`N2`, `WIN-M-BATH2` and every 14x24 outside the
 kitchen and mudroom are fixed, except `WIN-M-BATH1-W` (opens: the powder room's second ventilation
-path). The kitchen pair opens; the mudroom is fixed. Bedroom windows are operable. On the
+path); the variant-only `WIN-A-S2`/`S3` are fixed too. The kitchen pair opens; the mudroom is fixed. Bedroom windows are operable. On the
 north face above the main floor only `WIN-S-HALL-N` (Bedroom 3) opens (owner); on the south gable the 54" pair
-opens and the 30" outer pair is fixed (owner).
+opens (owner).
 
 ### Products (house-local, `plan/window_types.py`, `plan/door_types.py`)
 
@@ -127,12 +127,14 @@ one: a material is `Wall.layer_materials`; base or height is `Wall.base_elevatio
 - **The rake sets each head**: an outer jamb needs 2 x (head + 2") of run from its eave.
 - North: `WIN-A-N1`/`N2` WT-2748-FIX at 16'/20', head 6'-2"; 26¼" of rake to spare. Before moving,
   recheck the PV box and the radon vent (`electrical.py`, `mep_venting.py`).
-- South: four at 4'-0" centres (S2, JUL-W, JUL-E, S3): `WIN-A-S2`/`S3` WT-2730-FIX at 12'/24', head
-  4'-8"; `WIN-A-S-JUL-W`/`E` WT-2754 at 16'/20', head 6'-8". 14¼" of rake to spare on each. A 20½" bearing
-  pier stays under `RB-HOUSE` (14" required). `WIN-A-S3`'s west jamb and both `JUL-E` jambs land on
-  `D-S-BALCONY`'s header (`notes/header_spans_r602_7.md`). Tags skip S1/S4 (GlobalIds).
+- South (owner): **two** in the house as drawn, `WIN-A-S-JUL-W`/`E` WT-2754 at x 16'/20', head 6'-8", 14¼" of
+  rake to spare, a 20½" bearing pier under `RB-HOUSE` (14" required). Both `JUL-E` jambs land on `D-S-BALCONY`'s
+  header (`notes/header_spans_r602_7.md`). The wall either side is plain: nothing framed for a later window.
+- **Variant `attic-four-windows`** (`plan/attic_south_flankers.py`) adds `WIN-A-S2`/`S3`, WT-2730-FIX fixed, at
+  x 12'/24', head 4'-8", so all four sit on 4'-0" centres. `WIN-A-S3`'s west jamb also lands on that header.
+  Tags skip S1/S4 (GlobalIds).
 - The piers beside the ridge have no stud on some girt-block stations: flat 2x6s there take the screws
-  (`BK-S-N2-GIRT-*`, `BK-A-S2-GIRT-*`, `BK-A-S3-GIRT-*`).
+  (`BK-S-N2-GIRT-*`; with the variant, `BK-A-S2-GIRT-*` and `BK-A-S3-GIRT-*`).
 
 ### Dining window and counter
 

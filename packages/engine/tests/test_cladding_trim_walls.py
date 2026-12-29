@@ -20,8 +20,8 @@ def test_trim_inventory_by_profile(catlin_model_ro):
     assert counts == {
         # AO-M-ERV-OA's two jambs moved from the BBD75 north wall to the PBR west wall
         # (2026-11-27): 36/46 before.
-        "PBR_WINDOW_JAMB": 38, "WINDOW_JAMB_CUSTOM": 48, "WINDOW_SILL_CUSTOM": 43,
-        "OPENING_HEAD": 43,  # 41 until the north face's two new windows (2026-12-27)
+        "PBR_WINDOW_JAMB": 38, "WINDOW_JAMB_CUSTOM": 44, "WINDOW_SILL_CUSTOM": 41,
+        "OPENING_HEAD": 41,  # the south gable flankers are variant-only (2026-12-28)
         "PBR_BASE": 11, "BBD_BASE": 10, "CORRUGATED_BASE": 12,
         "BBD_TRANSITION": 8,  # 10 until TR-SG-BAND took the balcony (2026-11-19)
         "BBD_PANEL_STARTER": 6, "CORRUGATED_JAMB": 8,
@@ -31,7 +31,7 @@ def test_trim_inventory_by_profile(catlin_model_ro):
         # Main's 21/14 plus the court's LP walls: W-B-S2-FR one, W-B-S3-FR split at D-B-SUNKEN.
         "RAINSCREEN_BASE_Z": 24, "EPDM_BASE_ISOLATION": 17,
         "OPENING_HEAD_DRIP_FLASHING": 1,  # WIN-B-SAUNA
-        "OPENING_HEAD_CAP": 39,
+        "OPENING_HEAD_CAP": 37,
         # 6411499: the four gable corner stubs inside the eave skins are gone.
         # Sill to Soffit: 6 until the garage rakes took it too (decision #143).
         "6460800": 9, "6411499": 6, "CORRUGATED_SILL_TO_SOFFIT": 10,

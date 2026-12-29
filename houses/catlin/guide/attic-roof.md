@@ -69,7 +69,8 @@ hemmed round the eave lip, 6" black K-style gutter (lip 1/2" below the roof line
 - **`RM-A-STUDIO`**: `HOBBY` (owner's craft room), `catlin-vinyl-gatsby`, uid `CAR401AAAA`. **Retyping it
   BEDROOM** raises the R403.5 requirement and brings back R310 and the R314 pair; `WIN-A-S-JUL-W`,
   `AL-A-STUDIO` are kept for it. If so, do not swap the two CO alarms (`R315_co_every_sleeping_area`).
-  Daylight passes on the head-limited area (R304.3); no glazing can be added. Exception 1 lumen claims in
+  As drawn its glass is 10.3 sf against 10.7 (head-limited area, R304.3), so it passes on R303.1 Exceptions 1
+  and 2 (rated fixtures); variant `attic-four-windows` passes it on glass. Lumen claims in
   `plan/lighting_attic.py` are stale. `REG-A-HP-WEST` stays.
 - Studio eave services are **exposed by choice** (owner), declared in `RM-A-STUDIO.exposed_services`.
   Boxing them was rejected.

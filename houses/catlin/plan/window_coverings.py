@@ -107,7 +107,7 @@ SECOND_WINDOW_COVERINGS = [
 ]
 
 ATTIC_WINDOW_COVERINGS = [
-    # WIN-A-S-JUL-E motorized. WIN-A-S3 stays bare: fixed, over the study void, out of reach.
+    # WIN-A-S-JUL-E motorized. WIN-A-S3 (variant only) stays bare: fixed, over the study void.
     Furniture(uid="CRS8FD8CFD", tag="FURN-A-STUDY-SHADE-JUL-E", type_ref="FT-CELLULAR-SHADE-2754-MOTOR",
               room="RM-A-STUDY",
               mount=Mount(kind=MountKind.WALL, elevation=inch(24.5)),

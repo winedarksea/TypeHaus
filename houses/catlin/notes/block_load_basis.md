@@ -445,3 +445,16 @@ heating     +3.702 × 85 = +314.7      30,337.5 → 30,652.2 Btu/h
 sensible    17,083.9 → 17,717.4 Btu/h, of which glass 9,353.6 → 9,935.3 (+581.7) and conduction 3.702 × 14 = +51.8
 cooling     1.9135 → 1.9663 tons
 ```
+
+## Revision 2026-12-28 — two south attic windows are variant-only
+
+`WIN-A-S2`/`S3` (27½" x 30", U-0.15) leave the house as drawn (`attic-four-windows`). Glass 335.02 → **323.56 sf**
+(−11.46), back to wall, 3,121.28 → 3,132.73 sf.
+
+```
+window UA   55.610 → 53.892   (−1.718)
+wall UA     71.361 → 71.625   (+0.264)
+heating     −1.454 × 85 = −123.6      30,652.2 → 30,528.6 Btu/h
+sensible    17,717.4 → 17,193.2 Btu/h: conduction −1.454 × 14 = −20.4, the rest glass and excursion
+cooling     1.9663 → 1.9226 tons
+```

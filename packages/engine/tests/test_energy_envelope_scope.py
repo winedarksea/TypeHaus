@@ -58,7 +58,8 @@ from typehaus.resolve.solid_categories import in_slab_family
 # 2026-11-16 east facade rebalance (dining triad, BED3 27x48, BED3-N gone): +11.7 sf glass.
 # 2026-12-27 gable windows: +29.71 sf of glass from wall, +4.387 window UA, -0.685 wall UA,
 # x85 F = +314.7 on 30,337.5; cooling +633.5 (+55.5 conduction, the rest glass and excursion).
-_HEATING_BTUH = 30_652.2
+# 2026-12-28 flankers variant-only: -11.46 sf glass, heating -123.6, cooling -524.2.
+_HEATING_BTUH = 30_528.6
 # SENSIBLE, and the tonnage is the TOTAL over 12,000. The Manual-J-shaped cooling pass
 # (hourly glass at one house-wide peak hour + AED excursion, internal gains, occupant
 # latent) moved this from 22,154.4 and the tonnage from 1.8462: the hourly walk took 5.2
@@ -74,9 +75,9 @@ _HEATING_BTUH = 30_652.2
 # latent at 88/72 F against 75 F / 50% (+4,676.4).
 # 2026-11-11: RM-A-STUDIO is a craft room, six occupants not seven (notes/solar_gain_basis.md):
 # exactly -230 sensible and -200 latent off 16,525.7 / 6,077.3.
-_COOLING_SENSIBLE_BTUH = 17_717.4
-_LATENT_BTUH = 5_877.3
-_COOLING_TONS = 1.9663
+_COOLING_SENSIBLE_BTUH = 17_193.2
+_LATENT_BTUH = 5_878.3
+_COOLING_TONS = 1.9226
 _INTERNAL_SENSIBLE_BTUH = 2_580.0
 
 # ``(kind, area_ft2, ua_btu_per_hour_f)`` in the order the report emits them.
@@ -91,13 +92,13 @@ _COMPONENTS = (
     # and the shell it bounds re-cuts walls, roof and glass by a few sf.
     # East facade rebalance (2026-11-16): +11.7 sf from walls to windows.
     # Six gable windows (2026-12-27): 29.71 sf from walls to windows.
-    ("walls", 3121.3, 71.361),
+    ("walls", 3132.7, 71.625),
     ("foundation_walls", 775.5, 28.604),
     ("foundation_walls_above_grade", 255.7, 11.766),
     ("roof", 1544.4, 29.059),
     ("slab", 1296.0, 25.468),
     # WIN-S-HALL-N took the Drutex tilt-turn (2026-12-26): 51.590 -> 51.223, same area.
-    ("windows", 335.02, 55.610),
+    ("windows", 323.56, 53.892),
     # Two revised catalog pairs use assembled unit area, not their wider framed ROs. D-M-PORCH
     # left its held 60x80 void for its 62 9/16 x 82 unit (2026-10-29): +2.29 sf.
     ("doors", 128.30, 25.66),

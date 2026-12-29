@@ -299,18 +299,14 @@ OPENINGS = [
     Door(uid="CAD203AAAA", tag="D-A-STUDY", host="W-A-SN", type_ref="DT-INT-BOOKCASE30",
          position=from_node("N-A-C2", inch(6.25)), hinge="west", swing="north",
          doorway=D_A_STUDY_OAK_NOSING),
-    # South gable, four openings west to east, mirrored about the ridge: every centre 4'-0" from
-    # the next, all on stud lines, all sills 26" (guide/windows-facade.md, Gables).
-    # The rake sets each head: an outer jamb needs 2 x (head + 2") of run from its eave. The
-    # outer pair has 130 1/4" against 116"; the 54" pair has 178 1/4" against 164".
-    # The 20 1/2" pier at the ridge carries RB-HOUSE. W-A-S2/W-A-S3 are BEARING, so 27 1/2" is
-    # the width cap. 26" is the lowest sill: R312.2 wants an operable one 24" above the FINISHED
-    # floor, and this is about 24 1/2". from_node offsets run to the near jamb.
-    Window(uid="CAX302AAAA", tag="WIN-A-S2", host="W-A-S2", type_ref="WT-2730-FIX",
-           position=from_node("N-A-S1", ft(2, 2.25)), sill_height=ft(2, 2), header_spec="2-2x6"),   # ctr x 12'-0"
-    # West jamb stands over D-S-BALCONY's header (notes/header_spans_r602_7.md).
-    Window(uid="CAX303AAAA", tag="WIN-A-S3", host="W-A-S3", type_ref="WT-2730-FIX",
-           position=from_node("N-A-S2", ft(4, 10.25)), sill_height=ft(2, 2), header_spec="2-2x6"),   # ctr x 24'-0"
+    # South gable: the 54" pair at x 16'/20', mirrored about the ridge, on stud lines, sills 26"
+    # (guide/windows-facade.md, Gables). The 30" flankers at 12'/24' are variant-only
+    # (plan/attic_south_flankers.py).
+    # The rake sets each head: an outer jamb needs 2 x (head + 2") of run from its eave; the
+    # 54" pair has 178 1/4" against 164".
+    # The pier at the ridge carries RB-HOUSE. W-A-S2/W-A-S3 are BEARING, so 27 1/2" is the width
+    # cap. 26" is the lowest sill: R312.2 wants an operable one 24" above the FINISHED floor, and
+    # this is about 24 1/2". from_node offsets run to the near jamb.
     Window(uid="CAX311AAAA", tag="WIN-A-S-JUL-W", host="W-A-S2", type_ref="WT-2754",
            position=from_node("N-A-S1", ft(6, 2.25)), hinge="west", sill_height=ft(2, 2), header_spec="2-2x6"),  # ctr x 16'-0"
     Window(uid="CAX312AAAA", tag="WIN-A-S-JUL-E", host="W-A-S3", type_ref="WT-2754",
@@ -357,7 +353,7 @@ ROOMS = [
     # `floor_finish=None`, so that carpet is off the BOM as well.
     #
     # RM-A-WEST-UNFIN now runs the full x 0..18' width, y 0..36', and picks up the west
-    # half of the south gable with it: WIN-A-S-JUL-W and WIN-A-S2 stand in this room now.
+    # half of the south gable with it: WIN-A-S-JUL-W stands in this room now.
     # That is glazing a STORAGE room does not need and does not have to justify — R303.1
     # asks nothing of it — but the seed at (9', 20') is still inside the merged face, so
     # nothing about the claim had to move.

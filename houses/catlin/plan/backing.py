@@ -469,22 +469,4 @@ ATTIC_BACKING = [
                 start=inch(20.75), length=inch(30.5),
                 elevation=inch(45), height=inch(7.25), profile="2x8",
                 material_ref="spf", purpose="ED-A-HP1-AH-DISC enclosure"),
-    # The 20 1/2" pier between two windows 4'-0" apart has an open bay between its kings, so the
-    # short girts there need a flat 2x6 to screw to, tight to the sheathing.
-    WallBacking(uid="MPPT87688P", tag="BK-A-S2-GIRT-24", wall_ref="W-A-S2", face="right",
-                start=inch(56.75), length=inch(14.5), elevation=inch(23),
-                height=inch(5.5), profile="2x6", material_ref="spf",
-                purpose="girt screw block between the windows, against the sheathing"),
-    WallBacking(uid="677CH5BFFT", tag="BK-A-S2-GIRT-48", wall_ref="W-A-S2", face="right",
-                start=inch(56.75), length=inch(14.5), elevation=inch(47),
-                height=inch(5.5), profile="2x6", material_ref="spf",
-                purpose="girt screw block between the windows, against the sheathing"),
-    WallBacking(uid="R3DJ4HKT09", tag="BK-A-S3-GIRT-24", wall_ref="W-A-S3", face="right",
-                start=inch(40.75), length=inch(14.5), elevation=inch(23),
-                height=inch(5.5), profile="2x6", material_ref="spf",
-                purpose="girt screw block between the windows, against the sheathing"),
-    WallBacking(uid="8B18T9XQW3", tag="BK-A-S3-GIRT-48", wall_ref="W-A-S3", face="right",
-                start=inch(40.75), length=inch(14.5), elevation=inch(47),
-                height=inch(5.5), profile="2x6", material_ref="spf",
-                purpose="girt screw block between the windows, against the sheathing"),
 ]

@@ -13948,3 +13948,12 @@ keeps its strip (door and sauna window): it stands further off its flashing. 7.6
 panel-end strip is left. The exterior sealant allowance ($0.35-0.85 per SF of cladding, about
 $1,440-3,490) double-billed itemized sealant; it is now a $100-250 lump for casing beads. Kept:
 the EPDM under the base trim and the garage closure under the boxed eaves.
+
+## South gable: two windows as drawn, four as an option (2026-12-28, owner)
+
+The house keeps `WIN-A-S-JUL-W`/`E`. `WIN-A-S2`/`S3` and their four girt blocks move to
+`plan/attic_south_flankers.py`, built only by variant `attic-four-windows`. The wall beside the pair is plain.
+
+- **Saves:** two WT-2730-FIX, their headers, trim and stools: about $1,900-3,500.
+- **Daylight:** `RM-A-STUDIO` has 10.3 sf of glass against 10.7, so R303.1 now rests on Exception 2 (its fixtures,
+  8.3 fc against 6) as well as Exception 1. With the variant it passes on glass.
