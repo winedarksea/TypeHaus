@@ -405,22 +405,22 @@ def test_catlin_trimless_and_overhead_doors_take_no_casing(catlin_model_ro) -> N
         assert len([c for c in catlin_model_ro.door_casings if c.opening_ref == door]) == 1
 
 
-def test_catlin_base_scope_follows_the_standard_and_the_floor(catlin_model_ro) -> None:
-    rooms = {r.room for r in catlin_model_ro.base_runs}
+def test_catlin_base_scope_follows_the_standard_and_the_floor(catlin_solar_model_ro) -> None:
+    rooms = {r.room for r in catlin_solar_model_ro.base_runs}
     assert {"RM-B-STAIR", "RM-S-PLANT"} <= rooms
     assert rooms.isdisjoint({"RM-B-ESS", "RM-B-WORKSHOP", "RM-B-GYM",
                              "RM-GARAGE", "RM-A-POCKET", "RM-A-EAST-UNFIN"})
     # Painted pine base; PVC in the baths, tile ones included; the sauna's locust.
-    stock = {r.room: r.material_ref for r in catlin_model_ro.base_runs if r.kind == "trim"}
+    stock = {r.room: r.material_ref for r in catlin_solar_model_ro.base_runs if r.kind == "trim"}
     assert stock["RM-S-HALL"] == stock["RM-B-STAIR"] == "pine-fj-base"
     assert stock["RM-B-SAUNA"] == "locust-trim"
     tile_baths = ("RM-M-BATH2", "RM-S-BATH1", "RM-S-SUITEBATH", "RM-S-VANITY")
     assert all(stock[room] == "pvc-trim" for room in ("RM-M-BATH1", *tile_baths))
-    kinds = {r.room: r.kind for r in catlin_model_ro.base_runs}
+    kinds = {r.room: r.kind for r in catlin_solar_model_ro.base_runs}
     assert kinds["RM-B-BATH"] == "resilient_base" and kinds["RM-A-STUDIO"] == "resilient_base"
     assert kinds["RM-S-PLANT"] == "resilient_base" and kinds["RM-S-HALL"] == "trim"
     # MDF casing; PVC on the wet faces; cedar in the sauna; two hardwood accent faces.
-    casing = {(c.opening_ref, c.room): c.material_ref for c in catlin_model_ro.door_casings}
+    casing = {(c.opening_ref, c.room): c.material_ref for c in catlin_solar_model_ro.door_casings}
     wet = {"RM-M-BATH1", "RM-M-BATH2", "RM-S-BATH1", "RM-S-SUITEBATH", "RM-S-VANITY",
            "RM-B-BATH", "RM-A-STUBATH", "RM-S-PLANT"}
     accents = {("D-S-SUITE", "RM-S-SUITE"): "cherry-trim",

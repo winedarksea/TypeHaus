@@ -30,7 +30,7 @@ from library import (
 
 from params import (breezeway, driveway, entry_band_brace, foundations, hp1_north_pad,
                     landscape_gardens, landscape_walk, main_deck, porch_guards, raised_garden,
-                    roof_trim, roof_wind_clamps, second_deck, solar, court_face,
+                    roof_trim, roof_wind_clamps, second_deck, court_face,
                     study_gallery, study_landing, sunken_garden, sunken_garden_drainage)
 from plan import (air_terminal_types, appliance_types, assemblies, attic_access, bath_finish, lav_types, products_bath_lavs, backing, backing_wet, bath1_storage,
                   decking_selection, flooring_selection, plant_liner_selection, handrail_types, mirrors, mirror_types,
@@ -43,7 +43,7 @@ from plan import (air_terminal_types, appliance_types, assemblies, attic_access,
                   bedroom_wardrobes, braced_walls,
                   circuits, closet, closet_types, countertops, court_daybed, court_ladder, garage_roofing, porch_stair_anchors,
                   court_ladder_types, court_stencil_types, panel_types,
-                  veneer_materials, spray_foam_materials, dry_fire_lane, panel_working_space, device_boxes, led_construction, backup_gear, mep_linesets, pipe_insulation, penetrations, device_types, drywall, ducts, earthwork, framing_standards, electrical, electrical_attic, electrical_branches, electrical_grounding, electrical_labels, grounding_types, electrical_stair_ext, electrical_floor_types, equipment_types,
+                  veneer_materials, spray_foam_materials, dry_fire_lane, energy, panel_working_space, device_boxes, led_construction, mep_linesets, pipe_insulation, penetrations, device_types, drywall, ducts, earthwork, framing_standards, electrical, electrical_attic, electrical_branches, electrical_grounding, electrical_labels, grounding_types, electrical_stair_ext, electrical_floor_types, equipment_types,
                   dining_types, door_types, interior_door_products, interior_door_types, fixture_types, fixtures, furniture_types, kitchen_casework, kitchen_deep_cabinets, kitchen_front_types,
                   landscape, lighting_basement, lighting_basement_stair, lighting_entry, lighting_garage,
                   lighting_living, lighting_main, lighting_second, living_east_run, living_east_run_types,
@@ -159,7 +159,7 @@ _library = Library(
     equipment_types=(*ALL_VENTILATION_EQUIPMENT_TYPES, *mep.EQUIPMENT_TYPES,
                      *equipment_types.EQUIPMENT_TYPES, *air_terminal_types.AIR_HOOD_TYPES),
     electrical_device_types=(*ALL_ELECTRICAL_DEVICE_TYPES, *panel_types.PANEL_TYPES,
-                             *mep.ELECTRICAL_DEVICE_TYPES,
+                             *energy.device_types(mep.ELECTRICAL_DEVICE_TYPES),
                              *electrical.DEVICE_TYPES, *electrical_floor_types.DEVICE_TYPES,
                              *sauna_control_types.SAUNA_CONTROL_TYPES,
                              *device_types.DEVICE_TYPES, *grounding_types.GROUNDING_DEVICE_TYPES, *smart_home_types.DEVICE_TYPES,
@@ -408,11 +408,11 @@ PLAN = (
         # footings and hydrant drywell in one list; the four garage names are spread onto
         # `g-foundation` below instead. Spread by name rather than by editing params/, which
         # already named all four at module level.
-        [*basement.ELEMENTS, *dry_fire_lane.DRY_FIRE_LANE, *panel_working_space.PANEL_WORKING_SPACE, *fixtures.BASEMENT_FIXTURES,
+        energy.storey("basement", [*basement.ELEMENTS, *dry_fire_lane.DRY_FIRE_LANE, *panel_working_space.PANEL_WORKING_SPACE, *fixtures.BASEMENT_FIXTURES,
          *foundations.HOUSE_FOOTINGS, *foundations.HOUSE_FOOTING_BEDDING, *earthwork.EXCAVATION,
          *foundations.VENEER_PLINTH, *foundations.VENEER_PLINTH_BEDDING,
          *court_face.BASEMENT_ELEMENTS,
-         *mep.BASEMENT_ELEMENTS, *mep_lavatories.BASEMENT_LAV_CONNECTIONS, *mep_supply_branches.BASEMENT_SUPPLY_BRANCHES, *electrical.BASEMENT_ELEMENTS, *device_boxes.BOX_STANDARD, *ducts.DUCT_STANDARD, *drywall.DRYWALL_STANDARD, *led_construction.LED_CONSTRUCTION, *backup_gear.BACKUP_GEAR, *mep_linesets.LINESET_STANDARD, *pipe_insulation.PIPE_INSULATION_STANDARD, *penetrations.PENETRATION_STANDARD, *paint.PAINT_STANDARD, *framing_standards.HEADER_STANDARD, *garage_roofing.GARAGE_ROOFING,
+         *mep.BASEMENT_ELEMENTS, *mep_lavatories.BASEMENT_LAV_CONNECTIONS, *mep_supply_branches.BASEMENT_SUPPLY_BRANCHES, *electrical.BASEMENT_ELEMENTS, *device_boxes.BOX_STANDARD, *ducts.DUCT_STANDARD, *drywall.DRYWALL_STANDARD, *led_construction.LED_CONSTRUCTION, *mep_linesets.LINESET_STANDARD, *pipe_insulation.PIPE_INSULATION_STANDARD, *penetrations.PENETRATION_STANDARD, *paint.PAINT_STANDARD, *framing_standards.HEADER_STANDARD, *garage_roofing.GARAGE_ROOFING,
          *electrical_branches.BRANCH_PULL_BOXES, *electrical_branches.BRANCH_RACEWAYS,
          *electrical_branches.BRANCH_SLEEVES,
          *electrical_stair_ext.STAIR_BASEMENT,
@@ -427,7 +427,7 @@ PLAN = (
          *backing_towel_accessories.BASEMENT_TOWEL_BACKING,
          *bath_accessories.BASEMENT_BATH_ACCESSORIES,
          *backing_bath_accessories.BASEMENT_TP_BACKING, *smart_home.BASEMENT_ELEMENTS,
-         *workshop_fume.WORKSHOP_FUME],
+         *workshop_fume.WORKSHOP_FUME]),
     )
     .with_elements(
         "main",
@@ -435,7 +435,7 @@ PLAN = (
         # through `W-M-S1`, the house's own south wall, and names `RM-M-BED` behind it. A
         # hydrant you reach from the porch still belongs to the wall it penetrates. Same for
         # `BALCONY_HYDRANT` on `second` (`W-S-S1`, `RM-S-PLANT`).
-        [*main.ELEMENTS, *fixtures.MAIN_FIXTURES, *fixtures.PORCH_HYDRANT,
+        energy.storey("main", [*main.ELEMENTS, *fixtures.MAIN_FIXTURES, *fixtures.PORCH_HYDRANT,
          *main_deck.MAIN_ELEMENTS, *mep.MAIN_ELEMENTS, *mep_lavatories.MAIN_LAV_CONNECTIONS, *mep_supply_branches.MAIN_SUPPLY_BRANCHES,
          # The four wall corners where the north/south board & batten meets the east/west
          # PBR. Filed on `main` (the run starts below the main datum) though the module
@@ -458,7 +458,7 @@ PLAN = (
          *bath_accessories.MAIN_BATH_ACCESSORIES, *backing_bath_accessories.MAIN_TP_BACKING,
          *braced_walls.MAIN_BRACED_WALLS, *braced_walls.MAIN_BRACED_CONNECTORS,
          *plate_ties.MAIN_PLATE_TIES,
-         *smart_home.MAIN_ELEMENTS, *second_deck.MAIN_ELEMENTS],
+         *smart_home.MAIN_ELEMENTS, *second_deck.MAIN_ELEMENTS]),
     )
     .with_elements("second", [*second.ELEMENTS, *attic_studio.SECOND_ELEMENTS,
                                 *fixtures.SECOND_FIXTURES,
@@ -488,14 +488,13 @@ PLAN = (
                                 *backing_bath_accessories.SECOND_TP_BACKING,
                                 *braced_walls.SECOND_BRACED_WALLS,
                                 *plate_ties.SECOND_PLATE_TIES, *smart_home.SECOND_ELEMENTS])
-    .with_elements("attic", [*_attic_flankers,
-                             *attic.ELEMENTS, *study_gallery.ATTIC_ELEMENTS, *study_landing.ATTIC_ELEMENTS, *attic_studio.ATTIC_ELEMENTS,
+    .with_elements("attic", energy.storey("attic", [*_attic_flankers, *attic.ELEMENTS, *study_gallery.ATTIC_ELEMENTS, *study_landing.ATTIC_ELEMENTS, *attic_studio.ATTIC_ELEMENTS,
                              *fixtures.ATTIC_FIXTURES, *lamps.ATTIC_LAMPS,
                              *roof_trim.ATTIC_ELEMENTS,
                              *mep.ATTIC_ELEMENTS, *electrical.ATTIC_ELEMENTS,
                              *roof_wind_clamps.HOUSE_ROOF_WIND_CLAMPS,
-                              *solar.ATTIC_ELEMENTS, *lighting_attic.ATTIC_LIGHTING, *mirrors.ATTIC_MIRRORS,
-                             *electrical_attic.NEC_FILL_ATTIC, *electrical_stair_ext.STAIR_ATTIC, *electrical_grounding.PV_GROUNDING,
+                              *lighting_attic.ATTIC_LIGHTING, *mirrors.ATTIC_MIRRORS,
+                             *electrical_attic.NEC_FILL_ATTIC, *electrical_stair_ext.STAIR_ATTIC,
                              *placeables.ATTIC_PLACEABLES,
                              *window_coverings.ATTIC_WINDOW_COVERINGS,
                              *study_bridge.STUDY_BRIDGE,
@@ -506,7 +505,7 @@ PLAN = (
                              *backing_wet.ATTIC_WET_BACKING,
                              *towel_accessories.ATTIC_TOWEL_ACCESSORIES,
                              *backing_towel_accessories.ATTIC_TOWEL_BACKING,
-                             *bath_accessories.ATTIC_BATH_ACCESSORIES])
+                             *bath_accessories.ATTIC_BATH_ACCESSORIES]))
     # --- garage ----------------------------------------------------------------------------
     .with_elements("g-foundation", [*foundations.GARAGE_STEM_NODES,
                                     *foundations.GARAGE_STEM_WALLS,

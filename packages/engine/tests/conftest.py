@@ -18,6 +18,7 @@ from _helpers import (
     court_face_brick_plan,
     one_worker_at_a_time,
     serve,
+    solar_battery_plan,
 )
 from _resolved_copy import ResolvedCopies
 from _retired_fixtures import retired_bells, retired_columns, swinburne_model  # noqa: F401
@@ -249,6 +250,40 @@ def catlin_brick_ctx(_catlin_brick_resolved):
         _catlin_brick_resolved.copy(), _catlin_brick_resolved.findings, CATLIN)
     watch("catlin_brick_ctx.model", ctx.model)
     return ctx
+
+
+@pytest.fixture(scope="session")
+def catlin_solar_plan():
+    """The ``solar-battery`` variant's plan: PV, battery, inverter and the closet.
+
+    The base house has none of them (``variants.toml``); tests of that equipment take this
+    and its siblings below.
+    """
+    return solar_battery_plan()
+
+
+@pytest.fixture(scope="session")
+def _catlin_solar_resolved(catlin_solar_plan) -> ResolvedCopies:
+    from typehaus.resolve import resolve
+
+    model, findings = resolve(catlin_solar_plan)
+    errors = [f for f in findings if f.severity.value == "error"]
+    assert not errors, errors
+    return ResolvedCopies(catlin_solar_plan, model, findings)
+
+
+@pytest.fixture(scope="session")
+def catlin_solar_model_ro(_catlin_solar_resolved):
+    """The solar variant's resolved model, once per worker, **read-only**."""
+    model = _catlin_solar_resolved.copy()
+    watch("catlin_solar_model_ro", model)
+    return model
+
+
+@pytest.fixture(scope="module")
+def catlin_solar_model(_catlin_solar_resolved):
+    """The solar variant's resolved model, a mutable per-module copy (→ ``catlin_model``)."""
+    return _catlin_solar_resolved.copy()
 
 
 @pytest.fixture(scope="session")

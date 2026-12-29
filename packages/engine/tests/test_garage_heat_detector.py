@@ -62,13 +62,13 @@ def test_the_garage_carries_a_heat_detector(catlin_model):
     assert garage.occupancy == Occupancy.GARAGE.value
 
 
-def test_every_alarm_names_an_unswitched_circuit(catlin_model):
+def test_every_alarm_names_an_unswitched_circuit(catlin_solar_model):
     """R314.4 wants alarms on an unswitched circuit. The house's ride CKT-LT-BACKUP, which
     survives an outage; the detached garage's is on its own subpanel's lighting circuit (a
     backup circuit there would be a second supply, 225.30), never the GFCI CKT-RC-GARAGE."""
-    circuits = {circuit.tag: circuit for circuit in catlin_model.plan.library.circuits}
+    circuits = {circuit.tag: circuit for circuit in catlin_solar_model.plan.library.circuits}
     # Leak, freeze and temperature sensors are battery probes (notes/leak_detectors.md): no circuit.
-    for alarm in _alarms(catlin_model):
+    for alarm in _alarms(catlin_solar_model):
         if alarm.kind not in (AlarmKind.LEAK, AlarmKind.FREEZE, AlarmKind.TEMPERATURE):
             want = "CKT-LT-GARAGE" if alarm.tag == "AL-G-HEAT" else "CKT-LT-BACKUP"
             assert alarm.circuit == want, alarm.tag

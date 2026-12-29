@@ -168,7 +168,7 @@ def test_a_wall_carrying_only_a_ledger_on_its_side_keeps_its_gap(catlin_model_ro
     assert wall.plate_top_z_m / _IN == pytest.approx(227.375, abs=1e-6)
 
 
-def test_the_gate_answers_the_same_before_and_after_the_pass(catlin_model_ro) -> None:
+def test_the_gate_answers_the_same_before_and_after_the_pass(catlin_solar_model_ro) -> None:
     """Partitions, including the four new study return/rear segments; W-M-WELL and
     W-B-WELL left, standing in their wells to the floor above; W-M-HS3/-HS4 left as BEARING (#116);
     W-S-BD-N1B joined as NONBEARING (owner, 2026-11-06); W-S-STE, the suite tub's west end
@@ -181,9 +181,9 @@ def test_the_gate_answers_the_same_before_and_after_the_pass(catlin_model_ro) ->
     storey line — the moment it had been treated as a partition. The fastener take-off asks
     this question of the resolved model, so it has to be a fixed point.
     """
-    refs = bearing_ref_tags(catlin_model_ro.plan)
-    tags = [w.tag for w in catlin_model_ro.walls
-            if takes_a_deflection_gap(catlin_model_ro, w, refs)]
+    refs = bearing_ref_tags(catlin_solar_model_ro.plan)
+    tags = [w.tag for w in catlin_solar_model_ro.walls
+            if takes_a_deflection_gap(catlin_solar_model_ro, w, refs)]
     assert len(tags) == 63
     assert "W-B-CE" in tags
 
@@ -237,13 +237,15 @@ def test_the_part_is_chosen_by_the_top_plate_and_not_by_length(sdpw_rows) -> Non
     assert sum(r["count"] for r in billed if r["part_number"] == "SDPW19600") < 12
 
 
-def test_the_three_count_rules_are_three_rows(sdpw_rows) -> None:
+def test_the_three_count_rules_are_three_rows(catlin_solar_model_ro) -> None:
     """Perpendicular crossings, a pitch under a parallel member, blocked bays between them.
 
     Splitting the parallel case in two is not optional: coding only the blocking branch
     would call for blocking in the bays that already have a joist in them.
     """
     counts: dict = {}
+    # The solar variant: its battery closet's walls are in the counts below.
+    sdpw_rows = partition_deflection_screw_rows(catlin_solar_model_ro, CONFIG.partition_deflection)
     for row in sdpw_rows:  # a scope splits by required length (the attic reads a wider gap)
         counts[row["scope"]] = counts.get(row["scope"], 0) + row["count"]
     # Current plan counts: 105 perpendicular crossings (106 until the 2026-10-21 bath 1

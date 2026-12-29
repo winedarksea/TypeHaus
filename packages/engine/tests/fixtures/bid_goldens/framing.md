@@ -3,7 +3,7 @@
 **House:** Catlin House  
 **Trade:** Framing  
 **Engine:** 0.1.2  
-**Model hash:** b9166f3168af98cf  
+**Model hash:** d08739556f3a17de  
 **Lines:** 306
 
 Sticks by size with piece counts, sheet goods by the sheet, the structural hardware, any decks and their boards, and the tape on every member top. Trusses and engineered wood are called out by the profile. Set the windows and exterior doors (supplied under Windows and doors).
@@ -67,7 +67,7 @@ Sticks by size with piece counts, sheet goods by the sheet, the structural hardw
 | 2x2 SPF No. 2 & Btr framing lumber, 10' (2x2) | 2 | pc | plate | 20 LF | building |
 | 2x3 SPF No. 2 & Btr framing lumber, 8' (2x3) | 6 | pc | corner stud, plate, stud | 48 LF | building |
 | 2x4 SPF No. 2 & Btr framing lumber, 92 5/8" PET (2x4) | 37 | pc | corner stud, king stud, stud | 285.6 LF | building |
-| 2x4 SPF No. 2 & Btr framing lumber, 8' (2x4) | 165 | pc | attic access block, blocking, corner stud, cripple stud, header, jack stud, king stud, landing framing, ledger, outlooker, partition backer, plate, raked top plate, sill, stud | 1320 LF | building |
+| 2x4 SPF No. 2 & Btr framing lumber, 8' (2x4) | 158 | pc | attic access block, blocking, cripple stud, header, jack stud, king stud, landing framing, ledger, outlooker, partition backer, plate, raked top plate, sill, stud | 1264 LF | building |
 | 2x4 SPF No. 2 & Btr framing lumber, 104 5/8" PET (2x4) | 238 | pc | corner stud, king stud, stud | 2075.1 LF | building |
 | 2x4 SPF No. 2 & Btr framing lumber, 10' (2x4) | 21 | pc | partition backer, plate, raked top plate | 210 LF | building |
 | 2x4 SPF No. 2 & Btr framing lumber, 12' (2x4) | 2 | pc | plate, raked top plate | 24 LF | building |
@@ -79,9 +79,9 @@ Sticks by size with piece counts, sheet goods by the sheet, the structural hardw
 | 2x4 KDAT southern yellow pine No. 2 (treated exterior framing), 16' (2x4:kdat) | 35 | pc | girt strapping | 560 LF | building |
 | 2x4 KDAT southern yellow pine No. 2 (treated exterior framing), 20' (2x4:kdat) | 13 | pc | girt strapping | 260 LF | building |
 | 2x4 Pressure-treated southern yellow pine No. 2 (sill plate), 8' (2x4:pt-syp) | 3 | pc | plate | 24 LF | building |
-| 2x4 SPF No. 2 & Btr framing lumber, 8' (2x4:spf) | 17 | pc | blocking, ceiling furring, girt strapping | 136 LF | building |
+| 2x4 SPF No. 2 & Btr framing lumber, 8' (2x4:spf) | 15 | pc | blocking, girt strapping | 120 LF | building |
 | 2x6 SPF No. 2 & Btr framing lumber, 92 5/8" PET (2x6) | 62 | pc | corner stud, king stud, stud | 478.6 LF | building |
-| 2x6 SPF No. 2 & Btr framing lumber, 8' (2x6) | 443 | pc | blocking, corner stud, cripple stud, door blocking, header, jack stud, joist, king stud, plate, raked top plate, sill, strongback, stud | 3544 LF | building |
+| 2x6 SPF No. 2 & Btr framing lumber, 8' (2x6) | 437 | pc | blocking, corner stud, cripple stud, door blocking, header, jack stud, joist, king stud, plate, raked top plate, sill, strongback, stud | 3496 LF | building |
 | 2x6 SPF No. 2 & Btr framing lumber, 104 5/8" PET (2x6) | 216 | pc | corner stud, king stud, stud | 1883.2 LF | building |
 | 2x6 SPF No. 2 & Btr framing lumber, 116 5/8" PET (2x6) | 4 | pc | king stud | 38.9 LF | building |
 | 2x6 SPF No. 2 & Btr framing lumber, 10' (2x6) | 46 | pc | plate, raked top plate, strongback | 460 LF | building |
@@ -98,7 +98,7 @@ Sticks by size with piece counts, sheet goods by the sheet, the structural hardw
 | 2x6 Laminated strand lumber, 8' (2x6:lsl) | 70 | pc | cripple stud, door blocking, jack stud | 560 LF | building |
 | 2x6 Laminated strand lumber, 104 5/8" PET (2x6:lsl) | 146 | pc | corner stud, king stud, stud | 1272.9 LF | building |
 | 2x6 Red oak 8/4, custom-milled S4S to 1 1/2", 8' (2x6:oak-8q) | 4 | pc | blocking | 32 LF | building |
-| 2x6 Pressure-treated southern yellow pine No. 2 (sill plate), 8' (2x6:pt-syp) | 12 | pc | plate | 96 LF | building |
+| 2x6 Pressure-treated southern yellow pine No. 2 (sill plate), 8' (2x6:pt-syp) | 11 | pc | plate | 88 LF | building |
 | 2x6 Pressure-treated southern yellow pine No. 2 (sill plate), 10' (2x6:pt-syp) | 1 | pc | plate | 10 LF | building |
 | 2x6 Pressure-treated southern yellow pine No. 2 (sill plate), 14' (2x6:pt-syp) | 1 | pc | plate | 14 LF | building |
 | 2x6 SPF No. 2 & Btr framing lumber, 8' (2x6:spf) | 13 | pc | blocking | 104 LF | building |
@@ -145,7 +145,7 @@ Sticks by size with piece counts, sheet goods by the sheet, the structural hardw
 | HDG smooth-shank connector nail, 0.148in x 1.5in (0.148x1.5 connector nail:connector fasteners) | 1,252 | ea |  | building |
 | 10d nail, 0.131in x 3in (10d 0.131x3:built-up beam plies) | 40 | ea |  | second |
 | HDG 10d common nail, 0.148in x 3in, ASTM A153 (10d common 0.148x3:connector fasteners) | 40 | ea |  | building |
-| HDG 10d common nail, 0.148in x 3in, ASTM A153 (10d common 0.148x3:treated framing nails (allowance)) | 913 | ea |  | building |
+| HDG 10d common nail, 0.148in x 3in, ASTM A153 (10d common 0.148x3:treated framing nails (allowance)) | 893 | ea |  | building |
 | HDG smooth-shank strap nail, 0.148in x 2.5in (10d short common 0.148x2.5:connector fasteners) | 26 | ea |  | building |
 | HDG smooth-shank strap nail, 0.148in x 2.5in (10d short common 0.148x2.5:diaphragm joint strap nails) | 72 | ea |  | building |
 | HDG 16d common nail, 0.162in x 3.5in (16d common 0.162x3.5:connector fasteners) | 248 | ea |  | building |
@@ -213,7 +213,7 @@ Sticks by size with piece counts, sheet goods by the sheet, the structural hardw
 | LSTA24 twist-free strap tie, rafter to rafter over the ridge (LSTA24:modeled connector) | 6 | ea |  | building |
 | LTP4 lateral tie plate, gable-end truss to top plate (LTP4:gable end wall) | 2 | ea |  | building |
 | LTP4 lateral tie plate (LTP4:modeled connector) | 7 | ea |  | building |
-| LTP4 lateral tie plate (LTP4:wall on floor band) | 178 | ea |  | building |
+| LTP4 lateral tie plate (LTP4:wall on floor band) | 176 | ea |  | building |
 | LTP4Z lateral tie plate (ZMAX) (LTP4Z:modeled connector) | 7 | ea |  | building |
 | LUC26Z concealed-flange face-mount hanger, 2x6/2x8 (ZMAX) (LUC26Z:hung framing) | 3 | ea |  | building |
 | LUC26Z concealed-flange face-mount hanger, 2x6/2x8 (ZMAX) (LUC26Z:hung framing) | 3 | ea |  | building |
@@ -235,7 +235,7 @@ Sticks by size with piece counts, sheet goods by the sheet, the structural hardw
 | LUS28Z face-mount hanger, 2x8 (ZMAX) (LUS28Z:modeled connector) | 2 | ea |  | building |
 | MSTA49Z strap tie, 18 ga, 1-1/4" x 49", ZMAX (MSTA49Z:modeled connector) | 1 | ea |  | building |
 | MSTC52 medium strap tie, 16 ga, 52 in, floor to floor (MSTC52:modeled connector) | 2 | ea |  | building |
-| PDPAWL 0.157 x 2-7/8 in powder-actuated pin, 1 in washer, mech. galvanized (PDPAWL-287MG:partition plate on slab) | 41 | ea |  | basement |
+| PDPAWL 0.157 x 2-7/8 in powder-actuated pin, 1 in washer, mech. galvanized (PDPAWL-287MG:partition plate on slab) | 34 | ea |  | basement |
 | PROD-CARPET-ZBAR — carpet tucked flush with the hard floor; 1/4 in. field rise (PROD-CARPET-ZBAR:doorway transition / hardware) | 4 | ea |  | main, second |
 | PROD-CARPET-ZBAR — carpet tucked flush with the stall-mat edge (PROD-CARPET-ZBAR:doorway transition / hardware) | 1 | ea |  | basement |
 | PROD-CATLIN-OAK-REDUCER — 3/4 in. oak nosing, eased 3/4 in. nose to the deck (PROD-CATLIN-OAK-REDUCER:doorway transition / hardware) | 1 | ea |  | attic |
@@ -254,9 +254,9 @@ Sticks by size with piece counts, sheet goods by the sheet, the structural hardw
 | Strong-Drive SD connector screw, #10 x 1-1/2in (SD10112:connector fasteners) | 174 | ea |  | building |
 | Strong-Drive SD connector screw, #9 x 1-1/2in (SD9112:connector fasteners) | 1,644 | ea |  | building |
 | Strong-Drive SDPW DEFLECTOR screw (0.205 in shank) (SDPW14500:partition top plate, blocking between parallel members) | 171 | ea |  | building |
-| Strong-Drive SDPW DEFLECTOR screw (0.205 in shank) (SDPW14500:partition top plate, perpendicular framing above) | 79 | ea |  | building |
+| Strong-Drive SDPW DEFLECTOR screw (0.205 in shank) (SDPW14500:partition top plate, perpendicular framing above) | 74 | ea |  | building |
 | Strong-Drive SDPW DEFLECTOR screw (0.205 in shank) (SDPW14500:partition top plate, perpendicular framing above) | 9 | ea |  | building |
-| Strong-Drive SDPW DEFLECTOR screw (0.205 in shank) (SDPW14500:partition top plate, under a parallel member) | 19 | ea |  | building |
+| Strong-Drive SDPW DEFLECTOR screw (0.205 in shank) (SDPW14500:partition top plate, under a parallel member) | 17 | ea |  | building |
 | Strong-Drive SDPW DEFLECTOR screw (0.195 in shank) (SDPW19600:partition top plate, perpendicular framing above) | 2 | ea |  | building |
 | Strong-Drive SDPW DEFLECTOR screw (0.195 in shank) (SDPW19600:partition top plate, under a parallel member) | 8 | ea |  | building |
 | Strong-Drive SDW EWP-Ply screw, 5in (SDW22500:built-up beam plies) | 30 | ea |  | main, second |
@@ -288,7 +288,7 @@ Sticks by size with piece counts, sheet goods by the sheet, the structural hardw
 | Column (column) | 1.2 | bf | 1 placed, 0.1 SF plan | second |
 | Column — ELM_TIMBER (column:ELM_TIMBER) | 56.4 | bf | 2 placed, 0.5 SF plan; 0.17 cy in the takeoff | second |
 | Column — EQUIP_STAND_ALUM (column:EQUIP_STAND_ALUM) | 8 | ea | 8 placed, 0.2 SF plan; 0.01 cy in the takeoff | main |
-| Column — POST_CONCEALED_SPF (column:POST_CONCEALED_SPF) | 52.8 | bf | 8 placed, 0.7 SF plan; 0.16 cy in the takeoff | basement, main |
+| Column — POST_CONCEALED_SPF (column:POST_CONCEALED_SPF) | 46.8 | bf | 7 placed, 0.6 SF plan; 0.14 cy in the takeoff | basement, main |
 | Column — POST_PAINTED_SPF (column:POST_PAINTED_SPF) | 21.6 | bf | 2 placed, 0.2 SF plan; 0.07 cy in the takeoff | second |
 | Slab deck — AH_PLATFORM_PLY (slab_deck:AH_PLATFORM_PLY) | 9.4 | SF | 1 placed, 9.4 SF plan; 0.12 cy in the takeoff | attic |
 | Slab platform — KNEE_WALL_OAK_CAP (slab_platform:KNEE_WALL_OAK_CAP) | 2.6 | SF | 1 placed, 2.6 SF plan; 0.01 cy in the takeoff | second |
@@ -334,7 +334,7 @@ Sticks by size with piece counts, sheet goods by the sheet, the structural hardw
 
 | item | quantity | unit | detail | storeys |
 |---|---|---|---|---|
-| Sill seal foam gasket, under the sill plate (sill-seal-foam) | 99.2 | LF |  | building |
+| Sill seal foam gasket, under the sill plate (sill-seal-foam) | 93.9 | LF |  | building |
 | Sill seal peel-and-stick membrane, under the sill plate (sill-seal-peel-stick) | 218.7 | LF |  | building |
 
 ## Assembly layers, by material
@@ -639,7 +639,7 @@ Sticks by size with piece counts, sheet goods by the sheet, the structural hardw
 | Column (column) | P-S-SN3-SQUASH |
 | Column — ELM_TIMBER (column:ELM_TIMBER) | P-S-TUDOR1, P-S-TUDOR2 |
 | Column — EQUIP_STAND_ALUM (column:EQUIP_STAND_ALUM) | PT-M-HP1-L1, PT-M-HP1-L2, PT-M-HP1-L3, PT-M-HP1-L4, PT-SG-HPB1, PT-SG-HPB2, PT-SG-HPB3, PT-SG-HPB4 |
-| Column — POST_CONCEALED_SPF (column:POST_CONCEALED_SPF) | P-B-CN-C3, P-B-CN-TRIM, P-B-ESS-TRIM, P-B-STR-LAND, P-B-STR-TRIM, P-M-C3-SQUASH, P-M-STRWELL-S, P-M-STRWELL-SS |
+| Column — POST_CONCEALED_SPF (column:POST_CONCEALED_SPF) | P-B-CN-C3, P-B-CN-TRIM, P-B-STR-LAND, P-B-STR-TRIM, P-M-C3-SQUASH, P-M-STRWELL-S, P-M-STRWELL-SS |
 | Column — POST_PAINTED_SPF (column:POST_PAINTED_SPF) | P-S-LAND, P-S-NOOK |
 | Slab deck — AH_PLATFORM_PLY (slab_deck:AH_PLATFORM_PLY) | SL-A-HP1-PLATFORM |
 | Slab platform — KNEE_WALL_OAK_CAP (slab_platform:KNEE_WALL_OAK_CAP) | SL-S-KNEE-CAP |

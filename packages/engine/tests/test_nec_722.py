@@ -24,8 +24,9 @@ def test_article_722_numbering():
 
 
 @pytest.mark.catlin
-def test_catlins_limited_energy_runs_share_no_raceway_and_name_their_wet_gaps(catlin_model_ro):
-    report = run_from_model(catlin_model_ro, [], tier=Tier.ADVISORY, only=_CID)
+def test_catlins_limited_energy_runs_share_no_raceway_and_name_their_wet_gaps(
+        catlin_solar_model_ro):
+    report = run_from_model(catlin_solar_model_ro, [], tier=Tier.ADVISORY, only=_CID)
     found = [f for f in report.findings if f.check_id == _CID]
     assert not [f for f in found if f.result is Result.FAIL]
     passed = {t for f in found if f.result is Result.PASS for t in f.element_tags}

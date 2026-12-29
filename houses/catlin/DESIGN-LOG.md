@@ -1,3 +1,13 @@
+## No solar or battery in the base house; a variant adds them (2026-12-28, owner)
+
+The house as drawn drops the PV array, inverter, battery, its closet, the rapid-shutdown switch, the PV
+SPDs and grounding, and the shedding enclosure. `variants.toml` `solar-battery` puts them all back.
+
+- **Kept, cheap now:** the PV, inverter, V2H and shutoff raceways, the attic box, the floor space, and the
+  backup panel with its circuits, fed from the main by a 50 A feeder spliced where the inverter will hang
+  (`notes/backup_power.md` §0).
+- **Paid:** nothing is backed up in an outage.
+
 ## South corner strips raised so their drains empty (2026-12-27, owner)
 
 `FT-B-S1W` and `FT-B-S4E` copied the court strips' 15" depth, but the court does not reach them. Their

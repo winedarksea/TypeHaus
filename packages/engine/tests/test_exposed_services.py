@@ -138,12 +138,12 @@ def test_exposed_is_not_ungraded(catlin_model) -> None:
                 if f.result is Result.PASS and _ROOM in f.element_tags]
 
 
-def test_a_declaration_that_grades_nothing_says_so(catlin_model) -> None:
+def test_a_declaration_that_grades_nothing_says_so(catlin_solar_model) -> None:
     """A mechanical room is already exempt by occupancy, so a declaration on one reads
     nothing and must not be reported as though it had. UNKNOWN, naming the room — the
     tri-state contract's own rule, and the way an author finds out the sentence they wrote
     is decorative."""
-    declared = findings_of(_declare(catlin_model, "RM-B-ESS"), CID)
+    declared = findings_of(_declare(catlin_solar_model, "RM-B-ESS"), CID)
     unknowns = [f for f in declared
                 if f.result is Result.UNKNOWN and "RM-B-ESS" in f.element_tags]
     assert len(unknowns) == 1, [f.message for f in declared]

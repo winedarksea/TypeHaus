@@ -120,11 +120,11 @@ def test_the_previously_dark_habitable_rooms_are_covered(catlin_model):
         assert f"ED-{room_suffix}-SW" in tags
 
 
-def test_service_upgrade_devices_are_present(catlin_model):
+def test_service_upgrade_devices_are_present(catlin_solar_model):
     """The electrical_notes.md program (WS2): meter, backup enclosure, EV receptacles,
     hot tub disconnect in the sunken garden, minisplit disconnects, PV junction box."""
-    devices = {element.tag: element for storey in catlin_model.plan.storeys
-               for element in catlin_model.plan.storey_elements(storey.tag)
+    devices = {element.tag: element for storey in catlin_solar_model.plan.storeys
+               for element in catlin_solar_model.plan.storey_elements(storey.tag)
                if element.element_kind == "ElectricalDevice"}
     assert devices["ED-M-METER"].kind.value == "meter"
     assert devices["ED-B-BACKUP-ENCL"].kind.value == "panel"
@@ -136,7 +136,7 @@ def test_service_upgrade_devices_are_present(catlin_model):
     assert devices["ED-M-HP2-DISC"].kind.value == "disconnect"
     assert devices["ED-A-PV-JB"].kind.value == "junction_box"
     # Typed NEMA data replaces name parsing (WS1 schema).
-    types = {t.tag: t for t in catlin_model.plan.library.electrical_device_types}
+    types = {t.tag: t for t in catlin_solar_model.plan.library.electrical_device_types}
     assert types["ED-T-LEV-620"].nema == "6-20R"
     assert types["ED-T-EVSE-JB"].load_va == 9600
 

@@ -57,6 +57,8 @@ Traps any house hits: `docs/authoring-traps.md`. Notes index: `notes/README.md`.
   loader raises `loader.uneditable_movable_element`. That dialect allows explicit constructors only:
   no functions, `frozenset`, `from plan import ...` or multi-line string concatenation.
 - **Never hand-write a uid**: `haus fmt`. A uid follows the element, not the file.
+- **As drawn there is no solar or battery** (`variants.toml` `solar-battery` adds them). A change near
+  the NE workshop corner or the electrical must check both houses (`guide/services.md`).
 - `plan/manifest.py` composes the modules; editable files cannot import each other.
 - **Framing module:** 16" o.c.; 36' x 36' at sheathing; exterior walls carry
   `alignment=face("sheathing-ext")` as the datum. Never fix alignment by moving stem nodes.
@@ -91,5 +93,6 @@ Fuller entries, with the traps, are in `guide/project-map.md`.
 | `params/foundations.py` | house footings, garage ICF stem and slab |
 | `params/sunken_garden*.py` | the court |
 | `params/north_entry_frame.py`, `breezeway.py` | the north entry structure, then what sits on it |
-| `params/roof_trim.py`, `solar.py` | the eave water chain, PV |
+| `params/roof_trim.py`, `solar.py` | the eave water chain, PV (variant only) |
+| `params/energy.py`, `plan/energy*.py` | the `solar-battery` variant and its rough-in |
 | `notes/` | hand calculations and construction notes |

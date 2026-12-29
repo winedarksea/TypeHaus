@@ -38,11 +38,11 @@ def test_every_recipe_and_shape_names_a_real_section_and_trade() -> None:
 
 
 @pytest.fixture(scope="module")
-def packages(catlin_model):
-    bom = bill_of_materials(catlin_model)
-    labels = LabelIndex.from_plan(catlin_model.plan)
-    return bom, build_bid_packages(catlin_model, bom, labels=labels,
-                                   views=view_index(catlin_model))
+def packages(catlin_solar_model):
+    bom = bill_of_materials(catlin_solar_model)
+    labels = LabelIndex.from_plan(catlin_solar_model.plan)
+    return bom, build_bid_packages(catlin_solar_model, bom, labels=labels,
+                                   views=view_index(catlin_solar_model))
 
 
 def test_every_bom_row_lands_in_exactly_one_package(packages) -> None:
@@ -81,15 +81,15 @@ def test_quantities_take_the_unit_a_sub_quotes_in(packages) -> None:
     assert ("solids", "pipe_drain") not in by_key
 
 
-def test_unpriced_by_default_and_priced_needs_an_estimate(packages, catlin_model) -> None:
+def test_unpriced_by_default_and_priced_needs_an_estimate(packages, catlin_solar_model) -> None:
     _bom, built = packages
     for package in built.values():
         assert not package.priced
         assert all(line.total is None and line.unit_price is None for line in package.lines)
         assert "total" not in package.as_dict()
     with pytest.raises(ValueError):
-        build_bid_packages(catlin_model, bill_of_materials(catlin_model), priced=True,
-                           views=view_index(catlin_model))
+        build_bid_packages(catlin_solar_model, bill_of_materials(catlin_solar_model), priced=True,
+                           views=view_index(catlin_solar_model))
 
 
 def test_the_framing_package_reads_as_a_cut_list(packages) -> None:

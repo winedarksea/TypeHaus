@@ -28,8 +28,8 @@ def _findings(model, check_id: str):
                                     irc_base="t", coverage_statement="t")))
 
 
-def test_data_raceways_carry_their_service_and_the_spare_carries_none(catlin_model):
-    by_tag = {run.tag: run for run in catlin_model.conduits}
+def test_data_raceways_carry_their_service_and_the_spare_carries_none(catlin_solar_model):
+    by_tag = {run.tag: run for run in catlin_solar_model.conduits}
     assert by_tag["CD-B-DATA-CHASE"].service == "data"
     assert by_tag["CD-A-DATA-NE"].service == "data"
     # A capped spare is neither power nor data. Giving it either would pre-decide what gets
@@ -38,18 +38,18 @@ def test_data_raceways_carry_their_service_and_the_spare_carries_none(catlin_mod
     assert by_tag["CD-B-ATTIC-RISER"].service == "power_dc"  # PV source circuits, #123
 
 
-def test_power_and_data_raceways_are_billed_apart(catlin_model):
+def test_power_and_data_raceways_are_billed_apart(catlin_solar_model):
     """One 3/4" power run and one 3/4" data run must not merge into a single 80-foot row —
     comms and power are separate orders pulled by separate trades on separate days."""
     from typehaus.takeoff import conduit_takeoff, data_raceway_takeoff
 
-    power_tags = {tag for row in conduit_takeoff(catlin_model) for tag in row["tags"]}
-    data_tags = {tag for row in data_raceway_takeoff(catlin_model) for tag in row["tags"]}
+    power_tags = {tag for row in conduit_takeoff(catlin_solar_model) for tag in row["tags"]}
+    data_tags = {tag for row in data_raceway_takeoff(catlin_solar_model) for tag in row["tags"]}
     assert not power_tags & data_tags
     assert "CD-M-DATA-KITCH" in data_tags and "CD-B-KITCHEN" in power_tags
     # The spare rides the low-voltage schedule — the reader who wants to know what can still
     # be pulled is that one — and is labelled rather than silently counted as data.
-    spares = {row["trade_size_in"]: row["tags"] for row in data_raceway_takeoff(catlin_model)
+    spares = {row["trade_size_in"]: row["tags"] for row in data_raceway_takeoff(catlin_solar_model)
               if row["service"] == "spare"}
     assert spares == {0.75: ["CD-B-PLAY-SPARE"],
                       2.0: ["CD-B-SPARE-CHASE", "CD-B-V2H-GAP", "CD-B-V2H-SPARE"]}

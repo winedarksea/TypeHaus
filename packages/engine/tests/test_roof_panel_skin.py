@@ -85,8 +85,8 @@ def test_unprofiled_roof_has_no_mesh():
     assert seam_stations(roof, model) == ()
 
 
-def test_catlin_skin_and_clamps_follow_shared_seams(catlin_model_ro):
-    model = catlin_model_ro
+def test_catlin_skin_and_clamps_follow_shared_seams(catlin_solar_model_ro):
+    model = catlin_solar_model_ro
     roof = next(roof for roof in model.roofs if roof.tag == "RF-HOUSE")
     assert dict(roof.layer_surface_meshes)["roofing"].triangles
     for tag in ("RF-GARAGE", "RF-BW-CANOPY"):

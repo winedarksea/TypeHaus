@@ -26,6 +26,11 @@ name = "attic-south"
 label = "South attic windows"
 as_drawn = "Two tall windows"
 
+[[area]]
+name = "energy"
+label = "Solar and battery"
+as_drawn = "None installed, conduit ready"
+
 [[variant]]
 name = "reference"
 description = "Existing 40-inch raised garden, LP SmartSide panel court face, 12-inch stems and 7-foot footings."
@@ -67,3 +72,12 @@ label = "Four windows"
 description = "A small fixed window on each side of the tall pair."
 [variant.parameters]
 "attic.south_flankers" = true
+
+# The house as drawn has no PV and no battery, only the rough-in (notes/backup_power.md).
+[[variant]]
+name = "solar-battery"
+area = "energy"
+label = "Solar and battery"
+description = "18 roof panels, the hybrid inverter, a battery in its own closet, and a backup panel that stays on in an outage."
+[variant.parameters]
+"energy.solar_battery" = true

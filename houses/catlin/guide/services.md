@@ -3,17 +3,25 @@
 House facts that must stay true. Reasons and rejected options: `DESIGN-LOG.md`, same section titles.
 Live numbers: `haus check houses/catlin --only all`.
 
-## Battery closet
+## Solar and battery (variant `solar-battery`; none as drawn)
 
-`advisory.ess_*` run because `preferences.toml` states `[standards] energy_storage`; 2018 IRC R327 has
-no kWh cap or detection rule, so those grade advisory.
+**As drawn there is no PV, inverter, battery or closet**, only the rough-in: capped raceways for all
+of them and V2H, the capped attic box `ED-A-PV-JB`, the held floor space (`CZ-B-HELD-INV`, `-BATT`)
+and `ED-B-BACKUP-PANEL` as an ordinary subpanel on `CKT-BACKUP-FEEDER` (50 A, spliced in
+`ED-B-INV-PB`; `notes/backup_power.md` §0). The gate is `params/energy.py`; editable files state the
+house as drawn and `plan/energy.py` adds or replaces for the variant. Check both.
 
+- `FX-B-UTIL-SINK` (SE of the ERV, ASSE 1011 vacuum breaker on the hose) takes the ERV pan and drain
+  tee, the WH and HP1 condensate.
+
+In the variant:
+
+- `advisory.ess_*` run because `preferences.toml` states `[standards] energy_storage`; 2018 IRC R327 has
+  no kWh cap or detection rule, so those grade advisory.
 - EG4 12kPV. `RM-B-ESS` is UL U305 wood studs, 5/8" Type X both faces (`W-B-ESS-W` 2x6), a furred
   two-layer Type X lid hung 3 1/2" below the joists so the kitchen drain stays above it, unrated stock 32" x 80" steel half-lite door in the south wall,
   **swinging in**: swung out it hits `DU-ERV-EA`. The light switch is outside, right of the door.
-- `FX-B-UTIL-SINK` (SE of the ERV, ASSE 1011 vacuum breaker on the hose) takes the ERV pan and drain
-  tee, the WH and HP1 condensate. `CKT-SUMP` rides ALWAYS_ON.
-- **Backup:** `CKT-LT-BACKUP` is the kitchen tape, the basement stair night light and every alarm.
+- **Backup:** `CKT-SUMP` rides ALWAYS_ON. `CKT-LT-BACKUP` is the kitchen tape, the basement stair night light and every alarm.
   `BackupTier.SURPLUS` (`CKT-HP2`, `CKT-WH`) runs on battery only on solar surplus, switched by HA.
   Everything connected is 7,179 VA of the inverter's 8,000, 3,624 of 4,000 on the fuller leg: recheck both
   before adding a load or moving a slot. A larger HP2 outdoor unit does not fit. `Circuit.start_va`
@@ -75,7 +83,7 @@ reconciles.
   against 320 A on a 225 A bus.
 - **No `LoadManagement`**: under the 2026 NEC a load-limiting controller must be a listed PCS (UL 3141);
   the engine refuses unbacked credit. None may be re-added without a listing.
-- Backup shedding is not load management (`Circuit.backup_tier`, Shelly Pro 4PM + contactors).
+- Backup shedding (variant) is not load management (`Circuit.backup_tier`, Shelly Pro 4PM + contactors).
 - **EVSE: Grizzl-E Smart**, local OCPP to Home Assistant. Dynamic charging credit would need a UL 3141
   PCS.
 - The aux-heat outdoor lockout (elements only below the compressor cut-out) is set on `CKT-HP1-AH`.

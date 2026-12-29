@@ -483,18 +483,21 @@ def test_stair_finish_bills_treads_risers_and_landings(catlin_model, bom):
     assert int(rows["ST-S2A"]["landing_decks"]) == 0
 
 
-def test_ceiling_board_bills_between_the_walls_once(catlin_model, bom):
+def test_ceiling_board_bills_between_the_walls_once(catlin_solar_model):
     """Ceiling board bills off the rooms' ceilings plus faces no Room claims, never a deck's
     or roof's gross outline: that ran the board over every wall top (~630 SF on catlin), and
     the room liners billed twice. A liner's sheet row mirrors its priced SF row."""
     from typehaus.takeoff.ceiling_areas import ceiling_area_m2, unroomed_ceilings
 
+    bom = bill_of_materials(catlin_solar_model)  # the variant: RM-B-ESS's lid
+
     def board(ceilings) -> float:
         return sum(area for layers, area in ceilings
                    if any(layer.material_ref == "gwb" for layer in layers)) * 10.7639
 
-    rooms = board((c.layers, ceiling_area_m2(catlin_model, c)) for c in catlin_model.ceilings)
-    halls = board((p.layers, p.area_m2) for p in unroomed_ceilings(catlin_model))
+    rooms = board((c.layers, ceiling_area_m2(catlin_solar_model, c))
+                  for c in catlin_solar_model.ceilings)
+    halls = board((p.layers, p.area_m2) for p in unroomed_ceilings(catlin_solar_model))
     assert 100 < halls < 120  # FO-A-HALL's sloped attic ceiling, ~109 SF
     ceiling = {(row["scope"], row["material"]): row for row in bom["sheet_goods"]
                if row["scope"].startswith("ceiling")}
@@ -510,15 +513,17 @@ def test_ceiling_board_bills_between_the_walls_once(catlin_model, bom):
             assert row["also_in_envelope_layers"]
             assert row["net_area_sqft"] == pytest.approx(liners[material]["net_area_sqft"])
     # RM-B-ESS lines its lid with TWO 5/8" Type X layers.
-    ess = next(room for room in catlin_model.rooms if room.tag == "RM-B-ESS")
+    ess = next(room for room in catlin_solar_model.rooms if room.tag == "RM-B-ESS")
     assert float(ceiling[("ceiling lining", "gwb-x")]["net_area_sqft"]) == pytest.approx(
         2 * ess.area_m2 * 10.7639, abs=0.5)
 
-def test_conductors_bill_beside_the_raceway_they_pull_through(bom):
+def test_conductors_bill_beside_the_raceway_they_pull_through(catlin_solar_model):
     """`conduit_takeoff` bills the pipe and none of the wire, so an estimate built on it
     buys half an electrical rough-in. Labelled an estimate, because a conduit run carries no
     circuit assignment in the model."""
-    rows = bom["conductors"]
+    from typehaus.takeoff.raceways import conductor_takeoff
+
+    rows = conductor_takeoff(catlin_solar_model)  # the variant has trunks naming no circuit
     assert rows and all(float(row["length_ft"]) > 0 for row in rows)
     assert all("estimate" in str(row["basis"]) for row in rows)
     assert {int(row["poles"]) for row in rows} == {1, 2}

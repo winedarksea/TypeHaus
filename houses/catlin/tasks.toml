@@ -39,7 +39,7 @@ note = "Plank is the site-milled oak and the LVP."
 
 [crews.electrical]
 trades = ["electrical"]
-note = "Includes the PV array with its inverter and battery, and the appliance control kits."
+note = "Includes the appliance control kits and, where drawn (variant solar-battery), the PV array, inverter and battery."
 
 [crews.furniture]
 trades = ["furniture"]

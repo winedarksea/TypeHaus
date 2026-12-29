@@ -306,23 +306,6 @@ BASEMENT_LIGHTING = [
                          wall_ref="W-B-STR3B", face="right", distance_from_start=inch(30),
                          normal_gap=inch(0), rotation_offset=deg(0)))),
 
-    # RM-B-ESS: one keyless lampholder on the Type X lid (NEC 210.70(C), equipment needing
-    # service), centred in the closet, south of EQ-B-ESS-BATT. Off backup since 2026-11-24
-    # (a flashlight in an outage); the closet's alarms stay on it. Switch outside, right of
-    # the door and ganged with D-B-CLOSET's: light the closet and look through the glass
-    # before opening it.
-    ElectricalDevice(uid="38Y8Y71C9D", tag="ED-B-ESS-LT", kind=DeviceKind.LIGHT,
-                     position=pt(inch(96), inch(398)), type_ref="ED-T-LT-KEYLESS",
-                     circuit="CKT-LT-BSMT", room="RM-B-ESS",
-                     controlled_by=("ED-B-ESS-SW",),
-                     mount=Mount(kind=MountKind.CEILING, elevation=inch(83.8125))),
-    ElectricalDevice(uid="ZKRPWY85MT", tag="ED-B-ESS-SW", kind=DeviceKind.SWITCH,
-                     type_ref="ED-T-LEV-SW1",
-                     circuit="CKT-LT-BSMT", room="RM-B-WORKSHOP",
-                     mount=Mount(kind=MountKind.WALL, elevation=inch(46)),
-                     location=Location(attachment=WallAttachment(
-                         wall_ref="W-B-STR3", face="right", distance_from_start=inch(7.6875),
-                         normal_gap=inch(0), rotation_offset=deg(0)))),
 
     # RM-B-PLAY-N is the theatre. Up/down sconces are the traditional answer (notes) and the
     # dimmer is the whole point: bright enough to cross the room, dark enough to watch

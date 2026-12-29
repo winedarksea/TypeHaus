@@ -135,7 +135,7 @@ Storage is part of `RM-B-STAIR` (no separate room). `D-B-CLOSET` (32", 6'-0" hea
 ### Dry-fire lane (required, owner)
 
 `CZ-B-DRYFIRE` reserves x=40.5..68", y 8 1/16..411 5/8", slab to **72" AFF**. **The owner's minimum is 10 m x 6'** (10.25 m usable today). Anything crossing keeps
-its wrapped envelope above 72"; keep fixed furniture out of the inverter working space.
+its wrapped envelope above 72"; keep fixed furniture out of the inverter working space (held as drawn: `CZ-B-HELD-INV`).
 `PR-B-ERV-COND` falls by gravity to `FX-B-UTIL-SINK`.
 
 ### Engine behaviour to rely on

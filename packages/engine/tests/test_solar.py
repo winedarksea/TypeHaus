@@ -19,22 +19,32 @@ def _authored_panels(model) -> int:
     return count
 
 
-def test_every_authored_panel_resolves_and_is_billed(catlin_model):
-    panels = catlin_model.solar_panels
-    count, watts = _authored_panels(catlin_model), sum(p.watts for p in panels)
+@pytest.fixture(scope="module")
+def solar_ifc_path(catlin_solar_model_ro, tmp_path_factory) -> Path:
+    """The solar variant's framed IFC; ``catlin_ifc_path`` is the house as drawn."""
+    from typehaus.emit.ifc import emit_ifc
+
+    out = tmp_path_factory.mktemp("solar-ifc") / "catlin.ifc"
+    emit_ifc(catlin_solar_model_ro, out)
+    return out
+
+
+def test_every_authored_panel_resolves_and_is_billed(catlin_solar_model):
+    panels = catlin_solar_model.solar_panels
+    count, watts = _authored_panels(catlin_solar_model), sum(p.watts for p in panels)
     assert len(panels) == count and watts > 0
     west = [p for p in panels if p.tag.startswith("SP-A-PV-W")]
     east = [p for p in panels if p.tag.startswith("SP-A-PV-E")]
     assert west and east and len(west) + len(east) == count
 
     from typehaus.takeoff import solar_takeoff
-    takeoff = solar_takeoff(catlin_model)
+    takeoff = solar_takeoff(catlin_solar_model)
     assert takeoff["panels"] == count
     assert takeoff["total_watts"] == watts
     assert sum(row["panels"] for row in takeoff["by_product"]) == count
 
 
-def test_panels_ride_the_roof_plane(catlin_model):
+def test_panels_ride_the_roof_plane(catlin_solar_model):
     """Every corner sits a clamp-standoff off the 6:12 plane, and the module's slope
     edge measures its true 44.6" while its plan projection is foreshortened.
 
@@ -47,13 +57,13 @@ def test_panels_ride_the_roof_plane(catlin_model):
     """
     from typehaus.resolve.roof_layer_setbacks import above_structure_layers
 
-    roof = next(r for r in catlin_model.roofs if r.tag == "RF-HOUSE")
-    assembly = catlin_model.plan.library.resolve_assembly(roof.assembly)
+    roof = next(r for r in catlin_solar_model.roofs if r.tag == "RF-HOUSE")
+    assembly = catlin_solar_model.plan.library.resolve_assembly(roof.assembly)
     skin_m = sum(layer.thickness.meters for layer in above_structure_layers(assembly))
     cos_slope = 1.0 / math.hypot(1.0, 6.0 / 12.0)
     clamp_m = inch(3).meters  # SolarPanel.standoff's default: clamp + rail off the plane
     seen: set[float] = set()
-    for panel in catlin_model.solar_panels:
+    for panel in catlin_solar_model.solar_panels:
         for (x, y, z) in panel.corners_bottom:
             standoff = z - roof_height_at(roof, (x, y))
             seen.add(round(standoff, 9))
@@ -97,14 +107,14 @@ def test_the_roof_frame_falls_with_the_plane_it_stands_on(direction, form, stati
     assert math.hypot(*frame.normal) == math.hypot(*frame.downhill) == pytest.approx(1)
 
 
-def test_panels_stay_clear_of_ridge_and_eaves(catlin_model):
+def test_panels_stay_clear_of_ridge_and_eaves(catlin_solar_model):
     """Every module is inside the roof footprint and its hull is 18" (R324.6.2) off the ridge,
     the standoff lean included; the 36" pathway at the north rake is graded by
     code.R324_rooftop_pv_access."""
-    roof = next(r for r in catlin_model.roofs if r.tag == "RF-HOUSE")
+    roof = next(r for r in catlin_solar_model.roofs if r.tag == "RF-HOUSE")
     y_lo = min(p[1] for p in roof.footprint)
     y_hi = max(p[1] for p in roof.footprint)
-    for panel in catlin_model.solar_panels:
+    for panel in catlin_solar_model.solar_panels:
         for (x, y, _z) in (*panel.corners_bottom, *panel.corners_top):
             assert y_lo <= y <= y_hi
             assert abs(x - 18 * 0.3048) >= 18 * 0.0254 - 1e-4
@@ -137,11 +147,11 @@ def test_a_module_on_an_x_ridge_lies_on_its_plane_and_runs_downhill(form):
 
 
 @pytest.mark.slow
-def test_missing_roof_ref_is_an_error(catlin_model):
+def test_missing_roof_ref_is_an_error(catlin_solar_model):
     from typehaus.model import SolarPanel, ft, inch, pt
 
-    plan = catlin_model.plan.with_elements("garage", (
-        *catlin_model.plan.storey_elements("garage"),
+    plan = catlin_solar_model.plan.with_elements("garage", (
+        *catlin_solar_model.plan.storey_elements("garage"),
         SolarPanel(uid="TESTSPX002", tag="SP-G-BAD", roof_ref="RF-NOPE",
                    origin=pt(ft(4), ft(52)), width=inch(69.4), length=inch(44.6),
                    thickness=inch(1.2)),
@@ -151,18 +161,18 @@ def test_missing_roof_ref_is_an_error(catlin_model):
     assert errors and errors[0].severity.value == "error"
 
 
-def test_ifc_solar_devices(catlin_model_ro, catlin_ifc_path: Path):
+def test_ifc_solar_devices(catlin_solar_model_ro, solar_ifc_path: Path):
     ifcopenshell = pytest.importorskip("ifcopenshell")
     from typehaus.model.ids import derive_guid
 
-    f = ifcopenshell.open(str(catlin_ifc_path))
+    f = ifcopenshell.open(str(solar_ifc_path))
     devices = f.by_type("IfcSolarDevice")
-    assert len(devices) == _authored_panels(catlin_model_ro)
+    assert len(devices) == _authored_panels(catlin_solar_model_ro)
     assert all(d.PredefinedType == "SOLARPANEL" for d in devices)
     by_name = {d.Name: d for d in devices}
-    panel = next(p for p in catlin_model_ro.solar_panels if p.tag == "SP-A-PV-W1")
+    panel = next(p for p in catlin_solar_model_ro.solar_panels if p.tag == "SP-A-PV-W1")
     # Guids derive from the uid, so a Revit reload updates in place.
-    project_uuid = catlin_model_ro.plan.project.project_uuid
+    project_uuid = catlin_solar_model_ro.plan.project.project_uuid
     assert by_name["SP-A-PV-W1"].GlobalId == derive_guid(project_uuid, panel.uid)
     # The watts ride along as a pset for downstream consumers.
     pset = next(rel.RelatingPropertyDefinition for rel in by_name["SP-A-PV-W1"].IsDefinedBy
@@ -172,23 +182,23 @@ def test_ifc_solar_devices(catlin_model_ro, catlin_ifc_path: Path):
 
 
 @pytest.mark.slow
-def test_gltf_carries_the_array(catlin_model):
+def test_gltf_carries_the_array(catlin_solar_model):
     from typehaus.emit.gltf.emitter import emit_gltf_dict
 
-    doc, _blob = emit_gltf_dict(catlin_model)
+    doc, _blob = emit_gltf_dict(catlin_solar_model)
     solar_nodes = [node for node in doc["nodes"]
                    if node.get("extras", {}).get("trade") == "electrical"
                    and node["name"].split("|")[-1].startswith("SPV")]
-    assert len(solar_nodes) == _authored_panels(catlin_model)
+    assert len(solar_nodes) == _authored_panels(catlin_solar_model)
 
 
-def test_pv_mounting_kits_are_billed(catlin_model):
+def test_pv_mounting_kits_are_billed(catlin_solar_model):
     from typehaus.takeoff import hardware_takeoff
 
-    rows = hardware_takeoff(catlin_model)
+    rows = hardware_takeoff(catlin_solar_model)
     pv = [row for row in rows if row["part_number"] == "S-5-PVKIT"]
     assert len(pv) == 1
-    kits = 4 * _authored_panels(catlin_model)
+    kits = 4 * _authored_panels(catlin_solar_model)
     assert pv[0]["count"] == kits
     # No plain S-5! is billed: every carrier on a nail-strip roof is an S-5-N.
     assert not [row for row in rows if row["part_number"] == "S-5!"]
@@ -197,11 +207,29 @@ def test_pv_mounting_kits_are_billed(catlin_model):
     assert [row["count"] for row in carriers] == [kits]
 
 
-def test_model_json_serializes_solar(catlin_model):
+def test_model_json_serializes_solar(catlin_solar_model):
     from typehaus.server.model_json import model_to_dict
 
-    payload = model_to_dict(catlin_model)
+    payload = model_to_dict(catlin_solar_model)
     panels = payload["solar_panels"]
-    assert len(panels) == _authored_panels(catlin_model)
+    assert len(panels) == _authored_panels(catlin_solar_model)
     assert all(len(p["corners_bottom"]) == 4 and len(p["corners_top"]) == 4 for p in panels)
-    assert sum(p["watts"] for p in panels) == sum(p.watts for p in catlin_model.solar_panels)
+    assert sum(p["watts"] for p in panels) == sum(p.watts for p in catlin_solar_model.solar_panels)
+
+
+@pytest.mark.catlin
+def test_the_house_as_drawn_is_roughed_in_only(catlin_model_ro):
+    """No array, battery or inverter; the raceways are empty and the backup panel is fed
+    from the main (``variants.toml`` ``solar-battery``; notes/backup_power.md section 0)."""
+    plan = catlin_model_ro.plan
+    assert not catlin_model_ro.solar_panels
+    tags = {element.tag for element in plan.all_elements()}
+    assert not tags & {"EQ-B-ESS-INV", "EQ-B-ESS-BATT", "RM-B-ESS", "ED-B-BACKUP-ENCL"}
+    circuits = {c.tag: c for c in plan.library.circuits}
+    assert not [c.tag for c in circuits.values() if c.backup_tier or c.source]
+    panel = next(e for e in plan.all_elements() if e.tag == "ED-B-BACKUP-PANEL")
+    assert panel.circuit == "CKT-BACKUP-FEEDER" and circuits[panel.circuit].breaker_amps == 50
+    runs = {run.tag: run for run in catlin_model_ro.conduits}
+    for tag in ("CD-B-ATTIC-RISER", "CD-A-PV-EAST", "CD-B-PV-INV", "CD-M-RSD-INIT",
+                "CD-B-V2H-SPARE", "CD-B-V2H-GAP"):
+        assert runs[tag].service is None and not runs[tag].circuits, tag

@@ -7,10 +7,39 @@ as that file's docstring. NOT ``# haus: editable``: circuits are schedule data.
 
 from __future__ import annotations
 
+from params.energy import SOLAR_BATTERY
 from typehaus import Circuit
 
 _PANEL = "ED-B-PANEL"
 _PANEL_2 = "ED-B-PANEL-2"
+
+# The EG4 12kPV's grid port, at the opposite end of the bus from the main (120% rule
+# headroom is why the panel is a 225A bus on a 200A feeder breaker). Slots 51/53 are the last row
+# of a top-fed 54-space can, nothing beyond it; at 40/42 rows 22-26 held breakers below. Both PV and battery reach the
+# service through this one breaker — the array lands on the inverter's MPPTs
+# (EQ-B-ESS-INV) rather than backfeeding on its own.
+#
+# 50A: 8,000 W continuous at 240V = 33.3A, x125% = 41.7A, next standard size up
+# (the 80A grid-passthrough rating is pass-through capability, not backfeed). The
+# 705.12 ceiling on this bus is 225x1.2-200=70A, so 50A leaves 20A
+# for a future second source (V2H).
+#
+# source=True excludes it from the 120.82 load summary and includes it in the 705.12
+# busbar check.
+_GRID_PORT = Circuit(uid="CKT012AAAA", tag="CKT-ESS-GRID", slot=51, panel_ref=_PANEL, breaker_amps=50,
+        # #6 Cu: EG4 publishes no terminal temperature (ESS User Manual v1.0 §10.2: GRID
+        # takes up to 4 AWG), so 110.14(C)(1)(a)'s 60 °C column: 55 A >= 50 A.
+        conductor_awg="6", egc_awg="10",
+        poles=2, source=True, load_va=0,
+        description="EG4 12kPV grid port — PV + battery interconnection")
+
+# Feeder to the backup panel, spliced through the pull box at the inverter's spot
+# (ED-B-INV-PB). Connected load 7,179 VA = 30 A (35 A with HP2 at its 19.5 A MCA; 34/36 A with
+# 25% of the largest motor added); per leg 3,555 / 3,624 VA. 50 A on #6 Cu (60 C: 55 A), EGC
+# #10. load_va 0: the panel's own circuits carry it. notes/backup_power.md section 0.
+_BACKUP_FEEDER = Circuit(tag="CKT-BACKUP-FEEDER", slot=51, panel_ref=_PANEL, breaker_amps=50,
+                         poles=2, conductor_awg="6", egc_awg="10", neutral=True, load_va=0,
+                         description="Feeder to the backup panel")
 
 DEDICATED_240V_CIRCUITS = (
     # --- 240V dedicated loads ---------------------------------------------------------
@@ -135,25 +164,10 @@ DEDICATED_240V_CIRCUITS = (
             conductor_awg="12", egc_awg="12", continuous_va=0,  # not continuous (owner)
             nema="6-20R", gfci=True, load_va=3000,
             description="Kitchen counter receptacle, 240 V (6-20R)"),
-    # The EG4 12kPV's grid port, at the opposite end of the bus from the main (120% rule
-    # headroom is why the panel is a 225A bus on a 200A feeder breaker). Slots 51/53 are the last row
-    # of a top-fed 54-space can, nothing beyond it; at 40/42 rows 22-26 held breakers below. Both PV and battery reach the
-    # service through this one breaker — the array lands on the inverter's MPPTs
-    # (EQ-B-ESS-INV) rather than backfeeding on its own.
-    #
-    # 50A: 8,000 W continuous at 240V = 33.3A, x125% = 41.7A, next standard size up
-    # (the 80A grid-passthrough rating is pass-through capability, not backfeed). The
-    # 705.12 ceiling on this bus is 225x1.2-200=70A, so 50A leaves 20A
-    # for a future second source (V2H).
-    #
-    # source=True excludes it from the 120.82 load summary and includes it in the 705.12
-    # busbar check.
-    Circuit(uid="CKT012AAAA", tag="CKT-ESS-GRID", slot=51, panel_ref=_PANEL, breaker_amps=50,
-            # #6 Cu: EG4 publishes no terminal temperature (ESS User Manual v1.0 §10.2: GRID
-            # takes up to 4 AWG), so 110.14(C)(1)(a)'s 60 °C column: 55 A >= 50 A.
-            conductor_awg="6", egc_awg="10",
-            poles=2, source=True, load_va=0,
-            description="EG4 12kPV grid port — PV + battery interconnection"),
+    # Slots 51/53, the last row of the top-fed can (nothing beyond; at 40/42 rows 22-26 held
+    # breakers below). As drawn, an ordinary 50 A feeder to ED-B-BACKUP-PANEL; with the
+    # inverter it is the grid port instead (below).
+    _GRID_PORT if SOLAR_BATTERY else _BACKUP_FEEDER,
     # CKT-HP1-STRIP IS DELETED, AND SLOT 18 IS A SPARE 2-POLE AGAIN: the aux heat is now a
     # FACTORY kit inside the air handler's cabinet, fed and staged from the unit, so it
     # rides CKT-HP1-AH above rather than a circuit of its own.

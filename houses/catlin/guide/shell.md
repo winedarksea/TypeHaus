@@ -182,7 +182,7 @@ west PBR reads its own library row (314 out / 330 in at 2'-0", sheet only: face 
 ### Wall board policy
 
 - Walls are **1/2" regular** (not lightweight) (`*_HALF` in `library/assemblies/partitions_half.py`);
-  ceilings 5/8". Keep 5/8": ESS closet (owner advisory), `W-B-STR`/`STR3` (Type X, R302.7, **do not
+  ceilings 5/8". Keep 5/8": ESS closet (solar variant; owner advisory), `W-B-STR`/`STR3` (Type X, R302.7, **do not
   retype back**), garage walls, `gwb-stem`, the `gwb-well` linings at `FO-S-STAIR`/`FO-M-STAIR`.
 - Upgrades are 1/2" material swaps only: `gwb-ar` (hall, stair, mudroom, RM-S-BED1/2/3 faces; standard
   1/2" regular or Type C accepted if not stocked), `gwb-mr` (bath, laundry; BATH2's shower walls

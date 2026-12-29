@@ -38,18 +38,6 @@ SUPPLY_DEVICES_BASEMENT = [
                   room="RM-B-STAIR",
                   model='1 1/4" full-port bronze ball valve, lever handle',
                   serves=("PR-B-CW-TRUNK",)),
-    # ESS closet firestop (owner standard, not a rated assembly): PR-B-KITCH-DRAIN passes
-    # both closet walls just above the hung lid (y=34'-7"). Intumescent sealant at each annulus; the
-    # conduits that enter the closet (CD-B-GARAGE through W-B-ESS-W, the battery's DC run)
-    # get the same sealant at their sleeves, unbilled here — a ConduitRun takes no accessory.
-    PipeAccessory(uid="5BA8B4S73T", tag="PA-B-ESS-SEAL-W", kind=PipeAccessoryKind.PENETRATION_SEAL,
-                  pipe_ref="PR-B-KITCH-DRAIN", position=pt(inch(72), inch(415)),
-                  room="RM-B-ESS", wall_ref="W-B-ESS-W",
-                  model="intumescent firestop sealant at a 2 in. PVC annulus (Hilti FS-ONE MAX or equal)"),
-    PipeAccessory(uid="75Z157906Q", tag="PA-B-ESS-SEAL-E", kind=PipeAccessoryKind.PENETRATION_SEAL,
-                  pipe_ref="PR-B-KITCH-DRAIN", position=pt(inch(117), inch(415)),
-                  room="RM-B-ESS", wall_ref="W-B-STR",
-                  model="intumescent firestop sealant at a 2 in. PVC annulus (Hilti FS-ONE MAX or equal)"),
     # P2903.5. The washer slams two solenoids shut, so it needs an arrestor on each supply —
     # cold alone would leave the hot line to hammer. Both sit in W-M-CLN beside the
     # washer box, on the machine's own branches (PR-M-WASH-CW/-HW, plan/mep_supply.py)

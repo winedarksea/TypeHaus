@@ -87,17 +87,18 @@ def test_only_an_exact_service_matched_pipe_port_is_a_relation(model) -> None:
     assert "PR-B-CW-WH" not in relations(moved_ctx, {heater})[heater]
 
 
-def test_a_unit_pushed_into_a_wall_is_an_advisory_fail(model) -> None:
-    index = _index(model, "EQ-B-ESS-INV")
-    obj = model.canvas_objects[index]
-    wall = model.wall(obj.attachment_wall)
+def test_a_unit_pushed_into_a_wall_is_an_advisory_fail(catlin_solar_model) -> None:
+    index = _index(catlin_solar_model, "EQ-B-ESS-INV")
+    obj = catlin_solar_model.canvas_objects[index]
+    wall = catlin_solar_model.wall(obj.attachment_wall)
     # Detached from its host and dropped onto the wall's own layers.
     ring = [(x, y) for x, y in wall.layers[0].polygon]
-    model.canvas_objects[index] = replace(obj, attachment_wall=None, footprint=ring)
+    catlin_solar_model.canvas_objects[index] = replace(obj, attachment_wall=None, footprint=ring)
     try:
-        hits = [f for f in placeable_interference(_ctx(model)) if f.result is Result.FAIL]
+        found = placeable_interference(_ctx(catlin_solar_model))
+        hits = [f for f in found if f.result is Result.FAIL]
     finally:
-        model.canvas_objects[index] = obj
+        catlin_solar_model.canvas_objects[index] = obj
     assert any(wall.tag in f.element_tags for f in hits)
     assert all(f.severity is Severity.WARN for f in hits)
 

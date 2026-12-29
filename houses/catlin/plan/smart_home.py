@@ -25,10 +25,10 @@ from typehaus import (
 )
 from typehaus.model import Location, RacewayCable, WallAttachment
 
-# --- basement: the interconnect relays beside the backup enclosure ---------------------------
-# Under ED-B-BACKUP-ENCL on W-B-W1, on the alarms' own circuit (Kidde wants every
-# interconnected unit on one branch). Their dry contacts land on two isolated inputs in the
-# enclosure; HA observes, the alarms stand alone.
+# --- basement: the interconnect relays ------------------------------------------------------
+# On W-B-W1, on the alarms' own circuit (Kidde wants every interconnected unit on one branch).
+# Their dry contacts land on two isolated inputs of a Shelly or ESPHome board (in
+# ED-B-BACKUP-ENCL where that exists); HA observes, the alarms stand alone.
 BASEMENT_ELEMENTS = [
     ElectricalDevice(uid="GG0D6W1KJY", tag="ED-B-ALARM-RELAY-SMOKE", kind=DeviceKind.JUNCTION_BOX,
                      type_ref="ED-T-ALARM-RELAY-SMOKE", circuit="CKT-LT-BACKUP",
@@ -70,11 +70,6 @@ BASEMENT_ELEMENTS = [
     Alarm(uid="DR387Y86V7", tag="AL-B-SUMP-HIGHWATER", kind=AlarmKind.LEAK,
           type_ref="ED-T-SUMP-ALARM-TAAB", room="RM-B-WORKSHOP", circuit="CKT-SUMP",
           position=pt(inch(26.5), inch(405.5))),
-    # The battery closet's temperature, readable before anyone opens the door (owner,
-    # 2026-12-26). On the lid by the battery; notify only, beside the wired smoke and heat heads.
-    Alarm(uid="YVG2Y7SFJZ", tag="AL-B-ESS-TEMP", kind=AlarmKind.TEMPERATURE,
-          type_ref="ED-T-FREEZE-ARRE", room="RM-B-ESS",
-          position=pt(inch(108), inch(408))),
 ]
 
 # --- main: doorbell and the porch camera -----------------------------------------------------

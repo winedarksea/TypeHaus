@@ -27,6 +27,37 @@ source:
 
 # Notes
 
+## 0. The house as drawn, and the `solar-battery` variant (2026-12-28, owner)
+
+**As drawn there is no solar and no battery.** `variants.toml` `solar-battery` adds the whole
+system back; sections 1-13 below describe that house.
+
+**Built either way** (empty raceways capped, with pull strings):
+
+- PV: `CD-B-ATTIC-RISER`, `CD-A-PV-EAST`, `CD-B-PV-INV`, and the attic box `ED-A-PV-JB`, capped.
+- Inverter: `CD-B-INV-PANEL`, `CD-B-INV-BACKUP`, and the floor and wall space for it and the
+  battery (`CZ-B-HELD-INV`, `CZ-B-HELD-BATT`).
+- V2H: `CD-B-V2H-SPARE`, `CD-B-V2H-GAP` and their sleeves. Shutoff: the `CD-M-RSD-INIT` stub.
+- `ED-B-BACKUP-PANEL` with every circuit on it, as an ordinary subpanel.
+
+**How the backup panel is fed as drawn.** A 50 A two-pole breaker at slots 51/53 of `ED-B-PANEL`
+(`CKT-BACKUP-FEEDER`), 4-wire #6 Cu with #10 EGC, 1" EMT: down `CD-B-INV-PANEL` to the pull box
+`ED-B-INV-PB` where the inverter will hang, back up `CD-B-INV-BACKUP` to the panel. Neutral and
+ground stay separate at the subpanel. Splice the neutral and ungrounded conductors with insulated
+connectors and leave slack.
+
+| Load on the panel (nothing sheds it) | VA | A at 240 V |
+|---|---|---|
+| Connected: HP2 3,400, WH 1,440, sump 1,164, fridge 460, freezer 340, HA 300, lights 75 | 7,179 | 29.9 |
+| Same with HP2 at its 19.5 A MCA | 8,459 | 35.2 |
+
+The fuller leg carries 30.2 A. Both sit under 40 A (80% of 50) and #6 is good for 55 A at 60 °C.
+
+**Adding the system later:** hang the inverter, open the splice, and land the
+`CD-B-INV-PANEL` conductors on its grid port and the `CD-B-INV-BACKUP` conductors on its load
+port (the 51/53 breaker becomes the 705.12 source connection). Then add the closet, the battery,
+the array and the shutoff switch. The tiers and `ED-B-BACKUP-ENCL` arrive with it.
+
 The backup system is an EG4 12kPV hybrid inverter, one 14.3 kWh EG4 WallMount Indoor
 battery in its own Type X closet, the rooftop array landing on the inverter's MPPTs, and a
 subpanel (`ED-B-BACKUP-PANEL`) on the inverter's load port that stays live when the grid

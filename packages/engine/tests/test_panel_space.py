@@ -62,10 +62,10 @@ def test_open_doors_90_degree_and_24_inch_access():
         "fail", "pass", "unknown")
 
 
-def test_catlin_open_doors_access_is_wired_and_reads_authored_hinges(catlin_model_ro):
+def test_catlin_open_doors_access_is_wired_and_reads_authored_hinges(catlin_solar_model_ro):
     """Every W-B-W1 enclosure passes the access read on its stated hinge."""
     access = {f.element_tags: f.result.value
-              for f in run_from_model(catlin_model_ro, [], only=[_WORK]).findings
+              for f in run_from_model(catlin_solar_model_ro, [], only=[_WORK]).findings
               if f.check_id == _WORK and "every leaf open" in f.message}
 
     def verdict(tag):

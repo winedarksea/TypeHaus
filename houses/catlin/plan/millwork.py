@@ -164,11 +164,10 @@ MILLWORK = [
         # them, 3/4" in from each backed side. The landing takes the ordinary base.
         stair_skirt=StairSkirt(stair_refs=("ST-M2S",), material_ref="poplar-skirt-paint",
                                thickness=inch(0.75), board_width=inch(11.25)),
-        excluded_rooms=("RM-B-ESS", "RM-B-WORKSHOP", "RM-B-GYM"),
+        excluded_rooms=("RM-B-WORKSHOP", "RM-B-GYM"),
         # The under-stair storage door: a utility door, jamb and drywall only (owner,
-        # 2026-10-29), which also drops the head that ran into ST-B2M's stringer. D-B-ESS
-        # is finished the same way.
-        uncased_doors=("D-B-CLOSET", "D-B-ESS"),
+        # 2026-10-29), which also drops the head that ran into ST-B2M's stringer.
+        uncased_doors=("D-B-CLOSET",),
         # D-M-BATH2's bath face is a drywall return: its west jamb is flush on the vanity
         # (owner, fit pass 2026-11-06). The bedroom face keeps its casing.
         uncased_faces=(("D-M-BATH2", "RM-M-BATH2"),),

@@ -7,6 +7,7 @@ as that file's docstring. NOT ``# haus: editable``: circuits are schedule data.
 
 from __future__ import annotations
 
+from params.energy import SOLAR_BATTERY
 from typehaus import BackupTier, Circuit
 
 # The backup subpanel on the EG4 12kPV's dedicated load output (plan/electrical.py) — a
@@ -14,7 +15,7 @@ from typehaus import BackupTier, Circuit
 # live here rather than in ED-B-PANEL. Slot numbering: same convention, odd left/even right.
 _BACKUP_PANEL = "ED-B-BACKUP-PANEL"
 
-BACKUP_CIRCUITS = (
+_TIERED = (
     # --- the backup microgrid (notes/backup_power.md) ---------------------------------
     # Every circuit below is homed to ED-B-BACKUP-PANEL, the 12-space subpanel on the
     # EG4 12kPV's dedicated load output. Two tiers: ALWAYS_ON rides the whole outage
@@ -128,3 +129,14 @@ BACKUP_CIRCUITS = (
             load_va=0, spd=True, spd_type_ref="ED-T-SPD-QO2175SB",
             description="Type 2 surge protective device, backup panel (NEC 215.18)"),
 )
+
+# As drawn there is no inverter or battery: an ordinary subpanel, nothing sheds.
+_AS_DRAWN = {
+    "CKT-HA": "Network equipment (server, router, PoE switch) + basement outlet",
+    "CKT-HP2": "Heat pump 2 outdoor, Multi R32 24k 3-port, feeds 3 heads",
+    "CKT-WH": "Water heater, Rheem ProTerra Plug-in 80 gal heat pump, 120 V, no element",
+}
+BACKUP_CIRCUITS = _TIERED if SOLAR_BATTERY else tuple(
+    c.model_copy(update={"backup_tier": None, "backup_shed_poe": (),
+                         "description": _AS_DRAWN.get(c.tag, c.description)})
+    for c in _TIERED)

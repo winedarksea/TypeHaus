@@ -516,12 +516,12 @@ def test_catlin_anchors_every_sill_plate_on_concrete(catlin_model) -> None:
     assert 0 < holdowns["count"] < len(sill_runs)
 
 
-def test_catlin_cast_in_parts_stay_off_the_wrong_plates(catlin_model) -> None:
+def test_catlin_cast_in_parts_stay_off_the_wrong_plates(catlin_solar_model) -> None:
     """No MASA under the brick veneer's grade beam, on a non-bearing slab partition, or
     on the walkout curb under anything but the framed wall standing on it."""
     category = CONFIG.sill_plate_takeoff_category
-    anchored = anchored_sill_returns(catlin_model, category)
-    pinned = pinned_partition_returns(catlin_model, category)
+    anchored = anchored_sill_returns(catlin_solar_model, category)
+    pinned = pinned_partition_returns(catlin_solar_model, category)
     assert not any("W-SG-BRKBM" in ret.element_tags for ret in anchored + pinned)
     curbs = {ret.element_tags[0]: ret.element_tags[1] for ret in anchored
              if ret.element_tags[0] in ("W-B-S2", "W-B-S3")}
@@ -529,7 +529,7 @@ def test_catlin_cast_in_parts_stay_off_the_wrong_plates(catlin_model) -> None:
     pinned_walls = {ret.element_tags[1] for ret in pinned}
     assert {"W-B-SA-W", "W-B-ESS-S", "W-B-BA-N"} <= pinned_walls
     assert not pinned_walls & {"W-B-CS", "W-B-STR", "W-B-STR3"}  # bearing, on footings
-    pins = next(row for row in hardware_takeoff(catlin_model)
+    pins = next(row for row in hardware_takeoff(catlin_solar_model)
                 if row["role"] == ROLE_SLAB_PLATE_PIN)
     assert pins["count"] >= 2 * len(pinned)
 

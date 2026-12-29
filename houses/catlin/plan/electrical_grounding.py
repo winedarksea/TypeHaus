@@ -67,15 +67,6 @@ HOUSE_GROUNDING = [
                      to_ref="PR-B-HW-TRUNK", size="2"),
     BondingConductor(uid="75ZF8AVPS6", tag="BC-B-WATER-BATH", role="water_bond", from_ref="PR-B-CW-WH",
                      to_ref="PR-B-CW-BATH", size="2"),
-    # PV DC SPD at the inverter's DC input (the EG4's own DC surge rating is unpublished).
-    # The MNSPD mounts only by its 1/2" nipple: it hangs dome-down from a bottom knockout of
-    # EQ-B-ESS-INV (case bottom 33" AFF), centred x=4'-2", 3 1/2" east of CD-B-PV-INV's entry.
-    # Confirm that knockout against the EG4 manual before the electrician punches it.
-    ElectricalDevice(uid="EJH2340ANK", tag="ED-B-INV-SPD", kind=DeviceKind.SPD, type_ref="ED-T-SPD-PV",
-                     room="RM-B-WORKSHOP", mount=Mount(kind=MountKind.WALL, elevation=inch(28.575)),
-                     location=Location(attachment=WallAttachment(
-                         wall_ref="W-B-N4", face="left", distance_from_start=inch(22),
-                         normal_gap=inch(0.375), rotation_offset=deg(-180)))),
 ]
 
 # --- service: GECs, SPD, IBT and the single-point comms entry, all on W-M-W1 -------------
@@ -133,33 +124,6 @@ SERVICE_GROUNDING = [
                path=(pt(inch(-11), inch(381)), pt(inch(12), inch(381)),
                      pt(inch(12), inch(381))),
                elevations=(inch(-6), inch(-6), inch(-45))),
-]
-
-# --- PV: DC SPD at the array box and the down-lead ---------------------------------------
-PV_GROUNDING = [
-    # Hung dome-down from ED-A-PV-JB's bottom knockout, centred under the box (the MNSPD
-    # mounts only by its 1/2" nipple): nipple tip at the box's 263 3/4" underside, dome to
-    # 259 5/16". It shares the box's derived block (overlapping blocks merge, #142).
-    ElectricalDevice(uid="XQ69SAWHP0", tag="ED-A-PV-SPD", kind=DeviceKind.SPD, type_ref="ED-T-SPD-PV",
-                     mount=Mount(kind=MountKind.WALL, elevation=inch(19.325)),
-                     location=Location(attachment=WallAttachment(
-                         wall_ref="W-A-N2B", face="right", distance_from_start=inch(94),
-                         normal_gap=inch(0), rotation_offset=deg(-180)))),
-    # Aluminium (never copper on the Galvalume skin) on seam clips from SP-A-PV-W9 north to
-    # the rake, down the rake and the NW corner trim to 18" above grade. On the panel face
-    # (342"), over the gable top: it never crosses the wall (decision #142), and over the radon strap's block. Confirm the PVKIT's
-    # UL 2703 module-to-rail bonding before relying on the array as one conductor.
-    BondingConductor(uid="BA06162ZG0", tag="BC-A-PV-DOWN", role="down_lead", from_ref="SP-A-PV-W9",
-                     to_ref="BC-B-PV-TAIL", size="1/0", material="aluminum",
-                     path=(pt(inch(168), inch(401)), pt(inch(168), inch(438)),
-                           pt(inch(-6), inch(438)), pt(inch(-6), inch(438))),
-                     elevations=(inch(342), inch(342), inch(252.5), inch(-16))),
-    # Bimetallic transition at -16" (18" above grade), then bare Cu to GE-B-ROD-1.
-    BondingConductor(uid="4W5T38PB50", tag="BC-B-PV-TAIL", role="down_lead", from_ref="BC-A-PV-DOWN",
-                     to_ref="GE-B-ROD-1", size="2",
-                     path=(pt(inch(-6), inch(438)), pt(inch(-6), inch(438)),
-                           pt(inch(-31), inch(412))),
-                     elevations=(inch(-16), inch(-58), inch(-58))),
 ]
 
 # --- garage: a separate building fed by one feeder (250.32) ------------------------------

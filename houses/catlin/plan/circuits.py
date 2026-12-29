@@ -8,7 +8,8 @@ Conventions:
 - ``poles=2`` is a 240V circuit; ``poles=1`` is 120V.
 - ``gfci=True`` is protection at the *breaker* (plans/TODO.md: GFCI at breaker, not outlet).
 - ``backup_tier`` places a circuit on the backup microgrid (notes/backup_power.md).
-  ALWAYS_ON rides the EG4's load output through the whole outage; SURPLUS sits behind a
+  Only the ``solar-battery`` variant has one: as drawn, no circuit is tiered and
+  ED-B-BACKUP-PANEL is a plain subpanel on the CKT-BACKUP-FEEDER breaker. There, ALWAYS_ON rides the EG4's load output through the whole outage; SURPLUS sits behind a
   Shelly Pro 4PM relay or a relay-driven contactor in ED-B-BACKUP-ENCL and runs on battery
   only on solar surplus. Every tiered circuit is homed to
   ``ED-B-BACKUP-PANEL``, the 12-space subpanel on the inverter's dedicated load output —
@@ -25,8 +26,8 @@ Conventions:
   engine's proposal pending electrician review (2026-11-14), sized to the breaker by 240.4(D).
 - ``slot`` is the physical breaker position: odd numbers run down the left column, even
   down the right, and a 2-pole breaker takes ``slot`` and ``slot + 2`` (same column).
-  The ESS grid port backfeeds at the bottom of the bus (51/53, the last row of the top-fed
-  can), opposite the main (120% rule); ``code.NEC_705_12_interconnection`` grades it.
+  51/53, the last row of the top-fed can, is the backup feeder as drawn and the ESS grid
+  port in the variant, opposite the main (120% rule; ``code.NEC_705_12_interconnection``).
   ED-B-PANEL is feeder 1 of the Class 320 service and ED-B-PANEL-2 is feeder 2
   (plan/mep_electrical.py). Slots 1/5/9/17 of ED-B-PANEL-2 carry CKT-SPA, CKT-SAUNA,
   CKT-GAR-FEEDER (the garage subpanel ED-G-PANEL, plan/circuits_garage.py) and

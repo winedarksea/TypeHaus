@@ -66,8 +66,8 @@ def test_chapter_9_numbering():
 
 
 @pytest.mark.catlin
-def test_catlins_raceway_fill_grades_named_runs_and_says_what_is_missing(catlin_model_ro):
-    report = run_from_model(catlin_model_ro, [], tier=Tier.ADVISORY, only="mep.raceway_fill")
+def test_catlins_raceway_fill_grades_named_runs_and_says_what_is_missing(catlin_solar_model_ro):
+    report = run_from_model(catlin_solar_model_ro, [], tier=Tier.ADVISORY, only="mep.raceway_fill")
     found = {f.element_tags[0]: f for f in report.findings
              if f.check_id == "mep.raceway_fill" and f.element_tags}
     assert found["CD-B-WORKSHOP"].result.value == "pass"

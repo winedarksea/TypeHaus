@@ -235,8 +235,8 @@ def test_structural_solids_account_for_every_resolved_solid(catlin_model) -> Non
     assert footings["volume_cubic_yards"] > 0
 
 
-def test_bill_of_materials_carries_every_section(catlin_model) -> None:
-    bom = bill_of_materials(catlin_model)
+def test_bill_of_materials_carries_every_section(catlin_solar_model) -> None:
+    bom = bill_of_materials(catlin_solar_model)
     assert set(bom) == {"framing", "framing_by_size", "fabricated_members",
                         "structural_solids",
                         # Base and door casing by the LF (``takeoff/interior_trim.py``).
@@ -357,8 +357,9 @@ def test_bill_of_materials_carries_every_section(catlin_model) -> None:
     # was never told, so it read four pieces short and said nothing about which four. The
     # cast treads that replaced them are the same case (→ the same subtraction in
     # `test_framing_takeoff_reconciles_and_groups`).
-    members = [*catlin_model.all_members(), *_girt_returns(catlin_model)]
-    ripped = sum(1 for m in members if _ripped(catlin_model, m.profile, m.material) is not None)
+    members = [*catlin_solar_model.all_members(), *_girt_returns(catlin_solar_model)]
+    ripped = sum(1 for m in members
+                 if _ripped(catlin_solar_model, m.profile, m.material) is not None)
     not_lumber = sum(1 for m in members if m.category in {"tread", "winder", "landing", "riser"}
                      and m.material in _NOT_LUMBER)
     assert not_lumber, "catlin has treads that are not lumber; this should not be zero"
@@ -367,9 +368,9 @@ def test_bill_of_materials_carries_every_section(catlin_model) -> None:
     kit = sum(1 for m in members if m.supplied_by)
     membrane = sum(1 for m in members if m.category == "membrane")
     skirts = sum(1 for m in members if m.category in ("stair_skirt", "stair_soffit"))
-    ceiling = sum(1 for m in ceiling_lining_members(catlin_model)
-                  if _ripped(catlin_model, m.profile, m.material) is None)
-    blocks = sum(len(a.block_lengths_m) for a in catlin_model.attic_accesses)
+    ceiling = sum(1 for m in ceiling_lining_members(catlin_solar_model)
+                  if _ripped(catlin_solar_model, m.profile, m.material) is None)
+    blocks = sum(len(a.block_lengths_m) for a in catlin_solar_model.attic_accesses)
     assert sum(int(row["pieces"]) for row in bom["framing"]) == (
         len(members) - _joined(members) - ripped - not_lumber - straps - hardware - kit - membrane - skirts
         + ceiling + blocks)

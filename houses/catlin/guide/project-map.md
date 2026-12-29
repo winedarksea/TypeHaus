@@ -33,7 +33,7 @@ What each file holds and the traps in it. The short list is in `../CLAUDE.md`.
 - `plan/ducts.py`: `DUCT-STANDARD` (#114). A new size, neck or branch pair needs a row or
   `mep.duct_terminations` is UNKNOWN (`notes/air_distribution_products.md`).
 - `plan/electrical_grounding.py` (#123): Ufer (`params/foundations._ELECTRODE`; **tie and stub before the
-  pour**), rods, PV down-lead, SPDs, IBT (`notes/grounding_bonding.md`).
+  pour**), rods, SPDs, IBT (the PV down-lead and its SPDs are in `plan/energy_electrical.py`) (`notes/grounding_bonding.md`).
 
 ## MEP instances (`plan/mep*.py`)
 
@@ -42,7 +42,7 @@ What each file holds and the traps in it. The short list is in `../CLAUDE.md`.
 
 **ERV is split by cavity**: `mep_erv_l1` (system header, basement trunks, tees and branches), `_l2`
 (FS-S-WEST extract trunk and branches), `_l3` (attic), `_outdoor` (hoods), `_outdoor_legs`,
-`_risers`, `_types`. `DU-ERV-RISER-SUP`'s foot is one skewed leg 0.17" off `ED-B-BACKUP-ENCL`'s
+`_risers`, `_types`. `DU-ERV-RISER-SUP`'s foot is one skewed leg 0.17" off the variant's `ED-B-BACKUP-ENCL`
 dedicated space: **don't move it**.
 
 ## Catalogs and structures
@@ -54,7 +54,9 @@ dedicated space: **don't move it**.
   `typehaus/library/placeables/*.py` is the shared catalog, not editable.
 - `EQ-G-HEATER`: owner-selected DR-238 (1500 W, 120 V) on GFCI `CKT-GAR-HEAT`, over the bench at the head of the
   east bay, backing `BK-G-S-HEATER`; spot heat only, the garage stays unheated (`notes/garage_infrared_heater.md`).
-- `params/solar.py`: rooftop PV (R324.6.2 setback, 36" pathway at the north rake).
+- `params/solar.py`: rooftop PV (R324.6.2 setback, 36" pathway at the north rake); variant only.
+- **Solar and battery**: `params/energy.py` (the gate), `plan/energy.py` (composes; patches what differs),
+  `energy_ess.py` (closet), `energy_electrical.py` (gear), `energy_roughin.py` (as drawn only).
 - `params/sunken_garden.py` + `_drainage.py` (court); `params/foundations.py` (footings, garage ICF);
   `params/north_entry_frame.py` (structure, publishes constants) and `params/breezeway.py` (landing,
   tiers, guards, screen). The canopy `Roof` is authored in `plan/storeys/garage.py`.

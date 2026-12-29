@@ -11,11 +11,11 @@ found no lane into HS1 or the chase. `mep.trap_arm_length` walks trap arms in 3D
 
 ## Radon fan (MN 1303.2402 subp. 5.D/6)
 
-- `ED-A-RADON-RC` (WR GFCI) on `CKT-RC-ATTIC`, on W-A-N2's 22' girt course with the PV box (its SPD
-  hangs from the box's bottom knockout).
+- `ED-A-RADON-RC` (WR GFCI) on `CKT-RC-ATTIC`, on W-A-N2's 22' girt course with the PV box (in the
+  solar variant its SPD hangs from the box's bottom knockout).
 - The radon pipe is `VR-M-RADON`, separate from the plumbing vent (decision #198): out through
   `W-S-N3B` at the northwest corner, up the north gable at x=7 1/2" to 24'-7", clear of WIN-A-N1. Its
-  strap block lands on the 20' girt course; `BC-A-PV-DOWN` clears that block at 252 1/2".
+  strap block lands on the 20' girt course; the variant's `BC-A-PV-DOWN` clears it at 252 1/2".
 - `VR-M-STACK`'s vent leg is 4" above its 3x4 increaser at 20'-6" (UPC 904.1,
   `mep.vent_aggregate_area`), exit 23'-8".
 - Gable fixings land on girt courses or the rake nailer, below the rake trim's hem.
@@ -189,7 +189,7 @@ clear (checked by hand; `mep.air_handler_coordination` stays UNKNOWN).
 - The attic floor boots stand on 6" rises (`plan/mep_hvac_branches.py`); each neck must be within 4" of
   its run's section.
 - Condensate goes to `FX-B-UTIL-SINK` (`plan/mep_condensate.py`): `PR-A-COND-HP1`,
-  south of `RM-B-ESS`; **never `W-M-STRW`** (open mudroom bays).
+  south of the battery closet's spot; **never `W-M-STRW`** (open mudroom bays).
   `PR-B-COND-HP2-GYM` runs by gravity (owner), 28" exposed on the gym face over `D-B-SAUNA`.
 
 ### Returns and second floor

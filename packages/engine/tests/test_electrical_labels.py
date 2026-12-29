@@ -14,8 +14,8 @@ def _by_uid(model):
     return {label.uid: label for label in model.electrical_labels}
 
 
-def test_each_label_follows_its_trigger(catlin_model_ro) -> None:
-    labels = _by_uid(catlin_model_ro)
+def test_each_label_follows_its_trigger(catlin_solar_model_ro) -> None:
+    labels = _by_uid(catlin_solar_model_ro)
     sections = {label.section for label in labels.values()}
     assert sections == {"690.12(D)", "690.12(D)(2)", "690.7(D)", "690.31(D)(2)", "705.10",
                         "230.70(D)", "705.12(B)(2)(b)", "230.70(B)(1)", "230.70(B)(2)",
@@ -28,7 +28,7 @@ def test_each_label_follows_its_trigger(catlin_model_ro) -> None:
         "RAPID SHUTDOWN SWITCH FOR SOLAR PV SYSTEM"
     assert labels["label/690.7(D)/EQ-B-ESS-INV"].wording.endswith("384 V")
     # 690.31(D)(2): one per 10 ft of each PV dc run.
-    for run in (r for r in catlin_model_ro.conduits if r.service == "power_dc"):
+    for run in (r for r in catlin_solar_model_ro.conduits if r.service == "power_dc"):
         feet = run.length_m / 0.3048
         assert labels[f"label/690.31(D)(2)/{run.tag}"].quantity == math.ceil(feet / 10)
     assert {lbl.host_ref for lbl in labels.values() if lbl.section == "424.47"} == {"ED-B-PANEL"}
@@ -38,9 +38,9 @@ def test_each_label_follows_its_trigger(catlin_model_ro) -> None:
 
 
 @pytest.mark.catlin
-def test_catlin_authors_no_offsite_servicer(catlin_model_ro) -> None:
+def test_catlin_authors_no_offsite_servicer(catlin_solar_model_ro) -> None:
     # () (owner, 2026-11-14): self-maintained PV/ESS. None would be UNKNOWN, never a default.
-    findings = label_inputs(SimpleNamespace(model=catlin_model_ro))  # type: ignore[arg-type]
+    findings = label_inputs(SimpleNamespace(model=catlin_solar_model_ro))  # type: ignore[arg-type]
     assert not [f for f in findings if f.result is Result.UNKNOWN]
     assert "no off-site entity services the sources" in \
-        _by_uid(catlin_model_ro)["label/705.10/ED-M-METER"].wording
+        _by_uid(catlin_solar_model_ro)["label/705.10/ED-M-METER"].wording

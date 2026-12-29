@@ -24,6 +24,7 @@ _SHARED_FIXTURES = (
     ("sheets", ("catlin_sheet_index", "catlin_model_report"), 50.0),
     ("checks", ("catlin_check_report",), 50.0),
     ("brick", ("catlin_brick",), 50.0),
+    ("solar", ("catlin_solar",), 50.0),
     ("posts", ("catlin_cast_ctx",), 50.0),
     ("ridge", ("catlin_hung_model",), 50.0),
     ("ifc", ("catlin_ifc",), 20.0),

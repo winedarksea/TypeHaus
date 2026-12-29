@@ -28,7 +28,7 @@ stand apart from it, each across a gap:
   - Preference, not a test: room to spread about 600 bank cy of spoil as low fill (needs a grading
     permit) saves most of the haul-off.
 - **Spatial program:** walkout basement (sauna opening onto the sunken garden, gym,
-  playroom/theater, workshop, bath, furnace room, battery closet); open living, dining and
+  playroom/theater, workshop, bath, furnace room; solar and battery optional); open living, dining and
   kitchen on the main floor with a main-floor bedroom suite, powder room, laundry, mudroom
   and pantry; four bedrooms (one a suite), a study and the plant room upstairs; hot-roofed
   cathedral attic, partially finished (guest studio with its own bath, a small study,

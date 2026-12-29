@@ -10,8 +10,8 @@ def _tags(model, uids, category):
     return {s.tag for s in model.solids if s.category == category and s.uid in uids}
 
 
-def test_catlin_roof_level(catlin_model_ro):
-    model = catlin_model_ro
+def test_catlin_roof_level(catlin_solar_model_ro):
+    model = catlin_solar_model_ro
     uids = set(roof_level_uids(model))
     assert {"INSUL-RF-HOUSE-1", "INSUL-RF-HOUSE-2"} <= _tags(model, uids, "insulation")
     assert "CEIL-RM-A-STUDIO" in _tags(model, uids, "ceiling")

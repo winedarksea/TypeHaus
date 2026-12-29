@@ -29,8 +29,8 @@ def test_catlins_service_disconnect_is_outdoors_and_over_100_a(catlin_model_ro):
 
 
 @pytest.mark.catlin
-def test_catlins_equipment_rooms_are_graded_for_210_70_c(catlin_model_ro):
-    found = findings_of(catlin_model_ro, "electrical.equipment_space_lighting")
+def test_catlins_equipment_rooms_are_graded_for_210_70_c(catlin_solar_model_ro):
+    found = findings_of(catlin_solar_model_ro, "electrical.equipment_space_lighting")
     by_room = {f.element_tags[0]: f.result.value for f in found}
     # The furnace room is RM-B-WORKSHOP's since 2026-12-21; D-B-ESS is a closet door, not an entry.
     # The water heater's niche is part of the stair hall since 2026-12-21.
@@ -52,16 +52,16 @@ def _with_device_types(plan, update, tags=None):
         update={"electrical_device_types": types})})
 
 
-def test_210_70_c3_automatic_only_control_is_unknown(catlin_plan, catlin_model_ro):
+def test_210_70_c3_automatic_only_control_is_unknown(catlin_solar_plan, catlin_solar_model_ro):
     from _helpers import check_context
 
     from typehaus.checks.mep.electrical_space_lighting import equipment_space_lighting
 
-    switches = {e.type_ref for e in catlin_plan.all_elements()
+    switches = {e.type_ref for e in catlin_solar_plan.all_elements()
                 if e.element_kind == "ElectricalDevice" and e.kind.value == "switch"}
-    plan = _with_device_types(catlin_plan, {"control": "occupancy"}, switches)
+    plan = _with_device_types(catlin_solar_plan, {"control": "occupancy"}, switches)
     found = {f.element_tags[0]: f for f in equipment_space_lighting(
-        check_context(plan, catlin_model_ro))}
+        check_context(plan, catlin_solar_model_ro))}
     assert found["RM-B-ESS"].result.value == "unknown"
     assert NEC.EQUIPMENT_SPACE_AUTOMATIC in found["RM-B-ESS"].message
 

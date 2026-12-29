@@ -185,13 +185,13 @@ def test_floor_receptacle_wall_spacing_reach(project, wall_distance_inches, expe
 
 # --- catlin: the authored schedule reconciles and the derived numbers fired -----------
 
-def test_catlin_panel_schedule_is_derived(catlin_model):
+def test_catlin_panel_schedule_is_derived(catlin_solar_model):
     from typehaus.takeoff import backup_component_rows, panel_schedule, service_load_summary
 
-    rows = {row["circuit"]: row for row in panel_schedule(catlin_model)}
-    circuits = {c.tag: c for c in catlin_model.plan.library.circuits}
+    rows = {row["circuit"]: row for row in panel_schedule(catlin_solar_model)}
+    circuits = {c.tag: c for c in catlin_solar_model.plan.library.circuits}
     assert set(rows) == set(circuits)  # each authored circuit once
-    assert len(panel_schedule(catlin_model)) == len(circuits)
+    assert len(panel_schedule(catlin_solar_model)) == len(circuits)
     # Each radiant floor zone is its own 120V circuit with breaker-level GFCI, controlled
     # by one thermostat (NEC 424.44(G) — heating cable in a bathroom or kitchen floor).
     assert "CKT-FH-DINING" not in rows
@@ -237,21 +237,22 @@ def test_catlin_panel_schedule_is_derived(catlin_model):
     # Only the SURPLUS tier buys switching gear — that is what the tier means. CKT-WH (15 A,
     # 1-pole) takes a Pro 4PM channel; 2-pole CKT-HP2 a contactor that relay drives. The
     # always-on tier contributes none.
-    components = {row["component"]: row["count"] for row in backup_component_rows(catlin_model)}
+    components = {row["component"]: row["count"]
+                  for row in backup_component_rows(catlin_solar_model)}
     assert components["Shelly Pro 4PM 4-channel DIN relay"] == 1
     assert components["DIN contactor (relay-driven)"] == 1
     assert components["DIN-rail 24V UPS module"] == 1
     # A house that states no BackupStandard is billed no relay, supply or UPS.
     with pytest.MonkeyPatch.context() as patch:
-        patch.setattr(type(catlin_model.plan), "standard", lambda self, cls: None)
-        unstated = {row["component"] for row in backup_component_rows(catlin_model)}
+        patch.setattr(type(catlin_solar_model.plan), "standard", lambda self, cls: None)
+        unstated = {row["component"] for row in backup_component_rows(catlin_solar_model)}
     assert not unstated & {"Shelly Pro 4PM 4-channel DIN relay", "DIN contactor (relay-driven)",
                            "24V DIN-rail power supply", "DIN-rail 24V UPS module"}
     assert "backup switching gear: not stated" in unstated
     # The source circuit is a source, and the schedule says so rather than leaving a reader
     # to infer it from a zero.
     assert rows["CKT-ESS-GRID"]["source"] and not rows["CKT-ESS-GRID"]["backup"]
-    load = service_load_summary(catlin_model)
+    load = service_load_summary(catlin_solar_model)
     assert load["floor_area_ft2"] > 4000
     assert load["demand_amps"] > 100  # a real number, not a stub
     # The Class 320 meter-main (2026-09-12): 320 A of service behind a 225 A largest bus.
@@ -405,7 +406,7 @@ def test_conduit_emits_cable_carrier_segments(project, tmp_path: Path):
 
 
 @pytest.mark.catlin
-def test_catlin_conduit_trunks(catlin_model):
+def test_catlin_conduit_trunks(catlin_solar_model):
     from typehaus.takeoff import conduit_takeoff
 
     # 6 power trunks + the 3 ESS microgrid runs + the 8 structured-cabling runs. Two of the
@@ -427,7 +428,7 @@ def test_catlin_conduit_trunks(catlin_model):
     # 2026-11-07: + the V2H spare, CD-B-V2H-SPARE and its buried leg CD-B-V2H-GAP.
     # 2026-11-10: + CD-M-DATA-ENTRY, the grounding entry's data run from its own outlet.
     # 2026-11-13: + CD-M-RSD-INIT, the rapid-shutdown initiator's stub into the stud bay.
-    authored = [run for run in catlin_model.conduits if run.derived is None]
+    authored = [run for run in catlin_solar_model.conduits if run.derived is None]
     # 2026-12-26: + CD-B-SPA-IN, the hot tub feed's EMT leg; CD-B-SPA is the PVC cast in the court.
     # 2026-12-26: + CD-M-DATA-PORCH-SPARE, the porch door's spare Cat 6A.
     assert len(authored) == 32  # the RSD initiator stub (the laundry's Class 2 feed went 2026-11-21)
@@ -442,7 +443,7 @@ def test_catlin_conduit_trunks(catlin_model):
         "CD-B-PV-INV",
         "ED-B-PANEL-2", "ED-B-WORKSHOP-JB", "ED-B-PLAY-N-JB",
         "ED-M-KITCH-AP", "ED-M-PORCH-AP", "ED-M-DATA-ENTRY", "ED-M-RSD-INIT"}
-    rows = conduit_takeoff(catlin_model)
+    rows = conduit_takeoff(catlin_solar_model)
     # Power only — data and the capped spare are billed by takeoff/data.py, because comms
     # and power are separate orders pulled by separate trades and may not share a raceway.
     emt = [row for row in rows if row["material"] == "emt"]
@@ -456,7 +457,7 @@ def test_catlin_conduit_trunks(catlin_model):
     feed = next(row for row in emt if row["trade_size_in"] == 0.5)
     # One short Class 2 stub, the RSD initiator's (2026-11-13; the laundry feed went 2026-11-21).
     assert feed["tags"] == ["CD-M-RSD-INIT"] and feed["length_ft"] < 4
-    assert not [run.tag for row in rows for run in catlin_model.conduits
+    assert not [run.tag for row in rows for run in catlin_solar_model.conduits
                 if run.tag in row["tags"] and run.derived is None
                 and run.service in ("data", None)]
     # The PV feed reaches the attic junction box in two legs. The riser
@@ -464,33 +465,33 @@ def test_catlin_conduit_trunks(catlin_model):
     # chase is 20'-8 1/4" and it cannot rise to the box's 25'-6" there; CD-A-PV-EAST carries
     # it east under the north rake and up the gable. Both are asserted, so a future pass
     # cannot quietly drop the second leg and leave the box unfed.
-    riser = next(run for run in catlin_model.conduits if run.tag == "CD-B-ATTIC-RISER")
+    riser = next(run for run in catlin_solar_model.conduits if run.tag == "CD-B-ATTIC-RISER")
     assert riser.to_ref == "ED-A-PV-JB" and riser.z_end_m > 6.0
-    east = next(run for run in catlin_model.conduits if run.tag == "CD-A-PV-EAST")
+    east = next(run for run in catlin_solar_model.conduits if run.tag == "CD-A-PV-EAST")
     assert east.to_ref == "ED-A-PV-JB" and east.from_ref == riser.tag
     assert east.z_start_m == pytest.approx(riser.z_end_m, abs=1e-6)
     # 2026-11-12: the PV box moved down to 21'-11 3/4" (6.70 m); the leg still climbs past the deck.
     assert east.z_end_m > riser.z_end_m + 0.3
 
 
-def test_bill_of_materials_carries_the_electrical_sections(catlin_model):
+def test_bill_of_materials_carries_the_electrical_sections(catlin_solar_model):
     """The BOM is one payload, nothing dropped — the WS6 sections ride along and every
     number is the same derived value the standalone takeoffs report."""
     from typehaus.takeoff import bill_of_materials, panel_schedule
 
-    bom = bill_of_materials(catlin_model)
+    bom = bill_of_materials(catlin_solar_model)
     for section in ("electrical_devices", "panel_schedule", "service_load", "conduit",
                     "solar", "backup_power"):
         assert section in bom, section
-    assert bom["panel_schedule"] == panel_schedule(catlin_model)
+    assert bom["panel_schedule"] == panel_schedule(catlin_solar_model)
     assert bom["solar"]["total_watts"] == 7380
     assert bom["solar"]["panels"] == 18
     devices = {(row["kind"], row["type"]): row["count"] for row in bom["electrical_devices"]}
     assert devices[("meter", "ED-T-METER")] == 1
     assert devices[("junction_box", "ED-T-EVSE-JB")] == 1
     assert sum(row["count"] for row in bom["electrical_devices"]) == sum(
-        1 for storey in catlin_model.plan.storeys
-        for element in catlin_model.plan.storey_elements(storey.tag)
+        1 for storey in catlin_solar_model.plan.storeys
+        for element in catlin_solar_model.plan.storey_elements(storey.tag)
         if element.element_kind == "ElectricalDevice")
     # Rows are trade-size groups, not runs: the three 1" microgrid runs join the group the
     # 1" trunk already made.

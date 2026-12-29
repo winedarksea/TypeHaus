@@ -80,7 +80,7 @@ KIDDE_SM120X = Product(
         "auxiliary-devices/sm120x",
     source="Kidde UG_SM120X, read 2026-10-30: 120 VAC 0.03 A; Form C 10 A/120 VAC; trips on the "
            "SMOKE interconnect only, so CO needs the CO120X. In a listed junction box. Dry "
-           "contact to an isolated input in ED-B-BACKUP-ENCL." + _NOTE)
+           "contact to an isolated input of an HA board." + _NOTE)
 KIDDE_CO120X = Product(
     tag="PROD-KIDDE-CO120X", brand="Kidde", model="CO120X",
     name="CO relay module, hardwired interconnect",

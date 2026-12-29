@@ -2,7 +2,7 @@
 # Catlin electrical service: a Class 320 HDLB meter-main with
 # two 200A mains, two basement panels (plan/mep_electrical.py), 240V appliance circuits,
 # the garage's 14-50 EVSE outlet and general receptacles, the
-# backup subsystem's DIN enclosure, hot tub + heat-pump disconnects, PV junction box.
+# backup panel, hot tub + heat-pump disconnects, the capped PV junction box.
 #
 # All-electric: no gas, no furnace. Two Gree heat-pump systems plus electric radiant
 # floor zones (FloorHeat in plan/storeys/):
@@ -164,87 +164,29 @@ SERVICE_DEVICES = [
                      location=Location(attachment=WallAttachment(
                          wall_ref="W-M-W1", face="right", distance_from_start=inch(42.875),
                          normal_gap=inch(0), rotation_offset=deg(0)))),
-    # PV rapid-shutdown initiator (NEC 690.12(C)(1)(b), outdoors), 3" south of the meter-main
-    # where first responders look; handle ~grade + 4'-9", raised 7" so its block screws into
-    # the 24" girt course (the courses below and above miss it). Opening the meter-main does NOT
-    # shut the array down: the 12kPV islands and keeps PV on (plan/device_types.py RSD_INIT).
-    ElectricalDevice(uid="DNVG0ZFWXE", tag="ED-M-RSD-INIT", kind=DeviceKind.JUNCTION_BOX,
-                     type_ref="ED-T-RSD-INIT",
-                     mount=Mount(kind=MountKind.WALL, elevation=inch(19)), room=None,
-                     location=Location(attachment=WallAttachment(
-                         wall_ref="W-M-W1C", face="right", distance_from_start=inch(13.5),
-                         normal_gap=inch(0), rotation_offset=deg(0)))),
-    # Stub through the wall into the stud bay behind the box (y=28'-6"); the Class 2 pair
-    # (16 AWG) to the inverter's RSD terminals is fished from there, the electrician's route.
-    ConduitRun(uid="NT48FAA2B8", tag="CD-M-RSD-INIT", cables=(RacewayCable(outside_diameter=inch(0.328), cable_type="CL3", wet_location=True, role="RSD initiator loop, 16/2", source="Belden 5200F2 techdata: 16-2c shielded, CL3/FPL/PLTC, Wet Location, Direct Burial, 300 V, 90 C, nom. dia. 0.328 in"),),
+    # Rough-in: a capped 1/2" stub through the wall into the stud bay (y=28'-6") where a PV
+    # rapid-shutdown switch would mount (plan/energy.py adds it and its pair).
+    ConduitRun(uid="NT48FAA2B8", tag="CD-M-RSD-INIT", service=None,
                trade_size=inch(0.5),
-               service=Service.POWER_24, from_ref="ED-M-RSD-INIT", to_ref="EQ-B-ESS-INV",
                path=(pt(inch(-9.375), inch(342)), pt(inch(3), inch(342))),
                elevations=(inch(22.5), inch(22.5))),
 ]
 
-# --- the backup microgrid (notes/backup_power.md) -------------------------------------
-# Four pieces, positions carry the design: EQ-B-ESS-BATT is the only thing in the RM-B-ESS
-# Type X closet, in RM-B-WORKSHOP's NE corner; EQ-B-ESS-INV sits outside it on the north
-# concrete (W-B-N4), west of the closet (not a fire risk, needs to be reachable to reset);
-# ED-B-BACKUP-PANEL is on the west wall on the inverter's dedicated load output;
-# ED-B-BACKUP-ENCL stays in place but demoted to shed-tier relays + 24V bus only, no feed of
-# its own. The DC run between the battery and the inverter is flagged on the battery below.
+# --- the backup panel (notes/backup_power.md) ------------------------------------------
+# As drawn: an ordinary subpanel on a 50 A feeder from ED-B-PANEL, spliced through at the
+# inverter's spot (ED-B-INV-PB, plan/energy_roughin.py). Variant "solar-battery" moves it onto
+# the inverter's load output (plan/energy.py; its devices are plan/energy_electrical.py).
 BACKUP_ENCLOSURE = [
-    # circuit= is gone with CKT-BACKUP-FEED (plan/circuits.py): this enclosure's gear lives
-    # downstream of the inverter's load output now, and naming a grid-side branch circuit on
-    # it said the opposite.
-    ElectricalDevice(uid="CEE002AAAA", tag="ED-B-BACKUP-ENCL", kind=DeviceKind.PANEL,
-                     type_ref="ED-T-BACKUP-ENCL",
-                     mount=Mount(kind=MountKind.WALL, elevation=inch(58)), room="RM-B-WORKSHOP",
-                     location=Location(attachment=WallAttachment(
-                         wall_ref="W-B-W1", face="left", distance_from_start=inch(42),
-                         normal_gap=inch(0), rotation_offset=deg(-180)))),
-    # The subpanel the two backup tiers are homed to (plan/circuits.py). On the west wall
-    # 2'-0" south of ED-B-PANEL, so the inverter's grid conductors and its load conductors
-    # run to two enclosures a person can stand between. 107 1/2" (was 108"): 1/2" further
+    # Carries HP2, the water heater, fridge, freezer, sump, HA and alarms (plan/circuits.py).
+    # On the west wall 2'-0" south of ED-B-PANEL, so the conductors run to two enclosures a
+    # person can stand between. 107 1/2" (was 108"): 1/2" further
     # from ED-B-PANEL-2 so both doors open at once with 24 1/2" clear (110.26 access).
     ElectricalDevice(uid="CEE060AAAA", tag="ED-B-BACKUP-PANEL", kind=DeviceKind.PANEL,
-                     type_ref="ED-T-BACKUP-PANEL",
+                     type_ref="ED-T-BACKUP-PANEL", circuit="CKT-BACKUP-FEEDER",
                      mount=Mount(kind=MountKind.WALL, elevation=inch(60.1)), room="RM-B-WORKSHOP",
                      location=Location(attachment=WallAttachment(
                          wall_ref="W-B-W1", face="left", distance_from_start=inch(107.5),
                          normal_gap=inch(0), rotation_offset=deg(-180)))),
-]
-
-ESS_EQUIPMENT = [
-    # On the NE closet's north wall, W-B-N3, 22 13/16" along it: the 9 5/8"-deep cabinet's
-    # back flat on the wall's inner face at y=35'-4", facing D-B-ESS.
-    #
-    # **A 282 lb wall load (WallMount Indoor sheet), and the wall matters.** It is on cast
-    # concrete — an 8" pour, anchored directly — which is the fixing this load wants.
-    #
-    # `advisory.ess_capacity` reads `room="RM-B-ESS"` to count this as indoor storage
-    # (14.3 of 2021 R328.5's 40 kWh) — a future garage relocation is just this one line.
-    #
-    # The DC run is short: EQ-B-ESS-INV hangs on W-B-N4 at x 3'-4"..5'-7", 2'-6" west of the
-    # closet, so the battery cable crosses W-B-ESS-W (sealed) in about 5 ft.
-    Equipment(uid="CEQ020AAAA", tag="EQ-B-ESS-BATT", kind=EquipmentKind.BATTERY,
-              footprint=(inch(18.125), inch(9.625)),
-              type_ref="EQ-T-ESS-BATT",
-              room="RM-B-ESS", circuit="CKT-ESS-GRID",
-              mount=Mount(kind=MountKind.WALL, elevation=inch(18)),
-              location=Location(attachment=WallAttachment(
-                  wall_ref="W-B-N3", face="left", distance_from_start=inch(22.8125),
-                  normal_gap=inch(0), rotation_offset=deg(-180)))),
-    # The inverter, outside the closet on the north concrete. Not on a branch circuit: its
-    # grid port IS CKT-ESS-GRID, which is a source, and its load output feeds
-    # ED-B-BACKUP-PANEL.
-    Equipment(uid="CEQ021AAAA", tag="EQ-B-ESS-INV", kind=EquipmentKind.INVERTER,
-              footprint=(inch(27), inch(12)),
-              type_ref="EQ-T-EG4-12KPV",
-              room="RM-B-WORKSHOP", circuit="CKT-ESS-GRID",
-              # Base 2'-9", not 4'-0": at 4'-0" the 35" case stood through DU-ERV-EA (bottom
-              # 71.6" AFF) and PR-B-KITCH-DRAIN (structural.placeable_interference).
-              mount=Mount(kind=MountKind.WALL, elevation=inch(33)),
-              location=Location(attachment=WallAttachment(
-                  wall_ref="W-B-N4", face="left", distance_from_start=inch(18.625),
-                  normal_gap=inch(0.375), rotation_offset=deg(-180)))),
 ]
 
 # --- Basement: backup outlets, sauna, spa (sunken garden files on this storey) --------
@@ -393,13 +335,13 @@ BASEMENT_EQUIPMENT = [
     # clearances are not in the repo: FIELD HOLD). Backs west, throws east across the gym.
     # Plate on BK-B-CS-HP2-GYM; drain PR-B-COND-HP2-GYM; lineset PR-B-RFG-HP2-GYM. Rotation
     # -180 like the other heads, so its back (local +y, the lineset ports) is on the wall.
-    # zone_rooms is the whole conditioned basement; RM-B-ESS is claimed for its load only.
+    # zone_rooms is the whole conditioned basement.
     Equipment(uid="CEE031AAAA", tag="EQ-B-HP2-GYM", kind=EquipmentKind.INDOOR_HEAD,
               footprint=(inch(32), inch(8)),
               room="RM-B-GYM", type_ref="EQ-T-GREE-HEAD-9", outdoor_ref="EQ-M-HP2-OD",
               mount=Mount(kind=MountKind.WALL, elevation=inch(82)),
               zone_rooms=("RM-B-GYM", "RM-B-PLAY-N", "RM-B-STAIR", "RM-B-WORKSHOP",
-                          "RM-B-SAUNA", "RM-B-BATH", "RM-B-ESS"),
+                          "RM-B-SAUNA", "RM-B-BATH"),
               location=Location(attachment=WallAttachment(
                   wall_ref="W-B-CS", face="left", distance_from_start=inch(58.4375),
                   normal_gap=inch(0), rotation_offset=deg(-180)))),
@@ -1062,7 +1004,7 @@ PV_JBOX = [
     # knockout, and ED-A-RADON-RC is
     # west of it on the same course. The window notes above still hold.
     ElectricalDevice(uid="CEE014AAAA", tag="ED-A-PV-JB", kind=DeviceKind.JUNCTION_BOX,
-                     type_ref="ED-T-PV-JB", circuit="CKT-ESS-GRID",
+                     type_ref="ED-T-PV-JB",
                      mount=Mount(kind=MountKind.WALL, elevation=inch(23.75)),
                      location=Location(attachment=WallAttachment(
                          wall_ref="W-A-N2B", face="right", distance_from_start=inch(94),
@@ -1095,6 +1037,9 @@ _V2H_X = inch(194.4375)
 _V2H_SLEEVE_X = inch(193.4375)
 
 CONDUIT_TRUNKS = [
+    # ** PV AND INVERTER RACEWAYS ARE ROUGH-IN AS DRAWN **: empty, pull string, capped
+    # (service=None). plan/energy.py adds the PV wire for variant "solar-battery".
+    #
     # Up the mechanical chase beside the radon vent to the PV junction box, at
     # (1'-6", 34'-2 3/8") — inside the enclosure, not out on the open mudroom floor.
     # ** THE RISER STOPS AT THE ATTIC DECK, AND CD-A-PV-EAST FINISHES IT. ** At 6:12 off a
@@ -1104,8 +1049,7 @@ CONDUIT_TRUNKS = [
     # reason VR-M-STACK jogs in the attic instead of relocating (mep_venting.py). A
     # ConduitRun travels flat at `start_elevation` and rises only at its LAST point, so
     # "up, then over" is two runs, not one polyline.
-    ConduitRun(uid="CDT001AAAA", tag="CD-B-ATTIC-RISER", cables=(RacewayCable(count=4, outside_diameter=inch(0.263), cable_type="PV", wet_location=True, role="PV wire, two strings + and -", source="Southwire 10 AWG CU PV XLP 2000V, stock 57996211 (UL 4703, UL 44; 90 C wet and dry): approx. OD 0.263 in; size is the engine proposal inside EG4 12kPV 10-6 AWG, pending electrician review"),
-                       RacewayCable(size_awg="10", insulation="THHN/THWN-2", role="PV EGC (proposal pending electrician review)")),
+    ConduitRun(uid="CDT001AAAA", tag="CD-B-ATTIC-RISER", service=None,
                trade_size=inch(1.5),
                # Stations re-packed 2026-09-23 with the NW chase: the three chase conduits
                # stand in its south band between the ERV supply and exhaust risers, each on
@@ -1116,7 +1060,6 @@ CONDUIT_TRUNKS = [
                path=(pt(_PV_CHASE_X, inch(404)), pt(_PV_CHASE_X, inch(404))),
                start_elevation=inch(-29.4375), end_elevation=ft(20, 6),
                elevations=(inch(-29.4375), ft(20, 6)),
-               service=Service.POWER_DC,  # PV source circuits (decision #123)
                from_ref="CD-B-PV-INV", to_ref="ED-A-PV-JB"),
     # The over-and-up leg: east along the attic deck under the north rake, into the north
     # gable wall, and up it to ED-A-PV-JB at 21'-11 3/4". 6" above the deck for the flat part,
@@ -1133,8 +1076,7 @@ CONDUIT_TRUNKS = [
     #
     # The riser follows ED-A-PV-JB to x=10'-2" and 21'-11 3/4"; the box's own note
     # carries why that station.
-    ConduitRun(uid="XJR4KE400J", tag="CD-A-PV-EAST", cables=(RacewayCable(count=4, outside_diameter=inch(0.263), cable_type="PV", wet_location=True, role="PV wire, two strings + and -", source="Southwire 10 AWG CU PV XLP 2000V, stock 57996211 (UL 4703, UL 44; 90 C wet and dry): approx. OD 0.263 in; size is the engine proposal inside EG4 12kPV 10-6 AWG, pending electrician review"),
-                       RacewayCable(size_awg="10", insulation="THHN/THWN-2", role="PV EGC (proposal pending electrician review)")),
+    ConduitRun(uid="XJR4KE400J", tag="CD-A-PV-EAST", service=None,
                trade_size=inch(1.5),
                # Up 3" off the riser head first: DU-ERV-RISER-EXH's top leg runs east at 20'-4",
                # and 20'-9" clears it under the roof, whose underside at x=1'-8" is 20'-10.8"
@@ -1154,7 +1096,6 @@ CONDUIT_TRUNKS = [
                # 9'-7 1/2" (radon), and this leg runs between them. The trimmer jog's extra
                # quarter bend takes a conduit body at 1, the riser head, to stay within 360°.
                pull_points=(1, 3),
-               service=Service.POWER_DC,  # PV source circuits (decision #123)
                from_ref="CD-B-ATTIC-RISER", to_ref="ED-A-PV-JB"),
     # --- the backup microgrid's three raceways ----------------------------------------
     #
@@ -1164,8 +1105,7 @@ CONDUIT_TRUNKS = [
     # north of CZ-B-DRYFIRE's y=411.6" end, and the two panel runs turn south either side of
     # PR-B-KITCH-DRAIN's x=32.5" drop, short of the NW corner's VR-M-STACK and sump risers,
     # to reach W-B-W1 at y~400" under its boxes. One conduit body each splits the bends. PV comes from the attic riser's chase station (1'-8", 33'-8").
-    ConduitRun(uid="CDT005AAAA", tag="CD-B-PV-INV", cables=(RacewayCable(count=4, outside_diameter=inch(0.263), cable_type="PV", wet_location=True, role="PV wire, two strings + and -", source="Southwire 10 AWG CU PV XLP 2000V, stock 57996211 (UL 4703, UL 44; 90 C wet and dry): approx. OD 0.263 in; size is the engine proposal inside EG4 12kPV 10-6 AWG, pending electrician review"),
-                       RacewayCable(size_awg="10", insulation="THHN/THWN-2", role="PV EGC (proposal pending electrician review)")),
+    ConduitRun(uid="CDT005AAAA", tag="CD-B-PV-INV", service=None,
                trade_size=inch(1),
                # Drawn inverter -> chase (2026-11-14) so its end meets CD-B-ATTIC-RISER's start
                # and conduit_pulls chains the PV raceway as one: inverter, riser, attic leg.
@@ -1175,8 +1115,7 @@ CONDUIT_TRUNKS = [
                start_elevation=inch(-76.4375), end_elevation=inch(-29.4375),
                elevations=(inch(-76.4375), inch(-79.4375), inch(-79.4375), inch(-79.4375),
                            inch(-29.4375)),
-               service=Service.POWER_DC,  # PV source circuits (decision #123)
-               from_ref="ED-A-PV-JB", to_ref="EQ-B-ESS-INV"),
+               from_ref="ED-A-PV-JB"),
     # Grid port to ED-B-PANEL's CKT-ESS-GRID breaker: the run that carries the backfeed.
     ConduitRun(uid="CDT006AAAA", tag="CD-B-INV-PANEL", trade_size=inch(1),
                # South along the wall strip at x=9 1/2" under the enclosures (dedicated space),
@@ -1189,8 +1128,8 @@ CONDUIT_TRUNKS = [
                elevations=(inch(-76.4375), inch(-83.4375), inch(-83.4375), inch(-83.4375),
                            inch(-83.4375), inch(-83.4375), inch(-70.8075)),
                pull_points=(3,),
-               circuits=("CKT-ESS-GRID",),
-               from_ref="EQ-B-ESS-INV", to_ref="ED-B-PANEL"),
+               circuits=("CKT-BACKUP-FEEDER",),
+               from_ref="ED-B-INV-PB", to_ref="ED-B-PANEL"),
     # Load output to ED-B-BACKUP-PANEL — the conductors that stay live when the grid does not.
     ConduitRun(uid="CDT007AAAA", tag="CD-B-INV-BACKUP", trade_size=inch(1),
                # West at y=33'-3" (north of CZ-B-WS-BACKUP-ENCL), then 4" under CD-B-INV-PANEL
@@ -1203,7 +1142,8 @@ CONDUIT_TRUNKS = [
                elevations=(inch(-76.4375), inch(-87.4375), inch(-87.4375), inch(-87.4375),
                            inch(-87.4375), inch(-87.4375), inch(-51.4375)),
                pull_points=(4,),
-               from_ref="EQ-B-ESS-INV", to_ref="ED-B-BACKUP-PANEL"),
+               circuits=("CKT-BACKUP-FEEDER",),
+               from_ref="ED-B-INV-PB", to_ref="ED-B-BACKUP-PANEL"),
     # ** ONE FEEDER, TWO RUNS SINCE 2026-09-09, AND THE SPLIT IS THE POINT. ** The whole
     # thing used to sit at -4'-0" — the burial depth it wants in the house/garage gap —
     # which inside the house is five feet off the slab: 6'-1" of it crossed RM-B-STAIR at
@@ -1274,7 +1214,7 @@ CONDUIT_TRUNKS = [
                      pt(_V2H_X, ft(35))),
                start_elevation=inch(-41.4375), end_elevation=inch(-23),
                elevations=(inch(-41.4375), inch(-41.4375), inch(-23), inch(-23), inch(-23)),
-               from_ref="EQ-B-ESS-INV", to_ref="ED-G-EV-1450"),
+               to_ref="ED-G-EV-1450"),
     # The V2H buried leg, beside CD-B-GAP-EV: down at y=35'-0" to -4'-5 1/4" (a pull body at the foot
     # of the drop splits the 540 deg of bends the two runs carry), north through the sleeves
     # SP-B-N2-CD-GAR2 / SP-GF-CD-GAR at x=16'-2 7/16" (the EMT is 2 7/16" west of it), and up
@@ -1289,7 +1229,7 @@ CONDUIT_TRUNKS = [
                start_elevation=inch(-23), end_elevation=inch(-10),
                elevations=(inch(-23), inch(-53.25), inch(-53.25), inch(-10)),
                pull_points=(1,),
-               from_ref="EQ-B-ESS-INV", to_ref="ED-G-EV-1450"),
+               to_ref="ED-G-EV-1450"),
     # Across the basement ceiling to the kitchen's east counter wall, where KGF3 (the device
     # this feeds) is.
     #
@@ -2732,7 +2672,7 @@ NEC_FILL_SECOND = [
 # retain known-wall coverage, with their roof-to-floor rafter plates explicitly UNKNOWN
 # pending an electrical wall-space interpretation; see electrical_attic.py.
 ATTIC_ELEMENTS = [*PV_JBOX, *PV_JBOX_CLAMP, *ATTIC_DATA_DEVICES, *ATTIC_DATA_TRUNKS]
-BASEMENT_ELEMENTS = [*BACKUP_ENCLOSURE, *ESS_EQUIPMENT, *BASEMENT_DEVICES,
+BASEMENT_ELEMENTS = [*BACKUP_ENCLOSURE, *BASEMENT_DEVICES,
                      *BASEMENT_EQUIPMENT, *CONDUIT_TRUNKS, *DATA_HEAD_END, *DATA_TRUNKS,
                      *BASEMENT_DATA_DEVICES, *BASEMENT_DATA_TRUNKS, *DATA_SLEEVES,
                      *NEC_FILL_BASEMENT]

@@ -80,8 +80,8 @@ def test_a_cove_moves_onto_its_reveal_and_one_out_of_reach_is_an_error(catlin_mo
     assert "6.31\"" in found[0].message
 
 
-def test_jbead_stops_with_the_bare_face_and_slivers_are_not_corners(catlin_model_ro):
-    trims = catlin_model_ro.drywall_trims
+def test_jbead_stops_with_the_bare_face_and_slivers_are_not_corners(catlin_solar_model_ro):
+    trims = catlin_solar_model_ro.drywall_trims
     # W-M-STRW's mudroom face is open bays to 7'-0" over a +1.02559" floor: the two vertical
     # J-beads stop there; the board above is a horizontal one.
     vertical = sorted(t.length_m / _IN for t in trims
@@ -112,11 +112,11 @@ def test_a_tile_end_reveal_stops_at_what_covers_the_board(catlin_model_ro):
     assert cap == pytest.approx([3.875, 3.875, 36.0, 36.0], abs=1e-3)
 
 
-def test_a_j_bead_is_picked_by_the_board_it_stops(catlin_model_ro):
+def test_a_j_bead_is_picked_by_the_board_it_stops(catlin_solar_model_ro):
     # A 1/2" J does not seat on 5/8" board (review I4-003): the ESS closet's Type X keeps the
     # 5/8" bead, the 1/2" walls take M401-10.
     beads = {}
-    for trim in catlin_model_ro.drywall_trims:
+    for trim in catlin_solar_model_ro.drywall_trims:
         if trim.kind == "termination":
             beads.setdefault(trim.material_ref, set()).add(trim.room)
     assert set(beads) == {"dw-j-bead-metal", "dw-j-bead-metal-half"}

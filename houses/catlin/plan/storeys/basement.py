@@ -219,7 +219,8 @@ NODES = [
     # W-B-BA-N's east end since 2026-11-25: it splits the hall's west partition into the
     # under-stair closet's face (W-B-CL-E) and the water-heater niche's (W-B-BA-E).
     Node(uid="S0NE2RPZXQ", tag="N-B-WH-NE", position=pt(inch(168), ft(21, 9.375))),
-    # ESS closet, NE corner of RM-B-WORKSHOP. Two sides come free here — W-B-N3 on the
+    # The x=6'-0" and y=31'-0" splits bound the battery closet (plan/energy_ess.py, variant
+    # "solar-battery"; as drawn the corner is open workshop). Two sides come free there — W-B-N3 on the
     # north (concrete, inner face y=35'-4") and W-B-STR on the east (inner face
     # x=9'-8 1/2", the framed wall's Type X leaf) — so it is two framed partitions, not
     # four. x=6'-0" and y=31'-0" leave 3'-6 1/8" x 4'-1 5/8" clear, more than the 2'-8 1/4"
@@ -236,7 +237,6 @@ NODES = [
     # y=31'-0" split — and that is called out on W-B-STR below.
     #
     Node(uid="CBN018AAAA", tag="N-B-ESS-N", position=pt(ft(6), ft(36))),
-    Node(uid="BT88F385N4", tag="N-B-ESS-SW", position=pt(ft(6), ft(31))),
     Node(uid="GXJ9S72CKH", tag="N-B-ESS-SE", position=pt(ft(10), ft(31))),
     # ** W-B-WELL's north end: an OPEN END (2026-09-05), now at y=32'-1 7/8" (2026-11-20). **
     # That is P-M-STRWELL-S's north face, so the stud layer wraps both well posts and the
@@ -735,15 +735,12 @@ WALLS = [
     # to 5/8" gwb (`layer_materials`, same thickness, no face moves) and W-B-STR3 already
     # carries Type X there.
     #
-    # W-B-STR is also RM-B-ESS's west enclosure, so it takes the Type X variant:
-    # `advisory.ess_enclosure` passed here on the mass of 12" of concrete and now passes on
-    # a 5/8" Type X leaf on the closet face. W-B-N3 (the closet's north side) is still
-    # concrete and still passes on mass.
+    # Same type as W-B-STR3 as drawn. With the battery closet (plan/energy.py) it is the
+    # closet's west side and takes STAIRWALL_INT_2X6_BRG_TYPEX instead.
     Wall(uid="CBW116AAAA", tag="W-B-STR", start_node="N-B-N2",
-         end_node="N-B-ESS-SE", assembly="STAIRWALL_INT_2X6_BRG_TYPEX", top=inch(97.5625),
+         end_node="N-B-ESS-SE", assembly="STAIRWALL_INT_2X6_BRG_UNDERSTAIR", top=inch(97.5625),
          alignment=face("stud-ext", offset=inch(-2.625)),
-         layer_materials=(LayerMaterial(layer="ply-stair", material="gwb-ar"),),
-         interior_room="RM-B-ESS",
+         interior_room="RM-B-WORKSHOP",
          structural_role=StructuralRole.BEARING),
     # The same wall south of the closet: no Type X leaf, RM-B-WORKSHOP on the west face.
     # FT-B-STR / FT-B-STR3 and their beddings need no edit — `Footing.under` takes any wall
@@ -850,24 +847,6 @@ WALLS = [
          end_node="N-B-BA-SE", assembly="INT_2X6_PLUMBING_HALF_SINGLE_PLATE",
          alignment=face("center", offset=inch(-1)),
          layer_materials=(LayerMaterial(layer="gwb-a", material="gwb-ar", extent=AR_LOWER_BAND_ON_SLAB),), top=ft(8), structural_role=StructuralRole.NONBEARING),
-    # ESS closet's two framed walls: UL U305 wood studs, 5/8" Type X both faces (owner,
-    # 2026-10-30) — the library partitions with their gwb swapped to `gwb-x`, no new tag.
-    # Steel studs and fire-retardant spray were both declined: the tested build is the cheap
-    # one. Type X lid on RM-B-ESS (ROOMS). `advisory.ess_enclosure` grades walls and lid off
-    # the resolved layers; the concrete north and the Type X W-B-STR leaf close the box.
-    #
-    # W-B-ESS-S carries D-B-ESS (it swings IN). W-B-ESS-W is unbroken but for
-    # PR-B-KITCH-DRAIN's 2" crossing at y=34'-7", 91"-94 1/4" AFF, where it bores no stud.
-    # A nonbearing 2x6 from the earlier crossing, which did. PA-B-ESS-SEAL-W/-E
-    # firestop that drain where it passes both closet walls (mep_supply_devices.py).
-    Wall(uid="CBW124AAAA", tag="W-B-ESS-W", start_node="N-B-ESS-N",
-         end_node="N-B-ESS-SW", assembly="INT_2X6_PARTITION_SINGLE_PLATE", top=ft(8),
-         layer_materials=(LayerMaterial(layer="gwb-a", material="gwb-x"), LayerMaterial(layer="gwb-b", material="gwb-x"),),
-         interior_room="RM-B-ESS", structural_role=StructuralRole.NONBEARING),
-    Wall(uid="CBW125AAAA", tag="W-B-ESS-S", start_node="N-B-ESS-SW",
-         end_node="N-B-ESS-SE", assembly="INT_2X4_PARTITION_SINGLE_PLATE", top=ft(8),
-         layer_materials=(LayerMaterial(layer="gwb-a", material="gwb-x"), LayerMaterial(layer="gwb-b", material="gwb-x"),),
-         interior_room="RM-B-ESS", structural_role=StructuralRole.NONBEARING),
     # ================= THE STAIR WELL'S PARTITION =================
     #
     # One wall, drawing a divider the model has always reserved space for and never built,
@@ -958,12 +937,6 @@ OPENINGS = [
     Door(uid="CBD207AAAA", tag="D-B-BATH", host="W-B-BT-N", type_ref="DT-INT-SWING32-PRIV",
          position=from_node("N-B-HALL-S", inch(7.25)), hinge="west", swing="north",
          header_spec="flat 2x4 nonbearing", doorway=D_B_BATH_VINYL_REDUCER),
-    # ESS closet door: a stock 32x80 steel half-lite prehung on spring hinges
-    # (DT-INT-STEEL32-HALFLITE; owner 2026-12-28, not a rated door), centred between the side
-    # walls. It swings IN, against the west wall, 8" short of the battery: swung out, an 80"
-    # leaf hits DU-ERV-EA. The glass shows the closet with the door shut.
-    Door(uid="CBD208AAAA", tag="D-B-ESS", host="W-B-ESS-S", type_ref="DT-INT-STEEL32-HALFLITE",
-         position=from_node("N-B-ESS-SW", inch(7.9375)), hinge="west", swing="north"),
     # ** The under-stair storage's door, new 2026-09-05 — the thing that makes the floor
     # under the arriving flight reachable without walking the well. ** In W-B-STR3, opening
     # WEST into RM-B-WORKSHOP: east is the space under a rake, where no leaf can open. It is
@@ -1216,24 +1189,6 @@ ROOMS = [
     Room(uid="CBR405AAAA", tag="RM-B-GYM", seed=pt(ft(27), ft(9)),
          occupancy=Occupancy.LIVING, floor_finish="catlin-rubber-stall-mat",
          exposed_services="owner accepts exposed services in the basement: the gym's painted gypsum ceiling stays, and the condensate line crossing it below the board is part of how the room looks"),
-    # ESS closet: MECHANICAL like the room it's carved from, so it is not habitable space
-    # (R327.3). The LID is two 5/8" Type X layers on 2x4s on edge, hung 3 1/2" below
-    # the joists so PR-B-KITCH-DRAIN (y=34'-7") and CD-B-GARAGE run above it, outside the box.
-    # Face at 7'-5 5/16". The 2x4s span 42" east-west, beside the pipes, between ledgers on the
-    # two framed walls; the walls' Type X runs up behind the ledgers to the plates. Keep
-    # y=413 1/2"..419" and 422"..424" clear of sticks and ledger.
-    Room(uid="CBR408AAAA", tag="RM-B-ESS", name="Battery closet", seed=pt(ft(8), ft(33, 6)),
-         occupancy=Occupancy.MECHANICAL, floor_finish="sealed-concrete", unpainted=True,
-         ceiling_lining=(
-             Layer(name="gwb-x-lid-a", material_ref="gwb-x", thickness=inch(0.625),
-                   function=LayerFunction.FINISH),
-             Layer(name="gwb-x-lid-b", material_ref="gwb-x", thickness=inch(0.625),
-                   function=LayerFunction.FINISH),
-             Layer(name="lid-furring", material_ref="spf", thickness=inch(7),
-                   function=LayerFunction.FURRING,
-                   framing=FramingSpec(member="2x4", direction="horizontal", laid="edge",
-                                       spacing=inch(16))),
-         )),
 ]
 
 ALARMS = [
@@ -1242,16 +1197,6 @@ ALARMS = [
     Alarm(uid="CBA701AAAA", tag="AL-B-COMBO", kind=AlarmKind.COMBO,
           type_ref="ED-T-ALARM-COMBO-KIDDE", room="RM-B-STAIR",
           circuit="CKT-LT-BACKUP", position=pt(inch(191.5), inch(302))),
-    # 2021 IRC R328.7 (not the adopted 2018 book; `advisory.ess_detection`) wants the smoke
-    # alarm; the heat alarm is the owner's standard (a cell fails as heat first). Both sit
-    # INSIDE RM-B-ESS so they sense the cabinet, not the room outside the Type X.
-    # CKT-LT-BACKUP so they survive an outage.
-    Alarm(uid="CBA702AAAA", tag="AL-B-ESS-SMOKE", kind=AlarmKind.SMOKE,
-          type_ref="ED-T-ALARM-SMOKE-KIDDE", room="RM-B-ESS",
-          circuit="CKT-LT-BACKUP"),
-    Alarm(uid="CBA703AAAA", tag="AL-B-ESS-HEAT", kind=AlarmKind.HEAT,
-          type_ref="ED-T-ALARM-HEAT-KIDDE", room="RM-B-ESS",
-          circuit="CKT-LT-BACKUP"),
 ]
 
 # No radiant floor in the basement. A heated floor under RM-B-SAUNA, which already runs at
@@ -1306,9 +1251,6 @@ POSTS = [
     # nearest stud. notes/point_load_on_plate.md §3.
     Post(uid="SWM087E95C", tag="P-B-STR-TRIM", position=pt(inch(119.875), inch(399.75)), size="5.5x1.5",
          height=inch(93.0625), assembly="POST_CONCEALED_SPF", supported_by="W-B-STR", within_wall="W-B-STR"),
-    # The same pack where it crosses W-B-ESS-W, 4 1/4" off the nearest stud on a single plate.
-    Post(uid="E6NF49MFZP", tag="P-B-ESS-TRIM", position=pt(ft(6), inch(399.75)), size="5.5x1.5",
-         height=inch(93.8125), assembly="POST_CONCEALED_SPF", supported_by="W-B-ESS-W", within_wall="W-B-ESS-W"),
     # Beside the stud at y 376, which is 2.6" from ST-B2M's upper landing board's end and holds
     # half a row there. This one is 6 3/8" in. notes/stair_wall_fastening.md §2.
     Post(uid="RG6Y5MM188", tag="P-B-STR-LAND", position=pt(inch(119.875), inch(379.75)), size="5.5x1.5",

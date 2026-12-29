@@ -266,7 +266,7 @@ def test_suppressed_bindings_derive_no_detail_sheets(catlin_brick_model_ro):
 
 
 @pytest.mark.catlin
-def test_catlin_assembly_change_noise_is_gone(catlin_model_ro):
+def test_catlin_assembly_change_noise_is_gone(catlin_solar_model_ro):
     """The 12 node-sharing false positives are down to the real in-plan changes.
 
     Each entry is a genuine assembly transition authored in the catlin plan, not
@@ -336,7 +336,7 @@ def test_catlin_assembly_change_noise_is_gone(catlin_model_ro):
     accident — if this key ever comes back without the brick coming back with it, something
     has re-ledged a stem for no load.
     """
-    keys = sorted({c.key for c in catlin_model_ro.conditions
+    keys = sorted({c.key for c in catlin_solar_model_ro.conditions
                    if c.key.startswith("assembly_change:")})
     assert keys == [
         # (N-B-S3, W-B-S4's buried end against W-B-S3's curb, was a key while the curb

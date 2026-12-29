@@ -489,11 +489,11 @@ issue = "ISSUED FOR PERMIT"
 # View ids forced into / out of the `--set permit` set. The default split already omits the
 # E-1xx power and P-1xx plumbing plans (`permit_add = ["E-1", "P-1"]` restores them if a
 # reviewer asks). Dropped, and kept in the full set: the deck-bearing and hall-shower crops
-# and the sauna recliner, which add nothing to review, and the enlarged battery closet, which
-# M-101 shows at a legible scale.
+# and the sauna recliner, which add nothing to review, and A-402, the solar-battery variant's
+# enlarged battery closet, which M-101 shows at a legible scale. A view id here or below may not
+# name a variant-only element (it is not there as drawn), so A-402 goes by number.
 permit_add = []
-permit_drop = ["detail.SL-D-DECKBRG", "detail.SL-D-SHOWER", "detail.SL-D-SAUNA-READING",
-               "enlarged.mechanical.RM-B-ESS"]
+permit_drop = ["detail.SL-D-DECKBRG", "detail.SL-D-SHOWER", "detail.SL-D-SAUNA-READING", "A-402"]
 
 # Views that share a sheet. A view not listed keeps its own. The two north entry sections do
 # not fit one sheet at 1/2", and pairing S-103.2 with S-103.3 would push both schedules off
@@ -558,20 +558,17 @@ number = "A-304"
 title = "Fireplace and dry-fire lane sections"
 views = [{ id = "section.SL-S-FIRE", scale = "3/4" }, { id = "section.SL-S-DRYFIRE", scale = "1/2" }]
 
+# The bath sheets are .1 and .2 so A-402 stays free for the mechanical room the solar-battery
+# variant adds (its battery closet).
 [[print.sheets]]
-number = "A-401"
+number = "A-401.1"
 title = "Enlarged bath plans, basement and main floor"
 views = ["enlarged.bath.RM-B-BATH", "enlarged.bath.RM-M-BATH1"]
 
 [[print.sheets]]
-number = "A-402"
+number = "A-401.2"
 title = "Enlarged bath plans, second floor and attic"
 views = ["enlarged.bath.RM-S-SUITEBATH", "enlarged.bath.RM-A-STUBATH"]
-
-[[print.sheets]]
-number = "A-403"
-title = "Enlarged battery closet plan"
-views = ["enlarged.mechanical.RM-B-ESS"]
 
 [[print.sheets]]
 number = "A-501"
@@ -754,7 +751,7 @@ suppress = [
 
 # Off this house's permit gate until the figure is in hand; each still reports in `haus check`.
 [checks.staged]
-"electrical.panel_sccr" = "408.6 needs the utility's available fault current, and the backup enclosure has no published SCCR"
+"electrical.panel_sccr" = "408.6 needs the utility's available fault current, and the solar variant's backup enclosure has no published SCCR"
 "electrical.spd_nominal_discharge" = "ED-M-SPD's In is not published"
 "code.NEC_680_spa" = "680.7(B)/(C) and 680.14 need the tub chosen; CKT-SPA is roughed in only"
 
