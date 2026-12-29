@@ -17,7 +17,6 @@ from .catalog import (
 )
 from .envelope_masonry import (
     BASEMENT_BRICK_VENEER,
-    BASEMENT_FIBER_CEMENT_SCREEN,
     FIREPLACE_BRICK_WYTHE,
 )
 from .envelope_roofs import (
@@ -144,7 +143,6 @@ __all__ = [
     "CONSTRUCTION_RULES",
     "ASSEMBLIES",
     "BASEMENT_BRICK_VENEER",
-    "BASEMENT_FIBER_CEMENT_SCREEN",
     "FIREPLACE_BRICK_WYTHE",
     "ROOF",
     "GARAGE_ROOF",

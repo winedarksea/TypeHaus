@@ -44,7 +44,6 @@ description = "Planting at ordinary yard grade; full-depth brick."
 assembly_swaps = { EXT_2X6_LP_PANEL = "GARDEN_FRAMED_2X6", SAUNA_LINER_ON_EXT_2X6_LP = "SAUNA_LINER_ON_GARDEN_FRAMED" }
 [variant.parameters]
 "sunken_garden.planting_layout" = "yard-grade"
-"sunken_garden.raised_soil_height_in" = 0
 "sunken_garden.cladding" = "brick"
 
 [[variant]]

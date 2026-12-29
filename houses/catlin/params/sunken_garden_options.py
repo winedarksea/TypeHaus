@@ -10,9 +10,6 @@ from typehaus.source.parameter_overrides import parameter
 @dataclass(frozen=True)
 class SunkenGardenOption:
     planting_layout: str
-    raised_soil_height_in: float
-    planting_width_in: float
-    planter_setback_in: float
     cladding: str
     stem_thickness_in: float
     footing_width_in: float
@@ -30,26 +27,15 @@ class SunkenGardenOption:
         return self.planting_layout == "reference"
 
     @property
-    def has_raised_bed(self) -> bool:
-        return self.planting_layout in ("against-wall", "setback")
-
-    @property
-    def needs_court_guard(self) -> bool:
-        return self.planting_layout == "against-wall"
-
-    @property
     def has_brick_face(self) -> bool:
         """The court's house face is a masonry wythe on W-SG-BRKBM (params/court_face.py);
         else LP panel on the framed walkout (notes/court_face_lp_panel.md)."""
-        return self.cladding in ("brick", "fiber-cement")
+        return self.cladding == "brick"
 
 
 def _option() -> SunkenGardenOption:
     option = SunkenGardenOption(
         planting_layout=parameter("sunken_garden.planting_layout", "reference"),
-        raised_soil_height_in=parameter("sunken_garden.raised_soil_height_in", 40.0),
-        planting_width_in=parameter("sunken_garden.planting_width_in", 36.0),
-        planter_setback_in=parameter("sunken_garden.planter_setback_in", 36.0),
         cladding=parameter("sunken_garden.cladding", "lp-panel"),
         stem_thickness_in=parameter("sunken_garden.stem_thickness_in", 12.0),
         footing_width_in=parameter("sunken_garden.footing_width_in", 84.0),
@@ -59,17 +45,10 @@ def _option() -> SunkenGardenOption:
         heel_top_bar=parameter("sunken_garden.heel_top_bar", 5),
         heel_top_spacing_in=parameter("sunken_garden.heel_top_spacing_in", 9.0),
     )
-    if option.planting_layout not in {"reference", "yard-grade", "against-wall", "setback"}:
-        raise ValueError("sunken_garden.planting_layout must be reference, yard-grade, "
-                         "against-wall, or setback")
-    if option.cladding not in {"brick", "fiber-cement", "lp-panel"}:
-        raise ValueError("sunken_garden.cladding must be brick, fiber-cement or lp-panel")
-    if option.has_raised_bed and option.raised_soil_height_in != 30.0:
-        raise ValueError("proposed raised-bed variants require 30 inches of soil")
-    if option.has_raised_bed and option.planting_width_in not in {24.0, 36.0}:
-        raise ValueError("proposed raised-bed width must be 24 or 36 inches")
-    if option.planting_layout == "setback" and option.planter_setback_in != 36.0:
-        raise ValueError("setback planters require a 36-inch clear strip")
+    if option.planting_layout not in {"reference", "yard-grade"}:
+        raise ValueError("sunken_garden.planting_layout must be reference or yard-grade")
+    if option.cladding not in {"brick", "lp-panel"}:
+        raise ValueError("sunken_garden.cladding must be brick or lp-panel")
     if option.stem_thickness_in not in {10.0, 12.0}:
         raise ValueError("sunken-garden stems must be 10 or 12 inches in the sizing study")
     if not 48.0 <= option.footing_width_in <= 84.0 or option.footing_width_in % 6:

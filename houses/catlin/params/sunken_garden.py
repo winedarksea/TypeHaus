@@ -2383,12 +2383,9 @@ for _i, _x in _PILLAR_X.items():
                             assembly="SUNKEN_GARDEN_COLUMN_12"))
 
 # --- public geometry for params/porch_guards.py ---------------------------------------------
-WALL_E_AXIS_X_FT = _x_ax_e          # W-SG-E1/E2's axis
-WALL_S_AXIS_Y_FT = _y_ax_s          # the court's south retaining wall's axis
 PORCH_GUARD_HEAD_X_FT = _PORCH_GUARD_HEAD_X   # the stair guards' head posts, on W-SG-E1
 STAIR_GUARD_Y_FT = (_GUARD_LINE_S, _GUARD_LINE_N)
 PORCH_WALKING_SURFACE = _porch_walking_surface
-RETAINING_TOP = _ret_top
 
 SECOND_NODES = [
     Node(uid="SGNB01AAAA", tag="N-SGB-NW", position=pt(ft(_x_ax_w), ft(_y_in_n))),

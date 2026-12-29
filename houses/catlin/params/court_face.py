@@ -1,8 +1,7 @@
 """The sunken court's house face when it is brick: W-B-BRICK and everything that exists for it.
 
-Built only under ``sunken_garden.cladding`` = brick / fiber-cement (variant ``court-face-brick``;
-the fiber-cement variants swap the wythe's assembly and keep its geometry). The default face
-is LP SmartSide panel on W-B-S2-FR/S3-FR (notes/court_face_lp_panel.md), which needs none of
+Built only under ``sunken_garden.cladding`` = brick (variant ``court-face-brick``). The default
+face is LP SmartSide panel on W-B-S2-FR/S3-FR (notes/court_face_lp_panel.md), which needs none of
 this, only its sealant joints and board covers at the court walls (``_LP_JOINTS``,
 ``_LP_COVERS``, below) and the painted stencil (plan/court_stencil.py). The beam-side half
 (W-SG-BRKBM, its bed, board and slab void) is gated in place in params/sunken_garden.py.

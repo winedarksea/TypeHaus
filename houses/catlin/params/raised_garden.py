@@ -144,13 +144,11 @@ from params.sunken_garden import (
     _SG_RETAINED_FACE_IN,
     BALCONY_FRONT_AXIS_Y_FT,
     RETAINING_EXPOSURE_ABOVE_LOCAL_GRADE_IN,
-    LOCAL_YARD_GRADE_IN,
     RETAINING_WALL_SPAN_X_FT,
     RETAINING_WALL_THICKNESS_IN,
     RETAINING_WALL_TOP_FT,
     SOUTH_RETAINING_WALL_AXIS_Y_FT,
 )
-from params.raised_garden_variants import setback_planter_elements
 from params.sunken_garden_options import OPTION as SUNKEN_GARDEN_OPTION
 from typehaus.library.segmental_walls import AB_STONES_12, ab_gravity_wall
 
@@ -187,11 +185,7 @@ class RaisedGardenSpec:
     base_pad_overhang_in: float = 6.0
 
 
-SPEC = RaisedGardenSpec(
-    clear_offset_ft=(SUNKEN_GARDEN_OPTION.planting_width_in / 12.0
-                     if SUNKEN_GARDEN_OPTION.planting_layout == "against-wall" else 3.0),
-    drop_ft=(3.0 if SUNKEN_GARDEN_OPTION.planting_layout == "against-wall" else 4.0),
-)
+SPEC = RaisedGardenSpec()
 
 _block_thickness_ft = SPEC.block_thickness_in / 12.0
 _sg_half_thickness_ft = RETAINING_WALL_THICKNESS_IN / 24.0
@@ -220,10 +214,8 @@ X_WEST_BALCONY = _sg_x_west - _sg_half_thickness_ft      # 8.5
 X_EAST_BALCONY = _sg_x_east + _sg_half_thickness_ft      # 27.5
 
 # Level with the sunken-garden wall top. The drop is a whole number of 8" courses by
-# construction (reference layout), which is what lets the run be dry-stacked uncut.
-TOP = (inch(SUNKEN_GARDEN_OPTION.raised_soil_height_in - 40.0)
-       if SUNKEN_GARDEN_OPTION.planting_layout == "against-wall"
-       else ft(RETAINING_WALL_TOP_FT))
+# construction, which is what lets the run be dry-stacked uncut.
+TOP = ft(RETAINING_WALL_TOP_FT)
 BASE = TOP - inch(SPEC.drop_ft * 12.0)
 
 NODES = [
@@ -304,9 +296,7 @@ NODES = [
 _CAPPED_BASE = BASE - inch(4)
 _APRON = dict(
     assembly="RETAINING_BLOCK_12", top_elevation=TOP, bottom_elevation=BASE, srw=AB_STONES_12,
-    unbalanced_fill=inch(SUNKEN_GARDEN_OPTION.raised_soil_height_in
-                         if SUNKEN_GARDEN_OPTION.planting_layout == "against-wall"
-                         else RETAINING_EXPOSURE_ABOVE_LOCAL_GRADE_IN),
+    unbalanced_fill=inch(RETAINING_EXPOSURE_ABOVE_LOCAL_GRADE_IN),
 )
 _CAPPED = dict(bottom_elevation=_CAPPED_BASE)
 
@@ -435,19 +425,5 @@ TERRACE_BEDS = [
                 keep_clear=(_LADDER_STEP_OFF,), **_TER_BED),
 ]
 
-if SUNKEN_GARDEN_OPTION.planting_layout == "yard-grade":
-    BASEMENT_ELEMENTS = []
-elif SUNKEN_GARDEN_OPTION.planting_layout == "setback":
-    BASEMENT_ELEMENTS = setback_planter_elements(
-        court_west_axis_ft=_sg_x_west,
-        court_east_axis_ft=_sg_x_east,
-        court_south_axis_ft=SOUTH_RETAINING_WALL_AXIS_Y_FT,
-        court_wall_thickness_in=RETAINING_WALL_THICKNESS_IN,
-        north_ft=Y_NORTH,
-        bed_width_in=SUNKEN_GARDEN_OPTION.planting_width_in,
-        setback_in=SUNKEN_GARDEN_OPTION.planter_setback_in,
-        yard_grade_in=LOCAL_YARD_GRADE_IN,
-        soil_height_in=SUNKEN_GARDEN_OPTION.raised_soil_height_in,
-    )
-else:
-    BASEMENT_ELEMENTS = [*NODES, *WALLS, *BEDDINGS, *TERRACE_BEDS]
+BASEMENT_ELEMENTS = ([] if SUNKEN_GARDEN_OPTION.planting_layout == "yard-grade"
+                     else [*NODES, *WALLS, *BEDDINGS, *TERRACE_BEDS])

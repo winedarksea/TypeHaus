@@ -25,15 +25,11 @@ from params.sunken_garden import (
     PORCH_GUARD_S_X,
     PORCH_GUARD_S_Y,
     PORCH_WALKING_SURFACE,
-    RETAINING_TOP,
     SPEC,
     STAIR_GUARD_Y_FT,
-    WALL_E_AXIS_X_FT,
     WALL_N_END_Y_FT,
-    WALL_S_AXIS_Y_FT,
     WALL_W_AXIS_X_FT,
 )
-from params.sunken_garden_options import OPTION
 from typehaus import Railing, RailingKind, ft, inch, pt
 from typehaus.library.railings import RAILING_EXT_ALUMINUM_SURFACE
 from typehaus.model.surface_mount import SurfacePostMount
@@ -47,12 +43,11 @@ _EAST_X_FT = PORCH_GUARD_HEAD_X_FT
 _WALL_TOP = ft(0)
 
 
-def _guard(uid, tag, points, substrate, *, start=None, end=None, base=PORCH_WALKING_SURFACE,
-           bearing=_WALL_TOP):
+def _guard(uid, tag, points, substrate, *, start=None, end=None, bearing=_WALL_TOP):
     return Railing(uid=uid, tag=tag, type_ref="RAILING-EXT-ALUMINUM-SURFACE",
                    path=tuple(pt(ft(x), ft(y)) for x, y in points),
                    kind=RailingKind.METAL_SURFACE_MOUNT, height=ft(SPEC.railing_height_ft),
-                   base_elevation=base, post_spacing=inch(_SPACING_FT * 12.0),
+                   base_elevation=PORCH_WALKING_SURFACE, post_spacing=inch(_SPACING_FT * 12.0),
                    post_size="3x3", rail_count=2, mount="surface",
                    assembly="RAILING_DARK_METAL", start_post_ref=start, end_post_ref=end,
                    surface_post_mount=SurfacePostMount(elevation=bearing, substrate=substrate),
@@ -83,17 +78,5 @@ PORCH_GUARDS = [
            [(_E, _COLUMN_Y_FT["PT-SG-BR3"]), (_E, _HOUSE_POST_Y_FT)],
            "concrete", start="PT-SG-BR3"),
 ]
-
-# A planter placed directly against the retaining wall leaves only 10 inches of concrete
-# above its 30-inch soil surface, so the porch's guard continues round the court on the
-# retaining walls' centrelines, out of BF1 and BF3's south faces.
-if OPTION.needs_court_guard:
-    PORCH_GUARDS.append(_guard(
-        "SGRA08AAAA", "RL-SG-COURT",
-        [(WALL_W_AXIS_X_FT, _COLUMN_Y_FT["PT-SG-BF1"]),
-         (WALL_W_AXIS_X_FT, WALL_S_AXIS_Y_FT), (WALL_E_AXIS_X_FT, WALL_S_AXIS_Y_FT),
-         (WALL_E_AXIS_X_FT, _COLUMN_Y_FT["PT-SG-BF3"])],
-        "concrete", start="PT-SG-BF1", end="PT-SG-BF3", base=RETAINING_TOP,
-        bearing=RETAINING_TOP))
 
 MAIN_ELEMENTS = PORCH_GUARDS
