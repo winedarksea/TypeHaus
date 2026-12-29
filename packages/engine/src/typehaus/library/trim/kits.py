@@ -16,6 +16,10 @@ PBR_KIT = {
     TrimCondition.OUTSIDE_CORNER: "WIDE_OUTSIDE_CORNER",
     TrimCondition.BASE: "PBR_BASE",
     TrimCondition.EAVE_TOP: "6460800",
+    # PBR pp. 60-61: a cut rake takes the universal closure; the PBR one stops at 3:12.
+    TrimCondition.RAKE_TOP: "6411499",
+    TrimCondition.DOOR_HEAD: "DOOR_HEAD_CUSTOM",
+    TrimCondition.DOOR_JAMB: "PBR_DOOR_JAMB",
 }
 BBD_KIT = {
     **_WINDOW_FIRST,

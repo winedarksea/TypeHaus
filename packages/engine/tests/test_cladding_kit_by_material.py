@@ -30,6 +30,7 @@ from typehaus.resolve import resolve
 from typehaus.resolve.cladding_trim import wall_tops
 from typehaus.resolve.cladding_trim.openings import is_window_head, opening_trim
 from typehaus.resolve.cladding_trim.runs import metal_faces
+from typehaus.resolve.metal_skin_profiles import PANEL_PROFILES
 from typehaus.takeoff.cladding_trim import cladding_trim_takeoff
 
 
@@ -159,11 +160,17 @@ def test_a_kit_silent_at_doors_is_advice_that_names_the_kit() -> None:
         return [f for f in cladding_trim_coverage(SimpleNamespace(model=model))
                 if "at a door" in f.message]
 
-    (finding,) = advice(PBR_KIT)
+    silent = {k: v for k, v in PBR_KIT.items()
+              if k not in (TrimCondition.DOOR_HEAD, TrimCondition.DOOR_JAMB)}
+    (finding,) = advice(silent)
     assert finding.result.name == "ADVISORY" and finding.element_tags == ("D-1",)
     assert "panel's trim_kit names no part for door_head, door_jamb" in finding.message
-    assert not advice({**PBR_KIT, TrimCondition.DOOR_HEAD: "DOOR_HEAD_CUSTOM",
-                       TrimCondition.DOOR_JAMB: "CORRUGATED_JAMB"})
+    assert not advice(PBR_KIT)
+
+
+@pytest.mark.parametrize("kit", [PBR_KIT, BBD_KIT, CORRUGATED_KIT])
+def test_every_metal_kit_names_a_part_for_rakes_and_doors(kit) -> None:
+    assert {TrimCondition.RAKE_TOP, TrimCondition.DOOR_HEAD, TrimCondition.DOOR_JAMB} <= set(kit)
 
 
 @pytest.mark.parametrize("finish, thickness", [("corrugated", inch(0.875)), (None, inch(0.5))])
@@ -195,3 +202,14 @@ def test_a_cut_panel_top_is_filled_where_its_own_closure_goes(monkeypatch) -> No
             for s in model.solids if s.product == edge.product
             for x, y, _z in s.body_mesh.positions) for edge in edges)
     assert behind == pytest.approx(0.0, abs=1e-6) and between > 1e-4
+
+
+def test_the_outside_closure_fills_a_sloped_rib_flank() -> None:
+    """PBR's flanks slope: the void beside a rib is a wedge, open only at the 1 in crown."""
+    skin = PANEL_PROFILES["ribbed-panel"]
+    pitch = skin.pitch_m
+    mesh = wall_tops._closure_mesh(0.0, 0.0, pitch, 3.0, 3.0, (1.0, 0.0), (0.0, 1.0), 0.0,
+                                   skin.section_points_m, pitch, outer=skin.depth_m)
+    stations = [p[0] for p in mesh.positions]
+    crown = 0.5 * 0.0254
+    assert min(stations) == pytest.approx(crown) and max(stations) == pytest.approx(pitch - crown)

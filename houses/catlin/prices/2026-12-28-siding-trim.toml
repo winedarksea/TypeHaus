@@ -1,0 +1,21 @@
+# Rows the siding review found unpriced. Format: docs/prices-toml-format.md.
+[sheet]
+kind = "guess"
+date = 2026-12-28
+place = "US"
+
+[cladding_trim]
+"58208XX" = { material = { low = 32, high = 46 }, labour = { low = 18, high = 32 }, note = "PBR jamb, 24 ga PVDF, per 10 ft 2 in stick; no public price. Struck from McCoy's $19.99 for the same Metal Sales stick in bare 26 ga (5535141), x1.35 for weight, x1.2-1.6 for Kynar." }
+"OPENING_HEAD_DRIP_FLASHING" = { material = { low = 5.3, high = 7 }, labour = { low = 8, high = 16 }, kind = "retail", labour_kind = "guess", seller = "Montopolis / McCoy's", url = "https://montopolissupply.com/MSC_Prices.pdf", note = "3/8 to 1/2 in galvanized Z flashing, 10 ft stick, over the LP court face's opening." }
+
+[interior_trim]
+"kdat:door jamb extension" = { material = { low = 1.8, high = 3.2 }, labour = { low = 4, high = 8 }, note = "Exterior return at a metal-wall door: 3/4 x 6-3/4 in treated board per LF, ripped, set and sealed. Paint separate." }
+"kdat:exterior door casing" = { material = { low = 1, high = 1.8 }, labour = { low = 4, high = 8 }, note = "Exterior casing: 3/4 x 3-1/2 in treated board per LF, set and sealed. Paint separate." }
+"kdat" = { material = { low = 1, high = 1.8 }, labour = { low = 2, high = 4 }, note = "Short treated bearing strips under the exterior door bridges, per LF." }
+"captivate-sheet:door jamb extension" = { material = { low = 5, high = 9 }, labour = { low = 4, high = 8 }, note = "D-B-SUNKEN's return: prefinished PVC, 3/4 x 6-3/8 in per LF. Plain white AZEK 1x8 is about $4.17/LF at Home Depot (search only); the colour is a judged premium." }
+"captivate-sheet:exterior door casing" = { material = { low = 2.8, high = 5 }, labour = { low = 4, high = 8 }, note = "D-B-SUNKEN's casing: prefinished PVC, 3/4 x 3-1/2 in per LF, scaled from the 1x8." }
+"XXXXW" = { material = { low = 10, high = 25 }, labour = { low = 3, high = 7 }, note = "Endura 6-3/8 in sill extender per LF. BetterDoor lists the extender family at $36.50-100 a piece (search only); no price for this width." }
+"impermeable-door-flashing" = { material = 0, labour = 0, note = "Billed elsewhere: envelope-door-sill-pans, and the French doors' own rows." }
+
+[envelope_layers]
+"gwb-glass-mat" = { material = { low = 1.05, high = 1.87 }, labour = { low = 1.2, high = 2.4 }, kind = "retail", labour_kind = "guess", seller = "FBM; Reno Materials", url = "https://myfbm.com/all-products/drywall-board/tile-backer-board/glass-mat-tile-backer/1-2-in-x-4-ft-x-8-ft-densshield%c2%ae-tile-backer-board/p/d12gmtb08-gp", note = "1/2 in DensShield 4x8: $33.76 at FBM to $59.99, read in search results. Joints and screws in the hanging rate." }

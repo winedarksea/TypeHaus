@@ -15,7 +15,6 @@ silent about it rather than damning (``published._cladding_drift``).
 
 from __future__ import annotations
 
-
 import pytest
 from _helpers import CATLIN
 
@@ -60,8 +59,9 @@ _FOOTNOTE = "does not address web crippling, fasteners, support material or load
 
 
 def _metal(findings):
-    """The metal oracle's findings; the LP court face (ESR row) is in test_cladding_ultimate_row."""
-    return [f for f in findings if "lp-smartside" not in f.message]
+    """The board & batten oracle's findings; the LP court face is in test_cladding_ultimate_row."""
+    return [f for f in findings if "lp-smartside" not in f.message
+            and "clad in pbr-panel-24" not in f.message]
 
 
 def _wind(ctx):
@@ -115,9 +115,16 @@ def test_the_twenty_walls_are_one_read_in_both_directions(wind_findings):
         assert finding.engineering_item is None
 
 
-def test_the_east_and_west_pbr_walls_are_out_of_scope(wind_findings):
-    for tag in ("W-M-E1", "W-M-W1B", "W-S-E1", "W-S-W4"):
-        assert all(tag not in f.element_tags for f in wind_findings)
+def test_the_east_and_west_pbr_walls_read_their_own_row_and_no_concealed_screw(catlin_ctx):
+    from typehaus.checks.structural.cladding import cladding_fastener, cladding_wind
+
+    pbr = {"W-M-E1", "W-M-W1B", "W-S-E1", "W-S-W4"}
+    found = [f for f in cladding_wind(catlin_ctx) if pbr <= set(f.element_tags)]
+    assert [f.result for f in found] == [Result.PASS, Result.PASS]
+    assert "<= 314 psf" in _direction(found, "outward").message
+    assert "<= 330 psf" in _direction(found, "inward").message
+    assert all("face screws are not graded here" in f.message for f in found)
+    assert not any(pbr & set(f.element_tags) for f in cladding_fastener(catlin_ctx))
 
 
 def test_the_item_left_the_register(catlin_ctx):

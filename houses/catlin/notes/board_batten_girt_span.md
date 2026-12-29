@@ -831,9 +831,9 @@ engine computes, set against an allowable a reviewer opens, mints nothing for a 
 - **Permit line:** "Exterior wall covering — wind pressure" (IRC R703.1.2, ASCE 7-16 §30.3),
   blocking.
 
-Follow-on, recorded not done: widen `cladding_wind` to PBR and the garage corrugated off
-the Metal Sales CTRs (318 / 412 psf at 2'-0"); it would newly UNKNOWN those walls until
-their rows are authored.
+PBR joined `cladding_wind` on 2026-12-28, off the 3/2026 brochure (314 out / 330 in at 2'-0",
+24 ga; the 1/2026 CTR printed 318 out). The garage corrugated stays out: it is screwed to
+sheathing, not to open girts, so a spacing-indexed row does not describe it.
 
 ### 8.1 What a seal had to cover (superseded 2026-09-22)
 

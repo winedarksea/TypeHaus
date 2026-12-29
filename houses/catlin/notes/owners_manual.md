@@ -51,6 +51,10 @@ Why: [interior_selections.md](interior_selections.md), Cleanability.
 - Flush the water heater; check the expansion tank's charge. Inspect the anode in year 3, then
   every 2 years.
 - Look at exterior sealant joints and the roof (from its anchors). Lubricate the windows.
+- East and west walls, garage and entry screen: look at the siding screws' rubber washers. Replace a
+  screw whose washer is cracked, squeezed out or missing, or that has backed out, or has rust or white
+  blisters at its head: next size up, stainless, non-conductive EPDM washer, butyl sealant in the
+  hole. Never zinc-plated: the wood behind is copper-treated.
 - Put new lithium AA cells in the entry locks.
 
 **Longer**
@@ -59,6 +63,8 @@ Why: [interior_selections.md](interior_selections.md), Cleanability.
 - Sump pump: replace at 8-10 years. **Buy the spare pump now** and keep it beside this manual.
 - Smoke and CO alarms: replace at 10 years.
 - Oil the outdoor KDAT treads and timber every 2-3 years. Renew exterior sealants at 10-20 years.
+- Siding screws: expect to renew the exposed ones at about year 30-40, when the washers age. The
+  north and south walls' screws are hidden and have no washers.
 
 ## Water valves
 

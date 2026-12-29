@@ -40,6 +40,7 @@ _FACE_ALIGNMENT_TOLERANCE_M = 0.5 * M_PER_IN
 _TOP_ALIGNMENT_TOLERANCE_M = M_PER_IN
 _ROOF_REACH_TOLERANCE_M = 4 * M_PER_IN
 _CLOSURE_HEIGHT_M = 0.75 * M_PER_IN
+_FEATHER_M = 1e-4
 #: Half a lap gap: an edge reaching within this of a skin's outer face runs through it.
 _CORNER_TOLERANCE_M = LAP_GAP_M / 2
 
@@ -386,8 +387,11 @@ def _closure_mesh(phase, start, end, z_start, z_end, d, n, back, section, pitch_
                 continue
             d0 = da + (db-da)*(lo-center-a)/(b-a)
             d1 = da + (db-da)*(hi-center-a)/(b-a)
-            if outer is not None and outer - max(d0, d1) < 1e-6:
-                continue
+            if outer is not None:
+                if outer - min(d0, d1) < 1e-6:
+                    continue  # the crown itself: no void
+                # A sloped flank's wedge keeps a feather edge at the crown, never a zero one.
+                d0, d1 = min(d0, outer - _FEATHER_M), min(d1, outer - _FEATHER_M)
             depths = (0.0, 0.0, d1, d0) if outer is None else (d0, d1, outer, outer)
             corners = []
             for station, depth in zip((lo, hi, hi, lo), depths, strict=True):

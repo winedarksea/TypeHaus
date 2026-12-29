@@ -1,11 +1,12 @@
-"""A concealed-fastener metal wall panel over open girts, read off its maker's load table.
+"""A metal wall panel over open girts, read off its maker's load table.
 
 Two checks, one scope. A wall is in scope when its outermost skin declares ``skin_family``
 (one of the building's metal skins) or authors a ``published_cladding`` row (LP's ultimate
-row, ESR-1301 Table 3B; ``cladding_fastener`` is N/A for that one), does NOT declare
-``exposed_fastener`` (so no face-fastened span table reaches it — PBR and the garage
-corrugated stay out), and stands on a block-standoff girt band with a spacing
-(``truss_girt_bands``, the one reading ``structural.girt_fastening`` shares).
+row, ESR-1301 Table 3B; ``cladding_fastener`` is N/A for that one), and stands on a
+block-standoff girt band with a spacing (``truss_girt_bands``, the one reading
+``structural.girt_fastening`` shares). An ``exposed_fastener`` panel is in scope only where it
+authors a row (PBR), and only for the wind read: ``cladding_fastener`` is concealed-leg
+arithmetic.
 
 * ``structural.cladding_wind`` — **the prescriptive read.** ASCE 7-16 C&C wall pressure
   (``typehaus.wind``), zone 5, at 0.6W, graded in BOTH directions against the
@@ -75,7 +76,8 @@ def _panels(ctx: CheckContext) -> list[_Panel]:
         if material is None or (getattr(material, "skin_family", None) is None
                                 and getattr(material, "published_cladding", None) is None):
             continue
-        if getattr(material, "exposed_fastener", False):
+        if (getattr(material, "exposed_fastener", False)
+                and getattr(material, "published_cladding", None) is None):
             continue
         bands = truss_girt_bands(ctx.plan, wall.assembly)
         if bands is None:
@@ -143,7 +145,7 @@ def _none_in_scope(ctx: CheckContext, cid: str) -> list[Finding]:
         return [unknown(cid, "no wall is drawn", code=_CODE)]
     return [not_applicable(
         cid, "no wall's outermost skin is a concealed-fastener metal panel over open "
-             "girts, the only covering this rule reads a published load row for", (),
+             "girts, or a panel with a published load row, the coverings this rule reads", (),
         code=_CODE)]
 
 
@@ -184,6 +186,7 @@ def cladding_wind(ctx: CheckContext) -> list[Finding]:
                 panel_fastener=getattr(material, "panel_fastener", None),
                 support_is_wood=panel.support_sg is not None,
                 support_thickness_in=panel.support_thickness_in,
+                face_fastened=bool(getattr(material, "exposed_fastener", False)),
                 governing_demand_psf=max(demand.outward_asd, demand.inward_asd),
                 wind_speed_mph=getattr(site, "design_wind_speed_mph", None),
                 exposure=getattr(site, "wind_exposure", None)))
@@ -192,7 +195,8 @@ def cladding_wind(ctx: CheckContext) -> list[Finding]:
 
 @check(Tier.STRUCTURAL, _FASTENER)
 def cladding_fastener(ctx: CheckContext) -> list[Finding]:
-    groups = _groups(ctx)
+    groups = {key: members for key, members in _groups(ctx).items()
+              if not getattr(members[0].material, "exposed_fastener", False)}
     if not groups:
         return _none_in_scope(ctx, _FASTENER)
     return [_fastener(ctx, key, members) for key, members in sorted(groups.items())]

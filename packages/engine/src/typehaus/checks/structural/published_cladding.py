@@ -57,6 +57,7 @@ def graded_against_published_cladding(
     wind_speed_mph: float | None,
     exposure: str | None,
     fix: str | None = None,
+    face_fastened: bool = False,
 ) -> Finding:
     """One panel design, one wind direction, graded against the row on its Material.
 
@@ -67,7 +68,8 @@ def graded_against_published_cladding(
     with the row's ``condition`` and then, always, its ``excludes``:
     the row covers the PANEL. The fastener is the maker's named screw at the maker's
     spacing — a CONDITION this read checks, not a capacity it computes;
-    ``structural.cladding_fastener`` carries that arithmetic as an advisory.
+    ``structural.cladding_fastener`` carries that arithmetic as an advisory. A
+    ``face_fastened`` panel's screws reach no such advisory, and the PASS says so.
     """
     if published is None:
         return structural_advisory(
@@ -104,14 +106,16 @@ def graded_against_published_cladding(
             tags, Result.FAIL, code=published.source,
             fix_hint="tighten the girt spacing to a heavier row, or change the panel")
 
+    screw = ("The row covers the sheet alone; its face screws are not graded here."
+             if face_fastened else
+             "The fastener is the maker's named screw at the maker's spacing, graded here as a "
+             "condition and not a computed capacity; structural.cladding_fastener carries the "
+             "NDS/AISI arithmetic as an advisory.")
     return structural_advisory(
         cid, f"{subject} takes {demand_psf:.1f} {unit} {direction} — a prescriptive read of "
              f"a published table: {published.table}; {demand_psf:.1f} <= {allowable:g} psf "
              f"(d/c {demand_psf / allowable:.3f}); conditions the engine does not check: "
-             f"{published.condition} ({published.source}).{excludes} The fastener is the "
-             f"maker's named screw at the maker's spacing, graded here as a condition and "
-             f"not a computed capacity; structural.cladding_fastener carries the NDS/AISI "
-             f"arithmetic as an advisory.",
+             f"{published.condition} ({published.source}).{excludes} {screw}",
         tags, Result.PASS, code=published.source)
 
 

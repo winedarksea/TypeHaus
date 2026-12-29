@@ -124,8 +124,11 @@ devices in `plan/electrical.py` (check by hand).
 - North and south walls: `board-batten-24`, **Metal Sales BBD75-1212**, 24 ga PVDF, 12" coverage,
   concealed direct-fastened (`plan/assemblies/board_batten.py`); east and west `pbr-panel-24`;
   `corrugated-panel-24` is the garage and the entry screen. **All metal on the property is 24 ga PVDF Linen White** (PVDF is 24 ga at
-  Metal Sales). The 26 ga tags stay at 0 SF as reverts; tags read the gauge. Revert = select the PBR
-  assemblies on those walls.
+  Metal Sales). The 26 ga tags stay at 0 SF as reverts; tags read the gauge.
+- **North/south to PBR is not a one-line revert** (tried 2026-12-28). The radon, vent, lineset and
+  hydrant mounts there are sized for BBD75's 12" flats and leave PBR's (5 north, 5 south); four device
+  blocks by the French doors meet PBR's wider jamb; D-M-ENTRY's casing meets the entry screen.
+  Redraw those first.
 - Keep `skin_family="standing-seam"` on both panels (flush edge). `exposed_fastener` is absent on
   purpose.
 - The panel look is registered in ten places (materials.ts, palettes, `DetailCanvas.tsx`,
@@ -146,7 +149,8 @@ devices in `plan/electrical.py` (check by hand).
 `structural.cladding_wind` grades BBD75 from the guide's p.13 row
 (`Material.published_cladding`) both ways; inward governs. Fastener values are the advisory
 `structural.cladding_fastener`. Guards refuse the row if girts exceed 2'-0", coverage, screw, member
-or gauge change, or wind basis rises (screw length is increase-only). PBR stays prescriptive.
+or gauge change, or wind basis rises (screw length is increase-only). East and
+west PBR reads its own library row (314 out / 330 in at 2'-0", sheet only: face screws are not graded).
 
 - The guide's 24" spacing and R703.1.2 close the substrate question; no tech letter needed.
 - 58 psf is kept though a newer sheet says 75 (irreconcilable; ask when quoting).
@@ -158,7 +162,8 @@ or gauge change, or wind basis rises (screw length is increase-only). PBR stays 
 - B&B: **304 SS #10-12 x 1½"**, one per panel per girt (`10A150TQPSSN`; no 316 stocked). **Nothing
   longer than 1½"** (2" tips stand off the foam by a hair); no drill point. PBR face screw 1½".
 - **The EPDM washer is the 100-year limiter** (15-40 yr): annual look, washer campaign ~yr 30-40,
-  order painted heads. Capped-head screws rejected. Confirm bonded stainless washer and 24 ga rating;
+  order painted heads. Capped-head screws rejected. Confirm bonded stainless washer, 24 ga rating and
+  **non-conductive EPDM** (Steelscape bars conductive carbon-black washers on 55% Al-Zn);
   drive with a depth-setting nosepiece, **never an impact**. Sidelaps: 304 bi-metal ¼-14 x 7/8"; screw
   corrugated in the valleys.
 - Also watch the base-of-wall salt zone, treated-wood contact (keep the girts; upgrade the backer coat,

@@ -12,6 +12,7 @@ from typehaus.library.trim.kits import (
     VINYL_SIDING_KIT,
 )
 from typehaus.model import Material
+from typehaus.model.published_cladding import PublishedCladdingLoad
 from typehaus.quantities import inch, mm
 
 _KG_M2_PER_PSF = 4.88243
@@ -429,6 +430,21 @@ _VARIANTS: tuple[Material, ...] = (
         "tag": "pbr-panel-24", "name": "PBR exposed-fastener steel panel, 24 ga.", **_PBR,
         "areal_density_kg_m2": 1.09 * _KG_M2_PER_PSF,
         "trim_kit": PBR_KIT,
+        "open_framing_source": "Metal Sales PBR-Panel brochure 3/2026: \"Installs over a solid "
+                               "substrate or open framing\"",
+        # No demand or wind basis: those are a house's. The 1/2026 CTR prints 318 outward.
+        "published_cladding": PublishedCladdingLoad(
+            source="Metal Sales PBR-Panel brochure 3/2026, wall panel table",
+            table="Allowable uniform loads, 24 ga, 2'-0\" fastener spacing",
+            member="PBR", gauge=24,
+            allowable_outward_psf=314.0, allowable_inward_psf=330.0,
+            fastener_spacing=inch(24),
+            condition="AISI 2016, three or more equal spans, L/180, no 1/3 stress increase; "
+                      "the spacing is measured along the panel, so on a vertically-run panel "
+                      "it is the girt course",
+            deflection_limit="L/180", span_condition="3 or more equal spans",
+            excludes="the allowable \"does not address web crippling, fasteners, support "
+                     "material or load testing\""),
         "source": "Metal Sales PBR-Panel Condensed Technical Reference (1/2026): 24 ga. "
                   "PVDF-coated steel purlin-bearing-rib wall panel, 36\" net coverage, "
                   "1-1/4\" major ribs at 12\" o.c., face-fastened with gasketed screws; "

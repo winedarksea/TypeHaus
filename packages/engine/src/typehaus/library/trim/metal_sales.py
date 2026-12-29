@@ -108,6 +108,16 @@ PBR_WINDOW_JAMB = metal_sales_profile(
     pooled=True,
     source="PBR Install Guide 4/2024 pp. 21, 68",
 )
+#: The same stick at a door, as the maker draws it: the 3-1/8 leg behind the panel, the
+#: C-hem over the rib. (outboard, along), as ``CORRUGATED_JAMB``.
+PBR_DOOR_JAMB = metal_sales_profile(
+    "PBR Jamb",
+    _pvdf("58208XX"),
+    section_in=((0, 3.125), (0, 0), (1.375, 0), (1.375, 1)),
+    receiver_throat_in=1.375,
+    pooled=True,
+    source="PBR Install Guide 4/2024 pp. 21, 68",
+)
 WINDOW_JAMB_CUSTOM = metal_sales_profile(
     "Window jamb, custom brake",
     custom=True, maker="custom brake",
