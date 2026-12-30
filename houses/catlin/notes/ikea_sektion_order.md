@@ -58,18 +58,18 @@ a run is allowed; carrying an offcut from one run to another is not.
 wide. Each piece stands one side across that width and spends the other along the panel's
 length; a 1/8 in. kerf goes before each piece after the first. Longest first, first panel
 it fits.
-- **25x30 (six pieces).** The bed desk cover is 24 5/8 x 30, which spends a whole panel, and so
-  does each vanity end panel, master bath and suite bath (17 3/4 x 30).
+- **25x30 (four pieces).** The bed desk cover is 24 5/8 x 30, which spends a whole panel.
   PANTRY-S1's nook cover (20 x 24 5/8) and one pantry toe panel (24 x 6, cut per
   `kitchen_stock_cabinet_details.md`) share one: 20 + 1/8 + 6 = 26 1/8. The other toe panel
-  would make 32 1/4, so it takes a fifth. **5 panels**, not 6.
-- **25x80 (five pieces).** PANTRY-S2's south cover (24 5/8 x 64 1/4) spends a panel (its 15 5/8
+  would make 32 1/4, so it takes a third. **3 panels**, not 4.
+- **25x80 (seven pieces).** PANTRY-S2's south cover (24 5/8 x 64 1/4) spends a panel (its 15 5/8
   offcut fits nothing). The living
   end panel (24 x 35 1/2) and the peninsula end panel (24 x 34 3/4) share one:
   35 1/2 + 1/8 + 34 3/4 = 70 3/8, under 80 (heights corrected 2026-11-05). The peninsula seating face is authored as two
-  whole panels. **4 panels**, not 5.
+  whole panels. The two vanity end panels (17 3/4 x 34 1/2, master and suite bath) share one:
+  34 1/2 + 1/8 + 34 1/2 = 69 1/8. **5 panels**, not 7.
 - **25x90.** The hall-bath closet cover and PANTRYC's south cover, each whole: **2 panels**.
-- **Total: 11 panels, not 13.** The study nook's two pieces (its cover and a seat end) went with
+- **Total: 10 panels, not 13.** The study nook's two pieces (its cover and a seat end) went with
   it on 2026-12-21.
 
 **Rail run check (test).**
@@ -90,7 +90,7 @@ it fits.
 **Flagged: soft close not confirmed.**
 - **Corner wall door (`SEKT-CORNER-W26-30`).** Its hinges come with frame 102.655.04, so check that they are damped.
 - **UTRUSTA wire baskets (PANTRY-S1).** A pull-out stop and no damper; accept, or add a damped runner.
-- **Vanity combinations** (bath2 30 in. and two 15 in., RM-S-VANITY 30 in., suite bath 30 in. and two 15 in., attic 24 in.). Each IKEA "s" combination includes its own hinges, so check that they are UTRUSTA with a damper. The suite's 30 in. (694.614.71) and 15 in. (594.670.63) list UTRUSTA 805.248.82 with damper (IKEA US, read 2026-12-26).
+- **Vanity combinations** (bath2 30 in. and two 15 in., RM-S-VANITY 30 in., suite bath 30 in. and two 15 in., attic 24 in.). Each IKEA "s" combination includes its own hinges, so check that they are UTRUSTA with a damper. The bath2 and suite base cabinets, 30 in. (694.669.30) and 15 in. (294.550.33), list UTRUSTA 805.248.82 with damper (IKEA US, read 2026-12-29).
 
 ## Known over-orders and open items
 

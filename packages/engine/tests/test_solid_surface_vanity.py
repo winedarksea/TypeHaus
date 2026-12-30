@@ -30,6 +30,19 @@ def test_bonded_bowl_has_an_open_deck_and_curved_five_inch_recess():
         5.5 * inch, abs=0.0002)
 
 
+def test_the_vanity_on_legs_meets_the_floor_and_keeps_the_hung_ones_deck():
+    from typehaus.library.symbols.solid_surface_vanity import cabinet_box
+
+    inch = 0.0254
+    parts = model_parts("sektion-vanity-15-30-15-legs", 60 * inch, 18 * inch, 44.4375 * inch)
+    assert min(p["center"][2] - p["size"][2] / 2 for p in parts
+               if p["shape"] == "box") == pytest.approx(0)
+    bowl = next(part for part in parts if part["shape"] == "mesh")
+    assert max(p[2] for p in bowl["mesh"]["positions"]) == pytest.approx(36 * inch)
+    _, bottom, top = cabinet_box(18 * inch, 44.4375 * inch, on_legs=True)
+    assert (bottom / inch, top / inch) == pytest.approx((4.5, 34.5))
+
+
 @pytest.mark.parametrize("symbol,width", [("sektion-vanity", 24), ("sektion-vanity", 30)])
 def test_selected_vanities_keep_a_useful_bowl_and_separate_faucet_material(symbol, width):
     parts = model_parts(symbol, width * .0254, 18 * .0254, 44.4375 * .0254,

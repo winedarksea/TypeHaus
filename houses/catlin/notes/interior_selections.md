@@ -73,7 +73,7 @@ These matter more than the product names, because each was passing every check.
    **0.24"**. Every real skirted one-piece toilet is 28½"–30" deep, so the first real product
    put the cabinet inside a code envelope. The vanity went to 51" here, then 48 x 18 on
    2026-09-09. **Since 2026-10-22 it is a floating SEKTION**, and since
-   2026-12-26 the 60" `FX-VANITY-60-SEKTION`: 15"-deep wall frames 15 + 30 + 15 on the suspension
+   2026-12-26 the 60" `FX-VANITY-60-SEKTION`: 15"-deep frames 15 + 30 + 15 (base cabinets on legs since 2026-12-29) on the suspension
    rail, 2 1/4" off W-M-W3 on a ledger chase, matching the bed desk's AXSTAD matte white
    fronts. On top is a Corian Glacier White top with a bonded solid-surface bowl, from the tub deck's
    lot; the Calacatta quartz and the Kohler Caxton left Bath2. GODMORGON, once the fallback,

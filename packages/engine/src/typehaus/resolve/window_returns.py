@@ -315,6 +315,17 @@ def _fit_return(wall: ResolvedWall, opening: ResolvedOpening,
             if closed:
                 pieces.append(("paint-sill", ring(face_left, face_right, near, frame_face),
                                sill_bottom, over))
+            # The room face too: the return board's front edge and any lap past it.
+            front = (face - skin, face)
+            low = bottom - lining if closed else bottom
+            pieces.extend((
+                ("paint-front-left", ring(-half, face_left, *front), low, top + lining),
+                ("paint-front-right", ring(face_right, half, *front), low, top + lining),
+                ("paint-front-head", ring(face_left, face_right, *front), under, top + lining),
+            ))
+            if closed:
+                pieces.append(("paint-front-sill", ring(face_left, face_right, *front),
+                               low, sill_bottom))
         for edge, outline, z0, z1 in pieces:
             if layer.thickness_m == 0 and not edge.startswith("paint-"):
                 continue
@@ -404,13 +415,13 @@ def _sill_laps(wall: ResolvedWall, opening: ResolvedOpening, quantities: list,
             continue
         seen.add(key)  # a tee-split board's pieces share one slot and one band
         depths = [depth_of(point) for point in layer.polygon]
-        if layer.thickness_m > 0:
-            solids.append(ResolvedSolid(
-                uid=f"{opening.uid}-RETURN-{index}-lap-sill",
-                tag=f"{opening.tag}-return-{index}-lap-sill", storey=wall.storey,
-                category="window_return", outline=ring(-width / 2, width / 2, min(depths),
-                                                       max(depths)),
-                z0_m=z0, z1_m=z1, material=layer.material_ref, host_ref=opening.tag))
+        far = max(depths)
+        near = min(depths) if layer.thickness_m > 0 else far - COATING_SKIN_M
+        solids.append(ResolvedSolid(
+            uid=f"{opening.uid}-RETURN-{index}-lap-sill",
+            tag=f"{opening.tag}-return-{index}-lap-sill", storey=wall.storey,
+            category="window_return", outline=ring(-width / 2, width / 2, near, far),
+            z0_m=z0, z1_m=z1, material=layer.material_ref, host_ref=opening.tag))
         index += 1
         name = layer.source_layer_name or layer.name
         coating = layer.thickness_m <= 0

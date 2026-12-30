@@ -131,18 +131,13 @@ MAIN_WET_BACKING = [
                 elevation=_HIGH_ELEVATION, height=_HIGH_HEIGHT,
                 profile=_HIGH_PROFILE, material_ref="spf",
                 purpose="ED-M-BATH2-MIRROR-HALO top cleats; ED-M-BATH2-MIRROR"),
-    # The floating SEKTION vanity (2026-10-22): its 60" run stands 49 3/4"..109 3/4"
-    # along W-M-W3; the courses start at the window's king stud. Elevations are off the storey datum (1 1/2" floor
-    # build-up): frame tops at 37", so the suspension rail lands on the 30"..37 1/4" course;
-    # the 2 1/4" ledger chase's foot screws to the low course behind the frames' 7" bottoms.
+    # The SEKTION vanity's run stands 49 3/4"..109 3/4" along W-M-W3; the course starts at the
+    # window's king stud. Elevation is off the storey datum (1 1/2" floor build-up): box tops at
+    # 36". The cabinets stand on legs since 2026-12-29, so the rail only steadies them.
     WallBacking(uid="92JXG2K65B", tag="BK-M-W3-VANITY-RAIL", wall_ref="W-M-W3",
                 start=inch(44.5), length=inch(65.125),
                 elevation=inch(30), height=inch(7.25), profile="2x8", material_ref="spf",
-                purpose="FX-M-BATH2-SINK SEKTION suspension rail and ledger chase head"),
-    WallBacking(uid="HXWGPTAPRF", tag="BK-M-W3-VANITY-FOOT", wall_ref="W-M-W3",
-                start=inch(44.5), length=inch(65.125),
-                elevation=inch(5), height=inch(5.5), profile="2x6", material_ref="spf",
-                purpose="FX-M-BATH2-SINK ledger chase foot"),
+                purpose="FX-M-BATH2-SINK SEKTION suspension rail on its ledger"),
 ]
 
 

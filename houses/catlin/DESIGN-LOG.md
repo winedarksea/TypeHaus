@@ -14031,3 +14031,14 @@ The tub panels stay site-built. All four now draw with their door seam, the tub 
 The yard face of `W-RG-BLOCK/WEST/EAST` stays bare Allan Block: the wash was not useful there. All five legs are
 `RETAINING_BLOCK_12` again, and the SRW test panel and repellent check drop with it. The court's poured walls,
 the round columns and the fireplace brick keep the wash.
+
+## 2026-12-29 — Bath2 and suite vanities stand on the floor (owner)
+
+`FX-VANITY-60-SEKTION` goes from hung wall cabinets to IKEA's 15"-deep base cabinets on legs with a toe kick, like
+the kitchen. The old 5 1/2" gap was hard to clean and barely read as floating.
+
+- **Rim unchanged at 36":** 4 1/2" legs, 30" box, 1 1/2" built-up Corian edge. Bowl, stubs, mirrors and heat mat stay.
+  The box drops 1"; a leg reaches only 5 1/8", so it could not fill the old gap.
+- **End panels** run to the floor, 17 3/4 x 34 1/2", both cut from one 25x80 sheet.
+- **Rail and ledger stay** to hold the box 2 1/4" off the wall and stop tipping; Bath2's foot blocking is gone.
+- **Still hung:** `RM-S-VANITY`, the attic bath and the basement bath.

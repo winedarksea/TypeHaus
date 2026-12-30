@@ -69,8 +69,9 @@ def test_returns_reach_viewer_and_glb_with_material_and_trade(catlin_model_ro):
     solids = {s.uid: s for s in model.solids if s.category == 'window_return'}
     # 37 returns x jambs + head, 3 laps on each of the 37 bucked, and a sill lap per board
     # under 33 gypsum stools and 4 liners' 4 layers (271); and the paint's skin on each of
-    # the 33 gypsum reveals' jambs and head (99).
-    assert len(solids) == 370
+    # the 33 gypsum reveals' jambs and head, their room faces, and the strip under the
+    # stool (231).
+    assert len(solids) == 502
     payload = model_to_dict(model)
     rows = [row for row in payload['solids'] if row['category'] == 'window_return']
     assert {row['uid'] for row in rows} == set(solids)
@@ -108,7 +109,7 @@ def test_returns_export_as_ifc_coverings(catlin_model_ro, catlin_ifc_path):
                 if ifcopenshell.util.element.get_psets(p).get(PSET_SOURCE, {}).get(
                     'category') == 'window_return'}
     solids = [s for s in model.solids if s.category == 'window_return']
-    assert len(products) == len(solids) == 370
+    assert len(products) == len(solids) == 502
     for solid in solids:
         product = products[solid.tag]
         assert product.PredefinedType == 'CLADDING'

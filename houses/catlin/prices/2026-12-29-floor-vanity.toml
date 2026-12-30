@@ -1,0 +1,10 @@
+# The two 60 in. vanities on legs: base cabinets and full-height end panels. Format: docs/prices-toml-format.md.
+[sheet]
+kind = "list"
+date = 2026-12-29
+place = "US"
+
+[placeables]
+"FX-VANITY-60-SEKTION" = { material = 298, labour = { low = 330, high = 780 }, seller = "IKEA", url = "https://www.ikea.com/us/en/p/sektion-base-cabinet-with-shelves-2-doors-white-axstad-matte-white-s69466930/", note = "The 30 in. SEKTION base cabinet, at list. The two 15 in. cabinets, legs, toe kick and rail are itemised separately. Labour is setting all three cabinets, carried over from the hung version." }
+"PROD-IKEA-SEKTION-BASE-15-15-AXSTAD" = { material = 165, labour = 0, seller = "IKEA", url = "https://www.ikea.com/us/en/p/sektion-base-cabinet-with-shelves-white-axstad-matte-white-s29455033/", note = "IKEA SEKTION 15 in. base cabinet with an AXSTAD matte white door, per unit, list. Labour is on the frame row." }
+"FT-M-BATH2-VANITY-END-34" = { material = 64, labour = { low = 20, high = 60 }, seller = "IKEA", note = "Half an IKEA FÖRBÄTTRA 25x80 matte panel ($127 list): one sheet cuts both baths' 17 3/4 x 34 1/2 in. end panels. Labour is the install, as for the bed desk's cover." }

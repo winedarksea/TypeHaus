@@ -20,9 +20,9 @@ bowls, two drains and two lavatory loads. The attic's separate Corian top is 24 
 |---|---|---|---|---|---|---|
 | `FX-B-BATH-LAV` | IKEA HAVBÄCK 36 matte beige + ORRSJÖN 37 | 37 × 21.75 | 36 | Indy KBF-1401SFS, stainless | RÄNNILEN 1-bowl | `BK-B-CW2-VANITY-*` |
 | `FX-M-BATH1-LAV` | Duravit 07054500002 | 17.75 × 13.375 | 34 | B21010001U10, chrome | 707BN-1 | `BK-M-HS1-BASIN` |
-| `FX-M-BATH2-SINK` | IKEA SEKTION 15 + 30 + 15 x15x30 AXSTAD (since 2026-12-26) + solid-surface undermount lavatory, 16 3/8 x 13 x 5 | 60 × 18 | 36 | Genta LX 6702, chrome | 707BN-1 | `BK-M-W3-VANITY-*` |
+| `FX-M-BATH2-SINK` | IKEA SEKTION base 15 + 30 + 15 x15x30 AXSTAD on legs (since 2026-12-29) + solid-surface undermount lavatory, 16 3/8 x 13 x 5 | 60 × 18 | 36 | Genta LX 6702, chrome | 707BN-1 | `BK-M-W3-VANITY-RAIL` |
 | `FX-S-BATH1-LAV` | IKEA HAVBÄCK 36 matte beige + ORRSJÖN 37 | 37 × 21.75 | 36 | Genta LX 6702, chrome | RÄNNILEN 1-bowl | `BK-S-BA-E1B-VANITY-*` |
-| `FX-S-SUITEBATH-LAV` | IKEA SEKTION 15 + 30 + 15 x15x30 AXSTAD (since 2026-12-26) + solid-surface undermount lavatory, 16 3/8 x 13 x 5 | 60 × 18 | 36 | Genta LX 6702, chrome | 707BN-1 | `BK-S-C2C-*` |
+| `FX-S-SUITEBATH-LAV` | IKEA SEKTION base 15 + 30 + 15 x15x30 AXSTAD on legs (since 2026-12-29) + solid-surface undermount lavatory, 16 3/8 x 13 x 5 | 60 × 18 | 36 | Genta LX 6702, chrome | 707BN-1 | `BK-S-C2C-*` |
 | `FX-S-VANITY-LAV1` | IKEA SEKTION 30x15x30 AXSTAD + solid-surface undermount lavatory, 16 3/8 x 13 x 5 | 30 × 18 | 36 | Genta LX 6702, chrome | 707BN-1 | `BK-S-BD-N-VANITY-*` |
 | `FX-S-VANITY-LAV2` | IKEA SEKTION 30x15x30 AXSTAD + solid-surface undermount lavatory, 16 3/8 x 13 x 5 | 30 × 18 | 36 | Genta LX 6702, chrome | 707BN-1 | `BK-S-BD-N-VANITY-*` |
 | `FX-A-STUBATH-LAV` | IKEA SEKTION 24x15x30 AXSTAD + solid-surface undermount lavatory, 16 3/8 x 13 x 5 | 24 × 18 | 36 | Indy KBF-1401SFS, stainless | 707BN-1 | `BK-A-HALL-S-VANITY-*` |
@@ -131,6 +131,8 @@ RÄNNILEN is accepted for ORRSJÖN under the owner's IKEA-US compatibility polic
   service band; the new vent rises above the window head before offsetting north and tying
   into the powder-room vent. Terminal arms and under-floor branches remain distinct runs.
 
+Bath2 and the suite stand on 4 1/2 in. legs with a toe kick; 30 in. of box and a 1 1/2 in. built-up Corian
+edge keep the 36 in. rim. Their rail only steadies them, into the studs. Set the legs before the top is templated.
 Rail/foot backing is explicit for every floating cabinet. Backing ends land on studs or wall
 ends, rather than stopping at the cabinet edge between studs. SEKTION shelves remain
 `included_in_host`; drawer cabinets and Chulton's own interior get no separate shelf banks.

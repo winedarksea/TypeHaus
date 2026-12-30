@@ -86,7 +86,7 @@ MOEN_ALIGN_ROMAN = FixtureType(
            "https://assets.moen.com/shared/docs/product-specifications/t393sp.pdf",
 )
 
-# RM-M-BATH2's vanity is the floating SEKTION in plan/bath2_vanity_types.py (2026-10-22).
+# RM-M-BATH2's vanity is the floor-standing SEKTION in plan/bath2_vanity_types.py (2026-10-22).
 
 # A real washing bowl replaces the 9 7/8"-projection Vero hand-rinse basin.
 # The drawing gives 145 mm china height; the shared symbol adds its 0.14 m faucet band.

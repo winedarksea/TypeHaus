@@ -82,13 +82,24 @@ def sektion_vanity(width_in, product_ref, *, utility=False):
 
 SEKTION_30 = sektion_vanity(30, "PROD-IKEA-SEKTION-WALL-30-AXSTAD")
 # RM-S-SUITEBATH (owner, 2026-12-26): 15 + 30 + 15 in. cabinets, the bowl centred in the 30.
-SEKTION_60 = sektion_vanity(60, "PROD-IKEA-SEKTION-WALL-30-AXSTAD")
+# On legs like the kitchen since 2026-12-29 (owner): 4 1/2 + 30 + 1 1/2 in. = the same 36 in. rim.
+SEKTION_60 = sektion_vanity(60, "PROD-IKEA-SEKTION-BASE-30-15-AXSTAD")
 SEKTION_60 = SEKTION_60.model_copy(update={
-    "name": "60 in. floating SEKTION / AXSTAD, 15 + 30 + 15 in. cabinets, one bonded Corian bowl",
+    "name": "60 in. floor-standing SEKTION / AXSTAD, 15 + 30 + 15 in. cabinets, one bonded Corian bowl",
     "model_representation": ModelRepresentation(
-        symbol="sektion-vanity-15-30-15", material_refs=THEME_MATERIAL_REFS),
+        symbol="sektion-vanity-15-30-15-legs", material_refs=THEME_MATERIAL_REFS),
     "parts": (*SEKTION_60.parts, ProductPart(
-        role="frame", product_ref="PROD-IKEA-SEKTION-WALL-15-AXSTAD", quantity=2)),
+        role="frame", product_ref="PROD-IKEA-SEKTION-BASE-15-15-AXSTAD", quantity=2),
+        # Six under the 30 (sektion_parts.legs_per_frame), four under each 15.
+        ProductPart(role="leg", product_ref="PROD-IKEA-SEKTION-LEG", quantity=14),
+        ProductPart(role="toe_kick", product_ref="PROD-IKEA-FORBATTRA-TOEKICK-84",
+                    length=inch(60))),
+    "toe_kick_depth": inch(3),
+    "source": "Owner 2026-12-29: IKEA US SEKTION AXSTAD base cabinets, 15 in. deep, on 4 1/2 in. "
+              "legs (3 1/2-5 1/8 adjustable) with a FÖRBÄTTRA toe kick; 30 in. box, 1 in. "
+              "build-up and the 12 mm top make the 36 in. Corian rim. The rail on a 2 1/4 in. "
+              "ledger holds the box off the wall for the plumbing and against tipping; the legs "
+              "carry it. Corian 810P bowl envelope; exact wall stubs 20/24 in.",
 })
 SEKTION_24_SS = sektion_vanity(24, "PROD-IKEA-SEKTION-WALL-24-AXSTAD", utility=True)
 CHULTON_30 = FixtureType(

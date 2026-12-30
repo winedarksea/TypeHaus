@@ -142,7 +142,7 @@ MAIN_FIXTURES = (
             host_fixture_ref="FX-M-BATH2-TUB",
             position=pt(inch(78.49), inch(203.800625)), rotation=deg(180),
             mount=Mount(kind=MountKind.FLOOR, elevation=inch(21.25))),
-    # Floating 60 in. SEKTION (2026-12-26, 51 in. before): 15 + 30 + 15 in. cabinets, AXSTAD fronts,
+    # 60 in. SEKTION on legs (2026-12-29, hung before): 15 + 30 + 15 in. cabinets, AXSTAD fronts,
     # Corian bonded bowl centred in the 30. Wall ports, dedicated stops and vent: mep_lavatories.py.
     Fixture(uid="CMQ807AAAA", tag="FX-M-BATH2-SINK", type_ref="FX-VANITY-60-SEKTION",
             room="RM-M-BATH2", position=pt(inch(15.51), inch(188.25)), rotation=deg(90),

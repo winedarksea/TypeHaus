@@ -380,8 +380,8 @@ MAIN_PLACEABLES = [
                   normal_gap=inch(-0.5), rotation_offset=deg(-180)))),
 
     # FX-M-BATH2-SINK's north end panel, tight to the cabinet, under the counter.
-    Furniture(uid="T7ABSJ9M1T", tag="FURN-M-BATH2-VANITY-END", type_ref="FT-M-BATH2-VANITY-END-30",
-              room="RM-M-BATH2", mount=Mount(kind=MountKind.FLOOR, elevation=inch(5.5)),
+    Furniture(uid="T7ABSJ9M1T", tag="FURN-M-BATH2-VANITY-END", type_ref="FT-M-BATH2-VANITY-END-34",
+              room="RM-M-BATH2", mount=Mount(kind=MountKind.FLOOR),
               location=Location(attachment=WallAttachment(
                   wall_ref="W-M-W3", face="left", distance_from_start=inch(49.5),
                   normal_gap=inch(0), rotation_offset=deg(-180)))),
@@ -628,8 +628,8 @@ SECOND_PLACEABLES = [
     Furniture(uid="2ZGHKD380R", tag="FURN-S-SUITEBATH-SHELF", type_ref="FT-SUITEBATH-SHELF-0730",
               room="RM-S-SUITEBATH", position=pt(inch(133.875), inch(261.25)), rotation=deg(90)),
     # The vanity's south end panel, Bath2's part, tight to the cabinet, under the counter.
-    Furniture(uid="5MT43YAVSG", tag="FURN-S-SUITEBATH-VANITY-END", type_ref="FT-M-BATH2-VANITY-END-30",
-              room="RM-S-SUITEBATH", mount=Mount(kind=MountKind.FLOOR, elevation=inch(5.5)),
+    Furniture(uid="5MT43YAVSG", tag="FURN-S-SUITEBATH-VANITY-END", type_ref="FT-M-BATH2-VANITY-END-34",
+              room="RM-S-SUITEBATH", mount=Mount(kind=MountKind.FLOOR),
               location=Location(attachment=WallAttachment(
                   wall_ref="W-S-C2C", face="left", distance_from_start=inch(13.25),
                   normal_gap=inch(0), rotation_offset=deg(-180)))),
