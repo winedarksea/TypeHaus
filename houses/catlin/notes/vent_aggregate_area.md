@@ -73,10 +73,10 @@ below the terminal, so it does not change the area. Drawing it is out of scope h
 
 Nominal diameters on both sides, as 904.1 compares sizes.
 
-Developed length of the stack: 3" from the radon pit floor (-8'-10") up to the increaser,
-36.9 ft (8'-10" + 19'-6" rise, the 7'-7" jog, then 1'-0" on to 20'-6"), then 4" for 8.8 ft
-(3'-2" to the exit, 2'-7.8" out, 2'-11.8" to the terminal), 45.7 ft in all. Table 703.2's vent
-column gives a 3" vent 84 DFU and 212 ft, so 50 DFU over 36.9 ft is inside it. The 3" chase
+Developed length of the stack: 3" from `PR-B-SAUNA-VENT`'s tie (-1'-1 3/4") up to the increaser,
+29.2 ft (20'-7 3/4" rise to 19'-6", the 7'-7" jog, then 1'-0" on to 20'-6"), then 4" for 8.8 ft
+(3'-2" to the exit, 2'-7.8" out, 2'-11.8" to the terminal), 38.0 ft in all. Table 703.2's vent
+column gives a 3" vent 84 DFU and 212 ft, so 50 DFU over 29.2 ft is inside it. The 3" chase
 riser stays 3".
 
 Subp. 3 check: the increaser at 20'-6" (246") is under the 6:12 roof at the riser's plan point

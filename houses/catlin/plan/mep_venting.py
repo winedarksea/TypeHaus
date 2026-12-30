@@ -24,7 +24,7 @@ from typehaus import (
 # BATH1 is served by the vent above W-M-BAE; no riser runs down that wall. W-M-BA2E dies at
 # the main-floor top plate, and W-S-BD-N dies under the cathedral attic, so no vent can
 # simply rise inside those wet walls. They don't have to: VR-M-STACK is a shared
-# radon/plumbing chase running the full height of the house at (1', 35'-1.3"), inside
+# chase rising from the basement ceiling at (10", 34'-4.9"), inside
 # RM-M-MECH's framed closet and RM-S-BATH1's NW notch, and a vent may run horizontally once
 # it is above every served fixture's flood-level rim. These are the runs that get it
 # there — authored, because the engine never routes pipe on its own, and validated by
@@ -332,7 +332,7 @@ VENT_BRANCHES_ATTIC = [
 ]
 
 # THE STACK JOGS EAST INSIDE THE ATTIC. `chase_position` is (10", 34'-8"): the shaft
-# runs the full height of the house through RM-M-MECH's framed closet and RM-S-BATH1's NW
+# runs from the basement ceiling up through RM-M-MECH's framed closet and RM-S-BATH1's NW
 # notch, and relocating it would drag a penetration through every storey below to solve a
 # problem that only exists in the top one. At x=1'-0" the 6:12 roof underside is 20'-8 1/4"
 # — the riser cannot rise there at all, let alone reach the 23'-8" wall exit.
@@ -367,7 +367,9 @@ VENT_RISERS = [
     VentRun(uid="CMVR01AAAA", tag="VR-M-STACK", systems=(PipeSystem.VENT,), diameter=inch(3),
             # The chase's west slot side, where the branch vents arrive; the jog runs in the bay
             # south of FS-ATTIC's y=34'-8" I-joist.
-            chase_position=pt(inch(10), inch(412.9)), start_elevation=ft(-8, -10),
+            # It starts at PR-B-SAUNA-VENT's end, the lowest tie (95.65" over the basement floor),
+            # on a 90: nothing below joins it, and rain in the stack runs back down that vent.
+            chase_position=pt(inch(10), inch(412.9)), start_elevation=inch(-13.7875),
             chase_offset=pt(inch(91), ft(0)), chase_offset_elevation=ft(19, 6),
             exit_elevation=ft(23, 8), exit_offset=pt(ft(0), inch(31.8)),
             wall_ref="W-A-N2", attachment="pipe_strap",

@@ -400,7 +400,7 @@ def test_catlin_vent_routes_up_out_up_to_above_roof(catlin_model) -> None:
     exit_z = ft(23, 8).meters
     jog_z = ft(19, 6).meters
     # ** THE CHASE STOPS AT THE JOG, AND -CHASE2 CARRIES ON ABOVE IT. **
-    # The riser rises from below grade at x=1'-0" as it always did, but the attic's 6:12
+    # The riser rises from the basement ceiling at x=10", but the attic's 6:12
     # roof underside there is 20'-8 1/4" — it cannot reach the 23'-8" wall exit at that
     # station. `VentRun.chase_offset` steps it east inside FS-ATTIC's I-joist band (through
     # the webs) and it stands up again further along. No roof penetration, and the chase
@@ -408,8 +408,10 @@ def test_catlin_vent_routes_up_out_up_to_above_roof(catlin_model) -> None:
     #
     chase2 = [s for s in vent if s.tag.endswith("CHASE2")]
     assert len(chase2) == 1
+    # Its foot is its lowest tie, not the basement floor: no dead leg under the sauna vent.
+    [tie] = [r for r in catlin_model.pipe_runs if r.tag == "PR-B-SAUNA-VENT"]
     for c in chases:
-        assert c.z0_m < -2.0 and abs(c.z1_m - jog_z) < 0.05
+        assert abs(c.z0_m - tie.z_m[-1]) < 1e-3 and abs(c.z1_m - jog_z) < 0.05
     # The vent's CHASE2 stops at its 3x4 increaser (UPC 904.1, 2026-11-19); -INC goes on.
     increaser_z = ft(20, 6).meters
     for c in chase2:
