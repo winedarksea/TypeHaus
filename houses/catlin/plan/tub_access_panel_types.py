@@ -1,6 +1,12 @@
 """The two flush panels over FX-M-BATH2-TUB's service holes (AO-M-TUB-HEAD, AO-M-TUB-FOOT)."""
 
-from typehaus.model import FurnitureType, Mount, MountKind, inch
+from typehaus.model import (
+    FurnitureType,
+    ModelRepresentation,
+    Mount,
+    MountKind,
+    inch,
+)
 
 # Site-built, not a stock door (owner's flush preference, 2026-12-26): no stock size gives Kohler's
 # 20 x 15 in. in the hall hole, and a stock flange fouls the corner and the base at both.
@@ -16,8 +22,9 @@ _SOURCE = (
 def _panel(tag, name, width, height, note):
     return FurnitureType(
         tag=tag, name=name, access_opening=True,
-        footprint=(inch(width), inch(0.5)), height=inch(height),
-        plan_symbol=None, mount=Mount(kind=MountKind.WALL), source=_SOURCE + note,
+        footprint=(inch(width), inch(0.625)), height=inch(height),  # 1/2" panel + screw heads
+        plan_symbol=None, model_representation=ModelRepresentation(symbol="access-panel-flush"),
+        mount=Mount(kind=MountKind.WALL), source=_SOURCE + note,
     )
 
 

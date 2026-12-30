@@ -1,0 +1,8 @@
+# The two 14 x 29 plumbing access panels. Format: docs/prices-toml-format.md.
+[sheet]
+kind = "guess"
+date = 2026-12-29
+place = "US"
+
+[placeables]
+"FT-ACCESS-OATEY-34044" = { material = { low = 39, high = 56 }, labour = { low = 45, high = 110 }, note = "Oatey 34044, $39.49 at WebstaurantStore 2026-12-29; high allows a retail Acudor PA1429 instead." }

@@ -1,14 +1,13 @@
 """House-local furniture catalog for items specific to the Catlin plan.
 
 Only items *made to fit this house* belong here: nothing here is a product anyone would
-reuse across plans (the test for house-local). The curtain rods, standard metal access panels and closet
+reuse across plans (the test for house-local). The curtain rods, ceiling access panel and closet
 shelving this house places are library rows (``library.placeables.allowances``).
 """
 
 from __future__ import annotations
 
 from library.placeables.allowances import (
-    ACCESS_PANEL_1429,
     ACCESS_PANEL_CLG_3029,
     CELLULAR_BLIND_2748,
     CLOSET_SHELF_36,
@@ -35,6 +34,7 @@ from typehaus.model import (
     pt,
 )
 
+from .access_panel_types import ACCESS_PANEL_OATEY_1429
 from .garage_cart_types import GARAGE_CART_TYPES
 from .pantry_shelf_types import PANTRY_SHELF_TYPES
 from .study_booth_types import FOLD_LEAF, STUDY_BENCH, STUDY_DESK, STUDY_FOOTREST
@@ -451,7 +451,7 @@ FURNITURE_TYPES = (STUDY_BUILT_IN_BOOKCASE,
                    CURTAIN_ROD_48, CURTAIN_ROD_84, CELLULAR_BLIND_2748, CELLULAR_BLIND_8448,
                    PORCH_TRACK_176,
                    PORCH_TRACK_102,
-                   ACCESS_PANEL_1429, ACCESS_PANEL_CLG_3029,
+                   ACCESS_PANEL_OATEY_1429, ACCESS_PANEL_CLG_3029,
                    TUB_ACCESS_PANEL_CLOSET, TUB_ACCESS_PANEL_HALL,
                    BATH1_SHELF_1630,
                    MEDIA_SECTIONAL_U,

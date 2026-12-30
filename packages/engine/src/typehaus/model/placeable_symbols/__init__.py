@@ -40,6 +40,10 @@ from typehaus.model.placeable_symbols import (  # noqa: F401 - each registers it
     receptacles,
     switches,
 )
+from typehaus.model.placeable_symbols._access_panel import (
+    flush_access_panel,
+    snap_in_access_panel,
+)
 from typehaus.model.placeable_symbols._air_handler_installation import (
     installation_strokes,
     installed_parts,
@@ -88,6 +92,10 @@ register_symbols({
     "fixed-ladder-flush": fixed_ladder_flush,
     "floor-hatch": floor_hatch,
 }, ifc_parts=True)
+register_symbols({
+    "access-panel-flush": flush_access_panel,
+    "access-panel-door": snap_in_access_panel,
+})
 register_symbols({"sheet-metal-plenum": sheet_metal_plenum}, ported_parts=plenum_parts)
 
 # Strokes are height-independent by contract; this is what the plan entry point passes so a

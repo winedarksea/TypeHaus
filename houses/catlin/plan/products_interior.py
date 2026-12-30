@@ -14,6 +14,7 @@ catalog and ``integrity.duplicate_catalog_tag`` proves the tags are disjoint.
 
 from __future__ import annotations
 
+from plan.access_panel_types import ACCESS_PANEL_PRODUCTS
 from plan.products_lighting import LIGHTING_PRODUCTS
 from plan.products_showering import SHOWERING_PRODUCTS
 from typehaus.model import Product
@@ -381,4 +382,5 @@ INTERIOR_PRODUCTS = (
     MSI_Q_QUARTZ_SPECKLED, MARAZZI_MODERN_FORMATION, TILEBAR_BRONX_WHITE,
     SCHLUTER_KERDI_LINE_VARIO, KATELAUREL_ESTERO, GE_SILICONE_2_KB_WHITE,
     *LIGHTING_PRODUCTS,
+    *ACCESS_PANEL_PRODUCTS,
 )

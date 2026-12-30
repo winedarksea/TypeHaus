@@ -344,22 +344,22 @@ MAIN_PLACEABLES = [
     # FX-M-BATH1-WC is the house's one wall-hung WC: the china bolts to an in-wall carrier
     # frame and its 3" waste drops through the deck inside that frame. This 14x29 panel is
     # the access to it — the frame, its concealed tank and the angle stop behind the
-    # actuator plate are otherwise sealed inside a finished wall.
+    # actuator plate are otherwise sealed inside a finished wall. Oatey 34044, flush mounted.
     #
     # ** ON W-M-HS1, BECAUSE THAT IS WHERE THE CARRIER IS. ** A wall-hung bowl cannot stand
     # 3'-10" from its own carrier; the bowl backs W-M-HS1, the drain follows it there
     # (plan/fixtures.py, plan/mep_drainage.py::PR-B-WC1-DRAIN), and so does this panel.
     #
     # Centred on the bowl's own x — the carrier is on that centreline — with the panel body
-    # set fully behind BATH1's south finish face (y 22'-6 3/8"..22'-7 3/8", the face itself
-    # at 22'-7 3/8"), so the recessed frame lands flush and the 1"-deep body never overlaps
+    # set behind BATH1's south finish face (22'-7 3/8"), only the door face 1/16" proud, so
+    # the frame lands flush and the body never overlaps
     # the china standing in front of it. Base 2'-0", so the opening spans 2'-0"..4'-5" and
     # covers the actuator-plate opening, which sits 26 3/8" up the frame.
-    Furniture(uid="RSDC92XMBB", tag="FURN-M-BATH1-AP", type_ref="FT-ACCESS-PANEL-1429", room="RM-M-BATH1",
+    Furniture(uid="RSDC92XMBB", tag="FURN-M-BATH1-AP", type_ref="FT-ACCESS-OATEY-34044", room="RM-M-BATH1",
               mount=Mount(kind=MountKind.WALL, elevation=ft(2), recessed_into_host_surface=True),
               location=Location(attachment=WallAttachment(
                   wall_ref="W-M-HS1", face="left", distance_from_start=inch(24.5),
-                  normal_gap=inch(-1), rotation_offset=deg(-180)))),
+                  normal_gap=inch(-0.9375), rotation_offset=deg(-180)))),
     # FX-M-BATH2-TUB's two service panels, in the walls behind it (2026-12-26; Corian leaves in the
     # apron before). Each closes a framed opening, AO-M-TUB-HEAD / -FOOT (plan/storeys/main.py).
     # Head, from the hall: the Bask power supply and ED-M-BATH2-TUB-RC. Kohler K-1130-W1 draws its
@@ -696,7 +696,7 @@ SECOND_PLACEABLES = [
     # and east is W-S-CH-W with FX-S-BATH1-SH's flange on the far side of it. Panel in
     # W-S-CH-S's bathroom face, at y 32'-10 1/2".
     #
-    # 14x29 rather than the 14x14 the suite bath's tub takes: this is a reach-in into a
+    # Oatey 34044, flush mounted. 14x29 rather than a 14x14: this is a reach-in into a
     # 2'-2 1/8" deep shaft that carries live pipe, not a look at one trap. Base 3'-0" puts
     # the opening at 3'-0"..5'-5", clear of the TP holder's loaded roll and upward pivot.
     # Shifted 8" east: centred x 2'-0" (opening 1'-5"..2'-7"), leaving 2" to the shaft's
@@ -708,11 +708,11 @@ SECOND_PLACEABLES = [
     # ceiling job from the storey above. Standing room in front is 1'-7 1/4", between
     # FX-S-BATH1-WC's clearance zone and the wall face — enough to kneel square to the
     # opening, and the FH-S-BATH1 mat stops at y 31'-3" so nobody kneels on it.
-    Furniture(uid="7MW8644E5H", tag="FURN-S-BATH1-CH-AP", type_ref="FT-ACCESS-PANEL-1429", room="RM-S-BATH1",
+    Furniture(uid="7MW8644E5H", tag="FURN-S-BATH1-CH-AP", type_ref="FT-ACCESS-OATEY-34044", room="RM-S-BATH1",
               mount=Mount(kind=MountKind.WALL, elevation=ft(3), recessed_into_host_surface=True),
               location=Location(attachment=WallAttachment(
                   wall_ref="W-S-CH-S", face="left", distance_from_start=inch(13.5),
-                  normal_gap=inch(-0.5), rotation_offset=deg(-180)))),
+                  normal_gap=inch(-0.9375), rotation_offset=deg(-180)))),
 
     # Suite double hang: 80"/40" shelf tops, with the 1" bodies mounted at 79"/39" AFF.
     # Retain the existing identity on the upper tier; both rods face south into the closet.

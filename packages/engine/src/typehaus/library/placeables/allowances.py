@@ -19,6 +19,7 @@ _CELLULAR_BLIND = (
     "the declared height is the full window drop. The exact product, "
     "fabric, opacity and field-measured deduction remain unselected."
 )
+_PANEL_DOOR = ModelRepresentation(symbol="access-panel-door")
 _PANEL = ("Framed metal access panel in a finished wall face; size is the clear opening, "
           "depth the frame's projection.")
 _CLOSET = ("Ventilated epoxy-coated steel shelf on 12 ga. wall standards and brackets, with "
@@ -53,20 +54,23 @@ ACCESS_PANEL_1414 = FurnitureType(
     access_opening=True,
     tag="FT-ACCESS-PANEL-1414", name='Access panel, 14" x 14"',
     footprint=(inch(14), inch(1)), height=inch(14),
-    plan_symbol=None, mount=_WALL, source=_PANEL,
+    plan_symbol=None, model_representation=_PANEL_DOOR,
+    mount=_WALL, source=_PANEL,
 )
 ACCESS_PANEL_1429 = FurnitureType(
     access_opening=True,
     tag="FT-ACCESS-PANEL-1429", name='Access panel, 14" x 29"',
     footprint=(inch(14), inch(1)), height=inch(29),
-    plan_symbol=None, mount=_WALL, source=_PANEL,
+    plan_symbol=None, model_representation=_PANEL_DOOR,
+    mount=_WALL, source=_PANEL,
 )
 # 20"L x 15"H: the minimum Kohler publishes for a heated-bath service panel (K-1130-W1).
 ACCESS_PANEL_2015 = FurnitureType(
     access_opening=True,
     tag="FT-ACCESS-PANEL-2015", name='Access panel, 20" x 15"',
     footprint=(inch(20), inch(1)), height=inch(15),
-    plan_symbol=None, mount=_WALL, source=_PANEL,
+    plan_symbol=None, model_representation=_PANEL_DOOR,
+    mount=_WALL, source=_PANEL,
 )
 # A CEILING panel swaps the fields' roles: the clear opening is in PLAN and the frame's
 # projection is the height. Gasketed, because a return-side cavity behind an unsealed lid in

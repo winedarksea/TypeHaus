@@ -14009,3 +14009,9 @@ Select strip, unfinished (`oak-floor-bought`). The attic study keeps `oak-floor-
 - **Landings too:** `ST-M2S`'s two landing fields come from the same order, 3 1/4" coverage (was 3 1/8").
   Treads, risers and nosings stay owner-milled; the nosing groove is cut to the bought board's tongue.
 - **Heights unchanged:** 3/4" either way, so no doorway or riser moves.
+
+## 2026-12-29 — Access panels: Oatey 34044 at the two 14 x 29 holes
+
+`FURN-M-BATH1-AP` and `FURN-S-BATH1-CH-AP` are Oatey 34044 snap-in panels ($39.49), flush mounted so only
+the 13 3/4 x 29" door shows. **Set the frame before the board:** flange 17 x 32 1/4", opening 14 x 29 1/2".
+The tub panels stay site-built. All four now draw with their door seam, the tub pair with four trim screws.
