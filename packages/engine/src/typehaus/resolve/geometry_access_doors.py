@@ -3,6 +3,8 @@
 from __future__ import annotations
 
 from typehaus.model.access_door import AccessDoorFrame
+from typehaus.resolve.geometry import wall_frame
+from typehaus.resolve.geometry_door_products import handing
 from typehaus.resolve.geometry_ir import GPart
 
 _PROUD_M = 0.003        # frame face off the drywall
@@ -10,6 +12,21 @@ _LEAF_M = 0.0016        # 16 ga sheet
 _GAP_M = 0.0016         # leaf to frame, all round
 _LATCH_M = 0.019        # screwdriver latch head
 _LATCH_INSET_M = 0.04   # latch centre in from the leaf's latch edge
+
+
+def face_envelope(wall, opening, face_normal: tuple[float, float]
+                  ) -> tuple[float, float, float]:
+    """``(half width, z0, z1)`` an opening takes out of the wall face whose outward normal is
+    ``face_normal``: the RO, or an access door's flange on its swing face."""
+    half, z0 = opening.width_m / 2.0, wall.base_ref_z_m + opening.sill_m
+    z1 = z0 + opening.height_m
+    frame = getattr(opening, "access_frame", None)
+    if frame is not None:
+        _origin, _tangent, (nx, ny), _length = wall_frame(wall)
+        if (face_normal[0] * nx + face_normal[1] * ny) * handing(opening)[1] > 0:
+            lap = (frame.overall.height.meters - opening.height_m) / 2.0
+            half, z0, z1 = frame.overall.width.meters / 2.0, z0 - lap, z1 + lap
+    return half, z0, z1
 
 
 def access_door_parts(box, frame: AccessDoorFrame, faces: tuple[float, float],

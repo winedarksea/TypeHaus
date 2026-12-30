@@ -9,7 +9,17 @@ from typehaus.checks.mep.electrical_openings import wall_device_opening
 from typehaus.checks.registry import CheckContext, Preferences
 from typehaus.findings import Result, Severity
 from typehaus.jurisdictions import JurisdictionProfile
-from typehaus.model import DeviceKind, ElectricalDevice, Mount, MountKind, PlanModel, m, pt
+from typehaus.model import (
+    AccessDoorFrame,
+    DeviceKind,
+    ElectricalDevice,
+    Mount,
+    MountKind,
+    OpeningSize,
+    PlanModel,
+    m,
+    pt,
+)
 from typehaus.resolve.device_boxes import ResolvedDeviceBox
 from typehaus.resolve.model import (
     ResolvedCanvasObject,
@@ -156,3 +166,15 @@ def test_box_and_plate_edges_count_when_device_clears(context, envelope):
         plate_size_m=(0.9, 0.2) if envelope == "plate" else None)
     context.model.device_boxes = [box]
     assert wall_device_opening(context)[0].result == Result.FAIL
+
+
+@pytest.mark.parametrize("flip_swing, expected", [(False, Result.FAIL), (True, Result.PASS)])
+def test_access_door_flange_counts_on_its_swing_face_only(context, flip_swing, expected):
+    # RO ends at 2.5, the flange at 2.55; the body (on the +normal face) starts at 2.52.
+    frame = AccessDoorFrame(overall=OpeningSize(width=m(1.1), height=m(2.1)), flange_width=m(0.1))
+    context.model.openings = [replace(context.model.openings[0], access_frame=frame,
+                                      flip_swing=flip_swing)]
+    body = context.model.canvas_objects[0]
+    context.model.canvas_objects = [replace(
+        body, footprint=tuple((x + 0.72, y) for x, y in body.footprint))]
+    assert wall_device_opening(context)[0].result == expected

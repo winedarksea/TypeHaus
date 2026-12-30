@@ -29,6 +29,7 @@ from typehaus.quantities import M_PER_IN
 from typehaus.resolve.box_obstacles import level_obstacles
 from typehaus.resolve.box_support_mesh import block, side_plate, spanning_bar
 from typehaus.resolve.framing.profiles import cross_section
+from typehaus.resolve.geometry_access_doors import face_envelope
 from typehaus.resolve.geometry_ir import GMesh
 from typehaus.resolve.geometry_members import member_box
 from typehaus.resolve.model import ResolvedSolid
@@ -102,11 +103,11 @@ def _uprights(model: Any, wall: Any, face_point: Point, tangent: Point, normal: 
     for o in model.openings:
         if o.host_wall != wall.tag:
             continue
-        sill = wall.base_ref_z_m + o.sill_m
-        if _overlap((sill, sill + o.height_m), (z0, z1)) <= 0:
+        half, bottom, top = face_envelope(wall, o, normal)
+        if _overlap((bottom, top), (z0, z1)) <= 0:
             continue
-        a = o.center_along_m - o.width_m / 2 - (o.pocket_run_m if o.pocket_sign < 0 else 0)
-        b = o.center_along_m + o.width_m / 2 + (o.pocket_run_m if o.pocket_sign > 0 else 0)
+        a = o.center_along_m - half - (o.pocket_run_m if o.pocket_sign < 0 else 0)
+        b = o.center_along_m + half + (o.pocket_run_m if o.pocket_sign > 0 else 0)
         obstacles.append(_span([(ax + u[0] * a, ay + u[1] * a), (ax + u[0] * b, ay + u[1] * b)],
                                tangent))
     for other in model.device_boxes:  # a back-to-back box shares the cavity
@@ -155,8 +156,8 @@ def _face_run(wall: Any, face_point: Point, tangent: Point, normal: Point, z0: f
 @dataclass(frozen=True)
 class PlateKeepout:
     """What a bank's plate must clear as it seats: its overhang past the box each side,
-    station spans it may not lap (past the wall's ends, a door's casing) and casework edges
-    it must stand 1/8" clear of (``advisory.wall_plate_clearance``'s rules)."""
+    station spans it may not lap (past the wall's ends, a door's casing or flange) and casework
+    edges it must stand 1/8" clear of (``advisory.wall_plate_clearance``'s rules)."""
 
     margin_m: float
     spans: tuple[tuple[float, float], ...] = ()
@@ -171,8 +172,8 @@ class PlateKeepout:
 def plate_keepout(model: Any, wall: Any, objects: list, face_point: Point, tangent: Point,
                   normal: Point, margin: float, band: tuple[float, float], room: str | None,
                   own: set[str]) -> PlateKeepout:
-    """The wall's ends, its cased doors' casings (``trim_scope``) and the edges of casework
-    standing on this face, over the plate's z ``band``."""
+    """The wall's ends, its doors' casings (``trim_scope``) and access flanges, and the edges
+    of casework standing on this face, over the plate's z ``band``."""
     from typehaus.resolve.interior_trim_scope import trim_scope
 
     (ax, ay), (bx, by) = wall.axis
@@ -181,13 +182,18 @@ def plate_keepout(model: Any, wall: Any, objects: list, face_point: Point, tange
     ends = _span([(ax, ay), (bx, by)], tangent)
     spans = [(ends[0] - 1.0, ends[0]), (ends[1], ends[1] + 1.0)]
     scope, _ = trim_scope(model.plan, model)
-    for o in model.openings if scope is not None else ():
-        half = scope.casing_half_width(o, room) if o.host_wall == wall.tag else None
-        if half is None:
+    for o in model.openings:
+        if o.host_wall != wall.tag:
             continue
-        sill = wall.base_ref_z_m + o.sill_m
-        top = sill + o.height_m + scope.standard.casing_width_for(room, o.tag).meters
-        if _overlap((sill, top), band) > 0:
+        half = scope.casing_half_width(o, room) if scope is not None else None
+        if half is not None:
+            bottom = wall.base_ref_z_m + o.sill_m
+            top = bottom + o.height_m + scope.standard.casing_width_for(room, o.tag).meters
+        elif o.access_frame is not None:
+            half, bottom, top = face_envelope(wall, o, normal)
+        else:
+            continue
+        if _overlap((bottom, top), band) > 0:
             a, b = o.center_along_m - half, o.center_along_m + half
             spans.append(_span([(ax + u[0] * a, ay + u[1] * a), (ax + u[0] * b, ay + u[1] * b)],
                                tangent))

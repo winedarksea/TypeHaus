@@ -9,6 +9,8 @@ from typehaus.checks.registry import CheckContext, Tier, check
 from typehaus.findings import Finding
 from typehaus.model import ElectricalDevice, MountKind
 from typehaus.resolve.device_boxes import boxes_by_device
+from typehaus.resolve.geometry_access_doors import face_envelope
+from typehaus.resolve.geometry_door_products import finish_faces
 from typehaus.resolve.model import ResolvedOpening
 
 _CHECK_ID = "electrical.wall_device_opening"
@@ -29,6 +31,7 @@ def wall_device_opening(ctx: CheckContext) -> list[Finding]:
     over a doorway. A solid-intersection test therefore misses precisely this defect.
     Include boxes and plates: their edges can cross a jamb while the device clears it.
     Blind recesses retain a mounting back and are outside this through-opening check.
+    An access door's flange counts as its opening on the swing face.
     This does not grade casing, framing bays, pocket travel, or door swings.
     """
     devices = [element for element in ctx.plan.all_elements()
@@ -91,20 +94,20 @@ def wall_device_opening(ctx: CheckContext) -> list[Finding]:
                                     (device.tag, wall.tag)))
             continue
         device_findings: list[Finding] = []
+        face_normal = _face_normal(wall, footprints, (-tangent_y, tangent_x))
         for opening in openings_by_wall.get(wall.tag, []):
             tags = (device.tag, opening.tag, wall.tag)
-            bottom = wall.base_ref_z_m + opening.sill_m
             if (not all(isfinite(value) for value in (
-                    bottom, opening.height_m, opening.width_m, opening.center_along_m,
+                    wall.base_ref_z_m, opening.sill_m, opening.height_m, opening.width_m,
+                    opening.center_along_m,
                     opening.arch_rise_m)) or opening.width_m <= 0 or opening.height_m <= 0):
                 device_findings.append(unknown(
                     _CHECK_ID, f"{opening.tag}: opening envelope is unresolved", tags))
                 continue
+            half, bottom, top = face_envelope(wall, opening, face_normal)
             if (not _overlaps(device_low, device_high,
-                              opening.center_along_m - opening.width_m / 2,
-                              opening.center_along_m + opening.width_m / 2)
-                    or not _overlaps(device_bottom, device_top,
-                                     bottom, bottom + opening.height_m)):
+                              opening.center_along_m - half, opening.center_along_m + half)
+                    or not _overlaps(device_bottom, device_top, bottom, top)):
                 continue
             if opening.arch_rise_m != 0:
                 device_findings.append(unknown(
@@ -113,8 +116,19 @@ def wall_device_opening(ctx: CheckContext) -> list[Finding]:
                 continue
             device_findings.append(defect(
                 _CHECK_ID, f"{device.tag}'s full body overlaps {opening.kind} "
-                f"{opening.tag} in {wall.tag}; move it onto solid wall", tags))
+                f"{opening.tag}{' flange' if half > opening.width_m / 2 else ''} in "
+                f"{wall.tag}; move it onto solid wall", tags))
         findings.extend(device_findings or [passed(
             _CHECK_ID, f"{device.tag}: assembly clears host-wall through openings",
             (device.tag, wall.tag))])
     return findings
+
+
+def _face_normal(wall, footprints, left: tuple[float, float]) -> tuple[float, float]:
+    """The outward normal of the wall face the assembly stands on (``left`` or its reverse)."""
+    faces = finish_faces(wall)
+    (x0, y0), _end = wall.axis
+    offset = sum((x - x0) * left[0] + (y - y0) * left[1]
+                 for x, y in footprints) / len(footprints)
+    sign = 1 if offset > (sum(faces) / 2 if faces else 0.0) else -1
+    return (left[0] * sign, left[1] * sign)
