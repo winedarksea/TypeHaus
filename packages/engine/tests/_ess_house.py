@@ -197,6 +197,9 @@ def _on_wall(uid: str, tag: str, kind: DeviceKind, type_ref: str, face: str) -> 
                                                     distance_from_start=ft(5))))
 
 
+FAR = {"RM-ESS": "RM-MECH", "RM-MECH": "RM-ESS"}
+
+
 def closet_elements() -> tuple:
     return (
         box_roof(bearing_refs=("W-4", "W-2"), ridge_direction="y"),  # carries the lid
@@ -233,9 +236,9 @@ def _closet_model():
 
 
 def closet_plan(*, types: dict | None = None, circuits=None, edit: dict | None = None,
-                drop: tuple = (), partition: str = "EXT"):
+                drop: tuple = (), partition: str = "EXT", board_room: str = "RM-ESS"):
     """The closet, with ``types={tag: fields}``, ``circuits``, ``edit={tag: fields}`` for
-    placed elements and ``drop`` tags."""
+    placed elements and ``drop`` tags. The partition's board faces ``board_room``."""
     catalog = {name: tuple(t.model_copy(update=(types or {}).get(t.tag, {})) for t in rows)
                for name, rows in CLOSET_TYPES.items()}
     elements = tuple(e.model_copy(update=(edit or {}).get(e.tag, {}))
@@ -245,10 +248,9 @@ def closet_plan(*, types: dict | None = None, circuits=None, edit: dict | None =
         materials=(WOOD, *(m for m in gypsum.MATERIALS if m.tag in ("gwb", "gwb-x"))),
         assemblies=CLOSET_WALLS,
         circuits=CLOSET_CIRCUITS if circuits is None else tuple(circuits), **catalog)
-    if partition == "EXT":
-        return plan
+    lining = {"assembly": partition, "interior_room": FAR[board_room]}  # layer 0 is the stud
     return plan.with_elements("main", [
-        e.model_copy(update={"assembly": partition}) if e.tag == "W-P" else e
+        e.model_copy(update=lining) if e.tag == "W-P" else e
         for e in plan.storey_elements("main")])
 
 

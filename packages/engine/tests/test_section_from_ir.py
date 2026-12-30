@@ -212,18 +212,18 @@ def test_a_roof_off_the_sheet_does_not_label_its_layers(catlin_model):
 
 # --- members -------------------------------------------------------------------------
 
-def test_a_stud_the_cut_passes_through_is_drawn(catlin_solar_model):
+def test_a_stud_the_cut_passes_through_is_drawn(catlin_model):
     """The old crossing math only drew a parallel member whose *centreline* landed within
     1e-9 of the station, so a cut anywhere inside a 1.5" stud drew the cavity instead.
 
     ``member_box`` is the one member solid every emitter shares, so the plane meets the
-    stick's real width. Cut down the axis of the ESS closet's south partition.
+    stick's real width. Cut down the axis of W-B-BA-N, the water-heater niche's north partition.
     """
     from typehaus import ft, pt
 
-    view = _slice(catlin_solar_model, "SL-D-FNDN").model_copy(
-        update={"cut_origin": pt(ft(0), ft(31)), "crop": (pt(ft(5), ft(-12)), pt(ft(10), ft(1)))})
-    scene = build_section(catlin_solar_model, view)
+    view = _slice(catlin_model, "SL-D-FNDN").model_copy(
+        update={"cut_origin": pt(ft(0), ft(21, 9.375)), "crop": (pt(ft(10), ft(-12)), pt(ft(14), ft(1)))})
+    scene = build_section(catlin_model, view)
     studs = {tag for tag in _tags(scene, "S-FRAM") if tag.startswith("stud-")}
     assert studs, "the foundation detail passes through no stud at all"
 

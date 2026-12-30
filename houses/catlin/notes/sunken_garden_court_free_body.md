@@ -2938,7 +2938,8 @@ gains 305.2 in² x 3.5 x 150 / 1728 = +92.7 lb. Net **-1,122.6 lb** (model -1,12
 
 **Amendment 2026-12-28 (battery closet variant-only).** `W-B-ESS-W`/`-S`, about 9' of 8'-0" wall at
 8 psf, leave the house as drawn: D -583.7 lb, friction -145.9. LP 7.3215 -> **7.3110**, brick 3.7340 ->
-**3.7286**, basis 8 2.2007 -> **2.1975**. Variant `solar-battery` keeps the table's figures.
+**3.7286**, basis 8 2.2007 -> **2.1975**. The same in variant `solar-battery` since 2026-12-30, when
+the closet went from it too. `W-B-STR`'s added board (about 90 lb) is inside the 8 psf booked for that wall.
 
 **The near line.** The corner strips are no longer flush with S1..S4, so the line is counted over
 x 56..376" only (320", 25" x 15") and no end chain is a strut. That is the safe reading: the

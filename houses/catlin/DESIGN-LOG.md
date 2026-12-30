@@ -14066,3 +14066,16 @@ It was a 24x80 hollow-core slab cut to 36", rail re-glued, in a site-built jamb 
 - **Accepted:** 0.9" either side of the warmer against the maker's 4".
 - **No wall box** at the warmer (2026-12-30): the maker's splice goes inside the power leg.
 - `D-M-MECH` 3" east. `ED-M-MUD-DRYER-RC` gone; GFCI moved to the breaker. `notes/mudroom_heat.md`.
+
+## 2026-12-30 — No battery closet; its fire board is in the base plan (owner)
+
+Supersedes "Battery closet: a stock door in the south wall". In `solar-battery` the battery now hangs in the open
+NE corner of the workshop. EG4's manual asks for 79.6 m³ of room for vented gas; the closet had about 3, the workshop has 71.4.
+
+- **In both houses:** 5/8" Type X on the workshop face of `W-B-STR` (it was bare studs), and Type X in place of regular
+  board over the whole workshop. About $155-345 net. `PA-B-STR-SEAL` firestops the kitchen drain there.
+- **In the variant:** the smoke, heat and temperature heads stay, on the ceiling over the battery, with one light on the workshop's switches.
+- **Gone:** two walls, the hung lid, the half-lite steel door (its type and product too) and `P-B-ESS-TRIM`.
+- **Declined:** board on the rest of the stair wall. **Noted, not solved:** the 10% volume shortfall (`notes/backup_power.md` §3).
+- **Engine:** `advisory.ess_enclosure` grades what is inside the battery's 3'-0" zone, and only the board on its side of
+  the studs; the closet's version had credited the far face. A battery's zone no longer flags its own inverter in the same room.

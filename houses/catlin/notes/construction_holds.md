@@ -214,10 +214,10 @@ Questions for the inspector (2026 NEC residue). An answer that changes the model
 - 406.9(C)(1): the Bask outlet `ED-M-BATH2-TUB-RC` sealed in the tub deck box as a fixed barrier;
   the studio shower glass as a barrier for `ED-A-STUBATH-GFCI` (2.2 ft).
 - Owner readings to confirm: 210.52(A)(2), a rafter plate under 5'-0" of head is not wall space
-  (R304.3); 210.70(C)(1), a door into a room with no other door is not an entry (D-B-ESS);
+  (R304.3); 210.70(C)(1), a door into a room with no other door is not an entry;
   410.10(D), the tub zone is the tub's own room (`ED-M-LAUNDRY-TRACK`).
 - 210.63(A): does the ERV count as HVAC equipment?
-- 480.7(B) below 60 V (the EMERGENCY DISCONNECT label is conditional); `RM-B-ESS` as a battery
+- 480.7(B) below 60 V (the EMERGENCY DISCONNECT label is conditional); `RM-B-WORKSHOP` as a battery
   room (480.10(E)).
 - `CD-B-SPA`, 1 in. PVC cast into `W-SG-W1`: does any Table 300.7(A) cover row reach it; a
   fire-rated assembly for 300.23.

@@ -175,12 +175,6 @@ ACCENT_GWB_LINING = (
 # plumbing cavity. The 3.5" batt variant remains a library option, but this conditioned
 # interior partition has no specified thermal or rated acoustic requirement for it.
 
-# --- energy storage closet -------------------------------------------------------
-# No closet assembly of its own since 2026-10-30: W-B-ESS-S/-W are the library's
-# INT_2X4_PARTITION / INT_2X6_BRG with both gwb layers swapped to `gwb-x` — UL U305 wood
-# studs, 5/8" Type X both faces (notes/backup_power.md §3). Steel studs were declined. The
-# library keeps INT_ESS_CLOSET_STEEL(_6) as the named revert.
-
 # --- sauna ---------------------------------------------------------------------
 # The hot side of a sauna is its own wall type, not a lining override on a partition:
 # the foil-faced polyiso is the vapour/air control layer and the T&G liner is a
@@ -399,9 +393,8 @@ STAIRWALL_INT_2X6_BRG_UNDERSTAIR = Assembly(
     source="catlin basement stair wall where it encloses the under-stair storage (W-B-STR3), 2026-09-05: INT_2X6_BRG_EXPOSED_PLY with 5/8 in. Type X on the closet face in place of the 5/8 in. painted stair plywood, per IRC R302.7",
 )
 
-# The same wall where it forms RM-B-ESS's west side: one 5/8" Type X leaf ADDED on the
-# closet face, which is what `advisory.ess_enclosure` sums for now that the mass of 12" of
-# concrete is no longer there to satisfy it. Same `gwb-x` material as the ESS closet walls.
+# The same wall beside the battery's place (W-B-STR): one 5/8" Type X leaf ADDED on the
+# workshop face, which `advisory.ess_enclosure` grades. W-B-STR swaps the stair face to Type X too.
 # `inside_of("stud")` on a stack whose first layer IS the stud is a pure insert: nothing is
 # replaced, the plywood face is untouched.
 STAIRWALL_INT_2X6_BRG_TYPEX = Assembly(
@@ -417,7 +410,7 @@ STAIRWALL_INT_2X6_BRG_TYPEX = Assembly(
             ),
         ),
     ),
-    source="catlin basement stair wall (W-B-STR) where it is also RM-B-ESS's west enclosure: INT_2X6_BRG_EXPOSED_PLY with a 5/8 in. Type X leaf on the closet face (notes/backup_power.md)",
+    source="catlin basement stair wall (W-B-STR) beside the battery: INT_2X6_BRG_EXPOSED_PLY with a 5/8 in. Type X leaf on the workshop face (notes/backup_power.md)",
 )
 
 # INT_2X6_BRG_HALF's stud layer with DF-L No. 2 top plates (the x=18' line, below).

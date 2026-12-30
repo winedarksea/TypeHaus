@@ -31,23 +31,6 @@ INT_2X4_PARTITION_HALF_SINGLE_PLATE = Assembly(
     source="INT_2X4_PARTITION_HALF with a single top plate: nonbearing partition, IRC R602.5.",
 )
 
-INT_2X4_PARTITION_SINGLE_PLATE = Assembly(
-    tag="INT_2X4_PARTITION_SINGLE_PLATE",
-    variant_of="INT_2X4_PARTITION",
-    substitute=(
-        Substitution(
-            span=layers("stud", "stud"),
-            replacement=(
-                Layer(name="stud", material_ref="spf", thickness=inch(3.5),
-                      function=LayerFunction.STRUCTURE,
-                      framing=FramingSpec(member="2x4", double_top_plate=False)),
-            ),
-        ),
-    ),
-    stc=34,
-    source="INT_2X4_PARTITION (USG SA924, STC 34) with a single top plate: nonbearing, IRC R602.5.",
-)
-
 INT_2X4_RC_SINGLE_PLATE = Assembly(
     tag="INT_2X4_RC_SINGLE_PLATE",
     variant_of="INT_2X4_RC",
@@ -120,24 +103,6 @@ INT_2X6_PLUMBING_HALF_SINGLE_PLATE = Assembly(
         ),
     ),
     source="INT_2X6_PLUMBING_HALF with a single top plate: nonbearing wet wall, IRC R602.5.",
-)
-
-# W-B-ESS-W: the 5/8 in. 2x6 stack it already had; only the plate changes.
-INT_2X6_PARTITION_SINGLE_PLATE = Assembly(
-    tag="INT_2X6_PARTITION_SINGLE_PLATE",
-    variant_of="INT_2X6_BRG",
-    substitute=(
-        Substitution(
-            span=layers("stud", "stud"),
-            replacement=(
-                Layer(name="stud", material_ref="spf", thickness=inch(5.5),
-                      function=LayerFunction.STRUCTURE,
-                      framing=FramingSpec(member="2x6", layout_origin="line",
-                                          double_top_plate=False)),
-            ),
-        ),
-    ),
-    source="2x6 nonbearing partition, 5/8 in. gypsum each face, single top plate (IRC R602.5).",
 )
 
 INT_2X6_PLUMBING_BATT_HALF_SINGLE_PLATE = Assembly(

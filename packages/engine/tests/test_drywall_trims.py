@@ -90,7 +90,7 @@ def test_jbead_stops_with_the_bare_face_and_slivers_are_not_corners(catlin_solar
     # A clear face's ~1" mitre sliver (the closet's SW corner, the attic's building corners)
     # is an inside corner.
     rooms = {t.room for t in trims if t.kind == "outside_corner" and len(t.tags) == 1}
-    assert not rooms & {"RM-S-NCLOSET", "RM-B-ESS", "RM-A-POCKET"}
+    assert not rooms & {"RM-S-NCLOSET", "RM-A-POCKET"}
     # RM-S-SUITEBATH's two are real since 2026-11-28: W-S-STE's free end (the tub's west
     # stub), one bead each side, over its full 106.63" (`ResolvedModel.wall_ends`).
     suite = [t for t in trims if t.kind == "outside_corner" and t.room == "RM-S-SUITEBATH"]
@@ -112,15 +112,15 @@ def test_a_tile_end_reveal_stops_at_what_covers_the_board(catlin_model_ro):
     assert cap == pytest.approx([3.875, 3.875, 36.0, 36.0], abs=1e-3)
 
 
-def test_a_j_bead_is_picked_by_the_board_it_stops(catlin_solar_model_ro):
-    # A 1/2" J does not seat on 5/8" board (review I4-003): the ESS closet's Type X keeps the
-    # 5/8" bead, the 1/2" walls take M401-10.
+def test_a_j_bead_is_picked_by_the_board_it_stops(catlin_model_ro):
+    # A 1/2" J does not seat on 5/8" board (review I4-003): W-B-STR's Type X stops against
+    # bare studs with the 5/8" bead, the 1/2" walls take M401-10.
     beads = {}
-    for trim in catlin_solar_model_ro.drywall_trims:
+    for trim in catlin_model_ro.drywall_trims:
         if trim.kind == "termination":
             beads.setdefault(trim.material_ref, set()).add(trim.room)
     assert set(beads) == {"dw-j-bead-metal", "dw-j-bead-metal-half"}
-    assert "RM-B-ESS" in beads["dw-j-bead-metal"] - beads["dw-j-bead-metal-half"]
+    assert "RM-B-WORKSHOP" in beads["dw-j-bead-metal"]
     assert "RM-M-MUDROOM" in beads["dw-j-bead-metal-half"] - beads["dw-j-bead-metal"]
 
 

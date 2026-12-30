@@ -46,6 +46,7 @@ from typehaus.resolve.ceiling_over import (
     ceiling_regions,
     ceiling_soffits,
     finish_layer,
+    hung_regions,
     polygon_parts,
     room_roof_over,
     split_holes,
@@ -340,7 +341,7 @@ def _pieces(model: ResolvedModel, storey_tag: str, room: Any, face: Polygon,
         return
     planes: dict[tuple[float, StackKey], list[tuple[Any, Stack]]] = {}
     hung: dict[int, float] = {}  # region id -> the plane the stack hangs from
-    for region in regions:
+    for region in hung_regions(regions) if room.ceiling_lining else regions:
         layers = tuple(room.ceiling_lining or region.deck.ceiling_below)
         if not layers:
             continue

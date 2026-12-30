@@ -10,6 +10,7 @@ from shapely import get_coordinates  # type: ignore[import-untyped]
 from shapely.geometry import Point, Polygon
 
 from typehaus.findings import Finding, Result, Severity, advisory
+from typehaus.model.enums import EquipmentKind
 from typehaus.model.plan import PlanModel
 from typehaus.resolve.device_banks import PendingBox, place_banks
 from typehaus.resolve.device_boxes import plan_box
@@ -32,6 +33,7 @@ from typehaus.resolve.room_floor import (
 )
 from typehaus.resolve.room_lookup import axis_polygon
 from typehaus.resolve.shower_enclosures import derive_shower_enclosures
+from typehaus.resolve.storage_pairs import paired_inverters
 from typehaus.resolve.wall_hosting import resolve_location, room_on_host_storey
 
 _TYPE_COLLECTIONS = (
@@ -621,9 +623,12 @@ def _clearance_conflicts(model: ResolvedModel,
     through a partition: a zone drawn past a wall into the next room is already stopped by the
     wall, so a peer standing in a different room is not encroaching on it. And a third: a
     zone is not a column of air — a body hung on the wall above a fixture, beside or behind
-    it, takes none of that fixture's use space (→ ``_mounted_over_the_fixture``).
+    it, takes none of that fixture's use space (→ ``_mounted_over_the_fixture``). Nor does a
+    battery's zone keep out its own inverter (→ ``storage_pairs``).
     """
     findings: list[Finding] = []
+    paired = {e.tag: paired_inverters(model.plan, e) for e in model.plan.all_elements()
+              if e.element_kind == "Equipment" and e.kind is EquipmentKind.BATTERY}
     peers_by_key = _obstructing_peers_by_key(model, obstruction_by_uid)
     for item in model.canvas_objects:
         # A list, not a generator: this is re-walked once per zone, and a generator was
@@ -647,6 +652,8 @@ def _clearance_conflicts(model: ResolvedModel,
                 zone_min_x, zone_min_y, zone_max_x, zone_max_y = zone_shape.bounds
                 for peer in peers:
                     if group_exempt and peer.placement_group == item.placement_group:
+                        continue
+                    if peer.tag in paired.get(item.tag, ()):
                         continue
                     peer_shape = footprints[peer.uid]
                     # Disjoint bounding boxes cannot intersect, so this skips the GEOS call

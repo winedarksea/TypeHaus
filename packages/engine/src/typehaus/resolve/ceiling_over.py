@@ -286,6 +286,16 @@ class CeilingRegion:
     voided: bool = False
 
 
+def hung_regions(regions: Sequence[CeilingRegion]) -> list[CeilingRegion]:
+    """The regions a room's own ``ceiling_lining`` hangs from.
+
+    A deck whose underside is above its storey's datum (a tub platform) stands on that floor.
+    Seen through a seam between the decks below, it is not this room's ceiling.
+    """
+    hung = [r for r in regions if r.structure_z_m <= r.storey.elevation.meters + _EPS]
+    return hung or list(regions)
+
+
 def polygon_parts(geometry: Any) -> list[Polygon]:
     """``geometry`` as a list of real polygons — an overlay result may be neither.
 

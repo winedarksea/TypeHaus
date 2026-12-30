@@ -10,7 +10,7 @@ from __future__ import annotations
 from types import SimpleNamespace
 
 import pytest
-from _ess_house import BATTERY_TYPE, INVERTER_TYPE, closet, modules
+from _ess_house import BATTERY_TYPE, INVERTER_TYPE, closet, closet_plan, modules
 from _helpers import check_context, failed_findings
 
 from typehaus.checks.advisory.energy_storage import ess_clearance, ess_enclosure
@@ -21,8 +21,9 @@ from typehaus.checks.mep.interconnection import interconnection_busbar
 from typehaus.checks.mep.power_sources import rapid_shutdown, source_ocpd
 from typehaus.checks.mep.rapid_shutdown_initiation import rsd_initiation_outdoors
 from typehaus.findings import Result
-from typehaus.model import Location, Occupancy, WallAttachment, ft
+from typehaus.model import Location, Occupancy, WallAttachment, ft, pt
 from typehaus.preferences import HouseStandards, Preferences
+from typehaus.resolve import resolve
 
 #: A house that is silent is not graded on the advisory rules.
 _ASKED = Preferences(standards=HouseStandards(energy_storage=True))
@@ -77,7 +78,7 @@ def test_capacity_limits_and_an_undeclared_capacity():
 
 @pytest.mark.parametrize("tag,missing", [("AL-SMOKE", "smoke"), ("AL-HEAT", "heat")])
 def test_removing_either_alarm_fails(tag, missing):
-    """Smoke is 2021 R328.7's line, heat the owner's closet standard."""
+    """Smoke is 2021 R328.7's line, heat the owner's standard."""
     _fail(ess_detection, f"no {missing} alarm", drop=(tag,))
 
 
@@ -88,6 +89,19 @@ def test_a_plain_gypsum_wall_and_an_unlined_lid_fail_the_enclosure_standard():
     found = _fail(ess_enclosure, 'W-P (0.00" Type X)', partition="PLAIN",
                   edit={"RM-ESS": {"ceiling_lining": ()}})
     assert "ceiling" in found.message
+
+
+def test_type_x_on_the_far_face_does_not_cover_the_batterys_side():
+    """The studs are still bare toward the battery."""
+    _fail(ess_enclosure, 'W-P (0.00" Type X)', board_room="RM-MECH")
+
+
+def test_the_enclosure_reaches_as_far_as_the_separation_zone():
+    """The other three walls stand outside the zone; without one the whole room is graded."""
+    [found] = ess_enclosure(_ctx())
+    assert set(found.element_tags) == {"RM-ESS", "W-P", "CEIL-RM-ESS"}
+    [whole] = ess_enclosure(_ctx(**_battery(clearances=())))
+    assert {"W-1a", "W-3b", "W-4"} <= set(whole.element_tags)
 
 
 def test_the_batterys_own_inverter_is_not_an_other_device():
@@ -101,6 +115,16 @@ def test_the_batterys_own_inverter_is_not_an_other_device():
 @pytest.mark.parametrize("tag,circuit", [("EQ-INV", "CKT-A"), ("EQ-BATT", None)])
 def test_without_a_shared_circuit_the_inverter_is_an_other_device(tag, circuit):
     _fail(ess_clearance, "EQ-INV", edit={tag: {"circuit": circuit}})
+
+
+@pytest.mark.parametrize("circuit,stands", [("CKT-GRID", False), ("CKT-A", True)])
+def test_the_resolver_lets_only_its_own_inverter_into_the_zone(circuit, stands):
+    """In the battery's room, 36" off: the same pairing as ``ess_clearance``."""
+    plan = closet_plan(edit={"EQ-INV": {"position": pt(ft(5.5), ft(7)), "room": "RM-ESS",
+                                        "circuit": circuit}})
+    said = [f for f in resolve(plan)[1]
+            if f.check_id == "integrity.placeable_required_clearance_conflict"]
+    assert bool(said) is stands
 
 
 def test_a_battery_with_no_required_zone_is_reported():

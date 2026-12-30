@@ -63,9 +63,9 @@ _TIERED = (
                              "ED-M-PORCH-AP", "ED-A-STUDIO-AP"),
             description="Network equipment (server, router, PoE switch) + basement outlet for outage charging"),
     # The kitchen under-cabinet tape, the basement stair night light and every alarm; every
-    # other light is on CKT-LT-BSMT / CKT-LT-MAIN (the old furnace room and ESS closet left
+    # other light is on CKT-LT-BSMT / CKT-LT-MAIN (the old furnace room's left
     # 2026-11-24: a flashlight serves). The alarms stay on one unswitched branch (Kidde
-    # interconnect, R314.4) that rides the outage (the ESS closet's two). load_va is None: the
+    # interconnect, R314.4) that rides the outage (the battery's two). load_va is None: the
     # takeoff sums the devices (75 VA, the alarms at 0). duty_cycle 0.49 is a blend, ~37 W:
     # - lights: the tape's two 30 VA TRADFRIs (their rating, errs heavy; the tape draws 25 W)
     #   for ~5 h of 24 = 12.5 W; the 2 W night light taken as left on, 2.0 W;

@@ -4,7 +4,7 @@ house asks for it (``preferences.toml`` ``[standards] garage_heat_alarm``).
 Minnesota's residential code (Minn. R. 1309, the 2018 IRC as amended, read on UpCodes
 2026-11-14) asks for no heat alarm anywhere: R314 is smoke alarms, R315 carbon monoxide, and
 neither names a garage heat detector. Washington's amendment to R314 adds one in a new
-attached garage. So it is graded here without a code citation, like the ESS closet's.
+attached garage. So it is graded here without a code citation, like the battery's.
 """
 
 from __future__ import annotations

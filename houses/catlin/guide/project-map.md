@@ -56,7 +56,7 @@ dedicated space: **don't move it**.
   east bay, backing `BK-G-S-HEATER`; spot heat only, the garage stays unheated (`notes/garage_infrared_heater.md`).
 - `params/solar.py`: rooftop PV (R324.6.2 setback, 36" pathway at the north rake); variant only.
 - **Solar and battery**: `params/energy.py` (the gate), `plan/energy.py` (composes; patches what differs),
-  `energy_ess.py` (closet), `energy_electrical.py` (gear), `energy_roughin.py` (as drawn only).
+  `energy_ess.py` (the battery's alarms), `energy_electrical.py` (gear), `energy_roughin.py` (as drawn only).
 - `params/sunken_garden.py` + `_drainage.py` (court); `params/foundations.py` (footings, garage ICF);
   `params/north_entry_frame.py` (structure, publishes constants) and `params/breezeway.py` (landing,
   tiers, guards, screen). The canopy `Roof` is authored in `plan/storeys/garage.py`.

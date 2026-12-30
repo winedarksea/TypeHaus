@@ -357,3 +357,15 @@ STUDIO_SUPPLY_DEVICES = [
                   model='3/4" quarter-turn ball valve',
                   serves=("FX-A-STUBATH-LAV", "FX-A-STUBATH-SH", "FX-A-STUDIO-BAR-SINK")),
 ]
+
+
+# --- the basement stair wall ------------------------------------------------------------
+# PR-B-KITCH-DRAIN through W-B-STR's Type X (y=34'-7"), beside the battery's place: a firestop
+# at the annulus (owner standard, not a rated assembly). The conduits that cross the same wall
+# (CD-B-GARAGE, CD-B-V2H-SPARE) and PR-B-CW-TRUNK get the same sealant, unbilled here.
+STAIR_WALL_SEALS = [
+    PipeAccessory(uid="75Z157906Q", tag="PA-B-STR-SEAL", kind=PipeAccessoryKind.PENETRATION_SEAL,
+                  pipe_ref="PR-B-KITCH-DRAIN", position=pt(inch(117), inch(415)),
+                  room="RM-B-WORKSHOP", wall_ref="W-B-STR",
+                  model="intumescent firestop sealant at a 2 in. PVC annulus (Hilti FS-ONE MAX or equal)"),
+]

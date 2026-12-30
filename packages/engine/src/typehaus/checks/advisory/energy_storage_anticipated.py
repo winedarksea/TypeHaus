@@ -80,9 +80,9 @@ def ess_detection(ctx: CheckContext) -> list[Finding]:
 
     R328.7 asks for smoke alarms per R314, and a listed, interconnected heat detector only
     where a smoke alarm cannot be installed under its listing. So smoke (or a combo) is the
-    code line. A heat alarm in a room a smoke alarm can serve is the owner's closet standard
+    code line. A heat alarm in a room a smoke alarm can serve is the owner's standard
     (a cell fails as heat first), graded here without a code citation. In the room, with no
-    proximity allowance: a head outside the enclosure senses the wrong room.
+    proximity allowance: a head in the next room senses the wrong one.
     """
     cid, code = "advisory.ess_detection", "2021 IRC R328.7"
     batteries = _ess.batteries(ctx)
@@ -105,7 +105,7 @@ def ess_detection(ctx: CheckContext) -> list[Finding]:
                                   f"{smoke.tag}", (str(room_tag),), code=code))
         if heat is None:
             out.append(defect(cid, f"ESS room {room_tag} has no heat alarm in it; "
-                                   "the owner's ESS closet standard senses the "
+                                   "the owner's ESS standard senses the "
                                    "cabinet with one (beyond 2021 R328.7)",
                               (str(room_tag),)))
         else:

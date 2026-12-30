@@ -483,21 +483,21 @@ def test_stair_finish_bills_treads_risers_and_landings(catlin_model, bom):
     assert int(rows["ST-S2A"]["landing_decks"]) == 0
 
 
-def test_ceiling_board_bills_between_the_walls_once(catlin_solar_model):
+def test_ceiling_board_bills_between_the_walls_once(catlin_model):
     """Ceiling board bills off the rooms' ceilings plus faces no Room claims, never a deck's
     or roof's gross outline: that ran the board over every wall top (~630 SF on catlin), and
     the room liners billed twice. A liner's sheet row mirrors its priced SF row."""
     from typehaus.takeoff.ceiling_areas import ceiling_area_m2, unroomed_ceilings
 
-    bom = bill_of_materials(catlin_solar_model)  # the variant: RM-B-ESS's lid
+    bom = bill_of_materials(catlin_model)
 
     def board(ceilings) -> float:
         return sum(area for layers, area in ceilings
                    if any(layer.material_ref == "gwb" for layer in layers)) * 10.7639
 
-    rooms = board((c.layers, ceiling_area_m2(catlin_solar_model, c))
-                  for c in catlin_solar_model.ceilings)
-    halls = board((p.layers, p.area_m2) for p in unroomed_ceilings(catlin_solar_model))
+    rooms = board((c.layers, ceiling_area_m2(catlin_model, c))
+                  for c in catlin_model.ceilings)
+    halls = board((p.layers, p.area_m2) for p in unroomed_ceilings(catlin_model))
     assert 100 < halls < 120  # FO-A-HALL's sloped attic ceiling, ~109 SF
     ceiling = {(row["scope"], row["material"]): row for row in bom["sheet_goods"]
                if row["scope"].startswith("ceiling")}
@@ -512,10 +512,11 @@ def test_ceiling_board_bills_between_the_walls_once(catlin_solar_model):
         if scope == "ceiling lining":
             assert row["also_in_envelope_layers"]
             assert row["net_area_sqft"] == pytest.approx(liners[material]["net_area_sqft"])
-    # RM-B-ESS lines its lid with TWO 5/8" Type X layers.
-    ess = next(room for room in catlin_solar_model.rooms if room.tag == "RM-B-ESS")
+    # RM-B-WORKSHOP's own Type X replaces the deck's board; it does not bill on top of it.
+    workshop = sum(ceiling_area_m2(catlin_model, c) for c in catlin_model.ceilings
+                   if c.room_ref == "RM-B-WORKSHOP")
     assert float(ceiling[("ceiling lining", "gwb-x")]["net_area_sqft"]) == pytest.approx(
-        2 * ess.area_m2 * 10.7639, abs=0.5)
+        workshop * 10.7639, abs=0.5)
 
 def test_conductors_bill_beside_the_raceway_they_pull_through(catlin_solar_model):
     """`conduit_takeoff` bills the pipe and none of the wire, so an estimate built on it

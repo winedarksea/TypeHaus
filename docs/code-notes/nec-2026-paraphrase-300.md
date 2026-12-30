@@ -66,8 +66,8 @@ to "all locations" and 18 in., which both now meet. The EV run's circuit is 240 
   rules; the four ENT floor-heat leads are not and their framing is unknown: UNKNOWN. NM
   cable is not drawn; its derived sleeves are 3/4 in. EMT (decision #93), exempt.
 - 300.6(E): nearest approach to any roof plane is 15.7 in. (`CD-A-PV-EAST`): PASS.
-- 300.23: no fire-resistance-rated assembly is modelled (the ESS closet is an owner
-  standard, sealed per plan comments; the garage is detached). Not graded.
+- 300.23: no fire-resistance-rated assembly is modelled (the battery's Type X is an
+  owner standard, sealed per plan comments; the garage is detached). Not graded.
 - 300.24: graded since before the renumbering (`mep.conduit_bend_total`); every finding
   now cites 300.24 first. Catlin holds 360 degrees between pulls everywhere.
 - 300.25: no wiring in ducts is modelled; `mep.run_interference` would read a conduit drawn

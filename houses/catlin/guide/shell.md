@@ -182,7 +182,7 @@ west PBR reads its own library row (314 out / 330 in at 2'-0", sheet only: face 
 ### Wall board policy
 
 - Walls are **1/2" regular** (not lightweight) (`*_HALF` in `library/assemblies/partitions_half.py`);
-  ceilings 5/8". Keep 5/8": ESS closet (solar variant; owner advisory), `W-B-STR`/`STR3` (Type X, R302.7, **do not
+  ceilings 5/8". Keep 5/8": `W-B-STR` (Type X both faces, for the battery) and `W-B-STR3` (Type X, R302.7, **do not
   retype back**), garage walls, `gwb-stem`, the `gwb-well` linings at `FO-S-STAIR`/`FO-M-STAIR`.
 - Upgrades are 1/2" material swaps only: `gwb-ar` (hall, stair, mudroom, RM-S-BED1/2/3 faces; standard
   1/2" regular or Type C accepted if not stocked), `gwb-mr` (bath, laundry; BATH2's shower walls
@@ -194,7 +194,7 @@ west PBR reads its own library row (314 out / 330 in at 2'-0", sheet only: face 
 
 ### Partitions and sound
 
-- `INT_2X4_PARTITION_SINGLE_PLATE` has no insulation; `W-S-SS2` uses `INT_2X4_RC_HALF`, channel on the **north**
+- `INT_2X4_PARTITION_HALF_SINGLE_PLATE` has no insulation; `W-S-SS2` uses `INT_2X4_RC_HALF`, channel on the **north**
   face (the south face carries the spiral landing's ledger). Rated STC 34 at 16"; **the card over-reports
   its R** (no `CavityFill`): never quote it.
 - Left uninsulated on purpose: `W-A-BATH-S`, `W-M-HS3` (a decision). `W-S-SBS`, `-BW1`..`BW4` are plain

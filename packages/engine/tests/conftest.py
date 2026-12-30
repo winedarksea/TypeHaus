@@ -254,7 +254,7 @@ def catlin_brick_ctx(_catlin_brick_resolved):
 
 @pytest.fixture(scope="session")
 def catlin_solar_plan():
-    """The ``solar-battery`` variant's plan: PV, battery, inverter and the closet.
+    """The ``solar-battery`` variant's plan: PV, battery and inverter.
 
     The base house has none of them (``variants.toml``); tests of that equipment take this
     and its siblings below.

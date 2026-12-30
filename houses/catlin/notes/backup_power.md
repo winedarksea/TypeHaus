@@ -1,12 +1,12 @@
 ---
 title: "Backup Power — the ESS microgrid"
 applied_to:
-  - room: RM-B-ESS
+  - room: RM-B-WORKSHOP
+  - wall: W-B-STR
   - equipment: EQ-B-ESS-BATT
   - equipment: EQ-B-ESS-INV
   - device: ED-B-BACKUP-PANEL
   - device: ED-B-BACKUP-ENCL
-  - door: D-B-ESS
   - fixture: FX-B-UTIL-SINK
 tags:
   - electrical
@@ -19,7 +19,8 @@ source:
   - plan/electrical.py
   - plan/mep_hvac.py
   - plan/storeys/basement.py
-  - plan/door_types.py
+  - plan/energy_ess.py
+  - plan/energy_electrical.py
   - plan/mep_lavatories.py
   - plan/mep_drainage.py
   - params/solar.py
@@ -39,6 +40,7 @@ system back; sections 1-13 below describe that house.
   battery (`CZ-B-HELD-INV`, `CZ-B-HELD-BATT`).
 - V2H: `CD-B-V2H-SPARE`, `CD-B-V2H-GAP` and their sleeves. Shutoff: the `CD-M-RSD-INIT` stub.
 - `ED-B-BACKUP-PANEL` with every circuit on it, as an ordinary subpanel.
+- The Type X beside and above the battery's place (section 3).
 
 **How the backup panel is fed as drawn.** A 50 A two-pole breaker at slots 51/53 of `ED-B-PANEL`
 (`CKT-BACKUP-FEEDER`), 4-wire #6 Cu with #10 EGC, 1" EMT: down `CD-B-INV-PANEL` to the pull box
@@ -55,11 +57,11 @@ The fuller leg carries 30.2 A. Both sit under 40 A (80% of 50) and #6 is good fo
 
 **Adding the system later:** hang the inverter, open the splice, and land the
 `CD-B-INV-PANEL` conductors on its grid port and the `CD-B-INV-BACKUP` conductors on its load
-port (the 51/53 breaker becomes the 705.12 source connection). Then add the closet, the battery,
+port (the 51/53 breaker becomes the 705.12 source connection). Then add the battery and its alarms,
 the array and the shutoff switch. The tiers and `ED-B-BACKUP-ENCL` arrive with it.
 
 The backup system is an EG4 12kPV hybrid inverter, one 14.3 kWh EG4 WallMount Indoor
-battery in its own Type X closet, the rooftop array landing on the inverter's MPPTs, and a
+battery in the workshop, the rooftop array landing on the inverter's MPPTs, and a
 subpanel (`ED-B-BACKUP-PANEL`) on the inverter's load port that stays live when the grid
 does not. The battery may be deferred; everything below is written so that adding it later,
 or a different battery, or a car, is a swap and not a redesign.
@@ -123,76 +125,53 @@ The WallMount Indoor's sheet: 36.4 x 18.1 x 9.6 in (H x W x D), **282 lb** (the 
 18.1 x 9.6 x 36.4 body; the owner's 3'-0" separation zone is still drawn off the old 24 x 10
 envelope, so the cabinet gets 39" at its sides and 36" front and back.
 
-## 3. The closet: fire containment first
+## 3. The battery in the open workshop (2026-12-30, owner)
 
-The owners rank containment first. The research behind the build:
+`EQ-B-ESS-BATT` hangs on the concrete in the workshop's NE corner with no closet round it. The
+closet built here from 2026-10-30 (`RM-B-ESS`) is gone.
 
-- One 280 Ah LFP cell vents 165-221 L of gas, 36-44% of it hydrogen. The ~3 m³ closet
-  sits near the lower flammable limit from **one** cell. A sealed box concentrates that gas,
-  which is why there is no steel cabinet and no NEMA 3R box (3R carries no fire rating).
-- Water is the only agent shown to stop cell-to-cell spread. Hence the sink outside the
-  door (below), with a hose.
+**Why it went: the gas.** One 280 Ah LFP cell vents 165-221 L, 36-44% of it hydrogen, which put a
+~3 m³ closet near the lower flammable limit from **one** cell. EG4's ESS manual §9.2 asks for
+**79.6 m³** of room if it is not ventilated, to stay under 25% of that limit. The workshop is
+71.4 m³ gross, about 10% short but 24 times the closet. Water is still the only agent shown to stop
+cell-to-cell spread: hence the sink and hose (§4).
 
-**The enclosure is UL Design U305**: wood studs, one layer of 5/8" Type X on each face
-(1-hour; the build USG SA924 cites for `INT_2X4_PARTITION`). Steel studs and a fire-retardant
-spray were both declined (the TODO's "wood studs vs spray" question is closed): the tested
-build is also the cheap one.
+**What stays, built in both houses** so the variant adds no board:
 
 | Side | Element | Build |
 |---|---|---|
-| North | `W-B-N3` | 8" cast concrete (mass; the battery hangs on it) |
-| East | `W-B-STR` | 2x6 with a 5/8" Type X leaf on the closet face |
-| South | `W-B-ESS-S` | `INT_2X4_PARTITION_SINGLE_PLATE`, both gwb layers swapped to `gwb-x` |
-| West | `W-B-ESS-W` | `INT_2X6_PARTITION_SINGLE_PLATE`, both gwb layers to `gwb-x`, `NONBEARING` |
-| Lid | `RM-B-ESS.ceiling_lining` | two 5/8" Type X on 2x4s on edge, hung 3 1/2" below the joists, face 7'-5 5/16" |
+| North | `W-B-N3`, `W-B-N4` | 8" cast concrete (mass; the battery hangs on it) |
+| East | `W-B-STR`, y 31'-0" to 36'-0" | 2x6 bearing, 5/8" Type X on **both** faces |
+| Above | `RM-B-WORKSHOP.ceiling_lining` | 5/8" Type X over the whole room, in place of 5/8" regular |
 
-No new tag: the library partitions with `layer_materials` (decision #72). `W-B-ESS-W` is a
-2x6 because `PR-B-KITCH-DRAIN` used to bore a stud there, and a 2 3/8" bore is 68% of a
-3 1/2" stud against R602.6's 60%. Since 2026-12-25 the drain passes at y=34'-7", 91"-94 1/4"
-AFF, north of the door, and bores no stud; the 2x6 stays. The two steel assemblies
-left the house catalog; the library keeps them.
+Seal every hole through `W-B-STR` with intumescent sealant, both houses: `PR-B-KITCH-DRAIN`
+(`PA-B-STR-SEAL`), and by hand, unbilled, `PR-B-CW-TRUNK`, `CD-B-GARAGE` and `CD-B-V2H-SPARE`. This
+is an owner standard, not a rated assembly.
 
-**The lid is hung low** so the PVC kitchen drain runs above it, outside the box, rather than as
-plastic pipe inside it. The drain passes under `W-B-STR`'s top plate (2026-12-25), so the lid came
-down 3 1/2", from 7'-8 13/16". Joists: 2x4s on edge, 42" east to west, underside 90 9/16" AFF, at
-y 31'-3", 32'-7", 33'-11" and 35'-0 1/2", clear of the drain (y 34'-7"), the cold trunk (34'-10",
-at the east wall only) and `CD-B-GARAGE` (35'-1 5/8"), all of which run the same way. They land on a 2x4 ledger
-screwed through the walls' Type X into the studs of `W-B-ESS-W` and `W-B-STR`, left out where
-those three pass. Board the walls to the plates first. Least gap, pipe to the back of the board:
-5/16". The lampholder and both alarms come down with the lid; the battery top is 35" below it.
-`PA-B-ESS-SEAL-W` and `-E` firestop that drain where it
-passes `W-B-ESS-W` and `W-B-STR` (intumescent sealant, Hilti FS-ONE MAX or equal). The
-conduits that enter the closet — the battery's DC run through `W-B-ESS-W` and
-`CD-B-V2H-SPARE`, which crosses 1 11/16" under the lid — get the same sealant at each wall;
-so does `CD-B-GARAGE`, above the lid now. A `ConduitRun` takes no accessory, so these are prose, not BOM rows.
+`advisory.ess_enclosure` grades the walls and ceiling inside the battery's own 3'-0" zone, counting
+only board on its side of the studs. South of y=31'-0" the workshop face of `W-B-STR3`, `-STR3B` and
+`-STR2` stays bare studs.
 
-`advisory.ess_enclosure` grades all of it off the **resolved** wall layers (so the swap
-counts) and the room's resolved ceiling; take the swap off `W-B-ESS-S`, or the lid off the
-room, and it fails (`test_energy_storage.py`).
+**Detection (variant):** on the ceiling over the battery, `AL-B-ESS-SMOKE` and `AL-B-ESS-HEAT` on
+`CKT-LT-BACKUP`, and `AL-B-ESS-TEMP`, which reports to Home Assistant (notify only,
+`smart_home.md`). The adopted code requires none of them (section 7). The 2021 R328.7 asks for the
+smoke alarm; the heat alarm is the owner's standard: it is cheap, and a cell fails as heat first.
+`ED-B-ESS-LT` lights the corner on the workshop's switches; the strips stop short of it.
 
-**The door**, `DT-INT-STEEL32-HALFLITE` in the south wall (owner, 2026-12-28): a stock 32x80 steel
-entry door with a 22x36 window (Menards Mastercraft, $329 listed), left inswing, on spring hinges
-(`self_closing`), with no fire rating. Its 4 9/16" frame is 3/16" shy of the 4 3/4" wall: shim or trim.
-Confirm the tempered label (R308.4.1) and the rough opening at order. The window is the weak
-point in a fire. The engine has no partial-lite leaf, so the viewer draws it all glass.
+**On an alarm, smoke or vapor:** get everyone out, shut the workshop door behind you and call 911.
 
-**It swings in**, against the west wall, and stops about 8" short of the battery. An 80" leaf swinging
-out hits `DU-ERV-EA`. Pulling it open from inside means stepping back toward the battery, so prop it
-open while working in there. It replaces a made-to-size 24x72 steel door in the west wall
-($1,000-1,600), and leaves the dry-fire lane clear. Aluminum and glass was declined: it costs more
-and weakens at a lower temperature. `P-B-ESS-TRIM` is the stud the west wall then needs under
-`FO-M-ERV-OA`'s trimmer pack.
+**Open:**
 
-**Looking in without opening it**: the light switch, `ED-B-ESS-SW`, is outside, right of
-the door, and `AL-B-ESS-TEMP` on the lid reports the closet's temperature to Home Assistant
-(notify only, `smart_home.md`). On an alarm, smoke or vapor, leave the door shut, get everyone
-out and call 911: the closet nears the lower flammable limit on one cell's gas, and opening it
-adds air.
-
-**Detection**: `AL-B-ESS-SMOKE` and `AL-B-ESS-HEAT` inside the closet, on `CKT-LT-BACKUP`.
-Neither is required by the adopted code (section 7). The 2021 R328.7 asks for the smoke alarm,
-and a heat detector only where a smoke alarm's listing bars one. The heat alarm is the
-owner's standard: it is cheap and senses the cabinet.
+- **Volume.** 71.4 m³ against the manual's 79.6 m³ unventilated. R327.3 makes the maker's instructions
+  binding, so settle it with EG4 and St Paul before buying a battery. `REG-B-RET1` is in the
+  room, but the ERV is not on backup power, so it may not count as ventilation.
+- **The next code.** 2021 R328.4 wants 5/8" Type X on the unfinished wood-framed walls and ceiling of a
+  basement or utility room holding a battery (read from a
+  [Washington tip sheet](https://mybuildingpermit.com/sites/default/files/TS_26_ESS_FINAL.pdf), not the
+  code). The bare studs of `W-B-STR3`, `-STR3B` and `-STR2` would then need board.
+- **Mounting.** The manual has the cabinet's own feet carry its weight, with a wall bracket at the
+  top. The model hangs it 18" up as a 282 lb wall load.
+- **The kitchen drain** is PVC and crosses in the open above the battery, below the board.
 
 **Declined for now**: a combustible-gas detector and an exhaust fan to outdoors.
 
@@ -252,10 +231,10 @@ carries it when it runs, so peak and surge still count both tiers.
 - **Lighting.** `CKT-LT-BACKUP` keeps the kitchen under-cabinet tape (`ED-M-KITCH-LT-PSU`, its
   own switch `-SW-UC`), the basement stair night light `ED-M-STAIR-NIGHT-LT` (2 W, switched at
   the stair top by `ED-M-STAIR-SW3`) and every alarm. Every other basement light is on
-  `CKT-LT-BSMT`, the furnace room and ESS closet since 2026-11-24 (owner: a flashlight, or a
+  `CKT-LT-BSMT`, the furnace room since 2026-11-24 (owner: a flashlight, or a
   lamp on `ED-B-UTIL-RC1`); the kitchen cans and the pantry PSU are on `CKT-LT-MAIN`.
 - **Alarms.** All 13 and both relays stay on `CKT-LT-BACKUP`: Kidde wants one branch,
-  R314.4 an unswitched one, and the ESS closet's two must ride the outage. Their standby is
+  R314.4 an unswitched one, and the battery's two must ride the outage. Their standby is
   counted in the circuit's duty (~0.75 W each, an **estimate**: Kidde publishes only an 80 mA
   maximum; meter it).
 - **Network.** `CKT-HA` sheds the doorbell, both cameras and two of the three APs on
@@ -301,7 +280,7 @@ with no idle or efficiency.
 20 W since 2026-11-02; 76.1 W with the RLC-833A's 12).
 `CKT-LT-BACKUP`'s 75 VA: the two kitchen TRADFRIs 30 each (the tape draws 25 W; the second
 driver was added 2026-11-08), the basement stair night light 2, the relays 3.6 + 9.6. The
-furnace-room strips and the ESS closet light left for `CKT-LT-BSMT` on 2026-11-24. Its 0.49
+furnace-room strips left for `CKT-LT-BSMT` on 2026-11-24. Its 0.49
 is a blend: 60 x 5 h / 24 = 12.5 W of tape, the night light taken as left on 2.0 W, 13.2 W of
 relays at their rating, 12 x 0.75 = 9.0 W of alarms (AL-G-HEAT moved to the garage subpanel
 2026-11-14); 36.7 W / 75.2 VA = 0.488, kept at 0.49.
@@ -423,9 +402,9 @@ MPPT; spec sheet v1.0.9). One 9-module string per roof side, one per MPPT: cold 
 top-fed can; 40/42 are held for `CKT-HP2`, §5) is the 12kPV's grid port; its load
 port feeds the 12-space `ED-B-BACKUP-PANEL`. The three raceways (`CD-B-PV-INV`,
 `CD-B-INV-PANEL`, `CD-B-INV-BACKUP`) were re-laid 2026-10-30 onto the inverter where it
-hangs, on `W-B-N4` west of the closet: each rises into the case bottom at its own height
+hangs, on `W-B-N4` west of the battery: each rises into the case bottom at its own height
 (30", 26", 22" AFF), north of the dry-fire lane, then down `W-B-W1` with one conduit body
-each. The battery's DC run is ~5 ft through `W-B-ESS-W`.
+each. The battery's DC run is ~5 ft along the same concrete.
 
 **Panel heights, 2026-10-31.** All four `W-B-W1` enclosures top out on one line at 6'-6"
 AFF (NEC 240.24(A)/404.8(A): top handle ≤ 6'-7", graded by
@@ -565,5 +544,4 @@ Read: 12kPV spec sheet v1.0.9, 12kPV QSG v1.3.2, and the *18kPV & 12kPV + WallMo
   The detached-garage feeder grounding.
 - EG4: is the GEN port rated 50 or 80 A? Neutral bonding with a truck's GFCI. Can a
   GridBOSS sit below a CL320 meter-main?
-- Confirm the QL033Y hose adapter's thread; confirm the battery closet door's price,
-  tempered label and rough opening at Menards.
+- Confirm the QL033Y hose adapter's thread.

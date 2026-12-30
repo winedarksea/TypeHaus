@@ -1,8 +1,8 @@
 # haus: editable
 # Solar and battery devices, variant "solar-battery" only (plan/energy.py composes them in).
-# Four pieces, positions carry the design: EQ-B-ESS-BATT is the only thing in the RM-B-ESS
-# Type X closet; EQ-B-ESS-INV sits outside it on the north concrete (W-B-N4), west of the
-# closet, reachable to reset; ED-B-BACKUP-PANEL (plan/electrical.py, both houses) is on the
+# Four pieces, positions carry the design: EQ-B-ESS-BATT stands alone in the workshop's NE
+# corner, by the Type X on W-B-STR; EQ-B-ESS-INV hangs west of it on the same north concrete
+# (W-B-N4), reachable to reset; ED-B-BACKUP-PANEL (plan/electrical.py, both houses) is on the
 # inverter's load output; ED-B-BACKUP-ENCL holds the shed-tier relays and 24V bus, no feed of
 # its own. notes/backup_power.md.
 from typehaus import (
@@ -14,8 +14,6 @@ from typehaus import (
     EquipmentKind,
     Mount,
     MountKind,
-    PipeAccessory,
-    PipeAccessoryKind,
     deg,
     inch,
     pt,
@@ -23,26 +21,26 @@ from typehaus import (
 from typehaus.model import Location, WallAttachment
 
 ESS_EQUIPMENT = [
-    # On the NE closet's north wall, W-B-N3, 22 13/16" along it: the 9 5/8"-deep cabinet's
-    # back flat on the wall's inner face at y=35'-4", facing D-B-ESS.
+    # On the workshop's north wall, W-B-N3, 22 13/16" along it: the 9 5/8"-deep cabinet's
+    # back flat on the wall's inner face at y=35'-4", facing south.
     #
     # **A 282 lb wall load (WallMount Indoor sheet), and the wall matters.** It is on cast
     # concrete — an 8" pour, anchored directly — which is the fixing this load wants.
     #
-    # `advisory.ess_capacity` reads `room="RM-B-ESS"` to count this as indoor storage
+    # `advisory.ess_capacity` reads `room=` to count this as indoor storage
     # (14.3 of 2021 R328.5's 40 kWh) — a future garage relocation is just this one line.
     #
-    # The DC run is short: EQ-B-ESS-INV hangs on W-B-N4 at x 3'-4"..5'-7", 2'-6" west of the
-    # closet, so the battery cable crosses W-B-ESS-W (sealed) in about 5 ft.
+    # The DC run is short: EQ-B-ESS-INV hangs on W-B-N4 at x 3'-4"..5'-7", about
+    # 2' west of the cabinet, both on the same concrete.
     Equipment(uid="CEQ020AAAA", tag="EQ-B-ESS-BATT", kind=EquipmentKind.BATTERY,
               footprint=(inch(18.125), inch(9.625)),
               type_ref="EQ-T-ESS-BATT",
-              room="RM-B-ESS", circuit="CKT-ESS-GRID",
+              room="RM-B-WORKSHOP", circuit="CKT-ESS-GRID",
               mount=Mount(kind=MountKind.WALL, elevation=inch(18)),
               location=Location(attachment=WallAttachment(
                   wall_ref="W-B-N3", face="left", distance_from_start=inch(22.8125),
                   normal_gap=inch(0), rotation_offset=deg(-180)))),
-    # The inverter, outside the closet on the north concrete. Not on a branch circuit: its
+    # The inverter, on the north concrete. Not on a branch circuit: its
     # grid port IS CKT-ESS-GRID, which is a source, and its load output feeds
     # ED-B-BACKUP-PANEL.
     Equipment(uid="CEQ021AAAA", tag="EQ-B-ESS-INV", kind=EquipmentKind.INVERTER,
@@ -79,39 +77,13 @@ BASEMENT_DEVICES = [
 ]
 
 BASEMENT_LIGHTING = [
-    # RM-B-ESS: one keyless lampholder on the Type X lid (NEC 210.70(C), equipment needing
-    # service), centred in the closet, south of EQ-B-ESS-BATT. Off backup since 2026-11-24
-    # (a flashlight in an outage); the closet's alarms stay on it. Switch outside, right of
-    # the door and ganged with D-B-CLOSET's: light the closet and look through the glass
-    # before opening it.
+    # The strips stop short of this corner: one keyless lampholder in front of the battery (NEC
+    # 210.70(C), equipment needing service), on the workshop's 3-way pair.
     ElectricalDevice(uid="38Y8Y71C9D", tag="ED-B-ESS-LT", kind=DeviceKind.LIGHT,
-                     position=pt(inch(96), inch(398)), type_ref="ED-T-LT-KEYLESS",
-                     circuit="CKT-LT-BSMT", room="RM-B-ESS",
-                     controlled_by=("ED-B-ESS-SW",),
-                     mount=Mount(kind=MountKind.CEILING, elevation=inch(83.8125))),
-    ElectricalDevice(uid="ZKRPWY85MT", tag="ED-B-ESS-SW", kind=DeviceKind.SWITCH,
-                     type_ref="ED-T-LEV-SW1",
+                     position=pt(inch(88), inch(382)), type_ref="ED-T-LT-KEYLESS",
                      circuit="CKT-LT-BSMT", room="RM-B-WORKSHOP",
-                     mount=Mount(kind=MountKind.WALL, elevation=inch(46)),
-                     location=Location(attachment=WallAttachment(
-                         wall_ref="W-B-STR3", face="right", distance_from_start=inch(7.6875),
-                         normal_gap=inch(0), rotation_offset=deg(0)))),
-]
-
-# Closet firestops.
-BASEMENT_SEALS = [
-    # ESS closet firestop (owner standard, not a rated assembly): PR-B-KITCH-DRAIN passes
-    # both closet walls just above the hung lid (y=34'-7"). Intumescent sealant at each annulus; the
-    # conduits that enter the closet (CD-B-GARAGE through W-B-ESS-W, the battery's DC run)
-    # get the same sealant at their sleeves, unbilled here — a ConduitRun takes no accessory.
-    PipeAccessory(uid="5BA8B4S73T", tag="PA-B-ESS-SEAL-W", kind=PipeAccessoryKind.PENETRATION_SEAL,
-                  pipe_ref="PR-B-KITCH-DRAIN", position=pt(inch(72), inch(415)),
-                  room="RM-B-ESS", wall_ref="W-B-ESS-W",
-                  model="intumescent firestop sealant at a 2 in. PVC annulus (Hilti FS-ONE MAX or equal)"),
-    PipeAccessory(uid="75Z157906Q", tag="PA-B-ESS-SEAL-E", kind=PipeAccessoryKind.PENETRATION_SEAL,
-                  pipe_ref="PR-B-KITCH-DRAIN", position=pt(inch(117), inch(415)),
-                  room="RM-B-ESS", wall_ref="W-B-STR",
-                  model="intumescent firestop sealant at a 2 in. PVC annulus (Hilti FS-ONE MAX or equal)"),
+                     controlled_by=("ED-B-WORKSHOP-SW", "ED-B-FURNACE-SW2"),
+                     mount=Mount(kind=MountKind.CEILING, drop=inch(5.5))),
 ]
 
 WORKING_SPACE = [

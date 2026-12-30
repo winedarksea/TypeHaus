@@ -26,13 +26,14 @@ from typehaus.checks._authoring import passed as _pass
 from typehaus.checks._authoring import unknown as _unknown
 from typehaus.checks.registry import CheckContext, Tier, check
 from typehaus.findings import Finding
-from typehaus.model.enums import EquipmentKind
 from typehaus.quantities import inch
 from typehaus.resolve.assembly_material import mineral_body
-from typehaus.resolve.garage_separation import gypsum_grade
+from typehaus.resolve.garage_separation import gypsum_grade, room_side_gypsum
+from typehaus.resolve.overlay import union_all
+from typehaus.resolve.storage_pairs import paired_inverters
 
-# The owner's enclosure standard: 5/8" Type X on the closet's walls and lid (UL U305 wood
-# studs, Type X both faces), the same membrane R302.6 asks for over a garage. Reuses
+# The owner's enclosure standard: 5/8" Type X on the walls and ceiling by the battery, the same
+# membrane R302.6 asks for over a garage. Reuses
 # ``resolve/garage_separation``'s reader so "is this layer Type X" has one answer in the engine.
 _MIN_TYPE_X_MEMBRANE = inch(0.625)
 
@@ -44,17 +45,10 @@ def _is_mass_noncombustible(plan, layer) -> bool:
             and mineral_body(plan, getattr(layer, "material_ref", None)) is not None)
 
 
-def _type_x_m(ctx: CheckContext, layers) -> float:
-    """Type X depth in a stack of resolved (``thickness_m``) or authored layers."""
-    total = 0.0
-    for layer in layers:
-        if gypsum_grade(ctx.model, layer) != "type-x":
-            continue
-        thickness = getattr(layer, "thickness_m", None)
-        if thickness is None and getattr(layer, "thickness", None) is not None:
-            thickness = layer.thickness.meters
-        total += thickness or 0.0
-    return total
+def _lid_type_x_m(ctx: CheckContext, layers) -> float:
+    """Type X depth in a ceiling's authored layers."""
+    return sum(layer.thickness.meters for layer in layers
+               if gypsum_grade(ctx.model, layer) == "type-x")
 
 
 def _panel_tags(ctx: CheckContext) -> set:
@@ -73,31 +67,6 @@ def _is_separable_device(obj, panels: set) -> bool:
     return obj.kind == "Equipment" or obj.tag in panels
 
 
-def _paired_conversion_equipment(ctx: CheckContext, battery) -> set:
-    """The battery's own power-conversion equipment, which is not an "other device".
-
-    A hybrid inverter and the pack it charges are one listed ESS, not two appliances that
-    happened to be hung near each other: they are sold as a pair, the manufacturer's
-    install instructions govern the gap between them, and the DC conductors between them
-    carry enough current that *separating* them is its own hazard — every inch of
-    separation is voltage drop on the highest-amperage run in the house. Applying a
-    separation rule written about foreign heat sources to the battery's own inverter would
-    make the model worse by enforcing it.
-
-    The link is the circuit both elements declare. That is an authored fact, not an
-    inference from tag spelling: catlin's ``CKT-ESS-GRID`` is the EG4 12kPV's grid port
-    (a source, not a branch), and ``EQ-B-ESS-BATT`` names it too. A battery with no
-    circuit, or an inverter on a different one, exempts nothing.
-    """
-    circuit = getattr(battery, "circuit", None)
-    if not circuit:
-        return set()
-    return {element.tag for element in ctx.plan.all_elements()
-            if element.element_kind == "Equipment"
-            and getattr(element, "kind", None) is EquipmentKind.INVERTER
-            and getattr(element, "circuit", None) == circuit}
-
-
 #: What both advisory ESS rules say when the house places no storage unit — the same
 #: sentence the R327 code checks use, so the two tiers cannot give different accounts of
 #: one fact. N/A rather than silence: an item with no matched findings resolves to UNKNOWN.
@@ -114,22 +83,45 @@ def _not_graded(ctx: CheckContext, cid: str, batteries: list) -> Finding | None:
     return None
 
 
+def _bounding_walls(ctx: CheckContext, room) -> list:
+    """Walls most of whose own length runs along the room's boundary, which keeps out one that
+    merely touches a corner from the far side of a partition."""
+    from shapely.geometry import LineString, Polygon
+
+    band = Polygon(room.clear_face).boundary.buffer(inch(12).meters)
+    out = []
+    for wall in ctx.model.walls:
+        axis = LineString(wall.axis)
+        if (wall.storey == room.storey and axis.length > 1e-9
+                and axis.intersection(band).length >= 0.5 * axis.length):
+            out.append(wall)
+    return out
+
+
+def _separation_zone(ctx: CheckContext, batteries: list):
+    """The REQUIRED zones of these batteries as one shape, or None where one declares none."""
+    from shapely.geometry import Polygon
+
+    canvas = {obj.tag: obj for obj in ctx.model.canvas_objects}
+    zones = [canvas[b.tag].required_clearances if b.tag in canvas else () for b in batteries]
+    if not all(zones):
+        return None
+    return union_all([Polygon(ring) for rings in zones for ring in rings])
+
+
 @check(Tier.ADVISORY, "advisory.ess_enclosure")
 def ess_enclosure(ctx: CheckContext) -> list[Finding]:
-    """The ESS closet's walls and lid carry at least 5/8" Type X (the UL U305 build).
+    """The walls and ceiling near the battery carry at least 5/8" Type X on its side.
+
+    Near is the battery's own REQUIRED separation zone, the one ``ess_clearance`` reads, so a
+    battery in an open workshop is not graded on studs across the room and one in a closet has
+    every wall graded. A battery with no zone has its whole room graded. Only board on the
+    battery's face of the studs counts: Type X on the far face leaves them bare to it.
 
     Measured off each wall's RESOLVED layers, so a ``layer_materials`` swap to Type X counts,
-    and off the room's resolved ceiling stack. The grade comes from
-    ``garage_separation.gypsum_grade`` — the material states it, so a library that spells the
-    product differently still grades correctly. Walls bounding the ESS room are found from
-    the room's resolved face, not by tag prefix: a wall counts when most of its own length
-    runs along the room's boundary, which keeps out the wall that merely touches a corner
-    from the far side of a partition.
-
-    A wall of solid non-combustible mass passes outright. The owner's rule is about what
-    the enclosure is made of, and 12" of concrete is not improved by gypsum: demanding a
-    membrane on it would report a defect that no builder would fix and that no reader would
-    believe twice.
+    and off the room's resolved ceilings. The material states its grade
+    (``garage_separation.gypsum_grade``). A wall of solid non-combustible mass passes outright:
+    8" of concrete is not improved by gypsum.
     """
     from shapely.geometry import LineString, Polygon
 
@@ -146,49 +138,39 @@ def ess_enclosure(ctx: CheckContext) -> list[Finding]:
             out.append(_unknown(cid, f"ESS room {room_tag} has no resolved face, so its "
                                      "enclosure cannot be measured", (str(room_tag),)))
             continue
-        face = Polygon(room.clear_face)
-        band = face.boundary.buffer(inch(12).meters)
-        bounding = []
-        for wall in ctx.model.walls:
-            if wall.storey != room.storey:
-                continue
-            axis = LineString([wall.axis[0], wall.axis[1]])
-            if axis.length <= 1e-9:
-                continue
-            if axis.intersection(band).length >= 0.5 * axis.length:
-                bounding.append(wall)
+        bounding = _bounding_walls(ctx, room)
         if not bounding:
             out.append(_unknown(cid, f"no wall bounds ESS room {room_tag}",
                                 (str(room_tag),)))
             continue
-        thin = []
+        ceilings = [c for c in ctx.model.ceilings if c.room_ref == room_tag]
+        thin = [] if ceilings else [("ceiling", 0.0)]  # no ceiling is a missing lid
+        zone = _separation_zone(ctx, [b for b in batteries if b.room == room_tag])
+        if zone is not None:
+            bounding = [w for w in bounding
+                        if LineString(w.axis).intersection(zone).length > 1e-3]
+            ceilings = [c for c in ceilings if Polygon(c.outline).intersection(zone).area > 1e-3]
         for wall in bounding:
             if any(_is_mass_noncombustible(ctx.plan, layer) for layer in wall.layers):
                 continue
-            type_x = _type_x_m(ctx, wall.layers)
-            if type_x + 1e-9 < _MIN_TYPE_X_MEMBRANE.meters:
-                thin.append((wall.tag, type_x))
-        # The lid: every resolved ceiling region of the room. No ceiling is a missing lid.
-        ceilings = [c for c in ctx.model.ceilings if c.room_ref == room_tag]
-        if not ceilings:
-            thin.append(("ceiling", 0.0))
-        for ceiling in ceilings:
-            type_x = _type_x_m(ctx, ceiling.layers)
-            if type_x + 1e-9 < _MIN_TYPE_X_MEMBRANE.meters:
-                thin.append((ceiling.tag, type_x))
+            thin.append((wall.tag, room_side_gypsum(ctx.model, wall, room, "type-x")))
+        thin += [(c.tag, _lid_type_x_m(ctx, c.layers)) for c in ceilings]
+        thin = sorted(t for t in thin if t[1] + 1e-9 < _MIN_TYPE_X_MEMBRANE.meters)
+        where = "around it" if zone is None else "within its separation zone"
         if thin:
             out.append(defect(
-                cid, f"ESS room {room_tag} is enclosed by "
-                     + ", ".join(f"{tag} ({value / .0254:.2f}\" Type X)"
-                                 for tag, value in sorted(thin))
-                     + f"; the owner's ESS closet standard is "
-                       f"{_MIN_TYPE_X_MEMBRANE.inches:.3g}\" Type X on walls and lid",
-                tuple([str(room_tag)] + [tag for tag, _ in sorted(thin)])))
+                cid, f"the battery in {room_tag} has "
+                     + ", ".join(f"{tag} ({value / .0254:.2f}\" Type X)" for tag, value in thin)
+                     + f" {where}; the owner's ESS standard is {_MIN_TYPE_X_MEMBRANE.inches:.3g}\" "
+                       "Type X on the battery's side of the walls and ceiling",
+                (str(room_tag), *(tag for tag, _ in thin))))
         else:
+            graded = tuple(sorted({w.tag for w in bounding} | {c.tag for c in ceilings}))
             out.append(_pass(
-                cid, f"all {len(bounding)} walls bounding ESS room {room_tag} and its "
-                     f"ceiling carry at least {_MIN_TYPE_X_MEMBRANE.inches:.3g}\" Type X "
-                     "(or are mass concrete)", (str(room_tag),)))
+                cid, f"the battery in {room_tag} has at least "
+                     f"{_MIN_TYPE_X_MEMBRANE.inches:.3g}\" Type X on its side of every wall and "
+                     f"ceiling {where} (or mass concrete): {', '.join(graded)}",
+                (str(room_tag), *graded)))
     return out
 
 
@@ -215,7 +197,7 @@ def ess_clearance(ctx: CheckContext) -> list[Finding]:
     advisory finding gets ignored.
 
     The battery's **own** inverter is not an other device either, and that exemption is the
-    one worth arguing for: see ``_paired_conversion_equipment``. It is named in the PASS
+    one worth arguing for: see ``storage_pairs.paired_inverters``. It is named in the PASS
     message rather than dropped silently, so the reader can disagree with it.
 
     It also reports a battery that declares no REQUIRED zone at all. A separation nobody
@@ -245,7 +227,7 @@ def ess_clearance(ctx: CheckContext) -> list[Finding]:
                 (battery.tag,)))
             continue
         own = Polygon(obj.footprint)
-        paired = _paired_conversion_equipment(ctx, battery)
+        paired = paired_inverters(ctx.plan, battery)
         intruders: list[str] = []
         for zone in obj.required_clearances:
             shape = Polygon(zone)

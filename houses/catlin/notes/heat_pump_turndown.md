@@ -183,6 +183,9 @@ both — on a PASS as well as on a FAIL — precisely so nobody reads 0.60 as "t
 >
 > **2026-12-29.** The attic stair hall's west and south walls move 1" toward the stair, so room volumes shift: HP1
 > 13,646 -> **13,650**, cap **10,920**, margin 8,503; HP2 15,230 -> **15,228**, cap **12,183**. Crossovers do not move.
+>
+> **2026-12-30.** `W-B-STR`'s new board takes 2 cu ft off the workshop: HP1 **13,651**, cap **10,920**. The battery
+> closet is gone from `solar-battery` too, so that house reads as drawn.
 
 **HP3's difference is positive at every published temperature**: its minimum never reaches
 its load, and the check says so rather than extrapolating a crossover out of the table.

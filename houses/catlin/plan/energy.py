@@ -12,7 +12,7 @@ from params import solar
 from params.energy import SOLAR_BATTERY
 
 from plan import backup_gear, energy_electrical, energy_ess, energy_roughin
-from typehaus import LayerMaterial, RacewayCable, Service, inch
+from typehaus import RacewayCable, Service, inch
 
 _PV_WIRE = (
     RacewayCable(count=4, outside_diameter=inch(0.263), cable_type="PV", wet_location=True,
@@ -34,14 +34,8 @@ _PV = {"service": Service.POWER_DC, "cables": _PV_WIRE}
 # storey -> tag -> the fields the variant changes. A tag missing from its storey is an error.
 _PATCHES: dict[str, dict[str, dict]] = {
     "basement": {
-        # The closet's west side: a Type X leaf on its face (advisory.ess_enclosure).
-        "W-B-STR": {"assembly": "STAIRWALL_INT_2X6_BRG_TYPEX", "interior_room": "RM-B-ESS",
-                    "layer_materials": (LayerMaterial(layer="ply-stair", material="gwb-ar"),)},
         # Fed by the inverter's load output, not a breaker.
         "ED-B-BACKUP-PANEL": {"circuit": None},
-        "EQ-B-HP2-GYM": {"zone_rooms": ("RM-B-GYM", "RM-B-PLAY-N", "RM-B-STAIR",
-                                        "RM-B-WORKSHOP", "RM-B-SAUNA", "RM-B-BATH",
-                                        "RM-B-ESS")},
         "CD-B-ATTIC-RISER": _PV,
         "CD-A-PV-EAST": _PV,
         "CD-B-PV-INV": {**_PV, "to_ref": "EQ-B-ESS-INV"},
@@ -54,18 +48,13 @@ _PATCHES: dict[str, dict[str, dict]] = {
     "main": {
         "CD-M-RSD-INIT": {"service": Service.POWER_24, "cables": _RSD_PAIR,
                           "from_ref": "ED-M-RSD-INIT", "to_ref": "EQ-B-ESS-INV"},
-        "TRIM-STANDARD": {
-            "excluded_rooms": ("RM-B-ESS", "RM-B-WORKSHOP", "RM-B-GYM"),
-            "uncased_doors": ("D-B-CLOSET", "D-B-ESS")},
     },
     "attic": {"ED-A-PV-JB": {"circuit": "CKT-ESS-GRID"}},
 }
 
 _ADDED = {
-    "basement": (*energy_ess.ESS_NODES, *energy_ess.ESS_WALLS, *energy_ess.ESS_OPENINGS,
-                 *energy_ess.ESS_ROOMS, *energy_ess.ESS_ALARMS, *energy_ess.ESS_POSTS,
-                 *energy_electrical.ESS_EQUIPMENT, *energy_electrical.BASEMENT_DEVICES,
-                 *energy_electrical.BASEMENT_LIGHTING, *energy_electrical.BASEMENT_SEALS,
+    "basement": (*energy_ess.ESS_ALARMS, *energy_electrical.ESS_EQUIPMENT,
+                 *energy_electrical.BASEMENT_DEVICES, *energy_electrical.BASEMENT_LIGHTING,
                  *energy_electrical.WORKING_SPACE, *backup_gear.BACKUP_GEAR),
     "main": (*energy_electrical.MAIN_DEVICES,),
     "attic": (*solar.ATTIC_ELEMENTS, *energy_electrical.ATTIC_GROUNDING),

@@ -5,12 +5,15 @@ Live numbers: `haus check houses/catlin --only all`.
 
 ## Solar and battery (variant `solar-battery`; none as drawn)
 
-**As drawn there is no PV, inverter, battery or closet**, only the rough-in: capped raceways for all
+**As drawn there is no PV, inverter or battery**, only the rough-in: capped raceways for all
 of them and V2H, the capped attic box `ED-A-PV-JB`, the held floor space (`CZ-B-HELD-INV`, `-BATT`)
 and `ED-B-BACKUP-PANEL` as an ordinary subpanel on `CKT-BACKUP-FEEDER` (50 A, spliced in
 `ED-B-INV-PB`; `notes/backup_power.md` §0). The gate is `params/energy.py`; editable files state the
 house as drawn and `plan/energy.py` adds or replaces for the variant. Check both.
 
+- The battery's fire board is built either way: 5/8" Type X on both faces of `W-B-STR` and the whole
+  workshop ceiling. Seal what crosses that wall. **No closet round the battery**: the maker wants
+  79.6 m³ of room for its gas (`notes/backup_power.md` §3).
 - `FX-B-UTIL-SINK` (SE of the ERV, ASSE 1011 vacuum breaker on the hose) takes the ERV pan and drain
   tee, the WH and HP1 condensate.
 
@@ -18,9 +21,8 @@ In the variant:
 
 - `advisory.ess_*` run because `preferences.toml` states `[standards] energy_storage`; 2018 IRC R327 has
   no kWh cap or detection rule, so those grade advisory.
-- EG4 12kPV. `RM-B-ESS` is UL U305 wood studs, 5/8" Type X both faces (`W-B-ESS-W` 2x6), a furred
-  two-layer Type X lid hung 3 1/2" below the joists so the kitchen drain stays above it, unrated stock 32" x 80" steel half-lite door in the south wall,
-  **swinging in**: swung out it hits `DU-ERV-EA`. The light switch is outside, right of the door.
+- EG4 12kPV. The battery hangs on `W-B-N3` in the open NE corner, its smoke, heat and temperature heads
+  on the ceiling above, `ED-B-ESS-LT` on the workshop's switches.
 - **Backup:** `CKT-SUMP` rides ALWAYS_ON. `CKT-LT-BACKUP` is the kitchen tape, the basement stair night light and every alarm.
   `BackupTier.SURPLUS` (`CKT-HP2`, `CKT-WH`) runs on battery only on solar surplus, switched by HA.
   Everything connected is 7,179 VA of the inverter's 8,000, 3,624 of 4,000 on the fuller leg: recheck both

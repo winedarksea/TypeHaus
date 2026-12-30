@@ -15,7 +15,7 @@ from __future__ import annotations
 from shapely.geometry import LineString, Polygon
 
 from typehaus.model.spatial import Room
-from typehaus.resolve.ceiling_over import ceiling_regions
+from typehaus.resolve.ceiling_over import ceiling_regions, hung_regions
 from typehaus.resolve.framing.furring import _module_stations
 from typehaus.resolve.framing.profiles import cross_section
 from typehaus.resolve.framing.tables import DEFAULT_SPACING
@@ -35,8 +35,8 @@ def ceiling_lining_members(model: ResolvedModel) -> list[FramedMember]:
         framed = [layer for layer in plan_room.ceiling_lining if layer.framing is not None]
         if not framed:
             continue
-        regions = ceiling_regions(model.plan, room.storey, Polygon(room.clear_face),
-                                  model.walls)
+        regions = hung_regions(ceiling_regions(
+            model.plan, room.storey, Polygon(room.clear_face), model.walls))
         for layer in framed:
             index = 0
             for region in regions:

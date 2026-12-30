@@ -175,6 +175,7 @@ def test_the_gate_answers_the_same_before_and_after_the_pass(catlin_solar_model_
     (2026-11-28, in for W-S-SBF); W-S-CLN-S, full height once SF-S-HP1 retired (2026-11-11);
     the basement replan's W-B-BT-N/-N2/-W and W-B-CL-E (2026-11-25): 66. W-B-CW/-CW3 gone (2026-12-21): 64;
     W-B-CW2 gone and W-B-BT-N/-N2 re-split as -NW/-N the same day: 63.
+    The battery closet's W-B-ESS-W/-S gone (2026-12-30): 61.
 
     Not a tautology: the pass MOVES the plate it selects on, so a full-height tolerance
     measured only upward would drop ``W-B-CE`` — whose plate lands 1-11/16" below its
@@ -184,7 +185,7 @@ def test_the_gate_answers_the_same_before_and_after_the_pass(catlin_solar_model_
     refs = bearing_ref_tags(catlin_solar_model_ro.plan)
     tags = [w.tag for w in catlin_solar_model_ro.walls
             if takes_a_deflection_gap(catlin_solar_model_ro, w, refs)]
-    assert len(tags) == 63
+    assert len(tags) == 61
     assert "W-B-CE" in tags
 
 
@@ -244,7 +245,6 @@ def test_the_three_count_rules_are_three_rows(catlin_solar_model_ro) -> None:
     would call for blocking in the bays that already have a joist in them.
     """
     counts: dict = {}
-    # The solar variant: its battery closet's walls are in the counts below.
     sdpw_rows = partition_deflection_screw_rows(catlin_solar_model_ro, CONFIG.partition_deflection)
     for row in sdpw_rows:  # a scope splits by required length (the attic reads a wider gap)
         counts[row["scope"]] = counts.get(row["scope"], 0) + row["count"]
@@ -286,9 +286,11 @@ def test_the_three_count_rules_are_three_rows(catlin_solar_model_ro) -> None:
     # 93/25 -> 91/27 (2026-12-26): W-S-STE runs east-west, along FS-ATTIC's joists.
     # 91 -> 90 (2026-12-28): the closet door left W-B-ESS-W, W-B-ESS-S now runs through their
     # corner, and the shorter plate stops clear of the joist at y=373".
+    # 90/27 -> 85/25 (2026-12-30): the battery closet's two walls are gone, W-B-ESS-W's five
+    # crossings and W-B-ESS-S's two pitches.
     assert counts == {
-        "partition top plate, perpendicular framing above": 90,
-        "partition top plate, under a parallel member": 27,
+        "partition top plate, perpendicular framing above": 85,
+        "partition top plate, under a parallel member": 25,
         "partition top plate, blocking between parallel members": 171,
     }
 

@@ -489,11 +489,10 @@ issue = "ISSUED FOR PERMIT"
 # View ids forced into / out of the `--set permit` set. The default split already omits the
 # E-1xx power and P-1xx plumbing plans (`permit_add = ["E-1", "P-1"]` restores them if a
 # reviewer asks). Dropped, and kept in the full set: the deck-bearing and hall-shower crops
-# and the sauna recliner, which add nothing to review, and A-402, the solar-battery variant's
-# enlarged battery closet, which M-101 shows at a legible scale. A view id here or below may not
-# name a variant-only element (it is not there as drawn), so A-402 goes by number.
+# and the sauna recliner, which add nothing to review. A view id here or below may not name a
+# variant-only element (it is not there as drawn).
 permit_add = []
-permit_drop = ["detail.SL-D-DECKBRG", "detail.SL-D-SHOWER", "detail.SL-D-SAUNA-READING", "A-402"]
+permit_drop = ["detail.SL-D-DECKBRG", "detail.SL-D-SHOWER", "detail.SL-D-SAUNA-READING"]
 
 # Views that share a sheet. A view not listed keeps its own. The two north entry sections do
 # not fit one sheet at 1/2", and pairing S-103.2 with S-103.3 would push both schedules off
@@ -558,8 +557,7 @@ number = "A-304"
 title = "Fireplace and dry-fire lane sections"
 views = [{ id = "section.SL-S-FIRE", scale = "3/4" }, { id = "section.SL-S-DRYFIRE", scale = "1/2" }]
 
-# The bath sheets are .1 and .2 so A-402 stays free for the mechanical room the solar-battery
-# variant adds (its battery closet).
+# The bath sheets are .1 and .2; A-402 is the enlarged mechanical rooms' number, unused here.
 [[print.sheets]]
 number = "A-401.1"
 title = "Enlarged bath plans, basement and main floor"
@@ -642,7 +640,7 @@ suppress = [
   # rather than re-argued — five walls, and the fifth was a surprise:
   #
   #   * the three 2" vents through 2x4 studs (60% of 3 1/2" is 2.10", a 2" vent is 2.375"
-  #     outside). `W-A-BATH-S` and `W-B-ESS-W` were widened; `W-B-SA-N2` returned to 2x4
+  #     outside). `W-A-BATH-S` was widened; `W-B-SA-N2` returned to 2x4
   #     on 2026-09-30 after PR-B-SAUNA-VENT moved west 1" into its clear stud bay.
   #   * the y=18' basement partition that `PR-B-WC2-DRAIN` and `DU-B-ERV-R-SAUNA-EXH` bored.
   #     The partition is gone since 2026-12-21; both runs cross that line in open air.

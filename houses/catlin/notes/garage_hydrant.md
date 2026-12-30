@@ -240,8 +240,8 @@ x = 5'-0" and jogging east at y = 38' — 30'-6" of trench and two buried elbows
   landing. The service rises 6" inboard there (y=35'-0" since 2026-10-31, clear of the
   concrete and between the landing's joists); `PA-B-MAIN-SHUTOFF` is on that riser at
   3'-0", reached from under the open landing (4'-2" clear). `PR-B-CW-TRUNK` turns west
-  under the landing, climbs inside `W-B-STR` (2026-12-29) and runs west over `RM-B-ESS` to the old x = 5'-0" riser line, inside
-  the heated envelope. Firestop its bores through `W-B-STR` and the ESS partition.
+  under the landing, climbs inside `W-B-STR` (2026-12-29) and runs west under the joists to the old x = 5'-0" riser line, inside
+  the heated envelope. Firestop its bores through `W-B-STR`.
 - **Footings.** The south strip now binds: its north face is 44'-6 1/4", so the weep stone
   (9" radius) clears it by 38 3/4" against 34". `FT-GF-W` is unchanged at 35 1/2". The one
   crossing is still `FT-GF-S-DR` inside `SP-GF-S-HYD`, now perpendicular with no elbow near it.

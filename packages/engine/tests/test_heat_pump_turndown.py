@@ -75,7 +75,8 @@ _CATLIN = {
     # 13,482 / 1.04 / -15.4 °F before the gable windows grew (2026-12-27): +3.41 net UA x 85 F.
     # 13,772 / 1.02 / -13.8 °F with the south flankers, variant-only since 2026-12-28.
     # 13,646 before the attic stair hall's walls went 1" (2026-12-29); HP2 15,230.
-    "EQ-M-HP1-OD": (13_650, 14_000, 5.0, 1.03, -14.5, _ADVISED),
+    # 13,650 before W-B-STR's workshop board (2026-12-30): basement volume, ventilation share.
+    "EQ-M-HP1-OD": (13_651, 14_000, 5.0, 1.03, -14.5, _ADVISED),
     # The living-east rework replaces two 27x48 windows with one 63x48 unit, adding 3 sf
     # of glass to System 2's main-storey zone (2026-10-16). 13,855 / 0.64 / 23.6 °F, and
     # HP3 910 / 3.08, before the 2026-10-21 bath 1 rework moved the powder room's walls.
@@ -200,7 +201,7 @@ def test_the_binding_row_is_NOT_the_design_row(catlin_ctx) -> None:
 
 def test_the_cap_is_manual_s_and_is_stated_in_btu_per_hour_too(catlin_ctx) -> None:
     """0.80 as a ratio is a number nobody can act on; ``10,920 Btu/h against this zone's
-    13,650`` is one an equipment selector can shop against."""
+    13,651`` is one an equipment selector can shop against."""
     assert _MAX_MINIMUM_SIZING_FACTOR == 0.80
     finding = _findings(catlin_ctx)["EQ-M-HP1-OD"]
     assert "Manual S caps it at 0.80" in finding.message

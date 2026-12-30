@@ -9917,6 +9917,12 @@
 2,
 "c0fa4924d6c7"
 ],
+"geometry/75Z157906Q/body": [
+-0.4566285,
+-0.3677285,
+200,
+"e94938fa72fb"
+],
 "geometry/783AC05790-box-support/body": [
 1.649222,
 1.744472,
@@ -23754,6 +23760,12 @@
 "257f0e6e8cc4"
 ],
 "geometry/CBW116AAAA/layer:gwb-x": [
+-2.7797125,
+-0.301625,
+2,
+"3a7d68ecde58"
+],
+"geometry/CBW116AAAA/layer:ply-stair": [
 -2.7797125,
 -0.301625,
 2,
@@ -128637,6 +128649,7 @@
 "pipe_accessories/PA-B-LAV-TERMINAL-CW/z_m": -2.1670645,
 "pipe_accessories/PA-B-LAV-TERMINAL-HW/z_m": -2.1670645,
 "pipe_accessories/PA-B-MAIN-SHUTOFF/z_m": -1.8653125,
+"pipe_accessories/PA-B-STR-SEAL/z_m": -0.4121785,
 "pipe_accessories/PA-B-SUMP-UNION/z_m": -2.4749125,
 "pipe_accessories/PA-B-SUMP-VALVE/z_m": -2.2717125,
 "pipe_accessories/PA-B-USINK-TERMINAL-CW/z_m": -2.2717125,
@@ -135438,6 +135451,8 @@
 "solids/PA-B-LAV-TERMINAL-HW/z1_m": -2.1428075,
 "solids/PA-B-MAIN-SHUTOFF/z0_m": -1.9319875,
 "solids/PA-B-MAIN-SHUTOFF/z1_m": -1.7478375,
+"solids/PA-B-STR-SEAL/z0_m": -0.4566285,
+"solids/PA-B-STR-SEAL/z1_m": -0.3677285,
 "solids/PA-B-SUMP-UNION/z0_m": -2.5511125,
 "solids/PA-B-SUMP-UNION/z1_m": -2.3987125,
 "solids/PA-B-SUMP-VALVE/z0_m": -2.3517225,

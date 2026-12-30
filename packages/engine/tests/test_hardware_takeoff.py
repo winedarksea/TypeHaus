@@ -527,7 +527,7 @@ def test_catlin_cast_in_parts_stay_off_the_wrong_plates(catlin_solar_model) -> N
              if ret.element_tags[0] in ("W-B-S2", "W-B-S3")}
     assert curbs == {"W-B-S2": "W-B-S2-FR", "W-B-S3": "W-B-S3-FR"}
     pinned_walls = {ret.element_tags[1] for ret in pinned}
-    assert {"W-B-SA-W", "W-B-ESS-S", "W-B-BA-N"} <= pinned_walls
+    assert {"W-B-SA-W", "W-B-BA-N"} <= pinned_walls
     assert not pinned_walls & {"W-B-CS", "W-B-STR", "W-B-STR3"}  # bearing, on footings
     pins = next(row for row in hardware_takeoff(catlin_solar_model)
                 if row["role"] == ROLE_SLAB_PLATE_PIN)

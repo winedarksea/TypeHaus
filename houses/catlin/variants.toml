@@ -78,6 +78,6 @@ description = "A small fixed window on each side of the tall pair."
 name = "solar-battery"
 area = "energy"
 label = "Solar and battery"
-description = "18 roof panels, the hybrid inverter, a battery in its own closet, and a backup panel that stays on in an outage."
+description = "18 roof panels, the hybrid inverter, a battery in the workshop with its own alarms, and a backup panel that stays on in an outage."
 [variant.parameters]
 "energy.solar_battery" = true

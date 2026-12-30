@@ -80,10 +80,10 @@ conditions). 210.63-210.70(B) matches `nec-2026-paraphrase-210-422-410.md`.
 - **210.70(C), graded advisory (`electrical.equipment_space_lighting`).** Rooms in scope:
   utility, mechanical, storage or unconditioned rooms holding an `Equipment` (not a duct
   manifold or plenum) or a panel. Result: `RM-A-EAST-UNFIN` (air handler, mixing box, heat
-  strip) and `RM-B-ESS` PASS: switched light, a switch within 6 ft of each door, a light within
-  6 ft of each machine. `RM-B-WORKSHOP` (four panels, inverter, ERV, manifold; the
+  strip) PASSes: switched light, a switch within 6 ft of each door, a light within
+  6 ft of each machine. `RM-B-WORKSHOP` (four panels, inverter, battery, ERV, manifold; the
   furnace room joined it 2026-12-21) PASSes too: a 3-way pair at `D-B-SHOP` and `D-B-CLOSET`; a
-  door into a room with no other door (the ESS closet's `D-B-ESS`) is not an entry. (C)(3): a room whose
+  door into a room with no other door is not an entry. (C)(3): a room whose
   every switched light answers only to an `occupancy` or `timer` switch type is UNKNOWN (no
   manual bypass is modelled); Catlin has none. Not graded: an attic or crawl reached by a stair (no door); finished basement rooms (a gym with an
   indoor head is a 210.70(A) room). `RM-M-MECH` holds only duct manifolds.

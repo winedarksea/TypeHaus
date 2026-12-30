@@ -199,6 +199,6 @@ def test_an_avoided_run_stays_an_obstacle_even_when_touched(catlin_solar_model_r
 
     # An interior stud wall has no outline to keep off: named, not ignored.
     wall = next(w.tag for w in catlin_solar_model_ro.walls
-                if w.assembly == "INT_2X4_PARTITION_SINGLE_PLATE")
+                if w.assembly == "INT_2X4_PARTITION_HALF_SINGLE_PLATE")
     assert unusable_avoids(catlin_solar_model_ro, frozenset({run, can, wall, "NO-SUCH"})) == \
         sorted([wall, "NO-SUCH"])

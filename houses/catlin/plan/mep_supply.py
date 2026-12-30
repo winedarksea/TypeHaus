@@ -174,7 +174,7 @@ SUPPLY = [
     # ** IT CLIMBS INSIDE W-B-STR, NOT OVER THE LANDING (owner, 2026-12-29). ** At 3'-9", under the
     # landing, it turns west into that wall's y 34'-0"..35'-3 1/4" stud bay and rises there at
     # y=34'-11 1/2", between CD-B-V2H-SPARE and CD-B-GARAGE where they cross the bay. Out west
-    # under the plates, over RM-B-ESS (firestop the ESS penetrations), then south down the
+    # under the plates (firestop it at W-B-STR's Type X), then south down the
     # workshop's ceiling band to y=16'.
     #
     # ** IT DUCKS UNDER THE x=9'-10.7" BEARING LINE AND STEPS UP AT x=9'-6" (2026-09-19). **

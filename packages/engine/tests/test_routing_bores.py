@@ -123,11 +123,9 @@ def test_the_conduit_now_bores_full_height_studs_on_w_b_cs3(catlin_ctx) -> None:
 
 
 def test_the_sauna_vent_cuts_no_plate_since_its_re_line(catlin_ctx) -> None:
-    """It severed W-B-ESS-W's 2x6 plate and cut W-B-ESS-S's 2x4 one 68% until 2026-09-24,
-    when it turned north at x=4'-3 1/2" and stopped crossing either wall. Its suppression
-    in preferences.toml went with it; this keeps the cut from coming back unseen."""
+    """Its suppression in preferences.toml went on 2026-09-24, when it turned north at
+    x=4'-3 1/2"; this keeps a cut from coming back unseen."""
     mine = [f for f in run_through_plate(catlin_ctx) if "PR-B-SAUNA-VENT" in f.element_tags]
-    assert not [f for f in mine if {"W-B-ESS-S", "W-B-ESS-W"} & set(f.element_tags)]
     assert all(f.result.value == "pass" for f in mine), [f.message for f in mine]
 
 

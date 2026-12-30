@@ -1149,8 +1149,7 @@ CONDUIT_TRUNKS = [
     # into the subpanel (plan/circuits_garage.py): the trench and sleeves are unchanged.
     #
     # THE INDOOR LEG is level at -17.6" from the feeder's panel to the wall it leaves through.
-    # y=35'-1 5/8" is the clear gap between the two end studs of W-B-ESS-W (35'-0 3/4"..35'-2 1/2")
-    # and is south of W-B-STR's; on 35'-3" it went through both walls' corner studs. The kitchen
+    # y=35'-1 5/8" is south of W-B-STR's corner stud, which 35'-3" went through. The kitchen
     # drain runs at y=34'-7" west of x=10'-6 1/2" (since 2026-12-29) and hugs the wall east of
     # x=12'-5", where the conduit passes under it and turns into its sleeve.
     ConduitRun(uid="CDT002AAAA", tag="CD-B-GARAGE", trade_size=inch(1.25),

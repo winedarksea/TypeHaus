@@ -492,7 +492,7 @@ WALLS = [
          alignment=face("sheathing-ext"), top=ft(9),
          structural_role=StructuralRole.BEARING, stacks_on="W-B-N3"),
     # stacks_on W-B-N4, not W-B-N3: the basement's north wall was split at this same
-    # x=6'-0" line on 2026-08-23 (the ESS closet's west partition tees in there), so the
+    # x=6'-0" line on 2026-08-23, so the
     # two storeys now break in the same place and each main segment has one wall under it.
     Wall(uid="CMW135AAAA", tag="W-M-N3B", start_node="N-M-MECH3", end_node="N-M-NW",
          layer_materials=(LayerMaterial(layer="stud", material="lsl"),),
@@ -1833,8 +1833,8 @@ FLOOR_OPENINGS = [
                  # (structural.floor_opening_header). W-B-STR's east face and W-B-CN's west
                  # face are the shaft's own 7'-0" faces, which is what the well is drawn to.
                  #
-                 # W-B-STR3 joined the list on 2026-08-23: the ESS closet's relocation split
-                 # W-B-STR at y=31'-0", and this edge runs y 26'-0 3/8"..35'-0", so the north
+                 # W-B-STR3 joined the list on 2026-08-23: W-B-STR splits
+                 # at y=31'-0", and this edge runs y 26'-0 3/8"..35'-0", so the north
                  # segment alone stopped covering it. `_opening_edge_has_declared_bearing`
                  # walks the named walls' footprints and wants the WHOLE edge carried with no
                  # gap; one segment short and the resolver quietly emits a 9'-0" LVL header

@@ -315,7 +315,7 @@ def test_catlin_assembly_change_noise_is_gone(catlin_solar_model_ro):
     layer's framing member and layout, after painting the plain partitions made four
     assemblies read identical and dropped three real keys. A stagger starting is now a key.
 
-    W-B-STR/W-B-STR3: the two segments differ by the ESS closet's 5/8" Type X leaf, they
+    W-B-STR/W-B-STR3: the two segments differ by the battery corner's 5/8" Type X leaf, they
     meet collinear at N-B-ESS-SE, and one rated leaf against none is not a thickness-only
     variant. Same test: a builder has to be told where the leaf stops.
 
@@ -424,14 +424,8 @@ def test_catlin_assembly_change_noise_is_gone(catlin_solar_model_ro):
         # a key. W-S-BD-N1B is a BEARING plumbing wall (continuous studs, wet_wall_bearing)
         # and W-S-BD-N the staggered wet wall it meets.
         "assembly_change:INT_2X6_PLUMBING_BATT_HALF_SINGLE_PLATE|INT_2X6_STAGGERED_PLUMBING_HALF_SINGLE_PLATE",
-        # N-B-ESS-SE. It was a FOUR-assembly key for one afternoon on 2026-09-05 — the two
-        # partitions arriving here, INT_ESS_CLOSET_STEEL from the west and W-B-CL-N's plain
-        # INT_2X4_PARTITION leaving east, joined the stair wall's own split. **W-B-CL-N is
-        # deleted** (the under-stair storage runs on past y=31'-0" now) and the ESS closet's
-        # south partition dies into the bearing wall rather than crossing it, so what is
-        # left is the split that was always here: W-B-STR's Type X leaf on the ESS closet's
-        # face against W-B-STR3's, which is Type X on the storage side. One rated leaf
-        # stopping against another is still a change of construction on one line.
+        # N-B-ESS-SE: W-B-STR carries Type X on both faces, W-B-STR3 only on the storage
+        # side. A leaf stopping is a change of construction on one line.
         ("assembly_change:STAIRWALL_INT_2X6_BRG_TYPEX|"
          "STAIRWALL_INT_2X6_BRG_UNDERSTAIR"),
         # (N-SG-MW/ME carried `SUNKEN_GARDEN_WALL|SUNKEN_GARDEN_WALL_DRAINED` from 2026-09-14,

@@ -408,8 +408,8 @@ def test_catlin_trimless_and_overhead_doors_take_no_casing(catlin_model_ro) -> N
 def test_catlin_base_scope_follows_the_standard_and_the_floor(catlin_solar_model_ro) -> None:
     rooms = {r.room for r in catlin_solar_model_ro.base_runs}
     assert {"RM-B-STAIR", "RM-S-PLANT"} <= rooms
-    assert rooms.isdisjoint({"RM-B-ESS", "RM-B-WORKSHOP", "RM-B-GYM",
-                             "RM-GARAGE", "RM-A-POCKET", "RM-A-EAST-UNFIN"})
+    assert rooms.isdisjoint({"RM-B-WORKSHOP", "RM-B-GYM", "RM-GARAGE", "RM-A-POCKET",
+                             "RM-A-EAST-UNFIN"})
     # Painted pine base; PVC in the baths, tile ones included; the sauna's locust.
     stock = {r.room: r.material_ref for r in catlin_solar_model_ro.base_runs if r.kind == "trim"}
     assert stock["RM-S-HALL"] == stock["RM-B-STAIR"] == "pine-fj-base"

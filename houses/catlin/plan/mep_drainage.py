@@ -88,23 +88,18 @@ DRAINS = [
     #
     # ** WEST OF x=18' IT IS EXPOSED, AND THAT IS THE OWNER'S CALL. ** It hugs the stair well's
     # north edge, clamped along its face (below), where a stair is somewhere a pipe may show
-    # (`RM-B-STAIR.exposed_services`). It then passes W-B-STR and W-B-ESS-W and crosses
-    # RM-B-ESS. ** THAT IS A BATTERY CLOSET BEHIND A TYPE X MEMBRANE ** — the owner accepted
-    # the crossing on 2026-09-07 ABOVE the lid, and it stays above. Both penetrations need a listed
-    # firestop to keep the membrane's rating. Nothing in this engine grades that; this
-    # comment is the record.
+    # (`RM-B-STAIR.exposed_services`). It then passes W-B-STR's Type X
+    # (firestopped, PA-B-STR-SEAL) and crosses the workshop in the open, over the battery's place.
     #
-    # ** y=34'-7", UNDER BOTH WALLS' PLATES (2026-12-25). ** At 35'-0" it cut 1" into W-B-STR's
+    # ** y=34'-7", UNDER THE WALL'S PLATE (2026-12-25). ** At 35'-0" it cut 1" into W-B-STR's
     # top plate. Two 22 1/2s on the stair side (x 12'-5" to 10'-6 1/2") drop it 4 3/8" and bring it
     # 8 1/4" south. 22 1/2s, not 45s (2026-12-29): they hold the turns from the sink to the
     # workshop under 707.4's 135 degrees, so no cleanout stands on the stair.
     # The 24" between them hangs free, inside a 4 ft PVC hanger spacing. It passes square
     # through one stud bay of W-B-STR (studs at y 34'-0" and
-    # 35'-3 1/4") and through W-B-ESS-W, boring no stud or plate. Its crown is 1/4"
-    # under the plate there. RM-B-ESS's lid is hung lower to stay under it, 5/16" at least.
+    # 35'-3 1/4"), boring no stud or plate.
     # ** THE NW CORNER IS THE ERV RISER CHASE, SO THE KITCHEN COMES IN UNDER IT (2026-11-05). **
-    # West under the ceiling to x=5'-6 1/2" (east of DU-ERV-EA's leg, west
-    # of W-B-ESS-W), south to y=33'-7", then straight down to 6'-3 5/8" and
+    # West under the ceiling to x=5'-6 1/2" (east of DU-ERV-EA's leg), south to y=33'-7", then straight down to 6'-3 5/8" and
     # west at 0.25"/ft — under DU-ERV-EA's north leg (1/4" clear; it dropped from 7'-2 1/2"
     # when EA's fall was reversed, 2026-11-21) and DU-ERV-OA, above the dry-fire lane's 6'-0"
     # and EQ-B-ESS-INV — and down at x=3'-2" through SP-B-SLAB-KITCH, 4" east

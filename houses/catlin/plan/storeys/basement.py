@@ -219,23 +219,10 @@ NODES = [
     # W-B-BA-N's east end since 2026-11-25: it splits the hall's west partition into the
     # under-stair closet's face (W-B-CL-E) and the water-heater niche's (W-B-BA-E).
     Node(uid="S0NE2RPZXQ", tag="N-B-WH-NE", position=pt(inch(168), ft(21, 9.375))),
-    # The x=6'-0" and y=31'-0" splits bound the battery closet (plan/energy_ess.py, variant
-    # "solar-battery"; as drawn the corner is open workshop). Two sides come free there — W-B-N3 on the
-    # north (concrete, inner face y=35'-4") and W-B-STR on the east (inner face
-    # x=9'-8 1/2", the framed wall's Type X leaf) — so it is two framed partitions, not
-    # four. x=6'-0" and y=31'-0" leave 3'-6 1/8" x 4'-1 5/8" clear, more than the 2'-8 1/4"
-    # cabinet it replaces, and clear of everything already on this side: the cold
-    # trunk's riser (x=5'-0") and ED-B-SUMP-RC (x=1'-2" since 2026-10-29).
-    # SP-B-STR-CD-DATA was the third of those; it went with the pour (electrical.py).
-    #
-    # **x=6'-0" is not a round number chosen for tidiness.** Neither concrete side of this
-    # corner was split before, so both had to be, and a basement split that does not line up
-    # with the storey above puts one wall over two. N-M-MECH3 already splits the main
-    # storey's north wall line at exactly x=6'-0" (RM-M-MECH's shaft closet), so splitting
-    # W-B-N3 there makes W-M-N3 sit over W-B-N3 and W-M-N3B over W-B-N4, one to one. The
-    # east wall has no such gift — W-M-STRW runs y 26'-4"..36'-0" straight across W-B-STR's
-    # y=31'-0" split — and that is called out on W-B-STR below.
-    #
+    # The workshop's NE corner, where the battery goes (variant "solar-battery"). x=6'-0" is
+    # N-M-MECH3's line on the main storey, so W-M-N3 sits over W-B-N3 and W-M-N3B over W-B-N4,
+    # one to one. y=31'-0" is where W-B-STR's workshop-side Type X stops; it does NOT line up
+    # with the storey above (see W-B-STR).
     Node(uid="CBN018AAAA", tag="N-B-ESS-N", position=pt(ft(6), ft(36))),
     Node(uid="GXJ9S72CKH", tag="N-B-ESS-SE", position=pt(ft(10), ft(31))),
     # ** W-B-WELL's north end: an OPEN END (2026-09-05), now at y=32'-1 7/8" (2026-11-20). **
@@ -538,9 +525,7 @@ WALLS = [
                    lateral_support="top_and_bottom",
                    vertical_reinforcement='#5 @ 41" o.c.',
                    reinforcement=_B8_STEEL),
-    # Split at N-B-ESS-N (x=6'-0") on 2026-08-23 so the ESS closet's west partition has a
-    # node to tee into — `integrity.wall_loop_open` wants two edges at every node, and a
-    # partition dying against the middle of an unsplit wall has one. Both halves keep
+    # Split at N-B-ESS-N (x=6'-0"). Both halves keep
     # everything else: same assembly, same alignment, same reinforcement, one continuous
     # pour on site. W-B-N3 keeps its tag, uid and the east 4'-0" that W-M-N3 stacks on;
     # W-B-N4 is the west 6'-0" under W-M-N3B, and x=6'-0" is N-M-MECH3's line so the two
@@ -697,8 +682,7 @@ WALLS = [
     # Split at N-B-BA-W: W-B-STR keeps tag/uid and the north 14'-2 5/8" that
     # W-M-STRW stacks on; W-B-STR2 is the 3'-9 3/8" stub alongside the bathroom,
     # carrying its three ceiling-level service crossings (plan/mep.py's WALL_SLEEVES).
-    # Split again at N-B-ESS-SE (y=31'-0"), for the ESS closet's south
-    # partition, exactly as it was split at N-B-BA-W for the bathroom. **Unlike the north
+    # Split again at N-B-ESS-SE (y=31'-0"), where the workshop-side Type X stops. **Unlike the north
     # wall's split this one does NOT line up with the storey above**: W-M-STRW runs
     # y 26'-6"..36'-0" and crosses from W-B-STR onto W-B-STR3 halfway along. It keeps
     # naming W-B-STR — `resolve/stacking.py` picks it as the sole candidate on both basement
@@ -735,14 +719,16 @@ WALLS = [
     # to 5/8" gwb (`layer_materials`, same thickness, no face moves) and W-B-STR3 already
     # carries Type X there.
     #
-    # Same type as W-B-STR3 as drawn. With the battery closet (plan/energy.py) it is the
-    # closet's west side and takes STAIRWALL_INT_2X6_BRG_TYPEX instead.
+    # 5/8" Type X on BOTH faces, in both houses: the battery's place is in front of it (owner,
+    # 2026-12-30; notes/backup_power.md section 3). PA-B-STR-SEAL firestops the kitchen drain;
+    # seal CD-B-GARAGE and CD-B-V2H-SPARE where they pass too. W-B-STR3 stays bare studs here.
     Wall(uid="CBW116AAAA", tag="W-B-STR", start_node="N-B-N2",
-         end_node="N-B-ESS-SE", assembly="STAIRWALL_INT_2X6_BRG_UNDERSTAIR", top=inch(97.5625),
+         end_node="N-B-ESS-SE", assembly="STAIRWALL_INT_2X6_BRG_TYPEX", top=inch(97.5625),
          alignment=face("stud-ext", offset=inch(-2.625)),
+         layer_materials=(LayerMaterial(layer="ply-stair", material="gwb-x"),),
          interior_room="RM-B-WORKSHOP",
          structural_role=StructuralRole.BEARING),
-    # The same wall south of the closet: no Type X leaf, RM-B-WORKSHOP on the west face.
+    # The same wall south of y=31'-0": bare studs on RM-B-WORKSHOP's face.
     # FT-B-STR / FT-B-STR3 and their beddings need no edit — `Footing.under` takes any wall
     # tag and `_resolve_footing` sets z1 from the wall's own z0, which for a framed wall on
     # the basement storey is the same -109 7/16" the pour authored (params/foundations.py
@@ -1114,9 +1100,14 @@ ROOMS = [
                                        spacing=inch(16))),
          )),
     # The furnace room is this room's north half since 2026-12-21 (one face, one Room), and
-    # takes its paint. Keep-outs: the dry-fire lane and the panels' working space.
+    # takes its paint. Keep-outs: the dry-fire lane and the panels' working space. The ceiling
+    # is Type X, not the deck's 5/8" regular: same depth, for the battery (backup_power.md 3).
     Room(uid="CBR402AAAA", tag="RM-B-WORKSHOP", seed=pt(ft(8), ft(14)),
-         occupancy=Occupancy.UTILITY, floor_finish="sealed-concrete"),
+         occupancy=Occupancy.UTILITY, floor_finish="sealed-concrete",
+         ceiling_lining=(
+             Layer(name="gwb-ceil", material_ref="gwb-x", thickness=inch(0.625),
+                   function=LayerFunction.FINISH),
+         )),
     # ** ROTATED ONTO THE GARDEN WALL 2026-09-05, THEN SHORTENED EAST THE SAME DAY ** — long
     # axis east-west, ~8'-3 7/8" x 8'-2" clear, entered from the gym. See the header for the
     # whole move and the node block for why the west wall stands on N-B-S1.

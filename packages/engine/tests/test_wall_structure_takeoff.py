@@ -282,8 +282,8 @@ def test_the_garden_walls_are_distinguishable_from_house_concrete(catlin_brick_m
     # stucco retirement and is unreferenced (kept in plan/assemblies.py for the revert).
     assert "BASEMENT_8_GARDEN" not in by_assembly
     thinned = set(by_assembly["BASEMENT_8"]["tags"])
-    # W-B-N4 is the west 6'-0" of the old W-B-N3, split off on 2026-08-23 for the ESS
-    # closet's west partition. Same assembly, same thickness, its own strip footing.
+    # W-B-N4 is the west 6'-0" of the old W-B-N3, split off on 2026-08-23 at
+    # x=6'-0". Same assembly, same thickness, its own strip footing.
     # W-B-S4 is the east 8'-0" of the old W-B-S3, split off on 2026-08-28 at the excavation
     # edge — and it, not W-B-S3, is the segment that is still a full-height 8" pour: the
     # west half stands inside the sunken garden and is a 7 1/4" curb under a framed wall.

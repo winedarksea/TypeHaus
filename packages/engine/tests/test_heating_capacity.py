@@ -443,10 +443,8 @@ def test_catlin_zone_loads_do_not_exceed_the_whole_house_load(catlin_model) -> N
         catlin_model, preferences).heating_load_btu_per_hour
     parts = sum(zone.heating_load_btu_per_hour for zone in zones)
     assert 0 < parts <= whole * 1.05
-    # RM-M-MUD-CLOSET, RM-M-PANTRY (both EQ-M-HP2-LIVING) and
-    # RM-B-ESS (EQ-B-HP2-GYM, 2026-09-24) are claimed with no register: each is a closet
-    # whose load belongs to the zone around it. The ESS closet still gets no supply boot —
-    # it is a sealed Type X box — but its envelope share is real load.
+    # RM-M-MUD-CLOSET and RM-M-PANTRY (both EQ-M-HP2-LIVING) are claimed with no register:
+    # each is a closet whose load belongs to the zone around it.
     #
     # RM-A-STUBATH is claimed despite EQ-S-HP1-AH's zone_rooms naming
     # "RM-A-STUDIO-BATH" (a typo — the room is RM-A-STUBATH; a zone_rooms entry naming no

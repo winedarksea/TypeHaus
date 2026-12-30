@@ -18,9 +18,8 @@ The battery voltage is now authored (`battery_nominal_voltage_v`, 51.2 V).
 ## Catlin, read against these rules
 
 - **The system.** An EG4 12kPV inverter (`EQ-B-ESS-INV`, 8 kW continuous, on `W-B-N4` in
-  `RM-B-WORKSHOP`) and one EG4 WallMount Indoor battery (`EQ-B-ESS-BATT`, 14.3 kWh, 282 lb, in
-  the Type X closet `RM-B-ESS`), about 5 ft of DC cable apart, through the sealed
-  `W-B-ESS-W`. The inverter's grid port is `CKT-ESS-GRID` (50 A, 2-pole, in `ED-B-PANEL`) and
+  `RM-B-WORKSHOP`) and one EG4 WallMount Indoor battery (`EQ-B-ESS-BATT`, 14.3 kWh, 282 lb, on
+  `W-B-N3` in the same room), about 5 ft of DC cable apart. The inverter's grid port is `CKT-ESS-GRID` (50 A, 2-pole, in `ED-B-PANEL`) and
   its load port feeds `ED-B-BACKUP-PANEL`. The battery type carries `ul_9540_listed=True`,
   declared. **Nominal voltage is authored** (`battery_nominal_voltage_v`, 51.2 V). 14.3 kWh over the 280 Ah in the type's name
   (706.1: kWh = volts x Ah / 1000) is about 51 V, a 48 V-class LFP pack, under 60 V dc.
@@ -59,9 +58,9 @@ The battery voltage is now authored (`battery_nominal_voltage_v`, 51.2 V).
   that applies to a dwelling under 150 V). Derived (the label prints the voltage).
 - **480.10.** (C) The battery's working space follows 110.26 from the cabinet edge: the
   authored 3 ft separation zone (`EQ-T-ESS-BATT` `ClearanceZone`, 41 in. front and back) is
-  close but is not graded as 110.26. (F) Lighting: an ESS closet light exists on
-  `CKT-LT-BACKUP`; its control is not checked. (E) Applies to rooms designated as battery
-  rooms; the closet has a 24 in. steel door, and whether the AHJ calls it one is open.
+  close but is not graded as 110.26. (F) Lighting: `ED-B-ESS-LT` in front of the cabinet,
+  on the workshop's switches. (E) Applies to rooms designated as battery
+  rooms; the battery stands in the workshop, and whether the AHJ calls it one is open.
 
 ## Article 706: energy storage systems
 

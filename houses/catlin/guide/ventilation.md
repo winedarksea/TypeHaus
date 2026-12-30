@@ -189,7 +189,7 @@ clear (checked by hand; `mep.air_handler_coordination` stays UNKNOWN).
 - The attic floor boots stand on 6" rises (`plan/mep_hvac_branches.py`); each neck must be within 4" of
   its run's section.
 - Condensate goes to `FX-B-UTIL-SINK` (`plan/mep_condensate.py`): `PR-A-COND-HP1`,
-  south of the battery closet's spot; **never `W-M-STRW`** (open mudroom bays).
+  south of the battery's spot; **never `W-M-STRW`** (open mudroom bays).
   `PR-B-COND-HP2-GYM` runs by gravity (owner), 28" exposed on the gym face over `D-B-SAUNA`.
 
 ### Returns and second floor

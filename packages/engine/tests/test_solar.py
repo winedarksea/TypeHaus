@@ -224,7 +224,7 @@ def test_the_house_as_drawn_is_roughed_in_only(catlin_model_ro):
     plan = catlin_model_ro.plan
     assert not catlin_model_ro.solar_panels
     tags = {element.tag for element in plan.all_elements()}
-    assert not tags & {"EQ-B-ESS-INV", "EQ-B-ESS-BATT", "RM-B-ESS", "ED-B-BACKUP-ENCL"}
+    assert not tags & {"EQ-B-ESS-INV", "EQ-B-ESS-BATT", "ED-B-BACKUP-ENCL"}
     circuits = {c.tag: c for c in plan.library.circuits}
     assert not [c.tag for c in circuits.values() if c.backup_tier or c.source]
     panel = next(e for e in plan.all_elements() if e.tag == "ED-B-BACKUP-PANEL")

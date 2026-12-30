@@ -93,23 +93,32 @@ def separating_walls(model: ResolvedModel, garage: ResolvedRoom, rooms: list | N
     return out
 
 
-def garage_side_gypsum(model: ResolvedModel, wall: ResolvedWall, garage: ResolvedRoom) -> float:
-    """Metres of gypsum on the garage face of ``wall``: a layer no farther from the garage
-    than the wall's axis. Board on the dwelling face is not the R302.6 membrane."""
-    face = Polygon(garage.clear_face)
+def room_side_gypsum(model: ResolvedModel, wall: ResolvedWall, room: ResolvedRoom,
+                     grade: str | None = None) -> float:
+    """Metres of gypsum on ``room``'s face of ``wall``: a layer no farther from the room than
+    the wall's axis. ``grade`` counts only that :func:`gypsum_grade`."""
+    face = Polygon(room.clear_face)
     axis = LineString(wall.axis).distance(face)
     total = 0.0
     seen: set[str] = set()  # a board cut round an opening is still one board
     for layer in wall.layers:
         if (layer.source_layer_name or layer.name) in seen:
             continue
-        if layer.thickness_m <= 0 or len(layer.polygon) < 3 or \
-                gypsum_grade(model, layer) is None:
+        if layer.thickness_m <= 0 or len(layer.polygon) < 3:
+            continue
+        found = gypsum_grade(model, layer)
+        if found is None or (grade is not None and found != grade):
             continue
         if Polygon(layer.polygon).distance(face) <= axis + 1e-3:
             total += layer.thickness_m
             seen.add(layer.source_layer_name or layer.name)
     return total
+
+
+def garage_side_gypsum(model: ResolvedModel, wall: ResolvedWall, garage: ResolvedRoom) -> float:
+    """Metres of gypsum on the garage face of ``wall``. Board on the dwelling face is not the
+    R302.6 membrane."""
+    return room_side_gypsum(model, wall, garage)
 
 
 def wall_top_m(wall: ResolvedWall) -> float:
