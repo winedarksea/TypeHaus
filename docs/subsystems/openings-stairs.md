@@ -75,7 +75,8 @@ treated. No row is UNKNOWN and bills nothing.
 **A spiral stair is a bought kit off one `SpiralSpec`** (decision #177, `Stair.layout="spiral"`):
 checks measure `ResolvedStair.spiral` (`resolve/stairs/spiral_geometry.py`), never its solids
 (`spiral_solids(stair)`, `spiral_stair_*`). Graded by `code.R311_7_10_1_spiral_stair` (headroom
-plumb from the nosing line, 6'-6", its own platform included) and
+plumb from the nosing line, 6'-6", its own platform included; the foot's clear way and quarter-circle
+landing, past walls, posts and furniture, `spiral_foot.py`) and
 `structural.spiral_column_bearing`; the straight-flight rules are N/A. Billed whole in
 `[stair_kits]`.
 
