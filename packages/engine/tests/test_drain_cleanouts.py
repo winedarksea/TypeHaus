@@ -240,7 +240,9 @@ def test_catlin_cleanouts_have_plan_schedule_and_three_solids(catlin_model_ro):
         assert {s.category for s in components} == {
             "cleanout_fitting", "cleanout_extension", "cleanout_cap"}
         assert len(components) == (5 if cleanout.direction == "two_way" else 3)
-        assert all(s.sweep is not None for s in components)
+        # A storm wye on a leader riser is a meshed fitting; the rest are swept tube.
+        assert all((s.body_mesh if cleanout.system == "storm" else s.sweep) is not None
+                   for s in components)
         if cleanout.access == "floor":
             cap_solid = next(s for s in components if s.category == "cleanout_cap")
             extension = next(s for s in components if s.category == "cleanout_extension")

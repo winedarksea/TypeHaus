@@ -107,4 +107,14 @@ MATERIALS: tuple[Material, ...] = (
         finish="aggregate-stone",
         source="MnDOT Standard Specifications for Construction, Spec 3138, Class 5 aggregate base",
     ),
+    # White solid drain pipe: what a leader's buried run, riser, adapter and cleanout are.
+    Material(
+        tag="pvc-sdr35",
+        trade="plumbing",
+        name="PVC SDR 35 solid drain pipe and fittings, white",
+        r_per_inch=0.0,
+        density=1400.0,
+        color="#e6e6e0",
+        source="ASTM D3034 SDR 35 PVC gravity sewer pipe; colour is the drawing's",
+    ),
 )

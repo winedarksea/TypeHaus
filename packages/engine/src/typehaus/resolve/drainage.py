@@ -19,8 +19,10 @@ from typehaus.model.structure import Drywell, FrenchDrain
 from typehaus.model.trim import Downspout
 from typehaus.resolve.area_drain_geometry import basin_mesh, riser_geometry
 from typehaus.resolve.edge_runs import leader_profile
+from typehaus.resolve.flashing_solids import flashing_solid
 from typehaus.resolve.french_drain_geometry import french_drain_solids
 from typehaus.resolve.geometry import circle_outline, rect_between
+from typehaus.resolve.leader_riser_parts import foot_elbow, leader_adapter
 from typehaus.resolve.model import ResolvedModel, ResolvedSolid, SolidSweep
 from typehaus.resolve.overlay import difference, union_all
 from typehaus.resolve.rain_garden import floor_z_m
@@ -151,7 +153,7 @@ def _resolve_rain_garden(model: ResolvedModel, el: RainGarden, storey: str) -> l
 
 
 def _resolve_leader_extension(model: ResolvedModel, el: Downspout, storey: str) -> None:
-    """One swept buried pipe on its fall, plus the riser to the leader's foot."""
+    """One swept buried pipe on its fall, the riser to the leader's foot and its adapter."""
     ext = el.extension
     assert ext is not None
     # A downspout belongs to its roof storey, but the buried run belongs with the
@@ -167,11 +169,17 @@ def _resolve_leader_extension(model: ResolvedModel, el: Downspout, storey: str) 
     inverts = _segment_inverts(path, ext.inlet_invert.meters, ext.outlet_invert.meters)
     # The authored elevations are pipe inverts. Sweeps are centred, so lift each vertex
     # by the radius; intermediate authored bends keep their distance-weighted fall.
-    sweep_path = clean_path([
+    sweep_path = list(clean_path([
         (x, y, invert + diameter / 2.0)
         for (x, y), invert in zip(path, inverts, strict=True)
-    ])
+    ]))
+    x, y = path[0]
+    top = el.bottom_elevation.meters
+    riser_foot = ext.inlet_invert.meters
     if len(sweep_path) >= 2:
+        swept = foot_elbow(sweep_path, diameter)
+        if swept[0][2] < top:
+            sweep_path, riser_foot = swept, swept[0][2]
         sweep = SolidSweep(path=sweep_path,
                            profile=round_profile(diameter / 2.0, PIPE_FACETS))
         z0, z1 = sweep_z_extent(sweep)
@@ -179,16 +187,17 @@ def _resolve_leader_extension(model: ResolvedModel, el: Downspout, storey: str) 
             uid=f"{el.uid}-EXT", tag=f"{el.tag}-EXT", storey=extension_storey,
             category="leader_extension", outline=sweep_plan_silhouette(sweep),
             z0_m=z0, z1_m=z1, material=ext.material, sweep=sweep))
-    x, y = path[0]
-    half = diameter / 2.0
-    if el.bottom_elevation.meters > ext.inlet_invert.meters:
-        model.solids.append(ResolvedSolid(
-            uid=f"{el.uid}-RS", tag=f"{el.tag}-EXT-RISER", storey=extension_storey,
-            category="leader_extension",
-            outline=[(x - half, y - half), (x + half, y - half), (x + half, y + half),
-                     (x - half, y + half)],
-            z0_m=ext.inlet_invert.meters, z1_m=el.bottom_elevation.meters,
-            material=ext.material))
+    if top <= riser_foot:
+        return
+    adapter, riser_top = leader_adapter(x, y, top, el.half_extents_m(), diameter)
+    model.solids.append(ResolvedSolid(
+        uid=f"{el.uid}-RS", tag=f"{el.tag}-EXT-RISER", storey=extension_storey,
+        category="leader_extension",
+        outline=circle_outline((x, y), diameter / 2.0, PIPE_FACETS),
+        z0_m=riser_foot, z1_m=max(riser_top, riser_foot), material=ext.material))
+    model.solids.append(flashing_solid(
+        uid=f"{el.uid}-AD", tag=f"{el.tag}-EXT-ADAPTER", storey=extension_storey,
+        category="leader_extension", material=ext.material, host_ref=el.tag, mesh=adapter))
 
 
 def _resolve_surface_extension(model: ResolvedModel, el: Downspout, storey: str,

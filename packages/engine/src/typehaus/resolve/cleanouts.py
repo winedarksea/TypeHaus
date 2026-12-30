@@ -8,6 +8,8 @@ from typehaus.findings import Finding, Result, Severity
 from typehaus.model.mep import DrainCleanout
 from typehaus.model.trim import Downspout
 from typehaus.quantities import inch
+from typehaus.resolve.flashing_solids import flashing_solid
+from typehaus.resolve.leader_riser_parts import cleanout_wye
 from typehaus.resolve.mep_queries import pipe_invert_at
 from typehaus.resolve.model import ResolvedDrainCleanout, ResolvedModel, ResolvedSolid, SolidSweep
 from typehaus.resolve.round_solids import PIPE_FACETS
@@ -116,6 +118,18 @@ def resolve_drain_cleanout(model: ResolvedModel, element: DrainCleanout,
         accessible=element.accessible, diameter_m=diameter,
         system="drain" if leader is None else "storm",
     ))
+    if leader is not None:  # a storm wye on the riser, in the riser's own white pipe
+        assert leader.extension is not None
+        meshes = cleanout_wye((*fitting, fitting_z), (*cap, cap_z), diameter)
+        parts = zip(("FIT", "EXT", "CAP"), meshes,
+                    ("cleanout_fitting", "cleanout_extension", "cleanout_cap"), strict=True)
+        for suffix, mesh, category in parts:
+            model.solids.append(flashing_solid(
+                uid=element.uid if suffix == "FIT" else f"{element.uid}-{suffix}",
+                tag=element.tag if suffix == "FIT" else f"{element.tag}-{suffix}",
+                storey=storey.tag, category=category, mesh=mesh,
+                material=leader.extension.material))
+        return []
     # Fitting body and removable cap have their own selectable identity. The access tube
     # is a real sweep between them, not a line or a marker.
     fitting_end = (fitting[0], fitting[1], fitting_z + inch(4).meters)
