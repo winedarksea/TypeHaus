@@ -269,7 +269,7 @@ MAIN_PLACEABLES = [
               rotation=deg(90)),
     # The towel warmer, the room's main added heat, in the corner above the bench: flanges on
     # the north shiplap, 36" off the floor, about 0.9" to the west shiplap and to D-M-MECH's
-    # casing. Hardwired from ED-M-MUD-HEAT-JB. The bench stays clear (owner, 2026-12-29).
+    # casing. Hardwired inside its power leg, no wall box. The bench stays clear (owner, 2026-12-29).
     Appliance(uid="GVNE14AGMJ", tag="APPL-M-TOWEL-WARMER", type_ref="APPL-WY-INFINITY-TW10",
               room="RM-M-MUDROOM", mount=Mount(kind=MountKind.WALL, elevation=inch(36)),
               location=Location(attachment=WallAttachment(

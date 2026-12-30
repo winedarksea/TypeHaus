@@ -447,9 +447,10 @@ WY_INFINITY = ApplianceType(
                        position=(mm(284), mm(60), mm(213))),),
     source="WarmlyYours Infinity TW-F10BS-HP, brushed stainless: 150 W, 120 V, 600 x 800 x 120 mm "
            "(flanges 613 wide), dry wire element, lit rocker at the foot of the right upright, no "
-           "timer, cETLus (ETL 5008694), GFCI required. Hardwired through the lower right standoff; "
+           "timer, cETLus (ETL 5008694), GFCI required. Hardwired inside the lower right standoff (the "
+           "power leg): the splice goes in the leg, with no wall box (manual pp. 10-11, ETL listed); "
            "anchors 568 x 388 mm. Maker's manual and sell sheet, read 2026-12-29. Restarting with "
-           "its rocker left on is inferred from the rocker; try it before the box is closed. The "
+           "its rocker left on is inferred from the rocker; try it before the leg is pushed home. The "
            "maker's FAQ asks 4 in. from surrounding fixtures; here it has about 0.9 in. to the "
            "corner shiplap and the door casing (owner's space). Written for towels.",
 )

@@ -494,14 +494,6 @@ MAIN_DEVICES = [
                      location=Location(attachment=WallAttachment(
                          wall_ref="W-M-N1", face="right", distance_from_start=inch(43),
                          normal_gap=inch(0), rotation_offset=deg(-180)))),
-    # The towel warmer's splice box, behind its lower right standoff. GFCI at the breaker.
-    ElectricalDevice(uid="VKJ6ZHWP9M", tag="ED-M-MUD-HEAT-JB", kind=DeviceKind.JUNCTION_BOX,
-                     type_ref="ED-T-JBOX", circuit="CKT-MUD-HEAT", room="RM-M-MUDROOM",
-                     mount=Mount(kind=MountKind.WALL, elevation=inch(44.5)),
-                     controlled_by=("ED-M-MUD-HEAT-SW",),
-                     location=Location(attachment=WallAttachment(
-                         wall_ref="W-M-MECH-S", face="right", distance_from_start=inch(30),
-                         normal_gap=inch(0), rotation_offset=deg(0)))),
     # -0'-10": at -0'-8" the 9 1/2" can stood 1 1/2" above W-SG-E1's cap.
     ElectricalDevice(uid="CEE013AAAA", tag="ED-M-HP2-DISC", kind=DeviceKind.DISCONNECT,
                      type_ref="ED-T-SQD-DU222RB", circuit="CKT-HP2", room=None,

@@ -2,7 +2,7 @@
 
 **House:** catlin
 **Structure:** `RM-M-MUDROOM`, `APPL-M-TOWEL-WARMER`, `APPL-M-BOOT-DRYER`, `ED-M-MUD-HEAT-SW`,
-`ED-M-MUD-HEAT-JB`, `CKT-MUD-HEAT`, `AL-M-MUD-TEMP`
+`CKT-MUD-HEAT`, `AL-M-MUD-TEMP`
 **Written:** 2026-12-29, by hand. No engine calculation is checked by this note.
 
 Heat pump 3 heated only this room, its closet and the mechanical closet. It is gone, and no head or
@@ -40,12 +40,14 @@ The closet's bypass leaves leak enough that the boot dryer's heat is counted wit
 **WarmlyYours Infinity TW-F10BS-HP**, brushed, 150 W, about $415. North wall, above the bench's corner,
 foot 36" off the floor.
 
-- Hardwired through its lower right standoff. Lit rocker under the right upright: **leave it on**.
+- Hardwired through its lower right standoff, the power leg. **No wall box:** the cable comes out of a hole
+  drilled through the 2x10 backing, and the splice is pushed into the leg (manual pp. 10-11, an ETL-listed
+  method). Leave a tail of cable there at rough-in. Lit rocker under the right upright: **leave it on**.
 - cETLus, GFCI required. Surface 100-140 °F by the maker; limiter 167 °F.
 - About 0.9" to the corner shiplap and to `D-M-MECH`'s casing. The maker's FAQ asks 4" from surrounding
   fixtures. `D-M-MECH` moved 3" east to get this much.
 - Someone sitting at the bench's north end has it at their shoulder.
-- **Before the box is closed:** switch the power off and on with the rocker on. It must start heating.
+- **Before the leg is pushed home:** switch the power off and on with the rocker on. It must start heating.
 - **At install:** check the anchors (568 x 388 mm) against the unit, and the 24.25" width against the wall.
 
 **PEET Original M97**, 36 W, about $60, on the mud closet floor. No switch or timer. **Order M97**; the

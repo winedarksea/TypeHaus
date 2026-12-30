@@ -14064,4 +14064,5 @@ It was a 24x80 hollow-core slab cut to 36", rail re-glued, in a site-built jamb 
   Myson EINTH2 (400 W, over the $400 budget), Amba Swivel (not sold as a heater), Alpenheat AD8 (28 W,
   EU), heated mats (none rated to run unattended on wet boots over plank).
 - **Accepted:** 0.9" either side of the warmer against the maker's 4".
+- **No wall box** at the warmer (2026-12-30): the maker's splice goes inside the power leg.
 - `D-M-MECH` 3" east. `ED-M-MUD-DRYER-RC` gone; GFCI moved to the breaker. `notes/mudroom_heat.md`.
