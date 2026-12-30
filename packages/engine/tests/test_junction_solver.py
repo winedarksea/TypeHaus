@@ -391,3 +391,24 @@ def test_sheathing_bills_off_its_polygon_not_the_node_axis(project) -> None:
                 if row["function"] == "sheathing" and row["material"] == "osb")
     assert abs(float(sheet["net_area_sqft"]) - drawn_m2 * 10.7639) < 0.1
     assert sheet["net_area_sqft"] == area["net_area_sqft"]
+
+
+def test_a_coating_goes_with_a_face_the_corner_clips_away(project) -> None:
+    """A 2" stub's inside face is all mitre: its paint must not keep the raw corner run-out."""
+    plan = _plan(project, {"A": (0, 0), "B": (0, 5), "C": (2 / 12, 5), "D": (8, 5)},
+                 (("W-LONG", "A", "B", "INT"), ("W-STUB", "B", "C", "INT"),
+                  ("W-ON", "C", "D", "INT")))
+    paint = Material(tag="paint", name="paint", coating=True)
+    coat = {"material_ref": "paint", "thickness": inch(0.01), "function": LayerFunction.FINISH}
+    assemblies = tuple(
+        a.model_copy(update={"layers": (Layer(name="paint-a", **coat), *a.layers,
+                                        Layer(name="paint-b", **coat))})
+        if a.tag == "INT" else a for a in plan.library.assemblies)
+    plan = plan.model_copy(update={"library": plan.library.model_copy(update={
+        "materials": (*plan.library.materials, paint), "assemblies": assemblies})})
+    model, _ = resolve(plan)
+    stub = next(w for w in model.walls if w.tag == "W-STUB")
+    body = [x for ly in stub.layers if not ly.coating for x, _y in ly.polygon]
+    coats = [ly for ly in stub.layers if ly.coating]
+    assert len(coats) == 1
+    assert min(x for x, _y in coats[0].polygon) >= min(body) - 1e-6

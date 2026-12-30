@@ -74,7 +74,11 @@ def strip_coatings(walls: list) -> tuple[list, dict[str, tuple]]:
 
 
 def restore_coatings(walls: list, taken: dict[str, tuple]) -> list:
-    """Re-insert each coating in stack order, its ring laid on its solved host face."""
+    """Re-insert each coating in stack order, its ring laid on its solved host face.
+
+    A host face the corner clipped away entirely (a stub shorter than its neighbour's half
+    depth) takes its coating with it: the raw ring still carries the corner run-out.
+    """
     from dataclasses import replace
 
     out = []
@@ -96,6 +100,7 @@ def restore_coatings(walls: list, taken: dict[str, tuple]) -> list:
             hosts = hosts[:1] + [ly for ly in original[index + 1:]
                                  if not (ly.coating or ly.is_cavity)][:1]
             ring = list(layer.polygon)
+            face_lost = False
             own = [_coords(origin, tangent, normal, p)[0] for p in layer.polygon]
             for host in hosts:
                 along = [t for t, n in (_coords(origin, tangent, normal, p)
@@ -112,7 +117,13 @@ def restore_coatings(walls: list, taken: dict[str, tuple]) -> list:
                         end = min(end, layer.run_span_m[1])
                     ring = _rect(origin, tangent, normal, start, end,
                                  offset, offset)
+                    face_lost = False
                     break
+                face_lost = face_lost or any(
+                    abs(_coords(origin, tangent, normal, p)[1] - offset) <= 1e-6
+                    for p in host.polygon)
+            if face_lost:
+                continue
             layers.append(replace(layer, polygon=ring))
         out.append(replace(wall, layers=tuple(layers)))
     return out
