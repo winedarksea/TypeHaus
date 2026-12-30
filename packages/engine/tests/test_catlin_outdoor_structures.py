@@ -232,9 +232,9 @@ def _pour_faces(wall, index: int = 0) -> tuple[float, float]:
 
     ** NOT ``axis +/- thickness_m / 2``, AND THAT IS THE POINT. ** That shorthand is only
     correct while every layer of the assembly bears and the stack straddles the node line.
-    Since 2026-09-13 the court walls carry a 1/8" mineral silicate wash and the raised garden's
-    perimeter legs carry it too, with a ``face("center", offset=...)`` alignment that holds the
-    POUR on the grid and lets the film oversail outward. So ``thickness_m`` is 12 1/8" while the
+    Since 2026-09-13 the court walls carry a 1/8" mineral silicate wash, with a
+    ``face("center", offset=...)`` alignment that holds the POUR on the grid and lets the film
+    oversail outward. So ``thickness_m`` is 12 1/8" while the
     concrete is still exactly 12" in exactly the place it always was, and the shorthand reports
     faces 1/16" outboard of the real ones on both sides.
 
@@ -429,17 +429,8 @@ def test_the_raised_garden_wraps_the_sunken_garden_as_a_u(catlin_model) -> None:
     assert not [w for w in catlin_model.walls if w.tag == "W-RG-INNER"], (
         "W-RG-INNER's job was to be the bed's inner cheek; the SG walls are that face now")
     walls = {tag: _wall(catlin_model, tag) for tag in _APRON_TAGS}
-    # ** TWO ASSEMBLY TAGS SINCE 2026-09-13, AND WHICH WALL GETS WHICH IS THE ASSERTION. ** The
-    # three PERIMETER legs took a white mineral silicate wash on their yard face and moved to
-    # `RETAINING_BLOCK_12_WASHED`; the two balcony returns kept the plain tag because they face no
-    # lawn — they run east-west at y -10'-6" retaining terrace fill to the south with the balcony
-    # underside to the north, so layer 0 on them would land in the FILL. Same block, same bed,
-    # same rate; the wash bills through [envelope_layers]. If a future pass "tidies" these back to
-    # one tag it will silently paint two buried faces.
-    assert {w.assembly for w in walls.values()} == {
-        "RETAINING_BLOCK_12", "RETAINING_BLOCK_12_WASHED"}
-    assert {tag for tag, w in walls.items() if w.assembly == "RETAINING_BLOCK_12_WASHED"} == {
-        "W-RG-BLOCK", "W-RG-WEST", "W-RG-EAST"}
+    # Bare block on all five: the yard-face wash came off 2026-12-29 (owner).
+    assert {w.assembly for w in walls.values()} == {"RETAINING_BLOCK_12"}
 
     south, west, east = (walls[t] for t in _APRON_TAGS[:3])
     # The south leg runs corner to corner, 26' — 28' until the court narrowed 2'-0" to

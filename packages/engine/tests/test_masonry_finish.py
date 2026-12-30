@@ -263,53 +263,6 @@ def test_court_wash_faces_the_court(catlin_plan, catlin_model_ro) -> None:
             f"{axis_coord:.5f} — the alignment did not follow the stack")
 
 
-def test_raised_garden_wash_faces_the_yard_on_the_perimeter_legs_only(catlin_plan, catlin_model_ro) -> None:
-    """Only the three perimeter legs are washed, and their wash faces the lawn.
-
-    The RG graph is an open chain (``WB-NW-SW-SE-NE-EB``, no north wall), so ``_closed_walks``
-    finds nothing and the sign genuinely IS ``UNRECOVERABLE_WINDING_OUTWARD_SIGN = +1.0``. That
-    is not a bug here: with +1, layer 0 lands on the ``-normal`` side, which for these three legs
-    is exactly the yard. The two balcony returns are excluded because they have no lawn-facing
-    face at all — layer 0 on them would land in the terrace fill.
-    """
-    from typehaus.resolve.orientation import (
-        UNRECOVERABLE_WINDING_OUTWARD_SIGN,
-        resolve_storey_windings,
-    )
-
-    plan = catlin_plan
-    windings = resolve_storey_windings(plan, "yard-low")
-    model = catlin_model_ro
-    yard_side = {
-        "W-RG-BLOCK": ("y", -1),   # SW->SE, yard is south
-        "W-RG-WEST": ("x", -1),    # NW->SW, yard is west
-        "W-RG-EAST": ("x", +1),    # SE->NE, yard is east
-    }
-    for tag, (axis, sign) in yard_side.items():
-        wall = model.wall(tag)
-        assert wall is not None, f"{tag} missing from the resolved model"
-        assert windings.sign_for_wall(plan.by_tag(tag)) == UNRECOVERABLE_WINDING_OUTWARD_SIGN
-        depth = {ly.name: ly for ly in wall.depth_layers()}
-        assert set(depth) == {"wash", "srw-block"}, f"{tag}: {sorted(depth)}"
-        i = 0 if axis == "x" else 1
-        wash = _centroid(depth["wash"].polygon)[i]
-        block = _centroid(depth["srw-block"].polygon)[i]
-        assert (wash - block) * sign > 0, (
-            f"{tag}: the wash must sit on the YARD side of the block along {axis} "
-            f"(expected sign {sign:+d}), got wash={wash:.5f} block={block:.5f}")
-        # Banded to the exposed 3'-4" off WALL_BASE, NOT to the global site grade (-2'-10").
-        # All legs sit 4" lower for the AB capstone (2026-11-22): the wash starts WALL_BASE +
-        # 12", on the -3'-4" yard.
-        base = ft(-4).meters - inch(4).meters
-        assert wall.z0_m == pytest.approx(base, abs=1e-6)
-        assert depth["wash"].z0_m == pytest.approx(base + inch(12).meters, abs=1e-6)
-    for tag in ("W-RG-WEST-BALCONY", "W-RG-EAST-BALCONY"):
-        wall = model.wall(tag)
-        assert wall is not None
-        assert {ly.name for ly in wall.depth_layers()} == {"srw-block"}, (
-            f"{tag} returns terrace fill to the south and the balcony underside to the north — "
-            "it has no lawn-facing face and must stay bare")
-
 # --- the guard itself, on a minimal two-wall corner -----------------------------------
 
 _CLAD = Assembly(tag="CLAD", layers=(

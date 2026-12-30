@@ -287,29 +287,28 @@ constraints = [
 # application in blazing sun or below 40 F, and want an absorbent substrate left DAMP — none of
 # which composes with a cold, wet, still-being-poured court.
 #
-# ** ALL FOUR SURFACES ARE IN ONE VISIT BECAUSE OF A JOB-SIZE MINIMUM, NOT FOR TIDINESS. ** The
+# ** ALL THREE SURFACES ARE IN ONE VISIT BECAUSE OF A JOB-SIZE MINIMUM, NOT FOR TIDINESS. ** The
 # binding Twin Cities number is a $2,000 EXTERIOR JOB-SIZE minimum. The four columns alone are
 # ~102 SF and price at $424-1,075, which is under it at any rate in the range — let separately
-# they would cost $2,000 regardless. Combined with ~897 SF of wall, block and fireplace face the
-# scope is ~$3,800-7,400 and the minimum is absorbed. Do not split this visit to "sequence the columns".
+# they would cost $2,000 regardless. Combined with ~650 SF of wall and fireplace face the
+# scope is ~$2,700-5,400 and the minimum is absorbed. Do not split this visit to "sequence the columns".
 #
 # `depends_on` the masonry visit: the fireplace panel is laid BARE in the court blend and reads
 # white from this coat. The wash's BOM rows are owned HERE and are deliberately not also listed on
 # the masonry visit — `schedule/rules.py::shared_rows` errors when two visits claim one row.
 [visits."task/paint/building/mineral-wash"]
-label = "Mineral silicate wash — the court, the columns, the garden blocks and the firebox; the court face's panel paint"
+label = "Mineral silicate wash — the court, the columns and the firebox; the court face's panel paint"
 # The court face's LP panel and battens are field-painted on this arrival (2026-11-24): the same
 # exterior crew, already in the court, so no new mobilisation.
-rows = ["envelope_layers:silicate-wash-white", "envelope_layers:silicate-wash-white-block",
+rows = ["envelope_layers:silicate-wash-white",
         "envelope_layers:silicate-wash-white-brick",
         "envelope_layers:lp-panel-paint-exterior",
         "allowances:paint-court-mineral-wash-columns"]
-element_tags = ["W-SG-*", "PT-SG-*", "W-RG-BLOCK", "W-RG-WEST", "W-RG-EAST", "W-M-FIRE-*",
+element_tags = ["W-SG-*", "PT-SG-*", "W-M-FIRE-*",
                 "W-B-S2-FR", "W-B-S3-FR"]
 depends_on = ["task/masonry/building/masonry", "insp/foundation_backfill"]
 blocks_successors = false
 constraints = [
-  { label = "TEST PANEL on a spare SRW block accepted before the 232 SF of garden legs is started", owner = "owner", next_action = "dry-cast block is frequently dosed with an integral water repellent, which a potassium silicate cannot bond to — confirm with the block manufacturer in writing and switch to Beecko-SOL if so; this is the manufacturers' own instruction, not a precaution added here" },
   { label = "substrate UNTREATED — no silane, siloxane or sealer on anything to be washed, ever", owner = "owner", next_action = "the repellent and the wash are alternatives; SUNKEN_GARDEN_COLUMN_12 no longer specifies one and no recoat obligation survives" },
   { label = "etch + formwork-oil removal + pore-deep pressure rinse priced as its own line", severity = "attention", next_action = "mandatory per the Beeckosil TDS on new cast concrete and inside NO painting $/SF that could be sourced — it is not in the [envelope_layers] rates" },
   { label = "court backfilled, forms gone, and >=40 F with no blazing sun for the run of the work" },

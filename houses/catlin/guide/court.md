@@ -186,12 +186,11 @@ only the retired east side patio.
 ## Surfaces: wash, dimpleboard, columns
 
 - **Every interior court face is washed white to daylight the basement** (`silicate-wash-white`, LRV
-  90): five wall court faces full height, the six cast rounds, and the outboard face of the three
-  raised-garden perimeter legs (`silicate-wash-white-block`, the exposed 3'-4"). **No check reads
+  90): five wall court faces full height and the six cast rounds. **No check reads
   reflectance**, so a clean report says nothing about it; there is no note because there is no
   calculation.
 - **Not washed, on purpose:** `W-B-BRICK` (the accent wall), `SL-SG-FLOOR` and porch treads (wear and
-  slip), wall tops (`W-SG-E1`'s is walked), the two raised-garden balcony returns (face no lawn).
+  slip), wall tops (`W-SG-E1`'s is walked), the raised-garden block (owner, 2026-12-29: not useful there).
 - **No silane on washed concrete**: hydrophobic concrete cannot bond a potassium silicate. The wash
   is itself vapour-open weather protection.
 - **The wash faces the court only because of the closed loop through `W-SG-ARCH`**: delete or retype
@@ -204,13 +203,9 @@ only the retired east side patio.
 - Outboard is DIMPLEBOARD (`dimple-board`): full height on W2/E2/S (`SUNKEN_GARDEN_WALL_DRAINED`),
   below grade only on W1/E1 (`SUNKEN_GARDEN_WALL`, keep the `retained-face` slot), so the face above
   the yard is bare for `ED-M-HP2-DISC` / `ED-M-STAIR-LT`. No membrane.
-- **Band the raised-garden wash off `LayerDatum.WALL_BASE` (+8"), never `GRADE`**: `GRADE` is the one
-  site grade and this terrace is lower.
-- **Test-panel the SRW block before 245 SF**: dry-cast units often carry integral repellent. Use
-  Beecko-SOL and follow the maker's trial.
 - Viewer: a coating is a skin (`COATING_SKIN_M`, `WALL_COATING_POLYGON_OFFSET`); `_WASH_FILM` changes
   nothing. The wash has a mottled texture (`createMineralWashMaterial`, `finish == "silicate-wash"`);
-  SRW legs use `SILICATE_WASH_BLOCK_STYLE`. Give no other masonry style a depth offset.
+  Give no masonry style but the washed ones a depth offset.
 - The four cast balcony-corner rounds are `SUNKEN_GARDEN_COLUMN_12` (`EXPOSED_MIX`).
 
 ## Raised garden

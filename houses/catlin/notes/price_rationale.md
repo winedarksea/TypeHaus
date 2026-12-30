@@ -16,7 +16,7 @@ what bills elsewhere, and what was once counted twice. Row keys follow each poin
 - The mastic that holds the foundation wall courses is in this row's labour. There is no hardware row for it, since the model has no masonry-anchor concept. (`xps:2.0`)
 - Minn. R. 1309.0406 requires below-grade waterproofing, so no dampproofing alternative is priced. The labour band stays wide until metro new-construction quotes arrive. (`waterproofing`)
 - A troweled coating bills no waste and the mesh takes 10 percent, so the coating's low was back-solved to land the ordered cost. Coating tags get no [waste] row; the section has no per-row override. (`foundation-coating-acrylic-tinted`, `silicate-wash-white`, `silicate-wash-white-brick` and 1 more)
-- Silicate wash is three rows because the substrates differ: block needs a whole-face filler coat and gets worse coverage. Etch and formwork-oil removal are mandatory and unpriced, so they are an open bid line. A block with integral water repellent cannot take a silicate wash. The rate would move to a silica-sol product at a higher material rate, so confirm the units before ordering. (`silicate-wash-white`, `silicate-wash-white-block`)
+- Silicate wash rows split by substrate (cast concrete, face brick). Etch and formwork-oil removal are mandatory and unpriced, so they are an open bid line. (`silicate-wash-white`, `silicate-wash-white-brick`)
 - The rate assumes 0.040 to 0.050 inch sheet, not trim coil, since standard trim coil dimples under a shovel. Do not read it off the painted steel panel rows; aluminum costs more per square foot. (`aluminum-flat-pvdf`)
 - Named as Extrutech P1600, with Trusscore accepted as equal; the material band is struck from those two reads. Trims and stainless screws stay in the labour band. (`pvc-panel`)
 - The abuse-resistant and Type C board rates are not quotes: AR is converted from Canadian retail, and Type C is plain board plus an owner premium. If AR is not stocked, half-inch standard board takes its rate. (`gwb-ar`, `gwb-c`)
@@ -110,7 +110,7 @@ what bills elsewhere, and what was once counted twice. Row keys follow each poin
 - Forming, bracing, placing and stripping do not change with wall thickness, only the concrete does. Never price a thinner wall off a thicker row's per-cubic-yard rate, or the saving is overstated several times over. (`BASEMENT_8`, `BASEMENT_10`, `FOUNDATION_WALL_12_INT`)
 - Steel was taken out of these rates and bills by the pound in reinforcement, so the wall rates are not rebar-inclusive. A re-anchor must keep bar out of the per-cubic-yard figure to avoid double-billing it. (`BASEMENT_8`, `SUNKEN_GARDEN_WALL`, `GARAGE_ICF_6` and 1 more)
 - ICF is bought per square foot of wall, not per cubic yard. If the core thickness changes, this rate becomes silently wrong while still looking reasonable, so recheck the cubic yards per square foot first. (`GARAGE_ICF_6`)
-- An assembly tag with no row is dropped from the takeoff silently and the total falls. Both block tags must stay priced, since the wash is billed separately and the split is rate-neutral. (`RETAINING_BLOCK_12`, `RETAINING_BLOCK_12_WASHED`, `SUNKEN_GARDEN_WALL_DRAINED`)
+- An assembly tag with no row is dropped from the takeoff silently and the total falls. Keep every block and court wall tag priced. (`RETAINING_BLOCK_12`, `SUNKEN_GARDEN_WALL_DRAINED`)
 - Material is the envelope panel's rate copied by hand, because nothing joins the two rows. When the panel changes gauge or finish, this material band must be re-struck with it. (`ENTRY_SCREEN_SKIRT`)
 
 ## `[excavation]`

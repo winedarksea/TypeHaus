@@ -129,7 +129,6 @@ from .site_hardscape import (
     HP_PAD_ON_GRADE,
     PORCH_DECK_COMPOSITE,
     RAILING_DARK_METAL,
-    RETAINING_BLOCK_12_WASHED,
     SIDEWALK_FRC_CLASS5,
 )
 from .walkout import (
@@ -220,7 +219,6 @@ __all__ = [
     "GARAGE_STEP_6",
     "ENTRY_STEP_TIER",
     "ENTRY_STEP_TIER_BEDDED",
-    "RETAINING_BLOCK_12_WASHED",
     "PORCH_DECK_COMPOSITE",
     "BALCONY_DECK_ALUMINUM",
     "ENTRY_SCREEN_WALL",

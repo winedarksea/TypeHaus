@@ -14025,3 +14025,9 @@ Select strip, unfinished (`oak-floor-bought`). The attic study keeps `oak-floor-
 `FURN-M-BATH1-AP` and `FURN-S-BATH1-CH-AP` are Oatey 34044 snap-in panels ($39.49), flush mounted so only
 the 13 3/4 x 29" door shows. **Set the frame before the board:** flange 17 x 32 1/4", opening 14 x 29 1/2".
 The tub panels stay site-built. All four now draw with their door seam, the tub pair with four trim screws.
+
+## 2026-12-29 — No mineral wash on the raised-garden block (owner)
+
+The yard face of `W-RG-BLOCK/WEST/EAST` stays bare Allan Block: the wash was not useful there. All five legs are
+`RETAINING_BLOCK_12` again, and the SRW test panel and repellent check drop with it. The court's poured walls,
+the round columns and the fireplace brick keep the wash.

@@ -300,28 +300,14 @@ _APRON = dict(
 )
 _CAPPED = dict(bottom_elevation=_CAPPED_BASE)
 
-# ** THE THREE PERIMETER LEGS ARE WASHED WHITE ON THEIR YARD FACE AND THE TWO BALCONY RETURNS
-# ARE NOT (2026-09-13). ** Same wall, same block, same bed — one extra 2-coat mineral silicate
-# wash over the exposed 3'-4", to bounce light down onto a lawn that is only partially sunny.
-# The returns are excluded because they have no lawn-facing face at all: they run east-west at
-# y -10'-6" closing the U against the court walls, retaining terrace fill to the south with the
-# balcony underside to the north, so layer 0 on them would land in the FILL. The reasoning, the
-# layer-0 face table and the substrate risk are all on `RETAINING_BLOCK_12_WASHED` in
-# plan/assemblies/site_hardscape.py — read it before moving any of these five nodes.
-#
-# Of the three, the SOUTH leg does most of the work: 28' of face pointing south over the yard,
-# where the east and west legs each catch half a day. All three are in scope; that is the order
-# if the scope is ever cut.
-# The wash is a coating (no depth), so the washed legs sit on their node lines unaligned.
-_APRON_WASHED = dict(_APRON, assembly="RETAINING_BLOCK_12_WASHED")
 #: What this house commits to building under and behind the chart row.
 _BUILT = dict(founding_compaction_pct=95.0,
               drain_pipe="4 in perforated pipe in filter sock, level at the back of the "
                          "wall-rock base",
               toe_clearance=ft(1, 6))  # the owner's, 2026-11-24
-_APRON_SOUTH = dict(_APRON_WASHED, **_CAPPED, srw=ab_gravity_wall("FB-SG-S", **_BUILT))
-_APRON_WEST = dict(_APRON_WASHED, **_CAPPED, srw=ab_gravity_wall("FB-SG-W2", **_BUILT))
-_APRON_EAST = dict(_APRON_WASHED, **_CAPPED, srw=ab_gravity_wall("FB-SG-E2", **_BUILT))
+_APRON_SOUTH = dict(_APRON, **_CAPPED, srw=ab_gravity_wall("FB-SG-S", **_BUILT))
+_APRON_WEST = dict(_APRON, **_CAPPED, srw=ab_gravity_wall("FB-SG-W2", **_BUILT))
+_APRON_EAST = dict(_APRON, **_CAPPED, srw=ab_gravity_wall("FB-SG-E2", **_BUILT))
 
 # ** THE RETURNS RETAIN TO THE NORTH YARD, NOT THE SOUTH ONE (2026-09-22). ** `_APRON`'s
 # differential is the south yard's at -3'-4"; each return's yard face looks at the north bench

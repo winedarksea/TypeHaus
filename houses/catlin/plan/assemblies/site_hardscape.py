@@ -6,14 +6,11 @@ from typehaus import (
     ControlLayer,
     FramingSpec,
     Layer,
-    LayerBound,
-    LayerDatum,
-    LayerExtent,
     LayerFunction,
     MasonrySpec,
     inch,
 )
-from .mixes import EXPOSED_MIX, _WASH_FILM
+from .mixes import EXPOSED_MIX
 from .entry_screen import ENTRY_SCREEN_WALL  # re-export for catalog/source compatibility
 
 
@@ -21,63 +18,8 @@ from .entry_screen import ENTRY_SCREEN_WALL  # re-export for catalog/source comp
 # deep, dry-stacked on 8" courses with the hollow cores filled with wall rock. No rebar — a
 # gravity SRW is held by unit weight, setback and the drained backfill. The 12" layer is the
 # unit's nominal depth; the free body reads AB's design depth off `srw=` in
-# params/raised_garden.py. Tag kept (prices, trade rules, tests key on it).
-
-# The SAME wall, washed white on its OUTBOARD (yard) face — the three perimeter legs only.
-#
-# ** WHY A VARIANT AND NOT A LAYER ON THE ASSEMBLY ABOVE. ** `params/raised_garden._APRON`
-# shares one assembly across all five legs, and only three of them HAVE a yard-facing face.
-# The RG graph is `WB-NW-SW-SE-NE-EB`, an open chain with no cycle (the U is open to the north
-# and there is no north wall), so `_closed_walks` returns empty and the sign genuinely is
-# `UNRECOVERABLE_WINDING_OUTWARD_SIGN = +1.0`. With sign +1 layer 0 lands on the -normal side,
-# which for the three perimeter legs is exactly the yard:
-#
-#     W-RG-BLOCK   SW->SE, east   layer 0 south   yard is south of -33'-4"   OK
-#     W-RG-WEST    NW->SW, south  layer 0 west    yard is west of x 4'-0"    OK
-#     W-RG-EAST    SE->NE, north  layer 0 east    yard is east of x 32'-0"   OK
-#
-# The two 3'-6" balcony returns (`W-RG-WEST-BALCONY`, `W-RG-EAST-BALCONY`) are NOT part of that
-# perimeter: they run east-west at y -10'-6" closing the U against the court walls, retaining
-# terrace fill to the south with the court and the balcony underside to the north. They have no
-# lawn-facing face at all, layer 0 on them would land in the FILL, and they sit in deep shade
-# under the balcony. So they stay on plain `RETAINING_BLOCK_12` — a faithful reading of
-# "exterior side, to reflect more light into the lawn", not a narrowing of it.
-#
-# ** THE BAND IS WALL_BASE + 12", AND IT MUST NOT BE "SIMPLIFIED" TO GRADE. ** Only the exposed
-# 3'-4" gets coated; the buried 12" of embedment (8" until the 4" AB capstone, 2026-11-22) is
-# backfill, not a reflector.
-# `LayerDatum.GRADE` resolves to `plan.project.site.grade` — the SINGLE GLOBAL site grade,
-# authored at -2'-10" — and the yard this wall actually stands in is -3'-4", so a GRADE band
-# would sit 6" too high. That is the "grade cannot see a terrace" problem. The wall-relative
-# datum is exact here instead: the wall runs 0'-0" to -4'-4", so WALL_BASE + 12" lands precisely
-# on the authored -3'-4" yard.
-#
-# ** THE MATERIAL IS THE `-block` TAG, AND THAT IS A RENDER DECISION. ** Same product, same
-# price, same pail as `silicate-wash-white` on the court's cast concrete; the split tag exists
-# because a thin silicate film over dry-stacked SRW units telegraphs the unit module and the
-# open joints straight through, where over as-cast concrete it reads as one flat plane. See
-# library/materials/.
-#
-# ** THE SRW UNITS ARE THE WEAKEST SUBSTRATE IN THIS SCOPE AND THE RISK IS REAL. ** Dry-cast,
-# integrally coloured units are far less absorbent than cast-in-place and frequently carry an
-# INTEGRAL WATER REPELLENT — the one condition a potassium silicate cannot bond to. A test panel
-# on a spare block precedes 245 SF, the open dry-stacked joints will take it unevenly,
-# efflorescence driven out of the granular backfill can lift or stain it, and many SRW
-# manufacturers void warranty on coatings. None of that is gradeable; it is in DESIGN-LOG.md.
-RETAINING_BLOCK_12_WASHED = Assembly(
-    tag="RETAINING_BLOCK_12_WASHED",
-    layers=(
-        Layer(name="wash", material_ref="silicate-wash-white-block", thickness=_WASH_FILM,
-              function=LayerFunction.FINISH,
-              extent=LayerExtent(
-                  bottom=LayerBound(datum=LayerDatum.WALL_BASE, offset=inch(12)))),
-        Layer(name="srw-block", material_ref="retaining-block", thickness=inch(12.0),
-              function=LayerFunction.STRUCTURE,
-              masonry=MasonrySpec(unit_size="AB Stones 8x12x18 SRW unit", coursing=inch(8.0),
-                                  core_fill=True)),
-    ),
-    source="raised garden — the three PERIMETER legs (W-RG-BLOCK/WEST/EAST), dry-stacked Allan Block AB Stones units washed white with an untinted mineral silicate (2 coats) over the exposed 3'-4\" only, to bounce light down onto a partially-sunny lawn; the two balcony returns keep plain RETAINING_BLOCK_12 because they face no lawn",
-)
+# params/raised_garden.py. Tag kept (prices, trade rules, tests key on it). Bare block, no
+# coating (owner, 2026-12-29).
 
 # Deck walking surfaces (single-layer). The joists/beams under them are separate framing
 # members; these are just the finished plank surface so the slab reads with the right
