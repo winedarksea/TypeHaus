@@ -69,8 +69,9 @@ def test_runs_over_the_excess_landing_are_an_advisory_not_a_fail(catlin_ctx):
     finding = next(f for f in stair_headroom(catlin_ctx) if f.message.startswith("ST-B2M"))
     assert finding.result is Result.PASS
     assert "ADVISORY" in finding.message
-    for run in ("CD-B-GARAGE", "PR-B-CW-TRUNK", "PR-B-KITCH-DRAIN"):
+    for run in ("CD-B-GARAGE", "PR-B-KITCH-DRAIN"):
         assert run in finding.message
+    assert "PR-B-CW-TRUNK" not in finding.message  # climbs inside W-B-STR
 
 
 def test_stair_wall_studs_remain_plumb_beneath_the_flush_finish(catlin_model_ro):

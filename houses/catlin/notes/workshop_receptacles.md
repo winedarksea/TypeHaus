@@ -31,7 +31,9 @@ steel box, raised cover and Matter-switch prices are estimates (`prices.toml`).
   (`CKT-RC-BSMT`) and `ST-M2S` (`CKT-RC-MAIN`), plus
   `ED-B-HALL-RC1`. 15 A on a 20 A circuit is allowed (NEC 210.21(B)(3)). Modelled in
   `plan/electrical_stair_ext.py`, all on the landing's north wall: `ED-B-STAIR-RC1` (lower/east
-  landing, x 15'-8") and `-RC2` (upper/west, x 12'-1", 7 5/16" higher), and `ED-M-STAIR-RC1`
+  landing, x 15'-8"), `ED-M-STAIR-RC2` over the upper/west landing (x 12'-2"; in framed `W-M-N2`
+  above the concrete, 6 1/2" over the main floor, `CKT-RC-MAIN`, so it needs no conduit; owner
+  2026-12-29), and `ED-M-STAIR-RC1`
   (x 14'-6", east of the heat-pump head). `ED-A-STAIR-RC1` is now a standard 15 A duplex
   on the study's east face of `W-A-C1`, 60" from the wall start,
   12" AFF (`CKT-RC-ATTIC`).

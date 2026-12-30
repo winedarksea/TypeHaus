@@ -1,3 +1,13 @@
+## Basement stair: fewer pipes over the landing (2026-12-29, owner)
+
+- **Water trunk.** `PR-B-CW-TRUNK` stood in the corner of `ST-B2M`'s upper landing. It now turns west under the
+  landing and climbs inside `W-B-STR`'s stud bay. The hydrant tee dropped 6", to 3'-6", to stay below the turn.
+- **Kitchen cleanout.** `CO-B-KITCH-TURN` was 35" over the landing, in a toddler's reach. The two 45s there are now
+  22 1/2s, which hold the turns from the sink to the workshop to 135 degrees (UPC 707.4), so the cleanout moved to the
+  workshop ceiling at the top of the drop. The drain itself stays: it has no other way west.
+- **Receptacle.** `ED-B-STAIR-RC2` is `ED-M-STAIR-RC2`, a flush box in `W-M-N2` above the concrete, with no conduit.
+  `ED-B-STAIR-RC1`, on the lower landing, keeps its surface box and sleeve.
+
 ## Stair hall: the attic walls flush with the boarded well (2026-12-29, owner)
 
 `W-A-BA-E` and `W-A-HALL-S` (2x4) stood 1" behind the well's new lining, a ledge at the attic floor. Both moved 1"

@@ -122,8 +122,9 @@ lateral, street entry (11'-4", 48'-6") to the house at (11'-4", 35'-6"), 6' unde
 `SP-GF-S-SVC` (3", under `FT-GF-S-DR`) and `SP-B-N2-SVC` (2 1/2", `W-B-N2`). It feeds
 `PR-B-CW-TRUNK` alone, which rises past `PA-B-MAIN-SHUTOFF` (3'-0") 6" inboard at y=35'-0"
 (2026-10-31: on the 35'-6" line the riser, tee and dual check stood 2" inside `W-B-N2`'s
-concrete; 35'-0" is a bay between `ST-B2M`'s landing joists, so no joist is cut). `PR-G-HYDRANT-CW` (3/4")
-tees off that riser at 4'-0", carries `PA-G-HYD-BFP` (3/4" dual check, 3'-0", beside the main
+concrete). Under the landing, at 3'-9", it turns west and climbs inside `W-B-STR`'s stud bay
+(2026-12-29), so no pipe shows over the stair. `PR-G-HYDRANT-CW` (3/4")
+tees off that riser at 3'-6", carries `PA-G-HYD-BFP` (3/4" dual check, 3'-0", beside the main
 shutoff), leaves through `SP-B-N3-HYD` (back to 1 1/2") and runs 4" west of the lateral to the
 yard hydrant through `SP-GF-S-HYD` (back to 2"). The **house trunk is open**: the dual check
 guards the hydrant branch only, and the main shutoff isolates the hydrant too. The **street

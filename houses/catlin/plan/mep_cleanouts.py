@@ -25,9 +25,11 @@ BASEMENT_CLEANOUTS = [
                   position=pt(inch(352), inch(416.99)), fitting_elevation=inch(106.25),
                   cap_position=pt(inch(352), inch(416.99)), cap_elevation=inch(121.4375),
                   access="cabinet", clear_width=inch(24), clear_depth=inch(24)),
+    # In the workshop, off the stair where a child reached it (owner, 2026-12-29): a tee at
+    # the top of the drop, its cap 7'-8" up and facing south past DU-M-ERV-SUP-FEED's end.
     DrainCleanout(uid="COB0000004", tag="CO-B-KITCH-TURN", pipe_ref="PR-B-KITCH-DRAIN",
-                  position=pt(inch(140), inch(415)), fitting_elevation=inch(93.5),
-                  cap_position=pt(inch(145), inch(415)), cap_elevation=inch(93.5),
+                  position=pt(inch(66.5), inch(403.5)), fitting_elevation=inch(91.66),
+                  cap_position=pt(inch(66.5), inch(394.5)), cap_elevation=inch(92),
                   access="ceiling",
                   clear_width=inch(24), clear_depth=inch(24)),
     DrainCleanout(uid="COB0000005", tag="CO-B-LSINK", pipe_ref="PR-B-LSINK-DRAIN",

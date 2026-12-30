@@ -128,7 +128,7 @@ the nearest other run in its height band.
 | ED-B-UTIL-RC1 | 45.9" | 1.08" to CD-B-DATA-SHOP |
 | ED-B-SUMP-RC | 45.9" | 5.1" to PR-B-SUMP-DISCH's riser |
 | ED-B-GYM-RC5 / RC6 / RC7 | 77.6" each | > 6 ft |
-| ED-B-STAIR-RC1 / RC2 | 30.6" / 23.2" | pass behind CD-B-GARAGE (centres 1.9" apart, 2026-12-27) |
+| ED-B-STAIR-RC1 | 30.6" | passes behind CD-B-GARAGE (centres 1.9" apart, 2026-12-27) |
 | ED-B-PLAY-N-SCONCE1..6 | 8.9" each | ≥ 9.6" |
 
 None qualifies for MC. Every drop is short and vertical with room around it, and no run is

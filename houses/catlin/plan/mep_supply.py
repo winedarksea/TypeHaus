@@ -27,7 +27,7 @@ from typehaus.model import m
 #
 # ** THE HYDRANT IS A BRANCH OF THE TRUNK (owner, 2026-10-29). ** PR-G-SERVICE-CW (1 1/4") is
 # the lateral, street entry (11'-4", 48'-6") to the house, and feeds PR-B-CW-TRUNK only.
-# PR-G-HYDRANT-CW (3/4") tees off the trunk riser inside, 12" above PA-B-MAIN-SHUTOFF,
+# PR-G-HYDRANT-CW (3/4") tees off the trunk riser inside, 6" above PA-B-MAIN-SHUTOFF,
 # carries PA-G-HYD-BFP and goes back out beside the lateral to the garage yard hydrant
 # (11', 48'-1 5/16"). The house trunk is open; only the hydrant is behind a dual check.
 # Both are buried 6' below grade, 4" apart in one trench, each in its own wall and footing
@@ -62,14 +62,14 @@ WATER_SUPPLY = [
             # bear BELOW this invert, so `mep.footing_clearance` sees the pipe above their
             # bearing planes and no influence at all. Keep it that way if a pier ever moves.
             #
-            # Tee on PR-B-CW-TRUNK's riser at 4'-0" over the basement slab (-5'-1 7/16"), 4"
+            # Tee on PR-B-CW-TRUNK's riser at 3'-6" over the basement slab (-5'-7 7/16"), 4"
             # west, down through PA-G-HYD-BFP at 3'-0", out through SP-B-N3-HYD and north to
             # the hydrant. The indoor legs are warm, so `mep.hydrant_freeze_depth` grades only
             # the buried ones.
             path=(pt(ft(11, 4), inch(420)), pt(ft(11), inch(420)), pt(ft(11), inch(420)),
                   pt(ft(11), ft(48, 1.3125)), pt(ft(11), ft(48, 1.3125))),
             diameter=inch(0.75), material="pex",
-            elevations=(inch(-61.4375), inch(-61.4375), ft(-8, -10), ft(-8, -10),
+            elevations=(inch(-67.4375), inch(-67.4375), ft(-8, -10), ft(-8, -10),
                         ft(-2, -5.2)),
             serves=("FX-G-HYDRANT",)),
     # The service lateral: street entry to the house, the trunk's whole load. The street main,
@@ -170,10 +170,11 @@ SUPPLY = [
     # ** THE RISER IS AT y=35'-0" SINCE 2026-10-31 (owner), NOT 35'-6". ** On the old line it
     # stood 2" inside W-B-N2's concrete (face y=35'-4"), as did the hydrant tee and
     # PA-G-HYD-BFP. At 35'-0" it is in the bay between the landing joists at 33'-9 5/8" and
-    # 35'-1 5/8", so it cuts none (the 35'-3 1/4" edge joist on W-B-N2 stays whole) and
-    # passes only the deck sheet, rising 3 1/4" off the wall to clear CD-B-GARAGE at the top.
-    # At the ceiling it runs west to x=5'-0" over RM-B-ESS (bored through W-B-STR and the
-    # closet partition; firestop the ESS penetrations), then south down the
+    # 35'-1 5/8".
+    # ** IT CLIMBS INSIDE W-B-STR, NOT OVER THE LANDING (owner, 2026-12-29). ** At 3'-9", under the
+    # landing, it turns west into that wall's y 34'-0"..35'-3 1/4" stud bay and rises there at
+    # y=34'-11 1/2", between CD-B-V2H-SPARE and CD-B-GARAGE where they cross the bay. Out west
+    # under the plates, over RM-B-ESS (firestop the ESS penetrations), then south down the
     # workshop's ceiling band to y=16'.
     #
     # ** IT DUCKS UNDER THE x=9'-10.7" BEARING LINE AND STEPS UP AT x=9'-6" (2026-09-19). **
@@ -189,12 +190,12 @@ SUPPLY = [
     # FS-M-STAIR's bearing-block-0-006, because the line is continuous. Dropping the whole
     # cold band to +2" clears it and gives back 14 of the 41 pairs. So the run does what a
     # plumber does: it stays low, 7'-9 5/8" (1/4" under W-B-STR's plates, in the stud bay
-    # y 34'-0" to 35'-3 1/4"; 7'-10 5/8" until 2026-12-25), from the riser west past the bearing line, and steps up to 8'-4 5/8" at x=9'-6" — the closest clear station, since
+    # y 34'-0" to 35'-3 1/4"; 7'-10 5/8" until 2026-12-25), from the wall riser west past the bearing line, and steps up to 8'-4 5/8" at x=9'-6" — the closest clear station, since
     # x=9'-9" is still inside the blocking. Two elbows, four inches west of the wall, and
     # the other 36 feet of the trunk is on the convention.
     #
     # ** THE STEP MAY NOT LAND ON A JOIST (2026-09-23). ** mep.run_in_joist_flange: at
-    # y=35'-0" the step took joist-0-010-1's bottom flange. The west leg rides y=34'-10".
+    # y=35'-0" the step took joist-0-010-1's bottom flange. The west leg rides y=34'-11 1/2".
     # East of the x=17'-5" jog the trunk leaves joist-0-012's plane (y=16'-0") for the truss
     # bay at y=15'-6".
     #
@@ -205,16 +206,16 @@ SUPPLY = [
     # deep: 2" max round hole, middle 1/3 span AND middle 1/3 depth, UNIFORM LOADS ONLY.
     # These trimmers carry header-FO-M-ERV-OA-1's reaction at x=3'-11" (a point load), and
     # the band sits 3.07" off the bottom face (zone starts 3.96"). So the leg drops to
-    # 8'-0 1/4" at y=34'-10", runs under both packs (top 5/8" below the joists) in
+    # 8'-0 1/4" at y=34'-11 1/2", runs under both packs (top 5/8" below the joists) in
     # RM-B-WORKSHOP's open service ceiling, and climbs back at y=33'-0", mid-bay south of the
     # packs. Four PEX 90s; nothing bored.
     # Its riser is at x=11'-4" since 2026-10-29 (the lateral's new lane), y=35'-0" since
-    # 2026-10-31; PR-G-HYDRANT-CW tees off it at 4'-0", under the landing.
+    # 2026-10-31; PR-G-HYDRANT-CW tees off it at 3'-6", under the landing.
     PipeRun(uid="CBPW30AAAA", tag="PR-B-CW-TRUNK", system=PipeSystem.WATER_COLD,
             path=(pt(ft(11, 4), inch(420)), pt(ft(11, 4), inch(420)), pt(ft(11, 4), inch(420)),
-                  pt(ft(11, 4), ft(34, 10)),
-                  pt(ft(9, 6), ft(34, 10)), pt(ft(9, 6), ft(34, 10)),
-                  pt(ft(4, 9), ft(34, 10)), pt(ft(4, 9), ft(34, 10)),
+                  pt(ft(10), inch(419.5)), pt(ft(10), inch(419.5)),
+                  pt(ft(9, 6), inch(419.5)), pt(ft(9, 6), inch(419.5)),
+                  pt(ft(4, 9), inch(419.5)), pt(ft(4, 9), inch(419.5)),
                   pt(ft(4, 9), inch(386.5)), pt(ft(4, 9), inch(386.5)),
                   # Joist 012's web is on y=16'-0", so the trunk rides the 170..186 bay's
                   # y=14'-8" lane (4" south of PR-B-SH2-DRAIN's x=8'-2" drop) and steps to the
@@ -226,7 +227,9 @@ SUPPLY = [
                   pt(ft(29, 9.6), inch(424.2)), pt(ft(29, 9.6), inch(424.2)),
                   pt(ft(29, 9.6), inch(421.5)), pt(ft(29, 9.6), inch(421.5))),
             diameter=inch(1.25), material="pex",
-            elevations=(inch(2), ft(4), inch(93.625), inch(93.625), inch(93.625),
+            wall_refs=(None, None, None, "W-B-STR", None, None, None, None, None, None, None,
+                       None, None, None, None, None, None, None),
+            elevations=(inch(2), inch(42), inch(45), inch(45), inch(93.625), inch(93.625),
                         ft(8, 4.6375), ft(8, 4.6375), inch(93.44), inch(93.44),
                         ft(8, 4.6375), ft(8, 4.6375), ft(8, 4.6375),
                         ft(8, 4.6375), ft(8, 4.6375),

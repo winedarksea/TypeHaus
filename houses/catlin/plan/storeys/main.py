@@ -2049,7 +2049,7 @@ SLABS = [
 # `landing_depth` is DERIVED, not R311.7.6's 36": it runs both half-landings to W-B-N2's
 # concrete face (y=35'-4"), less the start (26'-0 3/8"), the 60" lower flight and half the
 # far 2x8, which stands flush on the pour and hangs from it (bearing.py). At ft(3) the
-# landings stopped 15 5/8" short (until 2026-09-24). CD-B-GARAGE, PR-B-CW-TRUNK and
+# landings stopped 15 5/8" short (until 2026-09-24). CD-B-GARAGE and
 # PR-B-KITCH-DRAIN cross that strip 32" over the upper landing; it is depth past the
 # required 36", which `code.R311_7_2_stair_headroom` grades as advisory only.
 STAIRS = [

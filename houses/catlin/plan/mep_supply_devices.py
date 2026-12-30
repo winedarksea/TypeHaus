@@ -30,7 +30,7 @@ SUPPLY_DEVICES_BASEMENT = [
     # through D-B-CLOSET (its only way in), not from the landing above.
     #
     # The garage hydrant is DOWNSTREAM of it since 2026-10-29 (owner): PR-G-HYDRANT-CW tees
-    # off this riser 12" higher, so this valve shuts the hydrant too. The indoor legs are warm;
+    # off this riser 6" higher, so this valve shuts the hydrant too. The indoor legs are warm;
     # `mep.hydrant_freeze_depth` grades only the buried ones.
     PipeAccessory(uid="N5PK9WQ2TB", tag="PA-B-MAIN-SHUTOFF",
                   kind=PipeAccessoryKind.MAIN_SHUTOFF, pipe_ref="PR-B-CW-TRUNK",

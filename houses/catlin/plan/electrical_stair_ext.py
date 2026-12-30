@@ -4,7 +4,7 @@
 #
 # Elevations are storey-relative: landing deck top + 12". ST-B2M's decks sit at 51 1/16"
 # (east, lower landing) and 58 3/8" (west, upper landing) over the basement slab; ST-M2S's
-# level landing is 61 1/4" over the main floor.
+# level landing is 61 1/4" over the main floor. ED-M-STAIR-RC2 is the exception (below).
 
 from typehaus import DeviceKind, ElectricalDevice, Mount, MountKind, deg, inch
 from typehaus.model import Location, WallAttachment
@@ -17,16 +17,17 @@ STAIR_BASEMENT = [
                      location=Location(attachment=WallAttachment(
                          wall_ref="W-B-N2", face="left", distance_from_start=inch(28),
                          normal_gap=inch(0), rotation_offset=deg(-180)))),
-    # 71" is x=12'-1", the upper (west) landing, whose deck is 7 5/16" higher.
-    ElectricalDevice(uid="AVTBXKVZWX", tag="ED-B-STAIR-RC2", kind=DeviceKind.RECEPTACLE,
-                     type_ref="ED-T-LEV-GUIDE", circuit="CKT-RC-BSMT", room="RM-B-STAIR",
-                     mount=Mount(kind=MountKind.WALL, elevation=inch(70.4)),
-                     location=Location(attachment=WallAttachment(
-                         wall_ref="W-B-N2", face="left", distance_from_start=inch(71),
-                         normal_gap=inch(0), rotation_offset=deg(-180)))),
 ]
 
 STAIR_MAIN = [
+    # ST-B2M's upper (west) landing, in the framed wall above the pour (owner, 2026-12-29): a
+    # flush box, no conduit, 57 1/2" over that deck. 70" is x=12'-2", beside the stud at 12'-0".
+    ElectricalDevice(uid="AVTBXKVZWX", tag="ED-M-STAIR-RC2", kind=DeviceKind.RECEPTACLE,
+                     type_ref="ED-T-LEV-GUIDE", circuit="CKT-RC-MAIN",
+                     mount=Mount(kind=MountKind.WALL, elevation=inch(6.5)),
+                     location=Location(attachment=WallAttachment(
+                         wall_ref="W-M-N2", face="left", distance_from_start=inch(70),
+                         normal_gap=inch(0), rotation_offset=deg(-180)))),
     # ST-M2S's level landing; 42" is x=14'-6".
     ElectricalDevice(uid="9BNPRT11G5", tag="ED-M-STAIR-RC1", kind=DeviceKind.RECEPTACLE,
                      type_ref="ED-T-LEV-GUIDE", circuit="CKT-RC-MAIN",

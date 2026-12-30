@@ -1159,7 +1159,7 @@ CONDUIT_TRUNKS = [
     # THE INDOOR LEG is level at -17.6" from the feeder's panel to the wall it leaves through.
     # y=35'-1 5/8" is the clear gap between the two end studs of W-B-ESS-W (35'-0 3/4"..35'-2 1/2")
     # and is south of W-B-STR's; on 35'-3" it went through both walls' corner studs. The kitchen
-    # drain runs at y=34'-7" west of x=11'-8" (since 2026-12-25) and hugs the wall east of
+    # drain runs at y=34'-7" west of x=10'-6 1/2" (since 2026-12-29) and hugs the wall east of
     # x=12'-5", where the conduit passes under it and turns into its sleeve.
     ConduitRun(uid="CDT002AAAA", tag="CD-B-GARAGE", trade_size=inch(1.25),
                # ** ITS OWN LANE AT x=4'-11 1/2" SINCE 2026-09-24. ** North on x=2'-0" it ran

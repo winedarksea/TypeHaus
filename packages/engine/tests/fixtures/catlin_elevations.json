@@ -473,9 +473,6 @@
 "canvas_objects/ED-B-STAIR-RC1/body_z0_m": -1.1971655,
 "canvas_objects/ED-B-STAIR-RC1/body_z1_m": -1.0955655,
 "canvas_objects/ED-B-STAIR-RC1/z_m": -1.1795125,
-"canvas_objects/ED-B-STAIR-RC2/body_z0_m": -1.0092055,
-"canvas_objects/ED-B-STAIR-RC2/body_z1_m": -0.9076055,
-"canvas_objects/ED-B-STAIR-RC2/z_m": -0.9915525,
 "canvas_objects/ED-B-STAIR-SW/body_z0_m": -1.6113125,
 "canvas_objects/ED-B-STAIR-SW/body_z1_m": -1.5450185,
 "canvas_objects/ED-B-STAIR-SW/z_m": -1.6113125,
@@ -1091,6 +1088,9 @@
 "canvas_objects/ED-M-STAIR-RC1/body_z0_m": 1.88533,
 "canvas_objects/ED-M-STAIR-RC1/body_z1_m": 1.951624,
 "canvas_objects/ED-M-STAIR-RC1/z_m": 1.88533,
+"canvas_objects/ED-M-STAIR-RC2/body_z0_m": 0.19115,
+"canvas_objects/ED-M-STAIR-RC2/body_z1_m": 0.257444,
+"canvas_objects/ED-M-STAIR-RC2/z_m": 0.19115,
 "canvas_objects/ED-M-STAIR-SW/body_z0_m": 1.19445,
 "canvas_objects/ED-M-STAIR-SW/body_z1_m": 1.260744,
 "canvas_objects/ED-M-STAIR-SW/z_m": 1.19445,
@@ -3011,14 +3011,6 @@
 "cc0ee50491b4"
 ],
 "conduits/ED-B-STAIR-RC1-DROP/z_start_m": -1.0955655,
-"conduits/ED-B-STAIR-RC2-DROP/z_end_m": -0.3175,
-"conduits/ED-B-STAIR-RC2-DROP/z_m": [
--0.9076055,
--0.3175,
-2,
-"4e53a2fca623"
-],
-"conduits/ED-B-STAIR-RC2-DROP/z_start_m": -0.9076055,
 "conduits/ED-B-SUMP-RC-DROP/z_end_m": -0.3175,
 "conduits/ED-B-SUMP-RC-DROP/z_m": [
 -1.4752955,
@@ -3175,8 +3167,8 @@
 "device_boxes/9YNQEQAQF1-box/z1_m": -0.263525,
 "device_boxes/AN95ADVNCZ-box/z0_m": 6.51002,
 "device_boxes/AN95ADVNCZ-box/z1_m": 6.60527,
-"device_boxes/AVTBXKVZWX-box/z0_m": -1.0092055,
-"device_boxes/AVTBXKVZWX-box/z1_m": -0.9076055,
+"device_boxes/AVTBXKVZWX-box/z0_m": 0.176672,
+"device_boxes/AVTBXKVZWX-box/z1_m": 0.271922,
 "device_boxes/BBVJNKQP5R-box/z0_m": 4.240022,
 "device_boxes/BBVJNKQP5R-box/z1_m": 4.335272,
 "device_boxes/C75K1P71SX-box/z0_m": -1.7303115,
@@ -3673,8 +3665,8 @@
 "drain_cleanouts/CO-B-COLLECTOR/fitting_z_m": -0.65278,
 "drain_cleanouts/CO-B-KITCH-HEAD/cap_z_m": 0.3048,
 "drain_cleanouts/CO-B-KITCH-HEAD/fitting_z_m": -0.0809625,
-"drain_cleanouts/CO-B-KITCH-TURN/cap_z_m": -0.4048125,
-"drain_cleanouts/CO-B-KITCH-TURN/fitting_z_m": -0.4048125,
+"drain_cleanouts/CO-B-KITCH-TURN/cap_z_m": -0.4429125,
+"drain_cleanouts/CO-B-KITCH-TURN/fitting_z_m": -0.4515485,
 "drain_cleanouts/CO-B-LSINK/cap_z_m": -0.3603625,
 "drain_cleanouts/CO-B-LSINK/fitting_z_m": -0.4619625,
 "drain_cleanouts/CO-B-SAUNA-HEAD/cap_z_m": -2.7797125,
@@ -11718,17 +11710,23 @@
 2,
 "6dba053123d3"
 ],
-"geometry/AVTBXKVZWX-box/body": [
--1.0092055,
--0.9076055,
-76,
-"a43b66388c03"
+"geometry/AVTBXKVZWX-box-support/body": [
+0.176672,
+0.271922,
+10,
+"d9484d8d1f8e"
 ],
-"geometry/AVTBXKVZWX-drop-run/body": [
--0.9076055,
--0.3175,
-24,
-"f200ac9d89ad"
+"geometry/AVTBXKVZWX-box/body": [
+0.176672,
+0.271922,
+18,
+"b710aa82c637"
+],
+"geometry/AVTBXKVZWX-plate/body": [
+0.162321,
+0.286273,
+2,
+"37bc8c65a5c4"
 ],
 "geometry/AVXXWYAS1N-run/body": [
 3.5525534,
@@ -22197,8 +22195,8 @@
 "geometry/CBPW30AAAA-run/body": [
 -2.7289125,
 0.508,
-408,
-"19f574b45545"
+432,
+"e89401707596"
 ],
 "geometry/CBPW31AAAA-run/body": [
 -1.7160875,
@@ -34852,7 +34850,7 @@
 -2.701925,
 -0.74168,
 96,
-"2f7d0a5203d4"
+"3ee78983abd1"
 ],
 "geometry/CMPC02AAAA-run/body": [
 -0.620646,
@@ -49243,22 +49241,22 @@
 "f5885da81dbc"
 ],
 "geometry/COB0000004-CAP/body": [
--0.4143375,
--0.3952875,
+-0.4524375,
+-0.4333875,
 24,
-"ba5b6e61cf73"
+"2ad27bc2416b"
 ],
 "geometry/COB0000004-EXT/body": [
--0.4226632,
--0.2853618,
+-0.4640884,
+-0.3287726,
 24,
-"152e3dfbbf8a"
+"715623926f3b"
 ],
 "geometry/COB0000004/body": [
--0.4556125,
--0.3032125,
+-0.5023485,
+-0.3499485,
 24,
-"b80bf4051d77"
+"c990ae7b5920"
 ],
 "geometry/COB0000005-CAP/body": [
 -0.3698875,
@@ -79408,7 +79406,7 @@
 -3.2902446,
 0.1635125,
 360,
-"e344f9d063fe"
+"24d7e8cd2bc7"
 ],
 "geometry/S4AY538D7V-box-support/body": [
 8.5423282,
@@ -128469,8 +128467,8 @@
 "pipe_runs/PR-B-CW-TRUNK/z_m": [
 -2.7289125,
 0.508,
-18,
-"01a03765dd04"
+19,
+"a7435ebf4b45"
 ],
 "pipe_runs/PR-B-CW-TRUNK/z_start_m": -2.7289125,
 "pipe_runs/PR-B-CW-WASH/z_end_m": 0.508,
@@ -128598,7 +128596,7 @@
 -3.2648525,
 0.1635125,
 16,
-"4b887d108bf2"
+"c22af4c87777"
 ],
 "pipe_runs/PR-B-KITCH-DRAIN/z_start_m": 0.1635125,
 "pipe_runs/PR-B-LAV-TERMINAL-CW/z_end_m": -2.1670645,
@@ -128790,9 +128788,9 @@
 -2.6924,
 -0.74168,
 5,
-"a5d5f7e6827d"
+"6e8bb170411c"
 ],
-"pipe_runs/PR-G-HYDRANT-CW/z_start_m": -1.5605125,
+"pipe_runs/PR-G-HYDRANT-CW/z_start_m": -1.7129125,
 "pipe_runs/PR-G-SERVICE-CW/z_end_m": -2.6924,
 "pipe_runs/PR-G-SERVICE-CW/z_m": [
 -2.6924,
@@ -132019,12 +132017,12 @@
 "solids/CO-B-KITCH-HEAD-EXT/z1_m": 0.3048,
 "solids/CO-B-KITCH-HEAD/z0_m": -0.1317625,
 "solids/CO-B-KITCH-HEAD/z1_m": 0.0206375,
-"solids/CO-B-KITCH-TURN-CAP/z0_m": -0.4143375,
-"solids/CO-B-KITCH-TURN-CAP/z1_m": -0.3952875,
-"solids/CO-B-KITCH-TURN-EXT/z0_m": -0.4226632,
-"solids/CO-B-KITCH-TURN-EXT/z1_m": -0.2853618,
-"solids/CO-B-KITCH-TURN/z0_m": -0.4556125,
-"solids/CO-B-KITCH-TURN/z1_m": -0.3032125,
+"solids/CO-B-KITCH-TURN-CAP/z0_m": -0.4524375,
+"solids/CO-B-KITCH-TURN-CAP/z1_m": -0.4333875,
+"solids/CO-B-KITCH-TURN-EXT/z0_m": -0.4640884,
+"solids/CO-B-KITCH-TURN-EXT/z1_m": -0.3287726,
+"solids/CO-B-KITCH-TURN/z0_m": -0.5023485,
+"solids/CO-B-KITCH-TURN/z1_m": -0.3499485,
 "solids/CO-B-LSINK-CAP/z0_m": -0.3698875,
 "solids/CO-B-LSINK-CAP/z1_m": -0.3508375,
 "solids/CO-B-LSINK-EXT/z0_m": -0.3832225,
@@ -133161,10 +133159,6 @@
 "solids/ED-B-STAIR-RC1-BOX/z1_m": -1.0955655,
 "solids/ED-B-STAIR-RC1-DROP-RUN/z0_m": -1.0955655,
 "solids/ED-B-STAIR-RC1-DROP-RUN/z1_m": -0.3175,
-"solids/ED-B-STAIR-RC2-BOX/z0_m": -1.0092055,
-"solids/ED-B-STAIR-RC2-BOX/z1_m": -0.9076055,
-"solids/ED-B-STAIR-RC2-DROP-RUN/z0_m": -0.9076055,
-"solids/ED-B-STAIR-RC2-DROP-RUN/z1_m": -0.3175,
 "solids/ED-B-STAIR-SW-BOX-SUPPORT/z0_m": -1.6257905,
 "solids/ED-B-STAIR-SW-BOX-SUPPORT/z1_m": -1.5305405,
 "solids/ED-B-STAIR-SW-BOX/z0_m": -1.6257905,
@@ -133711,6 +133705,12 @@
 "solids/ED-M-STAIR-RC1-BOX/z1_m": 1.966102,
 "solids/ED-M-STAIR-RC1-PLATE/z0_m": 1.856501,
 "solids/ED-M-STAIR-RC1-PLATE/z1_m": 1.980453,
+"solids/ED-M-STAIR-RC2-BOX-SUPPORT/z0_m": 0.176672,
+"solids/ED-M-STAIR-RC2-BOX-SUPPORT/z1_m": 0.271922,
+"solids/ED-M-STAIR-RC2-BOX/z0_m": 0.176672,
+"solids/ED-M-STAIR-RC2-BOX/z1_m": 0.271922,
+"solids/ED-M-STAIR-RC2-PLATE/z0_m": 0.162321,
+"solids/ED-M-STAIR-RC2-PLATE/z1_m": 0.286273,
 "solids/ED-M-STAIR-SW2-BOX-SUPPORT/z0_m": 1.179972,
 "solids/ED-M-STAIR-SW2-BOX-SUPPORT/z1_m": 1.275222,
 "solids/ED-M-STAIR-SW2-BOX/z0_m": 1.179972,
