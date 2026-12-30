@@ -1,7 +1,8 @@
 """CODE-tier electrical rules — a panel's working space and dedicated space, NEC 110.26.
 
 110.26(A): in front of the panel, 36" deep (Condition 1, 120/240 V), max(30", panel
-width) wide and floor to max(6'-6", panel top) high, clear of everything. The panel need
+width) wide and floor to max(6'-6", panel top) high, clear of everything but conduit
+under or over the panel standing no more than 6" proud of it ((A)(3)). The panel need
 not be centred in that width, so the window slides along the face in 1" steps; any clear
 position passes. (A)(2)'s 90-degree door opening is graded on the clear windows by
 ``electrical_panel_doors.py``, under this check id, with the intro's 24" access test
@@ -32,6 +33,7 @@ from typehaus.resolve.panel_space import dedicated_spaces, floor_and_top, panels
 _WORK, _DEDICATED = "electrical.panel_working_space", "electrical.panel_dedicated_space"
 _DEPTH_M, _WIDTH_M, _HEIGHT_M = 36 * _IN, 30 * _IN, 78 * _IN
 _STEP_M = 1 * _IN
+_PROUD_M = 6 * _IN  # (A)(3): associated equipment above or below the panel
 _SHRINK_M = 0.001  # contact is not intrusion
 
 
@@ -52,6 +54,18 @@ def _hits(zone: Polygon, z0: float, z1: float, prism: Prism) -> bool:
     return (min(z1, prism.z1_m) - max(z0, prism.z0_m) > _SHRINK_M
             and prism.footprint.is_valid and zone.intersects(prism.footprint)
             and zone.intersection(prism.footprint).area > 0)
+
+
+def _associated(body, prism: Prism) -> bool:
+    """A conduit within the panel's width, no more than 6" beyond its front."""
+    if prism.kind != "conduit":
+        return False
+    along, out = body_frame(body)
+    s = [px * along[0] + py * along[1] for px, py in body.footprint]
+    f = max(px * out[0] + py * out[1] for px, py in body.footprint)
+    ring = prism.footprint.convex_hull.exterior.coords
+    return (all(min(s) <= x * along[0] + y * along[1] <= max(s) for x, y in ring)
+            and max(x * out[0] + y * out[1] for x, y in ring) <= f + _PROUD_M)
 
 
 def _windows(body):
@@ -94,12 +108,13 @@ def panel_working_space(ctx: CheckContext) -> list[Finding]:
         floor, top = band
         z0, z1 = floor + _SHRINK_M, max(floor + _HEIGHT_M, top)
         skip = {panel.tag, body.attachment_wall}
+        obstructions = [p for p in candidates
+                        if p.tag not in skip and not _associated(body, p)]
         best: list[str] = []
         gaps: list[str] = []
         clear = False
         for zone in _windows(body):
-            blocked = sorted({p.tag for p in candidates
-                              if p.tag not in skip and _hits(zone, z0, z1, p)})
+            blocked = sorted({p.tag for p in obstructions if _hits(zone, z0, z1, p)})
             if blocked:
                 best = blocked if not best or len(blocked) < len(best) else best
                 continue

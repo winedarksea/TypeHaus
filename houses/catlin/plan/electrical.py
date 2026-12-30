@@ -938,10 +938,10 @@ GARAGE_DEVICES = [
                      location=Location(attachment=WallAttachment(
                          wall_ref="W-G-S", face="left", distance_from_start=inch(167.375),
                          normal_gap=inch(0), rotation_offset=deg(180)))),
-    # The garage subpanel (Square D HOM1224M100PRB), centred at x=15'-0", 1'-0" west of the
-    # feeder's stub-up at x=16'-0" (CD-B-GAP-EV) so its 110.26(A) space can slide west clear of
-    # that stub and the V2H one. Its 100 A main is the 225.31 disconnect: inside, beside where
-    # the conductors enter. Neutral isolated; the EGC bar takes BC-G-GEC (250.32(B)(1)).
+    # The garage subpanel (Square D HOM1224M100PRB), centred at x=16'-0", over the feeder's
+    # stub-up (CD-B-GAP-EV) so it enters the bottom of the can. The capped V2H stub passes
+    # under it, 2 7/16" east, within 110.26(A)(3)'s 6" of its face. Its 100 A main is the
+    # 225.31 disconnect: inside, beside where the conductors enter. Neutral isolated; the EGC bar takes BC-G-GEC (250.32(B)(1)).
     # On a 3/4" plywood backboard (BK-G-S-PANEL behind): the ICF stem's face stands 5" proud of
     # this wall's gypsum, and the can's 4.5" would otherwise stop short of it.
     # 48" AFF puts the top at 5'-6.9", under 240.24(A)'s 6'-7" handle cap.
@@ -949,7 +949,7 @@ GARAGE_DEVICES = [
                      type_ref="ED-T-PANEL-GARAGE", circuit="CKT-GAR-FEEDER",
                      mount=Mount(kind=MountKind.WALL, elevation=inch(48)), room="RM-GARAGE",
                      location=Location(attachment=WallAttachment(
-                         wall_ref="W-G-S", face="left", distance_from_start=inch(108),
+                         wall_ref="W-G-S", face="left", distance_from_start=inch(120),
                          normal_gap=inch(0.75), rotation_offset=deg(180)))),
     # East bay, over the bench, on the stud at x 26'-0".
     ElectricalDevice(uid="D8QHKRB3HB", tag="ED-G-RC-E", kind=DeviceKind.RECEPTACLE,
@@ -1182,7 +1182,8 @@ CONDUIT_TRUNKS = [
                circuits=("CKT-GAR-FEEDER",),
                from_ref="ED-B-PANEL-2", to_ref="ED-G-PANEL"),
     # The buried leg: out through SP-B-N2-CD-GAR2, north under the house/garage gap, and up
-    # through the garage slab 1'-0" east of ED-G-PANEL. Same station the feeder always used.
+    # through the garage slab under ED-G-PANEL, offset 2 7/8" back above the stem into its
+    # bottom. Same station the feeder always used.
     # ** -4'-5 1/4" AND SCHEDULE 80 PVC SINCE 2026-11-14 (TODO-nec Q9a/b). ** Table 300.7(A)
     # Column 3 wants 18" everywhere; SL-WK-C's west edge misses the 6" the slab row needs.
     # Cover is to the walk's top (-2'-9") and to the gravel drip strip between it and the
@@ -1191,13 +1192,15 @@ CONDUIT_TRUNKS = [
     # 17.2" and 16.9"). Buried EMT would need approved corrosion
     # protection (358.10(B)(1)); Sch 80 PVC needs none and is a (D)(4) method where it rises.
     # EMT-to-PVC adapter at the wall; duct seal at CD-B-GARAGE's LB (its pull point 5), the
-    # first accessible fitting on the warm side of this start. Stub tops out at 16.9" abs, the
-    # panel's bottom (48" AFF; was 5'-10", 34" over its top).
+    # first accessible fitting on the warm side of this start. Tops out at 16.9" abs, the
+    # panel's bottom (48" AFF).
     ConduitRun(uid="5PEMG38MHJ", tag="CD-B-GAP-EV", trade_size=inch(1.25), material="pvc",
                pvc_schedule=80, sealed_ends=("start",),
                sealant="Polywater FST foam duct sealant (TDS: compatible with common cable jacket materials; complies with NEC raceway-seal articles; UL Classified R39313)",
-               path=(pt(ft(16), ft(35, 5)), pt(ft(16), ft(44, 3.375)), pt(ft(16), ft(44, 3.375))),
-               start_elevation=inch(-53.25), end_elevation=inch(16.9), elevations=(inch(-53.25), inch(-53.25), inch(16.9)),
+               path=(pt(ft(16), ft(35, 5)), pt(ft(16), ft(44, 3.375)), pt(ft(16), ft(44, 3.375)),
+                     pt(ft(16), inch(528.5)), pt(ft(16), inch(528.5))),
+               start_elevation=inch(-53.25), end_elevation=inch(16.9),
+               elevations=(inch(-53.25), inch(-53.25), inch(-9), inch(-6.125), inch(16.9)),
                circuits=("CKT-GAR-FEEDER",),
                from_ref="ED-B-PANEL-2", to_ref="ED-G-PANEL"),
     # ** V2H SPARE, ROUTED (backup_power.md section 10). ** One empty 2" Sch 80 PVC, pull string

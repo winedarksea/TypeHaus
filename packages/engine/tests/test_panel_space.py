@@ -35,6 +35,33 @@ def test_catlin_panels_clear_and_a_duct_blocks_both_spaces(catlin_model_ro):
     assert _results(model, _DEDICATED)["ED-B-PANEL"] == "fail"
 
 
+def test_conduit_under_a_panel_may_stand_6_inches_proud():
+    """(A)(3): conduit below the panel is the installation; anything else still blocks."""
+    from types import SimpleNamespace
+
+    from shapely.geometry import box
+
+    from typehaus.checks.mep import electrical_panel_space as space
+    from typehaus.resolve.mep_envelopes import Prism
+
+    inch = 0.0254
+    body = SimpleNamespace(rotation_degrees=0.0,
+                           footprint=[(0, 0), (14 * inch, 0), (14 * inch, 4 * inch), (0, 4 * inch)])
+    along, out = space.body_frame(body)
+    front = max(x * out[0] + y * out[1] for x, y in body.footprint)
+    mid = sum(x * along[0] + y * along[1] for x, y in body.footprint) / 4
+
+    def stub(kind, proud, beside=0.0):
+        u, v = mid + beside, front + proud - inch
+        x, y = u * along[0] + v * out[0], u * along[1] + v * out[1]
+        return Prism("R", kind, box(x - inch, y - inch, x + inch, y + inch), 0.0, 1.0)
+
+    assert space._associated(body, stub("conduit", 3 * inch))
+    assert not space._associated(body, stub("conduit", 8 * inch))
+    assert not space._associated(body, stub("conduit", 3 * inch, beside=12 * inch))
+    assert not space._associated(body, stub("pipe", 3 * inch))
+
+
 def test_open_doors_90_degree_and_24_inch_access():
     """110.26 intro / (A)(2) on one 14" enclosure, with all its windows or only one clear."""
     from types import SimpleNamespace
