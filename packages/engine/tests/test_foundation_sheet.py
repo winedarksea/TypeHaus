@@ -11,7 +11,12 @@ from _helpers import check_context
 from typehaus.checks.structural.braced_wall_panels import braced_wall_panel_rules
 from typehaus.emit.draw.foundation_anchorage import anchorage_schedule
 from typehaus.emit.draw.foundation_holds import cast_holds
-from typehaus.emit.draw.foundation_marks import cast_sleeves, footing_steps, foundation_marks
+from typehaus.emit.draw.foundation_marks import (
+    cast_sleeves,
+    footing_steps,
+    foundation_marks,
+    walls_text,
+)
 from typehaus.emit.draw.foundation_notes import foundation_general_notes, radon_control_notes
 from typehaus.emit.draw.foundation_open_items import (
     foundation_open_items,
@@ -236,7 +241,10 @@ def test_s100_waterproofing_follows_the_checks_verdict(catlin_model, monkeypatch
 
     marks = foundation_marks(catlin_model)
     notes = " | ".join(foundation_general_notes(catlin_model, MN_2020))
-    assert "No waterproofing is needed on walls FW5 to FW9" in notes
+    # The garage, raised-garden and court walls: no room below grade stands behind them.
+    spared = walls_text({mark for tag, mark in marks.wall.items()
+                         if tag.startswith(("W-GF-", "W-RG-", "W-SG-"))})
+    assert f"No waterproofing is needed on {spared}:" in notes
     assert not any("aterproof" in item.text
                    for item in foundation_open_items(catlin_model, MN_2020))
     monkeypatch.setattr(items, "waterproofing_verdict",
