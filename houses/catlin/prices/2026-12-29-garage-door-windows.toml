@@ -1,0 +1,10 @@
+# The overhead door with a row of insulated-glass windows. Format: docs/prices-toml-format.md.
+# Material only: labour stays on the shared openings row.
+[sheet]
+kind = "retail"
+seller = "Home Depot"
+date = 2026-12-29
+place = "US"
+
+[openings]
+"DT-EXT-OVERHEAD192" = { material = { low = 3067, high = 3600 }, url = "https://www.homedepot.com/p/Clopay-Classic-Steel-Long-Panel-16-ft-x-7-ft-Insulated-12-9-R-Value-Charcoal-Garage-Door-with-windows-GDU176/333516159", note = "Clopay GDU176 16x7 R-12.9 Charcoal with 4 windows, $3,067 (undated search listing; page refuses fetchers). The listing does not state the glass: high is an assumed allowance for the insulated-glass upcharge. No-window GDU293 was $2,298." }

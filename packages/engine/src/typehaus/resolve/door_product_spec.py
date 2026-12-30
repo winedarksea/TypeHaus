@@ -160,5 +160,5 @@ def resolve_door_products(model) -> None:
                                      max(floors, default=floor_z))
         leaf_t = None if product_type.exterior else stated_leaf_thickness_m(product_type)
         resolved.append(replace(opening, cased_product=spec, bypass_door=bypass,
-                                leaf_thickness_m=leaf_t))
+                                leaf_thickness_m=leaf_t, lite_row=product_type.lite_row))
     model.openings = resolved

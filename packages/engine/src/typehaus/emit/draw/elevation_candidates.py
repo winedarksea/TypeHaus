@@ -27,7 +27,7 @@ _KIND_FAMILY = {row.name: row.elevation_family for row in SOLID_CATEGORIES.value
 #: An opening's own parts split three ways: the glass reads as glass, and everything else —
 #: frame, mullion, stile, track, leaf, exterior casing — reads as the product's linework,
 #: which is a door's line for a door and a sash's for a window.
-_GLASS_PART_KEYS = frozenset({"glass"})
+_GLASS_PART_KEYS = frozenset({"glass", "lite"})
 
 
 #: Depth bucket a drawing group is keyed on, in addition to its owner and family. A *run* —

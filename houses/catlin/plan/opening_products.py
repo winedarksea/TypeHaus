@@ -75,14 +75,17 @@ MMI_STEEL_SIX_PANEL = Product(
 
 CLOPAY_CLASSIC_STEEL = Product(
     tag="PROD-CLOPAY-CLASSIC-STEEL", brand="Clopay", model="Classic Steel Long Panel",
-    name="Classic Steel long panel 16x7, insulated R-12.9, Charcoal", sku="GDU293",
+    name="Classic Steel long panel 16x7, insulated R-12.9, Charcoal, with windows", sku="GDU176",
     url="https://www.homedepot.com/p/Clopay-Classic-Steel-Long-Panel-16-ft-x-7-ft-Insulated-"
-        "12-9-R-Value-Charcoal-Garage-Door-without-windows-GDU293/333516344",
-    source="Insulated steel, R-12.9 (DASMA TDS-163 section value). GDU293 is Home Depot's 16x7 "
-           "Charcoal no-window listing. Charcoal until the dealer confirms Black at R-12.9: "
-           "clopaydoor.com/classic lists Black as premium, \"available on select models\" "
-           "(Home Depot's Black, GDU266, is R-6.5); open 2026-11-07. Wind rating for Exp B (q_h 19.3 psf) to confirm "
-           "with the dealer.")
+        "12-9-R-Value-Charcoal-Garage-Door-with-windows-GDU176/333516159",
+    source="Model 9133 insulated steel, R-12.9 (DASMA TDS-163, solid section). Order four Plain "
+           "long windows, clear INSULATED glass, in the top section: the maker offers single pane "
+           "or insulated and the retail listing does not say which GDU176 ships. Sizes: "
+           "literature.clopay.com/pdf_files/RSDR-PREM3LAYERSS-13.pdf (windows) and clopaydoor.com "
+           "RSDR-RESISTACKGUIDE-20 (four 21 in. sections, four panels wide). Charcoal until the "
+           "dealer confirms Black at R-12.9: clopaydoor.com/classic lists Black as premium, "
+           "\"available on select models\"; open 2026-11-07. Wind rating for Exp B (q_h 19.3 "
+           "psf) with windows to confirm with the dealer.")
 
 
 # Purchased sets, with no price data in the product catalog.

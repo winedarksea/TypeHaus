@@ -87,8 +87,7 @@ from typehaus import WallBacking, ft, inch
 # band centred on the resolved hardware (2026-11-19):
 #
 #  * TOP, y=43'-10 7/8": stud-012..stud-011 bay, 15 5/8" clear. End plate centre +48.8".
-#  * MID, y=45'-8 1/2": stud-011..stud-010 bay, under WIN-G-S1's rough sill (+40 1/2"),
-#    which it butts. Bracket +32.9"..+35.9".
+#  * MID, y=45'-8 1/2": stud-011..stud-010 bay, top at +40 1/2". Bracket +32.9"..+35.9".
 #  * FOOT, y=47'-6 1/8": stud-010..stud-009 bay, 22 1/2" clear. End plate centre +23.0".
 #
 # Move the rail path or its height and move all three. 11 1/4" tall

@@ -144,7 +144,7 @@ grep `notes=` in `plan/transitions.py` for the list, which is the only authority
 `basement_to_framed_wall_detail.md` · `court_opening_detail.md` · `garage_eave_detail.md` ·
 `garage_wall_detail_side.md` · `outie_window_truss_detail.md` · `plant_room.md` ·
 `roof_wall_eave_detail.md` · `sauna_basement_wall_detail.md` · `entry_screen_mdo.md` ·
-`exterior_door_opening_detail.md` · `garage_window_detail.md` · `ridge_plate_detail.md` ·
+`exterior_door_opening_detail.md` · `ridge_plate_detail.md` ·
 `roof_wall_rake_detail.md`
 
 Four files this section used to name — `backup_power.md`, `balcony_irrigation.md`,

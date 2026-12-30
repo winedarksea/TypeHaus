@@ -9,8 +9,8 @@ The return meets the actual modeled frame's interior face. Its jambs start at th
 no bottom drywall is added under a stool. A fabricated stone stool (quartz or Corian, a radiused front) is
 the exception since 2026-10-30: it is templated after the returns, its shoulder notches
 wrap the finished return corner, and the jamb board and its bead run past it to the stool's
-underside. The two garage windows have no stool, so since 2026-12-21
-(decision 176) the board and beads wrap their sills too. Reversing a wall axis preserves the physical geometry. The head follows the
+underside. A window with no stool gets the
+board and beads wrapped across its sill too (decision 176). Reversing a wall axis preserves the physical geometry. The head follows the
 frame's clipped height under a raked wall; arched heads and finish stacks that cannot fit
 produce an explicit resolve finding.
 
@@ -56,5 +56,5 @@ bead was the fallback for quartz; it was not needed. The plant room's four Coria
 have PVC liners, no return, and keep their 1/2" notch at the rough opening.
 
 A browser review of the production 3D builders covers an ordinary oak-stool window, the accent
-window, a quartz-stool window, and a garage window; its local artifact is
+window and a quartz-stool window; its local artifact is
 `out/window-return-review.png`.

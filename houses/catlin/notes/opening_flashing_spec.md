@@ -311,8 +311,7 @@ alternate, use its Seam Tape Plus at the ROs instead. Never mix the systems.
   drip (a threshold has no sill trim) and laps onto the ZIP and the base Z. **A window's pan
   tucks behind the sill trim** (owner, 2026-11-16): it turns down 3/4" over the ZIP face,
   shingle-lapped, behind the trim's upstand and the corrugated, as on the house. The little
-  water a pan releases now lands on the WRB, not bare sheathing. The window heads (`WIN-G-N1`,
-  `WIN-G-S1`) take the stock 1.5" Sill/Head 58114XX, as every metal-wall window does
+  water a pan releases now lands on the WRB, not bare sheathing. Metal-wall window heads take the stock 1.5" Sill/Head 58114XX
   (`metal_trim_kit.md`): 24 ga PVDF, 2-1/2" back leg, 1-1/2" throat, 10'-2" stock (Metal Sales
   PBR installation guide, April 2024, Flashing Profiles, p. 20). With no cavity above it, ZIP
   tape laps 2" down over its back leg (WRB over flashing); no custom head goes over the casing.

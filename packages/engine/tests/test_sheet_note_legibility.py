@@ -32,8 +32,8 @@ def test_catlin_passes_on_every_bound_note(catlin_model_ro):
     # B&B door and garage window halves of their opening keys took a file each (O4-103).
     # (veneer_opening_detail.md joined 2026-11-23 and left with TR-CATLIN-VENEER-OPENING, which
     # is court-face-brick's since 2026-11-24.)
-    # ridge_plate_detail.md made it thirteen: the ridge detail's own notes.
-    assert len(findings) == 13
+    # ridge_plate_detail.md made it thirteen; the garage window's notes went with the windows.
+    assert len(findings) == 12
 
 
 def test_a_note_file_nothing_binds_is_out_of_subject(catlin_model_ro):

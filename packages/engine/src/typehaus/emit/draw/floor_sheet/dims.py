@@ -153,6 +153,8 @@ def _reach(c: Canvas, frame: Frame, side: str) -> float:
     along, sign = SIDES[side]
     pick = {"W": 0, "E": 2, "S": 1, "N": 3}[side]
     lo, hi = (v / M_PER_IN for v in frame.ends(side))
+    if side == "W":   # its strings run on to the match line, past what stands short of it
+        lo, hi = min(lo, frame.past.get("S", lo)), max(hi, frame.past.get("N", hi))
     ends = [b[pick] for b in c.boxes() if b[along] < hi and b[along + 2] > lo]
     return sign * max(sign * v for v in ends)
 

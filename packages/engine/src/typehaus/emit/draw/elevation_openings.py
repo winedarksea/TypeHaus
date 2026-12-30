@@ -32,6 +32,7 @@ from typehaus.emit.draw.elevation_project import ElevationView, VisiblePiece
 from typehaus.emit.draw.opening_symbols import window_operation
 from typehaus.emit.draw.scene import Polyline, SceneBuilder
 from typehaus.model.enums import DoorOperation, WindowOperation
+from typehaus.model.lite_row import LiteRow
 from typehaus.model.types import DoorType, WindowType
 from typehaus.quantities import M_PER_IN
 from typehaus.resolve import overlay
@@ -157,6 +158,7 @@ def _emit_door_glyph(b: SceneBuilder, panel: _Panel, door_type: DoorType | None)
     operation = getattr(door_type, "operation", DoorOperation.SWING)
     if operation == DoorOperation.OVERHEAD:
         _emit_sectional_joints(b, panel)
+        _emit_lite_frames(b, panel, getattr(door_type, "lite_row", None))
         return
     leaves = _leaf_stations(panel, operation)
     for leaf_u0, leaf_u1 in leaves:
@@ -181,6 +183,19 @@ def _emit_sectional_joints(b: SceneBuilder, panel: _Panel) -> None:
     while station < panel.z1 - 1e-6:
         _emit_line(b, panel, ((panel.u0, station), (panel.u1, station)), _DOOR_LAYER)
         station += _SECTIONAL_PANEL_M
+
+
+def _emit_lite_frames(b: SceneBuilder, panel: _Panel, row: LiteRow | None) -> None:
+    """Each lite frame's outer edge; the glass edge is already projected from geometry."""
+    if row is None:
+        return
+    half_w, half_h = row.width.meters / 2.0, row.height.meters / 2.0
+    mid = panel.z0 + row.center_above_bottom.meters
+    for offset in row.offsets_m(panel.width):
+        u = _mid(panel.u0, panel.u1) + offset
+        _emit_closed(b, panel, ((u - half_w, mid - half_h), (u + half_w, mid - half_h),
+                                (u + half_w, mid + half_h), (u - half_w, mid + half_h)),
+                     _DOOR_LAYER)
 
 
 def _emit_hardware(b: SceneBuilder, panel: _Panel, operation: DoorOperation) -> None:

@@ -1638,7 +1638,7 @@
 "canvas_objects/FURN-M-ARMCHAIR-S/body_z1_m": 0.91505,
 "canvas_objects/FURN-M-ARMCHAIR-S/z_m": 0.02605,
 "canvas_objects/FURN-M-BATH1-AP/body_z0_m": 0.63565,
-"canvas_objects/FURN-M-BATH1-AP/body_z1_m": 1.37225,
+"canvas_objects/FURN-M-BATH1-AP/body_z1_m": 1.3786,
 "canvas_objects/FURN-M-BATH1-AP/z_m": 0.63565,
 "canvas_objects/FURN-M-BATH1-HAND-TOWEL/body_z0_m": 1.228232,
 "canvas_objects/FURN-M-BATH1-HAND-TOWEL/body_z1_m": 1.262268,
@@ -2007,7 +2007,7 @@
 "canvas_objects/FURN-S-BATH1-BATH-TOWEL/body_z1_m": 4.728718,
 "canvas_objects/FURN-S-BATH1-BATH-TOWEL/z_m": 4.694682,
 "canvas_objects/FURN-S-BATH1-CH-AP/body_z0_m": 4.0005,
-"canvas_objects/FURN-S-BATH1-CH-AP/body_z1_m": 4.7371,
+"canvas_objects/FURN-S-BATH1-CH-AP/body_z1_m": 4.74345,
 "canvas_objects/FURN-S-BATH1-CH-AP/z_m": 4.0005,
 "canvas_objects/FURN-S-BATH1-CLOSET-C/body_z0_m": 3.0861,
 "canvas_objects/FURN-S-BATH1-CLOSET-C/body_z1_m": 5.4864,
@@ -25831,8 +25831,14 @@
 "geometry/CGD201AAAA/leaf": [
 -0.8517074,
 1.195,
-2,
-"4c5c404853f0"
+46,
+"f75864823f9f"
+],
+"geometry/CGD201AAAA/lite": [
+0.8763,
+1.1303,
+8,
+"f913e4a84de4"
 ],
 "geometry/CGD202AAAA-flashing-perimeter/body": [
 -0.0,
@@ -28171,26 +28177,26 @@
 "geometry/CGW104AAAA/layer:cladding": [
 -0.3048,
 2.2352,
-14,
-"2c6706a43a1f"
+2,
+"3f4783ddff11"
 ],
 "geometry/CGW104AAAA/layer:gwb-int": [
 -0.3048,
 2.2352,
-14,
-"2c6706a43a1f"
+2,
+"3f4783ddff11"
 ],
 "geometry/CGW104AAAA/layer:sheathing": [
 -0.3048,
 2.2352,
-14,
-"2c6706a43a1f"
+2,
+"3f4783ddff11"
 ],
 "geometry/CGW104AAAA/layer:stud": [
 -0.3048,
 2.2352,
-14,
-"2c6706a43a1f"
+2,
+"3f4783ddff11"
 ],
 "geometry/CGW104AAAA::framing/member:backing-0-000": [
 0.136525,
@@ -28233,30 +28239,6 @@
 2.1971,
 8,
 "9f3983667a33"
-],
-"geometry/CGW104AAAA::framing/member:roughhead-0": [
-1.3716,
-1.4097,
-8,
-"de40c72e177c"
-],
-"geometry/CGW104AAAA::framing/member:roughhead-1": [
-1.3716,
-1.4097,
-8,
-"de40c72e177c"
-],
-"geometry/CGW104AAAA::framing/member:sill-0": [
-0.7239,
-0.762,
-8,
-"b9d47aa5975e"
-],
-"geometry/CGW104AAAA::framing/member:sill-1": [
-0.7239,
-0.762,
-8,
-"b9d47aa5975e"
 ],
 "geometry/CGW104AAAA::framing/member:stud-000": [
 -0.2667,
@@ -28335,210 +28317,6 @@
 2.159,
 8,
 "5bcda7fa553e"
-],
-"geometry/CGX301AAAA-RETURN-0-paint-head/body": [
-1.348367,
-1.348867,
-2,
-"82a224582087"
-],
-"geometry/CGX301AAAA-RETURN-0-paint-jamb-left/body": [
-0.7827763,
-1.348367,
-2,
-"d01ed8d43bb7"
-],
-"geometry/CGX301AAAA-RETURN-0-paint-jamb-right/body": [
-0.7827763,
-1.348367,
-2,
-"d01ed8d43bb7"
-],
-"geometry/CGX301AAAA-RETURN-0-paint-sill/body": [
-0.7822763,
-0.7827763,
-2,
-"4007dcf4924d"
-],
-"geometry/CGX301AAAA-RETURN-1-head/body": [
-1.348867,
-1.364742,
-2,
-"454da6818af3"
-],
-"geometry/CGX301AAAA-RETURN-1-jamb-left/body": [
-0.7822763,
-1.348867,
-2,
-"7c1275332381"
-],
-"geometry/CGX301AAAA-RETURN-1-jamb-right/body": [
-0.7822763,
-1.348867,
-2,
-"7c1275332381"
-],
-"geometry/CGX301AAAA-RETURN-1-sill/body": [
-0.7664013,
-0.7822763,
-2,
-"20bddfdfcb34"
-],
-"geometry/CGX301AAAA-flashing-perimeter/body": [
-0.762,
-1.479042,
-88,
-"8c39ccc16e99"
-],
-"geometry/CGX301AAAA-flashing-sill-support/body": [
-0.762,
-0.8001,
-14,
-"36849f8f47cd"
-],
-"geometry/CGX301AAAA-flashing-sill/body": [
-0.74295,
-0.9144,
-40,
-"adad8a50d042"
-],
-"geometry/CGX301AAAA-trim-head-0/body": [
-1.3557618,
-1.428242,
-16,
-"fb0125708b0e"
-],
-"geometry/CGX301AAAA-trim-jamb-left-0/body": [
-0.7664013,
-1.364742,
-16,
-"46f80e19bfb9"
-],
-"geometry/CGX301AAAA-trim-jamb-right-0/body": [
-0.7664013,
-1.364742,
-16,
-"46f80e19bfb9"
-],
-"geometry/CGX301AAAA-trim-sill-0/body": [
-0.7482299,
-0.7664013,
-20,
-"78eb4420c53d"
-],
-"geometry/CGX301AAAA/frame": [
-0.7664013,
-1.364742,
-8,
-"43b103ec36bf"
-],
-"geometry/CGX301AAAA/glass": [
-0.8404013,
-1.290742,
-2,
-"53efb82b24c8"
-],
-"geometry/CGX302AAAA-RETURN-0-paint-head/body": [
-1.348367,
-1.348867,
-2,
-"82a224582087"
-],
-"geometry/CGX302AAAA-RETURN-0-paint-jamb-left/body": [
-0.7827763,
-1.348367,
-2,
-"d01ed8d43bb7"
-],
-"geometry/CGX302AAAA-RETURN-0-paint-jamb-right/body": [
-0.7827763,
-1.348367,
-2,
-"d01ed8d43bb7"
-],
-"geometry/CGX302AAAA-RETURN-0-paint-sill/body": [
-0.7822763,
-0.7827763,
-2,
-"4007dcf4924d"
-],
-"geometry/CGX302AAAA-RETURN-1-head/body": [
-1.348867,
-1.364742,
-2,
-"454da6818af3"
-],
-"geometry/CGX302AAAA-RETURN-1-jamb-left/body": [
-0.7822763,
-1.348867,
-2,
-"7c1275332381"
-],
-"geometry/CGX302AAAA-RETURN-1-jamb-right/body": [
-0.7822763,
-1.348867,
-2,
-"7c1275332381"
-],
-"geometry/CGX302AAAA-RETURN-1-sill/body": [
-0.7664013,
-0.7822763,
-2,
-"20bddfdfcb34"
-],
-"geometry/CGX302AAAA-flashing-perimeter/body": [
-0.762,
-1.479042,
-88,
-"8c39ccc16e99"
-],
-"geometry/CGX302AAAA-flashing-sill-support/body": [
-0.762,
-0.8001,
-14,
-"36849f8f47cd"
-],
-"geometry/CGX302AAAA-flashing-sill/body": [
-0.74295,
-0.9144,
-40,
-"adad8a50d042"
-],
-"geometry/CGX302AAAA-trim-head-0/body": [
-1.3557618,
-1.428242,
-16,
-"fb0125708b0e"
-],
-"geometry/CGX302AAAA-trim-jamb-left-0/body": [
-0.7664013,
-1.364742,
-16,
-"46f80e19bfb9"
-],
-"geometry/CGX302AAAA-trim-jamb-right-0/body": [
-0.7664013,
-1.364742,
-16,
-"46f80e19bfb9"
-],
-"geometry/CGX302AAAA-trim-sill-0/body": [
-0.7482299,
-0.7664013,
-20,
-"78eb4420c53d"
-],
-"geometry/CGX302AAAA/frame": [
-0.7664013,
-1.364742,
-8,
-"43b103ec36bf"
-],
-"geometry/CGX302AAAA/glass": [
-0.8404013,
-1.290742,
-2,
-"53efb82b24c8"
 ],
 "geometry/CHAPCM68N9-run/body": [
 2.98704,
@@ -99195,30 +98973,6 @@
 2,
 "92dd769d3cfc"
 ],
-"member/CGW104AAAA/roughhead-0": [
-1.3716,
-1.4097,
-2,
-"0467a6ab1593"
-],
-"member/CGW104AAAA/roughhead-1": [
-1.3716,
-1.4097,
-2,
-"0467a6ab1593"
-],
-"member/CGW104AAAA/sill-0": [
-0.7239,
-0.762,
-2,
-"7b866b99fb68"
-],
-"member/CGW104AAAA/sill-1": [
-0.7239,
-0.762,
-2,
-"7b866b99fb68"
-],
 "member/CGW104AAAA/stud-000": [
 -0.2667,
 2.159,
@@ -138351,66 +138105,6 @@
 "solids/WIN-B-SAUNA-HEADSTRIP-1/z1_m": -0.9556074,
 "solids/WIN-B-SAUNA-TRIM-HEAD-1/z0_m": -1.0042525,
 "solids/WIN-B-SAUNA-TRIM-HEAD-1/z1_m": -0.9108953,
-"solids/WIN-G-N1-FLASH-PERIMETER/z0_m": 0.762,
-"solids/WIN-G-N1-FLASH-PERIMETER/z1_m": 1.479042,
-"solids/WIN-G-N1-FLASH-SILL-SUPPORT/z0_m": 0.762,
-"solids/WIN-G-N1-FLASH-SILL-SUPPORT/z1_m": 0.8001,
-"solids/WIN-G-N1-FLASH-SILL/z0_m": 0.74295,
-"solids/WIN-G-N1-FLASH-SILL/z1_m": 0.9144,
-"solids/WIN-G-N1-TRIM-HEAD-1/z0_m": 1.3557618,
-"solids/WIN-G-N1-TRIM-HEAD-1/z1_m": 1.428242,
-"solids/WIN-G-N1-TRIM-JAMB-LEFT-1/z0_m": 0.7664013,
-"solids/WIN-G-N1-TRIM-JAMB-LEFT-1/z1_m": 1.364742,
-"solids/WIN-G-N1-TRIM-JAMB-RIGHT-1/z0_m": 0.7664013,
-"solids/WIN-G-N1-TRIM-JAMB-RIGHT-1/z1_m": 1.364742,
-"solids/WIN-G-N1-TRIM-SILL-1/z0_m": 0.7482299,
-"solids/WIN-G-N1-TRIM-SILL-1/z1_m": 0.7664013,
-"solids/WIN-G-N1-return-0-paint-head/z0_m": 1.348367,
-"solids/WIN-G-N1-return-0-paint-head/z1_m": 1.348867,
-"solids/WIN-G-N1-return-0-paint-jamb-left/z0_m": 0.7827763,
-"solids/WIN-G-N1-return-0-paint-jamb-left/z1_m": 1.348367,
-"solids/WIN-G-N1-return-0-paint-jamb-right/z0_m": 0.7827763,
-"solids/WIN-G-N1-return-0-paint-jamb-right/z1_m": 1.348367,
-"solids/WIN-G-N1-return-0-paint-sill/z0_m": 0.7822763,
-"solids/WIN-G-N1-return-0-paint-sill/z1_m": 0.7827763,
-"solids/WIN-G-N1-return-1-head/z0_m": 1.348867,
-"solids/WIN-G-N1-return-1-head/z1_m": 1.364742,
-"solids/WIN-G-N1-return-1-jamb-left/z0_m": 0.7822763,
-"solids/WIN-G-N1-return-1-jamb-left/z1_m": 1.348867,
-"solids/WIN-G-N1-return-1-jamb-right/z0_m": 0.7822763,
-"solids/WIN-G-N1-return-1-jamb-right/z1_m": 1.348867,
-"solids/WIN-G-N1-return-1-sill/z0_m": 0.7664013,
-"solids/WIN-G-N1-return-1-sill/z1_m": 0.7822763,
-"solids/WIN-G-S1-FLASH-PERIMETER/z0_m": 0.762,
-"solids/WIN-G-S1-FLASH-PERIMETER/z1_m": 1.479042,
-"solids/WIN-G-S1-FLASH-SILL-SUPPORT/z0_m": 0.762,
-"solids/WIN-G-S1-FLASH-SILL-SUPPORT/z1_m": 0.8001,
-"solids/WIN-G-S1-FLASH-SILL/z0_m": 0.74295,
-"solids/WIN-G-S1-FLASH-SILL/z1_m": 0.9144,
-"solids/WIN-G-S1-TRIM-HEAD-1/z0_m": 1.3557618,
-"solids/WIN-G-S1-TRIM-HEAD-1/z1_m": 1.428242,
-"solids/WIN-G-S1-TRIM-JAMB-LEFT-1/z0_m": 0.7664013,
-"solids/WIN-G-S1-TRIM-JAMB-LEFT-1/z1_m": 1.364742,
-"solids/WIN-G-S1-TRIM-JAMB-RIGHT-1/z0_m": 0.7664013,
-"solids/WIN-G-S1-TRIM-JAMB-RIGHT-1/z1_m": 1.364742,
-"solids/WIN-G-S1-TRIM-SILL-1/z0_m": 0.7482299,
-"solids/WIN-G-S1-TRIM-SILL-1/z1_m": 0.7664013,
-"solids/WIN-G-S1-return-0-paint-head/z0_m": 1.348367,
-"solids/WIN-G-S1-return-0-paint-head/z1_m": 1.348867,
-"solids/WIN-G-S1-return-0-paint-jamb-left/z0_m": 0.7827763,
-"solids/WIN-G-S1-return-0-paint-jamb-left/z1_m": 1.348367,
-"solids/WIN-G-S1-return-0-paint-jamb-right/z0_m": 0.7827763,
-"solids/WIN-G-S1-return-0-paint-jamb-right/z1_m": 1.348367,
-"solids/WIN-G-S1-return-0-paint-sill/z0_m": 0.7822763,
-"solids/WIN-G-S1-return-0-paint-sill/z1_m": 0.7827763,
-"solids/WIN-G-S1-return-1-head/z0_m": 1.348867,
-"solids/WIN-G-S1-return-1-head/z1_m": 1.364742,
-"solids/WIN-G-S1-return-1-jamb-left/z0_m": 0.7822763,
-"solids/WIN-G-S1-return-1-jamb-left/z1_m": 1.348867,
-"solids/WIN-G-S1-return-1-jamb-right/z0_m": 0.7822763,
-"solids/WIN-G-S1-return-1-jamb-right/z1_m": 1.348867,
-"solids/WIN-G-S1-return-1-sill/z0_m": 0.7664013,
-"solids/WIN-G-S1-return-1-sill/z1_m": 0.7822763,
 "solids/WIN-M-BATH1-W-FLASH-PERIMETER/z0_m": 0.9652,
 "solids/WIN-M-BATH1-W-FLASH-PERIMETER/z1_m": 1.8684896,
 "solids/WIN-M-BATH1-W-FLASH-SILL-SUPPORT/z0_m": 1.076325,

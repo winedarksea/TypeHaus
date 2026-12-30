@@ -38,7 +38,7 @@ def test_escape_formula_tracks_installation_clearances_and_sill_rise():
 
 def test_schedule_frame_dimensions_match_the_rendered_frame(catlin_model_ro):
     windows = [o for o in catlin_model_ro.openings if o.kind == "window"]
-    assert len(windows) == 40
+    assert len(windows) == 38
     unresolved = []
     for opening in windows:
         dimensions = window_frame_dimensions(opening)
@@ -97,7 +97,7 @@ def test_schedule_gives_rough_and_frame_sizes_and_the_openings_with_no_unit(catl
     units, types = tables["WINDOW SCHEDULE"], tables["WINDOW TYPES"]
     assert all(len(row) == len(t.columns) for t in tables.values() for row in t.rows)
     count = units.columns.index("QTY")
-    assert sum(int(row[count]) for row in units.rows) == 40
+    assert sum(int(row[count]) for row in units.rows) == 38
     assert "STAIR to GYM" in {row[0] for row in tables["WALL OPENINGS WITH NO WINDOW OR DOOR"].rows}
     room, rough = units.columns.index("ROOM"), units.columns.index("ROUGH OPENING")
     by_room = {row[room]: row for row in units.rows}
@@ -242,7 +242,7 @@ def test_profiled_metal_windows_have_four_terminated_sides(catlin_model_ro):
     windows = [opening for opening in catlin_model_ro.openings
                if opening.kind == "window" and opening.window_seat
                and opening.window_seat.metal_trim]
-    assert len(windows) == 39
+    assert len(windows) == 37
     for opening in windows:
         pieces = [solid for solid in catlin_model_ro.solids
                   if solid.category == "cladding_trim" and solid.host_ref == opening.tag]

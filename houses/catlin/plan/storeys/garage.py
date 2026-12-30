@@ -365,22 +365,8 @@ OPENINGS = [
                  source_drawing="MMI Z0364688R listing: 6-9/16 inch composite frame, fixed sill; schematic envelope, no published section",
                  threshold_depth=inch(6.5625), threshold_height=inch(1.0), cap_depth=inch(1.5),
                  seat_height=inch(0.25)))),
-    # This 8' wall (vs. the house's 10') is why the 27" family is 36" tall: a 60" height at
-    # this 42" sill would push the header above the top plate.
-    #
-    # ** THE GRID SETS THE STATION, NOT THE OTHER WAY ROUND. ** GARAGE_WALL_2X6 is 24" o.c.,
-    # so W-G-W's stud lines are at 24n along the wall and its bay centres at 12 + 24n; a 14"
-    # RO must land on a bay centre or `structural.window_framing_module` reports it, breaking
-    # a stud and pulling in a header a 14" RO exists to avoid. 3'-0" (position 2'-5" + half
-    # of the 14" RO) is that bay centre.
-    Window(uid="CGX301AAAA", tag="WIN-G-N1", host="W-G-W", type_ref="WT-1424-FIX",
-           position=from_node("N-G-NW", ft(2, 5)), sill_height=ft(3, 6)),
-    # WIN-G-N1's mirror at the south end: 21'-0" off N-G-NW is the exact mirror of N1's
-    # 3'-0" about the wall's 12'-0" midpoint, and also a bay centre (12" + 24"x10 on
-    # W-G-W's grid), so the pair stays symmetric and both keep the unbroken stud bay a 14" RO
-    # exists to get. Same 3'-6" sill.
-    Window(uid="CGX302AAAA", tag="WIN-G-S1", host="W-G-W", type_ref="WT-1424-FIX",
-           position=from_node("N-G-NW", ft(20, 5)), sill_height=ft(3, 6)),
+    # No windows in the garage walls (owner, 2026-12-29): daylight comes through the
+    # overhead door's glazed top section instead.
 ]
 
 ROOMS = [

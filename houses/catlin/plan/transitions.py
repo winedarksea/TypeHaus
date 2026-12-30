@@ -242,20 +242,6 @@ TRANSITIONS = (
                            Continuity(control="thermal", from_face="stud-cavity",
                                       to_face="stud-cavity")),
                star=True),
-    # WIN-G-N1/WIN-G-S1, the window half of the garage key (the doors keep the sheet above):
-    # its own notes, since the garage file's are the stem, slab and overhead door.
-    Transition(uid="XXQ85X2X0J", tag="TR-CATLIN-GARAGE-WINDOW", title="Garage window",
-               condition_pattern="opening_perimeter:window:GARAGE_WALL_2X6",
-               notes="notes/garage_window_detail.md", overlay="garage-opening",
-               continuity=(Continuity(control="air", from_face="sheathing-ext",
-                                      to_face="sheathing-ext"),
-                           Continuity(control="water", from_face="sheathing-ext",
-                                      to_face="sheathing-ext"),
-                           Continuity(control="vapor", from_face="stud-cavity",
-                                      to_face="stud-cavity"),
-                           Continuity(control="thermal", from_face="stud-cavity",
-                                      to_face="stud-cavity")),
-               star=True),
     Transition(uid="CATR010AAAA", tag="TR-CATLIN-INTERIOR-OPENING", title="Interior opening",
                condition_pattern="opening_perimeter:INT_*", overlay="interior-opening"),
     # D-S-BATH1's opening in the hall bath's east wet wall, which is BEARING and was

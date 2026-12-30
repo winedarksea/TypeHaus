@@ -20,8 +20,8 @@ def test_trim_inventory_by_profile(catlin_model_ro):
     assert counts == {
         # AO-M-ERV-OA's two jambs moved from the BBD75 north wall to the PBR west wall
         # (2026-11-27): 36/46 before.
-        "PBR_WINDOW_JAMB": 38, "WINDOW_JAMB_CUSTOM": 44, "WINDOW_SILL_CUSTOM": 41,
-        "OPENING_HEAD": 41,  # the south gable flankers are variant-only (2026-12-28)
+        "PBR_WINDOW_JAMB": 38, "WINDOW_JAMB_CUSTOM": 40, "WINDOW_SILL_CUSTOM": 39,
+        "OPENING_HEAD": 39,  # the two garage windows are gone (2026-12-29)
         "PBR_BASE": 11, "BBD_BASE": 10, "CORRUGATED_BASE": 12,
         "BBD_TRANSITION": 8,  # 10 until TR-SG-BAND took the balcony (2026-11-19)
         "BBD_PANEL_STARTER": 6, "CORRUGATED_JAMB": 8,

@@ -27,6 +27,7 @@ from typehaus.resolve.geometry_door_products import (
     lever_solids,
 )
 from typehaus.resolve.geometry_ir import GPart, GPrism, PartCatalogRef
+from typehaus.resolve.geometry_lite_row import lite_row_leaf_parts
 from typehaus.resolve.geometry_walls import is_raked, wall_top_at
 from typehaus.resolve.model import ResolvedWall
 
@@ -349,9 +350,15 @@ def _opening_parts(wall: ResolvedWall, opening, operation: DoorOperation | None,
         # A sectional overhead door is a factory-finished panel, not a wood leaf and not the
         # exterior trim coil its frame is drawn in — see _OVERHEAD_KEY.
         leaf_key = (_OVERHEAD_KEY if operation is DoorOperation.OVERHEAD else solid_leaf_key)
-        parts.append(GPart(key="leaf", material_key=leaf_key, solids=(
-            box(max(_OPENING_MIN_PANEL_DIMENSION_M, clear_width), panel_height,
-                leaf_t, 0.0, panel_elev),)))
+        leaf_width = max(_OPENING_MIN_PANEL_DIMENSION_M, clear_width)
+        row = getattr(opening, "lite_row", None)
+        if row is None:
+            parts.append(GPart(key="leaf", material_key=leaf_key, solids=(
+                box(leaf_width, panel_height, leaf_t, 0.0, panel_elev),)))
+        else:
+            parts.extend(lite_row_leaf_parts(
+                box, row, width, z0 + sill, leaf_width, panel_elev - panel_height / 2.0,
+                panel_elev + panel_height / 2.0, leaf_t, leaf_key))
         if operation in (None, DoorOperation.SWING):
             lever_list = lever_solids(box, -hinge_sign * clear_width / 2.0, hinge_sign,
                                       (-leaf_t / 2.0, leaf_t / 2.0), z0 + sill)

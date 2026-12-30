@@ -3,7 +3,7 @@
 **House:** Catlin House  
 **Trade:** Framing  
 **Engine:** 0.1.2  
-**Model hash:** b5a81fb69beffb8b  
+**Model hash:** 4b352906d33965c4  
 **Lines:** 308
 
 Sticks by size with piece counts, sheet goods by the sheet, the structural hardware, any decks and their boards, and the tape on every member top. Trusses and engineered wood are called out by the profile. Set the windows and exterior doors (supplied under Windows and doors).
@@ -82,7 +82,7 @@ Sticks by size with piece counts, sheet goods by the sheet, the structural hardw
 | 2x4 Pressure-treated southern yellow pine No. 2 (sill plate), 8' (2x4:pt-syp) | 3 | pc | plate | 24 LF | building |
 | 2x4 SPF No. 2 & Btr framing lumber, 8' (2x4:spf) | 15 | pc | blocking, girt strapping | 120 LF | building |
 | 2x6 SPF No. 2 & Btr framing lumber, 92 5/8" PET (2x6) | 64 | pc | corner stud, king stud, stud | 494 LF | building |
-| 2x6 SPF No. 2 & Btr framing lumber, 8' (2x6) | 430 | pc | blocking, corner stud, cripple stud, door blocking, header, jack stud, joist, king stud, plate, raked top plate, sill, strongback, stud | 3440 LF | building |
+| 2x6 SPF No. 2 & Btr framing lumber, 8' (2x6) | 428 | pc | blocking, corner stud, cripple stud, door blocking, header, jack stud, joist, king stud, plate, raked top plate, sill, strongback, stud | 3424 LF | building |
 | 2x6 SPF No. 2 & Btr framing lumber, 104 5/8" PET (2x6) | 216 | pc | corner stud, king stud, stud | 1883.2 LF | building |
 | 2x6 SPF No. 2 & Btr framing lumber, 116 5/8" PET (2x6) | 4 | pc | king stud | 38.9 LF | building |
 | 2x6 SPF No. 2 & Btr framing lumber, 10' (2x6) | 46 | pc | plate, raked top plate, strongback | 460 LF | building |
@@ -136,7 +136,7 @@ Sticks by size with piece counts, sheet goods by the sheet, the structural hardw
 | Structural 1 plywood, 19/32" roof (struct-1-plywood:roof) | 28 | sheets 4x8 | 28 sheets 4x8 over 882.8 SF net | building |
 | Structural 1 plywood, 1/2" strapping rip (struct-1-plywood:strapping rip) | 3 | sheets 4x8 | 3 sheets 4x8 over 58.8 SF net | building |
 | Trex Enhance Basics composite decking, Tide Pool (square edge), 15/16" subfloor (trex-enhance-basics:subfloor) | 6 | sheets 4x8 | 6 sheets 4x8 over 168.7 SF net | building |
-| ZIP System sheathing, 7/16" exterior wall (zip-sheathing:exterior wall) | 28 | sheets 4x9 | 28 sheets 4x9 over 785.8 SF net | building |
+| ZIP System sheathing, 7/16" exterior wall (zip-sheathing:exterior wall) | 28 | sheets 4x9 | 28 sheets 4x9 over 790.5 SF net | building |
 
 ## Connectors and fasteners, by part
 
@@ -150,7 +150,7 @@ Sticks by size with piece counts, sheet goods by the sheet, the structural hardw
 | HDG smooth-shank strap nail, 0.148in x 2.5in (10d short common 0.148x2.5:connector fasteners) | 26 | ea |  | building |
 | HDG smooth-shank strap nail, 0.148in x 2.5in (10d short common 0.148x2.5:diaphragm joint strap nails) | 72 | ea |  | building |
 | HDG 16d common nail, 0.162in x 3.5in (16d common 0.162x3.5:connector fasteners) | 248 | ea |  | building |
-| Bright 8d common smooth-shank nail, 0.131in x 2.5in (8d common 0.131x2.5 bright:sheathing nails) | 7,569 | ea |  | building |
+| Bright 8d common smooth-shank nail, 0.131in x 2.5in (8d common 0.131x2.5 bright:sheathing nails) | 7,577 | ea |  | building |
 | HDG 8d common smooth-shank nail, 0.131in x 2.5in (8d common 0.131x2.5:connector fasteners) | 200 | ea |  | building |
 | HDG 8d common smooth-shank nail, 0.131in x 2.5in (8d common 0.131x2.5:diaphragm 8d nails) | 452 | ea |  | building |
 | HDG 8d common smooth-shank nail, 0.131in x 2.5in (8d common 0.131x2.5:sheathing nails) | 1,037 | ea |  | building |
@@ -351,7 +351,7 @@ Sticks by size with piece counts, sheet goods by the sheet, the structural hardw
 | Structural 1 plywood sheathing, 19/32" — roof (struct-1-plywood:0.594) | 882.8 | SF net |  | building |
 | Structural 1 plywood sheathing, 3/4" — slab_deck (struct-1-plywood:0.75) | 9.4 | SF net |  | building |
 | Structural 1 plywood sheathing, 3/4" — slab_platform (struct-1-plywood:0.75) | 4.3 | SF net |  | building |
-| ZIP System sheathing, 7/16" — wall (zip-sheathing:0.438) | 785.8 | SF net |  | building |
+| ZIP System sheathing, 7/16" — wall (zip-sheathing:0.438) | 790.5 | SF net |  | building |
 
 ## Windows and doors, by product
 

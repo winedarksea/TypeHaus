@@ -13,6 +13,7 @@ from typing import TYPE_CHECKING
 
 from typehaus.model.assembly import Layer
 from typehaus.model.enums import ConditionKind
+from typehaus.model.lite_row import LiteRow
 from typehaus.model.plan import PlanModel
 from typehaus.resolve.door_sizing import DoorSizing
 from typehaus.resolve.layout_lines import ResolvedLayoutLine
@@ -580,6 +581,7 @@ class ResolvedOpening:
     bypass_door: BypassDoorPlacement | None = None
     # ``DoorType.leaf_thickness`` when stated; None keeps the 45 mm schematic leaf.
     leaf_thickness_m: float | None = None
+    lite_row: LiteRow | None = None  # ``DoorType.lite_row``
     # A flashed window's unit envelope inside the RO (``resolve/opening_flashing``).
     window_seat: WindowSeat | None = None
     frame_material_ref: str | None = None

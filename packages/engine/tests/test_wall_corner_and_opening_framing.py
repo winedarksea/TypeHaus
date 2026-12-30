@@ -616,7 +616,7 @@ def test_catlin_small_windows_have_no_header_and_keep_their_flanking_studs(catli
     # up to a 27" WT-2736-T. That one is the family's limit rather than a counterexample:
     # a 14" RO centres on a *bay centre* and a 27" one on a *stud line*, 8" apart, so a 14"
     # unit can never stack in a column with a 27" one — and BATH2 had to join a column.
-    # What is left on 14": the garage pair (WIN-G-N1/S1), the two
+    # What is left on 14": the two
     # surviving gable flankers (WIN-A-S2/S3, now WT-1448 — 48" tall but still a 14" RO, so
     # still headerless and still counted here — WT-1436 since 2026-08-29), and the four
     # 5' knee-wall windows (WIN-A-W-S/W-N, WIN-A-E-S/E-N), which are gone with the knee
@@ -712,7 +712,8 @@ def test_catlin_small_windows_have_no_header_and_keep_their_flanking_studs(catli
     # 20 since 2026-11-20: AO-A-ERV-STAIR, the 4 1/2" stair-top ERV pickup in one W-A-BA-E bay.
     # 19 since 2026-12-14: HP3's lineset enters through the rim, so AO-M-RFG-HP3 is gone.
     # 17 since 2026-12-27: WIN-A-S2/-S3 grew to 27 1/2" and take headers.
-    assert len(framed) == 17, [o.tag for o in framed]
+    # 15 since 2026-12-29: the garage windows are gone.
+    assert len(framed) == 15, [o.tag for o in framed]
     for opening in framed:
         wall = walls[opening.host_wall]
         start, end = _framing_axis(wall)

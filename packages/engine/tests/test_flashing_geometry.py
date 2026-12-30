@@ -431,4 +431,4 @@ def test_metal_wall_window_membrane_lies_behind_its_metal(catlin_model_ro):
                 if solid.product == "WINDOW_SILL_CUSTOM":
                     assert max(z for _depth, z in points) >= sill + seat.sill_rise_m - tol
                     checked.add(opening.tag)
-    assert {"WIN-M-BED-W1", "WIN-M-BED-S1", "WIN-G-N1"} <= checked
+    assert {"WIN-M-BED-W1", "WIN-M-BED-S1"} <= checked

@@ -163,6 +163,7 @@ from typehaus.model.landscape import (
 from typehaus.model.led import LedCable, LedChannel, LedController, LedStandard, LedStrip
 from typehaus.model.library_rows import NamedLining, OpeningData
 from typehaus.model.linesets import LinesetStandard, RefrigerantLimits
+from typehaus.model.lite_row import LiteRow
 from typehaus.model.materials import Material
 from typehaus.model.mep import (
     ConduitRun,
@@ -442,6 +443,7 @@ for _name, _obj in (
     ("from_node", from_node), ("centered", centered), ("in_slab", in_slab),
     ("under_subfloor", under_subfloor), ("OpeningFrameEndSupports", OpeningFrameEndSupports),
     ("OpeningSize", OpeningSize), ("ToRoof", ToRoof), ("FollowRoof", FollowRoof), ("Arch", Arch),
+    ("LiteRow", LiteRow),
     ("PublishedSpan", PublishedSpan), ("PublishedCapacity", PublishedCapacity),
     ("PublishedReaction", PublishedReaction), ("PublishedCladdingLoad", PublishedCladdingLoad),
     ("PublishedHole", PublishedHole), ("SheathingNailing", SheathingNailing),
@@ -542,7 +544,7 @@ __all__ = [
     "Slice", "SliceDimension", "Transition", "Continuity", "ExaggerationSpec",
     "DetailAnnotation", "LayerJoin",
     "FaceRef", "face", "LayerMaterial", "ToRoof", "FollowRoof", "Arch", "LayerSpan",
-    "OpeningFrameEndSupports", "OpeningPosition", "OpeningSize",
+    "OpeningFrameEndSupports", "OpeningPosition", "OpeningSize", "LiteRow",
     "PublishedSpan", "PublishedCapacity", "PublishedReaction", "PublishedCladdingLoad",
     "PublishedHole", "PublishedWebOpenings", "JoistHoleChart", "JoistFlangeAllowance",
     "NamedLining", "OpeningData", "EquipmentHangers", "AirHandlerInstallation", "DrainFittings",

@@ -113,7 +113,7 @@ def test_the_catlin_record_covers_every_note(catlin_model_ro, catlin_brick_model
 
     notes = sorted((Path(catlin_model_ro.plan.source_root) / "notes").rglob("*.md"))
     on_sheets = sheets_by_note(catlin_model_ro)
-    assert len(on_sheets) == 11, "exactly eleven catlin notes are bound to a drawing"
+    assert len(on_sheets) == 10, "exactly ten catlin notes are bound to a drawing"
     # The brick court face binds its two opening notes too.
     brick = set(sheets_by_note(catlin_brick_model_ro)) - set(on_sheets)
     assert brick == {"notes/court_opening_detail.md", "notes/veneer_opening_detail.md"}

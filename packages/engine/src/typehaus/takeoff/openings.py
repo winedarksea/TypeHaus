@@ -135,7 +135,10 @@ def opening_takeoff(model: ResolvedModel) -> list[dict[str, object]]:
         operation = getattr(raw_operation, "value", None)
         qualifier = operation
         if product is not None and kind == "door":
-            qualifier = f"{operation} · {'glazed' if product.glazed else 'solid'}"
+            makeup = "glazed" if product.glazed else "solid"
+            if product.lite_row is not None:
+                makeup = f"{product.lite_row.count} lites"
+            qualifier = f"{operation} · {makeup}"
         rows.append({
             "kind": kind,
             "type": type_ref or None,

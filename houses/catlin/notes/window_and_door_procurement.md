@@ -137,7 +137,7 @@ and fixed; LC-PG45/CW-PG80 tilt-turn. Every value is over §1's DP 20.
 | `D-M-ENTRY` | Therma-Tru Smooth-Star flush, inswing | THC-M-5-03881 | 0.15 | — | — | opaque; polyurethane core; single-point Sense Pro (was Encode Plus); DS2000; black / white field paint |
 | `D-B-SUNKEN`, `D-M-PORCH`, `D-S-BALCONY` | Therma-Tru Smooth-Star full-lite, composite frame / Endura | THC-M-5-04493-00001 | 0.21 | 0.12 | 0.27 | provisional CPD basis; laminated triple and assembled pair NFRC/NAFS label are dealer items |
 | `D-G-SERVICE` | MMI Z0364688R stock six-panel insulated steel, 32x80 RH outswing, 6-9/16 composite frame; included fixed composite sill, weatherstrip and NRP hinges; HD Supply 219385, $1,023 listed 2026-10-27 | none | — | — | — | `DT-EXT-SWING32-G`: framed RO 34x81.5; west hinges; black outside/white inside; retain factory sill; see service-door installation note |
-| `D-G-OVERHEAD` | Clopay Classic Steel long panel GDU293, R-12.9, Charcoal, 16x7 | none | — | — | — | unconditioned; wind rating for q_h 19.3 psf to confirm |
+| `D-G-OVERHEAD` | Clopay Classic Steel long panel GDU176, R-12.9, Charcoal, 16x7, 4 top-section windows in clear insulated glass | none | — | — | — | unconditioned; confirm insulated glass (not single pane) and the wind rating with windows for q_h 19.3 psf |
 
 **French pairs (owner, 2026-10-25).** All three use one glass specification: laminated
 low-E triple, special quote, with Therma-Tru impact full-lite as the fallback. No separate
@@ -186,7 +186,7 @@ claimed.
 | Type | n | Line | RO → unit | CPD | U/SHGC/VT | Depth |
 |---|---|---|---|---|---|---|
 | WT-1424-TT(-T) | 2+1 | Max Light tilt-turn | 14x24 → 12.71" frame | STO-M-20 | 0.20/0.40/0.58 | 75 mm |
-| WT-1424-FIX(-T) | 3+3 | Drutex fixed | 14x24 → 13½x23½ | DRU-K-23-00001 | 0.15/0.39/0.57 | 93 mm |
+| WT-1424-FIX(-T) | 1+3 | Drutex fixed | 14x24 → 13½x23½ | DRU-K-23-00001 | 0.15/0.39/0.57 | 93 mm |
 | WT-2730-FIX, WT-2736-FIX-T, WT-2748-FIX(-T) | 2+1+3+2 | Drutex fixed | — | DRU-K-23-00001 | 0.15/0.39/0.57 | 93 mm |
 | WT-8448-FIX | 1 | Drutex fixed, 3 mulled lites | 84½x48 → 84x47½ | DRU-K-23-00001 | 0.15/0.39/0.57 | 93 mm |
 | WT-6348-FIX | 0 (revert) | Drutex fixed | 63x48 → 62½x47½ | DRU-K-23-00001 | 0.15/0.39/0.57 | 93 mm |

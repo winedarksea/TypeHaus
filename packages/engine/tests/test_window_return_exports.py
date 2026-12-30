@@ -23,8 +23,8 @@ def return_bom(catlin_model_ro):
 @pytest.mark.catlin
 def test_catlin_returns_inherit_finishes_and_skip_other_liners(catlin_model_ro):
     model = catlin_model_ro
-    assert len(model.window_returns) == 39  # 41 with variant attic-four-windows
-    assert len({r.uid for r in model.window_returns}) == 39
+    assert len(model.window_returns) == 37  # 39 with variant attic-four-windows
+    assert len({r.uid for r in model.window_returns}) == 37
     walls = {w.tag: w for w in model.walls}
     for reveal in model.window_returns:
         if reveal.fabricated:
@@ -42,7 +42,7 @@ def test_catlin_returns_inherit_finishes_and_skip_other_liners(catlin_model_ro):
     assert {walls[o.host_wall].assembly for o in model.openings if o.tag in excluded} == {
         'SAUNA_LINER_ON_EXT_2X6_LP'}
     stool_windows = {s.window_ref for s in model.window_stools}
-    assert len([r for r in model.window_returns if r.window_ref not in stool_windows]) == 2
+    assert len([r for r in model.window_returns if r.window_ref not in stool_windows]) == 0
 
 
 def test_plant_windows_take_the_stools_corian_frame(catlin_model_ro):
@@ -67,11 +67,10 @@ def test_plant_windows_take_the_stools_corian_frame(catlin_model_ro):
 def test_returns_reach_viewer_and_glb_with_material_and_trade(catlin_model_ro):
     model = catlin_model_ro
     solids = {s.uid: s for s in model.solids if s.category == 'window_return'}
-    # 39 returns x jambs + head, a sill on the 2 garage windows (no stool), 3 laps on each of
-    # the 37 bucked, and a sill lap per board under 33 gypsum stools and 4 liners' 4 layers
-    # (279); and the paint's skin on each of the 35 gypsum reveals' jambs and head, and the
-    # garage sills (107).
-    assert len(solids) == 386
+    # 37 returns x jambs + head, 3 laps on each of the 37 bucked, and a sill lap per board
+    # under 33 gypsum stools and 4 liners' 4 layers (271); and the paint's skin on each of
+    # the 33 gypsum reveals' jambs and head (99).
+    assert len(solids) == 370
     payload = model_to_dict(model)
     rows = [row for row in payload['solids'] if row['category'] == 'window_return']
     assert {row['uid'] for row in rows} == set(solids)
@@ -109,7 +108,7 @@ def test_returns_export_as_ifc_coverings(catlin_model_ro, catlin_ifc_path):
                 if ifcopenshell.util.element.get_psets(p).get(PSET_SOURCE, {}).get(
                     'category') == 'window_return'}
     solids = [s for s in model.solids if s.category == 'window_return']
-    assert len(products) == len(solids) == 386
+    assert len(products) == len(solids) == 370
     for solid in solids:
         product = products[solid.tag]
         assert product.PredefinedType == 'CLADDING'

@@ -8,6 +8,16 @@
 - **Receptacle.** `ED-B-STAIR-RC2` is `ED-M-STAIR-RC2`, a flush box in `W-M-N2` above the concrete, with no conduit.
   `ED-B-STAIR-RC1`, on the lower landing, keeps its surface box and sleeve.
 
+## Garage windows out; glazed top section on the overhead door (2026-12-29, owner)
+
+`WIN-G-N1`/`-S1` and their detail sheet are gone, and `W-G-W` is blank. `D-G-OVERHEAD` takes four clear
+insulated-glass windows in its top section (Clopay GDU176, still the R-12.9 section). About $840-2,080
+less, mostly the two window units. No code asks daylight of a garage.
+
+- The service door stays solid: it faces the house 6'-6" away, and the detached garage is there to slow a fire.
+- Open with the dealer: that the glass ships insulated, not single pane (the listing does not say), and the
+  wind rating with windows. No R or U value is published for the windowed door.
+
 ## Stair hall: the attic walls flush with the boarded well (2026-12-29, owner)
 
 `W-A-BA-E` and `W-A-HALL-S` (2x4) stood 1" behind the well's new lining, a ledge at the attic floor. Both moved 1"

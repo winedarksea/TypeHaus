@@ -35,6 +35,8 @@ The north entry is in `site-north-entry.md`.
 
 - The overhead door faces north, garage x 6'..30' (`GARAGE_X_WEST`/`_EAST`). Revert recipe:
   `notes/garage_orientation_lot.md` (a south-lot revert also flips `SetbackSpec` edges 0 and 2).
+- `D-G-OVERHEAD` has four clear insulated-glass windows in its top section (`DoorType.lite_row`;
+  the garage's natural light).
 - `D-G-OVERHEAD` stays centred at 12'-0" (owner, 2026-10-26), so its `door_framing_module` suppression stays. Its 4'-0" piers exceed R602.10.5's 35"; under
   35" the garage needs CS-PF portal framing.
 - `D-G-SERVICE`: east jamb x=9'-7", stock 32" leaf in a 34" RO (#96); the only hard bound is the corner

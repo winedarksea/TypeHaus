@@ -9,7 +9,7 @@ The opaque front entry, steel garage service door and sectional retain separate 
 
 from __future__ import annotations
 
-from typehaus import DoorCatalogDimensions, DoorHardwareItem, JambFraming, inch, DoorType, DoorwayProductSpec, DoorwayTreatment, OpeningSize, u_us
+from typehaus import DoorCatalogDimensions, DoorHardwareItem, JambFraming, inch, DoorType, DoorwayProductSpec, DoorwayTreatment, OpeningSize, u_us, LiteRow
 from typehaus.quantities import ft
 
 from plan.opening_products import (
@@ -171,8 +171,13 @@ DOOR_TYPES = (
         tag="DT-EXT-OVERHEAD192", width=ft(16), height=ft(7), exterior=True,
         operation="overhead", function="overhead", product_ref=CLOPAY_CLASSIC_STEEL.tag,
         doorway=CLOPAY_BOTTOM, leaf_material_ref="clopay-classic-steel",
-        source="Clopay Classic Steel long panel, R-12.9, Charcoal (was Modern Steel R-18.4 "
-               "Black, 2026-10-29); Black on this model is an open dealer question "
+        # One Plain long window per panel, centred in the top 21" section of four (owner,
+        # 2026-12-29). 40-1/2 x 12 frame published; 1" face and the centring are assumed.
+        lite_row=LiteRow(count=4, width=inch(40.5), height=inch(12), frame_face=inch(1),
+                         center_above_bottom=inch(73.5)),
+        source="Clopay Classic Steel long panel, R-12.9, Charcoal, four top-section windows in "
+               "clear insulated glass. R-12.9 is the solid section; no R or U value is published "
+               "with windows. Black on this model is an open dealer question "
                "(\"available on select models\"). Insulated garage, occasional spot heat, not a heated room: no NFRC rating is needed or claimed."),
 )
 

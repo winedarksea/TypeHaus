@@ -65,11 +65,11 @@ def test_stools_derive_only_for_the_assemblies_the_standard_scopes(stools, catli
     """
     derived = [stool for stool in stools if stool.derived]
     assert {stool.assembly for stool in derived} == {"EXT_2X6", "EXT_2X6_BOARD_BATTEN"}
-    # Seven of the 40 are out of scope because of their host wall: the four plant-room
-    # windows, sauna, and two garage windows. The sauna's is authored anyway.
+    # Five of the 38 are out of scope because of their host wall: the four plant-room
+    # windows and the sauna. The sauna's is authored anyway.
     assert len(derived) == 10  # 12 with variant attic-four-windows
     windows = [o for o in catlin_model_ro.openings if o.kind == "window"]
-    assert len(windows) == 40, "the six out-of-scope windows still exist; they get no oak"
+    assert len(windows) == 38, "the out-of-scope windows still exist; they get no oak"
     assert all(stool.material_ref == "oak-stool" for stool in derived)
     authored = {stool.window_ref: stool for stool in stools if not stool.derived}
     east = {"WIN-M-LIV-E1", "WIN-M-LIV-E2", "WIN-M-DINING-E"}
@@ -152,7 +152,7 @@ def test_host_assembly_variants_preserve_their_window_mount_returns(catlin_model
     """The reason a stool cannot carry an authored depth.
 
     A window's host wall decides its interior return, and the reference house hosts windows
-    in four assemblies whose returns are all different. Asserting they are *distinct* — not
+    in assemblies whose returns differ. Asserting they are *distinct* — not
     what each one is — is what keeps this honest when a foam lift or a girt depth moves.
     """
     from typehaus.resolve.millwork import interior_return_m
@@ -160,14 +160,14 @@ def test_host_assembly_variants_preserve_their_window_mount_returns(catlin_model
     walls = {wall.tag: wall for wall in catlin_model_ro.walls}
     hosts = {walls[o.host_wall].assembly for o in catlin_model_ro.openings
              if o.kind == "window" and o.host_wall in walls}
-    assert len(hosts) == 6
+    assert len(hosts) == 5
     returns = {}
     for assembly in hosts:
         wall = next(w for w in catlin_model_ro.walls if w.assembly == assembly)
         value = interior_return_m(wall)
         assert value is not None and value > 0.0
         returns[assembly] = round(value * M_TO_IN, 3)
-    assert len(set(returns.values())) == 4, f"returns collapsed: {returns}"
+    assert len(set(returns.values())) == 3, f"returns collapsed: {returns}"
     # The two truss walls differ by exactly the plant room's extra liner and furring, which
     # is the whole point: the same window in the two walls needs two different boards.
     assert returns["PLANT_EXT_2X6_HUMID"] > returns["EXT_2X6"]

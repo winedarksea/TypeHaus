@@ -120,3 +120,10 @@ the band (`resolve/opening_lining.py`). Draw the outline on the finished faces o
 steps back by the lining. `unlined_edges` skips an edge that another deck or a stair fills, and a level deck
 filled into the well cuts the board by itself. `integrity.stair_well_lining` FAILs a STAIR opening left
 bare in a floor that has a `ceiling_below`.
+
+## Windows in a solid leaf
+
+`DoorType.lite_row` (`model/lite_row.py`) cuts equal lites into a solid swing or sectional leaf,
+one per equal bay. `glazed` is the whole leaf in glass; the two are exclusive. Frames ride in the
+`leaf` part (door finish); the pane is part `lite`, material `glass`, so doorway re-seating leaves
+it alone and checks that read `glass` parts do not see it.

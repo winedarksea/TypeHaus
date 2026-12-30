@@ -45,6 +45,7 @@ from typehaus.model.hatch import HatchSpec
 from typehaus.model.ladder import LadderSpec
 from typehaus.model.led import LedController, LedStrip
 from typehaus.model.linesets import RefrigerantLimits
+from typehaus.model.lite_row import LiteRow
 from typehaus.model.opening_size import OpeningSize
 from typehaus.model.placeables import (
     ClearanceZone,
@@ -128,6 +129,8 @@ class DoorType(HausModel):
     # A glazed leaf is transparent in 3D exports and the live viewer. Kept separate from
     # operation because a swinging, sliding, or French door can each be glazed.
     glazed: bool = False
+    # Windows cut into a solid leaf (a sectional door's top section); not ``glazed``.
+    lite_row: LiteRow | None = None
     # No applied casing — drywall return jamb: the gwb wraps into the opening and dies
     # against a concealed jamb, so 3D exports and the live viewer draw no frame boxes.
     trimless: bool = False
@@ -220,6 +223,13 @@ class DoorType(HausModel):
                 f"{self.tag}: the {unit_w / 0.0254:g} x {unit_h / 0.0254:g} in {what} does not "
                 f"fit its published {ro.width.inches:g} x {ro.height.inches:g} in rough "
                 "opening with 1/4 in of shim a side")
+        return self
+
+    @model_validator(mode="after")
+    def _lite_row_fits_its_leaf(self) -> DoorType:
+        if self.lite_row is not None and (
+                self.glazed or not self.lite_row.fits(self.width.meters, self.height.meters)):
+            raise ValueError(f"{self.tag}: lite_row needs a solid leaf it fits inside")
         return self
 
     @model_validator(mode="after")
