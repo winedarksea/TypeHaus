@@ -14042,3 +14042,16 @@ the kitchen. The old 5 1/2" gap was hard to clean and barely read as floating.
 - **End panels** run to the floor, 17 3/4 x 34 1/2", both cut from one 25x80 sheet.
 - **Rail and ledger stay** to hold the box 2 1/4" off the wall and stop tipping; Bath2's foot blocking is gone.
 - **Still hung:** `RM-S-VANITY`, the attic bath and the basement bath.
+
+## 2026-12-29 — D-A-POCKET is a stock steel access door (owner)
+
+It was a 24x80 hollow-core slab cut to 36", rail re-glued, in a site-built jamb with a passage set.
+
+- **Elmdor DW 24x36, screwdriver latch** (`DW24X36PC-SDL`, ~$142). Wall opening 24 1/2 x 36 1/2, 1" flange,
+  no jamb, casing or lockset. Clear is about 23" (our estimate; none published) against the 22 x 30 passageway.
+- **Sill 1 1/2":** the RO sits on the continuous sole plate, so no flooring crosses and the vinyl reducer is gone.
+  Head 38". It swings into the studio, flange on that face.
+- **Passed over:** a cabinet-style MDF door (about $90, site-built), the flanged-bead and recessed panels
+  ($148-360), and a prehung hatch (no retail 24x36).
+- **Accepted:** a visible white flange, and 5 screwdriver latches. Leave some unturned for storage trips.
+- **Engine:** `DoorType.access_frame`. Also, an unauthored lever on a leaf under 5' now sits at mid-height, not 36".

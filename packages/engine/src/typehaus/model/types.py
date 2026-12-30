@@ -7,6 +7,7 @@ from typing import Literal
 
 from pydantic import Field, model_validator
 
+from typehaus.model.access_door import AccessDoorFrame
 from typehaus.model.air_handler_installation import AirHandlerInstallation
 from typehaus.model.air_products import (  # noqa: F401 — public authoring exports
     DuctProductType,
@@ -155,6 +156,8 @@ class DoorType(HausModel):
     # A purchased bookshelf/Murphy door.  Its closed cabinet, face frame and casing are
     # real product geometry; its clearance is published installation information only.
     bookcase_door: BookcaseDoorSpec | None = None
+    # A purchased access door's own flanged frame; it replaces jamb, casing and lever.
+    access_frame: AccessDoorFrame | None = None
     # A purchased two-leaf bypass set (``operation`` slide): its track sizes the opening.
     bypass_door: BypassDoorSpec | None = None
     # A bifold's panels: 4 is two pairs, one to each jamb; 2 is one pair at the hinge jamb.

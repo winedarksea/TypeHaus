@@ -34,6 +34,7 @@ _GLAZED_LEAF_PANE_THICKNESS_M = 0.015  # matches ordinary glazed doors; not a gl
 
 # --- lever set (square rose, lever returning toward the hinge) ----------------------------
 _LEVER_HEIGHT_M = 0.914          # 36" to the lever centre above the leaf's floor
+_LOW_LEAF_M = 1.524             # under 5': an access leaf, its lever at mid-height
 _LEVER_BACKSET_M = 0.060         # 2 3/8" from the latch edge
 _ROSE_SIZE_M = 0.064             # 2 1/2" square rose
 _ROSE_PROUD_M = 0.010            # rose thickness off the leaf face
@@ -158,14 +159,16 @@ def concealed_frame_parts(box: BoxFn, faces: tuple[float, float], swing_sign: fl
 
 
 def lever_solids(box: BoxFn, latch_along: float, toward_hinge: float,
-                 leaf_faces: tuple[float, float], floor_z: float,
+                 leaf_faces: tuple[float, float], floor_z: float, leaf_h: float,
                  height_m: float | None = None) -> list[GPrism]:
     """A rose, neck and lever on each face of one leaf, the lever pointing at the hinge.
 
     ``leaf_faces`` are the leaf's two face offsets; ``latch_along`` its latch edge.
+    ``height_m`` is the authored lever height, else 36" or a low leaf's mid-height.
     """
     rose_along = latch_along + toward_hinge * _LEVER_BACKSET_M
-    z = floor_z + (_LEVER_HEIGHT_M if height_m is None else height_m)
+    unauthored = leaf_h / 2.0 if leaf_h < _LOW_LEAF_M else _LEVER_HEIGHT_M
+    z = floor_z + (unauthored if height_m is None else height_m)
     solids: list[GPrism] = []
     lo, hi = sorted(leaf_faces)
     for face, out in ((hi, 1.0), (lo, -1.0)):

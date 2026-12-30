@@ -11,6 +11,7 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 from typing import TYPE_CHECKING
 
+from typehaus.model.access_door import AccessDoorFrame
 from typehaus.model.assembly import Layer
 from typehaus.model.enums import ConditionKind
 from typehaus.model.lite_row import LiteRow
@@ -579,6 +580,7 @@ class ResolvedOpening:
     doorway: DoorwayAssembly | None = None
     cased_product: CasedDoorSpec | None = None
     bypass_door: BypassDoorPlacement | None = None
+    access_frame: AccessDoorFrame | None = None  # ``DoorType.access_frame``
     # ``DoorType.leaf_thickness`` when stated; None keeps the 45 mm schematic leaf.
     leaf_thickness_m: float | None = None
     lite_row: LiteRow | None = None  # ``DoorType.lite_row``

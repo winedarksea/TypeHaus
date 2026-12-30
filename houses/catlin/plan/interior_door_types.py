@@ -14,7 +14,7 @@ from __future__ import annotations
 
 from plan import interior_door_products as products
 from plan.opening_products import HALIFAX_KEYED, HOLD_OPEN_CLOSER, STEEL_PREHUNG_HINGE
-from typehaus import DoorHardwareItem, DoorType
+from typehaus import AccessDoorFrame, DoorHardwareItem, DoorType, OpeningSize
 from typehaus.library.doors import (
     DT_INT_ACCESS24,
     DT_POCKET_INT_36,
@@ -165,7 +165,15 @@ INTERIOR_DOOR_TYPES = (
                "opening 47 x 82 3/8in over the LVP; each leaf laps the other 1in."),
     _LIBRARY["DT-INT-BIFOLD56"].model_copy(update={
         "core": "solid", "product_ref": products.FLUSH_BIFOLD.tag}),
+    # D-A-POCKET (2026-12-29): a stock steel access door, not a cut-down slab. No lockset, so
+    # ``function`` is None. Clear width is our estimate off the 1in frame; none is published.
     DT_INT_ACCESS24.model_copy(update={
-        "core": "hollow", "leaf_thickness": inch(1.375),
-        "product_ref": products.FLUSH_HC_SLAB_24.tag}),
+        "function": None, "leaf_thickness": None, "factory_frame": True,
+        "rough_opening": OpeningSize(width=inch(24.5), height=inch(36.5)),
+        "access_frame": AccessDoorFrame(
+            overall=OpeningSize(width=inch(25.625), height=inch(37.625)), flange_width=inch(1)),
+        "clear_passage": inch(23), "product_ref": products.ELMDOR_DW2436.tag,
+        "source": "Stock 24x36 primed steel drywall access door (Elmdor DW): screws to the "
+                  "framing after board, paint with the wall. No jamb, casing or lockset. "
+                  "IRC M1305.1.3 asks a 22 x 30 passageway."}),
 )

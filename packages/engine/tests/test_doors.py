@@ -44,6 +44,7 @@ from typehaus.resolve.framing.tables import (
     header_size,
     pocket_run,
 )
+from typehaus.resolve.geometry_door_products import lever_solids
 from typehaus.resolve.model import ResolvedWall
 
 GARAGE_DOOR_WIDTH = ft(16)
@@ -811,3 +812,18 @@ def test_catlin_exterior_bottom_components_wait_for_approved_sections(catlin_mod
             assert assembly.selected_products[0].role == "bottom_seal"
         else:
             assert assembly.selected_products[0].role == "sill"
+
+
+@pytest.mark.parametrize("leaf_h, expected", [(ft(3), 0.4572), (ft(6, 8), 0.914)])
+def test_a_low_access_leaf_takes_its_lever_at_mid_height(leaf_h, expected):
+    heights = []
+    lever_solids(lambda w, h, d, along, z, offset=0.0: heights.append(z),
+                 0.0, 1.0, (-0.02, 0.02), 0.0, leaf_h.meters)
+    assert heights == pytest.approx([expected] * len(heights))
+
+
+def test_catlin_access_door_takes_no_casing_lever_or_floor_joint(catlin_model_ro):
+    door = next(o for o in catlin_model_ro.openings if o.tag == "D-A-POCKET")
+    assert door.access_frame is not None
+    assert door.doorway is None and door.cased_product is None
+    assert not [c for c in catlin_model_ro.door_casings if c.opening_ref == door.tag]

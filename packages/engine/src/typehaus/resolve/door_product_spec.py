@@ -29,6 +29,7 @@ def resolve_cased_door(wall, opening, door_type, *, standard=None,
     defaults = CASED_DOOR_DEFAULTS
     if (opening.kind != "door" or door_type is None or door_type.exterior
             or door_type.glazed or door_type.trimless or door_type.bookcase_door is not None
+            or door_type.access_frame is not None
             or door_type.operation not in (DoorOperation.SWING, DoorOperation.POCKET)
             or opening.sill_m > defaults.raised_sill_m):
         return None
@@ -160,5 +161,6 @@ def resolve_door_products(model) -> None:
                                      max(floors, default=floor_z))
         leaf_t = None if product_type.exterior else stated_leaf_thickness_m(product_type)
         resolved.append(replace(opening, cased_product=spec, bypass_door=bypass,
-                                leaf_thickness_m=leaf_t, lite_row=product_type.lite_row))
+                                leaf_thickness_m=leaf_t, lite_row=product_type.lite_row,
+                                access_frame=product_type.access_frame))
     model.openings = resolved

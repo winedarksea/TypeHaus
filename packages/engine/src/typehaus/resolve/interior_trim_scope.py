@@ -97,10 +97,11 @@ class TrimScope:
 
 
 def cased(door_type) -> bool:
-    """Whether a door takes applied casing: not trimless, not overhead."""
+    """Whether a door takes applied casing: not trimless, overhead or self-framed."""
     if door_type is None:
         return True
-    return not (door_type.trimless or door_type.operation == DoorOperation.OVERHEAD)
+    return not (door_type.trimless or door_type.access_frame is not None
+                or door_type.operation == DoorOperation.OVERHEAD)
 
 
 def casing_edges(opening, door_type, standard: TrimStandard) -> tuple[float, float]:

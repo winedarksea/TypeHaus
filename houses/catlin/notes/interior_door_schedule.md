@@ -24,7 +24,8 @@ prints it with the core, function, leaf and bottom:
 | Steves & Sons flush HC primed composite prehung, `x62H1WASAE` (J 24 / M 30 / N 32 / Q 36, RH/LH) | every hollow `-SWING*`, `CLOSET32` (cut to 6'-0", rail re-glued) |
 | Masonite 65726 flush solid-core primed prehung | every `-SOLID*`, `DOUBLE60` (prehung as a pair by the yard) |
 | Masonite 14548 flush HC slab, 36x80 | both pockets, `D-M-PANTRY` and `D-M-LAUN` (the Eclisse kit serves on the opening: EKC3680) |
-| Steves J62H1FADLC99 flush HC slab, 24x80 | `BYPASS48` (two), `ACCESS24` (cut to 36", rail re-glued) |
+| Steves J62H1FADLC99 flush HC slab, 24x80 | `BYPASS48` (two) |
+| Elmdor DW24X36PC-SDL steel access door, screwdriver latch | `ACCESS24` |
 | Johnson Hardware 138F482D | `BYPASS48`'s set |
 | Impact Plus BFP344-6080W flush bifold, trimmed to 56" (confirm; no stock 56") | `BIFOLD56` |
 | Mastercraft 4140314/5 flush steel prehung | `STEEL36-KEYED` |
@@ -71,7 +72,7 @@ sweep or automatic bottom closes its undercut (`DoorType.bottom_seal`).
 | O-S-CLOSET | suite closet | DT-INT-BIFOLD56 | closet | solid (flush MDF bifold) | - | - |
 | D-A-HALVES | studio / study | DT-INT-SWING32-PRIV | privacy | hollow | 3/4" (3.8 Pa: see return note) | System 1 return |
 | D-A-STUBATH | studio bath / studio | DT-INT-SWING24-PRIV | privacy | hollow | 3/4" | - |
-| D-A-POCKET | ERV access | DT-INT-ACCESS24 | passage | hollow (24x80 slab cut to 36") | 1/2" | - |
+| D-A-POCKET | ERV access | DT-INT-ACCESS24 | screwdriver latches, no lockset | 16 ga steel access door | none: sill on the sole plate | - |
 | D-A-STUDY | attic study | DT-INT-BOOKCASE30 | touch latch, ships with the unit (filtered out of the passage row) | solid | sealed (owner, 2026-11-12): gasketed leaf, bottom sweep | none: passes no air; the study is open to the stair |
 | D-B-SHOP | workshop / stair hall | DT-INT-STEEL36-KEYED | keyed entry 740HFL SQT 15 SMT + US15 hinges | steel | weatherstrip + sweep across a 1/2" undercut, no sill | the workshop's 6 cfm, under D-B-CLOSET's 1/2" |
 | D-B-SAUNA | sauna / gym | DT-INT-SAUNA24 | own handle and roller catch, no lock | insulated wood | sealed | supply and exhaust balanced 38/38 cfm (`plan/erv_balance.py`) |

@@ -270,7 +270,9 @@ def _door_facts(door_type, standard) -> dict[str, Any]:
     from typehaus.resolve.door_sizing import door_undercut_m
 
     spec = door_type.bypass_door
-    track = door_type.operation in ("slide", "bifold", "overhead")
+    # No undercut: a track hangs it, or its own frame holds it off the sill.
+    track = (door_type.operation in ("slide", "bifold", "overhead")
+             or door_type.access_frame is not None)
     return {
         "core": door_type.core, "function": door_type.function,
         "leaf_thickness_m": (door_type.leaf_thickness.meters

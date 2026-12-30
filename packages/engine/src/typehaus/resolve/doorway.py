@@ -361,7 +361,8 @@ def resolve_doorways(model):
     for opening in model.openings:
         product = types.get(opening.type_ref)
         passage = opening.kind == "rough_opening" and opening.is_passage
-        if not passage and (opening.kind != "door" or product is None):
+        if not passage and (opening.kind != "door" or product is None
+                            or product.access_frame is not None):
             resolved.append(opening)
             continue
         authored = model.plan.by_tag(opening.tag)

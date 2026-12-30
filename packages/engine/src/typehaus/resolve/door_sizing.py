@@ -239,7 +239,8 @@ def door_sizing(door, door_type, trim_standard=None, kit=None,
     operation = door_type.operation
     pair = operation == DoorOperation.DOUBLE_SWING
     track = operation in (DoorOperation.SLIDE, DoorOperation.BIFOLD)
-    undercut = 0.0 if track else door_undercut_m(door_type, trim_standard)
+    framed = track or door_type.access_frame is not None
+    undercut = 0.0 if framed else door_undercut_m(door_type, trim_standard)
     bypass = getattr(door_type, "bypass_door", None)
     overlap = bypass.overlap.meters if bypass is not None else 0.0
     if track:

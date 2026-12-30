@@ -3,7 +3,7 @@
 **House:** Catlin House  
 **Trade:** Framing  
 **Engine:** 0.1.2  
-**Model hash:** 4b352906d33965c4  
+**Model hash:** 18255a0b99c5fb94  
 **Lines:** 308
 
 Sticks by size with piece counts, sheet goods by the sheet, the structural hardware, any decks and their boards, and the tape on every member top. Trusses and engineered wood are called out by the profile. Set the windows and exterior doors (supplied under Windows and doors).
@@ -67,10 +67,10 @@ Sticks by size with piece counts, sheet goods by the sheet, the structural hardw
 | 2x2 SPF No. 2 & Btr framing lumber, 8' (2x2) | 22 | pc | blocking, plate, stud | 176 LF | building |
 | 2x2 SPF No. 2 & Btr framing lumber, 10' (2x2) | 2 | pc | plate | 20 LF | building |
 | 2x3 SPF No. 2 & Btr framing lumber, 8' (2x3) | 6 | pc | corner stud, plate, stud | 48 LF | building |
-| 2x4 SPF No. 2 & Btr framing lumber, 92 5/8" PET (2x4) | 36 | pc | corner stud, king stud, stud | 277.9 LF | building |
-| 2x4 SPF No. 2 & Btr framing lumber, 8' (2x4) | 158 | pc | attic access block, blocking, cripple stud, header, jack stud, king stud, landing framing, ledger, outlooker, partition backer, plate, raked top plate, sill, stud | 1264 LF | building |
+| 2x4 SPF No. 2 & Btr framing lumber, 92 5/8" PET (2x4) | 37 | pc | corner stud, king stud, stud | 285.6 LF | building |
+| 2x4 SPF No. 2 & Btr framing lumber, 8' (2x4) | 157 | pc | attic access block, blocking, cripple stud, header, jack stud, king stud, landing framing, ledger, outlooker, partition backer, plate, raked top plate, sill, stud | 1256 LF | building |
 | 2x4 SPF No. 2 & Btr framing lumber, 104 5/8" PET (2x4) | 238 | pc | corner stud, king stud, stud | 2075.1 LF | building |
-| 2x4 SPF No. 2 & Btr framing lumber, 10' (2x4) | 21 | pc | partition backer, plate, raked top plate | 210 LF | building |
+| 2x4 SPF No. 2 & Btr framing lumber, 10' (2x4) | 22 | pc | partition backer, plate, raked top plate | 220 LF | building |
 | 2x4 SPF No. 2 & Btr framing lumber, 12' (2x4) | 2 | pc | plate, raked top plate | 24 LF | building |
 | 2x4 SPF No. 2 & Btr framing lumber, 14' (2x4) | 9 | pc | plate | 126 LF | building |
 | 2x4 KDAT southern yellow pine No. 2 (treated exterior framing), 8' (2x4:kdat) | 176 | pc | blocking, girt strapping, truss ladder blocking | 1408 LF | building |
@@ -244,7 +244,7 @@ Sticks by size with piece counts, sheet goods by the sheet, the structural hardw
 | PROD-CATLIN-OAK-REDUCER — 5/4 white oak saddle, 1 3/4 in. flat under the leaf, 2 in. bevel (PROD-CATLIN-OAK-REDUCER:doorway transition / hardware) | 1 | ea |  | main |
 | PROD-CATLIN-SOLID-SURFACE-REDUCER — 12 mm solid surface, 4 1/2 in. slope to the vinyl, 0.38 in. water-stop riser (PROD-CATLIN-SOLID-SURFACE-REDUCER:doorway transition / hardware) | 1 | ea |  | second |
 | PROD-RUBBER-REDUCER — bevelled rubber edge for 3/4 in. mats (PROD-RUBBER-REDUCER:doorway transition / hardware) | 2 | ea |  | basement |
-| PROD-RUBBER-REDUCER — rubber reducer for 1/8 in. sheet vinyl (PROD-RUBBER-REDUCER:doorway transition / hardware) | 2 | ea |  | attic, basement |
+| PROD-RUBBER-REDUCER — rubber reducer for 1/8 in. sheet vinyl (PROD-RUBBER-REDUCER:doorway transition / hardware) | 1 | ea |  | basement |
 | PROD-SCHLUTER-SCHIENE — aluminium, height to the tile (PROD-SCHLUTER-SCHIENE:doorway transition / hardware) | 3 | ea |  | second |
 | 1/2 in HDG threaded rod with two nuts and washers (ROD-12X18-HDG:connector site bolts) | 1 | ea |  | building |
 | RSRS-01 roof sheathing ring-shank nail, 0.113in x 2-3/8in, full round head (RSRS-01 0.113x2.375:sheathing nails) | 3,138 | ea |  | building |
@@ -602,7 +602,7 @@ Sticks by size with piece counts, sheet goods by the sheet, the structural hardw
 | PROD-CATLIN-OAK-REDUCER — 5/4 white oak saddle, 1 3/4 in. flat under the leaf, 2 in. bevel (PROD-CATLIN-OAK-REDUCER:doorway transition / hardware) | D-M-BED2 |
 | PROD-CATLIN-SOLID-SURFACE-REDUCER — 12 mm solid surface, 4 1/2 in. slope to the vinyl, 0.38 in. water-stop riser (PROD-CATLIN-SOLID-SURFACE-REDUCER:doorway transition / hardware) | D-S-PLANT |
 | PROD-RUBBER-REDUCER — bevelled rubber edge for 3/4 in. mats (PROD-RUBBER-REDUCER:doorway transition / hardware) | D-B-GYM, D-B-SAUNA |
-| PROD-RUBBER-REDUCER — rubber reducer for 1/8 in. sheet vinyl (PROD-RUBBER-REDUCER:doorway transition / hardware) | D-A-POCKET, D-B-BATH |
+| PROD-RUBBER-REDUCER — rubber reducer for 1/8 in. sheet vinyl (PROD-RUBBER-REDUCER:doorway transition / hardware) | D-B-BATH |
 | PROD-SCHLUTER-SCHIENE — aluminium, height to the tile (PROD-SCHLUTER-SCHIENE:doorway transition / hardware) | D-S-BATH1, D-S-SUITEBATH, O-S-VANITY |
 | 1/2 in HDG threaded rod with two nuts and washers (ROD-12X18-HDG:connector site bolts) | — |
 | RSRS-01 roof sheathing ring-shank nail, 0.113in x 2-3/8in, full round head (RSRS-01 0.113x2.375:sheathing nails) | — |

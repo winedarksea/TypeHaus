@@ -73,7 +73,8 @@ def authored_door_parts(wall, opening, parts, hardware, field_finish, operation)
             if item.role == "passage":
                 solids = lever_solids(box, latch, hinge_sign,
                     (-leaf_thickness/2, leaf_thickness/2),
-                    bottom, item.height.meters if item.height else None)
+                    bottom, top - bottom,
+                    item.height.meters if item.height else None)
             elif item.role == "viewer":
                 exterior = _exterior_face(wall)
                 station = opening.center_along_m

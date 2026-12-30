@@ -160,9 +160,3 @@ D_A_STUDY_OAK_NOSING = DoorwayTreatment(transition=_bevel(
     "oak's end, glued and pinned to the subfloor; the unfinished side stays bare",
     "oak-floor-custom", sign=-1, rise_in=0.75, run_in=0.75, depth_in=0.0, land_in=1.0,
     min_in=0.65, max_in=0.75, pairs=(("oak-floor-custom", BARE_FINISH),)))
-
-# Studio sheet vinyl 0.12" over the pocket's bare subfloor (vinyl on -normal).
-D_A_POCKET_VINYL_EDGE = DoorwayTreatment(transition=_bevel(
-    RUBBER_REDUCER, "rubber reducer for 1/8 in. sheet vinyl", "Glued to the subfloor; vinyl "
-    "tucks under its high lip, sealed", "rubber", sign=-1, rise_in=0.12, run_in=1.0,
-    depth_in=0.0, land_in=0.5, max_in=0.125, pairs=(("catlin-vinyl-gatsby", BARE_FINISH),)))

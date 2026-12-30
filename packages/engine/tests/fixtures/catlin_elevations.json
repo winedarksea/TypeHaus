@@ -8150,7 +8150,7 @@
 6.096,
 7.648575,
 20,
-"d9f3aefc7001"
+"913ce8fbb5e6"
 ],
 "geometry/3TKS0Y8EH7/layer:gwb-a-tee-1": [
 7.642225,
@@ -8162,31 +8162,31 @@
 6.096,
 7.6581,
 20,
-"ec53535ee469"
+"287650146150"
 ],
 "geometry/3TKS0Y8EH7/layer:stud": [
 6.096,
 7.6581,
 20,
-"ec53535ee469"
+"287650146150"
 ],
 "geometry/3TKS0Y8EH7::framing/member:header-0": [
-7.070898,
-7.108998,
+7.0612,
+7.0993,
 8,
-"67924e413801"
+"50fbc752356b"
 ],
 "geometry/3TKS0Y8EH7::framing/member:jack-0-l0": [
 6.15315,
-7.070898,
+7.0612,
 8,
-"ad619809e3c5"
+"7b8abe03f637"
 ],
 "geometry/3TKS0Y8EH7::framing/member:jack-0-r0": [
 6.15315,
-7.070898,
+7.0612,
 8,
-"ad619809e3c5"
+"7b8abe03f637"
 ],
 "geometry/3TKS0Y8EH7::framing/member:king-0-l0": [
 6.15315,
@@ -8196,17 +8196,11 @@
 ],
 "geometry/3TKS0Y8EH7::framing/member:king-0-r0": [
 6.15315,
-7.518225,
+7.496175,
 8,
-"ee7858c6d65e"
+"cc31c6e91448"
 ],
-"geometry/3TKS0Y8EH7::framing/member:plate-bottom-passage-0": [
-6.11505,
-6.15315,
-8,
-"8a5317cb78c0"
-],
-"geometry/3TKS0Y8EH7::framing/member:plate-bottom-passage-1": [
+"geometry/3TKS0Y8EH7::framing/member:plate-bottom": [
 6.11505,
 6.15315,
 8,
@@ -8243,6 +8237,12 @@
 "21e414d075fb"
 ],
 "geometry/3TKS0Y8EH7::framing/member:stud-005": [
+6.15315,
+7.5184,
+8,
+"bc4c8757f0ec"
+],
+"geometry/3TKS0Y8EH7::framing/member:stud-006": [
 6.15315,
 7.62,
 8,
@@ -14387,6 +14387,12 @@
 "be15a1710151"
 ],
 "geometry/CAR401AAAA-base-3TKS0Y8EH7-0/body": [
+6.118098,
+6.219698,
+2,
+"23df52224c1c"
+],
+"geometry/CAR401AAAA-base-3TKS0Y8EH7-1/body": [
 6.118098,
 6.219698,
 2,
@@ -28930,12 +28936,6 @@
 56,
 "bd318eb82dc1"
 ],
-"geometry/CM-222b40e87c09/body": [
-6.042025,
-6.149975,
-56,
-"bd318eb82dc1"
-],
 "geometry/CM-23090de8f6a5/body": [
 2.994025,
 3.101975,
@@ -31905,6 +31905,12 @@
 -0.244475,
 16,
 "af33c5b21fa6"
+],
+"geometry/CM-d9f667d39567/body": [
+6.042025,
+6.149975,
+56,
+"bd318eb82dc1"
 ],
 "geometry/CM-d9f6a20631e0/body": [
 6.042025,
@@ -85300,41 +85306,23 @@
 68,
 "6bf4cd4442b8"
 ],
-"geometry/Y3R3YMXFVJ-casing-r/body": [
-6.118098,
-7.1391605,
-6,
-"0b37af1ed2de"
+"geometry/Y3R3YMXFVJ/frame": [
+6.1198125,
+7.0754875,
+8,
+"28b1e72e49bb"
 ],
-"geometry/Y3R3YMXFVJ/doorway:transition:reducer": [
-6.11505,
-6.118098,
-10,
-"84e1ee430d79"
-],
-"geometry/Y3R3YMXFVJ/hardware": [
-7.000098,
-7.064098,
-12,
-"f04e8dce5c47"
-],
-"geometry/Y3R3YMXFVJ/jamb_liner": [
-6.11505,
-7.064548,
-6,
-"ad5c693f3df1"
+"geometry/Y3R3YMXFVJ/latch": [
+6.58815,
+6.60715,
+2,
+"b2b6f5663f41"
 ],
 "geometry/Y3R3YMXFVJ/leaf": [
-6.130798,
-7.042498,
+6.1468125,
+7.0484875,
 2,
-"90a9ceec6883"
-],
-"geometry/Y3R3YMXFVJ/stop": [
-6.11505,
-7.045498,
-6,
-"ed536e6f4b3f"
+"26afe3a40ba5"
 ],
 "geometry/Y5DZW6J0YX-elbow-01/body": [
 5.895975,
@@ -89590,22 +89578,22 @@
 "f948381c109e"
 ],
 "member/3TKS0Y8EH7/header-0": [
-7.070898,
-7.108998,
+7.0612,
+7.0993,
 2,
-"91d0ac4603f0"
+"f7849cc63859"
 ],
 "member/3TKS0Y8EH7/jack-0-l0": [
 6.15315,
-7.070898,
+7.0612,
 2,
-"cdfd24f4048a"
+"340a35c300d6"
 ],
 "member/3TKS0Y8EH7/jack-0-r0": [
 6.15315,
-7.070898,
+7.0612,
 2,
-"cdfd24f4048a"
+"340a35c300d6"
 ],
 "member/3TKS0Y8EH7/king-0-l0": [
 6.15315,
@@ -89615,17 +89603,11 @@
 ],
 "member/3TKS0Y8EH7/king-0-r0": [
 6.15315,
-7.518225,
+7.496175,
 2,
-"220186981c25"
+"9447123f886d"
 ],
-"member/3TKS0Y8EH7/plate-bottom-passage-0": [
-6.11505,
-6.15315,
-2,
-"d5a76636d650"
-],
-"member/3TKS0Y8EH7/plate-bottom-passage-1": [
+"member/3TKS0Y8EH7/plate-bottom": [
 6.11505,
 6.15315,
 2,
@@ -89662,6 +89644,12 @@
 "7e73b3338054"
 ],
 "member/3TKS0Y8EH7/stud-005": [
+6.15315,
+7.5184,
+2,
+"7317493f15e1"
+],
+"member/3TKS0Y8EH7/stud-006": [
 6.15315,
 7.62,
 2,

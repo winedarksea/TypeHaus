@@ -58,7 +58,8 @@ def cased_door_parts(box, spec: CasedDoorSpec, hinge: float, swing: float):
         hardware = hardware_part(lever_solids(
             box, -hinge * leaf_width / 2, hinge,
             (s.leaf_normal_m - s.leaf_thickness_m / 2,
-             s.leaf_normal_m + s.leaf_thickness_m / 2), max(s.finished_floor_z_m)))
+             s.leaf_normal_m + s.leaf_thickness_m / 2), max(s.finished_floor_z_m),
+            s.leaf_top_z_m - s.leaf_bottom_z_m))
         if hardware:
             parts.append(hardware)
     return tuple(parts)

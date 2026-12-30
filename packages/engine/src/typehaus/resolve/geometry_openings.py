@@ -14,6 +14,7 @@ from dataclasses import replace
 
 from typehaus.model.enums import DoorOperation
 from typehaus.resolve.geometry import opening_center, wall_frame
+from typehaus.resolve.geometry_access_doors import access_door_parts
 from typehaus.resolve.geometry_bookcase_door import bookcase_door_parts
 from typehaus.resolve.geometry_bypass_doors import bypass_door_parts, sliding_door_dimensions
 from typehaus.resolve.geometry_cased_doors import cased_door_parts
@@ -211,6 +212,9 @@ def _opening_parts(wall: ResolvedWall, opening, operation: DoorOperation | None,
     mid_elev = z0 + sill + available_height / 2.0
     hinge_sign, swing_sign = handing(opening)
     faces = finish_faces(wall)
+    frame = getattr(opening, "access_frame", None)
+    if frame is not None and faces is not None:
+        return access_door_parts(box, frame, faces, swing_sign, hinge_sign, mid_elev)
     if getattr(opening, "cased_product", None) is not None:
         return cased_door_parts(box, opening.cased_product, hinge_sign, swing_sign)
     if (is_trimless and opening.kind == "door" and faces is not None
@@ -222,7 +226,8 @@ def _opening_parts(wall: ResolvedWall, opening, operation: DoorOperation | None,
         leaf_w, _h, _z, flush, back = concealed_leaf(faces, swing_sign, width, z0 + sill,
                                                      available_height, leaf_set, leaf, leaf_t)
         hardware = hardware_part(lever_solids(box, -hinge_sign * leaf_w / 2.0, hinge_sign,
-                                              (flush, back), z0 + sill))
+                                              (flush, back), z0 + sill,
+                                              available_height))
         return tuple(parts) + ((hardware,) if hardware is not None else ())
     if opening.kind == "door" and bookcase_door is not None:
         side = 0 if bookcase_door.mounting_face == "negative_normal" else 1
@@ -288,9 +293,11 @@ def _opening_parts(wall: ResolvedWall, opening, operation: DoorOperation | None,
                     box(leaf_width, panel_height, leaf_thickness, leaf_offset, panel_elev)),
         ))
         lever_list = (lever_solids(box, -mullion_width / 2.0, -1.0,
-                                   (-leaf_thickness / 2.0, leaf_thickness / 2.0), z0 + sill)
+                                   (-leaf_thickness / 2.0, leaf_thickness / 2.0), z0 + sill,
+                                   panel_height)
                       + lever_solids(box, mullion_width / 2.0, 1.0,
-                                     (-leaf_thickness / 2.0, leaf_thickness / 2.0), z0 + sill))
+                                     (-leaf_thickness / 2.0, leaf_thickness / 2.0), z0 + sill,
+                                     panel_height))
     elif opening.kind == "door" and operation is DoorOperation.SLIDE:
         # A glazed slider (a bypass set returned above) stays coplanar: two panels meet at
         # a narrow stile and a low track, which distinguishes it from a French pair without
@@ -361,7 +368,8 @@ def _opening_parts(wall: ResolvedWall, opening, operation: DoorOperation | None,
                 panel_elev + panel_height / 2.0, leaf_t, leaf_key))
         if operation in (None, DoorOperation.SWING):
             lever_list = lever_solids(box, -hinge_sign * clear_width / 2.0, hinge_sign,
-                                      (-leaf_t / 2.0, leaf_t / 2.0), z0 + sill)
+                                      (-leaf_t / 2.0, leaf_t / 2.0), z0 + sill,
+                                      panel_height)
     else:
         # A seated unit's glass rides in its frame, wherever the frame landed in depth.
         glass_offset = frame_offset if seat is not None else 0.0
@@ -384,7 +392,8 @@ def _opening_parts(wall: ResolvedWall, opening, operation: DoorOperation | None,
         if opening.kind == "door" and operation in (None, DoorOperation.SWING):
             lever_list = lever_solids(box, -hinge_sign * clear_width / 2.0, hinge_sign,
                                       (-_WINDOW_GLAZING_THICKNESS_M / 2.0,
-                                       _WINDOW_GLAZING_THICKNESS_M / 2.0), z0 + sill)
+                                       _WINDOW_GLAZING_THICKNESS_M / 2.0), z0 + sill,
+                                      panel_height)
     if (opening.kind == "window" and exterior is not None
             and opening.casing_width_m > 0.0
             and not getattr(opening, "kit_trimmed", False)

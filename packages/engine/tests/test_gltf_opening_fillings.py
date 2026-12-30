@@ -427,7 +427,7 @@ def test_only_swinging_leaves_carry_a_lever_set(catlin_model):
             bookcase_door=door_type.bookcase_door)}
         operation = DoorOperation(door_type.operation).value
         leaves = {"swing": 1, "double_swing": 2}.get(operation, 0)
-        if door_type.bookcase_door is not None:
+        if door_type.bookcase_door is not None or door_type.access_frame is not None:
             leaves = 0
         count = len(parts["hardware"].solids) if "hardware" in parts else 0
         assert count == leaves * _LEVER_SET_BOXES, opening.tag

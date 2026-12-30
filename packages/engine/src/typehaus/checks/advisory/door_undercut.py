@@ -31,7 +31,8 @@ def _graded_doors(ctx: CheckContext):
     for opening in sorted(ctx.model.openings, key=lambda o: o.tag):
         door_type = types.get(opening.type_ref or "")
         if (opening.kind == "door" and door_type is not None and not door_type.exterior
-                and door_type.bookcase_door is None and door_type.operation in _LEAF_OPERATIONS):
+                and door_type.bookcase_door is None and door_type.access_frame is None
+                and door_type.operation in _LEAF_OPERATIONS):
             yield opening, door_type
 
 

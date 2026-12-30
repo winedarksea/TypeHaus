@@ -42,8 +42,15 @@ FLUSH_HC_SLAB_24 = Product(
     url=_HD + "Steves-Sons-32-in-x-80-in-Flush-Hollow-Core-White-Primed-Hardboard-Composite-"
               "Interior-Door-Slab-N62H1FADLC99/204609479",
     source="24in slab J62H1FADLC99 (HD 204609477); the 32in sibling N62H1FADLC99 is the page "
-           "linked. D-M-MUDC's two bypass leaves, and D-A-POCKET's 24x36 access leaf cut from "
-           "one with its bottom rail re-glued.")
+           "linked. D-M-MUDC's two bypass leaves.")
+ELMDOR_DW2436 = Product(
+    tag="PROD-ELMDOR-DW-24X36", brand="Elmdor", model="DW24X36PC-SDL",
+    name="DW series drywall access door, 24x36, primed steel, screwdriver latch",
+    url="https://cdn.bakerdist.com/elmdor_dw-series_en_subs.pdf",
+    source="DW submittal rev 09/07/17: wall opening 24 1/2 x 36 1/2, one-piece 1in frame, "
+           "nominal + 1 5/8 overall, 1 1/4in deep, 16 ga galvannealed with white prime, piano "
+           "hinge, 5 screwdriver latches. Retail (snippet prices, 2026-12-29): Menards, "
+           "$142.39. The HD 205975884 listing is the -CL cylinder lock, not wanted here.")
 FLUSH_HC_SLAB_36 = Product(
     tag="PROD-MASONITE-FLUSH-HC-SLAB-36", brand="Masonite", model="14548",
     name="No Panel Primed White Smooth Flush Hardboard Hollow Core Composite Interior Door "
@@ -111,5 +118,6 @@ STEEL_HALF_LITE_PREHUNG = Product(
 INTERIOR_DOOR_PRODUCTS = (
     FLUSH_HC_PREHUNG, FLUSH_SC_PREHUNG, FLUSH_HC_SLAB_24, FLUSH_HC_SLAB_36, JOHNSON_138F482D,
     FLUSH_BIFOLD, STEEL_FLUSH_PREHUNG, STEEL_FULL_LITE_PREHUNG, SAUNA_DOOR, GLAZED_SLAB,
+    ELMDOR_DW2436,
     SC_SLAB_134, STEEL_HALF_LITE_PREHUNG,
 )

@@ -78,7 +78,8 @@ hemmed round the eave lip, 6" black K-style gutter (lip 1/2" below the roof line
   luminaires). `x=9'-7½"` is `W-S-DC2`'s axis. Shower vent `PR-A-STUBATH-SH-VENT` is 1½" (2" bores 68%).
   No `humidity_class` (WET would pull ROOF into the condensation walk).
 - **`RM-A-POCKET`** (storage behind `W-A-STU-N`): `D-A-POCKET` in its south wall, a door not a scuttle
-  (manifold, hood and vent head inside; IRC M1305.1.3 wants a passage, light, receptacle), flat 2x4 head.
+  (manifold, hood and vent head inside; IRC M1305.1.3 wants a passage, light, receptacle): a stock 24x36 steel
+  access door on the sole plate (`sill_height` 1½"), flange on the studio face, flat 2x4 head.
 - **`RM-A-STUDY`** is a `STUDY_CLOSET` (not habitable). `AL-A-COMBO` there.
 - Walls split at tees (`W-A-C2`, `W-A-N2`, `W-A-W1`), tag/uid stay on the piece with the opening;
   `N-A-WW-N` is `open_end`; `test_ridge_beam_depth.py` pins `RB-HOUSE.bearing_refs`.

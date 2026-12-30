@@ -1,0 +1,8 @@
+# D-A-POCKET as a stock steel access door. Format: docs/prices-toml-format.md.
+[sheet]
+kind = "guess"
+date = 2026-12-29
+place = "US"
+
+[openings]
+"DT-INT-ACCESS24" = { material = { low = 95, high = 145 }, labour = { low = 30, high = 80 }, note = "Elmdor DW 24x36 steel access door, screwdriver latch: $142.39 at Menards; a JL TM equal $94.65 at Big Rock Supply (2026-12-29, search and listing reads). Screwed in after board; no jamb, casing or lockset." }

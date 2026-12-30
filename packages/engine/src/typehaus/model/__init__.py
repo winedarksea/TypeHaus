@@ -6,6 +6,7 @@ every element/library constructor, plus the quantity and reference constructors.
 
 from __future__ import annotations
 
+from typehaus.model.access_door import AccessDoorFrame
 from typehaus.model.air_handler_installation import (
     AirHandlerInstallation,
     AirHandlerLimits,
@@ -510,7 +511,8 @@ __all__ = [
     "FramingSpec",
     "MasonrySpec", "AssemblyInterface",
     "ConstructionRule", "Substitution", "Material", "Product",
-    "DoorType", "BookcaseDoorSpec", "BypassDoorSpec", "WindowType", "FurnitureType", "FurnitureCut",
+    "DoorType", "BookcaseDoorSpec", "BypassDoorSpec", "AccessDoorFrame",
+    "WindowType", "FurnitureType", "FurnitureCut",
     "BuiltInBenchSpec", "CurtainStack", "CurtainTrackSpec", "FixtureType", "LadderSpec",
     "HatchSpec", "ProductPart",
     "TubEnclosureSpec",

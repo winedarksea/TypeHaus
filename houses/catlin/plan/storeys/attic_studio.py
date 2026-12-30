@@ -56,7 +56,6 @@ from typehaus import (
     pt,
 )
 
-from ..doorway_transitions import D_A_POCKET_VINYL_EDGE
 
 # ============================== SECOND STOREY =========================================
 # THE HALL-STUB BEAM. Between y=22'-4" and y=26'-4" the x=10'-0" line has no wall under it, and it
@@ -323,24 +322,20 @@ WALLS = [
 # second-storey baths already use. R311.2's 32"-clear rule governs the EGRESS door, not these.
 OPENINGS = [
     # Into the storage pocket; HEADROOM sets it. W-A-STU-N is raked under the west half of the
-    # gable, the roof underside H(x) = 1 1/2" + x/2 over the deck, so no station takes a 6'-8"
-    # leaf (2 x (80 + 2) = 13'-8" of x on a 10'-0" wall). It is a low ACCESS door,
-    # DT-INT-ACCESS24 (24 x 36 leaf, derived RO 26.24 x 38.38 since 2026-10-29).
+    # gable (roof underside 1 1/2" + x/2 over the deck), so no station takes a 6'-8" leaf. It is
+    # a stock 24 x 36 steel ACCESS DOOR (DT-INT-ACCESS24), flange on the studio face.
     #
-    # The head is a FLAT 2x4 (R602.7.4: W-A-STU-N is nonbearing, the plate above is under 24"
-    # off): a 2-2x8 ran 4.6" up through the raked plates, which `member_interference` now
-    # grades. Near jamb 6'-11 1/2", not 7'-0": the east king then touches W-A-STU-W's free-end
-    # stud at x 9'-4 3/4" instead of overlapping it 1/2", and the west header end clears the
-    # rake by 1/2". PR-A-STUBATH-LAV-HW turns at x=111", in the furring, clear of the RO.
+    # Sill 1 1/2": the RO sits on the continuous sole plate, so the flange clears the floor by
+    # 1" and no flooring crosses. Head 38" under a FLAT 2x4 (R602.7.4: nonbearing, under 24" to
+    # the plate above). PR-A-STUBATH-LAV-HW turns at x=111", in the furring, clear of the RO.
     #
     # A DOOR, not a scuttle: the ERV manifold EQ-A-ERV-MAN-EXH, the outdoor-air hood and
     # VR-M-STACK's head are inside, and the appliance-access passage (IMC 306.3 via MN 1346)
     # wants 30" x 22", a light and a receptacle (ED-A-POCKET-LT1, -RC1). `code.R807_1_attic_access`
     # is storey-level and met by ST-S2A, so the leaf size is buildability, not code.
     Door(uid="Y3R3YMXFVJ", tag="D-A-POCKET", host="W-A-STU-N", type_ref="DT-INT-ACCESS24",
-         position=from_node("N-A-PK-W", ft(6, 11.5)), hinge="east", swing="north",
-         header_spec="flat 2x4 nonbearing",
-         doorway=D_A_POCKET_VINYL_EDGE),
+         position=from_node("N-A-PK-W", ft(6, 11.5)), hinge="east", swing="south",
+         sill_height=inch(1.5), header_spec="flat 2x4 nonbearing"),
     # Into the bath off the studio. The SUNNERSTA kitchenette moved onto W-A-BATH-S at its
     # west end (plan/placeables.py) and blocks the door's old outward arc, so the door slides
     # east — the owner's own proposal — to make room. Hinge stays on the east jamb
