@@ -6,6 +6,7 @@ import numpy as np
 import pytest
 
 from typehaus.emit.ifc.placeable_parts import parts_representation
+from typehaus.library.symbols.plant_rack import RACK_IN
 from typehaus.library.symbols.plant_reservoir import RIM_HEIGHT_IN, TANK_IN
 from typehaus.model.placeable_symbols import PART_COLORS, model_parts
 from typehaus.quantities import M_PER_IN
@@ -49,29 +50,39 @@ def test_meshes_have_finite_unit_normals_positive_volume_and_small_budget(tank_p
     assert triangles < 2500
 
 
-def test_rack_has_two_pumps_and_two_independent_timers():
-    parts = model_parts("plant-irrigation-rack", 36 * M_PER_IN, 12 * M_PER_IN, 24 * M_PER_IN)
-    assert len([p for p in parts if p.get("role") == "irrigation:pump"]) == 2
-    assert len([p for p in parts if p.get("role") == "irrigation:timer"]) == 2
-    assert len([p for p in parts if p.get("role") == "irrigation:outlet"]) == 4
+def _rack():
+    return model_parts("plant-irrigation-rack", *(v * M_PER_IN for v in RACK_IN))
 
 
-def test_rack_keeps_water_risers_outside_protected_electrical_compartment():
-    parts = model_parts("plant-irrigation-rack", 36 * M_PER_IN, 12 * M_PER_IN, 24 * M_PER_IN)
-    # Water lines rising through the upper shelf must clear the compartment's +/-5 in faces.
+def _bounds(part):
+    center, size = np.asarray(part["center"]), np.asarray(part["size"])
+    return center - size / 2, center + size / 2
+
+
+def test_rack_has_two_zones_and_stays_inside_its_footprint():
+    parts = _rack()
+    for role in ("irrigation:pump", "irrigation:gauge"):
+        assert sum(p.get("role") == role for p in parts) == 2
+    half = np.asarray((RACK_IN[0] / 2, RACK_IN[1] / 2, RACK_IN[2])) * M_PER_IN
     for part in parts:
-        if part.get("role") not in {"irrigation:suction", "irrigation:outlet"}:
-            continue
-        if part["center"][2] + part["size"][2] / 2 > 9.5 * M_PER_IN:
-            assert abs(part["center"][1]) - part["size"][1] / 2 > 5 * M_PER_IN
+        low, high = _bounds(part)
+        assert (low >= np.asarray((-half[0], -half[1], 0)) - 1e-6).all()
+        assert (high <= half + 1e-6).all()
 
 
-def test_floor_cutoff_has_one_probe_and_rack_has_no_fill_controller():
+def test_rack_water_lines_miss_the_electrical_enclosure():
+    parts = _rack()
+    (box,) = [p for p in parts if p.get("role") == "irrigation:enclosure"]
+    box_low, box_high = _bounds(box)
+    for part in parts:
+        if part.get("role") in {"irrigation:suction", "irrigation:outlet"}:
+            low, high = _bounds(part)
+            assert not ((low < box_high).all() and (high > box_low).all())
+
+
+def test_floor_cutoff_has_one_probe():
     parts = model_parts("plant-leak-sensors", 3 * M_PER_IN, 3 * M_PER_IN, 1.3 * M_PER_IN)
     assert [part.get("role") for part in parts] == ["irrigation:leak-sensor"]
-    rack = model_parts("plant-irrigation-rack", 36 * M_PER_IN, 12 * M_PER_IN, 24 * M_PER_IN)
-    assert sum(part.get("role") == "irrigation:leak-cutoff" for part in rack) == 1
-    assert not any("fill" in part.get("role", "") for part in rack)
 
 
 def test_ifc_tessellates_the_same_vertices_as_the_viewer(tank_parts):

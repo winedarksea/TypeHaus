@@ -1,0 +1,9 @@
+# Plant irrigation rack and its enclosure as retail parts. Format: docs/prices-toml-format.md.
+[sheet]
+kind = "list"
+date = 2026-12-29
+place = "US"
+
+[placeables]
+"PROD-REGENCY-460EG1236K22" = { material = { low = 67.49, high = 67.49 }, seller = "WebstaurantStore", url = "https://www.webstaurantstore.com/regency-12-x-36-nsf-green-epoxy-2-shelf-kit-with-27-posts/460EG1236K22.html", note = "Regency 12 x 36 wire shelving kit, the plant irrigation rack. Before tax and shipping." }
+"PROD-VEVOR-SP-CAG-435320" = { material = { low = 78.9, high = 78.9 }, seller = "VEVOR", url = "https://www.vevor.com/electrical-enclosure-c_10749/vevor-outdoor-electrical-junction-box-20-87-x-16-92-x-7-87-in-abs-plastic-electrical-enclosure-box-with-hinged-cover-stainless-steel-latch-ip67-dustproof-waterproof-for-outdoor-electrical-projects-p_010525370329", note = "VEVOR ABS hinged enclosure with mounting plate, on the plant irrigation rack. Before tax and shipping." }

@@ -103,6 +103,13 @@ manufacturer-required protection. Ventilation/condensation, enclosure fit and te
 must be qualified with the electrician. Only the rack cord enters RC6's closed in-use cover.
 Equipment must remain individually removable.
 
+**Rack and enclosure:** [Regency 460EG1236K22](https://www.webstaurantstore.com/regency-12-x-36-nsf-green-epoxy-2-shelf-kit-with-27-posts/460EG1236K22.html)
+wire shelving, 36 x 12 x 27.75 inches with feet. Pumps, strainers, filters and gauges go on the
+lower shelf, top at about 3.5 inches. The
+[VEVOR SP-CAG-435320](https://www.vevor.com/electrical-enclosure-c_10749/vevor-outdoor-electrical-junction-box-20-87-x-16-92-x-7-87-in-abs-plastic-electrical-enclosure-box-with-hinged-cover-stainless-steel-latch-ip67-dustproof-waterproof-for-outdoor-electrical-projects-p_010525370329)
+box (19.01 x 15.08 x 7.12 inside, opaque hinged lid, IP67, not NEMA 4X listed) stands on the upper
+shelf, top at about 10.5 inches, strapped to the posts, with glands on its sides.
+
 ## Water budget and irrigation settings
 
 Shared inputs: `params/plant_reservoir.WATER_BUDGET`.
@@ -153,7 +160,7 @@ included. The line allowance covers two full 50-ft 0.600-inch-ID headers (1.47 g
 installed volume if hose lengths, filter bodies or distribution design change.
 
 The resolved room is approximately 137.8 SF. Subtract the full 18 x 18-inch tank envelope
-and 36 x 12-inch rack; release depth is about **0.143 inches**, below the 0.25-inch design
+and 36 x 12-inch rack envelope; release depth is about **0.143 inches**, below the 0.25-inch design
 allowance and modeled 0.38-inch doorway water-stop crest. Retain the existing doorway
 threshold. Physical containment verification, rather than geometry alone, determines whether
 it needs changing. Verify actual floor escape points, uneven areas, perimeter penetrations,
@@ -168,7 +175,7 @@ occupies this gap; qualify the actual supplied probe and site low point before f
 Keep the spill path clear and use sealed fixings at the humid liner.
 
 Lid lifts separately at the nominal 17.13-inch rim, with six inches of lift below the
-32-inch sill. The top-entry suction envelope is 18.25 inches; rack height is 24 inches.
+32-inch sill. The top-entry suction envelope is 18.25 inches; rack height is 27.75 inches.
 Verify delivered tank height (catalog may say 17.32), removable lid, suction routing, float
 support and individual equipment removal. Preserve spare rack mounting space and tank access
 for future additions. Approximate envelopes do not establish pump hole patterns or enclosure fit.
@@ -184,7 +191,7 @@ price date, price basis, availability, source and purchasing status. Product ide
 `ProductPart` quantities are in `plan/plant_reservoir_types.py` and
 `plan/plant_reservoir_hardware.py`; prices join through `prices.toml`. Tests reconcile all
 ledger rows with takeoff quantities and prices. No $60 commodity package or $30 rack bundle
-remains. Rack materials, enclosure, hoses, fittings, connector harnesses, fuses, cords,
+remains. Rack, enclosure, hoses, fittings, connector harnesses, fuses, cords,
 terminals, strain relief and mounting hardware are individually counted.
 
 | Core product | Qty | Unit USD |
@@ -199,12 +206,13 @@ terminals, strain relief and mounting hardware are individually counted.
 | HydroCheck WaterWatcher complete wired package | 1 | 89.99 |
 | Madison M8000-NO | 1 | 27 |
 | Functional Devices RIBU1C / TR40VA001 | 1 each | 25 / 22.20 |
-| Individually itemized small hardware / rack materials (35 ledger rows) | — | 363.20 subtotal |
+| Regency 460EG1236K22 rack / VEVOR SP-CAG-435320 enclosure | 1 each | 67.49 / 78.90 |
+| Individually itemized small hardware (32 ledger rows) | — | 277.20 subtotal |
 
-**Provisional total: $1,026.61**, $173.39 below the $1,200 target and $473.39 below the
+**Provisional total: $1,087.00**, $113.00 below the $1,200 target and $413.00 below the
 $1,500 ceiling. Reserve at least $300 as contingency; do not treat it as a hardware row.
 Only WaterWatcher and M8000-NO prices/availability were checked on manufacturer pages
-2026-11-11. Remaining prices are unconfirmed budget allowances, including carried estimates;
+2026-11-11, and the rack and enclosure on retail pages 2026-12-29. Remaining prices are unconfirmed budget allowances, including carried estimates;
 most commodity supplier SKUs are still open. Proposed suppliers are not confirmed orders.
 This is complete itemized cost accounting, **not a procurement-qualified quote**. Close all
 blank SKUs, supplier stock checks, actual delivered quantities and prices before purchasing.

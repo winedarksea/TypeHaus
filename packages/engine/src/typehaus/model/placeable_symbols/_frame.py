@@ -132,6 +132,7 @@ PART_COLORS: dict[str, tuple[float, float, float, float]] = {
     "plastic-gray": (0.55, 0.57, 0.58, 1.0),
     # RAL 7035 light-grey polycarbonate (IMO, Hammond NEMA 4X); the IMO badge blue.
     "enclosure-gray": (0.80, 0.81, 0.79, 1.0),
+    "epoxy-green": (0.16, 0.42, 0.27, 1.0),
     "imo-blue": (0.06, 0.09, 0.32, 1.0),
     # MidNite MNSPD's blue MOV housing, seen through its clear dome.
     "midnite-blue": (0.04, 0.18, 0.62, 1.0),

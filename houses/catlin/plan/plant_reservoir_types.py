@@ -142,14 +142,25 @@ TRANSFORMER = _product(
     "Permanently powered control supply inside enclosed electrical assembly; "
     "manufacturer fuse/protection and Class 2 wiring requirements apply.",
 )
-RACK = _product(
-    "PROD-PLANT-SERVICE-RACK",
-    "Fabricated",
-    "PLANT-RACK-36X12",
-    "36 x 12 x 24 in corrosion-resistant equipment rack with dry enclosure",
-    "https://www.functionaldevices.com/",
-    "Pumps on lower ventilated shelf, mains controls in segregated dry enclosure. "
-    "Equipment is removable without moving tank; rack geometry is design intent.",
+RACK = Product(
+    tag="PROD-REGENCY-460EG1236K22",
+    brand="Regency",
+    model="460EG1236K22",
+    name="12 x 36 in green epoxy wire shelving kit, two shelves, 27 in posts",
+    url="https://www.webstaurantstore.com/regency-12-x-36-nsf-green-epoxy-2-shelf-kit-"
+    "with-27-posts/460EG1236K22.html",
+    source="Maker listing checked 2026-12-29: 36 x 12 x 27 in posts, feet add 3/4 in.",
+)
+ENCLOSURE = Product(
+    tag="PROD-VEVOR-SP-CAG-435320",
+    brand="VEVOR",
+    model="SP-CAG-435320",
+    name="ABS hinged enclosure with mounting plate, 20.87 x 16.92 x 7.87 in",
+    url="https://www.vevor.com/electrical-enclosure-c_10749/vevor-outdoor-electrical-junction-"
+    "box-20-87-x-16-92-x-7-87-in-abs-plastic-electrical-enclosure-box-with-hinged-cover-"
+    "stainless-steel-latch-ip67-dustproof-waterproof-for-outdoor-electrical-projects-p_010525370329",
+    source="Listing checked 2026-12-29: interior 19.01 x 15.08 x 7.12 in, IP67 "
+    "(not NEMA 4X listed), opaque lid. Mount upright; glands on the sides.",
 )
 PLANT_RESERVOIR_PRODUCTS = (
     TANK,
@@ -165,6 +176,7 @@ PLANT_RESERVOIR_PRODUCTS = (
     RELAY,
     TRANSFORMER,
     RACK,
+    ENCLOSURE,
     *HARDWARE_PRODUCTS,
 )
 
@@ -188,7 +200,7 @@ IRRIGATION_RACK = ApplianceType(
     name="Two local irrigation zones with wired pump safety cutoff",
     product_ref=RACK.tag,
     footprint=(inch(36), inch(12)),
-    height=inch(24),
+    height=inch(27.75),
     model_representation=ModelRepresentation(symbol="plant-irrigation-rack"),
     needs=frozenset({Service.POWER_120}),
     parts=tuple(
@@ -202,6 +214,8 @@ IRRIGATION_RACK = ApplianceType(
             (EMITTER_FILTER, 2),
             (RELAY, 1),
             (TRANSFORMER, 1),
+            (RACK, 1),
+            (ENCLOSURE, 1),
             *HARDWARE_QUANTITIES,
         )
     ),

@@ -175,6 +175,6 @@ def test_itemized_procurement_matches_takeoff_and_every_cost(catlin_plan, catlin
         if tag.startswith("PROD-") and row["sku"]:
             assert catlin_plan.library.product(tag).model == row["sku"]
     total = sum(Decimal(row["unit_usd"]) * int(row["quantity"]) for row in ledger)
-    assert total == Decimal("1026.61")
+    assert total == Decimal("1087.00")
     assert total <= Decimal("1200")
     assert total + Decimal("300") <= Decimal("1500")

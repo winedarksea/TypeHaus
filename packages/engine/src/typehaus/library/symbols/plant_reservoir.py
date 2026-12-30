@@ -1,7 +1,7 @@
-"""Opaque lidded BRUTE and a separate service rack; shared by canvas, GLB and IFC.
+"""Opaque lidded BRUTE and floor leak probe; shared by canvas, GLB and IFC.
 
-Outside tank dimensions are published; small fittings and rack equipment are service
- envelopes, not fabrication templates. Water levels belong in the section, not the exterior.
+Outside tank dimensions are published; small fittings are service envelopes,
+not fabrication templates. Water levels belong in the section, not the exterior.
 """
 
 import math
@@ -13,7 +13,6 @@ from typehaus.model.placeable_symbols._families import Geometry
 from typehaus.model.placeable_symbols._frame import box, circle, line, prism, rect
 from typehaus.model.placeable_symbols._mesh import mesh_part, scale_part
 from typehaus.model.placeable_symbols._plant_primitives import slender_segment
-from typehaus.model.placeable_symbols._round_hardware import round_cylinder
 from typehaus.model.placeable_symbols.registry import register_symbol
 from typehaus.quantities import M_PER_IN
 
@@ -25,8 +24,6 @@ RIM_HEIGHT_IN = 17.13
 BOTTOM_RADIUS_SHARE = 0.82
 WALL_THICKNESS_IN = 0.12
 TANK_IN = (18.0, 18.0, 18.25)
-RACK_IN = (36.0, 12.0, 24.0)
-PUMP_CENTRES_IN = (-8.0, 8.0)
 
 
 def _role(part, role):
@@ -161,50 +158,6 @@ def plant_reservoir(width: float, depth: float, height: float) -> Geometry:
         line((0, 0), (0, depth / 3)),
     )
     return strokes, _scaled(parts, width, depth, height, TANK_IN)
-
-
-@register_symbol("plant-irrigation-rack", ifc_parts=True)
-def plant_irrigation_rack(width: float, depth: float, height: float) -> Geometry:
-    parts = [_box(0, 0, 3.5, 4, 36, 12, "metal", "irrigation:rack")]
-    for x in (-17, 17):
-        for y in (-5, 5):
-            parts.append(_box(x, y, 0, 24, 1, 1, "metal", "irrigation:upright"))
-    parts.append(_box(0, 0, 9.2, 9.5, 34, 10, "metal", "irrigation:power-shelf"))
-    for x in PUMP_CENTRES_IN:
-        parts += [
-            _role(
-                round_cylinder(
-                    ((x - 1) * M_PER_IN, 0, 6.25 * M_PER_IN),
-                    1.75 * M_PER_IN,
-                    6 * M_PER_IN,
-                    axis=0,
-                    color="metal",
-                ),
-                "irrigation:pump",
-            ),
-            _box(x + 3, 0, 4, 8.5, 3, 4.5, "metal-black", "irrigation:pump-head"),
-            _box(x, 0, 4, 4.4, 8, 4, "metal-black", "irrigation:pump-feet"),
-            _box(x, -0.4, 9.5, 11, 6.6, 2.7, "metal-black", "irrigation:power-supply"),
-            _box(x, 2.5, 17, 22, 3, 2.5, "appliance-white", "irrigation:timer"),
-            _box(x, 1.2, 19.5, 21, 2, 0.12, "screen", "irrigation:timer-screen"),
-        ]
-        parts += _tube(
-            ((x - 4, 0, 6), (x - 5.5, -5.5, 6), (x - 5.5, -5.5, 12)), "irrigation:suction"
-        )
-        parts += _tube(((x + 4, 0, 6), (x + 5.5, 5.5, 6), (x + 5.5, 5.5, 23)), "irrigation:outlet")
-    # The upper compartment protects all mains-connected equipment, including timers/PSUs.
-    # Panels show a removable cover; environmental and thermal qualification is still required.
-    for x in (-16.75, 16.75):
-        parts.append(_box(x, 0, 9.5, 24, 0.5, 10, "electrical-plate", "irrigation:dry-compartment"))
-    for y in (-4.75, 4.75):
-        parts.append(_box(0, y, 9.5, 24, 33, 0.5, "electrical-plate", "irrigation:dry-compartment"))
-    parts += [
-        _box(0, 0, 23.5, 24, 34, 10, "electrical-plate", "irrigation:dry-compartment"),
-        _box(0, 1, 12, 23, 6, 5, "electrical-plate", "irrigation:control-enclosure"),
-        _box(0, -2.7, 13, 17, 4, 3.5, "appliance-white", "irrigation:leak-cutoff"),
-    ]
-    strokes = (rect(0, 0, width, depth, fill="metal"),)
-    return strokes, _scaled(parts, width, depth, height, RACK_IN)
 
 
 @register_symbol("plant-leak-sensors", ifc_parts=True)

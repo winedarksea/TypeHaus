@@ -1,7 +1,7 @@
 """Itemized small hardware; supplier quotes and qualification live in the house CSV.
 
 Commodity models remain blank until qualified; a design specification is not a retail SKU.
-Each row is separately counted, including fabricated rack materials and electrical parts.
+Each row is separately counted, including electrical parts.
 """
 
 from typehaus import Product
@@ -137,16 +137,6 @@ HARDWARE_QUANTITIES = (
         1,
     ),
     (_hardware("CABLE-GLAND", "Strain relief matched to delivered cord diameters", ""), 6),
-    (
-        _hardware(
-            "DRY-ENCLOSURE",
-            "Dry protected electrical compartment with mains/control barrier; fit and heat review",
-            "",
-        ),
-        1,
-    ),
-    (_hardware("RACK-FRAME", "36 x 12 x 24 corrosion-resistant frame stock; free-standing", ""), 1),
-    (_hardware("RACK-SHELF", "36 x 12 removable corrosion-resistant shelf panel", ""), 2),
     (
         _hardware(
             "MOUNT-HARDWARE",
