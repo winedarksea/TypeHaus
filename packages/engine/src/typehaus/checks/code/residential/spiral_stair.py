@@ -1,4 +1,4 @@
-"""R311.7.10.1 spiral stairs: size, headroom, platform, handrail and guards.
+"""R311.7.10.1 spiral stairs: size, headroom, foot, platform, handrail and guards.
 
 One id grades everything a straight-flight rule cannot: those rules return N/A for a spiral
 and name this one. A dimension the maker does not publish is UNKNOWN, never a pass.
@@ -25,6 +25,7 @@ from typehaus.checks.code.residential.edge_coverage import (
     _uncovered_runs,
 )
 from typehaus.checks.code.residential.inner_decks import without_voids
+from typehaus.checks.code.residential.spiral_foot import measure_foot, quarter_circle
 from typehaus.checks.code.residential.spiral_headroom import measure_headroom, walking_platform
 from typehaus.checks.code.residential.spiral_platform import clear_way
 from typehaus.checks.code.residential.stair_arrival import _wall_polygon
@@ -73,8 +74,8 @@ def spiral_stair(ctx: CheckContext) -> list[Finding]:
     for stair in ctx.model.stairs:
         if stair.spiral is None:
             continue
-        out += [_size(stair), _headroom(ctx, stair), _platform(ctx, stair),
-                *_handrail(ctx, stair), _guards(stair)]
+        out += [_size(stair), _headroom(ctx, stair), _foot(ctx, stair),
+                _platform(ctx, stair), *_handrail(ctx, stair), _guards(stair)]
     return out or [_na(SPIRAL_CHECK, f"all {len(ctx.model.stairs)} stairs are straight, U or "
                        "winder flights; none is a spiral", (), _CODE)]
 
@@ -143,6 +144,28 @@ def _headroom(ctx: CheckContext, stair: Any) -> Finding:
                         "unmeasured", (stair.tag,), _CODE)
     return _pass(SPIRAL_CHECK, f"{stair.tag} headroom (min 78\"): "
                  f"{'; '.join(words(c) for c in measured.clearances[:4])} — {how}", _CODE)
+
+
+def _foot(ctx: CheckContext, stair: Any) -> Finding:
+    flight = min(stair.spiral.published_width_m, stair.spiral.drawn_width_m)
+    foot = measure_foot(ctx.model, stair, flight - _WAY_TOL_M)
+    sq_in, need = foot.area_m2 / .0254 ** 2, quarter_circle(flight) / .0254 ** 2
+    text = (f"{stair.tag}'s foot keeps a way {_in(foot.clear_m)} wide in to the first nosing "
+            f"for a {_in(flight)} flight, and {sq_in:.0f} sq in of floor in the quarter turn "
+            f"before it (min {need:.0f}, a quarter circle of the flight's width; R311.7.6, its "
+            "36\" depth is for a straight run)")
+    tags, by = (stair.tag, *foot.pinched_by), ", ".join(foot.pinched_by) or "the kit itself"
+    if foot.clear_m < flight - _WAY_TOL_M:
+        return _fail(SPIRAL_CHECK, f"{text}; narrower than the flight, by {by}", tags, "R311.7.6")
+    if foot.area_m2 < quarter_circle(flight - _WAY_TOL_M):
+        return _fail(SPIRAL_CHECK, f"{text}; too little floor, by {by}", tags, "R311.7.6")
+    if foot.floor == "missing":
+        return _fail(SPIRAL_CHECK, f"{text}; part of it has no floor at the stair's foot",
+                     (stair.tag,), "R311.7.6")
+    if foot.floor == "unmodelled":
+        return _unknown(SPIRAL_CHECK, f"{text}; no floor is modelled at the stair's foot",
+                        (stair.tag,), "R311.7.6")
+    return _pass(SPIRAL_CHECK, text, "R311.7.6")
 
 
 def _side_states(ctx: CheckContext, stair: Any) -> tuple[dict[str, str], list[Any]]:
