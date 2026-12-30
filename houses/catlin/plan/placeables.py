@@ -658,9 +658,9 @@ SECOND_PLACEABLES = [
     # no supply (sealed, notes/plant_room.md), so nothing on the floor needs keeping clear
     # between the chairs. Chair x is
     # clear of D-S-PLANT's 2'-6" swing (y=1'-5"..3'-11", reaching to x=15'-6").
-    Furniture(uid="PLT701AAAA", tag="FURN-S-PLANT-POT1", type_ref="FURN-PLANT-18",
+    Furniture(uid="PLT701AAAA", tag="FURN-S-PLANT-POT1", type_ref="FURN-FIDDLE-LEAF-FIG-24",
               room="RM-S-PLANT", position=pt(m(1.28957), m(0.606871))),
-    Furniture(uid="PLT702AAAA", tag="FURN-S-PLANT-POT2", type_ref="FURN-PLANT-18",
+    Furniture(uid="PLT702AAAA", tag="FURN-S-PLANT-POT2", type_ref="FURN-SNAKE-PLANT-18",
               room="RM-S-PLANT", position=pt(m(2.6348), m(0.584116))),
     Furniture(uid="CHR706AAAA", tag="FURN-S-PLANT-CHAIR", type_ref="FURN-ARMCHAIR-35",
               room="RM-S-PLANT", position=pt(m(1.13772), m(1.8808)), rotation=deg(45)),
@@ -760,7 +760,7 @@ SECOND_PLACEABLES = [
                   normal_gap=inch(0), rotation_offset=deg(0)))),
     # BED1 stays in the southern part of its bay; its west-side wardrobe and north-side desk
     # leave the bed's modeled access zones open.
-    Furniture(uid="3R2F3FARR7", tag="FURN-S-PLANT-POT2-COPY", type_ref="FURN-PLANT-18", position=pt(m(3.7592), m(0.600137)), room="RM-S-PLANT"),
+    Furniture(uid="3R2F3FARR7", tag="FURN-S-PLANT-POT2-COPY", type_ref="FURN-PONYTAIL-PALM-18", position=pt(m(3.7592), m(0.600137)), room="RM-S-PLANT"),
 ]
 # RM-A-STUDY is one floor from the centre wall to the guards at x=277": a movable desk and its
 # chair. The desk backs onto the south wall under WIN-A-S-JUL-E. Not the west wall: there its corner

@@ -203,6 +203,9 @@ PART_COLORS: dict[str, tuple[float, float, float, float]] = {
     # staying inert. The garden plants draw in their catalog materials' own colours
     # (``resolve/plant_models.py``), not in this palette.
     "foliage": (0.34, 0.45, 0.29, 1.0),
+    # The snake plant's dark blade and its pale edge band, as muted as ``foliage``.
+    "foliage-dark": (0.22, 0.35, 0.24, 1.0),
+    "foliage-margin": (0.69, 0.68, 0.43, 1.0),
     # Fired pot clay. Warmer and darker than ``wood`` so a pot beside a casegood is still a
     # pot, and far enough off ``earth``/``structure`` brown to read as glazed rather than dirt.
     "terracotta": (0.66, 0.36, 0.24, 1.0),

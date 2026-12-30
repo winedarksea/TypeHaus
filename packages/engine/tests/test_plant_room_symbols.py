@@ -75,3 +75,16 @@ def test_hanging_basket_has_three_actual_cords_and_trailing_foliage():
     lowest_leaf = min(_bounds(part, 2)[0] for part in parts if part["color"] == "foliage")
     assert inch(24).meters - lowest_leaf == pytest.approx(inch(24).meters, abs=inch(1).meters)
     assert max(_bounds(part, 2)[1] for part in parts) == pytest.approx(inch(46).meters)
+
+
+@pytest.mark.parametrize("symbol", ["potted-plant", "snake-plant", "ponytail-palm"])
+def test_floor_plants_stay_inside_their_catalog_envelope(symbol):
+    width, height = inch(18).meters, inch(42).meters
+    parts = model_parts(symbol, width, width, height)
+    for axis in (0, 1):
+        assert all(abs(end) <= width / 2 for part in parts for end in _bounds(part, axis))
+    assert min(_bounds(part, 2)[0] for part in parts) == pytest.approx(0)
+    top = max(_bounds(part, 2)[1] for part in parts)
+    assert top == pytest.approx(height, abs=inch(0.25).meters)
+    normals = (v for part in parts if "mesh" in part for n in part["mesh"]["normals"] for v in n)
+    assert all(math.isfinite(value) for value in normals)

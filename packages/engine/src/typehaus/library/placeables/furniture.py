@@ -77,6 +77,15 @@ FIDDLE_LEAF_FIG = FurnitureType(
     footprint=(ft(2), ft(2)), height=ft(5), plan_symbol="fiddle-leaf-fig",
     source="Illustrative indoor specimen allowance: 24 in foliage spread, 5 ft overall height.",
 )
+SNAKE_PLANT = FurnitureType(
+    tag="FURN-SNAKE-PLANT-18", name="Snake plant (Dracaena trifasciata)",
+    footprint=(ft(1, 6), ft(1, 6)), height=ft(3, 6), plan_symbol="snake-plant", source=REFERENCE,
+)
+PONYTAIL_PALM = FurnitureType(
+    tag="FURN-PONYTAIL-PALM-18", name="Ponytail palm (Beaucarnea recurvata)",
+    footprint=(ft(1, 6), ft(1, 6)), height=ft(3, 6), plan_symbol="ponytail-palm",
+    source=REFERENCE,
+)
 COFFEE_TABLE = FurnitureType(
     tag="FURN-COFFEE-48", name="Coffee table", footprint=(ft(4), ft(2)), height=ft(1, 6),
     plan_symbol="coffee-table", source=REFERENCE,
@@ -383,7 +392,7 @@ CLOSET_PEG_RAIL_42 = FurnitureType(
 # General stock. Pieces sized to one room or one product are ``furniture_opt_in.py``'s.
 STARTER_FURNITURE_TYPES = (
     STANDARD_SOFA, LOVESEAT, SECTIONAL, ARMCHAIR, ROCKING_CHAIR, POTTED_PLANT, COFFEE_TABLE,
-    FIDDLE_LEAF_FIG, END_TABLE, MEDIA_CONSOLE,
+    FIDDLE_LEAF_FIG, SNAKE_PLANT, PONYTAIL_PALM, END_TABLE, MEDIA_CONSOLE,
     TV_65, TV_98, TV_65_WALL, TV_98_WALL,
     DINING_8_OPEN_CORNERS, SOFA_84_SEAT_BAND,
     QUEEN_BED, KING_BED, FULL_BED, TWIN_BED, DRESSER, HEMNES_DRESSER_63,

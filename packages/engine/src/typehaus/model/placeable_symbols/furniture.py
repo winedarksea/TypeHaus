@@ -26,7 +26,6 @@ from typehaus.model.placeable_symbols._families import (
                                                         drying_rack,
                                                         pedestal_seat,
                                                         peg_rail,
-                                                        potted_plant,
                                                         round_slab,
                                                         rounded_slab,
                                                         sauna_bench,
@@ -43,6 +42,11 @@ from typehaus.model.placeable_symbols._footrest import footrest
 from typehaus.model.placeable_symbols._frame import box, rect
 from typehaus.model.placeable_symbols._hammock_chair import hammock_chair
 from typehaus.model.placeable_symbols._hanging_daybed import hanging_daybed
+from typehaus.model.placeable_symbols._house_plants import (
+    ponytail_palm,
+    potted_plant,
+    snake_plant,
+)
 from typehaus.model.placeable_symbols._mirrors import arch_shelf_mirror
 from typehaus.model.placeable_symbols._paper_holder import pivoting_paper_holder
 from typehaus.model.placeable_symbols._plain_mirrors import plain_mirror
@@ -174,10 +178,10 @@ register_symbols({
     "tv": screen(stand=True),
     "tv-wall": screen(stand=False),
     "wall-tapestry": wall_tapestry,
-    # The one furnishing that is not joinery: a pot with leaves over it. Five blades is the
-    # fewest that still reads as a canopy rather than as a star at plan scale.
-    "potted-plant": potted_plant(leaves=5),
+    "potted-plant": potted_plant,
     "fiddle-leaf-fig": fiddle_leaf_fig,
+    "snake-plant": snake_plant,
+    "ponytail-palm": ponytail_palm,
     "small-potted-plant": small_potted_plant,
     "wall-plant-stand": wall_plant_stand,
     "hanging-vine-planter": hanging_vine_planter,

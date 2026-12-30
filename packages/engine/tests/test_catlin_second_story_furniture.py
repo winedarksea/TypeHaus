@@ -21,9 +21,9 @@ SECOND_STORY_UI_PLACEMENTS = (
     ("FURN-S-DESK-CHAIR1", "FURN-DESK-CHAIR", "RM-S-BED1", (10.0492, 4.62797), 90),
     ("FURN-S-STUDY-DESK", "FURN-DESK-42", "RM-S-STUDY2", (9.5504, 0.47625), 180),
     ("FURN-S-STUDY-DESK-CHAIR", "FURN-DESK-CHAIR", "RM-S-STUDY2", (9.5504, 0.73025), 0),
-    ("FURN-S-PLANT-POT1", "FURN-PLANT-18", "RM-S-PLANT", (1.28957, 0.606871), 0),
-    ("FURN-S-PLANT-POT2", "FURN-PLANT-18", "RM-S-PLANT", (2.6348, 0.584116), 0),
-    ("FURN-S-PLANT-POT2-COPY", "FURN-PLANT-18", "RM-S-PLANT", (3.7592, 0.600137), 0),
+    ("FURN-S-PLANT-POT1", "FURN-FIDDLE-LEAF-FIG-24", "RM-S-PLANT", (1.28957, 0.606871), 0),
+    ("FURN-S-PLANT-POT2", "FURN-SNAKE-PLANT-18", "RM-S-PLANT", (2.6348, 0.584116), 0),
+    ("FURN-S-PLANT-POT2-COPY", "FURN-PONYTAIL-PALM-18", "RM-S-PLANT", (3.7592, 0.600137), 0),
     ("FURN-S-PLANT-ROCKER", "FURN-ROCKING-CHAIR-30", "RM-S-PLANT", (4.51571, 1.96147), -45),
     ("ED-S-PLANT-TUBE1", "ED-T-LT-GROW-BAR", "RM-S-PLANT", (1.62004, 0.492743), 0),
     ("ED-S-PLANT-TUBE2", "ED-T-LT-GROW-BAR", "RM-S-PLANT", (3.7205, 0.723977), 0),
@@ -185,16 +185,20 @@ def test_deleted_study_rocker_and_duplicate_pot_reach_the_takeoff(catlin_model_r
     assert "FURN-S-STUDY-ROCKING-CHAIR" not in {
         item.tag for item in second_story_furniture
     }
-    plant_pots = [item for item in second_story_furniture if item.type_ref == "FURN-PLANT-18"]
-    expected_pot_tags = {"FURN-S-PLANT-POT1", "FURN-S-PLANT-POT2", "FURN-S-PLANT-POT2-COPY"}
-    assert {item.tag for item in plant_pots} == expected_pot_tags
+    expected_pots = {
+        "FURN-S-PLANT-POT1": "FURN-FIDDLE-LEAF-FIG-24",
+        "FURN-S-PLANT-POT2": "FURN-SNAKE-PLANT-18",
+        "FURN-S-PLANT-POT2-COPY": "FURN-PONYTAIL-PALM-18",
+    }
+    plant_pots = [item for item in second_story_furniture if item.tag in expected_pots]
+    assert {item.tag: item.type_ref for item in plant_pots} == expected_pots
     assert len({item.uid for item in plant_pots}) == 3
     rows = {
         row["type"]: row for row in placeables_takeoff(catlin_model_ro)
         if row["storey"] == "second" and row["domain"] == "furniture"
     }
-    assert rows["FURN-PLANT-18"]["count"] == 3
-    assert set(rows["FURN-PLANT-18"]["tags"]) == expected_pot_tags
+    for tag, type_ref in expected_pots.items():
+        assert rows[type_ref]["tags"] == [tag]
     assert set(rows["FURN-ROCKING-CHAIR-30"]["tags"]) == {
         "FURN-S-PLANT-ROCKER", "FURN-S-STUDY-ROCKER"}  # Study 2's again since 2026-12-21
     assert rows["FURN-BED-TWIN-36"]["tags"] == ["FURN-S-BED1"]
