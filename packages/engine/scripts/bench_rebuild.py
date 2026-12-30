@@ -114,10 +114,12 @@ def main() -> None:
     # a section-drawing regression is invisible to it. Every detail is a full cut of the
     # model; this is the number that moves when the cut changes.
     if state.model is not None and not args.skip_draw:
+        state.checks_gate.clear()  # or the last rebuild's checks share the interpreter
         draw_medians, draw_minima = _draw_timings(state.model, args.iters)
         stage_medians.update(draw_medians)
         stage_minima.update(draw_minima)
         _print_table("draw stage medians", draw_medians)
+        state.checks_gate.set()
 
     breaches = _budget_breaches(rebuild_min, stage_minima, args.assert_under, budgets)
 

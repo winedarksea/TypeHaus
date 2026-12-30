@@ -18,6 +18,7 @@ from __future__ import annotations
 import math
 from collections.abc import Iterable
 from dataclasses import dataclass, replace
+from functools import cached_property
 
 from shapely.geometry import Polygon
 
@@ -41,6 +42,7 @@ from typehaus.resolve.sheet_layout_runs import direction
 _TOL_M = 1e-6
 _TOUCH_M = 0.125 * M_PER_IN
 _SEAM_M = M_PER_IN / 16.0
+_BUCKET_M = 0.5  #: station grid ``GirtWall.near`` memoises on
 
 
 @dataclass(frozen=True)
@@ -119,6 +121,21 @@ class GirtWall:
     edge: float                    #: the screw's 4D; 0 where its thread diameter is unstated
     one_tier: bool
     module: float = math.inf       #: the block module: every other stud on a one-tier wall
+
+    @cached_property
+    def _buckets(self) -> dict[tuple[int, int], tuple[Wood, ...]]:
+        return {}
+
+    def near(self, lo: float, hi: float) -> tuple[Wood, ...]:
+        """At least every ``backing`` piece reaching ``lo..hi``, in ``backing``'s order. A face
+        holds hundreds of pieces and a screw reaches two or three."""
+        key = (math.floor(max(lo, -1e6) / _BUCKET_M), math.floor(min(hi, 1e6) / _BUCKET_M))
+        found = self._buckets.get(key)
+        if found is None:
+            a, b = key[0] * _BUCKET_M, (key[1] + 1) * _BUCKET_M
+            found = self._buckets[key] = tuple(
+                w for w in self.backing if w.s1 >= a and w.s0 <= b)
+        return found
 
     def station(self, block: FramedMember) -> float:
         return (self.frame.station(block.p0) + self.frame.station(block.p1)) / 2.0
@@ -317,7 +334,7 @@ def find_screw(read: GirtWall, block: FramedMember, s: float) -> tuple[float, fl
     if low > high + _TOL_M:
         return None
     best: tuple[tuple[float, float], tuple[float, float]] | None = None
-    for w in read.backing:
+    for w in read.near(low, high):
         if w.s1 < low or w.s0 > high:  # no screw this block can take reaches it
             continue
         x = _toward(s, w.s0, w.s1, read.edge, low, high)
@@ -352,8 +369,10 @@ def _slide(model: ResolvedModel, read: GirtWall, block: FramedMember, s: float,
         if w.across(s, centre) is None:
             continue
         to = min(max(_toward(s, w.s0, w.s1, read.edge, -math.inf, math.inf), lo + half), hi - half)
+        if abs(to - s) > 2.0 * half + _TOL_M or hi - lo < 2.0 * half:
+            continue
         at = find_screw(read, block, to)
-        if (at is None or abs(to - s) > 2.0 * half + _TOL_M or hi - lo < 2.0 * half
+        if (at is None
                 or any(abs(read.station(o) - to) < 2.0 * half - _TOL_M
                        and o.z0_m < block.z1_m - _TOL_M and block.z0_m < o.z1_m - _TOL_M
                        for o in others)
@@ -388,10 +407,21 @@ def blocked(model: ResolvedModel, read: GirtWall, block: FramedMember, s: float)
     shift = s - read.station(block)
     x, y = block.p0[0] + d[0] * shift, block.p0[1] + d[1] * shift
     corners = ((-half, -depth), (half, -depth), (half, depth), (-half, depth))
-    shape = Polygon([(x + a * d[0] + b * n[0], y + a * d[1] + b * n[1]) for a, b in corners])
+    ring = [(x + a * d[0] + b * n[0], y + a * d[1] + b * n[1]) for a, b in corners]
+    shape, box = Polygon(ring), _box(ring)
     return any(shape.intersection(Polygon(layer.polygon)).area > _TOL_M
                for other in model.walls
                if other.tag != wall.tag and other.z0_m < block.z1_m and block.z0_m < other.z1_m
                for layer in other.layers
                if layer.function in ("structure", "sheathing", "furring", "cladding")
-               and not layer.is_cavity and len(layer.polygon) >= 3)
+               and not layer.is_cavity and len(layer.polygon) >= 3
+               and _boxes_meet(box, _box(layer.polygon)))
+
+
+def _box(ring) -> tuple[float, float, float, float]:
+    xs, ys = [p[0] for p in ring], [p[1] for p in ring]
+    return min(xs), min(ys), max(xs), max(ys)
+
+
+def _boxes_meet(a: tuple[float, ...], b: tuple[float, ...]) -> bool:
+    return a[0] < b[2] and b[0] < a[2] and a[1] < b[3] and b[1] < a[3]

@@ -127,9 +127,18 @@ def strap_clashes(point: Point3, a: Point3, b: Point3, duct: Any, top_z: float,
         if tag == duct.tag:
             continue
         reach = radius + STRAP_CLEARANCE_M
-        if any(_seg_dist(leg, seg) < reach for leg in legs for seg in segments):
+        if any(_within_box(leg, seg, reach) and _seg_dist(leg, seg) < reach
+               for leg in legs for seg in segments):
             return True
     return False
+
+
+def _within_box(leg: Segment, seg: Segment, reach: float) -> bool:
+    """Whether ``seg``'s plan box, grown by ``reach``, holds the vertical ``leg``: most do
+    not, and then ``_seg_dist`` cannot be under ``reach``."""
+    (x, y, _z), ((ax, ay, _a), (bx, by, _b)) = leg[0], seg
+    return ((ax > x - reach or bx > x - reach) and (ax < x + reach or bx < x + reach)
+            and (ay > y - reach or by > y - reach) and (ay < y + reach or by < y + reach))
 
 
 def _seg_dist(p: Segment, q: Segment) -> float:

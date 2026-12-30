@@ -76,10 +76,10 @@ def _plane_lift(solid, point) -> float:
     return solid.top_plane.lift(point.x, point.y) if solid.top_plane is not None else 0.0
 
 
-def _room_slab(model: ResolvedModel, centroid, wall_z: float):
+def _room_slab(model: ResolvedModel, centroid, wall_z: float, slabs=None):
     """The slab under ``centroid`` whose (low-edge) top is nearest the wall datum."""
     best = None
-    for solid in model.solids:
+    for solid in model.solids if slabs is None else slabs:
         if solid.category not in SLAB_FAMILY:
             continue
         if abs(solid.z1_m - wall_z) >= SLAB_MATCH_TOLERANCE_M:
@@ -94,7 +94,7 @@ def _room_slab(model: ResolvedModel, centroid, wall_z: float):
 
 
 def floor_fall_at(model: ResolvedModel, room: ResolvedRoom, x: float, y: float,
-                  frame_hung: bool = False, under=None) -> float:
+                  frame_hung: bool = False, under=None, slabs=None) -> float:
     """How far ``room``'s floor at ``(x, y)`` stands above its datum (a fall's centroid, a
     dish's rim): 0 unless the room is floored by a falling or dished pour. Added to either
     floor plane, it seats a thing where it stands (the hydrant, the EV gear, a bench) rather
@@ -103,6 +103,8 @@ def floor_fall_at(model: ResolvedModel, room: ResolvedRoom, x: float, y: float,
     ``frame_hung`` (a ceiling mount): measured off the pour's low edge (a dish's rim)
     instead, the datum the frame above was set from, so nothing hung from it moves.
 
+    ``slabs``: ``model.solids``' slab family, from a caller asking many times over.
+
     ``under`` (a footprint ring): on a dish, a rigid body bears on the highest point within
     1/4" of it, not its centre (#148): one set against the rim is shimmed level off it.
     A plane fall keeps the centre reading."""
@@ -110,13 +112,13 @@ def floor_fall_at(model: ResolvedModel, room: ResolvedRoom, x: float, y: float,
         return 0.0
     centroid = ring_centroid(tuple(room.clear_face))
     wall_z = _wall_datum(model, room.storey)
-    best = _room_slab(model, centroid, wall_z)
+    best = _room_slab(model, centroid, wall_z, slabs)
     if best is None:
         return 0.0
     datum = _plane_lift(best, centroid)
     if best.dish is None:
         # A dish smaller than its room: the centroid reads the rim, so read the point's piece.
-        local = _room_slab(model, Point(x, y), wall_z)
+        local = _room_slab(model, Point(x, y), wall_z, slabs)
         if local is not None and local.dish is not None:
             best = local
     if not best.lifts:

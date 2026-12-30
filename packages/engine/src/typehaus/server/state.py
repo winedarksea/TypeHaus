@@ -41,7 +41,14 @@ from typehaus.resolve.model import ResolvedModel
 from typehaus.server.build_failure import BUILD_ERRORS, failure_finding
 from typehaus.server.model_json import load_variant_catalog, model_to_dict, preview_to_dict
 from typehaus.server.model_payload import PayloadCache
-from typehaus.server.state_helpers import debug_delay, plan_dump
+from typehaus.server.state_helpers import (
+    EditResult,
+    Superseded,
+    checks_held,
+    checks_pause,
+    debug_delay,
+    plan_dump,
+)
 from typehaus.source import load_plan
 from typehaus.source.coordinator import ProjectCoordinator
 from typehaus.source.inmemory import InMemoryApplyError, apply_ops_to_plan, can_apply_in_memory
@@ -49,15 +56,6 @@ from typehaus.source.ops import PatchOp
 from typehaus.source.provenance import Provenance
 
 log = logging.getLogger("typehaus.server")
-
-
-@dataclass
-class EditResult:
-    revision: str
-    minted_uids: dict[str, str]
-    undo_depth: int
-    redo_depth: int
-    fast: bool
 
 
 @dataclass
@@ -148,7 +146,7 @@ class ProjectState:
     # --- full rebuild from source (open, undo/redo, watcher, build) ----------
     def rebuild(self) -> None:
         """Reload plan source, re-resolve, and refresh findings (the shared rebuild path)."""
-        with self._lock:
+        with self._lock, checks_held(self.checks_gate):
             self.timings = timings = {}
             findings: list[Finding] = []
             stage = "loading the plan"
@@ -192,10 +190,10 @@ class ProjectState:
         ``loader.uneditable_movable_element`` reaches ``GET /model`` instead of being
         overwritten here.
 
-        ``self.ok``/``self.findings`` hold load+resolve findings alone until the check job
-        lands; ``model_json()`` surfaces ``checks_pending`` meanwhile."""
+        Until the check job lands ``ok``/``findings`` are load+resolve alone."""
         t0 = time.perf_counter()
-        model, rfindings = resolve(plan)
+        with checks_held(self.checks_gate):
+            model, rfindings = resolve(plan)
         timings["resolve"] = (time.perf_counter() - t0) * 1000.0
         timings.update({f"resolve.{k}": v for k, v in model.timings.items()})
         self._load_findings = list(base_findings)
@@ -237,11 +235,13 @@ class ProjectState:
                 self._checks_request = None
             t0 = time.perf_counter()
             crashed, not_run, left_out = False, [], ()
+            pause = checks_pause(self.checks_gate, lambda: self._checks_request is not None)
             try:
-                report = run_from_model(
-                    model, rfindings, self.house_dir, pause=self.checks_gate.wait)
+                report = run_from_model(model, rfindings, self.house_dir, pause=pause)
                 findings, ok, set_aside = report.findings, report.ok, report.suppressed
                 not_run, left_out = report.not_run_lines(), report.not_run
+            except Superseded:
+                continue  # the queued job answers instead
             except BUILD_ERRORS as exc:
                 crashed, ok, set_aside = True, False, []
                 findings = [*rfindings, failure_finding(self.house_dir, exc, "running the checks")]

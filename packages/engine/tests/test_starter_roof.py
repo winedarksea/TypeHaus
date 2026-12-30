@@ -15,6 +15,7 @@ from typehaus.checks.code.residential import roofing as roofing_checks
 from typehaus.checks.mep.landscape_drainage import feeding_leaders
 from typehaus.checks.registry import run_checks
 from typehaus.findings import Result
+from typehaus.library.drain_parts import RISER_DRAIN_PARTS
 from typehaus.model import Downspout
 from typehaus.quantities import inch
 from typehaus.resolve.rain_garden import ponding_volume_m3
@@ -118,9 +119,11 @@ def test_every_leader_hangs_from_its_trough_and_lets_go_in_its_garden(ctx) -> No
             assert leader.tag in garden.inlet_refs
             assert bed.contains(Point(foot.sweep.path[-1][:2])), leader.tag
         run = [np.array(p) for p in foot.sweep.path]  # centreline, under the lawn to the rim
+        elbow = Point(run[0][:2]).buffer(RISER_DRAIN_PARTS.elbow_radius_dia * inch(4).meters)
         for a, b in pairwise(run):
             for x, y, z in np.linspace(a, b, 20):
-                if not bed.contains(Point(x, y)):
+                # The foot elbow turns up out of the ground into the riser.
+                if not (bed.contains(Point(x, y)) or elbow.contains(Point(x, y))):
                     assert ground.z_at(x, y) - (z + inch(2).meters) > inch(2.5).meters, leader.tag
 
 

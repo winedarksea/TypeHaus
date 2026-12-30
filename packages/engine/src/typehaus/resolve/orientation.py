@@ -31,6 +31,7 @@ from dataclasses import dataclass
 
 from shapely.geometry import LinearRing
 
+from typehaus.model.dormer import Dormer
 from typehaus.model.plan import PlanModel
 from typehaus.resolve.geometry import Vec, normal, polygon_area, sub, unit
 from typehaus.resolve.opening_hand import _MIN_COMPONENT, _VECTOR
@@ -290,7 +291,7 @@ def storey_outward_sign(plan: PlanModel, storey_tag: str,
 
 def _dormer_sign(plan: PlanModel, wall, storey_tag: str) -> float | None:
     """A dormer's own walls face away from its middle, whichever way each one is drawn."""
-    named = next(({*d.front_wall, *d.cheek_walls} for d in plan.elements_of_kind("Dormer")
+    named = next(({*d.front_wall, *d.cheek_walls} for d in plan.instances_of(Dormer)
                   if wall.tag in (*d.front_wall, *d.cheek_walls)), None)
     if named is None:
         return None

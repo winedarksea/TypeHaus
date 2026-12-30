@@ -33,6 +33,7 @@ from typehaus.resolve.room_floor import (
 )
 from typehaus.resolve.room_lookup import axis_polygon
 from typehaus.resolve.shower_enclosures import derive_shower_enclosures
+from typehaus.resolve.solid_categories import SLAB_FAMILY
 from typehaus.resolve.storage_pairs import paired_inverters
 from typehaus.resolve.wall_hosting import resolve_location, room_on_host_storey
 
@@ -68,6 +69,7 @@ def resolve_placeables(plan: PlanModel, model: ResolvedModel) -> list[Finding]:
     # tag — a hundred placeables in the same room ask the same question.
     floor_by_room: dict[str, tuple[float, float]] = {}
     fall_rooms: dict[str, object] = {}
+    slabs = [s for s in model.solids if s.category in SLAB_FAMILY]  # only boxes are added here
     from typehaus.resolve.attic_regions import bare_chord_z
     from typehaus.resolve.ceilings import CeilingIndex, finished_ceiling_at
     from typehaus.resolve.sloped_ceiling import follow_roof_face_at, unhung_mount_findings
@@ -144,11 +146,11 @@ def resolve_placeables(plan: PlanModel, model: ResolvedModel) -> list[Finding]:
             hung = mount is not None and mount.kind.value == "ceiling"
             plan_ring = _transformed_polygon(local_footprint, center, rotation)
             center_fall = _floor_fall(model, explicit_room or resolved_room, center, fall_rooms,
-                                      frame_hung=hung)
+                                      slabs, frame_hung=hung)
             # On a dish a rigid body bears on the highest floor under it; its drain does not.
             fall = (center_fall if hung or item.tag in dish_drains else
                     _floor_fall(model, explicit_room or resolved_room, center, fall_rooms,
-                                under=plan_ring))
+                                slabs, under=plan_ring))
             floor, structural_floor = floor + fall, structural_floor + fall
             ceiling = None
             if hung and mount.elevation is None:
@@ -350,7 +352,7 @@ def _floor_elevation(model: ResolvedModel, storey: object, room_tag: str | None,
 
 
 def _floor_fall(model: ResolvedModel, room_tag: str | None, center: tuple[float, float],
-                cache: dict[str, object], frame_hung: bool = False,
+                cache: dict[str, object], slabs: list, frame_hung: bool = False,
                 under: list[tuple[float, float]] | None = None) -> float:
     """A falling or dished pour's rise at ``center`` over the room's centroid
     (``floor_fall_at``)."""
@@ -360,7 +362,7 @@ def _floor_fall(model: ResolvedModel, room_tag: str | None, center: tuple[float,
         cache[room_tag] = next((r for r in model.rooms if r.tag == room_tag), None)
     room = cache[room_tag]
     return 0.0 if room is None else floor_fall_at(model, room, *center, frame_hung=frame_hung,
-                                                  under=under)
+                                                  under=under, slabs=slabs)
 
 
 def _stair_walk_top(stair: object, xy: tuple[float, float], above_m: float) -> float | None:

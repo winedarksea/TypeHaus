@@ -87,9 +87,11 @@ def walls_over(plan, walls, wall) -> list[tuple[object, tuple[float, float]]]:
     here = plan.storey(wall.storey).elevation.meters
     above = sorted((s for s in plan.storeys_of(plan.building_of(wall.storey))
                     if s.elevation.meters > here), key=lambda s: s.elevation.meters)
+    widest = max(_AXIS_TOL_M, float(wall.thickness_m) / 2)  # ``stack_tolerance``'s most
     for storey in above:
         runs = [(upper, run) for upper in walls if upper.storey == storey.tag
                 and upper.tag not in on_deck
+                and collinear_overlap(wall.axis, upper.axis, widest) is not None
                 and (run := collinear_overlap(
                     wall.axis, upper.axis, stack_tolerance(plan, wall, upper, _AXIS_TOL_M)))
                 and run[1] - run[0] > _OVERLAP_M - 1e-6]

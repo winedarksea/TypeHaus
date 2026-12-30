@@ -148,10 +148,19 @@ class Library(HausModel):
         return self
 
     def assembly(self, tag: str) -> Assembly | None:
-        return next((a for a in self.assemblies if a.tag == tag), None)
+        return self._tagged("assemblies").get(tag)
 
     def material(self, tag: str) -> Material | None:
-        return next((m for m in self.materials if m.tag == tag), None)
+        return self._tagged("materials").get(tag)
+
+    def _tagged(self, field: str) -> dict:
+        """``field`` by tag (first wins), built once per tuple: a drawing asks 10^5 times."""
+        rows = getattr(self, field)
+        cached = self.__dict__.get(f"_{field}_index")
+        if cached is None or cached[0] is not rows:
+            index = {row.tag: row for row in reversed(rows)}
+            cached = self.__dict__[f"_{field}_index"] = (rows, index)
+        return cached[1]
 
     def product(self, tag: str) -> Product | None:
         """The house's own product, else the one a shipped material names."""

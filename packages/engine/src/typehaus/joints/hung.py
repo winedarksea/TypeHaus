@@ -186,6 +186,10 @@ def hung_connections(model: ResolvedModel, rules: HangerDetectionRules) -> list:
     arrives = {stair.uid: stair.to_storey for stair in model.stairs
                if stair.uid in through_opening}
     found: list = []
+    # Each carrier's plan box grown by the end gap: outside it, it is too far to hang from.
+    grow = gap_tolerance_m + 1e-9
+    boxed = [(c, min(c.p0[0], c.p1[0]) - grow, max(c.p0[0], c.p1[0]) + grow,
+              min(c.p0[1], c.p1[1]) - grow, max(c.p0[1], c.p1[1]) + grow) for c in carriers]
     for member in model.all_members():
         if (member.category not in rules.hangable_member_categories
                 and id(member) not in opening_hangable):
@@ -195,8 +199,9 @@ def hung_connections(model: ResolvedModel, rules: HangerDetectionRules) -> list:
         sloped = member.z0_end_m is not None or member.z1_end_m is not None
         for end_index, (point, bottom_z, top_z) in enumerate(_member_ends(member)):
             best = None
-            for carrier in carriers:
-                if carrier.tag == member_key:
+            x, y = point[0], point[1]
+            for carrier, x0, x1, y0, y1 in boxed:
+                if not (x0 <= x <= x1 and y0 <= y <= y1) or carrier.tag == member_key:
                     continue
                 # A deck joist or rim carries a stringer head, and only for a flight landing
                 # on a deck edge: one arriving through a floor opening is the stair's detail.

@@ -37,6 +37,7 @@ from typehaus.resolve.framing.soffit import frame_soffits
 from typehaus.resolve.framing.solver import frame_model
 from typehaus.resolve.framing.truss_wall import frame_truss_walls
 from typehaus.resolve.gable_walls import ridge_crossing_findings
+from typehaus.resolve.gc_pause import collector_paused
 from typehaus.resolve.geometry import length, pocket_centerline_offset, sub
 from typehaus.resolve.layout_lines import lines_by_wall, resolve_layout_lines
 from typehaus.resolve.mep import resolve_mep
@@ -135,6 +136,7 @@ def _resolve_walls(plan: PlanModel, model: ResolvedModel, findings: list[Finding
     return room_paint
 
 
+@collector_paused()
 def resolve(plan: PlanModel) -> tuple[ResolvedModel, list[Finding]]:
     """Resolve a validated plan into the IR. Returns (model, resolve-time findings)."""
     plan = trim_column_ends(plan)
@@ -517,6 +519,7 @@ def resolve(plan: PlanModel) -> tuple[ResolvedModel, list[Finding]]:
     return model, findings
 
 
+@collector_paused()
 def resolve_preview(plan: PlanModel) -> ResolvedModel:
     """A reduced resolve for a live drag preview (→ responsiveness plan, Phase 4): walls,
     openings, envelope and rooms, which are all ``preview_to_dict`` and the room-aware macros

@@ -814,7 +814,8 @@
       "angle": 0.0,
       "layer": "A-WALL-PATT",
       "uid": null,
-      "material": "gwb"
+      "material": "gwb-x",
+      "fill": "#efeae2"
     },
     {
       "space": "model",

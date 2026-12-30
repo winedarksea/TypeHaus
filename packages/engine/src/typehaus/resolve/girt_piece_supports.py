@@ -32,6 +32,9 @@ _THIN_M = 0.375 * M_PER_IN  #: a field screw with less than this gives way to be
 
 def _cover(read: GirtWall, at: tuple[float, float]) -> float:
     """The wood round a screw, to the nearest edge of the board it is deepest in."""
+    deepest = max((w.edge(*at) for w in read.near(at[0], at[0])), default=-1.0)
+    if deepest >= 0.0:  # a piece not reaching the station reads negative
+        return deepest
     return max((w.edge(*at) for w in read.backing), default=0.0)
 
 
@@ -205,13 +208,18 @@ def _on_wall(model: ResolvedModel, read: GirtWall, piece: Wood,
     near = screw_reach(face, read.edge) + _TOL_M
     if piece.s1 - piece.s0 < face - _TOL_M:
         return None
-    best = None
-    for wood in read.backing:
+    best, seen = None, set()
+    # A screw lands near ``aim`` unless the board's own end clamps it into the window.
+    a = -math.inf if piece.s0 + half >= low - near - _STUD_HALF_M else low - near
+    b = math.inf if piece.s1 - half <= high + near + _STUD_HALF_M else high + near
+    for wood in read.near(a, b):
         inset = min((wood.s1 - wood.s0) / 2.0, _STUD_HALF_M)
         aim = min(max(wanted, wood.s0 + inset), wood.s1 - inset)
         s = min(max(aim, piece.s0 + half), piece.s1 - half)
-        if s + near < low or s - near > high:  # its screw could not land where it is wanted
+        # ``s`` alone settles the block, and its screw must be able to land where wanted.
+        if s + near < low or s - near > high or s in seen:
             continue
+        seen.add(s)
         z0 = piece.height(s) - abs(piece.slope) * half  # its top corner under the board's
         d = read.frame.d
         x, y = (pattern.p0[i] + d[i] * (s - start) for i in (0, 1))

@@ -141,8 +141,12 @@ def isolation_valve_solid(*, uid: str, tag: str, storey: str, category: str,
     hex_nut(dimensions.fastener_height, dimensions.fastener_radius, dimensions.fastener_length, 2)
     frame = host_pipe_frame(host, center)
 
-    def rotate(point):
-        return tuple(sum(point[j] * frame[j][i] for j in range(3)) for i in range(3))
+    (ax, ay, az), (bx, by, bz), (cx, cy, cz) = frame
+
+    def rotate(point):  # unrolled: 10^5 points a house. The 0.0 keeps -0.0 out.
+        x, y, z = point
+        return (0.0 + x * ax + y * bx + z * cx, 0.0 + x * ay + y * by + z * cy,
+                0.0 + x * az + y * bz + z * cz)
 
     positions, normals, triangles, curved = [], [], [], set()
     for part in parts:

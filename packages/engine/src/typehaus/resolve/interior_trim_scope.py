@@ -88,10 +88,16 @@ class TrimScope:
         inner, _head = casing_edges(opening, door_type, self.standard)
         return inner + self.standard.casing_width_for(room, opening.tag).meters
 
-    def base_break_half_width(self, opening, room: str | None = None) -> float | None:
-        """Half the base break at a door; ``None`` where the base runs under it (a hatch)."""
-        if opening.sill_m >= self.standard.base_height.meters:
+    def base_break_half_width(self, opening, room: str | None = None, *,
+                              swing_face: bool = False) -> float | None:
+        """Half the base break at a door; ``None`` where the base runs under it (a hatch).
+        ``swing_face``: this face carries an access door's flange, which laps the RO."""
+        frame = opening.access_frame if swing_face else None
+        lap = (frame.overall.height.meters - opening.height_m) / 2.0 if frame else 0.0
+        if opening.sill_m - lap >= self.standard.base_height.meters:
             return None
+        if frame:
+            return frame.overall.width.meters / 2.0
         half = self.casing_half_width(opening, room)
         return opening.width_m / 2.0 if half is None else half
 

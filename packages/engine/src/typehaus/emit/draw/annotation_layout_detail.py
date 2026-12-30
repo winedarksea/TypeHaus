@@ -109,6 +109,10 @@ def _segment_hits_box(start, end, b, inset: float = 1e-6) -> bool:
     x0, y0, x1, y1 = b[0] + inset, b[1] + inset, b[2] - inset, b[3] - inset
     if x0 > x1 or y0 > y1:
         return False
+    (sx, sy), (ex, ey) = start, end
+    if ((sx < x0 and ex < x0) or (sx > x1 and ex > x1)
+            or (sy < y0 and ey < y0) or (sy > y1 and ey > y1)):
+        return False  # nearly every pair is apart: reject on bounds
     dx, dy = end[0] - start[0], end[1] - start[1]
     t0, t1 = 0.0, 1.0
     for p, q in ((-dx, start[0] - x0), (dx, x1 - start[0]),
@@ -139,6 +143,10 @@ def _on_segment(a, b, c) -> bool:
 
 def _segments_touch(p1, p2, q1, q2) -> bool:
     """Shapely's ``intersects`` for two segments, without building either."""
+    for i in (0, 1):  # apart on an axis: most pairs
+        a, b, c, d = p1[i], p2[i], q1[i], q2[i]
+        if (a < c and a < d and b < c and b < d) or (a > c and a > d and b > c and b > d):
+            return False
     d1, d2 = _orient(q1, q2, p1), _orient(q1, q2, p2)
     d3, d4 = _orient(p1, p2, q1), _orient(p1, p2, q2)
     if ((d1 > 0 > d2) or (d1 < 0 < d2)) and ((d3 > 0 > d4) or (d3 < 0 < d4)):

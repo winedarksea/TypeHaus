@@ -104,12 +104,21 @@ def perp_values(solid: GSolid, index: int) -> list[float]:
     return [point[index] for point in solid.positions]
 
 
+def perp_span(solid: GSolid, index: int) -> tuple[list[float], float, float]:
+    """``(perp_values, low, high)``, kept on the frozen solid: every cut of a drawing set asks
+    every solid again. No vertex reads ``(inf, -inf)``. Callers only read the list."""
+    key = "_perp_span_x" if index == 0 else "_perp_span_y"
+    found = solid.__dict__.get(key)
+    if found is None:
+        values = perp_values(solid, index)
+        found = solid.__dict__[key] = (
+            (values, min(values), max(values)) if values else (values, math.inf, -math.inf))
+    return found
+
+
 def solid_perp_span(solid: GSolid, plane: CutPlane) -> tuple[float, float]:
     """The solid's extent perpendicular to ``plane`` — the O(1) reject before slicing."""
-    values = perp_values(solid, plane.perp_index)
-    if not values:
-        return (math.inf, -math.inf)
-    return (min(values), max(values))
+    return perp_span(solid, plane.perp_index)[1:]
 
 
 def _crosses(solid: GSolid, plane: CutPlane) -> bool:

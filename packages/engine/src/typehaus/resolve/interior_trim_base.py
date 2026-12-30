@@ -5,7 +5,7 @@ of every edge, measured in arc length ``s`` (``room_perimeter``). It keeps only 
 on a wall whose room-side layer is a FINISH, and breaks those at:
 
 * doors — the casing's outer edge, a trimless door's rough opening, a bookcase door's
-  factory frame (``TrimScope.base_break_half_width``);
+  factory frame, an access door's flange (``TrimScope.base_break_half_width``);
 * floor openings and the stairs that start on this storey;
 * what stands against the wall below the base's top (``TrimScope.fixed_footprints``):
   casework, a basin fixture or a wall-hung one (not a floor WC, which the base runs
@@ -24,6 +24,8 @@ outside corner the incoming one runs past by the outgoing one's depth.
 from __future__ import annotations
 
 from typehaus.resolve import room_perimeter as rp
+from typehaus.resolve.geometry import opening_center, wall_frame
+from typehaus.resolve.geometry_door_products import handing
 from typehaus.resolve.interior_trim_scope import (
     TrimScope,
     base_height,
@@ -157,9 +159,22 @@ def _butting(sides, polygon, max_standoff: float) -> list[tuple[float, float]]:
 
 
 def _one_door(model, ring, room, scope: TrimScope, opening) -> list[tuple[float, float]]:
+    swing_face = opening.access_frame is not None and _on_swing_face(model, ring, room, opening)
     return rp.door_intervals(model, ring, room.storey,
-                             lambda o: scope.base_break_half_width(o, room.tag)
+                             lambda o: scope.base_break_half_width(o, room.tag,
+                                                                   swing_face=swing_face)
                              if o.tag == opening.tag else None, {opening.host_wall})
+
+
+def _on_swing_face(model, ring, room: ResolvedRoom, opening) -> bool:
+    """Whether ``room`` stands on the face of the host wall the door swings toward."""
+    wall = next(w for w in model.walls
+                if w.tag == opening.host_wall and w.storey == room.storey)
+    _origin, _tangent, normal, _length = wall_frame(wall)
+    s, _distance = rp.perimeter_position(ring, opening_center(wall, opening))
+    _point, into_wall = point_and_outward(ring, s)
+    swing = handing(opening)[1]
+    return (into_wall[0] * normal[0] + into_wall[1] * normal[1]) * swing < 0
 
 
 def _obstacles(plan, model: ResolvedModel, scope: TrimScope, room: ResolvedRoom,

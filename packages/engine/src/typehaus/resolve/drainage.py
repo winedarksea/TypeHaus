@@ -177,7 +177,9 @@ def _resolve_leader_extension(model: ResolvedModel, el: Downspout, storey: str) 
     top = el.bottom_elevation.meters
     riser_foot = ext.inlet_invert.meters
     if len(sweep_path) >= 2:
-        swept = foot_elbow(sweep_path, diameter)
+        # A pipe joining under this foot lands on a square corner; an elbow would leave it.
+        swept = (sweep_path if _joined_at(model, el, path[0], diameter)
+                 else foot_elbow(sweep_path, diameter))
         if swept[0][2] < top:
             sweep_path, riser_foot = swept, swept[0][2]
         sweep = SolidSweep(path=sweep_path,
@@ -198,6 +200,15 @@ def _resolve_leader_extension(model: ResolvedModel, el: Downspout, storey: str) 
     model.solids.append(flashing_solid(
         uid=f"{el.uid}-AD", tag=f"{el.tag}-EXT-ADAPTER", storey=extension_storey,
         category="leader_extension", material=ext.material, host_ref=el.tag, mesh=adapter))
+
+
+def _joined_at(model: ResolvedModel, el: Downspout, point: tuple[float, float],
+               reach: float) -> bool:
+    """Whether another leader's buried pipe ends at ``point``."""
+    return any(isinstance(other, Downspout) and other.tag != el.tag
+               and other.extension is not None and other.extension.path
+               and math.dist(other.extension.path[-1].xy_m, point) <= reach
+               for other in model.plan.all_elements())
 
 
 def _resolve_surface_extension(model: ResolvedModel, el: Downspout, storey: str,

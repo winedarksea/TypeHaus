@@ -60,6 +60,7 @@ from typehaus.resolve.geometry_slice_plane import (  # noqa: F401 - re-exported 
     Vec2UZ,
     _crosses,
     _nudge_off,
+    perp_span,
     perp_values,
     solid_perp_span,
 )
@@ -217,14 +218,18 @@ def _mesh_profiles(solid: GMesh, plane: CutPlane) -> tuple[list[SectionProfile],
     """
     segments: list[tuple[Vec2UZ, Vec2UZ]] = []
     station = plane.station_m
+    positions, values = solid.positions, perp_span(solid, plane.perp_index)[0]
     for tri in solid.triangles:
-        points = [solid.positions[i] for i in tri]
+        i, j, k = tri
+        a, b, c = values[i], values[j], values[k]
+        if (a < station > b and c < station) or (a > station < b and c > station):
+            continue  # wholly to one side: most of a mesh
+        points = (positions[i], positions[j], positions[k])
         hits: list[Vec2UZ] = []
-        for index in range(3):
-            p0, p1 = points[index], points[(index + 1) % 3]
-            a0, a1 = plane.perp_of(p0), plane.perp_of(p1)
+        for index, (a0, a1) in enumerate(((a, b), (b, c), (c, a))):
             if a0 == a1 or not _crosses_edge(a0, a1, station):
                 continue
+            p0, p1 = points[index], points[(index + 1) % 3]
             f = (station - a0) / (a1 - a0)
             hits.append((plane.u_of(p0) + f * (plane.u_of(p1) - plane.u_of(p0)),
                          p0[2] + f * (p1[2] - p0[2])))
@@ -379,10 +384,7 @@ def sweep_mesh(solid: GSweep) -> GMesh:
 
 def slice_solid(solid: GSolid, plane: CutPlane) -> tuple[SectionProfile, ...]:
     """Every closed face ``solid`` presents to ``plane``, in section coordinates."""
-    values = perp_values(solid, plane.perp_index)
-    if not values:
-        return ()
-    lo, hi = min(values), max(values)
+    values, lo, hi = perp_span(solid, plane.perp_index)
     if not lo <= plane.station_m <= hi:
         return ()
     local = _nudge_off(plane, values, lo, hi)

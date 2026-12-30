@@ -68,8 +68,9 @@ def bearing_ref_tags(plan: Any) -> frozenset[str]:
     """
     tags: set[str] = set()
     for element in plan.all_elements():
-        tags.update(getattr(element, "bearing_refs", ()) or ())
-        joists = getattr(element, "joists", None)
+        # ``__dict__``, not getattr: a missing field on a pydantic model raises internally.
+        tags.update(element.__dict__.get("bearing_refs") or ())
+        joists = element.__dict__.get("joists")
         if joists is not None:
             tags.update(getattr(joists, "bearing_refs", ()) or ())
     return frozenset(tags)
@@ -142,10 +143,10 @@ def loaded_on_its_side_only(model: ResolvedModel, wall: Any,
         return False
     below = framing_top_z_m(wall) - _FULL_HEIGHT_TOLERANCE_M - DEFLECTION_GAP_M
     for element in model.plan.all_elements():
-        joists = getattr(element, "joists", None)
-        if wall.tag in (getattr(joists, "bearing_refs", ()) or ()):
+        joists = element.__dict__.get("joists")
+        if joists is not None and wall.tag in (getattr(joists, "bearing_refs", ()) or ()):
             return False
-        if wall.tag not in (getattr(element, "bearing_refs", ()) or ()):
+        if wall.tag not in (element.__dict__.get("bearing_refs") or ()):
             continue
         top = element.top_elevation if isinstance(element, Beam) else None
         if top is None or top.meters >= below:
