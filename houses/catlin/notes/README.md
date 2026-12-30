@@ -52,7 +52,7 @@ each is kept because the *rule* it established usually outlives the design that 
 | `north_entry_canopy_lateral.md` | `engineering/lateral_system.py` §8: the chord's delegation to the truss order, the collectors, §8f ACI 318-19 Ch. 17 hold-down anchorage (`engineering/holdown_anchor.py`; the generic oracle, not on the current house) and §8g/§8h torsion (`engineering/torsion.py`), worked on the cast alternative's frame (`tests/test_lateral_system_calcs.py`) | live |
 | `north_entry_piers.md` | `engineering/roof_beam.py` §5, `engineering/pier_basis.py` / `deck_post.py` / `spread_footing.py` §6 (`tests/test_north_entry_piers.py`) | live |
 | `entry_screen_mdo.md` | `W-BW-SCREEN`'s white MDO east face, its five nailers and the lower 6x6 timber; local checks in `plan/entry_screen_finish_checks.py` (`houses/catlin/scripts/entry_screen_mdo_report.py`) | current 2026-11-14 |
-| `mudroom_heat.md` | the mudroom without a heat pump: room temperature by hand, the boot dryer, its circuit and control | live |
+| `mudroom_heat.md` | the mudroom without a heat pump: room temperature by hand, the towel warmer and boot dryer, circuit and control | live |
 | `catlin_truss_engineering.md` | `typehaus/wind.py` (`tests/test_wind_loads.py`); the `rafter/RF-{GARAGE,BW-CANOPY}` deferral — the two TRUSSED roofs only | live |
 | `centre_pillar_bearing.md` | `engineering/post_bearing.py` (`tests/test_post_bearing.py`) | live |
 | `sunken_garden_court_free_body.md` | `engineering/retaining_system.py`, `retaining_basis.py` (`tests/test_retaining_court.py`); §11j is the `thermal_break_transfer/*` oracle — `engineering/thermal_break*.py` (`tests/test_thermal_break.py`) | live |

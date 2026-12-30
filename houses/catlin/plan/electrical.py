@@ -494,14 +494,14 @@ MAIN_DEVICES = [
                      location=Location(attachment=WallAttachment(
                          wall_ref="W-M-N1", face="right", distance_from_start=inch(43),
                          normal_gap=inch(0), rotation_offset=deg(-180)))),
-    # The boot dryer's own receptacle, under WIN-M-MUD's sill (42") and beside the dryer. WR
-    # GFCI: wet boots. CKT-MUD-HEAT is dedicated so a wall heater could replace the dryer.
-    ElectricalDevice(uid="4MTZCZEH2S", tag="ED-M-MUD-DRYER-RC", kind=DeviceKind.RECEPTACLE_GFCI,
-                     type_ref="ED-T-LEV-GFCI-WR", circuit="CKT-MUD-HEAT", room="RM-M-MUDROOM",
-                     mount=Mount(kind=MountKind.WALL, elevation=inch(28)),
+    # The towel warmer's splice box, behind its lower right standoff. GFCI at the breaker.
+    ElectricalDevice(uid="VKJ6ZHWP9M", tag="ED-M-MUD-HEAT-JB", kind=DeviceKind.JUNCTION_BOX,
+                     type_ref="ED-T-JBOX", circuit="CKT-MUD-HEAT", room="RM-M-MUDROOM",
+                     mount=Mount(kind=MountKind.WALL, elevation=inch(44.5)),
+                     controlled_by=("ED-M-MUD-HEAT-SW",),
                      location=Location(attachment=WallAttachment(
-                         wall_ref="W-M-W1", face="left", distance_from_start=inch(24),
-                         normal_gap=inch(0), rotation_offset=deg(-180)))),
+                         wall_ref="W-M-MECH-S", face="right", distance_from_start=inch(30),
+                         normal_gap=inch(0), rotation_offset=deg(0)))),
     # -0'-10": at -0'-8" the 9 1/2" can stood 1 1/2" above W-SG-E1's cap.
     ElectricalDevice(uid="CEE013AAAA", tag="ED-M-HP2-DISC", kind=DeviceKind.DISCONNECT,
                      type_ref="ED-T-SQD-DU222RB", circuit="CKT-HP2", room=None,
@@ -669,8 +669,8 @@ MAIN_EQUIPMENT = [
               # RM-M-PANTRY: a reach-in off the kitchen (D-M-PANTRY), no terminal of its own.
               # RM-M-MUDROOM, -MECH and -MUD-CLOSET (2026-12-26, HP3 removed): LOAD ONLY. No
               # head or register reaches them; they take what passes the partitions,
-              # REG-M-XFER-MUD and the 10 cfm extract, and the boot dryer's 72 W. Expect
-              # 60-64 F at design, not 70 (notes/mudroom_heat.md).
+              # REG-M-XFER-MUD and the 10 cfm extract, plus the towel warmer and boot dryer
+              # (186 W, on demand). Expect 60-66 F at design, not 70 (notes/mudroom_heat.md).
               zone_rooms=("RM-M-LIVING", "RM-M-PANTRY", "RM-M-MUDROOM", "RM-M-MECH",
                           "RM-M-MUD-CLOSET"),
               location=Location(attachment=WallAttachment(

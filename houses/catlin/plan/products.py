@@ -56,11 +56,18 @@ from typehaus.library.electrical_leviton import R1450
 from typehaus.library.placeables import OPT_IN_FURNITURE_PRODUCTS, STARTER_FURNITURE_PRODUCTS
 from typehaus.model import Product
 
-PEET_MULTI_M06 = Product(
-    tag="PROD-PEET-MULTI-M06", brand="PEET", model="M06",
-    name="Multi boot and shoe dryer, two pairs, convection",
-    url="https://cozywinters.com/shop/peet-multi.html",
-    source="Retailer page read 2026-12-26: 72 W, 14 x 9.5 x 24.5 in., ETL listed, about $130.",
+WY_INFINITY = Product(
+    tag="PROD-WY-INFINITY-TW10", brand="WarmlyYours", model="TW-F10BS-HP",
+    name="Infinity 10-bar towel warmer, brushed stainless, plug-in or hardwired",
+    url="https://www.warmlyyours.com/en-US/publications/INFINITY-DUAL-CONNECTION-TOWEL-WARMER-SELL-SHEET-B.pdf",
+    source="Maker's manual and sell sheet, read 2026-12-29: 150 W, 120 V, cETLus, $415.",
+)
+
+PEET_ORIGINAL_M97 = Product(
+    tag="PROD-PEET-ORIGINAL-M97", brand="PEET", model="M97",
+    name="Original boot and shoe dryer, one pair, convection",
+    url="https://www.farmandhomesupply.com/peet-original-boot-shoe-dryer-m97.html",
+    source="Retailer page read 2026-12-29: 36 W, 9.5 x 9.5 x 22 in., about $60.",
 )
 
 
@@ -327,7 +334,7 @@ GCP_BITUTHENE_3000 = Product(
 # One catalog to every ``product_ref`` and to the manifest; two files only because of the
 # 500-line rule.
 PRODUCTS = (
-    PEET_MULTI_M06, SEVERIN_WK3422, DELONGHI_RIVELIA,
+    WY_INFINITY, PEET_ORIGINAL_M97, SEVERIN_WK3422, DELONGHI_RIVELIA,
     TREX_TIDE_POOL_PRODUCT, EXTRUTECH_P1600, GCP_BITUTHENE_3000,
     LG_WASHTOWER, LG_INDUCTION_RANGE, LG_DISHWASHER, ISE_BADGER_5, BROAN_BWP1304SS,
     KRAUS_KHU100_32, KRAUS_BOLDEN, DEARBORN_KITCHEN_TRAP,

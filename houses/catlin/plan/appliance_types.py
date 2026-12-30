@@ -436,26 +436,41 @@ DELONGHI_RIVELIA = ApplianceType(
 )
 
 
-# The mudroom's boot dryer and its only added heat (owner, 2026-12-26). notes/mudroom_heat.md.
-PEET_MULTI_M06 = ApplianceType(
-    tag="APPL-PEET-MULTI-M06", name="PEET Multi M06 boot dryer, 2 pairs, 72 W convection",
-    product_ref="PROD-PEET-MULTI-M06",
-    footprint=(inch(14), inch(9.5)), height=inch(24.5),
+# The mudroom's added heat and drying (owner, 2026-12-29). notes/mudroom_heat.md.
+WY_INFINITY = ApplianceType(
+    tag="APPL-WY-INFINITY-TW10", name="WarmlyYours Infinity towel warmer, 10 bars, 150 W",
+    product_ref="PROD-WY-INFINITY-TW10",
+    footprint=(mm(613), mm(120)), height=mm(800),
     needs=frozenset({Service.POWER_120}),
+    model_representation=ModelRepresentation(symbol="warmlyyours-infinity-tw10"),
+    ports=(ServicePort(tag="power", service=Service.POWER_120,
+                       position=(mm(284), mm(60), mm(213))),),
+    source="WarmlyYours Infinity TW-F10BS-HP, brushed stainless: 150 W, 120 V, 600 x 800 x 120 mm "
+           "(flanges 613 wide), dry wire element, lit rocker at the foot of the right upright, no "
+           "timer, cETLus (ETL 5008694), GFCI required. Hardwired through the lower right standoff; "
+           "anchors 568 x 388 mm. Maker's manual and sell sheet, read 2026-12-29. Restarting with "
+           "its rocker left on is inferred from the rocker; try it before the box is closed. The "
+           "maker's FAQ asks 4 in. from surrounding fixtures; here it has about 0.9 in. to the "
+           "corner shiplap and the door casing (owner's space). Written for towels.",
+)
+
+PEET_ORIGINAL = ApplianceType(
+    tag="APPL-PEET-ORIGINAL-M97", name="PEET Original boot dryer, 1 pair, 36 W convection",
+    product_ref="PROD-PEET-ORIGINAL-M97",
+    footprint=(inch(9.5), inch(9.5)), height=inch(22),
+    needs=frozenset({Service.POWER_120}),
+    model_representation=ModelRepresentation(symbol="peet-original-m97"),
     ports=(ServicePort(tag="power", service=Service.POWER_120,
                        position=(inch(0), inch(4.75), inch(0))),),
-    source="PEET Multi, model M06: 72 W, 120 V, two pairs, no fan, no timer, warms whenever it "
-           "has power. Size, watts and ETL listing are a retailer's (cozywinters.com, read "
-           "2026-12-26); confirm on the carton. PEET's manual: keep the back vents clear and "
-           "stand it away from other heat sources; 6 in. clear above. Safe for leather and "
-           "rubber (PEET). Continuous running is the retailer's report of PEET's advice; get "
-           "PEET's word for the M06. It plugs into an Eve Energy (Matter over Thread) left ON "
-           "all year; HA only alerts. Not credited as a heating system.",
+    source="PEET Original M97: 36 W, 120 V, no fan, no timer, no switch, warms whenever it has "
+           "power. 9.5 x 9.5 x 22 in. and about $60 are a retailer's (farmandhomesupply.com, read "
+           "2026-12-29); order M97, not the timer model M07F. PEET's sheet: back vents clear, 6 in. "
+           "clear above, away from other heat sources. It neither allows nor forbids a closet.",
 )
 
 
 APPLIANCE_TYPES = (
-    PEET_MULTI_M06,
+    WY_INFINITY, PEET_ORIGINAL,
     DELONGHI_RIVELIA, SEVERIN_TEA_KETTLE, LG_WASHTOWER, LG_INDUCTION_RANGE,
     LG_DISHWASHER, BROAN_HOOD_30, BADGER_5,
     FRIGIDAIRE_ALL_REFRIGERATOR, FRIGIDAIRE_ALL_FREEZER,

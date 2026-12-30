@@ -170,12 +170,12 @@ CIRCUITS = (
             description="Plant room 1500 W fan heater, dedicated, on a weather-resistant GFCI "
                         "receptacle; switched by a plug-in smart outlet"),
 
-    # The mudroom's boot dryer (72 W; two later = 144 W), dedicated 20 A so a 1,000 W wall
-    # heater can follow without opening a wall (owner, 2026-12-26). notes/mudroom_heat.md.
+    # The mudroom towel warmer (150 W), switched by ED-M-MUD-HEAT-SW. Dedicated 20 A so a
+    # 1,000 W wall heater can follow without opening a wall (owner, 2026-12-26).
     Circuit(tag="CKT-MUD-HEAT", slot=4, panel_ref=_PANEL, breaker_amps=20, poles=1,
             conductor_awg="12", egc_awg="12",
-            load_va=144, afci=True,
-            description="Mudroom boot dryer, dedicated, on a weather-resistant GFCI receptacle"),
+            load_va=150, afci=True, gfci=True,
+            description="Mudroom towel warmer, dedicated, hardwired, GFCI, on a smart switch"),
 
     *BACKUP_CIRCUITS,
     *GARAGE_CIRCUITS,

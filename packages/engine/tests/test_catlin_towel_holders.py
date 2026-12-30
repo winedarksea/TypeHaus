@@ -173,7 +173,8 @@ def test_all_wall_posts_have_support_and_new_courses_fill_their_bays(catlin_ctx)
     assert all(f.result.value == "pass" for f in findings), findings
     # A post-supported bar needs no timber behind the free span at its midpoint.
     general_findings = [f for f in wall_backing_present(catlin_ctx)
-                        if any("TOWEL" in tag for tag in f.element_tags)]
+                        if any("TOWEL" in tag and tag != "APPL-M-TOWEL-WARMER"
+                               for tag in f.element_tags)]
     assert len(general_findings) == 17  # 16 hardware items and 1 internal pad.
     assert all(f.result.value not in ("fail", "advisory") for f in general_findings)
     bands = backing_bands(catlin_ctx.plan)

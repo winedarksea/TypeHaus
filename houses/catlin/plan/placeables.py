@@ -267,13 +267,21 @@ MAIN_PLACEABLES = [
     Furniture(uid="CMF803AAAA", tag="FURN-M-MUD-BENCH", type_ref="FURN-M-MUD-BENCH",
               room="RM-M-MUDROOM", position=pt(ft(1, 3.5), ft(31, 4.75)),
               rotation=deg(90)),
-    # The boot dryer on the bench's north half, back vents 2" off the wall; room for a second
-    # south of ED-M-MUD-DRYER-RC. It covers the bottom 1/2" of the fixed WIN-M-MUD.
-    Appliance(uid="QSR07HDE7B", tag="APPL-M-BOOT-DRYER", type_ref="APPL-PEET-MULTI-M06",
-              room="RM-M-MUDROOM", mount=Mount(kind=MountKind.FLOOR, elevation=inch(18)),
+    # The towel warmer, the room's main added heat, in the corner above the bench: flanges on
+    # the north shiplap, 36" off the floor, about 0.9" to the west shiplap and to D-M-MECH's
+    # casing. Hardwired from ED-M-MUD-HEAT-JB. The bench stays clear (owner, 2026-12-29).
+    Appliance(uid="GVNE14AGMJ", tag="APPL-M-TOWEL-WARMER", type_ref="APPL-WY-INFINITY-TW10",
+              room="RM-M-MUDROOM", mount=Mount(kind=MountKind.WALL, elevation=inch(36)),
               location=Location(attachment=WallAttachment(
-                  wall_ref="W-M-W1", face="left", distance_from_start=inch(13.25),
-                  normal_gap=inch(2), rotation_offset=deg(-180)))),
+                  wall_ref="W-M-MECH-S", face="right", distance_from_start=inch(20.25),
+                  normal_gap=inch(0.75), rotation_offset=deg(0)))),
+    # The boot dryer on the mud closet floor, back vents 2" off the south wall, west of
+    # ED-M-LIVING-RC9 (a robot dock's spot). Its heat reaches the room past the bypass leaves.
+    Appliance(uid="QSR07HDE7B", tag="APPL-M-BOOT-DRYER", type_ref="APPL-PEET-ORIGINAL-M97",
+              room="RM-M-MUD-CLOSET",
+              location=Location(attachment=WallAttachment(
+                  wall_ref="W-M-STOS", face="left", distance_from_start=inch(22),
+                  normal_gap=inch(2), rotation_offset=deg(180)))),
     # The notched oak bench in W-M-STRW's bays, from stud-006's centre (y=27'-4") to
     # stud-000's south face (y=35'-3 7/8"), short of D-M-MUD's and D-M-ENTRY's casings; the
     # short south bay keeps only its support block. It sits on the oak support course: 16 1/2"

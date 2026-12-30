@@ -295,6 +295,16 @@ MAIN_BACKING = [
     WallBacking(uid="NCB5N0AFKN", tag="BK-M-STRW-HOOK-HIGH", wall_ref="W-M-STRW", face="left",
                 elevation=inch(61), height=inch(3.5), profile="0.75x3.5",
                 material_ref="poplar-trim-paint", purpose="coat hook rail, high (60 in. AFF)"),
+    # The towel warmer (36" mount; datum heights, LVP +1"), corner to the door jamb: a 2x10 from
+    # its foot through the lower anchors, a 2x4 at the upper ones.
+    WallBacking(uid="XJVMBTTER9", tag="BK-M-MECH-S-WARMER-LOW", wall_ref="W-M-MECH-S", face="right",
+                start=inch(0), length=inch(35),
+                elevation=inch(37), height=inch(9.25), profile="2x10",
+                material_ref="spf", purpose="towel warmer foot and lower standoffs"),
+    WallBacking(uid="A2CDZFGJGC", tag="BK-M-MECH-S-WARMER-HIGH", wall_ref="W-M-MECH-S", face="right",
+                start=inch(0), length=inch(35),
+                elevation=inch(58.75), height=inch(3.5), profile="2x4",
+                material_ref="spf", purpose="towel warmer upper standoffs"),
     # The wall heads' mounting plates, a 2x8 at the head's bottom across its width, stud
     # face to stud face. BED and LIVING sit over window headers, so their bays are king to king.
     WallBacking(uid="0B5895WEGX", tag="BK-M-S1-HP2-BED", wall_ref="W-M-S1", face="left",

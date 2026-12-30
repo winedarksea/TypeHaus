@@ -1,0 +1,9 @@
+# The mudroom towel warmer and the closet boot dryer. Format: docs/prices-toml-format.md.
+[sheet]
+kind = "retail"
+date = 2026-12-29
+place = "US"
+
+[placeables]
+"APPL-WY-INFINITY-TW10" = { material = { low = 394, high = 415 }, labour = { low = 80, high = 200 }, seller = "WarmlyYours", url = "https://www.warmlyyours.com/en-US/publications/INFINITY-DUAL-CONNECTION-TOWEL-WARMER-SELL-SHEET-B.pdf", note = "TW-F10BS-HP, brushed. Labour is hanging and hardwiring it, a guess." }
+"APPL-PEET-ORIGINAL-M97" = { material = { low = 100, high = 110 }, seller = "Farm and Home Supply", url = "https://www.farmandhomesupply.com/peet-original-boot-shoe-dryer-m97.html", note = "PEET Original M97 at $60, plus an Eve Energy plug at about $40 (a guess)." }

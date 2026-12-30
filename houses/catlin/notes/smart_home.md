@@ -84,8 +84,9 @@ session at setup is allowed. Instances: `plan/smart_home.py`; types and products
 | Smoke/CO/heat | `AL-*` (13) | Kidde hardwired interconnect | relay dry contacts into an isolated input in `ED-B-BACKUP-ENCL` | none | interconnect sounds every alarm | confirm part numbers on kidde.com (typed `ED-T-ALARM-*-KIDDE`) |
 | EVSE | `APPL-G-EVSE` | Grizzl-E Smart 40 A, hardwired | OCPP 1.6J to HACS `ocpp` (local push) | none | charges at the DIP-set amps | the Smart's own UL file; 1.6J vs 1.6 |
 | HP1 thermostat | `ED-S-HP-STAT` | Aqara W200 | Matter over Wi-Fi (local push) | Aqara app for firmware | runs its schedule standalone | aux staging in HA (below) |
-| Boot dryer plug | `APPL-M-BOOT-DRYER` | Eve Energy | Matter over Thread | none | stays on | [mudroom_heat.md](mudroom_heat.md) |
-| Mudroom temperature | `AL-M-MUD-TEMP` | arre sensor | Matter over Thread | none | notify below 50 °F | none |
+| Mudroom heat button | `ED-M-MUD-HEAT-SW`, feeds `APPL-M-TOWEL-WARMER` | Leviton D315S-1BW | Matter (local push) | none | the paddle; on until pressed off | [mudroom_heat.md](mudroom_heat.md): HA timeout and thermostat |
+| Boot dryer plug | `APPL-M-BOOT-DRYER` | Eve Energy | Matter over Thread | none | the plug's button | follows the mudroom heat switch |
+| Mudroom temperature | `AL-M-MUD-TEMP` | arre sensor | Matter over Thread | none | heat below 62 °F, notify below 50 °F | none |
 | HP2 heads | `EQ-*-HP2-*` | Gree built-in Wi-Fi | core `gree` (local polling) | Gree+ once, then WAN blocked | IR remote | GCM-encrypted firmware may not pair |
 | ERV boost | `EQ-B-ERV` | Shelly relay on the Broan dry-contact aux input (manual §3.2.2). Everyday 95-100 cfm, boost about 200 (below) | Shelly core (local push) | none | Broan wall control | read the terminal names before wiring |
 | Floor heat (2 zones) | `ED-*-FH-STAT` | Warmup 7iE | Matter over Wi-Fi (local push) | Warmup app for firmware | own schedule, own sensor (spare sensor in each floor) | none |

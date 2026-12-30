@@ -315,7 +315,7 @@ def test_nm_sleeves_still_cover_their_breakers(catlin_model_ro):
     report = run_from_model(catlin_model_ro, [], tier=Tier.ADVISORY,
                             only="electrical.nm_sleeve_ampacity")
     found = [f for f in report.findings if f.check_id == "electrical.nm_sleeve_ampacity"]
-    assert len(found) == 12 and all(f.result.value == "pass" for f in found)
+    assert len(found) == 11 and all(f.result.value == "pass" for f in found)
     assert any("80%" in f.message and "20 A" in f.message for f in found)
 
 

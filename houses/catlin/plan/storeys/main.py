@@ -1126,9 +1126,10 @@ OPENINGS = [
     Door(uid="CMD205AAAA", tag="D-M-BATH1", host="W-M-BAE", type_ref="DT-INT-SWING32-PRIV-SOLID",
          position=from_node("N-M-BA1", inch(4)), hinge="south", swing="east"),
     # RM-M-MECH's hinged utility door, not the mudroom closets' bypass style.
-    # Shift 8" east to 2'-9", keeping both jamb packs inside the existing walls.
+    # At 3'-0" (3" further, 2026-12-29) APPL-M-TOWEL-WARMER fits between the corner and the
+    # casing; both jamb packs stay inside the existing walls.
     Door(uid="CMD211AAAA", tag="D-M-MECH", host="W-M-MECH-S", type_ref="DT-INT-SWING30",
-         position=from_node("N-M-MECH1", ft(2, 9)), hinge="west", swing="south"),
+         position=from_node("N-M-MECH1", ft(3, 0)), hinge="west", swing="south"),
     # Shift the bypass opening 8" east; its 49" RO (Johnson 138F, 2W - 1in) clears the east
     # corner pack. The north swing puts the front lane and the cup pulls on the mudroom face.
     Door(uid="QBTZNWG6AG", tag="D-M-MUDC", host="W-M-MUDC-N", type_ref="DT-INT-BYPASS48",

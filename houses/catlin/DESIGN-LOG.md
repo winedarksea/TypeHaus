@@ -14055,3 +14055,13 @@ It was a 24x80 hollow-core slab cut to 36", rail re-glued, in a site-built jamb 
   ($148-360), and a prehung hatch (no retail 24x36).
 - **Accepted:** a visible white flange, and 5 screwdriver latches. Leave some unturned for storage trips.
 - **Engine:** `DoorType.access_frame`. Also, an unauthored lever on a leaf under 5' now sits at mid-height, not 36".
+
+## Mudroom heat: a towel warmer and a closet boot dryer (2026-12-29, owner)
+
+- **Replaces** the PEET Multi M06 on the bench. WarmlyYours Infinity (150 W) above the bench and a PEET
+  Original in the mud closet, both run by HA: a button with a timeout, and a room thermostat.
+- **Passed over:** Anzzi Eve (the 200 W version has a touch panel that likely stays off after a power cut),
+  Myson EINTH2 (400 W, over the $400 budget), Amba Swivel (not sold as a heater), Alpenheat AD8 (28 W,
+  EU), heated mats (none rated to run unattended on wet boots over plank).
+- **Accepted:** 0.9" either side of the warmer against the maker's 4".
+- `D-M-MECH` 3" east. `ED-M-MUD-DRYER-RC` gone; GFCI moved to the breaker. `notes/mudroom_heat.md`.

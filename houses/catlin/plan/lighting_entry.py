@@ -54,6 +54,16 @@ ENTRY_LIGHTING = [
                          wall_ref="W-M-MUDC-E", face="left", distance_from_start=inch(13),
                          normal_gap=inch(0), rotation_offset=deg(-180)))),
 
+    # The fourth gang, south of the bank: the mudroom heat button. A D315S, so the paddle
+    # works by hand and HA runs the timeout and the thermostat (notes/mudroom_heat.md).
+    ElectricalDevice(uid="H728V44P85", tag="ED-M-MUD-HEAT-SW", kind=DeviceKind.SWITCH,
+                     type_ref="ED-T-LEV-MATTER",
+                     circuit="CKT-MUD-HEAT", room="RM-M-MUDROOM",
+                     mount=Mount(kind=MountKind.WALL, elevation=inch(46)),
+                     location=Location(attachment=WallAttachment(
+                         wall_ref="W-M-MUDC-E", face="left", distance_from_start=inch(17),
+                         normal_gap=inch(0), rotation_offset=deg(-180)))),
+
     # ** THE NORTH ENTRY'S OWN LIGHT, AND UNTIL 2026-09-11 IT DID NOT EXIST. **
     # `code.R303_8_exterior_stairway_illumination` wants a luminaire at ST-BW-ENTRY's top
     # landing, and it PASSED for as long as the landing reached x=11'-6": ED-M-PANTRY-LT, a
