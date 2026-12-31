@@ -122,8 +122,8 @@ MILLWORK = [
         door_trims=(
             DoorTrim(doors=("D-S-SUITE",), room="RM-S-SUITE", material_ref="cherry-trim"),
             DoorTrim(doors=("D-A-STUDY",), material_ref="oak-trim"),
-            # A full-depth cedar flat jamb, one piece to the wall's depth, not a 6 9/16"
-            # stock jamb with a 2 11/16" extension (owner, 2026-11-01).
+            # The prehung sauna door brings its own 4 7/8" jamb (owner, 2026-12-30):
+            # `jamb_material_ref` is the cedar of the 4 3/8" extension past it.
             # 2 1/2" so the head clears the sauna ceiling (84 1/16" AFF; 3 1/2" topped 84.95").
             DoorTrim(doors=("D-B-SAUNA",), room="RM-B-SAUNA", material_ref="cedar-sauna-trim",
                      jamb_material_ref="cedar-sauna-trim", casing_width=inch(2.5)),

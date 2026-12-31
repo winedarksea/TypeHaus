@@ -145,6 +145,9 @@ class DoorType(HausModel):
     # The frame ships to the wall's throat (a knock-down steel frame): no stock wood jamb
     # to rip or extend (``door_sizing`` jamb depth).
     factory_frame: bool = False
+    # A prehung that ships in its own wood jamb of this depth (a sauna door): the slab is not
+    # cut on site, and a deeper wall is extended from it in the ``DoorTrim``'s jamb stock.
+    jamb_depth: Length | None = None
     # Type-level engineered-header default (e.g. '2-ply 14" LVL') for openings wide enough
     # that the solver's dimensional-lumber header tables don't apply; a Door instance's
     # own header_spec wins over this.

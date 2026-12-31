@@ -1789,12 +1789,12 @@
           -87.14675
         ]
       ],
-      "pattern": "concrete",
+      "pattern": "emt",
       "scale": 1.0,
       "angle": 0.0,
       "layer": "A-WALL-PATT",
       "uid": null,
-      "material": "concrete"
+      "material": "emt"
     },
     {
       "space": "model",
@@ -1909,12 +1909,12 @@
           -17.2225
         ]
       ],
-      "pattern": "concrete",
+      "pattern": "emt",
       "scale": 1.0,
       "angle": 0.0,
       "layer": "A-WALL-PATT",
       "uid": null,
-      "material": "concrete"
+      "material": "emt"
     },
     {
       "space": "model",
@@ -1965,12 +1965,12 @@
           -17.068650820142746
         ]
       ],
-      "pattern": "concrete",
+      "pattern": "emt",
       "scale": 1.0,
       "angle": 0.0,
       "layer": "A-WALL-PATT",
       "uid": null,
-      "material": "concrete"
+      "material": "emt"
     },
     {
       "space": "model",
@@ -2085,12 +2085,12 @@
           -16.0195
         ]
       ],
-      "pattern": "concrete",
+      "pattern": "emt",
       "scale": 1.0,
       "angle": 0.0,
       "layer": "A-WALL-PATT",
       "uid": null,
-      "material": "concrete"
+      "material": "emt"
     },
     {
       "space": "model",
@@ -2205,12 +2205,12 @@
           -27.20925
         ]
       ],
-      "pattern": "concrete",
+      "pattern": "emt",
       "scale": 1.0,
       "angle": 0.0,
       "layer": "A-WALL-PATT",
       "uid": null,
-      "material": "concrete"
+      "material": "emt"
     },
     {
       "space": "model",
@@ -2325,12 +2325,12 @@
           -16.0195
         ]
       ],
-      "pattern": "concrete",
+      "pattern": "emt",
       "scale": 1.0,
       "angle": 0.0,
       "layer": "A-WALL-PATT",
       "uid": null,
-      "material": "concrete"
+      "material": "emt"
     },
     {
       "space": "model",
@@ -2445,12 +2445,12 @@
           -12.7695
         ]
       ],
-      "pattern": "concrete",
+      "pattern": "emt",
       "scale": 1.0,
       "angle": 0.0,
       "layer": "A-WALL-PATT",
       "uid": null,
-      "material": "concrete"
+      "material": "emt"
     },
     {
       "space": "model",
@@ -2565,12 +2565,12 @@
           -13.209499999999998
         ]
       ],
-      "pattern": "concrete",
+      "pattern": "emt",
       "scale": 1.0,
       "angle": 0.0,
       "layer": "A-WALL-PATT",
       "uid": null,
-      "material": "concrete"
+      "material": "emt"
     },
     {
       "space": "model",

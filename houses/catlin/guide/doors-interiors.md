@@ -50,7 +50,7 @@ opening, not 32" clear. `notes/main_bath1_basin_spec.md`.
 ## Trim stock
 
 `TrimStandard.stocks`: MDF casing 11/16", FJ pine base 23/32", poplar skirt 10'. Jamb depth derives and
-bills as rip or extension; `D-B-SAUNA` hangs on a full-depth cedar flat jamb; documented exterior frames
+bills as rip or extension; `D-B-SAUNA` is prehung in its own cedar jamb, extended in cedar; documented exterior frames
 anchor at the sheathing; `D-B-SUNKEN` has no XMN5 extender.
 
 ## Floors and interiors

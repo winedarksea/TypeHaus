@@ -274,7 +274,7 @@ def _resolve_conduit_run(model: ResolvedModel, run: ConduitRun, storey_tag: str)
                          solid_path, solid_z,
                          round_profile(raceway_outside_diameter_m(
                              resolved.trade_size_m, resolved.material) / 2.0, PIPE_FACETS),
-                         conduit_category(resolved.service))
+                         conduit_category(resolved.service), material=resolved.material)
     return []
 
 
@@ -309,7 +309,8 @@ def _pipe_wall_refs(run: PipeRun, n_segments: int) -> tuple[tuple[str | None, ..
 
 def _emit_run_solids(model: ResolvedModel, run_uid: str, run_tag: str, storey_tag: str,
                      path: list[tuple[float, float]], z: list[float],
-                     profile: tuple[tuple[float, float], ...], category: str) -> None:
+                     profile: tuple[tuple[float, float], ...], category: str,
+                     material: str | None = None) -> None:
     """One swept solid for the whole routed run — the tube it actually is.
 
     The polyline and its per-vertex inverts go straight into a
@@ -325,7 +326,10 @@ def _emit_run_solids(model: ResolvedModel, run_uid: str, run_tag: str, storey_ta
     argument.
 
     ``profile`` is passed in for the same reason, one trade later: a duct is round *or*
-    rectangular, and a radius argument could only ever have described half of HVAC."""
+    rectangular, and a radius argument could only ever have described half of HVAC.
+
+    ``material`` is what the tube is made of; a solid naming none reads as a pour
+    (``assembly_material.solid_material_ref``)."""
     from typehaus.resolve.model import ResolvedSolid
 
     # ``clean_path`` rather than the raw vertices: an authored elbow repeats its plan point
@@ -337,7 +341,7 @@ def _emit_run_solids(model: ResolvedModel, run_uid: str, run_tag: str, storey_ta
     z0, z1 = sweep_z_extent(sweep)
     model.solids.append(ResolvedSolid(
         uid=f"{run_uid}-run", tag=f"{run_tag}-RUN", storey=storey_tag, category=category,
-        outline=sweep_plan_silhouette(sweep), z0_m=z0, z1_m=z1, sweep=sweep))
+        outline=sweep_plan_silhouette(sweep), z0_m=z0, z1_m=z1, sweep=sweep, material=material))
 
 
 def _resolve_pipe_run(model: ResolvedModel, run: PipeRun, storey) -> list[Finding]:

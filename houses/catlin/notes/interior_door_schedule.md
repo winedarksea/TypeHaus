@@ -74,7 +74,7 @@ sweep or automatic bottom closes its undercut (`DoorType.bottom_seal`).
 | D-A-POCKET | ERV access | DT-INT-ACCESS24 | screwdriver latches, no lockset | 16 ga steel access door | none: sill on the sole plate | - |
 | D-A-STUDY | attic study | DT-INT-BOOKCASE30 | touch latch, ships with the unit (filtered out of the passage row) | solid | sealed (owner, 2026-11-12): gasketed leaf, bottom sweep | none: passes no air; the study is open to the stair |
 | D-B-SHOP | workshop / stair hall | DT-INT-STEEL36-KEYED | keyed entry 740HFL SQT 15 SMT + US15 hinges | steel | weatherstrip + sweep across a 1/2" undercut, no sill | the workshop's 6 cfm, under D-B-CLOSET's 1/2" |
-| D-B-SAUNA | sauna / gym | DT-INT-SAUNA24 | own handle and roller catch, no lock | insulated wood | sealed | supply and exhaust balanced 38/38 cfm (`plan/erv_balance.py`) |
+| D-B-SAUNA | sauna / gym | DT-INT-SAUNA24 | own wood handles and magnetic catch, no lock | solid cedar, prehung | sealed | supply and exhaust balanced 38/38 cfm (`plan/erv_balance.py`) |
 | D-B-PLAY | play / gym | DT-INT-DOUBLE60 | pair: passage (east, active) + dummy + flush bolts on the passive west leaf, which shelters ED-B-PLAY-N-SW (owner, 2026-11-22) | solid | jamb/head gaskets + astragal, 3/4" | 30 cfm supply exits under the pair |
 | D-B-BATH | bath / stair hall | DT-INT-SWING32-PRIV | privacy (a 32" swing, 2026-11-25; was a pocket) | hollow | 3/4" (relief undercut) | the bath's 20 cfm exhaust (`REG-B-EXH1`) makes up under it |
 | D-B-CLOSET | under-stair storage | DT-INT-CLOSET32 | closet (dummy knob) | hollow | 1/2" (standard; the 3/4" heater undercut is retired, 2026-11-09) | - |

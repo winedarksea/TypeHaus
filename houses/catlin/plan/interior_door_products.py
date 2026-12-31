@@ -91,10 +91,11 @@ STEEL_FULL_LITE_PREHUNG = Product(
     source="D-S-PLANT. The 36in unit is 4145474; a 30in sibling and its tempered glazing are "
            "unread, so no model: Mastercraft class, or equal.")
 SAUNA_DOOR = Product(
-    tag="PROD-SAUNA-DOOR-24", brand="Finnleo",
-    name="All-wood insulated sauna door, 24x80, cedar, no lock",
-    source="Basis of design, or equal (Saunacore, Superior Saunas): no 24in all-wood SKU was "
-           "confirmed at retail. Superior's cedar all-wood door is ~27 3/8 x 80 3/8in.")
+    tag="PROD-SAUNA-DOOR-24", brand="Superior Saunas",
+    name="Cedar all-wood prehung sauna door, 4 7/8in cedar jamb, magnetic catch, no lock",
+    url="https://superiorsaunas.com/products/cedar-all-wood-door",
+    source="Frame 27 3/8 x 80 3/8in, RO 28 3/8 x 81in, $802.95 plus shipping (search read, "
+           "2026-12-30). Or equal: Sauna Place solid cedar, 24x77, $1,299.")
 GLAZED_SLAB = Product(
     tag="PROD-TRIMLITE-1LITE-TEMPERED", brand="Trimlite",
     name="1-lite stile-and-rail primed slab, clear tempered glass, 30x80",

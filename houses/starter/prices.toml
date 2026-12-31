@@ -6,7 +6,7 @@
 
 [book]
 use = ["../../prices"]
-as_of = 2026-12-27
+as_of = 2026-12-30
 place = "US-MN"
 
 # Material bought and not installed; never on declared labour.

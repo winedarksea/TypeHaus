@@ -14079,3 +14079,14 @@ NE corner of the workshop. EG4's manual asks for 79.6 m³ of room for vented gas
 - **Declined:** board on the rest of the stair wall. **Noted, not solved:** the 10% volume shortfall (`notes/backup_power.md` §3).
 - **Engine:** `advisory.ess_enclosure` grades what is inside the battery's 3'-0" zone, and only the board on its side of
   the studs; the closet's version had credited the far face. A battery's zone no longer flags its own inverter in the same room.
+
+## 2026-12-30 — `D-B-SAUNA` is a prehung unit; the milled cedar jamb is gone (owner)
+
+Supersedes the full-depth 3/4 x 9 1/4 cedar flat jamb (2026-11-01). Sauna doors sell prehung: Superior Saunas cedar
+all-wood, 4 7/8" jamb, magnetic catch, $803, with a 4 3/8" cedar extension on the sauna side. RO 28 3/8" wide, head
+unchanged; the south jamb stays put and the wider opening grows north, on the stud module; `PR-B-COND-HP2-GYM`
+jogged 1 1/8" north.
+
+- **No 9 1/4" jamb found** at a similar price; deep ones are quote-only, pieced, or too tall.
+- **Confirm on order:** the 77" slab (inferred) and the sill height against the 3/4" mats.
+- **Engine:** `DoorType.jamb_depth`, the unit's own jamb; its extension takes `DoorTrim.jamb_material_ref`.

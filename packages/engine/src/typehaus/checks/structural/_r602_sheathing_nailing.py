@@ -35,7 +35,7 @@ _ROWS = (
 _FOAM_ROWS = {0.5: ('2 1/2"', 4.0), 1.0: ('3"', 4.0), 1.5: ('3 1/2"', 3.0), 2.0: ('4"', 3.0)}
 _FOAM_PENETRATION_IN = 1.5
 #: The report's foam layers, by library material.
-_REPORT_FOAM = frozenset({"zip-r3-foam"})
+_REPORT_FOAM = frozenset({"zip-r3-foam", "zip-r6-foam"})
 _FIR = ("douglas", "dfl", "df-l")
 _FACE_TOL_IN = 0.02
 _SPACING_IN = 16.0        #: what the framing solver lays an unspaced wall at

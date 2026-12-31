@@ -14,7 +14,13 @@ from __future__ import annotations
 
 from plan import interior_door_products as products
 from plan.opening_products import HALIFAX_KEYED, HOLD_OPEN_CLOSER, STEEL_PREHUNG_HINGE
-from typehaus import AccessDoorFrame, DoorHardwareItem, DoorType, OpeningSize
+from typehaus import (
+    AccessDoorFrame,
+    DoorCatalogDimensions,
+    DoorHardwareItem,
+    DoorType,
+    OpeningSize,
+)
 from typehaus.library.doors import (
     DT_INT_ACCESS24,
     DT_POCKET_INT_36,
@@ -113,14 +119,22 @@ INTERIOR_DOOR_TYPES = (
                "7.43in wall. The membrane returns at the jambs; the reducer under the sill "
                "stays the spill dam's base. notes/plant_room.md."),
     DoorType(
-        tag="DT-INT-SAUNA24", width=ft(2), height=ft(6, 8),
-        leaf_material_ref="cedar-sauna-trim", leaf_thickness=inch(1.75), bottom_seal=True,
-        product_ref=products.SAUNA_DOOR.tag,
-        source="Stock 24x80 insulated all-wood sauna door slab (Finnleo / Saunacore class, or "
-               "equal): ships with its own wood handle, roller catch and hinges, NO lock. Swings "
-               "out into the gym on the 3/4 x 9 1/4 cedar flat jamb; the RO is the 24in leaf's "
-               "derived one, unchanged. Sealed: the ERV supply and exhaust balance "
-               "at 20/20 cfm (notes/erv_static_budget.md). Oiled, never painted."),
+        tag="DT-INT-SAUNA24", width=ft(2), height=ft(6, 5),
+        leaf_material_ref="cedar-sauna-trim", leaf_thickness=inch(2.375), bottom_seal=True,
+        product_ref=products.SAUNA_DOOR.tag, jamb_depth=inch(4.875),
+        catalog_dimensions=DoorCatalogDimensions(
+            unit_width=inch(27.375), unit_height=inch(80.375),
+            source_url=products.SAUNA_DOOR.url, source_drawing="product listing, 2026-12-30"),
+        # The maker's RO is 81in; the house frames 81 1/2in over the 3/4in mats.
+        rough_opening=OpeningSize(width=inch(28.375), height=inch(81.5),
+                                  datum="finished_floor"),
+        source="Prehung all-cedar sauna door in its own 4 7/8in cedar jamb: wood handles, "
+               "magnetic catch, hinges, NO lock. Swings out into the gym, frame flush with the "
+               "gym face; a cedar extension makes up the 9 1/4in wall on the sauna side. The "
+               "77in slab is inferred from the maker's half-glass sibling: confirm on order. "
+               "Four-sided jamb, so expect a sill: confirm its height against the 3/4in mats. "
+               "Sealed (add a sweep if the unit ships none): the ERV supply and exhaust "
+               "balance at 38/38 cfm (plan/erv_balance.py). Oiled, never painted."),
     DoorType(tag="DT-INT-CLOSET32", width=ft(2, 8), height=ft(6), function="closet",
              core="hollow", leaf_thickness=inch(1.375),
              product_ref=products.FLUSH_HC_PREHUNG.tag,

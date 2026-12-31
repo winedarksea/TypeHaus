@@ -77,7 +77,8 @@ def _variant(opening) -> tuple:
                           *(frame[:2] if frame is not None else (None, None)))
     unit = sizing.installed_unit or (None, None)
     return (*sixteenths(sizing.rough_w_m, sizing.rough_h_m, *unit, sizing.jamb_stock_m,
-                        sizing.jamb_extension_m or None), sizing.jamb_material_ref or "")
+                        sizing.jamb_extension_m or None), sizing.jamb_material_ref or "",
+            sizing.extension_material_ref or "")
 
 
 def preferred_normal(center: tuple[float, float], normal: tuple[float, float],

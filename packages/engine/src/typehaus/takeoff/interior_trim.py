@@ -134,7 +134,9 @@ def _jamb_rows(model: ResolvedModel, length, pieces, tags, cuts) -> None:
                             ("door jamb extension", sizing.jamb_extension_m)):
             if width <= 1e-6:
                 continue
-            key = (kind, None, material, kind.replace(" ", "-"))
+            own = sizing.extension_material_ref
+            key = (kind, None, own or material,
+                   f"{own}:{kind}" if own else kind.replace(" ", "-"))
             length[key] += run
             pieces[key] += 3
             tags[key].append(opening.tag)

@@ -954,11 +954,11 @@ OPENINGS = [
          position=from_node("N-B-HALL-S", inch(7)), hinge="south", swing="west"),
     # The sauna is entered FROM THE GYM since the rotation — the short route to D-B-SUNKEN
     # and the sunken garden, which is what the brief asks the room for. Same uid, same 24"
-    # leaf, rehosted from W-B-SA-W onto W-B-CS. RO ~y 4'-2"..6'-4" since 2026-11-25 (the
+    # leaf, rehosted from W-B-SA-W onto W-B-CS. RO ~y 4'-2"..6'-6" since 2026-11-25 (the
     # shower left the NE corner): north of the heater, clear of D-B-SUNKEN's inswing arc.
     # Swings out into the gym on the default.
     Door(uid="CBD205AAAA", tag="D-B-SAUNA", host="W-B-CS", type_ref="DT-INT-SAUNA24",
-         position=from_node("N-B-SA-NE", inch(19.375)), hinge="north", swing="east",
+         position=from_node("N-B-SA-NE", inch(17.1875)), hinge="north", swing="east",
          doorway=D_B_SAUNA_MAT_REDUCER,
          header_spec='5.25x7 LVL', header_jacks=2,
          # Under BM-M-SPIRAL's west end (y 65 1/2"..72 1/2"), below the LSL panels of

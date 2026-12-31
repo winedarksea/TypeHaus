@@ -330,7 +330,8 @@ class DoorTrim(HausModel):
     ``room`` picks the face by the room it looks into; None cases both faces.
     ``casing_width`` is a one-off face width where the house's will not fit.
     ``jamb_material_ref`` hangs the door on a full-depth flat jamb of that stock, milled to
-    the wall's depth, in place of a stock jamb ripped or extended (a sauna's cedar)."""
+    the wall's depth, in place of a stock jamb ripped or extended. On a type with its own
+    ``DoorType.jamb_depth`` it is the stock of the extension (a sauna's cedar)."""
 
     doors: tuple[str, ...]
     room: str | None = None

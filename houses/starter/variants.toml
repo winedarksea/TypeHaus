@@ -41,6 +41,13 @@ label = "2x4 with foam"
 description = "2x4 studs with R-13 batts and 1in polyiso over the ZIP (the R-13+5 wall)"
 assembly_swaps = { HOUSE_WALL_2X6_ISS_VINYL = "HOUSE_WALL_2X4_CI_VINYL", HOUSE_WALL_2X6_ISS_VINYL_S = "HOUSE_WALL_2X4_CI_VINYL" }
 
+[[variant]]
+name = "zip-r6-kraft"
+area = "exterior-wall"
+label = "ZIP-R6, no membrane"
+description = "1in of panel foam and kraft R-20 batts in place of ZIP-R3, unfaced batts and the membrane"
+assembly_swaps = { HOUSE_WALL_2X6_ISS_VINYL = "HOUSE_WALL_2X6_ISS6_VINYL", HOUSE_WALL_2X6_ISS_VINYL_S = "HOUSE_WALL_2X6_ISS6_VINYL_S" }
+
 # LP NovaCore (the other WSP-listed insulated panel, notes/p0_reads.md) has no library
 # assembly yet, so it has no variant.
 

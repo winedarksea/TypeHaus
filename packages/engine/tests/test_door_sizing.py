@@ -101,6 +101,11 @@ def test_jamb_depth_rips_or_extends_stock_and_a_finished_floor_ro_rises():
     sauna = door_sizing(_Door(), door_type, flat, None, 0.0, 9.25 * _IN)
     assert sauna.jamb_material_ref == "cedar" and sauna.jamb_stock_m / _IN == pytest.approx(9.25)
     assert sauna.jamb_rip_m == sauna.jamb_extension_m == 0
+    # A unit in its own jamb is extended from it, in that stock, and its slab is not cut.
+    unit = DoorType(tag="S", width=ft(2), height=ft(6, 5), jamb_depth=inch(4.875))
+    framed = door_sizing(_Door(), unit, flat, None, 0.0, 9.25 * _IN)
+    assert framed.jamb_extension_m / _IN == pytest.approx(4.375) and framed.leaf_cut_m == 0
+    assert framed.extension_material_ref == "cedar" and framed.jamb_material_ref is None
     # A maker's RO measured from the finished floor rises by the build-up (Murphy, C2-E7).
     murphy = DoorType(tag="M", width=ft(3), height=ft(6, 8), rough_opening=OpeningSize(
         width=inch(38), height=inch(82), datum="finished_floor"))

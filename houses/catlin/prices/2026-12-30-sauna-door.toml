@@ -1,0 +1,11 @@
+# D-B-SAUNA as a prehung unit with a cedar extension. Format: docs/prices-toml-format.md.
+[sheet]
+kind = "guess"
+date = 2026-12-30
+place = "US"
+
+[openings]
+"DT-INT-SAUNA24" = { material = { low = 805, high = 1300 }, labour = { low = 150, high = 320 }, note = "Prehung all-cedar sauna door in its own jamb: Superior Saunas $802.95 before shipping, Sauna Place $1,299 (search reads, 2026-12-30). Extension billed in trim." }
+
+[interior_trim]
+"cedar-sauna-trim:door jamb extension" = { material = { low = 0, high = 3.0 }, labour = { low = 4.0, high = 8.0 }, note = "3/4 x 4-3/8 cedar ripped from 1x6 or owner-milled, set and eased, per LF." }

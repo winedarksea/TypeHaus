@@ -88,6 +88,21 @@ MATERIALS: tuple[Material, ...] = (
         "OSB + 1/2 in. foam, 15/16 in. overall; foam facer under 1 perm (notes/p0_reads.md)",
     ),
     Material(
+        tag="zip-r6-foam",
+        name="ZIP System R-sheathing R-6, polyiso layer (1 in.)",
+        r_per_inch=6.0,
+        # 2.0 pcf, as `polyiso`.
+        density=32.0,
+        # Huber states one ceiling for every thickness; taken at it, as `zip-r3-foam`.
+        vapor_permeance_perms=1.0,
+        foam_plastic=True,
+        bonded_to_sheathing=True,
+        hatch="rigid",
+        color="#e8d64f",
+        source="Huber ZIP System R-sheathing install manual HUB 3021: R-6 panel = 7/16 in. "
+        "OSB + 1 in. foam, 1-7/16 in. overall; foam under 1 perm (notes/p0_reads.md)",
+    ),
+    Material(
         tag="fiberglass-r13-kraft",
         name="Fiberglass batt, R-13 kraft-faced, 3-1/2 in.",
         r_per_inch=13.0 / 3.5,

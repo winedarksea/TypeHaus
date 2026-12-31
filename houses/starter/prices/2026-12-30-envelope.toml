@@ -1,0 +1,9 @@
+# The "zip-r6-kraft" variant's two rows (variants.toml).
+[sheet]
+kind = "guess"
+date = 2026-12-30
+place = "US-MN"
+
+[envelope_layers]
+"zip-r6-foam:1.0" = { material = { low = 1.7, high = 1.85 }, labour = { low = 0.22, high = 0.48 }, kind = "retail", seller = "Howe Lumber", url = "https://cust.howelumber.com/products/sht-1-1-2--zip-r-insul-4x8-r-6-1095.html", note = "Foam half of ZIP-R6: $84.06-84.99 panel = $2.63-2.66/SF less 7/16 ZIP $0.84. One listing read, so low sits just under it; a $73.89 listing seen only in search is not relied on. Extra handling of the thicker panel 0.004-0.005 h/SF. Sheet, tape, hanging in zip-sheathing row." }
+"fiberglass-r20-kraft:5.5" = { material = { low = 0.9, high = 1.3 }, labour = { low = 0.38, high = 0.87 }, note = "R-20/21 kraft batt, 2x6 at 16 in, flanges stapled 0.008-0.01 h/SF. Undated retail seen in search $1.06-1.51; installer pays less, as for the unfaced row. Facing is the retarder: no membrane." }

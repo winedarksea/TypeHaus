@@ -3936,12 +3936,12 @@
           116.21244102227107
         ]
       ],
-      "pattern": "concrete",
+      "pattern": "emt",
       "scale": 1.0,
       "angle": 0.0,
       "layer": "A-WALL-PATT",
       "uid": null,
-      "material": "concrete"
+      "material": "emt"
     },
     {
       "space": "model",
@@ -4056,12 +4056,12 @@
           118.23049999999999
         ]
       ],
-      "pattern": "concrete",
+      "pattern": "emt",
       "scale": 1.0,
       "angle": 0.0,
       "layer": "A-WALL-PATT",
       "uid": null,
-      "material": "concrete"
+      "material": "emt"
     },
     {
       "space": "model",

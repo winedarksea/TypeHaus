@@ -173,6 +173,12 @@ def _trim_notes(model: ResolvedModel, std) -> list[str]:
                          f"one piece, {inch_words(std.thickness_for(ref).inches)} x "
                          f"{inch_words(sizing.jamb_depth_m / M_PER_IN)} "
                          f"{material_name(model, ref)}.")
+        if sizing is not None and sizing.extension_material_ref:
+            ref = sizing.extension_material_ref
+            notes.append(f"{_doors(model, (opening.tag,))}: extend the unit's own jamb with "
+                         f"{inch_words(std.thickness_for(ref).inches)} x "
+                         f"{inch_words(sizing.jamb_extension_m / M_PER_IN)} "
+                         f"{material_name(model, ref)}.")
     if std.jamb_stock_depths:
         depths = " and ".join(inch_words(d.inches) for d in std.jamb_stock_depths)
         notes.append(f"Stock door jambs are {depths} deep. Rip the next size up to suit the wall, "

@@ -1180,12 +1180,12 @@
           117.45551412252446
         ]
       ],
-      "pattern": "concrete",
+      "pattern": "emt",
       "scale": 1.0,
       "angle": 0.0,
       "layer": "A-WALL-PATT",
       "uid": null,
-      "material": "concrete"
+      "material": "emt"
     },
     {
       "space": "model",

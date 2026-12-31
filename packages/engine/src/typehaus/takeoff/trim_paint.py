@@ -79,9 +79,9 @@ def _jamb_face_area_m2(model: ResolvedModel, opening) -> float:
     sizing = getattr(opening, "sizing", None)
     if sizing is None or not sizing.jamb_depth_m:
         return 0.0
-    if sizing.jamb_material_ref is not None:
-        material = next((m for m in model.plan.library.materials
-                         if m.tag == sizing.jamb_material_ref), None)
+    ref = sizing.jamb_material_ref or sizing.extension_material_ref
+    if ref is not None:
+        material = next((m for m in model.plan.library.materials if m.tag == ref), None)
         if material is None or material.wood_surface != "painted":
             return 0.0
     leg, head = jamb_lengths_m(sizing)

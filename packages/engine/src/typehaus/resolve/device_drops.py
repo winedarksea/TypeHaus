@@ -46,7 +46,7 @@ def add_derived_run(model: ResolvedModel, *, uid: str, tag: str, storey: str,
     model.conduits.append(run)
     _emit_run_solids(model, uid, tag, storey, path, list(z),
                      round_profile(raceway_outside_diameter_m(trade_size_m, material) / 2.0,
-                                   PIPE_FACETS), conduit_category(service))
+                                   PIPE_FACETS), conduit_category(service), material=material)
     return run
 
 

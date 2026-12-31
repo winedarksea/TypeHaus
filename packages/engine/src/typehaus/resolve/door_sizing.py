@@ -21,7 +21,8 @@ A published RO measured to the finished floor (``OpeningSize.datum``) is raised 
 
 The jamb depth is the wall's finish-to-finish depth. Against ``TrimStandard.jamb_stock_depths``
 it is ripped from the next stock up, or extended from the deepest; a door its ``DoorTrim``
-hangs on a flat jamb (``jamb_material_ref``) is milled to the depth in one piece.
+hangs on a flat jamb (``jamb_material_ref``) is milled to the depth in one piece. A type with
+its own ``jamb_depth`` is extended from that, in the ``jamb_material_ref`` stock.
 
 A pure function of its arguments: no model, no house load.
 """
@@ -102,6 +103,8 @@ class DoorSizing:
     jamb_stock_m: float | None = None
     # A full-depth flat jamb milled from this stock (``DoorTrim.jamb_material_ref``).
     jamb_material_ref: str | None = None
+    # The stock of the extension on a unit's own jamb (``DoorType.jamb_depth``).
+    extension_material_ref: str | None = None
     # The host's finish-to-finish depth, kept where no stock jamb is (a KD frame's throat).
     wall_depth_m: float | None = None
     # The gap the leaf hangs at over the higher finished floor, and what comes off the stock
@@ -172,6 +175,7 @@ def leaf_thickness_m(door_type) -> float:
 def _site_cut(door_type) -> bool:
     """A stock interior slab hung in a wood jamb, which the carpenter cuts to fit."""
     return (not door_type.exterior and not door_type.factory_frame
+            and door_type.jamb_depth is None
             and door_type.bookcase_door is None
             and door_type.operation in (DoorOperation.SWING, DoorOperation.DOUBLE_SWING,
                                         DoorOperation.POCKET))
@@ -324,7 +328,14 @@ def door_sizing(door, door_type, trim_standard=None, kit=None,
     jamb_depth, jamb_stock = _jamb(door, door_type, trim_standard, wall_depth_m)
     flat = (trim_standard.jamb_material_for(getattr(door, "tag", None))
             if jamb_stock is not None and hasattr(trim_standard, "jamb_material_for") else None)
-    if flat is not None:
+    extension = None
+    if jamb_stock is not None and door_type.jamb_depth is not None:
+        if jamb_depth > jamb_stock:
+            extension = flat
+        flat = None
+        basis["jamb"] = (f"derived: wall finish to finish, from the unit's own "
+                         f"{_inches(jamb_stock)} jamb")
+    elif flat is not None:
         jamb_stock = jamb_depth
         basis["jamb"] = f"derived: wall finish to finish, a flat {flat} jamb milled to depth"
     elif jamb_stock is not None:
@@ -337,7 +348,8 @@ def door_sizing(door, door_type, trim_standard=None, kit=None,
         jamb_allowance_m=a,
         leaf_gap_m=g, floor_finish_m=floor_finish_m, held=held is not None, fits=fits,
         basis=tuple(basis.items()), jamb_depth_m=jamb_depth, jamb_stock_m=jamb_stock,
-        jamb_material_ref=flat, wall_depth_m=wall_depth_m, undercut_m=undercut,
+        jamb_material_ref=flat, extension_material_ref=extension,
+        wall_depth_m=wall_depth_m, undercut_m=undercut,
         leaf_cut_m=cut, pocket_kit=_kit_identity(kit, nominal_w) if pocket else None)
 
 
@@ -350,9 +362,11 @@ def _kit_identity(kit, nominal_w: float) -> tuple[str, str, str | None] | None:
 
 
 def _jamb(door, door_type, trim_standard, wall_depth_m) -> tuple[float | None, float | None]:
-    """``(jamb depth, stock it is cut from)`` for a door hung on a stock interior jamb."""
+    """``(jamb depth, stock it is cut from)`` for a door hung on a wood interior jamb."""
     stocks = sorted(s.meters for s in getattr(trim_standard, "jamb_stock_depths", ()))
     operation = door_type.operation
+    if door_type.jamb_depth is not None:
+        stocks = [door_type.jamb_depth.meters]
     if (wall_depth_m is None or not stocks or door_type.trimless or door_type.factory_frame
             or door_type.bookcase_door is not None
             or getattr(door, "exterior_installation", None) is not None

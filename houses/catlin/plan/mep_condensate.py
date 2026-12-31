@@ -48,7 +48,7 @@ CONDENSATE_NORTH = [
     # receptor. 56" at 1/8"/ft (IMC 307.2.2's minimum; 0.3 until the door moved north, which
     # would put it in the opening).
     PipeRun(uid="1TFJSE4NC5", tag="PR-B-COND-HP2-GYM", system=PipeSystem.DRAIN, sanitary=False,
-            path=(pt(inch(220.5), inch(54)), pt(inch(220.5), inch(82)), pt(inch(216), inch(82)),
+            path=(pt(inch(220.5), inch(54)), pt(inch(220.5), inch(83.125)), pt(inch(216), inch(83.125)),
                   pt(inch(216), inch(97.5)), pt(inch(208), inch(97.5))),
             diameter=inch(0.75), material="pvc",
             elevations=(inch(-26.3), inch(-26.615), inch(-26.6656), inch(-26.84),
